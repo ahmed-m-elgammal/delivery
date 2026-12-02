@@ -13,6 +13,7 @@ Anything unspecified is under Open items, not filled in.
 
 - **Market** [AGREED]: Egypt, one launch area: one city in North Sinai. The exact city and the service boundary are deferred (Ali, 3 Dec 2026: North Sinai governorate, then one city for now).
 - **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
+- **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build].
 - **Languages** [AGREED]: Arabic and English.
 - **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine.
 - **Payment** [AGREED]: Cash on delivery only on day one. Other payment systems come later.

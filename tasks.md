@@ -11,7 +11,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 ## Milestone 0: Foundation
 
 - [ ] 0.1 Repo structure: `app/` (Flutter), `packages/` (feature modules, `core`, `shared_ui`), `web/` (dashboards), `supabase/` (migrations, functions), `docs/`.
-- [ ] 0.2 Flutter project with the module skeleton: `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, each with `data`, `domain`, `presentation` and one public export file. Full module list: `auth`, `profile`, `location`, `catalog`, `cart`, `promo`, `orders`, `rider`, `notifications`, `help`, `settings`. Feature to feature dependency only through the other module's public domain API, no cycles (CI check), UI never shared.
+- [ ] 0.2 Flutter project (Android application id `com.jaylak.mobile`, agreed by Ali; the same value as the iOS bundle id is my assumption, confirm before the first iOS build; firebase apps and Sign in with Apple use the same id) with the module skeleton: `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, each with `data`, `domain`, `presentation` and one public export file. Full module list: `auth`, `profile`, `location`, `catalog`, `cart`, `promo`, `orders`, `rider`, `notifications`, `help`, `settings`. Feature to feature dependency only through the other module's public domain API, no cycles (CI check), UI never shared.
 - [ ] 0.3 State management and DI choice for ViewModels (one pick, documented in `docs/`), plus a ViewModel base class and example screen with a unit test.
 - [ ] 0.4 Localization: Arabic and English ARB files, RTL verified, language switch, a lint or script that fails on string literals in widgets.
 - [ ] 0.5 Theme and design tokens in `core/theme`: colors, typography, spacing, radius, light and dark. Arabic-friendly font.
@@ -147,7 +147,7 @@ General
 - [ ] 5.20 Performance: startup time, list scroll, image caching on slow mobile data.
 - [ ] 5.21 Skeleton loaders and smooth transitions; haptics on key actions.
 - [ ] 5.22 Usability test with 5 real customers and 5 riders in the launch city (name it once Ali gives it), fix the top issues.
-- [ ] 5.23 Store assets: icon, screenshots in Arabic and English, store listings for Google Play and the Apple App Store. Dependency: a privacy policy URL and terms page (Ali handles the legal side, we need the URLs before submitting).
+- [ ] 5.23 Store assets (listings use package `com.jaylak.mobile`; the id cannot change after publishing): icon, screenshots in Arabic and English, store listings for Google Play and the Apple App Store. Dependency: a privacy policy URL and terms page (Ali handles the legal side, we need the URLs before submitting).
 
 ## Open questions for Ali (answer before the tasks that name them)
 

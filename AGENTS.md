@@ -4,6 +4,8 @@ Rules for every human and AI agent working in this repo. Read this and `tasks.md
 
 Source of truth for product behavior: `docs/spec-v3.1.md`. Stack: `docs/tech-stack-v1.1.md`. Hosting: `docs/hosting-free-tiers-v1.1.md`. If code and spec disagree, the spec wins until Ali changes it. Never invent product behavior: anything the spec lists under Open items must be asked, not assumed.
 
+App id: `com.jaylak.mobile` (Android application id, agreed by Ali). The iOS bundle id uses the same value unless Ali says otherwise. Never change it after the first store upload.
+
 ## Rule 1: MVVM and modular architecture
 
 This is rule number one. Nothing overrides it.
