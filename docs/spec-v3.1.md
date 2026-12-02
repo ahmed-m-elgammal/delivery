@@ -24,7 +24,7 @@ Anything unspecified is under Open items, not filled in.
 
 - **One app for customers and riders** [AGREED]: A single app. A toggle switches an account into rider mode. No separate rider app.
 - **Architecture** [AGREED]: MVVM with a modular structure.
-- **Rider toggle** [AGREED]: Driver mode is for drivers only. It stays off for everyone until Ali approves an account as a driver. Anyone can request it, and Ali approves in the admin dashboard.
+- **Rider toggle** [AGREED]: Driver mode is for drivers only. It stays off for everyone until Ali approves an account as a driver. Anyone can request it, and Ali approves in the admin dashboard. Riders sign in with Google or Apple like anyone else (Ali, 3 Dec 2026).
 - **Vendor dashboard** [AGREED]: One dashboard for all vendors.
 - **Admin dashboard** [AGREED]: One dashboard for Ali.
 
@@ -54,12 +54,12 @@ Anything unspecified is under Open items, not filled in.
 - **Minimum order** [AGREED]: None.
 - **Busy mode** [AGREED]: Vendor can pause new orders during a rush.
 - **Delivery settings** [AGREED]: Set per vendor, because some vendors use their own riders.
-- **Own-rider vendors** [AGREED]: Pay Ali nothing. Their orders skip the rider list. The vendor marks on the way and delivered. No cash ledger entry for Ali. Their riders see only that vendor's orders.
+- **Own-rider vendors** [AGREED]: Pay Ali nothing. Their orders skip the rider list. The vendor marks on the way and delivered. No cash ledger entry for Ali. Their riders see only that vendor's orders. A vendor's rider is a normal rider account (Google or Apple sign-in, driver mode approved by Ali) linked to that vendor. Orders from a linked vendor go to its linked riders, not to Ali's riders, and carry no money for Ali. The rider uses the same app as any rider (Ali, 3 Dec 2026).
 - **Catalog setup** [AGREED]: Ali and the assistant build market catalogs from photos and price lists. Restaurant menus are photos, turned into data in bulk.
 
 ## Rider flow and dispatch
 
-- **Accounts** [AGREED]: Created only by Ali in the admin dashboard.
+- **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
 - **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
 - **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
 - **Dispatch steps** [MY PICK]: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders.
@@ -73,9 +73,9 @@ Anything unspecified is under Open items, not filled in.
 
 Seven steps, confirmed by Ali (he asked for at least 5). Each step change sends a push notification. [AGREED]
 
-The steps [MY PICK, added after review, Ali to confirm names]: 1 Placed, 2 Accepted, 3 Preparing, 4 Ready, 5 Picked up, 6 On the way, 7 Delivered.
+Default steps [MY PICK, Ali to confirm names]: 1 Placed, 2 Accepted, 3 Preparing, 4 Ready, 5 Picked up, 6 On the way, 7 Delivered.
 
-Open: how the steps apply to own-rider vendors (the vendor marks on the way and delivered) and to multi-vendor orders (one status per vendor part or one for the whole order). Ask Ali before building tracking.
+Status design [MY PICK, Ali asked for the option that needs no rebuilding and is easy to expand]: an order contains one part per vendor, and each part has its own status. The order status shown to the customer is derived from its parts. Every change is an append-only event row (status, actor, time). The steps are a configuration table (code, order, who can set it, customer text key), not a hardcoded list, so adding a step or a different flow, such as a vendor's own rider, needs no rebuild. Own-rider vendors use the same steps, set by the vendor or its linked rider.
 
 
 ## Delivery fees
@@ -168,5 +168,5 @@ Not specified in the conversation. Nothing here is assumed in the spec above.
 1. Launch date: Ali did not answer. Not needed to start the build.
 2. Rider share: whether the rider keeps the rest of the delivery fee after Ali's commission, and how rider earnings are calculated.
 3. Promo funding and types: marked DEFAULT above. Ali said he did not understand the funding question. Needs a plainer question or a decision.
-4. Rider toggle details: how a driver request is made in the app, and how it works with Google or Apple sign-in.
+4. Rider toggle details: closed. Anyone requests driver mode and Ali approves it; sign-in is Google or Apple like everyone (Ali, 3 Dec 2026). Only the exact request screen text is left to design.
 5. Legal and tax checks (registration, tax on fees, data storage rules): Ali said he will handle them.

@@ -62,6 +62,8 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 - Menu and price edits by vendors go live only after admin approval.
 - Own-rider vendors: no cash ledger entry for Ali, their riders see only their own vendor's orders, and a cart mixing platform delivery with an own-rider vendor is blocked.
 - No order status changes without a push notification.
+- Order status is data, not code [MY PICK]: one part per vendor, each with its own status, the order status derived from its parts, every change an append-only event (status, actor, time), and the steps in a config table (code, order, who can set it, customer text key). Never hardcode the step list as an enum in the app, server or dashboards.
+- Riders are normal users with an approved driver role. A rider linked to a vendor takes only that vendor's orders, with no money for Ali.
 
 ## Backend, data and security
 

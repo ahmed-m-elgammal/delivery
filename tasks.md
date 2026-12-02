@@ -18,15 +18,15 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.6 `shared_ui` starter set: primary/secondary/text buttons, text field, card, chip, badge, status pill, dialog, bottom sheet, app bar, empty state, error state, loader, snackbar, image with placeholder, price label, quantity stepper. Widget and golden tests in both languages.
 - [ ] 0.7 CI (GitHub Actions): analyze, format, tests, 350 line check on hand-written source, tests and migrations (generated files, lockfiles, docs, fixtures and goldens excluded via `tools/generated_paths.txt`), module dependency and cycle check, hardcoded user-visible string and hardcoded color check, build for Android and iOS. Before iOS builds: Apple developer account and a Mac (or a cloud Mac build service) are decided and ready.
 - [ ] 0.8 Supabase staging and production projects; migrations folder; environment variable handling and `.env.example`. Check whether Cloudflare account signup (R2, Pages) asks for a card that works from Egypt, and confirm the commercial-use terms of the Cloudflare free plan.
-- [ ] 0.9 Database schema v1 (after Q-B for users and roles, after Q-C for ledger tables, after Q-D for promo tables; otherwise build those tables last behind a flag) from the spec data model: customer, vendor, catalog item (with pending edits), cart and order, order item, rider, shift, dispatch offer, cash ledger entry, promo code, settings and flags, notification. Money in integer piasters only, rounding half up [MY PICK]. Rider-to-vendor link for own-rider vendors' riders. Rider location is one row per rider, updated in place.
+- [ ] 0.9 Database schema v1 (after Q-C for ledger tables, after Q-D for promo tables; otherwise build those tables last behind a flag) from the spec data model: customer, vendor, catalog item (with pending edits), cart and order, order item, rider, shift, dispatch offer, cash ledger entry, promo code, settings and flags, notification. Status design [MY PICK]: an order has one part per vendor, each part has its own status; the order status is derived from its parts; every status change is an append-only event row (status code, actor, time); status steps live in a config table (code, order, who can set it, customer text key), not a hardcoded enum. Riders are normal users with an approved driver role, optionally linked to a vendor (rider-to-vendor link). Money in integer piasters only, rounding half up [MY PICK]. Rider location is one row per rider, updated in place.
 - [ ] 0.10 Row Level Security policies and tests for every table and every role (customer, rider, vendor, admin).
 - [ ] 0.11 Settings table seeded with all spec defaults (see AGENTS.md Rule 5) and a typed settings client.
-- [ ] 0.12 Auth: Firebase Auth for Google and Apple linked to Supabase (verify the link works before building on it; fallback is Supabase Auth). Role claims. Sign in with Apple setup (Apple developer account, Apple's rule on offering it next to Google sign-in checked). Admin-created rider accounts link to a Google or Apple identity (after Q-I).
+- [ ] 0.12 Auth: Firebase Auth for Google and Apple linked to Supabase (verify the link works before building on it; fallback is Supabase Auth). Role claims (customer, rider, vendor, admin). Riders sign in like anyone else. Sign in with Apple setup (Apple developer account, Apple's rule on offering it next to Google sign-in checked).
 - [ ] 0.13 Firebase project, FCM, Crashlytics setup; Sentry for web.
 - [ ] 0.14 Nightly database backup to Cloudflare R2, with a tested restore. Confirm if R2 needs a card at signup.
 - [ ] 0.15 Map spike (R2 setup as in 0.8): North Sinai Protomaps file on R2 plus the Flutter vector map plugin; confirm PMTiles support works, otherwise pick the paid tile fallback. Test the pin-drop with real addresses from the launch city early. Name the city in this task once Ali gives it (launch is one city in North Sinai, exact city and service boundary deferred).
 - [ ] 0.16 Server-side fee engine (flat and per-distance, straight-line x1.3, multi-vendor additive and compounding, out-of-range rule) with unit tests from the spec examples.
-- [ ] 0.17 Notification service: one server function sends a push on every order status change. The push carries the status code plus a localization key, and the app renders the localized text; no translated text is sent from the server.
+- [ ] 0.17 Notification service: one server function sends a push on every status event. The push carries the status code plus a localization key from the status config table, and the app renders the localized text; no translated text is sent from the server.
 - [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, per-customer limit, expiry) (after Q-D).
 - [ ] 0.20 Server: fee rounding rule, integer piasters, half up, applied once at the end, covered by tests [MY PICK].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal; own-rider vendors write none (after Q-C).
@@ -49,7 +49,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.10 Cart: quantity edit, one vendor by default; multi-vendor behind the feature flag with the max-vendors setting; mixed platform and own-rider cart blocked with a clear message.
 - [ ] 1.11 Checkout: address, delivery fee breakdown including multi-vendor extra and out-of-range higher fee shown before ordering, promo code, cash on delivery note, place order.
 - [ ] 1.12 (after Q-D) Promo codes: enter code, show discount, validation errors in plain language (vendor promos only on that vendor's items).
-- [ ] 1.13 Order tracking by the seven status steps (Placed, Accepted, Preparing, Ready, Picked up, On the way, Delivered) with push notifications. Customers get push plus a fetch on open, realtime only on the active-order screen. Own-rider and multi-vendor step handling after Q-A.
+- [ ] 1.13 Order tracking driven by the status config table and the derived order status (default steps: Placed, Accepted, Preparing, Ready, Picked up, On the way, Delivered). Multi-vendor orders show each vendor part's status under the order. Customers get push plus a fetch on open, realtime only on the active-order screen. The screen renders whatever steps the config returns, so new steps need no app rebuild.
 - [ ] 1.14 Cancel: whole order only, within 5 minutes or until the vendor accepts, whichever comes first.
 - [ ] 1.15 Item unavailable after order: customer confirms or cancels that part.
 - [ ] 1.16 Refused or undelivered order handling visible to the customer (delivery fee applies).
@@ -65,8 +65,8 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 
 ## Milestone 2: Driver side (rider mode inside the same app)
 
-- [ ] 2.1 Rider mode toggle, hidden or locked until Ali approves the account. A request-driver-access action for any user (after Q-B).
-- [ ] 2.2 Rider accounts created by admin only; first login flow for them (after Q-I). Own-rider vendors' riders are linked to their vendor.
+- [ ] 2.1 Rider mode toggle, locked until Ali approves the account. Any user can request driver mode in the app; Ali approves in the admin dashboard.
+- [ ] 2.2 Riders are normal accounts (Google or Apple) approved by Ali. A rider linked to a vendor sees only orders from linked vendors, with no money for Ali, in the same app and the same screens as any rider.
 - [ ] 2.3 Online/offline and start/end shift, with location written to one row per rider (latest only) at a set interval, only while online in a shift.
 - [ ] 2.4 Offer screen: nearest free rider gets a timed offer (30 s default), accept or decline, countdown.
 - [ ] 2.5 Server dispatch: nearest free rider within radius, next nearest up to 3 riders, then the open list for all riders; every number from settings. Own-rider vendor orders skip this.
@@ -87,7 +87,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 3.3 (needed early) Vendors: create, edit, hours, delivery mode (platform or own riders), fee settings, busy status.
 - [ ] 3.4 Menu and price approvals queue (approve or reject pending vendor edits, see before and after).
 - [ ] 3.5 (needed early) Catalog tools: bulk import from price lists and menu data (photos turned into data happens outside the app; the dashboard imports the result), image upload with resize to R2.
-- [ ] 3.6 (needed early) Riders: create accounts, online status, shifts, approve driver-mode requests. Also create riders for own-rider vendors (after Q-I).
+- [ ] 3.6 (needed early) Riders: list driver-mode requests, approve or reject, link a rider to a vendor, see online status and shifts.
 - [ ] 3.7 Customers: refusal flags, block and unblock, confirmation-call step for flagged customers before dispatch.
 - [ ] 3.8 (after Q-C) Cash settlement: rider and vendor ledgers, settle-up screen, history.
 - [ ] 3.9 (after Q-D) Promo codes: create platform promos (delivery fee or products), review and approve vendor promos.
@@ -101,7 +101,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 4.1 Vendor login and role-restricted access; a vendor sees only their own data.
 - [ ] 4.2 (needed early) New-order alert: live update, repeating sound, push, works on a tablet; accept or reject; 2 minute backstop alert to Ali.
 - [ ] 4.3 (needed early) Order list and details; preparation steps; mark ready.
-- [ ] 4.4 Own-rider vendors: mark on the way and delivered; their riders see only their orders; no ledger entry for Ali.
+- [ ] 4.4 Own-rider vendors: orders go to their linked riders (normal rider accounts) using the same rider screens; vendor or linked rider sets on the way and delivered through the status config; no ledger entry for Ali.
 - [ ] 4.5 Menu and price editing; edits go to the approval queue and show pending state.
 - [ ] 4.6 Item availability toggle (mark unavailable after order and ask the customer).
 - [ ] 4.7 Opening hours, preparation time, busy mode (pause new orders).
@@ -132,7 +132,7 @@ Cart and checkout
 - [ ] 5.11 Reorder from history with one tap; unavailable items are flagged clearly.
 
 Tracking and trust
-- [ ] 5.12 Status steps screen with big icons and plain words; push text matches the step. Estimated time only if Ali defines a rule (after Q-J), the spec only has vendor preparation time.
+- [ ] 5.12 Status screen with big icons and plain words, built from the status config; push text matches the step. Estimated time only if Ali defines a rule (after Q-J), the spec only has vendor preparation time.
 - [ ] 5.13 Help button always reachable on order screens.
 - [ ] 5.14 Friendly empty, error and offline illustrations and messages in Arabic and English.
 
@@ -151,14 +151,14 @@ General
 
 ## Open questions for Ali (answer before the tasks that name them)
 
-- Q-A. Order steps: the seven steps are Placed, Accepted, Preparing, Ready, Picked up, On the way, Delivered (my pick, confirm). How do they apply to own-rider vendors and to multi-vendor orders (one status per vendor part or one for the whole order)? Needed before 1.13, 2.7.
-- Q-B. How a user requests driver mode, and how it works with Google and Apple sign-in (spec open item 4). Needed before 0.9 (users and roles) and 2.1.
+- Q-A. CLOSED (3 Dec): status design is one part per vendor, derived order status, append-only events, steps in a config table [MY PICK, Ali asked for no-rebuild]. Only the default step names are still to confirm.
+- Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
 - Q-C. Rider earnings: does the rider keep the rest of the delivery fee after Ali's commission, and how are earnings calculated (spec open item 2). Needed before the ledger tables in 0.9, and before 0.21, 2.10, 3.8.
 - Q-D. Promo funding and types are unconfirmed defaults (spec open item 3). Needed before the promo table in 0.9, and before 0.19, 1.12, 3.9, 4.8.
 - Q-E. Dispatch radius and the double-fee rule are defaults; Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
 - Q-G. Check before the iOS build: Apple's rule on Sign in with Apple when other social sign-in is offered (task 0.12), and the Apple developer account and a Mac (task 0.7).
 - Q-H. Check before launch: Sentry free plan limits, Egyptian card payments for provider signups (tasks 0.8, 0.14, 0.15).
-- Q-I. Admin-created riders sign in with Google or Apple only: how are they linked (pre-register their email and link on first sign-in)? Who creates the riders of own-rider vendors, Ali or the vendor? The schema needs a rider-to-vendor link (task 0.9). Needed before 0.12, 2.2.
+- Q-I. CLOSED (3 Dec): riders use Google or Apple like anyone; vendor riders are normal riders linked to the vendor, orders from linked vendors go to them with no money for Ali.
 - Q-J. UI items with no spec basis: the estimated delivery time (5.12), a popularity rule for "Popular near you" (5.5), how the vendor page shows the fee under per-distance mode (suggested: "from X", 5.6).
 - Q-K. Optional: wireframes of the 4 key screens (home, vendor page, cart and checkout, order tracking) before 1.1.
