@@ -148,6 +148,7 @@ General
 - [ ] 5.21 Skeleton loaders and smooth transitions; haptics on key actions.
 - [ ] 5.22 Usability test with 5 real customers and 5 riders in the launch city (name it once Ali gives it), fix the top issues.
 - [ ] 5.23 Store assets (listings use package `com.jaylak.mobile`; the id cannot change after publishing): icon, screenshots in Arabic and English, store listings for Google Play and the Apple App Store. Dependency: a privacy policy URL and terms page (Ali handles the legal side, we need the URLs before submitting).
+- [ ] 5.24 Cart entry point: cart icon in the top right of the browse headers (home and vendor page), opposite the delivery address on home, with an item-count badge. The vendor page keeps its bottom cart bar. Checkout is the cart itself and tracking keeps the Help button there, so neither shows the icon. Badge count comes from the cart module. (Ali asked for the cart as an icon, 3 Dec; wireframes in docs/wireframes.)
 
 ## Open questions for Ali (answer before the tasks that name them)
 
