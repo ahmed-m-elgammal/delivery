@@ -11,7 +11,7 @@ Anything unspecified is under Open items, not filled in.
 
 ## Basics
 
-- **Market** [AGREED]: Egypt, one launch area: the North Sinai governorate only (Ali, 3 Dec 2026).
+- **Market** [AGREED]: Egypt, one launch area: one city in North Sinai. The exact city and the service boundary are deferred (Ali, 3 Dec 2026: North Sinai governorate, then one city for now).
 - **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
 - **Languages** [AGREED]: Arabic and English.
 - **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine.
@@ -39,7 +39,7 @@ Anything unspecified is under Open items, not filled in.
 - **Cart** [AGREED]: Multi-vendor carts behind a feature flag (see Feature flags).
 - **Delivery fee shown** [AGREED]: Customer sees the fee, including any higher out-of-range fee, before ordering.
 - **Order tracking** [AGREED]: Status steps only, no live map.
-- **Cancel** [AGREED]: Limited. Restaurants: up to 5 minutes, or until the status changes. Markets and supermarkets use the same rule.
+- **Cancel** [AGREED]: Limited. Restaurants: up to 5 minutes, or until the vendor accepts, whichever comes first. Markets and supermarkets use the same rule.
 - **Cancel scope** [MY PICK]: Whole order only, no partial cancel. Allowed for 5 minutes or until the vendor accepts, whichever comes first.
 - **Refused order** [AGREED]: A customer who does not take the order pays the delivery fee.
 - **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer confirms or cancels that part.
@@ -72,6 +72,10 @@ Anything unspecified is under Open items, not filled in.
 ## Order steps
 
 Seven steps, confirmed by Ali (he asked for at least 5). Each step change sends a push notification. [AGREED]
+
+The steps [MY PICK, added after review, Ali to confirm names]: 1 Placed, 2 Accepted, 3 Preparing, 4 Ready, 5 Picked up, 6 On the way, 7 Delivered.
+
+Open: how the steps apply to own-rider vendors (the vendor marks on the way and delivered) and to multi-vendor orders (one status per vendor part or one for the whole order). Ask Ali before building tracking.
 
 
 ## Delivery fees

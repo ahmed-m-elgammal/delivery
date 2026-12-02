@@ -8,21 +8,25 @@ Source of truth for product behavior: `docs/spec-v3.1.md`. Stack: `docs/tech-sta
 
 This is rule number one. Nothing overrides it.
 
-- Every feature is its own module (Flutter package): `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, and so on. Customer and rider code live in separate modules inside the one app.
+- Every feature is its own module (Flutter package): `auth`, `profile`, `location` (map and pins), `catalog`, `cart`, `promo`, `orders`, `rider`, `notifications`, `help`, `settings`. Customer and rider code live in separate modules inside the one app.
 - Inside a module: `data` (repositories, API clients, DTOs), `domain` (models, use cases if needed), `presentation` (views, ViewModels, widgets).
 - Every screen has exactly one ViewModel. Views only render state and forward user events. No business logic, no API calls, no `if` on business rules in a view.
 - ViewModels never import Flutter widgets or `BuildContext`. They are unit-testable with plain Dart.
 - Modules talk to each other only through their public API (one exported file per module). No importing another module's internals. No circular dependencies.
 - Shared code goes in `core` (theme, l10n, networking, errors, utils) and `shared_ui` (common widgets). Features never depend on each other's UI.
 - Dependency direction: `app` -> feature modules -> `core` and `shared_ui`. Never the reverse.
+- Feature to feature dependency is allowed only through the other module's public domain API (for example `cart` -> `catalog`). No cycles, checked in CI. UI is never shared between feature modules; shared UI goes in `shared_ui`.
 - The same structure applies to the web dashboards: feature folders, one hook or store per screen for logic, components only render.
 
 ## Rule 2: No hardcoded strings or themes in Dart
 
-- Every user-visible string comes from localization files (Arabic and English, ARB). No string literals in widgets, ViewModels, errors shown to users, or notifications. Add the key to both languages in the same commit.
+- Every user-visible text comes from localization files (Arabic and English, ARB, one ARB set per feature module). No user-visible string literals in widgets, ViewModels, errors or notifications. Add the key to both languages in the same commit.
+- Allowed outside localization, in a named constants file: route names, JSON and database keys, asset paths, log text, enum codes. These are never shown to users.
+- Push notifications are sent by a server function and carry a status code plus a localization key. The app renders the localized text. No translated sentences are stored or sent from the server.
 - Layout must be right-to-left safe: use directional values (`start`/`end`), never `left`/`right`. Test every screen in Arabic and English.
 - Every color, text style, spacing, radius, elevation, duration and icon size comes from the theme or design tokens in `core/theme`. No `Color(0xFF...)`, no `TextStyle(fontSize: ...)`, no magic numbers for spacing in widgets.
 - Support light and dark theme from the start, even if only one ships first.
+- The same rules apply to the TypeScript web dashboards: user-visible text in translation files (Arabic and English, RTL), colors and spacing from design tokens, shared components for buttons and forms.
 - Numbers, currency (EGP) and dates are formatted through shared formatters, never by string concatenation.
 - Business values are never hardcoded: fees, percentages, radius, timers, limits and feature flags come from settings (see Rule 5).
 
@@ -35,8 +39,9 @@ This is rule number one. Nothing overrides it.
 
 ## Rule 4: No god files
 
-- Hard cap: 350 lines of code per file (Dart, TypeScript, SQL migration, anything). Aim for far less.
-- Over 350 lines means split it before merging. CI fails the build on any file over the cap (generated files in `*.g.dart`, `*.freezed.dart` and lockfiles are excluded and must be marked as generated).
+- Hard cap: 350 lines per hand-written source file, test file and SQL migration (Dart, TypeScript, SQL). Aim for far less.
+- Over 350 lines means split it before merging. CI fails the build on any file over the cap.
+- Excluded from the cap: generated files (for example `app_localizations_*.dart`, `*.g.dart`, `*.freezed.dart`), lockfiles, `package.json`, docs, fixtures and golden files. Generated files are listed in one config file, `tools/generated_paths.txt`, and must also carry a `GENERATED` header where the tool allows it, so CI can check both.
 - One class per file for ViewModels, repositories and models. Large screens are split into small section widgets.
 - Functions stay short and single-purpose. A ViewModel with too many responsibilities is split by use case.
 
@@ -62,9 +67,9 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 
 - Postgres on Supabase. Every schema change is a migration file in `supabase/migrations`, reviewed in a PR. Never edit the live database by hand.
 - Row Level Security on every table, written and tested before any client reads it. The app never trusts the client: totals, fees, promos, dispatch and ledger entries are computed on the server.
-- Money is stored as integer piasters (or numeric), never floats. The ledger is append-only: corrections are new entries, never edits.
+- Money is stored as integer piasters only, never floats. Rounding is half up, applied once at the end of each fee calculation [MY PICK]. The ledger is append-only: corrections are new entries, never edits.
 - Dispatch, timeouts and alerts run on the server, not in the phone.
-- Rider location is sent as normal writes, not realtime messages, and only while the rider is online in a shift. Realtime is for new orders and status changes only (keeps within free tier limits).
+- Rider location is one row per rider, updated in place (latest position only, no history) at a set send interval, and only while the rider is online in a shift [MY PICK]. Customers get status through push plus a fetch when they open the order; realtime is used only on the active-order screen and for new orders and status changes. This keeps within free tier limits.
 - A nightly database backup to Cloudflare R2 is required from day one (Supabase Free has no automatic backups).
 - No secrets in git. Keys live in environment variables or the provider's secret store. `.env` files are git-ignored; commit `.env.example` only. Never paste tokens in issues, logs, PRs or chat.
 - Staging and production are separate projects. Never test against production data.

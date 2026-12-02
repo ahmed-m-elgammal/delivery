@@ -11,7 +11,7 @@ One pick per layer. Tags: AGREED = Ali said it. MY PICK = the assistant's propos
 - Free map service for locations and distance only.
 - Arabic and English, so right-to-left layout is required.
 - A vendor dashboard and an admin dashboard.
-- Egypt, one launch area (North Sinai governorate, per Ali), cash on delivery, about 40 to 100+ orders a day at the start, 5 riders.
+- Egypt, one launch area (one city in North Sinai, exact city deferred), cash on delivery, about 40 to 100+ orders a day at the start, 5 riders.
 - Small team and budget.
 
 ## Picks by layer
