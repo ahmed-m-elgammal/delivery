@@ -1,0 +1,168 @@
+# Delivery app spec, version 3.1
+
+Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. No code has been written.
+
+**Tags**
+- AGREED: Ali said or confirmed it.
+- MY PICK: Ali asked for the best easy-to-medium option and the assistant chose it. Each pick is a setting Ali can change.
+- DEFAULT (unconfirmed): an assistant suggestion Ali did not address directly.
+
+Anything unspecified is under Open items, not filled in.
+
+## Basics
+
+- **Market** [AGREED]: Egypt, one launch area: the North Sinai governorate only (Ali, 3 Dec 2026).
+- **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
+- **Languages** [AGREED]: Arabic and English.
+- **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine.
+- **Payment** [AGREED]: Cash on delivery only on day one. Other payment systems come later.
+- **Current operation** [AGREED]: Runs on WhatsApp today: about 40 to 50 orders a day, sometimes over 100, with 5 riders. Demand is already validated.
+- **Riders** [AGREED]: Mainly Ali's own riders. Some vendors have their own riders.
+- **Notifications** [AGREED]: Firebase push notifications for status changes.
+
+## Roles and apps
+
+- **One app for customers and riders** [AGREED]: A single app. A toggle switches an account into rider mode. No separate rider app.
+- **Architecture** [AGREED]: MVVM with a modular structure.
+- **Rider toggle** [AGREED]: Driver mode is for drivers only. It stays off for everyone until Ali approves an account as a driver. Anyone can request it, and Ali approves in the admin dashboard.
+- **Vendor dashboard** [AGREED]: One dashboard for all vendors.
+- **Admin dashboard** [AGREED]: One dashboard for Ali.
+
+## Customer flow
+
+- **Sign-up** [AGREED]: Google or Apple only. Name, phone number and location come from the profile.
+- **Guest mode** [AGREED]: Guests can browse but cannot order.
+- **Before first order** [AGREED]: A new user cannot order until the profile is complete.
+- **Finding vendors** [AGREED]: Each vendor has a profile page. Customers also search by vendor name, catalog, or product name.
+- **Location** [AGREED]: Free map service for locations and distance only. OpenStreetMap for the map, customers drop a pin, and distance is straight-line distance times about 1.3.
+- **Phone check** [AGREED]: None. The customer completes the profile and the risk on cash orders is accepted at launch, with refusal flags as the control.
+- **Cart** [AGREED]: Multi-vendor carts behind a feature flag (see Feature flags).
+- **Delivery fee shown** [AGREED]: Customer sees the fee, including any higher out-of-range fee, before ordering.
+- **Order tracking** [AGREED]: Status steps only, no live map.
+- **Cancel** [AGREED]: Limited. Restaurants: up to 5 minutes, or until the status changes. Markets and supermarkets use the same rule.
+- **Cancel scope** [MY PICK]: Whole order only, no partial cancel. Allowed for 5 minutes or until the vendor accepts, whichever comes first.
+- **Refused order** [AGREED]: A customer who does not take the order pays the delivery fee.
+- **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer confirms or cancels that part.
+- **Help** [AGREED]: A help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app.
+
+## Vendor flow
+
+- **New orders** [AGREED]: The dashboard rings and shows a new-order alert. The vendor accepts or rejects.
+- **Missed alert** [AGREED]: If an order is not accepted in 2 minutes, Ali gets an alert to call the vendor.
+- **Menu and price edits** [AGREED]: Vendors can edit. Changes go live only after admin approval.
+- **Vendor sets** [AGREED]: Opening hours and preparation time. Nothing else was agreed.
+- **Minimum order** [AGREED]: None.
+- **Busy mode** [AGREED]: Vendor can pause new orders during a rush.
+- **Delivery settings** [AGREED]: Set per vendor, because some vendors use their own riders.
+- **Own-rider vendors** [AGREED]: Pay Ali nothing. Their orders skip the rider list. The vendor marks on the way and delivered. No cash ledger entry for Ali. Their riders see only that vendor's orders.
+- **Catalog setup** [AGREED]: Ali and the assistant build market catalogs from photos and price lists. Restaurant menus are photos, turned into data in bulk.
+
+## Rider flow and dispatch
+
+- **Accounts** [AGREED]: Created only by Ali in the admin dashboard.
+- **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
+- **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
+- **Dispatch steps** [MY PICK]: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders.
+- **Dispatch defaults** [MY PICK]: 3 km radius, 30 seconds per offer, up to 3 riders. All are settings.
+- **No rider takes it** [AGREED]: After about 5 minutes Ali gets an alert and assigns a rider manually from admin.
+- **After accepting** [AGREED]: The rider sees the customer and vendor details and can call or WhatsApp both.
+- **Multi-vendor orders** [AGREED]: Ali's riders can carry orders from several vendors.
+- **Mixed delivery** [MY PICK]: A cart mixing Ali's delivery with an own-rider vendor is blocked in version one.
+
+## Order steps
+
+Seven steps, confirmed by Ali (he asked for at least 5). Each step change sends a push notification. [AGREED]
+
+
+## Delivery fees
+
+- **Fee types** [AGREED]: Flat fee and distance-based fee, both supported. Per vendor.
+- **Ali's income** [AGREED]: A percentage of the delivery fee. No vendor fees on day one. About 20 to 30 percent, set in the admin dashboard. One global value now, other options may be added later. The exact number is not fixed.
+- **Multi-vendor fee** [AGREED]: Starting values 3 vendors per cart and +25% per added vendor, both settings. Each added vendor raises the delivery fee by a percentage set in settings. Example: flat base 25, then +25% for the second vendor.
+- **Fee formula** [MY PICK]: Two formulas are built and switchable for A/B testing. Default: additive (each added vendor adds the percent of the base, so 3 vendors at 25 base and 25% = 37.5). Alternative: compounding (39.06).
+- **Out of range** [AGREED]: No order is blocked. The customer is told it costs more.
+- **Out-of-range rule** [MY PICK]: Default: double the fee. Alternative setting: switch to per-distance. Ali sets which.
+
+## Cash ledger
+
+- **Cash ledger** [AGREED]: In version one. Each rider owes Ali the cash collected, minus their earnings.
+- **Vendor balance** [AGREED]: Each restaurant is owed its food total.
+- **Settle-up** [AGREED]: An admin screen settles both riders and vendors.
+- **Own-rider vendors** [AGREED]: No ledger entry for Ali.
+
+## Promo codes
+
+- **Two sources** [AGREED]: Promo codes can come from a vendor or from Ali as the app.
+- **Vendor promo** [AGREED]: Can discount only that vendor's own products, and can also promote delivery.
+- **Platform promo** [AGREED]: On the delivery fee, or on products too.
+- **Approval** [AGREED]: Ali approves both kinds of vendor promo before it goes live.
+- **Promo types** [DEFAULT (unconfirmed)]: Percent and fixed amounts, with an expiry and a per-customer limit. Suggested by the assistant, not addressed by Ali.
+- **Who pays** [DEFAULT (unconfirmed)]: A vendor promo is paid by the vendor, taken off what Ali owes that vendor for the food. A promo on delivery that Ali approves is paid by Ali, taken off his delivery commission. Ali said he did not understand this question, so it stays a suggestion.
+
+## Refused orders
+
+- **Flag** [AGREED]: The system flags a customer after 2 refusals.
+- **Admin decision** [AGREED]: Ali sees the flag and decides whether to block the customer.
+- **Flagged customers** [AGREED]: Need a confirmation call from Ali before the order is dispatched.
+
+## Feature flags and settings
+
+- **Multi-vendor cart** [AGREED]: On or off. Maximum vendors per cart is 3 or 5, chosen by Ali. Starting value 3.
+- **Extra vendor fee percent** [AGREED]: A number in settings, not hardcoded. Starting value 25.
+- **Fee formula** [MY PICK]: Additive or compounding.
+- **Commission percent** [AGREED]: About 20 to 30, editable in the admin dashboard. One global value now.
+- **Delivery fee mode** [AGREED]: Flat or per distance, per vendor.
+- **Out-of-range rule** [MY PICK]: Double the fee, or switch to per-distance.
+- **Dispatch** [MY PICK]: Radius (3 km), offer time limit (30 s), number of riders offered (3).
+- **No-rider alert** [AGREED]: Time before Ali is alerted (about 5 minutes).
+- **Vendor alert** [AGREED]: Time before Ali is alerted for an unaccepted order (2 minutes).
+- **Refusal flag** [AGREED]: Number of refusals before a flag (2).
+- **Cancel window** [AGREED]: Minutes allowed (5 for restaurants).
+
+## Admin dashboard, day one
+
+- **Live orders** [AGREED]: Includes the manual rider assignment and the no-rider and missed-alert alerts.
+- **Vendors and menu approvals** [AGREED]: Approve vendor edits before they go live.
+- **Riders** [AGREED]: Create accounts, see online status and shifts.
+- **Cash settlement** [AGREED]: The ledger and settle-up screen.
+- **Promo codes** [AGREED]: Platform promos, and visibility of vendor promos.
+- **Customers and blocks** [AGREED]: Refusal flags, blocks, and the confirmation call for flagged customers.
+- **Delivery fee settings** [AGREED]: Per vendor, plus the settings listed above.
+- **Reports** [AGREED]: Day one: orders per day, delivery fees, rider cash owed, vendor totals.
+
+## Data model outline
+
+- **Customer**: Google or Apple identity, name, phone, location pin, profile complete flag, refusal count, flagged, blocked.
+- **Vendor**: Type, profile, opening hours, preparation time, busy mode, delivery mode (platform riders or own riders), fee settings.
+- **Catalog item**: Vendor, name (Arabic and English), price, photo, available, approval state with pending edits.
+- **Cart and order**: Customer, one or more vendor parts, delivery fee and formula used, promo, status, timestamps per step, cancel and refusal reason.
+- **Order item**: Order vendor part, item, quantity, price, unavailable flag and the customer's confirm or cancel answer.
+- **Rider**: Created by admin, online state, shifts, current location, cash owed.
+- **Dispatch offer**: Order, rider, sent time, answer (accepted, declined, timed out), step in the chain.
+- **Cash ledger entry**: Rider or vendor, order, amount, type (collected, earned, owed, settled).
+- **Promo code**: Source (vendor or platform), applies to products or delivery fee, vendor if any.
+- **Settings**: Global values and per-vendor overrides; feature flags.
+- **Notification**: Firebase push per status change.
+
+## Non-goals for version one
+
+- No medicine or prescription items.
+- No ratings for restaurants or riders.
+- No live rider map. Status steps only.
+- No online payments. Cash on delivery only.
+- No vendor fees or subscriptions.
+- No WhatsApp or SMS notifications. Push only.
+- No ordering as a guest.
+- No partial cancel by the customer.
+- No mixed cart of platform delivery and an own-rider vendor.
+- No blocking of out-of-range orders.
+
+## Open items
+
+Not specified in the conversation. Nothing here is assumed in the spec above.
+
+1. Launch date: Ali did not answer. Not needed to start the build.
+2. Rider share: whether the rider keeps the rest of the delivery fee after Ali's commission, and how rider earnings are calculated.
+3. Promo funding and types: marked DEFAULT above. Ali said he did not understand the funding question. Needs a plainer question or a decision.
+4. Rider toggle details: how a driver request is made in the app, and how it works with Google or Apple sign-in.
+5. Legal and tax checks (registration, tax on fees, data storage rules): Ali said he will handle them.

@@ -1,0 +1,87 @@
+# AGENTS.md
+
+Rules for every human and AI agent working in this repo. Read this and `tasks.md` before changing anything. If a rule here conflicts with a request, stop and ask the owner (Ali) instead of picking a side.
+
+Source of truth for product behavior: `docs/spec-v3.1.md`. Stack: `docs/tech-stack-v1.1.md`. Hosting: `docs/hosting-free-tiers-v1.1.md`. If code and spec disagree, the spec wins until Ali changes it. Never invent product behavior: anything the spec lists under Open items must be asked, not assumed.
+
+## Rule 1: MVVM and modular architecture
+
+This is rule number one. Nothing overrides it.
+
+- Every feature is its own module (Flutter package): `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, and so on. Customer and rider code live in separate modules inside the one app.
+- Inside a module: `data` (repositories, API clients, DTOs), `domain` (models, use cases if needed), `presentation` (views, ViewModels, widgets).
+- Every screen has exactly one ViewModel. Views only render state and forward user events. No business logic, no API calls, no `if` on business rules in a view.
+- ViewModels never import Flutter widgets or `BuildContext`. They are unit-testable with plain Dart.
+- Modules talk to each other only through their public API (one exported file per module). No importing another module's internals. No circular dependencies.
+- Shared code goes in `core` (theme, l10n, networking, errors, utils) and `shared_ui` (common widgets). Features never depend on each other's UI.
+- Dependency direction: `app` -> feature modules -> `core` and `shared_ui`. Never the reverse.
+- The same structure applies to the web dashboards: feature folders, one hook or store per screen for logic, components only render.
+
+## Rule 2: No hardcoded strings or themes in Dart
+
+- Every user-visible string comes from localization files (Arabic and English, ARB). No string literals in widgets, ViewModels, errors shown to users, or notifications. Add the key to both languages in the same commit.
+- Layout must be right-to-left safe: use directional values (`start`/`end`), never `left`/`right`. Test every screen in Arabic and English.
+- Every color, text style, spacing, radius, elevation, duration and icon size comes from the theme or design tokens in `core/theme`. No `Color(0xFF...)`, no `TextStyle(fontSize: ...)`, no magic numbers for spacing in widgets.
+- Support light and dark theme from the start, even if only one ships first.
+- Numbers, currency (EGP) and dates are formatted through shared formatters, never by string concatenation.
+- Business values are never hardcoded: fees, percentages, radius, timers, limits and feature flags come from settings (see Rule 5).
+
+## Rule 3: Common widgets first
+
+- Buttons, text fields, cards, chips, badges, dialogs, bottom sheets, app bars, list tiles, empty states, error states, loaders, snackbars, image with placeholder, price label, quantity stepper and status pill live in `shared_ui`. Features use them and never rebuild them.
+- Before writing a widget, search `shared_ui`. If a similar one exists, extend it with a parameter. If two features need the same thing, move it to `shared_ui`.
+- Common widgets take only theme tokens and localized text. They have a loading state, a disabled state and a minimum 48 px tap target.
+- Common widgets have widget tests and a golden or screenshot test in both languages.
+
+## Rule 4: No god files
+
+- Hard cap: 350 lines of code per file (Dart, TypeScript, SQL migration, anything). Aim for far less.
+- Over 350 lines means split it before merging. CI fails the build on any file over the cap (generated files in `*.g.dart`, `*.freezed.dart` and lockfiles are excluded and must be marked as generated).
+- One class per file for ViewModels, repositories and models. Large screens are split into small section widgets.
+- Functions stay short and single-purpose. A ViewModel with too many responsibilities is split by use case.
+
+## Rule 5: Settings and feature flags, not constants
+
+From the spec, these are settings editable by Ali in the admin dashboard, never constants in code:
+multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (starts 25), fee formula (additive or compounding), commission percent (global, about 20 to 30), delivery fee mode per vendor (flat or per distance), out-of-range rule (double fee or per distance), dispatch radius (3 km), offer time limit (30 s), riders offered (3), no-rider alert (about 5 min), vendor alert (2 min), refusal flag count (2), cancel window (5 min).
+
+## Rule 6: Product rules that must never be broken in code
+
+- Cash on delivery only. No online payment code in v1.
+- No medicine or prescription items.
+- Guests can browse but cannot order. New users cannot order until the profile is complete.
+- Sign-in is Google or Apple only.
+- Driver mode is off for everyone until Ali approves the account in the admin dashboard. Rider accounts are created only by Ali.
+- No order is ever blocked for being out of range. The customer sees the higher fee before ordering.
+- Order tracking is status steps only. No live rider map for customers.
+- Menu and price edits by vendors go live only after admin approval.
+- Own-rider vendors: no cash ledger entry for Ali, their riders see only their own vendor's orders, and a cart mixing platform delivery with an own-rider vendor is blocked.
+- No order status changes without a push notification.
+
+## Backend, data and security
+
+- Postgres on Supabase. Every schema change is a migration file in `supabase/migrations`, reviewed in a PR. Never edit the live database by hand.
+- Row Level Security on every table, written and tested before any client reads it. The app never trusts the client: totals, fees, promos, dispatch and ledger entries are computed on the server.
+- Money is stored as integer piasters (or numeric), never floats. The ledger is append-only: corrections are new entries, never edits.
+- Dispatch, timeouts and alerts run on the server, not in the phone.
+- Rider location is sent as normal writes, not realtime messages, and only while the rider is online in a shift. Realtime is for new orders and status changes only (keeps within free tier limits).
+- A nightly database backup to Cloudflare R2 is required from day one (Supabase Free has no automatic backups).
+- No secrets in git. Keys live in environment variables or the provider's secret store. `.env` files are git-ignored; commit `.env.example` only. Never paste tokens in issues, logs, PRs or chat.
+- Staging and production are separate projects. Never test against production data.
+
+## Code quality
+
+- Dart: null safety, `flutter analyze` clean, formatted with `dart format`. TypeScript: strict mode, lint clean.
+- Every ViewModel and use case has unit tests. Fee math, dispatch order, ledger and promo rules are tested heavily with the spec's examples (for example 25 base, 25% extra, 3 vendors: additive 37.5, compounding 39.06).
+- Handle loading, empty, error and offline states on every screen using the shared widgets.
+- Handle errors with typed results and user-friendly localized messages. Never show raw exceptions.
+- No dead code, no commented-out code, no TODO without a `tasks.md` item.
+- Add a package or service only if the tech stack doc allows it or Ali approves. Check its license and current free-tier limits first.
+
+## Workflow
+
+- Work milestone by milestone in `tasks.md`. Tick a task only when it is done, tested and meets all rules above.
+- One small branch per task, a PR, CI green (analyze, tests, file-size check, hardcoded-string check) before merge.
+- Commit messages say what and why in plain words.
+- Keep docs current: if a decision changes, update the spec in `docs/` and say so in the PR.
+- Free tiers change. Before relying on a limit, re-check the provider's official page.
