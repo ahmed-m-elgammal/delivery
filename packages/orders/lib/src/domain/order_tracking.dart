@@ -200,6 +200,10 @@ class OrderTrackingDetail {
     return slowest;
   }
 
+  /// Every part was cancelled or rejected: nothing is on its way, so
+  /// the estimate no longer applies.
+  bool get allStopped => parts.every((p) => p.isStopped);
+
   /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
   /// within the cancel window, and while at least one vendor has not
   /// accepted (single-vendor orders: until the vendor accepts).

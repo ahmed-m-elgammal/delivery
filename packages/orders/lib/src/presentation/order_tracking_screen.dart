@@ -168,30 +168,32 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.estimatedTimeLabel,
-                    style: textTheme.bodyMedium,
+          if (!detail.allStopped) ...[
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.estimatedTimeLabel,
+                      style: textTheme.bodyMedium,
+                    ),
                   ),
-                ),
-                Text(
-                  detail.eta(languageCode),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                  Text(
+                    detail.eta(languageCode),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md),
+          ],
           for (final part in detail.parts) ...[
             TrackingPartCard(part: part),
             const SizedBox(height: AppSpacing.sm),
