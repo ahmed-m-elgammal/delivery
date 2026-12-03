@@ -168,7 +168,7 @@ General
 - Q-A. CLOSED (3 Dec): status design is one part per vendor, derived order status, append-only events, steps in a config table [MY PICK, Ali asked for no-rebuild]. Only the default step names are still to confirm.
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
 - Q-C. CLOSED (3 Dec, now SPEC PICK delegated by Ali 51984192; earlier Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
-- Q-D. CLOSED (3 Dec, Ali 51989885): types percent, fixed, free delivery; the creator pays; one code per order; vendor discount first, then the code; single use or reusable until expiry chosen per promo. Open: max discount and total limit (rules-v1 Q54), discount cap (Q55).
+- Q-D. CLOSED (3 Dec, Ali 51989885 for one code per order and reuse; the rest SPEC PICK delegated by Ali 51992654): types percent, fixed, free delivery; the creator pays; one code per order; vendor discount first, then the code; single use or reusable until expiry chosen per promo. Max discount and total limit are optional per promo, a discount never takes a total below zero (SPEC PICK, delegated by Ali 51992654).
 - Q-E. The dispatch radius is removed [AGREED]. The double-fee rule is open (rules-v1 Q44); Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
 - Q-G. Check before the iOS build: Apple's rule on Sign in with Apple when other social sign-in is offered (task 0.12), and the Apple developer account and a Mac (task 0.7).

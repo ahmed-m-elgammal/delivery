@@ -40,8 +40,10 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 51984192 | Delegated | Rider earns the delivery fee minus the commission | rules 3 (Q11) |
 | 51984192 | Delegated | Default commission 25%, dashboard setting, range 20 to 30 | rules 3 (Q12) |
 | 51984192 | Delegated | When a platform promo covers the delivery fee, commission is taken from the original fee | rules 3 (Q13) |
-| 51989885 | Ali | Promo types: percent off, fixed amount off, free delivery (his "as you said" to the assistant's options) | rules 2 (Q7) |
-| 51989885 | Ali | The creator pays the promo: vendor promo by the vendor, platform promo by Ali | rules 2 (Q8) |
-| 51989885 | Ali | One promo code per order | rules 2 (Q9) |
+| 51992654 | Delegated | Promo types: percent off, fixed amount off, free delivery | rules 2 (Q7) |
+| 51992654 | Delegated | The creator pays the promo: vendor promo by the vendor, platform promo by Ali | rules 2 (Q8) |
+| 51989885 | Ali | One promo code per order (his "as you said" covered only this question) | rules 2 (Q9) |
 | 51989885 | Ali | A code can be reused on later orders until the promo period ends, or single use: an option set per promo in the promo config | rules 2 (Q9), schema promos |
-| 51989885 | Ali | Vendor discount first, then the promo code on the new total | rules 2 (Q10) |
+| 51992654 | Delegated | Vendor discount first, then the promo code on the new total | rules 2 (Q10) |
+| 51992654 | Delegated | Each promo has an optional maximum discount and an optional total use limit, set in the promo config | rules 2 (Q54) |
+| 51992654 | Delegated | A discount never takes a total below zero | rules 2 (Q55) |

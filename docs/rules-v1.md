@@ -26,10 +26,12 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q45. Multi-vendor with per-distance fees. Settled: distance is vendor to vendor from the previous vendor; the step is 25% of the base per added vendor; beyond 1 km the charge is the per-km rate on the gap plus the 25% step [AGREED]. The 1 km is a dashboard setting `vendor_gap_km` [SPEC PICK, delegated by Ali 51943159]. Still open: is the first vendor's distance measured to the customer?
 
 **Promos (section 2)**
-- Q7. Settled [AGREED, Ali 51989885, "as you said"]: promo types are percent off, fixed amount off and free delivery; a promo runs for its period (start and end), and a code stays valid until the period ends. Still open (Q54): is there a maximum discount per promo, and a total use limit per promo?
-- Q8. CLOSED [AGREED, Ali 51989885, "as you said"]: the creator pays: a vendor promo is paid by the vendor, a platform promo by Ali.
-- Q9. CLOSED [AGREED, Ali 51989885, "as you said"]: one promo code per order. Ali added (51989885): a customer can use the same code on later orders until the promo period ends; this is an option he sets in the promo config, either single use per customer or reusable until it expires.
-- Q10. Settled [AGREED, Ali 51989885, "as you said"]: the vendor discount is applied first, then the promo code on the new total. Still open (Q55): can a discount be larger than what it applies to (it must not make the price negative: confirm it is capped at the amount it applies to)?
+- Q7. CLOSED [SPEC PICK, delegated by Ali 51992654]: promo types are percent off, fixed amount off and free delivery; a promo runs for its period (start and end); each promo has an optional maximum discount and an optional total use limit, set in the promo config (Q54).
+- Q8. CLOSED [SPEC PICK, delegated by Ali 51992654]: the creator pays: a vendor promo is paid by the vendor, a platform promo by Ali.
+- Q9. CLOSED [AGREED, Ali 51989885, "as you said 3"]: one promo code per order. Ali added (51989885): a customer can use the same code on later orders until the promo period ends; this is an option he sets in the promo config, either single use per customer or reusable until it expires.
+- Q10. CLOSED [SPEC PICK, delegated by Ali 51992654]: the vendor discount is applied first, then the promo code on the new total.
+- Q54. CLOSED [SPEC PICK, delegated by Ali 51992654]: each promo has an optional maximum discount and an optional total use limit, set in the promo config.
+- Q55. CLOSED [SPEC PICK, delegated by Ali 51992654]: a discount never takes a total below zero.
 
 **Commission and rider earnings (section 3)**
 - Q11. CLOSED [SPEC PICK, delegated by Ali 51984192]: the rider earns the delivery fee minus the commission.
@@ -107,7 +109,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 ## 2. Promos and order total
 
 1. Two sources: vendor promo and platform promo (Ali) [AGREED]. A vendor promo discounts only that vendor's own products and may also promote delivery [AGREED]. A platform promo applies to the delivery fee, or to products too [AGREED]. Ali approves both kinds of vendor promo before they go live [AGREED].
-2. Types: percent, fixed amount, free delivery [AGREED, Ali 51989885, "as you said"]. The creator pays: vendor promo by the vendor, platform promo by Ali [AGREED, Ali 51989885, "as you said"]. One code per order [AGREED, Ali 51989885, "as you said"]. A code can be single use per customer or reusable until the promo period ends, chosen per promo in the promo config [Ali 51989885]. Order: the vendor discount first, then the promo code on the new total [AGREED, Ali 51989885, "as you said"]. Maximum discount and total use limit are OPEN (Q54); capping a discount at the amount it applies to is OPEN (Q55).
+2. Types: percent, fixed amount, free delivery [SPEC PICK, delegated by Ali 51992654]. The creator pays: vendor promo by the vendor, platform promo by Ali [SPEC PICK, delegated by Ali 51992654]. One code per order [AGREED, Ali 51989885, "as you said 3"]. A code can be single use per customer or reusable until the promo period ends, chosen per promo in the promo config [Ali 51989885]. Order: the vendor discount first, then the promo code on the new total [SPEC PICK, delegated by Ali 51992654]. Each promo has an optional maximum discount and an optional total use limit [SPEC PICK, delegated by Ali 51992654]. A discount never takes a total below zero [SPEC PICK, delegated by Ali 51992654].
 3. Total payable = items total (final prices for weight items) - product discount + delivery fee - delivery discount. The discount calculation follows rule 2.
 4. The customer sees the delivery fee, including any higher out-of-range fee, before ordering [AGREED]. Payment is cash only [AGREED].
 
