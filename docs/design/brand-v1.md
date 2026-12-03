@@ -83,6 +83,12 @@ Flutter (`Icons.*_rounded`) and for the web dashboards (Google Fonts SVGs).
 Wordmark: Cairo Bold (both scripts). Suggested UI font: Cairo for Arabic and
 English UI text so app and wordmark feel like one family (decision for Ali).
 
+## References
+
+Ali sent two concept images (3 Dec 2026), saved under `references/` with notes: a
+red splash concept (radial glow, grocery bag) and a blue login concept kept for its
+layout and bilingual tagline ideas only - the brand stays crimson.
+
 ## Deferred
 
 - Dark mode: skipped by Ali for now. When it comes back, add a dark token set to
