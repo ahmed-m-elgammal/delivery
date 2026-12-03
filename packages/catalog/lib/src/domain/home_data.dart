@@ -8,7 +8,7 @@ import 'vendor.dart';
 /// Which single card leads the home screen (tasks 5.1).
 enum HomeHeroKind { activeOrder, lastOrder, promo, none }
 
-/// Vendors listed per home section; "See all" holds the rest.
+/// Vendors listed in the Popular and New sections.
 const int homeSectionSize = 3;
 
 /// Everything the home screen renders, in one fetch. Null active and
@@ -65,9 +65,9 @@ class HomeData {
   List<Vendor> get newVendors =>
       vendors.where((v) => v.isNew).take(homeSectionSize).toList();
 
-  /// Open now: open or busy vendors (busy counts as open, Ali 52401086).
-  List<Vendor> get openNowVendors =>
-      vendors.where((v) => !v.isClosed).take(homeSectionSize).toList();
+  /// Open now: every open or busy vendor, so home still lists the whole
+  /// open catalog (busy counts as open, Ali 52401086). Not capped.
+  List<Vendor> get openNowVendors => vendors.where((v) => !v.isClosed).toList();
 
   /// Address in the active locale.
   String address(String languageCode) =>

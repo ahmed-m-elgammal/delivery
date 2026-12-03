@@ -59,8 +59,48 @@ void main() {
     expect(data.openNowVendors.map((v) => v.id), ['abu-tarek', 'zaghloul']);
   });
 
-  test('a section never lists more than homeSectionSize vendors', () async {
-    final data = await load();
-    expect(data.popularVendors.length <= homeSectionSize, isTrue);
+  Vendor vendor(int n, {VendorStatus status = VendorStatus.open}) => Vendor(
+    id: 'v$n',
+    nameEn: 'V$n',
+    nameAr: 'V$n',
+    typeEn: '',
+    typeAr: '',
+    etaMinMinutes: 10,
+    etaMaxMinutes: 20,
+    deliveryFeePiasters: 1000,
+    status: status,
+    hoursLineEn: '',
+    hoursLineAr: '',
+    categoriesEn: const [],
+    categoriesAr: const [],
+    fleet: DeliveryFleet.vendor,
+    recentOrders: 10 + n,
+    isNew: true,
+  );
+
+  test('Popular and New hold 3, Open now lists every open vendor', () {
+    final data = HomeData(
+      addressEn: '',
+      addressAr: '',
+      cartItemCount: 0,
+      activeOrder: null,
+      lastOrder: null,
+      promos: const [],
+      categories: const [],
+      vendors: [
+        for (var n = 1; n <= 5; n++) vendor(n),
+        vendor(6, status: VendorStatus.closed),
+      ],
+    );
+    expect(data.popularVendors, hasLength(homeSectionSize));
+    expect(data.popularVendors.first.id, 'v6');
+    expect(data.newVendors, hasLength(homeSectionSize));
+    expect(data.openNowVendors.map((v) => v.id), [
+      'v1',
+      'v2',
+      'v3',
+      'v4',
+      'v5',
+    ]);
   });
 }

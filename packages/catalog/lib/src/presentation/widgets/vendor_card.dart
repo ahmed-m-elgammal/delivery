@@ -31,12 +31,12 @@ class VendorCard extends StatelessWidget {
     final metaStyle = textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
     );
-    final card = AppCard(
+    return AppCard(
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VendorLogoBlock(status: vendor.status),
+          VendorLogoBlock(status: vendor.status, dimmed: vendor.isClosed),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -92,8 +92,5 @@ class VendorCard extends StatelessWidget {
         ],
       ),
     );
-    return vendor.isClosed
-        ? Opacity(opacity: AppOpacity.dimmed, child: card)
-        : card;
   }
 }
