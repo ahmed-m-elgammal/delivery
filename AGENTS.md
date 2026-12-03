@@ -27,7 +27,7 @@ This is rule number one. Nothing overrides it.
 - Push notifications are sent by a server function and carry a status code plus a localization key. The app renders the localized text. No translated sentences are stored or sent from the server.
 - Layout must be right-to-left safe: use directional values (`start`/`end`), never `left`/`right`. Test every screen in Arabic and English.
 - Every color, text style, spacing, radius, elevation, duration and icon size comes from the theme or design tokens in `core/theme`. No `Color(0xFF...)`, no `TextStyle(fontSize: ...)`, no magic numbers for spacing in widgets.
-- Support light and dark theme from the start, even if only one ships first.
+- Light theme only for now (Ali, 3 Dec 2026, Telegram 52079461: "dark mode skip it for now"). Do not build dark theme variants until Ali reopens it; dark mode will then need its own contrast pairs, checked like the light ones.
 - The same rules apply to the TypeScript web dashboards: user-visible text in translation files (Arabic and English, RTL), colors and spacing from design tokens, shared components for buttons and forms.
 - Numbers, currency (EGP) and dates are formatted through shared formatters, never by string concatenation.
 - Business values are never hardcoded: fees, percentages, radius, timers, limits and feature flags come from settings (see Rule 5).
