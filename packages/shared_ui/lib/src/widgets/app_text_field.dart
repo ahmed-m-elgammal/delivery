@@ -59,6 +59,9 @@ class AppTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         helperText: helper,
+        // the cap stays enforced but the counter is hidden: it renders
+        // Latin digits, breaking the Arabic-Indic convention (B14)
+        counterText: '',
         border: const OutlineInputBorder(),
       ),
     );
