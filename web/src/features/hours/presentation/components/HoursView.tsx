@@ -14,18 +14,22 @@ export function HoursView() {
   const { t, locale } = useI18n();
   const branch = useBranchStatus();
   const paused = branch.pausedUntil !== null;
+  // A closed branch is closed, whatever pause was running when it closed.
+  const showPaused = branch.isOpen && paused;
 
-  const statusText = paused
-    ? t('hours.pausedUntil', { time: formatHour(branch.pausedUntil ?? '00:00', locale) })
-    : branch.isOpen
-      ? t('hours.openNow')
-      : t('hours.closedNow');
-  const statusTone = paused ? 'warning' : branch.isOpen ? 'success' : 'neutral';
-  const statusPill = paused
-    ? t('header.paused')
-    : branch.isOpen
-      ? t('header.vendorStatusOpen')
-      : t('header.vendorStatusClosed');
+  const statusText = !branch.isOpen
+    ? t('hours.closedNow')
+    : paused
+      ? t('hours.pausedUntil', {
+          time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
+        })
+      : t('hours.openNow');
+  const statusTone = !branch.isOpen ? 'neutral' : paused ? 'warning' : 'success';
+  const statusPill = !branch.isOpen
+    ? t('header.vendorStatusClosed')
+    : paused
+      ? t('header.paused')
+      : t('header.vendorStatusOpen');
 
   return (
     <div className={styles.page}>
@@ -60,11 +64,11 @@ export function HoursView() {
           <p className={styles.cardHint}>{t('hours.pauseHint')}</p>
         </div>
 
-        {paused ? (
+        {showPaused ? (
           <div className={styles.pauseNotice}>
             <span>
               {t('hours.pausedUntil', {
-                time: formatHour(branch.pausedUntil ?? '00:00', locale),
+                time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
               })}
             </span>
             <Button variant="secondary" onClick={branch.resume}>

@@ -28,7 +28,7 @@ export const en: Record<string, string> = {
   'header.vendorStatusOpen': 'Open',
   'header.vendorStatusClosed': 'Closed',
   'header.busy': 'Busy',
-  'header.busyHint': 'Pause new orders for now',
+  'header.busyHint': 'Pauses new orders for one hour',
   'header.soundOff': 'Enable sound',
   'header.soundOn': 'Sound on',
   'header.soundHintOff': 'Browsers need one tap before the alert can ring',

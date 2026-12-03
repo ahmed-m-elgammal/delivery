@@ -28,7 +28,7 @@ export const ar: Record<string, string> = {
   'header.vendorStatusOpen': 'مفتوح',
   'header.vendorStatusClosed': 'مقفول',
   'header.busy': 'مشغول',
-  'header.busyHint': 'وقّف الطلبات الجديدة شوية',
+  'header.busyHint': 'وقّف الطلبات الجديدة ساعة كاملة',
   'header.soundOff': 'شغّل الصوت',
   'header.soundOn': 'الصوت شغال',
   'header.soundHintOff': 'اضغط مرة عشان الصوت يشتغل',

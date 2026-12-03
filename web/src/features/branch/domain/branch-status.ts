@@ -106,9 +106,60 @@ export function branchClock(date: Date): string {
   }).format(date);
 }
 
-/** When a pause ends, as a Cairo clock time. Zero minutes means today's close. */
-export function pauseEndClock(minutes: number, nowMs: number, days: DayHours[]): string {
-  if (minutes > 0) return branchClock(new Date(nowMs + minutes * 60_000));
-  const today = days[branchDayIndex(new Date(nowMs))] ?? days[0];
-  return today.closesAt;
+/** How far Cairo is from UTC at a given instant, in milliseconds. */
+function cairoOffsetMs(date: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: BRANCH_TIME_ZONE,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+    .formatToParts(date)
+    .reduce<Record<string, string>>((acc, part) => {
+      if (part.type !== 'literal') acc[part.type] = part.value;
+      return acc;
+    }, {});
+  const asUtc = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour) % 24,
+    Number(parts.minute),
+    Number(parts.second),
+  );
+  return asUtc - date.getTime();
+}
+
+/** The instant today's closing time falls on in Cairo, or tomorrow's if it passed. */
+function cairoCloseInstant(nowMs: number, days: DayHours[]): number {
+  const now = new Date(nowMs);
+  const today = days[branchDayIndex(now)] ?? days[0];
+  const [hours, minutes] = today.closesAt.split(':').map(Number);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BRANCH_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .format(now)
+    .split('-')
+    .map(Number);
+  const wall = Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes);
+  let instant = wall - cairoOffsetMs(now);
+  // A closing time earlier than opening time runs past midnight.
+  if (instant <= nowMs) instant += 24 * 60 * 60 * 1000;
+  return instant;
+}
+
+/**
+ * When a pause ends, as an epoch instant. Zero minutes means "until the branch
+ * closes", which may be after midnight; a positive number of minutes is simply
+ * now plus that many minutes.
+ */
+export function pauseEndAt(minutes: number, nowMs: number, days: DayHours[]): number {
+  return minutes > 0 ? nowMs + minutes * 60_000 : cairoCloseInstant(nowMs, days);
 }

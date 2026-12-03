@@ -21,12 +21,13 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const branch = useBranchStatus();
   const vendorName = locale === 'ar' ? vendor.nameAr : vendor.nameEn;
   const paused = branch.pausedUntil !== null;
-  const statusKey = paused
-    ? 'header.paused'
-    : branch.isOpen
-      ? 'header.vendorStatusOpen'
-      : 'header.vendorStatusClosed';
-  const statusTone = paused ? 'warning' : branch.isOpen ? 'success' : 'neutral';
+  // A closed branch is closed, whatever pause was running when it closed.
+  const statusKey = !branch.isOpen
+    ? 'header.vendorStatusClosed'
+    : paused
+      ? 'header.paused'
+      : 'header.vendorStatusOpen';
+  const statusTone = !branch.isOpen ? 'neutral' : paused ? 'warning' : 'success';
 
   return (
     <header className={topbar.topbar}>

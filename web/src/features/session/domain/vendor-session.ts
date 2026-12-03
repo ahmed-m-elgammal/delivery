@@ -9,7 +9,6 @@ export interface VendorIdentity {
   branchEn: string;
   initialAr: string;
   initialEn: string;
-  isOpen: boolean;
 }
 
 export const demoVendor: VendorIdentity = {
@@ -21,5 +20,4 @@ export const demoVendor: VendorIdentity = {
   branchEn: 'El Salam branch',
   initialAr: 'أ',
   initialEn: 'A',
-  isOpen: true,
 };

@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -11,7 +12,8 @@ import {
 import {
   BUSY_PAUSE_CHOICE,
   WEEK_DAYS,
-  pauseEndClock,
+  branchClock,
+  pauseEndAt,
   type DayHours,
   type PauseChoice,
 } from '../domain/branch-status';
@@ -19,8 +21,10 @@ import {
 export interface BranchStatusValue {
   /** The branch takes orders at all (the Open/Closed switch). */
   isOpen: boolean;
-  /** Cairo clock time the current pause ends at, or null when not paused. */
-  pausedUntil: string | null;
+  /** Epoch instant the current pause ends at, or null when not paused. */
+  pausedUntil: number | null;
+  /** That instant as a Cairo clock time, ready to print. */
+  pausedUntilClock: string | null;
   /** Open and not paused: the one answer the board and the shell both use. */
   takingOrders: boolean;
   days: DayHours[];
@@ -36,18 +40,30 @@ const BranchStatusContext = createContext<BranchStatusValue | null>(null);
 
 export function BranchStatusProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(true);
-  const [pausedUntil, setPausedUntil] = useState<string | null>(null);
+  const [pausedUntil, setPausedUntil] = useState<number | null>(null);
   const [days, setDays] = useState<DayHours[]>(WEEK_DAYS);
   const [savedDays, setSavedDays] = useState<DayHours[]>(WEEK_DAYS);
 
   const toggleOpen = useCallback(() => setIsOpen((value) => !value), []);
 
   const pause = useCallback(
-    (choice: PauseChoice) => setPausedUntil(pauseEndClock(choice.minutes, Date.now(), days)),
+    (choice: PauseChoice) => setPausedUntil(pauseEndAt(choice.minutes, Date.now(), days)),
     [days],
   );
 
   const resume = useCallback(() => setPausedUntil(null), []);
+
+  // A pause ends on its own: check the clock while one is running and clear it
+  // when the instant passes, so the board starts taking orders again.
+  useEffect(() => {
+    if (pausedUntil === null) return undefined;
+    const check = () => {
+      if (Date.now() >= pausedUntil) setPausedUntil(null);
+    };
+    check();
+    const id = window.setInterval(check, 15_000);
+    return () => window.clearInterval(id);
+  }, [pausedUntil]);
 
   const setDay = useCallback((key: DayHours['key'], patch: Partial<DayHours>) => {
     setDays((current) => current.map((day) => (day.key === key ? { ...day, ...patch } : day)));
@@ -64,6 +80,7 @@ export function BranchStatusProvider({ children }: { children: ReactNode }) {
     () => ({
       isOpen,
       pausedUntil,
+      pausedUntilClock: pausedUntil === null ? null : branchClock(new Date(pausedUntil)),
       takingOrders: isOpen && pausedUntil === null,
       days,
       dirty,
