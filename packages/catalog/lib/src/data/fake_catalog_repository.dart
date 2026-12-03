@@ -47,6 +47,7 @@ class FakeCatalogRepository implements CatalogRepository {
       titleAr: 'خصم ٢٠٪ على التوصيل',
       subtitleEn: 'Code JAYLAK20',
       subtitleAr: 'كود JAYLAK20',
+      action: ApplyCodeAction('JAYLAK20'),
     ),
     Promo(
       badgeEn: 'FIRST',
@@ -55,6 +56,7 @@ class FakeCatalogRepository implements CatalogRepository {
       titleAr: 'توصيل مجاني',
       subtitleEn: 'First order',
       subtitleAr: 'لأول طلب',
+      action: OpenVendorAction('abu-tarek'),
     ),
   ];
 

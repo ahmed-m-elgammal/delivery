@@ -23,6 +23,10 @@ final _cartRepository = InMemoryCartRepository.fixture();
 /// composition-root rule as the cart).
 const _promoRepository = FakePromoRepository();
 
+/// A code picked on a home promo (tasks 5.3), held until the cart opens
+/// and applies it.
+final _pendingPromoCode = ValueNotifier<String?>(null);
+
 /// Pre-backend orders seam, created once at startup (same B12 rule);
 /// placing an order replaces the fixture in-flight order.
 final _ordersRepository = InMemoryOrdersRepository();
@@ -31,6 +35,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MarketakApp());
+}
+
+/// The held promo code, handed to the cart once.
+String? _takePendingPromoCode() {
+  final code = _pendingPromoCode.value;
+  _pendingPromoCode.value = null;
+  return code;
 }
 
 /// Login/signup; both outcomes land on the customer home.
@@ -61,6 +72,7 @@ Widget _login() {
               isGuest: isGuest,
               onSignIn: signIn,
               onTrackOrder: trackOrder,
+              onApplyPromoCode: (code) => _pendingPromoCode.value = code,
               onViewCart: () {
                 // Ali 52467270: every cart entry routes guests to
                 // sign-in first
@@ -74,6 +86,7 @@ Widget _login() {
                       cartRepository: _cartRepository,
                       promoRepository: _promoRepository,
                       ordersRepository: _ordersRepository,
+                      initialPromoCode: _takePendingPromoCode(),
                       addressLine: AppLocalizations.of(homeContext)
                           .checkoutAddressLine,
                       etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
