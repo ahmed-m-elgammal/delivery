@@ -143,6 +143,22 @@ void main() {
       expect(detail.headlinePart.currentStep.code, 'accepted');
     });
 
+    test('allStopped only when every part is cancelled or rejected', () {
+      expect(
+        _detail([
+          _part(['placed', 'cancelled']),
+        ]).allStopped,
+        isTrue,
+      );
+      expect(
+        _detail([
+          _part(['placed', 'rejected']),
+          _part(['placed']),
+        ]).allStopped,
+        isFalse,
+      );
+    });
+
     test('empty events fall back to the flow first step, no throw', () {
       final part = _part([]);
       expect(part.currentStep.code, 'placed');

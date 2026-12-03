@@ -176,6 +176,43 @@ void main() {
     expect(find.text('Delivered'), findsNothing);
   });
 
+  testWidgets('the estimate shows while moving, hides when all stopped', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      _FixedRepository(
+        _detail([
+          _part('V', ['placed']),
+        ]),
+      ),
+    );
+    expect(find.text('Estimated time'), findsOneWidget);
+  });
+
+  testWidgets('every part cancelled or rejected hides the estimate', (t) async {
+    final repo = _FixedRepository(
+      _detail([
+        _part('A', ['placed', 'cancelled']),
+        _part('B', ['placed', 'rejected']),
+      ]),
+    );
+    await _pump(t, repo);
+    expect(find.text('Estimated time'), findsNothing);
+    expect(find.textContaining('about 25 min'), findsNothing);
+  });
+
+  testWidgets('one part still moving keeps the estimate', (t) async {
+    final repo = _FixedRepository(
+      _detail([
+        _part('A', ['placed', 'rejected']),
+        _part('B', ['placed']),
+      ]),
+    );
+    await _pump(t, repo);
+    expect(find.text('Estimated time'), findsOneWidget);
+  });
+
   testWidgets('no live order shows the empty state with an action', (t) async {
     await _pump(t, _FixedRepository(null));
     expect(find.text('No live order'), findsOneWidget);
