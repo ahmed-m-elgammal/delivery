@@ -12,6 +12,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   lottie: ^3.3.2
+  auth:
+    path: ../packages/auth
   core:
     path: ../packages/core
   shared_ui:

@@ -1,0 +1,217 @@
+import 'package:core/core.dart';
+import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../../l10n/auth_localizations.dart';
+import 'login_view_model.dart';
+import 'widgets/google_g_logo.dart';
+import 'widgets/login_background.dart';
+import 'widgets/login_badge.dart';
+import 'widgets/terms_footer.dart';
+
+/// Login/signup screen: crimson re-do of Ali's reference (Telegram
+/// 52207415) - brand badge, taglines, Google pill, guest link and the
+/// legal footer over the floating-icon gradient. Built from shared_ui
+/// components; state lives in [LoginViewModel].
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key, required this.onContinue, this.viewModel});
+
+  /// Where to go once the user has continued (google or guest).
+  final void Function(BuildContext context, LoginOutcome outcome) onContinue;
+
+  /// Test hook; null creates the default view model.
+  final LoginViewModel? viewModel;
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  late final LoginViewModel _vm = widget.viewModel ?? LoginViewModel();
+
+  @override
+  void initState() {
+    super.initState();
+    _vm.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    final outcome = _vm.outcome;
+    if (outcome != null && mounted) widget.onContinue(context, outcome);
+  }
+
+  @override
+  void dispose() {
+    _vm
+      ..removeListener(_onChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AuthLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const LoginBackground(),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                children: [
+                  const Spacer(flex: 2),
+                  _BadgeWithSparkles(appName: l10n.appName),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    l10n.taglineArabic,
+                    style: textTheme.titleMedium
+                        ?.copyWith(color: AppColors.onPrimary),
+                  ),
+                  Text(
+                    l10n.taglineLatin,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: AppColors.onPrimary.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  const Spacer(flex: 3),
+                  ListenableBuilder(
+                    listenable: _vm,
+                    builder: (context, _) => SizedBox(
+                      width: double.infinity,
+                      child: AppButton(
+                        label: l10n.continueWithGoogle,
+                        kind: AppButtonKind.provider,
+                        leading: const GoogleGLogo(),
+                        loading: _vm.loading,
+                        onPressed: _vm.signInWithGoogle,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _OrDivider(label: l10n.orContinueWith),
+                  TextButton(
+                    onPressed: _vm.exploreAsGuest,
+                    child: Text(
+                      l10n.exploreAsGuest,
+                      style: textTheme.titleSmall
+                          ?.copyWith(color: AppColors.onPrimary),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: AppSize.authProviderIcon,
+                        color: AppColors.onPrimary.withValues(alpha: 0.85),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        l10n.fastSecureLogin,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.onPrimary.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const TermsFooter(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The badge with the app name and two twinkling Lottie sparkles.
+class _BadgeWithSparkles extends StatelessWidget {
+  const _BadgeWithSparkles({required this.appName});
+
+  final String appName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          width: AppSize.loginBadge * 2,
+          height: AppSize.loginBadge * 1.4,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const LoginBadge(),
+              Positioned(
+                top: 0,
+                right: AppSpacing.xs,
+                child: Lottie.asset(
+                  'assets/lottie/sparkle.json',
+                  package: 'auth',
+                  width: AppSize.sparkle,
+                  height: AppSize.sparkle,
+                  repeat: true,
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: AppSpacing.xs,
+                child: Lottie.asset(
+                  'assets/lottie/sparkle.json',
+                  package: 'auth',
+                  width: AppSize.sparkle,
+                  height: AppSize.sparkle,
+                  repeat: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Text(
+          appName,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: AppColors.onPrimary,
+                fontWeight: AppFontWeights.emphasis,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The "or continue with" divider with a line each side.
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Expanded(
+      child: Divider(
+        color: AppColors.onPrimary.withValues(alpha: 0.4),
+      ),
+    );
+    return Row(
+      children: [
+        line,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.onPrimary.withValues(alpha: 0.85),
+                ),
+          ),
+        ),
+        line,
+      ],
+    );
+  }
+}

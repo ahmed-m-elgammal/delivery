@@ -1,13 +1,27 @@
 name: auth
-description: Marketak auth module (AGENTS.md rule 1).
+description: Marketak auth feature module - login and signup (AGENTS.md rule 1).
 publish_to: none
 version: 0.0.1
 environment:
-  sdk: '>=3.9.0 <4.0.0'
+  sdk: '>=3.13.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
+  lottie: ^3.3.2
+  core:
+    path: ../core
+  shared_ui:
+    path: ../shared_ui
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  test_harness:
+    path: ../test_harness
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/
+    - assets/lottie/

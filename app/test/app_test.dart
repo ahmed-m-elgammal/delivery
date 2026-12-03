@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:auth/auth.dart';
 import 'package:mobile/features/home/home_screen.dart';
 import 'package:mobile/features/splash/splash_screen.dart';
 import 'package:mobile/main.dart';
 
 void main() {
-  testWidgets('app opens on the splash and reaches home', (tester) async {
+  testWidgets('app flows splash, login, then home as guest', (tester) async {
     await tester.pumpWidget(const MarketakApp(locale: Locale('en')));
     await tester.pump();
     expect(find.byType(SplashScreen), findsOneWidget);
@@ -15,18 +16,26 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 500));
 
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+
+    await tester.tap(find.text('Explore as guest'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 500));
+
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Welcome to Marketak'), findsOneWidget);
   });
 
-  testWidgets('app renders Arabic in an RTL direction', (tester) async {
+  testWidgets('app renders the Arabic login in an RTL direction',
+      (tester) async {
     await tester.pumpWidget(const MarketakApp(locale: Locale('ar')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('أهلاً بك في ماركتك'), findsOneWidget);
-    final context = tester.element(find.text('أهلاً بك في ماركتك'));
+    expect(find.text('تصفح كزائر'), findsOneWidget);
+    final context = tester.element(find.text('تصفح كزائر'));
     expect(Directionality.of(context), TextDirection.rtl);
   });
 }

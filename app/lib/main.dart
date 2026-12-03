@@ -1,3 +1,4 @@
+import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,15 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MarketakApp());
+}
+
+/// Login/signup; both outcomes land on the (placeholder) home for now.
+Widget _login() {
+  return LoginScreen(
+    onContinue: (context, _) => Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+    ),
+  );
 }
 
 class MarketakApp extends StatelessWidget {
@@ -31,10 +41,11 @@ class MarketakApp extends StatelessWidget {
       theme: theme ?? AppTheme.light(),
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
+        ...AuthLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const SplashScreen(destination: HomeScreen()),
+      home: SplashScreen(destination: _login()),
     );
   }
 }
