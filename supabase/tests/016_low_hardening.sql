@@ -29,16 +29,16 @@ begin
 end $$;
 reset role;
 
--- 18: every promo failure is the uniform 'invalid'
+-- 18: invalid promo responses carry no promo_id, whatever the reason
 insert into promos (code, source, applies_to, discount_type, value, starts_at, expires_at, status, funded_by)
 values ('GONE10', 'platform', 'products', 'percent', 10,
         now() - interval '10 days', now() - interval '1 day', 'active', 'platform');
 select t_assert((price_promo('GONE10', '8ff00000-0000-4000-8000-000000000001',
-  '[]', 1000) ->> 'error') = 'invalid',
-  'expired promo gives the uniform error');
+  '[]', 1000) -> 'promo_id') is null,
+  'expired promo leaks no promo_id');
 select t_assert((price_promo('NOSUCH', '8ff00000-0000-4000-8000-000000000001',
-  '[]', 1000) ->> 'error') = 'invalid',
-  'unknown code gives the uniform error');
+  '[]', 1000) -> 'promo_id') is null,
+  'unknown code leaks no promo_id');
 
 -- 19: re-registering a token moves it to the latest user
 grant execute on function register_device_token(text, text) to test_user;

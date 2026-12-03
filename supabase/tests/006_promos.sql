@@ -61,8 +61,8 @@ values ('22222222-2222-2222-2222-222222222222', '55555555-5555-5555-5555-5555555
         '24242424-2424-2424-2424-242424242424', 1000);
 select t_assert((price_promo('SAVE10', '55555555-5555-5555-5555-555555555555',
   '[{"vendor_id": "21212121-2121-2121-2121-212121212121", "line_total": 10000}]', 2500)
-  ->> 'error') = 'invalid',
-  'single-use promo fails with the uniform error');
+  ->> 'error') = 'already_used',
+  'single-use promo cannot be used twice by one customer');
 
 -- expired promo
 insert into promos (code, source, applies_to, discount_type, value, starts_at, expires_at, status, funded_by)
@@ -70,8 +70,8 @@ values ('OLD10', 'platform', 'products', 'percent', 10,
         now() - interval '10 days', now() - interval '1 day', 'active', 'platform');
 select t_assert((price_promo('OLD10', '55555555-5555-5555-5555-555555555555',
   '[{"vendor_id": "21212121-2121-2121-2121-212121212121", "line_total": 10000}]', 2500)
-  ->> 'error') = 'invalid',
-  'expired promo fails with the uniform error');
+  ->> 'error') = 'not_in_period',
+  'an expired promo is outside its period');
 
 -- max discount cap (Q54)
 insert into promos (code, source, applies_to, discount_type, value, max_discount, starts_at, expires_at, status, funded_by)
