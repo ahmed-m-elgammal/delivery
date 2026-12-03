@@ -27,9 +27,12 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_
    '8f000006-0000-4000-8000-000000000000',
    '8f000005-0000-4000-8000-000000000000', 'delivery_platform', 5000,
    '8f000003-0000-4000-8000-000000000000', 20);
+insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('8f000015-0000-4000-8000-000000000000',
+   '8f000001-0000-4000-8000-000000000000', 4000, 0, 4000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delivery_mode) values
   ('8f000009-0000-4000-8000-000000000000',
-   '8f000006-0000-4000-8000-000000000000',
+   '8f000015-0000-4000-8000-000000000000',
    '8f000005-0000-4000-8000-000000000000', 'delivery_platform', 4000, 'own_riders');
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, fulfilment) values
   ('8f000010-0000-4000-8000-000000000000',
