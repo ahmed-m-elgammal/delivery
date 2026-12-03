@@ -1,0 +1,95 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { ar } from './ar';
+import { en } from './en';
+
+export type Locale = 'ar' | 'en';
+export type Dir = 'rtl' | 'ltr';
+
+const dictionaries: Record<Locale, Record<string, string>> = { ar, en };
+const STORAGE_KEY = 'marketak.vendor.locale';
+const DEFAULT_LOCALE: Locale = 'ar';
+
+interface I18nValue {
+  locale: Locale;
+  dir: Dir;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  setLocale: (locale: Locale) => void;
+  toggleLocale: () => void;
+}
+
+const I18nContext = createContext<I18nValue | null>(null);
+
+function isLocale(value: string | null): value is Locale {
+  return value === 'ar' || value === 'en';
+}
+
+function readInitialLocale(): Locale {
+  if (typeof window === 'undefined') return DEFAULT_LOCALE;
+  const fromQuery = new URLSearchParams(window.location.search).get('lang');
+  if (isLocale(fromQuery)) return fromQuery;
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return isLocale(stored) ? stored : DEFAULT_LOCALE;
+}
+
+function interpolate(template: string, vars?: Record<string, string | number>): string {
+  if (!vars) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
+}
+
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+
+  useEffect(() => {
+    setLocaleState(readInitialLocale());
+  }, []);
+
+  const dir: Dir = locale === 'ar' ? 'rtl' : 'ltr';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = locale;
+    root.dir = dir;
+  }, [locale, dir]);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem(STORAGE_KEY, next);
+  }, []);
+
+  const t = useCallback(
+    (key: string, vars?: Record<string, string | number>) =>
+      interpolate(dictionaries[locale][key] ?? key, vars),
+    [locale],
+  );
+
+  const value = useMemo<I18nValue>(
+    () => ({
+      locale,
+      dir,
+      t,
+      setLocale,
+      toggleLocale: () => setLocale(locale === 'ar' ? 'en' : 'ar'),
+    }),
+    [locale, dir, t, setLocale],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): I18nValue {
+  const value = useContext(I18nContext);
+  if (!value) throw new Error('useI18n must be used inside LocaleProvider');
+  return value;
+}

@@ -1,0 +1,133 @@
+// Fixture data for the screens-first build (no backend yet). Times are
+// generated relative to load so the countdown and "assigned 3 min ago" lines
+// behave like the real board. Field names and shapes match the DTOs in
+// domain/types.ts, which is what the Supabase view will return.
+import type { OrdersBoard, VendorOrder } from '../domain/types';
+import { vendorSettings } from '@/features/settings/domain/vendor-settings';
+
+const MINUTE = 60_000;
+const SECOND = 1_000;
+
+function iso(nowMs: number, offsetMs: number): string {
+  return new Date(nowMs + offsetMs).toISOString();
+}
+
+export function createMockBoard(nowMs: number): OrdersBoard {
+  const alertMs = vendorSettings.vendorAlertMinutes * MINUTE;
+
+  const orders: VendorOrder[] = [
+    {
+      number: '1042',
+      status: 'new',
+      lines: [
+        { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2 },
+        { nameAr: 'بيبسي', nameEn: 'Pepsi', quantity: 1 },
+      ],
+      itemCount: 3,
+      totalPiasters: 8500,
+      payment: 'cash_on_delivery',
+      areaAr: 'شارع السلام',
+      areaEn: 'El Salam St',
+      placedAt: iso(nowMs, -72 * SECOND),
+      acceptDeadlineAt: iso(nowMs, alertMs - 72 * SECOND),
+      acceptedAt: null,
+      prepMinutes: null,
+      rider: null,
+    },
+    {
+      number: '1041',
+      status: 'preparing',
+      lines: [
+        { nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 1 },
+        { nameAr: 'أرز', nameEn: 'Rice', quantity: 1 },
+      ],
+      itemCount: 2,
+      totalPiasters: 9500,
+      payment: 'cash_on_delivery',
+      areaAr: 'شارع البحر',
+      areaEn: 'El Bahr St',
+      placedAt: iso(nowMs, -22 * MINUTE),
+      acceptDeadlineAt: null,
+      acceptedAt: iso(nowMs, -19 * MINUTE),
+      prepMinutes: 18,
+      rider: null,
+    },
+    {
+      number: '1039',
+      status: 'preparing',
+      lines: [
+        { nameAr: 'مشكل مشاوي', nameEn: 'Mixed grill', quantity: 2 },
+        { nameAr: 'لحمي', nameEn: 'Lahmi', quantity: 1 },
+      ],
+      itemCount: 3,
+      totalPiasters: 14000,
+      payment: 'cash_on_delivery',
+      areaAr: 'شارع الجيش',
+      areaEn: 'El Geish St',
+      placedAt: iso(nowMs, -34 * MINUTE),
+      acceptDeadlineAt: null,
+      acceptedAt: iso(nowMs, -31 * MINUTE),
+      prepMinutes: 20,
+      rider: null,
+    },
+    {
+      number: '1036',
+      status: 'preparing',
+      lines: [{ nameAr: 'طبق كفتة', nameEn: 'Kofta plate', quantity: 1 }],
+      itemCount: 1,
+      totalPiasters: 6000,
+      payment: 'cash_on_delivery',
+      areaAr: 'حي الزهور',
+      areaEn: 'El Zohour',
+      placedAt: iso(nowMs, -46 * MINUTE),
+      acceptDeadlineAt: null,
+      acceptedAt: iso(nowMs, -43 * MINUTE),
+      prepMinutes: 15,
+      rider: null,
+    },
+    {
+      number: '1033',
+      status: 'ready',
+      lines: [
+        { nameAr: 'كباب', nameEn: 'Kebab', quantity: 2 },
+        { nameAr: 'حمام محشي', nameEn: 'Stuffed pigeon', quantity: 1 },
+        { nameAr: 'سلطة', nameEn: 'Salad', quantity: 1 },
+      ],
+      itemCount: 4,
+      totalPiasters: 21000,
+      payment: 'cash_on_delivery',
+      areaAr: 'شارع السلام',
+      areaEn: 'El Salam St',
+      placedAt: iso(nowMs, -58 * MINUTE),
+      acceptDeadlineAt: null,
+      acceptedAt: iso(nowMs, -52 * MINUTE),
+      prepMinutes: 15,
+      rider: {
+        nameAr: 'حسن',
+        nameEn: 'Hassan',
+        assignedAt: iso(nowMs, -3 * MINUTE),
+      },
+    },
+  ];
+
+  return { orders, todaySalesPiasters: 324_000, serverTime: new Date(nowMs).toISOString() };
+}
+
+/** The order that arrives while the vendor watches the board (demo stream). */
+export function createIncomingOrder(nowMs: number): VendorOrder {
+  return {
+    number: '1045',
+    status: 'new',
+    lines: [{ nameAr: 'كفتة مشوية', nameEn: 'Grilled kofta', quantity: 1 }],
+    itemCount: 1,
+    totalPiasters: 4500,
+    payment: 'cash_on_delivery',
+    areaAr: 'شارع النصر',
+    areaEn: 'El Nasr St',
+    placedAt: new Date(nowMs).toISOString(),
+    acceptDeadlineAt: new Date(nowMs + vendorSettings.vendorAlertMinutes * MINUTE).toISOString(),
+    acceptedAt: null,
+    prepMinutes: null,
+    rider: null,
+  };
+}

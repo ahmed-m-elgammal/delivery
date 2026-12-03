@@ -1,0 +1,54 @@
+// Vendor orders domain types. These are the slim shapes the live board needs:
+// one card renders exactly these fields, nothing else travels (Supabase plan
+// limits, Ali 52847765). The Supabase view behind them is documented in
+// docs/dashboard-realtime.md.
+
+export type OrderStatus = 'new' | 'preparing' | 'ready';
+
+export interface OrderLine {
+  nameAr: string;
+  nameEn: string;
+  quantity: number;
+}
+
+export interface RiderInfo {
+  nameAr: string;
+  nameEn: string;
+  assignedAt: string;
+}
+
+export interface VendorOrder {
+  /** Order number as shown to the vendor, e.g. "1042". */
+  number: string;
+  status: OrderStatus;
+  lines: OrderLine[];
+  itemCount: number;
+  totalPiasters: number;
+  payment: 'cash_on_delivery';
+  areaAr: string;
+  areaEn: string;
+  /** ISO timestamp of placement; countdowns derive from acceptDeadlineAt. */
+  placedAt: string;
+  /** ISO deadline for accepting. Null once the order is accepted or rejected. */
+  acceptDeadlineAt: string | null;
+  acceptedAt: string | null;
+  prepMinutes: number | null;
+  rider: RiderInfo | null;
+}
+
+export interface OrdersBoard {
+  orders: VendorOrder[];
+  todaySalesPiasters: number;
+  /** Server time when the snapshot was produced; the client never polls for it. */
+  serverTime: string;
+}
+
+export type ConnectionState = 'connecting' | 'live' | 'reconnecting';
+
+export function isUnaccepted(order: VendorOrder): boolean {
+  return order.status === 'new' && order.acceptDeadlineAt !== null;
+}
+
+export function sortNewestFirst(orders: VendorOrder[]): VendorOrder[] {
+  return [...orders].sort((a, b) => Date.parse(b.placedAt) - Date.parse(a.placedAt));
+}
