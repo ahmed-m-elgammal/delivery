@@ -18,6 +18,17 @@ if [ -n "$HITS" ]; then
   exit 1
 fi
 
+# No Arabic text hardcoded in a component: every user-visible string comes from
+# web/src/i18n (AGENTS.md rule 2).
+TEXT_HITS=$(grep -rn '[ءآأإئؤبتثجحخدذرزسشصضطظعغفقكلمنهوىي]' \
+  web/src/components web/src/features/*/presentation --include='*.tsx' \
+  | grep -v '·' || true)
+if [ -n "$TEXT_HITS" ]; then
+  echo "HARDCODED UI TEXT in a component (add it to web/src/i18n/ar.ts and en.ts):"
+  printf '%s\n' "$TEXT_HITS"
+  exit 1
+fi
+
 node web/scripts/build-tokens.mjs >/dev/null
 if ! git diff --quiet -- web/src/theme/colors.generated.css; then
   echo "web/src/theme/colors.generated.css is stale: run node web/scripts/build-tokens.mjs"

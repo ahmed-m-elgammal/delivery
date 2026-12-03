@@ -1,0 +1,213 @@
+/* Hours and busy screen. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cardTitle {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.cardHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.statusText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.statusLabel {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-lg);
+}
+
+.pauseNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+  font-weight: var(--weight-bold);
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: var(--border-strong) solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.chipActive {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary-soft);
+}
+
+.weekList {
+  display: flex;
+  flex-direction: column;
+}
+
+.dayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.dayRow:first-child {
+  border-block-start: none;
+}
+
+.dayName {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-lg);
+}
+
+.times {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.timeLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.select {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-sm);
+  border: var(--hairline) solid var(--color-field-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.select:disabled {
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+}
+
+.saveBar {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.dirtyNote {
+  font-weight: var(--weight-bold);
+}
+
+/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
+@media (max-width: 899px) {
+  .page {
+    padding: var(--space-md);
+  }
+
+  .dayRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name state'
+      'times times';
+    row-gap: var(--space-sm);
+  }
+
+  .dayName {
+    grid-area: name;
+  }
+
+  .times {
+    grid-area: times;
+  }
+
+  .dayState {
+    grid-area: state;
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .card {
+    padding: var(--space-md);
+  }
+
+  .statusRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .select {
+    flex: 1 1 auto;
+  }
+}

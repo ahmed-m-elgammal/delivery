@@ -39,6 +39,7 @@
     var(--toggle-width) - var(--toggle-knob-size) - var(--toggle-inset)
   );
   --form-max-width: 420px;
+  --text-stat-phone: 22px;
   --board-column-min-height: 440px;
   --alert-copy-min-width: 320px;
   --letter-spacing-caps: 0.08em;
@@ -50,7 +51,8 @@
   --underline-offset: 3px;
 
   /* type */
-  --font-ui: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: var(--font-cairo-arabic), var(--font-cairo-latin-ext),
+    var(--font-cairo-latin), system-ui, sans-serif;
   --text-caption: 12px;
   --text-body: 14px;
   --text-body-lg: 16px;

@@ -192,6 +192,8 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    padding-inline-end: var(--space-2xl);
+    mask-image: linear-gradient(to left, transparent, black var(--space-xl));
   }
 
   .navList::-webkit-scrollbar {

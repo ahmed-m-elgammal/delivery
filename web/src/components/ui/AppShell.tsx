@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
@@ -19,12 +19,13 @@ interface NavItem {
   labelKey: string;
   icon: ReactNode;
   ready: boolean;
+  href?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'orders', labelKey: 'nav.liveOrders', icon: <IconReceipt />, ready: true },
   { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: false },
-  { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: false },
+  { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: false },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: false },
   { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: false },
@@ -40,6 +41,13 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { t } = useI18n();
+  const activeItem = useRef<HTMLAnchorElement | null>(null);
+
+  // On a phone the menu is one scrolling row; bring the current screen into
+  // view instead of leaving it half cut off at the edge.
+  useEffect(() => {
+    activeItem.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, []);
 
   return (
     <div className={shell.shell}>
@@ -62,23 +70,40 @@ export function AppShell({
           <ul className={shell.navList}>
             {NAV_ITEMS.map((item) => {
               const active = item.key === activeKey;
+              const className = `${shell.navItem} ${active ? shell.navItemActive : ''}`;
+              const content = (
+                <>
+                  {item.icon}
+                  <span className={shell.navLabel}>{t(item.labelKey)}</span>
+                  {item.ready ? null : (
+                    <span className={shell.navSoon}>
+                      <Pill tone="neutral">{t('common.comingSoon')}</Pill>
+                    </span>
+                  )}
+                </>
+              );
               return (
                 <li key={item.key}>
-                  <button
-                    type="button"
-                    className={`${shell.navItem} ${active ? shell.navItemActive : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                    aria-disabled={item.ready ? undefined : true}
-                    disabled={!item.ready}
-                  >
-                    {item.icon}
-                    <span className={shell.navLabel}>{t(item.labelKey)}</span>
-                    {item.ready ? null : (
-                      <span className={shell.navSoon}>
-                        <Pill tone="neutral">{t('common.comingSoon')}</Pill>
-                      </span>
-                    )}
-                  </button>
+                  {item.href ? (
+                    <a
+                      className={className}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      ref={active ? activeItem : undefined}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className={className}
+                      aria-current={active ? 'page' : undefined}
+                      aria-disabled={item.ready ? undefined : true}
+                      disabled={!item.ready}
+                    >
+                      {content}
+                    </button>
+                  )}
                 </li>
               );
             })}
