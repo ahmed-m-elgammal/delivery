@@ -74,10 +74,18 @@ end $$;
 update users set display_name = 'New Name' where id = '61111111-1111-1111-1111-111111111111';
 select t_assert((select display_name from users where id = '61111111-1111-1111-1111-111111111111') = 'New Name',
   'customer edits own profile');
--- price_promo still validates a code for a customer (security definer)
-select t_assert((price_promo('HIDDEN10', '61111111-1111-1111-1111-111111111111',
-  '[{"vendor_id": "6aaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "line_total": 1000}]', 2500)
-  ->> 'valid')::boolean, 'customer can validate one code without reading the table');
+-- engine functions are server-only (review item 14): clients cannot call
+-- price_promo directly; a quoting RPC will preview codes instead
+do $$
+begin
+  begin
+    perform price_promo('HIDDEN10', '61111111-1111-1111-1111-111111111111',
+      '[{"vendor_id": "6aaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "line_total": 1000}]', 2500);
+  exception when insufficient_privilege then
+    return;
+  end;
+  raise exception 'TEST FAILED: client called price_promo';
+end $$;
 reset role;
 
 -- VENDOR STAFF: held (flagged) order hidden, normal order visible, own linked riders visible
