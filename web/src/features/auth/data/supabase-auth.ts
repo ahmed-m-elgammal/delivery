@@ -1,12 +1,26 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+// The .ts extension is only here so `node --test` can load this file; the app
+// build accepts it through allowImportingTsExtensions.
 import { SignInError, type AuthRepository, type SignInInput } from '../domain/auth.ts';
 
-/** Supabase password sign-in takes an email or an E.164 phone number. */
+// Dashboard sign-in is email only until the Phone provider is switched on.
 export function credentialsFor(input: SignInInput) {
-  const identifier = input.identifier.trim();
-  return identifier.includes('@')
-    ? { email: identifier, password: input.password }
-    : { phone: identifier, password: input.password };
+  return { email: input.identifier.trim(), password: input.password };
+}
+
+function failureFor(error: { code?: string; status?: number }): SignInError {
+  switch (error.code) {
+    case 'email_not_confirmed':
+      return new SignInError('unconfirmed');
+    // Wrong details and unknown accounts look the same on purpose.
+    case 'invalid_credentials':
+      return new SignInError('invalid');
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return new SignInError('rateLimited');
+    default:
+      return new SignInError(error.status === 429 ? 'rateLimited' : 'unavailable');
+  }
 }
 
 export function createSupabaseAuthRepository(client: SupabaseClient): AuthRepository {
@@ -18,16 +32,7 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
       } catch {
         throw new SignInError('unavailable');
       }
-      const { error } = result;
-      if (!error) return;
-      if (error.code === 'email_not_confirmed' || error.code === 'phone_not_confirmed') {
-        throw new SignInError('unconfirmed');
-      }
-      // Wrong details (and unknown accounts) look the same on purpose.
-      if (error.code === 'invalid_credentials' || error.status === 400) {
-        throw new SignInError('invalid');
-      }
-      throw new SignInError('unavailable');
+      if (result.error) throw failureFor(result.error);
     },
     async signOut() {
       await client.auth.signOut();

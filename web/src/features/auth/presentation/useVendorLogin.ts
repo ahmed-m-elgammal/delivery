@@ -25,6 +25,7 @@ export interface LoginState {
 const ERROR_KEYS = {
   invalid: 'login.errorInvalid',
   unconfirmed: 'login.errorUnconfirmed',
+  rateLimited: 'login.errorRateLimited',
   unavailable: 'login.errorUnavailable',
 } as const;
 

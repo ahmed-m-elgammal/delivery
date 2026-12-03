@@ -30,7 +30,10 @@ export function useVendorSession(): VendorSessionState {
   );
 
   const signOut = useCallback(() => {
-    void authRepository.signOut().finally(() => {
+    void authRepository
+      .signOut()
+      .catch(() => {})
+      .finally(() => {
       window.location.href = '/login/';
     });
   }, []);

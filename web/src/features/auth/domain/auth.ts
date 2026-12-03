@@ -6,7 +6,7 @@ export interface SignInInput {
   password: string;
 }
 
-export type SignInFailure = 'invalid' | 'unconfirmed' | 'unavailable';
+export type SignInFailure = 'invalid' | 'unconfirmed' | 'rateLimited' | 'unavailable';
 
 /** Thrown by signIn; the hook maps `reason` to a translated message. */
 export class SignInError extends Error {

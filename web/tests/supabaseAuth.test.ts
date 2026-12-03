@@ -27,12 +27,8 @@ function repoWith(reply: Reply, calls: unknown[] = []) {
 
 const input = { identifier: ' a@b.com ', password: 'secret1' };
 
-test('an at-sign means email, anything else is sent as a phone number', () => {
+test('credentials are the trimmed email and the password, nothing else', () => {
   assert.deepEqual(credentialsFor(input), { email: 'a@b.com', password: 'secret1' });
-  assert.deepEqual(credentialsFor({ identifier: '+201001234567', password: 'x' }), {
-    phone: '+201001234567',
-    password: 'x',
-  });
 });
 
 test('success resolves and sends the trimmed email', async () => {
@@ -52,6 +48,10 @@ test('failures map to a reason the screen can translate', async () => {
   };
   assert.equal(await reasonOf({ error: { code: 'invalid_credentials', status: 400 } }), 'invalid');
   assert.equal(await reasonOf({ error: { code: 'email_not_confirmed', status: 400 } }), 'unconfirmed');
+  assert.equal(await reasonOf({ error: { code: 'over_request_rate_limit', status: 429 } }), 'rateLimited');
+  assert.equal(await reasonOf({ error: { status: 429 } }), 'rateLimited');
+  // Broad 400s (provider disabled, validation, weak password) are not "wrong details".
+  assert.equal(await reasonOf({ error: { code: 'validation_failed', status: 400 } }), 'unavailable');
   assert.equal(await reasonOf({ error: { code: 'unexpected_failure', status: 500 } }), 'unavailable');
   assert.equal(await reasonOf('throw'), 'unavailable');
 });
