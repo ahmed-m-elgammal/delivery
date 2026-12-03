@@ -55,10 +55,16 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+  Future<void> preview(
+    WidgetTester tester,
+    Locale locale,
+    String name, {
+    // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
+    Size size = const Size(1170, 4200),
+  }) async {
     // taller than a phone so address card, map, items, fees, promo,
     // payment and the place-order button all fit one capture
-    await pump(tester, locale, empty: false, size: const Size(1170, 4200));
+    await pump(tester, locale, empty: false, size: size);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -68,9 +74,10 @@ void main() {
   Future<void> emptyPreview(
     WidgetTester tester,
     Locale locale,
-    String name,
-  ) async {
-    await pump(tester, locale, empty: true, size: const Size(1170, 2532));
+    String name, {
+    Size size = const Size(1170, 2532),
+  }) async {
+    await pump(tester, locale, empty: true, size: size);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -128,5 +135,41 @@ void main() {
 
   testWidgets('cart empty preview Arabic', (tester) async {
     await emptyPreview(tester, const Locale('ar'), 'cart_empty_ar');
+  });
+
+  testWidgets('cart preview English tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'cart_tablet_en',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart preview Arabic tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'cart_tablet_ar',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart empty preview English tablet', (tester) async {
+    await emptyPreview(
+      tester,
+      const Locale('en'),
+      'cart_empty_tablet_en',
+      size: const Size(2502, 2532),
+    );
+  });
+
+  testWidgets('cart empty preview Arabic tablet', (tester) async {
+    await emptyPreview(
+      tester,
+      const Locale('ar'),
+      'cart_empty_tablet_ar',
+      size: const Size(2502, 2532),
+    );
   });
 }

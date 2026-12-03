@@ -103,46 +103,49 @@ class _OrdersBodyState extends State<OrdersBody> {
             onAction: widget.onBrowse,
           );
         }
-        return ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            Text(
-              l10n.ordersTitle,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: AppFontWeights.emphasis),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                for (final (filter, label) in filters) ...[
-                  AppChip(
-                    label: label,
-                    selected: _vm.filter == filter,
-                    onSelected: (_) => _vm.selectFilter(filter),
-                  ),
-                  if (filter != filters.last.$1)
-                    const SizedBox(width: AppSpacing.sm),
+        // capped centered column on tablets (Ali 52780749)
+        return AppContentWidth(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              Text(
+                l10n.ordersTitle,
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: AppFontWeights.emphasis),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  for (final (filter, label) in filters) ...[
+                    AppChip(
+                      label: label,
+                      selected: _vm.filter == filter,
+                      onSelected: (_) => _vm.selectFilter(filter),
+                    ),
+                    if (filter != filters.last.$1)
+                      const SizedBox(width: AppSpacing.sm),
+                  ],
+                ],
+              ),
+              if (activeOrder != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                ActiveOrderCard(order: activeOrder, showIcon: false),
+              ],
+              if (pastOrders.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.pastOrdersTitle,
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final order in pastOrders) ...[
+                  PastOrderCard(order: order),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
               ],
-            ),
-            if (activeOrder != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              ActiveOrderCard(order: activeOrder, showIcon: false),
             ],
-            if (pastOrders.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.pastOrdersTitle,
-                style: Theme.of(context).textTheme.labelMedium
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final order in pastOrders) ...[
-                PastOrderCard(order: order),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ],
-          ],
+          ),
         );
       },
     );
