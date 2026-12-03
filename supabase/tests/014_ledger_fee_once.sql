@@ -80,29 +80,43 @@ select t_assert((select count(*) from ledger_entries
   'reverse order: commission still once per order');
 
 -- L3: rider cash is what the customer pays; a platform-funded promo is a
--- platform cost
+-- platform cost. Discounts are set server-side by apply_promo_to_order.
 insert into promos (id, code, source, applies_to, discount_type, value, starts_at, expires_at, status, funded_by)
-values ('8fd00000-0000-4000-8000-000000000050', 'PLAT15', 'platform', 'both', 'percent', 15,
+values ('8fd00000-0000-4000-8000-000000000050', 'PLAT20', 'platform', 'both', 'percent', 20,
         now() - interval '1 day', now() + interval '1 day', 'active', 'platform');
-insert into orders (id, customer_id, items_total, delivery_fee_total, delivery_discount, discount_total, total_payable, promo_id) values
+insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
   ('8fd00000-0000-4000-8000-000000000060',
-   '8fd00000-0000-4000-8000-000000000001', 10000, 2500, 500, 2000, 10500,
-   '8fd00000-0000-4000-8000-000000000050');
+   '8fd00000-0000-4000-8000-000000000001', 10000, 2500, 12500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8fd00000-0000-4000-8000-000000000061',
    '8fd00000-0000-4000-8000-000000000060',
    '8fd00000-0000-4000-8000-000000000010', 'delivery_platform', 10000,
    '8fd00000-0000-4000-8000-000000000002', 20);
+select t_assert((select apply_promo_to_order('8fd00000-0000-4000-8000-000000000060', 'plat20')
+  ->> 'valid')::boolean, 'platform promo applies to the placed order');
+select t_assert((select delivery_discount from orders
+   where id = '8fd00000-0000-4000-8000-000000000060') = 500,
+  'apply_promo_to_order sets the fee discount from price_promo');
+select t_assert((select promo_discount from order_parts
+   where id = '8fd00000-0000-4000-8000-000000000061') = 2000,
+  'platform product discount lands in promo_discount');
+select t_assert((select total_payable from orders
+   where id = '8fd00000-0000-4000-8000-000000000060') = 10000,
+  'total payable reflects both discounts');
 update order_parts set status_code = 'delivered'
  where id = '8fd00000-0000-4000-8000-000000000061';
 select record_delivery_ledger('8fd00000-0000-4000-8000-000000000060');
 select t_assert((select amount from ledger_entries
    where part_id = '8fd00000-0000-4000-8000-000000000061'
-     and entry_type = 'cash_collected') = 12000,
-  'rider owes items plus the fee after its discount');
+     and entry_type = 'cash_collected') = 10000,
+  'rider owes items after the promo plus the fee after its discount');
+select t_assert((select amount from ledger_entries
+   where part_id = '8fd00000-0000-4000-8000-000000000061'
+     and entry_type = 'vendor_food_due') = 10000,
+  'a platform promo never shortens the vendor');
 select t_assert((select amount from ledger_entries
    where order_id = '8fd00000-0000-4000-8000-000000000060'
-     and entry_type = 'promo_cost') = -2000,
+     and entry_type = 'promo_cost') = -2500,
   'platform-funded promo is a platform cost');
 select t_assert((select amount from ledger_entries
    where order_id = '8fd00000-0000-4000-8000-000000000060'
@@ -110,5 +124,5 @@ select t_assert((select amount from ledger_entries
   'commission still comes from the original fee (Q13)');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
    where order_id = '8fd00000-0000-4000-8000-000000000060'
-     and account_type = 'rider') = 10000,
-  'rider net is cash minus earning: 12000 - 2000');
+     and account_type = 'rider') = 8000,
+  'rider net is cash minus earning: 10000 - 2000');
