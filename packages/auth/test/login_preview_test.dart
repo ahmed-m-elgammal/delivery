@@ -10,8 +10,14 @@ import 'package:test_harness/test_harness.dart';
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
-    tester.view.physicalSize = const Size(1170, 2532);
+  Future<void> preview(
+    WidgetTester tester,
+    Locale locale,
+    String name, {
+    // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
+    Size size = const Size(1170, 2532),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     // runAsync so the Lottie composition and the mark PNG decode with
@@ -52,5 +58,23 @@ void main() {
 
   testWidgets('login preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'login_ar');
+  });
+
+  testWidgets('login preview English tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'login_tablet_en',
+      size: const Size(2502, 2532),
+    );
+  });
+
+  testWidgets('login preview Arabic tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'login_tablet_ar',
+      size: const Size(2502, 2532),
+    );
   });
 }

@@ -195,75 +195,78 @@ class _HomeBody extends StatelessWidget {
     final lastOrder = data.lastOrder;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
+    // AppContentWidth caps the column on tablets (Ali 52780749).
+    return AppContentWidth(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                0,
+              ),
+              child: Column(
+                children: [
+                  HomeHeader(
+                    address: data.address(languageCode),
+                    cartItemCount: data.cartItemCount,
+                    onCartTap: onViewCart,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const HomeSearchBar(),
+                  if (activeOrder != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ActiveOrderCard(order: activeOrder),
+                  ],
+                  if (lastOrder != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    LastOrderCard(order: lastOrder),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  PromoCarousel(promos: data.promos),
+                  const SizedBox(height: AppSpacing.md),
+                  CategoryTiles(categories: data.categories),
+                  const SizedBox(height: AppSpacing.md),
+                  SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
               0,
+              AppSpacing.md,
+              AppSpacing.md,
             ),
-            child: Column(
-              children: [
-                HomeHeader(
-                  address: data.address(languageCode),
-                  cartItemCount: data.cartItemCount,
-                  onCartTap: onViewCart,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                const HomeSearchBar(),
-                if (activeOrder != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  ActiveOrderCard(order: activeOrder),
-                ],
-                if (lastOrder != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  LastOrderCard(order: lastOrder),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                PromoCarousel(promos: data.promos),
-                const SizedBox(height: AppSpacing.md),
-                CategoryTiles(categories: data.categories),
-                const SizedBox(height: AppSpacing.md),
-                SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
-          sliver: SliverList.builder(
-            itemCount: data.vendors.length,
-            itemBuilder: (context, index) {
-              final vendor = data.vendors[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: VendorCard(
-                  vendor: vendor,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => VendorScreen(
-                        vendorId: vendor.id,
-                        repository: repository,
-                        cartRepository: cartRepository,
-                        onViewCart: onViewCart,
+            sliver: SliverList.builder(
+              itemCount: data.vendors.length,
+              itemBuilder: (context, index) {
+                final vendor = data.vendors[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: VendorCard(
+                    vendor: vendor,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => VendorScreen(
+                          vendorId: vendor.id,
+                          repository: repository,
+                          cartRepository: cartRepository,
+                          onViewCart: onViewCart,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

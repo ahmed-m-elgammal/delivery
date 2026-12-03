@@ -13,9 +13,15 @@ import 'package:test_harness/test_harness.dart';
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+  Future<void> preview(
+    WidgetTester tester,
+    Locale locale,
+    String name, {
+    // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
+    Size size = const Size(1170, 4500),
+  }) async {
     // taller than a phone so the full scrolled home fits one capture
-    tester.view.physicalSize = const Size(1170, 4500);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     // runAsync so the header mark PNG decodes with real I/O before the
@@ -119,5 +125,23 @@ void main() {
 
   testWidgets('profile guest state Arabic', (tester) async {
     await guestProfilePreview(tester, const Locale('ar'), 'profile_guest_ar');
+  });
+
+  testWidgets('home preview English tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'home_tablet_en',
+      size: const Size(2502, 4500),
+    );
+  });
+
+  testWidgets('home preview Arabic tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'home_tablet_ar',
+      size: const Size(2502, 4500),
+    );
   });
 }

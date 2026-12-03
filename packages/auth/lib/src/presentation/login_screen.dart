@@ -59,71 +59,75 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           const LoginBackground(),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
-                  _BadgeWithSparkles(appName: l10n.appName),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.taglineArabic,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: AppColors.onPrimary,
-                    ),
-                  ),
-                  Text(
-                    l10n.taglineLatin,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: AppColors.onPrimary.withValues(alpha: 0.85),
-                    ),
-                  ),
-                  const Spacer(flex: 3),
-                  ListenableBuilder(
-                    listenable: _vm,
-                    builder: (context, _) => SizedBox(
-                      width: double.infinity,
-                      child: AppButton(
-                        label: l10n.continueWithGoogle,
-                        kind: AppButtonKind.provider,
-                        leading: const GoogleGLogo(),
-                        loading: _vm.loading,
-                        onPressed: _vm.signInWithGoogle,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _OrDivider(label: l10n.orContinueWith),
-                  TextButton(
-                    onPressed: _vm.exploreAsGuest,
-                    child: Text(
-                      l10n.exploreAsGuest,
-                      style: textTheme.titleSmall?.copyWith(
+            // buttons and text cap at the content width on tablets
+            // (Ali 52780749); the background stays full-bleed.
+            child: AppContentWidth(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    const Spacer(flex: 2),
+                    _BadgeWithSparkles(appName: l10n.appName),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      l10n.taglineArabic,
+                      style: textTheme.titleMedium?.copyWith(
                         color: AppColors.onPrimary,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        size: AppSize.authProviderIcon,
+                    Text(
+                      l10n.taglineLatin,
+                      style: textTheme.titleSmall?.copyWith(
                         color: AppColors.onPrimary.withValues(alpha: 0.85),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        l10n.fastSecureLogin,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.onPrimary.withValues(alpha: 0.85),
+                    ),
+                    const Spacer(flex: 3),
+                    ListenableBuilder(
+                      listenable: _vm,
+                      builder: (context, _) => SizedBox(
+                        width: double.infinity,
+                        child: AppButton(
+                          label: l10n.continueWithGoogle,
+                          kind: AppButtonKind.provider,
+                          leading: const GoogleGLogo(),
+                          loading: _vm.loading,
+                          onPressed: _vm.signInWithGoogle,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  const TermsFooter(),
-                ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _OrDivider(label: l10n.orContinueWith),
+                    TextButton(
+                      onPressed: _vm.exploreAsGuest,
+                      child: Text(
+                        l10n.exploreAsGuest,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: AppColors.onPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: AppSize.authProviderIcon,
+                          color: AppColors.onPrimary.withValues(alpha: 0.85),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l10n.fastSecureLogin,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.onPrimary.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    const TermsFooter(),
+                  ],
+                ),
               ),
             ),
           ),

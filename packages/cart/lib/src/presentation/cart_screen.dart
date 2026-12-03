@@ -95,85 +95,88 @@ class _CartScreenState extends State<CartScreen> {
                   () => Navigator.of(context).maybePop(),
             );
           }
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              DeliverToCard(
-                addressLine: widget.addressLine,
-                etaLine: widget.etaLine,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const DashedMapPlaceholder(),
-              const SizedBox(height: AppSpacing.lg),
-              for (final part in _viewModel.parts) ...[
+          // capped centered column on tablets (Ali 52780749)
+          return AppContentWidth(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                DeliverToCard(
+                  addressLine: widget.addressLine,
+                  etaLine: widget.etaLine,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                const DashedMapPlaceholder(),
+                const SizedBox(height: AppSpacing.lg),
+                for (final part in _viewModel.parts) ...[
+                  Text(
+                    part.vendor.name(lang),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  ),
+                  for (final line in part.lines)
+                    CartLineTile(
+                      line: line,
+                      onChanged: (quantity) => _viewModel.setQuantity(
+                        part.vendor.id,
+                        line.product.id,
+                        quantity,
+                      ),
+                    ),
+                ],
+                TextButton(
+                  onPressed:
+                      widget.onAddMoreItems ??
+                      () => Navigator.of(context).maybePop(),
+                  child: Text(l10n.addMoreItems),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                CartFeeCard(
+                  itemsSubtotalPiasters: _viewModel.itemsSubtotalPiasters,
+                  deliveryPiasters: _viewModel.deliveryPiasters,
+                  totalPiasters: _viewModel.totalPiasters,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                const PromoRow(),
+                const SizedBox(height: AppSpacing.md),
+                SpecialRequestField(controller: _noteController),
+                const SizedBox(height: AppSpacing.md),
+                const PaymentRow(),
+                const SizedBox(height: AppSpacing.md),
                 Text(
-                  part.vendor.name(lang),
-                  style: Theme.of(context).textTheme.titleLarge
+                  l10n.freeCancelNote,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.placeOrder(
+                    l10n.moneyAmount(
+                      AppNumberFormat.egpFromPiasters(
+                        _viewModel.totalPiasters,
+                        lang,
+                      ),
+                      l10n.currencyEgp,
+                    ),
+                  ),
+                  // order placement lands in its own PR
+                  onPressed: null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.cashOnlyNote,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+                Text(
+                  l10n.needHelpWhatsApp,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontWeight: AppFontWeights.emphasis),
                 ),
-                for (final line in part.lines)
-                  CartLineTile(
-                    line: line,
-                    onChanged: (quantity) => _viewModel.setQuantity(
-                      part.vendor.id,
-                      line.product.id,
-                      quantity,
-                    ),
-                  ),
               ],
-              TextButton(
-                onPressed:
-                    widget.onAddMoreItems ??
-                    () => Navigator.of(context).maybePop(),
-                child: Text(l10n.addMoreItems),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              CartFeeCard(
-                itemsSubtotalPiasters: _viewModel.itemsSubtotalPiasters,
-                deliveryPiasters: _viewModel.deliveryPiasters,
-                totalPiasters: _viewModel.totalPiasters,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const PromoRow(),
-              const SizedBox(height: AppSpacing.md),
-              SpecialRequestField(controller: _noteController),
-              const SizedBox(height: AppSpacing.md),
-              const PaymentRow(),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.freeCancelNote,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: l10n.placeOrder(
-                  l10n.moneyAmount(
-                    AppNumberFormat.egpFromPiasters(
-                      _viewModel.totalPiasters,
-                      lang,
-                    ),
-                    l10n.currencyEgp,
-                  ),
-                ),
-                // order placement lands in its own PR
-                onPressed: null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.cashOnlyNote,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-              Text(
-                l10n.needHelpWhatsApp,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontWeight: AppFontWeights.emphasis),
-              ),
-            ],
+            ),
           );
         },
       ),

@@ -14,10 +14,16 @@ import 'package:test_harness/test_harness.dart';
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+  Future<void> preview(
+    WidgetTester tester,
+    Locale locale,
+    String name, {
+    // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
+    Size size = const Size(1170, 4800),
+  }) async {
     // taller than a phone so cover, info card, grid and cart bar all
     // fit one capture
-    tester.view.physicalSize = const Size(1170, 4800);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
@@ -104,6 +110,23 @@ void main() {
 
   testWidgets('vendor empty section Arabic', (tester) async {
     await emptySectionPreview(tester, const Locale('ar'), 'vendor_empty_ar');
+  });
+  testWidgets('vendor preview English tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'vendor_tablet_en',
+      size: const Size(2502, 4800),
+    );
+  });
+
+  testWidgets('vendor preview Arabic tablet', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'vendor_tablet_ar',
+      size: const Size(2502, 4800),
+    );
   });
 }
 
