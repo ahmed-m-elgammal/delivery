@@ -73,6 +73,7 @@ class HomeHeader extends StatelessWidget {
           count: cartItemCount,
           onTap: () {},
           foreground: AppColors.textPrimary,
+          iconSize: AppIconSize.headerAction,
         ),
       ],
     );

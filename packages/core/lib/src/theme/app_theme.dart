@@ -149,6 +149,9 @@ abstract final class AppIconSize {
   /// Icon inside a cover overlay button.
   static const double overlayIcon = 20;
 
+  /// Header action icons (home header cart), Material's default 24.
+  static const double headerAction = 24;
+
   /// Icon inside a category tile.
   static const double categoryTile = 24;
 }

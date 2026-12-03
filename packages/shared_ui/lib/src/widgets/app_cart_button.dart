@@ -12,6 +12,7 @@ class AppCartButton extends StatelessWidget {
     this.onTap,
     this.background,
     this.foreground = AppColors.primary,
+    this.iconSize = AppIconSize.overlayIcon,
     super.key,
   });
 
@@ -23,6 +24,11 @@ class AppCartButton extends StatelessWidget {
   final Color? background;
   final Color foreground;
 
+  /// Cart glyph size; the vendor cover keeps the 20px overlay icon,
+  /// the home header passes AppIconSize.headerAction (24px, matching
+  /// the approved #35 header).
+  final double iconSize;
+
   @override
   Widget build(BuildContext context) {
     return AppBadge(
@@ -32,6 +38,7 @@ class AppCartButton extends StatelessWidget {
         onTap: onTap,
         background: background,
         foreground: foreground,
+        iconSize: iconSize,
       ),
     );
   }
