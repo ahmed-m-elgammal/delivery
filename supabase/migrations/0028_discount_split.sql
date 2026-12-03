@@ -10,9 +10,11 @@
 --   cash_collected  = items_total - vendor_discount - promo_discount
 --   promo_cost      = sum(promo_discount) + delivery_discount, platform
 --                     funded promos only
--- apply_promo_to_order prices a placed order with price_promo and writes
--- promo_id, discount_total, delivery_discount and the per-part split, so
--- orders.delivery_discount always comes from the server's own pricing.
+-- apply_promo_to_order prices a placed order with price_promo, writes
+-- promo_id, discount_total, delivery_discount and the per-part split, and
+-- consumes the redemption under the promo row lock, all in one
+-- transaction. It is service-role only. orders.delivery_discount always
+-- comes from the server's own pricing.
 -- [builder proposal, covered by Ali's delegation 51996583]
 
 alter table order_parts rename column discount to vendor_discount;
@@ -67,7 +69,23 @@ begin
     return v_price;
   end if;
 
-  select * into v_promo from promos where id = (v_price ->> 'promo_id')::uuid;
+  -- lock the promo row so redemption is consumed atomically with pricing:
+  -- concurrent applications serialize here and single_use / total_limit
+  -- hold under races (same discipline as redeem_promo; checkout calls
+  -- apply_promo_to_order alone)
+  select * into v_promo from promos
+   where id = (v_price ->> 'promo_id')::uuid for update;
+  if v_promo.reuse_mode = 'single_use' and exists (
+    select 1 from promo_uses
+     where promo_id = v_promo.id and user_id = v_order.customer_id
+  ) then
+    return jsonb_build_object('valid', false, 'error', 'already_used');
+  end if;
+  if v_promo.total_limit is not null
+     and (select count(*) from promo_uses where promo_id = v_promo.id)
+         >= v_promo.total_limit then
+    return jsonb_build_object('valid', false, 'error', 'exhausted');
+  end if;
   v_products := (v_price ->> 'discount_products')::bigint;
 
   -- spread the product discount over the eligible parts pro rata on each
@@ -113,19 +131,30 @@ begin
     total_payable = greatest(
       items_total + delivery_fee_total
         - (v_price ->> 'discount_total')::bigint
-        - coalesce((select sum(vendor_discount) from order_parts
-                     where order_id = p_order_id), 0), 0)
+        - v_vendor_disc, 0)
    where id = p_order_id;
+  -- v_vendor_disc is the pre-promo vendor discount sum: a vendor-funded
+  -- promo's share is already inside discount_total, so subtracting the
+  -- post-update parts would take it twice (review round 5, B1)
+
+  insert into promo_uses (promo_id, user_id, order_id, amount)
+  values (v_promo.id, v_order.customer_id, p_order_id,
+          (v_price ->> 'discount_total')::bigint);
 
   return v_price;
 end;
 $$;
 
+-- server-only, like price_promo and redeem_promo (review round 5, B2):
+-- any signed-in user could otherwise reprice another customer's order
 revoke all on function apply_promo_to_order(uuid, text, timestamptz) from public;
 do $$
 begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke execute on function apply_promo_to_order(uuid, text, timestamptz) from anon;
+  end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    grant execute on function apply_promo_to_order(uuid, text, timestamptz) to authenticated;
+    revoke execute on function apply_promo_to_order(uuid, text, timestamptz) from authenticated;
   end if;
 end $$;
 
