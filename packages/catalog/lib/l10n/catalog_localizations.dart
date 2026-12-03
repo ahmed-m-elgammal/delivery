@@ -272,6 +272,96 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Order again'**
   String get orderAgain;
+
+  /// Vendor page contact action
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// Vendor page contact action
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsapp;
+
+  /// Vendor page prep time and fee line
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · Delivery {fee} {currency}'**
+  String vendorPageMeta(String etaRange, String fee, String currency);
+
+  /// Vendor page info card: the vendor delivers with its own riders.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered by the vendor\'s riders'**
+  String get vendorFleetVendor;
+
+  /// Vendor page info card: Marketak fleet delivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered by Marketak riders'**
+  String get vendorFleetMarketak;
+
+  /// Vendor page address and phone line
+  ///
+  /// In en, this message translates to:
+  /// **'{address} · {phone}'**
+  String vendorAddressLine(String address, String phone);
+
+  /// Menu sections tab
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get menuAll;
+
+  /// Product sold out badge
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get soldOut;
+
+  /// Bottom cart bar label
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items · {total} {currency}'**
+  String cartBarLabel(int count, String total, String currency);
+
+  /// Bottom cart bar action
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get viewCart;
+
+  /// Orders empty state title
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get emptyOrdersTitle;
+
+  /// Orders empty state message
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders will show up here'**
+  String get emptyOrdersMessage;
+
+  /// Orders empty state action, routes to home
+  ///
+  /// In en, this message translates to:
+  /// **'Make your first order'**
+  String get emptyOrdersAction;
+
+  /// Vendor menu empty section title
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this section yet'**
+  String get emptySectionTitle;
+
+  /// Vendor menu empty section action
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the whole menu'**
+  String get emptySectionAction;
 }
 
 class _CatalogLocalizationsDelegate

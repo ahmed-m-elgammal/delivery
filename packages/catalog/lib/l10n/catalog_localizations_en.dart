@@ -111,4 +111,55 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get orderAgain => 'Order again';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String vendorPageMeta(String etaRange, String fee, String currency) {
+    return '$etaRange min · Delivery $fee $currency';
+  }
+
+  @override
+  String get vendorFleetVendor => 'Delivered by the vendor\'s riders';
+
+  @override
+  String get vendorFleetMarketak => 'Delivered by Marketak riders';
+
+  @override
+  String vendorAddressLine(String address, String phone) {
+    return '$address · $phone';
+  }
+
+  @override
+  String get menuAll => 'All';
+
+  @override
+  String get soldOut => 'Sold out';
+
+  @override
+  String cartBarLabel(int count, String total, String currency) {
+    return '$count items · $total $currency';
+  }
+
+  @override
+  String get viewCart => 'View cart';
+
+  @override
+  String get emptyOrdersTitle => 'No orders yet';
+
+  @override
+  String get emptyOrdersMessage => 'Your orders will show up here';
+
+  @override
+  String get emptyOrdersAction => 'Make your first order';
+
+  @override
+  String get emptySectionTitle => 'Nothing in this section yet';
+
+  @override
+  String get emptySectionAction => 'Browse the whole menu';
 }

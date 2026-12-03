@@ -34,5 +34,26 @@
   "filterDelivered": "اتسلمت",
   "pastOrdersTitle": "طلبات سابقة",
   "pastOrderMeta": "{date} · {itemCount} منتجات · {total} {currency}",
-  "orderAgain": "اطلب تاني"
+  "orderAgain": "اطلب تاني",
+  "call": "اتصل",
+  "whatsapp": "واتساب",
+  "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
+  "vendorFleetVendor": "التوصيل بعربيات المطعم",
+  "@vendorFleetVendor": {
+    "description": "Vendor page info card: the vendor delivers with its own riders."
+  },
+  "vendorFleetMarketak": "التوصيل بعربيات ماركتك",
+  "@vendorFleetMarketak": {
+    "description": "Vendor page info card: Marketak fleet delivers."
+  },
+  "vendorAddressLine": "{address} · {phone}",
+  "menuAll": "الكل",
+  "soldOut": "خلص",
+  "cartBarLabel": "{count} منتجات · {total} {currency}",
+  "viewCart": "شوف السلة",
+  "emptyOrdersTitle": "لسه مفيش طلبات",
+  "emptyOrdersMessage": "طلباتك هتظهر هنا",
+  "emptyOrdersAction": "اطلب أول أوردر",
+  "emptySectionTitle": "القسم ده فاضي لسه",
+  "emptySectionAction": "شوف المنيو كله"
 }

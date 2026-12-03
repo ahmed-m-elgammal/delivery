@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/catalog_localizations.dart';
 import 'home_view_model.dart';
 import 'orders_body.dart';
+import 'vendor_screen.dart';
 import 'widgets/active_order_card.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
@@ -58,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           listenable: _vm,
           builder: (context, _) => switch (_vm.selectedTab) {
                 0 => _HomeBody(vm: _vm),
-                1 => const OrdersBody(),
+                1 => OrdersBody(onBrowse: () => _vm.selectTab(0)),
                 _ => AppEmptyState(
                     title: l10n.comingSoon,
                     icon: tabs[_vm.selectedTab].$2,
@@ -128,7 +129,14 @@ class _HomeBody extends StatelessWidget {
         SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
         const SizedBox(height: AppSpacing.sm),
         for (final vendor in data.vendors) ...[
-          VendorCard(vendor: vendor),
+          VendorCard(
+            vendor: vendor,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => VendorScreen(vendorId: vendor.id),
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.sm),
         ],
       ],

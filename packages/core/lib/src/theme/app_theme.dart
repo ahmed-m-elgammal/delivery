@@ -116,6 +116,20 @@ abstract final class AppSize {
 
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
+
+  /// Vendor page: cover photo height.
+  static const double vendorCover = 200;
+
+  /// Vendor page: menu tab underline thickness and its width aspect.
+  static const double tabIndicator = 2;
+  static const double tabIndicatorAspect = 14;
+
+  /// Vendor page: product photo and grid card aspect ratios.
+  static const double productPhotoAspect = 1.3;
+  static const double productCardAspect = 0.72;
+
+  /// Vendor page: circular add-to-cart button side.
+  static const double addButton = 32;
 }
 
 abstract final class AppIconSize {

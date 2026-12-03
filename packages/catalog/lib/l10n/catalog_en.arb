@@ -170,5 +170,95 @@
   "orderAgain": "Order again",
   "@orderAgain": {
     "description": "Past order card action (Ali 52366683: lives on Orders)"
+  },
+  "call": "Call",
+  "@call": {
+    "description": "Vendor page contact action"
+  },
+  "whatsapp": "WhatsApp",
+  "@whatsapp": {
+    "description": "Vendor page contact action"
+  },
+  "vendorPageMeta": "{etaRange} min · Delivery {fee} {currency}",
+  "@vendorPageMeta": {
+    "description": "Vendor page prep time and fee line",
+    "placeholders": {
+      "etaRange": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorFleetVendor": "Delivered by the vendor\u0027s riders",
+  "@vendorFleetVendor": {
+    "description": "Vendor page info card: the vendor delivers with its own riders."
+  },
+  "vendorFleetMarketak": "Delivered by Marketak riders",
+  "@vendorFleetMarketak": {
+    "description": "Vendor page info card: Marketak fleet delivers."
+  },
+  "vendorAddressLine": "{address} · {phone}",
+  "@vendorAddressLine": {
+    "description": "Vendor page address and phone line",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "menuAll": "All",
+  "@menuAll": {
+    "description": "Menu sections tab"
+  },
+  "soldOut": "Sold out",
+  "@soldOut": {
+    "description": "Product sold out badge"
+  },
+  "cartBarLabel": "{count} items · {total} {currency}",
+  "@cartBarLabel": {
+    "description": "Bottom cart bar label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "viewCart": "View cart",
+  "@viewCart": {
+    "description": "Bottom cart bar action"
+  },
+  "emptyOrdersTitle": "No orders yet",
+  "@emptyOrdersTitle": {
+    "description": "Orders empty state title"
+  },
+  "emptyOrdersMessage": "Your orders will show up here",
+  "@emptyOrdersMessage": {
+    "description": "Orders empty state message"
+  },
+  "emptyOrdersAction": "Make your first order",
+  "@emptyOrdersAction": {
+    "description": "Orders empty state action, routes to home"
+  },
+  "emptySectionTitle": "Nothing in this section yet",
+  "@emptySectionTitle": {
+    "description": "Vendor menu empty section title"
+  },
+  "emptySectionAction": "Browse the whole menu",
+  "@emptySectionAction": {
+    "description": "Vendor menu empty section action"
   }
 }
