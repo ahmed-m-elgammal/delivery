@@ -27,6 +27,34 @@
   font-weight: var(--weight-bold);
 }
 
+.filters {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.filter {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: var(--border-strong) solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+}
+
+.filter:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filterActive {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary-soft);
+}
+
 .list {
   display: flex;
   flex-direction: column;

@@ -1,33 +1,82 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
-import { Pill } from '@/components/ui/Pill';
+import { Pill, type Tone } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatCount } from '@/lib/format';
+import { formatDate, formatCount, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
+import { isEnded, isLive, type Promo, type PromoFilter, type PromoStatus } from '../../domain/promos';
 import type { PromosState } from '../usePromos';
 import styles from './promos.module.css';
+
+const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
+
+const STATUS_KEY: Record<PromoStatus, string> = {
+  draft: 'promo.statusDraft',
+  pending: 'promo.statusPending',
+  active: 'promo.statusActive',
+  rejected: 'promo.statusRejected',
+  expired: 'promo.statusExpired',
+};
+
+const STATUS_TONE: Record<PromoStatus, Tone> = {
+  draft: 'neutral',
+  pending: 'warning',
+  active: 'success',
+  rejected: 'error',
+  expired: 'neutral',
+};
 
 export function PromosView({ state }: { state: PromosState }) {
   const { t, locale } = useI18n();
 
-  const offerValue = (promo: PromosState['promos'][number]) =>
-    promo.kind === 'percent'
-      ? t('promo.percentOff', { value: formatCount(promo.value, locale) })
-      : t('promo.fixedOff', { value: formatCount(Math.round(promo.value / 100), locale) });
+  const statusOf = (promo: Promo): PromoStatus => (isEnded(promo) ? 'expired' : promo.status);
+
+  const valueLabel = (promo: Promo) => {
+    if (promo.kind === 'percent') {
+      return t('promo.percentOff', { value: formatCount(promo.value, locale) });
+    }
+    if (promo.kind === 'delivery') return t('promo.freeDelivery');
+    return (
+      <>
+        {locale === 'ar' ? t('promo.discountWord') : null} <PriceLabel piasters={promo.value} />{' '}
+        {locale === 'ar' ? null : t('promo.discountWord')}
+      </>
+    );
+  };
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <p className={styles.subtitle}>{t('promo.subtitle')}</p>
+        <p className={styles.detail}>{t('promo.approvalNote')}</p>
       </header>
 
+      <div className={styles.filters}>
+        {FILTERS.map((filter) => (
+          <button
+            key={filter}
+            type="button"
+            className={`${styles.filter} ${state.filter === filter ? styles.filterActive : ''}`}
+            aria-pressed={state.filter === filter}
+            onClick={() => state.setFilter(filter)}
+          >
+            {t(`promo.filter.${filter}`)}
+          </button>
+        ))}
+      </div>
+
       <span className={styles.countLine}>
-        {t('promo.activeCount', { count: formatCount(state.active, locale) })}
+        {formatPlural(state.active, locale, t, {
+          one: 'promo.live.one',
+          two: 'promo.live.two',
+          few: 'promo.live.few',
+          many: 'promo.live.many',
+        })}
       </span>
 
-      {state.promos.length === 0 ? (
+      {state.visible.length === 0 ? (
         <div className={styles.list}>
           <div className={styles.empty}>
             <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
@@ -36,41 +85,61 @@ export function PromosView({ state }: { state: PromosState }) {
         </div>
       ) : (
         <div className={styles.list}>
-          {state.promos.map((promo) => (
-            <div key={promo.id} className={`${styles.row} ${promo.active ? '' : styles.rowOff}`}>
-              <div className={styles.offer}>
-                <span className={styles.code}>{promo.code}</span>
-                <span className={styles.detail}>
-                  {promo.minOrderPiasters > 0
-                    ? t('promo.minOrder', {
-                        amount: formatCount(Math.round(promo.minOrderPiasters / 100), locale),
-                      })
-                    : t('promo.noMinimum')}
-                  {' · '}
-                  {promo.endsAt === null
-                    ? t('promo.noEnd')
-                    : t('promo.endsOn', { date: promo.endsAt })}
-                </span>
-                <span className={styles.detail}>
-                  {t('promo.redemptions', {
-                    count: formatCount(promo.redemptions, locale),
-                  })}
-                </span>
-              </div>
+          {state.visible.map((promo) => {
+            const status = statusOf(promo);
+            const live = isLive(promo);
+            const toggleable = state.canToggle(promo) && status !== 'expired';
+            return (
+              <div key={promo.id} className={`${styles.row} ${live ? '' : styles.rowOff}`}>
+                <div className={styles.offer}>
+                  <span className={styles.code}>{promo.code}</span>
+                  <span className={styles.detail}>
+                    {promo.minOrderPiasters > 0 ? (
+                      <>
+                        {t('promo.minOrder')} <PriceLabel piasters={promo.minOrderPiasters} />
+                      </>
+                    ) : (
+                      t('promo.noMinimum')
+                    )}
+                    {' · '}
+                    {promo.expiresAt === null
+                      ? t('promo.noEnd')
+                      : t('promo.endsOn', { date: formatDate(promo.expiresAt, locale) })}
+                  </span>
+                  <span className={styles.detail}>
+                    {t('promo.startsOn', { date: formatDate(promo.startsAt, locale) })}
+                    {' · '}
+                    {formatPlural(promo.redemptions, locale, t, {
+                      one: 'promo.uses.one',
+                      two: 'promo.uses.two',
+                      few: 'promo.uses.few',
+                      many: 'promo.uses.many',
+                    })}
+                  </span>
+                </div>
 
-              <span className={styles.value}>{offerValue(promo)}</span>
+                <span className={styles.value}>{valueLabel(promo)}</span>
 
-              <div className={styles.rowToggle}>
-                {promo.active ? null : <Pill tone="neutral">{t('promo.off')}</Pill>}
-                <Toggle
-                  checked={promo.active}
-                  label={t('promo.switch')}
-                  hint={t('promo.activeHint', { code: promo.code })}
-                  onChange={() => state.toggle(promo.id)}
-                />
+                <div className={styles.rowToggle}>
+                  <Pill tone={STATUS_TONE[status]}>{t(STATUS_KEY[status])}</Pill>
+                  <Toggle
+                    checked={live}
+                    label={t('promo.switch')}
+                    hint={t(
+                      live
+                        ? 'promo.hintOn'
+                        : status === 'draft'
+                          ? 'promo.hintOff'
+                          : `promo.hint.${status}`,
+                      { code: promo.code },
+                    )}
+                    disabled={!toggleable}
+                    onChange={() => state.toggle(promo.id)}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

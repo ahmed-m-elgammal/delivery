@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
@@ -41,14 +41,6 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { t } = useI18n();
-  const activeItem = useRef<HTMLAnchorElement | null>(null);
-
-  // On a phone the menu is one scrolling row; bring the current screen into
-  // view instead of leaving it half cut off at the edge.
-  useEffect(() => {
-    activeItem.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, []);
-
   return (
     <div className={shell.shell}>
       <aside className={shell.sidebar}>
@@ -89,7 +81,6 @@ export function AppShell({
                       className={className}
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      ref={active ? activeItem : undefined}
                     >
                       {content}
                     </a>

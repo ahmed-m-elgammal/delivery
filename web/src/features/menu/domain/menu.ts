@@ -60,10 +60,13 @@ export interface MenuPage {
   pageCount: number;
 }
 
-/** The page of items for a category filter and a search word. */
-// Search compares exact letter forms, so an item typed with a bare alef will not
-// match one stored with a hamza (ا vs أ). Real menu data needs the word
-// normalized on both sides before that comparison.
+/**
+ * The page of items for a category filter and a search word.
+ *
+ * Search compares exact letter forms, so an item typed with a bare alef will not
+ * match one stored with a hamza (ا vs أ). Real menu data needs the word
+ * normalized on both sides before that comparison.
+ */
 export function menuPage(
   items: MenuItem[],
   categoryId: string | null,

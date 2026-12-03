@@ -5,7 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { MENU_CATEGORIES, MENU_PAGE_SIZE } from '../../domain/menu';
 import type { MenuState } from '../useMenu';
@@ -36,7 +36,12 @@ export function MenuView({ state }: { state: MenuState }) {
       </div>
 
       <span className={styles.countLine}>
-        {t('menu.outOfStock', { count: formatCount(state.outOfStockCount, locale) })}
+        {formatPlural(state.outOfStockCount, locale, t, {
+          one: 'menu.out.one',
+          two: 'menu.out.two',
+          few: 'menu.out.few',
+          many: 'menu.out.many',
+        })}
       </span>
 
       <div className={styles.categories}>
@@ -101,7 +106,7 @@ export function MenuView({ state }: { state: MenuState }) {
                     <Toggle
                       checked={item.available}
                       label={t('menu.available')}
-                      hint={t('menu.availableHint', {
+                      hint={t(item.available ? 'menu.hintOn' : 'menu.hintOff', {
                         item: locale === 'ar' ? item.nameAr : item.nameEn,
                       })}
                       onChange={() => state.toggleItem(item.id)}
