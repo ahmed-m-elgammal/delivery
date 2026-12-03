@@ -1,22 +1,83 @@
 {
   "@@locale": "ar",
   "settingsTitle": "الإعدادات",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
   "languageSection": "اللغة",
+  "@languageSection": {
+    "description": "Language section header"
+  },
   "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language option, written in its own language"
+  },
   "languageArabic": "العربية",
+  "@languageArabic": {
+    "description": "Language option, written in its own language"
+  },
   "notificationsSection": "الإشعارات",
+  "@notificationsSection": {
+    "description": "Notifications section header"
+  },
   "notificationsLabel": "تحديثات الطلب",
+  "@notificationsLabel": {
+    "description": "Notifications switch label"
+  },
   "notificationsHint": "استلم إشعارًا عند تغيّر حالة طلبك",
+  "@notificationsHint": {
+    "description": "Notifications switch helper text"
+  },
   "accountSection": "الحساب",
+  "@accountSection": {
+    "description": "Account section header"
+  },
   "guestAccount": "زائر",
+  "@guestAccount": {
+    "description": "Account name when signed in as a guest"
+  },
   "signOutLabel": "تسجيل الخروج",
+  "@signOutLabel": {
+    "description": "Sign out row"
+  },
   "signOutConfirmTitle": "تسجيل الخروج؟",
+  "@signOutConfirmTitle": {
+    "description": "Sign out dialog title"
+  },
   "signOutConfirmBody": "تقدر تسجّل الدخول تاني في أي وقت.",
+  "@signOutConfirmBody": {
+    "description": "Sign out dialog body"
+  },
   "deleteAccountLabel": "حذف الحساب",
+  "@deleteAccountLabel": {
+    "description": "Delete account row"
+  },
   "deleteAccountHint": "بيمسح حسابك. الطلبات السابقة بتفضل للمحاسبة.",
+  "@deleteAccountHint": {
+    "description": "Delete account helper text"
+  },
   "deleteConfirmTitle": "تحذف حسابك؟",
+  "@deleteConfirmTitle": {
+    "description": "Delete dialog title"
+  },
   "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها. الطلبات السابقة بتفضل للمحاسبة.",
+  "@deleteConfirmBody": {
+    "description": "Delete dialog body"
+  },
   "confirmCancel": "إلغاء",
+  "@confirmCancel": {
+    "description": "Dialog dismiss button"
+  },
   "actionFailed": "حصلت مشكلة. جرّب تاني.",
-  "loadError": "ماقدرناش نحمّل إعداداتك."
+  "@actionFailed": {
+    "description": "Snackbar when a settings action fails"
+  },
+  "loadError": "ماقدرناش نحمّل إعداداتك.",
+  "@loadError": {
+    "description": "Error state message"
+  },
+  "signInLabel": "تسجيل الدخول",
+  "@signInLabel": {
+    "description": "Guest account row action, opens sign-in"
+  }
 }

@@ -68,4 +68,7 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get loadError => 'Could not load your settings.';
+
+  @override
+  String get signInLabel => 'Sign in';
 }

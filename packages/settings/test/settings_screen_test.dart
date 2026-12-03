@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:settings/settings.dart';
@@ -8,6 +9,7 @@ Widget app(
   void Function(String)? onLanguage,
   VoidCallback? onSignedOut,
   VoidCallback? onDeleted,
+  VoidCallback? onSignIn,
   Locale locale = const Locale('en'),
 }) => MaterialApp(
   locale: locale,
@@ -21,6 +23,7 @@ Widget app(
     onLanguageChanged: onLanguage ?? (_) {},
     onSignedOut: onSignedOut ?? () {},
     onAccountDeleted: onDeleted ?? () {},
+    onSignIn: onSignIn,
   ),
 );
 
@@ -124,5 +127,42 @@ void main() {
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Sign out'), findsNothing);
     expect(find.text('Delete account'), findsNothing);
+  });
+
+  testWidgets('a guest can sign in from the account row', (tester) async {
+    var opened = false;
+    await tester.pumpWidget(
+      app(
+        InMemorySettingsRepository(guest: true),
+        onSignIn: () => opened = true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    expect(opened, isTrue);
+  });
+
+  testWidgets('the delete confirm button is red, Cancel is not', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(InMemorySettingsRepository()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    Color? colorOf(String label) {
+      final button = tester.widget<TextButton>(
+        find.ancestor(
+          of: find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text(label),
+          ),
+          matching: find.byType(TextButton),
+        ),
+      );
+      return button.style?.foregroundColor?.resolve({});
+    }
+
+    expect(colorOf('Delete account'), AppColors.error);
+    expect(colorOf('Cancel'), isNull);
   });
 }
