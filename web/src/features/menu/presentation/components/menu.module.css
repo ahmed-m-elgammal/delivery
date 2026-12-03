@@ -202,3 +202,19 @@
     max-width: none;
   }
 }
+
+.importLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--border-strong) solid var(--color-text-primary);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+}
+
+.importLink:hover {
+  background: var(--color-surface-alt);
+}

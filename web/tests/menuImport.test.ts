@@ -21,6 +21,10 @@ test('csv: a Windows line break inside a quoted cell leaves no stray return', ()
   assert.deepEqual(parseDelimited('a,b\r\n"two\r\nlines",z'), [['a', 'b'], ['two\nlines', 'z']]);
 });
 
+test('csv: the separator comes from the first line with content', () => {
+  assert.deepEqual(parseDelimited('\n\na\tb\n1\t2'), [[''], [''], ['a', 'b'], ['1', '2']]);
+});
+
 test('csv: Excel paste is tab separated, Arabic regions save semicolons', () => {
   assert.deepEqual(parseDelimited('a\tb\n1\t2'), [['a', 'b'], ['1', '2']]);
   assert.deepEqual(parseDelimited('a;b\n1;2'), [['a', 'b'], ['1', '2']]);
@@ -88,6 +92,12 @@ test('preview: the same item twice is flagged, spelling variants count as the sa
     preview.rows.map((row) => row.errors),
     [[], ['duplicate'], []],
   );
+});
+
+test('preview: a tab sheet that starts with an empty row still finds its header', () => {
+  const preview = previewImport(parseDelimited('\nname\tcategory\tprice\nTea\tDrinks\t10'));
+  assert.equal(preview.headerOk, true);
+  assert.equal(preview.validCount, 1);
 });
 
 test('preview: blank rows and a blank first row do not shift line numbers', () => {

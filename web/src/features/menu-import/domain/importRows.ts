@@ -42,6 +42,8 @@ export interface ImportItem {
 
 export interface ImportRowResult {
   line: number;
+  /** The row's cells as typed, so a broken row can be shown back to the vendor. */
+  cells: string[];
   item: ImportItem | null;
   errors: ImportErrorCode[];
 }
@@ -173,7 +175,7 @@ export function previewImport(sheet: string[][]): ImportPreview {
       if (seen.has(key)) errors.push('duplicate');
       seen.add(key);
     }
-    return { line, item: errors.length === 0 ? item : null, errors };
+    return { line, cells: row, item: errors.length === 0 ? item : null, errors };
   });
 
   const errorCount = rows.filter((row) => row.errors.length > 0).length;
