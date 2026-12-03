@@ -31,7 +31,7 @@ insert into option_variant_prices (option_id, variant_id, price) values
 -- a plain customer sees none of the draft vendor's catalog, nor the
 -- soft-deleted item and its variant
 set role test_user;
-set app.test_uid = '61111111-1111-1111-1111-111111111111';
+select set_config('request.jwt.claims', '{"sub":"61111111-1111-1111-1111-111111111111"}', false);
 select t_assert((select count(*) from items where id in (
    '6e000000-0000-0000-0000-000000000001',
    '6e000000-0000-0000-0000-000000000002',
@@ -59,7 +59,7 @@ reset role;
 
 -- the draft vendor's own staff sees its full catalog
 set role test_user;
-set app.test_uid = '8fb00000-0000-4000-8000-000000000001';
+select set_config('request.jwt.claims', '{"sub":"8fb00000-0000-4000-8000-000000000001"}', false);
 select t_assert((select count(*) from items
    where vendor_id = '6bbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') = 1,
   'vendor staff sees own draft catalog');
@@ -70,7 +70,7 @@ reset role;
 -- admin sees everything, including the soft-deleted row? no: deleted rows
 -- stay hidden from reads; admin sees the draft catalog
 set role test_user;
-set app.test_uid = '64444444-4444-4444-4444-444444444444';
+select set_config('request.jwt.claims', '{"sub":"64444444-4444-4444-4444-444444444444"}', false);
 select t_assert((select count(*) from items
    where vendor_id = '6bbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') = 1,
   'admin sees the draft catalog');

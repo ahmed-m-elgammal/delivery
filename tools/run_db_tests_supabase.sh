@@ -8,7 +8,7 @@
 #   - 000_assert_helper.sql once at the top;
 #   - standalone begin;/rollback; lines stripped from 020, 021, 022, 024,
 #     so no inner rollback can wipe the outer transaction;
-#   - reset app.test_uid between files (files set it session-level and
+#   - reset request.jwt.claims between files (files set it session-level and
 #     never reset; per-file process death did that cleanup locally);
 #   - rollback at the very end. ON_ERROR_STOP disconnects mid-run, which
 #     rolls everything back too.
@@ -31,7 +31,7 @@ CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
     [ "$name" = "000_assert_helper.sql" ] && continue
     printf '\\echo == test %s\n' "$name"
     sed '/^begin;$/d; /^rollback;$/d' "$t"
-    echo "reset app.test_uid;"
+    echo "reset request.jwt.claims; reset request.jwt.claim.sub;"
   done
   echo "rollback;"
   echo "select 'ALL DB TESTS PASSED ON MARKETAK-TEST' as result;"

@@ -7,7 +7,7 @@ insert into rider_locations (rider_id, location) values
 
 -- the linked rider without the rider role cannot read his own shift yet
 set role test_user;
-set app.test_uid = '63333333-3333-3333-3333-333333333333';
+select set_config('request.jwt.claims', '{"sub":"63333333-3333-3333-3333-333333333333"}', false);
 select t_assert((select count(*) from shifts) = 0,
   'rider without the approved role sees no shifts');
 select t_assert((select count(*) from rider_locations) = 0,
@@ -18,7 +18,7 @@ reset role;
 insert into user_roles (user_id, role, status) values
   ('63333333-3333-3333-3333-333333333333', 'rider', 'approved');
 set role test_user;
-set app.test_uid = '63333333-3333-3333-3333-333333333333';
+select set_config('request.jwt.claims', '{"sub":"63333333-3333-3333-3333-333333333333"}', false);
 select t_assert((select count(*) from shifts) = 1,
   'approved rider sees his own shift');
 select t_assert((select count(*) from rider_locations) = 1,
@@ -27,7 +27,7 @@ reset role;
 
 -- the admin reads both for the live board (Q50)
 set role test_user;
-set app.test_uid = '64444444-4444-4444-4444-444444444444';
+select set_config('request.jwt.claims', '{"sub":"64444444-4444-4444-4444-444444444444"}', false);
 select t_assert((select count(*) from shifts) = 1, 'admin reads shifts');
 select t_assert((select count(*) from rider_locations) = 1,
   'admin reads rider locations');
@@ -35,7 +35,7 @@ reset role;
 
 -- a plain customer sees none of it
 set role test_user;
-set app.test_uid = '61111111-1111-1111-1111-111111111111';
+select set_config('request.jwt.claims', '{"sub":"61111111-1111-1111-1111-111111111111"}', false);
 select t_assert((select count(*) from shifts) = 0, 'customer sees no shifts');
 select t_assert((select count(*) from rider_locations) = 0,
   'customer sees no rider locations');
@@ -77,7 +77,7 @@ select t_assert((select is_held from order_parts
    where id = '8fc00000-0000-4000-8000-000000000011'),
   'a new part of a held order inherits the flag');
 set role test_user;
-set app.test_uid = '62222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claims', '{"sub":"62222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_parts
    where id = '8fc00000-0000-4000-8000-000000000011') = 0,
   'vendor staff cannot see the held part');
@@ -88,7 +88,7 @@ select t_assert((select not is_held from order_parts
    where id = '8fc00000-0000-4000-8000-000000000011'),
   'confirming the call clears the flag');
 set role test_user;
-set app.test_uid = '62222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claims', '{"sub":"62222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_parts
    where id = '8fc00000-0000-4000-8000-000000000011') = 1,
   'vendor staff sees the part after the call is confirmed');

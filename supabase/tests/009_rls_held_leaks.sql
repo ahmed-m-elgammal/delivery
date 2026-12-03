@@ -24,7 +24,7 @@ insert into order_item_price_events (order_item_id, final_total) values
   ('7e000000-0000-0000-0000-000000000001', 1100);
 
 set role test_user;
-set app.test_uid = '72222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claims', '{"sub":"72222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_parts where id = '7d000000-0000-0000-0000-000000000001') = 0,
   'held order part hidden from vendor staff');
 select t_assert((select count(*) from order_items where id = '7e000000-0000-0000-0000-000000000001') = 0,
@@ -38,7 +38,7 @@ reset role;
 -- after Ali approves the call, the vendor sees the order
 update orders set call_confirmed_at = now() where id = '7c000000-0000-0000-0000-000000000001';
 set role test_user;
-set app.test_uid = '72222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claims', '{"sub":"72222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_items where id = '7e000000-0000-0000-0000-000000000001') = 1,
   'approved held order becomes visible to vendor staff');
 reset role;
