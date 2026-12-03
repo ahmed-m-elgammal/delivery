@@ -29,7 +29,7 @@ export class MockOrdersRepository implements OrdersRepository {
     return this.snapshot();
   }
 
-  subscribe(_query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
+  subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
     handlers.onConnectionChange('connecting');
     const timers: number[] = [];
 
@@ -40,16 +40,19 @@ export class MockOrdersRepository implements OrdersRepository {
       }, CONNECT_DELAY_MS),
     );
 
-    timers.push(
-      window.setTimeout(() => {
-        const incoming = createIncomingOrder(this.now());
-        this.board = {
-          ...this.board,
-          orders: [incoming, ...this.board.orders],
-        };
-        handlers.onOrderUpserted(incoming);
-      }, demoPacing.newOrderAfterMs),
-    );
+    // A paused branch gets no new orders; the existing ones stay put.
+    if (!query.paused) {
+      timers.push(
+        window.setTimeout(() => {
+          const incoming = createIncomingOrder(this.now());
+          this.board = {
+            ...this.board,
+            orders: [incoming, ...this.board.orders],
+          };
+          handlers.onOrderUpserted(incoming);
+        }, demoPacing.newOrderAfterMs),
+      );
+    }
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id));

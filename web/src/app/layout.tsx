@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { BranchStatusProvider } from '@/features/branch/presentation/BranchStatusProvider';
 import { LocaleProvider } from '@/i18n';
 import './globals.css';
 
@@ -51,7 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${cairoArabic.variable} ${cairoLatin.variable} ${cairoLatinExt.variable}`}
     >
       <body>
-        <LocaleProvider>{children}</LocaleProvider>
+        <LocaleProvider>
+          <BranchStatusProvider>{children}</BranchStatusProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

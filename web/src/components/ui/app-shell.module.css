@@ -72,6 +72,7 @@
   color: var(--color-text-secondary);
   font-weight: var(--weight-medium);
   text-align: start;
+  text-decoration: none;
 }
 
 .navItem:not(:disabled):hover {
@@ -183,6 +184,7 @@
 
   /* the menu scrolls sideways instead of pushing the orders down the page */
   .nav {
+    position: relative;
     min-width: 0;
     width: 100%;
   }
@@ -193,15 +195,27 @@
     overflow-x: auto;
     scrollbar-width: none;
     padding-inline-end: var(--space-2xl);
-    mask-image: linear-gradient(to left, transparent, black var(--space-xl));
   }
 
   .navList::-webkit-scrollbar {
     display: none;
   }
 
+  /* Fades the edge that still has menu behind it. The gradient direction comes
+     from --nav-fade-dir, so the fade sits on the inline end in both locales. */
+  .nav::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--space-xl);
+    background: linear-gradient(var(--nav-fade-dir), transparent, var(--color-surface));
+    pointer-events: none;
+  }
+
   .navItem {
     flex: 0 0 auto;
     white-space: nowrap;
+    scroll-margin-inline: var(--space-xl);
   }
 }

@@ -3,16 +3,29 @@
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
+import { useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
+import { PAUSE_CHOICES, formatHour, timeOptions } from '@/features/branch/domain/branch-status';
 import { useI18n } from '@/i18n';
-import { PAUSE_CHOICES, formatHour, timeOptions } from '../../domain/hours';
-import type { HoursState } from '../useHours';
 import styles from './hours.module.css';
 
 const TIME_OPTIONS = timeOptions();
 
-export function HoursView({ state }: { state: HoursState }) {
+export function HoursView() {
   const { t, locale } = useI18n();
-  const paused = state.pausedUntil !== null;
+  const branch = useBranchStatus();
+  const paused = branch.pausedUntil !== null;
+
+  const statusText = paused
+    ? t('hours.pausedUntil', { time: formatHour(branch.pausedUntil ?? '00:00', locale) })
+    : branch.isOpen
+      ? t('hours.openNow')
+      : t('hours.closedNow');
+  const statusTone = paused ? 'warning' : branch.isOpen ? 'success' : 'neutral';
+  const statusPill = paused
+    ? t('header.paused')
+    : branch.isOpen
+      ? t('header.vendorStatusOpen')
+      : t('header.vendorStatusClosed');
 
   return (
     <div className={styles.page}>
@@ -27,19 +40,15 @@ export function HoursView({ state }: { state: HoursState }) {
             <h2 className={styles.cardTitle} id="hours-status">
               {t('hours.statusTitle')}
             </h2>
-            <span className={styles.statusLabel}>
-              {state.isOpen ? t('hours.openNow') : t('hours.closedNow')}
-            </span>
+            <span className={styles.statusLabel}>{statusText}</span>
           </div>
-          <Pill tone={state.isOpen ? 'success' : 'neutral'}>
-            {state.isOpen ? t('header.vendorStatusOpen') : t('header.vendorStatusClosed')}
-          </Pill>
+          <Pill tone={statusTone}>{statusPill}</Pill>
         </div>
         <Toggle
-          checked={state.isOpen}
+          checked={branch.isOpen}
           label={t('hours.openToggle')}
           hint={t('hours.openHint')}
-          onChange={state.toggleOpen}
+          onChange={branch.toggleOpen}
         />
       </section>
 
@@ -55,10 +64,10 @@ export function HoursView({ state }: { state: HoursState }) {
           <div className={styles.pauseNotice}>
             <span>
               {t('hours.pausedUntil', {
-                time: formatHour(state.pausedUntil ?? '00:00', locale),
+                time: formatHour(branch.pausedUntil ?? '00:00', locale),
               })}
             </span>
-            <Button variant="secondary" onClick={state.resume}>
+            <Button variant="secondary" onClick={branch.resume}>
               {t('hours.resume')}
             </Button>
           </div>
@@ -69,7 +78,7 @@ export function HoursView({ state }: { state: HoursState }) {
                 key={choice.key}
                 type="button"
                 className={styles.chip}
-                onClick={() => state.pause(choice)}
+                onClick={() => branch.pause(choice)}
               >
                 {t(choice.labelKey)}
               </button>
@@ -87,7 +96,7 @@ export function HoursView({ state }: { state: HoursState }) {
         </div>
 
         <div className={styles.weekList}>
-          {state.days.map((day) => (
+          {branch.days.map((day) => (
             <div key={day.key} className={styles.dayRow}>
               <span className={styles.dayName}>{t(day.labelKey)}</span>
 
@@ -100,7 +109,8 @@ export function HoursView({ state }: { state: HoursState }) {
                   className={styles.select}
                   value={day.opensAt}
                   disabled={day.closed}
-                  onChange={(event) => state.setDay(day.key, { opensAt: event.target.value })}
+                  aria-label={`${t('hours.from')} ${t(day.labelKey)}`}
+                  onChange={(event) => branch.setDay(day.key, { opensAt: event.target.value })}
                 >
                   {TIME_OPTIONS.map((option) => (
                     <option key={option} value={option}>
@@ -117,7 +127,8 @@ export function HoursView({ state }: { state: HoursState }) {
                   className={styles.select}
                   value={day.closesAt}
                   disabled={day.closed}
-                  onChange={(event) => state.setDay(day.key, { closesAt: event.target.value })}
+                  aria-label={`${t('hours.to')} ${t(day.labelKey)}`}
+                  onChange={(event) => branch.setDay(day.key, { closesAt: event.target.value })}
                 >
                   {TIME_OPTIONS.map((option) => (
                     <option key={option} value={option}>
@@ -132,7 +143,7 @@ export function HoursView({ state }: { state: HoursState }) {
                   checked={!day.closed}
                   label={t('hours.dayOpen')}
                   hint={t('hours.dayClosedHint', { day: t(day.labelKey) })}
-                  onChange={() => state.setDay(day.key, { closed: !day.closed })}
+                  onChange={() => branch.setDay(day.key, { closed: !day.closed })}
                 />
               </div>
             </div>
@@ -140,10 +151,10 @@ export function HoursView({ state }: { state: HoursState }) {
         </div>
       </section>
 
-      {state.dirty ? (
+      {branch.dirty ? (
         <div className={styles.saveBar} role="status">
           <span className={styles.dirtyNote}>{t('hours.unsaved')}</span>
-          <Button onClick={state.save}>{t('hours.save')}</Button>
+          <Button onClick={branch.save}>{t('hours.save')}</Button>
         </div>
       ) : null}
     </div>

@@ -5,23 +5,18 @@ import { demoVendor, type VendorIdentity } from '../domain/vendor-session';
 
 export interface VendorSessionState {
   vendor: VendorIdentity;
-  busy: boolean;
   soundEnabled: boolean;
-  toggleBusy: () => void;
   toggleSound: (unlock: () => void) => void;
   signOut: () => void;
 }
 
 /**
- * Vendor header state: identity, the Busy switch (pause new orders) and the
- * alert sound switch. Busy will write the branch flag through the API; here it
- * flips local state so the review build shows both states.
+ * Vendor header state: who is signed in and whether the alert sound is on.
+ * "Am I taking orders" lives in the branch store, which the shell, the hours
+ * screen and the board all read.
  */
 export function useVendorSession(): VendorSessionState {
-  const [busy, setBusy] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
-
-  const toggleBusy = useCallback(() => setBusy((value) => !value), []);
 
   const toggleSound = useCallback(
     (unlock: () => void) => {
@@ -37,5 +32,5 @@ export function useVendorSession(): VendorSessionState {
     window.location.href = '/login/';
   }, []);
 
-  return { vendor: demoVendor, busy, soundEnabled, toggleBusy, toggleSound, signOut };
+  return { vendor: demoVendor, soundEnabled, toggleSound, signOut };
 }

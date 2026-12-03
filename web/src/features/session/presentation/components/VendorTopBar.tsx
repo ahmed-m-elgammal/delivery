@@ -4,6 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Pill } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { IconGlobe, IconVolume, IconVolumeOff } from '@/components/ui/icons';
+import { BUSY_PAUSE_CHOICE, useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
 import { useI18n } from '@/i18n';
 import type { VendorSessionState } from '../useVendorSession';
 import topbar from './vendor-top-bar.module.css';
@@ -16,9 +17,16 @@ interface VendorTopBarProps {
 
 export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProps) {
   const { t, locale, toggleLocale } = useI18n();
-  const { vendor, busy, soundEnabled, toggleBusy } = session;
+  const { vendor, soundEnabled } = session;
+  const branch = useBranchStatus();
   const vendorName = locale === 'ar' ? vendor.nameAr : vendor.nameEn;
-  const statusKey = vendor.isOpen ? 'header.vendorStatusOpen' : 'header.vendorStatusClosed';
+  const paused = branch.pausedUntil !== null;
+  const statusKey = paused
+    ? 'header.paused'
+    : branch.isOpen
+      ? 'header.vendorStatusOpen'
+      : 'header.vendorStatusClosed';
+  const statusTone = paused ? 'warning' : branch.isOpen ? 'success' : 'neutral';
 
   return (
     <header className={topbar.topbar}>
@@ -27,14 +35,13 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       <div className={topbar.controls}>
         <span className={topbar.vendorName}>{vendorName}</span>
 
-        <Pill tone={vendor.isOpen ? 'success' : 'neutral'}>{t(statusKey)}</Pill>
-        {busy ? <Pill tone="warning">{t('header.paused')}</Pill> : null}
+        <Pill tone={statusTone}>{t(statusKey)}</Pill>
 
         <Toggle
-          checked={busy}
+          checked={paused}
           label={t('header.busy')}
           hint={t('header.busyHint')}
-          onChange={toggleBusy}
+          onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
         />
 
         <button
