@@ -8,12 +8,9 @@ import '../../domain/vendor.dart';
 /// One vendor on the home list (wireframe 1-home: photo tile, name,
 /// type/ETA/fee meta, hours line, status pill).
 class VendorCard extends StatelessWidget {
-  const VendorCard({required this.vendor, required this.typeLabel, super.key});
+  const VendorCard({required this.vendor, super.key});
 
   final Vendor vendor;
-
-  /// Vendor type in the active locale, resolved from home categories.
-  final String typeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +60,7 @@ class VendorCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.vendorMeta(
-                    typeLabel,
+                    vendor.type(languageCode),
                     '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
                     '${AppNumberFormat.egpFromPiasters(vendor.deliveryFeePiasters, languageCode)} ${l10n.currencyEgp}',
                   ),

@@ -45,14 +45,16 @@ class CategoryTiles extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    category.name(languageCode),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      category.name(languageCode),
+                      maxLines: 1,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                    ),
                   ),
                 ],
               ),

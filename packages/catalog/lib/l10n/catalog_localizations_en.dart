@@ -32,17 +32,19 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get lastOrderTitle => 'Your last order';
 
   @override
-  String lastOrderMeta(String vendor, int itemCount, String total) {
-    return '$vendor · $itemCount items · $total';
+  String lastOrderMeta(
+    String vendor,
+    int itemCount,
+    String total,
+    String currency,
+  ) {
+    return '$vendor · $itemCount items · $total $currency';
   }
 
   @override
   String lastOrderDelivered(String date) {
     return 'Delivered $date';
   }
-
-  @override
-  String get orderAgain => 'Order again';
 
   @override
   String get openNowTitle => 'Open now near you';

@@ -6,9 +6,8 @@
   "activeOrderMeta": "{vendorCount} متاجر · {itemCount} منتجات · {payment}",
   "track": "تتبع",
   "lastOrderTitle": "طلبك الأخير",
-  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total}",
+  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total} {currency}",
   "lastOrderDelivered": "اتسلم {date}",
-  "orderAgain": "اطلب تاني",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "seeAll": "شوف الكل",
   "vendorMeta": "{type} · {etaRange} دقيقة · {fee}",
@@ -20,5 +19,13 @@
   "navOrders": "الطلبات",
   "navProfile": "حسابي",
   "comingSoon": "قريبًا",
-  "loadError": "حصلت مشكلة في التحميل. حاول تاني."
+  "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "@lastOrderMeta": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    },
+    "description": "Last order card meta line"
+  }
 }

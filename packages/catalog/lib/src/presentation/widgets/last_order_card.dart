@@ -5,8 +5,8 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/order.dart';
 
-/// "Your last order" card with the Order again action
-/// (wireframe 1-home: one action first, order again).
+/// "Your last order" card, info only. The Order again action lives on
+/// the Orders screen instead (Ali 52366683).
 class LastOrderCard extends StatelessWidget {
   const LastOrderCard({required this.order, super.key});
 
@@ -52,6 +52,7 @@ class LastOrderCard extends StatelessWidget {
                       order.totalPiasters,
                       languageCode,
                     ),
+                    l10n.currencyEgp,
                   ),
                   style: textTheme.bodySmall
                       ?.copyWith(color: AppColors.textSecondary),
@@ -64,8 +65,6 @@ class LastOrderCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          AppButton(label: l10n.orderAgain, onPressed: () {}),
         ],
       ),
     );

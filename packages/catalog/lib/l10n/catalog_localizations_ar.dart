@@ -32,17 +32,19 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get lastOrderTitle => 'طلبك الأخير';
 
   @override
-  String lastOrderMeta(String vendor, int itemCount, String total) {
-    return '$vendor · $itemCount منتجات · $total';
+  String lastOrderMeta(
+    String vendor,
+    int itemCount,
+    String total,
+    String currency,
+  ) {
+    return '$vendor · $itemCount منتجات · $total $currency';
   }
 
   @override
   String lastOrderDelivered(String date) {
     return 'اتسلم $date';
   }
-
-  @override
-  String get orderAgain => 'اطلب تاني';
 
   @override
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';

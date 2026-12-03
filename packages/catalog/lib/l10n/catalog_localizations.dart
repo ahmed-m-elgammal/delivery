@@ -140,20 +140,19 @@ abstract class CatalogLocalizations {
   /// Last order card meta line
   ///
   /// In en, this message translates to:
-  /// **'{vendor} · {itemCount} items · {total}'**
-  String lastOrderMeta(String vendor, int itemCount, String total);
+  /// **'{vendor} · {itemCount} items · {total} {currency}'**
+  String lastOrderMeta(
+    String vendor,
+    int itemCount,
+    String total,
+    String currency,
+  );
 
   /// Last order delivered date line
   ///
   /// In en, this message translates to:
   /// **'Delivered {date}'**
   String lastOrderDelivered(String date);
-
-  /// Last order card action
-  ///
-  /// In en, this message translates to:
-  /// **'Order again'**
-  String get orderAgain;
 
   /// Vendor section title
   ///

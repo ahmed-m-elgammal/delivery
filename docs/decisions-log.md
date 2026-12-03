@@ -85,3 +85,4 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 52207415 | Ali | First screen slice: splash + login/signup with Lottie animations ("a live app is a good app"); red splash direction chosen, login composition from his reference with the Arabic tagline, in the crimson brand | app screens |
 | 52327382 | Ali | Home screen header icon/logo is the capital-M Speed M mark from the final brand artwork (docs/design/logo/final/marketak_icon.png); brand assets consolidated into packages/shared_ui/assets/brand (reviewer nit on PR #31) | app screens, shared_ui |
 | 52348125 | Ali | Home screen must match the agreed wireframes (docs/wireframes/1-home.png): cart is a header icon with a badge, not a bottom tab; three bottom tabs (home, orders, profile) | app screens |
+| 52366683 | Ali | Home last-order card shows info only; the Order again action moves to the Orders screen when it is built | app screens |

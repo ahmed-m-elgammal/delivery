@@ -98,13 +98,6 @@ class _HomeBody extends StatelessWidget {
       return const Center(child: AppLoader());
     }
     final languageCode = Localizations.localeOf(context).languageCode;
-    String typeLabel(String categoryId) {
-      for (final category in data.categories) {
-        if (category.id == categoryId) return category.name(languageCode);
-      }
-      return '';
-    }
-
     final activeOrder = data.activeOrder;
     final lastOrder = data.lastOrder;
     return ListView(
@@ -132,7 +125,7 @@ class _HomeBody extends StatelessWidget {
         SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
         const SizedBox(height: AppSpacing.sm),
         for (final vendor in data.vendors) ...[
-          VendorCard(vendor: vendor, typeLabel: typeLabel(vendor.categoryId)),
+          VendorCard(vendor: vendor),
           const SizedBox(height: AppSpacing.sm),
         ],
       ],

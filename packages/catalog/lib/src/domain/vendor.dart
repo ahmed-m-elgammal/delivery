@@ -10,7 +10,8 @@ class Vendor {
     required this.id,
     required this.nameEn,
     required this.nameAr,
-    required this.categoryId,
+    required this.typeEn,
+    required this.typeAr,
     required this.etaMinMinutes,
     required this.etaMaxMinutes,
     required this.deliveryFeePiasters,
@@ -23,9 +24,10 @@ class Vendor {
   final String nameEn;
   final String nameAr;
 
-  /// Vendor type, one of the home category ids (restaurants, markets,
-  /// supermarkets, stores).
-  final String categoryId;
+  /// Vendor type label (wireframe 1-home: "Restaurant", "Market",
+  /// "Bakery") - its own bilingual field like the name.
+  final String typeEn;
+  final String typeAr;
 
   final int etaMinMinutes;
   final int etaMaxMinutes;
@@ -42,6 +44,9 @@ class Vendor {
 
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
+
+  /// Type label in the active locale.
+  String type(String languageCode) => languageCode == 'ar' ? typeAr : typeEn;
 
   /// Hours line in the active locale.
   String hoursLine(String languageCode) =>
