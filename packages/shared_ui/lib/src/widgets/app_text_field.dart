@@ -8,6 +8,9 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.enabled = true,
+    this.hint,
+    this.maxLines = 1,
+    this.onChanged,
     super.key,
   });
 
@@ -21,6 +24,16 @@ class AppTextField extends StatelessWidget {
   /// MVVM audit A14).
   final bool enabled;
 
+  /// Already-localized hint shown while the field is empty.
+  final String? hint;
+
+  /// Line count; values above 1 render a multi-line box (the special
+  /// request note on checkout).
+  final int maxLines;
+
+  /// Change callback for editable fields.
+  final ValueChanged<String>? onChanged;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -28,8 +41,11 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,
+      maxLines: maxLines,
+      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
+        hintText: hint,
         border: const OutlineInputBorder(),
       ),
     );

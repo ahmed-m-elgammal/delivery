@@ -77,4 +77,11 @@ class CartLocalizationsEn extends CartLocalizations {
   String moneyAmount(String amount, String currency) {
     return '$amount $currency';
   }
+
+  @override
+  String get specialRequestLabel => 'Special request (optional)';
+
+  @override
+  String get specialRequestHint =>
+      'No spicy, extra bread, call me when you arrive';
 }

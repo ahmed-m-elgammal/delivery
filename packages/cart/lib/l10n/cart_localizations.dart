@@ -223,6 +223,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'{amount} {currency}'**
   String moneyAmount(String amount, String currency);
+
+  /// Label of the optional order-level note field on checkout (Ali, 3 Dec).
+  ///
+  /// In en, this message translates to:
+  /// **'Special request (optional)'**
+  String get specialRequestLabel;
+
+  /// Hint inside the special request field with example instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'No spicy, extra bread, call me when you arrive'**
+  String get specialRequestHint;
 }
 
 class _CartLocalizationsDelegate

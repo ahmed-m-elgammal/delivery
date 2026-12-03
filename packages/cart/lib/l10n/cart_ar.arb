@@ -34,5 +34,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "specialRequestLabel": "طلب خاص (اختياري)",
+  "specialRequestHint": "من غير شطة، عيش زيادة، كلمّني لما توصل"
 }

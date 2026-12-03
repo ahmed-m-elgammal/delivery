@@ -96,5 +96,13 @@
         "type": "String"
       }
     }
+  },
+  "specialRequestLabel": "Special request (optional)",
+  "@specialRequestLabel": {
+    "description": "Label of the optional order-level note field on checkout (Ali, 3 Dec)."
+  },
+  "specialRequestHint": "No spicy, extra bread, call me when you arrive",
+  "@specialRequestHint": {
+    "description": "Hint inside the special request field with example instructions."
   }
 }
