@@ -58,6 +58,15 @@ abstract final class AppColors {
   static const Color onErrorSoft = Color(0xFF7F1D1D);
 }
 
+/// Third-party provider brand colors (sign-in buttons). Not brand
+/// tokens; never reuse for Marketak UI.
+abstract final class AppProviderColors {
+  static const Color googleRed = Color(0xFFEA4335);
+  static const Color googleYellow = Color(0xFFFBBC05);
+  static const Color googleGreen = Color(0xFF34A853);
+  static const Color googleBlue = Color(0xFF4285F4);
+}
+
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -83,6 +92,18 @@ abstract final class AppSize {
 
   /// Splash: side of the white Speed M mark inside the art square.
   static const double splashMark = 168;
+
+  /// Login: side of the white badge holding the brand mark.
+  static const double loginBadge = 92;
+
+  /// Login: side of the Speed M mark inside the badge.
+  static const double loginMark = 56;
+
+  /// Login: side of a provider logo on a sign-in button.
+  static const double authProviderIcon = 22;
+
+  /// Login: side of a decorative sparkle near the brand badge.
+  static const double sparkle = 28;
 }
 
 abstract final class AppIconSize {

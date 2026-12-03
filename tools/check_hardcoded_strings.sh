@@ -17,7 +17,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 FAILED=0
 DART_FILES=$(git ls-files 'packages/*/lib/*.dart' 'app/lib/*.dart' \
-  | grep -v 'app_localizations' | grep -v '\.g\.dart$' || true)
+  | grep -v '_localizations' | grep -v '\.g\.dart$' || true)
 PARAMS='(label|title|hintText|helperText|tooltip|semanticsLabel|message)'
 TEXT_PAT="Text\\(\\s*'[^']*${LETTERS}[^']*'\\s*[),]|Text\\(\\s*\"[^\"]*${LETTERS}[^\"]*\"\\s*[),]"
 PARAM_PAT="${PARAMS}:\\s*'[^']*${LETTERS}[^']*'|${PARAMS}:\\s*\"[^\"]*${LETTERS}[^\"]*\""

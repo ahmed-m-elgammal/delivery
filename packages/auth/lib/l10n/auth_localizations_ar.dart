@@ -1,0 +1,44 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'auth_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AuthLocalizationsAr extends AuthLocalizations {
+  AuthLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'ماركتك';
+
+  @override
+  String get taglineArabic => 'اطلب · تسوّق · يوصلك في دقائق';
+
+  @override
+  String get taglineLatin => 'Order · Shop · Delivered';
+
+  @override
+  String get continueWithGoogle => 'المتابعة عبر Google';
+
+  @override
+  String get orContinueWith => 'أو تابع عبر';
+
+  @override
+  String get exploreAsGuest => 'تصفح كزائر';
+
+  @override
+  String get fastSecureLogin => 'تسجيل دخول سريع وآمن';
+
+  @override
+  String get termsPrefix => 'بالمتابعة، أنت توافق على ';
+
+  @override
+  String get termsOfService => 'شروط الخدمة';
+
+  @override
+  String get termsAnd => ' و';
+
+  @override
+  String get privacyPolicy => ' سياسة الخصوصية.';
+}

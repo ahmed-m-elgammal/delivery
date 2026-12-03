@@ -1,0 +1,54 @@
+import 'package:auth/auth.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
+
+/// Full-screen phone-size previews of the login screen in both
+/// languages. These PNGs are the screenshots sent to Ali for review
+/// (screen-per-PR rule, Telegram 52201666), so they must render real
+/// fonts and the real brand theme.
+void main() {
+  setUpAll(loadBrandFonts);
+
+  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    // runAsync so the Lottie composition and the mark PNG decode with
+    // real I/O before the capture
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...AuthLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AuthLocalizations.supportedLocales,
+          home: LoginScreen(onContinue: (_, __) {}),
+        ),
+      );
+      await precacheImage(
+        const AssetImage('assets/brand/marketak_mark_white.png',
+            package: 'auth'),
+        tester.element(find.byType(Navigator)),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('login preview English', (tester) async {
+    await preview(tester, const Locale('en'), 'login_en');
+  });
+
+  testWidgets('login preview Arabic', (tester) async {
+    await preview(tester, const Locale('ar'), 'login_ar');
+  });
+}
