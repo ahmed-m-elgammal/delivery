@@ -71,7 +71,7 @@ values ('OLD10', 'platform', 'products', 'percent', 10,
 select t_assert((price_promo('OLD10', '55555555-5555-5555-5555-555555555555',
   '[{"vendor_id": "21212121-2121-2121-2121-212121212121", "line_total": 10000}]', 2500)
   ->> 'error') = 'not_in_period',
-  'expired promo is rejected');
+  'an expired promo is outside its period');
 
 -- max discount cap (Q54)
 insert into promos (code, source, applies_to, discount_type, value, max_discount, starts_at, expires_at, status, funded_by)
