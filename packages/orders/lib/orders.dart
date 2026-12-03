@@ -1,4 +1,13 @@
-/// Public API of the orders module. Other modules import only this file
-/// (AGENTS.md rule 1).
+/// Orders feature: order history and the in-flight order (AGENTS.md
+/// rule 1). Consumed by the catalog shell (home shows order summary
+/// cards, the orders tab renders OrdersBody) and by checkout later.
 library;
 
+export 'l10n/orders_localizations.dart';
+export 'src/domain/order.dart';
+export 'src/domain/orders_data.dart';
+export 'src/domain/orders_repository.dart';
+export 'src/presentation/orders_body.dart';
+export 'src/presentation/orders_view_model.dart';
+export 'src/presentation/widgets/active_order_card.dart';
+export 'src/presentation/widgets/last_order_card.dart';

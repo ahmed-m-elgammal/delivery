@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' hide Category;
 
-import '../domain/catalog_repository.dart';
+import '../domain/orders_repository.dart';
 import '../domain/order.dart';
 import '../domain/orders_data.dart';
 
@@ -12,7 +12,7 @@ enum OrdersFilter { all, active, delivered }
 class OrdersViewModel extends ChangeNotifier {
   OrdersViewModel({required this._repository});
 
-  final CatalogRepository _repository;
+  final OrdersRepository _repository;
 
   OrdersData? _data;
   OrdersFilter _filter = OrdersFilter.all;

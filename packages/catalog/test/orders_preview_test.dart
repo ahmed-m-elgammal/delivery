@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
@@ -25,10 +26,14 @@ void main() {
           theme: brandTestTheme(),
           localizationsDelegates: const [
             ...CatalogLocalizations.localizationsDelegates,
+            ...OrdersLocalizations.localizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const HomeScreen(repository: FakeCatalogRepository()),
+          home: const HomeScreen(
+            repository: FakeCatalogRepository(),
+            ordersRepository: FakeCatalogRepository(),
+          ),
         ),
       );
       await precacheImage(
@@ -77,6 +82,7 @@ void main() {
           theme: brandTestTheme(),
           localizationsDelegates: const [
             ...CatalogLocalizations.localizationsDelegates,
+            ...OrdersLocalizations.localizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
@@ -113,17 +119,10 @@ void main() {
 }
 
 /// Orders with nothing in them, for the empty-state previews.
-class _EmptyOrdersRepository implements CatalogRepository {
+class _EmptyOrdersRepository implements OrdersRepository {
   const _EmptyOrdersRepository();
 
   @override
   Future<OrdersData> fetchOrders() async =>
       const OrdersData(activeOrder: null, pastOrders: []);
-
-  @override
-  Future<HomeData> fetchHome() => throw UnimplementedError();
-
-  @override
-  Future<VendorPageData> fetchVendor(String vendorId) =>
-      throw UnimplementedError();
 }

@@ -10,6 +10,8 @@ dependencies:
   material_ui: ^1.12.0
   core:
     path: ../core
+  orders:
+    path: ../orders
   shared_ui:
     path: ../shared_ui
 dev_dependencies:

@@ -2,12 +2,6 @@
   "@@locale": "ar",
   "deliverTo": "التوصيل إلى",
   "searchHint": "ابحث عن أسوق أو منتجات",
-  "activeOrderTitle": "طلب #{orderId} · {status}",
-  "activeOrderMeta": "{vendorCount} متاجر · {itemCount} منتجات · {payment}",
-  "track": "تتبع",
-  "lastOrderTitle": "طلبك الأخير",
-  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total} {currency}",
-  "lastOrderDelivered": "اتسلم {date}",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "seeAll": "شوف الكل",
   "statusOpen": "مفتوح",
@@ -19,21 +13,6 @@
   "navProfile": "حسابي",
   "comingSoon": "قريبًا",
   "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
-  "@lastOrderMeta": {
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    },
-    "description": "Last order card meta line"
-  },
-  "ordersTitle": "الطلبات",
-  "filterAll": "الكل",
-  "filterActive": "نشطة",
-  "filterDelivered": "اتسلمت",
-  "pastOrdersTitle": "طلبات سابقة",
-  "pastOrderMeta": "{date} · {itemCount} منتجات · {total} {currency}",
-  "orderAgain": "اطلب تاني",
   "call": "اتصل",
   "whatsapp": "واتساب",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
@@ -72,21 +51,7 @@
   "soldOut": "خلص",
   "cartBarLabel": "{count} منتجات · {total} {currency}",
   "viewCart": "شوف السلة",
-  "emptyOrdersTitle": "لسه مفيش طلبات",
-  "emptyOrdersMessage": "طلباتك هتظهر هنا",
-  "emptyOrdersAction": "اطلب أول أوردر",
   "emptySectionTitle": "القسم ده فاضي لسه",
   "emptySectionAction": "شوف المنيو كله",
-  "moneyAmount": "{amount} {currency}",
-  "@moneyAmount": {
-    "description": "Amount with currency label",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  }
+  "filterAll": "الكل"
 }

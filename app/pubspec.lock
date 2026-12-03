@@ -245,6 +245,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.0"
+  orders:
+    dependency: "direct main"
+    description:
+      path: "../packages/orders"
+      relative: true
+    source: path
+    version: "0.0.1"
   path:
     dependency: transitive
     description:

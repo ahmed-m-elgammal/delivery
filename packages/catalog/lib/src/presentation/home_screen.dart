@@ -1,17 +1,15 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
 import '../domain/catalog_repository.dart';
 import 'home_view_model.dart';
-import 'orders_body.dart';
 import 'vendor_screen.dart';
-import 'widgets/active_order_card.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_search_bar.dart';
-import 'widgets/last_order_card.dart';
 import 'widgets/promo_carousel.dart';
 import 'widgets/section_header.dart';
 import 'widgets/vendor_card.dart';
@@ -21,13 +19,18 @@ import 'widgets/vendor_card.dart';
 /// (home, orders, profile). Non-home tabs show a placeholder until
 /// their screens land (approved order, Telegram 52201666).
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository, this.viewModel})
+  const HomeScreen({super.key, this.repository, this.ordersRepository, this.viewModel})
       : assert(repository != null || viewModel != null,
             'pass a repository, or a view model in tests');
 
   /// Data source threaded to the tab bodies and the vendor page. The
   /// composition root injects it (perf audit 6: no hidden defaults).
   final CatalogRepository? repository;
+
+  /// Data source for the orders tab (OrdersRepository moved to
+  /// packages/orders in the A1 extraction); the composition root
+  /// passes the same implementation.
+  final OrdersRepository? ordersRepository;
 
   /// Test hook; null creates the default view model.
   final HomeViewModel? viewModel;
@@ -76,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _HomeBody(vm: _vm, repository: widget.repository!),
               OrdersBody(
-                repository: widget.repository,
+                repository: widget.ordersRepository,
                 onBrowse: () => _vm.selectTab(0),
               ),
               AppEmptyState(

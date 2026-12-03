@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import '../../../l10n/catalog_localizations.dart';
+import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
 
 /// In-flight order card, first thing on the home screen
@@ -18,7 +18,7 @@ class ActiveOrderCard extends StatelessWidget {
 
   /// Third meta element (wireframes 1-home and 6-orders): the total
   /// when the order carries one, otherwise the payment method.
-  String _metaThird(CatalogLocalizations l10n, String languageCode) {
+  String _metaThird(OrdersLocalizations l10n, String languageCode) {
     final total = order.totalPiasters;
     if (total == null) return order.payment(languageCode);
     final amount = AppNumberFormat.egpFromPiasters(total, languageCode);
@@ -27,7 +27,7 @@ class ActiveOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = CatalogLocalizations.of(context);
+    final l10n = OrdersLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     return AppCard(

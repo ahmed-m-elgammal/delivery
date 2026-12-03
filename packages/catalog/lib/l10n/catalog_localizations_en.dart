@@ -16,37 +16,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchHint => 'Search vendors or products';
 
   @override
-  String activeOrderTitle(String orderId, String status) {
-    return 'Order #$orderId · $status';
-  }
-
-  @override
-  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
-    return '$vendorCount vendors · $itemCount items · $payment';
-  }
-
-  @override
-  String get track => 'Track';
-
-  @override
-  String get lastOrderTitle => 'Your last order';
-
-  @override
-  String lastOrderMeta(
-    String vendor,
-    String itemCount,
-    String total,
-    String currency,
-  ) {
-    return '$vendor · $itemCount items · $total $currency';
-  }
-
-  @override
-  String lastOrderDelivered(String date) {
-    return 'Delivered $date';
-  }
-
-  @override
   String get openNowTitle => 'Open now near you';
 
   @override
@@ -78,34 +47,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get loadError => 'Couldn\'t load. Please try again.';
-
-  @override
-  String get ordersTitle => 'Orders';
-
-  @override
-  String get filterAll => 'All';
-
-  @override
-  String get filterActive => 'Active';
-
-  @override
-  String get filterDelivered => 'Delivered';
-
-  @override
-  String get pastOrdersTitle => 'PAST ORDERS';
-
-  @override
-  String pastOrderMeta(
-    String date,
-    String itemCount,
-    String total,
-    String currency,
-  ) {
-    return '$date · $itemCount items · $total $currency';
-  }
-
-  @override
-  String get orderAgain => 'Order again';
 
   @override
   String get call => 'Call';
@@ -165,22 +106,11 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get viewCart => 'View cart';
 
   @override
-  String get emptyOrdersTitle => 'No orders yet';
-
-  @override
-  String get emptyOrdersMessage => 'Your orders will show up here';
-
-  @override
-  String get emptyOrdersAction => 'Make your first order';
-
-  @override
   String get emptySectionTitle => 'Nothing in this section yet';
 
   @override
   String get emptySectionAction => 'Browse the whole menu';
 
   @override
-  String moneyAmount(String amount, String currency) {
-    return '$amount $currency';
-  }
+  String get filterAll => 'All';
 }

@@ -16,37 +16,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchHint => 'ابحث عن أسوق أو منتجات';
 
   @override
-  String activeOrderTitle(String orderId, String status) {
-    return 'طلب #$orderId · $status';
-  }
-
-  @override
-  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
-    return '$vendorCount متاجر · $itemCount منتجات · $payment';
-  }
-
-  @override
-  String get track => 'تتبع';
-
-  @override
-  String get lastOrderTitle => 'طلبك الأخير';
-
-  @override
-  String lastOrderMeta(
-    String vendor,
-    String itemCount,
-    String total,
-    String currency,
-  ) {
-    return '$vendor · $itemCount منتجات · $total $currency';
-  }
-
-  @override
-  String lastOrderDelivered(String date) {
-    return 'اتسلم $date';
-  }
-
-  @override
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
 
   @override
@@ -78,34 +47,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
-
-  @override
-  String get ordersTitle => 'الطلبات';
-
-  @override
-  String get filterAll => 'الكل';
-
-  @override
-  String get filterActive => 'نشطة';
-
-  @override
-  String get filterDelivered => 'اتسلمت';
-
-  @override
-  String get pastOrdersTitle => 'طلبات سابقة';
-
-  @override
-  String pastOrderMeta(
-    String date,
-    String itemCount,
-    String total,
-    String currency,
-  ) {
-    return '$date · $itemCount منتجات · $total $currency';
-  }
-
-  @override
-  String get orderAgain => 'اطلب تاني';
 
   @override
   String get call => 'اتصل';
@@ -165,22 +106,11 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get viewCart => 'شوف السلة';
 
   @override
-  String get emptyOrdersTitle => 'لسه مفيش طلبات';
-
-  @override
-  String get emptyOrdersMessage => 'طلباتك هتظهر هنا';
-
-  @override
-  String get emptyOrdersAction => 'اطلب أول أوردر';
-
-  @override
   String get emptySectionTitle => 'القسم ده فاضي لسه';
 
   @override
   String get emptySectionAction => 'شوف المنيو كله';
 
   @override
-  String moneyAmount(String amount, String currency) {
-    return '$amount $currency';
-  }
+  String get filterAll => 'الكل';
 }

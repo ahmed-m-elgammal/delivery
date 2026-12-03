@@ -1,0 +1,40 @@
+{
+  "activeOrderTitle": "طلب #{orderId} · {status}",
+  "activeOrderMeta": "{vendorCount} متاجر · {itemCount} منتجات · {payment}",
+  "track": "تتبع",
+  "lastOrderTitle": "طلبك الأخير",
+  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total} {currency}",
+  "lastOrderDelivered": "اتسلم {date}",
+  "currencyEgp": "ج.م",
+  "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "@lastOrderMeta": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    },
+    "description": "Last order card meta line"
+  },
+  "ordersTitle": "الطلبات",
+  "filterAll": "الكل",
+  "filterActive": "نشطة",
+  "filterDelivered": "اتسلمت",
+  "pastOrdersTitle": "طلبات سابقة",
+  "pastOrderMeta": "{date} · {itemCount} منتجات · {total} {currency}",
+  "orderAgain": "اطلب تاني",
+  "emptyOrdersTitle": "لسه مفيش طلبات",
+  "emptyOrdersMessage": "طلباتك هتظهر هنا",
+  "emptyOrdersAction": "اطلب أول أوردر",
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
+}

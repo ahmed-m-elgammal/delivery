@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import '../../../l10n/catalog_localizations.dart';
+import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
 
 /// One past order (wireframe 6-orders: vendor name, Delivered pill,
@@ -15,7 +15,7 @@ class PastOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = CatalogLocalizations.of(context);
+    final l10n = OrdersLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     final note = order.note(languageCode);
