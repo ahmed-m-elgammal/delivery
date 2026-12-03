@@ -25,7 +25,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.13 Firebase project, FCM, Crashlytics setup; Sentry for web.
 - [ ] 0.14 Nightly database backup to Cloudflare R2, with a tested restore. Confirm if R2 needs a card at signup.
 - [ ] 0.15 Map spike (R2 setup as in 0.8): North Sinai Protomaps file on R2 plus the Flutter vector map plugin; confirm PMTiles support works, otherwise pick the paid tile fallback. Test the pin-drop with real addresses from the launch city early. Name the city in this task once Ali gives it (launch is one city in North Sinai, exact city and service boundary deferred).
-- [ ] 0.16 Server-side fee engine (flat and per-distance, straight-line x1.3, multi-vendor additive and compounding, out-of-range rule) with unit tests from the spec examples.
+- [ ] 0.16 (rules in docs/rules-v1.md) Server-side fee engine (flat and per-distance, straight-line x1.3, multi-vendor additive and compounding, out-of-range rule) with unit tests from the spec examples.
 - [ ] 0.17 Notification service: one server function sends a push on every status event. The push carries the status code plus a localization key from the status config table, and the app renders the localized text; no translated text is sent from the server.
 - [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, per-customer limit, expiry) (after Q-D).
 - [ ] 0.20 Server: fee rounding rule, integer piasters, half up, applied once at the end, covered by tests [MY PICK].
