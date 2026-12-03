@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Run the SQL test suite against marketak-test in ONE session and ONE
 # rolled-back transaction. The suite is cumulative: later files use
-# fixtures and roles committed by earlier ones (009 and 017 need role
-# test_user from 008, 012 needs vendor 6bbbbbbb, 013 rider 63333333, 016
-# user 61111111), so per-file isolation breaks it. Design, verified by
+# fixtures committed by earlier ones (012 needs vendor 6bbbbbbb, 013
+# rider 63333333, 016 user 61111111), so per-file isolation breaks it.
+# The role tests run as authenticated, which the managed project
+# already has; the local runner creates a stand-in with the same
+# privileges. Design, verified by
 # the reviewer on scratch with zero residue:
 #   - 000_assert_helper.sql once at the top;
 #   - standalone begin;/rollback; lines stripped from 020, 021, 022, 024,

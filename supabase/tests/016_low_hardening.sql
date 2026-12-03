@@ -9,8 +9,8 @@ insert into users (id, auth_provider) values
 -- 17: users can set read_at on their own notification, nothing else
 insert into notifications (id, user_id, type) values
   ('8ff00000-0000-4000-8000-000000000010', '61111111-1111-1111-1111-111111111111', 'order_status');
-grant update (read_at) on notifications to test_user;
-set role test_user;
+grant update (read_at) on notifications to authenticated;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"61111111-1111-1111-1111-111111111111"}', false);
 update notifications set read_at = now()
  where id = '8ff00000-0000-4000-8000-000000000010';
@@ -41,12 +41,12 @@ select t_assert((price_promo('NOSUCH', '8ff00000-0000-4000-8000-000000000001',
   'unknown code leaks no promo_id');
 
 -- 19: re-registering a token moves it to the latest user
-grant execute on function register_device_token(text, text) to test_user;
-set role test_user;
+grant execute on function register_device_token(text, text) to authenticated;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"8ff00000-0000-4000-8000-000000000001"}', false);
 select register_device_token('tok-abc', 'android');
 reset role;
-set role test_user;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"8ff00000-0000-4000-8000-000000000002"}', false);
 select register_device_token('tok-abc', 'android');
 reset role;
