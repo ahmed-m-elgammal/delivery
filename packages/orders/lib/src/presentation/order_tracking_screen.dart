@@ -1,0 +1,237 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../../l10n/orders_localizations.dart';
+import '../domain/order_tracking.dart';
+import '../domain/orders_repository.dart';
+import 'order_labels.dart';
+import 'order_tracking_view_model.dart';
+import 'widgets/cancel_row.dart';
+import 'widgets/part_tabs.dart';
+import 'widgets/part_timeline.dart';
+import 'widgets/tracking_part_card.dart';
+
+/// Order tracking screen (wireframe 4-tracking, tasks 5.12): big
+/// status line, meta, estimate, one card per vendor part, vendor tabs
+/// and the step timeline, all drawn from the status config. Help
+/// (tasks 5.13) opens Ali's WhatsApp with the order number once the
+/// `help_whatsapp_number` setting exists; until then it is disabled.
+class OrderTrackingScreen extends StatefulWidget {
+  const OrderTrackingScreen({
+    required this.repository,
+    this.viewModel,
+    this.onOpenLink,
+    super.key,
+  });
+
+  /// The orders seam from the composition root (single-instance rule).
+  final OrdersRepository repository;
+
+  /// Test hook; null creates the real view model.
+  final OrderTrackingViewModel? viewModel;
+
+  /// Opens an external link (WhatsApp); the composition root owns the
+  /// launcher. Null keeps Help disabled.
+  final void Function(Uri link)? onOpenLink;
+
+  @override
+  State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
+}
+
+class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
+  late final OrderTrackingViewModel _viewModel;
+  bool _ownsViewModel = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsViewModel = widget.viewModel == null;
+    _viewModel =
+        widget.viewModel ??
+        OrderTrackingViewModel(repository: widget.repository);
+    _viewModel.load();
+  }
+
+  @override
+  void dispose() {
+    // dispose only self-created view models, never injected ones
+    if (_ownsViewModel) _viewModel.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmCancel(OrdersLocalizations l10n) async {
+    final confirmed = await AppDialog.show<bool>(
+      context,
+      title: l10n.cancelConfirmTitle,
+      body: l10n.cancelConfirmBody,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancelConfirmNo),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.cancelConfirmYes),
+        ),
+      ],
+    );
+    if (confirmed ?? false) await _viewModel.cancel();
+  }
+
+  VoidCallback? _helpAction(
+    OrdersLocalizations l10n,
+    OrderTrackingDetail detail,
+  ) {
+    final open = widget.onOpenLink;
+    final link = detail.helpLink(l10n.helpWhatsAppMessage(detail.displayId));
+    if (open == null || link == null) return null;
+    return () => open(link);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = OrdersLocalizations.of(context);
+    // the whole scaffold listens: the app-bar title needs the order id
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final detail = _viewModel.detail;
+        final help = detail == null ? null : _helpAction(l10n, detail);
+        return Scaffold(
+          appBar: AppAppBar(
+            title: detail == null
+                ? l10n.ordersTitle
+                : l10n.trackingTitle(detail.displayId),
+            actions: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                child: AppButton(
+                  label: l10n.helpLabel,
+                  kind: AppButtonKind.secondary,
+                  onPressed: help,
+                ),
+              ),
+            ],
+          ),
+          body: _body(context, l10n, detail, help),
+        );
+      },
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    OrdersLocalizations l10n,
+    OrderTrackingDetail? detail,
+    VoidCallback? help,
+  ) {
+    if (_viewModel.failed) {
+      return AppErrorState(message: l10n.loadError, onRetry: _viewModel.retry);
+    }
+    if (_viewModel.isEmpty || (detail != null && detail.parts.isEmpty)) {
+      return AppEmptyState(
+        title: l10n.trackingEmptyTitle,
+        icon: Icons.receipt_long_outlined,
+        message: l10n.trackingEmptyMessage,
+        actionLabel: l10n.trackingEmptyAction,
+        onAction: () => Navigator.of(context).maybePop(),
+      );
+    }
+    if (detail == null) return const Center(child: AppSpinner());
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final textTheme = Theme.of(context).textTheme;
+    final selected = detail.parts[_viewModel.selectedPart];
+    final total = l10n.moneyAmount(
+      AppNumberFormat.egpFromPiasters(detail.totalPiasters, languageCode),
+      l10n.currencyEgp,
+    );
+    return AppContentWidth(
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          Text(
+            trackingStepLabel(l10n, detail.headlinePart.currentStep),
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.activeOrderMeta(
+              vendorCountText(l10n, detail.vendorCount, languageCode),
+              itemCountText(l10n, detail.itemCount, languageCode),
+              total,
+            ),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.estimatedTimeLabel,
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
+                Text(
+                  detail.eta(languageCode),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          for (final part in detail.parts) ...[
+            TrackingPartCard(part: part),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (detail.parts.length > 1)
+            PartTabs(
+              labels: [
+                for (final part in detail.parts) part.vendorName(languageCode),
+              ],
+              selected: _viewModel.selectedPart,
+              onSelected: _viewModel.selectPart,
+            ),
+          const SizedBox(height: AppSpacing.md),
+          PartTimeline(part: selected),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.itemsAndTotal, style: textTheme.titleSmall),
+                ),
+                Text(total, style: textTheme.titleSmall),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          CancelRow(
+            available: _viewModel.cancelAvailable,
+            windowMinutes: detail.cancelWindowMin,
+            failed: _viewModel.cancelFailed,
+            onCancel: () => _confirmCancel(l10n),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: l10n.needHelpWhatsApp,
+            kind: AppButtonKind.secondary,
+            onPressed: help,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -9,7 +9,16 @@ import '../order_labels.dart';
 /// In-flight order card, first thing on the home screen
 /// (wireframe 1-home: status summary with a Track action).
 class ActiveOrderCard extends StatelessWidget {
-  const ActiveOrderCard({required this.order, this.showIcon = true, super.key});
+  const ActiveOrderCard({
+    required this.order,
+    this.showIcon = true,
+    this.onTrack,
+    super.key,
+  });
+
+  /// Track action; null renders the button disabled (A14). Wired
+  /// since the tracking screen landed (tasks 5.12).
+  final VoidCallback? onTrack;
 
   /// The home variant leads with an icon tile (1-home); the orders
   /// variant does not (6-orders).
@@ -66,8 +75,8 @@ class ActiveOrderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.activeOrderMeta(
-                    AppNumberFormat.integer(order.vendorCount, languageCode),
-                    AppNumberFormat.integer(order.itemCount, languageCode),
+                    vendorCountText(l10n, order.vendorCount, languageCode),
+                    itemCountText(l10n, order.itemCount, languageCode),
                     _metaThird(l10n, languageCode),
                   ),
                   style: textTheme.bodySmall?.copyWith(
@@ -78,10 +87,7 @@ class ActiveOrderCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AppButton(
-            label: l10n.track,
-            onPressed: null, // disabled until tracking lands (A14)
-          ),
+          AppButton(label: l10n.track, onPressed: onTrack),
         ],
       ),
     );

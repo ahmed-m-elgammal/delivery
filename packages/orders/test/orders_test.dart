@@ -28,7 +28,19 @@ void main() {
     expect(vm.data!.activeOrder!.displayId, '1042');
 
     final placed = await repository.placeOrder(
-      const PlacedOrder(vendorCount: 1, itemCount: 2, totalPiasters: 11000),
+      const PlacedOrder(
+        vendorCount: 1,
+        itemCount: 2,
+        totalPiasters: 11000,
+        parts: [
+          PlacedOrderPart(
+            vendorNameEn: 'Abu Tarek Restaurant',
+            vendorNameAr: 'مطعم أبو طارق',
+            itemCount: 2,
+            totalPiasters: 9500,
+          ),
+        ],
+      ),
     );
 
     expect(placed.displayId, '1043');
@@ -44,6 +56,13 @@ void main() {
     await Future<void>.delayed(AppDuration.medium * 2);
     expect(vm.data!.activeOrder!.displayId, '1043');
     expect(vm.data!.pastOrders, hasLength(5));
+
+    // the placed order is trackable: one part, one Placed event
+    final tracking = await repository.fetchActiveOrderTracking();
+    expect(tracking!.displayId, '1043');
+    expect(tracking.headlinePart.currentStep.code, 'placed');
+    expect(tracking.parts, hasLength(1));
+    expect(tracking.parts.single.events.single.code, 'placed');
   });
 
   test('fixture money is integer piasters', () async {

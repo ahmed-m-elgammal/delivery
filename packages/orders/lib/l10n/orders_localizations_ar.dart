@@ -15,8 +15,8 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   }
 
   @override
-  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
-    return '$vendorCount متاجر · $itemCount منتجات · $payment';
+  String activeOrderMeta(String vendors, String items, String payment) {
+    return '$vendors · $items · $payment';
   }
 
   @override
@@ -28,11 +28,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   @override
   String lastOrderMeta(
     String vendor,
-    String itemCount,
+    String items,
     String total,
     String currency,
   ) {
-    return '$vendor · $itemCount منتجات · $total $currency';
+    return '$vendor · $items · $total $currency';
   }
 
   @override
@@ -64,11 +64,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   @override
   String pastOrderMeta(
     String date,
-    String itemCount,
+    String items,
     String total,
     String currency,
   ) {
-    return '$date · $itemCount منتجات · $total $currency';
+    return '$date · $items · $total $currency';
   }
 
   @override
@@ -108,4 +108,125 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get paymentCashOnDelivery => 'الدفع عند الاستلام';
+
+  @override
+  String trackingTitle(String orderId) {
+    return 'طلب رقم $orderId';
+  }
+
+  @override
+  String get helpLabel => 'مساعدة';
+
+  @override
+  String get estimatedTimeLabel => 'الوقت المتوقع';
+
+  @override
+  String get stepPlaced => 'اتبعت';
+
+  @override
+  String get stepAccepted => 'اتقبل';
+
+  @override
+  String get stepPreparing => 'بيتحضّر';
+
+  @override
+  String get stepReady => 'جاهز';
+
+  @override
+  String get stepPickedUp => 'الطيار استلمه';
+
+  @override
+  String get stepOnTheWay => 'في الطريق';
+
+  @override
+  String get stepDelivered => 'اتسلم';
+
+  @override
+  String get nowLabel => 'دلوقتي';
+
+  @override
+  String get itemsAndTotal => 'المنتجات والإجمالي';
+
+  @override
+  String get cancelOrder => 'إلغاء الطلب';
+
+  @override
+  String get cancelUnavailable =>
+      'مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص';
+
+  @override
+  String get needHelpWhatsApp => 'محتاج مساعدة؟ كلمنا واتساب';
+
+  @override
+  String partMeta(String items, String total) {
+    return '$items · $total';
+  }
+
+  @override
+  String vendorCountLabel(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText متجر',
+      many: '$countText متجرًا',
+      few: '$countText متاجر',
+      two: 'متجران',
+      one: 'متجر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCountLabel(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText منتج',
+      many: '$countText منتجًا',
+      few: '$countText منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepCancelled => 'اتلغى';
+
+  @override
+  String get stepRejected => 'اترفض';
+
+  @override
+  String cancelAvailableHint(String minutes) {
+    return 'متاح $minutes د من وقت الطلب، لحد ما المحل يقبل';
+  }
+
+  @override
+  String get cancelConfirmTitle => 'تلغي الطلب؟';
+
+  @override
+  String get cancelConfirmBody => 'الطلب كله هيتلغي، لكل المحلات.';
+
+  @override
+  String get cancelConfirmYes => 'إلغاء الطلب';
+
+  @override
+  String get cancelConfirmNo => 'خلّي الطلب';
+
+  @override
+  String get cancelFailed => 'معرفناش نلغي. حاول تاني.';
+
+  @override
+  String helpWhatsAppMessage(String orderId) {
+    return 'أهلاً، محتاج مساعدة في طلب رقم $orderId';
+  }
+
+  @override
+  String get trackingEmptyTitle => 'مفيش طلب شغال';
+
+  @override
+  String get trackingEmptyMessage => 'الطلب الجاري هيظهر هنا';
+
+  @override
+  String get trackingEmptyAction => 'رجوع';
 }

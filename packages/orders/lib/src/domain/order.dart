@@ -13,6 +13,7 @@ class PlacedOrder {
     required this.vendorCount,
     required this.itemCount,
     required this.totalPiasters,
+    required this.parts,
     this.note = '',
   });
 
@@ -25,9 +26,31 @@ class PlacedOrder {
   /// Grand total after promo discounts, in integer piasters.
   final int totalPiasters;
 
+  /// Per-vendor parts, so the orders feature can render the new
+  /// order's tracking screen before the backend lands (tasks 5.12).
+  final List<PlacedOrderPart> parts;
+
   /// The order-level special request in the customer's own words;
   /// empty when they left the field blank (Ali, 3 Dec).
   final String note;
+}
+
+/// One vendor's slice of a placed order.
+class PlacedOrderPart {
+  const PlacedOrderPart({
+    required this.vendorNameEn,
+    required this.vendorNameAr,
+    required this.itemCount,
+    required this.totalPiasters,
+  });
+
+  /// Vendor names are backend content and arrive localized.
+  final String vendorNameEn;
+  final String vendorNameAr;
+  final int itemCount;
+
+  /// This vendor's items subtotal in integer piasters.
+  final int totalPiasters;
 }
 
 /// The in-flight order card at the top of the home screen

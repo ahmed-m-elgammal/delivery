@@ -29,6 +29,7 @@ class HomeScreen extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
+    this.onTrackOrder,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -59,6 +60,12 @@ class HomeScreen extends StatefulWidget {
 
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
+
+  /// Track action on the in-flight order cards (home and orders
+  /// tab); the composition root pushes the tracking screen (tasks
+  /// 5.12). Guests never see it: their orders tab is a sign-in
+  /// prompt and guests have no orders.
+  final VoidCallback? onTrackOrder;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -115,12 +122,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 repository: widget.repository!,
                 cartRepository: widget.cartRepository,
                 onViewCart: widget.onViewCart,
+                onTrackOrder: widget.onTrackOrder,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
                 isGuest: widget.isGuest,
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
+                onTrack: widget.onTrackOrder,
               ),
               if (widget.isGuest)
                 AppEmptyState(
@@ -166,6 +175,7 @@ class _HomeBody extends StatelessWidget {
     required this.repository,
     this.cartRepository,
     this.onViewCart,
+    this.onTrackOrder,
   });
 
   final HomeViewModel vm;
@@ -179,6 +189,9 @@ class _HomeBody extends StatelessWidget {
   /// Cart entry action, threaded to the header cart and the vendor
   /// page; guests are routed to sign-in first (Ali 52467270).
   final VoidCallback? onViewCart;
+
+  /// Track action on the active order card (tasks 5.12).
+  final VoidCallback? onTrackOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +231,7 @@ class _HomeBody extends StatelessWidget {
                   const HomeSearchBar(),
                   if (activeOrder != null) ...[
                     const SizedBox(height: AppSpacing.md),
-                    ActiveOrderCard(order: activeOrder),
+                    ActiveOrderCard(order: activeOrder, onTrack: onTrackOrder),
                   ],
                   if (lastOrder != null) ...[
                     const SizedBox(height: AppSpacing.md),

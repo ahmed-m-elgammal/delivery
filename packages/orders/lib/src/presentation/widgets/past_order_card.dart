@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
+import '../order_labels.dart';
 
 /// One past order (wireframe 6-orders: vendor name, Delivered pill,
 /// date · items · total, optional note, Order again action - the action
@@ -43,7 +44,7 @@ class PastOrderCard extends StatelessWidget {
           Text(
             l10n.pastOrderMeta(
               AppDateFormat.dayMonth(order.date, languageCode),
-              AppNumberFormat.integer(order.itemCount, languageCode),
+              itemCountText(l10n, order.itemCount, languageCode),
               AppNumberFormat.egpFromPiasters(
                 order.totalPiasters,
                 languageCode,

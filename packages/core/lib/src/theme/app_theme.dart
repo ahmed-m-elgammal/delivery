@@ -169,6 +169,9 @@ abstract final class AppSize {
 abstract final class AppIconSize {
   static const double stateScreen = 48;
 
+  /// Order tracking timeline step markers (wireframe 4-tracking).
+  static const double step = 24;
+
   /// Small inline meta icons (rating, ETA, address chevron).
   static const double meta = 16;
 

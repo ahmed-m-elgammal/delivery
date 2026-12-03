@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'order.dart';
+import 'order_tracking.dart';
 import 'orders_data.dart';
 
 /// How the orders feature loads its data. The Supabase-backed
@@ -21,4 +22,13 @@ abstract interface class OrdersRepository {
   /// one part per vendor). The Supabase-backed implementation lands
   /// with the orders data backlog item.
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order);
+
+  /// The live tracking detail of the current in-flight order (tasks
+  /// 5.12). Null when nothing is live.
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking();
+
+  /// Cancels the whole in-flight order (rules-v1 6.1: no partial
+  /// cancel). The caller checks OrderTrackingDetail.cancelAvailable
+  /// first; the backend re-checks the window and acceptance.
+  Future<void> cancelOrder();
 }

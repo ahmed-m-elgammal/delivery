@@ -216,4 +216,10 @@ class _EmptyOrdersRepository implements OrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw UnimplementedError('empty-state fixture never places');
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+
+  @override
+  Future<void> cancelOrder() async {}
 }

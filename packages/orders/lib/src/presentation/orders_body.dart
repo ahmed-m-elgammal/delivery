@@ -19,6 +19,7 @@ class OrdersBody extends StatefulWidget {
     this.onBrowse,
     this.isGuest = false,
     this.onSignIn,
+    this.onTrack,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -40,6 +41,10 @@ class OrdersBody extends StatefulWidget {
 
   /// Sign-in prompt action; the composition root routes to login.
   final VoidCallback? onSignIn;
+
+  /// Track action on the in-flight order card; the shell pushes the
+  /// tracking screen (tasks 5.12).
+  final VoidCallback? onTrack;
 
   @override
   State<OrdersBody> createState() => _OrdersBodyState();
@@ -129,7 +134,11 @@ class _OrdersBodyState extends State<OrdersBody> {
               ),
               if (activeOrder != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                ActiveOrderCard(order: activeOrder, showIcon: false),
+                ActiveOrderCard(
+                  order: activeOrder,
+                  showIcon: false,
+                  onTrack: widget.onTrack,
+                ),
               ],
               if (pastOrders.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),

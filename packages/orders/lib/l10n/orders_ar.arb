@@ -1,26 +1,18 @@
 {
   "activeOrderTitle": "طلب #{orderId} · {status}",
-  "activeOrderMeta": "{vendorCount} متاجر · {itemCount} منتجات · {payment}",
+  "activeOrderMeta": "{vendors} · {items} · {payment}",
   "track": "تتبع",
   "lastOrderTitle": "طلبك الأخير",
-  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total} {currency}",
+  "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
   "lastOrderDelivered": "اتسلم {date}",
   "currencyEgp": "ج.م",
   "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
-  "@lastOrderMeta": {
-    "placeholders": {
-      "currency": {
-        "type": "String"
-      }
-    },
-    "description": "Last order card meta line"
-  },
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
   "filterActive": "نشطة",
   "filterDelivered": "اتسلمت",
   "pastOrdersTitle": "طلبات سابقة",
-  "pastOrderMeta": "{date} · {itemCount} منتجات · {total} {currency}",
+  "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",
   "emptyOrdersTitle": "لسه مفيش طلبات",
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
@@ -64,5 +56,35 @@
   "paymentCashOnDelivery": "الدفع عند الاستلام",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
-  }
+  },
+  "trackingTitle": "طلب رقم {orderId}",
+  "helpLabel": "مساعدة",
+  "estimatedTimeLabel": "الوقت المتوقع",
+  "stepPlaced": "اتبعت",
+  "stepAccepted": "اتقبل",
+  "stepPreparing": "بيتحضّر",
+  "stepReady": "جاهز",
+  "stepPickedUp": "الطيار استلمه",
+  "stepOnTheWay": "في الطريق",
+  "stepDelivered": "اتسلم",
+  "nowLabel": "دلوقتي",
+  "itemsAndTotal": "المنتجات والإجمالي",
+  "cancelOrder": "إلغاء الطلب",
+  "cancelUnavailable": "مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص",
+  "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
+  "partMeta": "{items} · {total}",
+  "vendorCountLabel": "{count, plural, =1{متجر واحد} =2{متجران} few{{countText} متاجر} many{{countText} متجرًا} other{{countText} متجر}}",
+  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجان} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
+  "stepCancelled": "اتلغى",
+  "stepRejected": "اترفض",
+  "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
+  "cancelConfirmTitle": "تلغي الطلب؟",
+  "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
+  "cancelConfirmYes": "إلغاء الطلب",
+  "cancelConfirmNo": "خلّي الطلب",
+  "cancelFailed": "معرفناش نلغي. حاول تاني.",
+  "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
+  "trackingEmptyTitle": "مفيش طلب شغال",
+  "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",
+  "trackingEmptyAction": "رجوع"
 }

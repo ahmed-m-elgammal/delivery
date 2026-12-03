@@ -1,0 +1,223 @@
+/// Order tracking (wireframe 4-tracking, tasks 5.12). Status is data
+/// (schema-v1 section 4, tasks 0.9): each part carries its flow, the
+/// ordered steps from `status_steps`, and the events it has reached.
+/// The screen renders whatever the config says; labels come from the
+/// step's text key (MVVM audit A10).
+library;
+
+/// Codes the app itself must recognize in every flow (schema-v1
+/// default steps). Everything else is rendered from the config.
+abstract final class OrderStepCodes {
+  /// First step of every flow.
+  static const placed = 'placed';
+
+  /// The vendor accepted: customer cancel closes (rules-v1 6.1).
+  static const accepted = 'accepted';
+}
+
+/// A step's kind (`status_steps.kind`).
+enum OrderStepKind { normal, cancel, reject }
+
+/// One row of `status_steps` for the part's flow.
+class OrderStatusStep {
+  const OrderStatusStep({
+    required this.code,
+    required this.position,
+    required this.textKey,
+    this.kind = OrderStepKind.normal,
+    this.isTerminal = false,
+  });
+
+  final String code;
+
+  /// Order within the flow (`position`).
+  final int position;
+
+  /// Customer text key, localized in the app (`text_key`).
+  final String textKey;
+
+  final OrderStepKind kind;
+
+  /// Final step of the flow (`is_terminal`).
+  final bool isTerminal;
+}
+
+/// A step a vendor part has reached (`order_events`).
+class OrderStepEvent {
+  const OrderStepEvent({required this.code, required this.at});
+
+  final String code;
+
+  /// When it happened; the view formats it via AppDateFormat.
+  final DateTime at;
+}
+
+/// One vendor part's tracking card and timeline (rules-v1 section 4:
+/// one part per vendor, each with its own status and flow).
+class OrderPartTracking {
+  const OrderPartTracking({
+    required this.vendorNameEn,
+    required this.vendorNameAr,
+    required this.itemCount,
+    required this.totalPiasters,
+    required this.flow,
+    required this.events,
+  });
+
+  /// Vendor names are backend content and arrive localized.
+  final String vendorNameEn;
+  final String vendorNameAr;
+  final int itemCount;
+
+  /// Integer piasters, never a float (the repo money rule).
+  final int totalPiasters;
+
+  /// The part's flow (delivery or pickup variants differ), ordered by
+  /// position. Never empty.
+  final List<OrderStatusStep> flow;
+
+  /// Steps already reached, in order. May be empty before the first
+  /// event lands; the part then shows the flow's first step.
+  final List<OrderStepEvent> events;
+
+  OrderStatusStep _byCode(String code) =>
+      flow.firstWhere((s) => s.code == code, orElse: () => flow.first);
+
+  /// The part's current step: the last reached, else the flow's first.
+  OrderStatusStep get currentStep =>
+      events.isEmpty ? flow.first : _byCode(events.last.code);
+
+  /// Position of the current step in the flow.
+  int get currentPosition => currentStep.position;
+
+  /// When a step was reached, or null.
+  DateTime? reachedAt(String code) {
+    for (final event in events) {
+      if (event.code == code) return event.at;
+    }
+    return null;
+  }
+
+  /// The vendor accepted this part (an `accepted` event exists).
+  bool get hasAccepted => reachedAt(OrderStepCodes.accepted) != null;
+
+  /// A cancel or reject step was reached; the part is finished.
+  bool get isStopped => currentStep.kind != OrderStepKind.normal;
+
+  /// Steps the timeline draws: the normal flow, or - when the part
+  /// was cancelled or rejected - the steps reached plus that final
+  /// cancel/reject step (the unreached rest never happens).
+  List<OrderStatusStep> get timeline {
+    final normal = flow.where((s) => s.kind == OrderStepKind.normal);
+    if (!isStopped) return normal.toList();
+    final reached = {for (final e in events) e.code};
+    return [...normal.where((s) => reached.contains(s.code)), currentStep];
+  }
+
+  /// Vendor name in the active locale.
+  String vendorName(String languageCode) =>
+      languageCode == 'ar' ? vendorNameAr : vendorNameEn;
+}
+
+/// Everything the tracking screen renders, in one fetch.
+class OrderTrackingDetail {
+  const OrderTrackingDetail({
+    required this.displayId,
+    required this.vendorCount,
+    required this.itemCount,
+    required this.totalPiasters,
+    required this.etaEn,
+    required this.etaAr,
+    required this.parts,
+    required this.cancelWindowMin,
+    this.helpWhatsappNumber,
+  });
+
+  /// Human-facing order number, rendered verbatim (the app's existing
+  /// order-number convention; the Latin vs Arabic-Indic question is
+  /// with Ali, N5 on PR #48).
+  final String displayId;
+  final int vendorCount;
+  final int itemCount;
+
+  /// Integer piasters, never a float (the repo money rule).
+  final int totalPiasters;
+
+  /// Backend-rendered estimate line, "about X min" (Q-J: preparation
+  /// plus travel time). Arrives localized like promo strings
+  /// (51996583): digits appear exactly as sent.
+  final String etaEn;
+  final String etaAr;
+
+  /// One part per vendor (schema-v1). Never empty.
+  final List<OrderPartTracking> parts;
+
+  /// Dashboard setting `cancel_window_min` (default 5, rules-v1 6.1).
+  final int cancelWindowMin;
+
+  /// Dashboard setting `help_whatsapp_number` (rules-v1 6.2); null
+  /// until Ali provides it, which keeps Help disabled.
+  final String? helpWhatsappNumber;
+
+  /// When the order was placed: the earliest first event.
+  DateTime? get placedAt {
+    DateTime? earliest;
+    for (final part in parts) {
+      final at = part.reachedAt(OrderStepCodes.placed);
+      if (at != null && (earliest == null || at.isBefore(earliest))) {
+        earliest = at;
+      }
+    }
+    return earliest;
+  }
+
+  /// When free cancel ends by the clock (placed + window), or null
+  /// when the placed time is unknown.
+  DateTime? get cancelDeadline {
+    final p = placedAt;
+    if (p == null) return null;
+    // DateTime normalizes minute overflow, so no Duration is needed
+    return DateTime(
+      p.year,
+      p.month,
+      p.day,
+      p.hour,
+      p.minute + cancelWindowMin,
+      p.second,
+    );
+  }
+
+  /// The headline part: the least-advanced one that is still moving,
+  /// else the first part (an order is only as far along as its
+  /// slowest part).
+  OrderPartTracking get headlinePart {
+    final active = parts.where((p) => !p.isStopped).toList();
+    if (active.isEmpty) return parts.first;
+    var slowest = active.first;
+    for (final part in active) {
+      if (part.currentPosition < slowest.currentPosition) slowest = part;
+    }
+    return slowest;
+  }
+
+  /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
+  /// within the cancel window, and while at least one vendor has not
+  /// accepted (single-vendor orders: until the vendor accepts).
+  bool cancelAvailable(DateTime now) {
+    final deadline = cancelDeadline;
+    if (deadline == null || !now.isBefore(deadline)) return false;
+    final open = parts.where((p) => !p.isStopped);
+    return open.any((p) => !p.hasAccepted);
+  }
+
+  /// Estimate in the active locale.
+  String eta(String languageCode) => languageCode == 'ar' ? etaAr : etaEn;
+
+  /// The Help link (rules-v1 6.2): Ali's WhatsApp with the order
+  /// number filled in. Null while the number is not configured.
+  Uri? helpLink(String message) {
+    final number = helpWhatsappNumber?.replaceAll(RegExp(r'[^0-9]'), '');
+    if (number == null || number.isEmpty) return null;
+    return Uri.https('wa.me', '/$number', {'text': message});
+  }
+}

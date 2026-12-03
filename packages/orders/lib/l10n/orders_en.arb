@@ -11,14 +11,14 @@
       }
     }
   },
-  "activeOrderMeta": "{vendorCount} vendors · {itemCount} items · {payment}",
+  "activeOrderMeta": "{vendors} · {items} · {payment}",
   "@activeOrderMeta": {
     "description": "Active order card meta line",
     "placeholders": {
-      "vendorCount": {
+      "vendors": {
         "type": "String"
       },
-      "itemCount": {
+      "items": {
         "type": "String"
       },
       "payment": {
@@ -34,14 +34,14 @@
   "@lastOrderTitle": {
     "description": "Last order card title"
   },
-  "lastOrderMeta": "{vendor} · {itemCount} items · {total} {currency}",
+  "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
   "@lastOrderMeta": {
     "description": "Last order card meta line",
     "placeholders": {
       "vendor": {
         "type": "String"
       },
-      "itemCount": {
+      "items": {
         "type": "String"
       },
       "total": {
@@ -89,14 +89,14 @@
   "@pastOrdersTitle": {
     "description": "Past orders section label"
   },
-  "pastOrderMeta": "{date} · {itemCount} items · {total} {currency}",
+  "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "@pastOrderMeta": {
     "description": "Past order card meta line",
     "placeholders": {
       "date": {
         "type": "String"
       },
-      "itemCount": {
+      "items": {
         "type": "String"
       },
       "total": {
@@ -162,5 +162,161 @@
   "paymentCashOnDelivery": "cash on delivery",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
+  },
+  "trackingTitle": "Order #{orderId}",
+  "@trackingTitle": {
+    "description": "Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLabel": "Help",
+  "@helpLabel": {
+    "description": "Help pill on the tracking app bar (tasks 5.13)."
+  },
+  "estimatedTimeLabel": "Estimated time",
+  "@estimatedTimeLabel": {
+    "description": "Label of the ETA row (Q-J rule pending; fixture value)."
+  },
+  "stepPlaced": "Placed",
+  "@stepPlaced": {
+    "description": "Tracking step label."
+  },
+  "stepAccepted": "Accepted",
+  "@stepAccepted": {
+    "description": "Tracking step label."
+  },
+  "stepPreparing": "Preparing",
+  "@stepPreparing": {
+    "description": "Tracking step label."
+  },
+  "stepReady": "Ready",
+  "@stepReady": {
+    "description": "Tracking step label."
+  },
+  "stepPickedUp": "Picked up",
+  "@stepPickedUp": {
+    "description": "Tracking step label."
+  },
+  "stepOnTheWay": "On the way",
+  "@stepOnTheWay": {
+    "description": "Tracking step label."
+  },
+  "stepDelivered": "Delivered",
+  "@stepDelivered": {
+    "description": "Tracking step label."
+  },
+  "nowLabel": "now",
+  "@nowLabel": {
+    "description": "Marker under the current step time."
+  },
+  "itemsAndTotal": "Items and total",
+  "@itemsAndTotal": {
+    "description": "Row that opens the item breakdown (drill-down is a follow-up)."
+  },
+  "cancelOrder": "Cancel order",
+  "@cancelOrder": {
+    "description": "Cancel row title."
+  },
+  "cancelUnavailable": "Not available once every vendor accepts or the cancel time is over",
+  "@cancelUnavailable": {
+    "description": "Cancel row explainer when cancellation is closed."
+  },
+  "needHelpWhatsApp": "Need help? WhatsApp us",
+  "partMeta": "{items} · {total}",
+  "@partMeta": {
+    "description": "Vendor part card meta: items and the part subtotal (tasks 5.12).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorCountLabel": "{count, plural, =1{{countText} vendor} other{{countText} vendors}}",
+  "@vendorCountLabel": {
+    "description": "Vendor count with plural forms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "itemCountLabel": "{count, plural, =1{{countText} item} other{{countText} items}}",
+  "@itemCountLabel": {
+    "description": "Item count with plural forms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "stepCancelled": "Cancelled",
+  "@stepCancelled": {
+    "description": "Tracking step label (cancel kind)."
+  },
+  "stepRejected": "Rejected",
+  "@stepRejected": {
+    "description": "Tracking step label (reject kind)."
+  },
+  "cancelAvailableHint": "Available for {minutes} min after you order, until the vendor accepts",
+  "@cancelAvailableHint": {
+    "description": "Cancel row explainer while cancel is open (rules-v1 6.1).",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelConfirmTitle": "Cancel this order?",
+  "@cancelConfirmTitle": {
+    "description": "Cancel confirmation title."
+  },
+  "cancelConfirmBody": "The whole order is cancelled, for every vendor.",
+  "@cancelConfirmBody": {
+    "description": "Cancel confirmation body (no partial cancel, rules-v1 6.1)."
+  },
+  "cancelConfirmYes": "Cancel order",
+  "@cancelConfirmYes": {
+    "description": "Cancel confirmation action."
+  },
+  "cancelConfirmNo": "Keep order",
+  "@cancelConfirmNo": {
+    "description": "Cancel confirmation dismiss."
+  },
+  "cancelFailed": "Couldn't cancel. Try again.",
+  "@cancelFailed": {
+    "description": "Inline error when the cancel call fails."
+  },
+  "helpWhatsAppMessage": "Hi, I need help with order #{orderId}",
+  "@helpWhatsAppMessage": {
+    "description": "Prefilled WhatsApp text for Help (rules-v1 6.2).",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingEmptyTitle": "No live order",
+  "@trackingEmptyTitle": {
+    "description": "Tracking empty state title."
+  },
+  "trackingEmptyMessage": "Your live order shows up here",
+  "@trackingEmptyMessage": {
+    "description": "Tracking empty state message."
+  },
+  "trackingEmptyAction": "Back",
+  "@trackingEmptyAction": {
+    "description": "Tracking empty state action."
   }
 }

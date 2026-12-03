@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/order.dart';
 import '../domain/orders_data.dart';
+import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
+import 'tracking_fixtures.dart';
 
 /// Composition-root and test fake for the orders feature (module rule:
 /// fakes live in `<module>_testing.dart`). Seeded with the wireframe
@@ -11,7 +13,11 @@ import '../domain/orders_repository.dart';
 /// orders tab renders the same content as before; placing an order
 /// replaces the in-flight fixture (pre-backend, rules-v1 section 4).
 class InMemoryOrdersRepository implements OrdersRepository {
-  InMemoryOrdersRepository();
+  InMemoryOrdersRepository({this._now = DateTime.now});
+
+  /// Clock for the Placed step time; tests pin it so goldens stay
+  /// stable.
+  final DateTime Function() _now;
 
   /// Next human-facing order number; the fixtures end at 1042, so
   /// placed orders count up from 1043 (decisions-log, 3 Dec).
@@ -80,9 +86,29 @@ class InMemoryOrdersRepository implements OrdersRepository {
   /// checkout sent end to end (reviewer N1 on PR #48).
   PlacedOrder? lastPlacedOrder;
 
+  /// Tracking fixture mirroring wireframe 4-tracking (see
+  /// tracking_fixtures.dart).
+  OrderTrackingDetail? _tracking = wireframeTracking();
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() =>
+      Future.delayed(AppDuration.medium, () => _tracking);
+
+  @override
+  Future<void> cancelOrder() {
+    final tracking = _tracking;
+    if (tracking != null) {
+      _tracking = cancelledTracking(tracking, _now());
+      _data = OrdersData(activeOrder: null, pastOrders: _data.pastOrders);
+      _revision.value++;
+    }
+    return Future.delayed(AppDuration.medium);
+  }
+
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) {
     lastPlacedOrder = order;
+    _tracking = placedTracking('$_nextDisplayId', order, _now());
     final placed = ActiveOrderSummary(
       displayId: '${_nextDisplayId++}',
       status: OrderStatus.preparing,

@@ -31,6 +31,7 @@ class CartScreen extends StatefulWidget {
     this.viewModel,
     this.onAddMoreItems,
     this.onBrowseVendors,
+    this.onTrackOrder,
     super.key,
   });
 
@@ -59,6 +60,10 @@ class CartScreen extends StatefulWidget {
 
   /// Empty-state action; null pops.
   final VoidCallback? onBrowseVendors;
+
+  /// Success-state action: open order tracking (tasks 5.12); null
+  /// pops back home.
+  final VoidCallback? onTrackOrder;
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -116,10 +121,12 @@ class _CartScreenState extends State<CartScreen> {
                 message: l10n.orderPlacedMessage(
                   AppNumberFormat.digitsOf(placed.displayId, lang),
                 ),
-                actionLabel: l10n.orderPlacedDone,
-                // filled primary: Done is the only way out (N3)
+                actionLabel: l10n.orderPlacedTrack,
+                // filled primary: this is the only way out (N3)
                 primaryAction: true,
-                onAction: () => Navigator.of(context).maybePop(),
+                onAction:
+                    widget.onTrackOrder ??
+                    () => Navigator.of(context).maybePop(),
               ),
             );
           }

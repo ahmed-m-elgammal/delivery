@@ -69,7 +69,7 @@ class CartLocalizationsEn extends CartLocalizations {
   }
 
   @override
-  String get orderPlacedDone => 'Done';
+  String get orderPlacedTrack => 'Track your order';
 
   @override
   String get orderPlaceFailed =>

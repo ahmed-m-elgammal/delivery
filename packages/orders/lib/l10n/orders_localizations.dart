@@ -107,8 +107,8 @@ abstract class OrdersLocalizations {
   /// Active order card meta line
   ///
   /// In en, this message translates to:
-  /// **'{vendorCount} vendors · {itemCount} items · {payment}'**
-  String activeOrderMeta(String vendorCount, String itemCount, String payment);
+  /// **'{vendors} · {items} · {payment}'**
+  String activeOrderMeta(String vendors, String items, String payment);
 
   /// Active order card action
   ///
@@ -125,10 +125,10 @@ abstract class OrdersLocalizations {
   /// Last order card meta line
   ///
   /// In en, this message translates to:
-  /// **'{vendor} · {itemCount} items · {total} {currency}'**
+  /// **'{vendor} · {items} · {total} {currency}'**
   String lastOrderMeta(
     String vendor,
-    String itemCount,
+    String items,
     String total,
     String currency,
   );
@@ -184,10 +184,10 @@ abstract class OrdersLocalizations {
   /// Past order card meta line
   ///
   /// In en, this message translates to:
-  /// **'{date} · {itemCount} items · {total} {currency}'**
+  /// **'{date} · {items} · {total} {currency}'**
   String pastOrderMeta(
     String date,
-    String itemCount,
+    String items,
     String total,
     String currency,
   );
@@ -263,6 +263,186 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'cash on delivery'**
   String get paymentCashOnDelivery;
+
+  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
+  String trackingTitle(String orderId);
+
+  /// Help pill on the tracking app bar (tasks 5.13).
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpLabel;
+
+  /// Label of the ETA row (Q-J rule pending; fixture value).
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get estimatedTimeLabel;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get stepPlaced;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get stepAccepted;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get stepPreparing;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get stepReady;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get stepPickedUp;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get stepOnTheWay;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get stepDelivered;
+
+  /// Marker under the current step time.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get nowLabel;
+
+  /// Row that opens the item breakdown (drill-down is a follow-up).
+  ///
+  /// In en, this message translates to:
+  /// **'Items and total'**
+  String get itemsAndTotal;
+
+  /// Cancel row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get cancelOrder;
+
+  /// Cancel row explainer when cancellation is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available once every vendor accepts or the cancel time is over'**
+  String get cancelUnavailable;
+
+  /// No description provided for @needHelpWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help? WhatsApp us'**
+  String get needHelpWhatsApp;
+
+  /// Vendor part card meta: items and the part subtotal (tasks 5.12).
+  ///
+  /// In en, this message translates to:
+  /// **'{items} · {total}'**
+  String partMeta(String items, String total);
+
+  /// Vendor count with plural forms
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{countText} vendor} other{{countText} vendors}}'**
+  String vendorCountLabel(int count, String countText);
+
+  /// Item count with plural forms
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{countText} item} other{{countText} items}}'**
+  String itemCountLabel(int count, String countText);
+
+  /// Tracking step label (cancel kind).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get stepCancelled;
+
+  /// Tracking step label (reject kind).
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get stepRejected;
+
+  /// Cancel row explainer while cancel is open (rules-v1 6.1).
+  ///
+  /// In en, this message translates to:
+  /// **'Available for {minutes} min after you order, until the vendor accepts'**
+  String cancelAvailableHint(String minutes);
+
+  /// Cancel confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get cancelConfirmTitle;
+
+  /// Cancel confirmation body (no partial cancel, rules-v1 6.1).
+  ///
+  /// In en, this message translates to:
+  /// **'The whole order is cancelled, for every vendor.'**
+  String get cancelConfirmBody;
+
+  /// Cancel confirmation action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get cancelConfirmYes;
+
+  /// Cancel confirmation dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get cancelConfirmNo;
+
+  /// Inline error when the cancel call fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t cancel. Try again.'**
+  String get cancelFailed;
+
+  /// Prefilled WhatsApp text for Help (rules-v1 6.2).
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I need help with order #{orderId}'**
+  String helpWhatsAppMessage(String orderId);
+
+  /// Tracking empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No live order'**
+  String get trackingEmptyTitle;
+
+  /// Tracking empty state message.
+  ///
+  /// In en, this message translates to:
+  /// **'Your live order shows up here'**
+  String get trackingEmptyMessage;
+
+  /// Tracking empty state action.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get trackingEmptyAction;
 }
 
 class _OrdersLocalizationsDelegate
