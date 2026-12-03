@@ -28,7 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: true, href: '/promos/' },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: true, href: '/branch/' },
-  { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: false },
+  { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: true, href: '/payouts/' },
 ];
 
 export function AppShell({

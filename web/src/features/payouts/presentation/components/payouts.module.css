@@ -1,0 +1,253 @@
+/* Payouts screen. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.hero {
+  gap: var(--space-2xs);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.heroLabel {
+  color: var(--color-on-primary-soft);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.heroValue {
+  color: var(--color-on-primary-soft);
+  font-size: var(--text-stat);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.cardTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.emptyLine {
+  padding-block: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.breakdownRow:first-child {
+  border-block-start: none;
+}
+
+.breakdownLabel {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.breakdownValue {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+
+.breakdownTotal {
+  border-block-start: var(--border-strong) solid var(--color-border);
+}
+
+.breakdownTotal .breakdownLabel,
+.breakdownTotal .breakdownValue {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-lg);
+}
+
+.settlements,
+.statement {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settlementRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.settlementRow:first-child {
+  border-block-start: none;
+}
+
+.settlementDate {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.settlementAmount {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-lg);
+  white-space: nowrap;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.row:first-child {
+  border-block-start: none;
+}
+
+.rowHead {
+  display: flex;
+  flex-direction: column;
+  /* Both lines sit at the inline start: the code keeps its Latin digits LTR
+     inside its own span, so it must not stretch and drag the text to the left. */
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.orderCode {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-lg);
+  letter-spacing: var(--letter-spacing-caps);
+  font-variant-numeric: tabular-nums;
+}
+
+.amounts {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  text-align: end;
+}
+
+.amountLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.amountValue {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+
+.statementFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.footerHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  text-align: center;
+}
+
+/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
+@media (max-width: 899px) {
+  .page {
+    padding: var(--space-md);
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-sm);
+  }
+
+  .amounts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .amount {
+    text-align: start;
+  }
+
+  .heroValue {
+    font-size: var(--text-stat-phone);
+  }
+
+  .statementFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
