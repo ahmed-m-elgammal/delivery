@@ -215,4 +215,10 @@ export const ar: Record<string, string> = {
   'branch.save': 'احفظ التغييرات',
   'branch.hoursNote': 'مواعيد الشغل وزر الإيقاف ليهم شاشة لوحدهم: ساعات العمل والانشغال.',
   'promo.hint.active': 'كود {code} شغال. لو قفلته بيرجع مسودة.',
+  'branch.onPlatform': 'على المنصة',
+  'branch.onPlatformHint': 'إخفاء الفرع قرار ماركتك. زر الفتح والإيقاف في شاشة ساعات العمل والانشغال.',
+  'branch.visible': 'ظاهر للعملاء',
+  'branch.hidden': 'مخفي عن العملاء',
+  'branch.inEnglish': 'بالإنجليزي',
+  'branch.inArabic': 'بالعربي',
 };

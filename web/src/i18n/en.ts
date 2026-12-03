@@ -215,4 +215,10 @@ export const en: Record<string, string> = {
   'branch.save': 'Save changes',
   'branch.hoursNote': 'Opening hours and the pause switch have their own screen, Hours and busy.',
   'promo.hint.active': 'Code {code} is live. Turning it off sends it back to draft.',
+  'branch.onPlatform': 'On the platform',
+  'branch.onPlatformHint': 'Hiding a branch is a Marketak decision. The open switch and the pause are on Hours and busy.',
+  'branch.visible': 'Visible to customers',
+  'branch.hidden': 'Hidden from customers',
+  'branch.inEnglish': 'in English',
+  'branch.inArabic': 'in Arabic',
 };

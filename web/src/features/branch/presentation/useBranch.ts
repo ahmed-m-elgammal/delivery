@@ -24,8 +24,16 @@ const same = (a: Branch, b: Branch) =>
   && a.addressEn === b.addressEn
   && a.prepTimeMin === b.prepTimeMin;
 
+/** The fixture, minus its holidays when the review build asks for that. */
+function startingBranch(): Branch {
+  if (typeof window === 'undefined') return BRANCH;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('closures') === 'none' ? { ...BRANCH, closures: [] } : BRANCH;
+}
+
 export function useBranch(): BranchState {
-  const [draft, setDraft] = useState<Branch>(BRANCH);
+  const [baseline, setBaseline] = useState<Branch>(startingBranch);
+  const [draft, setDraft] = useState<Branch>(baseline);
   const [saved, setSaved] = useState(false);
 
   const edit = useCallback((change: (current: Branch) => Branch) => {
@@ -57,9 +65,14 @@ export function useBranch(): BranchState {
     [edit],
   );
 
-  const save = useCallback(() => setSaved(true), []);
+  // Save moves the baseline up to the form, so the unsaved line clears and the
+  // button goes back to disabled instead of staying live against a fixture.
+  const save = useCallback(() => {
+    setBaseline(draft);
+    setSaved(true);
+  }, [draft]);
 
-  const dirty = useMemo(() => !same(draft, BRANCH), [draft]);
+  const dirty = useMemo(() => !same(draft, baseline), [draft, baseline]);
 
   return { draft, dirty, saved, setName, setAddress, setPrepTime, save };
 }

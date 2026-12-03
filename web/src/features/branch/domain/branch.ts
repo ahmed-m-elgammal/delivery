@@ -30,6 +30,13 @@ export interface Branch {
   phones: string[];
   /** Minutes the kitchen needs before an order is ready. */
   prepTimeMin: number;
+  /**
+   * is_active: whether the branch shows on the customer app at all. It is read
+   * only here: hiding a branch is a Marketak decision, so the screen shows the
+   * value instead of offering a switch, and opening hours keep their own
+   * on/off on the Hours and busy screen.
+   */
+  isActive: boolean;
   closures: BranchClosure[];
 }
 
@@ -38,14 +45,20 @@ export const PREP_TIME_MIN = 5;
 export const PREP_TIME_MAX = 120;
 export const PREP_TIME_STEP = 5;
 
+/**
+ * The review build reads the branch from this fixture. Adding ?closures=none to
+ * the URL drops the holidays so the empty state can be looked at, the same way
+ * ?lang=ar switches the language.
+ */
 export const BRANCH: Branch = {
   id: 'br-1',
   nameAr: 'أبو طارق - السلام',
   nameEn: 'Abu Tarek - El Salam',
   addressAr: '٧ شارع التحرير، السلام، القاهرة',
   addressEn: '7 El Tahrir St, El Salam, Cairo',
-  phones: ['+201025846123'],
+  phones: ['+201000000000'],
   prepTimeMin: 25,
+  isActive: true,
   closures: [
     {
       id: 'cl-1',

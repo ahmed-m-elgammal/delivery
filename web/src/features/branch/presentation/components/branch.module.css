@@ -111,6 +111,8 @@
 }
 
 .phoneNumber {
+  /* The digits run left to right; the line still starts on the page's edge. */
+  text-align: start;
   font-size: var(--text-body-lg);
   color: var(--color-text-primary);
 }
@@ -186,12 +188,17 @@
     padding: var(--space-md);
   }
 
-  .row,
   .phone,
   .closure,
   .footer {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  /* The state pill stays a chip on a phone instead of stretching edge to edge. */
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .stepButton,

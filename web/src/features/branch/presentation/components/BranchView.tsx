@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { formatDate, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
@@ -45,15 +46,24 @@ export function BranchView({ state }: { state: BranchState }) {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('branch.detailsTitle')}</h2>
         <TextField
-          label={t('branch.name')}
+          label={`${t('branch.name')} · ${ar ? t('branch.inArabic') : t('branch.inEnglish')}`}
           value={name}
           onChange={(event) => state.setName(event.target.value, locale)}
         />
         <TextField
-          label={t('branch.address')}
+          label={`${t('branch.address')} · ${ar ? t('branch.inArabic') : t('branch.inEnglish')}`}
           value={address}
           onChange={(event) => state.setAddress(event.target.value, locale)}
         />
+        <div className={styles.row}>
+          <div className={styles.rowText}>
+            <span className={styles.rowLabel}>{t('branch.onPlatform')}</span>
+            <span className={styles.hint}>{t('branch.onPlatformHint')}</span>
+          </div>
+          <Pill tone={draft.isActive ? 'success' : 'neutral'}>
+            {draft.isActive ? t('branch.visible') : t('branch.hidden')}
+          </Pill>
+        </div>
         <div className={styles.row}>
           <div className={styles.rowText}>
             <span className={styles.rowLabel}>{t('branch.prepTime')}</span>
@@ -89,8 +99,8 @@ export function BranchView({ state }: { state: BranchState }) {
         <ul className={styles.phones}>
           {draft.phones.map((phone) => (
             <li key={phone} className={styles.phone}>
-              <span className={styles.phoneNumber} dir="ltr">
-                {phone}
+              <span className={styles.phoneNumber}>
+                <span dir="ltr">{phone}</span>
               </span>
               <span className={styles.phoneActions}>
                 <a className={styles.phoneAction} href={`tel:${dialablePhone(phone)}`}>
