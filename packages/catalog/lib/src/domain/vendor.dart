@@ -50,8 +50,9 @@ class Vendor {
   final VendorStatus status;
 
   /// Display line such as "Open 9:00 AM - 11:00 PM" or "Opens 7:00 AM".
-  /// Kept on the model but not shown on cards: status displays as
-  /// Open or Closed only (Ali 52401086).
+  /// Cards show it only for a closed vendor ("Opens 7:00 AM", tasks 5.5);
+  /// an open card shows the Open pill and no hours (Ali 52401086, kept
+  /// by Ali's deferral 56260539).
   final String hoursLineEn;
   final String hoursLineAr;
 

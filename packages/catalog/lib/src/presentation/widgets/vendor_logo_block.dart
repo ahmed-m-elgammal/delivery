@@ -21,7 +21,7 @@ class VendorLogoBlock extends StatelessWidget {
   /// Block side; AppSize.vendorLogo on cards.
   final double size;
 
-  /// Fades the picture only, for a closed vendor. Text stays at full
+  /// Fades and greys the picture only, for a closed vendor. Text stays at full
   /// token colours so it keeps its contrast (AA, tokens.json pairs).
   final bool dimmed;
 
@@ -35,8 +35,9 @@ class VendorLogoBlock extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: dimmed ? AppOpacity.dimmed : 1,
-              child: const AppPhotoPlaceholder(
+              child: AppPhotoPlaceholder(
                 iconSize: AppIconSize.vendorLogo,
+                muted: dimmed,
               ),
             ),
           ),
