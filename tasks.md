@@ -132,7 +132,7 @@ Home and hero
 - [ ] 5.2 Active order card pinned at the top of home with the current status step.
 - [ ] 5.3 Promo banners carousel from platform and approved vendor promos, tap goes to the vendor or applies the code.
 - [ ] 5.4 Category tiles with icons and photos for restaurants, markets, supermarkets and stores.
-- [ ] 5.5 Sections: Order again, Popular near you (after Q-J, needs a popularity rule), New vendors, Open now. Closed vendors are dimmed with their opening time.
+- [ ] 5.5 Sections: Order again, Popular near you (popularity rule in Q-J), New vendors, Open now. Closed vendors are dimmed with their opening time.
 
 Vendor and product
 - [ ] 5.6 Vendor page header: cover photo, name, open or busy badge, prep time, delivery fee (under per-distance mode show "from X" until the address is known), tap-to-call and WhatsApp buttons, address, opening hours.
@@ -145,7 +145,7 @@ Cart and checkout
 - [ ] 5.11 Reorder from history with one tap; unavailable items are flagged clearly.
 
 Tracking and trust
-- [ ] 5.12 Status screen with big icons and plain words, built from the status config; push text matches the step. Estimated time only if Ali defines a rule (after Q-J), the spec only has vendor preparation time.
+- [ ] 5.12 Status screen with big icons and plain words, built from the status config; push text matches the step. Estimated time follows Q-J (preparation time plus travel time).
 - [ ] 5.13 Help button always reachable on order screens.
 - [ ] 5.14 Friendly empty, error and offline illustrations and messages in Arabic and English.
 
@@ -169,15 +169,15 @@ General
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
 - Q-C. CLOSED (3 Dec, now SPEC PICK delegated by Ali 51984192; earlier Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
 - Q-D. CLOSED (3 Dec, Ali 51989885 for one code per order and reuse; the rest SPEC PICK delegated by Ali 51992654): types percent, fixed, free delivery; the creator pays; one code per order; vendor discount first, then the code; single use or reusable until expiry chosen per promo. Max discount and total limit are optional per promo, a discount never takes a total below zero (SPEC PICK, delegated by Ali 51992654).
-- Q-E. The dispatch radius is removed [AGREED]. The double-fee rule is open (rules-v1 Q44); Ali runs one city for now, so they stay until real data says otherwise.
+- Q-E. The dispatch radius is removed [AGREED]. Out of range uses a per-km extra, doubling is an option (rules-v1 Q44, SPEC PICK, delegated by Ali 51996583); the range distance is deferred by Ali (Q3).
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
 - Q-G. Check before the iOS build: Apple's rule on Sign in with Apple when other social sign-in is offered (task 0.12), and the Apple developer account and a Mac (task 0.7).
 - Q-H. Check before launch: Sentry free plan limits, Egyptian card payments for provider signups (tasks 0.8, 0.14, 0.15).
 - Q-I. CLOSED (3 Dec): riders use Google or Apple like anyone; vendor riders are normal riders linked to the vendor, orders from linked vendors go to them with no money for Ali.
-- Q-J. UI items with no spec basis: the estimated delivery time (5.12), a popularity rule for "Popular near you" (5.5), how the vendor page shows the fee under per-distance mode (suggested: "from X", 5.6).
+- Q-J. CLOSED [SPEC PICK, delegated by Ali 51996583]: the estimated delivery time is vendor preparation time plus travel time (distance x `distance_factor` divided by `eta_speed_kmh`, setting, default 25), shown as "about X min"; "Popular near you" ranks vendors by orders in the last `popular_window_days` (30) within the customer's area; the vendor page shows the fee as "from X" until the address is known. All dashboard settings.
 - Q-L. CLOSED (3 Dec): pickup orders are in v1 (customer collects from the branch). Still to confirm: pickup step names, pickup cancel rule, pickup in multi-vendor carts, payment is cash at the branch.
-- Q-M. Scheduled orders (important to Ali, agreed; same day only is AGREED). Starting picks, unconfirmed [MY PICK]: vendor accepts as usual, dispatch about 30 minutes before the slot, free cancel until 1 hour before. The time window is the whole day (AGREED). Still open: confirm those picks, vendor closed at the chosen time (block that time or offer another time; Ali's answer was cut off), which vendor types. Needed before 0.27, 1.25, 4.13.
-- Q-N. Weight items: the vendor's final weight and price stand, no approval limit (AGREED, 3 Dec). Still open: how the final price is shown to the customer and the rider, and ledger handling. Needed before 0.26, 1.24, 2.7, 4.12.
+- Q-M. CLOSED (3 Dec): scheduled orders follow rules-v1 Q28 to Q33, all dashboard settings [SPEC PICK, delegated by Ali 51996583]. Same day only and the whole-day window are AGREED.
+- Q-N. CLOSED (3 Dec): weight items follow rules-v1 Q38 to Q40 [SPEC PICK, delegated by Ali 51996583]. The vendor's final weight and price stand [AGREED].
 - Q-P. Secrets and test project (Supabase, Firebase, Cloudflare, Sentry, Apple and Google developer accounts: DONE, Ali created them). CLOSED 3 Dec: test project "marketak-test" (real "marketak"); signing keys backed up in Ali's vault plus one encrypted offline copy, never in the repo (SPEC PICK, delegated by Ali). Needed before 0.30, 0.31.
 - Q-K. Optional: wireframes of the 4 key screens (home, vendor page, cart and checkout, order tracking) before 1.1.
 - Q-O. CLOSED (3 Dec): the Android id stays `com.jaylak.mobile` and the display name is Marketak (AGREED). The id cannot change after the first store upload.

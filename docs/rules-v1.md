@@ -20,10 +20,10 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q46. CLOSED [SPEC PICK, delegated by Ali 51943159]: the fee mode is one global setting, no per-vendor fee mode, flat fee or per-km value.
 - Q3. DEFERRED by Ali (51933548): the out-of-range distance will be decided after he studies the map. Not assumed, not blocking; it is a setting with no value yet.
 - Q4. MOOT: the base is one global value (Q2) and the mode is global (Q46), so every vendor in a cart has the same base for the +25% step.
-- Q5. How is the cart's delivery fee split between the vendor parts, if it must be (for the commission and the ledger)?
-- Q6. In a multi-vendor cart where one vendor is out of range, does the out-of-range rule apply to that vendor's part only or to the whole fee?
-- Q44. Out of range: Ali said the fee is added by distance. Does per-distance replace the earlier default of doubling the fee, and what exact amount per km beyond the range (Q3 still open: from what distance)?
-- Q45. Multi-vendor with per-distance fees. Settled: distance is vendor to vendor from the previous vendor; the step is 25% of the base per added vendor; beyond 1 km the charge is the per-km rate on the gap plus the 25% step [AGREED]. The 1 km is a dashboard setting `vendor_gap_km` [SPEC PICK, delegated by Ali 51943159]. Still open: is the first vendor's distance measured to the customer?
+- Q5. CLOSED [SPEC PICK, delegated by Ali 51996583]: the delivery fee is not split between vendor parts. It is one amount on the order (the last figure, Q43). Commission, the rider earning and the ledger entries are written once per order, not per part. Vendors are owed only their food.
+- Q6. CLOSED [SPEC PICK, delegated by Ali 51996583]: the out-of-range extra (Q44) is added once to the order total, for the vendor part that is out of range, and is never multiplied by the vendor steps. Two parts out of range add two extras.
+- Q44. CLOSED [SPEC PICK, delegated by Ali 51996583]: per-distance replaces doubling as the out-of-range rule (Ali: out of range adds a fee by distance). Extra = `out_of_range_per_km_rate` x the km beyond the range; the rate defaults to `per_km_rate`. Doubling stays as a dashboard option (`out_of_range_rule`: per_distance by default, or double). The range itself is Q3, deferred by Ali: until he sets `delivery_range_km` no order counts as out of range.
+- Q45. CLOSED. Settled earlier [AGREED]: distance is vendor to vendor from the previous vendor; the step is 25% of the base; beyond 1 km the charge is the per-km rate on the gap plus the 25% step; the 1 km is the setting `vendor_gap_km`. The first vendor's fee is the base plus the per-km rate on its distance to the customer [SPEC PICK, delegated by Ali 51996583].
 
 **Promos (section 2)**
 - Q7. CLOSED [SPEC PICK, delegated by Ali 51992654]: promo types are percent off, fixed amount off and free delivery; a promo runs for its period (start and end); each promo has an optional maximum discount and an optional total use limit, set in the promo config (Q54).
@@ -41,11 +41,11 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 **Dispatch (section 5)**
 - Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
 - Q48. CLOSED: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
-- Q49. CLOSED [AGREED, Ali 51973730]: for a vendor part with a made-to-order item and a ready item, dispatch starts when the vendor accepts (the made-to-order item decides). Still open: when a multi-vendor order has one vendor part that needs no preparation and another that does, does a no-preparation part count as "first" so the rider goes at placement? No default.
+- Q49. CLOSED [SPEC PICK, delegated by Ali 51996583]: in a multi-vendor order, a part that needs no preparation counts as accepted at placement, so the rider can be sent at once to that vendor first; the other part follows when its vendor accepts (Q19). A single part with both kinds of product starts at vendor acceptance (AGREED earlier).
 - Q15. MOOT: every online rider sees every order (Q51), so "free rider" no longer decides who gets an offer.
 - Q16. MOOT: the list is sorted nearest first, no one is offered an order first (Q51).
 - Q17. SUPERSEDED by Q51: there is no radius step, every online rider sees every order.
-- Q18. Own-rider vendors: does the vendor choose which of its linked riders gets the order, or can any linked rider take it (first to accept)?
+- Q18. CLOSED [SPEC PICK, delegated by Ali 51996583]: own-rider vendors: only that vendor's linked riders see its orders, and any of them can take one (first to take it wins). The vendor can also assign a specific linked rider.
 - Q19. CLOSED [AGREED, Ali 51970964]: in a multi-vendor order with platform delivery, a rider is sent when the first vendor accepts; the rider collects from that vendor, then goes on to the next, no pressure.
 
 **Cancel and unavailable items (section 6)**
@@ -55,7 +55,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q22. CLOSED [AGREED, Ali 51969145]: when a vendor marks an item unavailable, the customer is told and that item is cancelled after 3 minutes; the rest of the order continues, also in multi-vendor orders; the customer makes no decision. The 3 minutes is a dashboard setting `unavailable_item_cancel_min`.
 - Q50. CLOSED [AGREED, Ali 51973730]: no alert to Ali when no rider takes an order; he watches the live board. Manual rider assignment from the admin dashboard stays available.
 - Q51. CLOSED [AGREED, Ali 51973730]: every online rider sees every order in the list, sorted nearest first. This replaces the nearest-rider chain and the 3 km radius.
-- Q52. Once one rider takes an order, does it leave the list for the other riders (only one rider per part)? Not stated, no default.
+- Q52. CLOSED [SPEC PICK, delegated by Ali 51996583]: once a rider takes an order it leaves the list for the others; one rider per part. Admin can reassign from the live board.
 
 **Refusals (section 7)**
 - Q23. CLOSED [SPEC PICK, delegated by Ali 51980875]: the customer's debt sits on their account in the ledger and must be settled before their next order; admin can waive it from the dashboard.
@@ -66,43 +66,43 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q27. CLOSED [SPEC PICK, delegated by Ali 51980875]: a flagged customer's order waits for admin approval before the vendor starts preparing, so the vendor never cooks at risk. The vendor does not see it until Ali approves.
 
 **Scheduled orders (section 8)**
-- Q28. Confirm the proposal: riders are dispatched about 30 minutes before the chosen time.
-- Q29. Confirm the proposal: free cancel until 1 hour before the chosen time. What is the rule after that?
-- Q30. What is the earliest time a customer can choose (for example at least 30 minutes from now)?
-- Q31. A vendor closed at the chosen time: block that time, or offer the next open time?
-- Q32. Vendors that close after midnight: can a customer schedule for after midnight (next calendar day)? Same day only is agreed.
-- Q33. When does the vendor see a scheduled order (right away, or only when it is released), and when does its 2 minute alert clock start?
+- Q28. CLOSED [SPEC PICK, delegated by Ali 51996583]: a scheduled order appears in the rider list `scheduled_dispatch_lead_min` (30) minutes before the chosen time, once the vendor has accepted. Dashboard setting.
+- Q29. CLOSED [SPEC PICK, delegated by Ali 51996583]: the customer cancels free until `scheduled_free_cancel_before_min` (60) minutes before the chosen time. After that the Help button opens Ali's WhatsApp with the order number (same as any late cancel). Dashboard setting.
+- Q30. CLOSED [SPEC PICK, delegated by Ali 51996583]: the earliest time a customer can choose is `scheduled_min_lead_min` (60) minutes from now. Dashboard setting.
+- Q31. CLOSED [SPEC PICK, delegated by Ali 51996583]: the customer cannot pick a time when the vendor is closed (blocked).
+- Q32. CLOSED [SPEC PICK, delegated by Ali 51996583]: no scheduling after midnight: same day only (Africa/Cairo date), so the latest time is 23:59 on the same day, whatever the vendor's hours.
+- Q33. CLOSED [SPEC PICK, delegated by Ali 51996583]: the vendor sees a scheduled order right away, with its time. Its vendor alert clock starts at `release_at` = chosen time minus `scheduled_vendor_release_min` (60), not at placement. Dashboard setting.
 
 **Pickup (section 9)**
-- Q34. Pickup step names (proposed: placed, accepted, preparing, ready for pickup, collected).
-- Q35. Pickup cancel rule: same 5 minutes or until accepted?
-- Q36. A customer who never comes to collect: what happens and does it count as a refusal?
-- Q37. Can pickup be used in a multi-vendor cart?
+- Q34. CLOSED [SPEC PICK, delegated by Ali 51996583]: pickup steps are configuration: placed, accepted, preparing, ready for pickup, collected. A pickup order with no product that needs preparation skips preparing.
+- Q35. CLOSED [SPEC PICK, delegated by Ali 51996583]: pickup cancel rule is the same as delivery: 5 minutes (`cancel_window_min`) or until the vendor accepts, whichever comes first.
+- Q36. CLOSED [SPEC PICK, delegated by Ali 51996583]: if a customer does not collect, the vendor marks it not collected after `pickup_hold_min` (60) minutes from ready. It counts as a refusal for the flag, writes no ledger entry (pickup writes none [AGREED]), and the platform pays nothing to the vendor.
+- Q37. CLOSED [SPEC PICK, delegated by Ali 51996583]: pickup is allowed only in a single-vendor cart in version one. Setting `pickup_multi_vendor_enabled` (off).
 
 **Weight items (section 10)**
-- Q38. Until which step can the shop change the final weight and price (for example only before the rider picks it up)?
-- Q39. How is the final price shown to the customer (push, screen) and to the rider?
-- Q40. A percent promo on a weight item: calculated on the final price or the estimate?
+- Q38. CLOSED [SPEC PICK, delegated by Ali 51996583]: the shop can change the final weight and price until the rider picks the order up (for pickup orders, until it is marked ready). After that it is locked.
+- Q39. CLOSED [SPEC PICK, delegated by Ali 51996583]: the customer gets a push and sees the final price on the order screen; the rider sees the updated amount to collect on the order screen. Every change is saved in the price event history.
+- Q40. CLOSED [SPEC PICK, delegated by Ali 51996583]: a percent promo on a weight item is calculated on the final price. Until the shop confirms the weight it is shown on the estimate.
 
 **Cash ledger (section 11)**
-- Q41. A rider with unsettled cash who asks to delete the account: block the deletion until settled? (Asked, no answer yet.)
+- Q41. CLOSED [SPEC PICK, delegated by Ali 51996583]: a rider with unsettled cash cannot delete the account until it is settled. Admin settles from the settlement screen first.
 
 **Alerts (section 12)**
-- Q42. When the 2 minute vendor alert fires and nobody acts, does it repeat or stay until resolved?
+- Q42. CLOSED [SPEC PICK, delegated by Ali 51996583]: the 2 minute vendor alert repeats every `vendor_alert_repeat_min` (2) minutes until the order is accepted or Ali acts. Dashboard setting.
 
 ## 1. Delivery fee
 
 1. Distance = straight-line km between the vendor branch and the customer pin, times `distance_factor` (1.3) [AGREED]. Example: 2.0 km straight line gives 2.6 km.
 2. The fee mode (flat or per-distance) is one global dashboard setting, flat by default [SPEC PICK, delegated by Ali 51943159]. This replaces the earlier "set per vendor" rule, which Ali had agreed before he chose one global base fee.
 3. Flat mode is an option and the default one [AGREED, Ali 3 Dec, 51898443]: the part fee is the global base fee. Example: 2500 [25.00].
-4. Per-distance mode is an option, priced by km, for example 5 per km [AGREED as stated by Ali, 51898443]. Formula: base plus a per-km rate; the per-km rate is a dashboard setting, not hardcoded [AGREED, Ali 51919608]. The minimum fee is the flat base [AGREED, 51933548]. The base is one global dashboard value, no per-vendor override [AGREED, 51938736]; how this fits the per-vendor fee mode is OPEN (Q46).
-5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. Ali said an out-of-range order adds a fee by distance [AGREED as stated, 51898443]. The earlier default "double the fee" [SPEC PICK, setting `out_of_range_rule`, switchable to per-distance] is now OPEN: does per-distance replace doubling as the default (Q44)? The distance at which a vendor counts as out of range is DEFERRED by Ali until he studies the map (Q3).
+4. Per-distance mode is an option, priced by km, for example 5 per km [AGREED as stated by Ali, 51898443]. Formula: base plus a per-km rate; the per-km rate is a dashboard setting, not hardcoded [AGREED, Ali 51919608]. The minimum fee is the flat base [AGREED, 51933548]. The base is one global dashboard value, no per-vendor override [AGREED, 51938736]; the fee mode is global too (Q46).
+5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. The extra is a per-km fee on the distance beyond the range [AGREED as stated by Ali 51898443; rate and exact use SPEC PICK, delegated by Ali 51996583, Q44]. The range distance is DEFERRED by Ali until he studies the map (Q3), so it has no value yet.
 6. Several vendors in one cart: only when `multi_vendor_cart_enabled` is on, at most `max_vendors_per_cart` (3 or 5) [AGREED]. Each added vendor raises the delivery fee by `extra_vendor_fee_pct` (25) [AGREED].
    - Ali's flat example [AGREED as stated, 51898443]: v1 is 25, v2 is 25 x 1.25, v3 is 25 x 1.50, and so on (each added vendor adds 25% of the base, additive). Asked whether the customer pays the sum or only the last figure, Ali said "the last one" [stated, 51902975]. The customer pays only the last figure as the total, not the sum (37.50 for 3 vendors) [AGREED, Ali 51907769]. The backend calculates the fee before the order is placed [AGREED, 51902975].
    - Multi-vendor with per-distance fees, Ali's words [stated, NOT confirmed, his reading pending, 51898443]: v1 is charged by its distance; if v2 is within 1 km of v1, add 25%; if farther, charge per distance; and so on. The distance is measured vendor to vendor, from the previous vendor [AGREED, 51902975]. The step is 25% of the base per added vendor: v1 is the base, v2 takes +25%, v3 another +25%, "just it" [AGREED, 51919608]. Beyond 1 km between vendors, the charge is the per-km rate on the vendor-to-vendor gap plus the 25% step [AGREED, Ali chose option B, 51938736]. The rest stays PROPOSED until Ali answers (Q45).
    - Additive [SPEC PICK default]: fee = base + (n - 1) x base x pct. Example: base 2500, 3 vendors, 25%: 2500 + 2 x 625 = 3750 [37.50].
    - Compounding [A/B setting, AGREED]: fee = base x (1 + pct) to the power (n - 1). Same example: 3906.25 [39.06 as given in the spec] (the delivery fee rounds down by default, up if the dashboard option is set [AGREED]).
-   - Which vendor's fee is the base when fees differ: MOOT, the base and mode are global (Q4, Q46). How the fee is split over parts: OPEN (Q5). Out of range inside a multi-vendor cart: OPEN (Q6).
+   - Base when fees differ: not needed, the base is global (Q4, Q46). The fee is not split over parts (Q5, SPEC PICK, delegated by Ali 51996583). Out of range inside a multi-vendor cart: the extra is added once for the part that is out of range (Q6).
 7. A cart cannot mix a platform-rider vendor and an own-rider vendor [SPEC PICK, version one].
 8. The delivery fee, the formula used and the out-of-range flag are saved on the order [AGREED].
 
@@ -132,11 +132,11 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 Applies to platform-rider delivery parts. Pickup parts and own-rider vendor parts do not use it.
 
 1. The system assigns by distance to a free, nearby rider [AGREED]. Ali's riders can carry orders from several vendors [AGREED].
-2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. What happens when two riders reach for the same order is OPEN (Q52).
+2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. Once one rider takes an order it leaves the list for the others; admin can reassign [SPEC PICK, delegated by Ali 51996583, Q52].
 3. After a rider accepts, they see the customer and vendor details and can call or WhatsApp both [AGREED].
 4. No alert to Ali when no rider takes an order: he watches the live board [AGREED, Ali 51973730]. Manual rider assignment from the admin dashboard stays available [AGREED, spec].
 5. The old example (offer timers, nearest-rider chain, radius) was removed.
-6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. How an own-rider order reaches a specific linked rider: OPEN (Q18).
+6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. Only linked riders see the order and the first to take it wins; the vendor can also assign one [SPEC PICK, delegated by Ali 51996583, Q18].
 7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; a vendor part with both kinds of product starts at vendor acceptance [AGREED, Q49]. Multi-vendor start: first vendor accepts [AGREED, Q19].
 
 ## 6. Cancel and unavailable items
@@ -165,15 +165,15 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 
 1. Scheduled orders are in version one and are important to Ali [AGREED].
 2. Same day only [AGREED]. The window is the whole day: the customer can pick any time later the same day [AGREED]. Same day means the date in Africa/Cairo.
-3. If the vendor is closed at the chosen time, the app tells the customer [AGREED]. Block or offer another time: OPEN (Q31).
-4. Dispatch timing, cancel rule, earliest time, vendor visibility and alert clock: OPEN (Q28 to Q33). Proposals told to Ali and not confirmed: dispatch about 30 minutes before, free cancel until 1 hour before.
-5. Illustration only if the proposals are confirmed: chosen time 15:00 gives dispatch at 14:30 and free cancel until 14:00.
+3. If the vendor is closed at the chosen time, the app tells the customer [AGREED] and the time cannot be chosen [SPEC PICK, delegated by Ali 51996583, Q31].
+4. All values are dashboard settings [SPEC PICK, delegated by Ali 51996583]: earliest time 60 minutes from now (Q30), riders see the order 30 minutes before (Q28), free cancel until 60 minutes before and the Help button after (Q29), vendor sees it right away and its alert clock starts 60 minutes before (Q33), nothing after midnight (Q32).
+5. Illustration with the default settings: chosen time 15:00, the vendor sees it at once, the vendor alert clock starts at 14:00, riders see it at 14:30 (after the vendor accepts), free cancel until 14:00.
 
 ## 9. Pickup orders
 
 1. The customer can collect the order from the vendor branch themselves [AGREED]. No rider, no dispatch, no delivery fee [AGREED].
 2. The customer pays the vendor at the branch, and no ledger entries are written for pickup [AGREED].
-3. Status steps, cancel rule, no-shows and multi-vendor pickup: OPEN (Q34 to Q37). The steps are configuration, so changing them needs no rebuild [AGREED design].
+3. Steps are configuration, so changing them needs no rebuild [AGREED design]: placed, accepted, preparing, ready for pickup, collected [SPEC PICK, delegated by Ali 51996583, Q34]. Cancel: 5 minutes or until accepted (Q35). No-show: marked after 60 minutes, counts as a refusal, no ledger entry (Q36). Single-vendor carts only, setting off by default (Q37). All dashboard settings.
 
 ## 10. Weight items
 
@@ -181,7 +181,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 2. The shop confirms the final weight, the price updates before delivery, and the customer pays that final price in cash [AGREED]. The vendor's final weight and price stand, with no approval limit [AGREED]. The customer sees the final price before delivery [AGREED].
 3. Estimate = price per kg x grams / 1000. Example: rice at 4500 per kg [45.00], 3000 g: 13500 [135.00]. Final weight 3200 g: 4500 x 3.2 = 14400 [144.00], so 900 [9.00] more. With a 2500 fee the total goes from 16000 [160.00] to 16900 [169.00].
 4. A customer who refuses at the door follows the refusal rule [AGREED].
-5. Open: until when the shop may change the weight, how it is displayed, promo on final or estimate: Q38 to Q40.
+5. The shop can change the weight until the rider picks it up (Q38). The customer gets a push and sees the final price on the order screen, the rider sees the updated amount to collect (Q39). A percent promo uses the final price (Q40). All [SPEC PICK, delegated by Ali 51996583].
 
 ## 11. Cash ledger and settlement
 
@@ -190,14 +190,14 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 3. Entries are never edited, only corrected by a new entry [stated in the schema plan, told to Ali].
 4. Own-rider vendor parts and pickup parts write no ledger entries [AGREED].
 5. Illustration with a 20% commission sample (25% is the default, 20% only keeps the numbers round): items 20000, fee 2500, no promo, total collected 22500. Commission 500, rider earns 2000. The rider owes Ali 22500 - 2000 = 20500. The vendor is owed 20000. Ali keeps 20500 - 20000 = 500, which is the commission.
-6. Rider account deletion with unsettled cash: OPEN (Q41).
+6. A rider with unsettled cash cannot delete the account until it is settled [SPEC PICK, delegated by Ali 51996583, Q41].
 
 ## 12. Vendor alerts
 
 1. If an order is not accepted in 2 minutes (`vendor_alert_min`), Ali gets an alert to call the vendor [AGREED].
 2. No-rider alert: removed, Ali watches the live board [AGREED, Q50].
 3. Timers run on the server, not in the phone [stated in the tech stack, AGREED].
-4. Repeat behavior: OPEN (Q42).
+4. The alert repeats every 2 minutes (`vendor_alert_repeat_min`) until the order is accepted or Ali acts [SPEC PICK, delegated by Ali 51996583, Q42].
 
 ## 13. Vendor edits and approvals
 
@@ -212,6 +212,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 | --- | --- |
 | Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; `delivery_fee_mode` (flat by default), `base_delivery_fee`, `vendor_gap_km` (1). The out-of-range distance waits for Q3. |
 | Commission | `commission_pct` (about 20 to 30, one global value) |
+| Fee and scheduled and pickup | `out_of_range_rule` (per_distance, or double), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `delivery_range_km` (no value, Q3 deferred), `scheduled_min_lead_min` (60), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_vendor_release_min` (60), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) |
 | Refusals | `refusal_flag_count` (2), `refusal_window_days` (90) |
 | Dispatch | `unavailable_item_cancel_min` (3). No radius, offer count, offer timer or no-rider alert setting [AGREED, Q50, Q51]. |
 | Alerts | `vendor_alert_min` (2) |

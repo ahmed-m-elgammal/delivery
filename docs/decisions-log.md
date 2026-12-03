@@ -47,3 +47,26 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 51992654 | Delegated | Vendor discount first, then the promo code on the new total | rules 2 (Q10) |
 | 51992654 | Delegated | Each promo has an optional maximum discount and an optional total use limit, set in the promo config | rules 2 (Q54) |
 | 51992654 | Delegated | A discount never takes a total below zero | rules 2 (Q55) |
+| 51996583 | Delegated | Delivery fee is not split over vendor parts; commission, rider earning and ledger entries once per order (Q5) | rules 1 |
+| 51996583 | Delegated | Out-of-range extra is added once for the out-of-range part, never multiplied by steps (Q6) | rules 1 |
+| 51996583 | Delegated | Out of range uses a per-km extra (rate defaults to the per-km rate); doubling is an option; the range is deferred by Ali (Q3) (Q44) | rules 1 |
+| 51996583 | Delegated | First vendor's fee is base plus per-km rate on its distance to the customer (Q45) | rules 1 |
+| 51996583 | Delegated | Own-rider vendors: only linked riders see the order, first to take it wins, vendor can assign one (Q18) | rules 5 |
+| 51996583 | Delegated | A taken order leaves the list; one rider per part; admin can reassign (Q52) | rules 5 |
+| 51996583 | Delegated | A no-preparation part counts as accepted at placement in a multi-vendor order (Q49) | rules 5 |
+| 51996583 | Delegated | Scheduled: riders see it 30 minutes before, once the vendor accepted (Q28) | rules 8 |
+| 51996583 | Delegated | Scheduled: free cancel until 60 minutes before, then the Help button (Q29) | rules 8 |
+| 51996583 | Delegated | Scheduled: earliest time 60 minutes from now (Q30) | rules 8 |
+| 51996583 | Delegated | Scheduled: closed-vendor times cannot be picked (Q31) | rules 8 |
+| 51996583 | Delegated | Scheduled: nothing after midnight (Q32) | rules 8 |
+| 51996583 | Delegated | Scheduled: vendor sees it right away, alert clock starts 60 minutes before (Q33) | rules 8 |
+| 51996583 | Delegated | Pickup steps: placed, accepted, preparing, ready for pickup, collected (configuration) (Q34) | rules 9 |
+| 51996583 | Delegated | Pickup cancel: 5 minutes or until accepted (Q35) | rules 9 |
+| 51996583 | Delegated | Pickup no-show: marked after 60 minutes, counts as a refusal, no ledger entry (Q36) | rules 9 |
+| 51996583 | Delegated | Pickup only in single-vendor carts (setting off) (Q37) | rules 9 |
+| 51996583 | Delegated | Weight: shop can change until the rider picks up (pickup: until ready) (Q38) | rules 10 |
+| 51996583 | Delegated | Weight: push and order screen for the customer, order screen for the rider (Q39) | rules 10 |
+| 51996583 | Delegated | Weight: percent promo on the final price (Q40) | rules 10 |
+| 51996583 | Delegated | Rider cannot delete the account with unsettled cash (Q41) | rules 11 |
+| 51996583 | Delegated | Vendor alert repeats every 2 minutes until accepted or Ali acts (Q42) | rules 12 |
+| 51996583 | Delegated | Estimated time = prep time plus travel time; Popular near you by orders in the last 30 days; vendor page fee shown as from X (Q-J) | tasks Q-J |
