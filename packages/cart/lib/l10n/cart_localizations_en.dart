@@ -72,4 +72,9 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get currencyEgp => 'EGP';
+
+  @override
+  String moneyAmount(String amount, String currency) {
+    return '$amount $currency';
+  }
 }

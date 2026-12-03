@@ -217,6 +217,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'EGP'**
   String get currencyEgp;
+
+  /// Amount with currency label (same pattern as orders).
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {currency}'**
+  String moneyAmount(String amount, String currency);
 }
 
 class _CartLocalizationsDelegate

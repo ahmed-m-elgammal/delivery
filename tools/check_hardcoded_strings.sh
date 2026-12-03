@@ -29,6 +29,9 @@ HELPER_PAT="return\\s+('[^']*${LETTERS}[^']* [^']*'|\"[^\"]*${LETTERS}[^\"]* [^\
 L10N_RAW_PAT='l10n\.\w+\([^)]*\.toString\(\)'
 MONEY_PAT="\\\$\\{?[A-Za-z_]*([Ff]ee|[Pp]rice|[Tt]otal|[Aa]mount|[Cc]ost)[A-Za-z]*\\}?"
 MONEY_LIT="'[^']*${MONEY_PAT}|\"[^\"]*${MONEY_PAT}"
+# A9: money amount and currency label interpolated as separate expressions in
+# one string, e.g. '${AppNumberFormat.egpFromPiasters(x, lang)} ${l10n.currencyEgp}'
+CURRENCY_CAT='(\$\{[^}]*\}[[:space:]]*\$\{[^}]*[Cc]urrency[^}]*\}|\$\{[^}]*[Cc]urrency[^}]*\}[[:space:]]*\$\{[^}]*)'
 
 # hits EXCLUDING allowlisted lines: gw <pattern> <file>
 gw() {
@@ -64,6 +67,10 @@ for f in $DART_FILES; do
   fi
   if gw "$MONEY_LIT" "$f"; then
     echo "RAW MONEY INTERPOLATION in $f (format via AppNumberFormat)"
+    FAILED=1
+  fi
+  if gw "$CURRENCY_CAT" "$f"; then
+    echo "HAND-ASSEMBLED MONEY+CURRENCY in $f (use the moneyAmount l10n pattern)"
     FAILED=1
   fi
   case "$f" in

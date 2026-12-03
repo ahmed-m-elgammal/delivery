@@ -22,5 +22,17 @@
   "currencyEgp": "ج.م",
   "@currencyEgp": {
     "description": "Currency suffix for money amounts (same value as catalog's currencyEgp)."
+  },
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
   }
 }

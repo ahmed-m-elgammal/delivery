@@ -35,7 +35,10 @@ class CartFeeCard extends StatelessWidget {
           children: [
             Text(label, style: style),
             Text(
-              '${AppNumberFormat.egpFromPiasters(piasters, lang)} ${l10n.currencyEgp}',
+              l10n.moneyAmount(
+                AppNumberFormat.egpFromPiasters(piasters, lang),
+                l10n.currencyEgp,
+              ),
               style: style,
             ),
           ],

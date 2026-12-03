@@ -39,7 +39,13 @@ class CartLineTile extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${AppNumberFormat.egpFromPiasters(line.product.pricePiasters, lang)} ${CartLocalizations.of(context).currencyEgp}',
+                  CartLocalizations.of(context).moneyAmount(
+                    AppNumberFormat.egpFromPiasters(
+                      line.product.pricePiasters,
+                      lang,
+                    ),
+                    CartLocalizations.of(context).currencyEgp,
+                  ),
                   style: theme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),

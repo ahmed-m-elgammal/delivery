@@ -11,6 +11,12 @@ import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 
+/// Pre-backend fixture cart, created once at startup (B12: route
+/// builders re-run on MediaQuery/locale/theme changes, so creating the
+/// instance inside the builder would silently reset the cart and split
+/// view models onto different instances).
+final _cartRepository = InMemoryCartRepository.fixture();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -32,14 +38,10 @@ Widget _login() {
             void signIn() => Navigator.of(homeContext).pushReplacement(
               MaterialPageRoute<void>(builder: (_) => _login()),
             );
-            // fixture cart until the backend lands (A11 seam); one
-            // instance shared by home, vendor and the cart screen so
-            // badge, cart bar and cart can never drift
-            final cartRepository = InMemoryCartRepository.fixture();
             return HomeScreen(
               repository: const FakeCatalogRepository(),
               ordersRepository: const FakeCatalogRepository(),
-              cartRepository: cartRepository,
+              cartRepository: _cartRepository,
               isGuest: isGuest,
               onSignIn: signIn,
               onViewCart: () {
@@ -52,7 +54,7 @@ Widget _login() {
                 Navigator.of(homeContext).push(
                   MaterialPageRoute<void>(
                     builder: (_) => CartScreen(
-                      cartRepository: cartRepository,
+                      cartRepository: _cartRepository,
                       addressLine: AppLocalizations.of(homeContext)
                           .checkoutAddressLine,
                       etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
