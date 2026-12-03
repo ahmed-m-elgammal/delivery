@@ -26,7 +26,7 @@ try_conn() {
     _resolved="$conn"
     return 0
   fi
-  _errs="${_errs}-- ${label}: $(printf '%s' "$out" | tail -1)\n"
+  _errs="${_errs}-- ${label}: $(printf '%s' "$out" | head -1)"$'\n'
   return 1
 }
 

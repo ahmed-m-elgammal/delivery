@@ -15,6 +15,10 @@
 # Credentials come from the environment and are never printed. Perf and
 # concurrency tests are excluded; they need persisted data and run
 # against the CI postgis service instead.
+: "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
+# the conn resolver is sourced inside command substitution, so its export
+# of PGPASSWORD dies with that subshell; the psql calls below run here
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
