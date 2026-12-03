@@ -1,0 +1,50 @@
+# Dashboard: how the vendor screens stay live within the Supabase limits
+
+Ali's constraint (3 Dec 2026, Telegram 52847765): the dashboards must respect
+the Supabase plan limits. Live updates come from Realtime subscriptions, not
+polling; log and audit views are paginated and filtered on the server; queries
+and payloads stay small.
+
+## Shape of the code
+
+`web/src/features/orders/` follows the same split as the Flutter feature
+modules (AGENTS.md rule 1):
+
+- `domain/` - `types.ts` (the slim DTOs a card renders) and
+  `orders-repository.ts` (the seam: `loadBoard`, `subscribe`, `accept`,
+  `reject`, `markReady`, `list`).
+- `data/` - the fixture implementation used for the screens-first build.
+- `presentation/` - one hook for the screen (`useOrdersBoard`), one shared
+  ticker (`useNow`) and the alert chime; components only render state.
+
+Swapping the fixtures for Supabase is a change in `data/` only.
+
+## Rules the implementation follows
+
+1. **One snapshot, then events.** `loadBoard` runs once when the board opens.
+   After that the screen only reacts to Realtime events; there is no
+   `setInterval` fetch anywhere.
+2. **One channel per vendor.** The subscription is scoped to the vendor and
+   branch, so Postgres changes for other vendors never reach this client.
+3. **Small payloads.** The board view returns only the columns a card draws:
+   order number, status, lines (name AR/EN + quantity), item count, total in
+   piasters, area, the accept deadline, accepted time, prep minutes and the
+   rider name. No catalog rows, no customer profile, no history.
+4. **Countdowns are derived, not fetched.** The server supplies
+   `accept_deadline_at`; the browser ticks locally from that timestamp.
+5. **Mutations are one call each.** `accept`, `reject` and `markReady` will be
+   `rpc()` calls that write the status event on the server; the change comes
+   back through Realtime, and the client applies an optimistic update with a
+   rollback on failure.
+6. **History and audit views are server-paginated.** `list()` takes a cursor,
+   a status filter and a date range. The mock honours the same contract so the
+   later screens (order history, payout ledger, audit log) are built against
+   the paginated shape from the start instead of a full table read.
+7. **Realtime only where it is needed.** The vendor board and the admin live
+   board subscribe; lists, reports and settings read once per view.
+
+## Not built yet
+
+- Auth and role scoping (tasks.md 4.1): the login screen is a fixture form.
+- The Supabase repository, the RPCs and the board view itself.
+- The push notification channel next to the sound alert (tasks.md 4.2, 4.10).

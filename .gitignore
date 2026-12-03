@@ -23,3 +23,6 @@ __pycache__/
 
 # golden test failure artifacts
 **/failures/
+
+# Next.js type build cache
+*.tsbuildinfo

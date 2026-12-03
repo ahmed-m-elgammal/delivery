@@ -1,0 +1,73 @@
+// Shared formatters (AGENTS.md rule 2): no component stringifies a number,
+// a price or a time itself. Mirrors the app's AppNumberFormat: money arrives
+// as integer piasters, Arabic locales get Arabic-Indic digits.
+import type { Locale } from '@/i18n';
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+export function toLocaleDigits(text: string, locale: Locale): string {
+  if (locale !== 'ar') return text;
+  return text.replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)] ?? digit);
+}
+
+/** Integer counts: quantities, badge counts, minute values. */
+export function formatCount(value: number, locale: Locale): string {
+  return toLocaleDigits(String(Math.round(value)), locale);
+}
+
+function groupThousands(digits: string, locale: Locale): string {
+  const separator = locale === 'ar' ? '\u066C' : ',';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+}
+
+/** Money in EGP from integer piasters. Whole pounds show no decimals. */
+export function formatAmountFromPiasters(piasters: number, locale: Locale): string {
+  const sign = piasters < 0 ? '-' : '';
+  const abs = Math.abs(Math.round(piasters));
+  const pounds = Math.floor(abs / 100);
+  const remainder = abs % 100;
+  const grouped = groupThousands(String(pounds), locale);
+  const text =
+    remainder === 0 ? `${sign}${grouped}` : `${sign}${grouped}.${String(remainder).padStart(2, '0')}`;
+  return toLocaleDigits(text, locale);
+}
+
+/** m:ss countdown, e.g. 0:48 (٠:٤٨ in Arabic). */
+export function formatCountdown(totalSeconds: number, locale: Locale): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return toLocaleDigits(`${minutes}:${String(seconds).padStart(2, '0')}`, locale);
+}
+
+/** Wall-clock time of day for timestamps on cards, e.g. 8:04 PM / ٨:٠٤ م. */
+export function formatClock(isoTimestamp: string, locale: Locale): string {
+  const date = new Date(isoTimestamp);
+  const hours24 = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const suffix = hours24 < 12 ? (locale === 'ar' ? 'ص' : 'AM') : locale === 'ar' ? 'م' : 'PM';
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${toLocaleDigits(`${hours12}:${minutes}`, locale)} ${suffix}`;
+}
+
+/** "assigned 3 min ago" style minute gaps. */
+export function minutesSince(isoTimestamp: string, nowMs: number): number {
+  return Math.max(0, Math.round((nowMs - new Date(isoTimestamp).getTime()) / 60000));
+}
+
+/** Item count line: Arabic plural forms differ from the English ones. */
+export function formatItemsLabel(
+  count: number,
+  locale: Locale,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  if (locale === 'ar') {
+    if (count === 1) return t('order.items.one');
+    if (count === 2) return t('order.items.two');
+    if (count >= 3 && count <= 10) return t('order.items.few', { count: formatCount(count, locale) });
+    return t('order.items.many', { count: formatCount(count, locale) });
+  }
+  return t(count === 1 ? 'order.items.one' : 'order.items.many', {
+    count: formatCount(count, locale),
+  });
+}

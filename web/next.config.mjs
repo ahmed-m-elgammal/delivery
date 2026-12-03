@@ -1,0 +1,10 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Static export (docs/tech-stack-v1.1.md, tasks.md 3.1): Cloudflare Pages serves the build.
+  output: 'export',
+  trailingSlash: true,
+  images: { unoptimized: true },
+  reactStrictMode: true,
+};
+
+export default nextConfig;

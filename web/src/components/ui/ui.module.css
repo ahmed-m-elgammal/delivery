@@ -1,0 +1,261 @@
+/* Shared component styles. Sizes, colors and radii come from tokens only. */
+
+.iconSm {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.iconMd {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Button */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.buttonPrimary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  background: var(--color-primary-deep);
+}
+
+.buttonSecondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+}
+
+.buttonSecondary:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.buttonGhost {
+  background: transparent;
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.buttonGhost:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.buttonSuccess {
+  background: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.buttonSuccess:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.buttonBlock {
+  width: 100%;
+}
+
+/* Pill / chip */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.pillNeutral {
+  background: var(--color-surface-alt);
+  color: var(--color-on-primary-soft);
+}
+
+.pillPrimary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pillSuccess {
+  background: var(--color-success-soft);
+  color: var(--color-on-success-soft);
+}
+
+.pillWarning {
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+}
+
+.pillError {
+  background: var(--color-error-soft);
+  color: var(--color-on-error-soft);
+}
+
+/* Toggle */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.toggleTrack {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  transition: background-color var(--duration-base) var(--ease-standard);
+  flex: none;
+}
+
+.toggleTrackOn {
+  background: var(--color-primary);
+}
+
+.toggleKnob {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: inset-inline-start var(--duration-base) var(--ease-standard);
+}
+
+.toggleTrackOn .toggleKnob {
+  inset-inline-start: 23px;
+}
+
+/* Text field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.fieldLabel {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+.fieldControl {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-md);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-body-lg);
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.8;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-control-border);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.fieldError {
+  font-size: var(--text-caption);
+  color: var(--color-error);
+}
+
+.fieldTrailing {
+  position: absolute;
+  inset-inline-end: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+.fieldTrailing:hover {
+  background: var(--color-surface-alt);
+}
+
+/* Avatar */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-on-primary-soft);
+  font-weight: var(--weight-bold);
+  flex: none;
+}
+
+/* Empty state */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.emptyTitle {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+/* Brand mark */
+.brandMark {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}

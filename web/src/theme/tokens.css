@@ -1,0 +1,57 @@
+/* Design tokens for the dashboard. Colors come from docs/design/tokens.json
+   (generated file). Spacing, radius and type mirror the app tokens in
+   packages/core/lib/src/theme/app_theme.dart so the dashboard and the app
+   share one scale. Nothing outside this file may hardcode a size or a color. */
+@import './colors.generated.css';
+
+:root {
+  /* spacing (AppSpacing) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* radius (AppRadius) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* tap target (AppSize.tapTarget) */
+  --tap-target: 48px;
+
+  /* type */
+  --font-ui: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-body-lg: 16px;
+  --text-title: 20px;
+  --text-headline: 26px;
+  --text-stat: 34px;
+  --text-countdown: 44px;
+  --leading-tight: 1.25;
+  --leading-body: 1.6;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* elevation */
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.04);
+  --shadow-raised: 0 2px 4px rgba(28, 25, 23, 0.08), 0 16px 40px rgba(28, 25, 23, 0.08);
+
+  /* layout */
+  --sidebar-width: 264px;
+  --content-max-width: 1680px;
+  --board-breakpoint: 1120px;
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-pulse: 1600ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* decorative brand gradient (accent -> primary, brand-v1.md) */
+  --gradient-brand: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+}
