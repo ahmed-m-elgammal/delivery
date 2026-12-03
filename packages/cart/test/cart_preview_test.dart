@@ -166,15 +166,10 @@ void main() {
     WidgetTester tester,
     Locale locale,
     String name,
-    String code,
-  ) async {
-    await pump(
-      tester,
-      locale,
-      empty: false,
-      size: const Size(1170, 4200),
-      promoCode: code,
-    );
+    String code, {
+    Size size = const Size(1170, 4200),
+  }) async {
+    await pump(tester, locale, empty: false, size: size, promoCode: code);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -214,6 +209,54 @@ void main() {
       const Locale('ar'),
       'cart_promo_invalid_ar',
       'NOPE',
+    );
+  });
+
+  testWidgets('cart preview English tablet with an applied promo', (
+    tester,
+  ) async {
+    await promoPreview(
+      tester,
+      const Locale('en'),
+      'cart_promo_applied_tablet_en',
+      'JAYLAK20',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart preview Arabic tablet with an applied promo', (
+    tester,
+  ) async {
+    await promoPreview(
+      tester,
+      const Locale('ar'),
+      'cart_promo_applied_tablet_ar',
+      'JAYLAK20',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart preview English tablet with an invalid promo', (
+    tester,
+  ) async {
+    await promoPreview(
+      tester,
+      const Locale('en'),
+      'cart_promo_invalid_tablet_en',
+      'NOPE',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart preview Arabic tablet with an invalid promo', (
+    tester,
+  ) async {
+    await promoPreview(
+      tester,
+      const Locale('ar'),
+      'cart_promo_invalid_tablet_ar',
+      'NOPE',
+      size: const Size(2502, 4200),
     );
   });
 

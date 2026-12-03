@@ -1,7 +1,19 @@
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
+import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Promo validation seam that counts calls (double-tap guard test).
+class CountingPromoRepository implements PromoRepository {
+  int calls = 0;
+
+  @override
+  Future<PromoCode?> validate(String code) {
+    calls++;
+    return const FakePromoRepository().validate(code);
+  }
+}
 
 CartViewModel buildVm([InMemoryCartRepository? repo]) => CartViewModel(
   cartRepository: repo ?? InMemoryCartRepository.fixture(),
@@ -132,6 +144,40 @@ void main() {
         expect(vm.appliedPromo, isNull);
         expect(vm.discountPiasters, 0);
         expect(vm.totalPiasters, 11000);
+      });
+
+      test('fixed discount recalculates when the subtotal shrinks', () async {
+        final repo = InMemoryCartRepository.fixture();
+        final vm = buildVm(repo);
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('MARKETAK50');
+        expect(vm.discountPiasters, 5000);
+
+        // drop the 7000-piaster shawarma: subtotal falls to 2500,
+        // below the fixed 5000 discount, so the cap kicks in
+        vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
+        expect(vm.itemsSubtotalPiasters, 2500);
+        expect(vm.discountPiasters, 2500);
+        expect(vm.totalPiasters, 1500);
+      });
+
+      test('a second apply while validating is ignored', () async {
+        final counting = CountingPromoRepository();
+        final vm = CartViewModel(
+          cartRepository: InMemoryCartRepository.fixture(),
+          promoRepository: counting,
+        );
+        addTearDown(vm.dispose);
+
+        final first = vm.applyPromo('JAYLAK20');
+        expect(vm.promoApplying, isTrue);
+        // double-tap: returns immediately without validating again
+        final second = vm.applyPromo('MARKETAK50');
+        await Future.wait([first, second]);
+        expect(counting.calls, 1);
+        expect(vm.appliedPromo?.code, 'JAYLAK20');
+        expect(vm.promoApplying, isFalse);
       });
 
       test('empty input is ignored', () async {
