@@ -67,4 +67,7 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get loadError => 'ماقدرناش نحمّل إعداداتك.';
+
+  @override
+  String get signInLabel => 'تسجيل الدخول';
 }

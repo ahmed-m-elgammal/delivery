@@ -12,8 +12,9 @@ void main() {
     WidgetTester tester,
     Locale locale,
     String name,
-    Size size,
-  ) async {
+    Size size, {
+    bool guest = false,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -29,10 +30,12 @@ void main() {
         home: SettingsScreen(
           repository: InMemorySettingsRepository(
             languageCode: locale.languageCode,
+            guest: guest,
           ),
           onLanguageChanged: (_) {},
           onSignedOut: () {},
           onAccountDeleted: () {},
+          onSignIn: () {},
         ),
       ),
     );
@@ -60,5 +63,16 @@ void main() {
   testWidgets(
     'settings tablet ar',
     (t) => preview(t, const Locale('ar'), 'settings_tablet_ar', tablet),
+  );
+
+  testWidgets(
+    'settings guest ar',
+    (t) =>
+        preview(t, const Locale('ar'), 'settings_guest_ar', phone, guest: true),
+  );
+  testWidgets(
+    'settings guest en',
+    (t) =>
+        preview(t, const Locale('en'), 'settings_guest_en', phone, guest: true),
   );
 }

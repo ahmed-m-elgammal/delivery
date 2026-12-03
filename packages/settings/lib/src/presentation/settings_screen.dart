@@ -19,6 +19,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onLanguageChanged,
     required this.onSignedOut,
     required this.onAccountDeleted,
+    this.onSignIn,
     this.viewModel,
     super.key,
   });
@@ -30,6 +31,10 @@ class SettingsScreen extends StatefulWidget {
   final void Function(String languageCode) onLanguageChanged;
   final VoidCallback onSignedOut;
   final VoidCallback onAccountDeleted;
+
+  /// Opens sign-in for a guest (the same seam the home screen takes).
+  /// Null hides the guest's Sign in action.
+  final VoidCallback? onSignIn;
 
   /// Test hook; null creates the real view model.
   final SettingsViewModel? viewModel;
@@ -74,7 +79,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (await _viewModel.setLanguage(code)) widget.onLanguageChanged(code);
   }
 
-  Future<bool> _confirm(String title, String body, String yes) async {
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String yes, {
+    bool destructive = false,
+  }) async {
     final l10n = SettingsLocalizations.of(context);
     final confirmed = await AppDialog.show<bool>(
       context,
@@ -87,6 +97,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
+          style: destructive
+              ? TextButton.styleFrom(foregroundColor: AppColors.error)
+              : null,
           child: Text(yes),
         ),
       ],
@@ -108,6 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       l10n.deleteConfirmTitle,
       l10n.deleteConfirmBody,
       l10n.deleteAccountLabel,
+      destructive: true,
     );
     if (yes && await _viewModel.deleteAccount()) widget.onAccountDeleted();
   }
@@ -186,6 +200,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: data.accountName ?? l10n.guestAccount,
             hint: data.accountContact,
             hintLtr: true,
+            trailing: data.isGuest && widget.onSignIn != null
+                ? AppButton(
+                    label: l10n.signInLabel,
+                    kind: AppButtonKind.secondary,
+                    onPressed: widget.onSignIn,
+                  )
+                : null,
           ),
           if (!data.isGuest) ...[
             SettingsRow(

@@ -214,6 +214,12 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your settings.'**
   String get loadError;
+
+  /// Guest account row action, opens sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInLabel;
 }
 
 class _SettingsLocalizationsDelegate

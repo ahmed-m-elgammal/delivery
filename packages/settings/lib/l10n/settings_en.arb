@@ -1,41 +1,83 @@
 {
   "@@locale": "en",
   "settingsTitle": "Settings",
-  "@settingsTitle": {"description": "Settings screen title"},
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
   "languageSection": "Language",
-  "@languageSection": {"description": "Language section header"},
+  "@languageSection": {
+    "description": "Language section header"
+  },
   "languageEnglish": "English",
-  "@languageEnglish": {"description": "Language option, written in its own language"},
+  "@languageEnglish": {
+    "description": "Language option, written in its own language"
+  },
   "languageArabic": "العربية",
-  "@languageArabic": {"description": "Language option, written in its own language"},
+  "@languageArabic": {
+    "description": "Language option, written in its own language"
+  },
   "notificationsSection": "Notifications",
-  "@notificationsSection": {"description": "Notifications section header"},
+  "@notificationsSection": {
+    "description": "Notifications section header"
+  },
   "notificationsLabel": "Order updates",
-  "@notificationsLabel": {"description": "Notifications switch label"},
+  "@notificationsLabel": {
+    "description": "Notifications switch label"
+  },
   "notificationsHint": "Get a notification when your order status changes",
-  "@notificationsHint": {"description": "Notifications switch helper text"},
+  "@notificationsHint": {
+    "description": "Notifications switch helper text"
+  },
   "accountSection": "Account",
-  "@accountSection": {"description": "Account section header"},
+  "@accountSection": {
+    "description": "Account section header"
+  },
   "guestAccount": "Guest",
-  "@guestAccount": {"description": "Account name when signed in as a guest"},
+  "@guestAccount": {
+    "description": "Account name when signed in as a guest"
+  },
   "signOutLabel": "Sign out",
-  "@signOutLabel": {"description": "Sign out row"},
+  "@signOutLabel": {
+    "description": "Sign out row"
+  },
   "signOutConfirmTitle": "Sign out?",
-  "@signOutConfirmTitle": {"description": "Sign out dialog title"},
+  "@signOutConfirmTitle": {
+    "description": "Sign out dialog title"
+  },
   "signOutConfirmBody": "You can sign back in any time.",
-  "@signOutConfirmBody": {"description": "Sign out dialog body"},
+  "@signOutConfirmBody": {
+    "description": "Sign out dialog body"
+  },
   "deleteAccountLabel": "Delete account",
-  "@deleteAccountLabel": {"description": "Delete account row"},
+  "@deleteAccountLabel": {
+    "description": "Delete account row"
+  },
   "deleteAccountHint": "Removes your account. Past orders stay for accounting.",
-  "@deleteAccountHint": {"description": "Delete account helper text"},
+  "@deleteAccountHint": {
+    "description": "Delete account helper text"
+  },
   "deleteConfirmTitle": "Delete your account?",
-  "@deleteConfirmTitle": {"description": "Delete dialog title"},
+  "@deleteConfirmTitle": {
+    "description": "Delete dialog title"
+  },
   "deleteConfirmBody": "Your personal details are removed and this cannot be undone. Past orders stay for accounting.",
-  "@deleteConfirmBody": {"description": "Delete dialog body"},
+  "@deleteConfirmBody": {
+    "description": "Delete dialog body"
+  },
   "confirmCancel": "Cancel",
-  "@confirmCancel": {"description": "Dialog dismiss button"},
+  "@confirmCancel": {
+    "description": "Dialog dismiss button"
+  },
   "actionFailed": "Something went wrong. Try again.",
-  "@actionFailed": {"description": "Snackbar when a settings action fails"},
+  "@actionFailed": {
+    "description": "Snackbar when a settings action fails"
+  },
   "loadError": "Could not load your settings.",
-  "@loadError": {"description": "Error state message"}
+  "@loadError": {
+    "description": "Error state message"
+  },
+  "signInLabel": "Sign in",
+  "@signInLabel": {
+    "description": "Guest account row action, opens sign-in"
+  }
 }
