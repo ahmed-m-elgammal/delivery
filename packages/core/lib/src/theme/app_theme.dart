@@ -82,7 +82,7 @@ abstract final class AppRadius {
 }
 
 /// Fixed sizes: tap targets, spinner sizes and stroke widths (rule 2).
-//// Layout breakpoints and content caps (Ali 52780749: every screen
+/// Layout breakpoints and content caps (Ali 52780749: every screen
 /// adapts to phones and tablets; on wide screens the content sits in
 /// a centered column with a capped width instead of stretching).
 abstract final class AppLayout {
