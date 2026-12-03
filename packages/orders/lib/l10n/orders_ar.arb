@@ -65,7 +65,13 @@
   "stepPreparing": "بيتحضّر",
   "stepReady": "جاهز",
   "stepReadyForPickup": "جاهز للاستلام",
-  "stepCollected": "اتسلّم منك",
+  "@stepReadyForPickup": {
+    "description": "Tracking step label for a pickup order that is ready at the branch."
+  },
+  "stepCollected": "تم الاستلام",
+  "@stepCollected": {
+    "description": "Tracking step label for a pickup order the customer has collected."
+  },
   "stepPickedUp": "الطيار استلمه",
   "stepOnTheWay": "في الطريق",
   "stepDelivered": "اتسلم",
