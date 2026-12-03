@@ -127,6 +127,8 @@ void main() {
     expect(find.text('Guest'), findsOneWidget);
     expect(find.text('Sign out'), findsNothing);
     expect(find.text('Delete account'), findsNothing);
+    // no onSignIn callback: the Sign in action is hidden too
+    expect(find.text('Sign in'), findsNothing);
   });
 
   testWidgets('a guest can sign in from the account row', (tester) async {
