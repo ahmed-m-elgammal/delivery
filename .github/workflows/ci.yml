@@ -13,6 +13,10 @@ jobs:
         run: tools/check_file_size.sh
       - name: no committed secrets
         run: tools/check_secrets.sh
+      - name: module dependencies and cycles
+        run: python3 tools/check_module_deps.py
+      - name: no hardcoded user-visible strings or colors
+        run: tools/check_hardcoded_strings.sh
 
   db:
     runs-on: ubuntu-latest
