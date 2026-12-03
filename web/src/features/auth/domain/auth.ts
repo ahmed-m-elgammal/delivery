@@ -33,8 +33,11 @@ const LOGIN_PATH = '/login';
  * what a signed-out visitor can read from the database is decided by the
  * database rules, not by this check.
  */
+export function isLoginPath(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '') === LOGIN_PATH;
+}
+
 export function gateDecision(pathname: string, signedIn: boolean): GateDecision {
-  const onLogin = pathname.replace(/\/+$/, '') === LOGIN_PATH;
-  if (onLogin) return signedIn ? 'toHome' : 'allow';
+  if (isLoginPath(pathname)) return signedIn ? 'toHome' : 'allow';
   return signedIn ? 'allow' : 'toLogin';
 }

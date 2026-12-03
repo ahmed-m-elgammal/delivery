@@ -9,6 +9,6 @@ export const mockAuthRepository: AuthRepository = {
   },
   async signOut() {},
   async hasSession() {
-    return true;
+    return false;
   },
 };
