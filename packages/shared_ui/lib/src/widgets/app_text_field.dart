@@ -7,6 +7,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.keyboardType,
     this.obscureText = false,
+    this.enabled = true,
     super.key,
   });
 
@@ -16,9 +17,14 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
 
+  /// False renders the field disabled (no-op control convention,
+  /// MVVM audit A14).
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
+      enabled: enabled,
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,

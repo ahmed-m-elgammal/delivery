@@ -11,4 +11,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appName => 'Marketak';
+
+  @override
+  String get checkoutAddressLine => 'El Salam St, building 12, floor 3';
+
+  @override
+  String get checkoutEtaLine => 'Al Arish · 8 min away';
 }

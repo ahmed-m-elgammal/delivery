@@ -103,6 +103,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marketak'**
   String get appName;
+
+  /// Fixture delivery address on the cart screen until the location module lands (wireframe 3-checkout).
+  ///
+  /// In en, this message translates to:
+  /// **'El Salam St, building 12, floor 3'**
+  String get checkoutAddressLine;
+
+  /// Fixture ETA line under the cart delivery address.
+  ///
+  /// In en, this message translates to:
+  /// **'Al Arish · 8 min away'**
+  String get checkoutEtaLine;
 }
 
 class _AppLocalizationsDelegate

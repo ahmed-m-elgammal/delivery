@@ -44,6 +44,15 @@ class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
     ),
   ];
 
+  /// The cart fixture seeds from the same Abu Tarek fixture the home
+  /// and vendor pages render, so previews never disagree.
+  static const fixtureVendor = _abuTarek;
+
+  /// Product lookup for the cart fixture (same menu the vendor page
+  /// renders).
+  static Product fixtureProduct(String id) =>
+      _products.firstWhere((p) => p.id == id);
+
   static const _abuTarek = Vendor(
     id: 'abu-tarek',
     nameEn: 'Abu Tarek Restaurant',

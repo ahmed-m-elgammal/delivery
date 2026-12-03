@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,16 +32,33 @@ Widget _login() {
             void signIn() => Navigator.of(homeContext).pushReplacement(
               MaterialPageRoute<void>(builder: (_) => _login()),
             );
+            // fixture cart until the backend lands (A11 seam); one
+            // instance shared by home, vendor and the cart screen so
+            // badge, cart bar and cart can never drift
+            final cartRepository = InMemoryCartRepository.fixture();
             return HomeScreen(
               repository: const FakeCatalogRepository(),
               ordersRepository: const FakeCatalogRepository(),
-              // fixture cart until the backend lands (A11 seam)
-              cartRepository: InMemoryCartRepository.fixture(),
+              cartRepository: cartRepository,
               isGuest: isGuest,
               onSignIn: signIn,
               onViewCart: () {
-                if (isGuest) signIn();
-                // signed-in: routes to the cart screen once it lands
+                // Ali 52467270: every cart entry routes guests to
+                // sign-in first
+                if (isGuest) {
+                  signIn();
+                  return;
+                }
+                Navigator.of(homeContext).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CartScreen(
+                      cartRepository: cartRepository,
+                      addressLine: AppLocalizations.of(homeContext)
+                          .checkoutAddressLine,
+                      etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
+                    ),
+                  ),
+                );
               },
             );
           },
@@ -71,6 +89,7 @@ class MarketakApp extends StatelessWidget {
         ...AuthLocalizations.localizationsDelegates,
         ...CatalogLocalizations.localizationsDelegates,
         ...OrdersLocalizations.localizationsDelegates,
+        ...CartLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

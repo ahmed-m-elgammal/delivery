@@ -1,0 +1,64 @@
+import 'package:catalog/catalog.dart';
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../../../l10n/cart_localizations.dart';
+
+/// One cart row: photo, name, unit price, line total and the quantity
+/// stepper (tasks 1.10: quantity edit; stepping down to 0 removes the
+/// line).
+class CartLineTile extends StatelessWidget {
+  const CartLineTile({required this.line, required this.onChanged, super.key});
+
+  final CartLine line;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final lang = Localizations.localeOf(context).languageCode;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          const AppPhotoPlaceholder(
+            width: AppSize.menuPhoto,
+            height: AppSize.menuPhoto,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  line.product.name(lang),
+                  style: theme.titleSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${AppNumberFormat.egpFromPiasters(line.product.pricePiasters, lang)} ${CartLocalizations.of(context).currencyEgp}',
+                  style: theme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                QuantityStepper(
+                  value: line.quantity,
+                  valueLabel: AppNumberFormat.integer(line.quantity, lang),
+                  min: 0,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+          ),
+          PriceLabel(
+            amount: AppNumberFormat.egpFromPiasters(line.totalPiasters, lang),
+            currency: CartLocalizations.of(context).currencyEgp,
+          ),
+        ],
+      ),
+    );
+  }
+}

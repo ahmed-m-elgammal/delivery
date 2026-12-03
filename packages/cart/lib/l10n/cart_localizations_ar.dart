@@ -1,0 +1,74 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'cart_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class CartLocalizationsAr extends CartLocalizations {
+  CartLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get checkoutTitle => 'السلة';
+
+  @override
+  String get deliverTo => 'التوصيل إلى';
+
+  @override
+  String get changeAddress => 'تغيير';
+
+  @override
+  String get addMoreItems => 'أضف منتجات تانية';
+
+  @override
+  String get itemsLabel => 'المنتجات';
+
+  @override
+  String get deliveryLabel => 'التوصيل';
+
+  @override
+  String get totalLabel => 'الإجمالي';
+
+  @override
+  String get promoCodeHint => 'كود الخصم';
+
+  @override
+  String get applyPromo => 'طبّق';
+
+  @override
+  String get cashOnDelivery => 'الدفع عند الاستلام';
+
+  @override
+  String get payTheRider => 'ادفع للطيار لما يوصل';
+
+  @override
+  String get freeCancelNote =>
+      'إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.';
+
+  @override
+  String placeOrder(String total) {
+    return 'أكّد الطلب · $total';
+  }
+
+  @override
+  String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
+
+  @override
+  String get needHelpWhatsApp => 'محتاج مساعدة؟ كلمنا واتساب';
+
+  @override
+  String get emptyCartTitle => 'سلتك فاضية';
+
+  @override
+  String get emptyCartMessage => 'اتفرج على المحلات اللي حواليك وضيف للسلة.';
+
+  @override
+  String get browseVendors => 'اتفرج على المحلات';
+
+  @override
+  String get mapPlaceholder => 'الخريطة · علامة العنوان';
+
+  @override
+  String get currencyEgp => 'ج.م';
+}

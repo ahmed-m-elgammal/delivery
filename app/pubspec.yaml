@@ -18,6 +18,8 @@ dependencies:
     path: ../packages/catalog
   orders:
     path: ../packages/orders
+  cart:
+    path: ../packages/cart
   core:
     path: ../packages/core
   shared_ui:

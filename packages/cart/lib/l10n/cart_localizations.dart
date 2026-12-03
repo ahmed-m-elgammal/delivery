@@ -1,0 +1,256 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'cart_localizations_ar.dart';
+import 'cart_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of CartLocalizations
+/// returned by `CartLocalizations.of(context)`.
+///
+/// Applications need to include `CartLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/cart_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: CartLocalizations.localizationsDelegates,
+///   supportedLocales: CartLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the CartLocalizations.supportedLocales
+/// property.
+abstract class CartLocalizations {
+  CartLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static CartLocalizations of(BuildContext context) {
+    return Localizations.of<CartLocalizations>(context, CartLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<CartLocalizations> delegate =
+      _CartLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// Cart screen title (tasks 5.24: checkout is the cart itself).
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// Label above the delivery address card (wireframe 3-checkout).
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get deliverTo;
+
+  /// Link to change the delivery address.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeAddress;
+
+  /// Link that returns to the vendor page to add more items.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more items'**
+  String get addMoreItems;
+
+  /// Fee breakdown row: items subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsLabel;
+
+  /// Fee breakdown row: delivery fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get deliveryLabel;
+
+  /// Fee breakdown row: grand total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// Promo code field label (disabled until the promo module lands).
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoCodeHint;
+
+  /// Promo apply button (disabled until the promo module lands).
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyPromo;
+
+  /// Payment method row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get cashOnDelivery;
+
+  /// Payment method row subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the rider when it arrives'**
+  String get payTheRider;
+
+  /// Cancel policy note above the place-order button.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancel for 5 minutes, or until the vendor accepts.'**
+  String get freeCancelNote;
+
+  /// Place order button with the grand total (disabled until order placement lands).
+  ///
+  /// In en, this message translates to:
+  /// **'Place order · {total}'**
+  String placeOrder(String total);
+
+  /// Footer note under the place-order button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash only. No card, no online payment.'**
+  String get cashOnlyNote;
+
+  /// Footer help line (tasks 5.13: help always reachable).
+  ///
+  /// In en, this message translates to:
+  /// **'Need help? WhatsApp us'**
+  String get needHelpWhatsApp;
+
+  /// Empty cart state title (Ali 52390653: designed empty states).
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get emptyCartTitle;
+
+  /// Empty cart state message.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse vendors near you and add items to your cart.'**
+  String get emptyCartMessage;
+
+  /// Empty cart state action that returns to the home vendors list.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse vendors'**
+  String get browseVendors;
+
+  /// Dashed map placeholder caption (wireframe 3-checkout) until the location module lands.
+  ///
+  /// In en, this message translates to:
+  /// **'map · dropped pin'**
+  String get mapPlaceholder;
+
+  /// Currency suffix for money amounts (same value as catalog's currencyEgp).
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyEgp;
+}
+
+class _CartLocalizationsDelegate
+    extends LocalizationsDelegate<CartLocalizations> {
+  const _CartLocalizationsDelegate();
+
+  @override
+  Future<CartLocalizations> load(Locale locale) {
+    return SynchronousFuture<CartLocalizations>(
+      lookupCartLocalizations(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_CartLocalizationsDelegate old) => false;
+}
+
+CartLocalizations lookupCartLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return CartLocalizationsAr();
+    case 'en':
+      return CartLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'CartLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

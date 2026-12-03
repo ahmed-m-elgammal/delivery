@@ -3,5 +3,13 @@
   "appName": "Marketak",
   "@appName": {
     "description": "App display name (Latin script)"
+  },
+  "checkoutAddressLine": "El Salam St, building 12, floor 3",
+  "@checkoutAddressLine": {
+    "description": "Fixture delivery address on the cart screen until the location module lands (wireframe 3-checkout)."
+  },
+  "checkoutEtaLine": "Al Arish · 8 min away",
+  "@checkoutEtaLine": {
+    "description": "Fixture ETA line under the cart delivery address."
   }
 }

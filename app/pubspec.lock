@@ -32,6 +32,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  cart:
+    dependency: "direct main"
+    description:
+      path: "../packages/cart"
+      relative: true
+    source: path
+    version: "0.0.1"
   catalog:
     dependency: "direct main"
     description:
