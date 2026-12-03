@@ -103,7 +103,7 @@ Written by a server function on delivery and on refusal:
 
 ## 8. Promos (tasks 0.19, 1.12, 3.9, 4.8)
 
-**promos**: `id`, `code` (unique, case insensitive), `source` (platform or vendor) [AGREED], `vendor_id` null (required when source is vendor, and the discount then applies only to that vendor's items), `applies_to` (products, delivery_fee, both) [AGREED], `discount_type` (percent or fixed) [DEFAULT, unconfirmed], `value`, `max_discount` null, `starts_at`, `expires_at`, `per_customer_limit`, `total_limit` null, `status` (draft, pending, active, rejected, expired), `approved_by`, `funded_by` (vendor or platform) [DEFAULT, unconfirmed, Q-D]. Ali approves vendor promos before they go live [AGREED].
+**promos**: `id`, `code` (unique, case insensitive), `source` (platform or vendor) [AGREED], `vendor_id` null (required when source is vendor, and the discount then applies only to that vendor's items), `applies_to` (products, delivery_fee, both) [AGREED], `discount_type` (percent, fixed, free_delivery) [AGREED, Ali 51989885], `value`, `max_discount` null, `starts_at`, `expires_at`, `reuse_mode` (single_use or reusable_until_expiry, set in the promo config [AGREED, Ali 51989885]), `total_limit` null, `status` (draft, pending, active, rejected, expired), `approved_by`, `funded_by` (vendor or platform, always equal to `source`: the creator pays [AGREED, Ali 51989885]). Ali approves vendor promos before they go live [AGREED].
 **promo_uses**: `id`, `promo_id`, `user_id`, `order_id`, `amount`, `at`. Unique (promo_id, order_id). Validation and totals are computed on the server.
 
 ## 9. Settings and flags (tasks 0.11, 3.10)
@@ -147,7 +147,7 @@ RLS is on for every table. Role is taken from `user_roles` through a security-de
 ## 14. Open questions that affect this schema
 
 1. Rider earnings are a MY PICK (delivery fee minus commission), Ali can still change them.
-2. Q-D: promo funding (`funded_by`) and promo types.
+2. Q-D is closed (rules-v1 Q7 to Q10). Open: maximum discount and total use limit (Q54), discount cap (Q55).
 3. Q-M: scheduled orders: cancel rule, closed-vendor behavior (block or offer another time), slot rules; affects `orders.scheduled_for`, `order_parts.release_at` and the settings above.
 4. Q-N: how the final weight price is displayed and how the ledger records it.
 5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.

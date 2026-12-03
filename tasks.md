@@ -27,7 +27,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.15 Map spike (R2 setup as in 0.8): North Sinai Protomaps file on R2 plus the Flutter vector map plugin; confirm PMTiles support works, otherwise pick the paid tile fallback. Test the pin-drop with real addresses from the launch city early. Name the city in this task once Ali gives it (launch is one city in North Sinai, exact city and service boundary deferred).
 - [ ] 0.16 (rules in docs/rules-v1.md) Server-side fee engine (flat and per-distance, straight-line x1.3, multi-vendor additive and compounding, out-of-range rule) with unit tests from the spec examples.
 - [ ] 0.17 Notification service: one server function sends a push on every status event. The push carries the status code plus a localization key from the status config table, and the app renders the localized text; no translated text is sent from the server.
-- [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, per-customer limit, expiry) (after Q-D).
+- [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, single-use or reusable-until-expiry per promo, promo period) (Q-D closed).
 - [ ] 0.20 Server: fee rounding rule, integer piasters, applied once at the end, covered by tests. Delivery fee: down by default, up as a dashboard setting [AGREED]. Other money: nearest, half up [AGREED]. Per-km fee is a base plus a dashboard per-km rate [AGREED].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
 - [ ] 0.22 Server: refusal counting inside a rolling window (90 days setting) and a flag after the configured count (2), plus the approval gate that holds a flagged customer's order hidden from the vendor until Ali approves. Customer debt (food plus fee for non-returnable items, fee only for returnable) in the ledger, blocks the next order until settled, admin can waive. Returnable versus non-returnable: OPEN (rules-v1 Q53).
@@ -118,7 +118,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 4.12 Weight items: vendor sets the weight options, and confirms the final weight and price per order line before the order goes out for delivery; the change is saved with who and when, and the customer and rider see it (after Q-N).
 - [ ] 4.14 Pickup orders in the vendor dashboard: mark Ready for pickup and Collected, pickup orders listed separately, no rider or dispatch.
 - [ ] 4.13 Scheduled orders in the vendor dashboard: a Scheduled tab with upcoming orders, accept or reject if acceptance is needed, a reminder before the slot, closed-time handling (after Q-M).
-- [ ] 4.8 (after Q-D) Vendor promos: create (percent or fixed, expiry, per-customer limit), submit for approval.
+- [ ] 4.8 (after Q-D) Vendor promos: create (percent, fixed or free delivery, promo period, single use or reusable), submit for approval.
 - [ ] 4.9 Vendor balance view: food total owed to the vendor, settled history.
 - [ ] 4.10 Installable web app (PWA) and tablet testing with sleeping screens and sound blocking.
 - [ ] 4.11 Vendor test pass with 2 to 3 real vendors.
@@ -168,7 +168,7 @@ General
 - Q-A. CLOSED (3 Dec): status design is one part per vendor, derived order status, append-only events, steps in a config table [MY PICK, Ali asked for no-rebuild]. Only the default step names are still to confirm.
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
 - Q-C. CLOSED (3 Dec, now SPEC PICK delegated by Ali 51984192; earlier Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
-- Q-D. Promo funding and types are unconfirmed defaults (spec open item 3). Needed before the promo table in 0.9, and before 0.19, 1.12, 3.9, 4.8.
+- Q-D. CLOSED (3 Dec, Ali 51989885): types percent, fixed, free delivery; the creator pays; one code per order; vendor discount first, then the code; single use or reusable until expiry chosen per promo. Open: max discount and total limit (rules-v1 Q54), discount cap (Q55).
 - Q-E. The dispatch radius is removed [AGREED]. The double-fee rule is open (rules-v1 Q44); Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
 - Q-G. Check before the iOS build: Apple's rule on Sign in with Apple when other social sign-in is offered (task 0.12), and the Apple developer account and a Mac (task 0.7).
