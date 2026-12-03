@@ -47,7 +47,7 @@ class LastOrderCard extends StatelessWidget {
                 Text(
                   l10n.lastOrderMeta(
                     order.vendorName(languageCode),
-                    order.itemCount,
+                    AppNumberFormat.integer(order.itemCount, languageCode),
                     AppNumberFormat.egpFromPiasters(
                       order.totalPiasters,
                       languageCode,

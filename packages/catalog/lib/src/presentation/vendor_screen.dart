@@ -1,22 +1,39 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/catalog_repository.dart';
 import 'vendor_view_model.dart';
 import 'widgets/cart_bar.dart';
-import 'widgets/menu_section_tabs.dart';
-import 'widgets/product_card.dart';
+import 'widgets/menu_item_row.dart';
+import 'widgets/menu_section_chips.dart';
 import 'widgets/vendor_contact_buttons.dart';
 import 'widgets/vendor_info_card.dart';
 
-/// Vendor page matching the agreed wireframe (docs/wireframes/
-/// 2-vendor.png): back and cart-badge header, cover photo, info card,
-/// Call/WhatsApp, menu tabs, product grid, bottom cart bar.
+/// Vendor page, v2 after Ali 52413705's reference: full-bleed cover
+/// with back and cart overlay buttons, info card overlapping the
+/// cover, Call/WhatsApp (wireframe 2-vendor), section chips, and menu
+/// items as full-width rows grouped under section headers. The bottom
+/// cart bar stays. No rating tile; the promo progress bar waits for
+/// real promo logic.
 class VendorScreen extends StatefulWidget {
-  const VendorScreen({required this.vendorId, super.key, this.viewModel});
+  const VendorScreen({
+    required this.vendorId,
+    this.repository,
+    this.viewModel,
+    super.key,
+  }) : assert(
+         repository != null || viewModel != null,
+         'pass a repository, or a view model in tests',
+       );
 
   final String vendorId;
+
+  /// Data source; the caller injects it (perf audit 6: no hidden
+  /// defaults).
+  final CatalogRepository? repository;
 
   /// Test hook; null creates the default view model.
   final VendorViewModel? viewModel;
@@ -27,7 +44,14 @@ class VendorScreen extends StatefulWidget {
 
 class _VendorScreenState extends State<VendorScreen> {
   late final VendorViewModel _vm =
-      widget.viewModel ?? VendorViewModel(vendorId: widget.vendorId);
+      widget.viewModel ??
+      VendorViewModel(
+        vendorId: widget.vendorId,
+        repository: widget.repository!,
+      );
+
+  /// Dispose only a self-created view model, never an injected one.
+  late final bool _ownsVm = widget.viewModel == null;
 
   @override
   void initState() {
@@ -37,7 +61,7 @@ class _VendorScreenState extends State<VendorScreen> {
 
   @override
   void dispose() {
-    _vm.dispose();
+    if (_ownsVm) _vm.dispose();
     super.dispose();
   }
 
@@ -46,100 +70,171 @@ class _VendorScreenState extends State<VendorScreen> {
     final l10n = CatalogLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: AppColors.background,
-        leading: const BackButton(),
-        actions: [
-          ListenableBuilder(
-            listenable: _vm,
-            builder: (context, _) => AppBadge(
-              count: _vm.cartItemCount,
-              child: IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.shopping_cart_outlined,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
       body: ListenableBuilder(
         listenable: _vm,
         builder: (context, _) {
           final data = _vm.data;
           if (_vm.failed) {
-            return AppErrorState(message: l10n.loadError, onRetry: _vm.retry);
+            return SafeArea(
+              child: AppErrorState(message: l10n.loadError, onRetry: _vm.retry),
+            );
           }
           if (data == null) {
             return const Center(child: AppLoader());
           }
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            children: [
-              Container(
-                height: AppSize.vendorCover,
-                decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.photo_outlined,
-                    size: AppIconSize.stateScreen,
-                    color: AppColors.primary,
+          // One CustomScrollView with slivers: the header adapts in a
+          // SliverToBoxAdapter and the menu rows build lazily in a
+          // SliverList (perf audit finding 1; the v1 grid used
+          // shrinkWrap + NeverScrollable inside a ListView).
+          return MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      _CoverHeader(cart: _vm.cart),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: Transform.translate(
+                          offset: const Offset(0, -AppSpacing.lg),
+                          child: VendorInfoCard(data: data),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: VendorContactButtons(),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      MenuSectionChips(
+                        sections: data.sections,
+                        selectedId: _vm.selectedSectionId,
+                        onSelect: _vm.selectSection,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                   ),
                 ),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -AppSpacing.lg),
-                child: VendorInfoCard(data: data),
-              ),
-              const VendorContactButtons(),
-              const SizedBox(height: AppSpacing.md),
-              MenuSectionTabs(
-                sections: data.sections,
-                selectedId: _vm.selectedSectionId,
-                onSelect: _vm.selectSection,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (_vm.products.isEmpty)
-                AppEmptyState(
-                  title: l10n.emptySectionTitle,
-                  icon: Icons.restaurant_menu_outlined,
-                  actionLabel: l10n.emptySectionAction,
-                  onAction: () => _vm.selectSection(null),
-                )
-              else
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: AppSpacing.md,
-                crossAxisSpacing: AppSpacing.md,
-                childAspectRatio: AppSize.productCardAspect,
-                children: [
-                  for (final product in _vm.products)
-                    ProductCard(
-                      product: product,
-                      onAdd: () => _vm.addToCart(product),
+                if (_vm.products.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppEmptyState(
+                        title: l10n.emptySectionTitle,
+                        icon: Icons.restaurant_menu_outlined,
+                        actionLabel: l10n.emptySectionAction,
+                        onAction: () => _vm.selectSection(null),
+                      ),
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+                  )
+                else
+                  // grouping comes from the VM (MVVM audit A2); each
+                  // section is a header adapter + a lazy SliverList
+                  for (final group in _vm.groups) ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                          AppSpacing.md,
+                          0,
+                        ),
+                        child: MenuSectionHeader(
+                          title: group.section.name(
+                            Localizations.localeOf(context).languageCode,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: group.products.length,
+                        itemBuilder: (context, index) {
+                          final product = group.products[index];
+                          return MenuItemRow(
+                            product: product,
+                            onAdd: () => _vm.addToCart(product),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSpacing.md),
+                ),
+              ],
+            ),
           );
         },
       ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) => CartBar(
-          itemCount: _vm.cartItemCount,
-          totalPiasters: _vm.cartTotalPiasters,
+      // Narrow listenable: only the bar rebuilds on add-to-cart.
+      bottomNavigationBar: ValueListenableBuilder<CartSnapshot>(
+        valueListenable: _vm.cart,
+        builder: (context, cart, _) => CartBar(
+          itemCount: cart.itemCount,
+          totalPiasters: cart.totalPiasters,
         ),
+      ),
+    );
+  }
+}
+
+/// Full-bleed cover with circular white overlay buttons: back on the
+/// start side, the cart with its badge on the end side.
+class _CoverHeader extends StatelessWidget {
+  const _CoverHeader({required this.cart});
+
+  /// Cart listenable; only the badge rebuilds on add-to-cart.
+  final ValueListenable<CartSnapshot> cart;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSize.vendorCover,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: AppPhotoPlaceholder(
+              radius: 0,
+              iconSize: AppIconSize.stateScreen,
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  AppIconButton(
+                    icon: Icons.arrow_back,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    background: AppColors.surface,
+                  ),
+                  const Spacer(),
+                  ValueListenableBuilder<CartSnapshot>(
+                    valueListenable: cart,
+                    builder: (context, snapshot, _) =>
+                        AppCartButton(
+                          count: snapshot.itemCount,
+                          onTap: () {},
+                          background: AppColors.surface,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

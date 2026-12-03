@@ -28,7 +28,7 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const VendorScreen(vendorId: 'abu-tarek'),
+          home: const VendorScreen(vendorId: 'abu-tarek', repository: FakeCatalogRepository()),
         ),
       );
       // fixtures resolve after AppDuration.medium

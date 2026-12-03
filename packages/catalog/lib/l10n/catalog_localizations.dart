@@ -123,7 +123,7 @@ abstract class CatalogLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{vendorCount} vendors · {itemCount} items · {payment}'**
-  String activeOrderMeta(int vendorCount, int itemCount, String payment);
+  String activeOrderMeta(String vendorCount, String itemCount, String payment);
 
   /// Active order card action
   ///
@@ -143,7 +143,7 @@ abstract class CatalogLocalizations {
   /// **'{vendor} · {itemCount} items · {total} {currency}'**
   String lastOrderMeta(
     String vendor,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   );
@@ -256,7 +256,7 @@ abstract class CatalogLocalizations {
   /// **'{date} · {itemCount} items · {total} {currency}'**
   String pastOrderMeta(
     String date,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   );
@@ -297,6 +297,24 @@ abstract class CatalogLocalizations {
   /// **'Delivery {fee} {currency}'**
   String vendorCardFee(Object fee, Object currency);
 
+  /// No description provided for @vendorFeeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{fee} {currency}'**
+  String vendorFeeValue(Object fee, Object currency);
+
+  /// No description provided for @vendorFeeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get vendorFeeCaption;
+
+  /// No description provided for @vendorTimeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery time'**
+  String get vendorTimeCaption;
+
   /// Vendor page info card: the vendor delivers with its own riders.
   ///
   /// In en, this message translates to:
@@ -331,7 +349,7 @@ abstract class CatalogLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} items · {total} {currency}'**
-  String cartBarLabel(int count, String total, String currency);
+  String cartBarLabel(String count, String total, String currency);
 
   /// Bottom cart bar action
   ///
@@ -368,6 +386,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Browse the whole menu'**
   String get emptySectionAction;
+
+  /// Amount with currency label
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {currency}'**
+  String moneyAmount(String amount, String currency);
 }
 
 class _CatalogLocalizationsDelegate

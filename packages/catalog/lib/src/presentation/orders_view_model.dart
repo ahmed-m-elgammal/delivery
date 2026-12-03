@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' hide Category;
 
-import '../data/fake_catalog_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/order.dart';
 import '../domain/orders_data.dart';
@@ -11,8 +10,7 @@ enum OrdersFilter { all, active, delivered }
 /// Orders screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class OrdersViewModel extends ChangeNotifier {
-  OrdersViewModel({CatalogRepository? repository})
-      : _repository = repository ?? const FakeCatalogRepository();
+  OrdersViewModel({required this._repository});
 
   final CatalogRepository _repository;
 

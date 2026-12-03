@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/catalog_repository.dart';
 import 'home_view_model.dart';
 import 'orders_body.dart';
 import 'vendor_screen.dart';
@@ -20,7 +21,13 @@ import 'widgets/vendor_card.dart';
 /// (home, orders, profile). Non-home tabs show a placeholder until
 /// their screens land (approved order, Telegram 52201666).
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.viewModel});
+  const HomeScreen({super.key, this.repository, this.viewModel})
+      : assert(repository != null || viewModel != null,
+            'pass a repository, or a view model in tests');
+
+  /// Data source threaded to the tab bodies and the vendor page. The
+  /// composition root injects it (perf audit 6: no hidden defaults).
+  final CatalogRepository? repository;
 
   /// Test hook; null creates the default view model.
   final HomeViewModel? viewModel;
@@ -30,7 +37,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final HomeViewModel _vm = widget.viewModel ?? HomeViewModel();
+  late final HomeViewModel _vm =
+      widget.viewModel ?? HomeViewModel(repository: widget.repository!);
+
+  /// Dispose only a self-created view model, never an injected one.
+  late final bool _ownsVm = widget.viewModel == null;
 
   @override
   void initState() {
@@ -40,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _vm.dispose();
+    if (_ownsVm) _vm.dispose();
     super.dispose();
   }
 
@@ -54,17 +65,26 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
+      // IndexedStack keeps every tab's state (and its view model)
+      // alive across switches; the old switch destroyed and refetched
+      // Orders on every tap (perf audit finding 2).
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _vm,
-          builder: (context, _) => switch (_vm.selectedTab) {
-                0 => _HomeBody(vm: _vm),
-                1 => OrdersBody(onBrowse: () => _vm.selectTab(0)),
-                _ => AppEmptyState(
-                    title: l10n.comingSoon,
-                    icon: tabs[_vm.selectedTab].$2,
-                  ),
-              },
+          builder: (context, _) => IndexedStack(
+            index: _vm.selectedTab,
+            children: [
+              _HomeBody(vm: _vm, repository: widget.repository!),
+              OrdersBody(
+                repository: widget.repository,
+                onBrowse: () => _vm.selectTab(0),
+              ),
+              AppEmptyState(
+                title: l10n.comingSoon,
+                icon: tabs[2].$2,
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: ListenableBuilder(
@@ -87,9 +107,12 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeBody extends StatelessWidget {
-  const _HomeBody({required this.vm});
+  const _HomeBody({required this.vm, required this.repository});
 
   final HomeViewModel vm;
+
+  /// Threaded to the vendor page on card tap.
+  final CatalogRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -104,41 +127,73 @@ class _HomeBody extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final activeOrder = data.activeOrder;
     final lastOrder = data.lastOrder;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        HomeHeader(
-          address: data.address(languageCode),
-          cartItemCount: data.cartItemCount,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        const HomeSearchBar(),
-        if (activeOrder != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          ActiveOrderCard(order: activeOrder),
-        ],
-        if (lastOrder != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          LastOrderCard(order: lastOrder),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        PromoCarousel(promos: data.promos),
-        const SizedBox(height: AppSpacing.md),
-        CategoryTiles(categories: data.categories),
-        const SizedBox(height: AppSpacing.md),
-        SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
-        const SizedBox(height: AppSpacing.sm),
-        for (final vendor in data.vendors) ...[
-          VendorCard(
-            vendor: vendor,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => VendorScreen(vendorId: vendor.id),
-              ),
+    // CustomScrollView + a lazy SliverList for the vendor section:
+    // cards build on scroll, not eagerly (perf audit finding 3).
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
+            child: Column(
+              children: [
+                HomeHeader(
+                  address: data.address(languageCode),
+                  cartItemCount: data.cartItemCount,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                const HomeSearchBar(),
+                if (activeOrder != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ActiveOrderCard(order: activeOrder),
+                ],
+                if (lastOrder != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  LastOrderCard(order: lastOrder),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                PromoCarousel(promos: data.promos),
+                const SizedBox(height: AppSpacing.md),
+                CategoryTiles(categories: data.categories),
+                const SizedBox(height: AppSpacing.md),
+                SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
+                const SizedBox(height: AppSpacing.sm),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          sliver: SliverList.builder(
+            itemCount: data.vendors.length,
+            itemBuilder: (context, index) {
+              final vendor = data.vendors[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: VendorCard(
+                  vendor: vendor,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VendorScreen(
+                        vendorId: vendor.id,
+                        repository: repository,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }

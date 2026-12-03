@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/catalog_repository.dart';
 import 'orders_view_model.dart';
 import 'widgets/active_order_card.dart';
 import 'widgets/past_order_card.dart';
@@ -11,7 +12,12 @@ import 'widgets/past_order_card.dart';
 /// filter chips, the in-flight order with Track, then past orders with
 /// Order again. The bottom navigation shell lives in HomeScreen.
 class OrdersBody extends StatefulWidget {
-  const OrdersBody({super.key, this.viewModel, this.onBrowse});
+  const OrdersBody({super.key, this.repository, this.viewModel, this.onBrowse})
+      : assert(repository != null || viewModel != null,
+            'pass a repository, or a view model in tests');
+
+  /// Data source; the shell injects it (perf audit 6).
+  final CatalogRepository? repository;
 
   /// Test hook; null creates the default view model.
   final OrdersViewModel? viewModel;
@@ -25,7 +31,11 @@ class OrdersBody extends StatefulWidget {
 }
 
 class _OrdersBodyState extends State<OrdersBody> {
-  late final OrdersViewModel _vm = widget.viewModel ?? OrdersViewModel();
+  late final OrdersViewModel _vm =
+      widget.viewModel ?? OrdersViewModel(repository: widget.repository!);
+
+  /// Dispose only a self-created view model, never an injected one.
+  late final bool _ownsVm = widget.viewModel == null;
 
   @override
   void initState() {
@@ -35,7 +45,7 @@ class _OrdersBodyState extends State<OrdersBody> {
 
   @override
   void dispose() {
-    _vm.dispose();
+    if (_ownsVm) _vm.dispose();
     super.dispose();
   }
 

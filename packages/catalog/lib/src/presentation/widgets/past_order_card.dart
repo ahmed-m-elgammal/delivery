@@ -43,7 +43,7 @@ class PastOrderCard extends StatelessWidget {
           Text(
             l10n.pastOrderMeta(
               order.date(languageCode),
-              order.itemCount,
+              AppNumberFormat.integer(order.itemCount, languageCode),
               AppNumberFormat.egpFromPiasters(
                 order.totalPiasters,
                 languageCode,

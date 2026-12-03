@@ -205,6 +205,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'شاورما فراخ',
       sectionId: 'popular',
       pricePiasters: 7000,
+      descriptionEn: 'Marinated chicken, garlic sauce, pickles, in fresh baladi bread',
+      descriptionAr: 'فراخ متبلة مع ثومية ومخلل في عيش بلدي',
     ),
     Product(
       id: 'mixed-grill',
@@ -212,6 +214,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'طبق مشاوي مشكل',
       sectionId: 'grills',
       pricePiasters: 14000,
+      descriptionEn: 'Kofta, kebab and shish tawook with rice and grilled vegetables',
+      descriptionAr: 'كفتة وكباب وشيش طاووق مع رز وخضار مشوي',
     ),
     Product(
       id: 'falafel',
@@ -219,6 +223,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'ساندوتش فلافل',
       sectionId: 'popular',
       pricePiasters: 2500,
+      descriptionEn: 'Crispy falafel with tahini and salad in baladi bread',
+      descriptionAr: 'فلافل مقرمشة مع طحينة وسلطة في عيش بلدي',
       soldOut: true,
     ),
     Product(
@@ -227,6 +233,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'طبق كفتة',
       sectionId: 'grills',
       pricePiasters: 12000,
+      descriptionEn: 'Two kofta skewers with rice, salad and tahini',
+      descriptionAr: 'سيخين كفتة مع رز وسلطة وطحينة',
     ),
     Product(
       id: 'grilled-chicken',
@@ -234,6 +242,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'فراخ مشوية',
       sectionId: 'grills',
       pricePiasters: 11000,
+      descriptionEn: 'Half chicken grilled over charcoal with garlic sauce',
+      descriptionAr: 'نص فرخة مشوية على الفحم مع ثومية',
     ),
     Product(
       id: 'tahini-salad',
@@ -241,6 +251,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'سلطة طحينة',
       sectionId: 'sides',
       pricePiasters: 3500,
+      descriptionEn: 'Tahini with lemon, garlic and chopped parsley',
+      descriptionAr: 'طحينة باللمون والثوم وبقدونس مفروم',
     ),
     Product(
       id: 'pepsi',
@@ -248,6 +260,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'بيبسي',
       sectionId: 'drinks',
       pricePiasters: 1500,
+      descriptionEn: 'Chilled 330ml can',
+      descriptionAr: 'كانز ٣٣٠ مل ساقع',
     ),
   ];
 

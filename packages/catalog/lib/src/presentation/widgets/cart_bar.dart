@@ -31,7 +31,7 @@ class CartBar extends StatelessWidget {
             children: [
               Text(
                 l10n.cartBarLabel(
-                  itemCount,
+                  AppNumberFormat.integer(itemCount, languageCode),
                   AppNumberFormat.egpFromPiasters(
                     totalPiasters,
                     languageCode,

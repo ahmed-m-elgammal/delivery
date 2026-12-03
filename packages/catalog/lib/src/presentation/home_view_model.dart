@@ -1,14 +1,12 @@
 import 'package:flutter/foundation.dart' hide Category;
 
-import '../data/fake_catalog_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
 
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({CatalogRepository? repository})
-      : _repository = repository ?? const FakeCatalogRepository();
+  HomeViewModel({required this._repository});
 
   final CatalogRepository _repository;
 

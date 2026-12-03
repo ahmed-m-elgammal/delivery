@@ -50,6 +50,15 @@
       "currency": {}
     }
   },
+  "vendorFeeValue": "{fee} {currency}",
+  "@vendorFeeValue": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorFeeCaption": "رسوم التوصيل",
+  "vendorTimeCaption": "مدة التوصيل",
   "vendorFleetVendor": "التوصيل بعربيات المطعم",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
@@ -67,5 +76,17 @@
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
   "emptyOrdersAction": "اطلب أول أوردر",
   "emptySectionTitle": "القسم ده فاضي لسه",
-  "emptySectionAction": "شوف المنيو كله"
+  "emptySectionAction": "شوف المنيو كله",
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
 }

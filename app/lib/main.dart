@@ -18,7 +18,11 @@ void main() async {
 Widget _login() {
   return LoginScreen(
     onContinue: (context, _) => Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+      MaterialPageRoute<void>(
+        // fixture repository until the backend lands (perf audit 6:
+        // injected at the composition root, never a hidden default)
+        builder: (_) => const HomeScreen(repository: FakeCatalogRepository()),
+      ),
     ),
   );
 }

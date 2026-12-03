@@ -25,10 +25,10 @@
     "description": "Active order card meta line",
     "placeholders": {
       "vendorCount": {
-        "type": "int"
+        "type": "String"
       },
       "itemCount": {
-        "type": "int"
+        "type": "String"
       },
       "payment": {
         "type": "String"
@@ -51,7 +51,7 @@
         "type": "String"
       },
       "itemCount": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
         "type": "String"
@@ -142,7 +142,7 @@
         "type": "String"
       },
       "itemCount": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
         "type": "String"
@@ -192,7 +192,16 @@
       "currency": {}
     }
   },
-  "vendorFleetVendor": "Delivered by the vendor\u0027s riders",
+  "vendorFeeValue": "{fee} {currency}",
+  "@vendorFeeValue": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorFeeCaption": "Delivery fee",
+  "vendorTimeCaption": "Delivery time",
+  "vendorFleetVendor": "Delivered by the vendor's riders",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."
   },
@@ -225,7 +234,7 @@
     "description": "Bottom cart bar label",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
         "type": "String"
@@ -258,5 +267,17 @@
   "emptySectionAction": "Browse the whole menu",
   "@emptySectionAction": {
     "description": "Vendor menu empty section action"
+  },
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
   }
 }

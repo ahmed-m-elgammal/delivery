@@ -1,34 +1,48 @@
 import 'package:flutter/foundation.dart' hide Category;
 
-import '../data/fake_catalog_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/menu_section_group.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
+
+/// Immutable cart summary the badge and cart bar listen to on their
+/// own, so an add-to-cart tap never rebuilds the page body (perf
+/// audit finding 1).
+class CartSnapshot {
+  const CartSnapshot({required this.itemCount, required this.totalPiasters});
+
+  final int itemCount;
+
+  /// Integer piasters, never a float (the repo money rule).
+  final int totalPiasters;
+}
 
 /// Vendor page state, including the in-progress fixture cart: the add
 /// button updates the bottom bar for real. The view renders this and
 /// forwards events; no business logic or navigation lives in the view.
 class VendorViewModel extends ChangeNotifier {
-  VendorViewModel({
-    required this.vendorId,
-    CatalogRepository? repository,
-  }) : _repository = repository ?? const FakeCatalogRepository();
+  VendorViewModel({required this.vendorId, required this._repository});
 
   final String vendorId;
   final CatalogRepository _repository;
 
   VendorPageData? _data;
   String? _selectedSectionId;
+  List<Product> _products = const [];
+  List<MenuSectionGroup> _groups = const [];
   bool _failed = false;
   bool _disposed = false;
 
-  // fixture cart state (wireframe 2-vendor starts at 2 items, 95 EGP)
-  int _cartItemCount = 2;
-  int _cartTotalPiasters = 9500;
+  /// Fixture cart (wireframe 2-vendor starts at 2 items, 95 EGP). A
+  /// narrow listenable: only the badge and cart bar rebuild on add.
+  final ValueNotifier<CartSnapshot> cart = ValueNotifier(
+    const CartSnapshot(itemCount: 2, totalPiasters: 9500),
+  );
 
   @override
   void dispose() {
     _disposed = true;
+    cart.dispose();
     super.dispose();
   }
 
@@ -46,18 +60,36 @@ class VendorViewModel extends ChangeNotifier {
   /// Active menu section; null is the synthetic All tab.
   String? get selectedSectionId => _selectedSectionId;
 
-  /// Cart badge count.
-  int get cartItemCount => _cartItemCount;
+  /// Products after the active section filter. Cached: recomputed on
+  /// load and section change only, never per build (perf audit 4).
+  List<Product> get products => _products;
 
-  /// Cart total in integer piasters (the repo money rule).
-  int get cartTotalPiasters => _cartTotalPiasters;
+  /// Sections with their products, grouped here so the view only
+  /// renders (MVVM audit A2). Empty sections drop out.
+  List<MenuSectionGroup> get groups => _groups;
 
-  /// Products after the active section filter.
-  List<Product> get products {
-    final all = _data?.products ?? const <Product>[];
+  void _refilter() {
+    final data = _data;
     final id = _selectedSectionId;
-    if (id == null) return all;
-    return all.where((product) => product.sectionId == id).toList();
+    if (data == null) {
+      _products = const [];
+      _groups = const [];
+      return;
+    }
+    _products = id == null
+        ? data.products
+        : data.products.where((p) => p.sectionId == id).toList();
+    _groups = [
+      for (final section in data.sections)
+        if (id == null || section.id == id)
+          if (_products.any((p) => p.sectionId == section.id))
+            MenuSectionGroup(
+              section: section,
+              products: _products
+                  .where((p) => p.sectionId == section.id)
+                  .toList(),
+            ),
+    ];
   }
 
   /// First load. Called once by the view.
@@ -66,6 +98,7 @@ class VendorViewModel extends ChangeNotifier {
     try {
       _data = await _repository.fetchVendor(vendorId);
       _failed = false;
+      _refilter();
     } catch (_) {
       _failed = true;
     }
@@ -80,18 +113,22 @@ class VendorViewModel extends ChangeNotifier {
     await load();
   }
 
-  /// Menu section tab selection; null selects All.
+  /// Menu section chip selection; null selects All.
   void selectSection(String? sectionId) {
     if (sectionId == _selectedSectionId) return;
     _selectedSectionId = sectionId;
+    _refilter();
     _emit();
   }
 
-  /// Adds a product to the fixture cart; the bottom bar updates.
+  /// Adds a product to the fixture cart; only the badge and cart bar
+  /// rebuild (the page body is not notified).
   void addToCart(Product product) {
     if (product.soldOut) return;
-    _cartItemCount += 1;
-    _cartTotalPiasters += product.pricePiasters;
-    _emit();
+    final current = cart.value;
+    cart.value = CartSnapshot(
+      itemCount: current.itemCount + 1,
+      totalPiasters: current.totalPiasters + product.pricePiasters,
+    );
   }
 }
