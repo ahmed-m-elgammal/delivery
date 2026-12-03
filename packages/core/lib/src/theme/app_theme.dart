@@ -104,10 +104,25 @@ abstract final class AppSize {
 
   /// Login: side of a decorative sparkle near the brand badge.
   static const double sparkle = 28;
+
+  /// Home: side of the brand icon tile in the header.
+  static const double headerLogo = 36;
+
+  /// Home: side of the vendor placeholder tile on a vendor card.
+  static const double vendorTile = 64;
+
+  /// Home: height of a category chip.
+  static const double categoryChip = 44;
 }
 
 abstract final class AppIconSize {
   static const double stateScreen = 48;
+
+  /// Small inline meta icons (rating, ETA, address chevron).
+  static const double meta = 16;
+
+  /// Icon inside the vendor placeholder tile.
+  static const double vendorTile = 32;
 }
 
 abstract final class AppDuration {

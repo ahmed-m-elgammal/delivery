@@ -1,9 +1,9 @@
 import 'package:auth/auth.dart';
+import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'features/home/home_screen.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
@@ -14,7 +14,7 @@ void main() async {
   runApp(const MarketakApp());
 }
 
-/// Login/signup; both outcomes land on the (placeholder) home for now.
+/// Login/signup; both outcomes land on the customer home.
 Widget _login() {
   return LoginScreen(
     onContinue: (context, _) => Navigator.of(context).pushReplacement(
@@ -42,6 +42,7 @@ class MarketakApp extends StatelessWidget {
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         ...AuthLocalizations.localizationsDelegates,
+        ...CatalogLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

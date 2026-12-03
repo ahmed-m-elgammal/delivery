@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:auth/auth.dart';
-import 'package:mobile/features/home/home_screen.dart';
+import 'package:core/core.dart';
+import 'package:catalog/catalog.dart';
 import 'package:mobile/features/splash/splash_screen.dart';
 import 'package:mobile/main.dart';
 
@@ -23,8 +24,12 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 500));
 
+    // the catalog home loads its fixtures after AppDuration.medium
+    await tester.pump(AppDuration.medium);
+    await tester.pump();
+
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Welcome to Marketak'), findsOneWidget);
+    expect(find.text('Souq El Balad'), findsOneWidget);
   });
 
   testWidgets('app renders the Arabic login in an RTL direction',

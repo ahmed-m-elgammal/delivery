@@ -103,12 +103,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marketak'**
   String get appName;
-
-  /// Home greeting
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to Marketak'**
-  String get welcome;
 }
 
 class _AppLocalizationsDelegate

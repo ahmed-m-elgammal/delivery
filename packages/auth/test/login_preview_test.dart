@@ -26,12 +26,12 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AuthLocalizations.supportedLocales,
-          home: LoginScreen(onContinue: (_, __) {}),
+          home: LoginScreen(onContinue: (_, _) {}),
         ),
       );
       await precacheImage(
         const AssetImage('assets/brand/marketak_mark_white.png',
-            package: 'auth'),
+            package: 'shared_ui'),
         tester.element(find.byType(Navigator)),
       );
       await tester.pump(const Duration(milliseconds: 300));

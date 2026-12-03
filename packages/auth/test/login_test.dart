@@ -44,7 +44,7 @@ void main() {
       (tester) async {
     var calls = 0;
     final vm = LoginViewModel(gateway: _CountingGateway(() => calls++));
-    await pumpLogin(tester, onContinue: (_, __) {}, viewModel: vm);
+    await pumpLogin(tester, onContinue: (_, _) {}, viewModel: vm);
     await tester.tap(find.text('Continue with Google'));
     await tester.tap(find.text('Continue with Google'));
     await tester.pump();

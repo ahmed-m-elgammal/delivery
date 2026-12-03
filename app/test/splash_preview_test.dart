@@ -21,7 +21,10 @@ void main() {
       await tester.pumpWidget(
           MarketakApp(locale: locale, theme: brandTestTheme()));
       await precacheImage(
-        const AssetImage('assets/brand/marketak_mark_white.png'),
+        const AssetImage(
+          'assets/brand/marketak_mark_white.png',
+          package: 'shared_ui',
+        ),
         tester.element(find.byType(Navigator)),
       );
       await tester.pump(const Duration(milliseconds: 300));

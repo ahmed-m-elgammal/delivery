@@ -74,6 +74,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       ),
                       Image.asset(
                         'assets/brand/marketak_mark_white.png',
+                        package: 'shared_ui',
                         width: AppSize.splashMark,
                         height: AppSize.splashMark,
                       ),

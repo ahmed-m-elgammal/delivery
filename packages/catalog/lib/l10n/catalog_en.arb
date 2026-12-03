@@ -1,0 +1,72 @@
+{
+  "@@locale": "en",
+  "deliverTo": "Deliver to",
+  "@deliverTo": {
+    "description": "Label above the delivery address on home"
+  },
+  "searchHint": "Search markets and products",
+  "@searchHint": {
+    "description": "Home search bar placeholder"
+  },
+  "categoriesTitle": "Categories",
+  "@categoriesTitle": {
+    "description": "Home categories section title"
+  },
+  "vendorsTitle": "Near you",
+  "@vendorsTitle": {
+    "description": "Home vendors section title"
+  },
+  "promoTitle": "20% off your first order",
+  "@promoTitle": {
+    "description": "Home promo banner title (fixture copy until promos land)"
+  },
+  "promoSubtitle": "Limited time offer",
+  "@promoSubtitle": {
+    "description": "Home promo banner subtitle"
+  },
+  "etaMin": "{min} min",
+  "@etaMin": {
+    "description": "Vendor delivery time",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryFeeLabel": "Delivery",
+  "@deliveryFeeLabel": {
+    "description": "Label before the delivery fee on a vendor card"
+  },
+  "freeDelivery": "Free",
+  "@freeDelivery": {
+    "description": "Shown instead of the fee when delivery is free"
+  },
+  "currencyEgp": "EGP",
+  "@currencyEgp": {
+    "description": "Currency code shown next to amounts"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation tab"
+  },
+  "navCart": "Cart",
+  "@navCart": {
+    "description": "Bottom navigation tab"
+  },
+  "navOrders": "Orders",
+  "@navOrders": {
+    "description": "Bottom navigation tab"
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom navigation tab"
+  },
+  "comingSoon": "Coming soon",
+  "@comingSoon": {
+    "description": "Placeholder body for tabs without a screen yet"
+  },
+  "loadError": "Couldn't load. Please try again.",
+  "@loadError": {
+    "description": "Home error state message"
+  }
+}

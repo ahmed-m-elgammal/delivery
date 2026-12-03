@@ -24,7 +24,7 @@ class LoginBadge extends StatelessWidget {
           ),
           child: Image.asset(
             'assets/brand/marketak_mark_white.png',
-            package: 'auth',
+            package: 'shared_ui',
             width: AppSize.loginMark,
             height: AppSize.loginMark,
           ),
