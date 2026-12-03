@@ -1,0 +1,38 @@
+{
+  "@@locale": "ar",
+  "checkoutTitle": "السلة",
+  "deliverTo": "التوصيل إلى",
+  "changeAddress": "تغيير",
+  "addMoreItems": "أضف منتجات تانية",
+  "itemsLabel": "المنتجات",
+  "deliveryLabel": "التوصيل",
+  "totalLabel": "الإجمالي",
+  "promoCodeHint": "كود الخصم",
+  "applyPromo": "طبّق",
+  "cashOnDelivery": "الدفع عند الاستلام",
+  "payTheRider": "ادفع للطيار لما يوصل",
+  "freeCancelNote": "إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.",
+  "placeOrder": "أكّد الطلب · {total}",
+  "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
+  "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
+  "emptyCartTitle": "سلتك فاضية",
+  "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف للسلة.",
+  "browseVendors": "اتفرج على المحلات",
+  "mapPlaceholder": "الخريطة · علامة العنوان",
+  "currencyEgp": "ج.م",
+  "@currencyEgp": {
+    "description": "Currency suffix for money amounts (same value as catalog's currencyEgp)."
+  },
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
+}

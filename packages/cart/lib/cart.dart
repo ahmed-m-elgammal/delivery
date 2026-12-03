@@ -1,3 +1,9 @@
-/// Public API of the cart module. Other modules import only this file
-/// (AGENTS.md rule 1).
+/// Public API of the cart module (AGENTS.md rule 1): the
+/// checkout-as-cart screen (tasks 5.24). Consumes the cart seam from
+/// catalog's public domain API; the in-memory implementation stays in
+/// catalog_testing (reviewer seam conditions, 3 Dec).
 library;
+
+export 'l10n/cart_localizations.dart';
+export 'src/presentation/cart_screen.dart';
+export 'src/presentation/cart_view_model.dart';

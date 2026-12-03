@@ -115,7 +115,8 @@ class VendorViewModel extends ChangeNotifier {
   /// Adds a product to the cart; only the badge and cart bar rebuild
   /// (the page body is not notified).
   void addToCart(Product product) {
-    if (product.soldOut) return;
-    _cartRepository.addItem(product.pricePiasters);
+    final vendor = _data?.vendor;
+    if (product.soldOut || vendor == null) return;
+    _cartRepository.addItem(vendor, product);
   }
 }

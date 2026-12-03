@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,12 @@ import 'package:orders/orders.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+
+/// Pre-backend fixture cart, created once at startup (B12: route
+/// builders re-run on MediaQuery/locale/theme changes, so creating the
+/// instance inside the builder would silently reset the cart and split
+/// view models onto different instances).
+final _cartRepository = InMemoryCartRepository.fixture();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,13 +41,26 @@ Widget _login() {
             return HomeScreen(
               repository: const FakeCatalogRepository(),
               ordersRepository: const FakeCatalogRepository(),
-              // fixture cart until the backend lands (A11 seam)
-              cartRepository: InMemoryCartRepository.fixture(),
+              cartRepository: _cartRepository,
               isGuest: isGuest,
               onSignIn: signIn,
               onViewCart: () {
-                if (isGuest) signIn();
-                // signed-in: routes to the cart screen once it lands
+                // Ali 52467270: every cart entry routes guests to
+                // sign-in first
+                if (isGuest) {
+                  signIn();
+                  return;
+                }
+                Navigator.of(homeContext).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CartScreen(
+                      cartRepository: _cartRepository,
+                      addressLine: AppLocalizations.of(homeContext)
+                          .checkoutAddressLine,
+                      etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
+                    ),
+                  ),
+                );
               },
             );
           },
@@ -71,6 +91,7 @@ class MarketakApp extends StatelessWidget {
         ...AuthLocalizations.localizationsDelegates,
         ...CatalogLocalizations.localizationsDelegates,
         ...OrdersLocalizations.localizationsDelegates,
+        ...CartLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

@@ -1,0 +1,100 @@
+{
+  "@@locale": "en",
+  "checkoutTitle": "Checkout",
+  "@checkoutTitle": {
+    "description": "Cart screen title (tasks 5.24: checkout is the cart itself)."
+  },
+  "deliverTo": "Deliver to",
+  "@deliverTo": {
+    "description": "Label above the delivery address card (wireframe 3-checkout)."
+  },
+  "changeAddress": "Change",
+  "@changeAddress": {
+    "description": "Link to change the delivery address."
+  },
+  "addMoreItems": "Add more items",
+  "@addMoreItems": {
+    "description": "Link that returns to the vendor page to add more items."
+  },
+  "itemsLabel": "Items",
+  "@itemsLabel": {
+    "description": "Fee breakdown row: items subtotal."
+  },
+  "deliveryLabel": "Delivery",
+  "@deliveryLabel": {
+    "description": "Fee breakdown row: delivery fee."
+  },
+  "totalLabel": "Total",
+  "@totalLabel": {
+    "description": "Fee breakdown row: grand total."
+  },
+  "promoCodeHint": "Promo code",
+  "@promoCodeHint": {
+    "description": "Promo code field label (disabled until the promo module lands)."
+  },
+  "applyPromo": "Apply",
+  "@applyPromo": {
+    "description": "Promo apply button (disabled until the promo module lands)."
+  },
+  "cashOnDelivery": "Cash on delivery",
+  "@cashOnDelivery": {
+    "description": "Payment method row title."
+  },
+  "payTheRider": "Pay the rider when it arrives",
+  "@payTheRider": {
+    "description": "Payment method row subtitle."
+  },
+  "freeCancelNote": "Free cancel for 5 minutes, or until the vendor accepts.",
+  "@freeCancelNote": {
+    "description": "Cancel policy note above the place-order button."
+  },
+  "placeOrder": "Place order · {total}",
+  "@placeOrder": {
+    "description": "Place order button with the grand total (disabled until order placement lands).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOnlyNote": "Cash only. No card, no online payment.",
+  "@cashOnlyNote": {
+    "description": "Footer note under the place-order button."
+  },
+  "needHelpWhatsApp": "Need help? WhatsApp us",
+  "@needHelpWhatsApp": {
+    "description": "Footer help line (tasks 5.13: help always reachable)."
+  },
+  "emptyCartTitle": "Your cart is empty",
+  "@emptyCartTitle": {
+    "description": "Empty cart state title (Ali 52390653: designed empty states)."
+  },
+  "emptyCartMessage": "Browse vendors near you and add items to your cart.",
+  "@emptyCartMessage": {
+    "description": "Empty cart state message."
+  },
+  "browseVendors": "Browse vendors",
+  "@browseVendors": {
+    "description": "Empty cart state action that returns to the home vendors list."
+  },
+  "mapPlaceholder": "map · dropped pin",
+  "@mapPlaceholder": {
+    "description": "Dashed map placeholder caption (wireframe 3-checkout) until the location module lands."
+  },
+  "currencyEgp": "EGP",
+  "@currencyEgp": {
+    "description": "Currency suffix for money amounts (same value as catalog's currencyEgp)."
+  },
+  "moneyAmount": "{amount} {currency}",
+  "@moneyAmount": {
+    "description": "Amount with currency label (same pattern as orders).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  }
+}

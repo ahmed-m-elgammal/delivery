@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'product.dart';
+import 'vendor.dart';
+
 /// Immutable cart summary the badge and cart bar listen to on their
 /// own, so an add-to-cart tap never rebuilds the page body (perf
 /// audit finding 1).
@@ -12,14 +15,56 @@ class CartSnapshot {
   final int totalPiasters;
 }
 
-/// Cart state seam (MVVM audit A11): the vendor page only mutates the
-/// cart through this interface, so the composition root owns the
-/// instance and can seed it, share it with the cart screen, or back it
-/// with the real backend later.
+/// One product row in the cart with its quantity.
+class CartLine {
+  const CartLine({required this.product, required this.quantity});
+
+  final Product product;
+  final int quantity;
+
+  /// Integer piasters, never a float (the repo money rule).
+  int get totalPiasters => product.pricePiasters * quantity;
+
+  CartLine copyWith({int? quantity}) {
+    return CartLine(product: product, quantity: quantity ?? this.quantity);
+  }
+}
+
+/// One vendor's slice of the cart (schema-v1: an order has one part
+/// per vendor; the cart mirrors that). Single-vendor by default,
+/// multi-vendor behind the feature flag (tasks 1.10).
+class CartVendorPart {
+  const CartVendorPart({required this.vendor, required this.lines});
+
+  final Vendor vendor;
+  final List<CartLine> lines;
+
+  /// Sum of line totals in integer piasters.
+  int get subtotalPiasters =>
+      lines.fold(0, (sum, line) => sum + line.totalPiasters);
+
+  /// Total units across the part's lines.
+  int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
+}
+
+/// Cart state seam (MVVM audit A11): screens only mutate the cart
+/// through this interface, so the composition root owns the instance
+/// and can seed it, share it between home, vendor and the cart
+/// screen, or back it with the real backend later.
 abstract interface class CartRepository {
-  /// Live cart summary; widgets listen narrowly to this.
+  /// Live cart summary; the badge and cart bar listen narrowly to
+  /// this.
   ValueListenable<CartSnapshot> get cart;
 
-  /// Adds one item at [pricePiasters].
-  void addItem(int pricePiasters);
+  /// Live vendor parts with their lines; the cart screen listens to
+  /// this. Same underlying state as [cart] (reviewer condition 4:
+  /// badge, cart bar and cart screen can never drift).
+  ValueListenable<List<CartVendorPart>> get parts;
+
+  /// Adds one unit of [product] from [vendor].
+  void addItem(Vendor vendor, Product product);
+
+  /// Sets the quantity of one line; 0 removes the line, and a part
+  /// with no lines left drops out of the cart.
+  void setQuantity(String vendorId, String productId, int quantity);
 }

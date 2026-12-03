@@ -90,6 +90,9 @@ abstract final class AppSize {
   /// Splash: side of the square holding the mark plus Lottie accent.
   static const double splashArt = 300;
 
+  /// Cart: height of the dashed map placeholder (wireframe 3-checkout).
+  static const double mapPlaceholder = 120;
+
   /// Splash: side of the white Speed M mark inside the art square.
   static const double splashMark = 168;
 

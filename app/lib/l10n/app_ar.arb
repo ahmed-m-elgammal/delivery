@@ -3,5 +3,7 @@
   "appName": "ماركتك",
   "@appName": {
     "description": "App display name (Arabic script)"
-  }
+  },
+  "checkoutAddressLine": "شارع السلام، عمارة 12، الدور 3",
+  "checkoutEtaLine": "العريش · 8 دقايق"
 }
