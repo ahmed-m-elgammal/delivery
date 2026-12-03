@@ -21,6 +21,9 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q4. A multi-vendor cart where vendors have different fees: which fee is the base for the +25%? (The spec example only covers vendors with the same base.)
 - Q5. How is the cart's delivery fee split between the vendor parts, if it must be (for the commission and the ledger)?
 - Q6. In a multi-vendor cart where one vendor is out of range, does the out-of-range rule apply to that vendor's part only or to the whole fee?
+- Q43. Multi-vendor flat example (v1 25, v2 25 x 1.25, v3 25 x 1.50): is the cart's delivery fee the sum of these, or the last figure only (v3 = 37.50, as in the additive example)?
+- Q44. Out of range: Ali said the fee is added by distance. Does per-distance replace the earlier default of doubling the fee, and what exact amount per km beyond the range (Q3 still open: from what distance)?
+- Q45. Multi-vendor with per-distance fees: confirm the reading. Distance for v2 is measured from v1 (not from the customer)? Within 1 km of v1 the add-on is 25% of what base? Beyond 1 km, is it per km between v1 and v2, or from v2 to the customer? Is the 1 km a setting? What for v3 and later (from the previous vendor or from v1)?
 
 **Promos (section 2)**
 - Q7. Promo types: percent and fixed amount? Max discount, expiry, per-customer limit? (Still an unconfirmed default in the spec.)
@@ -82,10 +85,12 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 
 1. Distance = straight-line km between the vendor branch and the customer pin, times `distance_factor` (1.3) [AGREED]. Example: 2.0 km straight line gives 2.6 km.
 2. Each vendor has a fee mode: flat fee or per-distance fee, set per vendor [AGREED].
-3. Flat mode: the part fee is the vendor's flat fee. Example: 2500 [25.00].
-4. Per-distance mode: formula OPEN (Q2).
-5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. Default rule: double the fee, switchable to per-distance [SPEC PICK, setting `out_of_range_rule`]. The distance at which a vendor counts as out of range is OPEN (Q3).
+3. Flat mode is an option and the default one [AGREED, Ali 3 Dec, 51898443]: the part fee is the vendor's flat fee. Example: 2500 [25.00].
+4. Per-distance mode is an option, priced by km, for example 5 per km [AGREED as stated by Ali, 51898443]. The exact formula (price per km times distance only, or a base plus a price per km) and any minimum fee are OPEN (Q2).
+5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. Ali said an out-of-range order adds a fee by distance [AGREED as stated, 51898443]. The earlier default "double the fee" [SPEC PICK, setting `out_of_range_rule`, switchable to per-distance] is now OPEN: does per-distance replace doubling as the default (Q44)? The distance at which a vendor counts as out of range is OPEN (Q3).
 6. Several vendors in one cart: only when `multi_vendor_cart_enabled` is on, at most `max_vendors_per_cart` (3 or 5) [AGREED]. Each added vendor raises the delivery fee by `extra_vendor_fee_pct` (25) [AGREED].
+   - Ali's flat example [AGREED as stated, 51898443]: v1 is 25, v2 is 25 x 1.25, v3 is 25 x 1.50, and so on (each added vendor adds 25% of the base, additive). Whether these are the parts' fees to be summed or the cart fee is the last figure (the 37.50 below) is OPEN (Q43).
+   - Multi-vendor with per-distance fees, Ali's words [stated, NOT confirmed, his reading pending, 51898443]: v1 is charged by its distance; if v2 is within 1 km of v1, add 25%; if farther, charge per distance; and so on. Treat as PROPOSED until Ali answers (Q45).
    - Additive [SPEC PICK default]: fee = base + (n - 1) x base x pct. Example: base 2500, 3 vendors, 25%: 2500 + 2 x 625 = 3750 [37.50].
    - Compounding [A/B setting, AGREED]: fee = base x (1 + pct) to the power (n - 1). Same example: 3906.25 [39.06 as given in the spec] (rounding of the last digit is OPEN, Q1).
    - Which vendor's fee is the base when fees differ: OPEN (Q4). How the fee is split over parts: OPEN (Q5). Out of range inside a multi-vendor cart: OPEN (Q6).
