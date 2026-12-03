@@ -61,6 +61,17 @@ class CartLocalizationsEn extends CartLocalizations {
   }
 
   @override
+  String get orderPlacedTitle => 'Order placed!';
+
+  @override
+  String orderPlacedMessage(String orderNumber) {
+    return 'The vendor will confirm your order shortly. Order number: $orderNumber.';
+  }
+
+  @override
+  String get orderPlacedDone => 'Done';
+
+  @override
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override

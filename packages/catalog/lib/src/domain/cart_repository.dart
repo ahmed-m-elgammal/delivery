@@ -67,4 +67,7 @@ abstract interface class CartRepository {
   /// Sets the quantity of one line; 0 removes the line, and a part
   /// with no lines left drops out of the cart.
   void setQuantity(String vendorId, String productId, int quantity);
+
+  /// Empties the cart after the order is placed (tasks 5.9).
+  void clear();
 }

@@ -1,0 +1,78 @@
+import 'package:cart/cart.dart';
+import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders_testing.dart';
+import 'package:promo/promo_testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
+
+/// Shared pump for the cart previews: real brand theme and fonts, the
+/// composition-root fakes, optional note/promo/placement flows driven
+/// like the user would (screen-per-PR previews go to Ali, Telegram
+/// 52201666).
+Future<void> pumpCart(
+  WidgetTester tester,
+  Locale locale, {
+  required bool empty,
+  required Size size,
+  String? note,
+  String? promoCode,
+  bool place = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      theme: brandTestTheme(),
+      localizationsDelegates: const [
+        ...CartLocalizations.localizationsDelegates,
+        ...CatalogLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: CartLocalizations.supportedLocales,
+      home: CartScreen(
+        viewModel: () {
+          final vm = CartViewModel(
+            cartRepository: empty
+                ? InMemoryCartRepository()
+                : InMemoryCartRepository.fixture(),
+            promoRepository: const FakePromoRepository(),
+            ordersRepository: InMemoryOrdersRepository(),
+          );
+          if (note != null) vm.setNote(note);
+          return vm;
+        }(),
+        cartRepository: empty
+            ? InMemoryCartRepository()
+            : InMemoryCartRepository.fixture(),
+        promoRepository: const FakePromoRepository(),
+        ordersRepository: InMemoryOrdersRepository(),
+        addressLine: locale.languageCode == 'ar'
+            ? 'شارع السلام، عمارة 12، الدور 3'
+            : 'El Salam St, building 12, floor 3',
+        etaLine: locale.languageCode == 'ar'
+            ? 'العريش · 8 دقايق'
+            : 'Al Arish · 8 min away',
+      ),
+    ),
+  );
+  await tester.pump();
+  if (place) {
+    // real flow: tap Place order and let the fake placement land
+    final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+    await tester.runAsync(vm.placeOrder);
+    await tester.pumpAndSettle();
+  }
+  if (promoCode != null) {
+    // real flow: type the code, apply, let the fake validation land
+    await tester.enterText(find.byType(TextField).first, promoCode);
+    await tester.pump();
+    final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+    await tester.runAsync(() => vm.applyPromo(promoCode));
+    // let the label float and the error fade in before capture
+    await tester.pumpAndSettle();
+  }
+}

@@ -10,7 +10,9 @@ enum OrdersFilter { all, active, delivered }
 /// Orders screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class OrdersViewModel extends ChangeNotifier {
-  OrdersViewModel({required this._repository});
+  OrdersViewModel({required this._repository}) {
+    _repository.revision.addListener(_refetch);
+  }
 
   final OrdersRepository _repository;
 
@@ -22,6 +24,7 @@ class OrdersViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _repository.revision.removeListener(_refetch);
     super.dispose();
   }
 
@@ -51,9 +54,14 @@ class OrdersViewModel extends ChangeNotifier {
     return _data?.pastOrders ?? const [];
   }
 
-  /// First load. Called once by the view.
+  /// First load. Called once by the view; later updates arrive via
+  /// the repository's revision listenable.
   Future<void> load() async {
     if (_data != null) return;
+    await _refetch();
+  }
+
+  Future<void> _refetch() async {
     try {
       _data = await _repository.fetchOrders();
       _failed = false;

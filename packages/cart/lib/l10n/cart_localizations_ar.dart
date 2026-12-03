@@ -61,6 +61,17 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
+  String get orderPlacedTitle => 'تم تأكيد طلبك!';
+
+  @override
+  String orderPlacedMessage(String orderNumber) {
+    return 'المحل هيأكد طلبك قريب. رقم الطلب: $orderNumber.';
+  }
+
+  @override
+  String get orderPlacedDone => 'تم';
+
+  @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override

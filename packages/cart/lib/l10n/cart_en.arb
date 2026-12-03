@@ -62,12 +62,29 @@
   },
   "placeOrder": "Place order · {total}",
   "@placeOrder": {
-    "description": "Place order button with the grand total (disabled until order placement lands).",
+    "description": "Place order button with the grand total (tasks 5.9).",
     "placeholders": {
       "total": {
         "type": "String"
       }
     }
+  },
+  "orderPlacedTitle": "Order placed!",
+  "@orderPlacedTitle": {
+    "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
+  },
+  "orderPlacedMessage": "The vendor will confirm your order shortly. Order number: {orderNumber}.",
+  "@orderPlacedMessage": {
+    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlacedDone": "Done",
+  "@orderPlacedDone": {
+    "description": "Success state action that returns to the home screen."
   },
   "cashOnlyNote": "Cash only. No card, no online payment.",
   "@cashOnlyNote": {
