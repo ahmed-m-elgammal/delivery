@@ -1,0 +1,7 @@
+{
+  "@@locale": "ar",
+  "appName": "ماركتك",
+  "@appName": {"description": "App display name (Arabic script)"},
+  "welcome": "أهلاً بك في ماركتك",
+  "@welcome": {"description": "Home greeting"}
+}

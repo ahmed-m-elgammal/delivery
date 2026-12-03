@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appName": "Marketak",
+  "@appName": {"description": "App display name (Latin script)"},
+  "welcome": "Welcome to Marketak",
+  "@welcome": {"description": "Home greeting"}
+}

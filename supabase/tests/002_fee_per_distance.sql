@@ -22,12 +22,13 @@ select t_assert(
      ->> 'fee_piasters')::bigint = 4425,
   'nearby second vendor adds only the 25% step');
 
--- second vendor 3 km away (x1.3 = 3.9): step + rate x (3.9 - 1) = 625 + 1450
--- total 3800 + 625 + 1450 = 5875
+-- second vendor 3 km away (x1.3 = 3.9): step + rate x 3.9 = 625 + 1950
+-- (whole gap charged per km, SPEC PICK delegated by Ali)
+-- total 3800 + 625 + 1950 = 6375
 select t_assert(
   (calc_delivery_fee('[{"distance_km": 2.0},{"distance_km": 4.0,"gap_km": 3.0}]')
-     ->> 'fee_piasters')::bigint = 5875,
-  'far second vendor adds the step plus per-km on the gap beyond 1 km');
+     ->> 'fee_piasters')::bigint = 6375,
+  'far second vendor adds the step plus per-km on the whole gap');
 
 -- out of range per_distance: range 5 km, leg 8 km x1.3 = 10.4 -> extra 5.4 x 500
 -- = 2700, added once, not multiplied by steps
