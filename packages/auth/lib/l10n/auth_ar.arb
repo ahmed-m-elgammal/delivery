@@ -6,6 +6,8 @@
   "@taglineArabic": {"description": "Brand tagline in Arabic, shown on login in both locales (Ali: keep the Arabic tagline)"},
   "taglineLatin": "Order · Shop · Delivered",
   "@taglineLatin": {"description": "Brand tagline in Latin script, shown on login in both locales"},
+  "signInFailed": "مقدرناش نسجّل دخولك. جرّب تاني.",
+  "@signInFailed": {"description": "Shown above the sign-in buttons when Apple or Google sign-in fails"},
   "continueWithApple": "المتابعة عبر Apple",
   "@continueWithApple": {"description": "Apple sign-in button label"},
   "continueWithGoogle": "المتابعة عبر Google",

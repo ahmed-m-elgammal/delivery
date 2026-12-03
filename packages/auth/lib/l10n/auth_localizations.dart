@@ -116,6 +116,12 @@ abstract class AuthLocalizations {
   /// **'Order · Shop · Delivered'**
   String get taglineLatin;
 
+  /// Shown above the sign-in buttons when Apple or Google sign-in fails
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in didn\'t go through. Please try again.'**
+  String get signInFailed;
+
   /// Apple sign-in button label
   ///
   /// In en, this message translates to:

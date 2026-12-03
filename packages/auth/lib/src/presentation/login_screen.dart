@@ -9,6 +9,7 @@ import 'widgets/apple_logo.dart';
 import 'widgets/google_g_logo.dart';
 import 'widgets/login_background.dart';
 import 'widgets/login_badge.dart';
+import 'widgets/login_error_line.dart';
 import 'widgets/terms_footer.dart';
 
 /// Login/signup screen: crimson re-do of Ali's reference (Telegram
@@ -87,6 +88,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       listenable: _vm,
                       builder: (context, _) => Column(
                         children: [
+                          if (_vm.failed)
+                            LoginErrorLine(message: l10n.signInFailed),
                           SizedBox(
                             width: double.infinity,
                             child: AppButton(
