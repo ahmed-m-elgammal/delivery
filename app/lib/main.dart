@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
+import 'package:promo/promo_testing.dart';
 
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
@@ -16,6 +17,10 @@ import 'l10n/app_localizations.dart';
 /// instance inside the builder would silently reset the cart and split
 /// view models onto different instances).
 final _cartRepository = InMemoryCartRepository.fixture();
+
+/// Pre-backend promo validation, created once at startup (same B12
+/// composition-root rule as the cart).
+const _promoRepository = FakePromoRepository();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +60,7 @@ Widget _login() {
                   MaterialPageRoute<void>(
                     builder: (_) => CartScreen(
                       cartRepository: _cartRepository,
+                      promoRepository: _promoRepository,
                       addressLine: AppLocalizations.of(homeContext)
                           .checkoutAddressLine,
                       etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,

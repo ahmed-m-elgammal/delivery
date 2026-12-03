@@ -84,4 +84,5 @@ abstract final class AppColors {
 
   /// text/icons on errorSoft
   static const Color onErrorSoft = Color(0xFF7F1D1D);
+
 }

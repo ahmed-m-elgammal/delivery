@@ -1,19 +1,27 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:catalog/catalog.dart';
+import 'package:promo/promo.dart';
 
 /// Cart screen state: the view renders this and forwards events; no
 /// business logic or navigation lives in the view. All money is
 /// integer piasters (the repo money rule); the view formats with
 /// AppNumberFormat.egpFromPiasters, never ad hoc.
 class CartViewModel extends ChangeNotifier {
-  CartViewModel({required this._cartRepository}) {
+  CartViewModel({
+    required this._cartRepository,
+    required this._promoRepository,
+  }) {
     _cartRepository.parts.addListener(_emit);
   }
 
   final CartRepository _cartRepository;
+  final PromoRepository _promoRepository;
   bool _disposed = false;
   String _note = '';
+  PromoCode? _appliedPromo;
+  bool _promoApplying = false;
+  bool _promoInvalid = false;
 
   @override
   void dispose() {
@@ -43,8 +51,63 @@ class CartViewModel extends ChangeNotifier {
   int get deliveryPiasters =>
       parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
 
-  /// Grand total in integer piasters.
-  int get totalPiasters => itemsSubtotalPiasters + deliveryPiasters;
+  /// Discount from the applied promo in integer piasters (0 when no
+  /// promo applies).
+  int get discountPiasters =>
+      _appliedPromo?.discountPiasters(
+        itemsSubtotalPiasters: itemsSubtotalPiasters,
+        deliveryPiasters: deliveryPiasters,
+      ) ??
+      0;
+
+  /// Grand total in integer piasters, after the promo discount.
+  int get totalPiasters =>
+      itemsSubtotalPiasters + deliveryPiasters - discountPiasters;
+
+  /// The applied promo, or null (tasks 5.9/5.10 promo apply flow).
+  PromoCode? get appliedPromo => _appliedPromo;
+
+  /// True while a code is being validated; the view shows the Apply
+  /// button loading.
+  bool get promoApplying => _promoApplying;
+
+  /// True after the last entered code failed validation; the view
+  /// shows the field error until the text changes or a code applies.
+  bool get promoInvalid => _promoInvalid;
+
+  /// Apply button callback. Empty input is ignored; a new code
+  /// replaces the applied one.
+  Future<void> applyPromo(String code) async {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty || _promoApplying) return;
+    _promoApplying = true;
+    _promoInvalid = false;
+    _emit();
+    final promo = await _promoRepository.validate(trimmed);
+    _promoApplying = false;
+    if (promo == null) {
+      _promoInvalid = true;
+    } else {
+      _appliedPromo = promo;
+      _promoInvalid = false;
+    }
+    _emit();
+  }
+
+  /// Typing after an invalid attempt clears the error.
+  void promoTextChanged() {
+    if (!_promoInvalid) return;
+    _promoInvalid = false;
+    _emit();
+  }
+
+  /// Remove button on the applied promo row.
+  void removePromo() {
+    if (_appliedPromo == null) return;
+    _appliedPromo = null;
+    _promoInvalid = false;
+    _emit();
+  }
 
   /// The order-level "Special request" note (Ali, 3 Dec; per-item
   /// notes deferred). Lives in the view model until the checkout

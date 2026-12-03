@@ -11,12 +11,18 @@ class CartFeeCard extends StatelessWidget {
     required this.itemsSubtotalPiasters,
     required this.deliveryPiasters,
     required this.totalPiasters,
+    this.discountPiasters = 0,
     super.key,
   });
 
   final int itemsSubtotalPiasters;
   final int deliveryPiasters;
   final int totalPiasters;
+
+  /// Applied promo discount in integer piasters; a discount row
+  /// appears between delivery and total when above zero (tasks 5.9's
+  /// plain breakdown).
+  final int discountPiasters;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +57,7 @@ class CartFeeCard extends StatelessWidget {
         children: [
           row(l10n.itemsLabel, itemsSubtotalPiasters),
           row(l10n.deliveryLabel, deliveryPiasters),
+          if (discountPiasters > 0) row(l10n.discountLabel, -discountPiasters),
           const Divider(height: AppSpacing.lg),
           row(l10n.totalLabel, totalPiasters, bold: true),
         ],

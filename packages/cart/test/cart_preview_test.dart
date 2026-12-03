@@ -2,6 +2,7 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:test_harness/test_harness.dart';
 
@@ -21,6 +22,7 @@ void main() {
     required bool empty,
     required Size size,
     String? note,
+    String? promoCode,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
@@ -36,13 +38,20 @@ void main() {
         ],
         supportedLocales: CartLocalizations.supportedLocales,
         home: CartScreen(
-          viewModel: note == null
-              ? null
-              : (CartViewModel(cartRepository: InMemoryCartRepository.fixture())
-                  ..setNote(note)),
+          viewModel: () {
+            final vm = CartViewModel(
+              cartRepository: empty
+                  ? InMemoryCartRepository()
+                  : InMemoryCartRepository.fixture(),
+              promoRepository: const FakePromoRepository(),
+            );
+            if (note != null) vm.setNote(note);
+            return vm;
+          }(),
           cartRepository: empty
               ? InMemoryCartRepository()
               : InMemoryCartRepository.fixture(),
+          promoRepository: const FakePromoRepository(),
           addressLine: locale.languageCode == 'ar'
               ? 'شارع السلام، عمارة 12، الدور 3'
               : 'El Salam St, building 12, floor 3',
@@ -53,6 +62,15 @@ void main() {
       ),
     );
     await tester.pump();
+    if (promoCode != null) {
+      // real flow: type the code, apply, let the fake validation land
+      await tester.enterText(find.byType(TextField).first, promoCode);
+      await tester.pump();
+      final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+      await tester.runAsync(() => vm.applyPromo(promoCode));
+      // let the label float and the error fade in before capture
+      await tester.pumpAndSettle();
+    }
   }
 
   Future<void> preview(
@@ -141,6 +159,61 @@ void main() {
       'cart_note_tablet_ar',
       'من غير شطة، عيش زيادة',
       size: const Size(2502, 4200),
+    );
+  });
+
+  Future<void> promoPreview(
+    WidgetTester tester,
+    Locale locale,
+    String name,
+    String code,
+  ) async {
+    await pump(
+      tester,
+      locale,
+      empty: false,
+      size: const Size(1170, 4200),
+      promoCode: code,
+    );
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('cart preview English with an applied promo', (tester) async {
+    await promoPreview(
+      tester,
+      const Locale('en'),
+      'cart_promo_applied_en',
+      'JAYLAK20',
+    );
+  });
+
+  testWidgets('cart preview Arabic with an applied promo', (tester) async {
+    await promoPreview(
+      tester,
+      const Locale('ar'),
+      'cart_promo_applied_ar',
+      'JAYLAK20',
+    );
+  });
+
+  testWidgets('cart preview English with an invalid promo', (tester) async {
+    await promoPreview(
+      tester,
+      const Locale('en'),
+      'cart_promo_invalid_en',
+      'NOPE',
+    );
+  });
+
+  testWidgets('cart preview Arabic with an invalid promo', (tester) async {
+    await promoPreview(
+      tester,
+      const Locale('ar'),
+      'cart_promo_invalid_ar',
+      'NOPE',
     );
   });
 

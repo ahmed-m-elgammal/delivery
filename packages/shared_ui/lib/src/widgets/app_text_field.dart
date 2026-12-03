@@ -10,6 +10,7 @@ class AppTextField extends StatelessWidget {
     this.enabled = true,
     this.hint,
     this.helper,
+    this.error,
     this.maxLines = 1,
     this.maxLength,
     this.onChanged,
@@ -33,6 +34,10 @@ class AppTextField extends StatelessWidget {
 
   /// Already-localized guidance always visible under the field.
   final String? helper;
+
+  /// Already-localized error shown under the field and turning the
+  /// outline to the error color (invalid promo code on the cart).
+  final String? error;
 
   /// Line count; values above 1 render a multi-line box (the special
   /// request note on checkout).
@@ -59,6 +64,9 @@ class AppTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         helperText: helper,
+        errorText: error,
+        // one line clips the invalid-promo message in English
+        errorMaxLines: 2,
         // the cap stays enforced but the counter is hidden: it renders
         // Latin digits, breaking the Arabic-Indic convention (B14)
         counterText: '',

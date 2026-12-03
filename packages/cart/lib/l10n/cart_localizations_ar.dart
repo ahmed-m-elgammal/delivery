@@ -28,6 +28,9 @@ class CartLocalizationsAr extends CartLocalizations {
   String get deliveryLabel => 'التوصيل';
 
   @override
+  String get discountLabel => 'الخصم';
+
+  @override
   String get totalLabel => 'الإجمالي';
 
   @override
@@ -35,6 +38,12 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get applyPromo => 'طبّق';
+
+  @override
+  String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرب تاني.';
+
+  @override
+  String get removePromo => 'شيل';
 
   @override
   String get cashOnDelivery => 'الدفع عند الاستلام';

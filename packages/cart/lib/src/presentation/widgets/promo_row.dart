@@ -4,24 +4,99 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';
 
-/// Promo code field with one-tap Apply (tasks 5.10). Both render
-/// disabled until the promo module lands (MVVM audit A14 convention).
+/// Promo code row (tasks 5.9/5.10 promo apply flow), three states:
+/// editable field with Apply, applied promo card with remove, and the
+/// invalid-code field error. All state and callbacks come from the
+/// view; this widget only renders.
 class PromoRow extends StatelessWidget {
-  const PromoRow({super.key});
+  const PromoRow({
+    required this.controller,
+    required this.applying,
+    required this.invalid,
+    required this.appliedCode,
+    required this.appliedDescription,
+    required this.onApply,
+    required this.onRemove,
+    required this.onTextChanged,
+    super.key,
+  });
+
+  /// The promo field's text, owned by the view.
+  final TextEditingController controller;
+
+  /// True while the code validates; Apply shows a loading state.
+  final bool applying;
+
+  /// True when the last code failed validation; the field shows the
+  /// error until the text changes or a code applies.
+  final bool invalid;
+
+  /// Applied promo code and its backend-verbatim description, or null
+  /// when no promo applies. The description string is already
+  /// localized (dashboard-rendered verbatim, 51996583).
+  final String? appliedCode;
+  final String? appliedDescription;
+
+  final VoidCallback onApply;
+  final VoidCallback onRemove;
+  final VoidCallback onTextChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
+    final applied = appliedCode != null;
+    if (applied) {
+      return AppCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    appliedCode!,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (appliedDescription != null)
+                    Text(
+                      appliedDescription!,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.textSecondary),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.removePromo,
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+      );
+    }
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: AppTextField(label: l10n.promoCodeHint, enabled: false),
+          child: AppTextField(
+            label: l10n.promoCodeHint,
+            controller: controller,
+            enabled: !applying,
+            error: invalid ? l10n.invalidPromo : null,
+            onChanged: (_) => onTextChanged(),
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        AppButton(
-          label: l10n.applyPromo,
-          kind: AppButtonKind.secondary,
-          onPressed: null, // promo module lands separately
+        Padding(
+          // aligns the button with the field box, above helper/error
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: AppButton(
+            label: l10n.applyPromo,
+            kind: AppButtonKind.secondary,
+            loading: applying,
+            onPressed: applying ? null : onApply,
+          ),
         ),
       ],
     );

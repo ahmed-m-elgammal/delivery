@@ -134,23 +134,41 @@ abstract class CartLocalizations {
   /// **'Delivery'**
   String get deliveryLabel;
 
+  /// Fee breakdown row for the applied promo discount (plain breakdown, tasks 5.9).
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discountLabel;
+
   /// Fee breakdown row: grand total.
   ///
   /// In en, this message translates to:
   /// **'Total'**
   String get totalLabel;
 
-  /// Promo code field label (disabled until the promo module lands).
+  /// Promo code field label (tasks 5.9/5.10 promo apply flow).
   ///
   /// In en, this message translates to:
   /// **'Promo code'**
   String get promoCodeHint;
 
-  /// Promo apply button (disabled until the promo module lands).
+  /// Promo apply button (tasks 5.9/5.10).
   ///
   /// In en, this message translates to:
   /// **'Apply'**
   String get applyPromo;
+
+  /// Promo field error after a code fails validation (app voice: plain, friendly).
+  ///
+  /// In en, this message translates to:
+  /// **'This code doesn\'t work. Check it and try again.'**
+  String get invalidPromo;
+
+  /// Tooltip of the button that removes the applied promo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removePromo;
 
   /// Payment method row title.
   ///
