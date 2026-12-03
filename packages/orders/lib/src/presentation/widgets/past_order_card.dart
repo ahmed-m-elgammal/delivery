@@ -20,7 +20,6 @@ class PastOrderCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final note = order.note(languageCode);
     return AppCard(
-      onTap: () {},
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,8 +28,9 @@ class PastOrderCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   order.vendorName(languageCode),
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
                 ),
               ),
               AppStatusPill(
@@ -42,7 +42,7 @@ class PastOrderCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.pastOrderMeta(
-              order.date(languageCode),
+              AppDateFormat.dayMonth(order.date, languageCode),
               AppNumberFormat.integer(order.itemCount, languageCode),
               AppNumberFormat.egpFromPiasters(
                 order.totalPiasters,
@@ -50,15 +50,17 @@ class PastOrderCard extends StatelessWidget {
               ),
               l10n.currencyEgp,
             ),
-            style:
-                textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               note,
-              style: textTheme.bodySmall
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -66,7 +68,8 @@ class PastOrderCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: AppButton(
               label: l10n.orderAgain,
-              onPressed: () {},
+              // disabled until reorder lands (A14)
+              onPressed: null,
             ),
           ),
         ],

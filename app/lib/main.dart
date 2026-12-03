@@ -1,5 +1,6 @@
 import 'package:auth/auth.dart';
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,22 +27,23 @@ Widget _login() {
         MaterialPageRoute<void>(
           // fixture repository until the backend lands (perf audit 6:
           // injected at the composition root, never a hidden default)
-          builder: (homeContext) => HomeScreen(
-            repository: const FakeCatalogRepository(),
-            ordersRepository: const FakeCatalogRepository(),
-            isGuest: isGuest,
-            onSignIn: () => Navigator.of(homeContext).pushReplacement(
+          builder: (homeContext) {
+            void signIn() => Navigator.of(homeContext).pushReplacement(
               MaterialPageRoute<void>(builder: (_) => _login()),
-            ),
-            onViewCart: () {
-              if (isGuest) {
-                Navigator.of(homeContext).pushReplacement(
-                  MaterialPageRoute<void>(builder: (_) => _login()),
-                );
-              }
-              // signed-in: routes to the cart screen once it lands
-            },
-          ),
+            );
+            return HomeScreen(
+              repository: const FakeCatalogRepository(),
+              ordersRepository: const FakeCatalogRepository(),
+              // fixture cart until the backend lands (A11 seam)
+              cartRepository: InMemoryCartRepository.fixture(),
+              isGuest: isGuest,
+              onSignIn: signIn,
+              onViewCart: () {
+                if (isGuest) signIn();
+                // signed-in: routes to the cart screen once it lands
+              },
+            );
+          },
         ),
       );
     },

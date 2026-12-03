@@ -80,9 +80,15 @@ class _GlowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = AppColors.accent.withValues(alpha: 0.16);
     canvas.drawCircle(
-        Offset(size.width * 0.28, -size.height * 0.06), size.width * 0.62, paint);
+      Offset(size.width * 0.28, -size.height * 0.06),
+      size.width * 0.62,
+      paint,
+    );
     canvas.drawCircle(
-        Offset(size.width * 0.55, size.height * 0.16), size.width * 0.34, paint);
+      Offset(size.width * 0.55, size.height * 0.16),
+      size.width * 0.34,
+      paint,
+    );
   }
 
   @override

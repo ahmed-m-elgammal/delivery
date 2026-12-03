@@ -48,5 +48,21 @@
   "signIn": "تسجيل الدخول",
   "@signIn": {
     "description": "Sign-in call to action on guest states"
+  },
+  "orderStatusPreparing": "قيد التحضير",
+  "@orderStatusPreparing": {
+    "description": "Active order status label"
+  },
+  "orderStatusOnTheWay": "في الطريق",
+  "@orderStatusOnTheWay": {
+    "description": "Active order status label"
+  },
+  "orderStatusDelivered": "اتسلمت",
+  "@orderStatusDelivered": {
+    "description": "Order status label"
+  },
+  "paymentCashOnDelivery": "الدفع عند الاستلام",
+  "@paymentCashOnDelivery": {
+    "description": "Payment method label"
   }
 }

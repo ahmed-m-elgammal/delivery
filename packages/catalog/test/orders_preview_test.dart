@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,8 +38,10 @@ void main() {
         ),
       );
       await precacheImage(
-        const AssetImage('assets/brand/marketak_icon.png',
-            package: 'shared_ui'),
+        const AssetImage(
+          'assets/brand/marketak_icon.png',
+          package: 'shared_ui',
+        ),
         tester.element(find.byType(Navigator)),
       );
       // home fixtures resolve after AppDuration.medium
@@ -71,7 +74,10 @@ void main() {
   });
 
   Future<void> emptyPreview(
-      WidgetTester tester, Locale locale, String name) async {
+    WidgetTester tester,
+    Locale locale,
+    String name,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -118,7 +124,10 @@ void main() {
   });
 
   Future<void> guestPreview(
-      WidgetTester tester, Locale locale, String name) async {
+    WidgetTester tester,
+    Locale locale,
+    String name,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

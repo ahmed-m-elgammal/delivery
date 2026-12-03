@@ -73,10 +73,10 @@ class _SplashScreenState extends State<SplashScreen> {
                         repeat: true,
                       ),
                       Image.asset(
-                        'assets/brand/marketak_mark_white.png',
+                        'assets/brand/marketak_mark.png',
                         package: 'shared_ui',
-                        width: AppSize.splashMark,
-                        height: AppSize.splashMark,
+                        // trimmed glyph: same visual width as before
+                        width: AppSize.splashMark * 0.57,
                       ),
                     ],
                   ),
@@ -84,9 +84,9 @@ class _SplashScreenState extends State<SplashScreen> {
                 Text(
                   l10n.appName,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: AppColors.onPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),

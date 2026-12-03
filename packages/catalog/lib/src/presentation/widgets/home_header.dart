@@ -44,8 +44,9 @@ class HomeHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.deliverTo,
-                style: textTheme.labelSmall
-                    ?.copyWith(color: AppColors.textSecondary),
+                style: textTheme.labelSmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -60,8 +61,9 @@ class HomeHeader extends StatelessWidget {
                     child: Text(
                       address,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleSmall
-                          ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: AppFontWeights.emphasis,
+                      ),
                     ),
                   ),
                   const Icon(

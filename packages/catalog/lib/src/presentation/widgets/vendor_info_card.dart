@@ -38,14 +38,16 @@ class VendorInfoCard extends StatelessWidget {
                   children: [
                     Text(
                       vendor.name(languageCode),
-                      style: textTheme.titleLarge
-                          ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: AppFontWeights.emphasis,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       vendor.categories(languageCode),
-                      style: textTheme.bodySmall
-                          ?.copyWith(color: AppColors.textSecondary),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     VendorPill(label: fleetLabel),
@@ -88,8 +90,9 @@ class VendorInfoCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.vendorAddressLine(data.address(languageCode), data.phone),
-            style: textTheme.bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -121,14 +124,16 @@ class _StatTile extends StatelessWidget {
         children: [
           Text(
             value,
-            style: textTheme.titleSmall
-                ?.copyWith(fontWeight: AppFontWeights.emphasis),
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             caption,
-            style: textTheme.bodySmall
-                ?.copyWith(color: AppColors.textSecondary),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

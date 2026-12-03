@@ -49,16 +49,12 @@ class _PromoCarouselState extends State<PromoCarousel> {
               Container(
                 width: AppSpacing.sm,
                 height: AppSpacing.sm,
-                margin: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: i == _page
                       ? AppColors.primary
-                      : Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
+                      : Theme.of(context).colorScheme.surfaceContainerHighest,
                 ),
               ),
           ],
@@ -90,13 +86,15 @@ class _PromoCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             promo.title(languageCode),
-            style: textTheme.titleMedium
-                ?.copyWith(fontWeight: AppFontWeights.emphasis),
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
           ),
           Text(
             promo.subtitle(languageCode),
-            style:
-                textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

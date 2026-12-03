@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
+import '../order_labels.dart';
 
 /// In-flight order card, first thing on the home screen
 /// (wireframe 1-home: status summary with a Track action).
@@ -20,7 +21,7 @@ class ActiveOrderCard extends StatelessWidget {
   /// when the order carries one, otherwise the payment method.
   String _metaThird(OrdersLocalizations l10n, String languageCode) {
     final total = order.totalPiasters;
-    if (total == null) return order.payment(languageCode);
+    if (total == null) return paymentMethodLabel(l10n, order.payment);
     final amount = AppNumberFormat.egpFromPiasters(total, languageCode);
     return l10n.moneyAmount(amount, l10n.currencyEgp);
   }
@@ -56,10 +57,11 @@ class ActiveOrderCard extends StatelessWidget {
                 Text(
                   l10n.activeOrderTitle(
                     order.displayId,
-                    order.status(languageCode),
+                    orderStatusLabel(l10n, order.status),
                   ),
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -68,14 +70,18 @@ class ActiveOrderCard extends StatelessWidget {
                     AppNumberFormat.integer(order.itemCount, languageCode),
                     _metaThird(l10n, languageCode),
                   ),
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AppButton(label: l10n.track, onPressed: () {}),
+          AppButton(
+            label: l10n.track,
+            onPressed: null, // disabled until tracking lands (A14)
+          ),
         ],
       ),
     );

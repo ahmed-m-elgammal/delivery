@@ -10,12 +10,24 @@ enum LoginOutcome { google, guest }
 /// [outcome]; no navigation or business logic lives in the view.
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel({AuthGateway? gateway})
-      : _gateway = gateway ?? const PlaceholderAuthGateway();
+    : _gateway = gateway ?? const PlaceholderAuthGateway();
 
   final AuthGateway _gateway;
 
   bool _loading = false;
   LoginOutcome? _outcome;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _emit() {
+    // an async sign-in can finish after the view is gone
+    if (!_disposed) notifyListeners();
+  }
 
   /// True while a sign-in attempt is in flight.
   bool get loading => _loading;
@@ -30,7 +42,7 @@ class LoginViewModel extends ChangeNotifier {
   Future<void> _run(LoginOutcome outcome) async {
     if (_loading) return;
     _loading = true;
-    notifyListeners();
+    _emit();
     try {
       outcome == LoginOutcome.google
           ? await _gateway.signInWithGoogle()
@@ -38,7 +50,7 @@ class LoginViewModel extends ChangeNotifier {
       _outcome = outcome;
     } finally {
       _loading = false;
-      notifyListeners();
+      _emit();
     }
   }
 }

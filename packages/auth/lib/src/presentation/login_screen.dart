@@ -68,8 +68,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     l10n.taglineArabic,
-                    style: textTheme.titleMedium
-                        ?.copyWith(color: AppColors.onPrimary),
+                    style: textTheme.titleMedium?.copyWith(
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                   Text(
                     l10n.taglineLatin,
@@ -97,8 +98,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _vm.exploreAsGuest,
                     child: Text(
                       l10n.exploreAsGuest,
-                      style: textTheme.titleSmall
-                          ?.copyWith(color: AppColors.onPrimary),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppColors.onPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -148,9 +150,9 @@ class _BadgeWithSparkles extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               const LoginBadge(),
-              Positioned(
+              PositionedDirectional(
                 top: 0,
-                right: AppSpacing.xs,
+                end: AppSpacing.xs,
                 child: Lottie.asset(
                   'assets/lottie/sparkle.json',
                   package: 'auth',
@@ -159,9 +161,9 @@ class _BadgeWithSparkles extends StatelessWidget {
                   repeat: true,
                 ),
               ),
-              Positioned(
+              PositionedDirectional(
                 bottom: 0,
-                left: AppSpacing.xs,
+                start: AppSpacing.xs,
                 child: Lottie.asset(
                   'assets/lottie/sparkle.json',
                   package: 'auth',
@@ -176,9 +178,9 @@ class _BadgeWithSparkles extends StatelessWidget {
         Text(
           appName,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: AppColors.onPrimary,
-                fontWeight: AppFontWeights.emphasis,
-              ),
+            color: AppColors.onPrimary,
+            fontWeight: AppFontWeights.emphasis,
+          ),
         ),
       ],
     );
@@ -194,9 +196,7 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = Expanded(
-      child: Divider(
-        color: AppColors.onPrimary.withValues(alpha: 0.4),
-      ),
+      child: Divider(color: AppColors.onPrimary.withValues(alpha: 0.4)),
     );
     return Row(
       children: [
@@ -205,9 +205,8 @@ class _OrDivider extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.onPrimary.withValues(alpha: 0.85),
-                ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.85)),
           ),
         ),
         line,

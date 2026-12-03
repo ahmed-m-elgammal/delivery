@@ -195,13 +195,4 @@ abstract final class AppTheme {
       surfaceContainerHighest: AppColors.surfaceAlt,
     ),
   );
-
-  static ThemeData dark() => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.dark,
-      error: AppColors.error,
-    ),
-  );
 }

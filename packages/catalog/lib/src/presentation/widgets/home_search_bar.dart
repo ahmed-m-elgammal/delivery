@@ -20,9 +20,7 @@ class HomeSearchBar extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.searchHint,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
+            style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: AppColors.textSecondary),
           ),
         ],

@@ -12,12 +12,12 @@ class CategoryTiles extends StatelessWidget {
   final List<Category> categories;
 
   static IconData _iconFor(String id) => switch (id) {
-        'restaurants' => Icons.restaurant_outlined,
-        'markets' => Icons.storefront_outlined,
-        'supermarkets' => Icons.shopping_cart_outlined,
-        'stores' => Icons.store_outlined,
-        _ => Icons.category_outlined,
-      };
+    'restaurants' => Icons.restaurant_outlined,
+    'markets' => Icons.storefront_outlined,
+    'supermarkets' => Icons.shopping_cart_outlined,
+    'stores' => Icons.store_outlined,
+    _ => Icons.category_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,6 @@ class CategoryTiles extends StatelessWidget {
         for (final category in categories) ...[
           Expanded(
             child: AppCard(
-              onTap: () {},
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Column(
                 children: [
@@ -50,9 +49,7 @@ class CategoryTiles extends StatelessWidget {
                     child: Text(
                       category.name(languageCode),
                       maxLines: 1,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
+                      style: Theme.of(context).textTheme.labelMedium
                           ?.copyWith(fontWeight: AppFontWeights.emphasis),
                     ),
                   ),
@@ -60,8 +57,7 @@ class CategoryTiles extends StatelessWidget {
               ),
             ),
           ),
-          if (category != categories.last)
-            const SizedBox(width: AppSpacing.sm),
+          if (category != categories.last) const SizedBox(width: AppSpacing.sm),
         ],
       ],
     );

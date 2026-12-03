@@ -1,30 +1,24 @@
 import 'package:flutter/foundation.dart' hide Category;
 
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/menu_section_group.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
 
-/// Immutable cart summary the badge and cart bar listen to on their
-/// own, so an add-to-cart tap never rebuilds the page body (perf
-/// audit finding 1).
-class CartSnapshot {
-  const CartSnapshot({required this.itemCount, required this.totalPiasters});
-
-  final int itemCount;
-
-  /// Integer piasters, never a float (the repo money rule).
-  final int totalPiasters;
-}
-
 /// Vendor page state, including the in-progress fixture cart: the add
 /// button updates the bottom bar for real. The view renders this and
 /// forwards events; no business logic or navigation lives in the view.
 class VendorViewModel extends ChangeNotifier {
-  VendorViewModel({required this.vendorId, required this._repository});
+  VendorViewModel({
+    required this.vendorId,
+    required this._repository,
+    required this._cartRepository,
+  });
 
   final String vendorId;
   final CatalogRepository _repository;
+  final CartRepository _cartRepository;
 
   VendorPageData? _data;
   String? _selectedSectionId;
@@ -33,16 +27,13 @@ class VendorViewModel extends ChangeNotifier {
   bool _failed = false;
   bool _disposed = false;
 
-  /// Fixture cart (wireframe 2-vendor starts at 2 items, 95 EGP). A
+  /// Live cart summary from the injected cart repository (A11); a
   /// narrow listenable: only the badge and cart bar rebuild on add.
-  final ValueNotifier<CartSnapshot> cart = ValueNotifier(
-    const CartSnapshot(itemCount: 2, totalPiasters: 9500),
-  );
+  ValueListenable<CartSnapshot> get cart => _cartRepository.cart;
 
   @override
   void dispose() {
     _disposed = true;
-    cart.dispose();
     super.dispose();
   }
 
@@ -121,14 +112,10 @@ class VendorViewModel extends ChangeNotifier {
     _emit();
   }
 
-  /// Adds a product to the fixture cart; only the badge and cart bar
-  /// rebuild (the page body is not notified).
+  /// Adds a product to the cart; only the badge and cart bar rebuild
+  /// (the page body is not notified).
   void addToCart(Product product) {
     if (product.soldOut) return;
-    final current = cart.value;
-    cart.value = CartSnapshot(
-      itemCount: current.itemCount + 1,
-      totalPiasters: current.totalPiasters + product.pricePiasters,
-    );
+    _cartRepository.addItem(product.pricePiasters);
   }
 }

@@ -40,8 +40,9 @@ class LastOrderCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.lastOrderTitle,
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -54,13 +55,17 @@ class LastOrderCard extends StatelessWidget {
                     ),
                     l10n.currencyEgp,
                   ),
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 Text(
-                  l10n.lastOrderDelivered(order.delivered(languageCode)),
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  l10n.lastOrderDelivered(
+                    AppDateFormat.dayMonth(order.deliveredOn, languageCode),
+                  ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

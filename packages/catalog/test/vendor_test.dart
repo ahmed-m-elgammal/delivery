@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -6,6 +7,7 @@ void main() {
     final vm = VendorViewModel(
       vendorId: 'abu-tarek',
       repository: const FakeCatalogRepository(),
+      cartRepository: InMemoryCartRepository.fixture(),
     );
     expect(vm.data, isNull);
 
@@ -20,8 +22,9 @@ void main() {
     expect(data.vendor.categories('en'), 'Falafel - Grills - Tagines - Meals');
     expect(data.vendor.categories('ar'), 'فلافل - مشويات - طواجن - وجبات');
     // 52413705 menu rows: products carry a bilingual description line
-    final shawarma =
-        data.products.firstWhere((p) => p.id == 'chicken-shawarma');
+    final shawarma = data.products.firstWhere(
+      (p) => p.id == 'chicken-shawarma',
+    );
     expect(shawarma.description('en'), contains('garlic sauce'));
     expect(shawarma.description('ar'), contains('ثومية'));
     expect(data.sections, hasLength(4));
@@ -35,6 +38,7 @@ void main() {
     final vm = VendorViewModel(
       vendorId: 'abu-tarek',
       repository: const FakeCatalogRepository(),
+      cartRepository: InMemoryCartRepository.fixture(),
     );
     await vm.load();
 
@@ -57,6 +61,7 @@ void main() {
     final vm = VendorViewModel(
       vendorId: 'abu-tarek',
       repository: const FakeCatalogRepository(),
+      cartRepository: InMemoryCartRepository.fixture(),
     );
     await vm.load();
 

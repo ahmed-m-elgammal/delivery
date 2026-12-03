@@ -146,5 +146,21 @@
   "signIn": "Sign in",
   "@signIn": {
     "description": "Sign-in call to action on guest states"
+  },
+  "orderStatusPreparing": "Preparing",
+  "@orderStatusPreparing": {
+    "description": "Active order status label"
+  },
+  "orderStatusOnTheWay": "On the way",
+  "@orderStatusOnTheWay": {
+    "description": "Active order status label"
+  },
+  "orderStatusDelivered": "Delivered",
+  "@orderStatusDelivered": {
+    "description": "Order status label"
+  },
+  "paymentCashOnDelivery": "cash on delivery",
+  "@paymentCashOnDelivery": {
+    "description": "Payment method label"
   }
 }

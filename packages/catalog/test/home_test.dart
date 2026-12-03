@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

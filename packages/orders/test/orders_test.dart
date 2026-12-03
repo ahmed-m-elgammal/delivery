@@ -1,6 +1,7 @@
 import 'package:orders/orders.dart';
 
 import 'fake_orders_repository.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,10 +24,13 @@ void main() {
     await vm.load();
     final data = vm.data!;
     expect(data.activeOrder!.totalPiasters, 24125);
-    expect(
-      data.pastOrders.map((order) => order.totalPiasters),
-      [9500, 24000, 6000, 9500, 18000],
-    );
+    expect(data.pastOrders.map((order) => order.totalPiasters), [
+      9500,
+      24000,
+      6000,
+      9500,
+      18000,
+    ]);
   });
 
   test('filters: all shows both, active hides past, delivered hides '
