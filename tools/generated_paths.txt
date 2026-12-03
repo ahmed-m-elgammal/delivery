@@ -5,3 +5,4 @@ app_localizations_*.dart
 pubspec.lock
 package-lock.json
 app/lib/l10n/app_localizations.dart
+goldens/

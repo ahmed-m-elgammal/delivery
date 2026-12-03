@@ -30,12 +30,18 @@ class AppButton extends StatelessWidget {
           )
         : Text(label);
     final button = switch (kind) {
-      AppButtonKind.primary =>
-        FilledButton(onPressed: effectiveOnPressed, child: child),
-      AppButtonKind.secondary =>
-        OutlinedButton(onPressed: effectiveOnPressed, child: child),
-      AppButtonKind.text =>
-        TextButton(onPressed: effectiveOnPressed, child: child),
+      AppButtonKind.primary => FilledButton(
+        onPressed: effectiveOnPressed,
+        child: child,
+      ),
+      AppButtonKind.secondary => OutlinedButton(
+        onPressed: effectiveOnPressed,
+        child: child,
+      ),
+      AppButtonKind.text => TextButton(
+        onPressed: effectiveOnPressed,
+        child: child,
+      ),
     };
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
