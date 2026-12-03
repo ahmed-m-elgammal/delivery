@@ -8,6 +8,9 @@ create index order_parts_order_idx on order_parts (order_id);
 create index order_items_part_idx on order_items (part_id);
 create index order_events_part_idx on order_events (part_id);
 create index ledger_entries_order_idx on ledger_entries (order_id);
+-- plain part_id index: the partial unique indexes only serve queries that
+-- also filter entry_type; the ledger-by-part lookup does not (review round 5)
+create index ledger_entries_part_idx on ledger_entries (part_id);
 create index addresses_user_idx on addresses (user_id);
 create index device_tokens_user_idx on device_tokens (user_id);
 create index shifts_rider_idx on shifts (rider_id);
