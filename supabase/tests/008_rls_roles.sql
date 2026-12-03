@@ -1,13 +1,31 @@
 -- Per-role RLS tests (task 0.10). Run last: this redefines the local
--- auth.uid() stub to read a test setting, and uses a non-superuser role.
-create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('app.test_uid', true), '')::uuid
-$$;
+-- auth.uid() stub to read request.jwt.claims (the same setting the
+-- managed Supabase built-in reads), and uses a non-superuser role.
+do $wrap$
+begin
+  execute $fn$
+    create or replace function auth.uid() returns uuid language sql stable as $body$
+      select coalesce(
+        nullif(current_setting('request.jwt.claim.sub', true), ''),
+        nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+    $body$
+  $fn$;
+exception when insufficient_privilege then
+  -- managed Supabase: schema auth is read-only; the built-in auth.uid
+  -- reads request.jwt.claims, which the suite sets for each identity
+  raise notice 'auth.uid replacement skipped (read-only auth schema)';
+end $wrap$;
 
 drop role if exists test_user;
 create role test_user nologin;
 grant usage on schema public to test_user;
-grant usage on schema auth to test_user; -- matches Supabase's grant to authenticated
+do $wrap$
+begin
+  execute 'grant usage on schema auth to test_user';
+  execute 'grant execute on function auth.uid() to test_user';
+exception when insufficient_privilege then
+  raise notice 'auth schema grants skipped (managed Supabase)';
+end $wrap$;
 grant select on all tables in schema public to test_user;
 grant update on users to test_user;
 
@@ -48,7 +66,7 @@ values ('HIDDEN10', 'vendor', '6aaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'products'
 
 -- CUSTOMER
 set role test_user;
-set app.test_uid = '61111111-1111-1111-1111-111111111111';
+select set_config('request.jwt.claims', '{"sub":"61111111-1111-1111-1111-111111111111"}', false);
 select t_assert((select count(*) from users) = 1, 'customer reads only their own user row');
 select t_assert((select count(*) from ledger_entries) = 0, 'customer reads no ledger');
 select t_assert((select count(*) from promos) = 0, 'customer cannot enumerate promo codes');
@@ -90,7 +108,7 @@ reset role;
 
 -- VENDOR STAFF: held (flagged) order hidden, normal order visible, own linked riders visible
 set role test_user;
-set app.test_uid = '62222222-2222-2222-2222-222222222222';
+select set_config('request.jwt.claims', '{"sub":"62222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_parts where id = '6d000000-0000-0000-0000-000000000001') = 1,
   'vendor sees the normal order part');
 select t_assert((select count(*) from order_parts where id = '6d000000-0000-0000-0000-000000000002') = 0,
@@ -101,7 +119,7 @@ reset role;
 
 -- ADMIN sees the held order and the promo table
 set role test_user;
-set app.test_uid = '64444444-4444-4444-4444-444444444444';
+select set_config('request.jwt.claims', '{"sub":"64444444-4444-4444-4444-444444444444"}', false);
 select t_assert((select count(*) from order_parts where id = '6d000000-0000-0000-0000-000000000002') = 1,
   'admin sees the held order');
 select t_assert((select count(*) from promos) >= 1, 'admin reads promos');
