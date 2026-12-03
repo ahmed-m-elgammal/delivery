@@ -8,6 +8,9 @@ import 'vendor.dart';
 /// Which single card leads the home screen (tasks 5.1).
 enum HomeHeroKind { activeOrder, lastOrder, promo, none }
 
+/// Vendors listed in the Popular and New sections.
+const int homeSectionSize = 3;
+
 /// Everything the home screen renders, in one fetch. Null active and
 /// last orders mean the cards are hidden (new customer, nothing live).
 class HomeData {
@@ -49,6 +52,22 @@ class HomeData {
   /// one already shown as the hero.
   List<Promo> get carouselPromos =>
       hero == HomeHeroKind.promo ? promos.skip(1).toList() : promos;
+
+  /// Popular near you: most orders in the window first (Q-J). Vendors
+  /// with no orders are left out. Closed vendors stay, dimmed.
+  List<Vendor> get popularVendors {
+    final ranked = vendors.where((v) => v.recentOrders > 0).toList()
+      ..sort((a, b) => b.recentOrders.compareTo(a.recentOrders));
+    return ranked.take(homeSectionSize).toList();
+  }
+
+  /// New vendors, in the order the backend sends them.
+  List<Vendor> get newVendors =>
+      vendors.where((v) => v.isNew).take(homeSectionSize).toList();
+
+  /// Open now: every open or busy vendor, so home still lists the whole
+  /// open catalog (busy counts as open, Ali 52401086). Not capped.
+  List<Vendor> get openNowVendors => vendors.where((v) => !v.isClosed).toList();
 
   /// Address in the active locale.
   String address(String languageCode) =>

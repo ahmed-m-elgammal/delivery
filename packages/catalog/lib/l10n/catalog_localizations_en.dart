@@ -123,4 +123,10 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get signIn => 'Sign in';
+
+  @override
+  String get popularTitle => 'Popular near you';
+
+  @override
+  String get newVendorsTitle => 'New vendors';
 }

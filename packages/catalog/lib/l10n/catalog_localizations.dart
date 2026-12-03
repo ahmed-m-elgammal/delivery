@@ -304,6 +304,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signIn;
+
+  /// Home section title
+  ///
+  /// In en, this message translates to:
+  /// **'Popular near you'**
+  String get popularTitle;
+
+  /// Home section title
+  ///
+  /// In en, this message translates to:
+  /// **'New vendors'**
+  String get newVendorsTitle;
 }
 
 class _CatalogLocalizationsDelegate

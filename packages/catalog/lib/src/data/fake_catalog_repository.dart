@@ -82,6 +82,7 @@ class FakeCatalogRepository implements CatalogRepository {
     categoriesEn: ['Falafel', 'Grills', 'Tagines', 'Meals'],
     categoriesAr: ['فلافل', 'مشويات', 'طواجن', 'وجبات'],
     fleet: DeliveryFleet.vendor,
+    recentOrders: 120,
     promoEn: '10% off the whole menu',
     promoAr: 'خصم 10% على المنيو كله',
   );
@@ -103,6 +104,7 @@ class FakeCatalogRepository implements CatalogRepository {
       categoriesEn: ['Groceries', 'Produce', 'Household'],
       categoriesAr: ['بقالة', 'خضار وفاكهة', 'مستلزمات'],
       fleet: DeliveryFleet.marketak,
+      recentOrders: 80,
       promoEn: 'Weekend deal',
       promoAr: 'عرض الأسبوع',
     ),
@@ -121,6 +123,8 @@ class FakeCatalogRepository implements CatalogRepository {
       categoriesEn: ['Bread', 'Pastries', 'Cakes'],
       categoriesAr: ['عيش', 'مخبوزات', 'تورت'],
       fleet: DeliveryFleet.marketak,
+      recentOrders: 45,
+      isNew: true,
     ),
   ];
 

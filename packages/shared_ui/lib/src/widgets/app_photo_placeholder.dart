@@ -9,6 +9,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
     this.height,
     this.radius = AppRadius.md,
     this.iconSize = AppIconSize.vendorTile,
+    this.muted = false,
     super.key,
   });
 
@@ -18,20 +19,25 @@ class AppPhotoPlaceholder extends StatelessWidget {
   final double radius;
   final double iconSize;
 
+  /// Neutral grey-warm tile instead of soft crimson, for something
+  /// that is not available (a closed vendor). Fill and icon only, no
+  /// text, so no contrast pair changes.
+  final bool muted;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
+        color: muted ? AppColors.background : AppColors.primarySoft,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Center(
         child: Icon(
           Icons.photo_outlined,
           size: iconSize,
-          color: AppColors.primary,
+          color: muted ? AppColors.textSecondary : AppColors.primary,
         ),
       ),
     );

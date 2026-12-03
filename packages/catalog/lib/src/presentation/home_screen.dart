@@ -13,8 +13,7 @@ import 'widgets/home_header.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
 import 'widgets/promo_carousel.dart';
-import 'widgets/section_header.dart';
-import 'widgets/vendor_card.dart';
+import 'widgets/vendor_section.dart';
 
 /// Customer home screen matching the agreed wireframe (docs/wireframes/
 /// 1-home.png): cart is a header icon with a badge, three bottom tabs
@@ -235,9 +234,6 @@ class _HomeBody extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpacing.md),
                   CategoryTiles(categories: data.categories),
-                  const SizedBox(height: AppSpacing.md),
-                  SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
-                  const SizedBox(height: AppSpacing.sm),
                 ],
               ),
             ),
@@ -249,27 +245,33 @@ class _HomeBody extends StatelessWidget {
               AppSpacing.md,
               AppSpacing.md,
             ),
-            sliver: SliverList.builder(
-              itemCount: data.vendors.length,
-              itemBuilder: (context, index) {
-                final vendor = data.vendors[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: VendorCard(
-                    vendor: vendor,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => VendorScreen(
-                          vendorId: vendor.id,
-                          repository: repository,
-                          cartRepository: cartRepository,
-                          onViewCart: onViewCart,
+            // each section holds at most homeSectionSize cards, so a plain
+            // column is cheap (the old lazy list held every vendor)
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  for (final (title, vendors) in [
+                    (l10n.popularTitle, data.popularVendors),
+                    (l10n.newVendorsTitle, data.newVendors),
+                    (l10n.openNowTitle, data.openNowVendors),
+                  ])
+                    VendorSection(
+                      title: title,
+                      seeAll: l10n.seeAll,
+                      vendors: vendors,
+                      onVendorTap: (vendor) => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => VendorScreen(
+                            vendorId: vendor.id,
+                            repository: repository,
+                            cartRepository: cartRepository,
+                            onViewCart: onViewCart,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
           ),
         ],

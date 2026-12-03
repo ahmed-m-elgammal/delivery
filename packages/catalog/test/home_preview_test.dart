@@ -19,7 +19,7 @@ void main() {
     Locale locale,
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
-    Size size = const Size(1170, 4500),
+    Size size = const Size(1170, 6900),
   }) async {
     // taller than a phone so the full scrolled home fits one capture
     tester.view.physicalSize = size;
@@ -134,7 +134,7 @@ void main() {
       tester,
       const Locale('en'),
       'home_tablet_en',
-      size: const Size(2502, 4500),
+      size: const Size(2502, 6000),
     );
   });
 
@@ -143,7 +143,7 @@ void main() {
       tester,
       const Locale('ar'),
       'home_tablet_ar',
-      size: const Size(2502, 4500),
+      size: const Size(2502, 6000),
     );
   });
 }

@@ -36,7 +36,7 @@ class VendorCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VendorLogoBlock(status: vendor.status),
+          VendorLogoBlock(status: vendor.status, dimmed: vendor.isClosed),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -60,6 +60,9 @@ class VendorCard extends StatelessWidget {
                   ),
                   style: metaStyle,
                 ),
+                // a closed vendor says when it opens (tasks 5.5)
+                if (vendor.isClosed)
+                  Text(vendor.hoursLine(languageCode), style: metaStyle),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.xs,

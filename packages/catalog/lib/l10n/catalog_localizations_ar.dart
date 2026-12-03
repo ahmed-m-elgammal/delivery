@@ -122,4 +122,10 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get popularTitle => 'الأكثر طلبًا قريب منك';
+
+  @override
+  String get newVendorsTitle => 'متاجر جديدة';
 }

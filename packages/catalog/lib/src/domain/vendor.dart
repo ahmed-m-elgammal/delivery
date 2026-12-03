@@ -25,6 +25,8 @@ class Vendor {
     required this.categoriesEn,
     required this.categoriesAr,
     required this.fleet,
+    this.recentOrders = 0,
+    this.isNew = false,
     this.promoEn,
     this.promoAr,
   });
@@ -48,8 +50,9 @@ class Vendor {
   final VendorStatus status;
 
   /// Display line such as "Open 9:00 AM - 11:00 PM" or "Opens 7:00 AM".
-  /// Kept on the model but not shown on cards: status displays as
-  /// Open or Closed only (Ali 52401086).
+  /// Cards show it only for a closed vendor ("Opens 7:00 AM", tasks 5.5);
+  /// an open card shows the Open pill and no hours (Ali 52401086, kept
+  /// by Ali's deferral 56260539).
   final String hoursLineEn;
   final String hoursLineAr;
 
@@ -65,6 +68,16 @@ class Vendor {
   /// pill like "خصم 10% على المنيو كله"); null when there is none.
   final String? promoEn;
   final String? promoAr;
+
+  /// Orders in the last `popular_window_days` (30) from the customer's
+  /// area; ranks "Popular near you" (Q-J). The backend sends the count.
+  final int recentOrders;
+
+  /// Recently joined; lists the vendor under "New vendors" (tasks 5.5).
+  final bool isNew;
+
+  /// Closed vendors are dimmed and show their opening time (tasks 5.5).
+  bool get isClosed => status == VendorStatus.closed;
 
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
