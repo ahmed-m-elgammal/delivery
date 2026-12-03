@@ -2,6 +2,7 @@
 
 // Vendor area root: the live incoming-orders board (tasks.md 4.2).
 import { AppShell } from '@/components/ui/AppShell';
+import { useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
 import { useAlertChime } from '@/features/orders/presentation/useAlertChime';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useOrdersBoard } from '@/features/orders/presentation/useOrdersBoard';
@@ -14,7 +15,12 @@ import { useI18n } from '@/i18n';
 export default function LiveOrdersPage() {
   const { t } = useI18n();
   const session = useVendorSession();
-  const state = useOrdersBoard({ vendorId: session.vendor.id, branchId: session.vendor.branchId });
+  const branch = useBranchStatus();
+  const state = useOrdersBoard({
+    vendorId: session.vendor.id,
+    branchId: session.vendor.branchId,
+    paused: !branch.takingOrders,
+  });
   const now = useNow();
   const chime = useAlertChime({
     active: state.unaccepted.length > 0,

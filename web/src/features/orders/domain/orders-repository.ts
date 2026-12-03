@@ -25,6 +25,8 @@ import type {
 export interface BoardQuery {
   vendorId: string;
   branchId: string;
+  /** True when the branch paused new orders; the backend sends none. */
+  paused?: boolean;
 }
 
 export interface OrdersListQuery {

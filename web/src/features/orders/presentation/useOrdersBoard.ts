@@ -32,7 +32,7 @@ const EMPTY_BY_STATUS: Record<OrderStatus, VendorOrder[]> = {
  * and forwards events only (AGENTS.md rule 1, applied to the dashboards).
  */
 export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
-  const { vendorId, branchId } = query;
+  const { vendorId, branchId, paused = false } = query;
   const [board, setBoard] = useState<OrdersBoard | null>(null);
   const [connection, setConnection] = useState<ConnectionState>('connecting');
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +43,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
   useEffect(() => {
     setError(null);
     const unsubscribe = ordersRepository.subscribe(
-      { vendorId, branchId },
+      { vendorId, branchId, paused },
       {
         onConnectionChange: setConnection,
         onSnapshot: (snapshot) => setBoard(snapshot),
@@ -70,7 +70,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
       },
     );
     return unsubscribe;
-  }, [vendorId, branchId, reloadKey]);
+  }, [vendorId, branchId, paused, reloadKey]);
 
   const runAction = useCallback(
     async (orderNumber: string, action: () => Promise<unknown>) => {

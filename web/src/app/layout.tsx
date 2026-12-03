@@ -1,6 +1,38 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
+import { BranchStatusProvider } from '@/features/branch/presentation/BranchStatusProvider';
 import { LocaleProvider } from '@/i18n';
 import './globals.css';
+
+// Cairo is self-hosted and inlined at build time (next/font), so the dashboard
+// never asks Google for a font at runtime and the previews show the real face.
+// The three files are the font's own subsets; the browser picks per glyph.
+const cairoArabic = localFont({
+  src: './fonts/cairo-arabic.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-cairo-arabic',
+  preload: true,
+});
+
+const cairoLatin = localFont({
+  src: './fonts/cairo-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-cairo-latin',
+  preload: false,
+});
+
+const cairoLatinExt = localFont({
+  src: './fonts/cairo-latin-ext.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-cairo-latin-ext',
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: 'Marketak · ماركتك',
@@ -14,17 +46,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap"
-        />
-      </head>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${cairoArabic.variable} ${cairoLatin.variable} ${cairoLatinExt.variable}`}
+    >
       <body>
-        <LocaleProvider>{children}</LocaleProvider>
+        <LocaleProvider>
+          <BranchStatusProvider>{children}</BranchStatusProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

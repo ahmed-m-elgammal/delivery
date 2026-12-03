@@ -13,6 +13,8 @@ body {
 }
 
 html {
+  /* direction of the phone menu's edge fade; flipped for RTL below */
+  --nav-fade-dir: to right;
   font-family: var(--font-ui);
   background: var(--color-background);
   color: var(--color-text-primary);
@@ -68,4 +70,9 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* the phone menu's edge fade follows the reading direction */
+html[dir='rtl'] {
+  --nav-fade-dir: to left;
 }
