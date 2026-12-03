@@ -28,5 +28,5 @@ Color is reference only (brand is red). Keep these ideas:
 - If sign-in expands beyond Google (spec says Google or Apple), the layout already
   leaves room for a second button above the divider.
 
-These feed the future splash and login screens; do not start store artwork or
-screen builds until Ali picks the logo option.
+These feed the future splash and login screens. Logo D is final (3 Dec 2026);
+store artwork waits for store submission time.
