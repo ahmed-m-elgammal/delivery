@@ -196,6 +196,14 @@
   "@stepReady": {
     "description": "Tracking step label."
   },
+  "stepReadyForPickup": "Ready for pickup",
+  "@stepReadyForPickup": {
+    "description": "Tracking step label for a pickup order that is ready at the branch."
+  },
+  "stepCollected": "Collected",
+  "@stepCollected": {
+    "description": "Tracking step label for a pickup order the customer has collected."
+  },
   "stepPickedUp": "Picked up",
   "@stepPickedUp": {
     "description": "Tracking step label."
