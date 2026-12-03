@@ -136,7 +136,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get stepReadyForPickup => 'جاهز للاستلام';
 
   @override
-  String get stepCollected => 'اتسلّم منك';
+  String get stepCollected => 'تم الاستلام';
 
   @override
   String get stepPickedUp => 'الطيار استلمه';
