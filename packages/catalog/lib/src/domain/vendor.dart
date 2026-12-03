@@ -25,6 +25,8 @@ class Vendor {
     required this.categoriesEn,
     required this.categoriesAr,
     required this.fleet,
+    this.promoEn,
+    this.promoAr,
   });
 
   final String id;
@@ -59,6 +61,11 @@ class Vendor {
   /// Who delivers this vendor's orders.
   final DeliveryFleet fleet;
 
+  /// Discount label when the vendor has one (Ali 52402895: a promo
+  /// pill like "خصم 10% على المنيو كله"); null when there is none.
+  final String? promoEn;
+  final String? promoAr;
+
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
 
@@ -73,4 +80,8 @@ class Vendor {
   /// agreed reference card.
   String categories(String languageCode) =>
       (languageCode == 'ar' ? categoriesAr : categoriesEn).join(' - ');
+
+  /// Promo label in the active locale, null when the vendor has none.
+  String? promo(String languageCode) =>
+      languageCode == 'ar' ? promoAr : promoEn;
 }

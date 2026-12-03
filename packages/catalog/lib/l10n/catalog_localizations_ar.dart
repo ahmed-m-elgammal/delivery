@@ -53,11 +53,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get seeAll => 'شوف الكل';
 
   @override
-  String vendorMeta(String type, String etaRange, String fee) {
-    return '$type · $etaRange دقيقة · $fee';
-  }
-
-  @override
   String get statusOpen => 'مفتوح';
 
   @override
@@ -121,6 +116,16 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   @override
   String vendorPageMeta(String etaRange, String fee, String currency) {
     return '$etaRange دقيقة · توصيل $fee $currency';
+  }
+
+  @override
+  String vendorCardEta(Object etaRange) {
+    return '$etaRange دقيقة';
+  }
+
+  @override
+  String vendorCardFee(Object fee, Object currency) {
+    return 'التوصيل بـ $fee $currency';
   }
 
   @override

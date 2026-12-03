@@ -58,6 +58,8 @@ class FakeCatalogRepository implements CatalogRepository {
     categoriesEn: ['Falafel', 'Grills', 'Tagines', 'Meals'],
     categoriesAr: ['فلافل', 'مشويات', 'طواجن', 'وجبات'],
     fleet: DeliveryFleet.vendor,
+    promoEn: '10% off the whole menu',
+    promoAr: 'خصم 10% على المنيو كله',
   );
 
   static const _vendors = [
@@ -77,6 +79,8 @@ class FakeCatalogRepository implements CatalogRepository {
       categoriesEn: ['Groceries', 'Produce', 'Household'],
       categoriesAr: ['بقالة', 'خضار وفاكهة', 'مستلزمات'],
       fleet: DeliveryFleet.marketak,
+      promoEn: 'Weekend deal',
+      promoAr: 'عرض الأسبوع',
     ),
     Vendor(
       id: 'nour-bakery',

@@ -108,6 +108,10 @@ abstract final class AppSize {
   /// Home: side of the brand icon tile in the header.
   static const double headerLogo = 36;
 
+  /// Home: side of the vendor logo block on a vendor card (Ali
+  /// 52402895's reference layout).
+  static const double vendorLogo = 96;
+
   /// Home: side of the vendor placeholder tile on a vendor card.
   static const double vendorTile = 64;
 
@@ -140,6 +144,9 @@ abstract final class AppIconSize {
 
   /// Icon inside the vendor placeholder tile.
   static const double vendorTile = 32;
+
+  /// Icon inside the vendor logo block on a vendor card.
+  static const double vendorLogo = 40;
 
   /// Icon inside a category tile.
   static const double categoryTile = 24;
