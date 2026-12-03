@@ -5,7 +5,8 @@
 const SEPARATORS = ['\t', ',', ';'] as const;
 
 function detectSeparator(text: string): string {
-  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  // the first line with content, the same row the header check uses
+  const firstLine = text.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
   let best: string = ',';
   let bestCount = 0;
   for (const separator of SEPARATORS) {

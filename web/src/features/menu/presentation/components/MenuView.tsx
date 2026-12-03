@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
@@ -33,6 +34,9 @@ export function MenuView({ state }: { state: MenuState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
+        <Link href="/menu/import/" className={styles.importLink}>
+          {t('menu.importLink')}
+        </Link>
       </div>
 
       <span className={styles.countLine}>

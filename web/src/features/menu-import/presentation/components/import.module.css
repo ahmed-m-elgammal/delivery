@@ -1,0 +1,155 @@
+/* Menu import screen. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.steps {
+  margin: 0;
+  padding-inline-start: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--text-body-lg);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--border-strong) solid var(--color-text-primary);
+  background: var(--color-surface);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.fileButton:hover {
+  background: var(--color-surface-alt);
+}
+
+.fileInput {
+  position: absolute;
+  opacity: 0;
+  width: var(--hairline);
+  height: var(--hairline);
+}
+
+.fileButton:focus-within {
+  outline: var(--focus-outline) solid var(--color-primary);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.pasteLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-weight: var(--weight-bold);
+}
+
+.paste {
+  min-height: var(--board-column-min-height);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: var(--border-strong) solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  resize: vertical;
+}
+
+.summary {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-bottom: var(--hairline) solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowError {
+  background: var(--color-error-soft);
+}
+
+.line {
+  flex: none;
+  min-width: var(--icon-button-size);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.rowName {
+  display: block;
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.rowPills {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.rowPrice {
+  flex: none;
+  font-weight: var(--weight-bold);
+}
+
+.link {
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
