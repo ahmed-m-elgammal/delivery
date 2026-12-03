@@ -15,6 +15,11 @@ psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
      filename text primary key,
      applied_at timestamptz not null default now());"
 
+# every public table carries RLS (test 007); with no policies this denies
+# all non-owners, and CI connects as the owner, so tracking is unaffected
+psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
+  "alter table public._ci_migrations enable row level security;"
+
 for f in supabase/migrations/*.sql; do
   name="$(basename "$f")"
   applied="$(psql "$CONN" -tA -c \
