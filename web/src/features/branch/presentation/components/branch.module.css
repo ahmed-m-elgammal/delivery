@@ -1,0 +1,208 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: var(--content-max-width);
+  padding: var(--space-lg);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-lg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.rowLabel {
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.stepButton {
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border: var(--hairline) solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--text-body-lg);
+  cursor: pointer;
+}
+
+.stepButton:disabled {
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.stepValue {
+  min-width: calc(var(--tap-target) * 3);
+  text-align: center;
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.phones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-sm) 0;
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.phoneNumber {
+  /* The digits run left to right; the line still starts on the page's edge. */
+  text-align: start;
+  font-size: var(--text-body-lg);
+  color: var(--color-text-primary);
+}
+
+.phoneActions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.phoneAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-md);
+  border: var(--hairline) solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.address {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  color: var(--color-text-primary);
+}
+
+.closures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+}
+
+.closureRange {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.closureReason {
+  color: var(--color-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.footerNote {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+@media (max-width: 719px) {
+  .page {
+    padding: var(--space-md);
+  }
+
+  .phone,
+  .closure,
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* The state pill stays a chip on a phone instead of stretching edge to edge. */
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stepButton,
+  .phoneAction {
+    min-height: var(--tap-target);
+  }
+}

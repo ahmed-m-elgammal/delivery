@@ -34,11 +34,11 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 
 **vendors**: `id`, `type_code` (fk), `slug` (unique), `name` jsonb, `description` jsonb, `logo_key`, `cover_key` (R2 object keys), `status` (draft, active, suspended), `delivery_mode` (platform_riders or own_riders) [AGREED], `supports_delivery` bool, `supports_pickup` bool, `supports_scheduled` bool, `is_busy` bool (busy mode [AGREED]), `commission_pct_override` numeric null (null means the global setting), `attributes` jsonb. The vendor-type difference is only data, there are no per-type columns. There is no per-vendor fee mode or fee value: the fee mode, base fee, per-km rate and `vendor_gap_km` are global settings [SPEC PICK, delegated by Ali 51943159].
 
-**vendor_branches** [AGREED, Ali 3 Dec]: `id`, `vendor_id`, `name`, `address`, `phones` text[] (shown with tap to call and WhatsApp), `location` geography, `prep_time_min` int [AGREED: vendor sets prep time], `is_active`. Index on `location` (gist).
+**vendor_branches** [AGREED, Ali 3 Dec]: `id`, `vendor_id`, `name` jsonb, `address` jsonb, `phones` text[] (shown with tap to call and WhatsApp), `location` geography, `prep_time_min` int [AGREED: vendor sets prep time], `is_active`. `name` and `address` are stored in both languages, shaped like `items.name` (`{"ar": "...", "en": "..."}`), so the vendor's Arabic and English text never overwrite each other [Ali 54280626]. Index on `location` (gist).
 
 **branch_hours**: `branch_id`, `weekday` (0 to 6), `opens` time, `closes` time. Several rows per day allow split shifts. `closes` earlier than `opens` means closing after midnight.
 
-**branch_closures** [MY PICK]: `branch_id`, `starts_at`, `ends_at`, `reason`. Holidays and one-off closures.
+**branch_closures** [MY PICK]: `branch_id`, `starts_at`, `ends_at`, `reason` jsonb (both languages, like `vendor_branches.name`) [Ali 54280626]. Holidays and one-off closures.
 
 **vendor_staff**: `vendor_id`, `user_id`, `staff_role` (owner, staff). A user with a vendor_staff row sees only that vendor.
 
