@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Apple mark for the sign-in button, drawn as a path so no
 /// third-party asset ships in the repo. Black on the white provider pill.
+///
+/// TODO(0.12): swap this hand-drawn mark for the official Apple artwork
+/// when real Sign in with Apple wiring lands (Apple brand guidelines).
 class AppleLogo extends StatelessWidget {
   const AppleLogo({super.key});
 
