@@ -1,0 +1,6 @@
+# Sanctioned composition points for the helper/money checks in
+# check_hardcoded_strings.sh. One "path|line-regex" per line; the Text(),
+# named-param, color and size checks are NOT affected by this list.
+# PriceLabel: documented contract is that amount and currency arrive
+# localized and pre-formatted by the caller (AppNumberFormat).
+packages/shared_ui/lib/src/widgets/price_label.dart|\$amount \$currency
