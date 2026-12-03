@@ -214,4 +214,5 @@ export const ar: Record<string, string> = {
   'branch.savedLocal': 'اتحفظ على الشاشة دي بس. مفيش حاجة بتتكتب على السيرفر لحد ما الـ API يتربط.',
   'branch.save': 'احفظ التغييرات',
   'branch.hoursNote': 'مواعيد الشغل وزر الإيقاف ليهم شاشة لوحدهم: ساعات العمل والانشغال.',
+  'promo.hint.active': 'كود {code} شغال. لو قفلته بيرجع مسودة.',
 };

@@ -214,4 +214,5 @@ export const en: Record<string, string> = {
   'branch.savedLocal': 'Saved on this screen only. Nothing is written to the server until the branch API is wired.',
   'branch.save': 'Save changes',
   'branch.hoursNote': 'Opening hours and the pause switch have their own screen, Hours and busy.',
+  'promo.hint.active': 'Code {code} is live. Turning it off sends it back to draft.',
 };

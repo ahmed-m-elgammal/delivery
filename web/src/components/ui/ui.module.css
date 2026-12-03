@@ -128,6 +128,11 @@
   font-weight: var(--weight-medium);
 }
 
+.toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .toggleTrack {
   position: relative;
   width: var(--toggle-width);
