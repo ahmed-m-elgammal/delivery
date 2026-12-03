@@ -24,7 +24,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'orders', labelKey: 'nav.liveOrders', icon: <IconReceipt />, ready: true, href: '/' },
-  { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: false },
+  { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: true, href: '/menu/' },
   { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: false },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: false },
