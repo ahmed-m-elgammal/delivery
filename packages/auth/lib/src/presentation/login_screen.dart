@@ -12,7 +12,7 @@ import 'widgets/login_badge.dart';
 import 'widgets/terms_footer.dart';
 
 /// Login/signup screen: crimson re-do of Ali's reference (Telegram
-/// 52207415) - brand badge, taglines, Google pill, guest link and the
+/// 52207415) - brand badge, taglines, Apple and Google pills, guest link and the
 /// legal footer over the floating-icon gradient. Built from shared_ui
 /// components; state lives in [LoginViewModel].
 class LoginScreen extends StatefulWidget {
