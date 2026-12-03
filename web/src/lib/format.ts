@@ -71,3 +71,30 @@ export function formatItemsLabel(
     count: formatCount(count, locale),
   });
 }
+
+/** A localized date from an ISO day, e.g. 2027-01-31 as ٣١-٠١-٢٠٢٧. */
+export function formatDate(isoDay: string, locale: Locale): string {
+  const [year, month, day] = isoDay.split('-');
+  if (!year || !month || !day) return isoDay;
+  return toLocaleDigits(`${day}-${month}-${year}`, locale);
+}
+
+/**
+ * Counts with the right plural form. Arabic has one, two, a few (3-10) and
+ * many; English only has one and many.
+ */
+export function formatPlural(
+  count: number,
+  locale: Locale,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  keys: { one: string; two: string; few: string; many: string },
+): string {
+  const digits = formatCount(count, locale);
+  if (locale === 'ar') {
+    if (count === 1) return t(keys.one);
+    if (count === 2) return t(keys.two);
+    if (count >= 3 && count <= 10) return t(keys.few, { count: digits });
+    return t(keys.many, { count: digits });
+  }
+  return t(count === 1 ? keys.one : keys.many, { count: digits });
+}

@@ -151,11 +151,9 @@ function cairoCloseInstant(nowMs: number, days: DayHours[]): number {
   const wall = Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes);
   // Two passes: the offset that applies is the one at the closing instant, not
   // the one now, so a pause that spans a Cairo DST change still lands right.
-  let instant = wall - cairoOffsetMs(now);
-  instant = wall - cairoOffsetMs(new Date(instant));
+  const instant = wall - cairoOffsetMs(new Date(wall - cairoOffsetMs(now)));
   // A closing time earlier than opening time runs past midnight.
-  if (instant <= nowMs) instant += 24 * 60 * 60 * 1000;
-  return instant;
+  return instant <= nowMs ? instant + 24 * 60 * 60 * 1000 : instant;
 }
 
 /**

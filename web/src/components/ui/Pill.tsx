@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './ui.module.css';
 
-type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
 const toneClass: Record<Tone, string> = {
   neutral: styles.pillNeutral,

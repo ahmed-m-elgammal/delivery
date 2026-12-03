@@ -1,0 +1,156 @@
+'use client';
+
+import { Button } from '@/components/ui/Button';
+import { Pill, type Tone } from '@/components/ui/Pill';
+import { Toggle } from '@/components/ui/Toggle';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { formatDate, formatCount, formatPlural } from '@/lib/format';
+import { useI18n } from '@/i18n';
+import { isEnded, isLive, type Promo, type PromoFilter, type PromoStatus } from '../../domain/promos';
+import type { PromosState } from '../usePromos';
+import styles from './promos.module.css';
+
+const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
+
+const STATUS_KEY: Record<PromoStatus, string> = {
+  draft: 'promo.statusDraft',
+  pending: 'promo.statusPending',
+  active: 'promo.statusActive',
+  rejected: 'promo.statusRejected',
+  expired: 'promo.statusExpired',
+};
+
+const STATUS_TONE: Record<PromoStatus, Tone> = {
+  draft: 'neutral',
+  pending: 'warning',
+  active: 'success',
+  rejected: 'error',
+  expired: 'neutral',
+};
+
+export function PromosView({ state }: { state: PromosState }) {
+  const { t, locale } = useI18n();
+
+  const statusOf = (promo: Promo): PromoStatus => (isEnded(promo) ? 'expired' : promo.status);
+
+  const valueLabel = (promo: Promo) => {
+    if (promo.kind === 'percent') {
+      return t('promo.percentOff', { value: formatCount(promo.value, locale) });
+    }
+    if (promo.kind === 'delivery') return t('promo.freeDelivery');
+    return (
+      <>
+        {locale === 'ar' ? t('promo.discountWord') : null} <PriceLabel piasters={promo.value} />{' '}
+        {locale === 'ar' ? null : t('promo.discountWord')}
+      </>
+    );
+  };
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <p className={styles.subtitle}>{t('promo.subtitle')}</p>
+        <p className={styles.detail}>{t('promo.approvalNote')}</p>
+      </header>
+
+      <div className={styles.filters}>
+        {FILTERS.map((filter) => (
+          <button
+            key={filter}
+            type="button"
+            className={`${styles.filter} ${state.filter === filter ? styles.filterActive : ''}`}
+            aria-pressed={state.filter === filter}
+            onClick={() => state.setFilter(filter)}
+          >
+            {t(`promo.filter.${filter}`)}
+          </button>
+        ))}
+      </div>
+
+      <span className={styles.countLine}>
+        {formatPlural(state.active, locale, t, {
+          one: 'promo.live.one',
+          two: 'promo.live.two',
+          few: 'promo.live.few',
+          many: 'promo.live.many',
+        })}
+      </span>
+
+      {state.visible.length === 0 ? (
+        <div className={styles.list}>
+          <div className={styles.empty}>
+            <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
+            <span>{t('promo.emptyHint')}</span>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.list}>
+          {state.visible.map((promo) => {
+            const status = statusOf(promo);
+            const live = isLive(promo);
+            const toggleable = state.canToggle(promo) && status !== 'expired';
+            return (
+              <div key={promo.id} className={`${styles.row} ${live ? '' : styles.rowOff}`}>
+                <div className={styles.offer}>
+                  <span className={styles.code}>{promo.code}</span>
+                  <span className={styles.detail}>
+                    {promo.minOrderPiasters > 0 ? (
+                      <>
+                        {t('promo.minOrder')} <PriceLabel piasters={promo.minOrderPiasters} />
+                      </>
+                    ) : (
+                      t('promo.noMinimum')
+                    )}
+                    {' · '}
+                    {promo.expiresAt === null
+                      ? t('promo.noEnd')
+                      : t('promo.endsOn', { date: formatDate(promo.expiresAt, locale) })}
+                  </span>
+                  <span className={styles.detail}>
+                    {t('promo.startsOn', { date: formatDate(promo.startsAt, locale) })}
+                    {' · '}
+                    {formatPlural(promo.redemptions, locale, t, {
+                      one: 'promo.uses.one',
+                      two: 'promo.uses.two',
+                      few: 'promo.uses.few',
+                      many: 'promo.uses.many',
+                    })}
+                  </span>
+                </div>
+
+                <span className={styles.value}>{valueLabel(promo)}</span>
+
+                <div className={styles.rowToggle}>
+                  <Pill tone={STATUS_TONE[status]}>{t(STATUS_KEY[status])}</Pill>
+                  <Toggle
+                    checked={live}
+                    label={t('promo.switch')}
+                    hint={t(
+                      live
+                        ? 'promo.hintOn'
+                        : status === 'draft'
+                          ? 'promo.hintOff'
+                          : `promo.hint.${status}`,
+                      { code: promo.code },
+                    )}
+                    disabled={!toggleable}
+                    onChange={() => state.toggle(promo.id)}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={styles.footer}>
+        <span className={styles.countLine}>{t('promo.createSoon')}</span>
+        <div className={styles.footerActions}>
+          <Button variant="secondary" disabled>
+            {t('promo.create')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

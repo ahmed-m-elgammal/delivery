@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
@@ -26,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'orders', labelKey: 'nav.liveOrders', icon: <IconReceipt />, ready: true, href: '/' },
   { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: true, href: '/menu/' },
   { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
-  { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: false },
+  { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: true, href: '/promos/' },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: false },
   { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: false },
 ];
@@ -41,14 +41,6 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { t } = useI18n();
-  const activeItem = useRef<HTMLAnchorElement | null>(null);
-
-  // On a phone the menu is one scrolling row; bring the current screen into
-  // view instead of leaving it half cut off at the edge.
-  useEffect(() => {
-    activeItem.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, []);
-
   return (
     <div className={shell.shell}>
       <aside className={shell.sidebar}>
@@ -89,7 +81,6 @@ export function AppShell({
                       className={className}
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      ref={active ? activeItem : undefined}
                     >
                       {content}
                     </a>

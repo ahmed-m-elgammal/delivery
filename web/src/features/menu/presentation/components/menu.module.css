@@ -132,6 +132,12 @@
   gap: var(--space-sm);
 }
 
+.pagerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .pager {
   display: flex;
   align-items: center;

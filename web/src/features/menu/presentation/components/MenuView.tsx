@@ -5,7 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { MENU_CATEGORIES, MENU_PAGE_SIZE } from '../../domain/menu';
 import type { MenuState } from '../useMenu';
@@ -33,10 +33,16 @@ export function MenuView({ state }: { state: MenuState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
-        <span className={styles.countLine}>
-          {t('menu.outOfStock', { count: formatCount(state.outOfStockCount, locale) })}
-        </span>
       </div>
+
+      <span className={styles.countLine}>
+        {formatPlural(state.outOfStockCount, locale, t, {
+          one: 'menu.out.one',
+          two: 'menu.out.two',
+          few: 'menu.out.few',
+          many: 'menu.out.many',
+        })}
+      </span>
 
       <div className={styles.categories}>
         <button
@@ -100,7 +106,7 @@ export function MenuView({ state }: { state: MenuState }) {
                     <Toggle
                       checked={item.available}
                       label={t('menu.available')}
-                      hint={t('menu.availableHint', {
+                      hint={t(item.available ? 'menu.hintOn' : 'menu.hintOff', {
                         item: locale === 'ar' ? item.nameAr : item.nameEn,
                       })}
                       onChange={() => state.toggleItem(item.id)}
@@ -119,7 +125,7 @@ export function MenuView({ state }: { state: MenuState }) {
                 total: formatCount(page.total, locale),
               })}
             </span>
-            <div className={styles.categories}>
+            <div className={styles.pagerActions}>
               <Button variant="secondary" onClick={state.previousPage} disabled={page.page === 1}>
                 {t('menu.previousPage')}
               </Button>

@@ -45,13 +45,12 @@ export function BranchStatusProvider({ children }: { children: ReactNode }) {
   const [savedDays, setSavedDays] = useState<DayHours[]>(WEEK_DAYS);
 
   const toggleOpen = useCallback(() => {
-    setIsOpen((value) => {
-      // Closing the branch ends any pause with it: a closed branch has nothing
-      // to pause, and the Busy switch should not stay on behind a Closed pill.
-      if (value) setPausedUntil(null);
-      return !value;
-    });
-  }, []);
+    // Closing the branch ends any pause with it: a closed branch has nothing to
+    // pause, and the Busy switch should not stay on behind a Closed pill.
+    const next = !isOpen;
+    setIsOpen(next);
+    if (!next) setPausedUntil(null);
+  }, [isOpen]);
 
   const pause = useCallback(
     (choice: PauseChoice) => setPausedUntil(pauseEndAt(choice.minutes, Date.now(), days)),
