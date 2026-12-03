@@ -14,7 +14,7 @@ Anything unspecified is under Open items, not filled in.
 - **Market** [AGREED]: Egypt, one launch area: one city in North Sinai. The exact city and the service boundary are deferred (Ali, 3 Dec 2026: North Sinai governorate, then one city for now).
 - **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
 - **App name** [AGREED]: Marketak, in Arabic ماركتك (Ali, 3 Dec 2026). Used in the app, store listings and all texts.
-- **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build]. The id `com.jaylak.mobile` does not match the brand name Marketak. It stays unless Ali says otherwise, and cannot change after the first store upload, so decide before then (OPEN).
+- **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build]. The id `com.jaylak.mobile` stays and the display name is Marketak [AGREED, Ali 3 Dec 2026]. The id cannot change after the first store upload.
 - **Languages** [AGREED]: Arabic and English.
 - **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine, meaning nothing that needs a doctor's recommendation or a prescription. There is no pharmacy vendor type (Ali, 3 Dec 2026).
 - **Branches** [AGREED]: A vendor can have several branches. Each branch has its own opening hours, phone numbers, location and preparation time (Ali, 3 Dec 2026). An order part names the branch it is picked up from.

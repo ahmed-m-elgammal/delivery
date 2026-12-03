@@ -151,6 +151,5 @@ RLS is on for every table. Role is taken from `user_roles` through a security-de
 3. Q-M: scheduled orders: cancel rule, closed-vendor behavior (block or offer another time), slot rules; affects `orders.scheduled_for`, `order_parts.release_at` and the settings above.
 4. Q-N: how the final weight price is displayed and how the ledger records it.
 5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.
-6. App id `com.jaylak.mobile` versus the brand name Marketak (decide before the first store upload; affects Firebase and Apple setup, not the tables).
-7. Service area: one city boundary as a polygon in settings, or per branch.
-8. Rider location send interval (set after the map and battery test).
+6. Service area: one city boundary as a polygon in settings, or per branch.
+7. Rider location send interval (set after the map and battery test).
