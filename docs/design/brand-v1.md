@@ -1,23 +1,24 @@
-# Marketak brand v1
+# Marketak brand v2 (red)
 
-Direction from Ali (3 Dec 2026): sky color family, any shade of blue allowed, every
-text-on-color combination must pass WCAG contrast so text is always easy to read,
-no emojis as icons (use a real icon set), light mode only for now (dark mode skipped),
-logo is a surprise ("you make the logo").
+Direction from Ali (3 Dec 2026, Telegram 52111229): the earlier blue is out for the
+logo and the app; the brand is **red-accent** instead. To stay distinct from
+Talabat's orange-red we use a **deeper crimson** (rose family). Every text-on-color
+combination must pass WCAG contrast, no emojis as icons, light mode only
+(dark mode skipped for now). v1 explored sky/blue; v1's palette was rejected by Ali
+and is kept only in git history.
 
 ## Logo
 
-Three options, each as an app icon plus English (`Marketak`) and Arabic (`ماركتك`)
+Four options, each as an app icon plus English (`Marketak`) and Arabic (`ماركتك`)
 horizontal lockups. Wordmarks are set in **Cairo Bold** (OFL, in `fonts/`), one family
 covering both scripts, outlined to paths so the SVGs render identically everywhere.
-All marks use the brand sky gradient (`accent #38BDF8` to `primary #0369A1`).
+All marks use the brand crimson gradient (`accent #F43F5E` to `primary #BE123C`).
 
 ![comparison](logo/previews/comparison.png)
 
 - **Option A - The Awning** ([sheet](logo/previews/sheet_option_a.png)) - a market
   stall: canopy, posts, counter. The most literal reading of "market" (souq stall),
-  and the strongest at small sizes: the white silhouette stays readable down to 48px
-  inside its badge.
+  strong at small sizes.
 - **Option B - Pin Basket** ([sheet](logo/previews/sheet_option_b.png)) - a delivery
   pin holding a market basket. Says "market delivered to you"; the basket detail is
   lost below ~96px but the pin silhouette stays distinctive.
@@ -26,41 +27,44 @@ All marks use the brand sky gradient (`accent #38BDF8` to `primary #0369A1`).
   but the handles blur at 48px.
 - **Option D - Speed M** ([sheet](logo/previews/sheet_option_d.png)) - a forward-leaning
   M monogram with motion lines and two cart wheels under the legs: the concept from
-  Ali's reference logo, rebuilt flat and modern (no gloss or bevel) in the token
-  palette. Crisp at 48px. Speed lines trail to the left (motion reads left-to-right,
-  matching the Latin M); the same icon is kept in RTL contexts.
+  Ali's reference logo, rebuilt flat and modern (no gloss or bevel). Crisp at 48px.
+  Speed lines trail to the left (motion reads left-to-right, matching the Latin M);
+  the same icon is kept in RTL contexts.
 
 **Recommendation: Option D.** It is the concept Ali reached for himself, cleaned up:
 the M ties to the name, the motion lines say delivery, the wheels give the cart cue,
-and it stays legible at 48px. Option A remains the strong alternative if Ali prefers
-the most literal "market" read. Assets: `logo/option_{a,b,c,d}_{icon,en,ar}.{svg,png}`.
+and it stays legible at 48px. The recolor to crimson did not change the ranking:
+D still reads best, A remains the strong alternative if Ali prefers the most
+literal "market" read. Assets: `logo/option_{a,b,c,d}_{icon,en,ar}.{svg,png}`.
 Regenerate with `logo/build_logos.py`, review sheets with `logo/build_sheets.py`
 (both are design tooling, not CI; need `pip install cairosvg uharfbuzz fonttools Pillow`).
 
 ## Color palette
 
-Sky/blue family, light mode only. Source of truth: `tokens.json`.
-Every token verified against WCAG 2.2 AA by `tools/check_contrast.py`, which runs
-in CI and fails the build if any declared pair breaks the rule
-(4.5:1 body text, 3:1 large text, icons and control boundaries).
+Crimson accents on a clean warm-light base, light mode only.
+Source of truth: `tokens.json`. Every token verified against WCAG 2.2 AA by
+`tools/check_contrast.py`, which runs in CI and fails the build if any declared
+pair breaks the rule (4.5:1 body text, 3:1 large text, icons and control boundaries).
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| primary | #0369A1 | buttons, links, active states (white text, 5.9:1) |
-| primaryDeep | #075985 | pressed/hover, accent headings |
-| primarySoft | #E0F2FE | selected containers, chips |
-| accent | #38BDF8 | decorative only (gradients), never text or a lone control cue |
-| background | #F0F9FF | app background |
+| primary | #BE123C | crimson primary: buttons, links, active states (white text, 6.3:1) |
+| primaryDeep | #9F1239 | pressed/hover, accent headings |
+| primarySoft | #FFE4E6 | selected containers, chips |
+| accent | #F43F5E | decorative only (gradients), never text or a lone control cue |
+| background | #FAF6F5 | app background, warm light base |
 | surface | #FFFFFF | cards, sheets |
-| surfaceAlt | #E0F2FE | inset surfaces, banners |
-| controlBorder | #0284C7 | focused/selected control borders (WCAG 1.4.11, 4.1:1) |
-| textPrimary | #082F49 | body and headings (13.9:1 on surface) |
-| textSecondary | #41586D | captions, hints (7.4:1 on surface) |
+| surfaceAlt | #FFE4E6 | inset surfaces, banners |
+| controlBorder | #E11D48 | focused/selected control borders (WCAG 1.4.11, 4.7:1) |
+| textPrimary | #1C1917 | body and headings (17.5:1 on surface) |
+| textSecondary | #57534E | captions, hints (7.6:1 on surface) |
 | success / warning / error | #15803D / #92400E / #B3261E | status fills with white text |
 | *Soft companions | green/amber/red containers | status banners, all AA-checked |
 
 Current contrast run: **all 28 declared pairs pass AA** (worst pair: controlBorder
-on background at 3.84:1 against a 3.0 requirement).
+on background at 4.38:1 against a 3.0 requirement). Error stays Material red
+(#B3261E): close to the brand crimson, but error always appears with an icon and
+localized text, never color alone.
 
 Flutter consumption: `dart/app_colors_tokens.dart` is a drop-in `AppColors`
 replacement for `packages/core/lib/src/theme/app_theme.dart`. Note for whoever

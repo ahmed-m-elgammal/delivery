@@ -23,12 +23,12 @@ ROOT = Path(__file__).resolve().parent
 FONT = ROOT.parent / "fonts" / "Cairo-Bold.ttf"
 
 # Brand tokens (docs/design/tokens.json, decorative gradient uses accent -> primary)
-ACCENT = "#38BDF8"
-PRIMARY = "#0369A1"
-PRIMARY_DEEP = "#075985"
-INK = "#082F49"
+ACCENT = "#F43F5E"
+PRIMARY = "#BE123C"
+PRIMARY_DEEP = "#9F1239"
+INK = "#1C1917"
 WHITE = "#FFFFFF"
-SOFT = "#BAE6FD"
+SOFT = "#FECDD3"
 
 GRAD = (
     f'<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
