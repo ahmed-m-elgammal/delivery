@@ -78,21 +78,6 @@
   "@seeAll": {
     "description": "Vendor section action"
   },
-  "vendorMeta": "{type} · {etaRange} min · {fee}",
-  "@vendorMeta": {
-    "description": "Vendor card meta line; fee includes the currency",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "etaRange": {
-        "type": "String"
-      },
-      "fee": {
-        "type": "String"
-      }
-    }
-  },
   "statusOpen": "Open",
   "@statusOpen": {
     "description": "Vendor status pill"
@@ -192,6 +177,19 @@
       "currency": {
         "type": "String"
       }
+    }
+  },
+  "vendorCardEta": "{etaRange} min",
+  "@vendorCardEta": {
+    "placeholders": {
+      "etaRange": {}
+    }
+  },
+  "vendorCardFee": "Delivery {fee} {currency}",
+  "@vendorCardFee": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
     }
   },
   "vendorFleetVendor": "Delivered by the vendor\u0027s riders",

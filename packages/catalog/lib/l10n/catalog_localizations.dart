@@ -166,12 +166,6 @@ abstract class CatalogLocalizations {
   /// **'See all'**
   String get seeAll;
 
-  /// Vendor card meta line; fee includes the currency
-  ///
-  /// In en, this message translates to:
-  /// **'{type} · {etaRange} min · {fee}'**
-  String vendorMeta(String type, String etaRange, String fee);
-
   /// Vendor status pill
   ///
   /// In en, this message translates to:
@@ -290,6 +284,18 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'{etaRange} min · Delivery {fee} {currency}'**
   String vendorPageMeta(String etaRange, String fee, String currency);
+
+  /// No description provided for @vendorCardEta.
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min'**
+  String vendorCardEta(Object etaRange);
+
+  /// No description provided for @vendorCardFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {fee} {currency}'**
+  String vendorCardFee(Object fee, Object currency);
 
   /// Vendor page info card: the vendor delivers with its own riders.
   ///

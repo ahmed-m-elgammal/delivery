@@ -53,11 +53,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get seeAll => 'See all';
 
   @override
-  String vendorMeta(String type, String etaRange, String fee) {
-    return '$type · $etaRange min · $fee';
-  }
-
-  @override
   String get statusOpen => 'Open';
 
   @override
@@ -121,6 +116,16 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   @override
   String vendorPageMeta(String etaRange, String fee, String currency) {
     return '$etaRange min · Delivery $fee $currency';
+  }
+
+  @override
+  String vendorCardEta(Object etaRange) {
+    return '$etaRange min';
+  }
+
+  @override
+  String vendorCardFee(Object fee, Object currency) {
+    return 'Delivery $fee $currency';
   }
 
   @override

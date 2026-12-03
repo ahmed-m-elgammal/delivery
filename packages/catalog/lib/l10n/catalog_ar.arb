@@ -10,7 +10,6 @@
   "lastOrderDelivered": "اتسلم {date}",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
   "seeAll": "شوف الكل",
-  "vendorMeta": "{type} · {etaRange} دقيقة · {fee}",
   "statusOpen": "مفتوح",
   "statusBusy": "مشغول",
   "statusClosed": "مقفل",
@@ -38,6 +37,19 @@
   "call": "اتصل",
   "whatsapp": "واتساب",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
+  "vendorCardEta": "{etaRange} دقيقة",
+  "@vendorCardEta": {
+    "placeholders": {
+      "etaRange": {}
+    }
+  },
+  "vendorCardFee": "التوصيل بـ {fee} {currency}",
+  "@vendorCardFee": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
+    }
+  },
   "vendorFleetVendor": "التوصيل بعربيات المطعم",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."

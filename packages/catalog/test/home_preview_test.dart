@@ -13,7 +13,7 @@ void main() {
 
   Future<void> preview(WidgetTester tester, Locale locale, String name) async {
     // taller than a phone so the full scrolled home fits one capture
-    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.physicalSize = const Size(1170, 4500);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     // runAsync so the header mark PNG decodes with real I/O before the
