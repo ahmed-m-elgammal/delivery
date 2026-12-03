@@ -111,7 +111,7 @@ Written by a server function on delivery and on refusal:
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
 **vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
 **settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
-Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (5), `vendor_alert_min` (2), `refusal_flag_count` (2), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN value), `out_of_range_multiplier` (2), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (5), `vendor_alert_min` (2), `refusal_flag_count` (2), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN, Q3 in rules-v1), `out_of_range_multiplier` (only if Ali confirms doubling as a multiplier), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
 
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 

@@ -1,170 +1,199 @@
 # Marketak (ماركتك) business rules v1
 
-Plain steps with worked examples, so nobody guesses while coding. No code here. Source: `docs/spec-v3.1.md` and `docs/schema-v1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali, nothing assumed beyond the stated pick.
+Plain numbered steps with worked examples. No code. Source: `docs/spec-v3.1.md` and `docs/schema-v1.md`. Ali asked for no assumptions (3 Dec 2026), so this file only states what he agreed or what he delegated to us in the spec. Everything else is an open question with no default.
 
-All money is whole piasters (100 piasters = 1 EGP) and every division rounds half up, once, at the end of each calculation [MY PICK]. Examples show EGP in brackets. Every number marked "setting" is read from the `settings` table (see section 12) and never hardcoded [AGREED].
+Tags:
+- AGREED: Ali said or confirmed it.
+- SPEC PICK: Ali delegated the choice ("choose the best") and it is in spec v3.1 as MY PICK. Ali can still change it.
+- PROPOSED: told to Ali in chat, not confirmed by him. Shown only so the question is concrete. Not a rule until he says yes.
+- OPEN: needs Ali. Nothing is assumed and no default is applied.
+
+Numbers in examples are illustrations. Every number in a rule is a setting (section 12), never hardcoded [AGREED]. Money is whole piasters (100 = 1 EGP) [stated in the schema plan]. Rounding is OPEN (Q1), so examples avoid cases that need it, except the two the spec itself gives.
+
+## 0. Open questions, grouped by rule
+
+**Rounding (all money)**
+- Q1. When a calculation gives a fraction of a piaster, round half up (0.5 goes up), always up, or always down?
+
+**Delivery fee (section 1)**
+- Q2. Per-distance mode: how is the fee computed? For example price per km times distance only, or a base amount plus a price per km? Is there a minimum fee?
+- Q3. What distance counts as "out of range" (beyond how many km does the fee double)? This is not the 3 km rider search radius.
+- Q4. A multi-vendor cart where vendors have different fees: which fee is the base for the +25%? (The spec example only covers vendors with the same base.)
+- Q5. How is the cart's delivery fee split between the vendor parts, if it must be (for the commission and the ledger)?
+- Q6. In a multi-vendor cart where one vendor is out of range, does the out-of-range rule apply to that vendor's part only or to the whole fee?
+
+**Promos (section 2)**
+- Q7. Promo types: percent and fixed amount? Max discount, expiry, per-customer limit? (Still an unconfirmed default in the spec.)
+- Q8. Who pays for a promo: the vendor for a vendor promo and Ali for a platform promo? (Still an unconfirmed default; Ali said he did not understand the question.)
+- Q9. Can a customer use more than one promo code on one order, for example a vendor code and a platform code?
+- Q10. When a percent promo applies to products, is it calculated before or after any delivery discount, and can a discount be larger than what it applies to?
+
+**Commission and rider earnings (section 3)**
+- Q11. Confirm the proposal: the rider earns the delivery fee minus Ali's commission percent. Or a fixed amount per order?
+- Q12. What is the exact commission percent (20 to 30)?
+- Q13. If Ali gives a platform promo on the delivery fee, is the commission still calculated on the full fee?
+
+**Dispatch (section 5)**
+- Q14. When does dispatch start: when the vendor accepts, when the order is placed, or some time before the food is ready?
+- Q15. What does "free rider" mean: no order at all, or can a rider take a second order while carrying one?
+- Q16. If two riders are equally near, who goes first?
+- Q17. If no rider is inside the 3 km radius, does the order go straight to the open list?
+- Q18. Own-rider vendors: does the vendor choose which of its linked riders gets the order, or can any linked rider take it (first to accept)?
+- Q19. A multi-vendor order with platform delivery: is dispatch started when all vendors accepted, or when the first one accepted?
+
+**Cancel and unavailable items (section 6)**
+- Q20. Multi-vendor order: can the customer cancel only while every vendor is still pending, or while at least one vendor has not accepted?
+- Q21. If a vendor rejects its part of a multi-vendor order, does the customer choose to continue with the others or cancel everything?
+- Q22. After an item is marked unavailable, how long does the customer have to confirm or cancel, and what happens if they do not answer?
+
+**Refusals (section 7)**
+- Q23. Refusal at the door: the customer owes the delivery fee. How is it collected (the rider cannot collect it)? Is it a debt on the customer, deducted from something, or collected on the next order?
+- Q24. Refusal: who bears the cost of the food, the vendor, Ali, or the customer?
+- Q25. Does the rider still earn on a refused order?
+- Q26. Do refusals count forever, or only inside a time window (for example 90 days)?
+- Q27. While a flagged customer's order waits for Ali's call, can the vendor already accept and prepare it, or does it stay hidden from the vendor until Ali confirms?
+
+**Scheduled orders (section 8)**
+- Q28. Confirm the proposal: riders are dispatched about 30 minutes before the chosen time.
+- Q29. Confirm the proposal: free cancel until 1 hour before the chosen time. What is the rule after that?
+- Q30. What is the earliest time a customer can choose (for example at least 30 minutes from now)?
+- Q31. A vendor closed at the chosen time: block that time, or offer the next open time?
+- Q32. Vendors that close after midnight: can a customer schedule for after midnight (next calendar day)? Same day only is agreed.
+- Q33. When does the vendor see a scheduled order (right away, or only when it is released), and when does its 2 minute alert clock start?
+
+**Pickup (section 9)**
+- Q34. Pickup step names (proposed: placed, accepted, preparing, ready for pickup, collected).
+- Q35. Pickup cancel rule: same 5 minutes or until accepted?
+- Q36. A customer who never comes to collect: what happens and does it count as a refusal?
+- Q37. Can pickup be used in a multi-vendor cart?
+
+**Weight items (section 10)**
+- Q38. Until which step can the shop change the final weight and price (for example only before the rider picks it up)?
+- Q39. How is the final price shown to the customer (push, screen) and to the rider?
+- Q40. A percent promo on a weight item: calculated on the final price or the estimate?
+
+**Cash ledger (section 11)**
+- Q41. A rider with unsettled cash who asks to delete the account: block the deletion until settled? (Asked, no answer yet.)
+
+**Alerts (section 12)**
+- Q42. When the 2 minute vendor alert fires and nobody acts, does it repeat or stay until resolved?
 
 ## 1. Delivery fee
 
-Inputs per vendor part: fee mode (flat or per distance, set per vendor [AGREED]), `flat_fee`, `per_km_fee`, branch location, customer pin.
-
-1. **Distance.** Straight-line km from the branch to the customer pin, times `distance_factor` (1.3) [AGREED]. Example: 2.0 km straight line gives 2.6 km.
-2. **Part fee, flat mode.** The vendor's `flat_fee`. Example: 2500 [25.00].
-3. **Part fee, per-distance mode.** `per_km_fee` times the distance in km, half up [MY PICK: no base fee and no minimum, a minimum fee is OPEN]. Example: 500 per km [5.00] x 2.6 km = 1300 [13.00].
-4. **Out of range** [AGREED: never blocked, the customer is told it costs more]. If the distance is more than `delivery_range_km`, the part fee is multiplied by `out_of_range_multiplier` (2) when `out_of_range_rule` is "double" [MY PICK default]. If the rule is "per_distance", the part is priced as in step 3 instead. The customer sees the higher fee before ordering [AGREED]. OPEN: the value of `delivery_range_km` (this is not the 3 km dispatch radius; it is how far a vendor delivers at the normal fee).
-5. **Single vendor.** The order fee is the part fee.
-6. **Several vendors** (needs `multi_vendor_cart_enabled`, at most `max_vendors_per_cart`, 3 or 5 [AGREED]). Base = the highest part fee in the cart [MY PICK]. n = number of vendors. Extra percent = `extra_vendor_fee_pct` (25) [AGREED]:
-   - Additive (default [MY PICK]): fee = base + (n - 1) x base x pct.
-   - Compounding: fee = base x (1 + pct) to the power (n - 1), rounded half up.
-   - Example, base 2500, 3 vendors, 25%: additive 2500 + 2 x 625 = 3750 [37.50]; compounding 2500 x 1.5625 = 3906.25, rounds to 3906 [39.06]. Both match the spec.
-7. **Mixed example with out of range.** Vendor A flat 2500, in range. Vendor B flat 2000, out of range, doubled to 4000. Base = 4000. Two vendors, additive 25%: 4000 + 1000 = 5000 [50.00].
-8. **Splitting the fee over parts** (needed for ledger and commission) [MY PICK]: in proportion to each part fee, rounding half up, remainder to the first part. Example: parts 2500 and 4000, total 5000: A = 5000 x 2500 / 6500 = 1923, B = 3077.
-9. **Mixed delivery** is blocked: a cart cannot mix a platform-rider vendor and an own-rider vendor [MY PICK, spec non-goal]. Own-rider vendor parts use that vendor's own fee settings [AGREED].
-10. The fee, the formula used and the out-of-range flag are stored on the order, with a snapshot of the settings [AGREED].
+1. Distance = straight-line km between the vendor branch and the customer pin, times `distance_factor` (1.3) [AGREED]. Example: 2.0 km straight line gives 2.6 km.
+2. Each vendor has a fee mode: flat fee or per-distance fee, set per vendor [AGREED].
+3. Flat mode: the part fee is the vendor's flat fee. Example: 2500 [25.00].
+4. Per-distance mode: formula OPEN (Q2).
+5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. Default rule: double the fee, switchable to per-distance [SPEC PICK, setting `out_of_range_rule`]. The distance at which a vendor counts as out of range is OPEN (Q3).
+6. Several vendors in one cart: only when `multi_vendor_cart_enabled` is on, at most `max_vendors_per_cart` (3 or 5) [AGREED]. Each added vendor raises the delivery fee by `extra_vendor_fee_pct` (25) [AGREED].
+   - Additive [SPEC PICK default]: fee = base + (n - 1) x base x pct. Example: base 2500, 3 vendors, 25%: 2500 + 2 x 625 = 3750 [37.50].
+   - Compounding [A/B setting, AGREED]: fee = base x (1 + pct) to the power (n - 1). Same example: 3906.25 [39.06 as given in the spec] (rounding of the last digit is OPEN, Q1).
+   - Which vendor's fee is the base when fees differ: OPEN (Q4). How the fee is split over parts: OPEN (Q5). Out of range inside a multi-vendor cart: OPEN (Q6).
+7. A cart cannot mix a platform-rider vendor and an own-rider vendor [SPEC PICK, version one].
+8. The delivery fee, the formula used and the out-of-range flag are saved on the order [AGREED].
 
 ## 2. Promos and order total
 
-1. **Types.** Platform promo (from Ali): on the delivery fee, or on products too. Vendor promo: only that vendor's own products, and it may also promote delivery [AGREED]. Both kinds need Ali's approval before they go live [AGREED].
-2. **Shape.** Percent or fixed amount, with `max_discount`, expiry, per-customer limit [DEFAULT, unconfirmed, Q-D].
-3. **How many.** One promo code per order [MY PICK]. OPEN: whether a vendor promo and a platform promo may combine.
-4. **Order of calculation.**
-   - Items total = sum of line totals (final prices for weight items).
-   - Product discount: percent x the eligible items, capped by `max_discount`, never more than the eligible items. A fixed amount is capped the same way.
-   - Delivery discount: percent or fixed on the delivery fee, never below zero.
-   - Total payable = items total - product discount + delivery fee - delivery discount.
-5. **Example.** Items 20000 [200.00], vendor promo 10% capped at 3000: discount 2000. Fee 2500 (flat). Total = 20000 - 2000 + 2500 = 20500 [205.00]. Separate example: same order with a platform promo of 1000 off the delivery fee instead: total = 20000 + 2500 - 1000 = 21500 [215.00].
-6. **Who pays** [DEFAULT, unconfirmed, Q-D]: a vendor promo is paid by the vendor (taken off the vendor payable). A platform delivery promo is paid by Ali (taken off his commission).
-7. **Per-customer limit and expiry** are checked on the server when the order is placed, and the use is saved in `promo_uses`.
+1. Two sources: vendor promo and platform promo (Ali) [AGREED]. A vendor promo discounts only that vendor's own products and may also promote delivery [AGREED]. A platform promo applies to the delivery fee, or to products too [AGREED]. Ali approves both kinds of vendor promo before they go live [AGREED].
+2. Types, limits, who pays, stacking and calculation order are OPEN (Q7 to Q10).
+3. Total payable = items total (final prices for weight items) - product discount + delivery fee - delivery discount. The exact discount calculation depends on Q7 to Q10.
+4. The customer sees the delivery fee, including any higher out-of-range fee, before ordering [AGREED]. Payment is cash only [AGREED].
 
 ## 3. Commission and rider earnings
 
-1. **Commission** = `commission_pct` x the delivery fee (gross, before any promo), half up. One global value for now, about 20 to 30, exact number not fixed [AGREED]. A per-vendor override exists in the schema but is not used yet.
-2. **Rider earning** [MY PICK, Ali said "see what fits"] = delivery fee - commission. Vendor-linked riders earn nothing from the platform [MY PICK].
-3. **Example.** Fee 3750, commission 25%: commission = 937.5, rounds to 938 [9.38]; rider earns 3750 - 938 = 2812 [28.12].
-4. **Platform delivery promo:** the customer pays less, the rider still earns the same, and Ali's net on that fee is commission minus the promo (can be negative) [MY PICK].
-5. **Own-rider vendors:** pay Ali nothing, no commission, no ledger entries [AGREED].
+1. Ali's income is a percentage of the delivery fee, no vendor fees on day one. About 20 to 30 percent, set in the admin dashboard, one global value now [AGREED]. The exact value is OPEN (Q12).
+2. Own-rider vendors pay Ali nothing and create no ledger entry for Ali [AGREED].
+3. Rider earning = delivery fee minus the commission [PROPOSED, Ali said "see what fits"; confirm in Q11]. Vendor-linked riders earn nothing from the platform [PROPOSED].
+4. Illustration with commission 20% (sample value, not Ali's): fee 3750, commission 750, rider earns 3000.
+5. How a platform delivery promo affects commission: OPEN (Q13).
 
-## 4. Placing an order (checks on the server)
+## 4. Placing an order
 
-1. Signed in, profile complete, not blocked [AGREED]. Guests cannot order [AGREED].
-2. Every item available, vendor open and not busy at the time (scheduled orders: open at the chosen time), vendor supports the chosen fulfilment.
-3. Prices and fees recomputed on the server from the quote; the app total is never trusted.
-4. Payment method is cash only [AGREED].
-5. A customer flagged for refusals gets `needs_confirmation_call` set (section 7).
-6. The order and its parts are created with status `placed`. Each part has its own status [AGREED, MY PICK design].
+1. The customer must be signed in with a complete profile and not blocked. Guests cannot order [AGREED].
+2. The server rechecks items, availability, vendor open state and busy mode, prices and fees. The app total is not trusted [stated in the schema plan, AGENTS.md rule].
+3. The order is created with one part per vendor, each part with its own status [AGREED design]. A flagged customer's order is held before dispatch (section 7).
 
 ## 5. Dispatch and rider offers
 
-Applies to platform-rider delivery parts only. Pickup parts and own-rider vendor parts never use this flow.
+Applies to platform-rider delivery parts. Pickup parts and own-rider vendor parts do not use it.
 
-1. **Start.** Dispatch starts when all active parts of the order have been accepted by their vendors [MY PICK, so riders are not tied up if a vendor rejects]. OPEN: whether to start earlier using the prep time. Scheduled orders start at `release_at` (section 8).
-2. **Eligible riders.** Online, shift started, no active order [MY PICK, "free" in the spec], last location fresh. OPEN: can a rider take a second order before finishing the first? One rider carries all parts of a multi-vendor order [AGREED].
-3. **Rank.** Straight-line distance from each rider's last location to the first pickup branch, nearest first. Only riders within `dispatch_radius_km` (3) [MY PICK]. Ties: the rider idle longest [MY PICK].
-4. **Offer.** Offer to the nearest rider with a time limit `offer_seconds` (30) [MY PICK]. If declined or timed out, offer to the next, up to `offer_rider_count` (3) [MY PICK].
-5. **Open list.** After the third offer fails, or if fewer than one rider is in the radius, the order goes to the open list for all online riders on shift [MY PICK]. The first rider to accept wins; the accept is atomic so two riders cannot take the same order.
-6. **After accepting** the rider sees customer and vendor details and can call or WhatsApp both [AGREED]. Each offer is saved in `dispatch_offers` with its answer.
-7. **No rider.** If no rider has accepted `no_rider_alert_min` (5) minutes after dispatch starts, Ali gets an alert and assigns a rider manually in the admin dashboard [AGREED]. A manual assignment skips the timer.
-8. **Example.** Riders at 0.8 km, 1.9 km, 2.7 km, 3.4 km from the branch. Radius 3 km: the first three are in range. Offer 1 goes to the 0.8 km rider (30 s). Declines, so offer 2 goes to 1.9 km. Times out, so offer 3 goes to 2.7 km. Times out, so the order goes to the open list, where the 3.4 km rider can also take it.
-9. **Own-rider vendor parts** [AGREED: skip the rider list]. They go only to riders linked to that vendor, shown on their own list; first to accept wins, or the vendor marks the part directly. OPEN: does the vendor choose the rider, or can any linked rider take it (MY PICK: any linked rider)? The vendor or the linked rider sets on the way and delivered. No money for Ali.
+1. The system assigns by distance to a free, nearby rider [AGREED]. Ali's riders can carry orders from several vendors [AGREED].
+2. Steps [SPEC PICK]: offer to the nearest free rider with a time limit; if declined or timed out, offer to the next nearest, up to 3 riders; then to the open list for all riders. Defaults: radius 3 km, 30 seconds per offer, 3 riders. All are settings (`dispatch_radius_km`, `offer_seconds`, `offer_rider_count`).
+3. After a rider accepts, they see the customer and vendor details and can call or WhatsApp both [AGREED].
+4. If no rider has taken the order after about 5 minutes (`no_rider_alert_min`), Ali gets an alert and assigns a rider manually from the admin dashboard [AGREED].
+5. Example (spec defaults): riders are 0.8, 1.9, 2.7 and 3.4 km from the branch. Radius 3 km, so the first three are in range. Offer 1 goes to the 0.8 km rider for 30 s. Declined, so offer 2 goes to the 1.9 km rider. Timed out, so offer 3 goes to the 2.7 km rider. Timed out, so the order goes to the open list, where any rider, including the 3.4 km one, can take it.
+6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. How an own-rider order reaches a specific linked rider: OPEN (Q18).
+7. Open: when dispatch starts (Q14), what "free" means (Q15), ties (Q16), no rider in the radius (Q17), multi-vendor start (Q19).
 
-## 6. Cancel and item-unavailable
+## 6. Cancel and unavailable items
 
-1. **Customer cancel** [AGREED]: whole order only, no partial cancel. Allowed for `cancel_window_min` (5) minutes after placing, or until the vendor accepts, whichever comes first. Markets and supermarkets use the same rule [AGREED].
-2. **Several vendors** [MY PICK]: cancel is allowed only while every part is still `placed` and the window is open.
-3. **After that** the customer uses the Help button to reach Ali on WhatsApp with the order number filled in [AGREED]. Ali handles refunds. No money moves in the app.
-4. **Vendor rejects** a part: the customer is notified. If it is the only part, the order is cancelled. In a multi-vendor order the customer confirms or cancels (same flow as item unavailable) [MY PICK].
-5. **Item runs out after the order** [AGREED]: the vendor marks it unavailable (instant [AGREED]). The customer confirms or cancels that item. Totals are recomputed (promo recalculated on the new items). If every item in a part is cancelled the part is cancelled. OPEN: how long the customer has to answer and what happens if they do not.
-6. Every status change writes a row in `order_events` and sends a push [AGREED].
+1. Customer cancel: whole order only, no partial cancel [SPEC PICK, version one non-goal]. Allowed for 5 minutes (`cancel_window_min`) or until the vendor accepts, whichever comes first [AGREED, spec]. Markets and supermarkets use the same rule [AGREED].
+2. After that, the Help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app [AGREED].
+3. Item runs out after the order: the vendor marks it unavailable (instant [AGREED]) and the customer confirms or cancels that part [AGREED]. The answer time limit is OPEN (Q22).
+4. Multi-vendor cancel and vendor rejection: OPEN (Q20, Q21).
+5. Every status change is saved as an event and sends a push [AGREED].
 
 ## 7. Refusals, flags and the confirmation call
 
-1. **Refusal.** A customer who does not take the order at the door is a refusal. The rider records it with a reason; the part ends as refused [AGREED]. The customer owes the delivery fee [AGREED]. OPEN: how it is collected (the rider cannot collect on a refused order), whether the customer account carries a debt, and who bears the cost of the food (vendor, Ali or the customer). The ledger needs an account type for customers if the fee is recorded.
-2. **Flag.** After `refusal_flag_count` (2) refusals the customer is flagged [AGREED]. OPEN: do refusals count for life or inside a time window?
-3. **Block.** Ali sees the flag and decides whether to block [AGREED]. A blocked customer cannot place orders.
-4. **Confirmation call.** A flagged customer's orders are held before dispatch until Ali calls and records the confirmation in the admin dashboard [AGREED]. MY PICK: the vendor still sees and can accept the order; only dispatch waits, and the vendor sees a "waiting for confirmation" note.
-5. **Example.** Customer refuses order 1 (count 1) and order 2 (count 2, flagged). Order 3 is placed: held, Ali calls and confirms, dispatch starts.
+1. A customer who does not take the order pays the delivery fee [AGREED]. How it is collected and who bears the food cost: OPEN (Q23, Q24, Q25).
+2. The system flags a customer after 2 refusals (`refusal_flag_count`) [AGREED]. Whether refusals expire: OPEN (Q26).
+3. Ali sees the flag and decides whether to block the customer [AGREED].
+4. Flagged customers need a confirmation call from Ali before the order is dispatched [AGREED]. Whether the vendor sees the order meanwhile: OPEN (Q27).
+5. Example: customer refuses order 1 (count 1) and order 2 (count 2, flagged). Order 3 waits for Ali's call before dispatch.
 
-## 8. Scheduled orders (same day only, AGREED)
+## 8. Scheduled orders
 
-1. At checkout the customer chooses ASAP or any time later the same day [AGREED]. Same day means the same date in Africa/Cairo. Slots after midnight are not offered (OPEN: vendors that close after midnight).
-2. Earliest slot = now + the lead time [MY PICK]. Slot size: the window is the whole day (any time), so no fixed slot grid [AGREED].
-3. **Vendor closed at the chosen time:** the app tells the customer. OPEN: block that time, or offer the next open time (default if Ali does not answer: block the closed times so they cannot be picked).
-4. The server stores `scheduled_for` and sets `release_at` = `scheduled_for` - lead, where lead = the larger of `scheduled_dispatch_lead_min` (30) and the branch prep time [MY PICK].
-5. Until `release_at` the order is visible to the customer and to the vendor in a Scheduled tab, but not on the live board, and no vendor alert or dispatch runs. At `release_at` a scheduled job releases it: the vendor gets the new-order alert (2 minute clock starts) and dispatch starts after acceptance as in section 5 [MY PICK: "vendor accepts as usual"].
-6. **Cancel:** free until `scheduled_free_cancel_before_min` (60) before the slot [MY PICK]. OPEN: the rule after that.
-7. **Example.** Placed 10:05, chosen time 15:00, prep time 25, lead = max(30, 25) = 30. Release at 14:30. Vendor alert clock starts 14:30. Free cancel until 14:00.
+1. Scheduled orders are in version one and are important to Ali [AGREED].
+2. Same day only [AGREED]. The window is the whole day: the customer can pick any time later the same day [AGREED]. Same day means the date in Africa/Cairo.
+3. If the vendor is closed at the chosen time, the app tells the customer [AGREED]. Block or offer another time: OPEN (Q31).
+4. Dispatch timing, cancel rule, earliest time, vendor visibility and alert clock: OPEN (Q28 to Q33). Proposals told to Ali and not confirmed: dispatch about 30 minutes before, free cancel until 1 hour before.
+5. Illustration only if the proposals are confirmed: chosen time 15:00 gives dispatch at 14:30 and free cancel until 14:00.
 
-## 9. Pickup (AGREED, Ali 3 Dec)
+## 9. Pickup orders
 
-1. The customer chooses pickup at checkout if the vendor supports it. They come to the branch themselves.
-2. No rider, no dispatch, no delivery fee, no commission [AGREED].
-3. Status steps from the pickup flow in config [MY PICK names]: placed, accepted, preparing, ready for pickup, collected. A push is sent at "ready for pickup".
-4. The customer pays the vendor in cash at the branch, so no ledger entries are written [AGREED].
-5. The customer sees the branch address, phone and a map link. Prep time is shown.
-6. Cancel uses the same 5 minute or until-accepted rule [MY PICK]. OPEN: a customer who never collects (vendor marks it cancelled; does it count as a refusal?), and pickup inside a multi-vendor cart (Q-L).
+1. The customer can collect the order from the vendor branch themselves [AGREED]. No rider, no dispatch, no delivery fee [AGREED].
+2. The customer pays the vendor at the branch, and no ledger entries are written for pickup [AGREED].
+3. Status steps, cancel rule, no-shows and multi-vendor pickup: OPEN (Q34 to Q37). The steps are configuration, so changing them needs no rebuild [AGREED design].
 
-## 10. Weight items (AGREED, Ali 3 Dec)
+## 10. Weight items
 
-1. The vendor sets the item's `price_per_kg` and the weight options the customer can choose, typically 125 g, 250 g, 500 g, 1 kg.
-2. **Estimate** = `price_per_kg` x grams / 1000, half up. The app shows it as an estimate with the note "final price confirmed by the shop".
-3. The shop weighs and records the final grams. **Final price** = `price_per_kg` x final grams / 1000, half up. The vendor's final weight and price stand with no approval limit [AGREED].
-4. Allowed until the part is picked up [MY PICK]. Every change is saved with who and when in `order_item_price_events`.
-5. Order totals are recomputed: items total (final values), percent promo recalculated on the final items, delivery fee unchanged. The customer is notified before delivery [AGREED]; how it is displayed is OPEN (Q-N). The rider sees the updated amount to collect.
-6. **Example.** Rice at 4500 per kg [45.00]. The customer orders 3000 g: estimate 13500 [135.00]. The shop weighs 3200 g: final 14400 [144.00], 900 [9.00] more. With fee 2500 the total goes from 16000 [160.00] to 16900 [169.00].
-7. A customer who refuses at the door follows the refusal rule (section 7) [AGREED].
+1. The vendor sets the weight options a customer can buy, typically 125 g, 250 g, 500 g and 1 kg [AGREED].
+2. The shop confirms the final weight, the price updates before delivery, and the customer pays that final price in cash [AGREED]. The vendor's final weight and price stand, with no approval limit [AGREED]. The customer sees the final price before delivery [AGREED].
+3. Estimate = price per kg x grams / 1000. Example: rice at 4500 per kg [45.00], 3000 g: 13500 [135.00]. Final weight 3200 g: 4500 x 3.2 = 14400 [144.00], so 900 [9.00] more. With a 2500 fee the total goes from 16000 [160.00] to 16900 [169.00].
+4. A customer who refuses at the door follows the refusal rule [AGREED].
+5. Open: until when the shop may change the weight, how it is displayed, promo on final or estimate: Q38 to Q40.
 
 ## 11. Cash ledger and settlement
 
-Entries are append-only; a mistake is fixed by a reversing entry [MY PICK].
+1. A cash ledger is in version one [AGREED]. Each rider owes Ali the cash collected, minus their earnings [AGREED]. Each restaurant is owed its food total [AGREED].
+2. An admin screen settles both riders and vendors [AGREED]. Reports show orders per day, delivery fees, rider cash owed and vendor totals [AGREED].
+3. Entries are never edited, only corrected by a new entry [stated in the schema plan, told to Ali].
+4. Own-rider vendor parts and pickup parts write no ledger entries [AGREED].
+5. Illustration, only if Q11 is confirmed as proposed, with a 20% commission sample: items 20000, fee 2500, no promo, total collected 22500. Commission 500, rider earns 2000. The rider owes Ali 22500 - 2000 = 20500. The vendor is owed 20000. Ali keeps 20500 - 20000 = 500, which is the commission.
+6. Rider account deletion with unsettled cash: OPEN (Q41).
 
-1. **Platform-rider delivery, delivered.** The rider collects the total payable in cash. Entries: rider `cash_collected` +total; rider `rider_earning` -(fee - commission); vendor `vendor_food_due` +(items total - vendor-paid promo); `platform_fee` for Ali's commission.
-2. **Rider balance** = cash collected - earnings (the rider owes Ali this) [AGREED]. **Vendor balance** = the food total Ali owes the vendor [AGREED].
-3. **Example.** Items 20000, vendor promo 2000, fee 2500, total collected 20500. Commission 25% = 625, rider earning 1875. Rider owes 20500 - 1875 = 18625. Vendor is owed 18000. Ali keeps 18625 - 18000 = 625, equal to the commission.
-4. **Settle up** [AGREED]: in the admin screen Ali records a settlement for a rider (cash handed over) or a vendor (cash paid). A `settlements` row and a `settlement` entry bring the balance down. Reports show orders per day, delivery fees, rider cash owed and vendor totals [AGREED].
-5. **No entries** for own-rider vendor parts and for pickup parts [AGREED].
-6. **Refused order:** a `refusal_fee` entry as described in section 7 (OPEN).
-7. A rider with unsettled cash cannot delete their account [MY PICK, proposed to Ali, answer pending].
+## 12. Vendor alerts
 
-## 12. Alerts
-
-1. **Vendor not accepting.** If a part is not accepted `vendor_alert_min` (2) minutes after release, Ali gets an alert to call the vendor [AGREED]. The alert stays visible and sounding on the admin board until the part is accepted or Ali resolves it [MY PICK]. The vendor dashboard also keeps ringing.
-2. **No rider.** See section 5, step 7 (5 minutes) [AGREED].
-3. Both alerts are scheduled jobs on the server with `due_at`, not timers in a phone [AGREED]. The alert and the push go out even if no one has the dashboard open.
+1. If an order is not accepted in 2 minutes (`vendor_alert_min`), Ali gets an alert to call the vendor [AGREED].
+2. If no rider takes an order for about 5 minutes (`no_rider_alert_min`), Ali gets an alert [AGREED].
+3. Timers run on the server, not in the phone [stated in the tech stack, AGREED].
+4. Repeat behavior: OPEN (Q42).
 
 ## 13. Vendor edits and approvals
 
-1. A vendor can edit menu items and prices, but the edits go to the approval queue and the live menu stays unchanged [AGREED].
-2. Ali sees before and after, and approves or rejects with a note. Approving applies the change in one step. Pending state is shown to the vendor.
-3. Opening hours, preparation time and busy mode are changed by the vendor and apply at once [AGREED: vendor sets these].
-4. Sold-out and available again are instant [AGREED].
-5. Vendor promos go through the same approval before going live [AGREED].
-6. Every approval is written to the audit log.
+1. Vendors can edit menu and prices, and changes go live only after admin approval [AGREED].
+2. Vendors set opening hours and preparation time [AGREED], and can pause new orders with busy mode [AGREED]. Branches have their own hours, phones, location and prep time [AGREED].
+3. Marking an item sold out or available again is instant [AGREED].
+4. Vendor promos need Ali's approval before they go live [AGREED].
 
 ## 14. Settings each rule reads
 
 | Rule | Settings keys |
 | --- | --- |
-| Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`, `out_of_range_multiplier` (2), `delivery_range_km` (OPEN value); per vendor: `fee_mode`, `flat_fee`, `per_km_fee` |
-| Commission and earnings | `commission_pct` (about 20 to 30, one global value) |
-| Dispatch | `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (5) |
-| Alerts | `vendor_alert_min` (2), `no_rider_alert_min` (5) |
+| Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; per vendor: fee mode, flat fee. Per-distance values and the out-of-range distance wait for Q2 and Q3. |
+| Commission | `commission_pct` (about 20 to 30, one global value) |
+| Dispatch | `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (about 5) |
+| Alerts | `vendor_alert_min` (2) |
 | Cancel and refusal | `cancel_window_min` (5), `refusal_flag_count` (2) |
-| Scheduled | `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60) |
 | Help | `help_whatsapp_number` |
-| Rider location | `rider_location_interval_s` (OPEN) |
-
-New keys compared with the schema doc seed list: `out_of_range_multiplier`, `delivery_range_km`.
-
-## 15. Open questions (summary, for Ali)
-
-1. What is the normal delivery range (`delivery_range_km`) beyond which the fee is doubled?
-2. Per-distance fee: any base fee or minimum fee?
-3. Can a vendor promo and a platform promo be used together? (and Q-D: who pays)
-4. Dispatch: start when vendors accept, or earlier? Can a rider take a second order while carrying one?
-5. Own-rider vendors: does the vendor pick the rider, or can any linked rider take the order?
-6. Refusals: how the delivery fee is collected, who bears the food cost, do refusals expire?
-7. Item unavailable: how long does the customer have to answer?
-8. Scheduled: closed-vendor behavior (block or offer another time), the cancel rule after the free window, vendors that close after midnight.
-9. Pickup: step names, no-show handling, pickup in multi-vendor carts.
-10. Weight items: how the final price is displayed to the customer and rider.
-11. Rider earnings: confirm the MY PICK (delivery fee minus commission).
+| Scheduled | keys wait for Q28 to Q33 |
