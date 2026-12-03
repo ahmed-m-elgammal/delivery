@@ -1,0 +1,19 @@
+# secrets: only .env.example is committed (task 0.30)
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+
+# Node / web
+node_modules/
+.next/
+out/
+
+# misc
+.DS_Store

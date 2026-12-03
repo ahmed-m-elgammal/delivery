@@ -1,0 +1,6 @@
+# Generated files excluded from the 350-line cap and string checks (AGENTS.md rule 4)
+*.g.dart
+*.freezed.dart
+app_localizations_*.dart
+pubspec.lock
+package-lock.json
