@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The one text field for the whole app (AGENTS.md rule 3).
 class AppTextField extends StatelessWidget {

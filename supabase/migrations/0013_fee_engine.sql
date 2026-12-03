@@ -66,15 +66,15 @@ begin
   end if;
 
   -- each added vendor: +extra_vendor_fee_pct of the base [AGREED];
-  -- beyond vendor_gap_km between vendors, the per-km rate on the gap beyond
-  -- the free gap, plus the step [AGREED, Q45; gap-minus-free-gap is MY PICK]
+  -- beyond vendor_gap_km between vendors, the per-km rate on the WHOLE gap,
+  -- plus the step [AGREED, Q45; whole gap is a SPEC PICK delegated by Ali]
   for i in 2 .. v_n loop
     v_leg := p_legs -> (i - 1);
     v_steps := v_steps + v_base * v_pct;
     if v_mode = 'per_distance' then
       v_gap := (coalesce(v_leg ->> 'gap_km', '0'))::numeric * v_factor;
       if v_gap > v_gap_km then
-        v_gap_extra := v_gap_extra + v_rate * (v_gap - v_gap_km);
+        v_gap_extra := v_gap_extra + v_rate * v_gap;
       end if;
     end if;
   end loop;

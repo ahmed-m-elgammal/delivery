@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens (AGENTS.md rule 2): every color, text style, spacing,
 /// radius and duration comes from here, never hardcoded in widgets.
