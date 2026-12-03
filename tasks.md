@@ -130,8 +130,8 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 Goal: a customer understands the app in one second. Fewer words, clear pictures, big targets, same pattern everywhere. Everything below still uses theme tokens, localization and `shared_ui`.
 
 Home and hero
-- [ ] 5.1 Hero area on the home screen: one clear action first. Order again for returning customers (last order, one tap to cart), active promo for new customers.
-- [ ] 5.2 Active order card pinned at the top of home with the current status step.
+- [x] 5.1 Hero area on the home screen: one card by priority, live order, then the last-order info card, then the first promo for a new customer. Order again stays on the Orders tab (Ali 52366683).
+- [x] 5.2 Active order card pinned at the top of home with the current status step.
 - [ ] 5.3 Promo banners carousel from platform and approved vendor promos, tap goes to the vendor or applies the code.
 - [ ] 5.4 Category tiles with icons and photos for restaurants, markets, supermarkets and stores.
 - [ ] 5.5 Sections: Order again, Popular near you (popularity rule in Q-J), New vendors, Open now. Closed vendors are dimmed with their opening time.

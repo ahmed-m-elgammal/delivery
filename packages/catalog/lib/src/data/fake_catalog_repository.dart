@@ -14,8 +14,23 @@ import '../domain/vendor_page_data.dart';
 /// Fixtures mirror wireframe 1-home so the screens render
 /// exactly what Ali agreed to; simulates a short round trip so the
 /// loading state is real.
+/// Which customer the fixture home describes, so previews and tests
+/// can show each home hero (tasks 5.1).
+enum FakeCustomer {
+  /// Has a live order and an order history (the default fixture).
+  live,
+
+  /// Has an order history but nothing in flight.
+  returning,
+
+  /// Never ordered.
+  newcomer,
+}
+
 class FakeCatalogRepository implements CatalogRepository {
-  const FakeCatalogRepository();
+  const FakeCatalogRepository({this.customer = FakeCustomer.live});
+
+  final FakeCustomer customer;
 
   static const _categories = [
     Category(id: 'restaurants', nameEn: 'Restaurants', nameAr: 'مطاعم'),
@@ -116,20 +131,24 @@ class FakeCatalogRepository implements CatalogRepository {
       addressEn: 'El Salam St, Al Arish',
       addressAr: 'شارع السلام، العريش',
       cartItemCount: 2,
-      activeOrder: ActiveOrderSummary(
-        displayId: '1042',
-        status: OrderStatus.preparing,
-        vendorCount: 2,
-        itemCount: 3,
-        payment: PaymentMethod.cashOnDelivery,
-      ),
-      lastOrder: LastOrderSummary(
-        vendorNameEn: 'Abu Tarek',
-        vendorNameAr: 'أبو طارق',
-        itemCount: 2,
-        totalPiasters: 9500,
-        deliveredOn: DateTime(2025, 11, 12),
-      ),
+      activeOrder: customer != FakeCustomer.live
+          ? null
+          : ActiveOrderSummary(
+              displayId: '1042',
+              status: OrderStatus.preparing,
+              vendorCount: 2,
+              itemCount: 3,
+              payment: PaymentMethod.cashOnDelivery,
+            ),
+      lastOrder: customer == FakeCustomer.newcomer
+          ? null
+          : LastOrderSummary(
+              vendorNameEn: 'Abu Tarek',
+              vendorNameAr: 'أبو طارق',
+              itemCount: 2,
+              totalPiasters: 9500,
+              deliveredOn: DateTime(2025, 11, 12),
+            ),
       promos: _promos,
       categories: _categories,
       vendors: _vendors,
