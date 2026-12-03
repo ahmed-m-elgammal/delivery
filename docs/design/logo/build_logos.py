@@ -23,12 +23,12 @@ ROOT = Path(__file__).resolve().parent
 FONT = ROOT.parent / "fonts" / "Cairo-Bold.ttf"
 
 # Brand tokens (docs/design/tokens.json, decorative gradient uses accent -> primary)
-ACCENT = "#38BDF8"
-PRIMARY = "#0369A1"
-PRIMARY_DEEP = "#075985"
-INK = "#082F49"
+ACCENT = "#F43F5E"
+PRIMARY = "#BE123C"
+PRIMARY_DEEP = "#9F1239"
+INK = "#1C1917"
 WHITE = "#FFFFFF"
-SOFT = "#BAE6FD"
+SOFT = "#FECDD3"
 
 GRAD = (
     f'<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
@@ -116,7 +116,30 @@ def icon_c() -> str:
 </g>"""
 
 
-ICONS = {"a": icon_a, "b": icon_b, "c": icon_c}
+
+
+def glyph_d() -> str:
+    """The Speed M glyph alone (white): leaning M, speed lines, cart wheels."""
+    return f"""<g transform="translate(0 -20)">
+<g transform="skewX(-6) translate(38 0)">
+<path d="M 350 690 L 415 340 L 535 555 L 655 340 L 720 690" fill="none" stroke="{WHITE}" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="150" y="384" width="170" height="52" rx="26" fill="{WHITE}"/>
+<rect x="128" y="496" width="212" height="52" rx="26" fill="{WHITE}"/>
+<rect x="162" y="608" width="148" height="52" rx="26" fill="{WHITE}"/>
+<circle cx="336" cy="796" r="36" fill="{WHITE}"/>
+<circle cx="692" cy="796" r="36" fill="{WHITE}"/>
+</g>"""
+
+
+def icon_d() -> str:
+    """Speed M: forward-leaning M monogram, speed lines, subtle cart wheels."""
+    return f"""<defs>{GRAD}</defs>
+<rect x="64" y="64" width="896" height="896" rx="240" fill="url(#g)"/>
+{glyph_d()}
+"""
+
+ICONS = {"a": icon_a, "b": icon_b, "c": icon_c, "d": icon_d}
 
 
 def svg_doc(body: str) -> str:
