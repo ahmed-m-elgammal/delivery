@@ -79,9 +79,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: analyze and test every package that has tests
+      - name: analyze and test every package that has tests (app included, Ali 52204346)
         run: |
-          for d in packages/*/; do
+          for d in packages/*/ app/; do
             if [ -d "$d/test" ]; then
               (cd "$d" && flutter pub get && flutter analyze && flutter test)
             fi

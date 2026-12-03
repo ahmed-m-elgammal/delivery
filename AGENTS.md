@@ -91,6 +91,8 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 
 - Work milestone by milestone in `tasks.md`. Tick a task only when it is done, tested and meets all rules above.
 - One small branch per task, a PR, CI green (analyze, tests, file-size check, hardcoded-string check) before merge.
+- Screen work is delivered one screen per PR, and every screen PR carries a rendered screenshot of the screen (both languages) for Ali to review before the next screen starts (Ali, 3 Dec 2026, Telegram 52201666). Approved customer-flow order: login/signup, home (browse vendors), vendor page, cart, checkout, order tracking, profile. Rider app and dashboards start only after the customer flow works end to end.
+- HARD RULE for every screen PR (Ali, 3 Dec 2026, Telegram 52204346): screens are built from shared_ui components (rules 1-4), no god files, clean architecture, clean code, and `flutter analyze` passes on every PR, `app/` included (enforced in CI). A screen PR that fails any of these does not merge.
 - Commit messages say what and why in plain words.
 - Keep docs current: if a decision changes, update the spec in `docs/` and say so in the PR.
 - Free tiers change. Before relying on a limit, re-check the provider's official page.
