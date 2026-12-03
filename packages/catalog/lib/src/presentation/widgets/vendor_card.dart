@@ -6,6 +6,7 @@ import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
 import 'vendor_logo_block.dart';
 import 'vendor_pill.dart';
+import 'vendor_status_pill.dart';
 
 /// One vendor on the home list, styled after Ali 52402895's reference:
 /// a logo block with an Open/Closed badge, then name, category line,
@@ -25,17 +26,7 @@ class VendorCard extends StatelessWidget {
     final l10n = CatalogLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
-    // Ali 52401086/52402895: Open or Closed only; busy is still open.
-    final (pillLabel, pillTone) = switch (vendor.status) {
-      VendorStatus.open ||
-      VendorStatus.busy =>
-        (l10n.statusOpen, AppStatusTone.success),
-      VendorStatus.closed => (l10n.statusClosed, AppStatusTone.neutral),
-    };
-    final fleetLabel = switch (vendor.fleet) {
-      DeliveryFleet.vendor => l10n.vendorFleetVendor,
-      DeliveryFleet.marketak => l10n.vendorFleetMarketak,
-    };
+    final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
     final promo = vendor.promo(languageCode);
     final metaStyle =
         textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
@@ -44,7 +35,7 @@ class VendorCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VendorLogoBlock(pillLabel: pillLabel, pillTone: pillTone),
+          VendorLogoBlock(status: vendor.status),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -60,7 +51,10 @@ class VendorCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.vendorCardEta(
-                    '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
+                    AppNumberFormat.digitsOf(
+                      '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
+                      languageCode,
+                    ),
                   ),
                   style: metaStyle,
                 ),

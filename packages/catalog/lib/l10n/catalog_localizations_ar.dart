@@ -21,7 +21,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
-  String activeOrderMeta(int vendorCount, int itemCount, String payment) {
+  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
     return '$vendorCount متاجر · $itemCount منتجات · $payment';
   }
 
@@ -34,7 +34,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   @override
   String lastOrderMeta(
     String vendor,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   ) {
@@ -97,7 +97,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   @override
   String pastOrderMeta(
     String date,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   ) {
@@ -157,7 +157,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get soldOut => 'خلص';
 
   @override
-  String cartBarLabel(int count, String total, String currency) {
+  String cartBarLabel(String count, String total, String currency) {
     return '$count منتجات · $total $currency';
   }
 
@@ -178,4 +178,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get emptySectionAction => 'شوف المنيو كله';
+
+  @override
+  String moneyAmount(String amount, String currency) {
+    return '$amount $currency';
+  }
 }

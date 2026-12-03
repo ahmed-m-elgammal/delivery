@@ -21,7 +21,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
-  String activeOrderMeta(int vendorCount, int itemCount, String payment) {
+  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
     return '$vendorCount vendors · $itemCount items · $payment';
   }
 
@@ -34,7 +34,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   @override
   String lastOrderMeta(
     String vendor,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   ) {
@@ -97,7 +97,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   @override
   String pastOrderMeta(
     String date,
-    int itemCount,
+    String itemCount,
     String total,
     String currency,
   ) {
@@ -157,7 +157,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get soldOut => 'Sold out';
 
   @override
-  String cartBarLabel(int count, String total, String currency) {
+  String cartBarLabel(String count, String total, String currency) {
     return '$count items · $total $currency';
   }
 
@@ -178,4 +178,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get emptySectionAction => 'Browse the whole menu';
+
+  @override
+  String moneyAmount(String amount, String currency) {
+    return '$amount $currency';
+  }
 }

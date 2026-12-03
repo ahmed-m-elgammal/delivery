@@ -28,7 +28,7 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const HomeScreen(),
+          home: const HomeScreen(repository: FakeCatalogRepository()),
         ),
       );
       await precacheImage(

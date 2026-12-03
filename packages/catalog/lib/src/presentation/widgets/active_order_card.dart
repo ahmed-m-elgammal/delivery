@@ -22,7 +22,7 @@ class ActiveOrderCard extends StatelessWidget {
     final total = order.totalPiasters;
     if (total == null) return order.payment(languageCode);
     final amount = AppNumberFormat.egpFromPiasters(total, languageCode);
-    return '$amount ${l10n.currencyEgp}';
+    return l10n.moneyAmount(amount, l10n.currencyEgp);
   }
 
   @override
@@ -64,8 +64,8 @@ class ActiveOrderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.activeOrderMeta(
-                    order.vendorCount,
-                    order.itemCount,
+                    AppNumberFormat.integer(order.vendorCount, languageCode),
+                    AppNumberFormat.integer(order.itemCount, languageCode),
                     _metaThird(l10n, languageCode),
                   ),
                   style: textTheme.bodySmall

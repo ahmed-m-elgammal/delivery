@@ -27,8 +27,8 @@ void main() {
     expect(data.sections, hasLength(4));
     expect(data.products, hasLength(7));
     // fixture cart starts at the wireframe's 2 items, 95 EGP
-    expect(vm.cartItemCount, 2);
-    expect(vm.cartTotalPiasters, 9500);
+    expect(vm.cart.value.itemCount, 2);
+    expect(vm.cart.value.totalPiasters, 9500);
   });
 
   test('section filter narrows the grid', () async {
@@ -62,12 +62,12 @@ void main() {
 
     final shawarma = vm.products.firstWhere((p) => p.id == 'chicken-shawarma');
     vm.addToCart(shawarma);
-    expect(vm.cartItemCount, 3);
-    expect(vm.cartTotalPiasters, 9500 + 7000);
+    expect(vm.cart.value.itemCount, 3);
+    expect(vm.cart.value.totalPiasters, 9500 + 7000);
 
     final falafel = vm.products.firstWhere((p) => p.id == 'falafel');
     vm.addToCart(falafel);
-    expect(vm.cartItemCount, 3);
-    expect(vm.cartTotalPiasters, 9500 + 7000);
+    expect(vm.cart.value.itemCount, 3);
+    expect(vm.cart.value.totalPiasters, 9500 + 7000);
   });
 }

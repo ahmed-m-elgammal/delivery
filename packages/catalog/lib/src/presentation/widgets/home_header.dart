@@ -69,15 +69,10 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
         ),
-        AppBadge(
+        AppCartButton(
           count: cartItemCount,
-          child: IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.shopping_cart_outlined,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          onTap: () {},
+          foreground: AppColors.textPrimary,
         ),
       ],
     );

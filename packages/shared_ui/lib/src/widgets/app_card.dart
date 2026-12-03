@@ -8,6 +8,7 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding,
     this.color,
+    this.clipBehavior = Clip.none,
     super.key,
   });
 
@@ -18,6 +19,10 @@ class AppCard extends StatelessWidget {
   /// Card background; null uses the theme card color.
   final Color? color;
 
+  /// Defaults to Clip.none (perf audit 5); pass Clip.antiAlias where a
+  /// child actually bleeds past the rounded corners.
+  final Clip clipBehavior;
+
   @override
   Widget build(BuildContext context) {
     final content = Padding(
@@ -25,7 +30,7 @@ class AppCard extends StatelessWidget {
       child: child,
     );
     return Card(
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: clipBehavior,
       color: color,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );

@@ -110,19 +110,7 @@ class _MenuPhoto extends StatelessWidget {
       height: AppSize.menuPhoto,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: const Icon(
-                Icons.photo_outlined,
-                size: AppIconSize.vendorTile,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
+          const Positioned.fill(child: AppPhotoPlaceholder()),
           if (product.soldOut)
             Align(
               alignment: Alignment.topCenter,
@@ -135,23 +123,19 @@ class _MenuPhoto extends StatelessWidget {
               ),
             )
           else
+            // AppIconButton keeps a 48px hit area while the visible
+            // circle stays AppSize.addButton (MVVM audit A3)
             Align(
               alignment: AlignmentDirectional.bottomStart,
-              child: InkWell(
-                onTap: onAdd,
-                customBorder: const CircleBorder(),
-                child: Container(
-                  width: AppSize.addButton,
-                  height: AppSize.addButton,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.add,
-                    size: AppIconSize.meta,
-                    color: AppColors.onPrimary,
-                  ),
+              child: Transform.translate(
+                offset: const Offset(0, AppSpacing.xs),
+                child: AppIconButton(
+                  icon: Icons.add,
+                  onTap: onAdd,
+                  diameter: AppSize.addButton,
+                  iconSize: AppIconSize.meta,
+                  background: AppColors.primary,
+                  foreground: AppColors.onPrimary,
                 ),
               ),
             ),

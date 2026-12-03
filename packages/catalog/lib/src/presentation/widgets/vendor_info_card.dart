@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
-import '../../domain/vendor.dart';
 import '../../domain/vendor_page_data.dart';
 import 'vendor_logo_block.dart';
 import 'vendor_pill.dart';
+import 'vendor_status_pill.dart';
 
 /// Vendor info card overlapping the cover (Ali 52413705's reference):
 /// logo block with the Open/Closed badge beside name, categories and
@@ -24,18 +24,7 @@ class VendorInfoCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     final vendor = data.vendor;
-    // Ali 52401086: status shows Open or Closed only; a busy vendor
-    // is still open.
-    final (pillLabel, pillTone) = switch (vendor.status) {
-      VendorStatus.open ||
-      VendorStatus.busy =>
-        (l10n.statusOpen, AppStatusTone.success),
-      VendorStatus.closed => (l10n.statusClosed, AppStatusTone.neutral),
-    };
-    final fleetLabel = switch (vendor.fleet) {
-      DeliveryFleet.vendor => l10n.vendorFleetVendor,
-      DeliveryFleet.marketak => l10n.vendorFleetMarketak,
-    };
+    final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,7 +53,7 @@ class VendorInfoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              VendorLogoBlock(pillLabel: pillLabel, pillTone: pillTone),
+              VendorLogoBlock(status: vendor.status),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -86,7 +75,10 @@ class VendorInfoCard extends StatelessWidget {
               Expanded(
                 child: _StatTile(
                   value: l10n.vendorCardEta(
-                    '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
+                    AppNumberFormat.digitsOf(
+                      '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
+                      languageCode,
+                    ),
                   ),
                   caption: l10n.vendorTimeCaption,
                 ),

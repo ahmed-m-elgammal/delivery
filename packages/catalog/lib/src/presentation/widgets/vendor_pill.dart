@@ -5,7 +5,12 @@ import 'package:material_ui/material_ui.dart';
 /// crimson with an icon for promos, soft crimson tint for meta labels
 /// like the delivery fee and who delivers (Ali 52402895/52413705).
 class VendorPill extends StatelessWidget {
-  const VendorPill({required this.label, this.icon, this.filled = false, super.key});
+  const VendorPill({
+    required this.label,
+    this.icon,
+    this.filled = false,
+    super.key,
+  });
 
   final String label;
   final IconData? icon;
@@ -33,9 +38,7 @@ class VendorPill extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
+              style: Theme.of(context).textTheme.labelSmall
                   ?.copyWith(color: foreground),
               overflow: TextOverflow.ellipsis,
             ),
