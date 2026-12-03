@@ -1,0 +1,31 @@
+# Marketak decisions log
+
+Every decision locked in the repo, newest group last. "Ali" means his own answer or statement. "Delegated" means Ali told the assistant to decide and the assistant picked. Message IDs are Ali's Telegram messages. Date: 3 Dec 2026. Earlier decisions (branches, weight items, scheduled orders, pickup, app name, app id) are tagged AGREED in docs/spec-v3.1.md with their dates.
+
+Open questions are only in docs/rules-v1.md section 0. A decision here is never changed without a new message from Ali.
+
+| Message | Who decided | Decision | Where |
+|---|---|---|---|
+| 51858273 | Ali | No assumptions: anything not decided stays an open question | AGENTS.md |
+| 51869540 | Ali | Plan secrets handling and tests for the whole business model; only .env.example and .gitignore in the repo | tasks 0.30, 0.31 |
+| 51872739, 51874045 | Ali | Supabase, Firebase, Cloudflare, Sentry, Apple and Google developer accounts are already created | tasks 0.30 |
+| 51877883 | Delegated | Test Supabase project "marketak-test", real one "marketak"; signing keys backed up in Ali's vault plus one encrypted offline copy | tasks 0.30 |
+| 51898443 | Ali | Flat fee is an option and the default; per-km is an option; multi-vendor flat: v1 25, v2 25 x 1.25, v3 25 x 1.50 | rules 1 |
+| 51902975 | Ali | Per-distance multi-vendor distance is vendor to vendor (from the previous vendor); backend calculates the fee before the order | rules 1 |
+| 51907769, 51919608 | Ali | Customer pays the last figure as the total, not the sum (37.50 for 3 vendors) | rules 1 (Q43) |
+| 51919608 | Ali | Per-km mode is base plus a dashboard per-km rate; step is 25% of the base per added vendor; delivery fee rounds down by default, up as a dashboard option | rules 1 (Q1, Q2) |
+| 51933548 | Ali | Minimum delivery fee is the flat base | rules 1 (Q2) |
+| 51933548 | Ali | Out-of-range distance decided later after he studies the map (deferred) | rules 1 (Q3) |
+| 51938736 | Ali | Commission, rider earnings, promos and weight items round to nearest, half up; base fee is one global value; beyond 1 km between vendors: per-km rate on the gap plus the 25% step | rules 1 (Q1, Q2, Q45) |
+| 51943159 | Delegated | Fee mode is one global setting (replaces "per vendor"); the 1 km vendor gap is a dashboard setting | rules 1 (Q46) |
+| 51950067 | Ali | Offer time and no-rider timing are not hardcoded (later superseded, see 51969145 and 51973730) | rules 5 (Q47) |
+| 51950067, 51953592 | Ali | Dispatch starts when the vendor accepts for orders that need preparation, at placement for orders that need none | rules 5 (Q14) |
+| 51957401 | Ali | Each product has a "needs preparation" switch set by the vendor | rules 5 (Q48), schema items |
+| 51957401 | Delegated | Multi-vendor customer cancel allowed while at least one vendor has not accepted | rules 6 (Q20) |
+| 51950067 | Ali | If a vendor rejects its part of a multi-vendor order, the customer chooses to continue with the others or cancel all | rules 6 (Q21) |
+| 51969145 | Ali | An unavailable item is cancelled after 3 minutes, customer is told, rest of the order continues, no customer decision | rules 6 (Q22) |
+| 51969145 | Ali | Riders have no countdown and no offer timer | rules 5 |
+| 51970964 | Ali | Multi-vendor: a rider is sent when the first vendor accepts, collects, then goes to the next | rules 5 (Q19) |
+| 51973730 | Ali | Every online rider sees every order in the list, nearest first; no radius, no nearest-rider chain | rules 5 (Q51) |
+| 51973730 | Ali | No alert to Ali when no rider takes an order; he watches the live board; manual assignment stays | rules 5 (Q50) |
+| 51973730 | Ali | Mixed vendor part (made-to-order plus ready item): dispatch starts when the vendor accepts | rules 5 (Q49) |

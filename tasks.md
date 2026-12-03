@@ -31,7 +31,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.20 Server: fee rounding rule, integer piasters, applied once at the end, covered by tests. Delivery fee: down by default, up as a dashboard setting [AGREED]. Other money: nearest, half up [AGREED]. Per-km fee is a base plus a dashboard per-km rate [AGREED].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
 - [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
-- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) times from settings. The no-rider alert is OPEN (rules-v1 Q50).
+- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) times from settings. There is no no-rider alert [AGREED].
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
 - [ ] 0.25 Schema: vendor branches table (hours, phones, location, prep time), order parts reference a branch; settings for branches.
 - [ ] 0.26 Schema: weight items (unit, vendor-set weight options, ordered weight, confirmed weight, estimated and final price, set by and time); changes to the final price are append-only events and feed the ledger with the final amount (after Q-N).
@@ -78,22 +78,22 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.1 Rider mode toggle, locked until Ali approves the account. Any user can request driver mode in the app; Ali approves in the admin dashboard.
 - [ ] 2.2 Riders are normal accounts (Google or Apple) approved by Ali. A rider linked to a vendor sees only orders from linked vendors, with no money for Ali, in the same app and the same screens as any rider.
 - [ ] 2.3 Online/offline and start/end shift, with location written to one row per rider (latest only) at a set interval, only while online in a shift.
-- [ ] 2.4 Rider order list: riders see orders and take them when they want, no countdown and no offer timer [AGREED, Ali 3 Dec]. Who sees which order is OPEN (rules-v1 Q51).
-- [ ] 2.5 Server dispatch: orders go to the rider list, no timers [AGREED]. The old chain (nearest, next nearest up to 3, then open list) waits on rules-v1 Q51. Dispatch start: when the vendor accepts for orders that need preparation, at placement for others [AGREED]. Own-rider vendor orders skip this.
+- [ ] 2.4 Rider order list: every online rider sees every order, sorted nearest first, takes orders when they want, no countdown, no offer timer, no radius [AGREED, Ali 3 Dec]. Two riders on one order is OPEN (rules-v1 Q52).
+- [ ] 2.5 Server dispatch: an order appears in the rider list for every online rider, nearest first, no timers [AGREED]. Dispatch start: when the vendor accepts for orders that need preparation (also a part with a mixed order), at placement for orders that need none; in a multi-vendor order a rider is sent when the first vendor accepts, collects, then goes to the next [AGREED]. Own-rider vendor orders skip this.
 - [ ] 2.6 Open list screen for unassigned orders.
 - [ ] 2.7 Final price for weight items shown to the rider (amount to collect updates when the shop confirms) (after Q-N). Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
 - [ ] 2.8 Multi-vendor orders: pickup checklist per vendor.
 - [ ] 2.9 Collect cash: enter amount collected, mark delivered; refused-by-customer flow with reason.
 - [ ] 2.10 Rider cash ledger view: collected, earned, owed, settled (after Q-C).
 - [ ] 2.11 Rider order history and shift summary.
-- [ ] 2.12 (needed early) No-rider alert to Ali with the manual-assign path. OPEN: whether the alert is kept and its time (rules-v1 Q50). Do not build until answered.
+- [ ] 2.12 Removed: no no-rider alert to Ali, he watches the live board [AGREED, Ali 3 Dec]. Manual assignment is task 3.2.
 - [ ] 2.13 Battery and permission handling for location; clear explanation screens.
 - [ ] 2.14 Rider app test pass with 5 real riders on real phones, plus dispatch simulation tests.
 
 ## Milestone 3: Admin dashboard (web, Ali only)
 
 - [ ] 3.1 (needed early) Web app scaffold (React/Next.js, static export on Cloudflare Pages), admin login, Arabic and English with RTL, shared components, same rules as AGENTS.md.
-- [ ] 3.2 (needed early) Live orders board with status, manual rider assignment, no-rider and missed-vendor alerts with sound.
+- [ ] 3.2 (needed early) Live orders board with status, manual rider assignment, missed-vendor alert with sound.
 - [ ] 3.3 (needed early) Vendors: create, edit, branches (hours, phones, location, prep time per branch), hours, delivery mode (platform or own riders), fee settings, busy status.
 - [ ] 3.4 Menu and price approvals queue (approve or reject pending vendor edits, see before and after).
 - [ ] 3.5 (needed early) Catalog tools: bulk import from price lists and menu data (photos turned into data happens outside the app; the dashboard imports the result), image upload with resize to R2.
@@ -169,7 +169,7 @@ General
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
 - Q-C. CLOSED as MY PICK (3 Dec, Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
 - Q-D. Promo funding and types are unconfirmed defaults (spec open item 3). Needed before the promo table in 0.9, and before 0.19, 1.12, 3.9, 4.8.
-- Q-E. Dispatch radius and the double-fee rule are defaults; Ali runs one city for now, so they stay until real data says otherwise.
+- Q-E. The dispatch radius is removed [AGREED]. The double-fee rule is open (rules-v1 Q44); Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
 - Q-G. Check before the iOS build: Apple's rule on Sign in with Apple when other social sign-in is offered (task 0.12), and the Apple developer account and a Mac (task 0.7).
 - Q-H. Check before launch: Sentry free plan limits, Egyptian card payments for provider signups (tasks 0.8, 0.14, 0.15).

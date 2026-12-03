@@ -68,9 +68,9 @@ Anything unspecified is under Open items, not filled in.
 - **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
 - **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
 - **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
-- **Dispatch steps** [MY PICK]: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
-- **Dispatch defaults** [MY PICK]: 3 km radius, up to 3 riders. All are settings. The 30 second offer time is removed (no rider countdown, Ali 51969145).
-- **No rider takes it** [AGREED]: After about 5 minutes Ali gets an alert and assigns a rider manually from admin.
+- **Dispatch steps** [SUPERSEDED 3 Dec, Ali 51973730: every online rider sees every order, nearest first; no chain, no radius]. Old text: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
+- **Dispatch defaults**: removed (no radius, no offer count, no offer time), Ali 51969145 and 51973730.
+- **No rider takes it**: SUPERSEDED 3 Dec (Ali 51973730): no alert to Ali, he watches the live board. Manual rider assignment from admin stays.
 - **After accepting** [AGREED]: The rider sees the customer and vendor details and can call or WhatsApp both.
 - **Multi-vendor orders** [AGREED]: Ali's riders can carry orders from several vendors.
 - **Mixed delivery** [MY PICK]: A cart mixing Ali's delivery with an own-rider vendor is blocked in version one.
@@ -123,15 +123,15 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Commission percent** [AGREED]: About 20 to 30, editable in the admin dashboard. One global value now.
 - **Delivery fee mode** [AGREED]: Flat or per distance. SUPERSEDED 3 Dec: now one global setting, not per vendor (docs/rules-v1.md section 1).
 - **Out-of-range rule** [MY PICK]: Double the fee, or switch to per-distance.
-- **Dispatch** [MY PICK]: Radius (3 km), number of riders offered (3).
-- **No-rider alert** [AGREED]: Time before Ali is alerted (about 5 minutes).
+- **Dispatch**: no dispatch settings (radius, offer count and offer time removed, Ali 51973730).
+- **No-rider alert**: removed (Ali 51973730).
 - **Vendor alert** [AGREED]: Time before Ali is alerted for an unaccepted order (2 minutes).
 - **Refusal flag** [AGREED]: Number of refusals before a flag (2).
 - **Cancel window** [AGREED]: Minutes allowed (5 for restaurants).
 
 ## Admin dashboard, day one
 
-- **Live orders** [AGREED]: Includes the manual rider assignment and the no-rider and missed-alert alerts.
+- **Live orders** [AGREED]: Includes the manual rider assignment and the missed-order alert.
 - **Vendors and menu approvals** [AGREED]: Approve vendor edits before they go live.
 - **Riders** [AGREED]: Create accounts, see online status and shifts.
 - **Cash settlement** [AGREED]: The ledger and settle-up screen.

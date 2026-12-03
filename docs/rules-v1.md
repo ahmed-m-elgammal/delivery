@@ -39,10 +39,10 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 **Dispatch (section 5)**
 - Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
 - Q48. CLOSED: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
-- Q49. Mixed cart: Ali said dispatch for the order starts when the first vendor accepts (Q19). Still open: if one vendor part needs no preparation (starts at placement, Q14) and another needs it, does the rider go at placement for the first and later for the other, and does a non-preparation vendor count as "first"? Also a single vendor part holding both kinds of product. No default.
-- Q15. What does "free rider" mean: no order at all, or can a rider take a second order while carrying one?
-- Q16. If two riders are equally near, who goes first?
-- Q17. CLOSED: if no rider is inside the radius, the order goes to the open list for all riders [AGREED, Ali 51950067].
+- Q49. CLOSED [AGREED, Ali 51973730]: for a vendor part with a made-to-order item and a ready item, dispatch starts when the vendor accepts (the made-to-order item decides). Still open: when a multi-vendor order has one vendor part that needs no preparation and another that does, does a no-preparation part count as "first" so the rider goes at placement? No default.
+- Q15. MOOT: every online rider sees every order (Q51), so "free rider" no longer decides who gets an offer.
+- Q16. MOOT: the list is sorted nearest first, no one is offered an order first (Q51).
+- Q17. SUPERSEDED by Q51: there is no radius step, every online rider sees every order.
 - Q18. Own-rider vendors: does the vendor choose which of its linked riders gets the order, or can any linked rider take it (first to accept)?
 - Q19. CLOSED [AGREED, Ali 51970964]: in a multi-vendor order with platform delivery, a rider is sent when the first vendor accepts; the rider collects from that vendor, then goes on to the next, no pressure.
 
@@ -51,8 +51,9 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q21. CLOSED: if a vendor rejects its part of a multi-vendor order, the customer chooses to continue with the others or cancel everything [AGREED, Ali 51950067].
 - Q47. SUPERSEDED [AGREED, Ali 51969145]: riders have no countdown and no offer timer. The `offer_seconds` setting is removed. The no-rider alert time is OPEN (Q50).
 - Q22. CLOSED [AGREED, Ali 51969145]: when a vendor marks an item unavailable, the customer is told and that item is cancelled after 3 minutes; the rest of the order continues, also in multi-vendor orders; the customer makes no decision. The 3 minutes is a dashboard setting `unavailable_item_cancel_min`.
-- Q50. No-rider alert to Ali: is it kept, and after how many minutes? The spec's 5 minutes is not assumed. Ali manually assigning a rider from the dashboard also waits on this.
-- Q51. Ali said riders have no countdown and no offer timer, orders sit in the list and riders take them when they want [AGREED]. Earlier rules said the system offers the order first to the nearest free rider, then the next nearest (up to 3), then the open list, and that the 3 km radius applies. Without a timer, is that chain dropped (every rider sees every order), or kept in some form (for example only riders inside 3 km see it first)? No default.
+- Q50. CLOSED [AGREED, Ali 51973730]: no alert to Ali when no rider takes an order; he watches the live board. Manual rider assignment from the admin dashboard stays available.
+- Q51. CLOSED [AGREED, Ali 51973730]: every online rider sees every order in the list, sorted nearest first. This replaces the nearest-rider chain and the 3 km radius.
+- Q52. Once one rider takes an order, does it leave the list for the other riders (only one rider per part)? Not stated, no default.
 
 **Refusals (section 7)**
 - Q23. Refusal at the door: the customer owes the delivery fee. How is it collected (the rider cannot collect it)? Is it a debt on the customer, deducted from something, or collected on the next order?
@@ -128,12 +129,12 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 Applies to platform-rider delivery parts. Pickup parts and own-rider vendor parts do not use it.
 
 1. The system assigns by distance to a free, nearby rider [AGREED]. Ali's riders can carry orders from several vendors [AGREED].
-2. Riders have no countdown and no offer timer: orders sit in the list and riders take them when they want [AGREED, Ali 51969145]. The earlier chain (offer to the nearest free rider, then the next nearest up to 3 riders, then the open list) is a spec pick that now conflicts; whether it is kept or dropped is OPEN (Q51). The radius `dispatch_radius_km` (3 km) is from the spec, its use waits on Q51.
+2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. What happens when two riders reach for the same order is OPEN (Q52).
 3. After a rider accepts, they see the customer and vendor details and can call or WhatsApp both [AGREED].
-4. No-rider alert to Ali, and Ali assigning a rider manually from the admin dashboard: the alert and its time are OPEN (Q50). The spec's 5 minutes is not assumed.
-5. The old example with offer timers was removed (Ali 51969145). A new example waits for Q51.
+4. No alert to Ali when no rider takes an order: he watches the live board [AGREED, Ali 51973730]. Manual rider assignment from the admin dashboard stays available [AGREED, spec].
+5. The old example (offer timers, nearest-rider chain, radius) was removed.
 6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. How an own-rider order reaches a specific linked rider: OPEN (Q18).
-7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; mixed carts are OPEN (Q49). Also open: what "free" means (Q15, may be moot after Q51), ties (Q16), multi-vendor start: first vendor accepts [AGREED, Q19]. No rider in the radius: open list [AGREED, Q17].
+7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; a vendor part with both kinds of product starts at vendor acceptance [AGREED, Q49]. Multi-vendor start: first vendor accepts [AGREED, Q19].
 
 ## 6. Cancel and unavailable items
 
@@ -185,7 +186,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 ## 12. Vendor alerts
 
 1. If an order is not accepted in 2 minutes (`vendor_alert_min`), Ali gets an alert to call the vendor [AGREED].
-2. No-rider alert to Ali: OPEN (Q50), no time assumed.
+2. No-rider alert: removed, Ali watches the live board [AGREED, Q50].
 3. Timers run on the server, not in the phone [stated in the tech stack, AGREED].
 4. Repeat behavior: OPEN (Q42).
 
@@ -202,7 +203,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 | --- | --- |
 | Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; `delivery_fee_mode` (flat by default), `base_delivery_fee`, `vendor_gap_km` (1). The out-of-range distance waits for Q3. |
 | Commission | `commission_pct` (about 20 to 30, one global value) |
-| Dispatch | `dispatch_radius_km` (3), `offer_rider_count` (3, waits on Q51), `no_rider_alert_min` (OPEN, Q50), `unavailable_item_cancel_min` (3) |
+| Dispatch | `unavailable_item_cancel_min` (3). No radius, offer count, offer timer or no-rider alert setting [AGREED, Q50, Q51]. |
 | Alerts | `vendor_alert_min` (2) |
 | Cancel and refusal | `cancel_window_min` (5), `refusal_flag_count` (2) |
 | Help | `help_whatsapp_number` |
