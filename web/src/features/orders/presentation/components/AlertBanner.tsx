@@ -19,18 +19,28 @@ export function AlertBanner({ order, now, onOpenOrder }: AlertBannerProps) {
   if (!order || !order.acceptDeadlineAt) return null;
 
   const secondsLeft = Math.max(0, Math.round((Date.parse(order.acceptDeadlineAt) - now) / 1000));
-  const title =
-    secondsLeft > 0
-      ? t('alert.title', { order: order.number, countdown: formatCountdown(secondsLeft, locale) })
-      : t('alert.overdue', { order: order.number });
+  const waiting = t('alert.waiting', { order: order.number });
+  const callsIn = t('alert.callsIn', {
+    countdown: formatCountdown(secondsLeft, locale),
+  });
 
   return (
-    <div className={styles.alert} role="alert">
-      <span className={styles.alertIcon}>
+    <div className={styles.alert}>
+      <span className={styles.alertIcon} aria-hidden="true">
         <IconAlert />
       </span>
       <div className={styles.alertBody}>
-        <span className={styles.alertTitle}>{title}</span>
+        <span className={styles.alertTitle}>
+          <span aria-live="polite">
+            {secondsLeft > 0 ? waiting : t('alert.overdue', { order: order.number })}
+          </span>
+          {secondsLeft > 0 ? (
+            <>
+              {' '}
+              <span aria-hidden="true">{callsIn}</span>
+            </>
+          ) : null}
+        </span>
         <span className={styles.alertSubtitle}>{t('alert.subtitle')}</span>
       </div>
       <Button variant="secondary" onClick={() => onOpenOrder(order.number)}>

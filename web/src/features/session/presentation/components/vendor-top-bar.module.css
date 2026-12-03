@@ -5,7 +5,7 @@
   gap: var(--space-md);
   flex-wrap: wrap;
   padding: var(--space-md) var(--space-xl);
-  border-block-end: var(--border-hairline) solid var(--color-border);
+  border-block-end: var(--hairline) solid var(--color-border);
   background: var(--color-surface);
 }
 
@@ -34,7 +34,7 @@
   gap: var(--space-xs);
   min-height: var(--tap-target);
   padding-inline: var(--space-sm);
-  border: var(--border-hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-text-secondary);

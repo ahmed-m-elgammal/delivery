@@ -27,7 +27,7 @@
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: var(--border-hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
@@ -100,7 +100,7 @@
   gap: var(--space-sm);
   min-height: var(--board-column-min-height);
   padding: var(--space-md);
-  border: var(--border-hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
@@ -130,7 +130,7 @@
 /* Order card */
 .card {
   background: var(--color-surface);
-  border: var(--border-hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   display: flex;

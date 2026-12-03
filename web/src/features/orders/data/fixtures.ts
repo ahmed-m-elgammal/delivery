@@ -23,7 +23,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
         { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2 },
         { nameAr: 'بيبسي', nameEn: 'Pepsi', quantity: 1 },
       ],
-      itemCount: 2,
+      itemCount: 3,
       totalPiasters: 8500,
       payment: 'cash_on_delivery',
       areaAr: 'شارع السلام',

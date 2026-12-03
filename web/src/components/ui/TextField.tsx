@@ -20,12 +20,12 @@ export function TextField({ label, error, trailing, ...rest }: TextFieldProps) {
       <div className={styles.fieldControl}>
         <input
           id={id}
-          className={styles.input}
+          className={`${styles.input} ${trailing ? styles.inputWithTrailing : ''}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           {...rest}
         />
-        {trailing}
+        {trailing ? <span className={styles.fieldTrailing}>{trailing}</span> : null}
       </div>
       {error ? (
         <span className={styles.fieldError} id={errorId} role="alert">

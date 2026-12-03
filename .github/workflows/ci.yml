@@ -24,6 +24,33 @@ jobs:
       - name: no emojis as icons in UI code
         run: python3 tools/check_emoji_icons.py
 
+
+  web:
+    # Vendor and admin dashboards (web/): its own job so the dashboard is
+    # checked before merge like every Flutter package.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: install
+        working-directory: web
+        run: npm ci
+      - name: tokens are current and no size or color is hardcoded
+        run: tools/check_web_tokens.sh
+      - name: translation keys match
+        working-directory: web
+        run: node scripts/check-i18n.mjs
+      - name: typecheck
+        working-directory: web
+        run: npm run typecheck
+      - name: static export build
+        working-directory: web
+        run: npm run build
+
   db:
     runs-on: ubuntu-latest
     services:

@@ -17,7 +17,8 @@ modules (AGENTS.md rule 1):
 - `presentation/` - one hook for the screen (`useOrdersBoard`), one shared
   ticker (`useNow`) and the alert chime; components only render state.
 
-Swapping the fixtures for Supabase is a change in `data/` only.
+Swapping the fixtures for Supabase is a change in `data/` plus the one line in
+the composition root that exports `ordersRepository`.
 
 ## Rules the implementation follows
 
@@ -33,9 +34,11 @@ Swapping the fixtures for Supabase is a change in `data/` only.
 4. **Countdowns are derived, not fetched.** The server supplies
    `accept_deadline_at`; the browser ticks locally from that timestamp.
 5. **Mutations are one call each.** `accept`, `reject` and `markReady` will be
-   `rpc()` calls that write the status event on the server; the change comes
-   back through Realtime, and the client applies an optimistic update with a
-   rollback on failure.
+   `rpc()` calls that write the status event on the server, and the change comes
+   back through Realtime. The build has no optimistic update yet: the screen
+   disables the action while the call is in flight and applies the server's
+   answer. Optimistic updates are a later decision, not something the current
+   code does.
 6. **History and audit views are server-paginated.** `list()` takes a cursor,
    a status filter and a date range. The mock honours the same contract so the
    later screens (order history, payout ledger, audit log) are built against

@@ -18,7 +18,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const { t, locale, toggleLocale } = useI18n();
   const { vendor, busy, soundEnabled, toggleBusy } = session;
   const vendorName = locale === 'ar' ? vendor.nameAr : vendor.nameEn;
-  const isTakingOrders = vendor.isOpen && !busy;
+  const statusKey = vendor.isOpen ? 'header.vendorStatusOpen' : 'header.vendorStatusClosed';
 
   return (
     <header className={topbar.topbar}>
@@ -27,9 +27,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       <div className={topbar.controls}>
         <span className={topbar.vendorName}>{vendorName}</span>
 
-        <Pill tone={isTakingOrders ? 'success' : 'neutral'}>
-          {isTakingOrders ? t('header.vendorStatusOpen') : t('header.vendorStatusClosed')}
-        </Pill>
+        <Pill tone={vendor.isOpen ? 'success' : 'neutral'}>{t(statusKey)}</Pill>
+        {busy ? <Pill tone="warning">{t('header.paused')}</Pill> : null}
 
         <Toggle
           checked={busy}

@@ -50,11 +50,13 @@ export const ar: Record<string, string> = {
   'board.emptyHint': 'الطلبات الجديدة بتظهر هنا أول ما تيجي.',
   'board.loadError': 'ماقدرناش نجيب الطلبات.',
 
-  'alert.title': 'طلب #{order} لسه مستني. ماركتك هتتصل بيك خلال {countdown}.',
   'alert.subtitle': 'اقبل الطلب أو ارفضه قبل ما الوقت يخلص.',
   'alert.open': 'افتح الطلب',
   'alert.overdue': 'وقت طلب #{order} خلص. ماركتك على الخط.',
 
+  'header.paused': 'الطلبات الجديدة موقوفة',
+  'alert.waiting': 'طلب #{order} لسه مستني.',
+  'alert.callsIn': 'ماركتك هتتصل بيك خلال {countdown}.',
   'order.items.one': 'صنف واحد',
   'order.items.two': 'صنفان',
   'order.items.few': '{count} أصناف',

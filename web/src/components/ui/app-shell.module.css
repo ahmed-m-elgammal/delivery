@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: var(--space-lg);
   padding: var(--space-lg) var(--space-md);
-  border-inline-end: var(--border-hairline) solid var(--color-border);
+  border-inline-end: var(--hairline) solid var(--color-border);
   background: var(--color-surface);
   position: sticky;
   inset-block-start: 0;
@@ -66,7 +66,7 @@
   width: 100%;
   min-height: var(--tap-target);
   padding-inline: var(--space-sm);
-  border: var(--border-hairline) solid transparent;
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-text-secondary);
@@ -104,7 +104,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   align-items: flex-start;
-  border-block-start: var(--border-hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-border);
   padding-block-start: var(--space-md);
 }
 
@@ -144,7 +144,7 @@
     align-items: center;
     flex-wrap: wrap;
     border-inline-end: none;
-    border-block-end: var(--border-hairline) solid var(--color-border);
+    border-block-end: var(--hairline) solid var(--color-border);
   }
 
   .nav {
@@ -171,5 +171,35 @@
     padding: 0;
     flex-direction: row;
     align-items: center;
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .sidebar {
+    padding: var(--space-md);
+    gap: var(--space-sm);
+  }
+
+  /* the menu scrolls sideways instead of pushing the orders down the page */
+  .nav {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .navList {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .navList::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navItem {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }

@@ -50,11 +50,13 @@ export const en: Record<string, string> = {
   'board.emptyHint': 'New orders show up here the moment they arrive.',
   'board.loadError': 'Orders could not be loaded.',
 
-  'alert.title': 'Order #{order} is still waiting. Marketak calls you in {countdown}.',
   'alert.subtitle': 'Accept or reject it before the time runs out.',
   'alert.open': 'Open order',
   'alert.overdue': 'Order #{order} is past its deadline. Marketak is on the line.',
 
+  'header.paused': 'New orders paused',
+  'alert.waiting': 'Order #{order} is still waiting.',
+  'alert.callsIn': 'Marketak calls you in {countdown}.',
   'order.items.one': '1 item',
   'order.items.two': '2 items',
   'order.items.few': '{count} items',

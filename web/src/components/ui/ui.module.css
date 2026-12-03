@@ -181,7 +181,7 @@
   width: 100%;
   min-height: var(--tap-target);
   padding-inline: var(--space-md);
-  border: var(--border-strong) solid var(--color-border);
+  border: var(--border-strong) solid var(--color-field-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-primary);
@@ -191,6 +191,10 @@
 .input::placeholder {
   color: var(--color-text-secondary);
   opacity: 0.8;
+}
+
+.inputWithTrailing {
+  padding-inline-end: calc(var(--space-md) + var(--icon-button-size));
 }
 
 .input:focus {

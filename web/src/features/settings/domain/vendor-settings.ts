@@ -26,5 +26,4 @@ export const vendorSettings: VendorSettings = {
 /** Demo-only pacing for the mock order stream. Not a business setting. */
 export const demoPacing = {
   newOrderAfterMs: 7000,
-  secondOrderAfterMs: 26000,
 };

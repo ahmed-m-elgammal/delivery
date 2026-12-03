@@ -94,7 +94,10 @@ export function OrderCard({
             <span className={styles.cardMeta}>
               {t('order.acceptedAt', {
                 time: formatClock(order.acceptedAt, locale),
-                minutes: formatCount(order.prepMinutes ?? 0, locale),
+                minutes: formatCount(
+                  order.prepMinutes ?? vendorSettings.defaultPrepMinutes,
+                  locale,
+                ),
               })}
             </span>
           ) : null}
