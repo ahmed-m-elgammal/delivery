@@ -80,3 +80,6 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 52111229 | Ali | Brand is red accents, not blue; crimson family (distinct from Talabat orange-red); palette lives in docs/design/tokens.json v2 with WCAG AA enforced in CI | docs/design |
 | 52116946 | Ali | Logo D "Speed M" is the final Marketak logo, on the crimson palette; final artwork in docs/design/logo/final | docs/design |
 | AGREED, Ali 52118458 | Ali confirmed the rule | All-terminal mixed orders derive to delivered if at least one part delivered, else cancelled | 0026 (item 6) |
+| 52201666 | Ali | Screens are built one per PR in the approved customer order (login/signup, home, vendor page, cart, checkout, order tracking, profile) with a rendered screenshot per screen PR sent to Ali before the next screen; rider app and dashboards after the customer flow works | AGENTS.md workflow |
+| 52204346 | Ali | HARD RULE: screen work uses shared_ui components, no god files, clean architecture and code, and flutter analyze passes on every PR (app/ included, enforced in CI) | AGENTS.md workflow, ci |
+| 52207415 | Ali | First screen slice: splash + login/signup with Lottie animations ("a live app is a good app"); red splash direction chosen, login composition from his reference with the Arabic tagline, in the crimson brand | app screens |
