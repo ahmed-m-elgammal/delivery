@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Resolve a working psql connection string for the marketak-test project.
 # The direct db host is IPv6-only on newer Supabase projects and GitHub
-# runners are IPv4, so fall back to the session pooler across the common
-# regions. Credentials stay in PGPASSWORD and are never printed.
+# runners are IPv4, so fall back to the pooler across the common regions.
+# Port 5432 on the pooler host is transaction mode; that is fine here
+# because every multi-statement interaction is a single transaction.
+# Credentials stay in PGPASSWORD and are never printed.
 # Usage: CONN="$(source tools/supabase_conn.sh)"
 
 : "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF env var required}"
