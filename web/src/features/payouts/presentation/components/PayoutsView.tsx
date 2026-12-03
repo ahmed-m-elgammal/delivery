@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatDate, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { netPiasters } from '../../domain/payouts';
 import type { PayoutsState } from '../usePayouts';
 import styles from './payouts.module.css';
 
@@ -35,18 +34,19 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
               <PriceLabel piasters={totals.foodPiasters} />
             </span>
           </li>
-          <li className={styles.breakdownRow}>
-            <span className={styles.breakdownLabel}>{t('payouts.commissionLine')}</span>
-            <span className={styles.breakdownValue}>
-              <PriceLabel piasters={-totals.commissionPiasters} />
-            </span>
-          </li>
           {state.adjustments.map((adjustment) => (
             <li key={adjustment.id} className={styles.breakdownRow}>
               <span className={styles.breakdownLabel}>
-                {t(adjustment.noteKey)}
-                {' · '}
-                {formatDate(adjustment.at, locale)}
+                <span>{t(adjustment.noteKey)}</span>
+                <span className={styles.breakdownMeta}>
+                  {adjustment.orderCode ? (
+                    <>
+                      <span dir="ltr">{adjustment.orderCode}</span>
+                      {' · '}
+                    </>
+                  ) : null}
+                  {formatDate(adjustment.at, locale)}
+                </span>
               </span>
               <span className={styles.breakdownValue}>
                 <PriceLabel piasters={adjustment.amountPiasters} />
@@ -66,6 +66,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
             </span>
           </li>
         </ul>
+        <p className={styles.hint}>{t('payouts.noCommission')}</p>
         <p className={styles.hint}>{t('payouts.notCounted')}</p>
       </section>
 
@@ -102,24 +103,10 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
                 </span>
                 <span className={styles.detail}>{formatDate(row.at, locale)}</span>
               </span>
-              <span className={styles.amounts}>
-                <span className={styles.amount}>
-                  <span className={styles.amountLabel}>{t('payouts.columnFood')}</span>
-                  <span className={styles.amountValue}>
-                    <PriceLabel piasters={row.foodPiasters} />
-                  </span>
-                </span>
-                <span className={styles.amount}>
-                  <span className={styles.amountLabel}>{t('payouts.columnCommission')}</span>
-                  <span className={styles.amountValue}>
-                    <PriceLabel piasters={-row.commissionPiasters} />
-                  </span>
-                </span>
-                <span className={styles.amount}>
-                  <span className={styles.amountLabel}>{t('payouts.columnNet')}</span>
-                  <span className={styles.amountValue}>
-                    <PriceLabel piasters={netPiasters(row)} />
-                  </span>
+              <span className={styles.amount}>
+                <span className={styles.amountLabel}>{t('payouts.columnNet')}</span>
+                <span className={styles.amountValue}>
+                  <PriceLabel piasters={row.foodPiasters} />
                 </span>
               </span>
             </li>

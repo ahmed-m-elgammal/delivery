@@ -93,9 +93,16 @@
 }
 
 .breakdownLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
   min-width: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
+}
+
+.breakdownMeta {
+  font-size: var(--text-caption);
 }
 
 .breakdownValue {
@@ -178,11 +185,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.amounts {
-  display: flex;
-  gap: var(--space-lg);
-}
-
 .amount {
   display: flex;
   flex-direction: column;
@@ -229,12 +231,6 @@
   .row {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: var(--space-sm);
-  }
-
-  .amounts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-sm);
   }
 
