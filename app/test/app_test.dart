@@ -29,7 +29,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Souq El Balad'), findsOneWidget);
+    // vendors sit below the fold of the 800x600 test surface, so
+    // assert the active-order card near the top instead
+    expect(find.text('Order #1042 · Preparing'), findsOneWidget);
   });
 
   testWidgets('app renders the Arabic login in an RTL direction',

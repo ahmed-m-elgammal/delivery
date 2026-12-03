@@ -4,16 +4,19 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
 import 'home_view_model.dart';
-import 'widgets/categories_row.dart';
+import 'widgets/active_order_card.dart';
+import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_search_bar.dart';
-import 'widgets/promo_banner.dart';
+import 'widgets/last_order_card.dart';
+import 'widgets/promo_carousel.dart';
+import 'widgets/section_header.dart';
 import 'widgets/vendor_card.dart';
 
-/// Customer home screen with the bottom navigation shell. Only the
-/// home tab has content so far; the other tabs show a placeholder
-/// until cart, orders and profile land (approved order, Telegram
-/// 52201666).
+/// Customer home screen matching the agreed wireframe (docs/wireframes/
+/// 1-home.png): cart is a header icon with a badge, three bottom tabs
+/// (home, orders, profile). Non-home tabs show a placeholder until
+/// their screens land (approved order, Telegram 52201666).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.viewModel});
 
@@ -44,7 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = CatalogLocalizations.of(context);
     final tabs = [
       (Icons.home_outlined, Icons.home, l10n.navHome),
-      (Icons.shopping_cart_outlined, Icons.shopping_cart, l10n.navCart),
       (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders),
       (Icons.person_outline, Icons.person, l10n.navProfile),
     ];
@@ -96,39 +98,41 @@ class _HomeBody extends StatelessWidget {
       return const Center(child: AppLoader());
     }
     final languageCode = Localizations.localeOf(context).languageCode;
+    String typeLabel(String categoryId) {
+      for (final category in data.categories) {
+        if (category.id == categoryId) return category.name(languageCode);
+      }
+      return '';
+    }
+
+    final activeOrder = data.activeOrder;
+    final lastOrder = data.lastOrder;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        HomeHeader(address: data.address(languageCode)),
+        HomeHeader(
+          address: data.address(languageCode),
+          cartItemCount: data.cartItemCount,
+        ),
         const SizedBox(height: AppSpacing.md),
         const HomeSearchBar(),
+        if (activeOrder != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          ActiveOrderCard(order: activeOrder),
+        ],
+        if (lastOrder != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          LastOrderCard(order: lastOrder),
+        ],
         const SizedBox(height: AppSpacing.md),
-        Text(
-          l10n.categoriesTitle,
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: AppFontWeights.emphasis),
-        ),
+        PromoCarousel(promos: data.promos),
+        const SizedBox(height: AppSpacing.md),
+        CategoryTiles(categories: data.categories),
+        const SizedBox(height: AppSpacing.md),
+        SectionHeader(title: l10n.openNowTitle, action: l10n.seeAll),
         const SizedBox(height: AppSpacing.sm),
-        CategoriesRow(
-          categories: vm.categories,
-          selectedId: vm.selectedCategoryId,
-          onSelect: vm.selectCategory,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        const PromoBanner(),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          l10n.vendorsTitle,
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: AppFontWeights.emphasis),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        for (final vendor in vm.vendors) ...[
-          VendorCard(vendor: vendor),
+        for (final vendor in data.vendors) ...[
+          VendorCard(vendor: vendor, typeLabel: typeLabel(vendor.categoryId)),
           const SizedBox(height: AppSpacing.sm),
         ],
       ],

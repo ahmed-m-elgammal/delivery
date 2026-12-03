@@ -13,39 +13,62 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get deliverTo => 'Deliver to';
 
   @override
-  String get searchHint => 'Search markets and products';
+  String get searchHint => 'Search vendors or products';
 
   @override
-  String get categoriesTitle => 'Categories';
-
-  @override
-  String get vendorsTitle => 'Near you';
-
-  @override
-  String get promoTitle => '20% off your first order';
-
-  @override
-  String get promoSubtitle => 'Limited time offer';
-
-  @override
-  String etaMin(int min) {
-    return '$min min';
+  String activeOrderTitle(String orderId, String status) {
+    return 'Order #$orderId · $status';
   }
 
   @override
-  String get deliveryFeeLabel => 'Delivery';
+  String activeOrderMeta(int vendorCount, int itemCount, String payment) {
+    return '$vendorCount vendors · $itemCount items · $payment';
+  }
 
   @override
-  String get freeDelivery => 'Free';
+  String get track => 'Track';
+
+  @override
+  String get lastOrderTitle => 'Your last order';
+
+  @override
+  String lastOrderMeta(String vendor, int itemCount, String total) {
+    return '$vendor · $itemCount items · $total';
+  }
+
+  @override
+  String lastOrderDelivered(String date) {
+    return 'Delivered $date';
+  }
+
+  @override
+  String get orderAgain => 'Order again';
+
+  @override
+  String get openNowTitle => 'Open now near you';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String vendorMeta(String type, String etaRange, String fee) {
+    return '$type · $etaRange min · $fee';
+  }
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusBusy => 'Busy';
+
+  @override
+  String get statusClosed => 'Closed';
 
   @override
   String get currencyEgp => 'EGP';
 
   @override
   String get navHome => 'Home';
-
-  @override
-  String get navCart => 'Cart';
 
   @override
   String get navOrders => 'Orders';

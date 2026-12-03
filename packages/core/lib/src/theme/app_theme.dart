@@ -111,8 +111,11 @@ abstract final class AppSize {
   /// Home: side of the vendor placeholder tile on a vendor card.
   static const double vendorTile = 64;
 
-  /// Home: height of a category chip.
-  static const double categoryChip = 44;
+  /// Home: height of a promo carousel card.
+  static const double promoCard = 112;
+
+  /// Home: side of the icon tile inside a category tile.
+  static const double categoryIcon = 40;
 }
 
 abstract final class AppIconSize {
@@ -123,6 +126,9 @@ abstract final class AppIconSize {
 
   /// Icon inside the vendor placeholder tile.
   static const double vendorTile = 32;
+
+  /// Icon inside a category tile.
+  static const double categoryTile = 24;
 }
 
 abstract final class AppDuration {

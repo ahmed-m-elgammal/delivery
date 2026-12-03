@@ -101,91 +101,121 @@ abstract class CatalogLocalizations {
     Locale('en'),
   ];
 
-  /// Label above the delivery address on home
+  /// Home header label above the address
   ///
   /// In en, this message translates to:
   /// **'Deliver to'**
   String get deliverTo;
 
-  /// Home search bar placeholder
+  /// Home search bar hint
   ///
   /// In en, this message translates to:
-  /// **'Search markets and products'**
+  /// **'Search vendors or products'**
   String get searchHint;
 
-  /// Home categories section title
+  /// Active order card title
   ///
   /// In en, this message translates to:
-  /// **'Categories'**
-  String get categoriesTitle;
+  /// **'Order #{orderId} · {status}'**
+  String activeOrderTitle(String orderId, String status);
 
-  /// Home vendors section title
+  /// Active order card meta line
   ///
   /// In en, this message translates to:
-  /// **'Near you'**
-  String get vendorsTitle;
+  /// **'{vendorCount} vendors · {itemCount} items · {payment}'**
+  String activeOrderMeta(int vendorCount, int itemCount, String payment);
 
-  /// Home promo banner title (fixture copy until promos land)
+  /// Active order card action
   ///
   /// In en, this message translates to:
-  /// **'20% off your first order'**
-  String get promoTitle;
+  /// **'Track'**
+  String get track;
 
-  /// Home promo banner subtitle
+  /// Last order card title
   ///
   /// In en, this message translates to:
-  /// **'Limited time offer'**
-  String get promoSubtitle;
+  /// **'Your last order'**
+  String get lastOrderTitle;
 
-  /// Vendor delivery time
+  /// Last order card meta line
   ///
   /// In en, this message translates to:
-  /// **'{min} min'**
-  String etaMin(int min);
+  /// **'{vendor} · {itemCount} items · {total}'**
+  String lastOrderMeta(String vendor, int itemCount, String total);
 
-  /// Label before the delivery fee on a vendor card
+  /// Last order delivered date line
   ///
   /// In en, this message translates to:
-  /// **'Delivery'**
-  String get deliveryFeeLabel;
+  /// **'Delivered {date}'**
+  String lastOrderDelivered(String date);
 
-  /// Shown instead of the fee when delivery is free
+  /// Last order card action
   ///
   /// In en, this message translates to:
-  /// **'Free'**
-  String get freeDelivery;
+  /// **'Order again'**
+  String get orderAgain;
 
-  /// Currency code shown next to amounts
+  /// Vendor section title
+  ///
+  /// In en, this message translates to:
+  /// **'Open now near you'**
+  String get openNowTitle;
+
+  /// Vendor section action
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// Vendor card meta line; fee includes the currency
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {etaRange} min · {fee}'**
+  String vendorMeta(String type, String etaRange, String fee);
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get statusBusy;
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
+  /// Currency label for Egyptian pounds
   ///
   /// In en, this message translates to:
   /// **'EGP'**
   String get currencyEgp;
 
-  /// Bottom navigation tab
+  /// Bottom navigation home tab
   ///
   /// In en, this message translates to:
   /// **'Home'**
   String get navHome;
 
-  /// Bottom navigation tab
-  ///
-  /// In en, this message translates to:
-  /// **'Cart'**
-  String get navCart;
-
-  /// Bottom navigation tab
+  /// Bottom navigation orders tab
   ///
   /// In en, this message translates to:
   /// **'Orders'**
   String get navOrders;
 
-  /// Bottom navigation tab
+  /// Bottom navigation profile tab
   ///
   /// In en, this message translates to:
   /// **'Profile'**
   String get navProfile;
 
-  /// Placeholder body for tabs without a screen yet
+  /// Placeholder tab content
   ///
   /// In en, this message translates to:
   /// **'Coming soon'**

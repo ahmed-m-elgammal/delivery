@@ -1,72 +1,75 @@
 {
   "@@locale": "en",
   "deliverTo": "Deliver to",
-  "@deliverTo": {
-    "description": "Label above the delivery address on home"
-  },
-  "searchHint": "Search markets and products",
-  "@searchHint": {
-    "description": "Home search bar placeholder"
-  },
-  "categoriesTitle": "Categories",
-  "@categoriesTitle": {
-    "description": "Home categories section title"
-  },
-  "vendorsTitle": "Near you",
-  "@vendorsTitle": {
-    "description": "Home vendors section title"
-  },
-  "promoTitle": "20% off your first order",
-  "@promoTitle": {
-    "description": "Home promo banner title (fixture copy until promos land)"
-  },
-  "promoSubtitle": "Limited time offer",
-  "@promoSubtitle": {
-    "description": "Home promo banner subtitle"
-  },
-  "etaMin": "{min} min",
-  "@etaMin": {
-    "description": "Vendor delivery time",
+  "@deliverTo": {"description": "Home header label above the address"},
+  "searchHint": "Search vendors or products",
+  "@searchHint": {"description": "Home search bar hint"},
+  "activeOrderTitle": "Order #{orderId} · {status}",
+  "@activeOrderTitle": {
+    "description": "Active order card title",
     "placeholders": {
-      "min": {
-        "type": "int"
-      }
+      "orderId": {"type": "String"},
+      "status": {"type": "String"}
     }
   },
-  "deliveryFeeLabel": "Delivery",
-  "@deliveryFeeLabel": {
-    "description": "Label before the delivery fee on a vendor card"
+  "activeOrderMeta": "{vendorCount} vendors · {itemCount} items · {payment}",
+  "@activeOrderMeta": {
+    "description": "Active order card meta line",
+    "placeholders": {
+      "vendorCount": {"type": "int"},
+      "itemCount": {"type": "int"},
+      "payment": {"type": "String"}
+    }
   },
-  "freeDelivery": "Free",
-  "@freeDelivery": {
-    "description": "Shown instead of the fee when delivery is free"
+  "track": "Track",
+  "@track": {"description": "Active order card action"},
+  "lastOrderTitle": "Your last order",
+  "@lastOrderTitle": {"description": "Last order card title"},
+  "lastOrderMeta": "{vendor} · {itemCount} items · {total}",
+  "@lastOrderMeta": {
+    "description": "Last order card meta line",
+    "placeholders": {
+      "vendor": {"type": "String"},
+      "itemCount": {"type": "int"},
+      "total": {"type": "String"}
+    }
   },
+  "lastOrderDelivered": "Delivered {date}",
+  "@lastOrderDelivered": {
+    "description": "Last order delivered date line",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "orderAgain": "Order again",
+  "@orderAgain": {"description": "Last order card action"},
+  "openNowTitle": "Open now near you",
+  "@openNowTitle": {"description": "Vendor section title"},
+  "seeAll": "See all",
+  "@seeAll": {"description": "Vendor section action"},
+  "vendorMeta": "{type} · {etaRange} min · {fee}",
+  "@vendorMeta": {
+    "description": "Vendor card meta line; fee includes the currency",
+    "placeholders": {
+      "type": {"type": "String"},
+      "etaRange": {"type": "String"},
+      "fee": {"type": "String"}
+    }
+  },
+  "statusOpen": "Open",
+  "@statusOpen": {"description": "Vendor status pill"},
+  "statusBusy": "Busy",
+  "@statusBusy": {"description": "Vendor status pill"},
+  "statusClosed": "Closed",
+  "@statusClosed": {"description": "Vendor status pill"},
   "currencyEgp": "EGP",
-  "@currencyEgp": {
-    "description": "Currency code shown next to amounts"
-  },
+  "@currencyEgp": {"description": "Currency label for Egyptian pounds"},
   "navHome": "Home",
-  "@navHome": {
-    "description": "Bottom navigation tab"
-  },
-  "navCart": "Cart",
-  "@navCart": {
-    "description": "Bottom navigation tab"
-  },
+  "@navHome": {"description": "Bottom navigation home tab"},
   "navOrders": "Orders",
-  "@navOrders": {
-    "description": "Bottom navigation tab"
-  },
+  "@navOrders": {"description": "Bottom navigation orders tab"},
   "navProfile": "Profile",
-  "@navProfile": {
-    "description": "Bottom navigation tab"
-  },
+  "@navProfile": {"description": "Bottom navigation profile tab"},
   "comingSoon": "Coming soon",
-  "@comingSoon": {
-    "description": "Placeholder body for tabs without a screen yet"
-  },
+  "@comingSoon": {"description": "Placeholder tab content"},
   "loadError": "Couldn't load. Please try again.",
-  "@loadError": {
-    "description": "Home error state message"
-  }
+  "@loadError": {"description": "Home error state message"}
 }

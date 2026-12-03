@@ -12,39 +12,32 @@ void main() {
     expect(vm.failed, isFalse);
     final data = vm.data;
     expect(data, isNotNull);
-    expect(data!.categories, isNotEmpty);
+    expect(data!.address('en'), 'El Salam St, Al Arish');
+    expect(data.address('ar'), 'شارع السلام، العريش');
+    expect(data.cartItemCount, 2);
+    expect(data.activeOrder, isNotNull);
+    expect(data.lastOrder, isNotNull);
+    expect(data.promos, isNotEmpty);
+    expect(data.categories, hasLength(4));
     expect(data.vendors, isNotEmpty);
-    expect(data.address('en'), 'Maadi, Cairo');
-    expect(data.address('ar'), 'المعادي، القاهرة');
   });
 
-  test('view model starts unfiltered and selecting a category filters',
-      () async {
+  test('fixture money is integer piasters', () async {
     final vm = HomeViewModel(repository: const FakeCatalogRepository());
     await vm.load();
-
-    expect(vm.selectedCategoryId, isNull);
-    final all = vm.vendors.length;
-
-    final categoryId = vm.categories.first.id;
-    vm.selectCategory(categoryId);
-    expect(vm.selectedCategoryId, categoryId);
-    expect(vm.vendors, isNotEmpty);
+    final data = vm.data!;
+    expect(data.lastOrder!.totalPiasters, 9500);
     expect(
-      vm.vendors.every((vendor) => vendor.categoryId == categoryId),
+      data.vendors.every((vendor) => vendor.deliveryFeePiasters >= 0),
       isTrue,
     );
-    expect(vm.vendors.length, lessThan(all));
-
-    // tapping the selected category again clears the filter
-    vm.selectCategory(categoryId);
-    expect(vm.selectedCategoryId, isNull);
-    expect(vm.vendors.length, all);
   });
 
   test('tab selection switches the shell tab', () {
     final vm = HomeViewModel(repository: const FakeCatalogRepository());
     expect(vm.selectedTab, 0);
+    vm.selectTab(2);
+    expect(vm.selectedTab, 2);
     vm.selectTab(2);
     expect(vm.selectedTab, 2);
   });

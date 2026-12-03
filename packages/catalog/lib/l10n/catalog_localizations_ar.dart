@@ -13,30 +13,56 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get deliverTo => 'التوصيل إلى';
 
   @override
-  String get searchHint => 'ابحث في الأسواق والمنتجات';
+  String get searchHint => 'ابحث عن أسوق أو منتجات';
 
   @override
-  String get categoriesTitle => 'الأقسام';
-
-  @override
-  String get vendorsTitle => 'قريب منك';
-
-  @override
-  String get promoTitle => 'خصم ٢٠٪ على أول طلب';
-
-  @override
-  String get promoSubtitle => 'عرض لفترة محدودة';
-
-  @override
-  String etaMin(int min) {
-    return '$min دقيقة';
+  String activeOrderTitle(String orderId, String status) {
+    return 'طلب #$orderId · $status';
   }
 
   @override
-  String get deliveryFeeLabel => 'التوصيل';
+  String activeOrderMeta(int vendorCount, int itemCount, String payment) {
+    return '$vendorCount متاجر · $itemCount منتجات · $payment';
+  }
 
   @override
-  String get freeDelivery => 'مجاني';
+  String get track => 'تتبع';
+
+  @override
+  String get lastOrderTitle => 'طلبك الأخير';
+
+  @override
+  String lastOrderMeta(String vendor, int itemCount, String total) {
+    return '$vendor · $itemCount منتجات · $total';
+  }
+
+  @override
+  String lastOrderDelivered(String date) {
+    return 'اتسلم $date';
+  }
+
+  @override
+  String get orderAgain => 'اطلب تاني';
+
+  @override
+  String get openNowTitle => 'مفتوح دلوقتي قريب منك';
+
+  @override
+  String get seeAll => 'شوف الكل';
+
+  @override
+  String vendorMeta(String type, String etaRange, String fee) {
+    return '$type · $etaRange دقيقة · $fee';
+  }
+
+  @override
+  String get statusOpen => 'مفتوح';
+
+  @override
+  String get statusBusy => 'مشغول';
+
+  @override
+  String get statusClosed => 'مقفل';
 
   @override
   String get currencyEgp => 'ج.م';
@@ -45,16 +71,13 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get navHome => 'الرئيسية';
 
   @override
-  String get navCart => 'السلة';
-
-  @override
   String get navOrders => 'الطلبات';
 
   @override
   String get navProfile => 'حسابي';
 
   @override
-  String get comingSoon => 'قريباً';
+  String get comingSoon => 'قريبًا';
 
   @override
   String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';

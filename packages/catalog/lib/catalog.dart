@@ -7,6 +7,8 @@ export 'src/data/fake_catalog_repository.dart';
 export 'src/domain/catalog_repository.dart';
 export 'src/domain/category.dart';
 export 'src/domain/home_data.dart';
+export 'src/domain/order.dart';
+export 'src/domain/promo.dart';
 export 'src/domain/vendor.dart';
 export 'src/presentation/home_screen.dart';
 export 'src/presentation/home_view_model.dart';

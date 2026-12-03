@@ -1,72 +1,24 @@
 {
   "@@locale": "ar",
   "deliverTo": "التوصيل إلى",
-  "@deliverTo": {
-    "description": "Label above the delivery address on home"
-  },
-  "searchHint": "ابحث في الأسواق والمنتجات",
-  "@searchHint": {
-    "description": "Home search bar placeholder"
-  },
-  "categoriesTitle": "الأقسام",
-  "@categoriesTitle": {
-    "description": "Home categories section title"
-  },
-  "vendorsTitle": "قريب منك",
-  "@vendorsTitle": {
-    "description": "Home vendors section title"
-  },
-  "promoTitle": "خصم ٢٠٪ على أول طلب",
-  "@promoTitle": {
-    "description": "Home promo banner title (fixture copy until promos land)"
-  },
-  "promoSubtitle": "عرض لفترة محدودة",
-  "@promoSubtitle": {
-    "description": "Home promo banner subtitle"
-  },
-  "etaMin": "{min} دقيقة",
-  "@etaMin": {
-    "description": "Vendor delivery time",
-    "placeholders": {
-      "min": {
-        "type": "int"
-      }
-    }
-  },
-  "deliveryFeeLabel": "التوصيل",
-  "@deliveryFeeLabel": {
-    "description": "Label before the delivery fee on a vendor card"
-  },
-  "freeDelivery": "مجاني",
-  "@freeDelivery": {
-    "description": "Shown instead of the fee when delivery is free"
-  },
+  "searchHint": "ابحث عن أسوق أو منتجات",
+  "activeOrderTitle": "طلب #{orderId} · {status}",
+  "activeOrderMeta": "{vendorCount} متاجر · {itemCount} منتجات · {payment}",
+  "track": "تتبع",
+  "lastOrderTitle": "طلبك الأخير",
+  "lastOrderMeta": "{vendor} · {itemCount} منتجات · {total}",
+  "lastOrderDelivered": "اتسلم {date}",
+  "orderAgain": "اطلب تاني",
+  "openNowTitle": "مفتوح دلوقتي قريب منك",
+  "seeAll": "شوف الكل",
+  "vendorMeta": "{type} · {etaRange} دقيقة · {fee}",
+  "statusOpen": "مفتوح",
+  "statusBusy": "مشغول",
+  "statusClosed": "مقفل",
   "currencyEgp": "ج.م",
-  "@currencyEgp": {
-    "description": "Currency code shown next to amounts"
-  },
   "navHome": "الرئيسية",
-  "@navHome": {
-    "description": "Bottom navigation tab"
-  },
-  "navCart": "السلة",
-  "@navCart": {
-    "description": "Bottom navigation tab"
-  },
   "navOrders": "الطلبات",
-  "@navOrders": {
-    "description": "Bottom navigation tab"
-  },
   "navProfile": "حسابي",
-  "@navProfile": {
-    "description": "Bottom navigation tab"
-  },
-  "comingSoon": "قريباً",
-  "@comingSoon": {
-    "description": "Placeholder body for tabs without a screen yet"
-  },
-  "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
-  "@loadError": {
-    "description": "Home error state message"
-  }
+  "comingSoon": "قريبًا",
+  "loadError": "حصلت مشكلة في التحميل. حاول تاني."
 }

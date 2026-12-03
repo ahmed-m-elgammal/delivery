@@ -3,67 +3,79 @@ import 'package:core/core.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/category.dart';
 import '../domain/home_data.dart';
+import '../domain/order.dart';
+import '../domain/promo.dart';
 import '../domain/vendor.dart';
 
 /// Fixture-backed repository until the catalog backend is wired.
-/// Simulates a short round trip so the loading state is real.
+/// Fixtures mirror wireframe 1-home so the screen renders exactly what
+/// Ali agreed to; simulates a short round trip so the loading state is
+/// real.
 class FakeCatalogRepository implements CatalogRepository {
   const FakeCatalogRepository();
 
   static const _categories = [
-    Category(id: 'vegetables', nameEn: 'Vegetables', nameAr: 'خضروات'),
-    Category(id: 'fruits', nameEn: 'Fruits', nameAr: 'فواكه'),
-    Category(id: 'bakery', nameEn: 'Bakery', nameAr: 'مخبوزات'),
-    Category(id: 'dairy', nameEn: 'Dairy & Eggs', nameAr: 'ألبان وبيض'),
-    Category(id: 'drinks', nameEn: 'Drinks', nameAr: 'مشروبات'),
-    Category(id: 'household', nameEn: 'Household', nameAr: 'مستلزمات البيت'),
+    Category(id: 'restaurants', nameEn: 'Restaurants', nameAr: 'مطاعم'),
+    Category(id: 'markets', nameEn: 'Markets', nameAr: 'أسواق'),
+    Category(id: 'supermarkets', nameEn: 'Supermarkets', nameAr: 'سوبر ماركت'),
+    Category(id: 'stores', nameEn: 'Stores', nameAr: 'محلات'),
+  ];
+
+  static const _promos = [
+    Promo(
+      badgeEn: 'PROMO',
+      badgeAr: 'عرض',
+      titleEn: '20% off delivery',
+      titleAr: 'خصم ٢٠٪ على التوصيل',
+      subtitleEn: 'Code JAYLAK20',
+      subtitleAr: 'كود JAYLAK20',
+    ),
+    Promo(
+      badgeEn: 'FIRST',
+      badgeAr: 'أول مرة',
+      titleEn: 'Free delivery',
+      titleAr: 'توصيل مجاني',
+      subtitleEn: 'First order',
+      subtitleAr: 'لأول طلب',
+    ),
   ];
 
   static const _vendors = [
     Vendor(
-      id: 'souq-el-balad',
-      nameEn: 'Souq El Balad',
-      nameAr: 'سوق البلد',
-      categoryId: 'vegetables',
-      rating: 4.6,
-      etaMinutes: 25,
-      deliveryFee: 10,
+      id: 'abu-tarek',
+      nameEn: 'Abu Tarek Restaurant',
+      nameAr: 'مطعم أبو طارق',
+      categoryId: 'restaurants',
+      etaMinMinutes: 25,
+      etaMaxMinutes: 35,
+      deliveryFeePiasters: 1500,
+      status: VendorStatus.open,
+      hoursLineEn: 'Open 9:00 AM - 11:00 PM',
+      hoursLineAr: 'مفتوح 9:00 ص - 11:00 م',
     ),
     Vendor(
-      id: 'green-basket',
-      nameEn: 'Green Basket',
-      nameAr: 'السلة الخضرا',
-      categoryId: 'fruits',
-      rating: 4.4,
-      etaMinutes: 30,
-      deliveryFee: 0,
+      id: 'zaghloul',
+      nameEn: 'Zaghloul Market',
+      nameAr: 'زغلول ماركت',
+      categoryId: 'markets',
+      etaMinMinutes: 15,
+      etaMaxMinutes: 25,
+      deliveryFeePiasters: 1200,
+      status: VendorStatus.busy,
+      hoursLineEn: 'Open 9:00 AM - 11:00 PM',
+      hoursLineAr: 'مفتوح 9:00 ص - 11:00 م',
     ),
     Vendor(
-      id: 'cairo-mart',
-      nameEn: 'Cairo Mart',
-      nameAr: 'كايرو مارت',
-      categoryId: 'household',
-      rating: 4.8,
-      etaMinutes: 35,
-      deliveryFee: 15,
-    ),
-    Vendor(
-      id: 'el-sham-bakery',
-      nameEn: 'El Sham Bakery',
-      nameAr: 'مخبز الشام',
-      categoryId: 'bakery',
-      rating: 4.7,
-      etaMinutes: 20,
-      deliveryFee: 5,
-    ),
-    Vendor(
-      id: 'nile-dairy',
-      nameEn: 'Nile Dairy',
-      nameAr: 'ألبان النيل',
-      categoryId: 'dairy',
-      rating: 4.5,
-      etaMinutes: 40,
-      deliveryFee: 10,
+      id: 'nour-bakery',
+      nameEn: 'Nour Bakery',
+      nameAr: 'مخبز نور',
+      categoryId: 'stores',
+      etaMinMinutes: 10,
+      etaMaxMinutes: 20,
+      deliveryFeePiasters: 1000,
+      status: VendorStatus.closed,
+      hoursLineEn: 'Opens 7:00 AM',
+      hoursLineAr: 'يفتح 7:00 ص',
     ),
   ];
 
@@ -71,8 +83,27 @@ class FakeCatalogRepository implements CatalogRepository {
   Future<HomeData> fetchHome() => Future.delayed(
         AppDuration.medium,
         () => const HomeData(
-          addressEn: 'Maadi, Cairo',
-          addressAr: 'المعادي، القاهرة',
+          addressEn: 'El Salam St, Al Arish',
+          addressAr: 'شارع السلام، العريش',
+          cartItemCount: 2,
+          activeOrder: ActiveOrderSummary(
+            displayId: '1042',
+            statusEn: 'Preparing',
+            statusAr: 'قيد التحضير',
+            vendorCount: 2,
+            itemCount: 3,
+            paymentEn: 'cash on delivery',
+            paymentAr: 'الدفع عند الاستلام',
+          ),
+          lastOrder: LastOrderSummary(
+            vendorNameEn: 'Abu Tarek',
+            vendorNameAr: 'أبو طارق',
+            itemCount: 2,
+            totalPiasters: 9500,
+            deliveredEn: '12 Nov',
+            deliveredAr: '12 نوفمبر',
+          ),
+          promos: _promos,
           categories: _categories,
           vendors: _vendors,
         ),
