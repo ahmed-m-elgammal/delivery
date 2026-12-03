@@ -1,8 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 
 import '../../domain/promo.dart';
+import 'promo_card.dart';
 
 /// Promo card carousel with a dot indicator
 /// (wireframe 1-home: two cards plus dots under them).
@@ -36,68 +36,34 @@ class _PromoCarouselState extends State<PromoCarousel> {
             onPageChanged: (page) => setState(() => _page = page),
             itemCount: widget.promos.length,
             itemBuilder: (context, index) => Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-              child: _PromoCard(promo: widget.promos[index]),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < widget.promos.length; i++)
-              Container(
-                width: AppSpacing.sm,
-                height: AppSpacing.sm,
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == _page
-                      ? AppColors.primary
-                      : Theme.of(context).colorScheme.surfaceContainerHighest,
-                ),
+              padding: EdgeInsetsDirectional.only(
+                end: widget.promos.length > 1 ? AppSpacing.sm : 0,
               ),
-          ],
+              child: PromoCard(promo: widget.promos[index]),
+            ),
+          ),
         ),
-      ],
-    );
-  }
-}
-
-class _PromoCard extends StatelessWidget {
-  const _PromoCard({required this.promo});
-
-  final Promo promo;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final languageCode = Localizations.localeOf(context).languageCode;
-    return AppCard(
-      color: AppColors.primarySoft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AppStatusPill(
-            label: promo.badge(languageCode),
-            tone: AppStatusTone.neutral,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            promo.title(languageCode),
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: AppFontWeights.emphasis,
-            ),
-          ),
-          Text(
-            promo.subtitle(languageCode),
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+        if (widget.promos.length > 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.promos.length; i++)
+                Container(
+                  width: AppSpacing.sm,
+                  height: AppSpacing.sm,
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == _page
+                        ? AppColors.primary
+                        : Theme.of(context).colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 }

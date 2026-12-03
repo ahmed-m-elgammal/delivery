@@ -5,6 +5,9 @@ import 'package:orders/orders.dart';
 import 'promo.dart';
 import 'vendor.dart';
 
+/// Which single card leads the home screen (tasks 5.1).
+enum HomeHeroKind { activeOrder, lastOrder, promo, none }
+
 /// Everything the home screen renders, in one fetch. Null active and
 /// last orders mean the cards are hidden (new customer, nothing live).
 class HomeData {
@@ -30,6 +33,22 @@ class HomeData {
   final List<Promo> promos;
   final List<Category> categories;
   final List<Vendor> vendors;
+
+  /// The one hero card: a live order first, then the last-order info
+  /// card for a returning customer, then the first promo for a new
+  /// customer (no orders yet). Order again is not on home (Ali
+  /// 52366683).
+  HomeHeroKind get hero {
+    if (activeOrder != null) return HomeHeroKind.activeOrder;
+    if (lastOrder != null) return HomeHeroKind.lastOrder;
+    if (promos.isNotEmpty) return HomeHeroKind.promo;
+    return HomeHeroKind.none;
+  }
+
+  /// Promos for the carousel under the hero: all of them, except the
+  /// one already shown as the hero.
+  List<Promo> get carouselPromos =>
+      hero == HomeHeroKind.promo ? promos.skip(1).toList() : promos;
 
   /// Address in the active locale.
   String address(String languageCode) =>

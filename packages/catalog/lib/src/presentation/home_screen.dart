@@ -10,6 +10,7 @@ import 'home_view_model.dart';
 import 'vendor_screen.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
+import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
 import 'widgets/promo_carousel.dart';
 import 'widgets/section_header.dart';
@@ -204,8 +205,6 @@ class _HomeBody extends StatelessWidget {
       return const Center(child: AppLoader());
     }
     final languageCode = Localizations.localeOf(context).languageCode;
-    final activeOrder = data.activeOrder;
-    final lastOrder = data.lastOrder;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).
     // AppContentWidth caps the column on tablets (Ali 52780749).
@@ -229,16 +228,11 @@ class _HomeBody extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   const HomeSearchBar(),
-                  if (activeOrder != null) ...[
+                  HomeHero(data: data, onTrackOrder: onTrackOrder),
+                  if (data.carouselPromos.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
-                    ActiveOrderCard(order: activeOrder, onTrack: onTrackOrder),
+                    PromoCarousel(promos: data.carouselPromos),
                   ],
-                  if (lastOrder != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    LastOrderCard(order: lastOrder),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  PromoCarousel(promos: data.promos),
                   const SizedBox(height: AppSpacing.md),
                   CategoryTiles(categories: data.categories),
                   const SizedBox(height: AppSpacing.md),

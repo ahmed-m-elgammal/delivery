@@ -78,7 +78,8 @@ class ActiveOrderSummary {
   final int? totalPiasters;
 }
 
-/// The "Your last order" card with the Order again action.
+/// The "Your last order" info card on home. Order again is not on this
+/// card; it lives on the Orders tab (Ali 52366683).
 class LastOrderSummary {
   const LastOrderSummary({
     required this.vendorNameEn,

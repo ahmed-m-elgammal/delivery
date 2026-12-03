@@ -41,6 +41,7 @@ void main() {
           home: HomeScreen(
             repository: const FakeCatalogRepository(),
             ordersRepository: InMemoryOrdersRepository(),
+            onTrackOrder: () {},
           ),
         ),
       );
