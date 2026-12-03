@@ -95,6 +95,8 @@ export const en: Record<string, string> = {
   'login.submitting': 'Signing in…',
   'login.forgot': 'Forgot your password?',
   'login.errorInvalid': 'Those details are not right. Try again.',
+  'login.errorUnconfirmed': 'Confirm your email first. Check your inbox for the link.',
+  'login.errorUnavailable': 'Could not reach the server. Check your connection and try again.',
   'login.errorEmail': 'Enter an email or a phone number.',
   'login.errorPassword': 'The password needs at least 6 characters.',
   'login.accountNote': 'Marketak creates vendor accounts. Need one? Contact support.',

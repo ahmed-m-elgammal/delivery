@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { authRepository } from '@/features/auth/data/auth-repository';
 import { demoVendor, type VendorIdentity } from '../domain/vendor-session';
 
 export interface VendorSessionState {
@@ -29,7 +30,9 @@ export function useVendorSession(): VendorSessionState {
   );
 
   const signOut = useCallback(() => {
-    window.location.href = '/login/';
+    void authRepository.signOut().finally(() => {
+      window.location.href = '/login/';
+    });
   }, []);
 
   return { vendor: demoVendor, soundEnabled, toggleSound, signOut };

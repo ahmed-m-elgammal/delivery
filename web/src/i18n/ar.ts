@@ -95,6 +95,8 @@ export const ar: Record<string, string> = {
   'login.submitting': 'بندخل…',
   'login.forgot': 'نسيت كلمة السر؟',
   'login.errorInvalid': 'البيانات غلط. جرّب تاني.',
+  'login.errorUnconfirmed': 'أكّد إيميلك الأول. شوف الرابط في صندوق الوارد.',
+  'login.errorUnavailable': 'مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.',
   'login.errorEmail': 'اكتب الإيميل أو رقم الموبايل.',
   'login.errorPassword': 'كلمة السر ٦ خانات على الأقل.',
   'login.accountNote': 'الحساب بتعمله ماركتك. لو محتاج حساب، كلم الدعم.',

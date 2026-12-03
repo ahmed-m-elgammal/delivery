@@ -52,6 +52,11 @@ jobs:
         run: npm test
       - name: static export build
         working-directory: web
+        # Public client values (URL + publishable key); the build keeps the
+        # demo sign-in when they are empty (fork PRs get no secrets).
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
   db:

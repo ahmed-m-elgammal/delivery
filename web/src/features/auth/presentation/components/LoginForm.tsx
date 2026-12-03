@@ -89,7 +89,7 @@ export function LoginForm({ state }: { state: LoginState }) {
 
         <div className={styles.formNotes}>
           <p>{t('login.accountNote')}</p>
-          <p className={styles.demoHint}>{t('login.demoHint')}</p>
+          {state.demo ? <p className={styles.demoHint}>{t('login.demoHint')}</p> : null}
         </div>
       </div>
     </section>
