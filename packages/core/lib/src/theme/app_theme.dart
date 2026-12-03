@@ -77,6 +77,12 @@ abstract final class AppSize {
   static const double tapTarget = 48;
   static const double spinner = 24;
   static const double spinnerStroke = 2;
+
+  /// Splash: side of the square holding the mark plus Lottie accent.
+  static const double splashArt = 300;
+
+  /// Splash: side of the white Speed M mark inside the art square.
+  static const double splashMark = 168;
 }
 
 abstract final class AppIconSize {
@@ -87,6 +93,9 @@ abstract final class AppDuration {
   static const Duration short = Duration(milliseconds: 150);
   static const Duration medium = Duration(milliseconds: 300);
   static const Duration long = Duration(milliseconds: 500);
+
+  /// How long the splash screen holds before navigating on.
+  static const Duration splash = Duration(milliseconds: 2200);
 }
 
 abstract final class AppFontWeights {

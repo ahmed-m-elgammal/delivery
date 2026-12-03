@@ -8,18 +8,25 @@
 #  - Color(0x...) outside core theme tokens
 # Generated files are excluded via tools/generated_paths.txt.
 set -euo pipefail
+# Letter class for the literal checks below: Latin letters or any UTF-8
+# leading/continuation byte (raw bytes C0-FF, covers Arabic). A multibyte
+# character range breaks grep under the C locale (CI default), so the
+# class is built from raw bytes via printf.
+LETTERS="[A-Za-z$(printf '\300')-$(printf '\377')]"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 FAILED=0
 DART_FILES=$(git ls-files 'packages/*/lib/*.dart' 'app/lib/*.dart' \
   | grep -v 'app_localizations' | grep -v '\.g\.dart$' || true)
 PARAMS='(label|title|hintText|helperText|tooltip|semanticsLabel|message)'
+TEXT_PAT="Text\\(\\s*'[^']*${LETTERS}[^']*'\\s*[),]|Text\\(\\s*\"[^\"]*${LETTERS}[^\"]*\"\\s*[),]"
+PARAM_PAT="${PARAMS}:\\s*'[^']*${LETTERS}[^']*'|${PARAMS}:\\s*\"[^\"]*${LETTERS}[^\"]*\""
 for f in $DART_FILES; do
-  if grep -nE 'Text\(\s*'"'"'[^'"'"']*[A-Za-zء-ي][^'"'"']*'"'"'\s*[),]|Text\(\s*"[^"]*[A-Za-zء-ي][^"]*"\s*[),]' "$f"; then
+  if grep -nE "$TEXT_PAT" "$f"; then
     echo "HARDCODED STRING in $f (use AppLocalizations)"
     FAILED=1
   fi
-  if grep -nE "$PARAMS:\s*'[^']*[A-Za-zء-ي][^']*'|$PARAMS:\s*\"[^\"]*[A-Za-zء-ي][^\"]*\"" "$f"; then
+  if grep -nE "$PARAM_PAT" "$f"; then
     echo "HARDCODED PARAM STRING in $f (use AppLocalizations)"
     FAILED=1
   fi
