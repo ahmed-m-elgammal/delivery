@@ -96,4 +96,16 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get signIn => 'Sign in';
+
+  @override
+  String get orderStatusPreparing => 'Preparing';
+
+  @override
+  String get orderStatusOnTheWay => 'On the way';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get paymentCashOnDelivery => 'cash on delivery';
 }

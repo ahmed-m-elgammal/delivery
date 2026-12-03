@@ -1,7 +1,11 @@
 /// A menu section tab on the vendor page (wireframe 2-vendor: All,
 /// Popular, Grills, Drinks, Sides).
 class MenuSection {
-  const MenuSection({required this.id, required this.nameEn, required this.nameAr});
+  const MenuSection({
+    required this.id,
+    required this.nameEn,
+    required this.nameAr,
+  });
 
   final String id;
   final String nameEn;

@@ -72,11 +72,18 @@ class _SplashScreenState extends State<SplashScreen> {
                         height: AppSize.splashArt,
                         repeat: true,
                       ),
-                      Image.asset(
-                        'assets/brand/marketak_mark_white.png',
-                        package: 'shared_ui',
-                        width: AppSize.splashMark,
-                        height: AppSize.splashMark,
+                      Transform.translate(
+                        // The trimmed asset re-centers the glyph; keep
+                        // the offset the original canvas artwork had.
+                        offset: Offset(
+                          AppSize.splashMark * AppSize.brandMarkCenterDx,
+                          AppSize.splashMark * AppSize.brandMarkCenterDy,
+                        ),
+                        child: Image.asset(
+                          'assets/brand/marketak_mark.png',
+                          package: 'shared_ui',
+                          width: AppSize.splashMark * AppSize.brandMarkScale,
+                        ),
                       ),
                     ],
                   ),
@@ -84,9 +91,9 @@ class _SplashScreenState extends State<SplashScreen> {
                 Text(
                   l10n.appName,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: AppColors.onPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),

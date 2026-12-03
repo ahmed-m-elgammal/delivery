@@ -48,8 +48,12 @@ class _GPainter extends CustomPainter {
     // blue: right side plus the horizontal bar into the center
     canvas.drawArc(rect, -45 * deg, 60 * deg, false, arc(_blue));
     canvas.drawRect(
-      Rect.fromLTRB(center.dx, center.dy - stroke / 2,
-          size.width - stroke * 0.1, center.dy + stroke / 2),
+      Rect.fromLTRB(
+        center.dx,
+        center.dy - stroke / 2,
+        size.width - stroke * 0.1,
+        center.dy + stroke / 2,
+      ),
       Paint()..color = _blue,
     );
   }

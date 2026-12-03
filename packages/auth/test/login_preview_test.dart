@@ -30,8 +30,10 @@ void main() {
         ),
       );
       await precacheImage(
-        const AssetImage('assets/brand/marketak_mark_white.png',
-            package: 'shared_ui'),
+        const AssetImage(
+          'assets/brand/marketak_mark.png',
+          package: 'shared_ui',
+        ),
         tester.element(find.byType(Navigator)),
       );
       await tester.pump(const Duration(milliseconds: 300));

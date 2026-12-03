@@ -4,6 +4,7 @@ import 'package:orders/orders.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import 'home_view_model.dart';
 import 'vendor_screen.dart';
@@ -24,11 +25,14 @@ class HomeScreen extends StatefulWidget {
     this.repository,
     this.ordersRepository,
     this.viewModel,
+    this.cartRepository,
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
-  }) : assert(repository != null || viewModel != null,
-            'pass a repository, or a view model in tests');
+  }) : assert(
+         repository != null || viewModel != null,
+         'pass a repository, or a view model in tests',
+       );
 
   /// Data source threaded to the tab bodies and the vendor page. The
   /// composition root injects it (perf audit 6: no hidden defaults).
@@ -48,6 +52,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Sign-in prompt action; the composition root routes to login.
   final VoidCallback? onSignIn;
+
+  /// Cart seam threaded to the vendor page (A11); the composition
+  /// root owns the shared instance. Required with [repository].
+  final CartRepository? cartRepository;
 
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
@@ -81,12 +89,12 @@ class _HomeScreenState extends State<HomeScreen> {
     // Ali 52472429: the Home tab icon is the Speed M brand mark
     // (Talabat-style brand home tab), tinted like any nav icon.
     Widget brandMark(Color color) => Image.asset(
-          'assets/brand/marketak_mark.png',
-          package: 'shared_ui',
-          width: AppIconSize.headerAction,
-          height: AppIconSize.headerAction,
-          color: color,
-        );
+      'assets/brand/marketak_mark.png',
+      package: 'shared_ui',
+      width: AppIconSize.headerAction,
+      height: AppIconSize.headerAction,
+      color: color,
+    );
     final tabs = [
       (Icons.receipt_long_outlined, Icons.receipt_long, l10n.navOrders),
       (Icons.person_outline, Icons.person, l10n.navProfile),
@@ -105,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _HomeBody(
                 vm: _vm,
                 repository: widget.repository!,
+                cartRepository: widget.cartRepository,
                 onViewCart: widget.onViewCart,
               ),
               OrdersBody(
@@ -122,10 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAction: widget.onSignIn,
                 )
               else
-                AppEmptyState(
-                  title: l10n.comingSoon,
-                  icon: tabs[1].$2,
-                ),
+                AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
             ],
           ),
         ),
@@ -158,6 +164,7 @@ class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.vm,
     required this.repository,
+    this.cartRepository,
     this.onViewCart,
   });
 
@@ -165,6 +172,9 @@ class _HomeBody extends StatelessWidget {
 
   /// Threaded to the vendor page on card tap.
   final CatalogRepository repository;
+
+  /// Cart seam threaded to the vendor page (A11).
+  final CartRepository? cartRepository;
 
   /// Cart entry action, threaded to the header cart and the vendor
   /// page; guests are routed to sign-in first (Ali 52467270).
@@ -243,6 +253,7 @@ class _HomeBody extends StatelessWidget {
                       builder: (_) => VendorScreen(
                         vendorId: vendor.id,
                         repository: repository,
+                        cartRepository: cartRepository,
                         onViewCart: onViewCart,
                       ),
                     ),

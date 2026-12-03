@@ -17,15 +17,14 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: textTheme.titleMedium
-                ?.copyWith(fontWeight: AppFontWeights.emphasis),
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
           ),
         ),
         Text(
           action,
-          style: textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );

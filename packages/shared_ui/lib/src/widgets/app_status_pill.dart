@@ -42,9 +42,8 @@ class AppStatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium?.copyWith(color: _foreground(scheme)),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: _foreground(scheme)),
       ),
     );
   }

@@ -93,11 +93,27 @@ abstract final class AppSize {
   /// Splash: side of the white Speed M mark inside the art square.
   static const double splashMark = 168;
 
+  /// Scale from a brand-mark box ([splashMark], [loginMark]) to the width
+  /// the trimmed marketak_mark.png renders at, so the glyph keeps the
+  /// size the old 1024px canvas gave: the glyph filled 582px of the
+  /// 1024px canvas; the trimmed 288px asset carries it in its center
+  /// 266px.
+  static const double brandMarkScale = (582 / 1024) / (266 / 288);
+
+  /// Offset of the glyph's center from the canvas center in the original
+  /// 1024px brand-mark artwork (glyph center at 495.5, 487.5). The
+  /// trimmed asset re-centers the glyph; the splash renders it in a
+  /// centered stack, so it shifts by this fraction of its mark box to
+  /// keep the approved placement.
+  static const double brandMarkCenterDx = (495.5 - 512) / 1024;
+  static const double brandMarkCenterDy = (487.5 - 512) / 1024;
+
   /// Login: side of the white badge holding the brand mark.
   static const double loginBadge = 92;
 
-  /// Login: side of the Speed M mark inside the badge.
-  static const double loginMark = 56;
+  /// Login: brand-mark box inside the badge; the trimmed mark renders
+  /// at loginMark * [brandMarkScale], the size the old canvas gave.
+  static const double loginMark = 52;
 
   /// Login: side of a provider logo on a sign-in button.
   static const double authProviderIcon = 22;
@@ -193,15 +209,6 @@ abstract final class AppTheme {
       outline: AppColors.controlBorder,
       outlineVariant: AppColors.border,
       surfaceContainerHighest: AppColors.surfaceAlt,
-    ),
-  );
-
-  static ThemeData dark() => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.dark,
-      error: AppColors.error,
     ),
   );
 }

@@ -21,8 +21,9 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('google button continues with the google outcome',
-      (tester) async {
+  testWidgets('google button continues with the google outcome', (
+    tester,
+  ) async {
     LoginOutcome? seen;
     await pumpLogin(tester, onContinue: (_, o) => seen = o);
     await tester.tap(find.text('Continue with Google'));
@@ -40,8 +41,9 @@ void main() {
     expect(seen, LoginOutcome.guest);
   });
 
-  testWidgets('double tap while loading starts only one attempt',
-      (tester) async {
+  testWidgets('double tap while loading starts only one attempt', (
+    tester,
+  ) async {
     var calls = 0;
     final vm = LoginViewModel(gateway: _CountingGateway(() => calls++));
     await pumpLogin(tester, onContinue: (_, _) {}, viewModel: vm);

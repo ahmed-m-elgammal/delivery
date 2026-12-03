@@ -28,8 +28,9 @@ class VendorCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
     final promo = vendor.promo(languageCode);
-    final metaStyle =
-        textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    final metaStyle = textTheme.bodySmall?.copyWith(
+      color: AppColors.textSecondary,
+    );
     return AppCard(
       onTap: onTap,
       child: Row(
@@ -43,8 +44,9 @@ class VendorCard extends StatelessWidget {
               children: [
                 Text(
                   vendor.name(languageCode),
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(vendor.categories(languageCode), style: metaStyle),

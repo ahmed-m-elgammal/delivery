@@ -12,10 +12,7 @@ class SplashBurstBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CustomPaint(
-      painter: _BurstPainter(),
-      size: Size.infinite,
-    );
+    return const CustomPaint(painter: _BurstPainter(), size: Size.infinite);
   }
 }
 

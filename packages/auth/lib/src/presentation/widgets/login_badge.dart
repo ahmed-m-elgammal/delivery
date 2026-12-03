@@ -23,10 +23,9 @@ class LoginBadge extends StatelessWidget {
             BlendMode.srcIn,
           ),
           child: Image.asset(
-            'assets/brand/marketak_mark_white.png',
+            'assets/brand/marketak_mark.png',
             package: 'shared_ui',
-            width: AppSize.loginMark,
-            height: AppSize.loginMark,
+            width: AppSize.loginMark * AppSize.brandMarkScale,
           ),
         ),
       ),

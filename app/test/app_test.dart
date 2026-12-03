@@ -34,8 +34,9 @@ void main() {
     expect(find.text('Order #1042 · Preparing'), findsOneWidget);
   });
 
-  testWidgets('app renders the Arabic login in an RTL direction',
-      (tester) async {
+  testWidgets('app renders the Arabic login in an RTL direction', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MarketakApp(locale: Locale('ar')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));

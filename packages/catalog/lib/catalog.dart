@@ -3,7 +3,7 @@
 library;
 
 export 'l10n/catalog_localizations.dart';
-export 'src/data/fake_catalog_repository.dart';
+export 'src/domain/cart_repository.dart';
 export 'src/domain/catalog_repository.dart';
 export 'src/domain/category.dart';
 export 'src/domain/home_data.dart';

@@ -96,4 +96,16 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get orderStatusPreparing => 'قيد التحضير';
+
+  @override
+  String get orderStatusOnTheWay => 'في الطريق';
+
+  @override
+  String get orderStatusDelivered => 'اتسلمت';
+
+  @override
+  String get paymentCashOnDelivery => 'الدفع عند الاستلام';
 }

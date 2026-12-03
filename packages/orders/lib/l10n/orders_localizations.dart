@@ -239,6 +239,30 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signIn;
+
+  /// Active order status label
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderStatusPreparing;
+
+  /// Active order status label
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get orderStatusOnTheWay;
+
+  /// Order status label
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderStatusDelivered;
+
+  /// Payment method label
+  ///
+  /// In en, this message translates to:
+  /// **'cash on delivery'**
+  String get paymentCashOnDelivery;
 }
 
 class _OrdersLocalizationsDelegate

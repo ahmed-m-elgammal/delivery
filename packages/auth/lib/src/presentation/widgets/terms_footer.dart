@@ -12,9 +12,8 @@ class TermsFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AuthLocalizations.of(context);
-    final base = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: AppColors.onPrimary.withValues(alpha: 0.85),
-        );
+    final base = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.85));
     const link = TextStyle(decoration: TextDecoration.underline);
     return Text.rich(
       TextSpan(

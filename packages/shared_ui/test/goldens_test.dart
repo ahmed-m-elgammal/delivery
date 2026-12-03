@@ -35,7 +35,8 @@ void main() {
       matchesGoldenFile('goldens/${name}_en.png'),
     );
     await tester.pumpWidget(
-        _scene(arChildren ?? children, direction: TextDirection.rtl));
+      _scene(arChildren ?? children, direction: TextDirection.rtl),
+    );
     await shot();
     await expectLater(
       find.byType(Scaffold),
@@ -44,31 +45,36 @@ void main() {
   }
 
   testWidgets('buttons and fields goldens', (tester) async {
-    await golden(tester, 'buttons', [
-      AppButton(label: 'Continue', onPressed: () {}),
-      const SizedBox(height: 8),
-      const AppButton(label: 'Continue', onPressed: null),
-      const SizedBox(height: 8),
-      AppButton(
-        label: 'See details',
-        kind: AppButtonKind.secondary,
-        onPressed: () {},
-      ),
-      const SizedBox(height: 8),
-      const AppTextField(label: 'Phone number'),
-    ], arChildren: [
-      AppButton(label: 'متابعة', onPressed: () {}),
-      const SizedBox(height: 8),
-      const AppButton(label: 'متابعة', onPressed: null),
-      const SizedBox(height: 8),
-      AppButton(
-        label: 'عرض التفاصيل',
-        kind: AppButtonKind.secondary,
-        onPressed: () {},
-      ),
-      const SizedBox(height: 8),
-      const AppTextField(label: 'رقم الهاتف'),
-    ]);
+    await golden(
+      tester,
+      'buttons',
+      [
+        AppButton(label: 'Continue', onPressed: () {}),
+        const SizedBox(height: 8),
+        const AppButton(label: 'Continue', onPressed: null),
+        const SizedBox(height: 8),
+        AppButton(
+          label: 'See details',
+          kind: AppButtonKind.secondary,
+          onPressed: () {},
+        ),
+        const SizedBox(height: 8),
+        const AppTextField(label: 'Phone number'),
+      ],
+      arChildren: [
+        AppButton(label: 'متابعة', onPressed: () {}),
+        const SizedBox(height: 8),
+        const AppButton(label: 'متابعة', onPressed: null),
+        const SizedBox(height: 8),
+        AppButton(
+          label: 'عرض التفاصيل',
+          kind: AppButtonKind.secondary,
+          onPressed: () {},
+        ),
+        const SizedBox(height: 8),
+        const AppTextField(label: 'رقم الهاتف'),
+      ],
+    );
   });
 
   testWidgets('status and badge goldens', (tester) async {

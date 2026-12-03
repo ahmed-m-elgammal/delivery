@@ -19,8 +19,10 @@ class OrdersBody extends StatefulWidget {
     this.onBrowse,
     this.isGuest = false,
     this.onSignIn,
-  }) : assert(repository != null || viewModel != null,
-            'pass a repository, or a view model in tests');
+  }) : assert(
+         repository != null || viewModel != null,
+         'pass a repository, or a view model in tests',
+       );
 
   /// Data source; the shell injects it (perf audit 6).
   final OrdersRepository? repository;
@@ -106,9 +108,7 @@ class _OrdersBodyState extends State<OrdersBody> {
           children: [
             Text(
               l10n.ordersTitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
+              style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: AppFontWeights.emphasis),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -133,9 +133,7 @@ class _OrdersBodyState extends State<OrdersBody> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.pastOrdersTitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
+                style: Theme.of(context).textTheme.labelMedium
                     ?.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.sm),

@@ -27,9 +27,7 @@ class MenuSectionHeader extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Text(
           title,
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
+          style: Theme.of(context).textTheme.titleMedium
               ?.copyWith(fontWeight: AppFontWeights.emphasis),
         ),
       ],
@@ -66,16 +64,18 @@ class MenuItemRow extends StatelessWidget {
               children: [
                 Text(
                   product.name(languageCode),
-                  style: textTheme.titleSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   product.description(languageCode),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 PriceLabel(

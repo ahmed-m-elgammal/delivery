@@ -39,7 +39,10 @@ class AppIconButton extends StatelessWidget {
           child: Container(
             width: diameter,
             height: diameter,
-            decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: background,
+              shape: BoxShape.circle,
+            ),
             child: Icon(icon, size: iconSize, color: foreground),
           ),
         ),

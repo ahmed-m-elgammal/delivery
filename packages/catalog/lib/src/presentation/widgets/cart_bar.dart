@@ -37,10 +37,7 @@ class CartBar extends StatelessWidget {
               Text(
                 l10n.cartBarLabel(
                   AppNumberFormat.integer(itemCount, languageCode),
-                  AppNumberFormat.egpFromPiasters(
-                    totalPiasters,
-                    languageCode,
-                  ),
+                  AppNumberFormat.egpFromPiasters(totalPiasters, languageCode),
                   l10n.currencyEgp,
                 ),
                 style: textTheme.titleSmall?.copyWith(

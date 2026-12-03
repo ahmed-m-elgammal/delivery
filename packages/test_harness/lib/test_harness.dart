@@ -24,7 +24,8 @@ Future<void> loadBrandFonts() async {
     } catch (_) {
       // direct path when tests run with a package directory as cwd
       data = ByteData.sublistView(
-          File('../test_harness/fonts/$file').readAsBytesSync());
+        File('../test_harness/fonts/$file').readAsBytesSync(),
+      );
     }
     await (FontLoader(family)..addFont(Future.value(data))).load();
   }
@@ -44,10 +45,14 @@ ThemeData brandTestTheme() {
   final base = AppTheme.light();
   const fallback = ['NotoSansArabic'];
   return base.copyWith(
-    textTheme:
-        base.textTheme.apply(fontFamily: 'Roboto', fontFamilyFallback: fallback),
-    primaryTextTheme: base.primaryTextTheme
-        .apply(fontFamily: 'Roboto', fontFamilyFallback: fallback),
+    textTheme: base.textTheme.apply(
+      fontFamily: 'Roboto',
+      fontFamilyFallback: fallback,
+    ),
+    primaryTextTheme: base.primaryTextTheme.apply(
+      fontFamily: 'Roboto',
+      fontFamilyFallback: fallback,
+    ),
   );
 }
 

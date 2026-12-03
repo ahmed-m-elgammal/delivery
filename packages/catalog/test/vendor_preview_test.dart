@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,11 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const VendorScreen(vendorId: 'abu-tarek', repository: FakeCatalogRepository()),
+          home: VendorScreen(
+            vendorId: 'abu-tarek',
+            repository: const FakeCatalogRepository(),
+            cartRepository: InMemoryCartRepository.fixture(),
+          ),
         ),
       );
       // fixtures resolve after AppDuration.medium
@@ -54,7 +59,10 @@ void main() {
   });
 
   Future<void> emptySectionPreview(
-      WidgetTester tester, Locale locale, String name) async {
+    WidgetTester tester,
+    Locale locale,
+    String name,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -62,6 +70,7 @@ void main() {
       final vm = VendorViewModel(
         vendorId: 'abu-tarek',
         repository: const _EmptySectionRepository(),
+        cartRepository: InMemoryCartRepository.fixture(),
       );
       await tester.pumpWidget(
         MaterialApp(

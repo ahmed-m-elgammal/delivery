@@ -3,6 +3,7 @@ import 'package:core/core.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/category.dart';
 import '../domain/home_data.dart';
+
 import 'package:orders/orders.dart';
 
 import '../domain/product.dart';
@@ -102,94 +103,84 @@ class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
 
   @override
   Future<HomeData> fetchHome() => Future.delayed(
-        AppDuration.medium,
-        () => const HomeData(
-          addressEn: 'El Salam St, Al Arish',
-          addressAr: 'شارع السلام، العريش',
-          cartItemCount: 2,
-          activeOrder: ActiveOrderSummary(
-            displayId: '1042',
-            statusEn: 'Preparing',
-            statusAr: 'قيد التحضير',
-            vendorCount: 2,
-            itemCount: 3,
-            paymentEn: 'cash on delivery',
-            paymentAr: 'الدفع عند الاستلام',
-          ),
-          lastOrder: LastOrderSummary(
-            vendorNameEn: 'Abu Tarek',
-            vendorNameAr: 'أبو طارق',
-            itemCount: 2,
-            totalPiasters: 9500,
-            deliveredEn: '12 Nov',
-            deliveredAr: '12 نوفمبر',
-          ),
-          promos: _promos,
-          categories: _categories,
-          vendors: _vendors,
-        ),
-      );
+    AppDuration.medium,
+    () => HomeData(
+      addressEn: 'El Salam St, Al Arish',
+      addressAr: 'شارع السلام، العريش',
+      cartItemCount: 2,
+      activeOrder: ActiveOrderSummary(
+        displayId: '1042',
+        status: OrderStatus.preparing,
+        vendorCount: 2,
+        itemCount: 3,
+        payment: PaymentMethod.cashOnDelivery,
+      ),
+      lastOrder: LastOrderSummary(
+        vendorNameEn: 'Abu Tarek',
+        vendorNameAr: 'أبو طارق',
+        itemCount: 2,
+        totalPiasters: 9500,
+        deliveredOn: DateTime(2025, 11, 12),
+      ),
+      promos: _promos,
+      categories: _categories,
+      vendors: _vendors,
+    ),
+  );
 
   @override
   Future<OrdersData> fetchOrders() => Future.delayed(
-        AppDuration.medium,
-        () => const OrdersData(
-          activeOrder: ActiveOrderSummary(
-            displayId: '1042',
-            statusEn: 'On the way',
-            statusAr: 'في الطريق',
-            vendorCount: 2,
-            itemCount: 3,
-            paymentEn: 'cash on delivery',
-            paymentAr: 'الدفع عند الاستلام',
-            totalPiasters: 24125,
-          ),
-          pastOrders: [
-            PastOrderSummary(
-              vendorNameEn: 'Abu Tarek Restaurant',
-              vendorNameAr: 'مطعم أبو طارق',
-              dateEn: '28 Nov',
-              dateAr: '28 نوفمبر',
-              itemCount: 2,
-              totalPiasters: 9500,
-            ),
-            PastOrderSummary(
-              vendorNameEn: 'Zaghloul Market',
-              vendorNameAr: 'زغلول ماركت',
-              dateEn: '21 Nov',
-              dateAr: '21 نوفمبر',
-              itemCount: 5,
-              totalPiasters: 24000,
-            ),
-            PastOrderSummary(
-              vendorNameEn: 'Nour Bakery',
-              vendorNameAr: 'مخبز نور',
-              dateEn: '14 Nov',
-              dateAr: '14 نوفمبر',
-              itemCount: 3,
-              totalPiasters: 6000,
-              noteEn: '1 item was unavailable, refunded in cash',
-              noteAr: 'منتج واحد كان مش متوفر، والفلوس اترجعت كاش',
-            ),
-            PastOrderSummary(
-              vendorNameEn: 'Abu Tarek Restaurant',
-              vendorNameAr: 'مطعم أبو طارق',
-              dateEn: '9 Nov',
-              dateAr: '9 نوفمبر',
-              itemCount: 2,
-              totalPiasters: 9500,
-            ),
-            PastOrderSummary(
-              vendorNameEn: 'Zaghloul Market',
-              vendorNameAr: 'زغلول ماركت',
-              dateEn: '2 Nov',
-              dateAr: '2 نوفمبر',
-              itemCount: 4,
-              totalPiasters: 18000,
-            ),
-          ],
+    AppDuration.medium,
+    () => OrdersData(
+      activeOrder: ActiveOrderSummary(
+        displayId: '1042',
+        status: OrderStatus.onTheWay,
+        vendorCount: 2,
+        itemCount: 3,
+        payment: PaymentMethod.cashOnDelivery,
+        totalPiasters: 24125,
+      ),
+      pastOrders: [
+        PastOrderSummary(
+          vendorNameEn: 'Abu Tarek Restaurant',
+          vendorNameAr: 'مطعم أبو طارق',
+          date: DateTime(2025, 11, 28),
+          itemCount: 2,
+          totalPiasters: 9500,
         ),
-      );
+        PastOrderSummary(
+          vendorNameEn: 'Zaghloul Market',
+          vendorNameAr: 'زغلول ماركت',
+          date: DateTime(2025, 11, 21),
+          itemCount: 5,
+          totalPiasters: 24000,
+        ),
+        PastOrderSummary(
+          vendorNameEn: 'Nour Bakery',
+          vendorNameAr: 'مخبز نور',
+          date: DateTime(2025, 11, 14),
+          itemCount: 3,
+          totalPiasters: 6000,
+          noteEn: '1 item was unavailable, refunded in cash',
+          noteAr: 'منتج واحد كان مش متوفر، والفلوس اترجعت كاش',
+        ),
+        PastOrderSummary(
+          vendorNameEn: 'Abu Tarek Restaurant',
+          vendorNameAr: 'مطعم أبو طارق',
+          date: DateTime(2025, 11, 9),
+          itemCount: 2,
+          totalPiasters: 9500,
+        ),
+        PastOrderSummary(
+          vendorNameEn: 'Zaghloul Market',
+          vendorNameAr: 'زغلول ماركت',
+          date: DateTime(2025, 11, 2),
+          itemCount: 4,
+          totalPiasters: 18000,
+        ),
+      ],
+    ),
+  );
 
   static const _sections = [
     MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر طلبًا'),
@@ -205,7 +196,8 @@ class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
       nameAr: 'شاورما فراخ',
       sectionId: 'popular',
       pricePiasters: 7000,
-      descriptionEn: 'Marinated chicken, garlic sauce, pickles, in fresh baladi bread',
+      descriptionEn:
+          'Marinated chicken, garlic sauce, pickles, in fresh baladi bread',
       descriptionAr: 'فراخ متبلة مع ثومية ومخلل في عيش بلدي',
     ),
     Product(
@@ -214,7 +206,8 @@ class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
       nameAr: 'طبق مشاوي مشكل',
       sectionId: 'grills',
       pricePiasters: 14000,
-      descriptionEn: 'Kofta, kebab and shish tawook with rice and grilled vegetables',
+      descriptionEn:
+          'Kofta, kebab and shish tawook with rice and grilled vegetables',
       descriptionAr: 'كفتة وكباب وشيش طاووق مع رز وخضار مشوي',
     ),
     Product(
@@ -267,14 +260,14 @@ class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) => Future.delayed(
-        AppDuration.medium,
-        () => const VendorPageData(
-          vendor: _abuTarek,
-          addressEn: 'El Salam St',
-          addressAr: 'شارع السلام',
-          phone: '0100 123 4567',
-          sections: _sections,
-          products: _products,
-        ),
-      );
+    AppDuration.medium,
+    () => const VendorPageData(
+      vendor: _abuTarek,
+      addressEn: 'El Salam St',
+      addressAr: 'شارع السلام',
+      phone: '0100 123 4567',
+      sections: _sections,
+      products: _products,
+    ),
+  );
 }

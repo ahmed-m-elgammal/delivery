@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
+import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import 'vendor_view_model.dart';
 import 'widgets/cart_bar.dart';
@@ -23,11 +24,12 @@ class VendorScreen extends StatefulWidget {
     required this.vendorId,
     this.repository,
     this.viewModel,
+    this.cartRepository,
     this.onViewCart,
     super.key,
   }) : assert(
-         repository != null || viewModel != null,
-         'pass a repository, or a view model in tests',
+         (repository != null && cartRepository != null) || viewModel != null,
+         'pass repositories, or a view model in tests',
        );
 
   final String vendorId;
@@ -38,6 +40,9 @@ class VendorScreen extends StatefulWidget {
 
   /// Test hook; null creates the default view model.
   final VendorViewModel? viewModel;
+
+  /// Cart seam (A11); the composition root owns the shared instance.
+  final CartRepository? cartRepository;
 
   /// Cart entry action (cover button and cart bar); the shell routes
   /// guests to sign-in first (Ali 52467270).
@@ -53,6 +58,7 @@ class _VendorScreenState extends State<VendorScreen> {
       VendorViewModel(
         vendorId: widget.vendorId,
         repository: widget.repository!,
+        cartRepository: widget.cartRepository!,
       );
 
   /// Dispose only a self-created view model, never an injected one.
@@ -99,7 +105,10 @@ class _VendorScreenState extends State<VendorScreen> {
                 SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      _CoverHeader(cart: _vm.cart, onViewCart: widget.onViewCart),
+                      _CoverHeader(
+                        cart: _vm.cart,
+                        onViewCart: widget.onViewCart,
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
@@ -232,12 +241,11 @@ class _CoverHeader extends StatelessWidget {
                   const Spacer(),
                   ValueListenableBuilder<CartSnapshot>(
                     valueListenable: cart,
-                    builder: (context, snapshot, _) =>
-                        AppCartButton(
-                          count: snapshot.itemCount,
-                          onTap: onViewCart ?? () {},
-                          background: AppColors.surface,
-                        ),
+                    builder: (context, snapshot, _) => AppCartButton(
+                      count: snapshot.itemCount,
+                      onTap: onViewCart ?? () {},
+                      background: AppColors.surface,
+                    ),
                   ),
                 ],
               ),
