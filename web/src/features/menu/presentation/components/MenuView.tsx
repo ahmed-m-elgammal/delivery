@@ -33,10 +33,11 @@ export function MenuView({ state }: { state: MenuState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
-        <span className={styles.countLine}>
-          {t('menu.outOfStock', { count: formatCount(state.outOfStockCount, locale) })}
-        </span>
       </div>
+
+      <span className={styles.countLine}>
+        {t('menu.outOfStock', { count: formatCount(state.outOfStockCount, locale) })}
+      </span>
 
       <div className={styles.categories}>
         <button
@@ -119,7 +120,7 @@ export function MenuView({ state }: { state: MenuState }) {
                 total: formatCount(page.total, locale),
               })}
             </span>
-            <div className={styles.categories}>
+            <div className={styles.pagerActions}>
               <Button variant="secondary" onClick={state.previousPage} disabled={page.page === 1}>
                 {t('menu.previousPage')}
               </Button>

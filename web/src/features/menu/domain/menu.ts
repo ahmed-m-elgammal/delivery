@@ -2,9 +2,11 @@
 // shift. These are rows in the menu tables; the fixture below is what the review
 // build reads until the menu API is wired.
 //
-// The list is paginated on the server (Ali 52847765: small queries, keyset
-// pagination). The fixture slices in memory so the screen already has the shape
-// of a paged read: page size, a total count, and a next-page control.
+// The list will be read a page at a time from the server (Ali 52847765: small
+// queries, keyset pagination). The fixture below slices an in-memory array by
+// page number, which is offset paging, so it only looks like the paged read the
+// screen needs: same page size, total count and next-page control. The real
+// repository call will be keyset, and this slice goes away with the fixture.
 
 export interface MenuCategory {
   id: string;
@@ -59,6 +61,9 @@ export interface MenuPage {
 }
 
 /** The page of items for a category filter and a search word. */
+// Search compares exact letter forms, so an item typed with a bare alef will not
+// match one stored with a hamza (ا vs أ). Real menu data needs the word
+// normalized on both sides before that comparison.
 export function menuPage(
   items: MenuItem[],
   categoryId: string | null,
