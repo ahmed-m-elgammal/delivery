@@ -33,6 +33,10 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
 - [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) and the no-rider alert (about 5 minutes), times from settings.
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
+- [ ] 0.25 Schema: vendor branches table (hours, phones, location, prep time), order parts reference a branch; settings for branches.
+- [ ] 0.26 Schema: weight items (unit, vendor-set weight options, ordered weight, confirmed weight, estimated and final price, set by and time); changes to the final price are append-only events and feed the ledger with the final amount (after Q-N).
+- [ ] 0.27 Schema and server: scheduled orders (scheduled slot start and end, vendor acceptance state, dispatch start time, cancel cutoff); a scheduled job that releases the order to the vendor and dispatch at the right time, using settings for lead times (after Q-M). Dispatch, alerts and the 2 minute vendor alert follow the release time, not the order time.
+- [ ] 0.28 Catalog import format: adapt the friend's restaurant, grocery and store JSON schemas (see docs/schema-review-friend-json-v1.md) as the bulk import format; no pharmacy shape.
 - [ ] 0.18 Developer docs: how to run locally, how to add a module, how to add a string, how to add a common widget.
 
 ## Milestone 1: Customer app
@@ -44,7 +48,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.5 Location: map pin drop, saved address(es), distance calculation via the server fee engine.
 - [ ] 1.6 Home: vendor types (restaurants, markets, supermarkets, other stores), vendor list sorted by open now, busy and closed states.
 - [ ] 1.7 Search by vendor name, catalog and product name (Arabic and English, tolerant of spelling and Arabic letter variants).
-- [ ] 1.8 Vendor profile page: name, type, opening hours, preparation time, phone number (tap to call and WhatsApp), address, catalog sections.
+- [ ] 1.8 Vendor profile page (with branches: pick or auto-pick the nearest open branch, per-branch hours, phone and address): name, type, opening hours, preparation time, phone number (tap to call and WhatsApp), address, catalog sections.
 - [ ] 1.9 Product list and product details with photo, price, options if the spec adds them (none agreed yet, ask before adding).
 - [ ] 1.10 Cart: quantity edit, one vendor by default; multi-vendor behind the feature flag with the max-vendors setting; mixed platform and own-rider cart blocked with a clear message.
 - [ ] 1.11 Checkout: address, delivery fee breakdown including multi-vendor extra and out-of-range higher fee shown before ordering, promo code, cash on delivery note, place order.
@@ -52,6 +56,8 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.13 Order tracking driven by the status config table and the derived order status (default steps: Placed, Accepted, Preparing, Ready, Picked up, On the way, Delivered). Multi-vendor orders show each vendor part's status under the order. Customers get push plus a fetch on open, realtime only on the active-order screen. The screen renders whatever steps the config returns, so new steps need no app rebuild.
 - [ ] 1.14 Cancel: whole order only, within 5 minutes or until the vendor accepts, whichever comes first.
 - [ ] 1.15 Item unavailable after order: customer confirms or cancels that part.
+- [ ] 1.24 Weight items in the app: weight options set by the vendor (typically 125 g, 250 g, 500 g, 1 kg), shown as an estimate with a clear "final price confirmed by the shop" note; after the shop confirms the final weight the customer sees the updated price in the order (after Q-N).
+- [ ] 1.25 Scheduled orders in the app: choose ASAP or a time slot at checkout, show the scheduled time on the cart, order and history, a clear cancel cutoff, reorder keeps the slot choice (after Q-M).
 - [ ] 1.16 Refused or undelivered order handling visible to the customer (delivery fee applies).
 - [ ] 1.17 Order history and order details.
 - [ ] 1.18 Help button opens Ali's WhatsApp with the order number prefilled.
@@ -71,7 +77,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.4 Offer screen: nearest free rider gets a timed offer (30 s default), accept or decline, countdown.
 - [ ] 2.5 Server dispatch: nearest free rider within radius, next nearest up to 3 riders, then the open list for all riders; every number from settings. Own-rider vendor orders skip this.
 - [ ] 2.6 Open list screen for unassigned orders.
-- [ ] 2.7 Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
+- [ ] 2.7 Final price for weight items shown to the rider (amount to collect updates when the shop confirms) (after Q-N). Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
 - [ ] 2.8 Multi-vendor orders: pickup checklist per vendor.
 - [ ] 2.9 Collect cash: enter amount collected, mark delivered; refused-by-customer flow with reason.
 - [ ] 2.10 Rider cash ledger view: collected, earned, owed, settled (after Q-C).
@@ -84,7 +90,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 
 - [ ] 3.1 (needed early) Web app scaffold (React/Next.js, static export on Cloudflare Pages), admin login, Arabic and English with RTL, shared components, same rules as AGENTS.md.
 - [ ] 3.2 (needed early) Live orders board with status, manual rider assignment, no-rider and missed-vendor alerts with sound.
-- [ ] 3.3 (needed early) Vendors: create, edit, hours, delivery mode (platform or own riders), fee settings, busy status.
+- [ ] 3.3 (needed early) Vendors: create, edit, branches (hours, phones, location, prep time per branch), hours, delivery mode (platform or own riders), fee settings, busy status.
 - [ ] 3.4 Menu and price approvals queue (approve or reject pending vendor edits, see before and after).
 - [ ] 3.5 (needed early) Catalog tools: bulk import from price lists and menu data (photos turned into data happens outside the app; the dashboard imports the result), image upload with resize to R2.
 - [ ] 3.6 (needed early) Riders: list driver-mode requests, approve or reject, link a rider to a vendor, see online status and shifts.
@@ -104,7 +110,9 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 4.4 Own-rider vendors: orders go to their linked riders (normal rider accounts) using the same rider screens; vendor or linked rider sets on the way and delivered through the status config; no ledger entry for Ali.
 - [ ] 4.5 Menu and price editing; edits go to the approval queue and show pending state.
 - [ ] 4.6 Item availability toggle (mark unavailable after order and ask the customer).
-- [ ] 4.7 Opening hours, preparation time, busy mode (pause new orders).
+- [ ] 4.7 Opening hours, preparation time and busy mode (pause new orders), per branch.
+- [ ] 4.12 Weight items: vendor sets the weight options, and confirms the final weight and price per order line before the order goes out for delivery; the change is saved with who and when, and the customer and rider see it (after Q-N).
+- [ ] 4.13 Scheduled orders in the vendor dashboard: a Scheduled tab with upcoming orders, accept or reject if acceptance is needed, a reminder before the slot, closed-time handling (after Q-M).
 - [ ] 4.8 (after Q-D) Vendor promos: create (percent or fixed, expiry, per-customer limit), submit for approval.
 - [ ] 4.9 Vendor balance view: food total owed to the vendor, settled history.
 - [ ] 4.10 Installable web app (PWA) and tablet testing with sleeping screens and sound blocking.
@@ -162,4 +170,7 @@ General
 - Q-H. Check before launch: Sentry free plan limits, Egyptian card payments for provider signups (tasks 0.8, 0.14, 0.15).
 - Q-I. CLOSED (3 Dec): riders use Google or Apple like anyone; vendor riders are normal riders linked to the vendor, orders from linked vendors go to them with no money for Ali.
 - Q-J. UI items with no spec basis: the estimated delivery time (5.12), a popularity rule for "Popular near you" (5.5), how the vendor page shows the fee under per-distance mode (suggested: "from X", 5.6).
+- Q-L. Pickup orders: not answered, left open. Not in v1 unless Ali says so.
+- Q-M. Scheduled orders (important to Ali, agreed): how far ahead; whether vendors must accept; when dispatch starts; cancel cutoff; vendor closed at the chosen time; slot size; which vendor types. Needed before 0.27, 1.25, 4.13.
+- Q-N. Weight items: how the final price is shown to the customer and the rider; whether a customer may refuse a higher final price; ledger handling. Needed before 0.26, 1.24, 2.7, 4.12.
 - Q-K. Optional: wireframes of the 4 key screens (home, vendor page, cart and checkout, order tracking) before 1.1.

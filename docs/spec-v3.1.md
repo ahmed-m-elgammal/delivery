@@ -15,7 +15,10 @@ Anything unspecified is under Open items, not filled in.
 - **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
 - **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build].
 - **Languages** [AGREED]: Arabic and English.
-- **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine.
+- **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine, meaning nothing that needs a doctor's recommendation or a prescription. There is no pharmacy vendor type (Ali, 3 Dec 2026).
+- **Branches** [AGREED]: A vendor can have several branches. Each branch has its own opening hours, phone numbers, location and preparation time (Ali, 3 Dec 2026). An order part names the branch it is picked up from.
+- **Items sold by weight** [AGREED]: The vendor sets the options customers can buy, typically 125 g, 250 g, 500 g and 1 kg. The shop confirms the final weight, and the price is updated before delivery. The customer pays the final price in cash (Ali, 3 Dec 2026). How the final price is shown to the customer and the rider, and whether the customer can refuse a higher price, are open (see Open items).
+- **Scheduled orders** [AGREED]: Customers can schedule an order for a later time. Ali said this is important (3 Dec 2026). The details are open (see Open items).
 - **Payment** [AGREED]: Cash on delivery only on day one. Other payment systems come later.
 - **Current operation** [AGREED]: Runs on WhatsApp today: about 40 to 50 orders a day, sometimes over 100, with 5 riders. Demand is already validated.
 - **Riders** [AGREED]: Mainly Ali's own riders. Some vendors have their own riders.
@@ -139,9 +142,11 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 
 - **Customer**: Google or Apple identity, name, phone, location pin, profile complete flag, refusal count, flagged, blocked.
 - **Vendor**: Type, profile, opening hours, preparation time, busy mode, delivery mode (platform riders or own riders), fee settings.
-- **Catalog item**: Vendor, name (Arabic and English), price, photo, available, approval state with pending edits.
+- **Vendor branch**: Vendor, address, location pin, phone numbers, opening hours (split shifts and after-midnight closing allowed), preparation time.
+- **Catalog item**: Vendor, name (Arabic and English), price, photo, available, approval state with pending edits. Weight items: unit, the weight options the vendor allows, and price per unit.
+- **Scheduled order fields** (details open): scheduled for (date and time window), accepted by vendor, dispatch start time.
 - **Cart and order**: Customer, one or more vendor parts, delivery fee and formula used, promo, status, timestamps per step, cancel and refusal reason.
-- **Order item**: Order vendor part, item, quantity, price, unavailable flag and the customer's confirm or cancel answer.
+- **Order item**: Order vendor part, item, quantity, price, unavailable flag and the customer's confirm or cancel answer. Weight items also store the ordered weight, the final weight confirmed by the shop, the estimated price and the final price, and who set it and when.
 - **Rider**: Created by admin, online state, shifts, current location, cash owed.
 - **Dispatch offer**: Order, rider, sent time, answer (accepted, declined, timed out), step in the chain.
 - **Cash ledger entry**: Rider or vendor, order, amount, type (collected, earned, owed, settled).
@@ -165,6 +170,11 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 ## Open items
 
 Not specified in the conversation. Nothing here is assumed in the spec above.
+
+Open details (3 Dec 2026), asked of Ali, nothing assumed:
+- Scheduled orders: how far ahead a customer can schedule, whether the vendor must accept a scheduled order or it is automatic, when dispatch starts (at order time, or a set time before the slot), the cancel cutoff for scheduled orders (the 5 minute rule does not fit), what happens if the vendor is closed at the chosen time, time slot size, and whether scheduled orders are allowed from all vendor types.
+- Weight items: how the estimate and the final price are shown to the customer (before checkout, and after the shop confirms), what the rider sees and collects, whether the customer may refuse if the final price is higher than a limit, and how the ledger records the final amount.
+- Pickup orders: not answered, left open. Not in v1 unless Ali says so.
 
 1. Launch date: Ali did not answer. Not needed to start the build.
 2. Rider share: whether the rider keeps the rest of the delivery fee after Ali's commission, and how rider earnings are calculated.
