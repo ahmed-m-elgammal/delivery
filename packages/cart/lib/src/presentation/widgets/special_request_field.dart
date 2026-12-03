@@ -18,8 +18,11 @@ class SpecialRequestField extends StatelessWidget {
     final l10n = CartLocalizations.of(context);
     return AppTextField(
       label: l10n.specialRequestLabel,
-      hint: l10n.specialRequestHint,
+      // helper, not hint: the guidance must be scannable at rest;
+      // Material hides hintText while the label sits inside (B13)
+      helper: l10n.specialRequestHint,
       maxLines: 3,
+      maxLength: 200,
       controller: controller,
     );
   }
