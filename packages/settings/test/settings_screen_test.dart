@@ -1,0 +1,128 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:settings/settings.dart';
+import 'package:settings/settings_testing.dart';
+
+Widget app(
+  InMemorySettingsRepository repo, {
+  void Function(String)? onLanguage,
+  VoidCallback? onSignedOut,
+  VoidCallback? onDeleted,
+  Locale locale = const Locale('en'),
+}) => MaterialApp(
+  locale: locale,
+  localizationsDelegates: const [
+    ...SettingsLocalizations.localizationsDelegates,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: SettingsLocalizations.supportedLocales,
+  home: SettingsScreen(
+    repository: repo,
+    onLanguageChanged: onLanguage ?? (_) {},
+    onSignedOut: onSignedOut ?? () {},
+    onAccountDeleted: onDeleted ?? () {},
+  ),
+);
+
+void main() {
+  testWidgets('shows the account and has no theme row', (tester) async {
+    await tester.pumpWidget(app(InMemorySettingsRepository()));
+    await tester.pumpAndSettle();
+    expect(find.text('Ahmed Hassan'), findsOneWidget);
+    expect(find.text('+20 100 123 4567'), findsOneWidget);
+    expect(find.textContaining('Theme'), findsNothing);
+    expect(find.textContaining('Dark'), findsNothing);
+  });
+
+  testWidgets('picking Arabic saves it and tells the app', (tester) async {
+    final repo = InMemorySettingsRepository();
+    String? applied;
+    await tester.pumpWidget(app(repo, onLanguage: (c) => applied = c));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    expect(applied, 'ar');
+    expect((await repo.fetchSettings()).languageCode, 'ar');
+  });
+
+  testWidgets('the notifications switch persists', (tester) async {
+    final repo = InMemorySettingsRepository();
+    await tester.pumpWidget(app(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect((await repo.fetchSettings()).notificationsEnabled, isFalse);
+  });
+
+  testWidgets('sign out asks first, then signs out', (tester) async {
+    final repo = InMemorySettingsRepository();
+    var signedOut = false;
+    await tester.pumpWidget(app(repo, onSignedOut: () => signedOut = true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(repo.signOutCount, 0);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sign out'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.signOutCount, 1);
+    expect(signedOut, isTrue);
+  });
+
+  testWidgets('delete account needs the confirm dialog', (tester) async {
+    final repo = InMemorySettingsRepository();
+    var deleted = false;
+    await tester.pumpWidget(app(repo, onDeleted: () => deleted = true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    expect(repo.deleteCount, 0);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete account'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(repo.deleteCount, 1);
+    expect(deleted, isTrue);
+  });
+
+  testWidgets('a failed write shows the error and does not navigate', (
+    tester,
+  ) async {
+    final repo = InMemorySettingsRepository();
+    var signedOut = false;
+    await tester.pumpWidget(app(repo, onSignedOut: () => signedOut = true));
+    await tester.pumpAndSettle();
+    repo.failActions = true;
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sign out'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(signedOut, isFalse);
+  });
+
+  testWidgets('a guest has no sign out or delete row', (tester) async {
+    await tester.pumpWidget(app(InMemorySettingsRepository(guest: true)));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Sign out'), findsNothing);
+    expect(find.text('Delete account'), findsNothing);
+  });
+}

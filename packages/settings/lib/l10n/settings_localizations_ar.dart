@@ -1,0 +1,70 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'settings_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class SettingsLocalizationsAr extends SettingsLocalizations {
+  SettingsLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get languageSection => 'اللغة';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get notificationsSection => 'الإشعارات';
+
+  @override
+  String get notificationsLabel => 'تحديثات الطلب';
+
+  @override
+  String get notificationsHint => 'استلم إشعارًا عند تغيّر حالة طلبك';
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get guestAccount => 'زائر';
+
+  @override
+  String get signOutLabel => 'تسجيل الخروج';
+
+  @override
+  String get signOutConfirmTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutConfirmBody => 'تقدر تسجّل الدخول تاني في أي وقت.';
+
+  @override
+  String get deleteAccountLabel => 'حذف الحساب';
+
+  @override
+  String get deleteAccountHint =>
+      'بيمسح حسابك. الطلبات السابقة بتفضل للمحاسبة.';
+
+  @override
+  String get deleteConfirmTitle => 'تحذف حسابك؟';
+
+  @override
+  String get deleteConfirmBody =>
+      'هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها. الطلبات السابقة بتفضل للمحاسبة.';
+
+  @override
+  String get confirmCancel => 'إلغاء';
+
+  @override
+  String get actionFailed => 'حصلت مشكلة. جرّب تاني.';
+
+  @override
+  String get loadError => 'ماقدرناش نحمّل إعداداتك.';
+}

@@ -67,7 +67,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.16 Refused or undelivered order handling visible to the customer (delivery fee applies).
 - [ ] 1.17 Order history and order details.
 - [ ] 1.18 Help button opens Ali's WhatsApp with the order number prefilled.
-- [ ] 1.19 Settings screen: language, theme, notifications, account, sign out, delete account.
+- [ ] 1.19 Settings screen: language, notifications, account, sign out, delete account. No theme row: the app is light-only (Ali 52079461).
 - [ ] 1.20 Offline and error states on all screens; push permission flow.
 - [ ] 1.21 (needed early) Thin web slice for testing: tasks 3.1, 3.2, 3.3, 3.5, 3.6, 3.10 and 4.2/4.3 in their first versions, so test vendors, catalogs and orders can be created and handled end to end.
 - [ ] 1.22a Beta distribution: Google Play internal testing and TestFlight set up before the device test pass.

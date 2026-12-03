@@ -1,0 +1,18 @@
+import 'settings_data.dart';
+
+/// How the settings feature reads and writes preferences and the
+/// account. The Firebase/Supabase-backed implementation lands with the
+/// real wiring; the screen depends only on this interface.
+abstract interface class SettingsRepository {
+  Future<SettingsData> fetchSettings();
+
+  Future<void> setLanguage(String languageCode);
+
+  Future<void> setNotificationsEnabled({required bool enabled});
+
+  Future<void> signOut();
+
+  /// Anonymizes personal fields and keeps order rows for accounting
+  /// (schema-v1 section 1, profile wireframe).
+  Future<void> deleteAccount();
+}

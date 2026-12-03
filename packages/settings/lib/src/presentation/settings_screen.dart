@@ -1,0 +1,206 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../../l10n/settings_localizations.dart';
+import '../domain/settings_data.dart';
+import '../domain/settings_repository.dart';
+import 'settings_view_model.dart';
+import 'widgets/settings_row.dart';
+import 'widgets/settings_section.dart';
+
+/// Settings screen (tasks 1.19): language, order-update notifications,
+/// account, sign out and delete account. Light-only, so no theme row
+/// (Ali 52079461). The composition root owns the app locale and the
+/// navigation after sign out or deletion, through the callbacks.
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({
+    required this.repository,
+    required this.onLanguageChanged,
+    required this.onSignedOut,
+    required this.onAccountDeleted,
+    this.viewModel,
+    super.key,
+  });
+
+  /// The settings seam from the composition root (single-instance rule).
+  final SettingsRepository repository;
+
+  /// Applies the new app locale, after the repository saved it.
+  final void Function(String languageCode) onLanguageChanged;
+  final VoidCallback onSignedOut;
+  final VoidCallback onAccountDeleted;
+
+  /// Test hook; null creates the real view model.
+  final SettingsViewModel? viewModel;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late final SettingsViewModel _viewModel;
+  bool _ownsViewModel = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsViewModel = widget.viewModel == null;
+    _viewModel =
+        widget.viewModel ?? SettingsViewModel(repository: widget.repository);
+    _viewModel.addListener(_showFailure);
+    _viewModel.load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_showFailure);
+    // dispose only self-created view models, never injected ones
+    if (_ownsViewModel) _viewModel.dispose();
+    super.dispose();
+  }
+
+  void _showFailure() {
+    if (!_viewModel.actionFailed || !mounted) return;
+    _viewModel.clearActionFailed();
+    AppSnackBar.show(
+      context,
+      SettingsLocalizations.of(context).actionFailed,
+      isError: true,
+    );
+  }
+
+  Future<void> _pickLanguage(String code) async {
+    if (await _viewModel.setLanguage(code)) widget.onLanguageChanged(code);
+  }
+
+  Future<bool> _confirm(String title, String body, String yes) async {
+    final l10n = SettingsLocalizations.of(context);
+    final confirmed = await AppDialog.show<bool>(
+      context,
+      title: title,
+      body: body,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.confirmCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(yes),
+        ),
+      ],
+    );
+    return confirmed ?? false;
+  }
+
+  Future<void> _signOut(SettingsLocalizations l10n) async {
+    final yes = await _confirm(
+      l10n.signOutConfirmTitle,
+      l10n.signOutConfirmBody,
+      l10n.signOutLabel,
+    );
+    if (yes && await _viewModel.signOut()) widget.onSignedOut();
+  }
+
+  Future<void> _delete(SettingsLocalizations l10n) async {
+    final yes = await _confirm(
+      l10n.deleteConfirmTitle,
+      l10n.deleteConfirmBody,
+      l10n.deleteAccountLabel,
+    );
+    if (yes && await _viewModel.deleteAccount()) widget.onAccountDeleted();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = SettingsLocalizations.of(context);
+    return Scaffold(
+      appBar: AppAppBar(title: l10n.settingsTitle),
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          final data = _viewModel.data;
+          if (_viewModel.failed) {
+            return AppErrorState(
+              message: l10n.loadError,
+              onRetry: _viewModel.load,
+            );
+          }
+          if (data == null) return const Center(child: AppSpinner());
+          return AppContentWidth(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: _sections(l10n, data),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _check(SettingsData data, String code) => data.languageCode == code
+      ? const Icon(Icons.check, color: AppColors.primary)
+      : const SizedBox.shrink();
+
+  List<Widget> _sections(SettingsLocalizations l10n, SettingsData data) {
+    final busy = _viewModel.busy;
+    const gap = SizedBox(height: AppSpacing.lg);
+    return [
+      SettingsSection(
+        title: l10n.languageSection,
+        rows: [
+          SettingsRow(
+            title: l10n.languageEnglish,
+            trailing: _check(data, 'en'),
+            onTap: busy ? null : () => _pickLanguage('en'),
+          ),
+          SettingsRow(
+            title: l10n.languageArabic,
+            trailing: _check(data, 'ar'),
+            onTap: busy ? null : () => _pickLanguage('ar'),
+          ),
+        ],
+      ),
+      gap,
+      SettingsSection(
+        title: l10n.notificationsSection,
+        rows: [
+          SettingsRow(
+            title: l10n.notificationsLabel,
+            hint: l10n.notificationsHint,
+            trailing: Switch(
+              value: data.notificationsEnabled,
+              onChanged: busy
+                  ? null
+                  : (value) => _viewModel.setNotifications(enabled: value),
+            ),
+          ),
+        ],
+      ),
+      gap,
+      SettingsSection(
+        title: l10n.accountSection,
+        rows: [
+          SettingsRow(
+            title: data.accountName ?? l10n.guestAccount,
+            hint: data.accountContact,
+            hintLtr: true,
+          ),
+          if (!data.isGuest) ...[
+            SettingsRow(
+              title: l10n.signOutLabel,
+              onTap: busy ? null : () => _signOut(l10n),
+            ),
+            SettingsRow(
+              title: l10n.deleteAccountLabel,
+              hint: l10n.deleteAccountHint,
+              destructive: true,
+              onTap: busy ? null : () => _delete(l10n),
+            ),
+          ],
+        ],
+      ),
+    ];
+  }
+}

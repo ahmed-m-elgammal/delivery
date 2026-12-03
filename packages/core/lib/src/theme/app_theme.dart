@@ -97,6 +97,9 @@ abstract final class AppLayout {
 /// Fixed sizes: tap targets, spinner sizes and stroke widths (rule 2).
 abstract final class AppSize {
   static const double tapTarget = 48;
+
+  /// Divider line between list rows.
+  static const double hairline = 1;
   static const double spinner = 24;
   static const double spinnerStroke = 2;
 
