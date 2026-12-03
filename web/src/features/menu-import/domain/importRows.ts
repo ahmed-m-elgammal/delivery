@@ -3,12 +3,14 @@
 // Errors are codes, never sentences, so the screen can show them in both
 // languages from the dictionaries (AGENTS.md rule 2).
 
-export type ImportColumn = 'nameAr' | 'nameEn' | 'category' | 'price' | 'inStock' | 'photo';
+export type ImportColumn = 'name' | 'nameAr' | 'nameEn' | 'category' | 'price' | 'inStock' | 'photo';
 
 /** Header words vendors use, in English and Arabic, per column. Compared after normalizing. */
 const HEADER_ALIASES: Record<ImportColumn, string[]> = {
   nameAr: ['name_ar', 'name ar', 'arabic name', 'الاسم بالعربي', 'الاسم عربي', 'الاسم بالعربية'],
-  nameEn: ['name_en', 'name en', 'english name', 'name', 'الاسم بالانجليزي', 'الاسم انجليزي', 'الاسم'],
+  nameEn: ['name_en', 'name en', 'english name', 'الاسم بالانجليزي', 'الاسم انجليزي'],
+  // one name column: Arabic or English is decided per row from the letters
+  name: ['name', 'الاسم'],
   category: ['category', 'section', 'القسم', 'الفئة', 'التصنيف'],
   price: ['price', 'price egp', 'السعر'],
   inStock: ['in_stock', 'in stock', 'available', 'متاح', 'متوفر'],
@@ -109,25 +111,41 @@ function itemKey(item: ImportItem): string {
   return `${normalizeText(item.category)}|${normalizeText(item.nameAr)}|${normalizeText(item.nameEn)}`;
 }
 
-/** Validates every row of a parsed sheet. Row 1 is the header. */
+const ARABIC_LETTER = /[\u0600-\u06FF]/;
+
+const isBlank = (row: string[]): boolean => row.every((value) => value === '');
+
+/**
+ * Validates every row of a parsed sheet. The first row with content is the
+ * header. Blank rows (vendors leave them between categories) are skipped, and
+ * each result's line is its row number in the sheet.
+ *
+ * The header must have a name, a category and a price column. Category is
+ * required because every menu item sits in one; a sheet without that column
+ * would otherwise show every row as broken.
+ */
 export function previewImport(sheet: string[][]): ImportPreview {
-  const [header = [], ...body] = sheet;
+  const headerIndex = sheet.findIndex((row) => !isBlank(row));
+  const header = sheet[headerIndex] ?? [];
   const columns = mapHeader(header);
-  const hasName = columns.nameAr !== undefined || columns.nameEn !== undefined;
-  if (!hasName || columns.price === undefined) {
+  const hasName =
+    columns.nameAr !== undefined || columns.nameEn !== undefined || columns.name !== undefined;
+  if (headerIndex < 0 || !hasName || columns.category === undefined || columns.price === undefined) {
     return { headerOk: false, rows: [], validCount: 0, errorCount: 0 };
   }
+  const body = sheet.slice(headerIndex + 1).map((row, offset) => ({ row, line: headerIndex + offset + 2 }));
   const cell = (row: string[], column: ImportColumn): string => {
     const index = columns[column];
     return index === undefined ? '' : (row[index] ?? '');
   };
 
   const seen = new Set<string>();
-  const rows = body.map((row, index): ImportRowResult => {
-    const line = index + 2;
+  const rows = body.filter(({ row }) => !isBlank(row)).map(({ row, line }): ImportRowResult => {
     const errors: ImportErrorCode[] = [];
-    const nameAr = cell(row, 'nameAr');
-    const nameEn = cell(row, 'nameEn');
+    const plainName = cell(row, 'name');
+    const plainIsArabic = ARABIC_LETTER.test(plainName);
+    const nameAr = cell(row, 'nameAr') || (plainIsArabic ? plainName : '');
+    const nameEn = cell(row, 'nameEn') || (plainIsArabic ? '' : plainName);
     const category = cell(row, 'category');
     if (nameAr === '' && nameEn === '') errors.push('nameMissing');
     if (category === '') errors.push('categoryMissing');

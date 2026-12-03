@@ -18,7 +18,12 @@ function detectSeparator(text: string): string {
   return best;
 }
 
-/** Splits text into rows of trimmed cells. Quoted cells may hold separators, quotes ("") and line breaks. */
+/**
+ * Splits text into rows of trimmed cells. Quoted cells may hold separators,
+ * quotes ("") and line breaks. Blank rows are kept (as rows of empty cells) so a
+ * row's position is its spreadsheet row number; only blank rows at the very end
+ * are dropped.
+ */
 export function parseDelimited(input: string): string[][] {
   const text = input.replace(/^\uFEFF/, '');
   const separator = detectSeparator(text);
@@ -33,8 +38,7 @@ export function parseDelimited(input: string): string[][] {
   };
   const endRow = () => {
     endCell();
-    // a line with no content at all (blank line, trailing newline) is not a row
-    if (row.some((value) => value !== '')) rows.push(row);
+    rows.push(row);
     row = [];
   };
 
@@ -46,7 +50,8 @@ export function parseDelimited(input: string): string[][] {
         i += 1;
       } else if (char === '"') {
         quoted = false;
-      } else {
+      } else if (char !== '\r') {
+        // a stray carriage return from a Windows line break inside a cell
         cell += char;
       }
     } else if (char === '"' && cell === '') {
@@ -60,5 +65,6 @@ export function parseDelimited(input: string): string[][] {
     }
   }
   endRow();
+  while (rows.length > 0 && rows[rows.length - 1]?.every((value) => value === '')) rows.pop();
   return rows;
 }

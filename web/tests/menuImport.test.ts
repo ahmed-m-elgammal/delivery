@@ -12,8 +12,13 @@ test('csv: commas, quotes, line breaks inside quotes, BOM, blank lines', () => {
   assert.deepEqual(rows, [
     ['a', 'b'],
     ['x, y', 'say "hi"'],
+    [''],
     ['two\nlines', 'z'],
   ]);
+});
+
+test('csv: a Windows line break inside a quoted cell leaves no stray return', () => {
+  assert.deepEqual(parseDelimited('a,b\r\n"two\r\nlines",z'), [['a', 'b'], ['two\nlines', 'z']]);
 });
 
 test('csv: Excel paste is tab separated, Arabic regions save semicolons', () => {
@@ -83,6 +88,32 @@ test('preview: the same item twice is flagged, spelling variants count as the sa
     preview.rows.map((row) => row.errors),
     [[], ['duplicate'], []],
   );
+});
+
+test('preview: blank rows and a blank first row do not shift line numbers', () => {
+  const preview = previewImport(
+    parseDelimited(`\n${header}Rice,,Sides,30,,\n\n,,,,,\nTea,,Drinks,x,,\n\n`),
+  );
+  assert.deepEqual(
+    preview.rows.map((row) => [row.line, row.errors.length]),
+    [
+      [3, 0],
+      [6, 1],
+    ],
+  );
+});
+
+test('preview: one name column goes to Arabic or English by its letters', () => {
+  const preview = previewImport(parseDelimited('الاسم,القسم,السعر\nشاي,مشروبات,10\n'));
+  assert.equal(preview.rows[0]?.item?.nameAr, 'شاي');
+  assert.equal(preview.rows[0]?.item?.nameEn, '');
+  const english = previewImport(parseDelimited('name,category,price\nTea,Drinks,10'));
+  assert.equal(english.rows[0]?.item?.nameEn, 'Tea');
+  assert.equal(english.rows[0]?.item?.nameAr, '');
+});
+
+test('preview: a sheet with no category column is rejected, not shown as all broken', () => {
+  assert.equal(previewImport(parseDelimited('name,price\nTea,10')).headerOk, false);
 });
 
 test('preview: Arabic headers and a missing in_stock column work', () => {
