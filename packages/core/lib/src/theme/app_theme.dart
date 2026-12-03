@@ -203,6 +203,12 @@ abstract final class AppDuration {
   static const Duration splash = Duration(milliseconds: 2200);
 }
 
+/// Opacity tokens.
+abstract final class AppOpacity {
+  /// A card that cannot be ordered from right now (closed vendor).
+  static const double dimmed = 0.5;
+}
+
 abstract final class AppFontWeights {
   static const FontWeight emphasis = FontWeight.bold;
 }

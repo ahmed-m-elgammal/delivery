@@ -25,6 +25,8 @@ class Vendor {
     required this.categoriesEn,
     required this.categoriesAr,
     required this.fleet,
+    this.recentOrders = 0,
+    this.isNew = false,
     this.promoEn,
     this.promoAr,
   });
@@ -65,6 +67,16 @@ class Vendor {
   /// pill like "خصم 10% على المنيو كله"); null when there is none.
   final String? promoEn;
   final String? promoAr;
+
+  /// Orders in the last `popular_window_days` (30) from the customer's
+  /// area; ranks "Popular near you" (Q-J). The backend sends the count.
+  final int recentOrders;
+
+  /// Recently joined; lists the vendor under "New vendors" (tasks 5.5).
+  final bool isNew;
+
+  /// Closed vendors are dimmed and show their opening time (tasks 5.5).
+  bool get isClosed => status == VendorStatus.closed;
 
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;

@@ -31,7 +31,7 @@ class VendorCard extends StatelessWidget {
     final metaStyle = textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
     );
-    return AppCard(
+    final card = AppCard(
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,6 +60,9 @@ class VendorCard extends StatelessWidget {
                   ),
                   style: metaStyle,
                 ),
+                // a closed vendor says when it opens (tasks 5.5)
+                if (vendor.isClosed)
+                  Text(vendor.hoursLine(languageCode), style: metaStyle),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.xs,
@@ -89,5 +92,8 @@ class VendorCard extends StatelessWidget {
         ],
       ),
     );
+    return vendor.isClosed
+        ? Opacity(opacity: AppOpacity.dimmed, child: card)
+        : card;
   }
 }

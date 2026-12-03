@@ -134,7 +134,7 @@ Home and hero
 - [x] 5.2 Active order card pinned at the top of home with the current status step.
 - [ ] 5.3 Promo banners carousel from platform and approved vendor promos, tap goes to the vendor or applies the code.
 - [ ] 5.4 Category tiles with icons and photos for restaurants, markets, supermarkets and stores.
-- [ ] 5.5 Sections: Popular near you (popularity rule in Q-J), New vendors, Open now. Closed vendors are dimmed with their opening time. The Order again section is dropped: Order again lives on the Orders tab only (Ali 52366683).
+- [x] 5.5 Sections: Popular near you (popularity rule in Q-J), New vendors, Open now. Closed vendors are dimmed with their opening time. The Order again section is dropped: Order again lives on the Orders tab only (Ali 52366683).
 
 Vendor and product
 - [ ] 5.6 Vendor page header: cover photo, name, open or busy badge, prep time, delivery fee (under per-distance mode show "from X" until the address is known), tap-to-call and WhatsApp buttons, address, opening hours.

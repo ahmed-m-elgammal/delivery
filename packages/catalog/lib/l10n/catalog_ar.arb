@@ -65,5 +65,7 @@
   "signIn": "تسجيل الدخول",
   "@signIn": {
     "description": "Sign-in call to action on guest states"
-  }
+  },
+  "popularTitle": "الأكثر طلبًا قريب منك",
+  "newVendorsTitle": "متاجر جديدة"
 }

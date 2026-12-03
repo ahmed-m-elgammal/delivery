@@ -167,5 +167,13 @@
   "signIn": "Sign in",
   "@signIn": {
     "description": "Sign-in call to action on guest states"
+  },
+  "popularTitle": "Popular near you",
+  "@popularTitle": {
+    "description": "Home section title"
+  },
+  "newVendorsTitle": "New vendors",
+  "@newVendorsTitle": {
+    "description": "Home section title"
   }
 }
