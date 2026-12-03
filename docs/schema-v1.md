@@ -1,0 +1,157 @@
+# Database schema v1 (Postgres on Supabase)
+
+Status: plan only, no migrations yet. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
+
+## 0. Design decisions
+
+1. **One generic vendor entity [AGREED, Ali 3 Dec 2026].** Restaurants, markets, supermarkets, non-prescription stores and any future kind are rows in the same `vendors` table. The kind is data: `vendors.type_code` points to `vendor_types`. Adding a vendor type is an insert, never a new table or migration.
+2. **One flexible catalog.** Every vendor type uses the same `items`, `item_variants`, `option_groups`, `options` and `weight_options` tables. A restaurant uses variants and extras. A market uses weight options. The same item can have both. Type-specific extras (brand, pack size, recipe text) go in `items.attributes` (jsonb), checked against a JSON schema stored on the vendor type. No pharmacy shape exists (spec: no medicine).
+3. **Status is data [AGREED].** Steps live in `status_flows` and `status_steps`. Every change is a row in `order_events` (append only). Order status is derived from the parts.
+4. **Money is integer piasters (bigint), rounding half up, applied once at the end of each fee calculation [MY PICK].** Never floats.
+5. **Snapshots.** Orders copy names, prices, fees, settings and fee formula at order time, so later edits never change old orders.
+6. **Append-only where money or history matters:** `order_events`, `ledger_entries`, `settings_history`, `order_item_price_events`, `audit_log`. Corrections are new rows.
+7. **Languages.** User-facing text columns are jsonb `{"ar": "...", "en": "..."}` [MY PICK]. Adding a third language needs no migration.
+8. **Ids** are uuid. All timestamps are `timestamptz` stored in UTC, shown in Africa/Cairo. "Same day" for scheduled orders is judged in Africa/Cairo.
+9. **Geo** uses PostGIS `geography(Point, 4326)` [MY PICK]. Distance is straight line times the `distance_factor` setting (1.3) [AGREED].
+10. Naming: snake_case, plural table names, `created_at` and `updated_at` on every table unless noted.
+
+## 1. People and roles (tasks 0.9, 0.12, 2.1, 2.2, 3.6)
+
+**users**: `id` (uuid, equals the auth user id), `auth_provider` (google or apple), `display_name`, `email`, `phone`, `locale` (ar or en), `profile_complete` (bool, set by server when name, phone and a default address exist), `refusal_count` int, `is_flagged` bool, `is_blocked` bool, `deleted_at`.
+Delete account anonymizes personal fields and keeps order rows for accounting [MY PICK, matches the profile wireframe].
+
+**user_roles**: `user_id`, `role` (customer, rider, vendor_staff, admin), `status` (requested, approved, rejected, revoked), `requested_at`, `decided_by`, `decided_at`. Primary key (user_id, role). Everyone gets `customer` approved on sign-up. Driver mode is a `rider` row with status `requested` until Ali approves [AGREED]. Vendor staff and admin rows are created by admin only.
+
+**addresses**: `id`, `user_id`, `label`, `line`, `phone`, `location` (geography, required [AGREED: pin drop]), `is_default`, `deleted_at`.
+
+**device_tokens**: `id`, `user_id`, `fcm_token` (unique), `platform`, `last_seen_at`.
+
+**user_blocks**: `id`, `user_id`, `reason`, `blocked_by`, `blocked_at`, `lifted_at`. Flag at the configured refusal count [AGREED], block is Ali's decision [AGREED].
+
+## 2. Vendors, types and branches (tasks 0.9, 0.25, 1.6, 1.8, 3.3, 4.7)
+
+**vendor_types**: `code` (pk, for example restaurant, market, supermarket, store), `name` jsonb, `icon_key`, `sort_order`, `is_active`, `item_attributes_schema` jsonb (JSON schema for `items.attributes`, nullable). Seeded with the four types in the spec. New types are inserts.
+
+**vendors**: `id`, `type_code` (fk), `slug` (unique), `name` jsonb, `description` jsonb, `logo_key`, `cover_key` (R2 object keys), `status` (draft, active, suspended), `delivery_mode` (platform_riders or own_riders) [AGREED], `supports_delivery` bool, `supports_pickup` bool, `supports_scheduled` bool, `is_busy` bool (busy mode [AGREED]), `fee_mode` (flat or per_distance) [AGREED], `flat_fee` bigint, `per_km_fee` bigint, `commission_pct_override` numeric null (null means the global setting), `attributes` jsonb. The vendor-type difference is only data, there are no per-type columns.
+
+**vendor_branches** [AGREED, Ali 3 Dec]: `id`, `vendor_id`, `name`, `address`, `phones` text[] (shown with tap to call and WhatsApp), `location` geography, `prep_time_min` int [AGREED: vendor sets prep time], `is_active`. Index on `location` (gist).
+
+**branch_hours**: `branch_id`, `weekday` (0 to 6), `opens` time, `closes` time. Several rows per day allow split shifts. `closes` earlier than `opens` means closing after midnight.
+
+**branch_closures** [MY PICK]: `branch_id`, `starts_at`, `ends_at`, `reason`. Holidays and one-off closures.
+
+**vendor_staff**: `vendor_id`, `user_id`, `staff_role` (owner, staff). A user with a vendor_staff row sees only that vendor.
+
+**vendor_riders** [AGREED]: `vendor_id`, `rider_id`, `linked_by`, `linked_at`. A rider linked to a vendor takes only that vendor's orders, with no money for Ali.
+
+## 3. Catalog, one structure for every vendor type (tasks 0.9, 0.28, 1.9, 3.5, 4.5, 4.6)
+
+**categories**: `id`, `vendor_id`, `name` jsonb, `note` jsonb (section text such as "all crepes include cheese"), `sort_order`, `is_active`.
+
+**items**: `id`, `vendor_id`, `category_id`, `name` jsonb, `description` jsonb, `image_key`, `is_available` bool (sold out toggle), `sold_by_weight` bool, `price_per_kg` bigint null (only weight items), `attributes` jsonb (brand, pack size, recipe components, and so on), `sort_order`, `deleted_at`. Live rows are only approved content.
+
+**item_variants**: `id`, `item_id`, `label` jsonb ("L", "250 g", "12 pieces"), `price` bigint, `weight_g` int null, `pieces` int null, `is_available`, `sort_order`. Every non-weight item has at least one variant (a plain item has one default variant).
+
+**weight_options** [AGREED]: `id`, `item_id`, `grams` int, `sort_order`. The vendor sets them (typically 125, 250, 500, 1000). Estimated line price = `price_per_kg * grams / 1000`, rounded half up.
+
+**option_groups**: `id`, `vendor_id`, `name` jsonb, `kind` (extra or choice), `min_select`, `max_select`. Extras are paid add-ons. Choices are pick-N groups (price 0 by default).
+**item_option_groups**: `item_id`, `group_id`, `sort_order`. One group can be shared by many items.
+**options**: `id`, `group_id`, `name` jsonb, `price` bigint, `is_available`, `sort_order`.
+**option_variant_prices**: `option_id`, `variant_id`, `price`. Overrides the option price for a size.
+
+**item_edits** (approval queue) [AGREED: vendor edits go live only after admin approval]: `id`, `vendor_id`, `item_id` null (null means new item), `proposed` jsonb (full proposed item with variants, options and weight options), `status` (pending, approved, rejected), `submitted_by`, `submitted_at`, `reviewed_by`, `reviewed_at`, `review_note`. A server function applies an approved edit in one transaction. The live item stays unchanged until then. Admin sees before and after.
+OPEN: whether the sold-out toggle (`is_available`) is instant or also needs approval. MY PICK: instant, because vendors need it during a rush and it changes no price.
+
+## 4. Status configuration and events (tasks 0.9, 0.17, 1.13, 5.12)
+
+**status_flows**: `code` (pk: delivery_platform, delivery_own_rider, pickup), `name` jsonb.
+**status_steps**: `flow_code`, `code`, `position` int, `set_by_roles` text[] (vendor_staff, rider, admin, system), `text_key` (customer text key, localized in the app), `notifies` bool, `is_terminal` bool, `kind` (normal, cancel, reject). Default delivery steps [MY PICK names]: placed, accepted, preparing, ready, picked_up, on_the_way, delivered, plus cancelled and rejected. Pickup steps (names OPEN): placed, accepted, preparing, ready_for_pickup, collected, plus cancelled and rejected.
+
+**order_events** (append only, trigger blocks update and delete): `id` bigserial, `order_id`, `part_id`, `status_code`, `actor_id`, `actor_role`, `at`, `note`, `meta` jsonb. The push notification is sent from this event [AGREED: push per status change].
+
+Derived order status (a database function, MY PICK): all parts terminal and delivered or collected means delivered; all parts cancelled or rejected means cancelled; otherwise the earliest step among the active parts, shown with each part's own status underneath. Stored in `orders.derived_status` by a trigger on `order_events`.
+
+## 5. Orders (tasks 0.9, 0.16, 0.19, 0.20, 1.11, 1.14, 1.15, 1.26)
+
+**orders**: `id`, `customer_id`, `quote_id` (locks the prices), `address_id` plus snapshot (`address_line`, `address_phone`, `address_location`), `payment_method` (check = cash [AGREED]), `scheduled_for` timestamptz null [AGREED: same day only], `items_total`, `delivery_fee_total`, `discount_total`, `total_payable` (all bigint), `promo_id` null, `fee_formula` (additive or compounding), `extra_vendor_pct` numeric (snapshot), `out_of_range` bool, `settings_snapshot` jsonb (radius, commission, cancel window, and so on), `derived_status`, `placed_at`, `cancelled_at`, `cancel_reason`, `needs_confirmation_call` bool, `call_confirmed_by`, `call_confirmed_at` [AGREED: flagged customers get a call before dispatch].
+Rules: whole-order cancel only, within `cancel_window_min` or until the vendor accepts, whichever comes first [AGREED, scheduled orders have their own rule, OPEN]. A server function checks that `scheduled_for` is later the same Cairo day as `placed_at`.
+
+**order_parts** (one per vendor [AGREED]): `id`, `order_id`, `vendor_id`, `branch_id`, `fulfilment` (delivery or pickup) [AGREED, Ali 3 Dec], `delivery_mode` (platform_riders or own_riders, snapshot), `flow_code`, `status_code`, `items_total`, `delivery_fee` (0 for pickup), `discount`, `commission_pct` (snapshot), `commission_amount`, `vendor_payable`, `prep_time_min` (snapshot), `release_at` (when the part is released to the vendor and dispatch; equals placed time for ASAP orders), `accepted_at`, `ready_at`, `rider_id` null, `cancellable_until`. Checks: a pickup part has no rider and zero delivery fee; a cart mixing a platform-rider part and an own-rider part is rejected by the server [MY PICK, spec non-goal].
+
+**order_items**: `id`, `part_id`, `item_id`, `item_name` jsonb, `variant_label` jsonb, `options` jsonb (snapshot of chosen extras and choices with prices), `note`, `quantity` int, `unit_price`, `line_total`, `is_unavailable` bool, `customer_answer` (pending, confirmed, cancelled) null [AGREED: customer confirms or cancels that part]. Weight items add: `ordered_grams`, `final_grams` null, `estimated_total`, `final_total` null, `final_set_by`, `final_set_at`.
+**order_item_price_events** (append only): `order_item_id`, `final_grams`, `final_total`, `actor_id`, `at`. Vendor's final weight and price stand with no approval limit [AGREED]. Order totals and the amount the rider collects are recomputed from final values before delivery. How the price is displayed is OPEN (Q-N).
+
+**refusals**: `id`, `part_id`, `customer_id`, `reason`, `at`. A trigger increments `users.refusal_count` and sets `is_flagged` at `refusal_flag_count` (2) [AGREED]. A customer who refuses pays the delivery fee [AGREED] (ledger entry `refusal_fee`).
+
+## 6. Riders, shifts and dispatch (tasks 0.22, 0.23, 0.24, 2.3 to 2.12)
+
+**riders**: `user_id` (pk), `vendor_id` null (linked vendor, see vendor_riders), `is_online` bool, `current_shift_id`, `created_at`. A rider exists only for an approved `rider` role [AGREED].
+**rider_locations**: `rider_id` (pk), `location` geography, `accuracy_m`, `updated_at`. One row per rider, updated in place, latest only [MY PICK]. No history. Not published through realtime.
+**shifts** [AGREED: the ledger needs them]: `id`, `rider_id`, `started_at`, `ended_at`. Shift switch is separate from the online switch (wireframe).
+**dispatch_offers**: `id`, `part_id`, `rider_id`, `step` (1 to 3 for the nearest riders, 0 for the open list), `offered_at`, `expires_at`, `answer` (pending, accepted, declined, timed_out), `answered_at`. Defaults from settings: radius 3 km, 30 s per offer, 3 riders [MY PICK], then the open list for all riders [MY PICK]. Own-rider vendor parts skip the offers and go to linked riders [AGREED]. Pickup parts never get offers.
+**alerts** (scheduled jobs, pg_cron): `id`, `kind` (vendor_not_accepted, no_rider), `part_id`, `due_at`, `fired_at`, `resolved_at`. Vendor alert after 2 minutes, no-rider alert after about 5 minutes, both from settings [AGREED]. For scheduled orders the clock starts at `release_at`.
+
+## 7. Cash ledger (tasks 0.21, 2.9, 2.10, 3.8, 4.9)
+
+**ledger_entries** (append only): `id`, `account_type` (rider, vendor), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries.
+**settlements**: `id`, `account_type`, `account_id`, `amount`, `settled_by`, `settled_at`, `note`. Admin settle-up screen [AGREED].
+Written by a server function on delivery and on refusal:
+- Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
+- Own-rider vendor parts: no ledger entries at all [AGREED].
+- Pickup parts: no ledger entries, because the customer pays the vendor in cash at the branch [MY PICK, this corrects an earlier note that said the food total still goes to the vendor balance; confirm with Ali].
+- Rider earning amount: OPEN (Q-C). The entry type exists, the formula is a setting later.
+
+## 8. Promos (tasks 0.19, 1.12, 3.9, 4.8)
+
+**promos**: `id`, `code` (unique, case insensitive), `source` (platform or vendor) [AGREED], `vendor_id` null (required when source is vendor, and the discount then applies only to that vendor's items), `applies_to` (products, delivery_fee, both) [AGREED], `discount_type` (percent or fixed) [DEFAULT, unconfirmed], `value`, `max_discount` null, `starts_at`, `expires_at`, `per_customer_limit`, `total_limit` null, `status` (draft, pending, active, rejected, expired), `approved_by`, `funded_by` (vendor or platform) [DEFAULT, unconfirmed, Q-D]. Ali approves vendor promos before they go live [AGREED].
+**promo_uses**: `id`, `promo_id`, `user_id`, `order_id`, `amount`, `at`. Unique (promo_id, order_id). Validation and totals are computed on the server.
+
+## 9. Settings and flags (tasks 0.11, 3.10)
+
+**settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
+**vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
+**settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (5), `vendor_alert_min` (2), `refusal_flag_count` (2), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+
+## 10. Notifications and audit (tasks 0.17, 1.20)
+
+**notifications**: `id`, `user_id`, `order_id`, `part_id`, `type`, `status_code`, `text_key`, `params` jsonb, `created_at`, `sent_at`, `read_at`, `delivery_state`. The server sends the status code and text key; the app renders localized text [AGREED rule in AGENTS.md].
+**audit_log** (append only): `id`, `actor_id`, `action`, `table_name`, `row_id`, `diff` jsonb, `at`. Written for money, settings, approvals, blocks and role changes.
+
+## 11. Indexes (main ones)
+
+- `vendors (type_code, status)`, `vendor_branches` gist on `location`, `branch_hours (branch_id, weekday)`.
+- `items (vendor_id, category_id, is_available)`, full text index on item and vendor names (Arabic and English, normalized for Arabic letter variants) [task 1.7].
+- `orders (customer_id, placed_at desc)`, `orders (derived_status)`, `orders (scheduled_for)` where not null.
+- `order_parts (vendor_id, status_code)`, `(rider_id, status_code)`, `(release_at)` where status is placed.
+- `order_events (order_id, at)`, `dispatch_offers (part_id, answer)`, `(rider_id, answer)`.
+- `ledger_entries (account_type, account_id, created_at)`, `alerts (due_at)` where `fired_at` is null.
+- `promos (code)` unique, `promo_uses (promo_id, user_id)`.
+
+## 12. Row Level Security (tasks 0.10)
+
+RLS is on for every table. Role is taken from `user_roles` through a security-definer helper. Writes that touch money, status, totals or dispatch go only through server functions (no direct client insert or update).
+- **Customer:** reads and writes own `users` row, `addresses`, `device_tokens`; reads own orders, parts, items, events, notifications; reads active vendors, branches, hours, catalog, active promos; cannot read other customers or any ledger.
+- **Rider:** reads own offers, own active parts and the customer and vendor contact fields only for an accepted part; writes own `rider_locations` row and shifts; reads own ledger entries. Linked riders see only linked vendors' parts.
+- **Vendor staff:** read and write only rows of their own `vendor_id` (branches, hours, items through `item_edits`, options, promos as drafts, own orders and parts); read own vendor balance entries; no access to customer data beyond what the order needs (name, phone, address).
+- **Admin:** full read; writes through server functions that log to `audit_log`.
+- Append-only tables have no update or delete policy and a trigger that raises an error as a second guard.
+- Storage (R2 keys) is served by signed upload through a server function, not direct client write.
+
+## 13. Coverage of the friend's JSON schemas (docs/schema-review-friend-json-v1.md)
+
+- store.schema.json maps to `vendors` plus `vendor_branches` and `branch_hours`; `serviceArea` is not stored yet (the city boundary is deferred, task 1.23) and can be added as `vendor_branches.service_area` or a settings polygon.
+- restaurant.schema.json and grocery.schema.json map to `categories`, `items`, `item_variants`, `option_groups`, `options`, `weight_options`. They stay as the bulk import format (task 0.28). The pharmacy file is not used.
+- order.schema.json is replaced by `orders`, `order_parts`, `order_items`, `order_events`.
+
+## 14. Open questions that affect this schema
+
+1. Q-C: rider earnings split (shape of `rider_earning` entries).
+2. Q-D: promo funding (`funded_by`) and promo types.
+3. Q-M: scheduled orders: cancel rule, closed-vendor behavior (block or offer another time), slot rules; affects `orders.scheduled_for`, `order_parts.release_at` and the settings above.
+4. Q-N: how the final weight price is displayed and how the ledger records it.
+5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.
+6. Does the sold-out toggle need approval, or is it instant (MY PICK: instant)?
+7. Pickup and the ledger: confirm that pickup parts write no ledger entries because the customer pays the vendor directly at the branch.
+8. Service area: one city boundary as a polygon in settings, or per branch.
+9. Rider location send interval (set after the map and battery test).
