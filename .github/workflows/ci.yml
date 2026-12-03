@@ -44,8 +44,7 @@ jobs:
       - name: promo concurrency (skips until redeem_promo exists)
         run: tools/test_promo_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: performance EXPLAIN checks (no seq scans on big tables)
-        # Red until the index backlog PR lands. Flip continue-on-error off after.
-        continue-on-error: true
+
         run: |
           for f in supabase/tests_perf/*.sql; do
             psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres" -v ON_ERROR_STOP=1 -q -f "$f"
