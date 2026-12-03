@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { SessionGate } from '@/features/auth/presentation/components/SessionGate';
 import { BranchStatusProvider } from '@/features/branch/presentation/BranchStatusProvider';
 import { LocaleProvider } from '@/i18n';
 import './globals.css';
@@ -53,7 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <LocaleProvider>
-          <BranchStatusProvider>{children}</BranchStatusProvider>
+          <SessionGate>
+            <BranchStatusProvider>{children}</BranchStatusProvider>
+          </SessionGate>
         </LocaleProvider>
       </body>
     </html>
