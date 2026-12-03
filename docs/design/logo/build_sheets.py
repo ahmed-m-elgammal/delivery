@@ -70,10 +70,10 @@ def comparison():
     x = 50
     for (k, _), icon in zip(TITLES.items(), imgs):
         img.paste(icon.resize((420, 420)), (x, 40), icon.resize((420, 420)))
-        name = TITLES[k][0] + ("  *" if k == "a" else "")
+        name = TITLES[k][0] + ("  *" if k == "d" else "")
         d.text((x, 500), name, fill=INK, font=f)
         x += 420 + 50
-    d.text((50, 590), "* recommended - best legibility at app-icon sizes", fill="#41586D", font=f)
+    d.text((50, 590), "* recommended - Ali's reference concept, refined; crisp at 48px", fill="#41586D", font=f)
     return img
 
 
