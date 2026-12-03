@@ -5,6 +5,31 @@ enum OrderStatus { preparing, onTheWay, delivered }
 /// Payment methods the UI renders as localized labels.
 enum PaymentMethod { cashOnDelivery }
 
+/// What checkout hands to the orders feature when the user places an
+/// order (tasks 5.9). Money is integer piasters, never a float (the
+/// repo money rule).
+class PlacedOrder {
+  const PlacedOrder({
+    required this.vendorCount,
+    required this.itemCount,
+    required this.totalPiasters,
+    this.note = '',
+  });
+
+  /// One part per vendor (schema-v1).
+  final int vendorCount;
+
+  /// Total line quantities across all parts.
+  final int itemCount;
+
+  /// Grand total after promo discounts, in integer piasters.
+  final int totalPiasters;
+
+  /// The order-level special request in the customer's own words;
+  /// empty when they left the field blank (Ali, 3 Dec).
+  final String note;
+}
+
 /// The in-flight order card at the top of the home screen
 /// (wireframe 1-home: "Order #1042 · Preparing" with a Track action).
 class ActiveOrderSummary {

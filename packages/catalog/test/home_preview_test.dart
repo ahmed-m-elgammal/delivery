@@ -1,5 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:orders/orders_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,9 +38,9 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const HomeScreen(
-            repository: FakeCatalogRepository(),
-            ordersRepository: FakeCatalogRepository(),
+          home: HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: InMemoryOrdersRepository(),
           ),
         ),
       );
@@ -91,7 +92,7 @@ void main() {
           supportedLocales: CatalogLocalizations.supportedLocales,
           home: HomeScreen(
             repository: const FakeCatalogRepository(),
-            ordersRepository: const FakeCatalogRepository(),
+            ordersRepository: InMemoryOrdersRepository(),
             isGuest: true,
             onSignIn: () {},
           ),

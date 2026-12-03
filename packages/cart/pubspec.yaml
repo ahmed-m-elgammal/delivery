@@ -8,6 +8,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.12.0
+  orders:
+    path: ../orders
   core:
     path: ../core
   shared_ui:

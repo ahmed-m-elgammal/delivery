@@ -1,6 +1,7 @@
 import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -15,14 +16,16 @@ import 'widgets/promo_row.dart';
 import 'widgets/special_request_field.dart';
 
 /// Cart screen: checkout is the cart itself (tasks 5.24), built from
-/// wireframe 3-checkout. Single-vendor by default; order placement
-/// renders disabled until its module lands (MVVM audit A14
-/// convention). Guests never reach this screen: every cart entry
-/// routes to sign-in first (Ali 52467270).
+/// wireframe 3-checkout. Single-vendor by default; placing an order
+/// writes through the orders seam and swaps to a success state (the
+/// tracking screen is a later slice, tasks 5.12). Guests never reach
+/// this screen: every cart entry routes to sign-in first
+/// (Ali 52467270).
 class CartScreen extends StatefulWidget {
   const CartScreen({
     required this.cartRepository,
     required this.promoRepository,
+    required this.ordersRepository,
     required this.addressLine,
     required this.etaLine,
     this.viewModel,
@@ -39,6 +42,10 @@ class CartScreen extends StatefulWidget {
   /// The promo validation seam from the composition root (same
   /// single-instance rule as the cart repository).
   final PromoRepository promoRepository;
+
+  /// The orders seam placement writes through, from the composition
+  /// root (same single-instance rule as the cart repository).
+  final OrdersRepository ordersRepository;
 
   /// Already-localized fixture address lines (location module later).
   final String addressLine;
@@ -72,6 +79,7 @@ class _CartScreenState extends State<CartScreen> {
         CartViewModel(
           cartRepository: widget.cartRepository,
           promoRepository: widget.promoRepository,
+          ordersRepository: widget.ordersRepository,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -96,6 +104,25 @@ class _CartScreenState extends State<CartScreen> {
       body: AnimatedBuilder(
         animation: _viewModel,
         builder: (context, _) {
+          final placed = _viewModel.placedOrder;
+          if (placed != null) {
+            // live region so screen readers announce the success (N4)
+            return Semantics(
+              container: true,
+              liveRegion: true,
+              child: AppEmptyState(
+                icon: Icons.check_circle_outline,
+                title: l10n.orderPlacedTitle,
+                message: l10n.orderPlacedMessage(
+                  AppNumberFormat.digitsOf(placed.displayId, lang),
+                ),
+                actionLabel: l10n.orderPlacedDone,
+                // filled primary: Done is the only way out (N3)
+                primaryAction: true,
+                onAction: () => Navigator.of(context).maybePop(),
+              ),
+            );
+          }
           if (_viewModel.isEmpty) {
             return AppEmptyState(
               icon: Icons.shopping_cart_outlined,
@@ -176,6 +203,15 @@ class _CartScreenState extends State<CartScreen> {
                       ?.copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (_viewModel.placementFailed) ...[
+                  Text(
+                    l10n.orderPlaceFailed,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 AppButton(
                   label: l10n.placeOrder(
                     l10n.moneyAmount(
@@ -186,8 +222,8 @@ class _CartScreenState extends State<CartScreen> {
                       l10n.currencyEgp,
                     ),
                   ),
-                  // order placement lands in its own PR
-                  onPressed: null,
+                  loading: _viewModel.placing,
+                  onPressed: _viewModel.placeOrder,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(

@@ -1,5 +1,7 @@
 import 'package:catalog/catalog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:orders/orders_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,9 +39,9 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: const HomeScreen(
-            repository: FakeCatalogRepository(),
-            ordersRepository: FakeCatalogRepository(),
+          home: HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: InMemoryOrdersRepository(),
           ),
         ),
       );
@@ -102,7 +104,7 @@ void main() {
             body: SafeArea(
               child: OrdersBody(
                 viewModel: OrdersViewModel(
-                  repository: const _EmptyOrdersRepository(),
+                  repository: _EmptyOrdersRepository(),
                 ),
                 onBrowse: () {},
               ),
@@ -150,7 +152,7 @@ void main() {
           supportedLocales: CatalogLocalizations.supportedLocales,
           home: HomeScreen(
             repository: const FakeCatalogRepository(),
-            ordersRepository: const FakeCatalogRepository(),
+            ordersRepository: InMemoryOrdersRepository(),
             isGuest: true,
             onSignIn: () {},
           ),
@@ -200,9 +202,18 @@ void main() {
 
 /// Orders with nothing in them, for the empty-state previews.
 class _EmptyOrdersRepository implements OrdersRepository {
-  const _EmptyOrdersRepository();
+  _EmptyOrdersRepository();
+
+  final ValueNotifier<int> _revision = ValueNotifier<int>(0);
+
+  @override
+  ValueListenable<int> get revision => _revision;
 
   @override
   Future<OrdersData> fetchOrders() async =>
       const OrdersData(activeOrder: null, pastOrders: []);
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw UnimplementedError('empty-state fixture never places');
 }

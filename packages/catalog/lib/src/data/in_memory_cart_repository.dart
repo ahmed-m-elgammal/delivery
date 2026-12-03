@@ -100,6 +100,13 @@ class InMemoryCartRepository implements CartRepository {
     _syncSnapshot();
   }
 
+  @override
+  void clear() {
+    if (_parts.value.isEmpty) return;
+    _parts.value = const [];
+    _syncSnapshot();
+  }
+
   /// Keeps the badge/bar summary equal to the parts, so the two
   /// listenables can never show different carts.
   void _syncSnapshot() {

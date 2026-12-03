@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
+import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 
 import 'features/splash/splash_screen.dart';
@@ -21,6 +22,10 @@ final _cartRepository = InMemoryCartRepository.fixture();
 /// Pre-backend promo validation, created once at startup (same B12
 /// composition-root rule as the cart).
 const _promoRepository = FakePromoRepository();
+
+/// Pre-backend orders seam, created once at startup (same B12 rule);
+/// placing an order replaces the fixture in-flight order.
+final _ordersRepository = InMemoryOrdersRepository();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +50,7 @@ Widget _login() {
             );
             return HomeScreen(
               repository: const FakeCatalogRepository(),
-              ordersRepository: const FakeCatalogRepository(),
+              ordersRepository: _ordersRepository,
               cartRepository: _cartRepository,
               isGuest: isGuest,
               onSignIn: signIn,
@@ -61,6 +66,7 @@ Widget _login() {
                     builder: (_) => CartScreen(
                       cartRepository: _cartRepository,
                       promoRepository: _promoRepository,
+                      ordersRepository: _ordersRepository,
                       addressLine: AppLocalizations.of(homeContext)
                           .checkoutAddressLine,
                       etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,

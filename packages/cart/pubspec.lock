@@ -175,7 +175,7 @@ packages:
     source: hosted
     version: "1.19.0"
   orders:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../orders"
       relative: true
