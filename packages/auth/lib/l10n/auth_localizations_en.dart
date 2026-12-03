@@ -19,6 +19,9 @@ class AuthLocalizationsEn extends AuthLocalizations {
   String get taglineLatin => 'Order · Shop · Delivered';
 
   @override
+  String get signInFailed => 'Sign-in didn\'t go through. Please try again.';
+
+  @override
   String get continueWithApple => 'Continue with Apple';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/placeholder_auth_gateway.dart';
+import '../domain/auth_exceptions.dart';
 import '../domain/auth_gateway.dart';
 
 /// How the user chose to continue from the login screen.
@@ -17,6 +18,7 @@ class LoginViewModel extends ChangeNotifier {
   bool _loading = false;
   LoginOutcome? _outcome;
   LoginOutcome? _pending;
+  bool _failed = false;
   bool _disposed = false;
 
   @override
@@ -32,6 +34,10 @@ class LoginViewModel extends ChangeNotifier {
 
   /// True while a sign-in attempt is in flight.
   bool get loading => _loading;
+
+  /// True after a sign-in failed; cleared on the next attempt. A
+  /// dismissed sheet is not a failure.
+  bool get failed => _failed;
 
   /// The sign-in option currently in flight, so only its button spins.
   LoginOutcome? get pending => _pending;
@@ -49,6 +55,7 @@ class LoginViewModel extends ChangeNotifier {
     if (_loading) return;
     _loading = true;
     _pending = outcome;
+    _failed = false;
     _emit();
     try {
       await switch (outcome) {
@@ -57,6 +64,10 @@ class LoginViewModel extends ChangeNotifier {
         LoginOutcome.guest => _gateway.continueAsGuest(),
       };
       _outcome = outcome;
+    } on AuthCancelled {
+      // the user closed the sheet: stay on the screen, say nothing
+    } on Exception {
+      _failed = true;
     } finally {
       _loading = false;
       _pending = null;
