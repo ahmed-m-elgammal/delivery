@@ -15,6 +15,18 @@ class HomeViewModel extends ChangeNotifier {
   HomeData? _data;
   int _selectedTab = 0;
   bool _failed = false;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _emit() {
+    // async loads can finish after the view is gone (tab switched away)
+    if (!_disposed) notifyListeners();
+  }
 
   /// Null while the first load is in flight.
   HomeData? get data => _data;
@@ -35,14 +47,14 @@ class HomeViewModel extends ChangeNotifier {
     } catch (_) {
       _failed = true;
     }
-    notifyListeners();
+    _emit();
   }
 
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;
     _data = null;
-    notifyListeners();
+    _emit();
     await load();
   }
 
@@ -50,6 +62,6 @@ class HomeViewModel extends ChangeNotifier {
   void selectTab(int index) {
     if (index == _selectedTab) return;
     _selectedTab = index;
-    notifyListeners();
+    _emit();
   }
 }

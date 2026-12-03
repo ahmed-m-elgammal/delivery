@@ -83,4 +83,32 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
+
+  @override
+  String get ordersTitle => 'الطلبات';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterActive => 'نشطة';
+
+  @override
+  String get filterDelivered => 'اتسلمت';
+
+  @override
+  String get pastOrdersTitle => 'طلبات سابقة';
+
+  @override
+  String pastOrderMeta(
+    String date,
+    int itemCount,
+    String total,
+    String currency,
+  ) {
+    return '$date · $itemCount منتجات · $total $currency';
+  }
+
+  @override
+  String get orderAgain => 'اطلب تاني';
 }

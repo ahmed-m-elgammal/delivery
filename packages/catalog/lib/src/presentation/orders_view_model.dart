@@ -1,0 +1,82 @@
+import 'package:flutter/foundation.dart' hide Category;
+
+import '../data/fake_catalog_repository.dart';
+import '../domain/catalog_repository.dart';
+import '../domain/order.dart';
+import '../domain/orders_data.dart';
+
+/// Orders filter chips (wireframe 6-orders: All / Active / Delivered).
+enum OrdersFilter { all, active, delivered }
+
+/// Orders screen state. The view renders this and forwards events; no
+/// business logic or navigation lives in the view.
+class OrdersViewModel extends ChangeNotifier {
+  OrdersViewModel({CatalogRepository? repository})
+      : _repository = repository ?? const FakeCatalogRepository();
+
+  final CatalogRepository _repository;
+
+  OrdersData? _data;
+  OrdersFilter _filter = OrdersFilter.all;
+  bool _failed = false;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _emit() {
+    // async loads can finish after the view is gone (tab switched away)
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Null while the first load is in flight.
+  OrdersData? get data => _data;
+
+  /// True when the last load failed (view shows the error state).
+  bool get failed => _failed;
+
+  /// Active filter chip.
+  OrdersFilter get filter => _filter;
+
+  /// The in-flight order, shown unless the Delivered filter is active.
+  ActiveOrderSummary? get activeOrder {
+    if (_filter == OrdersFilter.delivered) return null;
+    return _data?.activeOrder;
+  }
+
+  /// Past orders, hidden while the Active filter is active.
+  List<PastOrderSummary> get pastOrders {
+    if (_filter == OrdersFilter.active) return const [];
+    return _data?.pastOrders ?? const [];
+  }
+
+  /// First load. Called once by the view.
+  Future<void> load() async {
+    if (_data != null) return;
+    try {
+      _data = await _repository.fetchOrders();
+      _failed = false;
+    } catch (_) {
+      _failed = true;
+    }
+    _emit();
+  }
+
+  /// Error-state retry.
+  Future<void> retry() async {
+    _failed = false;
+    _data = null;
+    _emit();
+    await load();
+  }
+
+  /// Filter chip selection.
+  void selectFilter(OrdersFilter filter) {
+    if (filter == _filter) return;
+    _filter = filter;
+    _emit();
+  }
+}

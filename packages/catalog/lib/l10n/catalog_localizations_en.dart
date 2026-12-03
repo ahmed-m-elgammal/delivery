@@ -83,4 +83,32 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get loadError => 'Couldn\'t load. Please try again.';
+
+  @override
+  String get ordersTitle => 'Orders';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterActive => 'Active';
+
+  @override
+  String get filterDelivered => 'Delivered';
+
+  @override
+  String get pastOrdersTitle => 'PAST ORDERS';
+
+  @override
+  String pastOrderMeta(
+    String date,
+    int itemCount,
+    String total,
+    String currency,
+  ) {
+    return '$date · $itemCount items · $total $currency';
+  }
+
+  @override
+  String get orderAgain => 'Order again';
 }

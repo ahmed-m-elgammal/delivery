@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
 import 'home_view_model.dart';
+import 'orders_body.dart';
 import 'widgets/active_order_card.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
@@ -55,12 +56,14 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _vm,
-          builder: (context, _) => _vm.selectedTab == 0
-              ? _HomeBody(vm: _vm)
-              : AppEmptyState(
-                  title: l10n.comingSoon,
-                  icon: tabs[_vm.selectedTab].$2,
-                ),
+          builder: (context, _) => switch (_vm.selectedTab) {
+                0 => _HomeBody(vm: _vm),
+                1 => const OrdersBody(),
+                _ => AppEmptyState(
+                    title: l10n.comingSoon,
+                    icon: tabs[_vm.selectedTab].$2,
+                  ),
+              },
         ),
       ),
       bottomNavigationBar: ListenableBuilder(

@@ -225,6 +225,53 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load. Please try again.'**
   String get loadError;
+
+  /// Orders screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get ordersTitle;
+
+  /// Orders filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// Orders filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get filterActive;
+
+  /// Orders filter chip and past order status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get filterDelivered;
+
+  /// Past orders section label
+  ///
+  /// In en, this message translates to:
+  /// **'PAST ORDERS'**
+  String get pastOrdersTitle;
+
+  /// Past order card meta line
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {itemCount} items · {total} {currency}'**
+  String pastOrderMeta(
+    String date,
+    int itemCount,
+    String total,
+    String currency,
+  );
+
+  /// Past order card action (Ali 52366683: lives on Orders)
+  ///
+  /// In en, this message translates to:
+  /// **'Order again'**
+  String get orderAgain;
 }
 
 class _CatalogLocalizationsDelegate

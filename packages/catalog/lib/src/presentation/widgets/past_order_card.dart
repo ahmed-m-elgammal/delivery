@@ -1,0 +1,76 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
+
+import '../../../l10n/catalog_localizations.dart';
+import '../../domain/order.dart';
+
+/// One past order (wireframe 6-orders: vendor name, Delivered pill,
+/// date · items · total, optional note, Order again action - the action
+/// Ali 52366683 moved here from home).
+class PastOrderCard extends StatelessWidget {
+  const PastOrderCard({required this.order, super.key});
+
+  final PastOrderSummary order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = CatalogLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final note = order.note(languageCode);
+    return AppCard(
+      onTap: () {},
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  order.vendorName(languageCode),
+                  style: textTheme.titleSmall
+                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                ),
+              ),
+              AppStatusPill(
+                label: l10n.filterDelivered,
+                tone: AppStatusTone.neutral,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.pastOrderMeta(
+              order.date(languageCode),
+              order.itemCount,
+              AppNumberFormat.egpFromPiasters(
+                order.totalPiasters,
+                languageCode,
+              ),
+              l10n.currencyEgp,
+            ),
+            style:
+                textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              note,
+              style: textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: AppButton(
+              label: l10n.orderAgain,
+              onPressed: () {},
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

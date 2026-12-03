@@ -128,5 +128,47 @@
   "loadError": "Couldn't load. Please try again.",
   "@loadError": {
     "description": "Home error state message"
+  },
+  "ordersTitle": "Orders",
+  "@ordersTitle": {
+    "description": "Orders screen title"
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Orders filter chip"
+  },
+  "filterActive": "Active",
+  "@filterActive": {
+    "description": "Orders filter chip"
+  },
+  "filterDelivered": "Delivered",
+  "@filterDelivered": {
+    "description": "Orders filter chip and past order status pill"
+  },
+  "pastOrdersTitle": "PAST ORDERS",
+  "@pastOrdersTitle": {
+    "description": "Past orders section label"
+  },
+  "pastOrderMeta": "{date} · {itemCount} items · {total} {currency}",
+  "@pastOrderMeta": {
+    "description": "Past order card meta line",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "itemCount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "orderAgain": "Order again",
+  "@orderAgain": {
+    "description": "Past order card action (Ali 52366683: lives on Orders)"
   }
 }

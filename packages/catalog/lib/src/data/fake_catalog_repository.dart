@@ -4,13 +4,14 @@ import '../domain/catalog_repository.dart';
 import '../domain/category.dart';
 import '../domain/home_data.dart';
 import '../domain/order.dart';
+import '../domain/orders_data.dart';
 import '../domain/promo.dart';
 import '../domain/vendor.dart';
 
 /// Fixture-backed repository until the catalog backend is wired.
-/// Fixtures mirror wireframe 1-home so the screen renders exactly what
-/// Ali agreed to; simulates a short round trip so the loading state is
-/// real.
+/// Fixtures mirror wireframes 1-home and 6-orders so the screens render
+/// exactly what Ali agreed to; simulates a short round trip so the
+/// loading state is real.
 class FakeCatalogRepository implements CatalogRepository {
   const FakeCatalogRepository();
 
@@ -109,6 +110,67 @@ class FakeCatalogRepository implements CatalogRepository {
           promos: _promos,
           categories: _categories,
           vendors: _vendors,
+        ),
+      );
+
+  @override
+  Future<OrdersData> fetchOrders() => Future.delayed(
+        AppDuration.medium,
+        () => const OrdersData(
+          activeOrder: ActiveOrderSummary(
+            displayId: '1042',
+            statusEn: 'On the way',
+            statusAr: 'في الطريق',
+            vendorCount: 2,
+            itemCount: 3,
+            paymentEn: 'cash on delivery',
+            paymentAr: 'الدفع عند الاستلام',
+            totalPiasters: 24125,
+          ),
+          pastOrders: [
+            PastOrderSummary(
+              vendorNameEn: 'Abu Tarek Restaurant',
+              vendorNameAr: 'مطعم أبو طارق',
+              dateEn: '28 Nov',
+              dateAr: '28 نوفمبر',
+              itemCount: 2,
+              totalPiasters: 9500,
+            ),
+            PastOrderSummary(
+              vendorNameEn: 'Zaghloul Market',
+              vendorNameAr: 'زغلول ماركت',
+              dateEn: '21 Nov',
+              dateAr: '21 نوفمبر',
+              itemCount: 5,
+              totalPiasters: 24000,
+            ),
+            PastOrderSummary(
+              vendorNameEn: 'Nour Bakery',
+              vendorNameAr: 'مخبز نور',
+              dateEn: '14 Nov',
+              dateAr: '14 نوفمبر',
+              itemCount: 3,
+              totalPiasters: 6000,
+              noteEn: '1 item was unavailable, refunded in cash',
+              noteAr: 'منتج واحد كان مش متوفر، والفلوس اترجعت كاش',
+            ),
+            PastOrderSummary(
+              vendorNameEn: 'Abu Tarek Restaurant',
+              vendorNameAr: 'مطعم أبو طارق',
+              dateEn: '9 Nov',
+              dateAr: '9 نوفمبر',
+              itemCount: 2,
+              totalPiasters: 9500,
+            ),
+            PastOrderSummary(
+              vendorNameEn: 'Zaghloul Market',
+              vendorNameAr: 'زغلول ماركت',
+              dateEn: '2 Nov',
+              dateAr: '2 نوفمبر',
+              itemCount: 4,
+              totalPiasters: 18000,
+            ),
+          ],
         ),
       );
 }
