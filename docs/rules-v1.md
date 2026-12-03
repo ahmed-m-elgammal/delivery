@@ -37,7 +37,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q13. If Ali gives a platform promo on the delivery fee, is the commission still calculated on the full fee?
 
 **Dispatch (section 5)**
-- Q14. OPEN. Ali's words (51950067), recorded as stated: "is option only when the order needs to prepare if not the order can be accepted". Not assumed. Clarification pending: does he mean dispatch starts when the vendor accepts only for orders that need preparing, and for orders that need no preparing it can start when the order is placed (or accepted)? Which items or vendors count as needing preparation?
+- Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement. Still open (Q48): which vendors or items count as needing preparation, and is that set per vendor, per item or per vendor type?
 - Q15. What does "free rider" mean: no order at all, or can a rider take a second order while carrying one?
 - Q16. If two riders are equally near, who goes first?
 - Q17. CLOSED: if no rider is inside the radius, the order goes to the open list for all riders [AGREED, Ali 51950067].
@@ -129,7 +129,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 4. If no rider has taken the order after the alert time (`no_rider_alert_min`, set by Ali in the dashboard, no default [AGREED, 51950067]; the spec's 5 minutes is no longer a default), Ali gets an alert and assigns a rider manually from the admin dashboard [AGREED].
 5. Example (spec defaults): riders are 0.8, 1.9, 2.7 and 3.4 km from the branch. Radius 3 km, so the first three are in range. Offer 1 goes to the 0.8 km rider for 30 s (an illustration, not a default). Declined, so offer 2 goes to the 1.9 km rider. Timed out, so offer 3 goes to the 2.7 km rider. Timed out, so the order goes to the open list, where any rider, including the 3.4 km one, can take it.
 6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. How an own-rider order reaches a specific linked rider: OPEN (Q18).
-7. Open: when dispatch starts (Q14), what "free" means (Q15), ties (Q16), multi-vendor start (Q19). No rider in the radius: open list [AGREED, Q17].
+7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what counts as needing preparation is OPEN (Q48). Also open: what "free" means (Q15), ties (Q16), multi-vendor start (Q19). No rider in the radius: open list [AGREED, Q17].
 
 ## 6. Cancel and unavailable items
 
