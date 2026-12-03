@@ -1,23 +1,11 @@
-// Sign-in seam. The dashboard will call Supabase Auth here (signInWithPassword,
-// or an OAuth redirect); the screens and hooks only know this interface.
-//
-// OPEN DECISION for Ali: the app's rule is Google or Apple sign-in only. That
-// rule was written for the customer/rider app. The vendor dashboard runs on a
-// shared restaurant tablet, so this fixture build shows email + password and
-// the decision is flagged in the PR instead of being assumed.
-export interface SignInInput {
-  identifier: string;
-  password: string;
-}
+import type { AuthRepository } from '../domain/auth';
 
-export interface AuthRepository {
-  signIn(input: SignInInput): Promise<void>;
-}
-
+// Demo seam used when no Supabase URL and key are configured at build time.
 const MOCK_LATENCY_MS = 650;
 
-export const authRepository: AuthRepository = {
-  async signIn(_input: SignInInput): Promise<void> {
+export const mockAuthRepository: AuthRepository = {
+  async signIn() {
     await new Promise((resolve) => window.setTimeout(resolve, MOCK_LATENCY_MS));
   },
+  async signOut() {},
 };

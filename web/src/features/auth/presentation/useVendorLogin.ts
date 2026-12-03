@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { authRepository } from '../data/mock-auth';
+import { authRepository, isDemoAuth } from '../data/auth-repository';
+import { SignInError } from '../domain/auth';
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -10,6 +11,8 @@ export interface LoginState {
   password: string;
   showPassword: boolean;
   submitting: boolean;
+  /** Build has no Supabase config: sign-in is the demo seam. */
+  demo: boolean;
   errorKey: string | null;
   identifierErrorKey: string | null;
   passwordErrorKey: string | null;
@@ -17,6 +20,17 @@ export interface LoginState {
   setPassword: (value: string) => void;
   toggleShowPassword: () => void;
   submit: () => Promise<void>;
+}
+
+const ERROR_KEYS = {
+  invalid: 'login.errorInvalid',
+  unconfirmed: 'login.errorUnconfirmed',
+  rateLimited: 'login.errorRateLimited',
+  unavailable: 'login.errorUnavailable',
+} as const;
+
+function errorKeyFor(error: unknown): string {
+  return ERROR_KEYS[error instanceof SignInError ? error.reason : 'unavailable'];
 }
 
 /** All login-screen logic; the form component only renders and forwards. */
@@ -41,8 +55,8 @@ export function useVendorLogin(): LoginState {
     try {
       await authRepository.signIn({ identifier: identifier.trim(), password });
       window.location.assign('/');
-    } catch {
-      setErrorKey('login.errorInvalid');
+    } catch (error) {
+      setErrorKey(errorKeyFor(error));
       setSubmitting(false);
     }
   }, [identifier, password]);
@@ -52,6 +66,7 @@ export function useVendorLogin(): LoginState {
     password,
     showPassword,
     submitting,
+    demo: isDemoAuth,
     errorKey,
     identifierErrorKey,
     passwordErrorKey,
