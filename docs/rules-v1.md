@@ -181,7 +181,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 ## 12. Vendor alerts
 
 1. If an order is not accepted in 2 minutes (`vendor_alert_min`), Ali gets an alert to call the vendor [AGREED].
-2. If no rider takes an order for about 5 minutes (`no_rider_alert_min`), Ali gets an alert [AGREED].
+2. If no rider takes an order within the alert time (`no_rider_alert_min`, set by Ali, no default), Ali gets an alert [AGREED].
 3. Timers run on the server, not in the phone [stated in the tech stack, AGREED].
 4. Repeat behavior: OPEN (Q42).
 
@@ -198,7 +198,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 | --- | --- |
 | Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; `delivery_fee_mode` (flat by default), `base_delivery_fee`, `vendor_gap_km` (1). The out-of-range distance waits for Q3. |
 | Commission | `commission_pct` (about 20 to 30, one global value) |
-| Dispatch | `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (about 5) |
+| Dispatch | `dispatch_radius_km` (3), `offer_seconds` (set by Ali, no default), `offer_rider_count` (3), `no_rider_alert_min` (set by Ali, no default) |
 | Alerts | `vendor_alert_min` (2) |
 | Cancel and refusal | `cancel_window_min` (5), `refusal_flag_count` (2) |
 | Help | `help_whatsapp_number` |

@@ -31,7 +31,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.20 Server: fee rounding rule, integer piasters, applied once at the end, covered by tests. Delivery fee: down by default, up as a dashboard setting [AGREED]. Other money: nearest, half up [AGREED]. Per-km fee is a base plus a dashboard per-km rate [AGREED].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
 - [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
-- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) and the no-rider alert (about 5 minutes), times from settings.
+- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) and the no-rider alert, times from settings (no-rider alert time has no default, Ali sets it).
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
 - [ ] 0.25 Schema: vendor branches table (hours, phones, location, prep time), order parts reference a branch; settings for branches.
 - [ ] 0.26 Schema: weight items (unit, vendor-set weight options, ordered weight, confirmed weight, estimated and final price, set by and time); changes to the final price are append-only events and feed the ledger with the final amount (after Q-N).
@@ -78,7 +78,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.1 Rider mode toggle, locked until Ali approves the account. Any user can request driver mode in the app; Ali approves in the admin dashboard.
 - [ ] 2.2 Riders are normal accounts (Google or Apple) approved by Ali. A rider linked to a vendor sees only orders from linked vendors, with no money for Ali, in the same app and the same screens as any rider.
 - [ ] 2.3 Online/offline and start/end shift, with location written to one row per rider (latest only) at a set interval, only while online in a shift.
-- [ ] 2.4 Offer screen: nearest free rider gets a timed offer (30 s default), accept or decline, countdown.
+- [ ] 2.4 Offer screen: nearest free rider gets a timed offer (seconds from settings, no default, Ali sets it), accept or decline, countdown.
 - [ ] 2.5 Server dispatch: nearest free rider within radius, next nearest up to 3 riders, then the open list for all riders; every number from settings. Own-rider vendor orders skip this.
 - [ ] 2.6 Open list screen for unassigned orders.
 - [ ] 2.7 Final price for weight items shown to the rider (amount to collect updates when the shop confirms) (after Q-N). Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
@@ -86,7 +86,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.9 Collect cash: enter amount collected, mark delivered; refused-by-customer flow with reason.
 - [ ] 2.10 Rider cash ledger view: collected, earned, owed, settled (after Q-C).
 - [ ] 2.11 Rider order history and shift summary.
-- [ ] 2.12 (needed early) No-rider alert after the configured time (about 5 min) to Ali, with the manual-assign path.
+- [ ] 2.12 (needed early) No-rider alert after the configured time (no default, Ali sets it) to Ali, with the manual-assign path.
 - [ ] 2.13 Battery and permission handling for location; clear explanation screens.
 - [ ] 2.14 Rider app test pass with 5 real riders on real phones, plus dispatch simulation tests.
 
