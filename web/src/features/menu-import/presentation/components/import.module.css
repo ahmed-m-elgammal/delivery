@@ -153,3 +153,18 @@
   text-decoration: underline;
   text-underline-offset: var(--underline-offset);
 }
+
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.cell {
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}

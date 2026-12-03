@@ -71,7 +71,8 @@ export function useMenuImport(): MenuImportState {
     link.href = url;
     link.download = 'marketak-menu-template.csv';
     link.click();
-    URL.revokeObjectURL(url);
+    // let the browser start the download before the address is released
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }, []);
 
   return useMemo(

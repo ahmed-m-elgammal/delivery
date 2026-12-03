@@ -12,13 +12,25 @@ export function ImportRowItem({ row }: { row: ImportRowResult }) {
   const { t, locale } = useI18n();
   const item = row.item;
   const failed = row.errors.length > 0;
-  const typed = row.cells.filter((cell) => cell !== '').join(' | ');
-  const name = item ? (locale === 'ar' ? item.nameAr || item.nameEn : item.nameEn || item.nameAr) : typed;
+  const name = item ? (locale === 'ar' ? item.nameAr || item.nameEn : item.nameEn || item.nameAr) : '';
   return (
     <div className={`${styles.row} ${failed ? styles.rowError : ''}`}>
       <span className={styles.line}>{formatCount(row.line, locale)}</span>
       <div className={styles.rowText}>
-        <span className={styles.rowName}>{name}</span>
+        {item ? (
+          <span className={styles.rowName}>{name}</span>
+        ) : (
+          // each cell is its own isolated chip, so the cells keep the sheet's order in Arabic too
+          <span className={styles.cells}>
+            {row.cells.map((cell, index) =>
+              cell === '' ? null : (
+                <bdi key={index} className={styles.cell}>
+                  {cell}
+                </bdi>
+              ),
+            )}
+          </span>
+        )}
         {item ? <span className={styles.rowMeta}>{item.category}</span> : null}
         {failed ? (
           <div className={styles.rowPills}>
