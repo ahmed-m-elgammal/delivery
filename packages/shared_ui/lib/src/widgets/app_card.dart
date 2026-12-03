@@ -3,11 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 /// Standard surface container (AGENTS.md rule 3).
 class AppCard extends StatelessWidget {
-  const AppCard({required this.child, this.onTap, this.padding, super.key});
+  const AppCard({
+    required this.child,
+    this.onTap,
+    this.padding,
+    this.color,
+    super.key,
+  });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
+
+  /// Card background; null uses the theme card color.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +26,7 @@ class AppCard extends StatelessWidget {
     );
     return Card(
       clipBehavior: Clip.antiAlias,
+      color: color,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }

@@ -1,0 +1,55 @@
+import 'package:flutter/foundation.dart' hide Category;
+
+import '../data/fake_catalog_repository.dart';
+import '../domain/catalog_repository.dart';
+import '../domain/home_data.dart';
+
+/// Home screen state. The view renders this and forwards events; no
+/// business logic or navigation lives in the view.
+class HomeViewModel extends ChangeNotifier {
+  HomeViewModel({CatalogRepository? repository})
+      : _repository = repository ?? const FakeCatalogRepository();
+
+  final CatalogRepository _repository;
+
+  HomeData? _data;
+  int _selectedTab = 0;
+  bool _failed = false;
+
+  /// Null while the first load is in flight.
+  HomeData? get data => _data;
+
+  /// True when the last load failed (view shows the error state).
+  bool get failed => _failed;
+
+  /// Bottom navigation selection (0 = home; wireframe 1-home has three
+  /// tabs: home, orders, profile).
+  int get selectedTab => _selectedTab;
+
+  /// First load. Called once by the view.
+  Future<void> load() async {
+    if (_data != null) return;
+    try {
+      _data = await _repository.fetchHome();
+      _failed = false;
+    } catch (_) {
+      _failed = true;
+    }
+    notifyListeners();
+  }
+
+  /// Error-state retry.
+  Future<void> retry() async {
+    _failed = false;
+    _data = null;
+    notifyListeners();
+    await load();
+  }
+
+  /// Bottom navigation selection.
+  void selectTab(int index) {
+    if (index == _selectedTab) return;
+    _selectedTab = index;
+    notifyListeners();
+  }
+}

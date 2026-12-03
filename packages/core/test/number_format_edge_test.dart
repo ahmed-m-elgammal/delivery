@@ -46,4 +46,27 @@ void main() {
       expect(AppNumberFormat.digitsOf('123', ''), '123');
     });
   });
+
+  group('AppNumberFormat.egpFromPiasters', () {
+    test('whole pounds render without decimals', () {
+      expect(AppNumberFormat.egpFromPiasters(1000, 'en'), '10');
+      expect(AppNumberFormat.egpFromPiasters(0, 'en'), '0');
+      expect(AppNumberFormat.egpFromPiasters(1500, 'en'), '15');
+    });
+
+    test('piasters render with two decimals', () {
+      expect(AppNumberFormat.egpFromPiasters(550, 'en'), '5.50');
+      expect(AppNumberFormat.egpFromPiasters(505, 'en'), '5.05');
+    });
+
+    test('Arabic locales get Arabic-Indic digits', () {
+      expect(AppNumberFormat.egpFromPiasters(1000, 'ar'), '١٠');
+      expect(AppNumberFormat.egpFromPiasters(550, 'ar_EG'), '٥.٥٠');
+    });
+
+    test('handles negatives', () {
+      expect(AppNumberFormat.egpFromPiasters(-1000, 'en'), '-10');
+      expect(AppNumberFormat.egpFromPiasters(-550, 'ar'), '-٥.٥٠');
+    });
+  });
 }

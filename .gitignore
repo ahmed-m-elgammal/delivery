@@ -20,3 +20,6 @@ out/
 
 # Python caches
 __pycache__/
+
+# golden test failure artifacts
+**/failures/

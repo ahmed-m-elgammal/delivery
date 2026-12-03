@@ -1,0 +1,264 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'catalog_localizations_ar.dart';
+import 'catalog_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of CatalogLocalizations
+/// returned by `CatalogLocalizations.of(context)`.
+///
+/// Applications need to include `CatalogLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/catalog_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: CatalogLocalizations.localizationsDelegates,
+///   supportedLocales: CatalogLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the CatalogLocalizations.supportedLocales
+/// property.
+abstract class CatalogLocalizations {
+  CatalogLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static CatalogLocalizations of(BuildContext context) {
+    return Localizations.of<CatalogLocalizations>(
+      context,
+      CatalogLocalizations,
+    )!;
+  }
+
+  static const LocalizationsDelegate<CatalogLocalizations> delegate =
+      _CatalogLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// Home header label above the address
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get deliverTo;
+
+  /// Home search bar hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search vendors or products'**
+  String get searchHint;
+
+  /// Active order card title
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId} · {status}'**
+  String activeOrderTitle(String orderId, String status);
+
+  /// Active order card meta line
+  ///
+  /// In en, this message translates to:
+  /// **'{vendorCount} vendors · {itemCount} items · {payment}'**
+  String activeOrderMeta(int vendorCount, int itemCount, String payment);
+
+  /// Active order card action
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get track;
+
+  /// Last order card title
+  ///
+  /// In en, this message translates to:
+  /// **'Your last order'**
+  String get lastOrderTitle;
+
+  /// Last order card meta line
+  ///
+  /// In en, this message translates to:
+  /// **'{vendor} · {itemCount} items · {total} {currency}'**
+  String lastOrderMeta(
+    String vendor,
+    int itemCount,
+    String total,
+    String currency,
+  );
+
+  /// Last order delivered date line
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered {date}'**
+  String lastOrderDelivered(String date);
+
+  /// Vendor section title
+  ///
+  /// In en, this message translates to:
+  /// **'Open now near you'**
+  String get openNowTitle;
+
+  /// Vendor section action
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// Vendor card meta line; fee includes the currency
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {etaRange} min · {fee}'**
+  String vendorMeta(String type, String etaRange, String fee);
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get statusBusy;
+
+  /// Vendor status pill
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
+  /// Currency label for Egyptian pounds
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
+  String get currencyEgp;
+
+  /// Bottom navigation home tab
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Bottom navigation orders tab
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get navOrders;
+
+  /// Bottom navigation profile tab
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// Placeholder tab content
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// Home error state message
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Please try again.'**
+  String get loadError;
+}
+
+class _CatalogLocalizationsDelegate
+    extends LocalizationsDelegate<CatalogLocalizations> {
+  const _CatalogLocalizationsDelegate();
+
+  @override
+  Future<CatalogLocalizations> load(Locale locale) {
+    return SynchronousFuture<CatalogLocalizations>(
+      lookupCatalogLocalizations(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_CatalogLocalizationsDelegate old) => false;
+}
+
+CatalogLocalizations lookupCatalogLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return CatalogLocalizationsAr();
+    case 'en':
+      return CatalogLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'CatalogLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -19,6 +19,22 @@ abstract final class AppNumberFormat {
     return _digits(value.toString(), locale);
   }
 
+  /// Money amount in EGP from integer piasters. The repo money rule
+  /// (AGENTS.md, rules-v1, schema-v1) is integer piasters, never floats;
+  /// this is the one shared piasters-to-amount formatter and its output
+  /// is what feeds PriceLabel. Whole pounds render without decimals,
+  /// otherwise two; Arabic locales get Arabic-Indic digits.
+  static String egpFromPiasters(int piasters, String locale) {
+    final sign = piasters < 0 ? '-' : '';
+    final abs = piasters.abs();
+    final pounds = abs ~/ 100;
+    final remainder = abs % 100;
+    final text = remainder == 0
+        ? '$sign$pounds'
+        : '$sign$pounds.${remainder.toString().padLeft(2, '0')}';
+    return digitsOf(text, locale);
+  }
+
   /// Pre-formatted decimal text such as money amounts: converts digits only,
   /// keeping the caller's separators and precision.
   static String digitsOf(String formatted, String locale) {
