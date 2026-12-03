@@ -64,6 +64,8 @@
   "stepAccepted": "اتقبل",
   "stepPreparing": "بيتحضّر",
   "stepReady": "جاهز",
+  "stepReadyForPickup": "جاهز للاستلام",
+  "stepCollected": "اتسلّم منك",
   "stepPickedUp": "الطيار استلمه",
   "stepOnTheWay": "في الطريق",
   "stepDelivered": "اتسلم",
