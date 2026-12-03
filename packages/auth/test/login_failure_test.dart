@@ -2,6 +2,13 @@ import 'package:auth/auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _GuestFailsGateway extends _Gateway {
+  _GuestFailsGateway() : super(null);
+
+  @override
+  Future<void> continueAsGuest() async => throw const AuthFailed();
+}
+
 class _Gateway implements AuthGateway {
   _Gateway(this.error);
   Exception? error;
@@ -21,7 +28,7 @@ class _Gateway implements AuthGateway {
 }
 
 void main() {
-  Future<LoginOutcome?> pump(
+  Future<void> pump(
     WidgetTester tester,
     LoginViewModel vm,
     List<LoginOutcome> seen,
@@ -37,7 +44,6 @@ void main() {
       ),
     );
     await tester.pump();
-    return null;
   }
 
   const failure = "Sign-in didn't go through. Please try again.";
@@ -109,5 +115,13 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(seen, [LoginOutcome.guest]);
+  });
+
+  test('a failed guest continue does not show the sign-in line', () async {
+    final vm = LoginViewModel(gateway: _GuestFailsGateway());
+    await vm.exploreAsGuest();
+    expect(vm.failed, isFalse);
+    expect(vm.outcome, isNull);
+    vm.dispose();
   });
 }

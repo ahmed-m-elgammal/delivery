@@ -38,15 +38,13 @@ void main() {
     });
   });
 
-  test('cancel and reject steps resolve from the database keys', () {
-    expect(
-      trackingStepLabel(en, _step('cancelled', 'status.cancelled')),
-      isNot('cancelled'),
-    );
-    expect(
-      trackingStepLabel(en, _step('rejected', 'status.rejected')),
-      isNot('rejected'),
-    );
+  test('cancel and reject steps show their exact labels', () {
+    final cancelled = _step('cancelled', 'status.cancelled');
+    final rejected = _step('rejected', 'status.rejected');
+    expect(trackingStepLabel(en, cancelled), 'Cancelled');
+    expect(trackingStepLabel(ar, cancelled), 'اتلغى');
+    expect(trackingStepLabel(en, rejected), 'Rejected');
+    expect(trackingStepLabel(ar, rejected), 'اترفض');
   });
 
   test('an unknown key falls back to the step code', () {
