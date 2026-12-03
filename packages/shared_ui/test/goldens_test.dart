@@ -1,39 +1,29 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
+import 'package:test_harness/test_harness.dart';
 
 final Uint8List _pixel = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
 Widget _scene(List<Widget> children, {required TextDirection direction}) {
-  // goldens must render the real brand theme, not the M3 default
-  return MaterialApp(
-    theme: AppTheme.light(),
-    home: Directionality(
-      textDirection: direction,
-      child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: children,
-          ),
-        ),
-      ),
-    ),
-  );
+  // goldens must render the real brand theme, not the M3 default,
+  // with real fonts, not the flutter_test Ahem tofu boxes
+  return brandScene(children, direction: direction);
 }
 
 void main() {
+  setUpAll(loadBrandFonts);
+
   Future<void> golden(
     WidgetTester tester,
     String name,
     List<Widget> children, {
+    List<Widget>? arChildren,
     bool settle = true,
   }) async {
     // Infinite animations (the loader) cannot pumpAndSettle; pump once.
@@ -44,7 +34,8 @@ void main() {
       find.byType(Scaffold),
       matchesGoldenFile('goldens/${name}_en.png'),
     );
-    await tester.pumpWidget(_scene(children, direction: TextDirection.rtl));
+    await tester.pumpWidget(
+        _scene(arChildren ?? children, direction: TextDirection.rtl));
     await shot();
     await expectLater(
       find.byType(Scaffold),
@@ -53,10 +44,30 @@ void main() {
   }
 
   testWidgets('buttons and fields goldens', (tester) async {
-    await golden(tester, 'buttons', const [
-      AppButton(label: 'Continue', onPressed: null),
-      SizedBox(height: 8),
-      AppTextField(label: 'Phone number'),
+    await golden(tester, 'buttons', [
+      AppButton(label: 'Continue', onPressed: () {}),
+      const SizedBox(height: 8),
+      const AppButton(label: 'Continue', onPressed: null),
+      const SizedBox(height: 8),
+      AppButton(
+        label: 'See details',
+        kind: AppButtonKind.secondary,
+        onPressed: () {},
+      ),
+      const SizedBox(height: 8),
+      const AppTextField(label: 'Phone number'),
+    ], arChildren: [
+      AppButton(label: 'متابعة', onPressed: () {}),
+      const SizedBox(height: 8),
+      const AppButton(label: 'متابعة', onPressed: null),
+      const SizedBox(height: 8),
+      AppButton(
+        label: 'عرض التفاصيل',
+        kind: AppButtonKind.secondary,
+        onPressed: () {},
+      ),
+      const SizedBox(height: 8),
+      const AppTextField(label: 'رقم الهاتف'),
     ]);
   });
 
