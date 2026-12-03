@@ -1,6 +1,6 @@
 -- Per-role RLS tests (task 0.10). Run last: this redefines the local
 -- auth.uid() stub to read request.jwt.claims (the same setting the
--- managed Supabase built-in reads), and uses a non-superuser role.
+-- managed Supabase built-in reads), and runs as the authenticated role.
 do $wrap$
 begin
   execute $fn$
@@ -16,18 +16,20 @@ exception when insufficient_privilege then
   raise notice 'auth.uid replacement skipped (read-only auth schema)';
 end $wrap$;
 
-drop role if exists test_user;
-create role test_user nologin;
-grant usage on schema public to test_user;
+-- managed Supabase denies set role to roles the suite creates, so the
+-- RLS tests run as the real authenticated role, which has both schema
+-- auth privileges by default; these grants mirror its table access on
+-- plain Postgres (the local runner grants the same)
+grant usage on schema public to authenticated;
 do $wrap$
 begin
-  execute 'grant usage on schema auth to test_user';
-  execute 'grant execute on function auth.uid() to test_user';
+  execute 'grant usage on schema auth to authenticated';
+  execute 'grant execute on function auth.uid() to authenticated';
 exception when insufficient_privilege then
   raise notice 'auth schema grants skipped (managed Supabase)';
 end $wrap$;
-grant select on all tables in schema public to test_user;
-grant update on users to test_user;
+grant select on all tables in schema public to authenticated;
+grant update on users to authenticated;
 
 -- fixtures: a customer, a vendor with staff, a held (flagged) order, a
 -- normal order, a linked rider, a suspended vendor, an admin
@@ -65,7 +67,7 @@ values ('HIDDEN10', 'vendor', '6aaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'products'
         now() - interval '1 day', now() + interval '1 day', 'active', 'vendor');
 
 -- CUSTOMER
-set role test_user;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"61111111-1111-1111-1111-111111111111"}', false);
 select t_assert((select count(*) from users) = 1, 'customer reads only their own user row');
 select t_assert((select count(*) from ledger_entries) = 0, 'customer reads no ledger');
@@ -107,7 +109,7 @@ end $$;
 reset role;
 
 -- VENDOR STAFF: held (flagged) order hidden, normal order visible, own linked riders visible
-set role test_user;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"62222222-2222-2222-2222-222222222222"}', false);
 select t_assert((select count(*) from order_parts where id = '6d000000-0000-0000-0000-000000000001') = 1,
   'vendor sees the normal order part');
@@ -118,7 +120,7 @@ select t_assert((select count(*) from vendor_riders) = 1,
 reset role;
 
 -- ADMIN sees the held order and the promo table
-set role test_user;
+set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"64444444-4444-4444-4444-444444444444"}', false);
 select t_assert((select count(*) from order_parts where id = '6d000000-0000-0000-0000-000000000002') = 1,
   'admin sees the held order');

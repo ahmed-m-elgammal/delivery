@@ -24,6 +24,19 @@ do $stub$ begin
     create function auth.uid() returns uuid language sql stable as 'select null::uuid';
   end if;
 end $stub$;
+-- Local stand-in for Supabase's authenticated role. Created before the
+-- migrations with Supabase's default privileges, so migration 0027's
+-- revoke/column-grant shapes it exactly as on the managed project.
+do $stub$ begin
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+    create role authenticated nologin;
+  end if;
+end $stub$;
+grant usage on schema public, auth to authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public
+  grant usage on sequences to authenticated;
 SQL
 
 for f in "$ROOT"/supabase/migrations/*.sql; do
@@ -40,6 +53,7 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "== apply $name"
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$WORK/$name"
 done
+
 
 for t in "$ROOT"/supabase/tests/*.sql; do
   name="$(basename "$t")"

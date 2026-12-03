@@ -145,7 +145,7 @@ select t_assert((select apply_promo_to_order('8f100000-0000-4000-8000-0000000000
 -- B2: signed-in users cannot reprice orders; the function is service-role only
 do $$
 begin
-  set local role test_user;
+  set local role authenticated;
   perform apply_promo_to_order('8f100000-0000-4000-8000-000000000060', 'ONCE5');
   raise exception 'TEST FAILED: authenticated user called apply_promo_to_order';
 exception when insufficient_privilege then
