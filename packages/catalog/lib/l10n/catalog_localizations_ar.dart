@@ -113,4 +113,13 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get filterAll => 'الكل';
+
+  @override
+  String get guestProfileTitle => 'سجّل الدخول عشان تشوف حسابك';
+
+  @override
+  String get guestProfileMessage => 'عناوينك وطرق الدفع والإعدادات بتظهر هنا';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
 }

@@ -10,11 +10,16 @@ class CartBar extends StatelessWidget {
   const CartBar({
     required this.itemCount,
     required this.totalPiasters,
+    this.onTap,
     super.key,
   });
 
   final int itemCount;
   final int totalPiasters;
+
+  /// View-cart action; the shell routes guests to sign-in first
+  /// (Ali 52467270). Null until the cart screen lands.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +31,7 @@ class CartBar extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: AppCard(
           color: AppColors.primary,
-          onTap: () {},
+          onTap: onTap ?? () {},
           child: Row(
             children: [
               Text(

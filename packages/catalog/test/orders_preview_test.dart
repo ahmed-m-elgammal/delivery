@@ -116,6 +116,54 @@ void main() {
   testWidgets('orders empty state Arabic', (tester) async {
     await emptyPreview(tester, const Locale('ar'), 'orders_empty_ar');
   });
+
+  Future<void> guestPreview(
+      WidgetTester tester, Locale locale, String name) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...CatalogLocalizations.localizationsDelegates,
+            ...OrdersLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CatalogLocalizations.supportedLocales,
+          home: HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: const FakeCatalogRepository(),
+            isGuest: true,
+            onSignIn: () {},
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      final ordersTab = locale.languageCode == 'ar' ? 'الطلبات' : 'Orders';
+      await tester.tap(find.text(ordersTab));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  // Ali 52467270: guests get a designed sign-in prompt, not a screen
+  // of nothing.
+  testWidgets('orders guest state English', (tester) async {
+    await guestPreview(tester, const Locale('en'), 'orders_guest_en');
+  });
+
+  testWidgets('orders guest state Arabic', (tester) async {
+    await guestPreview(tester, const Locale('ar'), 'orders_guest_ar');
+  });
 }
 
 /// Orders with nothing in them, for the empty-state previews.

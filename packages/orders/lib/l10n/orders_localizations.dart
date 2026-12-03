@@ -221,6 +221,24 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'{amount} {currency}'**
   String moneyAmount(String amount, String currency);
+
+  /// Guest-state title on the orders tab (Ali 52467270)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your orders'**
+  String get guestOrdersTitle;
+
+  /// Guest-state message on the orders tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your active and past orders live here'**
+  String get guestOrdersMessage;
+
+  /// Sign-in call to action on guest states
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
 }
 
 class _OrdersLocalizationsDelegate

@@ -18,16 +18,33 @@ void main() async {
 /// Login/signup; both outcomes land on the customer home.
 Widget _login() {
   return LoginScreen(
-    onContinue: (context, _) => Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        // fixture repository until the backend lands (perf audit 6:
-        // injected at the composition root, never a hidden default)
-        builder: (_) => const HomeScreen(
-          repository: FakeCatalogRepository(),
-          ordersRepository: FakeCatalogRepository(),
+    onContinue: (context, outcome) {
+      // Ali 52467270: guests browse freely; Orders/Profile show a
+      // sign-in prompt and every cart entry routes here first.
+      final isGuest = outcome == LoginOutcome.guest;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          // fixture repository until the backend lands (perf audit 6:
+          // injected at the composition root, never a hidden default)
+          builder: (homeContext) => HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: const FakeCatalogRepository(),
+            isGuest: isGuest,
+            onSignIn: () => Navigator.of(homeContext).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => _login()),
+            ),
+            onViewCart: () {
+              if (isGuest) {
+                Navigator.of(homeContext).pushReplacement(
+                  MaterialPageRoute<void>(builder: (_) => _login()),
+                );
+              }
+              // signed-in: routes to the cart screen once it lands
+            },
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 

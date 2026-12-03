@@ -19,8 +19,15 @@ import 'widgets/vendor_card.dart';
 /// (home, orders, profile). Non-home tabs show a placeholder until
 /// their screens land (approved order, Telegram 52201666).
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository, this.ordersRepository, this.viewModel})
-      : assert(repository != null || viewModel != null,
+  const HomeScreen({
+    super.key,
+    this.repository,
+    this.ordersRepository,
+    this.viewModel,
+    this.isGuest = false,
+    this.onSignIn,
+    this.onViewCart,
+  }) : assert(repository != null || viewModel != null,
             'pass a repository, or a view model in tests');
 
   /// Data source threaded to the tab bodies and the vendor page. The
@@ -34,6 +41,16 @@ class HomeScreen extends StatefulWidget {
 
   /// Test hook; null creates the default view model.
   final HomeViewModel? viewModel;
+
+  /// Guest session (Ali 52467270): browsing stays open, Orders and
+  /// Profile show a sign-in prompt instead of their content.
+  final bool isGuest;
+
+  /// Sign-in prompt action; the composition root routes to login.
+  final VoidCallback? onSignIn;
+
+  /// Cart entry action; guests are routed to sign-in first.
+  final VoidCallback? onViewCart;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -85,15 +102,30 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, _) => IndexedStack(
             index: _vm.selectedTab,
             children: [
-              _HomeBody(vm: _vm, repository: widget.repository!),
+              _HomeBody(
+                vm: _vm,
+                repository: widget.repository!,
+                onViewCart: widget.onViewCart,
+              ),
               OrdersBody(
                 repository: widget.ordersRepository,
+                isGuest: widget.isGuest,
+                onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
               ),
-              AppEmptyState(
-                title: l10n.comingSoon,
-                icon: tabs[1].$2,
-              ),
+              if (widget.isGuest)
+                AppEmptyState(
+                  title: l10n.guestProfileTitle,
+                  icon: tabs[1].$2,
+                  message: l10n.guestProfileMessage,
+                  actionLabel: l10n.signIn,
+                  onAction: widget.onSignIn,
+                )
+              else
+                AppEmptyState(
+                  title: l10n.comingSoon,
+                  icon: tabs[1].$2,
+                ),
             ],
           ),
         ),
@@ -123,12 +155,20 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeBody extends StatelessWidget {
-  const _HomeBody({required this.vm, required this.repository});
+  const _HomeBody({
+    required this.vm,
+    required this.repository,
+    this.onViewCart,
+  });
 
   final HomeViewModel vm;
 
   /// Threaded to the vendor page on card tap.
   final CatalogRepository repository;
+
+  /// Cart entry action, threaded to the header cart and the vendor
+  /// page; guests are routed to sign-in first (Ali 52467270).
+  final VoidCallback? onViewCart;
 
   @override
   Widget build(BuildContext context) {
@@ -160,6 +200,7 @@ class _HomeBody extends StatelessWidget {
                 HomeHeader(
                   address: data.address(languageCode),
                   cartItemCount: data.cartItemCount,
+                  onCartTap: onViewCart,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 const HomeSearchBar(),
@@ -202,6 +243,7 @@ class _HomeBody extends StatelessWidget {
                       builder: (_) => VendorScreen(
                         vendorId: vendor.id,
                         repository: repository,
+                        onViewCart: onViewCart,
                       ),
                     ),
                   ),

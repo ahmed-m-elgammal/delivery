@@ -60,4 +60,57 @@ void main() {
   testWidgets('home preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'home_ar');
   });
+
+  Future<void> guestProfilePreview(
+      WidgetTester tester, Locale locale, String name) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...CatalogLocalizations.localizationsDelegates,
+            ...OrdersLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CatalogLocalizations.supportedLocales,
+          home: HomeScreen(
+            repository: const FakeCatalogRepository(),
+            ordersRepository: const FakeCatalogRepository(),
+            isGuest: true,
+            onSignIn: () {},
+          ),
+        ),
+      );
+      await precacheImage(
+        const AssetImage('assets/brand/marketak_icon.png',
+            package: 'shared_ui'),
+        tester.element(find.byType(Navigator)),
+      );
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      final profileTab =
+          locale.languageCode == 'ar' ? 'حسابي' : 'Profile';
+      await tester.tap(find.text(profileTab));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  // Ali 52467270: the profile tab shows a sign-in prompt for guests.
+  testWidgets('profile guest state English', (tester) async {
+    await guestProfilePreview(tester, const Locale('en'), 'profile_guest_en');
+  });
+
+  testWidgets('profile guest state Arabic', (tester) async {
+    await guestProfilePreview(tester, const Locale('ar'), 'profile_guest_ar');
+  });
 }

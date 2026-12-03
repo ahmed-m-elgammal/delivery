@@ -11,11 +11,16 @@ class HomeHeader extends StatelessWidget {
   const HomeHeader({
     required this.address,
     required this.cartItemCount,
+    this.onCartTap,
     super.key,
   });
 
   final String address;
   final int cartItemCount;
+
+  /// Cart entry action; the shell routes guests to sign-in first
+  /// (Ali 52467270).
+  final VoidCallback? onCartTap;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +76,7 @@ class HomeHeader extends StatelessWidget {
         ),
         AppCartButton(
           count: cartItemCount,
-          onTap: () {},
+          onTap: onCartTap ?? () {},
           foreground: AppColors.textPrimary,
           iconSize: AppIconSize.headerAction,
         ),
