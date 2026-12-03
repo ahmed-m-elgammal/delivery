@@ -14,6 +14,7 @@ export 'src/widgets/app_error_state.dart';
 export 'src/widgets/app_image.dart';
 export 'src/widgets/app_loader.dart';
 export 'src/widgets/app_snack_bar.dart';
+export 'src/widgets/app_spinner.dart';
 export 'src/widgets/app_status_pill.dart';
 export 'src/widgets/app_text_field.dart';
 export 'src/widgets/price_label.dart';

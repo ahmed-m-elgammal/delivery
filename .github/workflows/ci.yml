@@ -17,6 +17,8 @@ jobs:
         run: python3 tools/check_module_deps.py
       - name: no hardcoded user-visible strings or colors
         run: tools/check_hardcoded_strings.sh
+      - name: no duplicated widgets
+        run: python3 tools/check_duplicate_widgets.py
 
   db:
     runs-on: ubuntu-latest

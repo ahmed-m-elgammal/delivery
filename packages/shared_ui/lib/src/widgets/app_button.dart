@@ -1,4 +1,7 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'app_spinner.dart';
 
 enum AppButtonKind { primary, secondary, text }
 
@@ -22,13 +25,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveOnPressed = loading ? null : onPressed;
-    final child = loading
-        ? const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Text(label);
+    final child = loading ? const AppSpinner() : Text(label);
     final button = switch (kind) {
       AppButtonKind.primary => FilledButton(
         onPressed: effectiveOnPressed,
@@ -44,7 +41,10 @@ class AppButton extends StatelessWidget {
       ),
     };
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+      constraints: const BoxConstraints(
+        minHeight: AppSize.tapTarget,
+        minWidth: AppSize.tapTarget,
+      ),
       child: button,
     );
   }

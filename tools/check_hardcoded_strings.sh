@@ -26,6 +26,15 @@ for f in $DART_FILES; do
   case "$f" in
     packages/core/lib/src/theme/*) ;;
     *)
+      if grep -nE '(width|height|size|strokeWidth|minHeight|minWidth|maxWidth|maxHeight|fontSize|elevation|thickness|iconSize):\s*[0-9]|Duration\(' "$f"; then
+        echo "HARDCODED SIZE/DURATION in $f (use AppSize, AppIconSize, AppDuration tokens)"
+        FAILED=1
+      fi
+      ;;
+  esac
+  case "$f" in
+    packages/core/lib/src/theme/*) ;;
+    *)
       if grep -nE 'Color\(0x' "$f"; then
         echo "HARDCODED COLOR in $f (use theme tokens)"
         FAILED=1

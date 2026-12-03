@@ -75,6 +75,7 @@ void main() {
         builder: (context, setState) => _wrap(
           QuantityStepper(
             value: value,
+            valueLabel: '$value',
             min: 1,
             max: 3,
             onChanged: (v) => setState(() => value = v),

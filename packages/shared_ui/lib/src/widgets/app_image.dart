@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_spinner.dart';
+
 /// Network image with placeholder and error fallback, rounded by tokens.
 class AppImage extends StatelessWidget {
   const AppImage({
@@ -33,11 +35,7 @@ class AppImage extends StatelessWidget {
             height: height,
             alignment: Alignment.center,
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            child: const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            child: const AppSpinner(),
           );
         },
         errorBuilder: (context, error, stack) => Container(

@@ -1,7 +1,6 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_button.dart';
+import 'state_screen_base.dart';
 
 /// Friendly empty screen: icon, title, optional message and action.
 class AppEmptyState extends StatelessWidget {
@@ -22,35 +21,13 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colorScheme.outline),
-            const SizedBox(height: AppSpacing.md),
-            Text(title, style: theme.textTheme.titleMedium),
-            if (message != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                message!,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: actionLabel!,
-                kind: AppButtonKind.text,
-                onPressed: onAction,
-              ),
-            ],
-          ],
-        ),
-      ),
+    return StateScreenBase(
+      title: title,
+      icon: icon,
+      iconColor: Theme.of(context).colorScheme.outline,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     required this.value,
+    required this.valueLabel,
     required this.onChanged,
     this.min = 1,
     this.max,
@@ -12,6 +13,9 @@ class QuantityStepper extends StatelessWidget {
   });
 
   final int value;
+
+  /// [value] formatted via AppNumberFormat (Arabic digits when Arabic).
+  final String valueLabel;
   final ValueChanged<int> onChanged;
   final int min;
   final int? max;
@@ -27,7 +31,10 @@ class QuantityStepper extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Text('$value', style: Theme.of(context).textTheme.titleMedium),
+          child: Text(
+            valueLabel,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
         IconButton(
           icon: const Icon(Icons.add),

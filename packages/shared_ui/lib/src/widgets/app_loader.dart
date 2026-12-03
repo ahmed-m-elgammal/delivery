@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_spinner.dart';
+
 /// Centered loading indicator with an optional localized caption.
 class AppLoader extends StatelessWidget {
   const AppLoader({this.label, super.key});
@@ -13,7 +15,7 @@ class AppLoader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
+          const AppSpinner(),
           if (label != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(label!),

@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Formatted price with optional currency; both arrive localized and
@@ -20,7 +21,7 @@ class PriceLabel extends StatelessWidget {
     final base = large ? theme.titleLarge : theme.titleMedium;
     return Text(
       currency == null ? amount : '$amount $currency',
-      style: base?.copyWith(fontWeight: FontWeight.bold),
+      style: base?.copyWith(fontWeight: AppFontWeights.emphasis),
     );
   }
 }
