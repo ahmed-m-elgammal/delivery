@@ -76,7 +76,7 @@ select t_assert((select count(*) from ledger_entries
    where order_id = '8f000006-0000-4000-8000-000000000000') = 6,
   'delivery ledger is fully idempotent');
 
--- idempotency does not depend on rider presence (review item 12)
+-- L4: a delivered platform part without a rider raises
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
   ('8f000011-0000-4000-8000-000000000000',
    '8f000001-0000-4000-8000-000000000000', 7000, 2000, 9000);
@@ -86,11 +86,24 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total) values
    '8f000004-0000-4000-8000-000000000000', 'delivery_platform', 7000);
 update order_parts set status_code = 'delivered'
  where id = '8f000012-0000-4000-8000-000000000000';
+do $$
+begin
+  begin
+    perform record_delivery_ledger('8f000011-0000-4000-8000-000000000000');
+  exception when others then
+    return;
+  end;
+  raise exception 'TEST FAILED: rider-less delivered platform part must raise';
+end $$;
+
+-- after assignment the ledger writes once and stays idempotent
+update order_parts set rider_id = '8f000002-0000-4000-8000-000000000000'
+ where id = '8f000012-0000-4000-8000-000000000000';
 select record_delivery_ledger('8f000011-0000-4000-8000-000000000000');
 select record_delivery_ledger('8f000011-0000-4000-8000-000000000000');
 select t_assert((select count(*) from ledger_entries
-   where order_id = '8f000011-0000-4000-8000-000000000000') = 2,
-  'rider-less part: vendor due and commission once, no cash entries');
+   where order_id = '8f000011-0000-4000-8000-000000000000') = 4,
+  'assigned part: cash, earning, vendor due, commission, all once');
 
 -- refusal: fee once per order across two refused parts (review item 3)
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
@@ -144,8 +157,8 @@ select t_assert((select count(*) from ledger_entries
   'only the non-returnable part has food due');
 select t_assert((select count(*) from ledger_entries
    where order_id = '8f000013-0000-4000-8000-000000000000'
-     and entry_type = 'rider_earning') = 2,
-  'both refused riders earn as normal (Q25)');
+     and entry_type = 'rider_earning') = 1,
+  'refusal rider earning is once per order, like the fee (L2)');
 
 -- refusing a delivered part raises
 do $$
