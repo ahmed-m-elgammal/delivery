@@ -14,7 +14,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.2 Flutter project (Android application id `com.jaylak.mobile`, agreed by Ali; the same value as the iOS bundle id is my assumption, confirm before the first iOS build; firebase apps and Sign in with Apple use the same id) with the module skeleton: `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, each with `data`, `domain`, `presentation` and one public export file. Full module list: `auth`, `profile`, `location`, `catalog`, `cart`, `promo`, `orders`, `rider`, `notifications`, `help`, `settings`. Feature to feature dependency only through the other module's public domain API, no cycles (CI check), UI never shared.
 - [ ] 0.3 State management and DI choice for ViewModels (one pick, documented in `docs/`), plus a ViewModel base class and example screen with a unit test.
 - [ ] 0.4 Localization: Arabic and English ARB files, RTL verified, language switch, a lint or script that fails on string literals in widgets. The app name Marketak / ماركتك lives in the localization files and one brand config; the same for app display names on Android and iOS.
-- [ ] 0.5 Theme and design tokens in `core/theme`: colors, typography, spacing, radius, light and dark. Arabic-friendly font.
+- [ ] 0.5 Theme and design tokens in `core/theme`: colors, typography, spacing, radius, light only (Ali 52079461; dark theme dropped). Arabic-friendly font.
 - [ ] 0.6 `shared_ui` starter set: primary/secondary/text buttons, text field, card, chip, badge, status pill, dialog, bottom sheet, app bar, empty state, error state, loader, snackbar, image with placeholder, price label, quantity stepper. Widget and golden tests in both languages.
 - [ ] 0.7 CI (GitHub Actions, partial: file-size, secrets and full db migration + SQL test jobs run; analyze/format/Flutter build and module checks come with task 0.2): analyze, format, tests, 350 line check on hand-written source, tests and migrations (generated files, lockfiles, docs, fixtures and goldens excluded via `tools/generated_paths.txt`), module dependency and cycle check, hardcoded user-visible string and hardcoded color check, build for Android and iOS. Before iOS builds: Apple developer account and a Mac (or a cloud Mac build service) are decided and ready.
 - [ ] 0.8 Supabase staging and production projects; migrations folder; environment variable handling and `.env.example`. Check whether Cloudflare account signup (R2, Pages) asks for a card that works from Egypt, and confirm the commercial-use terms of the Cloudflare free plan.
@@ -80,7 +80,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.1 Rider mode toggle, locked until Ali approves the account. Any user can request driver mode in the app; Ali approves in the admin dashboard.
 - [ ] 2.2 Riders are normal accounts (Google or Apple) approved by Ali. A rider linked to a vendor sees only orders from linked vendors, with no money for Ali, in the same app and the same screens as any rider.
 - [ ] 2.3 Online/offline and start/end shift, with location written to one row per rider (latest only) at a set interval, only while online in a shift.
-- [ ] 2.4 Rider order list: every online rider sees every order, sorted nearest first, takes orders when they want, no countdown, no offer timer, no radius [AGREED, Ali 3 Dec]. Two riders on one order is OPEN (rules-v1 Q52).
+- [ ] 2.4 Rider order list: every online rider sees every order, sorted nearest first, takes orders when they want, no countdown, no offer timer, no radius [AGREED, Ali 3 Dec]. Two riders on one order is CLOSED: one rider per part, the order leaves the list once taken (rules-v1 Q52).
 - [ ] 2.5 Server dispatch: an order appears in the rider list for every online rider, nearest first, no timers [AGREED]. Dispatch start: when the vendor accepts for orders that need preparation (also a part with a mixed order), at placement for orders that need none; in a multi-vendor order a rider is sent when the first vendor accepts, collects, then goes to the next [AGREED]. Own-rider vendor orders skip this.
 - [ ] 2.6 Open list screen for unassigned orders.
 - [ ] 2.7 Final price for weight items shown to the rider (amount to collect updates when the shop confirms) (after Q-N). Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
@@ -157,7 +157,7 @@ Rider app UX
 - [ ] 5.17 Active order screen with one big next-step button and one-tap call or WhatsApp.
 
 General
-- [ ] 5.18 Typography, spacing and icon consistency pass against the tokens; dark theme pass.
+- [ ] 5.18 Typography, spacing and icon consistency pass against the tokens.
 - [ ] 5.19 Accessibility: text scaling, contrast, screen reader labels, 48 px targets.
 - [ ] 5.20 Performance: startup time, list scroll, image caching on slow mobile data.
 - [ ] 5.21 Skeleton loaders and smooth transitions; haptics on key actions.
