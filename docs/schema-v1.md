@@ -99,7 +99,7 @@ Written by a server function on delivery and on refusal:
 - Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
 - Own-rider vendor parts: no ledger entries at all [AGREED].
 - Pickup parts: no ledger entries, because the customer pays the vendor in cash at the branch [AGREED, Ali 3 Dec 2026].
-- Rider earning [MY PICK, Q-C closed]: the delivery fee minus the commission amount (`commission_pct` of the delivery fee, from settings, snapshotted on the part). Riders linked to a vendor earn nothing from the platform. The `rider_earning` entry is written on delivery. The rule can change by setting.
+- Rider earning [SPEC PICK, delegated by Ali 51984192]: the delivery fee minus the commission amount (`commission_pct` of the delivery fee, from settings, snapshotted on the part). Riders linked to a vendor earn nothing from the platform. The `rider_earning` entry is written on delivery. The rule can change by setting.
 
 ## 8. Promos (tasks 0.19, 1.12, 3.9, 4.8)
 
@@ -111,7 +111,7 @@ Written by a server function on delivery and on refusal:
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
 **vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
 **settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
-Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN, Q3 in rules-v1), `out_of_range_multiplier` (only if Ali confirms doubling as a multiplier), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (25, range 20 to 30 [SPEC PICK, delegated by Ali 51984192]), `out_of_range_rule` (double), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN, Q3 in rules-v1), `out_of_range_multiplier` (only if Ali confirms doubling as a multiplier), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
 
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 

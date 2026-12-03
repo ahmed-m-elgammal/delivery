@@ -167,7 +167,7 @@ General
 
 - Q-A. CLOSED (3 Dec): status design is one part per vendor, derived order status, append-only events, steps in a config table [MY PICK, Ali asked for no-rebuild]. Only the default step names are still to confirm.
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
-- Q-C. CLOSED as MY PICK (3 Dec, Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
+- Q-C. CLOSED (3 Dec, now SPEC PICK delegated by Ali 51984192; earlier Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
 - Q-D. Promo funding and types are unconfirmed defaults (spec open item 3). Needed before the promo table in 0.9, and before 0.19, 1.12, 3.9, 4.8.
 - Q-E. The dispatch radius is removed [AGREED]. The double-fee rule is open (rules-v1 Q44); Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.

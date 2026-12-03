@@ -32,9 +32,9 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q10. When a percent promo applies to products, is it calculated before or after any delivery discount, and can a discount be larger than what it applies to?
 
 **Commission and rider earnings (section 3)**
-- Q11. Confirm the proposal: the rider earns the delivery fee minus Ali's commission percent. Or a fixed amount per order?
-- Q12. What is the exact commission percent (20 to 30)?
-- Q13. If Ali gives a platform promo on the delivery fee, is the commission still calculated on the full fee?
+- Q11. CLOSED [SPEC PICK, delegated by Ali 51984192]: the rider earns the delivery fee minus the commission.
+- Q12. CLOSED [SPEC PICK, delegated by Ali 51984192]: the default commission is 25%, a dashboard setting, range 20 to 30.
+- Q13. CLOSED [SPEC PICK, delegated by Ali 51984192]: when a platform promo covers the delivery fee, the commission is taken from the original (full) fee.
 
 **Dispatch (section 5)**
 - Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
@@ -58,8 +58,8 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 **Refusals (section 7)**
 - Q23. CLOSED [SPEC PICK, delegated by Ali 51980875]: the customer's debt sits on their account in the ledger and must be settled before their next order; admin can waive it from the dashboard.
 - Q24. CLOSED. Ali's guidance (51980875, as relayed): if the item can be returned the customer pays the delivery fee; if it is like food it cannot be returned and the restaurant is not refunded again. Picks [SPEC PICK, delegated by Ali 51980875]: a returnable item goes back to the vendor, the vendor loses nothing, the customer owes the delivery fee. A non-returnable item: the customer owes the food plus the delivery fee, and the platform pays the vendor in full so the vendor is not hurt. A mixed cart: each item follows its own rule.
-- Q53. Returnable is taken as "needs preparation is off" and non-returnable as "needs preparation is on" (parent's pick, delegated). Confirm this is right for every vendor type, or does a product need its own returnable switch?
-- Q25. CLOSED [SPEC PICK, delegated by Ali 51980875]: the rider earns as normal on a refused order. The amount follows Q11 (still open).
+- Q53. CLOSED [AGREED, Ali 51984192, "yes as you decided"]: returnable means needs preparation is off, non-returnable means it is on; one switch, no separate returnable switch.
+- Q25. CLOSED [SPEC PICK, delegated by Ali 51980875]: the rider earns as normal on a refused order. The amount follows Q11.
 - Q26. CLOSED [SPEC PICK, delegated by Ali 51980875]: refusals count inside a rolling 90 days (`refusal_window_days`); flag at 2 refusals (`refusal_flag_count`, flag count AGREED earlier). Both are dashboard settings.
 - Q27. CLOSED [SPEC PICK, delegated by Ali 51980875]: a flagged customer's order waits for admin approval before the vendor starts preparing, so the vendor never cooks at risk. The vendor does not see it until Ali approves.
 
@@ -113,11 +113,11 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 
 ## 3. Commission and rider earnings
 
-1. Ali's income is a percentage of the delivery fee, no vendor fees on day one. About 20 to 30 percent, set in the admin dashboard, one global value now [AGREED]. The exact value is OPEN (Q12).
+1. Ali's income is a percentage of the delivery fee, no vendor fees on day one. About 20 to 30 percent, set in the admin dashboard, one global value now [AGREED]. Default 25% [SPEC PICK, delegated by Ali 51984192].
 2. Own-rider vendors pay Ali nothing and create no ledger entry for Ali [AGREED].
-3. Rider earning = delivery fee minus the commission [PROPOSED, Ali said "see what fits"; confirm in Q11]. Vendor-linked riders earn nothing from the platform [PROPOSED].
+3. Rider earning = delivery fee minus the commission [SPEC PICK, delegated by Ali 51984192]. Vendor-linked riders earn nothing from the platform [PROPOSED, not yet confirmed by Ali].
 4. Illustration with commission 20% (sample value, not Ali's): fee 3750, commission 750, rider earns 3000.
-5. How a platform delivery promo affects commission: OPEN (Q13).
+5. When a platform promo covers the delivery fee, the commission is taken from the original fee [SPEC PICK, delegated by Ali 51984192].
 
 ## 4. Placing an order
 
@@ -150,10 +150,10 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 1. A customer who does not take the order pays the delivery fee [AGREED]. Ali's guidance (51980875): if the item can be returned the customer pays the delivery fee; if it is like food it cannot be returned and the restaurant is not refunded again. Rules [SPEC PICK, delegated by Ali 51980875]:
    - Returnable item (needs preparation off): the rider brings it back to the vendor, the vendor loses nothing, the customer owes the delivery fee.
    - Non-returnable item (needs preparation on, like food): the customer owes the food plus the delivery fee; the platform pays the vendor in full.
-   - The rider earns as normal in both cases (amount per Q11, open).
+   - The rider earns as normal in both cases (fee minus commission, Q11).
    - The debt sits on the customer's account in the ledger and must be settled before their next order. Admin can waive it from the dashboard.
    - A mixed cart: each item follows its own rule.
-   - Returnable versus non-returnable is taken from the needs-preparation switch: OPEN (Q53).
+   - Returnable versus non-returnable is the needs-preparation switch [AGREED, Q53].
 2. The system flags a customer after 2 refusals (`refusal_flag_count`) inside a rolling 90 days (`refusal_window_days`), both dashboard settings [AGREED flag count; window SPEC PICK, delegated by Ali 51980875].
 3. Ali sees the flag and decides whether to block the customer [AGREED].
 4. Flagged customers need a confirmation call from Ali before the order is dispatched [AGREED]. The order also stays hidden from the vendor until Ali approves, so the vendor never starts preparing at risk [SPEC PICK, delegated by Ali 51980875].
@@ -187,7 +187,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 2. An admin screen settles both riders and vendors [AGREED]. Reports show orders per day, delivery fees, rider cash owed and vendor totals [AGREED].
 3. Entries are never edited, only corrected by a new entry [stated in the schema plan, told to Ali].
 4. Own-rider vendor parts and pickup parts write no ledger entries [AGREED].
-5. Illustration, only if Q11 is confirmed as proposed, with a 20% commission sample: items 20000, fee 2500, no promo, total collected 22500. Commission 500, rider earns 2000. The rider owes Ali 22500 - 2000 = 20500. The vendor is owed 20000. Ali keeps 20500 - 20000 = 500, which is the commission.
+5. Illustration with a 20% commission sample (25% is the default, 20% only keeps the numbers round): items 20000, fee 2500, no promo, total collected 22500. Commission 500, rider earns 2000. The rider owes Ali 22500 - 2000 = 20500. The vendor is owed 20000. Ali keeps 20500 - 20000 = 500, which is the commission.
 6. Rider account deletion with unsettled cash: OPEN (Q41).
 
 ## 12. Vendor alerts
