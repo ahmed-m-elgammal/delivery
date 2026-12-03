@@ -72,6 +72,10 @@ class CartLocalizationsEn extends CartLocalizations {
   String get orderPlacedDone => 'Done';
 
   @override
+  String get orderPlaceFailed =>
+      'Couldn\'t place your order. Please try again.';
+
+  @override
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override

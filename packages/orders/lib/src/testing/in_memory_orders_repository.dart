@@ -76,8 +76,13 @@ class InMemoryOrdersRepository implements OrdersRepository {
   Future<OrdersData> fetchOrders() =>
       Future.delayed(AppDuration.medium, () => _data);
 
+  /// The last draft handed to placeOrder, so tests can assert what
+  /// checkout sent end to end (reviewer N1 on PR #48).
+  PlacedOrder? lastPlacedOrder;
+
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) {
+    lastPlacedOrder = order;
     final placed = ActiveOrderSummary(
       displayId: '${_nextDisplayId++}',
       status: OrderStatus.preparing,

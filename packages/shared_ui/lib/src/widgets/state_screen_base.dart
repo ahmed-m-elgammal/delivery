@@ -13,6 +13,7 @@ class StateScreenBase extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.primaryAction = false,
     super.key,
   });
 
@@ -22,6 +23,11 @@ class StateScreenBase extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Filled primary style for the action when it is the screen's only
+  /// way out (N3 on PR #48); the default text style fits secondary
+  /// empty/error-state actions.
+  final bool primaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +57,9 @@ class StateScreenBase extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               AppButton(
                 label: actionLabel!,
-                kind: AppButtonKind.text,
+                kind: primaryAction
+                    ? AppButtonKind.primary
+                    : AppButtonKind.text,
                 onPressed: onAction,
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:promo/promo.dart';
+import 'package:flutter/foundation.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -19,12 +20,32 @@ class CountingPromoRepository implements PromoRepository {
 
 CartViewModel buildVm([
   InMemoryCartRepository? repo,
-  InMemoryOrdersRepository? orders,
+  OrdersRepository? orders,
 ]) => CartViewModel(
   cartRepository: repo ?? InMemoryCartRepository.fixture(),
   promoRepository: const FakePromoRepository(),
   ordersRepository: orders ?? InMemoryOrdersRepository(),
 );
+
+/// Orders seam that always throws, for the placement-failure path
+/// (reviewer B23).
+class _ThrowingOrdersRepository implements OrdersRepository {
+  int calls = 0;
+  final ValueNotifier<int> _revision = ValueNotifier<int>(0);
+
+  @override
+  ValueListenable<int> get revision => _revision;
+
+  @override
+  Future<OrdersData> fetchOrders() =>
+      throw UnimplementedError('placement tests never fetch');
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) {
+    calls++;
+    throw StateError('network down');
+  }
+}
 
 void main() {
   group('CartViewModel', () {
@@ -231,6 +252,29 @@ void main() {
         // the orders tab shows the new in-flight order
         final data = await orders.fetchOrders();
         expect(data.activeOrder!.displayId, '1043');
+
+        // the repository received the draft end to end, note included
+        // (reviewer N1)
+        expect(orders.lastPlacedOrder!.note, 'no spicy');
+        expect(orders.lastPlacedOrder!.totalPiasters, 6000);
+      });
+
+      test('a throwing repository resets the button and shows the '
+          'error (B23)', () async {
+        final throwing = _ThrowingOrdersRepository();
+        final vm = buildVm(null, throwing);
+        addTearDown(vm.dispose);
+
+        await vm.placeOrder();
+
+        expect(vm.placedOrder, isNull);
+        expect(vm.placing, isFalse);
+        expect(vm.placementFailed, isTrue);
+        expect(vm.isEmpty, isFalse);
+
+        // the button stays usable: a retry reaches the repository
+        await vm.placeOrder();
+        expect(throwing.calls, 2);
       });
 
       test('a second tap while placing is ignored', () async {

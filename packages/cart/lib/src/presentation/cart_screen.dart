@@ -106,14 +106,21 @@ class _CartScreenState extends State<CartScreen> {
         builder: (context, _) {
           final placed = _viewModel.placedOrder;
           if (placed != null) {
-            return AppEmptyState(
-              icon: Icons.check_circle_outline,
-              title: l10n.orderPlacedTitle,
-              message: l10n.orderPlacedMessage(
-                AppNumberFormat.digitsOf(placed.displayId, lang),
+            // live region so screen readers announce the success (N4)
+            return Semantics(
+              container: true,
+              liveRegion: true,
+              child: AppEmptyState(
+                icon: Icons.check_circle_outline,
+                title: l10n.orderPlacedTitle,
+                message: l10n.orderPlacedMessage(
+                  AppNumberFormat.digitsOf(placed.displayId, lang),
+                ),
+                actionLabel: l10n.orderPlacedDone,
+                // filled primary: Done is the only way out (N3)
+                primaryAction: true,
+                onAction: () => Navigator.of(context).maybePop(),
               ),
-              actionLabel: l10n.orderPlacedDone,
-              onAction: () => Navigator.of(context).maybePop(),
             );
           }
           if (_viewModel.isEmpty) {
@@ -196,6 +203,15 @@ class _CartScreenState extends State<CartScreen> {
                       ?.copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (_viewModel.placementFailed) ...[
+                  Text(
+                    l10n.orderPlaceFailed,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 AppButton(
                   label: l10n.placeOrder(
                     l10n.moneyAmount(

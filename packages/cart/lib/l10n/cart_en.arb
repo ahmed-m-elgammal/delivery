@@ -86,6 +86,10 @@
   "@orderPlacedDone": {
     "description": "Success state action that returns to the home screen."
   },
+  "orderPlaceFailed": "Couldn't place your order. Please try again.",
+  "@orderPlaceFailed": {
+    "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
+  },
   "cashOnlyNote": "Cash only. No card, no online payment.",
   "@cashOnlyNote": {
     "description": "Footer note under the place-order button."

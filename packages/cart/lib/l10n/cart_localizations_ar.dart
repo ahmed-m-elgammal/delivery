@@ -61,7 +61,7 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
-  String get orderPlacedTitle => 'تم تأكيد طلبك!';
+  String get orderPlacedTitle => 'تم إرسال طلبك!';
 
   @override
   String orderPlacedMessage(String orderNumber) {
@@ -70,6 +70,9 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderPlacedDone => 'تم';
+
+  @override
+  String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.';
 
   @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';

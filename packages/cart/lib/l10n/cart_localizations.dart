@@ -212,6 +212,12 @@ abstract class CartLocalizations {
   /// **'Done'**
   String get orderPlacedDone;
 
+  /// Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t place your order. Please try again.'**
+  String get orderPlaceFailed;
+
   /// Footer note under the place-order button.
   ///
   /// In en, this message translates to:

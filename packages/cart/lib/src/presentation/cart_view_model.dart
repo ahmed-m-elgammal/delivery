@@ -26,6 +26,7 @@ class CartViewModel extends ChangeNotifier {
   bool _promoApplying = false;
   bool _promoInvalid = false;
   bool _placing = false;
+  bool _placementFailed = false;
   ActiveOrderSummary? _placedOrder;
 
   @override
@@ -142,28 +143,39 @@ class CartViewModel extends ChangeNotifier {
   /// tasks 5.12).
   ActiveOrderSummary? get placedOrder => _placedOrder;
 
+  /// True when the last placement attempt failed; the view shows an
+  /// inline error and the button stays usable (B23).
+  bool get placementFailed => _placementFailed;
+
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
   /// the promo/note reset, so a reopened cart starts clean (rules-v1
-  /// section 4; payment is cash on delivery, the only v1 method).
+  /// section 4; payment is cash on delivery, the only v1 method). A
+  /// failure resets the spinner and surfaces placementFailed instead
+  /// of leaving the button stuck (B23).
   Future<void> placeOrder() async {
     if (_placing || isEmpty || _placedOrder != null) return;
     _placing = true;
+    _placementFailed = false;
     _emit();
-    final placed = await _ordersRepository.placeOrder(
-      PlacedOrder(
-        vendorCount: parts.length,
-        itemCount: _cartRepository.cart.value.itemCount,
-        totalPiasters: totalPiasters,
-        note: _note,
-      ),
-    );
-    _placedOrder = placed;
+    try {
+      final placed = await _ordersRepository.placeOrder(
+        PlacedOrder(
+          vendorCount: parts.length,
+          itemCount: _cartRepository.cart.value.itemCount,
+          totalPiasters: totalPiasters,
+          note: _note,
+        ),
+      );
+      _placedOrder = placed;
+      _appliedPromo = null;
+      _promoInvalid = false;
+      _note = '';
+      _cartRepository.clear();
+    } catch (_) {
+      _placementFailed = true;
+    }
     _placing = false;
-    _appliedPromo = null;
-    _promoInvalid = false;
-    _note = '';
-    _cartRepository.clear();
     _emit();
   }
 }
