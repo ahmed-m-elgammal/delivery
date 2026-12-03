@@ -31,7 +31,9 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   if [ "$MODE" = "--no-postgis" ]; then
     sed -e 's/create extension if not exists postgis;/select 1; -- postgis skipped locally/' \
         -e 's/create extension if not exists pgcrypto;/select 1; -- pgcrypto skipped locally/' \
-        -e 's/geography(Point, 4326)/point/g' "$f" > "$WORK/$name"
+        -e 's/geography(Point, 4326)/point/g' \
+        -e "s/ST_GeogFromText('SRID=4326;POINT(\\([0-9.]*\\) \\([0-9.]*\\))')/point(\\2, \\1)/g" \
+        "$f" > "$WORK/$name"
   else
     cp "$f" "$WORK/$name"
   fi
@@ -40,7 +42,14 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
 done
 
 for t in "$ROOT"/supabase/tests/*.sql; do
-  echo "== test $(basename "$t")"
-  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$t"
+  name="$(basename "$t")"
+  if [ "$MODE" = "--no-postgis" ]; then
+    sed -e "s/ST_GeogFromText('SRID=4326;POINT(\\([0-9.]*\\) \\([0-9.]*\\))')/point(\\2, \\1)/g" \
+        "$t" > "$WORK/test-$name"
+  else
+    cp "$t" "$WORK/test-$name"
+  fi
+  echo "== test $name"
+  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$WORK/test-$name"
 done
 echo "ALL DB TESTS PASSED"
