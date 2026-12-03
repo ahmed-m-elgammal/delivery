@@ -24,10 +24,16 @@ All marks use the brand sky gradient (`accent #38BDF8` to `primary #0369A1`).
 - **Option C - M Bag** ([sheet](logo/previews/sheet_option_c.png)) - a shopping bag
   whose twin handles draw the letter "m" for Marketak. The most ownable monogram,
   but the handles blur at 48px.
+- **Option D - Speed M** ([sheet](logo/previews/sheet_option_d.png)) - a forward-leaning
+  M monogram with motion lines and two cart wheels under the legs: the concept from
+  Ali's reference logo, rebuilt flat and modern (no gloss or bevel) in the token
+  palette. Crisp at 48px. Speed lines trail to the left (motion reads left-to-right,
+  matching the Latin M); the same icon is kept in RTL contexts.
 
-**Recommendation: Option A.** Best legibility at app-icon sizes, culturally right
-for Egyptian neighborhood markets, and the badge makes store assets (Play Store,
-iOS) straightforward. Assets: `logo/option_{a,b,c}_{icon,en,ar}.{svg,png}`.
+**Recommendation: Option D.** It is the concept Ali reached for himself, cleaned up:
+the M ties to the name, the motion lines say delivery, the wheels give the cart cue,
+and it stays legible at 48px. Option A remains the strong alternative if Ali prefers
+the most literal "market" read. Assets: `logo/option_{a,b,c,d}_{icon,en,ar}.{svg,png}`.
 Regenerate with `logo/build_logos.py`, review sheets with `logo/build_sheets.py`
 (both are design tooling, not CI; need `pip install cairosvg uharfbuzz fonttools Pillow`).
 

@@ -20,6 +20,7 @@ TITLES = {
     "a": ("Option A - The Awning", "a market stall: the souq, instantly readable"),
     "b": ("Option B - Pin Basket", "delivery pin holding a market basket"),
     "c": ("Option C - M Bag", "shopping bag whose handles draw the letter m"),
+    "d": ("Option D - Speed M", "leaning M with motion lines and cart wheels (Ali's reference, refined)"),
 }
 
 
@@ -60,26 +61,26 @@ def sheet(option: str, recommended: bool) -> Image.Image:
 
 
 def comparison():
-    imgs = [Image.open(ROOT / f"option_{k}_icon.png").convert("RGBA") for k in "abc"]
-    W = 3 * 480 + 4 * 60
-    H = 480 + 260
+    imgs = [Image.open(ROOT / f"option_{k}_icon.png").convert("RGBA") for k in "abcd"]
+    W = 4 * 420 + 5 * 50
+    H = 420 + 240
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(str(FONT), 44)
-    x = 60
+    f = ImageFont.truetype(str(FONT), 36)
+    x = 50
     for (k, _), icon in zip(TITLES.items(), imgs):
-        img.paste(icon.resize((480, 480)), (x, 40), icon.resize((480, 480)))
+        img.paste(icon.resize((420, 420)), (x, 40), icon.resize((420, 420)))
         name = TITLES[k][0] + ("  *" if k == "a" else "")
-        d.text((x, 540), name, fill=INK, font=f)
-        x += 480 + 60
-    d.text((60, 610), "* recommended - best legibility at app-icon sizes", fill="#41586D", font=f)
+        d.text((x, 500), name, fill=INK, font=f)
+        x += 420 + 50
+    d.text((50, 590), "* recommended - best legibility at app-icon sizes", fill="#41586D", font=f)
     return img
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    for k in "abc":
-        sheet(k, recommended=(k == "a")).save(OUT / f"sheet_option_{k}.png")
+    for k in "abcd":
+        sheet(k, recommended=(k == "d")).save(OUT / f"sheet_option_{k}.png")
     comparison().save(OUT / "comparison.png")
     print("sheets written to", OUT)
 
