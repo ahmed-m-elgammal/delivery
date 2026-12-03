@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:catalog/catalog.dart';
+import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
 /// Cart screen state: the view renders this and forwards events; no
@@ -11,17 +12,22 @@ class CartViewModel extends ChangeNotifier {
   CartViewModel({
     required this._cartRepository,
     required this._promoRepository,
+    required this._ordersRepository,
   }) {
     _cartRepository.parts.addListener(_emit);
   }
 
   final CartRepository _cartRepository;
   final PromoRepository _promoRepository;
+  final OrdersRepository _ordersRepository;
   bool _disposed = false;
   String _note = '';
   PromoCode? _appliedPromo;
   bool _promoApplying = false;
   bool _promoInvalid = false;
+  bool _placing = false;
+  bool _placementFailed = false;
+  ActiveOrderSummary? _placedOrder;
 
   @override
   void dispose() {
@@ -126,5 +132,50 @@ class CartViewModel extends ChangeNotifier {
   /// quantity editing).
   void setQuantity(String vendorId, String productId, int quantity) {
     _cartRepository.setQuantity(vendorId, productId, quantity);
+  }
+
+  /// True while the order is being placed; the view shows the Place
+  /// order button loading.
+  bool get placing => _placing;
+
+  /// The just-placed order, or null before placement; the view swaps
+  /// to the success state (the tracking screen is a later slice,
+  /// tasks 5.12).
+  ActiveOrderSummary? get placedOrder => _placedOrder;
+
+  /// True when the last placement attempt failed; the view shows an
+  /// inline error and the button stays usable (B23).
+  bool get placementFailed => _placementFailed;
+
+  /// Place order button callback. Guards an empty cart, a second tap
+  /// while placing, and placing twice. On success the cart clears and
+  /// the promo/note reset, so a reopened cart starts clean (rules-v1
+  /// section 4; payment is cash on delivery, the only v1 method). A
+  /// failure resets the spinner and surfaces placementFailed instead
+  /// of leaving the button stuck (B23).
+  Future<void> placeOrder() async {
+    if (_placing || isEmpty || _placedOrder != null) return;
+    _placing = true;
+    _placementFailed = false;
+    _emit();
+    try {
+      final placed = await _ordersRepository.placeOrder(
+        PlacedOrder(
+          vendorCount: parts.length,
+          itemCount: _cartRepository.cart.value.itemCount,
+          totalPiasters: totalPiasters,
+          note: _note,
+        ),
+      );
+      _placedOrder = placed;
+      _appliedPromo = null;
+      _promoInvalid = false;
+      _note = '';
+      _cartRepository.clear();
+    } catch (_) {
+      _placementFailed = true;
+    }
+    _placing = false;
+    _emit();
   }
 }

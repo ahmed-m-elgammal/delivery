@@ -1,12 +1,13 @@
 import 'package:orders/orders.dart';
 
-import 'fake_orders_repository.dart';
+import 'package:core/core.dart';
+import 'package:orders/orders_testing.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('view model loads fixture orders data', () async {
-    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
+    final vm = OrdersViewModel(repository: InMemoryOrdersRepository());
     expect(vm.data, isNull);
     expect(vm.failed, isFalse);
 
@@ -19,8 +20,34 @@ void main() {
     expect(data.pastOrders, hasLength(5));
   });
 
+  test('placeOrder replaces the in-flight order and counts up from '
+      '1043', () async {
+    final repository = InMemoryOrdersRepository();
+    final vm = OrdersViewModel(repository: repository);
+    await vm.load();
+    expect(vm.data!.activeOrder!.displayId, '1042');
+
+    final placed = await repository.placeOrder(
+      const PlacedOrder(vendorCount: 1, itemCount: 2, totalPiasters: 11000),
+    );
+
+    expect(placed.displayId, '1043');
+    expect(placed.status, OrderStatus.preparing);
+    expect(placed.vendorCount, 1);
+    expect(placed.itemCount, 2);
+    expect(placed.totalPiasters, 11000);
+    expect(placed.payment, PaymentMethod.cashOnDelivery);
+
+    // the view model refetches on the revision bump (the orders tab
+    // survives in the home IndexedStack, so load() alone would be
+    // stale after a placement)
+    await Future<void>.delayed(AppDuration.medium * 2);
+    expect(vm.data!.activeOrder!.displayId, '1043');
+    expect(vm.data!.pastOrders, hasLength(5));
+  });
+
   test('fixture money is integer piasters', () async {
-    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
+    final vm = OrdersViewModel(repository: InMemoryOrdersRepository());
     await vm.load();
     final data = vm.data!;
     expect(data.activeOrder!.totalPiasters, 24125);
@@ -35,7 +62,7 @@ void main() {
 
   test('filters: all shows both, active hides past, delivered hides '
       'active', () async {
-    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
+    final vm = OrdersViewModel(repository: InMemoryOrdersRepository());
     await vm.load();
 
     expect(vm.filter, OrdersFilter.all);

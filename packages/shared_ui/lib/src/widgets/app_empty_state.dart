@@ -10,6 +10,7 @@ class AppEmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.primaryAction = false,
     super.key,
   });
 
@@ -18,6 +19,11 @@ class AppEmptyState extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Filled primary style for the action when it is the screen's only
+  /// way out (reviewer N3 on PR #48); the default text style fits
+  /// secondary empty/error-state actions.
+  final bool primaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,7 @@ class AppEmptyState extends StatelessWidget {
       message: message,
       actionLabel: actionLabel,
       onAction: onAction,
+      primaryAction: primaryAction,
     );
   }
 }

@@ -188,11 +188,35 @@ abstract class CartLocalizations {
   /// **'Free cancel for 5 minutes, or until the vendor accepts.'**
   String get freeCancelNote;
 
-  /// Place order button with the grand total (disabled until order placement lands).
+  /// Place order button with the grand total (tasks 5.9).
   ///
   /// In en, this message translates to:
   /// **'Place order · {total}'**
   String placeOrder(String total);
+
+  /// Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12).
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed!'**
+  String get orderPlacedTitle;
+
+  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**
+  String orderPlacedMessage(String orderNumber);
+
+  /// Success state action that returns to the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get orderPlacedDone;
+
+  /// Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t place your order. Please try again.'**
+  String get orderPlaceFailed;
 
   /// Footer note under the place-order button.
   ///
