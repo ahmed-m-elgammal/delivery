@@ -168,3 +168,7 @@
   font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
+
+.actionsCentered {
+  justify-content: center;
+}

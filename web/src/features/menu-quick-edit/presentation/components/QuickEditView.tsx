@@ -82,14 +82,13 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
                 </span>
                 {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
               </div>
-              <div className={styles.priceCell}>
+              <div className={`${styles.priceCell} ${locale === 'ar' ? styles.priceCellRtl : ''}`}>
                 <TextField
                   label={`${t('quick.priceLabel')} (${t('common.egp')})`}
                   inputMode="decimal"
                   dir="ltr"
                   data-price=""
                   value={draft ?? toLocaleDigits(priceInputText(item.pricePiasters), locale)}
-                  style={{ textAlign: locale === 'ar' ? 'right' : 'left' }}
                   error={invalid ? t('quick.priceError') : null}
                   onChange={(event) => state.editPrice(item.id, event.target.value)}
                   onKeyDown={(event) => onKeyDown(event, item.id)}
