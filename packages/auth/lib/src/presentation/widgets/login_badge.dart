@@ -25,9 +25,7 @@ class LoginBadge extends StatelessWidget {
           child: Image.asset(
             'assets/brand/marketak_mark.png',
             package: 'shared_ui',
-            // trimmed glyph: keep the same visual width the padded
-            // canvas gave inside the loginMark box
-            width: AppSize.loginMark * 0.57,
+            width: AppSize.loginMark * AppSize.brandMarkScale,
           ),
         ),
       ),

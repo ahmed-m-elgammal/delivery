@@ -1,5 +1,5 @@
 name: core
-description: Marketak core - theme tokens, ViewModel base, errors, utils.
+description: Marketak core - theme tokens, formatters, errors, utils.
 publish_to: none
 version: 0.0.1
 environment:

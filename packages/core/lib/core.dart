@@ -1,4 +1,4 @@
-/// Public API of the core module: theme tokens, ViewModel base, shared utils.
+/// Public API of the core module: theme tokens, formatters, shared utils.
 library;
 
 export 'src/theme/app_theme.dart';
