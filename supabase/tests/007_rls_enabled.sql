@@ -1,7 +1,9 @@
 -- RLS is enabled on every table (task 0.10)
 select t_assert(not exists (
   select 1 from pg_tables
-   where schemaname = 'public' and not rowsecurity), 'every table has RLS enabled');
+   where schemaname = 'public' and not rowsecurity
+     and tablename <> 'spatial_ref_sys' -- owned by PostGIS, not ours
+  ), 'every table has RLS enabled');
 select t_assert((select count(*) from pg_policies where schemaname = 'public') > 0,
   'policies exist');
 
