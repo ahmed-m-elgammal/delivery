@@ -24,17 +24,29 @@
   "@deliveryLabel": {
     "description": "Fee breakdown row: delivery fee."
   },
+  "discountLabel": "Discount",
+  "@discountLabel": {
+    "description": "Fee breakdown row for the applied promo discount (plain breakdown, tasks 5.9)."
+  },
   "totalLabel": "Total",
   "@totalLabel": {
     "description": "Fee breakdown row: grand total."
   },
   "promoCodeHint": "Promo code",
   "@promoCodeHint": {
-    "description": "Promo code field label (disabled until the promo module lands)."
+    "description": "Promo code field label (tasks 5.9/5.10 promo apply flow)."
   },
   "applyPromo": "Apply",
   "@applyPromo": {
-    "description": "Promo apply button (disabled until the promo module lands)."
+    "description": "Promo apply button (tasks 5.9/5.10)."
+  },
+  "invalidPromo": "This code doesn't work. Check it and try again.",
+  "@invalidPromo": {
+    "description": "Promo field error after a code fails validation (app voice: plain, friendly)."
+  },
+  "removePromo": "Remove",
+  "@removePromo": {
+    "description": "Tooltip of the button that removes the applied promo."
   },
   "cashOnDelivery": "Cash on delivery",
   "@cashOnDelivery": {

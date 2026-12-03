@@ -1,6 +1,7 @@
 import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
@@ -14,13 +15,14 @@ import 'widgets/promo_row.dart';
 import 'widgets/special_request_field.dart';
 
 /// Cart screen: checkout is the cart itself (tasks 5.24), built from
-/// wireframe 3-checkout. Single-vendor by default; promo apply and
-/// order placement render disabled until their modules land (MVVM
-/// audit A14 convention). Guests never reach this screen: every cart
-/// entry routes to sign-in first (Ali 52467270).
+/// wireframe 3-checkout. Single-vendor by default; order placement
+/// renders disabled until its module lands (MVVM audit A14
+/// convention). Guests never reach this screen: every cart entry
+/// routes to sign-in first (Ali 52467270).
 class CartScreen extends StatefulWidget {
   const CartScreen({
     required this.cartRepository,
+    required this.promoRepository,
     required this.addressLine,
     required this.etaLine,
     this.viewModel,
@@ -33,6 +35,10 @@ class CartScreen extends StatefulWidget {
   /// (reviewer condition 4: badge, cart bar and this screen read and
   /// mutate one instance).
   final CartRepository cartRepository;
+
+  /// The promo validation seam from the composition root (same
+  /// single-instance rule as the cart repository).
+  final PromoRepository promoRepository;
 
   /// Already-localized fixture address lines (location module later).
   final String addressLine;
@@ -54,6 +60,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
   late final CartViewModel _viewModel;
   late final TextEditingController _noteController;
+  late final TextEditingController _promoController;
   bool _ownsViewModel = false;
 
   @override
@@ -62,14 +69,19 @@ class _CartScreenState extends State<CartScreen> {
     _ownsViewModel = widget.viewModel == null;
     _viewModel =
         widget.viewModel ??
-        CartViewModel(cartRepository: widget.cartRepository);
+        CartViewModel(
+          cartRepository: widget.cartRepository,
+          promoRepository: widget.promoRepository,
+        );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
+    _promoController = TextEditingController();
   }
 
   @override
   void dispose() {
     _noteController.dispose();
+    _promoController.dispose();
     // dispose only self-created view models, never injected ones
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
@@ -133,10 +145,25 @@ class _CartScreenState extends State<CartScreen> {
                 CartFeeCard(
                   itemsSubtotalPiasters: _viewModel.itemsSubtotalPiasters,
                   deliveryPiasters: _viewModel.deliveryPiasters,
+                  discountPiasters: _viewModel.discountPiasters,
                   totalPiasters: _viewModel.totalPiasters,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const PromoRow(),
+                PromoRow(
+                  controller: _promoController,
+                  applying: _viewModel.promoApplying,
+                  invalid: _viewModel.promoInvalid,
+                  appliedCode: _viewModel.appliedPromo?.code,
+                  appliedDescription: _viewModel.appliedPromo?.description(
+                    lang,
+                  ),
+                  onApply: () => _viewModel.applyPromo(_promoController.text),
+                  onRemove: () {
+                    _viewModel.removePromo();
+                    _promoController.clear();
+                  },
+                  onTextChanged: _viewModel.promoTextChanged,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestField(controller: _noteController),
                 const SizedBox(height: AppSpacing.md),

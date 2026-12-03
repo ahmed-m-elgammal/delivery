@@ -7,3 +7,4 @@ package-lock.json
 app/lib/l10n/app_localizations.dart
 goldens/
 packages/*/lib/l10n/*_localizations*.dart
+docs/design/dart/app_colors_tokens.dart

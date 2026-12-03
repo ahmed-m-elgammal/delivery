@@ -20,6 +20,8 @@ dependencies:
     path: ../packages/orders
   cart:
     path: ../packages/cart
+  promo:
+    path: ../packages/promo
   core:
     path: ../packages/core
   shared_ui:

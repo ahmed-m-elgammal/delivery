@@ -1,13 +1,29 @@
 import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
+import 'package:promo/promo.dart';
+import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Promo validation seam that counts calls (double-tap guard test).
+class CountingPromoRepository implements PromoRepository {
+  int calls = 0;
+
+  @override
+  Future<PromoCode?> validate(String code) {
+    calls++;
+    return const FakePromoRepository().validate(code);
+  }
+}
+
+CartViewModel buildVm([InMemoryCartRepository? repo]) => CartViewModel(
+  cartRepository: repo ?? InMemoryCartRepository.fixture(),
+  promoRepository: const FakePromoRepository(),
+);
 
 void main() {
   group('CartViewModel', () {
     test('totals come from the fixture cart in integer piasters', () {
-      final vm = CartViewModel(
-        cartRepository: InMemoryCartRepository.fixture(),
-      );
+      final vm = buildVm();
       addTearDown(vm.dispose);
 
       // shawarma 70 EGP + falafel 25 EGP, delivery 15 EGP
@@ -20,7 +36,7 @@ void main() {
 
     test('setQuantity updates the line and the totals', () {
       final repo = InMemoryCartRepository.fixture();
-      final vm = CartViewModel(cartRepository: repo);
+      final vm = buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'chicken-shawarma', 3);
@@ -32,7 +48,7 @@ void main() {
 
     test('stepping down to 0 removes the line', () {
       final repo = InMemoryCartRepository.fixture();
-      final vm = CartViewModel(cartRepository: repo);
+      final vm = buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'falafel', 0);
@@ -42,7 +58,7 @@ void main() {
 
     test('removing the last line empties the cart', () {
       final repo = InMemoryCartRepository.fixture();
-      final vm = CartViewModel(cartRepository: repo);
+      final vm = buildVm(repo);
       addTearDown(vm.dispose);
 
       vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
@@ -54,9 +70,7 @@ void main() {
     });
 
     test('special request note lives in the view model', () {
-      final vm = CartViewModel(
-        cartRepository: InMemoryCartRepository.fixture(),
-      );
+      final vm = buildVm();
       addTearDown(vm.dispose);
 
       expect(vm.note, '');
@@ -67,14 +81,114 @@ void main() {
     });
 
     test('unknown ids are ignored', () {
-      final vm = CartViewModel(
-        cartRepository: InMemoryCartRepository.fixture(),
-      );
+      final vm = buildVm();
       addTearDown(vm.dispose);
 
       vm.setQuantity('no-such-vendor', 'chicken-shawarma', 5);
       vm.setQuantity('abu-tarek', 'no-such-product', 5);
       expect(vm.itemsSubtotalPiasters, 9500);
+    });
+
+    group('promo apply flow', () {
+      test('percent code discounts the delivery fee', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('jaylak20');
+        expect(vm.appliedPromo?.code, 'JAYLAK20');
+        expect(vm.promoInvalid, isFalse);
+        // 20% of the 1500 delivery fee
+        expect(vm.discountPiasters, 300);
+        expect(vm.totalPiasters, 10700);
+      });
+
+      test('fixed code discounts the items subtotal', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('MARKETAK50');
+        expect(vm.discountPiasters, 5000);
+        expect(vm.totalPiasters, 6000);
+      });
+
+      test('unknown code sets the invalid state and keeps totals', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('NOPE');
+        expect(vm.appliedPromo, isNull);
+        expect(vm.promoInvalid, isTrue);
+        expect(vm.discountPiasters, 0);
+        expect(vm.totalPiasters, 11000);
+
+        vm.promoTextChanged();
+        expect(vm.promoInvalid, isFalse);
+      });
+
+      test('a new valid code replaces the applied one', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('JAYLAK20');
+        await vm.applyPromo('MARKETAK50');
+        expect(vm.appliedPromo?.code, 'MARKETAK50');
+        expect(vm.discountPiasters, 5000);
+      });
+
+      test('removePromo restores the undiscounted total', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('JAYLAK20');
+        vm.removePromo();
+        expect(vm.appliedPromo, isNull);
+        expect(vm.discountPiasters, 0);
+        expect(vm.totalPiasters, 11000);
+      });
+
+      test('fixed discount recalculates when the subtotal shrinks', () async {
+        final repo = InMemoryCartRepository.fixture();
+        final vm = buildVm(repo);
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('MARKETAK50');
+        expect(vm.discountPiasters, 5000);
+
+        // drop the 7000-piaster shawarma: subtotal falls to 2500,
+        // below the fixed 5000 discount, so the cap kicks in
+        vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
+        expect(vm.itemsSubtotalPiasters, 2500);
+        expect(vm.discountPiasters, 2500);
+        expect(vm.totalPiasters, 1500);
+      });
+
+      test('a second apply while validating is ignored', () async {
+        final counting = CountingPromoRepository();
+        final vm = CartViewModel(
+          cartRepository: InMemoryCartRepository.fixture(),
+          promoRepository: counting,
+        );
+        addTearDown(vm.dispose);
+
+        final first = vm.applyPromo('JAYLAK20');
+        expect(vm.promoApplying, isTrue);
+        // double-tap: returns immediately without validating again
+        final second = vm.applyPromo('MARKETAK50');
+        await Future.wait([first, second]);
+        expect(counting.calls, 1);
+        expect(vm.appliedPromo?.code, 'JAYLAK20');
+        expect(vm.promoApplying, isFalse);
+      });
+
+      test('empty input is ignored', () async {
+        final vm = buildVm();
+        addTearDown(vm.dispose);
+
+        await vm.applyPromo('   ');
+        expect(vm.appliedPromo, isNull);
+        expect(vm.promoInvalid, isFalse);
+        expect(vm.promoApplying, isFalse);
+      });
     });
   });
 }
