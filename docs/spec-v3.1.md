@@ -121,7 +121,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Extra vendor fee percent** [AGREED]: A number in settings, not hardcoded. Starting value 25.
 - **Fee formula** [MY PICK]: Additive or compounding.
 - **Commission percent** [AGREED]: About 20 to 30, editable in the admin dashboard. One global value now.
-- **Delivery fee mode** [AGREED]: Flat or per distance, per vendor.
+- **Delivery fee mode** [AGREED]: Flat or per distance. SUPERSEDED 3 Dec: now one global setting, not per vendor (docs/rules-v1.md section 1).
 - **Out-of-range rule** [MY PICK]: Double the fee, or switch to per-distance.
 - **Dispatch** [MY PICK]: Radius (3 km), offer time limit (30 s), number of riders offered (3).
 - **No-rider alert** [AGREED]: Time before Ali is alerted (about 5 minutes).

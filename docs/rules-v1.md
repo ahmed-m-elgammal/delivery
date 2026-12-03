@@ -17,13 +17,13 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 
 **Delivery fee (section 1)**
 - Q2. CLOSED: per-km mode is base plus a per-km rate; the minimum fee is the flat base; the base is one global dashboard value, no per-vendor override [AGREED, 51919608, 51933548, 51938736].
-- Q46. Follow-up to Q2: the base is one global value, but earlier rules say each vendor has its own fee mode and its own flat fee (and the schema has per-vendor flat_fee and per_km_fee columns). Is the fee mode still chosen per vendor, with the flat fee and the per-km base both reading the one global base? Or is the mode global too?
+- Q46. CLOSED [SPEC PICK, delegated by Ali 51943159]: the fee mode is one global setting, no per-vendor fee mode, flat fee or per-km value.
 - Q3. DEFERRED by Ali (51933548): the out-of-range distance will be decided after he studies the map. Not assumed, not blocking; it is a setting with no value yet.
-- Q4. A multi-vendor cart where vendors have different fees: which fee is the base for the +25%? (The spec example only covers vendors with the same base.)
+- Q4. MOOT: the base is one global value (Q2) and the mode is global (Q46), so every vendor in a cart has the same base for the +25% step.
 - Q5. How is the cart's delivery fee split between the vendor parts, if it must be (for the commission and the ledger)?
 - Q6. In a multi-vendor cart where one vendor is out of range, does the out-of-range rule apply to that vendor's part only or to the whole fee?
 - Q44. Out of range: Ali said the fee is added by distance. Does per-distance replace the earlier default of doubling the fee, and what exact amount per km beyond the range (Q3 still open: from what distance)?
-- Q45. Multi-vendor with per-distance fees. Settled: distance is vendor to vendor from the previous vendor; the step is 25% of the base per added vendor; beyond 1 km the charge is the per-km rate on the gap plus the 25% step [AGREED]. Still open: is the first vendor's distance measured to the customer? Is the 1 km a dashboard setting (the general rule says every number is a setting)?
+- Q45. Multi-vendor with per-distance fees. Settled: distance is vendor to vendor from the previous vendor; the step is 25% of the base per added vendor; beyond 1 km the charge is the per-km rate on the gap plus the 25% step [AGREED]. The 1 km is a dashboard setting `vendor_gap_km` [SPEC PICK, delegated by Ali 51943159]. Still open: is the first vendor's distance measured to the customer?
 
 **Promos (section 2)**
 - Q7. Promo types: percent and fixed amount? Max discount, expiry, per-customer limit? (Still an unconfirmed default in the spec.)
@@ -84,8 +84,8 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 ## 1. Delivery fee
 
 1. Distance = straight-line km between the vendor branch and the customer pin, times `distance_factor` (1.3) [AGREED]. Example: 2.0 km straight line gives 2.6 km.
-2. Each vendor has a fee mode: flat fee or per-distance fee, set per vendor [AGREED].
-3. Flat mode is an option and the default one [AGREED, Ali 3 Dec, 51898443]: the part fee is the vendor's flat fee. Example: 2500 [25.00].
+2. The fee mode (flat or per-distance) is one global dashboard setting, flat by default [SPEC PICK, delegated by Ali 51943159]. This replaces the earlier "set per vendor" rule, which Ali had agreed before he chose one global base fee.
+3. Flat mode is an option and the default one [AGREED, Ali 3 Dec, 51898443]: the part fee is the global base fee. Example: 2500 [25.00].
 4. Per-distance mode is an option, priced by km, for example 5 per km [AGREED as stated by Ali, 51898443]. Formula: base plus a per-km rate; the per-km rate is a dashboard setting, not hardcoded [AGREED, Ali 51919608]. The minimum fee is the flat base [AGREED, 51933548]. The base is one global dashboard value, no per-vendor override [AGREED, 51938736]; how this fits the per-vendor fee mode is OPEN (Q46).
 5. Out of range: no order is ever blocked, the customer is told it costs more and sees the higher fee before ordering [AGREED]. Ali said an out-of-range order adds a fee by distance [AGREED as stated, 51898443]. The earlier default "double the fee" [SPEC PICK, setting `out_of_range_rule`, switchable to per-distance] is now OPEN: does per-distance replace doubling as the default (Q44)? The distance at which a vendor counts as out of range is DEFERRED by Ali until he studies the map (Q3).
 6. Several vendors in one cart: only when `multi_vendor_cart_enabled` is on, at most `max_vendors_per_cart` (3 or 5) [AGREED]. Each added vendor raises the delivery fee by `extra_vendor_fee_pct` (25) [AGREED].
@@ -93,7 +93,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
    - Multi-vendor with per-distance fees, Ali's words [stated, NOT confirmed, his reading pending, 51898443]: v1 is charged by its distance; if v2 is within 1 km of v1, add 25%; if farther, charge per distance; and so on. The distance is measured vendor to vendor, from the previous vendor [AGREED, 51902975]. The step is 25% of the base per added vendor: v1 is the base, v2 takes +25%, v3 another +25%, "just it" [AGREED, 51919608]. Beyond 1 km between vendors, the charge is the per-km rate on the vendor-to-vendor gap plus the 25% step [AGREED, Ali chose option B, 51938736]. The rest stays PROPOSED until Ali answers (Q45).
    - Additive [SPEC PICK default]: fee = base + (n - 1) x base x pct. Example: base 2500, 3 vendors, 25%: 2500 + 2 x 625 = 3750 [37.50].
    - Compounding [A/B setting, AGREED]: fee = base x (1 + pct) to the power (n - 1). Same example: 3906.25 [39.06 as given in the spec] (the delivery fee rounds down by default, up if the dashboard option is set [AGREED]).
-   - Which vendor's fee is the base when fees differ: OPEN (Q4). How the fee is split over parts: OPEN (Q5). Out of range inside a multi-vendor cart: OPEN (Q6).
+   - Which vendor's fee is the base when fees differ: MOOT, the base and mode are global (Q4, Q46). How the fee is split over parts: OPEN (Q5). Out of range inside a multi-vendor cart: OPEN (Q6).
 7. A cart cannot mix a platform-rider vendor and an own-rider vendor [SPEC PICK, version one].
 8. The delivery fee, the formula used and the out-of-range flag are saved on the order [AGREED].
 
@@ -195,7 +195,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 
 | Rule | Settings keys |
 | --- | --- |
-| Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; per vendor: fee mode, flat fee. Per-distance values and the out-of-range distance wait for Q2 and Q3. |
+| Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; `delivery_fee_mode` (flat by default), `base_delivery_fee`, `vendor_gap_km` (1). The out-of-range distance waits for Q3. |
 | Commission | `commission_pct` (about 20 to 30, one global value) |
 | Dispatch | `dispatch_radius_km` (3), `offer_seconds` (30), `offer_rider_count` (3), `no_rider_alert_min` (about 5) |
 | Alerts | `vendor_alert_min` (2) |
