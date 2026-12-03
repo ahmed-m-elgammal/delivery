@@ -64,21 +64,21 @@ class _SplashScreenState extends State<SplashScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: 300,
-                  height: 300,
+                  width: AppSize.splashArt,
+                  height: AppSize.splashArt,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       Lottie.asset(
                         'assets/lottie/splash_speed.json',
-                        width: 300,
-                        height: 300,
+                        width: AppSize.splashArt,
+                        height: AppSize.splashArt,
                         repeat: true,
                       ),
                       Image.asset(
                         'assets/brand/marketak_mark_white.png',
-                        width: 168,
-                        height: 168,
+                        width: AppSize.splashMark,
+                        height: AppSize.splashMark,
                       ),
                     ],
                   ),

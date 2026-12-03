@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 /// Holds the splash timing state. The view renders [finished] and
 /// navigates when it flips; no navigation or business logic lives here.
 class SplashViewModel extends ChangeNotifier {
-  SplashViewModel({this.duration = const Duration(milliseconds: 2200)});
+  SplashViewModel({this.duration = AppDuration.splash});
 
   /// How long the splash stays up before [finished] flips.
   final Duration duration;
