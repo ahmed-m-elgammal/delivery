@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -10,7 +11,9 @@ final Uint8List _pixel = base64Decode(
 );
 
 Widget _scene(List<Widget> children, {required TextDirection direction}) {
+  // goldens must render the real brand theme, not the M3 default
   return MaterialApp(
+    theme: AppTheme.light(),
     home: Directionality(
       textDirection: direction,
       child: Scaffold(

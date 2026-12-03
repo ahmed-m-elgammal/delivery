@@ -24,7 +24,6 @@ class MarketakApp extends StatelessWidget {
       locale: locale,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,

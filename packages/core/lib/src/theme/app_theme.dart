@@ -2,12 +2,60 @@ import 'package:material_ui/material_ui.dart';
 
 /// Design tokens (AGENTS.md rule 2): every color, text style, spacing,
 /// radius and duration comes from here, never hardcoded in widgets.
+/// Brand palette v2 (docs/design/tokens.json, crimson family, light
+/// only). Roles per token are in the tokens file; every pair passes
+/// WCAG 2.2 AA (tools/check_contrast.py runs in CI).
 abstract final class AppColors {
-  static const Color primary = Color(0xFF0E7A3D);
+  /// Brand primary: buttons, links, active states (crimson).
+  static const Color primary = Color(0xFFBE123C);
+
+  /// Pressed/hover state, headings accent.
+  static const Color primaryDeep = Color(0xFF9F1239);
+
+  /// Selected container, chip and badge background.
+  static const Color primarySoft = Color(0xFFFFE4E6);
   static const Color onPrimary = Color(0xFFFFFFFF);
+
+  /// Text and icons on primarySoft.
+  static const Color onPrimarySoft = Color(0xFF881337);
+
+  /// Decorative only: gradients, illustrations, shimmer. Never text.
+  static const Color accent = Color(0xFFF43F5E);
+
+  /// Decorative fills, avatar placeholders, map water.
+  static const Color accentSoft = Color(0xFFFECDD3);
+
+  /// App background, warm light base.
+  static const Color background = Color(0xFFFAF6F5);
+
+  /// Cards, sheets, dialogs.
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF121212);
+
+  /// Grouped/inset surfaces, banners.
+  static const Color surfaceAlt = Color(0xFFFFE4E6);
+
+  /// Decorative dividers and card outlines (not a control boundary).
+  static const Color border = Color(0xFFF5E4E1);
+
+  /// Focused input border, selected outline (WCAG 1.4.11).
+  static const Color controlBorder = Color(0xFFE11D48);
+  static const Color textPrimary = Color(0xFF1C1917);
+  static const Color textSecondary = Color(0xFF57534E);
+  static const Color textInverse = Color(0xFFFFFFFF);
+  static const Color success = Color(0xFF15803D);
+  static const Color onSuccess = Color(0xFFFFFFFF);
+  static const Color successSoft = Color(0xFFDCFCE7);
+  static const Color onSuccessSoft = Color(0xFF14532D);
+  static const Color warning = Color(0xFF92400E);
+  static const Color onWarning = Color(0xFFFFFFFF);
+  static const Color warningSoft = Color(0xFFFEF3C7);
+  static const Color onWarningSoft = Color(0xFF78350F);
+
+  /// Material 3 error, kept distinct from brand crimson.
   static const Color error = Color(0xFFB3261E);
+  static const Color onError = Color(0xFFFFFFFF);
+  static const Color errorSoft = Color(0xFFFEE2E2);
+  static const Color onErrorSoft = Color(0xFF7F1D1D);
 }
 
 abstract final class AppSpacing {
@@ -46,11 +94,29 @@ abstract final class AppFontWeights {
 }
 
 abstract final class AppTheme {
+  /// The only theme wired into the app (light-only, AGENTS.md rule 2).
+  /// The scheme maps the brand tokens instead of deriving from a seed,
+  /// so components land on the verified contrast pairs.
   static ThemeData light() => ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+    scaffoldBackgroundColor: AppColors.background,
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
+      primaryContainer: AppColors.primarySoft,
+      onPrimaryContainer: AppColors.onPrimarySoft,
+      secondary: AppColors.primaryDeep,
+      onSecondary: AppColors.onPrimary,
       error: AppColors.error,
+      onError: AppColors.onError,
+      errorContainer: AppColors.errorSoft,
+      onErrorContainer: AppColors.onErrorSoft,
+      surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
+      onSurfaceVariant: AppColors.textSecondary,
+      outline: AppColors.controlBorder,
+      outlineVariant: AppColors.border,
+      surfaceContainerHighest: AppColors.surfaceAlt,
     ),
   );
 
