@@ -37,7 +37,8 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q13. If Ali gives a platform promo on the delivery fee, is the commission still calculated on the full fee?
 
 **Dispatch (section 5)**
-\1Q48 closed: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
+- Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
+- Q48. CLOSED: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
 - Q49. Mixed cart (one vendor part with a product that needs preparation and one that does not): when does dispatch start for that part? Not answered, no default.
 - Q15. What does "free rider" mean: no order at all, or can a rider take a second order while carrying one?
 - Q16. If two riders are equally near, who goes first?
