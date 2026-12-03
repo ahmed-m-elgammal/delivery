@@ -75,16 +75,13 @@ begin
     v_disc_delivery := p_delivery_fee;
   end if;
 
-  -- optional max discount caps the total discount (Q54)
+  -- optional max discount caps the total discount (Q54): products keep
+  -- their rounded value, the fee gets the remainder, so an odd cap is
+  -- never exceeded by a piaster (review P1)
   if v_promo.max_discount is not null
      and v_disc_products + v_disc_delivery > v_promo.max_discount then
-    declare
-      v_scale numeric := v_promo.max_discount::numeric
-                         / (v_disc_products + v_disc_delivery);
-    begin
-      v_disc_products := round(v_disc_products * v_scale);
-      v_disc_delivery := round(v_disc_delivery * v_scale);
-    end;
+    v_disc_products := least(v_disc_products, v_promo.max_discount);
+    v_disc_delivery := v_promo.max_discount - v_disc_products;
   end if;
 
   -- never below zero (Q55)

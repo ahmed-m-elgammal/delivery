@@ -75,6 +75,18 @@ begin
   raise exception 'TEST FAILED: redeeming a draft promo must raise';
 end $$;
 
+-- odd max_discount: products keep their rounded value, the fee gets the
+-- remainder, the cap is never exceeded by a piaster (review P1)
+insert into promos (code, source, applies_to, discount_type, value, max_discount, starts_at, expires_at, status, funded_by)
+values ('ODDMAX', 'platform', 'both', 'percent', 50, 999,
+        now() - interval '1 day', now() + interval '1 day', 'active', 'platform');
+select t_assert((price_promo('ODDMAX', '8fa00000-0000-4000-8000-000000000002',
+  '[{"vendor_id": null, "line_total": 1700}]', 700) ->> 'discount_total')::bigint = 999,
+  'odd max discount caps exactly, no rounding overshoot');
+select t_assert((price_promo('ODDMAX', '8fa00000-0000-4000-8000-000000000002',
+  '[{"vendor_id": null, "line_total": 1700}]', 700) ->> 'discount_products')::bigint = 850,
+  'products keep their rounded value under the cap');
+
 -- pricing and redemption run as the owner so use counts see every row
 select t_assert((select prosecdef from pg_proc where proname = 'price_promo'
    and pronamespace = 'public'::regnamespace limit 1),
