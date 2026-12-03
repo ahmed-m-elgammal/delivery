@@ -12,8 +12,14 @@ import 'widgets/past_order_card.dart';
 /// filter chips, the in-flight order with Track, then past orders with
 /// Order again. The bottom navigation shell lives in HomeScreen.
 class OrdersBody extends StatefulWidget {
-  const OrdersBody({super.key, this.repository, this.viewModel, this.onBrowse})
-      : assert(repository != null || viewModel != null,
+  const OrdersBody({
+    super.key,
+    this.repository,
+    this.viewModel,
+    this.onBrowse,
+    this.isGuest = false,
+    this.onSignIn,
+  }) : assert(repository != null || viewModel != null,
             'pass a repository, or a view model in tests');
 
   /// Data source; the shell injects it (perf audit 6).
@@ -25,6 +31,13 @@ class OrdersBody extends StatefulWidget {
   /// Empty-state action: route to browsing (the shell switches to the
   /// home tab). Ali 52390653: empty states carry a useful action.
   final VoidCallback? onBrowse;
+
+  /// Guest session (Ali 52467270): no orders fetch, just the sign-in
+  /// prompt state.
+  final bool isGuest;
+
+  /// Sign-in prompt action; the composition root routes to login.
+  final VoidCallback? onSignIn;
 
   @override
   State<OrdersBody> createState() => _OrdersBodyState();
@@ -40,7 +53,8 @@ class _OrdersBodyState extends State<OrdersBody> {
   @override
   void initState() {
     super.initState();
-    _vm.load();
+    // Guests never fetch orders; they get the sign-in prompt.
+    if (!widget.isGuest) _vm.load();
   }
 
   @override
@@ -52,6 +66,15 @@ class _OrdersBodyState extends State<OrdersBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = OrdersLocalizations.of(context);
+    if (widget.isGuest) {
+      return AppEmptyState(
+        title: l10n.guestOrdersTitle,
+        icon: Icons.receipt_long_outlined,
+        message: l10n.guestOrdersMessage,
+        actionLabel: l10n.signIn,
+        onAction: widget.onSignIn,
+      );
+    }
     return ListenableBuilder(
       listenable: _vm,
       builder: (context, _) {

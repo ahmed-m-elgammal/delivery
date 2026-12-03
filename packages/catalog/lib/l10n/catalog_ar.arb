@@ -53,5 +53,17 @@
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
   "emptySectionAction": "شوف المنيو كله",
-  "filterAll": "الكل"
+  "filterAll": "الكل",
+  "guestProfileTitle": "سجّل الدخول عشان تشوف حسابك",
+  "@guestProfileTitle": {
+    "description": "Guest-state title on the profile tab (Ali 52467270)"
+  },
+  "guestProfileMessage": "عناوينك وطرق الدفع والإعدادات بتظهر هنا",
+  "@guestProfileMessage": {
+    "description": "Guest-state message on the profile tab"
+  },
+  "signIn": "تسجيل الدخول",
+  "@signIn": {
+    "description": "Sign-in call to action on guest states"
+  }
 }

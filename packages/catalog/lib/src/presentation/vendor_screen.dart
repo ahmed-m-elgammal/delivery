@@ -23,6 +23,7 @@ class VendorScreen extends StatefulWidget {
     required this.vendorId,
     this.repository,
     this.viewModel,
+    this.onViewCart,
     super.key,
   }) : assert(
          repository != null || viewModel != null,
@@ -37,6 +38,10 @@ class VendorScreen extends StatefulWidget {
 
   /// Test hook; null creates the default view model.
   final VendorViewModel? viewModel;
+
+  /// Cart entry action (cover button and cart bar); the shell routes
+  /// guests to sign-in first (Ali 52467270).
+  final VoidCallback? onViewCart;
 
   @override
   State<VendorScreen> createState() => _VendorScreenState();
@@ -94,7 +99,7 @@ class _VendorScreenState extends State<VendorScreen> {
                 SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      _CoverHeader(cart: _vm.cart),
+                      _CoverHeader(cart: _vm.cart, onViewCart: widget.onViewCart),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
@@ -181,6 +186,7 @@ class _VendorScreenState extends State<VendorScreen> {
         builder: (context, cart, _) => CartBar(
           itemCount: cart.itemCount,
           totalPiasters: cart.totalPiasters,
+          onTap: widget.onViewCart,
         ),
       ),
     );
@@ -190,10 +196,13 @@ class _VendorScreenState extends State<VendorScreen> {
 /// Full-bleed cover with circular white overlay buttons: back on the
 /// start side, the cart with its badge on the end side.
 class _CoverHeader extends StatelessWidget {
-  const _CoverHeader({required this.cart});
+  const _CoverHeader({required this.cart, this.onViewCart});
 
   /// Cart listenable; only the badge rebuilds on add-to-cart.
   final ValueListenable<CartSnapshot> cart;
+
+  /// Cart entry action; the shell routes guests to sign-in first.
+  final VoidCallback? onViewCart;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +235,7 @@ class _CoverHeader extends StatelessWidget {
                     builder: (context, snapshot, _) =>
                         AppCartButton(
                           count: snapshot.itemCount,
-                          onTap: () {},
+                          onTap: onViewCart ?? () {},
                           background: AppColors.surface,
                         ),
                   ),

@@ -36,5 +36,17 @@
         "type": "String"
       }
     }
+  },
+  "guestOrdersTitle": "سجّل الدخول عشان تشوف طلباتك",
+  "@guestOrdersTitle": {
+    "description": "Guest-state title on the orders tab (Ali 52467270)"
+  },
+  "guestOrdersMessage": "طلباتك الحالية والسابقة بتظهر هنا",
+  "@guestOrdersMessage": {
+    "description": "Guest-state message on the orders tab"
+  },
+  "signIn": "تسجيل الدخول",
+  "@signIn": {
+    "description": "Sign-in call to action on guest states"
   }
 }

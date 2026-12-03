@@ -87,4 +87,13 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String moneyAmount(String amount, String currency) {
     return '$amount $currency';
   }
+
+  @override
+  String get guestOrdersTitle => 'Sign in to see your orders';
+
+  @override
+  String get guestOrdersMessage => 'Your active and past orders live here';
+
+  @override
+  String get signIn => 'Sign in';
 }

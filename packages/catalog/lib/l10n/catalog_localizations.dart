@@ -286,6 +286,24 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get filterAll;
+
+  /// Guest-state title on the profile tab (Ali 52467270)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your profile'**
+  String get guestProfileTitle;
+
+  /// Guest-state message on the profile tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your addresses, payment methods and settings live here'**
+  String get guestProfileMessage;
+
+  /// Sign-in call to action on guest states
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
 }
 
 class _CatalogLocalizationsDelegate

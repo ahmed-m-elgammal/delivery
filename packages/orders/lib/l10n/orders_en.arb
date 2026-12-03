@@ -134,5 +134,17 @@
         "type": "String"
       }
     }
+  },
+  "guestOrdersTitle": "Sign in to see your orders",
+  "@guestOrdersTitle": {
+    "description": "Guest-state title on the orders tab (Ali 52467270)"
+  },
+  "guestOrdersMessage": "Your active and past orders live here",
+  "@guestOrdersMessage": {
+    "description": "Guest-state message on the orders tab"
+  },
+  "signIn": "Sign in",
+  "@signIn": {
+    "description": "Sign-in call to action on guest states"
   }
 }

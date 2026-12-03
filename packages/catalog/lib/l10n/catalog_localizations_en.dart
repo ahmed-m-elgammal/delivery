@@ -113,4 +113,14 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get filterAll => 'All';
+
+  @override
+  String get guestProfileTitle => 'Sign in to see your profile';
+
+  @override
+  String get guestProfileMessage =>
+      'Your addresses, payment methods and settings live here';
+
+  @override
+  String get signIn => 'Sign in';
 }
