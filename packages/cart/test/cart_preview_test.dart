@@ -96,15 +96,10 @@ void main() {
     WidgetTester tester,
     Locale locale,
     String name,
-    String note,
-  ) async {
-    await pump(
-      tester,
-      locale,
-      empty: false,
-      size: const Size(1170, 4200),
-      note: note,
-    );
+    String note, {
+    Size size = const Size(1170, 4200),
+  }) async {
+    await pump(tester, locale, empty: false, size: size, note: note);
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -126,6 +121,26 @@ void main() {
       const Locale('ar'),
       'cart_note_ar',
       'من غير شطة، عيش زيادة',
+    );
+  });
+
+  testWidgets('cart note preview English tablet', (tester) async {
+    await notePreview(
+      tester,
+      const Locale('en'),
+      'cart_note_tablet_en',
+      'No spicy, extra bread please',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart note preview Arabic tablet', (tester) async {
+    await notePreview(
+      tester,
+      const Locale('ar'),
+      'cart_note_tablet_ar',
+      'من غير شطة، عيش زيادة',
+      size: const Size(2502, 4200),
     );
   });
 
