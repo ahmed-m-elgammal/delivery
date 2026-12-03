@@ -10,23 +10,20 @@ import 'widgets/splash_burst_background.dart';
 /// Lottie speed-line accent and the app name, then hands off to
 /// [destination] once the view model's hold time elapses.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({
-    super.key,
-    required this.destination,
-    SplashViewModel? viewModel,
-  }) : _viewModel = viewModel;
+  const SplashScreen({super.key, required this.destination, this.viewModel});
 
   /// Where to go when the splash finishes.
   final Widget destination;
 
-  final SplashViewModel? _viewModel;
+  /// Test hook; null creates the default view model.
+  final SplashViewModel? viewModel;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  late final SplashViewModel _vm = widget._viewModel ?? SplashViewModel();
+  late final SplashViewModel _vm = widget.viewModel ?? SplashViewModel();
 
   @override
   void initState() {
