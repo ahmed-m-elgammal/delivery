@@ -306,6 +306,18 @@ abstract class OrdersLocalizations {
   /// **'Ready'**
   String get stepReady;
 
+  /// Tracking step label for a pickup order that is ready at the branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get stepReadyForPickup;
+
+  /// Tracking step label for a pickup order the customer has collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get stepCollected;
+
   /// Tracking step label.
   ///
   /// In en, this message translates to:

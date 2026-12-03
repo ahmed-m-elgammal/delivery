@@ -133,6 +133,12 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get stepReady => 'Ready';
 
   @override
+  String get stepReadyForPickup => 'Ready for pickup';
+
+  @override
+  String get stepCollected => 'Collected';
+
+  @override
   String get stepPickedUp => 'Picked up';
 
   @override

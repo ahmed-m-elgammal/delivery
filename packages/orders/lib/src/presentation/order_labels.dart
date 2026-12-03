@@ -19,22 +19,34 @@ String paymentMethodLabel(OrdersLocalizations l10n, PaymentMethod method) =>
     };
 
 /// Localized label for a tracking step, looked up by its config text
-/// key (`status_steps.text_key`, tasks 0.9). A key the app has no
-/// string for yet (a step the dashboard added) falls back to the step
-/// code so the timeline never shows a blank row.
+/// key (`status_steps.text_key`, tasks 0.9). The database seeds keys
+/// as `status.<code>` (0005_status.sql); fixtures use the older
+/// `order_step_<code>` shape, so both are accepted. A key the app has
+/// no string for yet (a step the dashboard added) falls back to the
+/// step code so the timeline never shows a blank row.
 String trackingStepLabel(OrdersLocalizations l10n, OrderStatusStep step) =>
-    switch (step.textKey) {
-      'order_step_placed' => l10n.stepPlaced,
-      'order_step_accepted' => l10n.stepAccepted,
-      'order_step_preparing' => l10n.stepPreparing,
-      'order_step_ready' => l10n.stepReady,
-      'order_step_picked_up' => l10n.stepPickedUp,
-      'order_step_on_the_way' => l10n.stepOnTheWay,
-      'order_step_delivered' => l10n.stepDelivered,
-      'order_step_cancelled' => l10n.stepCancelled,
-      'order_step_rejected' => l10n.stepRejected,
+    switch (_stepKeyName(step.textKey)) {
+      'placed' => l10n.stepPlaced,
+      'accepted' => l10n.stepAccepted,
+      'preparing' => l10n.stepPreparing,
+      'ready' => l10n.stepReady,
+      'ready_for_pickup' => l10n.stepReadyForPickup,
+      'collected' => l10n.stepCollected,
+      'picked_up' => l10n.stepPickedUp,
+      'on_the_way' => l10n.stepOnTheWay,
+      'delivered' => l10n.stepDelivered,
+      'cancelled' => l10n.stepCancelled,
+      'rejected' => l10n.stepRejected,
       _ => step.code,
     };
+
+/// The step name inside a text key, whichever prefix it carries.
+String _stepKeyName(String textKey) {
+  for (final prefix in const ['status.', 'order_step_']) {
+    if (textKey.startsWith(prefix)) return textKey.substring(prefix.length);
+  }
+  return textKey;
+}
 
 /// "1 item" / "2 items" with locale digits and plural forms.
 String itemCountText(
