@@ -16,9 +16,10 @@ void main() {
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     Size size = const Size(1170, 2532),
+    double pixelRatio = 3.0,
   }) async {
     tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 3.0;
+    tester.view.devicePixelRatio = pixelRatio;
     addTearDown(tester.view.reset);
     // runAsync so the Lottie composition and the mark PNG decode with
     // real I/O before the capture
@@ -75,6 +76,26 @@ void main() {
       const Locale('ar'),
       'login_tablet_ar',
       size: const Size(2502, 2532),
+    );
+  });
+
+  testWidgets('login preview English desktop', (tester) async {
+    await preview(
+      tester,
+      const Locale('en'),
+      'login_desktop_en',
+      size: const Size(1440, 900),
+      pixelRatio: 1,
+    );
+  });
+
+  testWidgets('login preview Arabic desktop', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'login_desktop_ar',
+      size: const Size(1440, 900),
+      pixelRatio: 1,
     );
   });
 }

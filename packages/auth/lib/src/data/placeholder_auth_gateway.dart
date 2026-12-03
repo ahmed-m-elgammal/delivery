@@ -11,5 +11,8 @@ class PlaceholderAuthGateway implements AuthGateway {
   Future<void> signInWithGoogle() => Future<void>.delayed(AppDuration.long);
 
   @override
+  Future<void> signInWithApple() => Future<void>.delayed(AppDuration.long);
+
+  @override
   Future<void> continueAsGuest() => Future<void>.delayed(AppDuration.short);
 }

@@ -32,6 +32,35 @@ void main() {
     expect(seen, LoginOutcome.google);
   });
 
+  testWidgets('apple button continues with the apple outcome', (tester) async {
+    LoginOutcome? seen;
+    await pumpLogin(tester, onContinue: (_, o) => seen = o);
+    await tester.tap(find.text('Continue with Apple'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(seen, LoginOutcome.apple);
+  });
+
+  testWidgets('both providers are offered and no email or password field', (
+    tester,
+  ) async {
+    await pumpLogin(tester, onContinue: (_, _) {});
+    expect(find.text('Continue with Apple'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('only the tapped provider shows the spinner', (tester) async {
+    final vm = LoginViewModel(gateway: _CountingGateway(() {}));
+    await pumpLogin(tester, onContinue: (_, _) {}, viewModel: vm);
+    await tester.tap(find.text('Continue with Apple'));
+    await tester.pump();
+    expect(vm.pending, LoginOutcome.apple);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with Apple'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('guest link continues with the guest outcome', (tester) async {
     LoginOutcome? seen;
     await pumpLogin(tester, onContinue: (_, o) => seen = o);
@@ -61,6 +90,12 @@ class _CountingGateway implements AuthGateway {
 
   @override
   Future<void> signInWithGoogle() async {
+    onCall();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
+
+  @override
+  Future<void> signInWithApple() async {
     onCall();
     await Future<void>.delayed(const Duration(milliseconds: 300));
   }

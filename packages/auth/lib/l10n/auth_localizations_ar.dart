@@ -19,6 +19,9 @@ class AuthLocalizationsAr extends AuthLocalizations {
   String get taglineLatin => 'Order · Shop · Delivered';
 
   @override
+  String get continueWithApple => 'المتابعة عبر Apple';
+
+  @override
   String get continueWithGoogle => 'المتابعة عبر Google';
 
   @override
