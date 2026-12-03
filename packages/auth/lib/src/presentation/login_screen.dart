@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/auth_localizations.dart';
 import 'login_view_model.dart';
+import 'widgets/apple_logo.dart';
 import 'widgets/google_g_logo.dart';
 import 'widgets/login_background.dart';
 import 'widgets/login_badge.dart';
@@ -17,7 +18,7 @@ import 'widgets/terms_footer.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onContinue, this.viewModel});
 
-  /// Where to go once the user has continued (google or guest).
+  /// Where to go once the user has continued (google, apple or guest).
   final void Function(BuildContext context, LoginOutcome outcome) onContinue;
 
   /// Test hook; null creates the default view model.
@@ -84,15 +85,34 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Spacer(flex: 3),
                     ListenableBuilder(
                       listenable: _vm,
-                      builder: (context, _) => SizedBox(
-                        width: double.infinity,
-                        child: AppButton(
-                          label: l10n.continueWithGoogle,
-                          kind: AppButtonKind.provider,
-                          leading: const GoogleGLogo(),
-                          loading: _vm.loading,
-                          onPressed: _vm.signInWithGoogle,
-                        ),
+                      builder: (context, _) => Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: AppButton(
+                              label: l10n.continueWithApple,
+                              kind: AppButtonKind.provider,
+                              leading: const AppleLogo(),
+                              loading: _vm.pending == LoginOutcome.apple,
+                              onPressed: _vm.loading
+                                  ? null
+                                  : _vm.signInWithApple,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          SizedBox(
+                            width: double.infinity,
+                            child: AppButton(
+                              label: l10n.continueWithGoogle,
+                              kind: AppButtonKind.provider,
+                              leading: const GoogleGLogo(),
+                              loading: _vm.pending == LoginOutcome.google,
+                              onPressed: _vm.loading
+                                  ? null
+                                  : _vm.signInWithGoogle,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),

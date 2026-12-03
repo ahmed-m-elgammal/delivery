@@ -116,6 +116,12 @@ abstract class AuthLocalizations {
   /// **'Order · Shop · Delivered'**
   String get taglineLatin;
 
+  /// Apple sign-in button label
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
   /// Google sign-in button label
   ///
   /// In en, this message translates to:

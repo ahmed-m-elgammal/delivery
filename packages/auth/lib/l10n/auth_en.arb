@@ -6,6 +6,8 @@
   "@taglineArabic": {"description": "Brand tagline in Arabic, shown on login in both locales (Ali: keep the Arabic tagline)"},
   "taglineLatin": "Order · Shop · Delivered",
   "@taglineLatin": {"description": "Brand tagline in Latin script, shown on login in both locales"},
+  "continueWithApple": "Continue with Apple",
+  "@continueWithApple": {"description": "Apple sign-in button label"},
   "continueWithGoogle": "Continue with Google",
   "@continueWithGoogle": {"description": "Google sign-in button label"},
   "orContinueWith": "Or continue with",
