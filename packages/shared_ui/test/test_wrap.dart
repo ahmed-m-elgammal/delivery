@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget wrapForTest(
@@ -6,7 +7,9 @@ Widget wrapForTest(
   double width = 400,
   double textScale = 1,
 }) {
+  // goldens must render the real brand theme, not the M3 default
   return MaterialApp(
+    theme: AppTheme.light(),
     home: Directionality(
       textDirection: direction,
       child: MediaQuery(
