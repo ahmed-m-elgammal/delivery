@@ -19,8 +19,36 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  /* tap target (AppSize.tapTarget) */
+  /* component sizes (AppSize / AppIconSize) */
   --tap-target: 48px;
+  --hairline: 1px;
+  --border-hairline: 1px;
+  --border-strong: 1.5px;
+  --space-2xs: 2px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-button-size: 36px;
+  --avatar-size: 36px;
+  --brand-mark-xs: 52px;
+  --brand-mark-sm: 44px;
+  --brand-mark-md: 88px;
+  --toggle-width: 44px;
+  --toggle-height: 24px;
+  --toggle-knob-size: 18px;
+  --toggle-inset: 3px;
+  --toggle-knob-travel: calc(
+    var(--toggle-width) - var(--toggle-knob-size) - var(--toggle-inset)
+  );
+  --form-max-width: 420px;
+  --board-column-min-height: 440px;
+  --alert-copy-min-width: 320px;
+  --letter-spacing-caps: 0.08em;
+  --letter-spacing-tight: 0.02em;
+  --alert-pulse-spread: 6px;
+  --focus-ring: 3px;
+  --focus-outline: 2px;
+  --focus-outline-offset: 2px;
+  --underline-offset: 3px;
 
   /* type */
   --font-ui: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
@@ -41,10 +69,14 @@
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.04);
   --shadow-raised: 0 2px 4px rgba(28, 25, 23, 0.08), 0 16px 40px rgba(28, 25, 23, 0.08);
 
-  /* layout */
+  /* layout. Breakpoints are repeated as literals inside media queries
+     because a media condition cannot read a custom property; these two
+     values are the source they mirror. */
   --sidebar-width: 264px;
   --content-max-width: 1680px;
   --board-breakpoint: 1120px;
+  --shell-stack-breakpoint: 900px;
+  --phone-breakpoint: 720px;
 
   /* motion */
   --duration-fast: 120ms;

@@ -1,14 +1,14 @@
 /* Shared component styles. Sizes, colors and radii come from tokens only. */
 
 .iconSm {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
   flex: none;
 }
 
 .iconMd {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
   flex: none;
 }
 
@@ -21,7 +21,7 @@
   min-height: var(--tap-target);
   padding-inline: var(--space-lg);
   border-radius: var(--radius-md);
-  border: 1.5px solid transparent;
+  border: var(--border-strong) solid transparent;
   font-weight: var(--weight-bold);
   font-size: var(--text-body);
   transition:
@@ -82,7 +82,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: 2px var(--space-sm);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-pill);
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
@@ -130,8 +130,8 @@
 
 .toggleTrack {
   position: relative;
-  width: 44px;
-  height: 24px;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
   border-radius: var(--radius-pill);
   background: var(--color-border);
   transition: background-color var(--duration-base) var(--ease-standard);
@@ -144,10 +144,10 @@
 
 .toggleKnob {
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
+  inset-block-start: var(--toggle-inset);
+  inset-inline-start: var(--toggle-inset);
+  width: var(--toggle-knob-size);
+  height: var(--toggle-knob-size);
   border-radius: 50%;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -155,7 +155,7 @@
 }
 
 .toggleTrackOn .toggleKnob {
-  inset-inline-start: 23px;
+  inset-inline-start: var(--toggle-knob-travel);
 }
 
 /* Text field */
@@ -181,7 +181,7 @@
   width: 100%;
   min-height: var(--tap-target);
   padding-inline: var(--space-md);
-  border: 1.5px solid var(--color-border);
+  border: var(--border-strong) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-primary);
@@ -196,7 +196,7 @@
 .input:focus {
   outline: none;
   border-color: var(--color-control-border);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  box-shadow: 0 0 0 var(--focus-ring) var(--color-primary-soft);
 }
 
 .fieldError {
@@ -210,8 +210,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
   border: none;
   border-radius: var(--radius-sm);
   background: none;
@@ -227,8 +227,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   border-radius: 50%;
   background: var(--color-surface-alt);
   color: var(--color-on-primary-soft);
@@ -255,7 +255,7 @@
 /* Brand mark */
 .brandMark {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: var(--brand-mark-sm);
+  height: var(--brand-mark-sm);
   flex: none;
 }

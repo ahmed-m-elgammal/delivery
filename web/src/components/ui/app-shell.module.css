@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: var(--space-lg);
   padding: var(--space-lg) var(--space-md);
-  border-inline-end: 1px solid var(--color-border);
+  border-inline-end: var(--border-hairline) solid var(--color-border);
   background: var(--color-surface);
   position: sticky;
   inset-block-start: 0;
@@ -25,8 +25,8 @@
 }
 
 .brandMark {
-  width: 44px;
-  height: 44px;
+  width: var(--brand-mark-sm);
+  height: var(--brand-mark-sm);
 }
 
 .brandText {
@@ -66,7 +66,7 @@
   width: 100%;
   min-height: var(--tap-target);
   padding-inline: var(--space-sm);
-  border: 1px solid transparent;
+  border: var(--border-hairline) solid transparent;
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-text-secondary);
@@ -104,7 +104,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   align-items: flex-start;
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--border-hairline) solid var(--color-border);
   padding-block-start: var(--space-md);
 }
 
@@ -131,7 +131,8 @@
   flex-direction: column;
 }
 
-@media (max-width: 900px) {
+/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
+@media (max-width: 899px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -143,7 +144,7 @@
     align-items: center;
     flex-wrap: wrap;
     border-inline-end: none;
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: var(--border-hairline) solid var(--color-border);
   }
 
   .nav {

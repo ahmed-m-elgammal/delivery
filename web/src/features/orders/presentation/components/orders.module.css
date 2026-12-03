@@ -27,7 +27,7 @@
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
@@ -35,7 +35,7 @@
 .statLabel {
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
@@ -57,7 +57,7 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
-  border: 1.5px solid var(--color-warning);
+  border: var(--border-strong) solid var(--color-warning);
   border-radius: var(--radius-md);
   background: var(--color-warning-soft);
   color: var(--color-on-warning-soft);
@@ -70,10 +70,10 @@
 }
 
 .alertBody {
-  flex: 1 1 320px;
+  flex: 1 1 var(--alert-copy-min-width);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
 }
 
 .alertTitle {
@@ -98,9 +98,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  min-height: 440px;
+  min-height: var(--board-column-min-height);
   padding: var(--space-md);
-  border: 1px solid var(--color-border);
+  border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
@@ -112,7 +112,7 @@
   padding-block-end: var(--space-xs);
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
@@ -130,7 +130,7 @@
 /* Order card */
 .card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   display: flex;
@@ -140,17 +140,17 @@
 }
 
 .cardAlert {
-  border: 1.5px solid var(--color-warning);
+  border: var(--border-strong) solid var(--color-warning);
   animation: ringPulse var(--duration-pulse) var(--ease-standard) infinite;
 }
 
 @keyframes ringPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(146, 64, 14, 0.28);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 28%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(146, 64, 14, 0);
+    box-shadow: 0 0 0 var(--alert-pulse-spread) color-mix(in srgb, var(--color-warning) 0%, transparent);
   }
 }
 
@@ -167,7 +167,7 @@
 .cardLines {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
   color: var(--color-text-primary);
 }
 
@@ -179,7 +179,7 @@
 .countdownBlock {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
   padding-block: var(--space-xs);
 }
 
@@ -188,7 +188,7 @@
   font-weight: var(--weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--letter-spacing-tight);
 }
 
 .countdownCritical {
@@ -242,6 +242,7 @@
 }
 
 /* Responsive: tablets stack the Ready column under the first two. */
+/* mirrors --board-breakpoint (a media query cannot read a token) */
 @media (max-width: 1119px) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -257,6 +258,7 @@
   }
 }
 
+/* mirrors --phone-breakpoint */
 @media (max-width: 719px) {
   .page {
     padding-inline: var(--space-md);

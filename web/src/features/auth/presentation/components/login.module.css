@@ -26,21 +26,21 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-on-primary) 8%, transparent);
 }
 
 .brandMarkWrap {
   display: inline-flex;
   padding: var(--space-sm);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--color-on-primary) 16%, transparent);
   align-self: flex-start;
 }
 
 .brandMarkWrap img {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: var(--brand-mark-md);
+  height: var(--brand-mark-md);
 }
 
 .brandCopy {
@@ -89,7 +89,7 @@
   gap: var(--space-xs);
   min-height: var(--tap-target);
   padding-inline: var(--space-sm);
-  border: 1px solid var(--color-border);
+  border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-text-secondary);
@@ -107,7 +107,7 @@
   flex-direction: column;
   gap: var(--space-lg);
   width: 100%;
-  max-width: 420px;
+  max-width: var(--form-max-width);
   margin: auto;
   padding-block: var(--space-xl);
 }
@@ -146,8 +146,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
   border: none;
   border-radius: var(--radius-sm);
   background: none;
@@ -167,7 +167,7 @@
   color: var(--color-primary);
   font-weight: var(--weight-medium);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--underline-offset);
 }
 
 .formNotes {
@@ -176,7 +176,7 @@
   gap: var(--space-xs);
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: var(--border-hairline) solid var(--color-border);
   padding-block-start: var(--space-md);
 }
 
@@ -184,7 +184,8 @@
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 900px) {
+/* mirrors --shell-stack-breakpoint */
+@media (max-width: 899px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -202,8 +203,8 @@
   }
 
   .brandMarkWrap img {
-    width: 52px;
-    height: 52px;
+    width: var(--brand-mark-xs);
+    height: var(--brand-mark-xs);
   }
 
   .brandSubtitle,
