@@ -45,6 +45,10 @@ class _ThrowingOrdersRepository implements OrdersRepository {
     calls++;
     throw StateError('network down');
   }
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() =>
+      throw UnimplementedError('placement tests never track');
 }
 
 void main() {

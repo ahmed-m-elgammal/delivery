@@ -48,12 +48,19 @@ Widget _login() {
             void signIn() => Navigator.of(homeContext).pushReplacement(
               MaterialPageRoute<void>(builder: (_) => _login()),
             );
+            void trackOrder() => Navigator.of(homeContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    OrderTrackingScreen(repository: _ordersRepository),
+              ),
+            );
             return HomeScreen(
               repository: const FakeCatalogRepository(),
               ordersRepository: _ordersRepository,
               cartRepository: _cartRepository,
               isGuest: isGuest,
               onSignIn: signIn,
+              onTrackOrder: trackOrder,
               onViewCart: () {
                 // Ali 52467270: every cart entry routes guests to
                 // sign-in first
@@ -63,13 +70,23 @@ Widget _login() {
                 }
                 Navigator.of(homeContext).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => CartScreen(
+                    builder: (cartContext) => CartScreen(
                       cartRepository: _cartRepository,
                       promoRepository: _promoRepository,
                       ordersRepository: _ordersRepository,
                       addressLine: AppLocalizations.of(homeContext)
                           .checkoutAddressLine,
                       etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
+                      // replace the cart so Back from tracking lands
+                      // on home, not on an empty cart
+                      onTrackOrder: () =>
+                          Navigator.of(cartContext).pushReplacement(
+                            MaterialPageRoute<void>(
+                              builder: (_) => OrderTrackingScreen(
+                                repository: _ordersRepository,
+                              ),
+                            ),
+                          ),
                     ),
                   ),
                 );

@@ -2,6 +2,7 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ Future<void> pumpCart(
   String? note,
   String? promoCode,
   bool place = false,
+  bool failPlacement = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -40,7 +42,9 @@ Future<void> pumpCart(
                 ? InMemoryCartRepository()
                 : InMemoryCartRepository.fixture(),
             promoRepository: const FakePromoRepository(),
-            ordersRepository: InMemoryOrdersRepository(),
+            ordersRepository: failPlacement
+                ? _FailingOrdersRepository()
+                : InMemoryOrdersRepository(),
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -75,4 +79,12 @@ Future<void> pumpCart(
     // let the label float and the error fade in before capture
     await tester.pumpAndSettle();
   }
+}
+
+/// Placement always fails, so the inline error state can be captured
+/// (reviewer N7 on PR #48).
+class _FailingOrdersRepository extends InMemoryOrdersRepository {
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw StateError('network down');
 }

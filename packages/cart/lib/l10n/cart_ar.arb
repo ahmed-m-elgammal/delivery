@@ -29,9 +29,9 @@
       }
     }
   },
-  "orderPlacedDone": "تم",
-  "@orderPlacedDone": {
-    "description": "Success state action that returns to the home screen."
+  "orderPlacedTrack": "تتبّع طلبك",
+  "@orderPlacedTrack": {
+    "description": "Success state action that opens order tracking (tasks 5.12)."
   },
   "orderPlaceFailed": "حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.",
   "@orderPlaceFailed": {

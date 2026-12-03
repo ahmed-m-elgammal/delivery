@@ -164,6 +164,15 @@ class CartViewModel extends ChangeNotifier {
           vendorCount: parts.length,
           itemCount: _cartRepository.cart.value.itemCount,
           totalPiasters: totalPiasters,
+          parts: [
+            for (final part in parts)
+              PlacedOrderPart(
+                vendorNameEn: part.vendor.nameEn,
+                vendorNameAr: part.vendor.nameAr,
+                itemCount: part.itemCount,
+                totalPiasters: part.subtotalPiasters,
+              ),
+          ],
           note: _note,
         ),
       );

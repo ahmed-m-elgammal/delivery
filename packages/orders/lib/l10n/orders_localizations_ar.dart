@@ -108,4 +108,56 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String get paymentCashOnDelivery => 'الدفع عند الاستلام';
+
+  @override
+  String trackingTitle(String orderId) {
+    return 'طلب رقم $orderId';
+  }
+
+  @override
+  String get helpLabel => 'مساعدة';
+
+  @override
+  String get estimatedTimeLabel => 'الوقت المتوقع';
+
+  @override
+  String get stepPlaced => 'اتبعت';
+
+  @override
+  String get stepAccepted => 'اتقبل';
+
+  @override
+  String get stepPreparing => 'بيتحضّر';
+
+  @override
+  String get stepReady => 'جاهز';
+
+  @override
+  String get stepPickedUp => 'الطيار استلمه';
+
+  @override
+  String get stepOnTheWay => 'في الطريق';
+
+  @override
+  String get stepDelivered => 'اتسلم';
+
+  @override
+  String get nowLabel => 'دلوقتي';
+
+  @override
+  String get itemsAndTotal => 'المنتجات والإجمالي';
+
+  @override
+  String get cancelOrder => 'إلغاء الطلب';
+
+  @override
+  String get cancelUnavailable => 'مش متاح بعد ما المحل يقبل';
+
+  @override
+  String get needHelpWhatsApp => 'محتاج مساعدة؟ كلمنا واتساب';
+
+  @override
+  String partMeta(String itemCount, String total) {
+    return '$itemCount منتجات · $total';
+  }
 }

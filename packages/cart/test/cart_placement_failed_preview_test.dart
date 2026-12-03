@@ -1,0 +1,58 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:test_harness/test_harness.dart';
+
+import 'cart_test_pump.dart';
+
+/// Placement-failure inline error previews (reviewer N7 on PR #48):
+/// the cart stays editable with the error above the Place order
+/// button. EN and AR, phone and tablet (Ali 52780749).
+void main() {
+  setUpAll(loadBrandFonts);
+
+  Future<void> failedPreview(
+    WidgetTester tester,
+    Locale locale,
+    String name, {
+    Size size = const Size(1170, 4200),
+  }) async {
+    await pumpCart(
+      tester,
+      locale,
+      empty: false,
+      size: size,
+      place: true,
+      failPlacement: true,
+    );
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('cart placement failed English', (tester) async {
+    await failedPreview(tester, const Locale('en'), 'cart_failed_en');
+  });
+
+  testWidgets('cart placement failed Arabic', (tester) async {
+    await failedPreview(tester, const Locale('ar'), 'cart_failed_ar');
+  });
+
+  testWidgets('cart placement failed English tablet', (tester) async {
+    await failedPreview(
+      tester,
+      const Locale('en'),
+      'cart_failed_tablet_en',
+      size: const Size(2502, 4200),
+    );
+  });
+
+  testWidgets('cart placement failed Arabic tablet', (tester) async {
+    await failedPreview(
+      tester,
+      const Locale('ar'),
+      'cart_failed_tablet_ar',
+      size: const Size(2502, 4200),
+    );
+  });
+}

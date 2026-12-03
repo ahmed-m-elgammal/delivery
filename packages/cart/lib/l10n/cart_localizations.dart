@@ -206,11 +206,11 @@ abstract class CartLocalizations {
   /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**
   String orderPlacedMessage(String orderNumber);
 
-  /// Success state action that returns to the home screen.
+  /// Success state action that opens order tracking (tasks 5.12).
   ///
   /// In en, this message translates to:
-  /// **'Done'**
-  String get orderPlacedDone;
+  /// **'Track your order'**
+  String get orderPlacedTrack;
 
   /// Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError).
   ///

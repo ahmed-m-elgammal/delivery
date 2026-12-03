@@ -263,6 +263,102 @@ abstract class OrdersLocalizations {
   /// In en, this message translates to:
   /// **'cash on delivery'**
   String get paymentCashOnDelivery;
+
+  /// Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
+  String trackingTitle(String orderId);
+
+  /// Help pill on the tracking app bar (tasks 5.13).
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpLabel;
+
+  /// Label of the ETA row (Q-J rule pending; fixture value).
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get estimatedTimeLabel;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed'**
+  String get stepPlaced;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get stepAccepted;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get stepPreparing;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get stepReady;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get stepPickedUp;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get stepOnTheWay;
+
+  /// Tracking step label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get stepDelivered;
+
+  /// Marker under the current step time.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get nowLabel;
+
+  /// Row that opens the item breakdown (drill-down is a follow-up).
+  ///
+  /// In en, this message translates to:
+  /// **'Items and total'**
+  String get itemsAndTotal;
+
+  /// Cancel row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get cancelOrder;
+
+  /// Cancel row explainer when cancellation is no longer possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available after the vendor accepts'**
+  String get cancelUnavailable;
+
+  /// No description provided for @needHelpWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help? WhatsApp us'**
+  String get needHelpWhatsApp;
+
+  /// Vendor part card meta: items and the part subtotal (tasks 5.12).
+  ///
+  /// In en, this message translates to:
+  /// **'{itemCount} items · {total}'**
+  String partMeta(String itemCount, String total);
 }
 
 class _OrdersLocalizationsDelegate

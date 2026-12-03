@@ -162,5 +162,79 @@
   "paymentCashOnDelivery": "cash on delivery",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
+  },
+  "trackingTitle": "Order #{orderId}",
+  "@trackingTitle": {
+    "description": "Tracking app bar title (wireframe 4-tracking); the order id is verbatim Latin per the current app convention (N5 with Ali).",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "helpLabel": "Help",
+  "@helpLabel": {
+    "description": "Help pill on the tracking app bar (tasks 5.13)."
+  },
+  "estimatedTimeLabel": "Estimated time",
+  "@estimatedTimeLabel": {
+    "description": "Label of the ETA row (Q-J rule pending; fixture value)."
+  },
+  "stepPlaced": "Placed",
+  "@stepPlaced": {
+    "description": "Tracking step label."
+  },
+  "stepAccepted": "Accepted",
+  "@stepAccepted": {
+    "description": "Tracking step label."
+  },
+  "stepPreparing": "Preparing",
+  "@stepPreparing": {
+    "description": "Tracking step label."
+  },
+  "stepReady": "Ready",
+  "@stepReady": {
+    "description": "Tracking step label."
+  },
+  "stepPickedUp": "Picked up",
+  "@stepPickedUp": {
+    "description": "Tracking step label."
+  },
+  "stepOnTheWay": "On the way",
+  "@stepOnTheWay": {
+    "description": "Tracking step label."
+  },
+  "stepDelivered": "Delivered",
+  "@stepDelivered": {
+    "description": "Tracking step label."
+  },
+  "nowLabel": "now",
+  "@nowLabel": {
+    "description": "Marker under the current step time."
+  },
+  "itemsAndTotal": "Items and total",
+  "@itemsAndTotal": {
+    "description": "Row that opens the item breakdown (drill-down is a follow-up)."
+  },
+  "cancelOrder": "Cancel order",
+  "@cancelOrder": {
+    "description": "Cancel row title."
+  },
+  "cancelUnavailable": "Not available after the vendor accepts",
+  "@cancelUnavailable": {
+    "description": "Cancel row explainer when cancellation is no longer possible."
+  },
+  "needHelpWhatsApp": "Need help? WhatsApp us",
+  "partMeta": "{itemCount} items · {total}",
+  "@partMeta": {
+    "description": "Vendor part card meta: items and the part subtotal (tasks 5.12).",
+    "placeholders": {
+      "itemCount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

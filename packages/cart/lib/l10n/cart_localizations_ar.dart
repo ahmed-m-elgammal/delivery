@@ -69,7 +69,7 @@ class CartLocalizationsAr extends CartLocalizations {
   }
 
   @override
-  String get orderPlacedDone => 'تم';
+  String get orderPlacedTrack => 'تتبّع طلبك';
 
   @override
   String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.';

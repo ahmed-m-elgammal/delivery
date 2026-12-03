@@ -64,5 +64,32 @@
   "paymentCashOnDelivery": "الدفع عند الاستلام",
   "@paymentCashOnDelivery": {
     "description": "Payment method label"
+  },
+  "trackingTitle": "طلب رقم {orderId}",
+  "helpLabel": "مساعدة",
+  "estimatedTimeLabel": "الوقت المتوقع",
+  "stepPlaced": "اتبعت",
+  "stepAccepted": "اتقبل",
+  "stepPreparing": "بيتحضّر",
+  "stepReady": "جاهز",
+  "stepPickedUp": "الطيار استلمه",
+  "stepOnTheWay": "في الطريق",
+  "stepDelivered": "اتسلم",
+  "nowLabel": "دلوقتي",
+  "itemsAndTotal": "المنتجات والإجمالي",
+  "cancelOrder": "إلغاء الطلب",
+  "cancelUnavailable": "مش متاح بعد ما المحل يقبل",
+  "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
+  "partMeta": "{itemCount} منتجات · {total}",
+  "@partMeta": {
+    "description": "Vendor part card meta: items and the part subtotal (tasks 5.12).",
+    "placeholders": {
+      "itemCount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

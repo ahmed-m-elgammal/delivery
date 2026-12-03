@@ -108,4 +108,56 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
 
   @override
   String get paymentCashOnDelivery => 'cash on delivery';
+
+  @override
+  String trackingTitle(String orderId) {
+    return 'Order #$orderId';
+  }
+
+  @override
+  String get helpLabel => 'Help';
+
+  @override
+  String get estimatedTimeLabel => 'Estimated time';
+
+  @override
+  String get stepPlaced => 'Placed';
+
+  @override
+  String get stepAccepted => 'Accepted';
+
+  @override
+  String get stepPreparing => 'Preparing';
+
+  @override
+  String get stepReady => 'Ready';
+
+  @override
+  String get stepPickedUp => 'Picked up';
+
+  @override
+  String get stepOnTheWay => 'On the way';
+
+  @override
+  String get stepDelivered => 'Delivered';
+
+  @override
+  String get nowLabel => 'now';
+
+  @override
+  String get itemsAndTotal => 'Items and total';
+
+  @override
+  String get cancelOrder => 'Cancel order';
+
+  @override
+  String get cancelUnavailable => 'Not available after the vendor accepts';
+
+  @override
+  String get needHelpWhatsApp => 'Need help? WhatsApp us';
+
+  @override
+  String partMeta(String itemCount, String total) {
+    return '$itemCount items · $total';
+  }
 }
