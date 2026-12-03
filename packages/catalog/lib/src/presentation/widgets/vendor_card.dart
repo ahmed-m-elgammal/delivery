@@ -4,6 +4,8 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
+import 'vendor_logo_block.dart';
+import 'vendor_pill.dart';
 
 /// One vendor on the home list, styled after Ali 52402895's reference:
 /// a logo block with an Open/Closed badge, then name, category line,
@@ -42,7 +44,7 @@ class VendorCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _LogoBlock(pillLabel: pillLabel, pillTone: pillTone),
+          VendorLogoBlock(pillLabel: pillLabel, pillTone: pillTone),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -68,12 +70,12 @@ class VendorCard extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     if (promo != null)
-                      _VendorPill(
+                      VendorPill(
                         label: promo,
                         icon: Icons.local_offer_outlined,
                         filled: true,
                       ),
-                    _VendorPill(
+                    VendorPill(
                       label: l10n.vendorCardFee(
                         AppNumberFormat.egpFromPiasters(
                           vendor.deliveryFeePiasters,
@@ -82,95 +84,10 @@ class VendorCard extends StatelessWidget {
                         l10n.currencyEgp,
                       ),
                     ),
-                    _VendorPill(label: fleetLabel),
+                    VendorPill(label: fleetLabel),
                   ],
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Rounded logo block with the Open/Closed badge over its bottom edge,
-/// like the reference card's status pill.
-class _LogoBlock extends StatelessWidget {
-  const _LogoBlock({required this.pillLabel, required this.pillTone});
-
-  final String pillLabel;
-  final AppStatusTone pillTone;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppSize.vendorLogo,
-      height: AppSize.vendorLogo,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: const Icon(
-                Icons.photo_outlined,
-                size: AppIconSize.vendorLogo,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              child: AppStatusPill(label: pillLabel, tone: pillTone),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Small card pill: filled crimson with an icon for promos, soft
-/// crimson tint for the delivery fee and who-delivers labels.
-class _VendorPill extends StatelessWidget {
-  const _VendorPill({required this.label, this.icon, this.filled = false});
-
-  final String label;
-  final IconData? icon;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = filled ? AppColors.onPrimary : AppColors.onPrimarySoft;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: filled ? AppColors.primary : AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: AppIconSize.meta, color: foreground),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
-                  ?.copyWith(color: foreground),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

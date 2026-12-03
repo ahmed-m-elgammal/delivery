@@ -192,6 +192,15 @@
       "currency": {}
     }
   },
+  "vendorFeeValue": "{fee} {currency}",
+  "@vendorFeeValue": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorFeeCaption": "Delivery fee",
+  "vendorTimeCaption": "Delivery time",
   "vendorFleetVendor": "Delivered by the vendor\u0027s riders",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."

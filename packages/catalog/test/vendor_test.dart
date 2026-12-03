@@ -19,6 +19,11 @@ void main() {
     expect(data.vendor.fleet, DeliveryFleet.vendor);
     expect(data.vendor.categories('en'), 'Falafel - Grills - Tagines - Meals');
     expect(data.vendor.categories('ar'), 'فلافل - مشويات - طواجن - وجبات');
+    // 52413705 menu rows: products carry a bilingual description line
+    final shawarma =
+        data.products.firstWhere((p) => p.id == 'chicken-shawarma');
+    expect(shawarma.description('en'), contains('garlic sauce'));
+    expect(shawarma.description('ar'), contains('ثومية'));
     expect(data.sections, hasLength(4));
     expect(data.products, hasLength(7));
     // fixture cart starts at the wireframe's 2 items, 95 EGP

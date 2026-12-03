@@ -50,6 +50,15 @@
       "currency": {}
     }
   },
+  "vendorFeeValue": "{fee} {currency}",
+  "@vendorFeeValue": {
+    "placeholders": {
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorFeeCaption": "رسوم التوصيل",
+  "vendorTimeCaption": "مدة التوصيل",
   "vendorFleetVendor": "التوصيل بعربيات المطعم",
   "@vendorFleetVendor": {
     "description": "Vendor page info card: the vendor delivers with its own riders."

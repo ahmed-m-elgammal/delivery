@@ -124,13 +124,11 @@ abstract final class AppSize {
   /// Vendor page: cover photo height.
   static const double vendorCover = 200;
 
-  /// Vendor page: menu tab underline thickness and its width aspect.
-  static const double tabIndicator = 2;
-  static const double tabIndicatorAspect = 14;
+  /// Vendor page: circular overlay button on the cover (back, cart).
+  static const double overlayButton = 40;
 
-  /// Vendor page: product photo and grid card aspect ratios.
-  static const double productPhotoAspect = 1.3;
-  static const double productCardAspect = 0.72;
+  /// Vendor page: side of a menu item photo block.
+  static const double menuPhoto = 84;
 
   /// Vendor page: circular add-to-cart button side.
   static const double addButton = 32;
@@ -147,6 +145,9 @@ abstract final class AppIconSize {
 
   /// Icon inside the vendor logo block on a vendor card.
   static const double vendorLogo = 40;
+
+  /// Icon inside a cover overlay button.
+  static const double overlayIcon = 20;
 
   /// Icon inside a category tile.
   static const double categoryTile = 24;

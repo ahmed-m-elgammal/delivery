@@ -297,6 +297,24 @@ abstract class CatalogLocalizations {
   /// **'Delivery {fee} {currency}'**
   String vendorCardFee(Object fee, Object currency);
 
+  /// No description provided for @vendorFeeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{fee} {currency}'**
+  String vendorFeeValue(Object fee, Object currency);
+
+  /// No description provided for @vendorFeeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee'**
+  String get vendorFeeCaption;
+
+  /// No description provided for @vendorTimeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery time'**
+  String get vendorTimeCaption;
+
   /// Vendor page info card: the vendor delivers with its own riders.
   ///
   /// In en, this message translates to:

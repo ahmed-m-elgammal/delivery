@@ -129,6 +129,17 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   }
 
   @override
+  String vendorFeeValue(Object fee, Object currency) {
+    return '$fee $currency';
+  }
+
+  @override
+  String get vendorFeeCaption => 'Delivery fee';
+
+  @override
+  String get vendorTimeCaption => 'Delivery time';
+
+  @override
   String get vendorFleetVendor => 'Delivered by the vendor\'s riders';
 
   @override

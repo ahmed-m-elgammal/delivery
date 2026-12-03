@@ -129,6 +129,17 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String vendorFeeValue(Object fee, Object currency) {
+    return '$fee $currency';
+  }
+
+  @override
+  String get vendorFeeCaption => 'رسوم التوصيل';
+
+  @override
+  String get vendorTimeCaption => 'مدة التوصيل';
+
+  @override
   String get vendorFleetVendor => 'التوصيل بعربيات المطعم';
 
   @override

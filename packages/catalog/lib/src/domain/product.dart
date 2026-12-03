@@ -20,6 +20,8 @@ class Product {
     required this.nameAr,
     required this.sectionId,
     required this.pricePiasters,
+    required this.descriptionEn,
+    required this.descriptionAr,
     this.soldOut = false,
   });
 
@@ -32,9 +34,17 @@ class Product {
   /// AppNumberFormat.egpFromPiasters, never ad hoc.
   final int pricePiasters;
 
+  /// Description line under the name (Ali 52413705's reference rows).
+  final String descriptionEn;
+  final String descriptionAr;
+
   /// Sold out products show the badge and no add button.
   final bool soldOut;
 
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
+
+  /// Description in the active locale.
+  String description(String languageCode) =>
+      languageCode == 'ar' ? descriptionAr : descriptionEn;
 }
