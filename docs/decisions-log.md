@@ -153,3 +153,17 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | builder, PR #54 | Builder MY PICK, flagged for Ali | Statement order codes stay in Latin letters inside the Arabic screen, the same way order numbers and promo codes do, because the vendor reads them to support | web/src/features/payouts/presentation/components/PayoutsView.tsx |
 | builder, PR #54 | Builder MY PICK, flagged for Ali | The vendor screen shows no commission line at all: Marketak's income is a share of the delivery fee, not a cut of the food (rules-v1 3.1, schema-v1 s.7), so the statement's per-order line is the food total and the balance only moves by corrections and payouts already made. An earlier build subtracted 25% of the food and the reviewer caught it | web/src/features/payouts/domain/payouts.ts, web/src/features/payouts/presentation/components/PayoutsView.tsx |
 | PR tracking pickup labels | Delegated | Tracking step labels gain ready_for_pickup and collected (EN and AR, collected reads "تم الاستلام"). The database seeds text_key as status.<code> (0005_status.sql), so trackingStepLabel accepts both status.<code> and the older order_step_<code> fixture shape; migrations stay untouched. Pickup step names stay OPEN in schema-v1 section 4 (reviewer N56, B43, B44) | orders l10n |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 1): Max delivery distance stays unset until Ali studies the map; no value is built or assumed | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 2): Order numbers stay Latin digits on Arabic screens (closes N5) | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 3): Q-J confirmed as built: ETA reads "about 25 min" (preparation plus travel), Popular near you uses the 30-day ranking, and the vendor fee reads "from 15 EGP" until the address is known (closes N58) | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 4): Dashboard payouts screen is read-only | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 5): Payout math is food total plus corrections minus paid, with no commission line | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 6): Login shows Apple first, Google second, and the guest link stays | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 7): Promo Apply button sits beside the code field | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 8): Dashboard is Arabic-first | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 9): Pause options are 30 minutes, 1 hour or close; clock pickers for times; the week starts on Saturday | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 10): Staged screen-only switches use plain-word labels | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 11): Sold-out items stay marked خلص; promo state pills as built; creating a promo goes through support for now | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 12): Branch screen scope and per-language fields confirmed as built | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 13): Money conventions in the migrations are confirmed | docs |
+| 54435048 | Ali | AGREED ("Yes to all" on the 14-question list, answer 14): Dark theme task dropped: light only (see 52079461); removed from tasks.md | docs |
