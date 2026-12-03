@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Locale } from '@/i18n';
 import { BRANCH, clampPrepTime, type Branch } from '../domain/branch';
 
@@ -24,17 +24,21 @@ const same = (a: Branch, b: Branch) =>
   && a.addressEn === b.addressEn
   && a.prepTimeMin === b.prepTimeMin;
 
-/** The fixture, minus its holidays when the review build asks for that. */
-function startingBranch(): Branch {
-  if (typeof window === 'undefined') return BRANCH;
-  const params = new URLSearchParams(window.location.search);
-  return params.get('closures') === 'none' ? { ...BRANCH, closures: [] } : BRANCH;
-}
-
 export function useBranch(): BranchState {
-  const [baseline, setBaseline] = useState<Branch>(startingBranch);
-  const [draft, setDraft] = useState<Branch>(baseline);
+  const [baseline, setBaseline] = useState<Branch>(BRANCH);
+  const [draft, setDraft] = useState<Branch>(BRANCH);
   const [saved, setSaved] = useState(false);
+
+  // The review build can hide the fixture's holidays so the empty state is
+  // reachable. This is read after mount, so the first client render matches the
+  // prerendered HTML and React does not report a hydration mismatch.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('closures') !== 'none') return;
+    const withoutClosures: Branch = { ...BRANCH, closures: [] };
+    setBaseline(withoutClosures);
+    setDraft(withoutClosures);
+  }, []);
 
   const edit = useCallback((change: (current: Branch) => Branch) => {
     setDraft(change);
