@@ -2,8 +2,8 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
-import '../../l10n/catalog_localizations.dart';
-import '../domain/catalog_repository.dart';
+import '../../l10n/orders_localizations.dart';
+import '../domain/orders_repository.dart';
 import 'orders_view_model.dart';
 import 'widgets/active_order_card.dart';
 import 'widgets/past_order_card.dart';
@@ -17,7 +17,7 @@ class OrdersBody extends StatefulWidget {
             'pass a repository, or a view model in tests');
 
   /// Data source; the shell injects it (perf audit 6).
-  final CatalogRepository? repository;
+  final OrdersRepository? repository;
 
   /// Test hook; null creates the default view model.
   final OrdersViewModel? viewModel;
@@ -51,7 +51,7 @@ class _OrdersBodyState extends State<OrdersBody> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = CatalogLocalizations.of(context);
+    final l10n = OrdersLocalizations.of(context);
     return ListenableBuilder(
       listenable: _vm,
       builder: (context, _) {

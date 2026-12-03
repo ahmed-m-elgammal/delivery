@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: orders_en.arb
+output-localization-file: orders_localizations.dart
+output-class: OrdersLocalizations
+output-dir: lib/l10n
+nullable-getter: false

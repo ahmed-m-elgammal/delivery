@@ -113,47 +113,6 @@ abstract class CatalogLocalizations {
   /// **'Search vendors or products'**
   String get searchHint;
 
-  /// Active order card title
-  ///
-  /// In en, this message translates to:
-  /// **'Order #{orderId} · {status}'**
-  String activeOrderTitle(String orderId, String status);
-
-  /// Active order card meta line
-  ///
-  /// In en, this message translates to:
-  /// **'{vendorCount} vendors · {itemCount} items · {payment}'**
-  String activeOrderMeta(String vendorCount, String itemCount, String payment);
-
-  /// Active order card action
-  ///
-  /// In en, this message translates to:
-  /// **'Track'**
-  String get track;
-
-  /// Last order card title
-  ///
-  /// In en, this message translates to:
-  /// **'Your last order'**
-  String get lastOrderTitle;
-
-  /// Last order card meta line
-  ///
-  /// In en, this message translates to:
-  /// **'{vendor} · {itemCount} items · {total} {currency}'**
-  String lastOrderMeta(
-    String vendor,
-    String itemCount,
-    String total,
-    String currency,
-  );
-
-  /// Last order delivered date line
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered {date}'**
-  String lastOrderDelivered(String date);
-
   /// Vendor section title
   ///
   /// In en, this message translates to:
@@ -219,53 +178,6 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load. Please try again.'**
   String get loadError;
-
-  /// Orders screen title
-  ///
-  /// In en, this message translates to:
-  /// **'Orders'**
-  String get ordersTitle;
-
-  /// Orders filter chip
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get filterAll;
-
-  /// Orders filter chip
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get filterActive;
-
-  /// Orders filter chip and past order status pill
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered'**
-  String get filterDelivered;
-
-  /// Past orders section label
-  ///
-  /// In en, this message translates to:
-  /// **'PAST ORDERS'**
-  String get pastOrdersTitle;
-
-  /// Past order card meta line
-  ///
-  /// In en, this message translates to:
-  /// **'{date} · {itemCount} items · {total} {currency}'**
-  String pastOrderMeta(
-    String date,
-    String itemCount,
-    String total,
-    String currency,
-  );
-
-  /// Past order card action (Ali 52366683: lives on Orders)
-  ///
-  /// In en, this message translates to:
-  /// **'Order again'**
-  String get orderAgain;
 
   /// Vendor page contact action
   ///
@@ -357,24 +269,6 @@ abstract class CatalogLocalizations {
   /// **'View cart'**
   String get viewCart;
 
-  /// Orders empty state title
-  ///
-  /// In en, this message translates to:
-  /// **'No orders yet'**
-  String get emptyOrdersTitle;
-
-  /// Orders empty state message
-  ///
-  /// In en, this message translates to:
-  /// **'Your orders will show up here'**
-  String get emptyOrdersMessage;
-
-  /// Orders empty state action, routes to home
-  ///
-  /// In en, this message translates to:
-  /// **'Make your first order'**
-  String get emptyOrdersAction;
-
   /// Vendor menu empty section title
   ///
   /// In en, this message translates to:
@@ -387,11 +281,11 @@ abstract class CatalogLocalizations {
   /// **'Browse the whole menu'**
   String get emptySectionAction;
 
-  /// Amount with currency label
+  /// Orders filter chip
   ///
   /// In en, this message translates to:
-  /// **'{amount} {currency}'**
-  String moneyAmount(String amount, String currency);
+  /// **'All'**
+  String get filterAll;
 }
 
 class _CatalogLocalizationsDelegate

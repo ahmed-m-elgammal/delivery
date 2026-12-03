@@ -1,5 +1,5 @@
 import 'category.dart';
-import 'order.dart';
+import 'package:orders/orders.dart';
 import 'promo.dart';
 import 'vendor.dart';
 

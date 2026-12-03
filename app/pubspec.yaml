@@ -16,6 +16,8 @@ dependencies:
     path: ../packages/auth
   catalog:
     path: ../packages/catalog
+  orders:
+    path: ../packages/orders
   core:
     path: ../packages/core
   shared_ui:

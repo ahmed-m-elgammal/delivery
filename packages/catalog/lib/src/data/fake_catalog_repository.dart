@@ -3,8 +3,8 @@ import 'package:core/core.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/category.dart';
 import '../domain/home_data.dart';
-import '../domain/order.dart';
-import '../domain/orders_data.dart';
+import 'package:orders/orders.dart';
+
 import '../domain/product.dart';
 import '../domain/promo.dart';
 import '../domain/vendor.dart';
@@ -14,7 +14,7 @@ import '../domain/vendor_page_data.dart';
 /// Fixtures mirror wireframes 1-home and 6-orders so the screens render
 /// exactly what Ali agreed to; simulates a short round trip so the
 /// loading state is real.
-class FakeCatalogRepository implements CatalogRepository {
+class FakeCatalogRepository implements CatalogRepository, OrdersRepository {
   const FakeCatalogRepository();
 
   static const _categories = [

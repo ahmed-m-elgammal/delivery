@@ -1,9 +1,11 @@
-import 'package:catalog/catalog.dart';
+import 'package:orders/orders.dart';
+
+import 'fake_orders_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('view model loads fixture orders data', () async {
-    final vm = OrdersViewModel(repository: const FakeCatalogRepository());
+    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
     expect(vm.data, isNull);
     expect(vm.failed, isFalse);
 
@@ -17,7 +19,7 @@ void main() {
   });
 
   test('fixture money is integer piasters', () async {
-    final vm = OrdersViewModel(repository: const FakeCatalogRepository());
+    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
     await vm.load();
     final data = vm.data!;
     expect(data.activeOrder!.totalPiasters, 24125);
@@ -29,7 +31,7 @@ void main() {
 
   test('filters: all shows both, active hides past, delivered hides '
       'active', () async {
-    final vm = OrdersViewModel(repository: const FakeCatalogRepository());
+    final vm = OrdersViewModel(repository: const FakeOrdersRepository());
     await vm.load();
 
     expect(vm.filter, OrdersFilter.all);

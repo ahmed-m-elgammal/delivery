@@ -3,6 +3,7 @@ import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
 
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
@@ -21,7 +22,10 @@ Widget _login() {
       MaterialPageRoute<void>(
         // fixture repository until the backend lands (perf audit 6:
         // injected at the composition root, never a hidden default)
-        builder: (_) => const HomeScreen(repository: FakeCatalogRepository()),
+        builder: (_) => const HomeScreen(
+          repository: FakeCatalogRepository(),
+          ordersRepository: FakeCatalogRepository(),
+        ),
       ),
     ),
   );
@@ -47,6 +51,7 @@ class MarketakApp extends StatelessWidget {
         ...AppLocalizations.localizationsDelegates,
         ...AuthLocalizations.localizationsDelegates,
         ...CatalogLocalizations.localizationsDelegates,
+        ...OrdersLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
