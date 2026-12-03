@@ -129,4 +129,9 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get newVendorsTitle => 'New vendors';
+
+  @override
+  String promoCodeSaved(Object code) {
+    return 'Code $code saved. It is applied in your cart.';
+  }
 }

@@ -1,0 +1,52 @@
+import 'package:catalog/catalog.dart';
+import 'package:catalog/catalog_testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orders/orders.dart';
+import 'package:orders/orders_testing.dart';
+
+/// Tapping a home promo (tasks 5.3): a code promo hands its code to the
+/// composition root, a vendor promo opens that vendor's page.
+void main() {
+  Future<List<String>> pumpHome(WidgetTester tester) async {
+    final codes = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          ...CatalogLocalizations.localizationsDelegates,
+          ...OrdersLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CatalogLocalizations.supportedLocales,
+        home: HomeScreen(
+          repository: const FakeCatalogRepository(),
+          ordersRepository: InMemoryOrdersRepository(),
+          cartRepository: InMemoryCartRepository(),
+          onApplyPromoCode: codes.add,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    return codes;
+  }
+
+  testWidgets('a code promo passes its code up and confirms', (tester) async {
+    final codes = await pumpHome(tester);
+    await tester.tap(find.text('Code JAYLAK20'));
+    await tester.pump();
+    expect(codes, ['JAYLAK20']);
+    expect(find.textContaining('JAYLAK20 saved'), findsOneWidget);
+  });
+
+  testWidgets('a vendor promo opens the vendor page', (tester) async {
+    await pumpHome(tester);
+    await tester.drag(find.text('Code JAYLAK20'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('First order'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.byType(VendorScreen), findsOneWidget);
+  });
+}

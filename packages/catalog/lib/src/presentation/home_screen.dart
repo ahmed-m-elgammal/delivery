@@ -6,6 +6,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/promo.dart';
 import 'home_view_model.dart';
 import 'vendor_screen.dart';
 import 'widgets/category_tiles.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends StatefulWidget {
     this.onSignIn,
     this.onViewCart,
     this.onTrackOrder,
+    this.onApplyPromoCode,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -66,6 +68,11 @@ class HomeScreen extends StatefulWidget {
   /// 5.12). Guests never see it: their orders tab is a sign-in
   /// prompt and guests have no orders.
   final VoidCallback? onTrackOrder;
+
+  /// A promo with a code was tapped (tasks 5.3). The composition root
+  /// holds the code for the cart (guests go to sign-in first) and the
+  /// cart applies it.
+  final ValueChanged<String>? onApplyPromoCode;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -123,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 cartRepository: widget.cartRepository,
                 onViewCart: widget.onViewCart,
                 onTrackOrder: widget.onTrackOrder,
+                onApplyPromoCode: widget.onApplyPromoCode,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
@@ -176,6 +184,7 @@ class _HomeBody extends StatelessWidget {
     this.cartRepository,
     this.onViewCart,
     this.onTrackOrder,
+    this.onApplyPromoCode,
   });
 
   final HomeViewModel vm;
@@ -192,6 +201,40 @@ class _HomeBody extends StatelessWidget {
 
   /// Track action on the active order card (tasks 5.12).
   final VoidCallback? onTrackOrder;
+
+  /// Code promo tapped; see [HomeScreen.onApplyPromoCode].
+  final ValueChanged<String>? onApplyPromoCode;
+
+  void _openVendor(BuildContext context, String vendorId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VendorScreen(
+          vendorId: vendorId,
+          repository: repository,
+          cartRepository: cartRepository,
+          onViewCart: onViewCart,
+        ),
+      ),
+    );
+  }
+
+  void _onPromoTap(BuildContext context, Promo promo) {
+    switch (promo.action) {
+      case OpenVendorAction(:final vendorId):
+        _openVendor(context, vendorId);
+      case ApplyCodeAction(:final code):
+        onApplyPromoCode?.call(code);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              CatalogLocalizations.of(context).promoCodeSaved(code),
+            ),
+          ),
+        );
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,10 +270,17 @@ class _HomeBody extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   const HomeSearchBar(),
-                  HomeHero(data: data, onTrackOrder: onTrackOrder),
+                  HomeHero(
+                    data: data,
+                    onTrackOrder: onTrackOrder,
+                    onPromoTap: (promo) => _onPromoTap(context, promo),
+                  ),
                   if (data.carouselPromos.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
-                    PromoCarousel(promos: data.carouselPromos),
+                    PromoCarousel(
+                      promos: data.carouselPromos,
+                      onPromoTap: (promo) => _onPromoTap(context, promo),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   CategoryTiles(categories: data.categories),
@@ -259,16 +309,7 @@ class _HomeBody extends StatelessWidget {
                       title: title,
                       seeAll: l10n.seeAll,
                       vendors: vendors,
-                      onVendorTap: (vendor) => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => VendorScreen(
-                            vendorId: vendor.id,
-                            repository: repository,
-                            cartRepository: cartRepository,
-                            onViewCart: onViewCart,
-                          ),
-                        ),
-                      ),
+                      onVendorTap: (vendor) => _openVendor(context, vendor.id),
                     ),
                 ],
               ),

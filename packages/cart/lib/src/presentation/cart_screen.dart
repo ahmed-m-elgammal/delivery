@@ -26,6 +26,7 @@ class CartScreen extends StatefulWidget {
     required this.cartRepository,
     required this.promoRepository,
     required this.ordersRepository,
+    this.initialPromoCode,
     required this.addressLine,
     required this.etaLine,
     this.viewModel,
@@ -47,6 +48,10 @@ class CartScreen extends StatefulWidget {
   /// The orders seam placement writes through, from the composition
   /// root (same single-instance rule as the cart repository).
   final OrdersRepository ordersRepository;
+
+  /// A code the customer picked on a home promo (tasks 5.3); applied
+  /// once when the cart opens.
+  final String? initialPromoCode;
 
   /// Already-localized fixture address lines (location module later).
   final String addressLine;
@@ -88,7 +93,9 @@ class _CartScreenState extends State<CartScreen> {
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
-    _promoController = TextEditingController();
+    final initialCode = widget.initialPromoCode;
+    _promoController = TextEditingController(text: initialCode);
+    if (initialCode != null) _viewModel.applyPromo(initialCode);
   }
 
   @override

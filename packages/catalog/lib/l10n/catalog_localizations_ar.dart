@@ -128,4 +128,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get newVendorsTitle => 'متاجر جديدة';
+
+  @override
+  String promoCodeSaved(Object code) {
+    return 'كود $code اتحفظ. هيتطبق في السلة.';
+  }
 }

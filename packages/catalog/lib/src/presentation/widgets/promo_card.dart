@@ -7,9 +7,12 @@ import '../../domain/promo.dart';
 /// One promo card: badge, title, subtitle. Used in the carousel and as
 /// the home hero for a new customer.
 class PromoCard extends StatelessWidget {
-  const PromoCard({required this.promo, super.key});
+  const PromoCard({required this.promo, this.onTap, super.key});
 
   final Promo promo;
+
+  /// Card tap; null when the promo has no action.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +20,7 @@ class PromoCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     return AppCard(
       color: AppColors.primarySoft,
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,

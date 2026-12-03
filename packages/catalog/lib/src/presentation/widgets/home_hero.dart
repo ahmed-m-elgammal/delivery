@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 
 import '../../domain/home_data.dart';
+import '../../domain/promo.dart';
 import 'promo_card.dart';
 
 /// The one hero card at the top of home (tasks 5.1): the live order if
@@ -10,12 +11,20 @@ import 'promo_card.dart';
 /// the last-order info card. Order again stays on the Orders tab
 /// (Ali 52366683). Renders nothing when there is nothing to show.
 class HomeHero extends StatelessWidget {
-  const HomeHero({required this.data, this.onTrackOrder, super.key});
+  const HomeHero({
+    required this.data,
+    this.onTrackOrder,
+    this.onPromoTap,
+    super.key,
+  });
 
   final HomeData data;
 
   /// Track action on the active order card.
   final VoidCallback? onTrackOrder;
+
+  /// Tap on the promo hero (new customer).
+  final ValueChanged<Promo>? onPromoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +37,12 @@ class HomeHero extends StatelessWidget {
       HomeHeroKind.promo => SizedBox(
         width: double.infinity,
         height: AppSize.promoCard,
-        child: PromoCard(promo: data.promos.first),
+        child: PromoCard(
+          promo: data.promos.first,
+          onTap: data.promos.first.action == null || onPromoTap == null
+              ? null
+              : () => onPromoTap!(data.promos.first),
+        ),
       ),
       HomeHeroKind.none => null,
     };

@@ -316,6 +316,12 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'New vendors'**
   String get newVendorsTitle;
+
+  /// Snackbar after tapping a promo that carries a code
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code} saved. It is applied in your cart.'**
+  String promoCodeSaved(Object code);
 }
 
 class _CatalogLocalizationsDelegate
