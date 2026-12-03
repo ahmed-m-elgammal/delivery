@@ -1,4 +1,4 @@
-# Database schema v1 (Postgres on Supabase)
+# Marketak (ماركتك) database schema v1 (Postgres on Supabase)
 
 Status: plan only, no migrations yet. Source of truth for product behavior is `docs/spec-v3.1.md`. Tags: AGREED = Ali said it. MY PICK = proposal, Ali can change it. OPEN = needs Ali. Task numbers refer to `tasks.md`.
 
@@ -60,7 +60,7 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 **option_variant_prices**: `option_id`, `variant_id`, `price`. Overrides the option price for a size.
 
 **item_edits** (approval queue) [AGREED: vendor edits go live only after admin approval]: `id`, `vendor_id`, `item_id` null (null means new item), `proposed` jsonb (full proposed item with variants, options and weight options), `status` (pending, approved, rejected), `submitted_by`, `submitted_at`, `reviewed_by`, `reviewed_at`, `review_note`. A server function applies an approved edit in one transaction. The live item stays unchanged until then. Admin sees before and after.
-OPEN: whether the sold-out toggle (`is_available`) is instant or also needs approval. MY PICK: instant, because vendors need it during a rush and it changes no price.
+The sold-out toggle (`is_available`) is instant and needs no approval [AGREED, Ali 3 Dec 2026].
 
 ## 4. Status configuration and events (tasks 0.9, 0.17, 1.13, 5.12)
 
@@ -98,8 +98,8 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 Written by a server function on delivery and on refusal:
 - Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
 - Own-rider vendor parts: no ledger entries at all [AGREED].
-- Pickup parts: no ledger entries, because the customer pays the vendor in cash at the branch [MY PICK, this corrects an earlier note that said the food total still goes to the vendor balance; confirm with Ali].
-- Rider earning amount: OPEN (Q-C). The entry type exists, the formula is a setting later.
+- Pickup parts: no ledger entries, because the customer pays the vendor in cash at the branch [AGREED, Ali 3 Dec 2026].
+- Rider earning [MY PICK, Q-C closed]: the delivery fee minus the commission amount (`commission_pct` of the delivery fee, from settings, snapshotted on the part). Riders linked to a vendor earn nothing from the platform. The `rider_earning` entry is written on delivery. The rule can change by setting.
 
 ## 8. Promos (tasks 0.19, 1.12, 3.9, 4.8)
 
@@ -146,12 +146,11 @@ RLS is on for every table. Role is taken from `user_roles` through a security-de
 
 ## 14. Open questions that affect this schema
 
-1. Q-C: rider earnings split (shape of `rider_earning` entries).
+1. Rider earnings are a MY PICK (delivery fee minus commission), Ali can still change them.
 2. Q-D: promo funding (`funded_by`) and promo types.
 3. Q-M: scheduled orders: cancel rule, closed-vendor behavior (block or offer another time), slot rules; affects `orders.scheduled_for`, `order_parts.release_at` and the settings above.
 4. Q-N: how the final weight price is displayed and how the ledger records it.
 5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.
-6. Does the sold-out toggle need approval, or is it instant (MY PICK: instant)?
-7. Pickup and the ledger: confirm that pickup parts write no ledger entries because the customer pays the vendor directly at the branch.
-8. Service area: one city boundary as a polygon in settings, or per branch.
-9. Rider location send interval (set after the map and battery test).
+6. App id `com.jaylak.mobile` versus the brand name Marketak (decide before the first store upload; affects Firebase and Apple setup, not the tables).
+7. Service area: one city boundary as a polygon in settings, or per branch.
+8. Rider location send interval (set after the map and battery test).

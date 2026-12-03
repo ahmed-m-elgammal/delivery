@@ -1,4 +1,4 @@
-# tasks.md
+# tasks.md (Marketak ماركتك)
 
 Planning only for now. No feature code yet. Every task must follow `AGENTS.md` (MVVM + modular is rule 1, no hardcoded strings or themes, shared common widgets, 350 line cap). Product behavior comes from `docs/spec-v3.1.md`.
 
@@ -13,7 +13,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.1 Repo structure: `app/` (Flutter), `packages/` (feature modules, `core`, `shared_ui`), `web/` (dashboards), `supabase/` (migrations, functions), `docs/`.
 - [ ] 0.2 Flutter project (Android application id `com.jaylak.mobile`, agreed by Ali; the same value as the iOS bundle id is my assumption, confirm before the first iOS build; firebase apps and Sign in with Apple use the same id) with the module skeleton: `auth`, `catalog`, `cart`, `orders`, `rider`, `settings`, each with `data`, `domain`, `presentation` and one public export file. Full module list: `auth`, `profile`, `location`, `catalog`, `cart`, `promo`, `orders`, `rider`, `notifications`, `help`, `settings`. Feature to feature dependency only through the other module's public domain API, no cycles (CI check), UI never shared.
 - [ ] 0.3 State management and DI choice for ViewModels (one pick, documented in `docs/`), plus a ViewModel base class and example screen with a unit test.
-- [ ] 0.4 Localization: Arabic and English ARB files, RTL verified, language switch, a lint or script that fails on string literals in widgets.
+- [ ] 0.4 Localization: Arabic and English ARB files, RTL verified, language switch, a lint or script that fails on string literals in widgets. The app name Marketak / ماركتك lives in the localization files and one brand config; the same for app display names on Android and iOS.
 - [ ] 0.5 Theme and design tokens in `core/theme`: colors, typography, spacing, radius, light and dark. Arabic-friendly font.
 - [ ] 0.6 `shared_ui` starter set: primary/secondary/text buttons, text field, card, chip, badge, status pill, dialog, bottom sheet, app bar, empty state, error state, loader, snackbar, image with placeholder, price label, quantity stepper. Widget and golden tests in both languages.
 - [ ] 0.7 CI (GitHub Actions): analyze, format, tests, 350 line check on hand-written source, tests and migrations (generated files, lockfiles, docs, fixtures and goldens excluded via `tools/generated_paths.txt`), module dependency and cycle check, hardcoded user-visible string and hardcoded color check, build for Android and iOS. Before iOS builds: Apple developer account and a Mac (or a cloud Mac build service) are decided and ready.
@@ -29,7 +29,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.17 Notification service: one server function sends a push on every status event. The push carries the status code plus a localization key from the status config table, and the app renders the localized text; no translated text is sent from the server.
 - [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, per-customer limit, expiry) (after Q-D).
 - [ ] 0.20 Server: fee rounding rule, integer piasters, half up, applied once at the end, covered by tests [MY PICK].
-- [ ] 0.21 Server: cash ledger entries written on delivery and on refusal; own-rider vendors write none (after Q-C).
+- [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
 - [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
 - [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) and the no-rider alert (about 5 minutes), times from settings.
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
@@ -158,14 +158,14 @@ General
 - [ ] 5.20 Performance: startup time, list scroll, image caching on slow mobile data.
 - [ ] 5.21 Skeleton loaders and smooth transitions; haptics on key actions.
 - [ ] 5.22 Usability test with 5 real customers and 5 riders in the launch city (name it once Ali gives it), fix the top issues.
-- [ ] 5.23 Store assets (listings use package `com.jaylak.mobile`; the id cannot change after publishing): icon, screenshots in Arabic and English, store listings for Google Play and the Apple App Store. Dependency: a privacy policy URL and terms page (Ali handles the legal side, we need the URLs before submitting).
+- [ ] 5.23 Store assets (app name Marketak / ماركتك in both languages; listings use package `com.jaylak.mobile`; the id cannot change after publishing, see Q-O): icon, screenshots in Arabic and English, store listings for Google Play and the Apple App Store. Dependency: a privacy policy URL and terms page (Ali handles the legal side, we need the URLs before submitting).
 - [ ] 5.24 Cart entry point: cart icon in the top right of the browse headers (home and vendor page), opposite the delivery address on home, with an item-count badge. The vendor page keeps its bottom cart bar. Checkout is the cart itself and tracking keeps the Help button there, so neither shows the icon. Badge count comes from the cart module. (Ali asked for the cart as an icon, 3 Dec; wireframes in docs/wireframes.)
 
 ## Open questions for Ali (answer before the tasks that name them)
 
 - Q-A. CLOSED (3 Dec): status design is one part per vendor, derived order status, append-only events, steps in a config table [MY PICK, Ali asked for no-rebuild]. Only the default step names are still to confirm.
 - Q-B. CLOSED (3 Dec): anyone requests driver mode, Ali approves, Google or Apple sign-in like everyone. Only the request screen text is left to design.
-- Q-C. Rider earnings: does the rider keep the rest of the delivery fee after Ali's commission, and how are earnings calculated (spec open item 2). Needed before the ledger tables in 0.9, and before 0.21, 2.10, 3.8.
+- Q-C. CLOSED as MY PICK (3 Dec, Ali said "see what fits"): the rider earns the delivery fee minus the commission percent, settings-driven; vendor-linked riders earn nothing from the platform. Ali can still change it.
 - Q-D. Promo funding and types are unconfirmed defaults (spec open item 3). Needed before the promo table in 0.9, and before 0.19, 1.12, 3.9, 4.8.
 - Q-E. Dispatch radius and the double-fee rule are defaults; Ali runs one city for now, so they stay until real data says otherwise.
 - Q-F. Launch date is open. Not needed to start. The launch city name is also needed for 0.15 and 5.22.
@@ -177,3 +177,4 @@ General
 - Q-M. Scheduled orders (important to Ali, agreed; same day only is AGREED). Starting picks, unconfirmed [MY PICK]: vendor accepts as usual, dispatch about 30 minutes before the slot, free cancel until 1 hour before. The time window is the whole day (AGREED). Still open: confirm those picks, vendor closed at the chosen time (block that time or offer another time; Ali's answer was cut off), which vendor types. Needed before 0.27, 1.25, 4.13.
 - Q-N. Weight items: the vendor's final weight and price stand, no approval limit (AGREED, 3 Dec). Still open: how the final price is shown to the customer and the rider, and ledger handling. Needed before 0.26, 1.24, 2.7, 4.12.
 - Q-K. Optional: wireframes of the 4 key screens (home, vendor page, cart and checkout, order tracking) before 1.1.
+- Q-O. The Android id `com.jaylak.mobile` does not match the brand name Marketak. It stays for now. Decide before the first store upload, because it cannot change afterwards. Needed before 0.2 (Firebase apps and Sign in with Apple use the id) and 5.23.

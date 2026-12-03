@@ -1,4 +1,4 @@
-# Delivery app spec, version 3.1
+# Marketak (ماركتك) delivery app spec, version 3.1
 
 Product spec for Ali's multi-vendor delivery app in Egypt, built only from what Ali agreed in the Telegram conversation of 2 to 3 Dec 2026. No code has been written.
 
@@ -13,12 +13,13 @@ Anything unspecified is under Open items, not filled in.
 
 - **Market** [AGREED]: Egypt, one launch area: one city in North Sinai. The exact city and the service boundary are deferred (Ali, 3 Dec 2026: North Sinai governorate, then one city for now).
 - **Business** [AGREED]: A real launch and Ali's main business, not a prototype.
-- **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build].
+- **App name** [AGREED]: Marketak, in Arabic ماركتك (Ali, 3 Dec 2026). Used in the app, store listings and all texts.
+- **App id** [AGREED]: The Android application id is `com.jaylak.mobile` (Ali, 3 Dec 2026). The same id is used as the iOS bundle id [MY PICK, Ali did not say; confirm before the first iOS build]. The id `com.jaylak.mobile` does not match the brand name Marketak. It stays unless Ali says otherwise, and cannot change after the first store upload, so decide before then (OPEN).
 - **Languages** [AGREED]: Arabic and English.
 - **Vendor types** [AGREED]: Restaurants, markets, supermarkets, and stores selling non-prescription items such as skincare. No medicine, meaning nothing that needs a doctor's recommendation or a prescription. There is no pharmacy vendor type (Ali, 3 Dec 2026).
 - **Branches** [AGREED]: A vendor can have several branches. Each branch has its own opening hours, phone numbers, location and preparation time (Ali, 3 Dec 2026). An order part names the branch it is picked up from.
 - **Items sold by weight** [AGREED]: The vendor sets the options customers can buy, typically 125 g, 250 g, 500 g and 1 kg. The shop confirms the final weight, and the price is updated before delivery. The customer pays the final price in cash (Ali, 3 Dec 2026). The vendor's final weight and price stand: there is no approval limit and the customer cannot veto a higher price (Ali, 3 Dec 2026). The customer still sees the final price before delivery, and a customer who refuses the order at the door follows the existing refused-order rule. How the final price is shown to the customer and the rider is open (see Open items).
-- **Pickup orders** [AGREED]: The customer can collect the order from the vendor branch themselves (Ali, 3 Dec 2026). No rider, no delivery fee, no dispatch, and no delivery-fee ledger or commission entry. The customer pays the vendor directly in cash at the branch, so the plan writes no ledger entry for pickup (MY PICK, confirm with Ali; an earlier note here said the food total goes to the vendor balance, which only fits when a rider collects the cash). Pickup has its own status flow, kept as configuration (for example Placed, Accepted, Preparing, Ready for pickup, Collected); exact steps, payment at the branch and pickup cancel rules are open.
+- **Pickup orders** [AGREED]: The customer can collect the order from the vendor branch themselves (Ali, 3 Dec 2026). No rider, no delivery fee, no dispatch, and no delivery-fee ledger or commission entry. The customer pays the vendor directly in cash at the branch, so pickup writes no ledger entries [AGREED, Ali 3 Dec 2026]. Pickup has its own status flow, kept as configuration (for example Placed, Accepted, Preparing, Ready for pickup, Collected); exact steps, payment at the branch and pickup cancel rules are open.
 - **Scheduled orders** [AGREED]: Customers can schedule an order for a later time. Ali said this is important. Same day only: a customer can schedule only for a later time on the same day, not for another day (Ali, 3 Dec 2026). The window is the whole day: the customer can pick any time later that day (Ali, 3 Dec 2026). If the vendor is closed at the chosen time, the app tells the customer; whether it blocks that time or offers another time is open. Starting picks, unconfirmed [MY PICK]: the vendor accepts as usual, riders are dispatched about 30 minutes before the slot, free cancel until 1 hour before. Other details are open (see Open items).
 - **Payment** [AGREED]: Cash on delivery only on day one. Other payment systems come later.
 - **Current operation** [AGREED]: Runs on WhatsApp today: about 40 to 50 orders a day, sometimes over 100, with 5 riders. Demand is already validated.
@@ -54,7 +55,7 @@ Anything unspecified is under Open items, not filled in.
 
 - **New orders** [AGREED]: The dashboard rings and shows a new-order alert. The vendor accepts or rejects.
 - **Missed alert** [AGREED]: If an order is not accepted in 2 minutes, Ali gets an alert to call the vendor.
-- **Menu and price edits** [AGREED]: Vendors can edit. Changes go live only after admin approval.
+- **Menu and price edits** [AGREED]: Vendors can edit. Changes go live only after admin approval. Marking an item sold out (or available again) is instant and needs no approval [AGREED, Ali 3 Dec 2026].
 - **Vendor sets** [AGREED]: Opening hours and preparation time. Nothing else was agreed.
 - **Minimum order** [AGREED]: None.
 - **Busy mode** [AGREED]: Vendor can pause new orders during a rush.
@@ -179,7 +180,7 @@ Open details (3 Dec 2026), asked of Ali, nothing assumed:
 - Scheduled orders, closed vendor: block the closed times, or offer the next open time. Ali's answer was cut off, so this stays open.
 
 1. Launch date: Ali did not answer. Not needed to start the build.
-2. Rider share: whether the rider keeps the rest of the delivery fee after Ali's commission, and how rider earnings are calculated.
+2. Rider share [MY PICK, Ali said "see what fits", 3 Dec 2026]: the rider earns the delivery fee minus Ali's commission percent, driven by the same commission setting (Ali's cut is a percent of the delivery fee [AGREED]). Riders linked to a vendor earn nothing from the platform. Confirm later; the rule is a setting, not code.
 3. Promo funding and types: marked DEFAULT above. Ali said he did not understand the funding question. Needs a plainer question or a decision.
 4. Rider toggle details: closed. Anyone requests driver mode and Ali approves it; sign-in is Google or Apple like everyone (Ali, 3 Dec 2026). Only the exact request screen text is left to design.
 5. Legal and tax checks (registration, tax on fees, data storage rules): Ali said he will handle them.
