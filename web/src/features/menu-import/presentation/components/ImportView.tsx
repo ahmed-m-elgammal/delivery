@@ -33,7 +33,7 @@ export function ImportView({ state }: { state: MenuImportState }) {
           title={plural('import.doneTitle', state.importedCount)}
           hint={t('import.doneHint')}
         />
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.actionsCentered}`}>
           <Button variant="secondary" onClick={state.startOver}>
             {t('import.another')}
           </Button>

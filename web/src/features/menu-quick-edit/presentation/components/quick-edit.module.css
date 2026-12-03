@@ -130,3 +130,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* the field stays left-to-right for digits, but its value sits under the right-aligned label in Arabic */
+.priceCellRtl input {
+  text-align: right;
+}
