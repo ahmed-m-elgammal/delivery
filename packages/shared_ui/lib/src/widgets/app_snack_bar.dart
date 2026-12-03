@@ -8,11 +8,14 @@ abstract final class AppSnackBar {
     bool isError = false,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: isError ? scheme.error : null,
-        content: Text(message),
-      ),
-    );
+    // repeated taps replace the message instead of queueing
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: isError ? scheme.error : null,
+          content: Text(message),
+        ),
+      );
   }
 }

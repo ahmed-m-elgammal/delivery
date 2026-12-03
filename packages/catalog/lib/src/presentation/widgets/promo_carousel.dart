@@ -7,12 +7,12 @@ import 'promo_card.dart';
 /// Promo card carousel with a dot indicator
 /// (wireframe 1-home: two cards plus dots under them).
 class PromoCarousel extends StatefulWidget {
-  const PromoCarousel({required this.promos, this.onPromoTap, super.key});
+  const PromoCarousel({required this.promos, this.promoTap, super.key});
 
   final List<Promo> promos;
 
-  /// Tap on a promo that has an action.
-  final ValueChanged<Promo>? onPromoTap;
+  /// Tap for a promo, null when that card is not tappable.
+  final VoidCallback? Function(Promo promo)? promoTap;
 
   @override
   State<PromoCarousel> createState() => _PromoCarouselState();
@@ -26,12 +26,6 @@ class _PromoCarouselState extends State<PromoCarousel> {
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  VoidCallback? _tapFor(Promo promo) {
-    final onTap = widget.onPromoTap;
-    if (onTap == null || promo.action == null) return null;
-    return () => onTap(promo);
   }
 
   @override
@@ -50,7 +44,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
               ),
               child: PromoCard(
                 promo: widget.promos[index],
-                onTap: _tapFor(widget.promos[index]),
+                onTap: widget.promoTap?.call(widget.promos[index]),
               ),
             ),
           ),

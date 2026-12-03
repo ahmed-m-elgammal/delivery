@@ -320,7 +320,7 @@ abstract class CatalogLocalizations {
   /// Snackbar after tapping a promo that carries a code
   ///
   /// In en, this message translates to:
-  /// **'Code {code} saved. It is applied in your cart.'**
+  /// **'Code {code} saved. It will apply in your cart.'**
   String promoCodeSaved(Object code);
 }
 

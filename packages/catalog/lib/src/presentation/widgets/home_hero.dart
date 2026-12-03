@@ -14,7 +14,7 @@ class HomeHero extends StatelessWidget {
   const HomeHero({
     required this.data,
     this.onTrackOrder,
-    this.onPromoTap,
+    this.promoTap,
     super.key,
   });
 
@@ -23,8 +23,8 @@ class HomeHero extends StatelessWidget {
   /// Track action on the active order card.
   final VoidCallback? onTrackOrder;
 
-  /// Tap on the promo hero (new customer).
-  final ValueChanged<Promo>? onPromoTap;
+  /// Tap for the promo hero (new customer), null when not tappable.
+  final VoidCallback? Function(Promo promo)? promoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +39,7 @@ class HomeHero extends StatelessWidget {
         height: AppSize.promoCard,
         child: PromoCard(
           promo: data.promos.first,
-          onTap: data.promos.first.action == null || onPromoTap == null
-              ? null
-              : () => onPromoTap!(data.promos.first),
+          onTap: promoTap?.call(data.promos.first),
         ),
       ),
       HomeHeroKind.none => null,

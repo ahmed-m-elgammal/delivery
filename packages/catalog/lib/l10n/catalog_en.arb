@@ -176,7 +176,7 @@
   "@newVendorsTitle": {
     "description": "Home section title"
   },
-  "promoCodeSaved": "Code {code} saved. It is applied in your cart.",
+  "promoCodeSaved": "Code {code} saved. It will apply in your cart.",
   "@promoCodeSaved": {
     "description": "Snackbar after tapping a promo that carries a code",
     "placeholders": {

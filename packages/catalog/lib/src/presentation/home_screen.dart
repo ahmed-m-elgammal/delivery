@@ -7,6 +7,7 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/promo.dart';
+import 'home_promo_tap.dart';
 import 'home_view_model.dart';
 import 'vendor_screen.dart';
 import 'widgets/category_tiles.dart';
@@ -218,23 +219,12 @@ class _HomeBody extends StatelessWidget {
     );
   }
 
-  void _onPromoTap(BuildContext context, Promo promo) {
-    switch (promo.action) {
-      case OpenVendorAction(:final vendorId):
-        _openVendor(context, vendorId);
-      case ApplyCodeAction(:final code):
-        onApplyPromoCode?.call(code);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              CatalogLocalizations.of(context).promoCodeSaved(code),
-            ),
-          ),
-        );
-      case null:
-        break;
-    }
-  }
+  VoidCallback? _promoTap(BuildContext context, Promo promo) => promoTapFor(
+    context,
+    promo,
+    onApplyCode: onApplyPromoCode,
+    onOpenVendor: (id) => _openVendor(context, id),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -273,13 +263,13 @@ class _HomeBody extends StatelessWidget {
                   HomeHero(
                     data: data,
                     onTrackOrder: onTrackOrder,
-                    onPromoTap: (promo) => _onPromoTap(context, promo),
+                    promoTap: (promo) => _promoTap(context, promo),
                   ),
                   if (data.carouselPromos.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     PromoCarousel(
                       promos: data.carouselPromos,
-                      onPromoTap: (promo) => _onPromoTap(context, promo),
+                      promoTap: (promo) => _promoTap(context, promo),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),

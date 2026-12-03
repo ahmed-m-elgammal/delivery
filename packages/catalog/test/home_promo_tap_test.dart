@@ -1,5 +1,6 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
+import 'package:catalog/src/presentation/widgets/promo_carousel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
@@ -48,5 +49,54 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.byType(VendorScreen), findsOneWidget);
+  });
+
+  testWidgets('a promo with no action is not tappable', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PromoCarousel(
+            promos: const [
+              Promo(
+                badgeEn: 'B',
+                badgeAr: 'B',
+                titleEn: 'No action',
+                titleAr: 'No action',
+                subtitleEn: 's',
+                subtitleAr: 's',
+              ),
+            ],
+            promoTap: (promo) => promo.action == null ? null : () => taps++,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('No action'));
+    expect(taps, 0);
+  });
+
+  testWidgets('a code promo is not tappable without a handler', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          ...CatalogLocalizations.localizationsDelegates,
+          ...OrdersLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CatalogLocalizations.supportedLocales,
+        home: HomeScreen(
+          repository: const FakeCatalogRepository(),
+          ordersRepository: InMemoryOrdersRepository(),
+          cartRepository: InMemoryCartRepository(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.tap(find.text('Code JAYLAK20'));
+    await tester.pump();
+    expect(find.textContaining('saved'), findsNothing);
   });
 }
