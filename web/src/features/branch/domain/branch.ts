@@ -9,6 +9,10 @@
 //
 // Branch name, address and closure reasons are the vendor's own words, so they
 // carry both languages the way the menu items do, not a translated label.
+// schema-v1 section 2 stores the same three fields as jsonb in both languages
+// (Ali 54280626). The screen keeps them as separate strings until the branch API
+// exists; the repository layer maps nameAr/nameEn to {"ar": ..., "en": ...} when
+// it reads and writes the row.
 
 export interface BranchClosure {
   id: string;
