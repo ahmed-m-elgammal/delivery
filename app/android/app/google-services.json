@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "283007295790",
+    "project_id": "marketak-eg",
+    "storage_bucket": "marketak-eg.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283007295790:android:e74edad733ca1550a55abf",
+        "android_client_info": {
+          "package_name": "com.jaylak.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChI_vwMEUGJSLArxVBSXMJYPLRVVOBZdU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
