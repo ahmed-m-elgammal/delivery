@@ -1,0 +1,22 @@
+{
+  "@@locale": "ar",
+  "settingsTitle": "الإعدادات",
+  "languageSection": "اللغة",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "notificationsSection": "الإشعارات",
+  "notificationsLabel": "تحديثات الطلب",
+  "notificationsHint": "استلم إشعارًا عند تغيّر حالة طلبك",
+  "accountSection": "الحساب",
+  "guestAccount": "زائر",
+  "signOutLabel": "تسجيل الخروج",
+  "signOutConfirmTitle": "تسجيل الخروج؟",
+  "signOutConfirmBody": "تقدر تسجّل الدخول تاني في أي وقت.",
+  "deleteAccountLabel": "حذف الحساب",
+  "deleteAccountHint": "بيمسح حسابك. الطلبات السابقة بتفضل للمحاسبة.",
+  "deleteConfirmTitle": "تحذف حسابك؟",
+  "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها. الطلبات السابقة بتفضل للمحاسبة.",
+  "confirmCancel": "إلغاء",
+  "actionFailed": "حصلت مشكلة. جرّب تاني.",
+  "loadError": "ماقدرناش نحمّل إعداداتك."
+}

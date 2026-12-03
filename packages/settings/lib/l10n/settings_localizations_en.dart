@@ -1,0 +1,71 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'settings_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class SettingsLocalizationsEn extends SettingsLocalizations {
+  SettingsLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get languageSection => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get notificationsSection => 'Notifications';
+
+  @override
+  String get notificationsLabel => 'Order updates';
+
+  @override
+  String get notificationsHint =>
+      'Get a notification when your order status changes';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get guestAccount => 'Guest';
+
+  @override
+  String get signOutLabel => 'Sign out';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody => 'You can sign back in any time.';
+
+  @override
+  String get deleteAccountLabel => 'Delete account';
+
+  @override
+  String get deleteAccountHint =>
+      'Removes your account. Past orders stay for accounting.';
+
+  @override
+  String get deleteConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteConfirmBody =>
+      'Your personal details are removed and this cannot be undone. Past orders stay for accounting.';
+
+  @override
+  String get confirmCancel => 'Cancel';
+
+  @override
+  String get actionFailed => 'Something went wrong. Try again.';
+
+  @override
+  String get loadError => 'Could not load your settings.';
+}
