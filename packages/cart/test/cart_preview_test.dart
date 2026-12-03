@@ -20,6 +20,7 @@ void main() {
     Locale locale, {
     required bool empty,
     required Size size,
+    String? note,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
@@ -35,6 +36,10 @@ void main() {
         ],
         supportedLocales: CartLocalizations.supportedLocales,
         home: CartScreen(
+          viewModel: note == null
+              ? null
+              : (CartViewModel(cartRepository: InMemoryCartRepository.fixture())
+                  ..setNote(note)),
           cartRepository: empty
               ? InMemoryCartRepository()
               : InMemoryCartRepository.fixture(),
@@ -78,6 +83,43 @@ void main() {
 
   testWidgets('cart preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'cart_ar');
+  });
+
+  Future<void> notePreview(
+    WidgetTester tester,
+    Locale locale,
+    String name,
+    String note,
+  ) async {
+    await pump(
+      tester,
+      locale,
+      empty: false,
+      size: const Size(1170, 4200),
+      note: note,
+    );
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('cart preview English with a special request', (tester) async {
+    await notePreview(
+      tester,
+      const Locale('en'),
+      'cart_note_en',
+      'No spicy, extra bread please',
+    );
+  });
+
+  testWidgets('cart preview Arabic with a special request', (tester) async {
+    await notePreview(
+      tester,
+      const Locale('ar'),
+      'cart_note_ar',
+      'من غير شطة، عيش زيادة',
+    );
   });
 
   testWidgets('cart empty preview English', (tester) async {

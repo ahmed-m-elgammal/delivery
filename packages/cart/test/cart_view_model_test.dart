@@ -53,6 +53,19 @@ void main() {
       expect(repo.cart.value.totalPiasters, 0);
     });
 
+    test('special request note lives in the view model', () {
+      final vm = CartViewModel(
+        cartRepository: InMemoryCartRepository.fixture(),
+      );
+      addTearDown(vm.dispose);
+
+      expect(vm.note, '');
+      vm.setNote('no spicy');
+      expect(vm.note, 'no spicy');
+      vm.setNote('call me when you arrive');
+      expect(vm.note, 'call me when you arrive');
+    });
+
     test('unknown ids are ignored', () {
       final vm = CartViewModel(
         cartRepository: InMemoryCartRepository.fixture(),

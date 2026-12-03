@@ -13,6 +13,7 @@ class CartViewModel extends ChangeNotifier {
 
   final CartRepository _cartRepository;
   bool _disposed = false;
+  String _note = '';
 
   @override
   void dispose() {
@@ -44,6 +45,18 @@ class CartViewModel extends ChangeNotifier {
 
   /// Grand total in integer piasters.
   int get totalPiasters => itemsSubtotalPiasters + deliveryPiasters;
+
+  /// The order-level "Special request" note (Ali, 3 Dec; per-item
+  /// notes deferred). Lives in the view model until the checkout
+  /// backend lands.
+  String get note => _note;
+
+  /// Special request field callback.
+  void setNote(String note) {
+    if (note == _note) return;
+    _note = note;
+    _emit();
+  }
 
   /// Quantity stepper callback; 0 removes the line (parent-approved
   /// deviation from the static wireframe rows, tasks 1.10 requires

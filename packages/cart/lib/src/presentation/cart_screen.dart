@@ -11,6 +11,7 @@ import 'widgets/dashed_map_placeholder.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
+import 'widgets/special_request_field.dart';
 
 /// Cart screen: checkout is the cart itself (tasks 5.24), built from
 /// wireframe 3-checkout. Single-vendor by default; promo apply and
@@ -52,6 +53,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   late final CartViewModel _viewModel;
+  late final TextEditingController _noteController;
   bool _ownsViewModel = false;
 
   @override
@@ -61,10 +63,13 @@ class _CartScreenState extends State<CartScreen> {
     _viewModel =
         widget.viewModel ??
         CartViewModel(cartRepository: widget.cartRepository);
+    _noteController = TextEditingController(text: _viewModel.note)
+      ..addListener(() => _viewModel.setNote(_noteController.text));
   }
 
   @override
   void dispose() {
+    _noteController.dispose();
     // dispose only self-created view models, never injected ones
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
@@ -130,6 +135,8 @@ class _CartScreenState extends State<CartScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               const PromoRow(),
+              const SizedBox(height: AppSpacing.md),
+              SpecialRequestField(controller: _noteController),
               const SizedBox(height: AppSpacing.md),
               const PaymentRow(),
               const SizedBox(height: AppSpacing.md),
