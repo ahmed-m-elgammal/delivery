@@ -39,12 +39,12 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 **Dispatch (section 5)**
 - Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
 - Q48. CLOSED: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
-- Q49. Mixed cart (one vendor part with a product that needs preparation and one that does not): when does dispatch start for that part? Not answered, no default.
+- Q49. Mixed cart: Ali said dispatch for the order starts when the first vendor accepts (Q19). Still open: if one vendor part needs no preparation (starts at placement, Q14) and another needs it, does the rider go at placement for the first and later for the other, and does a non-preparation vendor count as "first"? Also a single vendor part holding both kinds of product. No default.
 - Q15. What does "free rider" mean: no order at all, or can a rider take a second order while carrying one?
 - Q16. If two riders are equally near, who goes first?
 - Q17. CLOSED: if no rider is inside the radius, the order goes to the open list for all riders [AGREED, Ali 51950067].
 - Q18. Own-rider vendors: does the vendor choose which of its linked riders gets the order, or can any linked rider take it (first to accept)?
-- Q19. A multi-vendor order with platform delivery: is dispatch started when all vendors accepted, or when the first one accepted?
+- Q19. CLOSED [AGREED, Ali 51970964]: in a multi-vendor order with platform delivery, a rider is sent when the first vendor accepts; the rider collects from that vendor, then goes on to the next, no pressure.
 
 **Cancel and unavailable items (section 6)**
 - Q20. CLOSED [SPEC PICK, delegated by Ali 51957401]: in a multi-vendor order the customer can cancel while at least one vendor has not accepted.
@@ -133,7 +133,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 4. No-rider alert to Ali, and Ali assigning a rider manually from the admin dashboard: the alert and its time are OPEN (Q50). The spec's 5 minutes is not assumed.
 5. The old example with offer timers was removed (Ali 51969145). A new example waits for Q51.
 6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. How an own-rider order reaches a specific linked rider: OPEN (Q18).
-7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; mixed carts are OPEN (Q49). Also open: what "free" means (Q15, may be moot after Q51), ties (Q16), multi-vendor start (Q19). No rider in the radius: open list [AGREED, Q17].
+7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; mixed carts are OPEN (Q49). Also open: what "free" means (Q15, may be moot after Q51), ties (Q16), multi-vendor start: first vendor accepts [AGREED, Q19]. No rider in the radius: open list [AGREED, Q17].
 
 ## 6. Cancel and unavailable items
 
