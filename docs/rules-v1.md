@@ -56,11 +56,12 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q52. Once one rider takes an order, does it leave the list for the other riders (only one rider per part)? Not stated, no default.
 
 **Refusals (section 7)**
-- Q23. Refusal at the door: the customer owes the delivery fee. How is it collected (the rider cannot collect it)? Is it a debt on the customer, deducted from something, or collected on the next order?
-- Q24. Refusal: who bears the cost of the food, the vendor, Ali, or the customer?
-- Q25. Does the rider still earn on a refused order?
-- Q26. Do refusals count forever, or only inside a time window (for example 90 days)?
-- Q27. While a flagged customer's order waits for Ali's call, can the vendor already accept and prepare it, or does it stay hidden from the vendor until Ali confirms?
+- Q23. CLOSED [SPEC PICK, delegated by Ali 51980875]: the customer's debt sits on their account in the ledger and must be settled before their next order; admin can waive it from the dashboard.
+- Q24. CLOSED. Ali's guidance (51980875, as relayed): if the item can be returned the customer pays the delivery fee; if it is like food it cannot be returned and the restaurant is not refunded again. Picks [SPEC PICK, delegated by Ali 51980875]: a returnable item goes back to the vendor, the vendor loses nothing, the customer owes the delivery fee. A non-returnable item: the customer owes the food plus the delivery fee, and the platform pays the vendor in full so the vendor is not hurt. A mixed cart: each item follows its own rule.
+- Q53. Returnable is taken as "needs preparation is off" and non-returnable as "needs preparation is on" (parent's pick, delegated). Confirm this is right for every vendor type, or does a product need its own returnable switch?
+- Q25. CLOSED [SPEC PICK, delegated by Ali 51980875]: the rider earns as normal on a refused order. The amount follows Q11 (still open).
+- Q26. CLOSED [SPEC PICK, delegated by Ali 51980875]: refusals count inside a rolling 90 days (`refusal_window_days`); flag at 2 refusals (`refusal_flag_count`, flag count AGREED earlier). Both are dashboard settings.
+- Q27. CLOSED [SPEC PICK, delegated by Ali 51980875]: a flagged customer's order waits for admin approval before the vendor starts preparing, so the vendor never cooks at risk. The vendor does not see it until Ali approves.
 
 **Scheduled orders (section 8)**
 - Q28. Confirm the proposal: riders are dispatched about 30 minutes before the chosen time.
@@ -146,10 +147,16 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 
 ## 7. Refusals, flags and the confirmation call
 
-1. A customer who does not take the order pays the delivery fee [AGREED]. How it is collected and who bears the food cost: OPEN (Q23, Q24, Q25).
-2. The system flags a customer after 2 refusals (`refusal_flag_count`) [AGREED]. Whether refusals expire: OPEN (Q26).
+1. A customer who does not take the order pays the delivery fee [AGREED]. Ali's guidance (51980875): if the item can be returned the customer pays the delivery fee; if it is like food it cannot be returned and the restaurant is not refunded again. Rules [SPEC PICK, delegated by Ali 51980875]:
+   - Returnable item (needs preparation off): the rider brings it back to the vendor, the vendor loses nothing, the customer owes the delivery fee.
+   - Non-returnable item (needs preparation on, like food): the customer owes the food plus the delivery fee; the platform pays the vendor in full.
+   - The rider earns as normal in both cases (amount per Q11, open).
+   - The debt sits on the customer's account in the ledger and must be settled before their next order. Admin can waive it from the dashboard.
+   - A mixed cart: each item follows its own rule.
+   - Returnable versus non-returnable is taken from the needs-preparation switch: OPEN (Q53).
+2. The system flags a customer after 2 refusals (`refusal_flag_count`) inside a rolling 90 days (`refusal_window_days`), both dashboard settings [AGREED flag count; window SPEC PICK, delegated by Ali 51980875].
 3. Ali sees the flag and decides whether to block the customer [AGREED].
-4. Flagged customers need a confirmation call from Ali before the order is dispatched [AGREED]. Whether the vendor sees the order meanwhile: OPEN (Q27).
+4. Flagged customers need a confirmation call from Ali before the order is dispatched [AGREED]. The order also stays hidden from the vendor until Ali approves, so the vendor never starts preparing at risk [SPEC PICK, delegated by Ali 51980875].
 5. Example: customer refuses order 1 (count 1) and order 2 (count 2, flagged). Order 3 waits for Ali's call before dispatch.
 
 ## 8. Scheduled orders
@@ -203,6 +210,7 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 | --- | --- |
 | Fee | `distance_factor` (1.3), `fee_formula` (additive or compounding), `extra_vendor_fee_pct` (25), `delivery_fee_rounding` (down by default, up as option), `per_km_rate`, `multi_vendor_cart_enabled`, `max_vendors_per_cart` (3 or 5), `out_of_range_rule`; `delivery_fee_mode` (flat by default), `base_delivery_fee`, `vendor_gap_km` (1). The out-of-range distance waits for Q3. |
 | Commission | `commission_pct` (about 20 to 30, one global value) |
+| Refusals | `refusal_flag_count` (2), `refusal_window_days` (90) |
 | Dispatch | `unavailable_item_cancel_min` (3). No radius, offer count, offer timer or no-rider alert setting [AGREED, Q50, Q51]. |
 | Alerts | `vendor_alert_min` (2) |
 | Cancel and refusal | `cancel_window_min` (5), `refusal_flag_count` (2) |

@@ -30,7 +30,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.19 Server: server-side promo validation and order totals (vendor promos only on that vendor's items, per-customer limit, expiry) (after Q-D).
 - [ ] 0.20 Server: fee rounding rule, integer piasters, applied once at the end, covered by tests. Delivery fee: down by default, up as a dashboard setting [AGREED]. Other money: nearest, half up [AGREED]. Per-km fee is a base plus a dashboard per-km rate [AGREED].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
-- [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
+- [ ] 0.22 Server: refusal counting inside a rolling window (90 days setting) and a flag after the configured count (2), plus the approval gate that holds a flagged customer's order hidden from the vendor until Ali approves. Customer debt (food plus fee for non-returnable items, fee only for returnable) in the ledger, blocks the next order until settled, admin can waive. Returnable versus non-returnable: OPEN (rules-v1 Q53).
 - [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) times from settings. There is no no-rider alert [AGREED].
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
 - [ ] 0.25 Schema: vendor branches table (hours, phones, location, prep time), order parts reference a branch; settings for branches.

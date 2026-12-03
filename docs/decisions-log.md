@@ -29,3 +29,10 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 51973730 | Ali | Every online rider sees every order in the list, nearest first; no radius, no nearest-rider chain | rules 5 (Q51) |
 | 51973730 | Ali | No alert to Ali when no rider takes an order; he watches the live board; manual assignment stays | rules 5 (Q50) |
 | 51973730 | Ali | Mixed vendor part (made-to-order plus ready item): dispatch starts when the vendor accepts | rules 5 (Q49) |
+| 51980875 | Ali | Refusals: if the item can be returned the customer pays the delivery fee; food-like items cannot be returned and the restaurant is not refunded again; he delegated the rest | rules 7 (Q24) |
+| 51980875 | Delegated | Returnable item: rider returns it, vendor loses nothing, customer owes the delivery fee. Non-returnable item: customer owes food plus fee, platform pays the vendor in full | rules 7 (Q24) |
+| 51980875 | Delegated | Rider earns as normal on a refusal (amount per Q11, still open) | rules 7 (Q25) |
+| 51980875 | Delegated | Customer debt sits in the ledger, must be settled before the next order, admin can waive | rules 7 (Q23) |
+| 51980875 | Delegated | Rolling 90 days, flag at 2 refusals, both dashboard settings | rules 7 (Q26) |
+| 51980875 | Delegated | A flagged customer's order is hidden from the vendor until Ali approves | rules 7 (Q27) |
+| 51980875 | Delegated | Mixed cart: each item follows its own refusal rule | rules 7 |

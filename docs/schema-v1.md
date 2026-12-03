@@ -81,7 +81,7 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 **order_items**: `id`, `part_id`, `item_id`, `item_name` jsonb, `variant_label` jsonb, `options` jsonb (snapshot of chosen extras and choices with prices), `note`, `quantity` int, `unit_price`, `line_total`, `is_unavailable` bool, `unavailable_at` timestamptz null, `cancelled_at` timestamptz null [column names MY PICK; AGREED behavior: Ali 51969145, an unavailable item is cancelled after 3 minutes, no customer answer]. Weight items add: `ordered_grams`, `final_grams` null, `estimated_total`, `final_total` null, `final_set_by`, `final_set_at`.
 **order_item_price_events** (append only): `order_item_id`, `final_grams`, `final_total`, `actor_id`, `at`. Vendor's final weight and price stand with no approval limit [AGREED]. Order totals and the amount the rider collects are recomputed from final values before delivery. How the price is displayed is OPEN (Q-N).
 
-**refusals**: `id`, `part_id`, `customer_id`, `reason`, `at`. A trigger increments `users.refusal_count` and sets `is_flagged` at `refusal_flag_count` (2) [AGREED]. A customer who refuses pays the delivery fee [AGREED] (ledger entry `refusal_fee`).
+**refusals**: `id`, `part_id`, `customer_id`, `reason`, `at`. A trigger counts the customer's refusals inside the last `refusal_window_days` (90) and sets `is_flagged` at `refusal_flag_count` (2) [flag count AGREED; rolling window SPEC PICK, delegated by Ali 51980875]; `users.refusal_count` is the count inside the window. A customer who refuses pays the delivery fee [AGREED]. Returnable items: ledger entry `refusal_fee` on the customer account. Non-returnable items: `refusal_fee` plus `refusal_food_due` on the customer account, and a `vendor_food_due` entry so the platform pays the vendor in full [SPEC PICK, delegated by Ali 51980875]. The customer's debt must be zero before a new order; admin waives it with an `adjustment` entry.
 
 ## 6. Riders, shifts and dispatch (tasks 0.22, 0.23, 0.24, 2.3 to 2.12)
 
@@ -93,7 +93,7 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 
 ## 7. Cash ledger (tasks 0.21, 2.9, 2.10, 3.8, 4.9)
 
-**ledger_entries** (append only): `id`, `account_type` (rider, vendor), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries.
+**ledger_entries** (append only): `id`, `account_type` (rider, vendor, customer), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, refusal_food_due, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries.
 **settlements**: `id`, `account_type`, `account_id`, `amount`, `settled_by`, `settled_at`, `note`. Admin settle-up screen [AGREED].
 Written by a server function on delivery and on refusal:
 - Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
@@ -111,7 +111,7 @@ Written by a server function on delivery and on refusal:
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
 **vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
 **settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
-Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN, Q3 in rules-v1), `out_of_range_multiplier` (only if Ali confirms doubling as a multiplier), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (about 20 to 30, exact not fixed [AGREED]), `out_of_range_rule` (double), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30, MY PICK), `scheduled_free_cancel_before_min` (60, MY PICK), `delivery_range_km` (OPEN, Q3 in rules-v1), `out_of_range_multiplier` (only if Ali confirms doubling as a multiplier), `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
 
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 
