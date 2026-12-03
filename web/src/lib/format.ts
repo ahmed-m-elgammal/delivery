@@ -69,10 +69,22 @@ export function formatItemsLabel(
   });
 }
 
-/** A localized date from an ISO day, e.g. 2027-01-31 as ٣١-٠١-٢٠٢٧. */
+const EN_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/**
+ * A localized date from an ISO day. Arabic reads ٣١-٠١-٢٠٢٧; English carries a
+ * month name, 31 Jan 2027, so a day-first number cannot be read two ways.
+ */
 export function formatDate(isoDay: string, locale: Locale): string {
   const [year, month, day] = isoDay.split('-');
   if (!year || !month || !day) return isoDay;
+  if (locale === 'en') {
+    const monthName = EN_MONTHS[Number(month) - 1];
+    if (monthName) return `${Number(day)} ${monthName} ${year}`;
+  }
   return toLocaleDigits(`${day}-${month}-${year}`, locale);
 }
 
