@@ -101,7 +101,7 @@ export function PromosView({ state }: { state: PromosState }) {
                     ) : (
                       t('promo.noMinimum')
                     )}
-                    {' · '}
+                    {'\u00A0· '}
                     {promo.expiresAt === null
                       ? t('promo.noEnd')
                       : t('promo.endsOn', { date: formatDate(promo.expiresAt, locale) })}

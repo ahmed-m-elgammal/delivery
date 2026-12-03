@@ -160,7 +160,7 @@ export const ar: Record<string, string> = {
   'promo.noMinimum': 'من غير حد أدنى',
   'promo.startsOn': 'يبدأ {date}',
   'promo.endsOn': 'لحد {date}',
-  'promo.noEnd': 'مفتوح لحد ما تقفله',
+  'promo.noEnd': 'مفتوح\u00A0لحد\u00A0ما\u00A0تقفله',
   'promo.live.one': 'عرض واحد شغال',
   'promo.live.two': 'عرضين شغالين',
   'promo.live.few': '{count} عروض شغالة',

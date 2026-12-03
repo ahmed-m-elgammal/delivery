@@ -95,6 +95,8 @@
 .detail {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
+  /* Keeps the last word of a wrapped fact off a line of its own. */
+  text-wrap: pretty;
 }
 
 .offer {

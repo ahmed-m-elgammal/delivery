@@ -160,7 +160,7 @@ export const en: Record<string, string> = {
   'promo.noMinimum': 'No minimum',
   'promo.startsOn': 'Starts {date}',
   'promo.endsOn': 'Until {date}',
-  'promo.noEnd': 'Open until stopped',
+  'promo.noEnd': 'Open\u00A0until\u00A0stopped',
   'promo.live.one': '1 promo live',
   'promo.live.two': '2 promos live',
   'promo.live.few': '{count} promos live',
