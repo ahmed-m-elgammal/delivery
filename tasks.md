@@ -37,6 +37,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.26 Schema: weight items (unit, vendor-set weight options, ordered weight, confirmed weight, estimated and final price, set by and time); changes to the final price are append-only events and feed the ledger with the final amount (after Q-N).
 - [ ] 0.27 Schema and server: scheduled orders, same day only (scheduled slot start and end on the order's own day, vendor acceptance state, dispatch start time, cancel cutoff); a scheduled job that releases the order to the vendor and dispatch at the right time, using settings for lead times (after Q-M). Dispatch, alerts and the 2 minute vendor alert follow the release time, not the order time.
 - [ ] 0.28 Catalog import format: adapt the friend's restaurant, grocery and store JSON schemas (see docs/schema-review-friend-json-v1.md) as the bulk import format; no pharmacy shape.
+- [ ] 0.29 Schema and config: order type (delivery or pickup) per order part; pickup parts have no rider, no dispatch, no delivery fee, no delivery-fee ledger or commission entry; the food total still goes to the vendor's balance; a pickup status flow in the status config table (for example Placed, Accepted, Preparing, Ready for pickup, Collected), step names after Q-L.
 - [ ] 0.18 Developer docs: how to run locally, how to add a module, how to add a string, how to add a common widget.
 
 ## Milestone 1: Customer app
@@ -57,7 +58,8 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.14 Cancel: whole order only, within 5 minutes or until the vendor accepts, whichever comes first.
 - [ ] 1.15 Item unavailable after order: customer confirms or cancels that part.
 - [ ] 1.24 Weight items in the app: weight options set by the vendor (typically 125 g, 250 g, 500 g, 1 kg), shown as an estimate with a clear "final price confirmed by the shop" note; after the shop confirms the final weight the customer sees the updated price in the order (after Q-N).
-- [ ] 1.25 Scheduled orders in the app (same day only, AGREED): choose ASAP or a time slot later today at checkout, no other days offered; when the day is over or the vendor closes, no slots, show the scheduled time on the cart, order and history, a clear cancel cutoff, reorder keeps the slot choice (after Q-M).
+- [ ] 1.26 Pickup orders in the app: choose delivery or pickup at checkout, branch address and phone with a map pin and directions link, no delivery fee shown, pickup status steps from the config, ready-for-pickup push, cash paid at the branch.
+- [ ] 1.25 Scheduled orders in the app (same day only, AGREED): choose ASAP or any time later today at checkout, no other days offered; if the vendor is closed at the chosen time the app tells the customer (block or offer another time, after Q-M), show the scheduled time on the cart, order and history, a clear cancel cutoff, reorder keeps the slot choice (after Q-M).
 - [ ] 1.16 Refused or undelivered order handling visible to the customer (delivery fee applies).
 - [ ] 1.17 Order history and order details.
 - [ ] 1.18 Help button opens Ali's WhatsApp with the order number prefilled.
@@ -112,6 +114,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 4.6 Item availability toggle (mark unavailable after order and ask the customer).
 - [ ] 4.7 Opening hours, preparation time and busy mode (pause new orders), per branch.
 - [ ] 4.12 Weight items: vendor sets the weight options, and confirms the final weight and price per order line before the order goes out for delivery; the change is saved with who and when, and the customer and rider see it (after Q-N).
+- [ ] 4.14 Pickup orders in the vendor dashboard: mark Ready for pickup and Collected, pickup orders listed separately, no rider or dispatch.
 - [ ] 4.13 Scheduled orders in the vendor dashboard: a Scheduled tab with upcoming orders, accept or reject if acceptance is needed, a reminder before the slot, closed-time handling (after Q-M).
 - [ ] 4.8 (after Q-D) Vendor promos: create (percent or fixed, expiry, per-customer limit), submit for approval.
 - [ ] 4.9 Vendor balance view: food total owed to the vendor, settled history.
@@ -170,7 +173,7 @@ General
 - Q-H. Check before launch: Sentry free plan limits, Egyptian card payments for provider signups (tasks 0.8, 0.14, 0.15).
 - Q-I. CLOSED (3 Dec): riders use Google or Apple like anyone; vendor riders are normal riders linked to the vendor, orders from linked vendors go to them with no money for Ali.
 - Q-J. UI items with no spec basis: the estimated delivery time (5.12), a popularity rule for "Popular near you" (5.5), how the vendor page shows the fee under per-distance mode (suggested: "from X", 5.6).
-- Q-L. Pickup orders: not answered, left open. Not in v1 unless Ali says so.
-- Q-M. Scheduled orders (important to Ali, agreed; same day only is AGREED). Starting picks, unconfirmed [MY PICK]: vendor accepts as usual, dispatch about 30 minutes before the slot, free cancel until 1 hour before. Still open: confirm those picks, slot size, vendor closed at the chosen time, which vendor types. Needed before 0.27, 1.25, 4.13.
+- Q-L. CLOSED (3 Dec): pickup orders are in v1 (customer collects from the branch). Still to confirm: pickup step names, pickup cancel rule, pickup in multi-vendor carts, payment is cash at the branch.
+- Q-M. Scheduled orders (important to Ali, agreed; same day only is AGREED). Starting picks, unconfirmed [MY PICK]: vendor accepts as usual, dispatch about 30 minutes before the slot, free cancel until 1 hour before. The time window is the whole day (AGREED). Still open: confirm those picks, vendor closed at the chosen time (block that time or offer another time; Ali's answer was cut off), which vendor types. Needed before 0.27, 1.25, 4.13.
 - Q-N. Weight items: how the final price is shown to the customer and the rider; whether a customer may refuse a higher final price; ledger handling. Needed before 0.26, 1.24, 2.7, 4.12.
 - Q-K. Optional: wireframes of the 4 key screens (home, vendor page, cart and checkout, order tracking) before 1.1.
