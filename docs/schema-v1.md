@@ -48,7 +48,7 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 
 **categories**: `id`, `vendor_id`, `name` jsonb, `note` jsonb (section text such as "all crepes include cheese"), `sort_order`, `is_active`.
 
-**items**: `id`, `vendor_id`, `category_id`, `name` jsonb, `description` jsonb, `image_key`, `is_available` bool (sold out toggle), `sold_by_weight` bool, `price_per_kg` bigint null (only weight items), `attributes` jsonb (brand, pack size, recipe components, and so on), `sort_order`, `deleted_at`. Live rows are only approved content.
+**items**: `id`, `vendor_id`, `category_id`, `name` jsonb, `description` jsonb, `image_key`, `is_available` bool (sold out toggle), `needs_preparation` bool (set by the vendor per product [AGREED, Ali 51957401]), `sold_by_weight` bool, `price_per_kg` bigint null (only weight items), `attributes` jsonb (brand, pack size, recipe components, and so on), `sort_order`, `deleted_at`. Live rows are only approved content.
 
 **item_variants**: `id`, `item_id`, `label` jsonb ("L", "250 g", "12 pieces"), `price` bigint, `weight_g` int null, `pieces` int null, `is_available`, `sort_order`. Every non-weight item has at least one variant (a plain item has one default variant).
 
