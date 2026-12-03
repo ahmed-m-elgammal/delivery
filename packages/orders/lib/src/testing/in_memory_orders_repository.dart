@@ -5,6 +5,7 @@ import '../domain/order.dart';
 import '../domain/orders_data.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
+import 'tracking_fixtures.dart';
 
 /// Composition-root and test fake for the orders feature (module rule:
 /// fakes live in `<module>_testing.dart`). Seeded with the wireframe
@@ -85,113 +86,29 @@ class InMemoryOrdersRepository implements OrdersRepository {
   /// checkout sent end to end (reviewer N1 on PR #48).
   PlacedOrder? lastPlacedOrder;
 
-  /// Tracking fixture mirroring wireframe 4-tracking: Abu Tarek's
-  /// part is delivered, Zaghloul's is on the way, so the headline is
-  /// the least-advanced step.
-  OrderTrackingDetail? _tracking = OrderTrackingDetail(
-    displayId: '1042',
-    vendorCount: 2,
-    itemCount: 3,
-    totalPiasters: 24125,
-    etaEn: '20-30 min',
-    etaAr: '٢٠ إلى ٣٠ دقيقة',
-    parts: [
-      OrderPartTracking(
-        vendorNameEn: 'Abu Tarek Restaurant',
-        vendorNameAr: 'مطعم أبو طارق',
-        itemCount: 2,
-        totalPiasters: 16000,
-        steps: [
-          OrderStepEvent(
-            step: OrderTrackingStep.placed,
-            at: DateTime(2025, 12, 2, 20, 2),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.accepted,
-            at: DateTime(2025, 12, 2, 20, 4),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.preparing,
-            at: DateTime(2025, 12, 2, 20, 6),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.ready,
-            at: DateTime(2025, 12, 2, 20, 19),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.pickedUp,
-            at: DateTime(2025, 12, 2, 20, 24),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.onTheWay,
-            at: DateTime(2025, 12, 2, 20, 26),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.delivered,
-            at: DateTime(2025, 12, 2, 20, 41),
-          ),
-        ],
-      ),
-      OrderPartTracking(
-        vendorNameEn: 'Zaghloul Market',
-        vendorNameAr: 'زغلول ماركت',
-        itemCount: 2,
-        totalPiasters: 8125,
-        steps: [
-          OrderStepEvent(
-            step: OrderTrackingStep.placed,
-            at: DateTime(2025, 12, 2, 20, 2),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.accepted,
-            at: DateTime(2025, 12, 2, 20, 4),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.preparing,
-            at: DateTime(2025, 12, 2, 20, 6),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.ready,
-            at: DateTime(2025, 12, 2, 20, 19),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.pickedUp,
-            at: DateTime(2025, 12, 2, 20, 24),
-          ),
-          OrderStepEvent(
-            step: OrderTrackingStep.onTheWay,
-            at: DateTime(2025, 12, 2, 20, 24),
-          ),
-        ],
-      ),
-    ],
-  );
+  /// Tracking fixture mirroring wireframe 4-tracking (see
+  /// tracking_fixtures.dart).
+  OrderTrackingDetail? _tracking = wireframeTracking();
 
   @override
   Future<OrderTrackingDetail?> fetchActiveOrderTracking() =>
       Future.delayed(AppDuration.medium, () => _tracking);
 
   @override
+  Future<void> cancelOrder() {
+    final tracking = _tracking;
+    if (tracking != null) {
+      _tracking = cancelledTracking(tracking, _now());
+      _data = OrdersData(activeOrder: null, pastOrders: _data.pastOrders);
+      _revision.value++;
+    }
+    return Future.delayed(AppDuration.medium);
+  }
+
+  @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) {
     lastPlacedOrder = order;
-    _tracking = OrderTrackingDetail(
-      displayId: '$_nextDisplayId',
-      vendorCount: order.vendorCount,
-      itemCount: order.itemCount,
-      totalPiasters: order.totalPiasters,
-      etaEn: '20-30 min',
-      etaAr: '٢٠ إلى ٣٠ دقيقة',
-      parts: [
-        for (final part in order.parts)
-          OrderPartTracking(
-            vendorNameEn: part.vendorNameEn,
-            vendorNameAr: part.vendorNameAr,
-            itemCount: part.itemCount,
-            totalPiasters: part.totalPiasters,
-            steps: [OrderStepEvent(step: OrderTrackingStep.placed, at: _now())],
-          ),
-      ],
-    );
+    _tracking = placedTracking('$_nextDisplayId', order, _now());
     final placed = ActiveOrderSummary(
       displayId: '${_nextDisplayId++}',
       status: OrderStatus.preparing,

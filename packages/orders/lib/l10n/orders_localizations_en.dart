@@ -15,8 +15,8 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   }
 
   @override
-  String activeOrderMeta(String vendorCount, String itemCount, String payment) {
-    return '$vendorCount vendors · $itemCount items · $payment';
+  String activeOrderMeta(String vendors, String items, String payment) {
+    return '$vendors · $items · $payment';
   }
 
   @override
@@ -28,11 +28,11 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String lastOrderMeta(
     String vendor,
-    String itemCount,
+    String items,
     String total,
     String currency,
   ) {
-    return '$vendor · $itemCount items · $total $currency';
+    return '$vendor · $items · $total $currency';
   }
 
   @override
@@ -64,11 +64,11 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   @override
   String pastOrderMeta(
     String date,
-    String itemCount,
+    String items,
     String total,
     String currency,
   ) {
-    return '$date · $itemCount items · $total $currency';
+    return '$date · $items · $total $currency';
   }
 
   @override
@@ -151,13 +151,77 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get cancelOrder => 'Cancel order';
 
   @override
-  String get cancelUnavailable => 'Not available after the vendor accepts';
+  String get cancelUnavailable =>
+      'Not available once every vendor accepts or the cancel time is over';
 
   @override
   String get needHelpWhatsApp => 'Need help? WhatsApp us';
 
   @override
-  String partMeta(String itemCount, String total) {
-    return '$itemCount items · $total';
+  String partMeta(String items, String total) {
+    return '$items · $total';
   }
+
+  @override
+  String vendorCountLabel(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText vendors',
+      one: '$countText vendor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCountLabel(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText items',
+      one: '$countText item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stepCancelled => 'Cancelled';
+
+  @override
+  String get stepRejected => 'Rejected';
+
+  @override
+  String cancelAvailableHint(String minutes) {
+    return 'Available for $minutes min after you order, until the vendor accepts';
+  }
+
+  @override
+  String get cancelConfirmTitle => 'Cancel this order?';
+
+  @override
+  String get cancelConfirmBody =>
+      'The whole order is cancelled, for every vendor.';
+
+  @override
+  String get cancelConfirmYes => 'Cancel order';
+
+  @override
+  String get cancelConfirmNo => 'Keep order';
+
+  @override
+  String get cancelFailed => 'Couldn\'t cancel. Try again.';
+
+  @override
+  String helpWhatsAppMessage(String orderId) {
+    return 'Hi, I need help with order #$orderId';
+  }
+
+  @override
+  String get trackingEmptyTitle => 'No live order';
+
+  @override
+  String get trackingEmptyMessage => 'Your live order shows up here';
+
+  @override
+  String get trackingEmptyAction => 'Back';
 }

@@ -1,0 +1,162 @@
+import '../domain/order.dart';
+import '../domain/order_tracking.dart';
+
+/// Pre-backend seed of the default delivery flow (schema-v1 section
+/// 4 default steps, text keys are MY PICK names). Replaced by the
+/// `status_steps` rows once the backend lands.
+const deliveryFlow = [
+  OrderStatusStep(code: 'placed', position: 0, textKey: 'order_step_placed'),
+  OrderStatusStep(
+    code: 'accepted',
+    position: 1,
+    textKey: 'order_step_accepted',
+  ),
+  OrderStatusStep(
+    code: 'preparing',
+    position: 2,
+    textKey: 'order_step_preparing',
+  ),
+  OrderStatusStep(code: 'ready', position: 3, textKey: 'order_step_ready'),
+  OrderStatusStep(
+    code: 'picked_up',
+    position: 4,
+    textKey: 'order_step_picked_up',
+  ),
+  OrderStatusStep(
+    code: 'on_the_way',
+    position: 5,
+    textKey: 'order_step_on_the_way',
+  ),
+  OrderStatusStep(
+    code: 'delivered',
+    position: 6,
+    textKey: 'order_step_delivered',
+    isTerminal: true,
+  ),
+  OrderStatusStep(
+    code: 'cancelled',
+    position: 7,
+    textKey: 'order_step_cancelled',
+    kind: OrderStepKind.cancel,
+    isTerminal: true,
+  ),
+  OrderStatusStep(
+    code: 'rejected',
+    position: 8,
+    textKey: 'order_step_rejected',
+    kind: OrderStepKind.reject,
+    isTerminal: true,
+  ),
+];
+
+List<OrderStepEvent> _events(DateTime base, Map<String, int> minutes) => [
+  for (final entry in minutes.entries)
+    OrderStepEvent(
+      code: entry.key,
+      at: DateTime(base.year, base.month, base.day, base.hour, entry.value),
+    ),
+];
+
+/// Wireframe 4-tracking: Abu Tarek delivered, Zaghloul on the way, so
+/// the headline is the slower part. Cancel is closed (both accepted).
+OrderTrackingDetail wireframeTracking() {
+  final base = DateTime(2025, 12, 2, 20);
+  return OrderTrackingDetail(
+    displayId: '1042',
+    vendorCount: 2,
+    itemCount: 3,
+    totalPiasters: 24125,
+    etaEn: 'about 25 min',
+    etaAr: 'حوالي ٢٥ دقيقة',
+    cancelWindowMin: 5,
+    parts: [
+      OrderPartTracking(
+        vendorNameEn: 'Abu Tarek Restaurant',
+        vendorNameAr: 'مطعم أبو طارق',
+        itemCount: 2,
+        totalPiasters: 16000,
+        flow: deliveryFlow,
+        events: _events(base, {
+          'placed': 2,
+          'accepted': 4,
+          'preparing': 6,
+          'ready': 19,
+          'picked_up': 24,
+          'on_the_way': 26,
+          'delivered': 41,
+        }),
+      ),
+      OrderPartTracking(
+        vendorNameEn: 'Zaghloul Market',
+        vendorNameAr: 'زغلول ماركت',
+        itemCount: 2,
+        totalPiasters: 8125,
+        flow: deliveryFlow,
+        events: _events(base, {
+          'placed': 2,
+          'accepted': 4,
+          'preparing': 6,
+          'ready': 19,
+          'picked_up': 24,
+          'on_the_way': 24,
+        }),
+      ),
+    ],
+  );
+}
+
+/// A just-placed order: every part has only its Placed event.
+OrderTrackingDetail placedTracking(
+  String displayId,
+  PlacedOrder order,
+  DateTime now,
+) => OrderTrackingDetail(
+  displayId: displayId,
+  vendorCount: order.vendorCount,
+  itemCount: order.itemCount,
+  totalPiasters: order.totalPiasters,
+  etaEn: 'about 25 min',
+  etaAr: 'حوالي ٢٥ دقيقة',
+  cancelWindowMin: 5,
+  parts: [
+    for (final part in order.parts)
+      OrderPartTracking(
+        vendorNameEn: part.vendorNameEn,
+        vendorNameAr: part.vendorNameAr,
+        itemCount: part.itemCount,
+        totalPiasters: part.totalPiasters,
+        flow: deliveryFlow,
+        events: [OrderStepEvent(code: 'placed', at: now)],
+      ),
+  ],
+);
+
+/// The tracking after the customer cancelled: parts that were not
+/// delivered get the cancel step.
+OrderTrackingDetail cancelledTracking(
+  OrderTrackingDetail detail,
+  DateTime now,
+) => OrderTrackingDetail(
+  displayId: detail.displayId,
+  vendorCount: detail.vendorCount,
+  itemCount: detail.itemCount,
+  totalPiasters: detail.totalPiasters,
+  etaEn: detail.etaEn,
+  etaAr: detail.etaAr,
+  cancelWindowMin: detail.cancelWindowMin,
+  helpWhatsappNumber: detail.helpWhatsappNumber,
+  parts: [
+    for (final part in detail.parts)
+      OrderPartTracking(
+        vendorNameEn: part.vendorNameEn,
+        vendorNameAr: part.vendorNameAr,
+        itemCount: part.itemCount,
+        totalPiasters: part.totalPiasters,
+        flow: part.flow,
+        events: [
+          ...part.events,
+          OrderStepEvent(code: 'cancelled', at: now),
+        ],
+      ),
+  ],
+);

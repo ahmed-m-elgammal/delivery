@@ -219,4 +219,7 @@ class _EmptyOrdersRepository implements OrdersRepository {
 
   @override
   Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => null;
+
+  @override
+  Future<void> cancelOrder() async {}
 }

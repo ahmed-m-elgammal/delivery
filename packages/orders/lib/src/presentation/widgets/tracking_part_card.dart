@@ -18,7 +18,12 @@ class TrackingPartCard extends StatelessWidget {
     final l10n = OrdersLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
-    final delivered = part.currentStep == OrderTrackingStep.delivered;
+    final step = part.currentStep;
+    final tone = switch (step.kind) {
+      OrderStepKind.normal when step.isTerminal => AppStatusTone.success,
+      OrderStepKind.normal => AppStatusTone.inProgress,
+      _ => AppStatusTone.danger,
+    };
     return AppCard(
       child: Row(
         children: [
@@ -35,7 +40,7 @@ class TrackingPartCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.partMeta(
-                    AppNumberFormat.integer(part.itemCount, languageCode),
+                    itemCountText(l10n, part.itemCount, languageCode),
                     l10n.moneyAmount(
                       AppNumberFormat.egpFromPiasters(
                         part.totalPiasters,
@@ -51,10 +56,7 @@ class TrackingPartCard extends StatelessWidget {
               ],
             ),
           ),
-          AppStatusPill(
-            label: trackingStepLabel(l10n, part.currentStep),
-            tone: delivered ? AppStatusTone.success : AppStatusTone.neutral,
-          ),
+          AppStatusPill(label: trackingStepLabel(l10n, step), tone: tone),
         ],
       ),
     );

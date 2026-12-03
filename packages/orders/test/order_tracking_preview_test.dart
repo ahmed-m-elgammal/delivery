@@ -7,6 +7,25 @@ import 'package:test_harness/test_harness.dart';
 /// Tracking previews: the wireframe-4 state (two parts, one delivered,
 /// one on the way) and a just-placed order, EN and AR, phone and
 /// tablet (Ali 52780749).
+PlacedOrder orderOf(int count) => PlacedOrder(
+  vendorCount: count,
+  itemCount: count + 1,
+  totalPiasters: 21500,
+  parts: [
+    for (final v in [
+      ('Abu Tarek Restaurant', 'مطعم أبو طارق', 16000),
+      ('Zaghloul Market', 'زغلول ماركت', 4000),
+      ('Al Salam Pharmacy', 'صيدلية السلام', 1500),
+    ].take(count))
+      PlacedOrderPart(
+        vendorNameEn: v.$1,
+        vendorNameAr: v.$2,
+        itemCount: 1,
+        totalPiasters: v.$3,
+      ),
+  ],
+);
+
 void main() {
   setUpAll(loadBrandFonts);
 
@@ -15,6 +34,8 @@ void main() {
     Locale locale,
     String name, {
     required bool justPlaced,
+    bool cancelled = false,
+    int parts = 2,
     Size size = const Size(1170, 4200),
   }) async {
     tester.view.physicalSize = size;
@@ -24,30 +45,14 @@ void main() {
       now: () => DateTime(2025, 12, 3, 20, 2),
     );
     if (justPlaced) {
-      await tester.runAsync(
-        () => repository.placeOrder(
-          const PlacedOrder(
-            vendorCount: 2,
-            itemCount: 3,
-            totalPiasters: 21500,
-            parts: [
-              PlacedOrderPart(
-                vendorNameEn: 'Abu Tarek Restaurant',
-                vendorNameAr: 'مطعم أبو طارق',
-                itemCount: 2,
-                totalPiasters: 16000,
-              ),
-              PlacedOrderPart(
-                vendorNameEn: 'Zaghloul Market',
-                vendorNameAr: 'زغلول ماركت',
-                itemCount: 1,
-                totalPiasters: 4000,
-              ),
-            ],
-          ),
-        ),
-      );
+      await tester.runAsync(() => repository.placeOrder(orderOf(parts)));
+      if (cancelled) await tester.runAsync(repository.cancelOrder);
     }
+    final viewModel = OrderTrackingViewModel(
+      repository: repository,
+      now: () => DateTime(2025, 12, 3, 20, 4),
+    );
+    addTearDown(viewModel.dispose);
     await tester.pumpWidget(
       MaterialApp(
         locale: locale,
@@ -57,7 +62,11 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: OrdersLocalizations.supportedLocales,
-        home: OrderTrackingScreen(repository: repository),
+        home: OrderTrackingScreen(
+          repository: repository,
+          // pinned two minutes after placing: cancel is still open
+          viewModel: viewModel,
+        ),
       ),
     );
     await tester.runAsync(
@@ -91,5 +100,42 @@ void main() {
   });
   testWidgets('tracking just placed Arabic', (t) async {
     await preview(t, ar, 'tracking_placed_ar', justPlaced: true);
+  });
+
+  testWidgets('tracking cancelled English', (t) async {
+    await preview(
+      t,
+      en,
+      'tracking_cancelled_en',
+      justPlaced: true,
+      cancelled: true,
+    );
+  });
+  testWidgets('tracking cancelled Arabic', (t) async {
+    await preview(
+      t,
+      ar,
+      'tracking_cancelled_ar',
+      justPlaced: true,
+      cancelled: true,
+    );
+  });
+  testWidgets('tracking three vendors English', (t) async {
+    await preview(
+      t,
+      en,
+      'tracking_three_vendors_en',
+      justPlaced: true,
+      parts: 3,
+    );
+  });
+  testWidgets('tracking three vendors Arabic', (t) async {
+    await preview(
+      t,
+      ar,
+      'tracking_three_vendors_ar',
+      justPlaced: true,
+      parts: 3,
+    );
   });
 }

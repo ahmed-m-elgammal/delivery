@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order.dart';
+import '../order_labels.dart';
 
 /// "Your last order" card, info only. The Order again action lives on
 /// the Orders screen instead (Ali 52366683).
@@ -48,7 +49,7 @@ class LastOrderCard extends StatelessWidget {
                 Text(
                   l10n.lastOrderMeta(
                     order.vendorName(languageCode),
-                    AppNumberFormat.integer(order.itemCount, languageCode),
+                    itemCountText(l10n, order.itemCount, languageCode),
                     AppNumberFormat.egpFromPiasters(
                       order.totalPiasters,
                       languageCode,

@@ -26,4 +26,9 @@ abstract interface class OrdersRepository {
   /// The live tracking detail of the current in-flight order (tasks
   /// 5.12). Null when nothing is live.
   Future<OrderTrackingDetail?> fetchActiveOrderTracking();
+
+  /// Cancels the whole in-flight order (rules-v1 6.1: no partial
+  /// cancel). The caller checks OrderTrackingDetail.cancelAvailable
+  /// first; the backend re-checks the window and acceptance.
+  Future<void> cancelOrder();
 }

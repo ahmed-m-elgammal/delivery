@@ -3,3 +3,4 @@
 library;
 
 export 'src/testing/in_memory_orders_repository.dart';
+export 'src/testing/tracking_fixtures.dart';

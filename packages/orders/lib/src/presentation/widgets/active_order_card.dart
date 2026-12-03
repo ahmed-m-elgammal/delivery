@@ -75,8 +75,8 @@ class ActiveOrderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.activeOrderMeta(
-                    AppNumberFormat.integer(order.vendorCount, languageCode),
-                    AppNumberFormat.integer(order.itemCount, languageCode),
+                    vendorCountText(l10n, order.vendorCount, languageCode),
+                    itemCountText(l10n, order.itemCount, languageCode),
                     _metaThird(l10n, languageCode),
                   ),
                   style: textTheme.bodySmall?.copyWith(

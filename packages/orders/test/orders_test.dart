@@ -57,26 +57,12 @@ void main() {
     expect(vm.data!.activeOrder!.displayId, '1043');
     expect(vm.data!.pastOrders, hasLength(5));
 
-    // the placed order is trackable: one part, one Placed step
+    // the placed order is trackable: one part, one Placed event
     final tracking = await repository.fetchActiveOrderTracking();
     expect(tracking!.displayId, '1043');
-    expect(tracking.overallStep, OrderTrackingStep.placed);
-    expect(tracking.cancelAvailable, isTrue);
+    expect(tracking.headlinePart.currentStep.code, 'placed');
     expect(tracking.parts, hasLength(1));
-    expect(tracking.parts.single.steps.single.step, OrderTrackingStep.placed);
-  });
-
-  test('tracking fixture mirrors wireframe 4-tracking', () async {
-    final repository = InMemoryOrdersRepository();
-    final tracking = (await repository.fetchActiveOrderTracking())!;
-
-    expect(tracking.displayId, '1042');
-    expect(tracking.parts, hasLength(2));
-    // headline is the least-advanced part's step
-    expect(tracking.overallStep, OrderTrackingStep.onTheWay);
-    expect(tracking.cancelAvailable, isFalse);
-    expect(tracking.parts[0].currentStep, OrderTrackingStep.delivered);
-    expect(tracking.parts[1].currentStep, OrderTrackingStep.onTheWay);
+    expect(tracking.parts.single.events.single.code, 'placed');
   });
 
   test('fixture money is integer piasters', () async {

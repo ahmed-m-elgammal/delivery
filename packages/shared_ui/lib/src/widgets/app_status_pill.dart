@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AppStatusTone { neutral, success, warning, danger }
+enum AppStatusTone { neutral, inProgress, success, warning, danger }
 
 /// Compact order or payment status indicator.
 class AppStatusPill extends StatelessWidget {
@@ -16,6 +16,7 @@ class AppStatusPill extends StatelessWidget {
 
   Color _background(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.surfaceContainerHighest,
+    AppStatusTone.inProgress => Colors.transparent,
     AppStatusTone.success => scheme.primaryContainer,
     AppStatusTone.warning => scheme.tertiaryContainer,
     AppStatusTone.danger => scheme.errorContainer,
@@ -23,6 +24,7 @@ class AppStatusPill extends StatelessWidget {
 
   Color _foreground(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.onSurfaceVariant,
+    AppStatusTone.inProgress => scheme.primary,
     AppStatusTone.success => scheme.onPrimaryContainer,
     AppStatusTone.warning => scheme.onTertiaryContainer,
     AppStatusTone.danger => scheme.onErrorContainer,
@@ -39,6 +41,11 @@ class AppStatusPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: _background(scheme),
         borderRadius: BorderRadius.circular(AppRadius.lg),
+        // in-progress is outlined, finished states are filled
+        // (wireframe 4-tracking)
+        border: tone == AppStatusTone.inProgress
+            ? Border.all(color: scheme.primary)
+            : null,
       ),
       child: Text(
         label,
