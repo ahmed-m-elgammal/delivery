@@ -50,7 +50,7 @@ This is rule number one. Nothing overrides it.
 ## Rule 5: Settings and feature flags, not constants
 
 From the spec, these are settings editable by Ali in the admin dashboard, never constants in code:
-multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (starts 25), fee formula (additive or compounding), commission percent (global, about 20 to 30), delivery fee mode per vendor (flat or per distance), out-of-range rule (double fee or per distance), dispatch radius (3 km), offer time limit (30 s), riders offered (3), no-rider alert (about 5 min), vendor alert (2 min), refusal flag count (2), cancel window (5 min).
+multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (starts 25), fee formula (additive or compounding), commission percent (global, about 20 to 30), delivery fee mode (one global setting, flat or per distance), base fee, per-km rate, vendor gap km (1), delivery fee rounding, out-of-range rule (open, rules-v1 Q3 and Q44), dispatch radius (3 km, use waits on rules-v1 Q51), riders offered (waits on Q51), no-rider alert (open, Q50), unavailable item cancel time (3 min), vendor alert (2 min), refusal flag count (2), cancel window (5 min).
 
 ## Rule 6: Product rules that must never be broken in code
 

@@ -31,7 +31,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.20 Server: fee rounding rule, integer piasters, applied once at the end, covered by tests. Delivery fee: down by default, up as a dashboard setting [AGREED]. Other money: nearest, half up [AGREED]. Per-km fee is a base plus a dashboard per-km rate [AGREED].
 - [ ] 0.21 Server: cash ledger entries written on delivery and on refusal. Own-rider vendors and pickup orders write none [AGREED]. Rider earning entry: delivery fee minus the commission percent [MY PICK], from settings; vendor-linked riders earn nothing from the platform.
 - [ ] 0.22 Server: refusal counting and a flag after the configured count (2), plus the confirmation-call gate that holds a flagged customer's order before dispatch.
-- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) and the no-rider alert, times from settings (no-rider alert time has no default, Ali sets it).
+- [ ] 0.23 Server: scheduled job for the vendor missed-order alert (2 minutes) times from settings. The no-rider alert is OPEN (rules-v1 Q50).
 - [ ] 0.24 Server: rider location endpoint that updates one row per rider in place at a set interval.
 - [ ] 0.25 Schema: vendor branches table (hours, phones, location, prep time), order parts reference a branch; settings for branches.
 - [ ] 0.26 Schema: weight items (unit, vendor-set weight options, ordered weight, confirmed weight, estimated and final price, set by and time); changes to the final price are append-only events and feed the ledger with the final amount (after Q-N).
@@ -58,7 +58,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 1.12 (after Q-D) Promo codes: enter code, show discount, validation errors in plain language (vendor promos only on that vendor's items).
 - [ ] 1.13 Order tracking driven by the status config table and the derived order status (default steps: Placed, Accepted, Preparing, Ready, Picked up, On the way, Delivered). Multi-vendor orders show each vendor part's status under the order. Customers get push plus a fetch on open, realtime only on the active-order screen. The screen renders whatever steps the config returns, so new steps need no app rebuild.
 - [ ] 1.14 Cancel: whole order only, within 5 minutes or until the vendor accepts, whichever comes first.
-- [ ] 1.15 Item unavailable after order: customer confirms or cancels that part.
+- [ ] 1.15 Item unavailable after order: the customer is told, the item is cancelled after 3 minutes (setting), the rest of the order continues, no customer decision [AGREED, Ali 3 Dec].
 - [ ] 1.24 Weight items in the app: weight options set by the vendor (typically 125 g, 250 g, 500 g, 1 kg), shown as an estimate with a clear "final price confirmed by the shop" note; after the shop confirms the final weight the customer sees the updated price in the order (after Q-N).
 - [ ] 1.26 Pickup orders in the app: choose delivery or pickup at checkout, branch address and phone with a map pin and directions link, no delivery fee shown, pickup status steps from the config, ready-for-pickup push, cash paid at the branch.
 - [ ] 1.25 Scheduled orders in the app (same day only, AGREED): choose ASAP or any time later today at checkout, no other days offered; if the vendor is closed at the chosen time the app tells the customer (block or offer another time, after Q-M), show the scheduled time on the cart, order and history, a clear cancel cutoff, reorder keeps the slot choice (after Q-M).
@@ -78,15 +78,15 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 2.1 Rider mode toggle, locked until Ali approves the account. Any user can request driver mode in the app; Ali approves in the admin dashboard.
 - [ ] 2.2 Riders are normal accounts (Google or Apple) approved by Ali. A rider linked to a vendor sees only orders from linked vendors, with no money for Ali, in the same app and the same screens as any rider.
 - [ ] 2.3 Online/offline and start/end shift, with location written to one row per rider (latest only) at a set interval, only while online in a shift.
-- [ ] 2.4 Offer screen: nearest free rider gets a timed offer (seconds from settings, no default, Ali sets it), accept or decline, countdown.
-- [ ] 2.5 Server dispatch: nearest free rider within radius, next nearest up to 3 riders, then the open list for all riders; every number from settings. Own-rider vendor orders skip this.
+- [ ] 2.4 Rider order list: riders see orders and take them when they want, no countdown and no offer timer [AGREED, Ali 3 Dec]. Who sees which order is OPEN (rules-v1 Q51).
+- [ ] 2.5 Server dispatch: orders go to the rider list, no timers [AGREED]. The old chain (nearest, next nearest up to 3, then open list) waits on rules-v1 Q51. Dispatch start: when the vendor accepts for orders that need preparation, at placement for others [AGREED]. Own-rider vendor orders skip this.
 - [ ] 2.6 Open list screen for unassigned orders.
 - [ ] 2.7 Final price for weight items shown to the rider (amount to collect updates when the shop confirms) (after Q-N). Active order screen: customer and vendor details, call and WhatsApp both, pickup and delivery steps, status updates that trigger push.
 - [ ] 2.8 Multi-vendor orders: pickup checklist per vendor.
 - [ ] 2.9 Collect cash: enter amount collected, mark delivered; refused-by-customer flow with reason.
 - [ ] 2.10 Rider cash ledger view: collected, earned, owed, settled (after Q-C).
 - [ ] 2.11 Rider order history and shift summary.
-- [ ] 2.12 (needed early) No-rider alert after the configured time (no default, Ali sets it) to Ali, with the manual-assign path.
+- [ ] 2.12 (needed early) No-rider alert to Ali with the manual-assign path. OPEN: whether the alert is kept and its time (rules-v1 Q50). Do not build until answered.
 - [ ] 2.13 Battery and permission handling for location; clear explanation screens.
 - [ ] 2.14 Rider app test pass with 5 real riders on real phones, plus dispatch simulation tests.
 
@@ -113,7 +113,7 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 4.3 (needed early) Order list and details; preparation steps; mark ready.
 - [ ] 4.4 Own-rider vendors: orders go to their linked riders (normal rider accounts) using the same rider screens; vendor or linked rider sets on the way and delivered through the status config; no ledger entry for Ali.
 - [ ] 4.5 Menu and price editing; edits go to the approval queue and show pending state.
-- [ ] 4.6 Item availability toggle (mark unavailable after order and ask the customer).
+- [ ] 4.6 Item availability toggle (mark unavailable after order: the customer is told and the item is cancelled after 3 minutes, no customer decision) and the needs-preparation switch per product.
 - [ ] 4.7 Opening hours, preparation time and busy mode (pause new orders), per branch.
 - [ ] 4.12 Weight items: vendor sets the weight options, and confirms the final weight and price per order line before the order goes out for delivery; the change is saved with who and when, and the customer and rider see it (after Q-N).
 - [ ] 4.14 Pickup orders in the vendor dashboard: mark Ready for pickup and Collected, pickup orders listed separately, no rider or dispatch.

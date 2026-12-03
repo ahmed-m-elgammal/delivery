@@ -48,7 +48,7 @@ Anything unspecified is under Open items, not filled in.
 - **Cancel** [AGREED]: Limited. Restaurants: up to 5 minutes, or until the vendor accepts, whichever comes first. Markets and supermarkets use the same rule.
 - **Cancel scope** [MY PICK]: Whole order only, no partial cancel. Allowed for 5 minutes or until the vendor accepts, whichever comes first.
 - **Refused order** [AGREED]: A customer who does not take the order pays the delivery fee.
-- **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer confirms or cancels that part.
+- **Item runs out after order** [AGREED]: The vendor marks it unavailable and the customer is told. SUPERSEDED 3 Dec (Ali 51969145): the item is cancelled after 3 minutes, no customer decision, the rest of the order continues.
 - **Help** [AGREED]: A help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app.
 
 ## Vendor flow
@@ -68,8 +68,8 @@ Anything unspecified is under Open items, not filled in.
 - **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
 - **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
 - **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
-- **Dispatch steps** [MY PICK]: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders.
-- **Dispatch defaults** [MY PICK]: 3 km radius, 30 seconds per offer, up to 3 riders. All are settings.
+- **Dispatch steps** [MY PICK]: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
+- **Dispatch defaults** [MY PICK]: 3 km radius, up to 3 riders. All are settings. The 30 second offer time is removed (no rider countdown, Ali 51969145).
 - **No rider takes it** [AGREED]: After about 5 minutes Ali gets an alert and assigns a rider manually from admin.
 - **After accepting** [AGREED]: The rider sees the customer and vendor details and can call or WhatsApp both.
 - **Multi-vendor orders** [AGREED]: Ali's riders can carry orders from several vendors.
@@ -123,7 +123,7 @@ Status design [MY PICK, Ali asked for the option that needs no rebuilding and is
 - **Commission percent** [AGREED]: About 20 to 30, editable in the admin dashboard. One global value now.
 - **Delivery fee mode** [AGREED]: Flat or per distance. SUPERSEDED 3 Dec: now one global setting, not per vendor (docs/rules-v1.md section 1).
 - **Out-of-range rule** [MY PICK]: Double the fee, or switch to per-distance.
-- **Dispatch** [MY PICK]: Radius (3 km), offer time limit (30 s), number of riders offered (3).
+- **Dispatch** [MY PICK]: Radius (3 km), number of riders offered (3).
 - **No-rider alert** [AGREED]: Time before Ali is alerted (about 5 minutes).
 - **Vendor alert** [AGREED]: Time before Ali is alerted for an unaccepted order (2 minutes).
 - **Refusal flag** [AGREED]: Number of refusals before a flag (2).
