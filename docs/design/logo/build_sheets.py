@@ -33,9 +33,9 @@ def sheet(option: str, recommended: bool) -> Image.Image:
     f_sub = ImageFont.truetype(str(FONT), 38)
     d.text((80, 60), title, fill=INK, font=f_title)
     if recommended:
-        tw = d.textlength("RECOMMENDED", font=f_sub)
+        tw = d.textlength("CHOSEN", font=f_sub)
         d.rounded_rectangle((W - 80 - tw - 48, 70, W - 80, 140), 35, fill=PRIMARY)
-        d.text((W - 104 - tw, 88), "RECOMMENDED", fill="#FFFFFF", font=f_sub)
+        d.text((W - 104 - tw, 88), "CHOSEN", fill="#FFFFFF", font=f_sub)
     d.text((80, 150), sub, fill="#57534E", font=f_sub)
 
     icon = Image.open(ROOT / f"option_{option}_icon.png").convert("RGBA")
@@ -73,7 +73,7 @@ def comparison():
         name = TITLES[k][0] + ("  *" if k == "d" else "")
         d.text((x, 500), name, fill=INK, font=f)
         x += 420 + 50
-    d.text((50, 590), "* recommended - Ali's reference concept, refined; crisp at 48px", fill="#57534E", font=f)
+    d.text((50, 590), "* chosen by Ali - final logo and palette (3 Dec 2026)", fill="#57534E", font=f)
     return img
 
 

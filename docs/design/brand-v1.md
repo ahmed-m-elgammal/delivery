@@ -31,11 +31,12 @@ All marks use the brand crimson gradient (`accent #F43F5E` to `primary #BE123C`)
   Speed lines trail to the left (motion reads left-to-right, matching the Latin M);
   the same icon is kept in RTL contexts.
 
-**Recommendation: Option D.** It is the concept Ali reached for himself, cleaned up:
-the M ties to the name, the motion lines say delivery, the wheels give the cart cue,
-and it stays legible at 48px. The recolor to crimson did not change the ranking:
-D still reads best, A remains the strong alternative if Ali prefers the most
-literal "market" read. Assets: `logo/option_{a,b,c,d}_{icon,en,ar}.{svg,png}`.
+**Decision (FINAL, Ali 3 Dec 2026, Telegram 52116946): Option D - Speed M, on the
+crimson palette.** Options A, B and C are kept for history only. The final master
+artwork lives in `logo/final/`: app icon SVG + PNGs (1024/512/192/96/48), English
+and Arabic lockups, and an Android adaptive-icon foreground/background pair
+(`logo/final_assets.py` regenerates it). Store listing assets are deferred to
+store submission time. Option sources: `logo/option_{a,b,c,d}_{icon,en,ar}.{svg,png}`.
 Regenerate with `logo/build_logos.py`, review sheets with `logo/build_sheets.py`
 (both are design tooling, not CI; need `pip install cairosvg uharfbuzz fonttools Pillow`).
 
@@ -93,4 +94,5 @@ layout and bilingual tagline ideas only - the brand stays crimson.
 
 - Dark mode: skipped by Ali for now. When it comes back, add a dark token set to
   `tokens.json` and extend the contrast check to it.
-- Store listing artwork and adaptive icon masks: after Ali picks a logo option.
+- Store listing artwork: at store submission time (adaptive icon foreground and
+  background are already in `logo/final/`).

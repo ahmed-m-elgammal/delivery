@@ -118,11 +118,9 @@ def icon_c() -> str:
 
 
 
-def icon_d() -> str:
-    """Speed M: forward-leaning M monogram, speed lines, subtle cart wheels."""
-    return f"""<defs>{GRAD}</defs>
-<rect x="64" y="64" width="896" height="896" rx="240" fill="url(#g)"/>
-<g transform="translate(0 -20)">
+def glyph_d() -> str:
+    """The Speed M glyph alone (white): leaning M, speed lines, cart wheels."""
+    return f"""<g transform="translate(0 -20)">
 <g transform="skewX(-6) translate(38 0)">
 <path d="M 350 690 L 415 340 L 535 555 L 655 340 L 720 690" fill="none" stroke="{WHITE}" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -131,7 +129,14 @@ def icon_d() -> str:
 <rect x="162" y="608" width="148" height="52" rx="26" fill="{WHITE}"/>
 <circle cx="336" cy="796" r="36" fill="{WHITE}"/>
 <circle cx="692" cy="796" r="36" fill="{WHITE}"/>
-</g>
+</g>"""
+
+
+def icon_d() -> str:
+    """Speed M: forward-leaning M monogram, speed lines, subtle cart wheels."""
+    return f"""<defs>{GRAD}</defs>
+<rect x="64" y="64" width="896" height="896" rx="240" fill="url(#g)"/>
+{glyph_d()}
 """
 
 ICONS = {"a": icon_a, "b": icon_b, "c": icon_c, "d": icon_d}
