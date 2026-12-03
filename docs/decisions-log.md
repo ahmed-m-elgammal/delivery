@@ -70,3 +70,6 @@ Open questions are only in docs/rules-v1.md section 0. A decision here is never 
 | 51996583 | Delegated | Rider cannot delete the account with unsettled cash (Q41) | rules 11 |
 | 51996583 | Delegated | Vendor alert repeats every 2 minutes until accepted or Ali acts (Q42) | rules 12 |
 | 51996583 | Delegated | Estimated time = prep time plus travel time; Popular near you by orders in the last 30 days; vendor page fee shown as from X (Q-J) | tasks Q-J |
+| builder (PR #2) | Builder MY PICK, flagged for Ali | Ledger account_type gains 'platform' (commission entries) with the nil uuid as the platform account; schema-v1 listed only rider/vendor/customer | 0008, 0015 |
+| builder (PR #2) | Builder MY PICK, pending Ali (7b) | Per-distance vendor-to-vendor gap: the first vendor_gap_km (1 km) is free, per-km rate applies beyond it | 0013 (Q45) |
+| builder (PR #2) | Builder MY PICK, flagged for Ali | Compounding with per-distance legs: first-leg fee x (1+pct)^(n-1) + gap extras; the spec defines compounding only for the flat example | 0013 |
