@@ -23,7 +23,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q6. In a multi-vendor cart where one vendor is out of range, does the out-of-range rule apply to that vendor's part only or to the whole fee?
 - Q43. Multi-vendor flat example (v1 25, v2 25 x 1.25, v3 25 x 1.50): Ali said "the last one". Confirm the reading: the customer pays only the last figure (37.50), not the sum (93.75)? Pending confirmation.
 - Q44. Out of range: Ali said the fee is added by distance. Does per-distance replace the earlier default of doubling the fee, and what exact amount per km beyond the range (Q3 still open: from what distance)?
-- Q45. Multi-vendor with per-distance fees: confirm the reading. Distance for v2 is measured from v1 (not from the customer)? Within 1 km of v1 the add-on is 25% of what base? Beyond 1 km, is it per km between v1 and v2, or from v2 to the customer? Is the 1 km a setting? What for v3 and later (from the previous vendor or from v1)?
+- Q45. Multi-vendor with per-distance fees. Settled: distance is vendor to vendor, from the previous vendor [AGREED]. Still open: the 25% add-on is on which base? Beyond 1 km, is the charge per km of the vendor-to-vendor gap only, or the gap plus something else? Is the 1 km a setting? Is the first vendor's distance measured to the customer?
 
 **Promos (section 2)**
 - Q7. Promo types: percent and fixed amount? Max discount, expiry, per-customer limit? (Still an unconfirmed default in the spec.)
