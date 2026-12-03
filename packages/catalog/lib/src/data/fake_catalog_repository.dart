@@ -5,8 +5,10 @@ import '../domain/category.dart';
 import '../domain/home_data.dart';
 import '../domain/order.dart';
 import '../domain/orders_data.dart';
+import '../domain/product.dart';
 import '../domain/promo.dart';
 import '../domain/vendor.dart';
+import '../domain/vendor_page_data.dart';
 
 /// Fixture-backed repository until the catalog backend is wired.
 /// Fixtures mirror wireframes 1-home and 6-orders so the screens render
@@ -41,20 +43,25 @@ class FakeCatalogRepository implements CatalogRepository {
     ),
   ];
 
+  static const _abuTarek = Vendor(
+    id: 'abu-tarek',
+    nameEn: 'Abu Tarek Restaurant',
+    nameAr: 'مطعم أبو طارق',
+    typeEn: 'Restaurant',
+    typeAr: 'مطعم',
+    etaMinMinutes: 25,
+    etaMaxMinutes: 35,
+    deliveryFeePiasters: 1500,
+    status: VendorStatus.open,
+    hoursLineEn: 'Open 9:00 AM - 11:00 PM',
+    hoursLineAr: 'مفتوح 9:00 ص - 11:00 م',
+    categoriesEn: ['Falafel', 'Grills', 'Tagines', 'Meals'],
+    categoriesAr: ['فلافل', 'مشويات', 'طواجن', 'وجبات'],
+    fleet: DeliveryFleet.vendor,
+  );
+
   static const _vendors = [
-    Vendor(
-      id: 'abu-tarek',
-      nameEn: 'Abu Tarek Restaurant',
-      nameAr: 'مطعم أبو طارق',
-      typeEn: 'Restaurant',
-      typeAr: 'مطعم',
-      etaMinMinutes: 25,
-      etaMaxMinutes: 35,
-      deliveryFeePiasters: 1500,
-      status: VendorStatus.open,
-      hoursLineEn: 'Open 9:00 AM - 11:00 PM',
-      hoursLineAr: 'مفتوح 9:00 ص - 11:00 م',
-    ),
+    _abuTarek,
     Vendor(
       id: 'zaghloul',
       nameEn: 'Zaghloul Market',
@@ -67,6 +74,9 @@ class FakeCatalogRepository implements CatalogRepository {
       status: VendorStatus.busy,
       hoursLineEn: 'Open 9:00 AM - 11:00 PM',
       hoursLineAr: 'مفتوح 9:00 ص - 11:00 م',
+      categoriesEn: ['Groceries', 'Produce', 'Household'],
+      categoriesAr: ['بقالة', 'خضار وفاكهة', 'مستلزمات'],
+      fleet: DeliveryFleet.marketak,
     ),
     Vendor(
       id: 'nour-bakery',
@@ -80,6 +90,9 @@ class FakeCatalogRepository implements CatalogRepository {
       status: VendorStatus.closed,
       hoursLineEn: 'Opens 7:00 AM',
       hoursLineAr: 'يفتح 7:00 ص',
+      categoriesEn: ['Bread', 'Pastries', 'Cakes'],
+      categoriesAr: ['عيش', 'مخبوزات', 'تورت'],
+      fleet: DeliveryFleet.marketak,
     ),
   ];
 
@@ -171,6 +184,79 @@ class FakeCatalogRepository implements CatalogRepository {
               totalPiasters: 18000,
             ),
           ],
+        ),
+      );
+
+  static const _sections = [
+    MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر طلبًا'),
+    MenuSection(id: 'grills', nameEn: 'Grills', nameAr: 'مشاوي'),
+    MenuSection(id: 'drinks', nameEn: 'Drinks', nameAr: 'مشروبات'),
+    MenuSection(id: 'sides', nameEn: 'Sides', nameAr: 'أطباق جانبية'),
+  ];
+
+  static const _products = [
+    Product(
+      id: 'chicken-shawarma',
+      nameEn: 'Chicken shawarma',
+      nameAr: 'شاورما فراخ',
+      sectionId: 'popular',
+      pricePiasters: 7000,
+    ),
+    Product(
+      id: 'mixed-grill',
+      nameEn: 'Mixed grill plate',
+      nameAr: 'طبق مشاوي مشكل',
+      sectionId: 'grills',
+      pricePiasters: 14000,
+    ),
+    Product(
+      id: 'falafel',
+      nameEn: 'Falafel sandwich',
+      nameAr: 'ساندوتش فلافل',
+      sectionId: 'popular',
+      pricePiasters: 2500,
+      soldOut: true,
+    ),
+    Product(
+      id: 'kofta',
+      nameEn: 'Kofta plate',
+      nameAr: 'طبق كفتة',
+      sectionId: 'grills',
+      pricePiasters: 12000,
+    ),
+    Product(
+      id: 'grilled-chicken',
+      nameEn: 'Grilled chicken',
+      nameAr: 'فراخ مشوية',
+      sectionId: 'grills',
+      pricePiasters: 11000,
+    ),
+    Product(
+      id: 'tahini-salad',
+      nameEn: 'Tahini salad',
+      nameAr: 'سلطة طحينة',
+      sectionId: 'sides',
+      pricePiasters: 3500,
+    ),
+    Product(
+      id: 'pepsi',
+      nameEn: 'Pepsi',
+      nameAr: 'بيبسي',
+      sectionId: 'drinks',
+      pricePiasters: 1500,
+    ),
+  ];
+
+  @override
+  Future<VendorPageData> fetchVendor(String vendorId) => Future.delayed(
+        AppDuration.medium,
+        () => const VendorPageData(
+          vendor: _abuTarek,
+          addressEn: 'El Salam St',
+          addressAr: 'شارع السلام',
+          phone: '0100 123 4567',
+          sections: _sections,
+          products: _products,
         ),
       );
 }

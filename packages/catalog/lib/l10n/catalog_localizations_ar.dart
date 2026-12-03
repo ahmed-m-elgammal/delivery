@@ -111,4 +111,55 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get orderAgain => 'اطلب تاني';
+
+  @override
+  String get call => 'اتصل';
+
+  @override
+  String get whatsapp => 'واتساب';
+
+  @override
+  String vendorPageMeta(String etaRange, String fee, String currency) {
+    return '$etaRange دقيقة · توصيل $fee $currency';
+  }
+
+  @override
+  String get vendorFleetVendor => 'التوصيل بعربيات المطعم';
+
+  @override
+  String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
+
+  @override
+  String vendorAddressLine(String address, String phone) {
+    return '$address · $phone';
+  }
+
+  @override
+  String get menuAll => 'الكل';
+
+  @override
+  String get soldOut => 'خلص';
+
+  @override
+  String cartBarLabel(int count, String total, String currency) {
+    return '$count منتجات · $total $currency';
+  }
+
+  @override
+  String get viewCart => 'شوف السلة';
+
+  @override
+  String get emptyOrdersTitle => 'لسه مفيش طلبات';
+
+  @override
+  String get emptyOrdersMessage => 'طلباتك هتظهر هنا';
+
+  @override
+  String get emptyOrdersAction => 'اطلب أول أوردر';
+
+  @override
+  String get emptySectionTitle => 'القسم ده فاضي لسه';
+
+  @override
+  String get emptySectionAction => 'شوف المنيو كله';
 }

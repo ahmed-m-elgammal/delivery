@@ -1,0 +1,123 @@
+import 'package:catalog/catalog.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
+
+/// Full-content previews of the vendor page in both languages (phone
+/// width, taller than a phone so the whole scrolled page is visible),
+/// compared against docs/wireframes/2-vendor.png before capture. These
+/// PNGs are the screenshots sent to Ali for review (screen-per-PR rule,
+/// Telegram 52201666), so they must render real fonts and the real
+/// brand theme.
+void main() {
+  setUpAll(loadBrandFonts);
+
+  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+    // taller than a phone so cover, info card, grid and cart bar all
+    // fit one capture
+    tester.view.physicalSize = const Size(1170, 4800);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...CatalogLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CatalogLocalizations.supportedLocales,
+          home: const VendorScreen(vendorId: 'abu-tarek'),
+        ),
+      );
+      // fixtures resolve after AppDuration.medium
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      await tester.pump();
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('vendor preview English', (tester) async {
+    await preview(tester, const Locale('en'), 'vendor_en');
+  });
+
+  testWidgets('vendor preview Arabic', (tester) async {
+    await preview(tester, const Locale('ar'), 'vendor_ar');
+  });
+
+  Future<void> emptySectionPreview(
+      WidgetTester tester, Locale locale, String name) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      final vm = VendorViewModel(
+        vendorId: 'abu-tarek',
+        repository: const _EmptySectionRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...CatalogLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CatalogLocalizations.supportedLocales,
+          home: VendorScreen(vendorId: 'abu-tarek', viewModel: vm),
+        ),
+      );
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      vm.selectSection('sweets');
+      await tester.pump();
+      await tester.pump();
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('vendor empty section English', (tester) async {
+    await emptySectionPreview(tester, const Locale('en'), 'vendor_empty_en');
+  });
+
+  testWidgets('vendor empty section Arabic', (tester) async {
+    await emptySectionPreview(tester, const Locale('ar'), 'vendor_empty_ar');
+  });
+}
+
+/// A vendor whose "sweets" section has no products, for the
+/// empty-section previews.
+class _EmptySectionRepository implements CatalogRepository {
+  const _EmptySectionRepository();
+
+  @override
+  Future<VendorPageData> fetchVendor(String vendorId) async {
+    final base = await const FakeCatalogRepository().fetchVendor(vendorId);
+    return VendorPageData(
+      vendor: base.vendor,
+      addressEn: base.addressEn,
+      addressAr: base.addressAr,
+      phone: base.phone,
+      sections: const [
+        MenuSection(id: 'sweets', nameEn: 'Sweets', nameAr: 'حلويات'),
+      ],
+      products: const [],
+    );
+  }
+
+  @override
+  Future<HomeData> fetchHome() => throw UnimplementedError();
+
+  @override
+  Future<OrdersData> fetchOrders() => throw UnimplementedError();
+}

@@ -2,6 +2,10 @@
 /// Open / Busy / Closed pill on each card).
 enum VendorStatus { open, busy, closed }
 
+/// Who delivers the vendor's orders: the vendor's own riders or the
+/// Marketak fleet. Shown on the vendor info card (Ali 52401086).
+enum DeliveryFleet { vendor, marketak }
+
 /// A vendor shown on the home screen. Fixtures carry both names and a
 /// pre-rendered hours line; the backend will send the same pairs plus
 /// structured hours.
@@ -18,6 +22,9 @@ class Vendor {
     required this.status,
     required this.hoursLineEn,
     required this.hoursLineAr,
+    required this.categoriesEn,
+    required this.categoriesAr,
+    required this.fleet,
   });
 
   final String id;
@@ -39,8 +46,18 @@ class Vendor {
   final VendorStatus status;
 
   /// Display line such as "Open 9:00 AM - 11:00 PM" or "Opens 7:00 AM".
+  /// Kept on the model but not shown on cards: status displays as
+  /// Open or Closed only (Ali 52401086).
   final String hoursLineEn;
   final String hoursLineAr;
+
+  /// What the vendor sells, shown as a category line on the info card
+  /// (Ali 52401086's reference: "مسمط - مشويات - طواجن - وجبات").
+  final List<String> categoriesEn;
+  final List<String> categoriesAr;
+
+  /// Who delivers this vendor's orders.
+  final DeliveryFleet fleet;
 
   /// Name in the active locale.
   String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
@@ -51,4 +68,9 @@ class Vendor {
   /// Hours line in the active locale.
   String hoursLine(String languageCode) =>
       languageCode == 'ar' ? hoursLineAr : hoursLineEn;
+
+  /// Category line in the active locale, joined with " - " like the
+  /// agreed reference card.
+  String categories(String languageCode) =>
+      (languageCode == 'ar' ? categoriesAr : categoriesEn).join(' - ');
 }

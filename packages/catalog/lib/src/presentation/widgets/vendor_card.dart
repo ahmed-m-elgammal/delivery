@@ -8,9 +8,12 @@ import '../../domain/vendor.dart';
 /// One vendor on the home list (wireframe 1-home: photo tile, name,
 /// type/ETA/fee meta, hours line, status pill).
 class VendorCard extends StatelessWidget {
-  const VendorCard({required this.vendor, super.key});
+  const VendorCard({required this.vendor, this.onTap, super.key});
 
   final Vendor vendor;
+
+  /// Card tap; the home body pushes the vendor page.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,7 @@ class VendorCard extends StatelessWidget {
       VendorStatus.closed => (l10n.statusClosed, AppStatusTone.neutral),
     };
     return AppCard(
-      onTap: () {},
+      onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

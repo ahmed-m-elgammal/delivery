@@ -11,10 +11,14 @@ import 'widgets/past_order_card.dart';
 /// filter chips, the in-flight order with Track, then past orders with
 /// Order again. The bottom navigation shell lives in HomeScreen.
 class OrdersBody extends StatefulWidget {
-  const OrdersBody({super.key, this.viewModel});
+  const OrdersBody({super.key, this.viewModel, this.onBrowse});
 
   /// Test hook; null creates the default view model.
   final OrdersViewModel? viewModel;
+
+  /// Empty-state action: route to browsing (the shell switches to the
+  /// home tab). Ali 52390653: empty states carry a useful action.
+  final VoidCallback? onBrowse;
 
   @override
   State<OrdersBody> createState() => _OrdersBodyState();
@@ -55,6 +59,15 @@ class _OrdersBodyState extends State<OrdersBody> {
         ];
         final activeOrder = _vm.activeOrder;
         final pastOrders = _vm.pastOrders;
+        if (activeOrder == null && pastOrders.isEmpty) {
+          return AppEmptyState(
+            title: l10n.emptyOrdersTitle,
+            icon: Icons.receipt_long_outlined,
+            message: l10n.emptyOrdersMessage,
+            actionLabel: l10n.emptyOrdersAction,
+            onAction: widget.onBrowse,
+          );
+        }
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
