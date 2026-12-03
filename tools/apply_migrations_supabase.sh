@@ -3,14 +3,12 @@
 # Ali 3 Dec 2026 (Telegram 52064110): the test project only, never the real
 # one. Credentials come from the environment and are never printed.
 # Tracks applied files in public._ci_migrations so reruns apply only new
-# migrations. Migrations are immutable once on main, so a recorded file is
-# never re-applied or edited.
+# migrations; the tracking row is written in the same transaction as its
+# migration, so a crash mid-way re-applies cleanly. Migrations are
+# immutable once on main, so a recorded file is never re-applied or edited.
 set -euo pipefail
-: "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF env var required}"
-: "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
-
-export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-CONN="host=db.${SUPABASE_PROJECT_REF}.supabase.co port=5432 dbname=postgres user=postgres sslmode=require"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 
 psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
   "create table if not exists public._ci_migrations (
@@ -25,8 +23,8 @@ for f in supabase/migrations/*.sql; do
     continue
   fi
   echo "== apply $name"
-  psql "$CONN" -v ON_ERROR_STOP=1 -q --single-transaction -f "$f"
-  psql "$CONN" -q -c \
-    "insert into public._ci_migrations (filename) values ('$name');"
+  { cat "$f"
+    printf "insert into public._ci_migrations (filename) values ('%s');\n" "$name"
+  } | psql "$CONN" -v ON_ERROR_STOP=1 -q --single-transaction
 done
 echo "MIGRATIONS APPLIED TO MARKETAK-TEST"
