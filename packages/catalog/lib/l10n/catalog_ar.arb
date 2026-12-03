@@ -27,5 +27,12 @@
       }
     },
     "description": "Last order card meta line"
-  }
+  },
+  "ordersTitle": "الطلبات",
+  "filterAll": "الكل",
+  "filterActive": "نشطة",
+  "filterDelivered": "اتسلمت",
+  "pastOrdersTitle": "طلبات سابقة",
+  "pastOrderMeta": "{date} · {itemCount} منتجات · {total} {currency}",
+  "orderAgain": "اطلب تاني"
 }

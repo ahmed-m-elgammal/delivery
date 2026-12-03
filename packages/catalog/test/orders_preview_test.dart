@@ -1,0 +1,67 @@
+import 'package:catalog/catalog.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:test_harness/test_harness.dart';
+
+/// Full-content previews of the orders screen in both languages (phone
+/// width, taller than a phone so the whole scrolled screen is visible),
+/// rendered through the real tab shell so the bottom navigation shows
+/// Orders selected like wireframe 6-orders. These PNGs are the
+/// screenshots sent to Ali for review (screen-per-PR rule, Telegram
+/// 52201666), so they must render real fonts and the real brand theme.
+void main() {
+  setUpAll(loadBrandFonts);
+
+  Future<void> preview(WidgetTester tester, Locale locale, String name) async {
+    // taller than a phone so the full scrolled orders list fits one
+    // capture
+    tester.view.physicalSize = const Size(1170, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: const [
+            ...CatalogLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: CatalogLocalizations.supportedLocales,
+          home: const HomeScreen(),
+        ),
+      );
+      await precacheImage(
+        const AssetImage('assets/brand/marketak_icon.png',
+            package: 'shared_ui'),
+        tester.element(find.byType(Navigator)),
+      );
+      // home fixtures resolve after AppDuration.medium
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      // switch to the orders tab and let its fixtures resolve
+      final ordersTab = locale.languageCode == 'ar' ? 'الطلبات' : 'Orders';
+      await tester.tap(find.text(ordersTab));
+      // pump so the tab switch builds OrdersBody before its fixture
+      // delay starts, and run the nav selection animation to the end
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      await tester.pump();
+      await tester.pump();
+    });
+    await tester.pump();
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('orders preview English', (tester) async {
+    await preview(tester, const Locale('en'), 'orders_en');
+  });
+
+  testWidgets('orders preview Arabic', (tester) async {
+    await preview(tester, const Locale('ar'), 'orders_ar');
+  });
+}

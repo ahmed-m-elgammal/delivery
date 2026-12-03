@@ -19,6 +19,7 @@ class AppChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       onSelected: onSelected,
+      showCheckmark: false,
     );
   }
 }

@@ -8,9 +8,22 @@ import '../../domain/order.dart';
 /// In-flight order card, first thing on the home screen
 /// (wireframe 1-home: status summary with a Track action).
 class ActiveOrderCard extends StatelessWidget {
-  const ActiveOrderCard({required this.order, super.key});
+  const ActiveOrderCard({required this.order, this.showIcon = true, super.key});
+
+  /// The home variant leads with an icon tile (1-home); the orders
+  /// variant does not (6-orders).
+  final bool showIcon;
 
   final ActiveOrderSummary order;
+
+  /// Third meta element (wireframes 1-home and 6-orders): the total
+  /// when the order carries one, otherwise the payment method.
+  String _metaThird(CatalogLocalizations l10n, String languageCode) {
+    final total = order.totalPiasters;
+    if (total == null) return order.payment(languageCode);
+    final amount = AppNumberFormat.egpFromPiasters(total, languageCode);
+    return '$amount ${l10n.currencyEgp}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +33,22 @@ class ActiveOrderCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          Container(
-            width: AppSize.headerLogo,
-            height: AppSize.headerLogo,
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+          if (showIcon) ...[
+            Container(
+              width: AppSize.headerLogo,
+              height: AppSize.headerLogo,
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: const Icon(
+                Icons.receipt_long_outlined,
+                size: AppIconSize.meta,
+                color: AppColors.primary,
+              ),
             ),
-            child: const Icon(
-              Icons.receipt_long_outlined,
-              size: AppIconSize.meta,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +66,7 @@ class ActiveOrderCard extends StatelessWidget {
                   l10n.activeOrderMeta(
                     order.vendorCount,
                     order.itemCount,
-                    order.payment(languageCode),
+                    _metaThird(l10n, languageCode),
                   ),
                   style: textTheme.bodySmall
                       ?.copyWith(color: AppColors.textSecondary),
