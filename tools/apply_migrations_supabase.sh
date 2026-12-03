@@ -6,6 +6,10 @@
 # migrations; the tracking row is written in the same transaction as its
 # migration, so a crash mid-way re-applies cleanly. Migrations are
 # immutable once on main, so a recorded file is never re-applied or edited.
+: "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
+# the conn resolver is sourced inside command substitution, so its export
+# of PGPASSWORD dies with that subshell; the psql calls below run here
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
