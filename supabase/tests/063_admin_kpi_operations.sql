@@ -36,9 +36,9 @@ grant execute on function t063_err(text) to authenticated;
 
 -- the thresholds these reads use, so the assertions do not ride on the seeds
 insert into settings (key, value) values
-  ('late_accept_min', '3'), ('late_delivery_min', '30'), ('late_prep_grace_min', '5'),
-  ('vendor_alert_min', '2'), ('stuck_placed_min', '2'), ('stuck_ready_min', '10'),
-  ('stuck_assigned_min', '10')
+  ('late_accept_min', '5'), ('late_delivery_min', '20'), ('late_prep_grace_min', '5'),
+  ('vendor_alert_min', '2'), ('stuck_placed_min', '2'), ('stuck_ready_min', '15'),
+  ('stuck_assigned_min', '20')
 on conflict (key) do update set value = excluded.value;
 
 insert into auth.users (id) values
@@ -143,7 +143,7 @@ select t063_ev('fe634000-0000-4000-8000-000000000008', 'fe633000-0000-4000-8000-
 -- the live ones: one part per stuck step, one unassigned, one offered at 04:00
 select t063_ev('fe634000-0000-4000-8000-00000000000a', 'fe633000-0000-4000-8000-00000000000a', 'accepted', t063_at(1, '04:01'));
 select t063_ev('fe634000-0000-4000-8000-00000000000d', 'fe633000-0000-4000-8000-00000000000d', 'ready', now() - interval '25 minutes', 'vendor_staff');
-select t063_ev('fe634000-0000-4000-8000-00000000000e', 'fe633000-0000-4000-8000-00000000000e', 'ready', now() - interval '20 minutes', 'vendor_staff');
+select t063_ev('fe634000-0000-4000-8000-00000000000e', 'fe633000-0000-4000-8000-00000000000e', 'ready', now() - interval '30 minutes', 'vendor_staff');
 select t063_ev('fe634000-0000-4000-8000-00000000000f', 'fe633000-0000-4000-8000-00000000000f', 'accepted', now() - interval '60 minutes');
 select t063_ev('fe634000-0000-4000-8000-00000000000f', 'fe633000-0000-4000-8000-00000000000f', 'preparing', now() - interval '55 minutes', 'vendor_staff');
 insert into dispatch_offers (part_id, rider_id, offered_at, answer, answered_at) values
@@ -311,7 +311,7 @@ select t_assert((select (e->>'stuck_over_min')::numeric = 8.0 and e->>'waiting_o
                    from jsonb_array_elements(admin_stuck_orders()->'rows') e
                   where e->>'part_id' = 'fe634000-0000-4000-8000-00000000000c'),
   'a part nobody accepted is stuck on the vendor, with its alert time');
-select t_assert((select (e->>'stuck_over_min')::numeric = 15.0 and e->>'waiting_on' = 'rider'
+select t_assert((select (e->>'stuck_over_min')::numeric = 10.0 and e->>'waiting_on' = 'rider'
                    from jsonb_array_elements(admin_stuck_orders()->'rows') e
                   where e->>'part_id' = 'fe634000-0000-4000-8000-00000000000d'),
   'ready with nobody dispatched is stuck on a rider');
