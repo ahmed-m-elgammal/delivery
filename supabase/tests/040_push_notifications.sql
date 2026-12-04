@@ -3,7 +3,8 @@
 --
 -- pg_net is not in the scratch database, so a stand-in net.http_post records
 -- each call. It has the same name and argument types as the real one, which is
--- what the dispatch trigger looks for. Everything rolls back at the end.
+-- what the dispatch trigger looks for. Where the real pg_net is installed the
+-- test reads its request queue instead. Everything rolls back at the end.
 reset role;
 begin;
 -- the shared test project holds the deployed send-push URL; this test starts from the seeded no-URL state (rolled back with the rest)
@@ -29,15 +30,32 @@ exception when sqlstate 'P0001' then
 end $f$;
 grant execute on function t_push(text) to authenticated;
 
-create schema net;
-create table net.calls (url text, body jsonb);
-create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
-                              headers jsonb default '{}', timeout_milliseconds integer default 5000)
-returns bigint language plpgsql as $f$
+-- Where the real pg_net is installed (marketak-test, since 0073) its schema
+-- belongs to another role, so it cannot be stubbed or replaced here. Then the
+-- test reads pg_net's own request queue; the row is uncommitted, so the real
+-- worker never sends it. With no pg_net the stand-in below records the calls.
+-- Either way the test reads them through t_calls_040.
+do $do$
 begin
-  insert into net.calls values (url, body);
-  return 1;
-end $f$;
+  if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
+    create schema net;
+    create table net.calls (url text, body jsonb);
+    create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+                                  headers jsonb default '{}', timeout_milliseconds integer default 5000)
+    returns bigint language plpgsql as $f$
+    begin
+      insert into net.calls values (url, body);
+      return 1;
+    end $f$;
+    create view t_calls_040 as select url, body from net.calls;
+  else
+    create view t_calls_040 as
+      select url, convert_from(body, 'UTF8')::jsonb as body
+        from net.http_request_queue
+       where url like 'https://example.invalid/%';
+  end if;
+end;
+$do$;
 
 -- an order with one platform-delivery part, placed by customer 1
 insert into orders (id, customer_id) values
@@ -105,7 +123,7 @@ select t_assert((select count(*) from notifications
   'an update that changes no status writes nothing');
 
 -- no URL set: nothing is sent and the order still moved
-select t_assert((select count(*) from net.calls) = 0,
+select t_assert((select count(*) from t_calls_040) = 0,
   'without a function URL nothing is sent');
 
 -- URL set: the next change asks the function to deliver exactly that row
@@ -113,10 +131,10 @@ update settings set value = '"https://example.invalid/functions/v1/send-push"'::
  where key = 'push_function_url';
 insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'preparing', 'vendor_staff');
-select t_assert((select count(*) from net.calls) = 1, 'one call to the function');
-select t_assert((select url from net.calls) = 'https://example.invalid/functions/v1/send-push',
+select t_assert((select count(*) from t_calls_040) = 1, 'one call to the function');
+select t_assert((select url from t_calls_040) = 'https://example.invalid/functions/v1/send-push',
   'it goes to the configured URL');
-select t_assert((select body ->> 'notification_id' from net.calls)
+select t_assert((select body ->> 'notification_id' from t_calls_040)
                 = (select id::text from notifications
                     where order_id = 'fb473000-0000-4000-8000-000000000020'
                       and status_code = 'preparing'),
@@ -131,12 +149,20 @@ select t_assert((select count(*) from notifications
   'notifies = false writes nothing');
 
 -- a failing send never undoes the status change
-create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+-- with the stand-in only: the real pg_net cannot be made to fail from here
+do $do$
+begin
+  if exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = 'net' and c.relname = 'calls') then
+    execute $g$create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
                                           headers jsonb default '{}', timeout_milliseconds integer default 5000)
 returns bigint language plpgsql as $f$
 begin
   raise exception 'network down';
-end $f$;
+end $f$;$g$;
+  end if;
+end;
+$do$;
 insert into order_events (order_id, part_id, status_code, actor_role) values
   ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'picked_up', 'rider');
 select t_assert((select derived_status from orders
