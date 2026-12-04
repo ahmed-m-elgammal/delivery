@@ -87,7 +87,17 @@ for (let attempt = 0; attempt < 6 && response.status >= 500; attempt += 1) {
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 const body = await response.json().catch(() => null);
 check('a signed-in vendor upload answers 200', response.status === 200, `http ${response.status} in ${seconds}s${response.ok ? '' : ` ${JSON.stringify(body)}`}`);
-if (!response.ok || !body) process.exit(1);
+if (!response.ok || !body) {
+  // tell a bad token from a gateway that holds a different Supabase address or key
+  const direct = await fetch(`${SUPABASE}/auth/v1/user`, { headers: { apikey: ANON, authorization: `Bearer ${vendorToken}` } });
+  const rest = await fetch(`${SUPABASE}/rest/v1/vendor_staff?select=vendor_id`, { headers: { apikey: ANON, authorization: `Bearer ${vendorToken}` } });
+  const staff = await rest.json().catch(() => null);
+  const rawUrl = process.env.SUPABASE_URL ?? '';
+  const rawKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
+  console.log(`secret shape: url ends with slash ${/\/$/.test(rawUrl)}, url has whitespace ${/\s/.test(rawUrl)}, key has whitespace ${/\s/.test(rawKey)}, key length ${rawKey.length}`);
+  console.log(`diagnosis: Supabase says /auth/v1/user http ${direct.status}, vendor_staff http ${rest.status} with ${Array.isArray(staff) ? staff.length : '?'} row(s) for this vendor; the gateway answered ${response.status}`);
+  process.exit(1);
+}
 
 check('the photo is filed under a restaurant in the private bucket', /^menus\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/.test(body.photo_key), body.photo_key);
 check('the draft is marked unpublished', body.published === false && body.draft?.published === false);
