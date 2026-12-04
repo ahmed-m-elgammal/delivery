@@ -138,25 +138,16 @@ It prints the project name, status and the auth switches, and no secrets
 1. Authentication, Users, Add user: your email, a password, and tick the box
    that confirms the address. A trigger on sign-up creates the matching row in
    `public.users` for you (`supabase/migrations/0039_profile.sql`).
-2. Open the SQL editor and run this once, with your own email:
-
-```sql
-insert into public.user_roles (user_id, role, status, decided_at)
-select id, 'admin', 'approved', now()
-  from auth.users
- where email = 'you@example.com'
-on conflict (user_id, role) do update
-  set status = 'approved', decided_at = now();
-```
-
+2. GitHub, Actions, "Grant admin", Run workflow, and type the same email. It
+   refuses when no login has that address, is harmless to run twice, and prints
+   the role row it ended with. That workflow is how a role is granted without
+   opening the SQL editor (`.github/workflows/grant-admin.yml`).
 3. Sign in at `https://<dashboard>/login/` and check you land on `/admin/`.
    A signed-in non-admin is sent to the vendor area instead
    (`web/src/features/auth/presentation/components/SessionGate.tsx`).
 
-This SQL step is the one place a person writes to the database by hand, and
-AGENTS.md says not to. It exists because there is no screen for granting the
-first admin role. Treat it as a one-off and keep it to this one row; gap D in
-part 12 covers the fix.
+Every later admin is made the same way: create the login, then run the
+workflow with their email.
 
 ## 7. Set the business defaults
 
@@ -286,8 +277,10 @@ Your own domain is optional: Pages, the project, Custom domains.
 - **C. Linking a vendor owner needs a phone that no dashboard screen sets.**
   Step 8.3 is SQL. Better: assign the owner by email, or let the vendor claim
   the account with a code you read to them.
-- **D. The first admin role can only be granted with SQL** (step 6). Needs a
-  screen or an invite flow.
+- ~~D. The first admin role can only be granted with SQL.~~ Done: "Grant admin"
+  in Actions takes an email and grants the role on production
+  (`.github/workflows/grant-admin.yml`, step 6). A screen inside the dashboard
+  would still be nicer than a workflow run.
 - **E. The service area labels have no screen.** Arish and North Sinai are
   seeded; changing them is SQL.
 - **F. No nightly database backup to Cloudflare R2**, which AGENTS.md requires
