@@ -62,6 +62,8 @@ export function useBranch(branchId: string): BranchState {
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      // the gate keeps a person with no branch off this screen; an empty id is never queried
+      if (branchId === '') throw new BranchError('branchNotFound');
       const branch = await branchRepository.load(branchId);
       setBaseline(branch);
       setDraft(branch);
