@@ -1,4 +1,4 @@
--- 0040: the vendor dashboard writes opening hours and closures.
+-- 0042: the vendor dashboard writes opening hours and closures.
 --
 -- Two things are checked here beyond the CRUD. First, a week is replaced whole:
 -- a rejected row leaves the week exactly as it was, never a deleted week with

@@ -1,4 +1,4 @@
--- 0040: the vendor dashboard writes opening hours and closures.
+-- 0042: the vendor dashboard writes opening hours and closures.
 --
 -- Where hours live is already decided by the reads: vendor_is_open (0034) and
 -- catalog_vendor_cards (0034) read branch_hours per branch, per weekday, and
