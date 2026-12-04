@@ -11,9 +11,6 @@ export const arCharts: Record<string, string> = {
   'admin.growth.visual.promoCost': 'التكلفة حسب العرض',
   'admin.growth.visual.promoRepeat': 'أعادوا الطلب، حسب العرض',
   'admin.growth.visual.rankEmpty': 'لا يوجد ما يُرتَّب في هذه الفترة',
-  'admin.growth.visual.vsPrior': 'آخر 7 أيام مقابل الـ 7 السابقة',
+  'admin.growth.visual.vsPrior': 'مقابل الفترة السابقة',
   'admin.growth.visual.marginNote': 'تحتفظ بـ{value}',
-  'admin.growth.visual.ordersDelta': 'الطلبات، آخر 7 أيام مقابل الـ7 السابقة',
-  'admin.growth.visual.customersDelta': 'العملاء',
-  'admin.growth.visual.aovDelta': 'متوسط الطلب',
 };

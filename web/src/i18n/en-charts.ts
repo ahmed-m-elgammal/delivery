@@ -11,9 +11,6 @@ export const enCharts: Record<string, string> = {
   'admin.growth.visual.promoCost': 'Cost by promo',
   'admin.growth.visual.promoRepeat': 'Ordered again, by promo',
   'admin.growth.visual.rankEmpty': 'Nothing to rank in this window',
-  'admin.growth.visual.vsPrior': 'last 7 days vs the 7 before',
+  'admin.growth.visual.vsPrior': 'against the previous period',
   'admin.growth.visual.marginNote': 'you keep {value}',
-  'admin.growth.visual.ordersDelta': 'Orders, last 7 days against the 7 before',
-  'admin.growth.visual.customersDelta': 'Customers',
-  'admin.growth.visual.aovDelta': 'Average order',
 };

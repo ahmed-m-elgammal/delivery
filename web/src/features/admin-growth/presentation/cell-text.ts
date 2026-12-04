@@ -20,6 +20,11 @@ export function countText(value: number, locale: Locale): string {
   return formatDecimal(value, locale);
 }
 
+/** The percent formatter the change badges use. */
+export function percentFormat(t: Translate, locale: Locale): (value: number) => string {
+  return (value) => t('admin.growth.percent', { value: formatDecimal(value, locale) });
+}
+
 /** The formatter set the plain-language sentences use. */
 export function plainFormat(t: Translate, locale: Locale): PlainFormat {
   return {

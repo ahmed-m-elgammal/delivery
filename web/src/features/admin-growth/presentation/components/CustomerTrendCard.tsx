@@ -4,10 +4,10 @@ import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
-import { formatDay, formatDecimal } from '@/lib/format';
+import { formatDay } from '@/lib/format';
 import { trendIsEmpty, type CustomerTrend } from '../../domain/growth';
-import { compareWindows } from '../../domain/trend-compare';
-import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { percentChange } from '../../domain/previous-compare';
+import { moneyText, rateText, countText, plainFormat, percentFormat } from '../cell-text';
 import { trendLead } from '../plain-text';
 import { KpiTile } from './KpiTile';
 import { SectionLead } from './SectionLead';
@@ -17,6 +17,8 @@ import styles from './growth.module.css';
 export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
   const { t, locale } = useI18n();
   const fmt = plainFormat(t, locale);
+  const percent = percentFormat(t, locale);
+  const before = trend.previous;
 
   if (trendIsEmpty(trend)) {
     return (
@@ -36,10 +38,6 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
     value: row.orders,
     secondary: row.customers,
   }));
-  const ordersDelta = compareWindows(byDay, (row) => row.orders, 7);
-  const newDelta = compareWindows(byDay, (row) => row.newCustomers, 7);
-  const aovDelta = compareWindows(byDay, (row) => row.aovPiasters, 7, 'mean');
-  const percent = (value: number) => t('admin.growth.percent', { value: formatDecimal(value, locale) });
 
   return (
     <section className={styles.card}>
@@ -56,19 +54,36 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
           value={countText(totals.newCustomers, locale)}
           hint={t('admin.growth.trend.customers', { count: countText(totals.customers, locale) })}
           delta={
-            <DeltaBadge change={newDelta?.change ?? null} goodWhen="up" formatChange={percent} />
+            <DeltaBadge
+              change={percentChange(totals.newCustomers, before?.totals.newCustomers ?? null)}
+              goodWhen="up"
+              formatChange={percent}
+            />
           }
         />
         <KpiTile
           label={t('admin.growth.trend.repeat30')}
           value={rateText(totals.repeatRate30d, t, locale)}
           hint={t('admin.growth.trend.repeat60', { value: rateText(totals.repeatRate60d, t, locale) })}
+          delta={
+            <DeltaBadge
+              change={percentChange(totals.repeatRate30d, before?.totals.repeatRate30d ?? null)}
+              goodWhen="up"
+              formatChange={percent}
+            />
+          }
         />
         <KpiTile
           label={t('admin.growth.trend.aov')}
           value={moneyText(totals.aovPiasters, t, locale)}
           hint={t('admin.growth.trend.aovFee', { value: moneyText(totals.aovWithFeePiasters, t, locale) })}
-          delta={<DeltaBadge change={aovDelta?.change ?? null} goodWhen="up" formatChange={percent} />}
+          delta={
+            <DeltaBadge
+              change={percentChange(totals.aovPiasters, before?.totals.aovPiasters ?? null)}
+              goodWhen="up"
+              formatChange={percent}
+            />
+          }
         />
       </div>
 
@@ -78,13 +93,6 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
         secondaryName={t('admin.growth.visual.customersByDay')}
         formatValue={(value) => countText(value, locale)}
       />
-      {ordersDelta ? (
-        <p className={styles.note}>
-          {t('admin.growth.visual.ordersDelta')}
-          {': '}
-          <DeltaBadge change={ordersDelta.change} goodWhen="up" formatChange={percent} />
-        </p>
-      ) : null}
       {totals.newOpen30d > 0 ? (
         <p className={styles.note}>
           {t('admin.growth.trend.openWindow', { count: countText(totals.newOpen30d, locale) })}

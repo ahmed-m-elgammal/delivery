@@ -174,3 +174,55 @@ test('no new customers leaves the repeat rates null', () => {
   assert.equal(trend.totals.repeatRate60d, null);
   assert.equal(trendIsEmpty(trend), true);
 });
+
+test('the previous window is read from the same payload', () => {
+  const effect = parsePromoEffect({
+    period: '7d',
+    window_days: 30,
+    promos: [],
+    total: { cost: 6200, uses: 3, customers: 2, repeat_rate: 54, baseline_repeat_rate: 41.2 },
+    previous: {
+      period: '7d',
+      window_days: 30,
+      promos: [],
+      total: { cost: 4000, uses: 2, customers: 1, repeat_rate: 47.5, baseline_repeat_rate: 41.2 },
+    },
+  });
+  assert.equal(effect.previous?.total.costPiasters, 4000);
+  assert.equal(effect.previous?.total.repeatRate, 47.5);
+  assert.equal(effect.total.costPiasters, 6200);
+});
+
+test('a payload without a previous block leaves it null, never zero', () => {
+  const margin = parseVendorMargin({ period: '7d', vendors: [], top3: {} });
+  assert.equal(margin.previous, null);
+  const trend = parseCustomerTrend({ period: '7d', by_day: [], totals: {} });
+  assert.equal(trend.previous, null);
+});
+
+test('the previous block of the trend and the margin parse like the current one', () => {
+  const trend = parseCustomerTrend({
+    period: '7d',
+    by_day: [{ day: '2026-12-01', orders: 5, customers: 4, new: 2 }],
+    totals: { orders: 5, customers: 4, new: 2, repeat: 3, aov: 2000 },
+    previous: {
+      period: '7d',
+      by_day: [{ day: '2026-11-24', orders: 8, customers: 6, new: 3 }],
+      totals: { orders: 8, customers: 6, new: 3, repeat: 5, aov: 1800 },
+    },
+  });
+  assert.equal(trend.previous?.totals.orders, 8);
+  assert.equal(trend.previous?.byDay[0]?.day, '2026-11-24');
+  const margin = parseVendorMargin({
+    period: '7d',
+    vendors: [{ vendor_id: 'v1', name: { en: 'A' }, gmv: 1000, platform_margin: 100 }],
+    top3: { gmv_share: 100 },
+    previous: {
+      period: '7d',
+      vendors: [{ vendor_id: 'v1', name: { en: 'A' }, gmv: 800, platform_margin: 80 }],
+      top3: { gmv_share: 100 },
+    },
+  });
+  assert.equal(margin.previous?.vendors[0]?.gmvPiasters, 800);
+  assert.equal(margin.previous?.vendors[0]?.platformMarginPiasters, 80);
+});
