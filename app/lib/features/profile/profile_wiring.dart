@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:profile/profile.dart';
@@ -37,6 +38,17 @@ SettingsRepository settingsRepository({
 AddressRepository addressRepository({required bool configured}) => configured
     ? SupabaseAddressRepository.initialized()
     : InMemoryAddressRepository();
+
+/// The customer's default saved address line, the one an order goes to; null
+/// when there is none or it cannot be read in a few seconds.
+Future<String?> defaultAddressLine(AddressRepository repository) async {
+  try {
+    final saved = await repository.fetch().timeout(AppDuration.long * 6);
+    return saved.isEmpty ? null : saved.first.line;
+  } on Object {
+    return null;
+  }
+}
 
 /// The Profile tab: account, language, notifications, order history,
 /// sign out and delete account.

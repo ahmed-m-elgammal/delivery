@@ -17,4 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutEtaLine => 'Arish';
+
+  @override
+  String get checkoutNoAddress => 'No delivery address yet';
 }

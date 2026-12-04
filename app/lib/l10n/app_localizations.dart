@@ -115,6 +115,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arish'**
   String get checkoutEtaLine;
+
+  /// Checkout address line on a configured build when the customer has no saved address.
+  ///
+  /// In en, this message translates to:
+  /// **'No delivery address yet'**
+  String get checkoutNoAddress;
 }
 
 class _AppLocalizationsDelegate
