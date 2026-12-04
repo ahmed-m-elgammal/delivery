@@ -1,12 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ordersRepository } from '../data';
 import { cairoToday, shiftDay, type OrderDay } from '../domain/history';
+import {
+  EMPTY_FILTER,
+  WEEK_DAYS,
+  filterRows,
+  mergeDays,
+  windowDays,
+  type HistoryFilter,
+  type HistoryPeriod,
+} from '../domain/history-filter';
 
 export interface OrderHistoryState {
+  /** The last day of the window: the chosen day, or the end of the week. */
   day: string;
+  period: HistoryPeriod;
+  filter: HistoryFilter;
   data: OrderDay | null;
+  /** The rows that match the filter; the totals in `data` stay the whole window's. */
+  rows: OrderDay['rows'];
+  setPeriod: (period: HistoryPeriod) => void;
+  setFilter: (patch: Partial<HistoryFilter>) => void;
   loading: boolean;
   error: string | null;
   setDay: (day: string) => void;
@@ -22,6 +38,8 @@ export interface OrderHistoryState {
  */
 export function useOrderHistory(branchId: string): OrderHistoryState {
   const [day, setDay] = useState<string>(() => cairoToday(Date.now()));
+  const [period, setPeriod] = useState<HistoryPeriod>('day');
+  const [filter, setFilterState] = useState<HistoryFilter>(EMPTY_FILTER);
   const [data, setData] = useState<OrderDay | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,8 +50,8 @@ export function useOrderHistory(branchId: string): OrderHistoryState {
     let alive = true;
     setLoading(true);
     setError(null);
-    ordersRepository
-      .history(day)
+    Promise.all(windowDays(day, period).map((one) => ordersRepository.history(one)))
+      .then((pages) => (pages.length === 1 ? pages[0] : mergeDays(pages, day)))
       .then((page) => {
         if (alive) setData(page);
       })
@@ -46,14 +64,29 @@ export function useOrderHistory(branchId: string): OrderHistoryState {
     return () => {
       alive = false;
     };
-  }, [branchId, day, reloadKey]);
+  }, [branchId, day, period, reloadKey]);
 
-  const step = useCallback((deltaDays: number) => setDay((current) => shiftDay(current, deltaDays)), []);
+  const setFilter = useCallback(
+    (patch: Partial<HistoryFilter>) => setFilterState((current) => ({ ...current, ...patch })),
+    [],
+  );
+  const rows = useMemo(() => filterRows(data?.rows ?? [], filter), [data, filter]);
+
+  const step = useCallback(
+    (deltaDays: number) =>
+      setDay((current) => shiftDay(current, deltaDays * (period === 'week' ? WEEK_DAYS : 1))),
+    [period],
+  );
   const goToday = useCallback(() => setDay(cairoToday(Date.now())), []);
 
   return {
     day,
+    period,
+    filter,
     data,
+    rows,
+    setPeriod,
+    setFilter,
     loading,
     error,
     setDay,

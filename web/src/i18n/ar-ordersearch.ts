@@ -1,0 +1,21 @@
+// Order history search and filter copy (ar); merged in i18n/index.tsx.
+export const arOrderSearch: Record<string, string> = {
+  'history.search.placeholder': 'رقم الطلب أو العميل',
+  'history.search.label': 'بحث في الطلبات',
+  'history.filter.period': 'الفترة',
+  'history.filter.status': 'الحالة',
+  'history.filter.kind': 'النوع',
+  'history.period.day': 'يوم واحد',
+  'history.period.week': '٧ أيام',
+  'history.status.all': 'كل الحالات',
+  'history.status.open': 'ما زال مفتوحاً',
+  'history.status.done': 'تم',
+  'history.status.lost': 'ملغي',
+  'history.kind.all': 'توصيل واستلام',
+  'history.kind.delivery': 'توصيل',
+  'history.kind.pickup': 'استلام',
+  'history.matches': '{shown} من {total} طلب',
+  'history.noMatch': 'لا توجد طلبات مطابقة',
+  'history.noMatchHint': 'امسح البحث أو أحد الفلاتر أعلاه.',
+  'history.weekEnding': '٧ أيام حتى {day}',
+};

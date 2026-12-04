@@ -8,6 +8,8 @@ import { IconReceipt } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatDate } from '@/lib/format';
 import { cashAtBranch, type HistoryRow, type HistoryState } from '../../domain/history';
+import { isFiltering } from '../../domain/history-filter';
+import { HistoryFilters } from './HistoryFilters';
 import type { OrderHistoryState } from '../useOrderHistory';
 import styles from './history.module.css';
 
@@ -71,7 +73,11 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
         <Button variant="secondary" onClick={() => state.step(-1)}>
           {t('history.previousDay')}
         </Button>
-        <span className={styles.dayLabel}>{formatDate(state.day, locale)}</span>
+        <span className={styles.dayLabel}>
+          {state.period === 'week'
+            ? t('history.weekEnding', { day: formatDate(state.day, locale) })
+            : formatDate(state.day, locale)}
+        </span>
         <Button variant="secondary" onClick={() => state.step(1)}>
           {t('history.nextDay')}
         </Button>
@@ -79,6 +85,8 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
           {t('history.backToToday')}
         </Button>
       </div>
+
+      <HistoryFilters state={state} />
 
       {error ? (
         <div className={styles.errorBar} role="alert">
@@ -109,10 +117,10 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
             </Tile>
           </section>
 
-          {data.rows.length === 0 ? (
+          {state.rows.length === 0 ? (
             <EmptyState
-              title={t('history.empty')}
-              hint={t('history.emptyHint')}
+              title={isFiltering(state.filter) ? t('history.noMatch') : t('history.empty')}
+              hint={isFiltering(state.filter) ? t('history.noMatchHint') : t('history.emptyHint')}
               icon={<IconReceipt size="sm" />}
             />
           ) : (
@@ -130,7 +138,7 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.rows.map((row) => (
+                  {state.rows.map((row) => (
                     <Row key={row.partId} row={row} />
                   ))}
                 </tbody>
