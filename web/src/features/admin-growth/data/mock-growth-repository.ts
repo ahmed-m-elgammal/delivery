@@ -37,15 +37,16 @@ const PROMOS: PromoEffect['promos'] = [
 
 function promoEffect(period: KpiPeriod): PromoEffect {
   const scale = SCALE[period];
+  const promos = PROMOS.map((row) => ({
+    ...row,
+    uses: Math.round(row.uses * scale),
+    costPiasters: Math.round(row.costPiasters * scale),
+    customers: Math.round(row.customers * scale),
+  }));
   return {
     period,
     windowDays: 30,
-    promos: PROMOS.map((row) => ({
-      ...row,
-      uses: Math.round(row.uses * scale),
-      costPiasters: Math.round(row.costPiasters * scale),
-      customers: Math.round(row.customers * scale),
-    })),
+    promos,
     total: {
       costPiasters: Math.round(15_520 * scale),
       uses: Math.round(92 * scale),
@@ -54,6 +55,27 @@ function promoEffect(period: KpiPeriod): PromoEffect {
       openWindowCustomers: Math.round(14 * scale),
       baselineCustomers: Math.round(120 * scale),
       baselineRepeatRate: 41.2,
+    },
+    // the window before this one, as the RPC's previous block returns it
+    previous: {
+      period,
+      windowDays: 30,
+      promos: PROMOS.map((row) => ({
+        ...row,
+        uses: Math.round(row.uses * 0.8 * scale),
+        costPiasters: Math.round(row.costPiasters * 0.8 * scale),
+        customers: Math.round(row.customers * 0.8 * scale),
+        repeatRate: Math.round((row.repeatRate ?? 0) * 0.8 * 10) / 10,
+      })),
+      total: {
+        costPiasters: Math.round(12_400 * scale),
+        uses: Math.round(74 * scale),
+        customers: Math.round(48 * scale),
+        repeatRate: 47.5,
+        openWindowCustomers: 0,
+        baselineCustomers: Math.round(120 * scale),
+        baselineRepeatRate: 41.2,
+      },
     },
   };
 }
@@ -109,6 +131,23 @@ function vendorMargin(period: KpiPeriod): VendorMargin {
       restGmvShare: 7.8,
       restRevenueShare: 7.8,
     },
+    previous: {
+      period,
+      vendors: vendors.map((row) => ({
+        ...row,
+        gmvPiasters: Math.round(row.gmvPiasters * 0.86),
+        commissionAllocatedPiasters: Math.round(row.commissionAllocatedPiasters * 0.86),
+        platformMarginPiasters: Math.round(row.platformMarginPiasters * 0.86),
+        payablePiasters: Math.round(row.payablePiasters * 0.86),
+      })),
+      top3: {
+        vendors: [],
+        gmvShare: 90.1,
+        revenueShare: 90.1,
+        restGmvShare: 9.9,
+        restRevenueShare: 9.9,
+      },
+    },
   };
 }
 
@@ -150,6 +189,22 @@ function customerTrend(period: KpiPeriod): CustomerTrend {
       aovPiasters: 16_500,
       aovWithFeePiasters: 18_900,
       ordersPerActive: Math.round((orders / customers) * 100) / 100,
+    },
+    previous: {
+      period,
+      byDay: [],
+      totals: {
+        orders: Math.round(orders * 0.93),
+        customers: Math.round(customers * 0.95),
+        newCustomers: Math.round(newCustomers * 0.88),
+        repeatOrders: orders - newCustomers,
+        repeatRate30d: 35.2,
+        repeatRate60d: 48.0,
+        newOpen30d: 0,
+        aovPiasters: 15_800,
+        aovWithFeePiasters: 18_100,
+        ordersPerActive: Math.round((orders / customers) * 100) / 100,
+      },
     },
   };
 }

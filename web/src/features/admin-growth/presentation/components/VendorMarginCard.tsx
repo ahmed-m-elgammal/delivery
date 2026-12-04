@@ -4,7 +4,9 @@ import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { marginIsEmpty, type VendorMargin } from '../../domain/growth';
-import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { DeltaBadge } from '@/components/charts/DeltaBadge';
+import { percentChange } from '../../domain/previous-compare';
+import { moneyText, rateText, countText, plainFormat, percentFormat } from '../cell-text';
 import { marginLead, marginNamed } from '../plain-text';
 import { KpiTile } from './KpiTile';
 import { SectionLead } from './SectionLead';
@@ -14,7 +16,15 @@ import styles from './growth.module.css';
 export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
   const { t, locale } = useI18n();
   const fmt = plainFormat(t, locale);
+  const percent = percentFormat(t, locale);
   const nameOf = (row: (typeof margin.vendors)[number]) => (locale === 'ar' ? row.nameAr : row.nameEn);
+
+  const sumOf = (rows: VendorMargin['vendors'], pick: (row: VendorMargin['vendors'][number]) => number) =>
+    rows.reduce((sum, row) => sum + pick(row), 0);
+  const sales = sumOf(margin.vendors, (row) => row.gmvPiasters);
+  const kept = sumOf(margin.vendors, (row) => row.platformMarginPiasters);
+  const previousSales = margin.previous ? sumOf(margin.previous.vendors, (row) => row.gmvPiasters) : null;
+  const previousKept = margin.previous ? sumOf(margin.previous.vendors, (row) => row.platformMarginPiasters) : null;
 
   if (marginIsEmpty(margin)) {
     return (
@@ -56,20 +66,21 @@ export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
 
       <div className={styles.tiles}>
         <KpiTile
+          label={t('admin.growth.margin.sales')}
+          value={moneyText(sales, t, locale)}
+          hint={t('admin.growth.margin.top3GmvHint', { value: rateText(margin.top3.gmvShare, t, locale) })}
+          delta={<DeltaBadge change={percentChange(sales, previousSales)} goodWhen="up" formatChange={percent} />}
+        />
+        <KpiTile
+          label={t('admin.growth.margin.keep')}
+          value={moneyText(kept, t, locale)}
+          hint={t('admin.growth.margin.rest', { value: rateText(margin.top3.restRevenueShare, t, locale) })}
+          delta={<DeltaBadge change={percentChange(kept, previousKept)} goodWhen="up" formatChange={percent} />}
+        />
+        <KpiTile
           label={t('admin.growth.margin.top3Gmv')}
           value={rateText(margin.top3.gmvShare, t, locale)}
           hint={t('admin.growth.margin.rest', { value: rateText(margin.top3.restGmvShare, t, locale) })}
-        />
-        <KpiTile
-          label={t('admin.growth.margin.top3Revenue')}
-          value={rateText(margin.top3.revenueShare, t, locale)}
-          hint={t('admin.growth.margin.rest', { value: rateText(margin.top3.restRevenueShare, t, locale) })}
-        />
-        <KpiTile
-          label={t('admin.growth.margin.top3Names')}
-          value={margin.top3.vendors
-            .map((vendor) => (locale === 'ar' ? vendor.nameAr : vendor.nameEn))
-            .join(locale === 'ar' ? '، ' : ', ')}
         />
       </div>
 

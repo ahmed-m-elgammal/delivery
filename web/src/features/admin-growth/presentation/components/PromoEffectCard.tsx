@@ -4,7 +4,9 @@ import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { promoIsEmpty, type PromoEffect } from '../../domain/growth';
-import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { DeltaBadge } from '@/components/charts/DeltaBadge';
+import { percentChange } from '../../domain/previous-compare';
+import { moneyText, rateText, countText, plainFormat, percentFormat } from '../cell-text';
 import { promoLead, promoNamed } from '../plain-text';
 import { KpiTile } from './KpiTile';
 import { SectionLead } from './SectionLead';
@@ -14,6 +16,8 @@ import styles from './growth.module.css';
 export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
   const { t, locale } = useI18n();
   const fmt = plainFormat(t, locale);
+  const percent = percentFormat(t, locale);
+  const before = promo.previous;
 
   if (promoIsEmpty(promo)) {
     return (
@@ -59,6 +63,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           label={t('admin.growth.promo.cost')}
           value={moneyText(promo.total.costPiasters, t, locale)}
           hint={t('admin.growth.promo.uses', { count: countText(promo.total.uses, locale) })}
+          delta={
+            <DeltaBadge
+              change={percentChange(promo.total.costPiasters, before?.total.costPiasters ?? null)}
+              goodWhen="down"
+              formatChange={percent}
+            />
+          }
         />
         <KpiTile
           label={t('admin.growth.promo.repeatRate')}
@@ -66,6 +77,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           hint={t('admin.growth.promo.baseline', {
             value: rateText(promo.total.baselineRepeatRate, t, locale),
           })}
+          delta={
+            <DeltaBadge
+              change={percentChange(promo.total.repeatRate, before?.total.repeatRate ?? null)}
+              goodWhen="up"
+              formatChange={percent}
+            />
+          }
         />
         <KpiTile
           label={t('admin.growth.promo.customers')}
@@ -73,6 +91,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           hint={t('admin.growth.promo.openWindow', {
             count: countText(promo.total.openWindowCustomers, locale),
           })}
+          delta={
+            <DeltaBadge
+              change={percentChange(promo.total.customers, before?.total.customers ?? null)}
+              goodWhen="up"
+              formatChange={percent}
+            />
+          }
         />
       </div>
 

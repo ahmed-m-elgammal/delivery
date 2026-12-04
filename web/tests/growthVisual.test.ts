@@ -8,7 +8,6 @@ import {
   niceMax,
   plotPoints,
 } from '../src/components/charts/chart-scale.ts';
-import { compareWindows } from '../src/features/admin-growth/domain/trend-compare.ts';
 import type { CustomerTrend, PromoEffect, VendorMargin } from '../src/features/admin-growth/domain/growth.ts';
 import {
   marginLead,
@@ -83,37 +82,6 @@ function days(values: number[]) {
   return values.map((orders, index) => ({ day: `2026-11-${index + 1}`, orders }));
 }
 
-test('the last week is compared with the week before it', () => {
-  // newest first: seven days of 10, then seven days of 5
-  const rows = days([...Array(7).fill(10), ...Array(7).fill(5)]);
-  const compare = compareWindows(rows, (row) => row.orders, 7);
-  assert.ok(compare);
-  assert.equal(compare.current, 70);
-  assert.equal(compare.previous, 35);
-  assert.equal(compare.change, 100);
-});
-
-test('a mean comparison divides by the days it compared', () => {
-  const rows = days([...Array(7).fill(30), ...Array(7).fill(20)]);
-  const compare = compareWindows(rows, (row) => row.orders, 7, 'mean');
-  assert.ok(compare);
-  assert.equal(compare.current, 30);
-  assert.equal(compare.previous, 20);
-  assert.equal(compare.change, 50);
-});
-
-test('a short window invents no comparison', () => {
-  assert.equal(compareWindows(days([1, 2, 3, 4, 5, 6, 7]), (row) => row.orders, 7), null);
-  assert.equal(compareWindows(days([]), (row) => row.orders, 7), null);
-});
-
-test('a zero earlier window has no percentage', () => {
-  const rows = days([...Array(7).fill(4), ...Array(7).fill(0)]);
-  const compare = compareWindows(rows, (row) => row.orders, 7);
-  assert.ok(compare);
-  assert.equal(compare.change, null);
-});
-
 // --- the plain-language layer -------------------------------------------------
 
 const fmt = {
@@ -151,6 +119,7 @@ function promoOf(rows: PromoEffect['promos'], total: Partial<PromoEffect['total'
       baselineRepeatRate: null,
       ...total,
     },
+    previous: null,
   };
 }
 
@@ -174,6 +143,7 @@ function marginOf(rows: VendorMargin['vendors'], gmvShare: number | null): Vendo
     period: '7d',
     vendors: rows,
     top3: { vendors: [], gmvShare, revenueShare: null, restGmvShare: null, restRevenueShare: null },
+    previous: null,
   };
 }
 
@@ -194,6 +164,7 @@ function trendOf(totals: Partial<CustomerTrend['totals']>): CustomerTrend {
       ordersPerActive: 0,
       ...totals,
     },
+    previous: null,
   };
 }
 

@@ -19,7 +19,7 @@ export interface PromoRow {
   baselineRepeatRate: number | null;
 }
 
-export interface PromoEffect {
+export interface PromoFigures {
   period: KpiPeriod;
   /** Days after a first promo order during which a later order counts as a repeat. */
   windowDays: number;
@@ -34,6 +34,11 @@ export interface PromoEffect {
     baselineCustomers: number;
     baselineRepeatRate: number | null;
   };
+}
+
+export interface PromoEffect extends PromoFigures {
+  /** The same figures over the window just before this one, or null when the server sent none. */
+  previous: PromoFigures | null;
 }
 
 export interface VendorMarginRow {
@@ -54,7 +59,7 @@ export interface VendorMarginRow {
   platformMarginPiasters: number;
 }
 
-export interface VendorMargin {
+export interface VendorFigures {
   period: KpiPeriod;
   vendors: VendorMarginRow[];
   top3: {
@@ -65,6 +70,11 @@ export interface VendorMargin {
     restGmvShare: number | null;
     restRevenueShare: number | null;
   };
+}
+
+export interface VendorMargin extends VendorFigures {
+  /** The same figures over the window just before this one, or null when the server sent none. */
+  previous: VendorFigures | null;
 }
 
 export interface TrendDay {
@@ -78,7 +88,7 @@ export interface TrendDay {
   ordersPerActive: number;
 }
 
-export interface CustomerTrend {
+export interface TrendFigures {
   period: KpiPeriod;
   byDay: TrendDay[];
   totals: {
@@ -95,6 +105,11 @@ export interface CustomerTrend {
     aovWithFeePiasters: number;
     ordersPerActive: number;
   };
+}
+
+export interface CustomerTrend extends TrendFigures {
+  /** The same figures over the window just before this one, or null when the server sent none. */
+  previous: TrendFigures | null;
 }
 
 function num(value: unknown): number {
@@ -132,8 +147,13 @@ function periodOf(value: unknown): KpiPeriod {
   return period === 'today' || period === '7d' || period === '30d' ? period : DEFAULT_PERIOD;
 }
 
-export function parsePromoEffect(json: unknown): PromoEffect {
-  const root = record(json);
+function previousOf<T>(root: Record<string, unknown>, parse: (root: Record<string, unknown>) => T): T | null {
+  const previous = root.previous;
+  if (previous === null || previous === undefined) return null;
+  return parse(record(previous));
+}
+
+function promoFigures(root: Record<string, unknown>): PromoFigures {
   const total = record(root.total);
   return {
     period: periodOf(root.period),
@@ -161,8 +181,12 @@ export function parsePromoEffect(json: unknown): PromoEffect {
   };
 }
 
-export function parseVendorMargin(json: unknown): VendorMargin {
+export function parsePromoEffect(json: unknown): PromoEffect {
   const root = record(json);
+  return { ...promoFigures(root), previous: previousOf(root, promoFigures) };
+}
+
+function vendorFigures(root: Record<string, unknown>): VendorFigures {
   const top3 = record(root.top3);
   return {
     period: periodOf(root.period),
@@ -200,8 +224,12 @@ export function parseVendorMargin(json: unknown): VendorMargin {
   };
 }
 
-export function parseCustomerTrend(json: unknown): CustomerTrend {
+export function parseVendorMargin(json: unknown): VendorMargin {
   const root = record(json);
+  return { ...vendorFigures(root), previous: previousOf(root, vendorFigures) };
+}
+
+function trendFigures(root: Record<string, unknown>): TrendFigures {
   const totals = record(root.totals);
   return {
     period: periodOf(root.period),
@@ -228,6 +256,11 @@ export function parseCustomerTrend(json: unknown): CustomerTrend {
       ordersPerActive: num(totals.orders_per_active),
     },
   };
+}
+
+export function parseCustomerTrend(json: unknown): CustomerTrend {
+  const root = record(json);
+  return { ...trendFigures(root), previous: previousOf(root, trendFigures) };
 }
 
 /** True when no delivered order touched a platform promo in this window. */
