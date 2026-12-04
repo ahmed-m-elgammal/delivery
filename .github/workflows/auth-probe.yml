@@ -1,0 +1,21 @@
+name: Auth probe
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/auth_probe.sh
+      - .github/workflows/auth-probe.yml
+jobs:
+  probe:
+    # Same-repo PRs only: fork PRs never receive secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/auth_probe.sh
