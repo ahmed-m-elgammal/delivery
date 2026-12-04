@@ -1,0 +1,120 @@
+import 'package:flutter/foundation.dart';
+
+import 'package:location/location.dart';
+import 'package:orders/orders.dart';
+
+/// Address screen state: the form, the device fix, and the save. The view
+/// renders this and forwards events; no business logic or navigation lives in
+/// the view (MVVM audit).
+class AddressViewModel extends ChangeNotifier {
+  AddressViewModel(this._placement, this._locationService);
+
+  final OrderPlacement _placement;
+  final LocationService _locationService;
+
+  String _line = '';
+  String _phone = '';
+  String _label = '';
+  LocationFix? _fix;
+  bool _locating = false;
+  bool _saving = false;
+  bool _locationMissing = false;
+  String? _failureCode;
+  CustomerAddress? _saved;
+  bool _disposed = false;
+
+  String get line => _line;
+  String get phone => _phone;
+  String get label => _label;
+
+  /// The device fix the customer took, or null before they take one.
+  LocationFix? get fix => _fix;
+
+  /// True while the device is being asked for a fix.
+  bool get locating => _locating;
+
+  /// True after a fix attempt that produced nothing: permission refused,
+  /// location off, or no signal. The view says so plainly.
+  bool get locationMissing => _locationMissing;
+
+  bool get saving => _saving;
+
+  /// The backend's own code for a refused save (`add_address:<code>`), so the
+  /// view shows a localized line instead of server prose.
+  String? get failureCode => _failureCode;
+
+  /// The saved address, or null before it saved. The view pops with it.
+  CustomerAddress? get saved => _saved;
+
+  /// True when the form has enough to try a save.
+  bool get canSave =>
+      _line.trim().isNotEmpty && _phone.trim().isNotEmpty && _fix != null;
+
+  void setLine(String value) {
+    if (value == _line) return;
+    _line = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  void setPhone(String value) {
+    if (value == _phone) return;
+    _phone = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  void setLabel(String value) {
+    if (value == _label) return;
+    _label = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  /// "Use my current location": asks the device once, on the customer's tap.
+  Future<void> useMyLocation() async {
+    if (_locating) return;
+    _locating = true;
+    _locationMissing = false;
+    _emit();
+    final fix = await _locationService.currentFix();
+    _locating = false;
+    _locationMissing = fix == null || !fix.isUsable;
+    _fix = _locationMissing ? null : fix;
+    _emit();
+  }
+
+  /// Saves through the backend and keeps the result for the view to pop with.
+  Future<void> save() async {
+    final fix = _fix;
+    if (_saving || fix == null) return;
+    _saving = true;
+    _failureCode = null;
+    _emit();
+    try {
+      _saved = await _placement.addAddress(
+        line: _line.trim(),
+        phone: _phone.trim(),
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        label: _label.trim().isEmpty ? null : _label.trim(),
+      );
+    } on OrderFailure catch (failure) {
+      _failureCode = failure.code;
+    } catch (_) {
+      _failureCode = 'add_address:failed';
+    }
+    _saving = false;
+    _emit();
+  }
+
+  void _emit() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}

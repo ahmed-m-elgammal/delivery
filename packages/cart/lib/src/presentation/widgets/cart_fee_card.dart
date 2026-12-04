@@ -12,6 +12,7 @@ class CartFeeCard extends StatelessWidget {
     required this.deliveryPiasters,
     required this.totalPiasters,
     this.discountPiasters = 0,
+    this.showDelivery = true,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class CartFeeCard extends StatelessWidget {
   /// carries the discount meaning, and a leading hyphen is a bidi
   /// neutral that RTL paragraphs push after the digits (B17).
   final int discountPiasters;
+
+  /// False on a pickup order, which has no delivery fee to show (0045); the
+  /// items, discount and total rows stay.
+  final bool showDelivery;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +63,7 @@ class CartFeeCard extends StatelessWidget {
       child: Column(
         children: [
           row(l10n.itemsLabel, itemsSubtotalPiasters),
-          row(l10n.deliveryLabel, deliveryPiasters),
+          if (showDelivery) row(l10n.deliveryLabel, deliveryPiasters),
           // positive amount: the label carries the meaning; a leading
           // hyphen is a bidi neutral that RTL pushes after the
           // digits (B17)

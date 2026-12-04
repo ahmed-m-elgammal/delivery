@@ -5,6 +5,12 @@ name = "marketak-menu-ai"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# No workers.dev address: in production this worker is reached only through the
+# menu photos gateway's MENU_AI service binding, which never leaves Cloudflare.
+# The preview worker is made public by the deploy workflow, so pull request
+# deploys can be proved. The workflow asserts both states after every deploy.
+workers_dev = false
+
 [ai]
 binding = "AI"
 

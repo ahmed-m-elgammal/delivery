@@ -14,7 +14,7 @@ export default function AdminBoardPage() {
   const state = useAdminBoard();
 
   return (
-    <AdminShell activeKey="board" onSignOut={session.signOut} fixture>
+    <AdminShell activeKey="board" onSignOut={session.signOut}>
       <AdminTopBar title={t('admin.board.title')} session={session} />
       <BoardView state={state} />
     </AdminShell>

@@ -110,10 +110,10 @@ abstract class AppLocalizations {
   /// **'El Salam St, building 12, floor 3'**
   String get checkoutAddressLine;
 
-  /// Fixture ETA line under the cart delivery address.
+  /// The city the app serves, shown on checkout when the backend has no setting yet
   ///
   /// In en, this message translates to:
-  /// **'Al Arish · 8 min away'**
+  /// **'Arish'**
   String get checkoutEtaLine;
 }
 

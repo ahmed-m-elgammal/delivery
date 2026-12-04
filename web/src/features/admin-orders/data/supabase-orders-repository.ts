@@ -1,0 +1,56 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ActionResult } from '../domain/order-actions.ts';
+import type { AdminOrdersRepository } from '../domain/orders-repository.ts';
+import {
+  failureOf,
+  mergeSteps,
+  parseOrderRow,
+  parseOrderRows,
+  parseRiders,
+  type StatusStepRow,
+} from './order-row.ts';
+
+/**
+ * Runs on the signed-in admin's own session. Every read and write is an admin_*
+ * function from migration 0053 that checks the admin role itself, so a caller
+ * who is not an admin gets a refusal and no rows.
+ */
+export function createSupabaseAdminOrdersRepository(client: SupabaseClient): AdminOrdersRepository {
+  async function write(name: string, args: Record<string, unknown>): Promise<ActionResult> {
+    const { data, error } = await client.rpc(name, args);
+    if (error) return { ok: false, reason: failureOf(error) };
+    const row = parseOrderRow(data);
+    return row ? { ok: true, row } : { ok: false, reason: 'unavailable' };
+  }
+
+  return {
+    async statuses() {
+      const { data, error } = await client
+        .from('status_steps')
+        .select('code, position, is_terminal, kind');
+      if (error) throw new Error(error.message);
+      return mergeSteps((data ?? []) as StatusStepRow[]);
+    },
+    async page(query) {
+      const { data, error } = await client.rpc('admin_orders_page', {
+        p_status: query.statusCode,
+        p_cursor: query.cursor,
+        p_size: query.size,
+      });
+      if (error) throw new Error(error.message);
+      const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown };
+      return {
+        rows: parseOrderRows(body.rows),
+        nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+      };
+    },
+    async listRiders() {
+      const { data, error } = await client.rpc('admin_list_riders');
+      if (error) throw new Error(error.message);
+      return parseRiders(data);
+    },
+    assignRider: (orderId, riderId) =>
+      write('admin_assign_rider', { p_order_id: orderId, p_rider_id: riderId }),
+    cancelOrder: (orderId) => write('admin_cancel_order', { p_order_id: orderId }),
+  };
+}

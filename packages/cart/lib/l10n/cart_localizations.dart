@@ -200,7 +200,7 @@ abstract class CartLocalizations {
   /// **'Order placed!'**
   String get orderPlacedTitle;
 
-  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).
+  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
   ///
   /// In en, this message translates to:
   /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**
@@ -217,6 +217,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t place your order. Please try again.'**
   String get orderPlaceFailed;
+
+  /// Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order.
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.'**
+  String get orderErrorVendorBusy;
 
   /// Footer note under the place-order button.
   ///
@@ -439,6 +445,54 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Add your current location to continue.'**
   String get profileNeedsLocation;
+
+  /// Line under an applied promo code, showing the backend's discount
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} EGP off your order'**
+  String promoDiscountLine(String amount);
+
+  /// Checkout choice: the order comes to the address
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get fulfilmentDelivery;
+
+  /// Checkout choice: the customer collects from the branch
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get fulfilmentPickup;
+
+  /// Label over the branch name on the pickup card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get pickupPointLabel;
+
+  /// Why the pickup choice is disabled: multi-vendor cart
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup is one branch at a time. Your cart has more than one vendor.'**
+  String get pickupBlockedOneVendor;
+
+  /// Why the pickup choice is disabled: no active branch
+  ///
+  /// In en, this message translates to:
+  /// **'This vendor has no branch to collect from yet.'**
+  String get pickupBlockedNoBranch;
+
+  /// Payment row on a pickup order: the only v1 method
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the branch'**
+  String get cashAtBranch;
+
+  /// Payment row hint on a pickup order
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you collect your order'**
+  String get payAtBranch;
 }
 
 class _CartLocalizationsDelegate

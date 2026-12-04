@@ -17,6 +17,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
 
   const orders: VendorOrder[] = [
     {
+      partId: 'part-1042',
       number: '1042',
       status: 'new',
       lines: [
@@ -33,8 +34,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       acceptedAt: null,
       prepMinutes: null,
       rider: null,
+      customer: { name: 'Mona Adel', phone: '01012345678' },
     },
     {
+      partId: 'part-1041',
       number: '1041',
       status: 'preparing',
       lines: [
@@ -51,8 +54,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       acceptedAt: iso(nowMs, -19 * MINUTE),
       prepMinutes: 18,
       rider: null,
+      customer: { name: 'Karim Said', phone: '01098765432' },
     },
     {
+      partId: 'part-1039',
       number: '1039',
       status: 'preparing',
       lines: [
@@ -71,6 +76,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       rider: null,
     },
     {
+      partId: 'part-1036',
       number: '1036',
       status: 'preparing',
       lines: [{ nameAr: 'طبق كفتة', nameEn: 'Kofta plate', quantity: 1 }],
@@ -86,6 +92,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       rider: null,
     },
     {
+      partId: 'part-1033',
       number: '1033',
       status: 'ready',
       lines: [
@@ -116,6 +123,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
 /** The order that arrives while the vendor watches the board (demo stream). */
 export function createIncomingOrder(nowMs: number): VendorOrder {
   return {
+    partId: 'part-1045',
     number: '1045',
     status: 'new',
     lines: [{ nameAr: 'كفتة مشوية', nameEn: 'Grilled kofta', quantity: 1 }],
@@ -129,5 +137,6 @@ export function createIncomingOrder(nowMs: number): VendorOrder {
     acceptedAt: null,
     prepMinutes: null,
     rider: null,
+    customer: { name: 'Youssef Hany', phone: '01155512345' },
   };
 }
