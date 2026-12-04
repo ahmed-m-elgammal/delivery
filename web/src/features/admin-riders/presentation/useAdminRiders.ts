@@ -1,0 +1,116 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { failureFromUnknown, type MoneyFailure } from '../../admin-money/domain/money-error';
+import { ridersRepository } from '../data';
+import {
+  countRiders,
+  filterRiders,
+  type AdminRider,
+  type RiderDecision,
+  type RiderFilter,
+  type RiderVendorOption,
+} from '../domain/riders';
+
+export interface AdminRidersState {
+  status: 'loading' | 'error' | 'ready';
+  visible: AdminRider[];
+  vendors: RiderVendorOption[];
+  counts: Record<RiderFilter, number>;
+  filter: RiderFilter;
+  query: string;
+  /** The rider being changed right now; one change at a time. */
+  busyId: string | null;
+  /** True while a new rider is being created. */
+  creating: boolean;
+  error: MoneyFailure | null;
+  setFilter: (filter: RiderFilter) => void;
+  setQuery: (query: string) => void;
+  decide: (userId: string, decision: RiderDecision) => Promise<void>;
+  link: (userId: string, vendorId: string | null) => Promise<void>;
+  create: (email: string, vendorId: string | null) => Promise<boolean>;
+  reload: () => void;
+}
+
+/** All riders-screen logic. A change shows only after the server accepted it and the list was read again. */
+export function useAdminRiders(): AdminRidersState {
+  const [riders, setRiders] = useState<AdminRider[]>([]);
+  const [vendors, setVendors] = useState<RiderVendorOption[]>([]);
+  const [status, setStatus] = useState<AdminRidersState['status']>('loading');
+  const [filter, setFilter] = useState<RiderFilter>('all');
+  const [query, setQuery] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<MoneyFailure | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setStatus('loading');
+    Promise.all([ridersRepository.list(), ridersRepository.vendors()])
+      .then(([list, vendorOptions]) => {
+        if (cancelled) return;
+        setRiders(list);
+        setVendors(vendorOptions);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  const run = useCallback(async (id: string | null, action: () => Promise<void>): Promise<boolean> => {
+    setError(null);
+    try {
+      await action();
+      setRiders(await ridersRepository.list());
+      return true;
+    } catch (caught) {
+      setError(failureFromUnknown(caught));
+      return false;
+    }
+  }, []);
+
+  const guarded = useCallback(
+    async (id: string, action: () => Promise<void>) => {
+      if (busyId || creating) return;
+      setBusyId(id);
+      await run(id, action);
+      setBusyId(null);
+    },
+    [busyId, creating, run],
+  );
+
+  const create = useCallback(
+    async (email: string, vendorId: string | null) => {
+      if (busyId || creating) return false;
+      setCreating(true);
+      const ok = await run(null, () => ridersRepository.create(email, vendorId));
+      setCreating(false);
+      return ok;
+    },
+    [busyId, creating, run],
+  );
+
+  return {
+    status,
+    visible: useMemo(() => filterRiders(riders, filter, query), [riders, filter, query]),
+    vendors,
+    counts: useMemo(() => countRiders(riders), [riders]),
+    filter,
+    query,
+    busyId,
+    creating,
+    error,
+    setFilter,
+    setQuery,
+    decide: (userId, decision) => guarded(userId, () => ridersRepository.decide(userId, decision)),
+    link: (userId, vendorId) => guarded(userId, () => ridersRepository.link(userId, vendorId)),
+    create,
+    reload,
+  };
+}

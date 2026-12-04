@@ -1,3 +1,4 @@
+import { enMoney } from './en-money.ts';
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enHistory } from './en-history.ts';
@@ -226,7 +227,6 @@ export const en: Record<string, string> = {
   'payouts.subtitle': 'What Marketak owes you, and the statement behind the number.',
   'payouts.balanceLabel': 'Owed to you now',
   'payouts.balanceHint': 'This is what Marketak has not paid out yet.',
-  'payouts.adjustmentRefusal': 'Order returned after it was made',
   'payouts.noCommission': 'Marketak takes no commission from your food, so the food total is what you get.',
   'payouts.breakdownTitle': 'How the number is built',
   'payouts.foodLine': 'Your food total',
@@ -338,6 +338,7 @@ export const en: Record<string, string> = {
   'session.error.title': 'Could not load your restaurant',
   'session.error.hint': 'Check your connection and try again.',
   ...enApprovals,
+  ...enMoney,
   ...enPhoto,
   ...enHours,
   ...enMenu,

@@ -1,3 +1,4 @@
+import { arMoney } from './ar-money.ts';
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arHistory } from './ar-history.ts';
@@ -226,7 +227,6 @@ export const ar: Record<string, string> = {
   'payouts.subtitle': 'اللي ليك عند ماركتك، وكشف الحساب اللي ورا الرقم.',
   'payouts.balanceLabel': 'المستحق ليك دلوقتي',
   'payouts.balanceHint': 'ده اللي ماركتك لسه ما حوّلتوش ليك.',
-  'payouts.adjustmentRefusal': 'طلب رجع بعد ما اتحضّر',
   'payouts.noCommission': 'ماركتك مش بتاخد عمولة من فلوس الأكل، فاللي ليك هو سعر الأكل كامل.',
   'payouts.breakdownTitle': 'الرقم بيتحسب إزاي',
   'payouts.foodLine': 'فلوس الأكل اللي ليك',
@@ -338,6 +338,7 @@ export const ar: Record<string, string> = {
   'session.error.title': 'تعذّر تحميل بيانات مطعمك',
   'session.error.hint': 'تحقق من الاتصال وحاول مرة أخرى.',
   ...arApprovals,
+  ...arMoney,
   ...arPhoto,
   ...arHours,
   ...arMenu,

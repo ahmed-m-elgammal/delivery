@@ -1,33 +1,30 @@
-// Payouts screen data.
-//
-// The vendor account is the cash ledger in schema-v1 section 7: the vendor is
-// owed the food total of each order part, and Marketak takes no commission out
-// of that (rules-v1 3.1: the platform's income is a share of the delivery fee).
-// Corrections arrive as adjustments and a settlement is money that has already
-// gone out. The balance is what Marketak still owes the vendor, so it is the sum
-// of every row minus every settlement. All amounts are integer piasters.
+// Payouts screen data, read from the vendor's own cash ledger (migration 0059,
+// vendor_payouts). The vendor is owed the food total of each counted order part;
+// Marketak takes no commission from it (rules-v1 3.1). Corrections arrive as
+// adjustments and a settlement is money that already went out. The server adds
+// the totals up, so they always cover every row, not only the rows on screen.
+// All amounts are integer piasters.
 //
 // Pickup parts and own-rider parts write no ledger entries, so they never show up
 // here; the screen says that in plain words instead of leaving a gap.
 
-/** One settled order: the food total the vendor is owed. */
+/** One counted order: the food total the vendor is owed. */
 export interface StatementRow {
   id: string;
   /** Order code as the vendor reads it to support. Stays Latin in both languages. */
   orderCode: string;
-  /** ISO day the order was delivered and counted. */
+  /** ISO day the entry was written. */
   at: string;
   foodPiasters: number;
 }
 
-/** A correction on the account, positive or negative, with the reason. */
+/** A correction on the account, positive or negative. */
 export interface Adjustment {
   id: string;
   at: string;
   amountPiasters: number;
-  /** i18n key of the plain-language reason. */
-  noteKey: string;
-  /** The order it belongs to, when it belongs to one. */
+  /** The reason the admin typed, or empty. */
+  note: string;
   orderCode?: string;
 }
 
@@ -45,48 +42,81 @@ export interface AccountTotals {
   balancePiasters: number;
 }
 
-/** How many statement rows one page holds, matching the paged reads elsewhere. */
-export const STATEMENT_PAGE_SIZE = 5;
+export interface PayoutsPage {
+  totals: AccountTotals;
+  rows: StatementRow[];
+  adjustments: Adjustment[];
+  settlements: Settlement[];
+  /** Ledger id of the oldest entry read, to ask for the next page. */
+  cursor: number | null;
+  /** How many ledger entries the page held, so the screen knows when it is full. */
+  entryCount: number;
+}
 
-export const STATEMENT_ROWS: StatementRow[] = [
-  { id: 'row-1043', orderCode: 'MK-1043', at: '2026-12-03', foodPiasters: 24000 },
-  { id: 'row-1041', orderCode: 'MK-1041', at: '2026-12-03', foodPiasters: 18500 },
-  { id: 'row-1038', orderCode: 'MK-1038', at: '2026-12-02', foodPiasters: 31000 },
-  { id: 'row-1035', orderCode: 'MK-1035', at: '2026-12-02', foodPiasters: 12750 },
-  { id: 'row-1031', orderCode: 'MK-1031', at: '2026-12-01', foodPiasters: 45000 },
-  { id: 'row-1028', orderCode: 'MK-1028', at: '2026-12-01', foodPiasters: 9200 },
-  { id: 'row-1024', orderCode: 'MK-1024', at: '2026-11-30', foodPiasters: 27600 },
-];
+/** How many ledger entries one read holds. */
+export const PAYOUTS_PAGE_SIZE = 20;
 
-export const ADJUSTMENTS: Adjustment[] = [
-  {
-    id: 'adj-1',
-    at: '2026-12-01',
-    amountPiasters: -2500,
-    noteKey: 'payouts.adjustmentRefusal',
-    orderCode: 'MK-1019',
-  },
-];
+export interface PayoutEntryRow {
+  id: number | string;
+  entry_type: string;
+  amount: number | string;
+  note: string | null;
+  created_at: string;
+  order_code: string | null;
+}
 
-export const SETTLEMENTS: Settlement[] = [
-  { id: 'set-2', settledAt: '2026-11-28', amountPiasters: 45000 },
-  { id: 'set-1', settledAt: '2026-11-21', amountPiasters: 38000 },
-];
+export interface PayoutsBody {
+  food?: number | string;
+  adjustments?: number | string;
+  settled?: number | string;
+  balance?: number | string;
+  rows?: PayoutEntryRow[];
+}
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const whole = (value: number | string | null | undefined): number => {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? Math.round(n) : 0;
+};
 
-export function accountTotals(
-  rows: StatementRow[],
-  adjustments: Adjustment[],
-  settlements: Settlement[],
-): AccountTotals {
-  const foodPiasters = sum(rows.map((row) => row.foodPiasters));
-  const adjustmentPiasters = sum(adjustments.map((adjustment) => adjustment.amountPiasters));
-  const settledPiasters = sum(settlements.map((settlement) => settlement.amountPiasters));
+export function parsePayouts(body: PayoutsBody): PayoutsPage {
+  const entries = body.rows ?? [];
+  const day = (iso: string) => iso.slice(0, 10);
+  const last = entries[entries.length - 1];
   return {
-    foodPiasters,
-    adjustmentPiasters,
-    settledPiasters,
-    balancePiasters: foodPiasters + adjustmentPiasters - settledPiasters,
+    totals: {
+      foodPiasters: whole(body.food),
+      adjustmentPiasters: whole(body.adjustments),
+      settledPiasters: whole(body.settled),
+      balancePiasters: whole(body.balance),
+    },
+    rows: entries
+      .filter((e) => e.entry_type === 'vendor_food_due' || e.entry_type === 'refusal_food_due')
+      .map((e) => ({ id: String(e.id), orderCode: e.order_code ?? '', at: day(e.created_at), foodPiasters: whole(e.amount) })),
+    adjustments: entries
+      .filter((e) => e.entry_type === 'adjustment')
+      .map((e) => ({
+        id: String(e.id),
+        at: day(e.created_at),
+        amountPiasters: whole(e.amount),
+        note: (e.note ?? '').trim(),
+        orderCode: e.order_code ?? undefined,
+      })),
+    settlements: entries
+      .filter((e) => e.entry_type === 'settlement')
+      .map((e) => ({ id: String(e.id), settledAt: day(e.created_at), amountPiasters: -whole(e.amount) })),
+    cursor: last ? Number(last.id) : null,
+    entryCount: entries.length,
+  };
+}
+
+/** Joins an older page onto what is on screen. Totals come from the newest read. */
+export function appendPage(current: PayoutsPage, older: PayoutsPage): PayoutsPage {
+  return {
+    totals: current.totals,
+    rows: [...current.rows, ...older.rows],
+    adjustments: [...current.adjustments, ...older.adjustments],
+    settlements: [...current.settlements, ...older.settlements],
+    cursor: older.cursor ?? current.cursor,
+    entryCount: older.entryCount,
   };
 }
