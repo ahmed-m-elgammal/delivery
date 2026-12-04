@@ -239,7 +239,8 @@ const foreign = await board.loadBoard({ vendorId, branchId: NO_SUCH_BRANCH }).th
 );
 report('12 a vendor board on a branch that is not theirs is refused', foreign === 'not_your_order', `result ${foreign}`);
 
-// 13. admin creates a vendor and approves it (admin_create_vendor, 0055)
+// 13. admin creates a vendor, cannot activate it before a login is linked,
+// links the owner and activates it (admin_create_vendor, 0055)
 const newSlug = `dash-cycle-new-${Date.now()}`;
 const created = await admin.rpc('admin_create_vendor', {
   p_type_code: 'restaurant',
@@ -253,14 +254,25 @@ if (created.error && isMissingFunction(created.error)) {
 } else {
   const newVendorId = created.data as string | null;
   const hidden = await anon.from('vendors').select('id').eq('slug', newSlug).maybeSingle();
+  // a vendor goes live only with a login that can run it and an open branch
+  // (0055), so the first activation is refused; it works once the owner is linked
+  const early = newVendorId
+    ? await admin.rpc('admin_set_vendor_status', { p_vendor_id: newVendorId, p_status: 'active' })
+    : { error: created.error };
+  const refused = /needs_staff_and_branch/.test(early.error?.message ?? '');
+  const owner = await admin.from('users').select('id').eq('email', need('DASH_VENDOR_EMAIL')).maybeSingle();
+  const ownerId = (owner.data as { id?: string } | null)?.id ?? '';
+  const linked = newVendorId && ownerId
+    ? await admin.rpc('admin_assign_vendor_staff', { p_vendor_id: newVendorId, p_user_id: ownerId })
+    : { error: { message: 'no owner id' } };
   const activated = newVendorId
     ? await admin.rpc('admin_set_vendor_status', { p_vendor_id: newVendorId, p_status: 'active' })
     : { error: created.error };
   const visible = await anon.from('vendors').select('id').eq('slug', newSlug).maybeSingle();
   report(
-    '13 admin creates a draft vendor, a customer cannot see it, admin activates it, a customer can',
-    !!newVendorId && !hidden.data && !activated.error && !!visible.data,
-    `created ${!!newVendorId}, hidden while draft ${!hidden.data}, activated ${!activated.error}, visible ${!!visible.data}`,
+    '13 admin creates a draft vendor, a customer cannot see it, activation without a login is refused, admin links the owner, activates it, a customer can',
+    !!newVendorId && !hidden.data && refused && !linked.error && !activated.error && !!visible.data,
+    `created ${!!newVendorId}, hidden while draft ${!hidden.data}, refused without a login ${refused}, owner linked ${!linked.error}, activated ${!activated.error}, visible ${!!visible.data}`,
   );
 }
 
