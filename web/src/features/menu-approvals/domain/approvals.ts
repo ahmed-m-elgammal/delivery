@@ -16,6 +16,8 @@ export interface PendingEdit {
   name: LocalizedText;
   category: LocalizedText;
   variants: PendingVariant[];
+  /** R2 key of the menu photo this came from (photo import), or null. */
+  photoKey: string | null;
   submittedAt: string;
 }
 
@@ -61,6 +63,7 @@ export function parseEdit(row: PendingEditRow): PendingEdit {
     name: text(proposed.name),
     category: text(proposed.category),
     submittedAt: row.submitted_at,
+    photoKey: typeof proposed.photo_ref === 'string' && proposed.photo_ref.startsWith('menus/') ? proposed.photo_ref : null,
     variants: rawVariants.map((raw) => {
       const variant = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
       const label = text(variant.label);

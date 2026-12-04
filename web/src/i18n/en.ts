@@ -1,3 +1,4 @@
+import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enHours } from './en-hours.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
@@ -308,5 +309,6 @@ export const en: Record<string, string> = {
   'quick.keys': 'Enter goes to the next price. Esc puts the old price back.',
   'menu.quickLink': 'Quick edit prices',
   ...enApprovals,
+  ...enPhoto,
   ...enHours,
 };
