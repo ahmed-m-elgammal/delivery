@@ -127,20 +127,20 @@ select t_assert((select count(*) from order_events where status_code = 'cancelle
 -- the admin reads
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e6100000-0000-4000-8000-0000000000a1"}', false);
-select t_assert((select count(*) from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' like 'e6300000%') = 5, 'the board holds the five open fixture orders');
-select t_assert((select r ->> 'id' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' like 'e6300000%' limit 1) = 'e6300000-0000-4000-8000-000000000002', 'the board lists the oldest open order first');
-select t_assert((select r ->> 'statusCode' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 'preparing', 'a preparing part gives a preparing order');
-select t_assert((select r ->> 'code' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001') = 'MK-E63000', 'the order code is MK- plus six hex characters');
-select t_assert((select (r ->> 'itemCount')::int from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001') = 2, 'item count is the total quantity');
-select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001') = 'بيتزا', 'the preview carries the Arabic name');
-select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 'Burger', 'an English-only name fills the Arabic slot');
-select t_assert((select r -> 'customer' ->> 'name' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001') = 'Cust One', 'the card has the customer name');
-select t_assert((select r -> 'customer' ->> 'phone' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001') = '01000046101', 'the address phone wins for the customer line');
-select t_assert((select r -> 'customer' ->> 'phone' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = '01000046002', 'the profile phone is the fallback');
-select t_assert((select r ->> 'fulfilment' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000004') = 'pickup', 'a pickup order reads as pickup');
-select t_assert((select r ->> 'deliveryMode' from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000003') = 'own_riders', 'an own-rider order reads as own riders');
-select t_assert((select jsonb_array_length(r -> 'vendorNamesEn') from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000005') = 2, 'a two-vendor order lists both vendors');
-select t_assert((select r -> 'rider' = 'null'::jsonb from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000001'), 'no rider yet');
+select t_assert((select count(*) from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' like 'e6300000%') = 5, 'the board holds the five open fixture orders');
+select t_assert((select r ->> 'id' from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' like 'e6300000%' limit 1) = 'e6300000-0000-4000-8000-000000000002', 'the board lists the oldest open order first');
+select t_assert((select r ->> 'statusCode' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000002'))) r) = 'preparing', 'a preparing part gives a preparing order');
+select t_assert((select r ->> 'code' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 'MK-E63000', 'the order code is MK- plus six hex characters');
+select t_assert((select (r ->> 'itemCount')::int from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 2, 'item count is the total quantity');
+select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 'بيتزا', 'the preview carries the Arabic name');
+select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000002'))) r) = 'Burger', 'an English-only name fills the Arabic slot');
+select t_assert((select r -> 'customer' ->> 'name' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 'Cust One', 'the card has the customer name');
+select t_assert((select r -> 'customer' ->> 'phone' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = '01000046101', 'the address phone wins for the customer line');
+select t_assert((select r -> 'customer' ->> 'phone' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000002'))) r) = '01000046002', 'the profile phone is the fallback');
+select t_assert((select r ->> 'fulfilment' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000004'))) r) = 'pickup', 'a pickup order reads as pickup');
+select t_assert((select r ->> 'deliveryMode' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000003'))) r) = 'own_riders', 'an own-rider order reads as own riders');
+select t_assert((select jsonb_array_length(r -> 'vendorNamesEn') from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000005'))) r) = 2, 'a two-vendor order lists both vendors');
+select t_assert((select r -> 'rider' = 'null'::jsonb from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r), 'no rider yet');
 select t_assert((admin_order_row('e6300000-0000-4000-8000-000000000001') ->> 'totalPiasters')::int = 7500, 'admin_order_row returns the card with the total');
 select t_assert(admin_order_row('e6300000-0000-4000-8000-00000000ffff') is null, 'an unknown id reads as null');
 
@@ -153,9 +153,11 @@ select t_assert(jsonb_array_length(admin_orders_page(null, 'nonsense', 5) -> 'ro
 select t_assert((select count(*) from jsonb_array_elements(admin_orders_page(null, (admin_orders_page(null, null, 1) ->> 'nextCursor'), 50) -> 'rows') r
                   where r ->> 'id' = (admin_orders_page(null, null, 1) -> 'rows' -> 0 ->> 'id')) = 0, 'the second page never repeats the first row');
 select t_assert(admin_orders_page(null, null, 1) ->> 'nextCursor' is not null, 'a full page hands back a cursor');
-select t_assert((select count(*) from jsonb_array_elements(admin_orders_page(null, null, 50) -> 'rows') r where r ->> 'id' like 'e6300000%') = 5
-                and (admin_orders_page(null, null, 50) -> 'rows' -> 0 ->> 'placedAt')::timestamptz
-                    >= (admin_orders_page(null, null, 50) -> 'rows' -> 1 ->> 'placedAt')::timestamptz, 'a page is newest first');
+select t_assert((select bool_and(r.placed >= r.next_placed) from (
+    select (x.v ->> 'placedAt')::timestamptz as placed,
+           lead((x.v ->> 'placedAt')::timestamptz) over (order by x.ord) as next_placed
+      from jsonb_array_elements(admin_orders_page(null, null, 50) -> 'rows') with ordinality as x(v, ord)) r
+    where r.next_placed is not null), 'a page is newest first, row by row (the shared DB holds other orders, so the page is judged on itself)');
 
 -- riders
 select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' like 'e6100000%') = 3, 'only approved Marketak riders are listed');
@@ -195,7 +197,7 @@ select t_assert((select released_at is not null and release_reason = 'order_canc
 select t_assert((select released_at is null from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000003'), 'an order that is still open keeps its promo use');
 select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:already_final', 'a closed order cannot be cancelled again');
 select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a cancelled order takes no rider');
-select t_assert((select count(*) from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 0, 'a cancelled order leaves the board');
+select t_assert((select count(*) from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 0, 'a cancelled order leaves the board');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000005') ->> 'statusCode' = 'cancelled', 'a two-part order cancels both parts');
 select t_assert((select count(*) from order_events where order_id = 'e6300000-0000-4000-8000-000000000005' and status_code = 'cancelled') = 2, 'one cancelled event per open part');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000004') ->> 'statusCode' = 'cancelled', 'a pickup order can be cancelled');
