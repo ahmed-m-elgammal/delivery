@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
@@ -17,6 +18,7 @@ import {
   lowestPrice,
 } from '../../domain/menu';
 import type { MenuState } from '../useMenu';
+import { itemPlainKey, menuLead } from '../plain-menu';
 import styles from './menu.module.css';
 
 export function MenuView({ state }: { state: MenuState }) {
@@ -24,12 +26,18 @@ export function MenuView({ state }: { state: MenuState }) {
   const { page } = state;
   const first = page.total === 0 ? 0 : (page.page - 1) * MENU_PAGE_SIZE + 1;
   const last = first === 0 ? 0 : first + page.items.length - 1;
+  const soldOut = page.items.filter((item) => !item.available).length;
+  const lead = menuLead({ shown: page.items.length, soldOut }, { count: (value) => formatCount(value, locale) });
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <p className={styles.subtitle}>{t('menu.subtitle')}</p>
       </header>
+
+      <InsightCard title={t('vendor.plain.menu.summaryTitle')}>
+        <InsightLead lead={t(lead.key, lead.vars)} means={t('vendor.plain.menu.means')} />
+      </InsightCard>
 
       <div className={styles.toolbar}>
         <div className={styles.search}>
@@ -121,6 +129,7 @@ export function MenuView({ state }: { state: MenuState }) {
                   <div className={styles.itemText}>
                     <span className={styles.itemName}>{name}</span>
                     <span className={styles.itemMeta}>{categoryName}</span>
+                    <span className={styles.itemPlain}>{t(itemPlainKey(item.available))}</span>
                     {item.pendingEdit ? (
                       <span className={styles.badges}>
                         <Pill tone="neutral">{t('menu.pricePending')}</Pill>

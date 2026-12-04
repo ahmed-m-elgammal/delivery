@@ -17,6 +17,12 @@ import { arAdminOrderSearch } from './ar-adminordersearch';
 import { arCharts } from './ar-charts';
 import { arPlain } from './ar-plain';
 import { arVendorPayoutsPlain } from './ar-vendor-payouts-plain';
+import { arVendorMenuPlain } from './ar-vendor-menu-plain';
+import { arVendorBoardPlain } from './ar-vendor-board-plain';
+import { arBoardPlain } from './ar-board-plain';
+import { arOrdersPlain } from './ar-orders-plain';
+import { arRidersPlain } from './ar-riders-plain';
+import { arCustomersPlain } from './ar-customers-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
@@ -36,6 +42,12 @@ import { enAdminOrderSearch } from './en-adminordersearch';
 import { enCharts } from './en-charts';
 import { enPlain } from './en-plain';
 import { enVendorPayoutsPlain } from './en-vendor-payouts-plain';
+import { enVendorMenuPlain } from './en-vendor-menu-plain';
+import { enVendorBoardPlain } from './en-vendor-board-plain';
+import { enBoardPlain } from './en-board-plain';
+import { enOrdersPlain } from './en-orders-plain';
+import { enRidersPlain } from './en-riders-plain';
+import { enCustomersPlain } from './en-customers-plain';
 import { enVendorsPlain } from './en-vendors-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
@@ -68,6 +80,12 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arCharts,
     ...arPlain,
     ...arVendorPayoutsPlain,
+    ...arVendorMenuPlain,
+    ...arVendorBoardPlain,
+    ...arBoardPlain,
+    ...arOrdersPlain,
+    ...arRidersPlain,
+    ...arCustomersPlain,
     ...arVendorsPlain,
     ...arOrderSearch,
     ...arAdminOrderSearch,
@@ -89,6 +107,12 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enCharts,
     ...enPlain,
     ...enVendorPayoutsPlain,
+    ...enVendorMenuPlain,
+    ...enVendorBoardPlain,
+    ...enBoardPlain,
+    ...enOrdersPlain,
+    ...enRidersPlain,
+    ...enCustomersPlain,
     ...enVendorsPlain,
     ...enOrderSearch,
     ...enAdminOrderSearch,
