@@ -1,0 +1,150 @@
+name: map tiles
+
+# workers/map-tiles: tests and typecheck on every change. Deploy, and upload of
+# the map file, only from main or by hand (a pull request never touches the real
+# bucket).
+#
+# The map file is cut from the public Protomaps OpenStreetMap build of one pinned
+# day with the pmtiles CLI and put in the R2 bucket marketak-map-tiles as
+# tiles/<name>-<day>.pmtiles. The day is in the name, so each file is immutable
+# and cached for a year; a new map is a new day (a manual run), then set the repo
+# variable MAP_TILES_URL to the new name. The map fonts and sprites come from the
+# public protomaps/basemaps-assets repo into the same bucket under assets/, so no
+# page loads anything from a third party. Both uploads are skipped when present,
+# unless a manual run sets refresh. Default
+# region: the Arish area (about 7 MB). A bigger region (all of Egypt) is over the
+# size wrangler can upload; say so before changing the default.
+#
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
+# CLOUDFLARE_ACCOUNT_ID, already used by the other worker workflows.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/map-tiles/**'
+      - '.github/workflows/map-tiles.yml'
+  pull_request:
+    paths:
+      - 'workers/map-tiles/**'
+      - '.github/workflows/map-tiles.yml'
+  workflow_dispatch:
+    inputs:
+      name:
+        description: File name without day and .pmtiles
+        default: arish
+      day:
+        description: Protomaps build day, YYYYMMDD
+        default: '20261203'
+      bbox:
+        description: west,south,east,north
+        default: '33.5,30.8,34.5,31.4'
+      maxzoom:
+        description: Highest zoom in the file
+        default: '15'
+      refresh:
+        description: Replace the file if it already exists
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-tiles-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/map-tiles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers/map-tiles
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: ${{ inputs.name || 'arish' }}
+      DAY: ${{ inputs.day || '20261203' }}
+      BBOX: ${{ inputs.bbox || '33.5,30.8,34.5,31.4' }}
+      MAXZOOM: ${{ inputs.maxzoom || '15' }}
+      REFRESH: ${{ inputs.refresh && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: the R2 bucket exists
+        run: |
+          npx wrangler r2 bucket list 2>&1 | grep -q 'marketak-map-tiles' \
+            || npx wrangler r2 bucket create marketak-map-tiles
+      - name: the map file is in the bucket
+        run: |
+          KEY="tiles/$NAME-$DAY.pmtiles"
+          if [ "$REFRESH" != "true" ] && npx wrangler r2 object get "marketak-map-tiles/$KEY" --remote --file /tmp/existing.pmtiles >/dev/null 2>&1; then
+            echo "$KEY already in the bucket ($(stat -c %s /tmp/existing.pmtiles) bytes)"
+            exit 0
+          fi
+          curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar xz -C /tmp pmtiles
+          curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null || { echo "no Protomaps build for $DAY"; exit 1; }
+          /tmp/pmtiles extract "https://build.protomaps.com/$DAY.pmtiles" "/tmp/$NAME.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+          npx wrangler r2 object put "marketak-map-tiles/$KEY" --remote --file "/tmp/$NAME.pmtiles" --content-type application/octet-stream
+          echo "uploaded $KEY from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $(stat -c %s /tmp/$NAME.pmtiles) bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: the map fonts and sprites are in the bucket
+        run: |
+          if [ "$REFRESH" != "true" ] && npx wrangler r2 object get "marketak-map-tiles/assets/sprites/v4/light.json" --remote --file /tmp/sprite.json >/dev/null 2>&1; then
+            echo "map assets already in the bucket"
+            exit 0
+          fi
+          mkdir -p /tmp/ba && curl -sL https://github.com/protomaps/basemaps-assets/archive/refs/heads/main.tar.gz | tar xz -C /tmp/ba --strip-components=1
+          count=0
+          for font in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
+            for range in 0-255 256-511 1536-1791 1792-2047 8192-8447 64256-64511 64512-64767 64768-65023 65024-65279 65280-65535; do
+              npx wrangler r2 object put "marketak-map-tiles/assets/fonts/$font/$range.pbf" --remote --file "/tmp/ba/fonts/$font/$range.pbf" --content-type application/x-protobuf >/dev/null
+              count=$((count + 1))
+            done
+          done
+          for f in light.json light.png light@2x.json light@2x.png; do
+            case "$f" in *.json) type=application/json ;; *) type=image/png ;; esac
+            npx wrangler r2 object put "marketak-map-tiles/assets/sprites/v4/$f" --remote --file "/tmp/ba/sprites/v4/$f" --content-type "$type" >/dev/null
+          done
+          echo "uploaded $count font files and 4 sprite files under assets/" >> "$GITHUB_STEP_SUMMARY"
+      - name: deploy the worker
+        run: |
+          npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "WORKER_URL=$url" >> "$GITHUB_ENV"
+          echo "map worker: ${url:-unknown url}/tiles/$NAME-$DAY.pmtiles" >> "$GITHUB_STEP_SUMMARY"
+      - name: prove range, cache headers, not-found and the assets
+        run: |
+          [ -n "$WORKER_URL" ] || { echo "no workers.dev address in the deploy log"; exit 1; }
+          sleep 5
+          T="$WORKER_URL/tiles/$NAME-$DAY.pmtiles"
+          code=$(curl -s -o /tmp/head.bin -D /tmp/head.txt -w '%{http_code}' -H 'Range: bytes=0-6' "$T")
+          [ "$code" = "206" ] || { echo "range request answered $code"; exit 1; }
+          [ "$(head -c 7 /tmp/head.bin)" = "PMTiles" ] || { echo "file does not start with PMTiles"; exit 1; }
+          grep -qi 'cache-control:.*immutable' /tmp/head.txt || { echo "no immutable cache header"; exit 1; }
+          etag=$(grep -i '^etag:' /tmp/head.txt | cut -d' ' -f2- | tr -d '\r')
+          [ "$(curl -s -o /dev/null -w '%{http_code}' -H "If-None-Match: $etag" -H 'Range: bytes=0-6' "$T")" = "304" ] || { echo "no 304 for a matching etag"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/tiles/missing.pmtiles")" = "404" ] || { echo "missing file not 404"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/assets/fonts/Noto%20Sans%20Regular/0-255.pbf")" = "200" ] || { echo "font glyphs not served"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/assets/sprites/v4/light.json")" = "200" ] || { echo "sprite not served"; exit 1; }
+          echo "range 206, immutable cache, 304, unknown file 404, fonts and sprites 200" >> "$GITHUB_STEP_SUMMARY"
