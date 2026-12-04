@@ -24,3 +24,21 @@ export function parseRange(header: string | null, size: number): ByteRange | nul
   if (start >= size || end < start) return 'invalid';
   return { offset: start, length: end - start + 1 };
 }
+
+export type RangeSpec = { offset: number; length?: number } | { suffix: number };
+
+/** The same header, parsed without knowing the file size (R2 resolves it). */
+export function parseRangeSpec(header: string | null): RangeSpec | null | 'invalid' {
+  if (!header) return null;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match || (match[1] === '' && match[2] === '')) return 'invalid';
+  if (match[1] === '') {
+    const suffix = Number(match[2]);
+    return suffix === 0 ? 'invalid' : { suffix };
+  }
+  const start = Number(match[1]);
+  if (match[2] === '') return { offset: start };
+  const end = Number(match[2]);
+  if (end < start) return 'invalid';
+  return { offset: start, length: end - start + 1 };
+}
