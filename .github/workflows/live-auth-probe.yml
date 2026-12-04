@@ -1,7 +1,8 @@
 name: Live auth probe
 on:
-  push:
-    branches: [tmp/live-auth-probe]
+  pull_request:
+    paths:
+      - .github/workflows/live-auth-probe.yml
 jobs:
   probe:
     runs-on: ubuntu-latest
