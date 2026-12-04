@@ -280,7 +280,7 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestField(controller: _noteController),
                 const SizedBox(height: AppSpacing.md),
-                const PaymentRow(),
+                PaymentRow(pickup: pickup),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.freeCancelNote,

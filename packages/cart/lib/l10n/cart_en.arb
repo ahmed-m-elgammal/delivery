@@ -274,5 +274,13 @@
   "pickupBlockedNoBranch": "This vendor has no branch to collect from yet.",
   "@pickupBlockedNoBranch": {
     "description": "Why the pickup choice is disabled: no active branch"
+  },
+  "cashAtBranch": "Cash at the branch",
+  "@cashAtBranch": {
+    "description": "Payment row on a pickup order: the only v1 method"
+  },
+  "payAtBranch": "Pay when you collect your order",
+  "@payAtBranch": {
+    "description": "Payment row hint on a pickup order"
   }
 }

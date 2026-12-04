@@ -209,4 +209,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get pickupBlockedNoBranch => 'الفرع ده لسه مالوش عنوان للاستلام.';
+
+  @override
+  String get cashAtBranch => 'كاش في الفرع';
+
+  @override
+  String get payAtBranch => 'ادفع لما تستلم من الفرع';
 }

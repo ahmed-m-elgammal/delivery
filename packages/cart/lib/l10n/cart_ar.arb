@@ -159,5 +159,7 @@
   "fulfilmentPickup": "استلام",
   "pickupPointLabel": "الاستلام من",
   "pickupBlockedOneVendor": "الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.",
-  "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام."
+  "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام.",
+  "cashAtBranch": "كاش في الفرع",
+  "payAtBranch": "ادفع لما تستلم من الفرع"
 }

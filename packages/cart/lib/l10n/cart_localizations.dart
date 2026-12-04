@@ -475,6 +475,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'This vendor has no branch to collect from yet.'**
   String get pickupBlockedNoBranch;
+
+  /// Payment row on a pickup order: the only v1 method
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at the branch'**
+  String get cashAtBranch;
+
+  /// Payment row hint on a pickup order
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you collect your order'**
+  String get payAtBranch;
 }
 
 class _CartLocalizationsDelegate
