@@ -1,0 +1,210 @@
+/* Admin analytics. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.cardTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.cardMeta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.subTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.risk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-error-soft);
+  border-radius: var(--radius-lg);
+}
+
+.riskLabel {
+  color: var(--color-on-error-soft);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.riskValue {
+  color: var(--color-on-error-soft);
+  font-size: var(--text-stat);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.riskHint {
+  color: var(--color-on-error-soft);
+  font-size: var(--text-caption);
+}
+
+.riskParts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  color: var(--color-on-error-soft);
+  font-size: var(--text-caption);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.tileLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.tileValue {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.memos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.memo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) dashed var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.memo dt {
+  color: var(--color-text-secondary);
+}
+
+.memo dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: start;
+  border-block-end: var(--hairline) solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.periodRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.periodSwitch {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+/* mirrors --board-breakpoint */
+@media (max-width: 1119px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .page {
+    padding-inline: var(--space-md);
+  }
+
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
