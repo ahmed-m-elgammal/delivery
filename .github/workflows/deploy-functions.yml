@@ -1,0 +1,53 @@
+name: Deploy functions
+# Deploys the Supabase edge functions to the marketak-test project (never the
+# real one, Ali 52064110) when they change on main, then points the database at
+# them. Each step skips itself with a plain line when its secret is missing, so
+# a repository that has not been given the secrets yet stays green.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/deploy-functions.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-functions
+  cancel-in-progress: false
+
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+      FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when a secret is missing
+        if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == '' || env.FCM_SERVICE_ACCOUNT_JSON == ''
+        run: "echo 'send-push not deployed: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and FCM_SERVICE_ACCOUNT_JSON must all be set as repository secrets.'"
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
+        with:
+          version: latest
+      - name: deploy send-push (no JWT check: the database caller has no user token)
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
+        run: supabase functions deploy send-push --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api
+      - name: set the Firebase service account as a function secret
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
+        run: supabase secrets set "FCM_SERVICE_ACCOUNT_JSON=$FCM_SERVICE_ACCOUNT_JSON" --project-ref "$SUPABASE_PROJECT_REF"
+      - name: install psql
+        if: env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: point push_function_url at the deployed function
+        if: env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "update public.settings set value = to_jsonb(:'url'::text) where key = 'push_function_url'" \
+            | psql "$CONN" -v ON_ERROR_STOP=1 -q \
+                -v url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/send-push"

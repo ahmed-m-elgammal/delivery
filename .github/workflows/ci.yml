@@ -84,6 +84,22 @@ jobs:
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
+  functions:
+    # Supabase edge functions (supabase/functions): format, lint, type-check and
+    # unit tests, no network and no secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: format, lint, type-check and test every function
+        run: |
+          for d in supabase/functions/*/; do
+            (cd "$d" && deno fmt --check && deno lint && deno check *.ts && deno test --no-prompt)
+          done
+
   db:
     runs-on: ubuntu-latest
     timeout-minutes: 20
