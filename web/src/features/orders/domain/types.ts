@@ -25,7 +25,13 @@ export interface CustomerInfo {
 }
 
 export interface VendorOrder {
-  /** Order number as shown to the vendor, e.g. "1042". */
+  /**
+   * The order part this card is. It is the identity of a card: one order can
+   * have a part per vendor, and two parts of the same order share the order
+   * code, so keys, lookups and actions all use this, never the code.
+   */
+  partId: string;
+  /** Order code as the vendor reads it to support, e.g. "MK-1A2B3C". Display only. */
   number: string;
   status: OrderStatus;
   lines: OrderLine[];
