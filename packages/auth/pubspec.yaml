@@ -14,6 +14,7 @@ dependencies:
     path: ../core
   shared_ui:
     path: ../shared_ui
+  path_drawing: ^1.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
