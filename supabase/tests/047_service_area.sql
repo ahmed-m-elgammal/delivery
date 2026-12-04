@@ -1,5 +1,8 @@
 -- 0054: the service area is two settings rows, public to the app and to nobody
 -- else. Labels only: no distance cap, so place_order is untouched.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its settings writes.
+reset role;
 begin;
 
 grant select, insert, update, delete on all tables in schema public to authenticated;
