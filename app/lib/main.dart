@@ -35,6 +35,10 @@ PromoRepository _promoRepository = const FakePromoRepository();
 /// B12 rule). Null on a demo build, which has no backend to read offers from.
 OfferPopupViewModel? _offerPopup;
 
+/// Vendors and menus behind one seam, created once at startup (same B12
+/// rule): fixtures on a demo build, the live catalog on a configured one.
+CatalogRepository _catalogRepository = const FakeCatalogRepository();
+
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
 final _pendingPromoCode = ValueNotifier<String?>(null);
@@ -98,6 +102,10 @@ void main() async {
         live: SupabaseOrderLiveUpdates.initialized(),
       );
       _orderPlacement = placement;
+      // vendors and menus come from the backend, not fixtures
+      _catalogRepository = SupabaseCatalogRepository(
+        SupabaseCatalogGateway.initialized(),
+      );
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
@@ -173,7 +181,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
       Navigator.of(homeContext)
           .push(MaterialPageRoute<void>(builder: (_) => _tracking()));
   final home = HomeScreen(
-    repository: const FakeCatalogRepository(),
+    repository: _catalogRepository,
     ordersRepository: _ordersRepository,
     cartRepository: _cartRepository,
     isGuest: isGuest,
