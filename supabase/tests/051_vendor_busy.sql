@@ -34,7 +34,7 @@ insert into orders (id, customer_id, address_line, address_phone) values
   ('fd630000-0000-4000-8000-000000000001', 'fd600000-0000-4000-8000-000000000003', 'Busy St', '01099999981');
 
 -- returns the error message of a failing statement, 'ok' when it goes through
-create or replace function t_vbusy(p_sql text) returns text
+create or replace function t_vbusy_051(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -42,13 +42,13 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_vbusy(text) to authenticated;
+grant execute on function t_vbusy_051(text) to authenticated;
 
 -- a part insert is how place_order creates an order part: the guard lives here
 -- security definer: a vendor staff session has no insert policy on order_parts,
 -- and the guard under test is a trigger, so the insert must get past RLS to
 -- reach it. The refusal being tested is the trigger's, not a policy's.
-create or replace function t_busy_part(p_id uuid, p_vendor uuid, p_fulfilment text)
+create or replace function t_busy_part_051(p_id uuid, p_vendor uuid, p_fulfilment text)
 returns text language plpgsql security definer as $f$
 begin
   insert into order_parts (id, order_id, vendor_id, branch_id, fulfilment, flow_code,
@@ -64,7 +64,7 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_busy_part(uuid, uuid, text) to authenticated;
+grant execute on function t_busy_part_051(uuid, uuid, text) to authenticated;
 
 -- the switch is not callable by a client and not by anon
 select t_assert(not has_function_privilege('authenticated', 'vendor_is_busy(uuid, timestamptz)', 'execute'),
@@ -102,13 +102,13 @@ select t_assert((select count(*) from catalog_vendor_cards('fd610000-0000-4000-8
   where is_busy) = 1, 'the customer card says busy');
 
 -- a busy vendor takes no new order, delivery or pickup
-select t_assert(t_busy_part('fd640000-0000-4000-8000-000000000001',
+select t_assert(t_busy_part_051('fd640000-0000-4000-8000-000000000001',
   'fd610000-0000-4000-8000-00000000000a', 'delivery') = 'place_order:vendor_busy',
   'a delivery part for a busy vendor is refused');
-select t_assert(t_busy_part('fd640000-0000-4000-8000-000000000002',
+select t_assert(t_busy_part_051('fd640000-0000-4000-8000-000000000002',
   'fd610000-0000-4000-8000-00000000000a', 'pickup') = 'place_order:vendor_busy',
   'a pickup part is refused too');
-select t_assert(t_busy_part('fd640000-0000-4000-8000-000000000003',
+select t_assert(t_busy_part_051('fd640000-0000-4000-8000-000000000003',
   'fd610000-0000-4000-8000-00000000000b', 'delivery') = 'ok',
   'another vendor is not affected');
 
@@ -124,7 +124,7 @@ select t_assert((vendor_busy('fd610000-0000-4000-8000-00000000000a') ->> 'busy_u
   'an expired pause reports no end time');
 select t_assert((select count(*) from catalog_vendor_cards('fd610000-0000-4000-8000-00000000000a')
   where is_busy) = 0, 'the customer card stops saying busy when the pause ran out');
-select t_assert(t_busy_part('fd640000-0000-4000-8000-000000000004',
+select t_assert(t_busy_part_051('fd640000-0000-4000-8000-000000000004',
   'fd610000-0000-4000-8000-00000000000a', 'delivery') = 'ok',
   'an order goes through once the pause ran out');
 reset role;
@@ -150,34 +150,34 @@ select t_assert((vendor_busy('fd610000-0000-4000-8000-00000000000a') ->> 'is_bus
   'an open-ended pause is busy');
 select t_assert((vendor_busy('fd610000-0000-4000-8000-00000000000a') ->> 'busy_until') is null,
   'an open-ended pause has no end time');
-select t_assert(t_busy_part('fd640000-0000-4000-8000-000000000005',
+select t_assert(t_busy_part_051('fd640000-0000-4000-8000-000000000005',
   'fd610000-0000-4000-8000-00000000000a', 'delivery') = 'place_order:vendor_busy',
   'an open-ended pause refuses orders until it is resumed');
 select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', false);
 
 -- a pause is minutes, and it is the vendor's own to set
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, 0)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, 0)$q$)
   = 'vendor_order:invalid_pause', 'a pause of zero minutes is refused');
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, 1441)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, 1441)$q$)
   = 'vendor_order:invalid_pause', 'a pause over a day is refused');
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, -5)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true, -5)$q$)
   = 'vendor_order:invalid_pause', 'a negative pause is refused');
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-0000000000ff', true)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-0000000000ff', true)$q$)
   = 'vendor_order:not_your_order', 'an unknown vendor answers like a foreign one');
 
 -- vendor B's staff cannot pause vendor A, and a customer cannot pause anyone
 select set_config('request.jwt.claims', '{"sub":"fd600000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
   = 'vendor_order:not_your_order', 'another vendor''s staff cannot pause vendor A');
-select t_assert(t_vbusy($q$select vendor_busy('fd610000-0000-4000-8000-00000000000a')$q$)
+select t_assert(t_vbusy_051($q$select vendor_busy('fd610000-0000-4000-8000-00000000000a')$q$)
   = 'vendor_order:not_your_order', 'another vendor''s staff cannot read vendor A''s pause');
 select set_config('request.jwt.claims', '{"sub":"fd600000-0000-4000-8000-000000000003"}', false);
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
   = 'vendor_order:not_your_order', 'a customer cannot pause a vendor');
 
 -- a session with no claims is refused, not silently allowed
 select set_config('request.jwt.claims', '{}', false);
-select t_assert(t_vbusy($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
+select t_assert(t_vbusy_051($q$select vendor_set_busy('fd610000-0000-4000-8000-00000000000a', true)$q$)
   = 'vendor_order:not_signed_in', 'a call with no user is refused');
 
 reset role;

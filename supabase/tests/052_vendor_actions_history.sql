@@ -64,7 +64,7 @@ insert into order_items (part_id, item_name, quantity, unit_price, line_total, c
   ('fd740000-0000-4000-8000-000000000005', '{"ar": "عصير", "en": "Juice"}', 1, 1000, 1000, null),
   ('fd740000-0000-4000-8000-000000000007', '{"ar": "مياه", "en": "Water"}', 1, 2000, 2000, null);
 
-create or replace function t_act(p_sql text) returns text
+create or replace function t_act_052(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -72,7 +72,7 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_act(text) to authenticated;
+grant execute on function t_act_052(text) to authenticated;
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd700000-0000-4000-8000-000000000001"}', false);
@@ -98,7 +98,7 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd700000-0000-4000-8000-000000000001"}', false);
 select t_assert(vendor_board_card('fd740000-0000-4000-8000-000000000001') is null,
   'a collected part leaves the board');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000001', 'collected')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000001', 'collected')$q$)
   = 'vendor_order:wrong_step', 'collecting twice is refused');
 
 -- own rider: ready -> picked_up -> on_the_way -> delivered
@@ -129,19 +129,19 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd700000-0000-4000-8000-000000000001"}', false);
 select t_assert(vendor_board_card('fd740000-0000-4000-8000-000000000002') is null,
   'a delivered part leaves the board');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000002', 'delivered')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000002', 'delivered')$q$)
   = 'vendor_order:wrong_step', 'delivering twice is refused');
 
 -- the platform's rider owns those steps, and the step order is enforced
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'picked_up')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'picked_up')$q$)
   = 'vendor_order:not_own_rider', 'a platform-rider part refuses the vendor''s picked up');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000005', 'picked_up')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000005', 'picked_up')$q$)
   = 'vendor_order:wrong_step', 'a new own-rider part cannot be picked up before it is ready');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'collected')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'collected')$q$)
   = 'vendor_order:not_pickup', 'a delivery part cannot be collected');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000004', 'collected')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000004', 'collected')$q$)
   = 'vendor_order:wrong_step', 'a pickup part cannot be collected before it is ready');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000004', 'on_the_way')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000004', 'on_the_way')$q$)
   = 'vendor_order:not_own_rider', 'a pickup part has no on the way');
 
 -- the day's history and its reconcile
@@ -180,14 +180,14 @@ select t_assert((select count(*) from jsonb_array_elements((select h -> 'orders'
 select t_assert(jsonb_array_length(vendor_order_history('fd720000-0000-4000-8000-00000000000a',
   (now() at time zone 'Africa/Cairo')::date - 1) -> 'orders') = 0,
   'yesterday has no orders');
-select t_assert(t_act($q$select vendor_order_history('fd720000-0000-4000-8000-00000000000b', null)$q$)
+select t_assert(t_act_052($q$select vendor_order_history('fd720000-0000-4000-8000-00000000000b', null)$q$)
   = 'vendor_order:not_your_order', 'another vendor''s history is refused');
-select t_assert(t_act($q$select vendor_order_history('fd720000-0000-4000-8000-0000000000ff', null)$q$)
+select t_assert(t_act_052($q$select vendor_order_history('fd720000-0000-4000-8000-0000000000ff', null)$q$)
   = 'vendor_order:not_your_order', 'an unknown branch answers like a foreign one');
 select set_config('request.jwt.claims', '{"sub":"fd700000-0000-4000-8000-000000000003"}', false);
-select t_assert(t_act($q$select vendor_order_history('fd720000-0000-4000-8000-00000000000a', null)$q$)
+select t_assert(t_act_052($q$select vendor_order_history('fd720000-0000-4000-8000-00000000000a', null)$q$)
   = 'vendor_order:not_your_order', 'a customer cannot read the branch history');
-select t_assert(t_act($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'ready')$q$)
+select t_assert(t_act_052($q$select vendor_order_action('fd740000-0000-4000-8000-000000000003', 'ready')$q$)
   = 'vendor_order:not_your_order', 'a customer cannot act as the vendor');
 
 -- grants
