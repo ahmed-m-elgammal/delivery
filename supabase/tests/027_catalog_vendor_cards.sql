@@ -49,7 +49,7 @@ insert into branch_hours (branch_id, weekday, opens, closes)
   select 'f7b00000-0000-4000-8000-00000000000d', w, (select t - interval '1 hour' from clk),
          (select t + interval '1 hour' from clk) from generate_series(0, 6) w;
 insert into branch_closures (branch_id, starts_at, ends_at, reason) values
-  ('f7b00000-0000-4000-8000-00000000000d', now() - interval '10 minutes', now() + interval '10 minutes', 'test');
+  ('f7b00000-0000-4000-8000-00000000000d', now() - interval '10 minutes', now() + interval '10 minutes', '{"en": "test"}');
 
 -- a week-long closure: next opening is after the closure, not tomorrow
 insert into vendors (id, type_code, slug, name, status, created_at) values
@@ -60,7 +60,7 @@ insert into branch_hours (branch_id, weekday, opens, closes)
   select 'f7b00000-0000-4000-8000-000000000010', w, (select t + interval '2 hours' from clk),
          (select t + interval '3 hours' from clk) from generate_series(0, 6) w;
 insert into branch_closures (branch_id, starts_at, ends_at, reason) values
-  ('f7b00000-0000-4000-8000-000000000010', now() - interval '1 day', now() + interval '3 days', 'week');
+  ('f7b00000-0000-4000-8000-000000000010', now() - interval '1 day', now() + interval '3 days', '{"en": "week"}');
 
 -- orders: two real parts and one cancelled and one rejected for vendor a
 insert into auth.users (id) values ('f7111111-1111-4111-8111-111111111111');
