@@ -2,6 +2,12 @@
 library;
 
 export 'l10n/auth_localizations.dart';
+export 'src/data/auth_backend.dart';
+export 'src/data/auth_config.dart';
+export 'src/data/restored_session.dart';
+export 'src/data/unavailable_auth_gateway.dart';
+export 'src/data/supabase_auth_backend.dart';
+export 'src/data/supabase_auth_gateway.dart';
 export 'src/domain/auth_exceptions.dart';
 export 'src/domain/auth_gateway.dart';
 export 'src/presentation/login_screen.dart';

@@ -68,9 +68,7 @@ class LoginViewModel extends ChangeNotifier {
       // the user closed the sheet: stay on the screen, say nothing
     } on Exception {
       // TODO(0.30): report the error to Sentry once it is wired.
-      // only the provider buttons show the sign-in line; a guest
-      // continue has no provider to blame
-      _failed = outcome != LoginOutcome.guest;
+      _failed = true;
     } finally {
       _loading = false;
       _pending = null;
