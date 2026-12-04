@@ -10,7 +10,7 @@ class FakeOfferRepository implements OfferRepository {
     : offer = const Offer(
         id: 'sample',
         titleEn: 'New offer: 10% off',
-        titleAr: 'عرض جديد: خصم ١٠٪',
+        titleAr: 'عرض جديد: خصم 10%',
         bodyEn: 'Use the code on your first order and save on your food.',
         bodyAr: 'استخدم الكود في أول طلب ووفّر في أكلك.',
         promoCode: 'WELCOME10',
