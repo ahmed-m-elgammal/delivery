@@ -54,12 +54,12 @@ psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_appl
     if grep -qxF "$name" /tmp/_ci_applied.txt; then
       continue
     fi
-    printf "\\echo == apply %s\n" "$name"
+    printf '%s\n' "\\echo == apply $name"
     printf "begin;\n"
     # if another run applied this file while we waited for the lock, stop
     # rather than re-applying it: one clear failure, nothing half done
     printf "do \$\$ begin if exists (select 1 from public._ci_migrations where filename = '%s') then raise exception 'migrations: %s was applied by another run while waiting, nothing was applied by this run'; end if; end \$\$;\n" "$name" "$name"
-    printf "\\i %s\n" "$(cd "$(dirname "$f")" && pwd)/$name"
+    printf '%s\n' "\\i $(cd "$(dirname "$f")" && pwd)/$name"
     printf "insert into public._ci_migrations (filename) values ('%s');\n" "$name"
     printf "commit;\n"
   done
