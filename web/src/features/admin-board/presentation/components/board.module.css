@@ -25,8 +25,7 @@
 
 .board {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(var(--board-column-min-width), 1fr);
+  grid-template-columns: repeat(var(--board-columns, 1), minmax(var(--board-column-min-width), 1fr));
   gap: var(--space-sm);
   overflow-x: auto;
   align-items: start;
@@ -87,8 +86,7 @@
   }
 
   .board {
-    grid-auto-flow: row;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .column {

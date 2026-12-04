@@ -6,7 +6,7 @@ import { Pill } from '@/components/ui/Pill';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { BoardCard } from './BoardCard';
 import { BoardDetail } from './BoardDetail';
 import type { AdminBoardState } from '../useAdminBoard';
@@ -55,7 +55,10 @@ export function BoardView({ state }: { state: AdminBoardState }) {
       {state.openCount === 0 ? (
         <EmptyState title={t('admin.board.empty')} hint={t('admin.board.emptyHint')} />
       ) : (
-        <div className={styles.board}>
+        <div
+          className={styles.board}
+          style={{ '--board-columns': columns.length + (unplaced.length > 0 ? 1 : 0) } as CSSProperties}
+        >
           {columns.map(({ step, rows }) => (
             <section key={step.code} className={styles.column}>
               <header className={styles.columnHeader}>
