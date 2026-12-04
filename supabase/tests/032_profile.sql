@@ -8,11 +8,26 @@ grant select, insert, update, delete on all tables in schema public to authentic
 revoke update on users from authenticated;
 grant update (locale) on users to authenticated;
 
--- the local auth stub has only id; the real table has the metadata columns the
--- trigger reads
-alter table auth.users add column if not exists email text;
-alter table auth.users add column if not exists raw_app_meta_data jsonb;
-alter table auth.users add column if not exists raw_user_meta_data jsonb;
+-- the local auth stub has only id; the real table already has the metadata
+-- columns the trigger reads. The add is skipped when they exist, because on the
+-- managed project the CI role does not own auth.users and cannot alter it.
+do $cols$ begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'auth' and table_name = 'users'
+                    and column_name = 'email') then
+    alter table auth.users add column email text;
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'auth' and table_name = 'users'
+                    and column_name = 'raw_app_meta_data') then
+    alter table auth.users add column raw_app_meta_data jsonb;
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'auth' and table_name = 'users'
+                    and column_name = 'raw_user_meta_data') then
+    alter table auth.users add column raw_user_meta_data jsonb;
+  end if;
+end $cols$;
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
   ('fd000000-0000-4000-8000-000000000001', 'a@example.com',
@@ -124,13 +139,13 @@ select t_assert(not (profile_status() ->> 'complete')::boolean,
 reset role;
 
 -- 6. the backfill: a customer who signed in before the trigger existed gets a
--- shell row from the migration, and a customer who already had one is untouched
--- (the trigger is disabled for one insert to make that orphan).
-alter table auth.users disable trigger on_auth_user_created;
+-- shell row from the migration, and a customer who already had one is untouched.
+-- The orphan is made by deleting the row the trigger just created, because the
+-- CI role does not own auth.users and so cannot disable the trigger there.
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
   ('fd000000-0000-4000-8000-000000000003', 'old@example.com',
    '{"provider":"google"}', '{"full_name":"Old Customer"}');
-alter table auth.users enable trigger on_auth_user_created;
+delete from users where id = 'fd000000-0000-4000-8000-000000000003';
 select t_assert((select count(*) from users where id = 'fd000000-0000-4000-8000-000000000003') = 0,
   'a sign-in from before the trigger leaves no users row');
 
