@@ -52,7 +52,7 @@ export function useMenuImport(): MenuImportState {
   }, [text]);
 
   const confirm = useCallback(() => {
-    setImportedCount(preview?.validCount ?? 0);
+    setImportedCount(preview?.products.length ?? 0);
     setStep('done');
   }, [preview]);
 

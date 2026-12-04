@@ -7,11 +7,12 @@ import { Pill } from '@/components/ui/Pill';
 import { formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import type { MenuImportState } from '../useMenuImport';
+import { ImportProductItem } from './ImportProductItem';
 import { ImportRowItem } from './ImportRowItem';
 import styles from './import.module.css';
 
-/** Valid rows listed on screen; the rest are counted, not drawn (100+ item sheets). */
-const VALID_ROWS_SHOWN = 20;
+/** Items listed on screen; the rest are counted, not drawn (100+ item sheets). */
+const VALID_ITEMS_SHOWN = 20;
 
 /** Problem rows listed; a sheet with one systematic mistake would otherwise fill the phone with red. */
 const PROBLEM_ROWS_SHOWN = 10;
@@ -48,7 +49,11 @@ export function ImportView({ state }: { state: MenuImportState }) {
   if (state.step === 'preview' && state.preview) {
     const { preview } = state;
     const failed = preview.rows.filter((row) => row.errors.length > 0);
-    const valid = preview.rows.filter((row) => row.errors.length === 0);
+    const items = preview.products;
+    const sizeCount = items.reduce(
+      (total, product) => total + product.variants.filter((variant) => variant.size !== '').length,
+      0,
+    );
     return (
       <div className={styles.page}>
         {!preview.headerOk ? (
@@ -56,7 +61,10 @@ export function ImportView({ state }: { state: MenuImportState }) {
         ) : (
           <>
             <div className={styles.summary}>
-              <Pill tone="success">{plural('import.ready', preview.validCount)}</Pill>
+              <Pill tone="success">{plural('import.ready', items.length)}</Pill>
+              {sizeCount > 0 ? (
+                <Pill tone="neutral">{plural('import.sizes', sizeCount)}</Pill>
+              ) : null}
               {preview.errorCount > 0 ? (
                 <Pill tone="error">{plural('import.problems', preview.errorCount)}</Pill>
               ) : null}
@@ -77,12 +85,12 @@ export function ImportView({ state }: { state: MenuImportState }) {
               </section>
             ) : null}
             <section className={styles.list} aria-label={t('import.readyTitle')}>
-              {valid.slice(0, VALID_ROWS_SHOWN).map((row) => (
-                <ImportRowItem key={row.line} row={row} />
+              {items.slice(0, VALID_ITEMS_SHOWN).map((product) => (
+                <ImportProductItem key={product.variants[0]?.line} product={product} />
               ))}
-              {valid.length > VALID_ROWS_SHOWN ? (
+              {items.length > VALID_ITEMS_SHOWN ? (
                 <p className={styles.hint}>
-                  {plural('import.andMore', valid.length - VALID_ROWS_SHOWN)}
+                  {plural('import.andMore', items.length - VALID_ITEMS_SHOWN)}
                 </p>
               ) : null}
             </section>
@@ -92,8 +100,8 @@ export function ImportView({ state }: { state: MenuImportState }) {
           <Button variant="secondary" onClick={state.back}>
             {t('import.fixSheet')}
           </Button>
-          <Button onClick={state.confirm} disabled={!preview.headerOk || preview.validCount === 0}>
-            {plural('import.confirm', preview.validCount)}
+          <Button onClick={state.confirm} disabled={!preview.headerOk || items.length === 0}>
+            {plural('import.confirm', items.length)}
           </Button>
         </div>
       </div>

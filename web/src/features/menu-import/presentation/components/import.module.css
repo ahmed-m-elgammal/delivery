@@ -172,3 +172,14 @@
 .actionsCentered {
   justify-content: center;
 }
+
+.sizeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  border: var(--hairline) solid var(--color-border);
+  font-weight: var(--weight-bold);
+}
