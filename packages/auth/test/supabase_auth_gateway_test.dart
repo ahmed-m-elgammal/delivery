@@ -86,6 +86,11 @@ void main() {
     expect(gateway.signInWithApple(), throwsA(isA<AuthFailed>()));
   });
 
+  test('a native picker that was closed counts as dismissed', () async {
+    backend.launchError = const AuthCancelled();
+    expect(gateway.signInWithGoogle(), throwsA(isA<AuthCancelled>()));
+  });
+
   test('guest signs in anonymously once', () async {
     await gateway.continueAsGuest();
     expect(backend.anonymousCalls, 1);

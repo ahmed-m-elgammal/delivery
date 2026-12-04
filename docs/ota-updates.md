@@ -208,3 +208,15 @@ Source: https://shorebird.dev/pricing
 Plans change on 14 Dec 2026: monthly prices stay the same, yearly plans get
 cheaper, and every plan gets an app limit. Re-check the page before relying on
 any of these numbers.
+
+## Native Google sign-in needs a store release (4 Dec 2026)
+
+The Android Google button uses the `google_sign_in` plugin (native account
+picker, no browser page). A new plugin is native code, so it cannot be a
+patch: it ships in the next `shorebird release`. A patch built from this code
+onto an older release (for example 0.0.1+10) would call a plugin that build
+does not contain, so never patch this change onto a release made before it.
+The Google OAuth web client id is a public value, set as the repository
+variable `GOOGLE_WEB_CLIENT_ID` and passed as a dart-define by the APK,
+release and patch workflows. When it is empty the app keeps the browser
+sign-in.
