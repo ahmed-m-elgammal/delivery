@@ -5,7 +5,7 @@ on:
     branches: [chore/auth-probe]
   pull_request:
     paths:
-      - tools/auth_probe.sh
+      - tools/auth_allowlist_add.sh
       - .github/workflows/auth-probe.yml
 jobs:
   probe:
@@ -20,4 +20,4 @@ jobs:
       SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - run: tools/auth_probe.sh
+      - run: tools/auth_allowlist_add.sh
