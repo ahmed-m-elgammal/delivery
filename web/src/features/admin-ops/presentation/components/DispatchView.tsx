@@ -1,9 +1,13 @@
 'use client';
 
+import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
+import { BarList } from '@/components/charts/BarList';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { formatCount, formatDecimal } from '@/lib/format';
+import { hourTotals, longestWaiting, peakHour } from '../../domain/ops-insight';
 import { weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
@@ -40,6 +44,14 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
+  const peak = peakHour(gaps.byHour);
+  const waiting = longestWaiting(gaps.unassigned);
+  const points: ChartPoint[] = hourTotals(gaps.byHour).map((row) => ({
+    label: `${formatCount(row.hour, locale)}:00`,
+    value: row.parts,
+    secondary: row.unassigned,
+  }));
+  const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
 
   return (
     <div className={styles.page}>
@@ -49,75 +61,103 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
         <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />
       </div>
 
-      <section className={styles.card}>
-        <header className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>{t('admin.dispatch.demandTitle')}</h2>
-          <span className={styles.cardMeta}>{t(`admin.ops.period.${gaps.period}`)}</span>
-        </header>
-        <div className={styles.tiles}>
-          <div className={styles.tile}>
-            <span className={styles.tileLabel}>{t('admin.dispatch.parts')}</span>
-            <span className={styles.tileValue}>{formatCount(totalParts, locale)}</span>
-          </div>
-          <div className={styles.tile}>
-            <span className={styles.tileLabel}>{t('admin.dispatch.unassignedInWindow')}</span>
-            <span className={styles.tileValue}>{formatCount(totalUnassigned, locale)}</span>
-          </div>
-          <div className={styles.tile}>
-            <span className={styles.tileLabel}>{t('admin.dispatch.ridersAvailable')}</span>
-            <span className={styles.tileValue}>
-              {gaps.ridersAvailable === null ? (
+      <InsightCard title={t('admin.dispatch.demandTitle')} meta={t(`admin.ops.period.${gaps.period}`)}>
+        <InsightLead
+          lead={
+            totalParts === 0
+              ? t('admin.dispatch.noDemand')
+              : t('admin.opsplain.dispatch.lead', {
+                  parts: formatCount(totalParts, locale),
+                  unassigned: formatCount(totalUnassigned, locale),
+                })
+          }
+          names={
+            peak
+              ? t('admin.opsplain.dispatch.peak', {
+                  hour: `${formatCount(peak.hour, locale)}:00`,
+                  count: formatCount(peak.parts, locale),
+                })
+              : null
+          }
+          means={t('admin.opsplain.dispatch.means')}
+        />
+        <InsightTiles>
+          <InsightTile label={t('admin.dispatch.parts')} value={formatCount(totalParts, locale)} />
+          <InsightTile label={t('admin.dispatch.unassignedInWindow')} value={formatCount(totalUnassigned, locale)} />
+          <InsightTile
+            label={t('admin.dispatch.ridersAvailable')}
+            value={
+              gaps.ridersAvailable === null ? (
                 <span className={styles.needsData}>{t('admin.ops.needsData')}</span>
               ) : (
                 formatCount(gaps.ridersAvailable, locale)
-              )}
-            </span>
-          </div>
-        </div>
+              )
+            }
+          />
+        </InsightTiles>
+        {points.length > 1 ? (
+          <AreaChart
+            points={points}
+            primaryName={t('admin.opsplain.dispatch.chartOrders')}
+            secondaryName={t('admin.opsplain.dispatch.chartWaited')}
+            formatValue={(value) => formatCount(value, locale)}
+          />
+        ) : null}
         <p className={styles.note}>{t('admin.dispatch.ridersWhy')}</p>
         {gaps.held > 0 ? (
           <p className={styles.note}>{t('admin.dispatch.held', { count: formatCount(gaps.held, locale) })}</p>
         ) : null}
-
-        <h3 className={styles.subTitle}>{t('admin.dispatch.byHour')}</h3>
-        {hours.length === 0 ? (
-          <p className={styles.hint}>{t('admin.dispatch.noDemand')}</p>
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{t('admin.dispatch.colDay')}</th>
-                  <th scope="col">{t('admin.dispatch.colHour')}</th>
-                  <th scope="col">{t('admin.dispatch.parts')}</th>
-                  <th scope="col">{t('admin.dispatch.colUnassigned')}</th>
-                  <th scope="col">{t('admin.dispatch.colAssignMed')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {hours.map((row) => (
-                  <tr key={`${row.dow}-${row.hour}`}>
-                    <th scope="row">{t(`admin.dispatch.dow.${row.dow}`)}</th>
-                    <td>{formatCount(row.hour, locale)}:00</td>
-                    <td>{formatCount(row.parts, locale)}</td>
-                    <td>{formatCount(row.unassigned, locale)}</td>
-                    <td>{minutesText(row.assignMedMin, t, locale)}</td>
+        <InsightDetails>
+          <h3 className={styles.subTitle}>{t('admin.dispatch.byHour')}</h3>
+          {hours.length === 0 ? (
+            <p className={styles.hint}>{t('admin.dispatch.noDemand')}</p>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('admin.dispatch.colDay')}</th>
+                    <th scope="col">{t('admin.dispatch.colHour')}</th>
+                    <th scope="col">{t('admin.dispatch.parts')}</th>
+                    <th scope="col">{t('admin.dispatch.colUnassigned')}</th>
+                    <th scope="col">{t('admin.dispatch.colAssignMed')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {hours.map((row) => (
+                    <tr key={`${row.dow}-${row.hour}`}>
+                      <th scope="row">{t(`admin.dispatch.dow.${row.dow}`)}</th>
+                      <td>{formatCount(row.hour, locale)}:00</td>
+                      <td>{formatCount(row.parts, locale)}</td>
+                      <td>{formatCount(row.unassigned, locale)}</td>
+                      <td>{minutesText(row.assignMedMin, t, locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </InsightDetails>
+      </InsightCard>
 
-      <section className={styles.card}>
-        <header className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>{t('admin.dispatch.waitingTitle')}</h2>
-          <span className={styles.cardMeta}>{t('admin.dispatch.asOf')}</span>
-        </header>
-        {gaps.unassigned.length === 0 ? (
+      <InsightCard title={t('admin.dispatch.waitingTitle')} meta={t('admin.dispatch.asOf')}>
+        {waiting.length === 0 ? (
           <EmptyState title={t('admin.dispatch.waitingEmpty')} hint={t('admin.dispatch.waitingEmptyHint')} />
         ) : (
+          <>
+            <InsightLead
+              lead={t('admin.opsplain.dispatch.waiting', {
+                count: formatCount(waiting.length, locale),
+                longest: minutesText(waiting[0]?.ageMin ?? null, t, locale),
+              })}
+              means={t('admin.opsplain.dispatch.waitingMeans')}
+            />
+            <BarList
+              items={waiting.slice(0, 8).map((row) => ({ id: row.partId, label: row.orderCode, value: row.ageMin }))}
+              formatValue={minuteValue}
+              emptyLabel={t('admin.dispatch.waitingEmpty')}
+            />
+            <InsightDetails>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
@@ -140,8 +180,10 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               </tbody>
             </table>
           </div>
+            </InsightDetails>
+          </>
         )}
-      </section>
+      </InsightCard>
     </div>
   );
 }

@@ -1,10 +1,13 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatCount, formatDate } from '@/lib/format';
+import { formatAmountFromPiasters, formatCount, formatDate } from '@/lib/format';
+import { costliest, refusalOwed } from '../../domain/ops-insight';
 import { REFUSAL_GROUPS, type RefusalCost, type RefusalGroup } from '../../domain/ops';
 import styles from './ops.module.css';
 
@@ -19,14 +22,13 @@ export function RefusalCostCard({
   onGroup: (group: RefusalGroup) => void;
 }) {
   const { t, locale } = useI18n();
+  const money = (piasters: number) => t('admin.money.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  const ranked = costliest(refusal.rows);
+  const top = ranked[0];
+  const owed = refusalOwed(refusal);
 
   return (
-    <section className={styles.card}>
-      <header className={styles.cardHead}>
-        <h2 className={styles.cardTitle}>{t('admin.ops.refusal.title')}</h2>
-        <span className={styles.cardMeta}>{t(`admin.ops.period.${refusal.period}`)}</span>
-      </header>
-
+    <InsightCard title={t('admin.ops.refusal.title')} meta={t(`admin.ops.period.${refusal.period}`)}>
       <div className={styles.groupSwitch} role="group" aria-label={t('admin.ops.refusal.groupLabel')}>
         {REFUSAL_GROUPS.map((option) => (
           <Button
@@ -40,31 +42,46 @@ export function RefusalCostCard({
         ))}
       </div>
 
-      <div className={styles.tiles}>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.ops.refusal.count')}</span>
-          <span className={styles.tileValue}>{formatCount(refusal.total.count, locale)}</span>
-        </div>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.ops.refusal.feeDebt')}</span>
-          <span className={styles.tileValue}><PriceLabel piasters={refusal.total.feeDebtPiasters} /></span>
-        </div>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.ops.refusal.foodDebt')}</span>
-          <span className={styles.tileValue}><PriceLabel piasters={refusal.total.foodDebtPiasters} /></span>
-        </div>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.ops.refusal.paidToVendors')}</span>
-          <span className={styles.tileValue}><PriceLabel piasters={refusal.total.paidToVendorsPiasters} /></span>
-        </div>
-      </div>
-
-      <p className={styles.note}>{t('admin.ops.refusal.note')}</p>
-      {group === 'rider' ? <p className={styles.note}>{t('admin.ops.refusal.riderNote')}</p> : null}
-
-      {refusal.rows.length === 0 ? (
+      {refusal.total.count === 0 ? (
         <EmptyState title={t('admin.ops.refusal.empty')} hint={t('admin.ops.refusal.emptyHint')} />
       ) : (
+        <>
+          <InsightLead
+            lead={t('admin.opsplain.refusal.lead', {
+              count: formatCount(refusal.total.count, locale),
+              owed: money(owed),
+              paid: money(refusal.total.paidToVendorsPiasters),
+            })}
+            names={
+              top
+                ? t(`admin.opsplain.refusal.top.${group}`, {
+                    name: top.name,
+                    value: money(top.feeDebtPiasters + top.foodDebtPiasters),
+                    count: formatCount(top.count, locale),
+                  })
+                : null
+            }
+            means={t('admin.opsplain.refusal.means')}
+          />
+          <InsightTiles>
+            <InsightTile label={t('admin.ops.refusal.count')} value={formatCount(refusal.total.count, locale)} />
+            <InsightTile label={t('admin.ops.refusal.feeDebt')} value={<PriceLabel piasters={refusal.total.feeDebtPiasters} />} />
+            <InsightTile label={t('admin.ops.refusal.foodDebt')} value={<PriceLabel piasters={refusal.total.foodDebtPiasters} />} />
+            <InsightTile label={t('admin.ops.refusal.paidToVendors')} value={<PriceLabel piasters={refusal.total.paidToVendorsPiasters} />} />
+          </InsightTiles>
+          <h3 className={styles.subTitle}>{t(`admin.opsplain.refusal.bars.${group}`)}</h3>
+          <BarList
+            items={ranked.slice(0, 8).map((row) => ({
+              id: row.key,
+              label: row.name,
+              value: row.feeDebtPiasters + row.foodDebtPiasters,
+            }))}
+            formatValue={money}
+            emptyLabel={t('admin.ops.refusal.empty')}
+          />
+          <InsightDetails>
+            <p className={styles.note}>{t('admin.ops.refusal.note')}</p>
+            {group === 'rider' ? <p className={styles.note}>{t('admin.ops.refusal.riderNote')}</p> : null}
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -89,7 +106,9 @@ export function RefusalCostCard({
             </tbody>
           </table>
         </div>
+          </InsightDetails>
+        </>
       )}
-    </section>
+    </InsightCard>
   );
 }
