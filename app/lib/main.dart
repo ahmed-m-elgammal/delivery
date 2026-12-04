@@ -12,6 +12,7 @@ import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
+import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 
@@ -61,6 +62,9 @@ const _supabasePublishableKey = String.fromEnvironment(
 PushService? _push;
 
 final _navigatorKey = GlobalKey<NavigatorState>();
+
+/// Saved addresses behind one seam (B12 rule): fixtures on a demo build.
+AddressRepository _addressRepository = addressRepository(configured: false);
 
 /// Settings and profile behind one seam, created once at startup (B12 rule).
 SettingsRepository _settingsRepository = settingsRepository(
@@ -114,6 +118,7 @@ void main() async {
             : 'android',
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
+      _addressRepository = addressRepository(configured: true);
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -184,6 +189,11 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     profileTabBuilder: (openOrders) => profileTab(
       repository: _settingsRepository,
       openOrders: openOrders,
+      openAddresses: () => Navigator.of(homeContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SavedAddressesScreen(repository: _addressRepository),
+        ),
+      ),
       onSignedOut: () => Navigator.of(homeContext).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => _login()),
         (_) => false,
@@ -285,6 +295,7 @@ class MarketakApp extends StatelessWidget {
         ...CartLocalizations.localizationsDelegates,
         ...NotificationsLocalizations.localizationsDelegates,
         ...SettingsLocalizations.localizationsDelegates,
+        ...ProfileLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
