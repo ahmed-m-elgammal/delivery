@@ -1,14 +1,11 @@
 'use client';
 
-import { Button } from '@/components/ui/Button';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatPlural, minutesSince } from '@/lib/format';
 import {
-  canAssign,
-  canCancel,
   directionsUrl,
   hiddenItemCount,
   previewName,
@@ -20,6 +17,7 @@ import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
+import { OrderCardMenu } from './OrderCardMenu';
 import styles from './order-card.module.css';
 
 interface OrderCardProps {
@@ -153,24 +151,13 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
         <LinkButton variant="primary" href={telHref(row.customer.phone)}>
           {t('admin.orders.callCustomer')}
         </LinkButton>
-        {row.rider ? (
-          <LinkButton href={telHref(row.rider.phone)}>{t('admin.orders.callDriver')}</LinkButton>
-        ) : null}
-        {canAssign(row, steps) ? (
-          <Button variant="secondary" onClick={card.openAssign} aria-expanded={card.panel === 'assign'}>
-            {t(row.rider ? 'admin.orders.reassign' : 'admin.orders.assign')}
-          </Button>
-        ) : null}
-        {canCancel(row, steps) ? (
-          <Button
-            variant="ghost"
-            className={styles.danger}
-            onClick={card.openCancel}
-            aria-expanded={card.panel === 'cancel'}
-          >
-            {t('admin.orders.cancel')}
-          </Button>
-        ) : null}
+        <OrderCardMenu
+          row={row}
+          steps={steps}
+          panel={card.panel}
+          onAssign={card.openAssign}
+          onCancel={card.openCancel}
+        />
       </footer>
     </article>
   );

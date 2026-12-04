@@ -46,6 +46,7 @@
   --board-column-min-width: 200px;
   --board-sheet-width: 520px;
   --z-sheet: 50;
+  --menu-min-width: 220px;
   --letter-spacing-caps: 0.08em;
   --letter-spacing-tight: 0.02em;
   --alert-pulse-spread: 6px;

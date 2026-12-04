@@ -94,6 +94,7 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.moreItems': '+{count} more',
   'admin.orders.payment.cash': 'Cash',
   'admin.orders.callCustomer': 'Call customer',
+  'admin.orders.moreActions': 'More actions',
   'admin.orders.callDriver': 'Call driver',
   'admin.orders.assign': 'Assign rider',
   'admin.orders.reassign': 'Change rider',
