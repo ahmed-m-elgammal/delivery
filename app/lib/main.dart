@@ -196,7 +196,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(
-        catalog: const FakeCatalogRepository(),
+        catalog: _catalogRepository,
         cart: _cartRepository,
       )(order);
       if (!homeContext.mounted) return;
