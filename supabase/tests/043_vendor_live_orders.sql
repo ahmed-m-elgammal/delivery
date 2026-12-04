@@ -2,6 +2,9 @@
 -- the events they append, and who is refused. Runs as the authenticated role.
 -- Rolls back. Rows are inserted directly (no place_order), with ids that no
 -- other test uses.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its fixtures.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
