@@ -33,7 +33,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
         with:
-          version: latest
+          version: 3.5.0
       - name: deploy send-push without a JWT check, since the database caller has no user token
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
         run: supabase functions deploy send-push --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api
