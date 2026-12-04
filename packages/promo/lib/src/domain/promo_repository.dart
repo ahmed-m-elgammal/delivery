@@ -1,9 +1,14 @@
-import 'promo_code.dart';
+import 'promo_price.dart';
 
-/// Promo validation seam: the cart validates codes through this
-/// interface so the composition root owns the instance and the real
-/// backend can replace the fixture later.
+/// Promo pricing seam: the cart asks the backend what a code is worth, so
+/// no discount is ever computed on the client.
 abstract interface class PromoRepository {
-  /// Returns the code when valid, null when it is not.
-  Future<PromoCode?> validate(String code);
+  /// Prices [code] against this cart. Returns null when the code cannot be
+  /// used; the backend's reason is deliberately not distinguished (0029).
+  Future<PromoPrice?> price({
+    required String code,
+    required List<PromoLine> lines,
+    required int deliveryFeePiasters,
+    int vendorDiscountPiasters = 0,
+  });
 }

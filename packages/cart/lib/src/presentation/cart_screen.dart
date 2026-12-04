@@ -222,9 +222,14 @@ class _CartScreenState extends State<CartScreen> {
                   applying: _viewModel.promoApplying,
                   invalid: _viewModel.promoInvalid,
                   appliedCode: _viewModel.appliedPromo?.code,
-                  appliedDescription: _viewModel.appliedPromo?.description(
-                    lang,
-                  ),
+                  appliedDescription: _viewModel.appliedPromo == null
+                      ? null
+                      : l10n.promoDiscountLine(
+                          AppNumberFormat.egpFromPiasters(
+                            _viewModel.appliedPromo!.discountTotalPiasters,
+                            lang,
+                          ),
+                        ),
                   onApply: () => _viewModel.applyPromo(_promoController.text),
                   onRemove: () {
                     _viewModel.removePromo();

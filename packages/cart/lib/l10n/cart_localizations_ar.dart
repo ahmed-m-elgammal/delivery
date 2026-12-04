@@ -188,4 +188,9 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get profileNeedsLocation => 'حدد موقعك الحالي عشان تكمّل.';
+
+  @override
+  String promoDiscountLine(String amount) {
+    return 'خصم $amount ج.م على طلبك';
+  }
 }

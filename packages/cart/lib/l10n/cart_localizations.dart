@@ -439,6 +439,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Add your current location to continue.'**
   String get profileNeedsLocation;
+
+  /// Line under an applied promo code, showing the backend's discount
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} EGP off your order'**
+  String promoDiscountLine(String amount);
 }
 
 class _CartLocalizationsDelegate
