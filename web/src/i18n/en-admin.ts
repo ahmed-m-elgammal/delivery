@@ -24,6 +24,7 @@ export const enAdmin: Record<string, string> = {
   'admin.overview.colDelivered': 'Delivered',
   'admin.overview.colSales': 'Food sales',
   'admin.overview.colIncome': 'Income',
+  'admin.overview.swipeHint': 'Swipe the table sideways to see every column.',
   'admin.overview.rulesHint': 'Income is the commission on the delivery fee only. Marketak takes nothing from the food total.',
   'admin.overview.empty': 'No orders yet',
   'admin.overview.emptyHint': 'The numbers show up here as soon as the first order is placed.',

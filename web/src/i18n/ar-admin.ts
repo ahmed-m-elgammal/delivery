@@ -24,6 +24,7 @@ export const arAdmin: Record<string, string> = {
   'admin.overview.colDelivered': 'المسلّمة',
   'admin.overview.colSales': 'مبيعات الأكل',
   'admin.overview.colIncome': 'الدخل',
+  'admin.overview.swipeHint': 'اسحب الجدول يمين وشمال عشان تشوف كل الأعمدة.',
   'admin.overview.rulesHint': 'الدخل هو العمولة على رسوم التوصيل بس. ماركتك مابتاخدش حاجة من إجمالي الأكل.',
   'admin.overview.empty': 'مفيش طلبات لسه',
   'admin.overview.emptyHint': 'الأرقام هتظهر هنا أول ما أول طلب يتعمل.',
