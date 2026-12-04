@@ -264,12 +264,14 @@ if (created.error && isMissingFunction(created.error)) {
   );
 }
 
-// 14-19. riders and cash settlement (0059)
+// 14-19. riders, delivery and cash settlement (0059, 0060)
 await runMoneyLegs({
   admin,
   vendor,
   customer,
   vendorId,
+  orderId,
+  partId,
   riderEmail: need('DASH_CUSTOMER_EMAIL'),
   report,
   later,

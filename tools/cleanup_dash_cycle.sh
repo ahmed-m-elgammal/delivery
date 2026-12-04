@@ -4,15 +4,17 @@
 # them). Runs after the cycle whether it passed or failed, so a failed run does
 # not leave an order on the admin and vendor boards of the next run.
 #
-# It deletes only this cycle's data: the cycle customer's orders, the cycle
-# vendor's menu and pending edits, and any vendor the cycle's admin-create step
-# made (slug dash-cycle-new-*). The logins, the vendor row and its branch stay,
-# so the next run reuses them.
+# It deletes only this cycle's data: the cycle customer's orders and the
+# notifications they raised, the cycle vendor's menu and pending edits, the cash
+# ledger and settlements the delivery and the settle step wrote (0060, 0059),
+# and any vendor the cycle's admin-create step made (slug dash-cycle-new-*).
+# The logins, the vendor row and its branch stay, so the next run reuses them.
 #
-# order_events is append-only (0005): its delete is refused by a trigger. The
-# cycle's event rows are test data, so this script disables that one trigger
-# inside the same transaction that removes the rows and turns it back on before
-# committing. Nothing else in the schema is touched.
+# order_events is append-only (0005) and so is ledger_entries (0008): their
+# deletes are refused by a trigger. The cycle's rows are test data, so this
+# script disables each of those triggers inside the same transaction that
+# removes the rows and turns it back on before committing. Nothing else in the
+# schema is touched.
 set -euo pipefail
 : "${SUPABASE_PROJECT_REF:?missing}" "${SUPABASE_URL:?missing}" \
   "${SUPABASE_DB_PASSWORD:?missing}"
@@ -37,6 +39,27 @@ create temp table cycle_order on commit drop as
    where u.email = :'ce';
 create temp table cycle_part on commit drop as
   select p.id from public.order_parts p where p.order_id in (select id from cycle_order);
+create temp table cycle_account on commit drop as
+  select 'vendor'::text as account_type, v.id as account_id from public.vendors v
+   where v.slug = 'dash-cycle-kitchen' or v.slug like 'dash-cycle-new-%'
+  union all
+  select 'rider', u.id from public.users u where u.email = :'ce';
+
+-- the money rows first: they reference the orders, the parts and the accounts
+-- removed below, and the ledger refuses a delete without its trigger off
+create temp table cycle_ledger on commit drop as
+  select le.id from public.ledger_entries le
+   where le.order_id in (select id from cycle_order)
+      or (le.account_type, le.account_id) in (select account_type, account_id from cycle_account);
+alter table public.ledger_entries disable trigger ledger_entries_append_only;
+delete from public.ledger_entries where id in (select id from cycle_ledger);
+alter table public.ledger_entries enable trigger ledger_entries_append_only;
+delete from public.settlements
+ where (account_type, account_id) in (select account_type, account_id from cycle_account);
+
+-- the status changes this cycle made wrote the customer's notification rows
+-- (0047), and they point at the order and the part
+delete from public.notifications where order_id in (select id from cycle_order);
 
 alter table public.order_events disable trigger order_events_append_only;
 delete from public.order_events where order_id in (select id from cycle_order);
@@ -61,4 +84,4 @@ delete from public.vendor_branches where vendor_id in
 delete from public.vendors where slug like 'dash-cycle-new-%';
 commit;
 SQL
-echo "dashboards cycle cleanup done: this cycle's orders, menu and created vendors are gone"
+echo "dashboards cycle cleanup done: this cycle's orders, money rows, menu and created vendors are gone"
