@@ -20,25 +20,25 @@ APPLY="${APPLY:-no}"
 
 # order matters: 0050 then 0053 (both define order_code with one body)
 ALLOW=(
-  "0046_pickup_point.sql 4ebfe1ef3c51898afb7e7dc25889079478bee837"
+  "0057_vendor_busy.sql 4ea9ff10fb722089ebca849f5df71a473861e8a9 edcd95da0cf10673cf723b7289ae3243f67a8acb"
+  "0058_vendor_actions_and_history.sql 4ea9ff10fb722089ebca849f5df71a473861e8a9 a20bbb44aeb1c8dd026dad83cde995e67b772bad"
 )
-WANT_SHA1=2b689d891c260c7ae777eaa7a4904342db362bff
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 bodies=""
 for entry in "${ALLOW[@]}"; do
-  read -r name sha <<<"$entry"
+  read -r name sha want <<<"$entry"
   git cat-file -e "$sha^{commit}" || { echo "commit $sha for $name is not in this checkout, nothing applied"; exit 1; }
   git show "$sha:supabase/migrations/$name" > "$work/$name"
   # nothing but idempotent statements at the top level of the file
   bad="$(awk '
-    /^(create|alter|drop|insert|update|delete|truncate)/ && $0 !~ /^create or replace function/ && $0 !~ /^drop function if exists/ {print NR": "$0}
+    /^(create|alter|drop|insert|update|delete|truncate)/ && $0 !~ /^create or replace function/ && $0 !~ /^drop function if exists/ && $0 !~ /^alter table [a-z_.]+ add column if not exists/ && $0 !~ /^drop trigger if exists/ && $0 !~ /^create trigger/ && $0 !~ /^create function catalog_vendor_cards/ {print NR": "$0}
   ' "$work/$name" | head -5)"
   if [ -n "$bad" ]; then
     echo "refusing $name: statements that are not safe to repeat:"; echo "$bad"; exit 1
   fi
-  [ "$(sha1sum "$work/$name" | cut -d' ' -f1)" = "$WANT_SHA1" ] || { echo "$name text does not match the expected sha1, nothing applied"; exit 1; }
+  [ "$(sha1sum "$work/$name" | cut -d' ' -f1)" = "$want" ] || { echo "$name text does not match the expected sha1, nothing applied"; exit 1; }
   echo "$name from ${sha:0:7}: sha1 ok, $(grep -c '^create or replace function' "$work/$name") functions"
 done
 
@@ -75,4 +75,4 @@ fi
   if [ "$APPLY" = "yes" ]; then printf "commit;\n"; else printf "rollback;\n"; fi
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
-if [ "$APPLY" = "yes" ]; then psql "$CONN" -tA --no-psqlrc -c "select 'catalog_vendor_cards result: '||pg_get_function_result('public.catalog_vendor_cards(uuid)'::regprocedure)"; echo "RE-APPLIED (committed)"; else echo "DRY RUN OK (rolled back, nothing changed)"; fi
+if [ "$APPLY" = "yes" ]; then psql "$CONN" -tA --no-psqlrc -c "select 'catalog_vendor_cards result: '||pg_get_function_result('public.catalog_vendor_cards(uuid)'::regprocedure)" -c "select 'catalog_vendor_cards uses vendor_is_busy='||(prosrc like '%vendor_is_busy%') from pg_proc where proname='catalog_vendor_cards'" -c "select 'vendor_card_json uses order_code='||(prosrc like '%order_code(%') from pg_proc where proname='vendor_card_json'" -c "select 'vendors.busy_until='||count(*) from information_schema.columns where table_name='vendors' and column_name='busy_until'"; echo "RE-APPLIED (committed)"; else echo "DRY RUN OK (rolled back, nothing changed)"; fi

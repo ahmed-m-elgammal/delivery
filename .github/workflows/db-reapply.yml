@@ -27,6 +27,6 @@ jobs:
         with:
           fetch-depth: 1
       - name: fetch the two pinned commits
-        run: git fetch --no-tags origin 4ebfe1ef3c51898afb7e7dc25889079478bee837
+        run: git fetch --no-tags origin 4ea9ff10fb722089ebca849f5df71a473861e8a9
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - run: tools/db_reapply.sh
