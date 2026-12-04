@@ -225,4 +225,18 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get payAtBranch => 'Pay when you collect your order';
+
+  @override
+  String reorderSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items were left out.',
+      one: '1 item was left out.',
+    );
+    return 'Some items are no longer available. $_temp0';
+  }
+
+  @override
+  String get reorderNothing => 'None of those items are available right now.';
 }

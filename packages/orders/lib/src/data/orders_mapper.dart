@@ -95,7 +95,24 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
       statusCode: (order['derived_status'] as String?) ?? 'delivered',
+      lines: _reorderLines(parts),
     );
+  }
+
+  static List<ReorderLine> _reorderLines(List<Map<String, dynamic>> parts) {
+    return [
+      for (final part in parts)
+        for (final item in (part['order_items'] as List?) ?? const [])
+          if (item is Map &&
+              part['vendor_id'] is String &&
+              item['variant_id'] is String &&
+              ((item['quantity'] as num?)?.toInt() ?? 0) > 0)
+            ReorderLine(
+              vendorId: part['vendor_id'] as String,
+              variantId: item['variant_id'] as String,
+              quantity: (item['quantity'] as num).toInt(),
+            ),
+    ];
   }
 
   /// The tracking screen for one order, with its flow and events from the

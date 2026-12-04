@@ -33,7 +33,9 @@ void main() {
     );
   });
 
-  testWidgets('cart preview Arabic, collecting from the branch', (tester) async {
+  testWidgets('cart preview Arabic, collecting from the branch', (
+    tester,
+  ) async {
     await preview(
       tester,
       const Locale('ar'),

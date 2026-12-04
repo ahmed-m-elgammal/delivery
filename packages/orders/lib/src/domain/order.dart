@@ -124,6 +124,20 @@ class LastOrderSummary {
 
 /// One past order on the orders screen (wireframe 6-orders: vendor,
 /// Delivered pill, date · items · total, optional note, Order again).
+/// One line of a past order, enough to put it back in the cart: the
+/// vendor and the item variant (the cart's product id) and the count.
+class ReorderLine {
+  const ReorderLine({
+    required this.vendorId,
+    required this.variantId,
+    required this.quantity,
+  });
+
+  final String vendorId;
+  final String variantId;
+  final int quantity;
+}
+
 class PastOrderSummary {
   const PastOrderSummary({
     required this.vendorNameEn,
@@ -134,11 +148,17 @@ class PastOrderSummary {
     this.statusCode = 'delivered',
     this.noteEn,
     this.noteAr,
+    this.lines = const [],
   });
 
   /// Vendor names are backend content and arrive localized.
   final String vendorNameEn;
   final String vendorNameAr;
+
+  /// The order's lines that can go back in the cart. Lines from before
+  /// variants were recorded (0076) are left out, so an old order may be
+  /// empty here and offers no Order again.
+  final List<ReorderLine> lines;
 
   /// Order date; the view formats it via AppDateFormat.
   final DateTime date;

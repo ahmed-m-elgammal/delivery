@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/orders_localizations.dart';
+import '../domain/order.dart';
 import '../domain/orders_repository.dart';
 import 'orders_view_model.dart';
 import 'widgets/active_order_card.dart';
@@ -20,6 +21,7 @@ class OrdersBody extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.onTrack,
+    this.onOrderAgain,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -38,6 +40,10 @@ class OrdersBody extends StatefulWidget {
   /// Guest session (Ali 52467270): no orders fetch, just the sign-in
   /// prompt state.
   final bool isGuest;
+
+  /// Order again on a past order; the shell owns the cart and the
+  /// navigation.
+  final void Function(PastOrderSummary order)? onOrderAgain;
 
   /// Sign-in prompt action; the composition root routes to login.
   final VoidCallback? onSignIn;
@@ -149,7 +155,10 @@ class _OrdersBodyState extends State<OrdersBody> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 for (final order in pastOrders) ...[
-                  PastOrderCard(order: order),
+                  PastOrderCard(
+                    order: order,
+                    onOrderAgain: widget.onOrderAgain,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
               ],

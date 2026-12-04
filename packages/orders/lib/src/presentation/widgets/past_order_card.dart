@@ -10,9 +10,13 @@ import '../order_labels.dart';
 /// date · items · total, optional note, Order again action - the action
 /// Ali 52366683 moved here from home).
 class PastOrderCard extends StatelessWidget {
-  const PastOrderCard({required this.order, super.key});
+  const PastOrderCard({required this.order, this.onOrderAgain, super.key});
 
   final PastOrderSummary order;
+
+  /// Puts the order's lines back in the cart. Without it, or for an old
+  /// order with no recorded variants, the button stays disabled.
+  final void Function(PastOrderSummary order)? onOrderAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +73,9 @@ class PastOrderCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: AppButton(
               label: l10n.orderAgain,
-              // disabled until reorder lands (A14)
-              onPressed: null,
+              onPressed: onOrderAgain == null || order.lines.isEmpty
+                  ? null
+                  : () => onOrderAgain!(order),
             ),
           ),
         ],
