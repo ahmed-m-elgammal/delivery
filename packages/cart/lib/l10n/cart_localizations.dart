@@ -200,7 +200,7 @@ abstract class CartLocalizations {
   /// **'Order placed!'**
   String get orderPlacedTitle;
 
-  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).
+  /// Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).
   ///
   /// In en, this message translates to:
   /// **'The vendor will confirm your order shortly. Order number: {orderNumber}.'**

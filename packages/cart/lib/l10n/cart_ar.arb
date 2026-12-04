@@ -14,7 +14,7 @@
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
-  "freeCancelNote": "إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.",
+  "freeCancelNote": "إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.",
   "placeOrder": "أكّد الطلب · {total}",
   "orderPlacedTitle": "تم إرسال طلبك!",
   "@orderPlacedTitle": {
@@ -22,7 +22,7 @@
   },
   "orderPlacedMessage": "المحل هيأكد طلبك قريب. رقم الطلب: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).",
+    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"

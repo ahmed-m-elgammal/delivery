@@ -53,7 +53,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get freeCancelNote =>
-      'إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.';
+      'إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.';
 
   @override
   String placeOrder(String total) {
