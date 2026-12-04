@@ -1,0 +1,47 @@
+name: Live auth probe
+on:
+  push:
+    branches: [tmp/live-auth-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      URL: ${{ secrets.SUPABASE_URL }}
+      PUB: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      ACC: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: 1 auth config (read only)
+        run: |
+          curl -fsS --max-time 30 -H "Authorization: Bearer $ACC" "https://api.supabase.com/v1/projects/$REF/config/auth" | jq '{site_url,uri_allow_list,external_google_enabled,external_apple_enabled,external_anonymous_users_enabled,external_email_enabled,google_client_id_set:((.external_google_client_id // "")!=""),google_secret_set:((.external_google_secret // "")!=""),apple_client_id_set:((.external_apple_client_id // "")!="")}'
+      - name: 2 anonymous sign-in, RLS read, sign out
+        run: |
+          set -u
+          code=$(curl -s -o /tmp/anon.json -w '%{http_code}' -X POST "$URL/auth/v1/signup" -H "apikey: $PUB" -H 'Content-Type: application/json' -d '{}')
+          echo "signup http $code"
+          jq '{has_access_token: (.access_token!=null), token_type, user_id: .user.id, is_anonymous: .user.is_anonymous, role: .user.role, error, error_code, msg, code, error_description}' /tmp/anon.json
+          TOK=$(jq -r '.access_token // empty' /tmp/anon.json)
+          if [ -n "$TOK" ]; then
+            echo "$TOK" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{role,aud,is_anonymous,exp}' || true
+            for t in vendors products; do
+              c=$(curl -s -o /tmp/r.json -w '%{http_code}' "$URL/rest/v1/$t?select=id&limit=3" -H "apikey: $PUB" -H "Authorization: Bearer $TOK")
+              echo "rest $t http $c rows: $(jq 'if type=="array" then length else .message end' /tmp/r.json)"
+            done
+            c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/auth/v1/logout" -H "apikey: $PUB" -H "Authorization: Bearer $TOK")
+            echo "logout http $c"
+          fi
+      - name: 3 google authorize with the app redirect
+        run: |
+          rd='com.jaylak.mobile://login-callback/'
+          code=$(curl -s -o /tmp/g.txt -D /tmp/gh.txt -w '%{http_code}' -G "$URL/auth/v1/authorize" -H "apikey: $PUB" --data-urlencode "provider=google" --data-urlencode "redirect_to=$rd")
+          echo "authorize http $code"
+          loc=$(grep -i '^location:' /tmp/gh.txt | tr -d '\r' | head -1)
+          echo "$loc" | sed -E 's/(client_secret|secret)=[^&]*/\1=REDACTED/g' | cut -c1-600
+          echo "--- body"; head -c 500 /tmp/g.txt
+          echo; echo "--- with a redirect that is not allowed (control)"
+          code=$(curl -s -o /tmp/g2.txt -D /tmp/gh2.txt -w '%{http_code}' -G "$URL/auth/v1/authorize" -H "apikey: $PUB" --data-urlencode "provider=google" --data-urlencode "redirect_to=https://example.invalid/x")
+          echo "control http $code"; grep -i '^location:' /tmp/gh2.txt | tr -d '\r' | cut -c1-200; head -c 300 /tmp/g2.txt
+      - name: 4 apple authorize state
+        run: |
+          code=$(curl -s -o /tmp/a.txt -D /tmp/ah.txt -w '%{http_code}' -G "$URL/auth/v1/authorize" -H "apikey: $PUB" --data-urlencode "provider=apple" --data-urlencode "redirect_to=com.jaylak.mobile://login-callback/")
+          echo "apple authorize http $code"; grep -i '^location:' /tmp/ah.txt | tr -d '\r' | cut -c1-200; head -c 300 /tmp/a.txt
