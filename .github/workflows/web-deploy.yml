@@ -89,8 +89,15 @@ jobs:
       - name: prove the pages answer
         run: |
           url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          # A brand-new pages.dev subdomain can fail the TLS handshake for a few
+          # minutes while its certificate is issued, so retry for up to 5 minutes.
           for p in "" login/ admin/approvals/; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$url/$p")
+            code=000
+            for i in $(seq 1 30); do
+              code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$url/$p") || true
+              [ "$code" = 200 ] && break
+              sleep 10
+            done
             echo "$url/$p -> $code"
             [ "$code" = 200 ] || exit 1
           done
