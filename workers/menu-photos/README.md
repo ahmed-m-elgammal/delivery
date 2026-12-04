@@ -36,3 +36,12 @@ Deploy runs from `main` only (`.github/workflows/menu-photos.yml`); pull
 requests run typecheck and tests.
 
 Run the tests: `npm ci && npm test`.
+
+## Why any origin is allowed for now
+
+`ALLOWED_ORIGIN` is empty on purpose, which answers any origin. This is not an
+oversight. Every route needs the caller's Supabase bearer token and nothing
+uses cookies, so another site's page can do nothing it could not already do
+with the token. The dashboard has no deployed address yet. Once it has one, set
+the repo variable `DASHBOARD_ORIGIN` to it (no trailing slash) so the gateway
+only answers that origin, and remove this section.
