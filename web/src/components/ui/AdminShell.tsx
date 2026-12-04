@@ -19,6 +19,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: 'board', labelKey: 'admin.nav.board', icon: <IconBell />, href: '/admin/board/' },
   { key: 'vendors', labelKey: 'admin.nav.vendors', icon: <IconStore />, href: '/admin/vendors/' },
   { key: 'orders', labelKey: 'admin.nav.orders', icon: <IconReceipt />, href: '/admin/orders/' },
+  { key: 'customers', labelKey: 'admin.nav.customers', icon: <IconUser />, href: '/admin/customers/' },
   { key: 'riders', labelKey: 'admin.nav.riders', icon: <IconUser />, href: '/admin/riders/' },
   { key: 'settlements', labelKey: 'admin.nav.settlements', icon: <IconWallet />, href: '/admin/settlements/' },
   { key: 'approvals', labelKey: 'admin.nav.approvals', icon: <IconCheck />, href: '/admin/approvals/' },
