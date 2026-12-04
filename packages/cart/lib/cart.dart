@@ -5,5 +5,7 @@
 library;
 
 export 'l10n/cart_localizations.dart';
+export 'src/presentation/profile_gate_screen.dart';
+export 'src/presentation/profile_gate_view_model.dart';
 export 'src/presentation/cart_screen.dart';
 export 'src/presentation/cart_view_model.dart';

@@ -108,4 +108,89 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get specialRequestHint =>
       'No spicy, extra bread, call me when you arrive';
+
+  @override
+  String get addressTitle => 'Delivery address';
+
+  @override
+  String get addressLineLabel => 'Address';
+
+  @override
+  String get addressPhoneLabel => 'Mobile number';
+
+  @override
+  String get addressLabelOptional => 'Name this address (optional)';
+
+  @override
+  String get useMyLocation => 'Use my current location';
+
+  @override
+  String get locationFound => 'Location found';
+
+  @override
+  String get locationUnavailable =>
+      'Couldn\'t get your location. Check that location is on and allow the app to use it.';
+
+  @override
+  String get addressSave => 'Save address';
+
+  @override
+  String get addressSaving => 'Saving...';
+
+  @override
+  String get addressSaveFailed => 'The address didn\'t save. Try again.';
+
+  @override
+  String get addressErrorInvalidLine => 'Write the address.';
+
+  @override
+  String get addressErrorInvalidPhone =>
+      'Write a phone number a rider can call.';
+
+  @override
+  String get addressErrorInvalidLocation =>
+      'That location isn\'t usable. Try again.';
+
+  @override
+  String get addressErrorLabelTooLong => 'That name is too long.';
+
+  @override
+  String get addressNeedOne => 'Add a delivery address to place the order.';
+
+  @override
+  String get addressAdded => 'Address saved';
+
+  @override
+  String get addressAddTitle => 'Add a delivery address';
+
+  @override
+  String get addressDefaultLabel => 'My address';
+
+  @override
+  String get profileTitle => 'Complete your details';
+
+  @override
+  String get profileNameLabel => 'Your name';
+
+  @override
+  String get profileSave => 'Save and continue';
+
+  @override
+  String get profileSaveFailed => 'That did not save. Try again.';
+
+  @override
+  String get addressLocationHint =>
+      'The rider follows your current location, so type the address and then tap Use my current location.';
+
+  @override
+  String get profileNeedsName => 'Enter your name to continue.';
+
+  @override
+  String get profileNeedsPhone => 'Enter your mobile number to continue.';
+
+  @override
+  String get profileNeedsAddress => 'Enter the address to continue.';
+
+  @override
+  String get profileNeedsLocation => 'Add your current location to continue.';
 }

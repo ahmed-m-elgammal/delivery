@@ -204,6 +204,10 @@ abstract final class AppDuration {
 
   /// How long a sign-in waits for the browser round trip.
   static const Duration signInWait = Duration(minutes: 2);
+
+  /// How long a GPS fix may take before the screen offers the text fields
+  /// alone (technical guard, not a business value).
+  static const Duration locationFixWait = Duration(seconds: 20);
 }
 
 /// Opacity tokens.

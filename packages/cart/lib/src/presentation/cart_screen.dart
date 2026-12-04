@@ -1,15 +1,16 @@
 import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
-import 'widgets/dashed_map_placeholder.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
@@ -26,6 +27,8 @@ class CartScreen extends StatefulWidget {
     required this.cartRepository,
     required this.promoRepository,
     required this.ordersRepository,
+    this.orderPlacement,
+    this.locationService,
     this.initialPromoCode,
     required this.addressLine,
     required this.etaLine,
@@ -48,6 +51,14 @@ class CartScreen extends StatefulWidget {
   /// The orders seam placement writes through, from the composition
   /// root (same single-instance rule as the cart repository).
   final OrdersRepository ordersRepository;
+
+  /// How an address is saved, when the customer has none. Null on a build
+  /// without a backend: the cart then shows the plain error line.
+  final OrderPlacement? orderPlacement;
+
+  /// Where the device is, for the address screen. Null on a build without a
+  /// backend, for the same reason.
+  final LocationService? locationService;
 
   /// A code the customer picked on a home promo (tasks 5.3); applied
   /// once when the cart opens.
@@ -107,6 +118,23 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
+  /// The customer has no address: save one, then place the order again, which
+  /// now has somewhere to go.
+  /// The complete-profile gate: it asks only for what is missing and returns
+  /// when nothing is, so checkout retries the placement with the order ready.
+  Future<void> _openProfileGate() async {
+    final placement = widget.orderPlacement;
+    final service = widget.locationService;
+    if (placement == null || service == null) return;
+    final done = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) =>
+            ProfileGateScreen(placement: placement, locationService: service),
+      ),
+    );
+    if (done == true) await _viewModel.placeOrder();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -158,7 +186,6 @@ class _CartScreenState extends State<CartScreen> {
                   etaLine: widget.etaLine,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const DashedMapPlaceholder(),
                 const SizedBox(height: AppSpacing.lg),
                 for (final part in _viewModel.parts) ...[
                   Text(
@@ -219,10 +246,22 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.placementFailed) ...[
                   Text(
-                    l10n.orderPlaceFailed,
+                    _viewModel.needsAddress
+                        ? l10n.addressNeedOne
+                        : l10n.orderPlaceFailed,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (_viewModel.needsProfile &&
+                    widget.orderPlacement != null &&
+                    widget.locationService != null) ...[
+                  AppButton(
+                    label: l10n.addressAddTitle,
+                    kind: AppButtonKind.secondary,
+                    onPressed: _openProfileGate,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],

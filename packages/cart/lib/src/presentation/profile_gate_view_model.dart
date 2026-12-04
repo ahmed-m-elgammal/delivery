@@ -1,0 +1,209 @@
+import 'package:flutter/foundation.dart';
+import 'package:location/location.dart';
+import 'package:orders/orders.dart';
+
+/// The complete-profile gate at place time (0039). It asks only for what the
+/// customer is actually missing, saves what they typed, and closes once
+/// nothing is missing. The view renders this and forwards events; no business
+/// logic or navigation lives in the view.
+class ProfileGateViewModel extends ChangeNotifier {
+  ProfileGateViewModel(
+    this._placement,
+    this._locationService, {
+    this.defaultLabel,
+  });
+
+  final OrderPlacement _placement;
+  final LocationService _locationService;
+
+  /// The name saved with an address when the customer leaves the address name
+  /// blank.
+  String? defaultLabel;
+
+  ProfileStatus? _status;
+  bool _loading = true;
+  bool _saving = false;
+  String? _failureCode;
+  bool _done = false;
+
+  String _name = '';
+  String _phone = '';
+  String _line = '';
+  String _label = '';
+  LocationFix? _fix;
+  bool _locating = false;
+  bool _locationMissing = false;
+  bool _disposed = false;
+
+  /// What the backend says is missing; null until the first answer.
+  ProfileStatus? get status => _status;
+
+  bool get loading => _loading;
+  bool get saving => _saving;
+
+  /// The backend's own code for a refused save, so the view shows a localized
+  /// line instead of server prose.
+  String? get failureCode => _failureCode;
+
+  /// True once nothing is missing: the view pops and checkout retries.
+  bool get done => _done;
+
+  bool get needsName => _status?.needsName ?? false;
+  bool get needsPhone => _status?.needsPhone ?? false;
+  bool get needsAddress => _status?.needsAddress ?? false;
+
+  String get name => _name;
+  String get phone => _phone;
+  String get line => _line;
+  String get label => _label;
+  LocationFix? get fix => _fix;
+  bool get locating => _locating;
+  bool get locationMissing => _locationMissing;
+
+  /// Why the save button is disabled, so the screen can say it in words
+  /// instead of showing a grey button the customer has to guess about.
+  ProfileGateBlock? get block {
+    if (_saving || _loading) return null;
+    if (needsName && _name.trim().isEmpty) return ProfileGateBlock.name;
+    if (needsPhone && _phone.trim().isEmpty) return ProfileGateBlock.phone;
+    if (needsAddress && _line.trim().isEmpty) {
+      return ProfileGateBlock.addressLine;
+    }
+    if (needsAddress && _fix == null) {
+      return ProfileGateBlock.location;
+    }
+    return null;
+  }
+
+  /// True when every field the screen is asking for is filled.
+  bool get canSave {
+    if (_saving || _loading) return false;
+    if (needsName && _name.trim().isEmpty) return false;
+    if (needsPhone && _phone.trim().isEmpty) return false;
+    if (needsAddress && (_line.trim().isEmpty || _fix == null)) return false;
+    return needsName || needsPhone || needsAddress;
+  }
+
+  /// One answer for the whole gate, asked once when the screen opens.
+  Future<void> load() async {
+    try {
+      _status = await _placement.profileStatus();
+      _failureCode = null;
+      _prefill();
+    } on OrderFailure catch (failure) {
+      _failureCode = failure.code;
+    } catch (_) {
+      _failureCode = 'profile_status:failed';
+    }
+    _loading = false;
+    _maybeDone();
+    _emit();
+  }
+
+  /// What the backend already has is what the fields start with.
+  void _prefill() {
+    final status = _status;
+    if (status == null) return;
+    if (status.nameValue != null && _name.isEmpty) _name = status.nameValue!;
+    if (status.phoneValue != null && _phone.isEmpty) {
+      _phone = status.phoneValue!;
+    }
+  }
+
+  void setName(String value) {
+    if (value == _name) return;
+    _name = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  void setPhone(String value) {
+    if (value == _phone) return;
+    _phone = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  void setLine(String value) {
+    if (value == _line) return;
+    _line = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  void setLabel(String value) {
+    if (value == _label) return;
+    _label = value;
+    _failureCode = null;
+    _emit();
+  }
+
+  /// "Use my current location": asks the device once, on the customer's tap.
+  Future<void> useMyLocation() async {
+    if (_locating) return;
+    _locating = true;
+    _locationMissing = false;
+    _emit();
+    final fix = await _locationService.currentFix();
+    _locating = false;
+    _locationMissing = fix == null || !fix.isUsable;
+    _fix = _locationMissing ? null : fix;
+    _emit();
+  }
+
+  /// Saves what the customer filled in: the profile first, then the address.
+  /// Each call is idempotent, so a failure halfway leaves the saved half saved.
+  Future<void> save() async {
+    if (!canSave) return;
+    _saving = true;
+    _failureCode = null;
+    _emit();
+    try {
+      if (needsName || needsPhone) {
+        _status = await _placement.saveProfile(
+          name: needsName ? _name.trim() : null,
+          phone: needsPhone ? _phone.trim() : null,
+        );
+      }
+      final fix = _fix;
+      if (needsAddress && fix != null) {
+        // the address carries the number a rider dials: the one on the profile
+        final addressPhone = _phone.trim().isNotEmpty
+            ? _phone.trim()
+            : (_status?.phoneValue ?? '');
+        await _placement.addAddress(
+          line: _line.trim(),
+          phone: addressPhone,
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+          label: _label.trim().isEmpty ? defaultLabel : _label.trim(),
+        );
+        _status = await _placement.profileStatus();
+      }
+    } on OrderFailure catch (failure) {
+      _failureCode = failure.code;
+    } catch (_) {
+      _failureCode = 'profile:failed';
+    }
+    _saving = false;
+    _maybeDone();
+    _emit();
+  }
+
+  void _maybeDone() {
+    if (_status?.nothingMissing ?? false) _done = true;
+  }
+
+  void _emit() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
+/// What is still stopping the save, one reason at a time.
+enum ProfileGateBlock { name, phone, addressLine, location }

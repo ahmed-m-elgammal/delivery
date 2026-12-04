@@ -53,6 +53,48 @@ class CustomerAddress {
   final String phone;
 }
 
+/// What the customer's profile is missing (0039 `profile_status`). One answer
+/// for the whole gate, so the screen renders only the empty fields instead of
+/// discovering gaps one refusal at a time.
+class ProfileStatus {
+  const ProfileStatus({
+    required this.name,
+    required this.phone,
+    required this.address,
+    required this.complete,
+    this.nameValue,
+    this.phoneValue,
+  });
+
+  /// The backend's jsonb answer. Missing keys read as "not there", which is
+  /// what the gate should assume.
+  factory ProfileStatus.fromJson(Map<String, dynamic> json) => ProfileStatus(
+    name: json['name'] == true,
+    phone: json['phone'] == true,
+    address: json['address'] == true,
+    complete: json['complete'] == true,
+    nameValue: json['name_value'] as String?,
+    phoneValue: json['phone_value'] as String?,
+  );
+
+  final bool name;
+  final bool phone;
+  final bool address;
+  final bool complete;
+
+  /// The customer's own values, so the gate prefills what exists and reuses the
+  /// phone for the address instead of asking for the same number twice.
+  final String? nameValue;
+  final String? phoneValue;
+
+  bool get needsName => !name;
+  bool get needsPhone => !phone;
+  bool get needsAddress => !address;
+
+  /// Nothing to ask for: the gate closes itself.
+  bool get nothingMissing => name && phone && address;
+}
+
 /// A placement or cancel the server refused, carrying the backend's own code
 /// (`place_order:<code>` / `cancel_order:<code>`), never server prose. The
 /// presentation maps the code to a localized line.
@@ -66,6 +108,17 @@ class OrderFailure implements Exception {
   /// plainly that there is no address, and the customer cannot order yet.
   static const noAddress = 'place_order:no_address';
 
+  /// True when the failure is the missing-address one, so checkout can route to
+  /// the address screen instead of dead-ending.
+  bool get isMissingAddress => code == noAddress;
+
+  /// The profile gate code: the customer has no users row, or no name and
+  /// phone yet (0039).
+  static const missingProfile = 'place_order:profile_incomplete';
+
+  /// True when the profile is what is missing, so checkout routes to the gate.
+  bool get isMissingProfile => code == missingProfile;
+
   @override
   String toString() => 'OrderFailure($code)';
 }
@@ -74,6 +127,24 @@ class OrderFailure implements Exception {
 abstract interface class OrderPlacement {
   /// The customer's default address, or null when they have none stored.
   Future<CustomerAddress?> defaultAddress();
+
+  /// What the profile is missing, in one answer (0039).
+  Future<ProfileStatus> profileStatus();
+
+  /// The one writer for the customer's name and phone. Both optional, so the
+  /// screen can save what the customer typed; returns the new status.
+  Future<ProfileStatus> saveProfile({String? name, String? phone});
+
+  /// Saves an address for the customer and returns it. The server builds the
+  /// point from the coordinates and keeps one default; the app never writes the
+  /// table itself.
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  });
 
   /// Places the order to the default address and returns the new order id.
   /// Throws [OrderFailure] with the server's code.

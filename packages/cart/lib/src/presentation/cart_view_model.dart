@@ -27,6 +27,7 @@ class CartViewModel extends ChangeNotifier {
   bool _promoInvalid = false;
   bool _placing = false;
   bool _placementFailed = false;
+  String? _placementFailureCode;
   ActiveOrderSummary? _placedOrder;
 
   @override
@@ -168,6 +169,23 @@ class CartViewModel extends ChangeNotifier {
     return lines;
   }
 
+  /// The backend's own code when the last placement was refused, so the view
+  /// can say what actually went wrong (`place_order:vendor_closed`, and so on)
+  /// instead of one generic line. Null when nothing was refused.
+  String? get placementFailureCode => _placementFailureCode;
+
+  /// True when the order could not be placed because the customer has no
+  /// delivery address yet: the view then offers the address screen instead of
+  /// dead-ending on an error line.
+  bool get needsAddress => _placementFailureCode == OrderFailure.noAddress;
+
+  /// True when the order could not be placed because the profile is not ready:
+  /// no stored address, or no users row / name and phone (0039). The view then
+  /// opens the complete-profile gate instead of dead-ending on an error line.
+  bool get needsProfile =>
+      _placementFailureCode == OrderFailure.noAddress ||
+      _placementFailureCode == OrderFailure.missingProfile;
+
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
   /// the promo/note reset, so a reopened cart starts clean (rules-v1
@@ -178,6 +196,7 @@ class CartViewModel extends ChangeNotifier {
     if (_placing || isEmpty || _placedOrder != null) return;
     _placing = true;
     _placementFailed = false;
+    _placementFailureCode = null;
     _emit();
     try {
       final placed = await _ordersRepository.placeOrder(
@@ -204,6 +223,9 @@ class CartViewModel extends ChangeNotifier {
       _promoInvalid = false;
       _note = '';
       _cartRepository.clear();
+    } on OrderFailure catch (failure) {
+      _placementFailed = true;
+      _placementFailureCode = failure.code;
     } catch (_) {
       _placementFailed = true;
     }
