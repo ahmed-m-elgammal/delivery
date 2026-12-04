@@ -25,13 +25,13 @@ grant execute on function t_ad(text) to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe000000-0000-4000-8000-000000000001"}', false);
 
-create temp table made (id uuid);
-grant all on made to authenticated;
+create temp table made_addr (id uuid);
+grant all on made_addr to authenticated;
 
 -- the first address a customer saves is the default, even when they asked for
 -- otherwise: an address with no default leaves checkout with nowhere to go
-insert into made select add_address('12 Nile street', '01000000001', 31.04, 31.23, 'home', false);
-select t_assert((select is_default from addresses where id = (select id from made)),
+insert into made_addr select add_address('12 Nile street', '01000000001', 31.04, 31.23, 'home', false);
+select t_assert((select is_default from addresses where id = (select id from made_addr)),
   'the first address becomes the default even when make_default is false');
 -- the location is a geography in production and a plain point in the local
 -- no-PostGIS database, so the coordinate check runs whichever exists
@@ -41,25 +41,25 @@ begin
     perform t_assert(
       (select round(st_y(location::geometry)::numeric, 4) = 31.0400
               and round(st_x(location::geometry)::numeric, 4) = 31.2300
-         from addresses where id = (select id from made)),
+         from addresses where id = (select id from made_addr)),
       'the point is built from the latitude and longitude that were sent');
   else
     perform t_assert(
       (select round((location::point)[1]::numeric, 4) = 31.0400
               and round((location::point)[0]::numeric, 4) = 31.2300
-         from addresses where id = (select id from made)),
+         from addresses where id = (select id from made_addr)),
       'the point is built from the latitude and longitude that were sent');
   end if;
 end $loc$;
-select t_assert((select line from addresses where id = (select id from made)) = '12 Nile street',
+select t_assert((select line from addresses where id = (select id from made_addr)) = '12 Nile street',
   'the line is kept');
-select t_assert((select label from addresses where id = (select id from made)) = 'home',
+select t_assert((select label from addresses where id = (select id from made_addr)) = 'home',
   'the label is kept');
 
 -- a new default replaces the old one, in the same call
-truncate made;
-insert into made select add_address('5 Work tower', '01000000002', 30.05, 31.35, 'work', true);
-select t_assert((select is_default from addresses where id = (select id from made)),
+truncate made_addr;
+insert into made_addr select add_address('5 Work tower', '01000000002', 30.05, 31.35, 'work', true);
+select t_assert((select is_default from addresses where id = (select id from made_addr)),
   'the new address is the default');
 select t_assert((select count(*) from addresses
                   where user_id = 'fe000000-0000-4000-8000-000000000001'
@@ -71,9 +71,9 @@ select t_assert((select count(*) from addresses
   'the previous default was cleared');
 
 -- a second address that is not the default leaves the default alone
-truncate made;
-insert into made select add_address('9 Summer flat', '01000000003', 31.20, 29.95, null, false);
-select t_assert(not (select is_default from addresses where id = (select id from made)),
+truncate made_addr;
+insert into made_addr select add_address('9 Summer flat', '01000000003', 31.20, 29.95, null, false);
+select t_assert(not (select is_default from addresses where id = (select id from made_addr)),
   'a non-default address stays non-default');
 select t_assert((select line from addresses
                   where user_id = 'fe000000-0000-4000-8000-000000000001'
