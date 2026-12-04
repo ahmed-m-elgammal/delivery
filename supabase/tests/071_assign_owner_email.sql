@@ -18,7 +18,7 @@ insert into users (id, auth_provider, profile_complete, display_name, email, pho
 insert into user_roles (user_id, role, status) values
   ('fd900000-0000-4000-8000-000000000001', 'admin', 'approved');
 
-create or replace function t_fails_069(p_sql text, p_state text) returns boolean
+create or replace function t_fails_071(p_sql text, p_state text) returns boolean
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -26,7 +26,7 @@ begin
 exception when others then
   return sqlstate = p_state;
 end $f$;
-grant execute on function t_fails_069(text, text) to authenticated;
+grant execute on function t_fails_071(text, text) to authenticated;
 
 create temp table t69 (k text primary key, v uuid);
 grant all on t69 to authenticated;
@@ -34,17 +34,17 @@ grant all on t69 to authenticated;
 -- a customer cannot link anyone
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd900000-0000-4000-8000-000000000003"}', false);
-select t_assert(t_fails_069($q$select admin_assign_vendor_staff_by_email(gen_random_uuid(), 't69-owner@marketak.test')$q$, '42501'),
+select t_assert(t_fails_071($q$select admin_assign_vendor_staff_by_email(gen_random_uuid(), 't69-owner@marketak.test')$q$, '42501'),
   'a customer cannot assign an owner');
 
 -- the admin creates a draft vendor and links the owner by email alone
 select set_config('request.jwt.claims', '{"sub":"fd900000-0000-4000-8000-000000000001"}', false);
 insert into t69 select 'v', admin_create_vendor('restaurant', 't69-shop', '{"ar":"مطبخ","en":"T69 Kitchen"}');
-select t_assert(t_fails_069($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), 'nobody@marketak.test')$q$, 'P0001'),
+select t_assert(t_fails_071($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), 'nobody@marketak.test')$q$, 'P0001'),
   'an unknown email is refused');
-select t_assert(t_fails_069($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), '   ')$q$, 'P0001'),
+select t_assert(t_fails_071($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), '   ')$q$, 'P0001'),
   'a blank email is refused');
-select t_assert(t_fails_069($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), 't69-owner@marketak.test', 'bogus')$q$, 'P0001'),
+select t_assert(t_fails_071($q$select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), 't69-owner@marketak.test', 'bogus')$q$, 'P0001'),
   'a bad staff role is refused');
 
 -- the owner's row is stored as T69-Owner@Marketak.test: mixed case, matched anyway
@@ -64,5 +64,10 @@ select admin_assign_vendor_staff_by_email((select v from t69 where k = 'v'), 't6
 select t_assert((select staff_role from vendor_staff where user_id = 'fd900000-0000-4000-8000-000000000002') = 'staff',
   'a second call sets the role it was given');
 
-drop function t_fails_069(text, text);
+select t_assert(not has_function_privilege('anon', 'admin_assign_vendor_staff_by_email(uuid, text, text)', 'execute'),
+  'anon cannot call it');
+
+-- back to the owner role before dropping: the helper belongs to the runner
+reset role;
+drop function t_fails_071(text, text);
 rollback;
