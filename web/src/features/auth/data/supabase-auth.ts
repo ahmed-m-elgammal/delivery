@@ -39,9 +39,14 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
     },
     async isAdmin() {
       try {
+        // the row must be this login's own, whatever the policies would let through
+        const { data: session } = await client.auth.getSession();
+        const uid = session.session?.user.id;
+        if (!uid) return false;
         const { data, error } = await client
           .from('user_roles')
           .select('role')
+          .eq('user_id', uid)
           .eq('role', 'admin')
           .eq('status', 'approved')
           .limit(1);
