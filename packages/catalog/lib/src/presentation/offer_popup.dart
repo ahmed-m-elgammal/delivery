@@ -6,7 +6,7 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/offer.dart';
 import 'offer_popup_view_model.dart';
 
-/// Shows the newest live offer over the home screen, once per app open.
+/// Shows the newest live offer over the home screen, once per offer.
 /// A tap on "Use code" hands the code to [onApplyCode] (the cart applies it).
 Future<void> showOfferPopup(
   BuildContext context,
