@@ -21,6 +21,7 @@ import { parseDelimited } from '../src/features/menu-import/domain/csv.ts';
 import { previewImport } from '../src/features/menu-import/domain/importRows.ts';
 import { createSupabaseMenuImportRepository } from '../src/features/menu-import/data/menu-import-repository.ts';
 import { createSupabaseMenuApprovalsRepository } from '../src/features/menu-approvals/data/menu-approvals-repository.ts';
+import { runMoneyLegs } from './dashboards-cycle-money.mts';
 import { createSupabaseOrdersRepository, OrdersError } from '../src/features/orders/data/supabase-orders-repository.ts';
 
 const need = (name: string): string => {
@@ -262,6 +263,17 @@ if (created.error && isMissingFunction(created.error)) {
     `created ${!!newVendorId}, hidden while draft ${!hidden.data}, activated ${!activated.error}, visible ${!!visible.data}`,
   );
 }
+
+// 14-19. riders and cash settlement (0059)
+await runMoneyLegs({
+  admin,
+  vendor,
+  customer,
+  vendorId,
+  riderEmail: need('DASH_CUSTOMER_EMAIL'),
+  report,
+  later,
+});
 
 const summary = failures === 0 ? `CYCLE COMPLETE: every step passed${pending ? ` (${pending} pending on later migrations)` : ''}` : `CYCLE FAILED: ${failures} step(s) did not pass`;
 console.log(summary);
