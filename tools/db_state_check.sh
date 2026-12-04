@@ -5,9 +5,13 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
+# the password export inside the subshell above dies with it
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
 echo "== migration bookkeeping tables"
 q "select table_schema||'.'||table_name from information_schema.tables where table_name ilike '%migration%' order by 1"
+echo "== migrations recorded by CI (count, last)"
+q "select count(*)||' last='||coalesce(max(filename),'none') from public._ci_migrations"
 echo "== public tables (count)"
 q "select count(*) from information_schema.tables where table_schema='public'"
 echo "== catalog and edit tables present"
