@@ -40,6 +40,10 @@ export const LIMITS = {
    * each fit, and the worker merges them, so the vendor still sends one photo. */
   extract_chunks: 2,
   max_tokens_extract: 4096,
+  /** A single pass that writes more rows than this is not reading the page, it
+   * is inventing: a printed menu page has tens of rows, not hundreds. Such a
+   * pass is rejected rather than merged. */
+  max_rows_per_pass: 60,
   /** A field below this confidence is flagged for review, whatever else is true. */
   confidence_floor: 0.7,
 } as const;

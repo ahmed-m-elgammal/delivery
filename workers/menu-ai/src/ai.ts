@@ -15,7 +15,7 @@
 
 import { EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
 import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
-import { mergeChunks, nameKey, printedPrice, rowsToItems, salvageRows } from './rows.ts';
+import { mergeChunks, nameKey, printedPrice, rowCount, rowsToItems, salvageRows } from './rows.ts';
 
 export interface ChunkReport {
   chunk: number;
@@ -52,7 +52,7 @@ export type ExtractInput =
   | { kind: 'bytes'; bytes: Uint8Array; mimeType: string }
   | { kind: 'object'; key: string };
 
-export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'truncated' | 'not_enabled';
+export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'truncated' | 'not_enabled' | 'runaway';
 
 export class AiFailure extends Error {
   constructor(
@@ -153,6 +153,12 @@ async function readChunk(
     const raw = modelText(result);
     const json = modelJson(result);
     if (json !== null) {
+      // A pass that answers with hundreds of rows is not reading a printed page:
+      // it is writing one. Rejecting it is honest; merging it buries the page.
+      const rows = rowCount(json);
+      if (rows > LIMITS.max_rows_per_pass) {
+        throw new AiFailure('runaway', `this pass wrote ${rows} rows for one page, which is not a menu page`);
+      }
       const unreadable = Array.isArray(json.unreadable)
         ? json.unreadable.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
         : [];

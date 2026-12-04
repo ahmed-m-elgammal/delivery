@@ -27,6 +27,10 @@ const entries = (value: unknown): Record<string, unknown>[] =>
  * and a "?" marks a row the model is unsure of, which is a low confidence rather
  * than a separate idea.
  */
+export function rowCount(raw: Record<string, unknown>): number {
+  return Array.isArray(raw.rows) ? raw.rows.length : entries(raw.items).length;
+}
+
 export function rowsToItems(raw: Record<string, unknown>): Record<string, unknown>[] {
   const rows = Array.isArray(raw.rows) ? raw.rows : null;
   if (rows === null) return entries(raw.items);
