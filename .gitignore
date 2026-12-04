@@ -31,3 +31,7 @@ __pycache__/
 **/key.properties
 **/*.jks
 **/*.keystore
+
+# local map extract for development (tools/map/extract.sh)
+/web/public/map/*.pmtiles
+/web/public/map/maplibre-gl-worker.mjs

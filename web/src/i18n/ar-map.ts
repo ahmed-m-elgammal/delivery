@@ -1,0 +1,23 @@
+// Map copy (ar), merged in index.tsx. Mirrors en-map.ts.
+export const arMap: Record<string, string> = {
+  'map.loading': 'جاري تحميل الخريطة…',
+  'map.error': 'الخريطة ما اتحمّلتش. اتأكد من الإنترنت وجرّب تاني.',
+  'map.retry': 'جرّب تاني',
+  'map.label': 'الخريطة',
+  'map.pin.hint': 'اضغط على الخريطة أو اسحب الدبوس عشان تحدد المكان.',
+  'map.pin.none': 'لسه ما حددتش مكان.',
+  'map.pin.set': 'الدبوس: {lat}, {lon}',
+  'map.pin.useMine': 'استخدم مكاني',
+  'map.pin.locating': 'بنحدد مكانك…',
+  'map.pin.denied': 'الموقع مقفول للصفحة دي. اضغط على الخريطة بدل كده.',
+  'map.pin.unavailable': 'ما قدرناش نعرف مكانك. اضغط على الخريطة بدل كده.',
+  'map.pin.clear': 'شيل الدبوس',
+  'map.distance.m': '{value} م',
+  'map.distance.km': '{value} كم',
+  'map.nearest.title': 'الأقرب أولاً',
+  'map.nearest.noPin': 'من غير موقع',
+  'map.nearest.empty': 'مفيش محلات تتعرض.',
+  'map.preview.title': 'معاينة الخريطة',
+  'map.preview.intro': 'حدد دبوس. المحلات تحت بتترتب من الأقرب للأبعد بالمسافة المباشرة.',
+  'map.preview.ready': 'الخريطة جاهزة في {ms} ms',
+};

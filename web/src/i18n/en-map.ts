@@ -1,0 +1,23 @@
+// Map copy (en), merged in index.tsx. Mirrors ar-map.ts.
+export const enMap: Record<string, string> = {
+  'map.loading': 'Loading the map…',
+  'map.error': 'The map did not load. Check the connection and try again.',
+  'map.retry': 'Try again',
+  'map.label': 'Map',
+  'map.pin.hint': 'Tap the map or drag the pin to set the location.',
+  'map.pin.none': 'No location set yet.',
+  'map.pin.set': 'Pin: {lat}, {lon}',
+  'map.pin.useMine': 'Use my location',
+  'map.pin.locating': 'Finding you…',
+  'map.pin.denied': 'Location is turned off for this page. Tap the map instead.',
+  'map.pin.unavailable': 'Could not get your location. Tap the map instead.',
+  'map.pin.clear': 'Remove pin',
+  'map.distance.m': '{value} m',
+  'map.distance.km': '{value} km',
+  'map.nearest.title': 'Nearest first',
+  'map.nearest.noPin': 'No location',
+  'map.nearest.empty': 'No vendors to show.',
+  'map.preview.title': 'Map preview',
+  'map.preview.intro': 'Set a pin. The vendors below sort nearest first by straight-line distance.',
+  'map.preview.ready': 'Map ready in {ms} ms',
+};
