@@ -29,7 +29,8 @@ select t_assert((select coalesce(sum(amount), 0) from ledger_entries
    where account_type = 'vendor' and account_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd') = 20000,
   'vendor is owed the food total');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
-   where account_type = 'platform') = 500,
+   where account_type = 'platform'
+     and order_id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee') = 500,
   'platform fee equals the commission');
 
 -- idempotent: a second call writes nothing
