@@ -1,5 +1,5 @@
-import { enApprovals } from './en-approvals';
-import { enHours } from './en-hours';
+import { enApprovals } from './en-approvals.ts';
+import { enHours } from './en-hours.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {

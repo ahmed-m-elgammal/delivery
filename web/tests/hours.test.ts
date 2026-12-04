@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { WEEK_DAYS } from '../src/features/branch/domain/branch-week.ts';
+import { formatHour } from '../src/features/branch/domain/branch-status.ts';
+import { statusFor } from '../src/features/hours/domain/hours-status.ts';
+import { arHours } from '../src/i18n/ar-hours.ts';
+import { enHours } from '../src/i18n/en-hours.ts';
+import { ar } from '../src/i18n/ar.ts';
+import { en } from '../src/i18n/en.ts';
 import {
   failureFor,
   hhmm,
@@ -99,4 +105,76 @@ test('failureFor reads the code the database function raised', () => {
   assert.equal(failureFor('branch_closure:closure_too_long'), 'closureTooLong');
   assert.equal(failureFor('some other failure'), 'failed');
   assert.equal(failureFor(undefined), 'failed');
+});
+
+// The same saved week has to read the same in both languages. The screenshots
+// once looked like they disagreed (2:00 AM in English, 3:00 in Arabic, open in
+// one and closed in the other), which is the failure this pins down: a vendor
+// who opens an hour late or closes an hour early because the screen was read in
+// the other language.
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+function asEnglishClock(text: string): string {
+  const digits = [...text].map((char) => {
+    const index = ARABIC_DIGITS.indexOf(char);
+    return index === -1 ? char : String(index);
+  });
+  return digits
+    .join('')
+    .replace(/ص/g, 'AM')
+    .replace(/م/g, 'PM')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+test('every half hour reads the same clock in Arabic and in English', () => {
+  for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
+    const value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    const english = formatHour(value, 'en');
+    const arabic = asEnglishClock(formatHour(value, 'ar'));
+    assert.equal(arabic, english, `${value} reads ${arabic} in Arabic and ${english} in English`);
+  }
+});
+
+test('the status card picks the same line in both dictionaries', () => {
+  const cases: { input: Parameters<typeof statusFor>[0]; action: string }[] = [
+    { input: { isOpen: true, closedByClosure: false, paused: false }, action: 'close' },
+    { input: { isOpen: true, closedByClosure: false, paused: true }, action: 'close' },
+    { input: { isOpen: false, closedByClosure: true, paused: false }, action: 'reopen' },
+    { input: { isOpen: false, closedByClosure: false, paused: false }, action: 'none' },
+  ];
+  for (const { input, action } of cases) {
+    const view = statusFor(input);
+    assert.equal(view.action, action);
+    // both languages carry every line the card can show, so a missing key can
+    // never fall back to the other locale's words
+    for (const key of [view.textKey, view.hintKey]) {
+      assert.ok(enHours[key], `en is missing ${key}`);
+      assert.ok(arHours[key], `ar is missing ${key}`);
+    }
+    assert.ok(en[view.pillKey], `en is missing ${view.pillKey}`);
+    assert.ok(ar[view.pillKey], `ar is missing ${view.pillKey}`);
+  }
+  // and the two states never read the same, in either language
+  const open = statusFor({ isOpen: true, closedByClosure: false, paused: false });
+  const closed = statusFor({ isOpen: false, closedByClosure: false, paused: false });
+  assert.notEqual(enHours[open.textKey], enHours[closed.textKey]);
+  assert.notEqual(arHours[open.textKey], arHours[closed.textKey]);
+});
+
+test('one week and one closure give one answer, whatever the language', () => {
+  const sunday = week('sun', '10:00', '22:00');
+  const closure: ClosureRow[] = [
+    { id: 'c', startsAt: '2026-12-06T00:00:00+02:00', endsAt: '2026-12-07T00:00:00+02:00', reasonAr: '', reasonEn: '' },
+  ];
+  const open = statusFor({ isOpen: isOpenAt(sunday, [], SUNDAY_NOON), closedByClosure: false, paused: false });
+  const shut = statusFor({
+    isOpen: isOpenAt(sunday, closure, SUNDAY_NOON),
+    closedByClosure: true,
+    paused: false,
+  });
+  assert.equal(open.textKey, 'hours.openNow');
+  assert.equal(shut.textKey, 'hours.closedNow');
+  assert.equal(open.action, 'close');
+  assert.equal(shut.action, 'reopen');
 });

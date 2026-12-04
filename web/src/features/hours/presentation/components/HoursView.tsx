@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { formatHour, PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
 import { useI18n } from '@/i18n';
+import { statusFor } from '../../domain/hours-status';
 import { useBranchStatus } from '../BranchStatusProvider';
 import { HoursClosuresCard } from './HoursClosuresCard';
 import { HoursWeekCard } from './HoursWeekCard';
@@ -24,21 +25,12 @@ export function HoursView() {
   const branch = useBranchStatus();
   const paused = branch.pausedUntil !== null;
   // A closed branch is closed, whatever pause was running when it closed.
+  const status = statusFor({
+    isOpen: branch.isOpen,
+    closedByClosure: branch.closedByClosure,
+    paused: branch.isOpen && paused,
+  });
   const showPaused = branch.isOpen && paused;
-
-  const statusText = !branch.isOpen
-    ? t('hours.closedNow')
-    : paused
-      ? t('hours.pausedUntil', {
-          time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
-        })
-      : t('hours.openNow');
-  const statusTone = !branch.isOpen ? 'neutral' : paused ? 'warning' : 'success';
-  const statusPill = !branch.isOpen
-    ? t('header.vendorStatusClosed')
-    : paused
-      ? t('header.paused')
-      : t('header.vendorStatusOpen');
 
   return (
     <div className={styles.page}>
@@ -59,28 +51,28 @@ export function HoursView() {
             <h2 className={styles.cardTitle} id="hours-status">
               {t('hours.statusTitle')}
             </h2>
-            <span className={styles.statusLabel}>{statusText}</span>
+            <span className={styles.statusLabel}>
+              {status.textKey === 'hours.pausedUntil'
+                ? t('hours.pausedUntil', {
+                    time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
+                  })
+                : t(status.textKey)}
+            </span>
           </div>
-          <Pill tone={statusTone}>{statusPill}</Pill>
+          <Pill tone={status.tone}>{t(status.pillKey)}</Pill>
         </div>
 
         <div className={styles.statusActions}>
-          {branch.isOpen ? (
+          {status.action === 'close' ? (
             <Button variant="secondary" onClick={() => void branch.closeNow()}>
               {t('hours.closeForToday')}
             </Button>
-          ) : branch.closedByClosure ? (
+          ) : status.action === 'reopen' ? (
             <Button variant="secondary" onClick={() => void branch.reopenNow()}>
               {t('hours.reopenNow')}
             </Button>
           ) : null}
-          <p className={styles.cardHint}>
-            {branch.isOpen
-              ? t('hours.closeHint')
-              : branch.closedByClosure
-                ? t('hours.closedByClosureHint')
-                : t('hours.closedByHoursHint')}
-          </p>
+          <p className={styles.cardHint}>{t(status.hintKey)}</p>
         </div>
       </section>
 

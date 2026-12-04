@@ -1,8 +1,8 @@
 // Copy that needs the reader's language, on top of the week in branch-week.ts.
 import type { Locale } from '@/i18n';
-import { toLocaleDigits } from '@/lib/format';
+import { toLocaleDigits } from '../../../lib/format.ts';
 
-export * from './branch-week';
+export * from './branch-week.ts';
 
 /** 'HH:MM' as the vendor reads a clock: ١٠:٠٠ ص / 10:00 AM. */
 export function formatHour(value: string, locale: Locale): string {
