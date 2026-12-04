@@ -23,6 +23,7 @@ Future<void> pumpCart(
   bool place = false,
   bool failPlacement = false,
   bool noAddress = false,
+  bool pickup = false,
   OrderPlacement? placement,
   LocationService? locationService,
 }) async {
@@ -72,6 +73,12 @@ Future<void> pumpCart(
     ),
   );
   await tester.pump();
+  if (pickup) {
+    // real flow: the customer taps the pickup choice
+    final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+    vm.setFulfilment(Fulfilment.pickup);
+    await tester.pumpAndSettle();
+  }
   if (place) {
     // real flow: tap Place order and let the fake placement land
     final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;

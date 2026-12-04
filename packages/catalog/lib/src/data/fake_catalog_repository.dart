@@ -87,6 +87,9 @@ class FakeCatalogRepository implements CatalogRepository {
     recentOrders: 120,
     promoEn: '10% off the whole menu',
     promoAr: 'خصم 10% على المنيو كله',
+    branchName: 'فرع المهندسين',
+    branchAddress: '٥ شارع سوريا، المهندسين، الجيزة',
+    branchPhones: ['+20223456789'],
   );
 
   static const _vendors = [

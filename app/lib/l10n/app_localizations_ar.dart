@@ -16,5 +16,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutAddressLine => 'شارع السلام، عمارة 12، الدور 3';
 
   @override
-  String get checkoutEtaLine => 'العريش · 8 دقايق';
+  String get checkoutEtaLine => 'العريش';
 }

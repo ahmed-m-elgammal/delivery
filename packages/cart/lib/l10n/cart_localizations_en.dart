@@ -198,4 +198,27 @@ class CartLocalizationsEn extends CartLocalizations {
   String promoDiscountLine(String amount) {
     return '$amount EGP off your order';
   }
+
+  @override
+  String get fulfilmentDelivery => 'Delivery';
+
+  @override
+  String get fulfilmentPickup => 'Pickup';
+
+  @override
+  String get pickupPointLabel => 'Pick up from';
+
+  @override
+  String get pickupBlockedOneVendor =>
+      'Pickup is one branch at a time. Your cart has more than one vendor.';
+
+  @override
+  String get pickupBlockedNoBranch =>
+      'This vendor has no branch to collect from yet.';
+
+  @override
+  String get cashAtBranch => 'Cash at the branch';
+
+  @override
+  String get payAtBranch => 'Pay when you collect your order';
 }
