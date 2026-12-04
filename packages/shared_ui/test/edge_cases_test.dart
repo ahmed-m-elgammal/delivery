@@ -61,16 +61,16 @@ void main() {
       expect(seen, isEmpty);
     });
 
-    testWidgets('shows the caller label verbatim (Arabic digits)', (
+    testWidgets('shows the caller label verbatim, not the raw value', (
       tester,
     ) async {
       await tester.pumpWidget(
         wrapForTest(
-          QuantityStepper(value: 3, valueLabel: '٣', onChanged: (_) {}),
+          QuantityStepper(value: 3, valueLabel: '12', onChanged: (_) {}),
           direction: TextDirection.rtl,
         ),
       );
-      expect(find.text('٣'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
       expect(find.text('3'), findsNothing);
     });
 
@@ -172,11 +172,11 @@ void main() {
     testWidgets('renders in RTL with Arabic digits as given', (tester) async {
       await tester.pumpWidget(
         wrapForTest(
-          const PriceLabel(amount: '٢٥٫٠٠', currency: 'ج.م'),
+          const PriceLabel(amount: '25.00', currency: 'ج.م'),
           direction: TextDirection.rtl,
         ),
       );
-      expect(find.text('٢٥٫٠٠ ج.م'), findsOneWidget);
+      expect(find.text('25.00 ج.م'), findsOneWidget);
     });
   });
 

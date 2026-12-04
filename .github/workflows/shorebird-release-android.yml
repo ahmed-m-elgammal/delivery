@@ -1,0 +1,204 @@
+name: Shorebird release (Android)
+# Builds the Android release with Shorebird code push. Only a build made by
+# `shorebird release` can later take a patch, so every build that reaches a
+# customer or rider comes from this workflow, never from `flutter build`.
+# The APK from android-apk.yml is install-and-look only: a different build
+# every run, so no patch can ever apply to it.
+# See docs/ota-updates.md for the one-time setup and the patch runbook.
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Version users will see, build name and number, e.g. 1.0.0+1'
+        required: true
+      artifact:
+        description: 'aab for Google Play, apk for a rehearsal on a real phone'
+        type: choice
+        options: [aab, apk]
+        default: aab
+      flutter_version:
+        description: 'Flutter version to build with (latest, or a version from `shorebird flutter versions list`)'
+        default: latest
+
+# One release at a time: two overlapping releases of the same version confuse
+# the patch history, and a release uploads artifacts to Shorebird's servers.
+concurrency:
+  group: shorebird-release-android
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: refuse to build before the app is initialized with Shorebird
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          if [ -z "$ID" ] || [ "$ID" = "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::error::app/shorebird.yaml still holds the placeholder app_id. Run 'shorebird init' in app/ once, commit the real file, then release. See docs/ota-updates.md."
+            exit 1
+          fi
+
+      - name: check the version input
+        env:
+          V: ${{ inputs.release_version }}
+        run: |
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+          esac
+          echo "release version: $V" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: a store release must carry the real backend config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY are not set on this repository: that build would be a demo app with no backend. Set the secrets, then release."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: install the upload keystore and prove the alias works
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # A store release signed with a throwaway key can never be updated:
+          # Play refuses the next upload, and the patch is tied to the build
+          # that shipped. So this fails instead of falling back to debug keys.
+          #
+          # An unset secret is silent in Actions: it arrives as an empty string,
+          # and the build then fails at signReleaseBundle with "No key with
+          # alias '' found in keystore", minutes in, which reads like a broken
+          # keystore instead of a missing secret. So each one is checked by name
+          # first, and the message says which.
+          MISSING=''
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::these repository secrets are empty:$MISSING. A release must be signed with the kept upload key (docs/ota-updates.md names all four)."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          # keytool answers "is this alias in this keystore under this password"
+          # in a second, instead of after a full Gradle build.
+          if ! keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2> "$RUNNER_TEMP/keytool.err"; then
+            echo "::error::the upload keystore has no alias in ANDROID_KEY_ALIAS under the password in ANDROID_KEYSTORE_PASSWORD. keytool said:"
+            cat "$RUNNER_TEMP/keytool.err"
+            exit 1
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
+
+      - name: print the upload keystore SHA-1
+        # Google Cloud's Android OAuth client is registered against the SHA-1 of
+        # the key the app is signed with, so the release prints it. Only the
+        # fingerprint is printed: `keytool -list -v` also prints the owner, the
+        # serial and the other digests, and none of that belongs in a build log.
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          FP=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" \
+              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null \
+            | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -1 | tr -d '[:space:]')
+          if ! printf '%s' "$FP" | grep -Eq '^([0-9A-Fa-f]{2}:){19}[0-9A-Fa-f]{2}$'; then
+            echo "::error::keytool printed no SHA1 fingerprint for the alias in ANDROID_KEY_ALIAS. The keystore and password were accepted, so this is the alias."
+            exit 1
+          fi
+          FP=$(printf '%s' "$FP" | tr 'a-f' 'A-F')
+          echo "Upload keystore SHA-1: $FP"
+          {
+            echo "### Upload keystore SHA-1"
+            echo ""
+            echo "\`$FP\` (alias \`$KEY_ALIAS\`)"
+            echo ""
+            echo "Paste this into Google Cloud -> APIs and Services -> Credentials -> the Android OAuth client."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: shorebird release android
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          V: ${{ inputs.release_version }}
+        run: |
+          # Without pipefail the tee below hands back its own exit status, so a
+          # failed Gradle build reports success and the failure surfaces one
+          # step later as a missing file.
+          set -o pipefail
+          ART=''
+          if [ '${{ inputs.artifact }}' = 'apk' ]; then ART='--artifact apk'; fi
+          shorebird release android \
+            --flutter-version='${{ inputs.flutter_version }}' \
+            $ART \
+            --build-name "${V%%+*}" \
+            --build-number "${V##*+}" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            | tee release-out.txt
+
+      - name: keep the artifacts and the release log
+        env:
+          WANT: ${{ inputs.artifact }}
+          V: ${{ inputs.release_version }}
+        run: |
+          # `--artifact apk` makes Shorebird build the bundle and then also the
+          # apk, so an apk release leaves both files behind; take what is there
+          # instead of assuming one path.
+          shopt -s nullglob
+          for f in app/build/app/outputs/flutter-apk/*.apk; do
+            cp "$f" "marketak-$V.apk"
+            echo "apk: $f -> marketak-$V.apk"
+          done
+          for f in app/build/app/outputs/apk/*/*.apk; do
+            cp "$f" "marketak-$V.apk"
+            echo "apk: $f -> marketak-$V.apk"
+          done
+          for f in app/build/app/outputs/bundle/release/*.aab; do
+            cp "$f" "marketak-$V.aab"
+            echo "aab: $f -> marketak-$V.aab"
+          done
+          ls -l marketak-"$V".* >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          # The artifact this run asked for has to exist, whatever the release
+          # step's exit status said.
+          if [ "$WANT" = 'apk' ] && [ ! -f "marketak-$V.apk" ]; then
+            echo "::error::this run asked for an apk and no apk was produced. Read the shorebird release step above."
+            exit 1
+          fi
+          if [ "$WANT" = 'aab' ] && [ ! -f "marketak-$V.aab" ]; then
+            echo "::error::this run asked for an aab and no aab was produced. Read the shorebird release step above."
+            exit 1
+          fi
+
+      # Always: when the build fails, its log is the only useful thing in the run.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorebird-android-${{ inputs.artifact }}-${{ inputs.release_version }}
+          path: |
+            marketak-${{ inputs.release_version }}.*
+            app/release-out.txt
+          if-no-files-found: warn
+          retention-days: 30

@@ -44,7 +44,7 @@ class FakeCatalogRepository implements CatalogRepository {
       badgeEn: 'PROMO',
       badgeAr: 'عرض',
       titleEn: '20% off delivery',
-      titleAr: 'خصم ٢٠٪ على التوصيل',
+      titleAr: 'خصم 20٪ على التوصيل',
       subtitleEn: 'Code JAYLAK20',
       subtitleAr: 'كود JAYLAK20',
       action: ApplyCodeAction('JAYLAK20'),
@@ -87,6 +87,9 @@ class FakeCatalogRepository implements CatalogRepository {
     recentOrders: 120,
     promoEn: '10% off the whole menu',
     promoAr: 'خصم 10% على المنيو كله',
+    branchName: 'فرع المهندسين',
+    branchAddress: '٥ شارع سوريا، المهندسين، الجيزة',
+    branchPhones: ['+20223456789'],
   );
 
   static const _vendors = [
@@ -233,7 +236,7 @@ class FakeCatalogRepository implements CatalogRepository {
       sectionId: 'drinks',
       pricePiasters: 1500,
       descriptionEn: 'Chilled 330ml can',
-      descriptionAr: 'كانز ٣٣٠ مل ساقع',
+      descriptionAr: 'كانز 330 مل ساقع',
     ),
   ];
 

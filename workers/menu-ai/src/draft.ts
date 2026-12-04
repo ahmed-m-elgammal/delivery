@@ -13,7 +13,7 @@
 // the two would bury the real doubts under thirty "translate me" rows.
 
 import { LIMITS } from './config.ts';
-import { priceToPiasters } from './prices.ts';
+import { priceToPiasters, westernDigits } from './prices.ts';
 import { isRecord } from './http.ts';
 
 export type Lang = { ar?: string; en?: string };
@@ -39,11 +39,17 @@ export interface DraftItem {
   /** Languages the menu does not print, so the vendor has to supply them. */
   needs_translation: Array<'ar' | 'en'>;
   needs_review: boolean;
+  /** Why the worker itself flagged this row, when it did (not the model). */
+  review_reason?: string;
 }
 
 export interface Draft {
   /** True when the model stopped early and only finished items are here. */
   partial?: boolean;
+  /** What the import screen says above the rows (see draftVerdict). */
+  status?: 'draft' | 'partial' | 'failed';
+  needs_manual_entry?: boolean;
+  message?: string;
   categories: Lang[];
   items: DraftItem[];
   unreadable: Array<{ text: string; reason: string }>;
@@ -78,7 +84,7 @@ function langOrNull(ar: unknown, en: unknown): Lang | null {
 
 function variant(raw: unknown, fallbackConfidence: number): DraftVariant {
   const entry = isRecord(raw) ? raw : {};
-  const printed = text(entry.price_text);
+  const printed = westernDigits(text(entry.price_text));
   const price = priceToPiasters(printed);
   const score = entry.confidence === undefined ? fallbackConfidence : confidence(entry.confidence);
   return {
@@ -134,6 +140,113 @@ function buildItem(raw: unknown): DraftItem | null {
   };
 }
 
+/** Size labels a menu prints, smallest first. Anything else has no order. */
+const SIZE_RANK: Record<string, number> = {
+  صغير: 0, small: 0, s: 0, وسط: 1, medium: 1, m: 1, كبير: 2, large: 2, l: 2,
+  جامبو: 3, jumbo: 3, xl: 3, دبل: 3, double: 3,
+};
+
+const LARGER = /كبير|جامبو|لارج|دبل|large|big|jumbo|double|xl/i;
+
+const sizeRank = (label: Lang | null): number | null => {
+  if (label === null) return null;
+  for (const value of [label.ar ?? '', label.en ?? '']) {
+    const key = value.trim().toLowerCase();
+    if (key !== '' && SIZE_RANK[key] !== undefined) return SIZE_RANK[key];
+  }
+  return null;
+};
+
+const flatName = (item: DraftItem): string => `${item.name.ar ?? item.name.en ?? ''}`.replace(/\s+/g, '');
+
+const priceOf = (item: DraftItem): number | null => item.variants[0]?.price ?? null;
+
+function flagForReview(item: DraftItem, reason: string): void {
+  item.review.price = true;
+  item.needs_review = true;
+  for (const variant of item.variants) variant.needs_review = true;
+  if (item.review_reason === undefined) item.review_reason = reason;
+}
+
+/**
+ * Two cheap checks on the draft, no second model call, for the two ways a dense
+ * page goes wrong without looking wrong:
+ *
+ * - sizes of one item out of order (a large cheaper than the small);
+ * - two near-identical rows with their prices the wrong way round: a base item
+ *   costing more than its "large" or "double" sibling, which is how the two
+ *   drinks on the proof menu came back swapped.
+ *
+ * Both rows are flagged rather than corrected: the worker never edits a printed
+ * price, it only says which rows a human should look at.
+ */
+function flagSuspicious(items: DraftItem[]): void {
+  for (const item of items) {
+    if (item.variants.length < 2) continue;
+    const ranked: Array<{ rank: number; price: number }> = [];
+    for (const variant of item.variants) {
+      const rank = sizeRank(variant.label);
+      if (rank !== null && variant.price !== null) ranked.push({ rank, price: variant.price });
+    }
+    for (let a = 0; a < ranked.length; a += 1) {
+      for (let b = a + 1; b < ranked.length; b += 1) {
+        const one = ranked[a] as { rank: number; price: number };
+        const other = ranked[b] as { rank: number; price: number };
+        const low = one.rank <= other.rank ? one : other;
+        const high = one.rank <= other.rank ? other : one;
+        if (low.price > high.price) {
+          flagForReview(item, 'a smaller size is priced above a larger one');
+          a = ranked.length;
+          break;
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < items.length; i += 1) {
+    for (let j = i + 1; j < items.length; j += 1) {
+      const first = items[i] as DraftItem;
+      const second = items[j] as DraftItem;
+      const a = flatName(first);
+      const b = flatName(second);
+      if (a === '' || b === '') continue;
+      const pairs: Array<[string, string, DraftItem, DraftItem]> = [
+        [a, b, first, second],
+        [b, a, second, first],
+      ];
+      for (const [base, bigger, baseItem, biggerItem] of pairs) {
+        if (base.length >= bigger.length || !bigger.startsWith(base) || !LARGER.test(bigger)) continue;
+        const basePrice = priceOf(baseItem);
+        const biggerPrice = priceOf(biggerItem);
+        if (basePrice === null || biggerPrice === null || basePrice <= biggerPrice) continue;
+        flagForReview(baseItem, 'priced above its own larger sibling: the two prices look swapped');
+        flagForReview(biggerItem, 'priced below its own smaller sibling: the two prices look swapped');
+      }
+    }
+  }
+}
+
+/**
+ * A price that repeats its neighbour is the commonest dense-page error: the
+ * model carries one price down four rows, and every row looks confident. It is
+ * also how a printed dash gets filled in, so this is the check that catches the
+ * dash row when the model writes a number instead of the dash.
+ *
+ * It over-flags on menus that legitimately print the same price for several
+ * items, and that is the right way round: a flagged row is one a human confirms,
+ * and an unflagged wrong price is one they approve.
+ */
+function flagDuplicatePrices(items: DraftItem[]): void {
+  const price = (item: DraftItem): number | null => (item.variants.length === 1 ? (item.variants[0]?.price ?? null) : null);
+  for (let index = 1; index < items.length; index += 1) {
+    const before = items[index - 1] as DraftItem;
+    const item = items[index] as DraftItem;
+    const now = price(item);
+    if (now === null || now !== price(before)) continue;
+    flagForReview(item, `same price as the row above (${(now / 100).toFixed(2)} EGP): check both rows against the photo`);
+  }
+}
+
 /** The draft for one photo. Nothing here is published or written anywhere. */
 export function buildDraft(raw: Record<string, unknown>): Draft {
   const warnings: string[] = [];
@@ -178,6 +291,8 @@ export function buildDraft(raw: Record<string, unknown>): Draft {
     unreadable.push({ text: text(value.text), reason: text(value.reason) || 'unreadable' });
   }
 
+  flagDuplicatePrices(items);
+  flagSuspicious(items);
   const flagged = items.filter((item) => item.needs_review).length;
   const needsTranslation = items.filter((item) => item.needs_translation.length > 0).length;
   if (flagged > 0) warnings.push(`${flagged} of ${items.length} items have a value to check before they are queued`);

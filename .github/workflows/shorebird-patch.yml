@@ -1,0 +1,176 @@
+name: Shorebird patch (Android)
+# Ships a Dart-only fix to a release that is already on phones, without a
+# store review. Run it from Actions -> "Shorebird patch (Android)" with the
+# version users actually have and one line saying what the fix is.
+#
+# What this can carry: Dart code, including generated localization code and
+# pure-Dart dependencies. What it cannot: native code, new or changed plugins
+# with native code, assets (images, fonts, anything under pubspec assets), or
+# a different Flutter version. Those need a new release from
+# shorebird-release-android.yml. Shorebird refuses the patch on its own when
+# it sees a native or asset difference; do not pass --allow-native-diffs or
+# --allow-asset-diffs to get around that. See docs/ota-updates.md.
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Release the users are on, e.g. 1.0.0+1 (not a newer one still in review)'
+        required: true
+      description:
+        description: 'What this patch fixes, one line. Goes in the run summary and the patch notes'
+        required: true
+      track:
+        description: 'staging first, then promote to stable'
+        type: choice
+        options: [staging, stable]
+        default: staging
+      dry_run:
+        description: 'Build and check the patch without publishing it'
+        type: boolean
+        default: false
+
+concurrency:
+  group: shorebird-patch-android
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: refuse to patch before the app is initialized with Shorebird
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          if [ -z "$ID" ] || [ "$ID" = "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::error::app/shorebird.yaml still holds the placeholder app_id. There is no release to patch yet. See docs/ota-updates.md."
+            exit 1
+          fi
+
+      - name: check the version input
+        env:
+          V: ${{ inputs.release_version }}
+        run: |
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must be the full version with its build number, like 1.0.0+1"; exit 1 ;;
+          esac
+
+      - name: say what this patch is
+        env:
+          V: ${{ inputs.release_version }}
+          TRACK: ${{ inputs.track }}
+          DESCRIPTION: ${{ inputs.description }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "### Patch for $V on $TRACK"
+            echo ""
+            printf '%s\n' "$DESCRIPTION"
+            echo ""
+            echo "Commit: ${{ github.sha }}"
+            if [ "$DRY_RUN" = 'true' ]; then echo ""; echo "Dry run: nothing is published."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: install the upload keystore and prove the alias works
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # A patch rebuilds the app, so it needs the same signing setup as the
+          # release it patches.
+          #
+          # An unset secret is silent in Actions: it arrives as an empty string,
+          # and the build then fails at signReleaseBundle with "No key with
+          # alias '' found in keystore", minutes in, which reads like a broken
+          # keystore instead of a missing secret. So each one is checked by name
+          # first, and the message says which.
+          MISSING=''
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::these repository secrets are empty:$MISSING. A patch is built with the release's signing setup (docs/ota-updates.md names all four)."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          # keytool answers "is this alias in this keystore under this password"
+          # in a second, instead of after a full Gradle build.
+          if ! keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2> "$RUNNER_TEMP/keytool.err"; then
+            echo "::error::the upload keystore has no alias in ANDROID_KEY_ALIAS under the password in ANDROID_KEYSTORE_PASSWORD. keytool said:"
+            cat "$RUNNER_TEMP/keytool.err"
+            exit 1
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
+
+      - name: shorebird patch android
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          V: ${{ inputs.release_version }}
+          TRACK: ${{ inputs.track }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          # Without pipefail the tee below hands back its own exit status, so a
+          # failed build reports success and the failure surfaces one step later.
+          set -o pipefail
+          # The patch must carry the release's dart-defines and build flags,
+          # or it changes values it never meant to touch.
+          EXTRA=''
+          if [ "$DRY_RUN" = 'true' ]; then EXTRA='--dry-run'; fi
+          shorebird patch android \
+            --release-version "$V" \
+            --track "$TRACK" \
+            --build-name "${V%%+*}" \
+            --build-number "${V##*+}" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            $EXTRA \
+            | tee patch-out.txt
+
+      - name: record the patch and how to roll it back
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "Patch command output:"
+            echo '```'
+            if [ -f patch-out.txt ]; then
+              tail -25 patch-out.txt
+            else
+              echo "Nothing was captured: the patch step failed before it wrote output."
+            fi
+            echo '```'
+            echo ""
+            echo "Roll back: \`shorebird patches rollback --release-version ${{ inputs.release_version }} --patch-number <n>\`"
+            echo "Promote staging to stable: \`shorebird patches promote --release-version ${{ inputs.release_version }} --patch-number <n>\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Always: when the patch fails, its log is the only useful thing in the run.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorebird-patch-${{ inputs.release_version }}-${{ github.run_number }}
+          path: app/patch-out.txt
+          if-no-files-found: warn
+          retention-days: 30

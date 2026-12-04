@@ -1,7 +1,11 @@
-// Seam for the vendors list. The Supabase version is one select on vendors
-// with the branch count and today's order count, columns the row draws only.
-import type { AdminVendor } from './vendors';
+// Seam for the vendors screen. The Supabase version calls the admin functions
+// from migration 0055; every one is admin only.
+import type { AdminVendor, NewVendor, VendorStatus } from './vendors';
 
 export interface AdminVendorsRepository {
   list(): Promise<AdminVendor[]>;
+  create(vendor: NewVendor): Promise<string>;
+  setStatus(vendorId: string, status: VendorStatus): Promise<void>;
+  /** Link a login, found by its phone, as the vendor's owner. */
+  assignOwner(vendorId: string, phone: string): Promise<void>;
 }

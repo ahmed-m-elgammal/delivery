@@ -1,0 +1,129 @@
+// Maps the JSON the vendor_board / vendor_board_card / vendor_order_action
+// functions return (migrations 0050, 0058) to the VendorOrder the board
+// renders, and decides which button a card shows. Pure and dependency free so
+// a node test can run it.
+import type {
+  DeliveryMode,
+  Fulfilment,
+  OrderLine,
+  OrderStatus,
+  OrdersBoard,
+  VendorOrder,
+  VendorStep,
+} from './types';
+
+export interface RawCard {
+  part_id: string;
+  number: string;
+  status: string;
+  fulfilment?: string | null;
+  delivery_mode?: string | null;
+  total_piasters: number | string;
+  placed_at: string;
+  accept_deadline_at: string | null;
+  accepted_at: string | null;
+  prep_minutes: number | null;
+  area: string | null;
+  customer_name: string | null;
+  customer_phone: string | null;
+  item_count: number | string;
+  lines: { name_ar?: string | null; name_en?: string | null; quantity: number }[] | null;
+  rider: { name: string | null; phone: string | null; assigned_at: string } | null;
+}
+
+export interface RawBoard {
+  orders: RawCard[];
+  today_sales_piasters: number | string;
+  is_busy?: boolean | null;
+  busy_until?: string | null;
+  server_time: string;
+}
+
+/** Steps after accepted and before the rider takes it all read as "preparing". */
+export function boardStatus(code: string): OrderStatus {
+  if (code === 'placed') return 'new';
+  if (code === 'ready' || code === 'ready_for_pickup') return 'ready';
+  if (code === 'picked_up' || code === 'on_the_way') return 'out';
+  return 'preparing';
+}
+
+/** True while the part still belongs on the live board (0058 widened this). */
+export function isOnBoard(code: string): boolean {
+  return [
+    'placed',
+    'accepted',
+    'preparing',
+    'ready',
+    'ready_for_pickup',
+    'picked_up',
+    'on_the_way',
+  ].includes(code);
+}
+
+/**
+ * The one step the vendor can take on this card right now, or null when the
+ * next move is someone else's (a platform rider collecting, the customer
+ * arriving for an order that is not ready yet).
+ */
+export function nextVendorStep(order: {
+  statusCode: string;
+  fulfilment: Fulfilment;
+  deliveryMode: DeliveryMode | null;
+}): VendorStep | null {
+  if (order.fulfilment === 'pickup') {
+    return order.statusCode === 'ready_for_pickup' ? 'collected' : null;
+  }
+  if (order.deliveryMode !== 'own_riders') return null;
+  if (order.statusCode === 'ready') return 'picked_up';
+  if (order.statusCode === 'picked_up') return 'on_the_way';
+  if (order.statusCode === 'on_the_way') return 'delivered';
+  return null;
+}
+
+const text = (value: string | null | undefined): string => value?.trim() ?? '';
+
+export function parseCard(raw: RawCard): VendorOrder {
+  const lines: OrderLine[] = (raw.lines ?? []).map((line) => {
+    const ar = text(line.name_ar);
+    const en = text(line.name_en);
+    return { nameAr: ar || en, nameEn: en || ar, quantity: line.quantity };
+  });
+  const area = text(raw.area);
+  const riderName = raw.rider ? text(raw.rider.name) : '';
+  const fulfilment: Fulfilment = raw.fulfilment === 'pickup' ? 'pickup' : 'delivery';
+  const mode = raw.delivery_mode;
+  const deliveryMode: DeliveryMode | null =
+    mode === 'own_riders' || mode === 'platform_riders' ? mode : null;
+  return {
+    partId: raw.part_id,
+    number: raw.number,
+    statusCode: raw.status,
+    status: boardStatus(raw.status),
+    fulfilment,
+    deliveryMode,
+    lines,
+    itemCount: Number(raw.item_count),
+    totalPiasters: Number(raw.total_piasters),
+    payment: 'cash_on_delivery',
+    areaAr: area,
+    areaEn: area,
+    placedAt: raw.placed_at,
+    acceptDeadlineAt: raw.accept_deadline_at,
+    acceptedAt: raw.accepted_at,
+    prepMinutes: raw.prep_minutes,
+    rider: raw.rider
+      ? { nameAr: riderName, nameEn: riderName, assignedAt: raw.rider.assigned_at, phone: text(raw.rider.phone) || null }
+      : null,
+    customer: { name: text(raw.customer_name) || null, phone: text(raw.customer_phone) || null },
+  };
+}
+
+export function parseBoard(raw: RawBoard): OrdersBoard {
+  return {
+    orders: raw.orders.map(parseCard),
+    todaySalesPiasters: Number(raw.today_sales_piasters),
+    isBusy: raw.is_busy === true,
+    busyUntil: raw.busy_until ?? null,
+    serverTime: raw.server_time,
+  };
+}

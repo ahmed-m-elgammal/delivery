@@ -19,8 +19,9 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const { t, locale, toggleLocale } = useI18n();
   const { vendor, soundEnabled } = session;
   const branch = useBranchStatus();
-  const vendorName = locale === 'ar' ? vendor.nameAr : vendor.nameEn;
-  const paused = branch.pausedUntil !== null;
+  const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
+  const initial = vendor ? (locale === 'ar' ? vendor.initialAr : vendor.initialEn) : t('session.adminInitial');
+  const paused = branch.paused;
   // A closed branch is closed, whatever pause was running when it closed.
   const statusKey = !branch.isOpen
     ? 'header.vendorStatusClosed'
@@ -42,6 +43,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           checked={paused}
           label={t('header.busy')}
           hint={t('header.busyHint')}
+          disabled={branch.busySaving}
           onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
         />
 
@@ -66,7 +68,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <span>{t('common.switchLanguage')}</span>
         </button>
 
-        <Avatar initial={locale === 'ar' ? vendor.initialAr : vendor.initialEn} label={vendorName} />
+        <Avatar initial={initial} label={vendorName} />
       </div>
     </header>
   );

@@ -15,7 +15,7 @@ export default function PromosPage() {
   const promos = usePromos();
 
   return (
-    <AppShell activeKey="promos" onSignOut={session.signOut}>
+    <AppShell activeKey="promos" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('promo.title')}
         session={session}

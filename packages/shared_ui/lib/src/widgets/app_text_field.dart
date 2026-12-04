@@ -67,8 +67,8 @@ class AppTextField extends StatelessWidget {
         errorText: error,
         // one line clips the invalid-promo message in English
         errorMaxLines: 2,
-        // the cap stays enforced but the counter is hidden: it renders
-        // Latin digits, breaking the Arabic-Indic convention (B14)
+        // the cap stays enforced but the counter is hidden, so the
+        // field reads as one clean box (B14)
         counterText: '',
         border: const OutlineInputBorder(),
       ),

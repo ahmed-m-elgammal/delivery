@@ -12,7 +12,7 @@ import { useI18n } from '@/i18n';
 export default function BranchPage() {
   const { t } = useI18n();
   const session = useVendorSession();
-  const branch = useBranch();
+  const branch = useBranch(session.vendor?.branchId ?? '');
 
   return (
     <AppShell activeKey="branch" onSignOut={session.signOut}>

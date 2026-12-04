@@ -1,0 +1,19 @@
+{
+  "pushTitleOrder": "طلبك",
+  "pushStatusPlaced": "طلبك وصلنا",
+  "pushStatusAccepted": "طلبك اتقبل",
+  "pushStatusPreparing": "طلبك بيتحضّر",
+  "pushStatusReady": "طلبك جاهز",
+  "pushStatusPickedUp": "الطيار استلم طلبك",
+  "pushStatusOnTheWay": "طلبك في الطريق",
+  "pushStatusDelivered": "طلبك اتسلم",
+  "pushStatusCancelled": "طلبك اتلغى",
+  "pushStatusRejected": "المحل مقدرش يقبل طلبك",
+  "pushStatusReadyForPickup": "طلبك جاهز للاستلام",
+  "pushStatusCollected": "تم استلام طلبك",
+  "pushStatusUpdated": "فيه جديد في طلبك",
+  "pushPromptTitle": "خليك عارف حالة طلبك",
+  "pushPromptBody": "هنقولك لما طلبك يتقبل ويبقى في الطريق ويوصل.",
+  "pushPromptAllow": "فعّل الإشعارات",
+  "pushPromptLater": "مش دلوقتي"
+}

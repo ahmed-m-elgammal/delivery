@@ -1,0 +1,26 @@
+# Marketak menu photo gateway. The dashboard is a static site and cannot hold a
+# secret or an R2 key, so the browser sends the photo here with the vendor's
+# own sign-in. This worker checks who they are, keeps the photo in R2 (no egress
+# fees) and asks the menu worker for a draft. It publishes nothing.
+name = "marketak-menu-photos"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Public values only. ALLOWED_ORIGIN is the dashboard's address.
+SUPABASE_URL = ""
+SUPABASE_ANON_KEY = ""
+# Empty would mean any origin (bearer token only, no cookies). The deploy
+# workflow overrides this from the repo variable DASHBOARD_ORIGIN when set.
+ALLOWED_ORIGIN = "https://marketak-dashboard.pages.dev"
+
+[[r2_buckets]]
+binding = "MENU_PHOTOS"
+bucket_name = "marketak-menu-photos"
+
+[[services]]
+binding = "MENU_AI"
+service = "marketak-menu-ai"
+
+[observability]
+enabled = true

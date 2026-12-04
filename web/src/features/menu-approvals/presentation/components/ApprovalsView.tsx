@@ -8,6 +8,7 @@ import { formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { pick, type PendingEdit } from '../../domain/approvals';
 import type { MenuApprovalsState } from '../useMenuApprovals';
+import { MenuPhoto } from './MenuPhoto';
 import styles from './approvals.module.css';
 
 function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
@@ -21,10 +22,37 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
       <span className={styles.meta}>
         {t('approvals.vendor')}: <bdi>{pick(edit.vendorName, locale)}</bdi>
       </span>
-      <span className={styles.meta}>
-        {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
-      </span>
+      {edit.kind === 'new' ? (
+        <span className={styles.meta}>
+          {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
+        </span>
+      ) : (
+        <Pill tone="primary">{t('approvals.changeKind')}</Pill>
+      )}
       <div className={styles.chips}>
+        {edit.changes.map((change, index) => (
+          <span key={index} className={styles.chip}>
+            {change.label ? <bdi>{pick(change.label, locale)}</bdi> : null}
+            {change.newPricePiasters !== null ? (
+              <>
+                {change.oldPricePiasters !== null ? (
+                  <>
+                    <span className={styles.oldPrice}>
+                      <PriceLabel piasters={change.oldPricePiasters} />
+                    </span>
+                    <span className={styles.meta}>{t('approvals.to')}</span>
+                  </>
+                ) : null}
+                <PriceLabel piasters={change.newPricePiasters} />
+              </>
+            ) : null}
+            {change.available === null ? null : (
+              <Pill tone={change.available ? 'success' : 'warning'}>
+                {t(change.available ? 'approvals.backInStock' : 'menu.out')}
+              </Pill>
+            )}
+          </span>
+        ))}
         {edit.variants.map((variant, index) => (
           <span key={index} className={styles.chip}>
             {variant.label ? <bdi>{pick(variant.label, locale)}</bdi> : null}
@@ -33,6 +61,7 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           </span>
         ))}
       </div>
+      {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
       <div className={styles.actions}>
         <Button onClick={() => void state.approve(edit.id)} disabled={state.busyId !== null}>
           {busy ? t('approvals.working') : t('approvals.approve')}

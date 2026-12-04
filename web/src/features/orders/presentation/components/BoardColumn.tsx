@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconReceipt } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import type { VendorOrder } from '../../domain/types';
+import type { VendorOrder, VendorStep } from '../../domain/types';
 import { OrderCard } from './OrderCard';
 import styles from './orders.module.css';
 
@@ -12,25 +12,29 @@ interface BoardColumnProps {
   titleKey: string;
   emptyKey: string;
   orders: VendorOrder[];
-  now: number;
   pending: string[];
+  prepDefaultMinutes: number;
+  urgentSeconds: number;
   readyColumn?: boolean;
-  onAccept: (orderNumber: string) => void;
-  onReject: (orderNumber: string) => void;
-  onMarkReady: (orderNumber: string) => void;
-  onCallRider: (orderNumber: string) => void;
+  onAccept: (partId: string) => void;
+  onReject: (partId: string) => void;
+  onMarkReady: (partId: string) => void;
+  onAdvance: (partId: string, step: VendorStep) => void;
+  onCallRider: (partId: string) => void;
 }
 
 export function BoardColumn({
   titleKey,
   emptyKey,
   orders,
-  now,
   pending,
+  prepDefaultMinutes,
+  urgentSeconds,
   readyColumn = false,
   onAccept,
   onReject,
   onMarkReady,
+  onAdvance,
   onCallRider,
 }: BoardColumnProps) {
   const { t, locale } = useI18n();
@@ -53,13 +57,15 @@ export function BoardColumn({
         ) : (
           orders.map((order) => (
             <OrderCard
-              key={order.number}
+              key={order.partId}
               order={order}
-              now={now}
-              pending={pending.includes(order.number)}
+              pending={pending.includes(order.partId)}
+              prepDefaultMinutes={prepDefaultMinutes}
+              urgentSeconds={urgentSeconds}
               onAccept={onAccept}
               onReject={onReject}
               onMarkReady={onMarkReady}
+              onAdvance={onAdvance}
               onCallRider={onCallRider}
             />
           ))

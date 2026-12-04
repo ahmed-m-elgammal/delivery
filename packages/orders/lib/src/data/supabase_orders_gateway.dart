@@ -76,9 +76,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
 
   @override
   Future<String> placeOrder({
-    required String addressId,
+    required String? addressId,
     required List<Map<String, dynamic>> lines,
     String? promoCode,
+    Fulfilment fulfilment = Fulfilment.delivery,
   }) async {
     try {
       final id = await _client.rpc(
@@ -87,6 +88,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
           'p_address_id': addressId,
           'p_lines': lines,
           'p_promo_code': (promoCode ?? '').trim().isEmpty ? null : promoCode,
+          'p_fulfilment': fulfilment.wire,
         },
       );
       return id as String;

@@ -1,9 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
-import { IconBell, IconLogOut, IconReceipt, IconStore, IconWallet } from './icons';
+import { IconBell, IconCheck, IconLogOut, IconPercent, IconReceipt, IconSliders, IconStore, IconUser, IconWallet } from './icons';
 import shell from './app-shell.module.css';
 
 interface AdminNavItem {
@@ -18,16 +19,24 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: 'board', labelKey: 'admin.nav.board', icon: <IconBell />, href: '/admin/board/' },
   { key: 'vendors', labelKey: 'admin.nav.vendors', icon: <IconStore />, href: '/admin/vendors/' },
   { key: 'orders', labelKey: 'admin.nav.orders', icon: <IconReceipt />, href: '/admin/orders/' },
+  { key: 'riders', labelKey: 'admin.nav.riders', icon: <IconUser />, href: '/admin/riders/' },
+  { key: 'settlements', labelKey: 'admin.nav.settlements', icon: <IconWallet />, href: '/admin/settlements/' },
+  { key: 'approvals', labelKey: 'admin.nav.approvals', icon: <IconCheck />, href: '/admin/approvals/' },
+  { key: 'offers', labelKey: 'admin.nav.offers', icon: <IconPercent />, href: '/admin/offers/' },
+  { key: 'settings', labelKey: 'admin.nav.settings', icon: <IconSliders />, href: '/admin/settings/' },
 ];
 
 /** Sidebar frame for every admin screen. Same look as the vendor shell, its own menu. */
 export function AdminShell({
   activeKey,
   onSignOut,
+  fixture = false,
   children,
 }: {
   activeKey: string;
   onSignOut: () => void;
+  /** This screen still shows fixture data. The Demo data pill shows only then (or in a demo build). */
+  fixture?: boolean;
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -63,7 +72,7 @@ export function AdminShell({
         </nav>
 
         <div className={shell.sidebarFooter}>
-          <Pill tone="neutral">{t('common.demoData')}</Pill>
+          {isDemoBackend || fixture ? <Pill tone="neutral">{t('common.demoData')}</Pill> : null}
           <button type="button" className={shell.signOut} onClick={onSignOut}>
             <IconLogOut size="sm" />
             <span>{t('common.signOut')}</span>

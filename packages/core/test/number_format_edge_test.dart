@@ -8,41 +8,41 @@ void main() {
       expect(AppNumberFormat.integer(7, 'fr'), '7');
     });
 
-    test('uses Arabic-Indic digits for every Arabic locale variant', () {
-      expect(AppNumberFormat.integer(1234567890, 'ar'), '١٢٣٤٥٦٧٨٩٠');
-      expect(AppNumberFormat.integer(45, 'ar_EG'), '٤٥');
-      expect(AppNumberFormat.integer(45, 'ar-EG'), '٤٥');
+    test('keeps Western digits in Arabic too (Ali, 4 Dec)', () {
+      expect(AppNumberFormat.integer(1234567890, 'ar'), '1234567890');
+      expect(AppNumberFormat.integer(45, 'ar_EG'), '45');
+      expect(AppNumberFormat.integer(45, 'ar-EG'), '45');
     });
 
     test('handles zero and negatives', () {
-      expect(AppNumberFormat.integer(0, 'ar'), '٠');
-      expect(AppNumberFormat.integer(-5, 'ar'), '-٥');
+      expect(AppNumberFormat.integer(0, 'ar'), '0');
+      expect(AppNumberFormat.integer(-5, 'ar'), '-5');
       expect(AppNumberFormat.integer(-5, 'en'), '-5');
     });
   });
 
   group('AppNumberFormat.digitsOf', () {
-    test('converts digits only and keeps separators and precision', () {
-      expect(AppNumberFormat.digitsOf('1,250.50', 'ar'), '١,٢٥٠.٥٠');
-      expect(AppNumberFormat.digitsOf('0.00', 'ar'), '٠.٠٠');
+    test('keeps the caller\'s separators and precision in Arabic too', () {
+      expect(AppNumberFormat.digitsOf('1,250.50', 'ar'), '1,250.50');
+      expect(AppNumberFormat.digitsOf('0.00', 'ar'), '0.00');
     });
 
     test('leaves non-digit text and empty input alone', () {
       expect(AppNumberFormat.digitsOf('', 'ar'), '');
       expect(AppNumberFormat.digitsOf('EGP', 'ar'), 'EGP');
-      expect(AppNumberFormat.digitsOf('12 EGP', 'ar'), '١٢ EGP');
+      expect(AppNumberFormat.digitsOf('12 EGP', 'ar'), '12 EGP');
     });
 
     test('is the identity for English', () {
       expect(AppNumberFormat.digitsOf('1,250.50', 'en'), '1,250.50');
     });
 
-    test('is idempotent: already Arabic digits stay unchanged', () {
+    test('Arabic-Indic text handed in already is left as it is', () {
       const arabic = '١٢٣';
       expect(AppNumberFormat.digitsOf(arabic, 'ar'), arabic);
     });
 
-    test('an empty locale string is not treated as Arabic', () {
+    test('an empty locale string is fine', () {
       expect(AppNumberFormat.digitsOf('123', ''), '123');
     });
   });
@@ -59,14 +59,14 @@ void main() {
       expect(AppNumberFormat.egpFromPiasters(505, 'en'), '5.05');
     });
 
-    test('Arabic locales get Arabic-Indic digits', () {
-      expect(AppNumberFormat.egpFromPiasters(1000, 'ar'), '١٠');
-      expect(AppNumberFormat.egpFromPiasters(550, 'ar_EG'), '٥.٥٠');
+    test('Arabic prices use Western digits too (Ali, 4 Dec)', () {
+      expect(AppNumberFormat.egpFromPiasters(1000, 'ar'), '10');
+      expect(AppNumberFormat.egpFromPiasters(550, 'ar_EG'), '5.50');
     });
 
     test('handles negatives', () {
       expect(AppNumberFormat.egpFromPiasters(-1000, 'en'), '-10');
-      expect(AppNumberFormat.egpFromPiasters(-550, 'ar'), '-٥.٥٠');
+      expect(AppNumberFormat.egpFromPiasters(-550, 'ar'), '-5.50');
     });
   });
 }

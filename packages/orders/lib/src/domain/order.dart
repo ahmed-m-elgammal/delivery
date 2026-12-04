@@ -15,6 +15,7 @@ class PlacedOrder {
     this.lines = const [],
     this.promoCode,
     this.note = '',
+    this.fulfilment = Fulfilment.delivery,
   });
 
   /// One part per vendor (schema-v1).
@@ -40,6 +41,10 @@ class PlacedOrder {
   /// The order-level special request in the customer's own words;
   /// empty when they left the field blank (Ali, 3 Dec).
   final String note;
+
+  /// Delivered or collected (0045). Placement sends it, so the order the
+  /// customer just made is the one the backend created.
+  final Fulfilment fulfilment;
 }
 
 /// One vendor's slice of a placed order.

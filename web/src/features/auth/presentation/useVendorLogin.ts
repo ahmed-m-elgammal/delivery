@@ -20,6 +20,12 @@ export interface LoginState {
   setPassword: (value: string) => void;
   toggleShowPassword: () => void;
   submit: () => Promise<void>;
+  /** The forgot-password form is open in place of the sign-in form. */
+  forgotOpen: boolean;
+  resetSent: boolean;
+  openForgot: () => void;
+  closeForgot: () => void;
+  sendReset: () => Promise<void>;
 }
 
 const ERROR_KEYS = {
@@ -27,6 +33,7 @@ const ERROR_KEYS = {
   unconfirmed: 'login.errorUnconfirmed',
   rateLimited: 'login.errorRateLimited',
   unavailable: 'login.errorUnavailable',
+  weakPassword: 'login.errorWeak',
 } as const;
 
 function errorKeyFor(error: unknown): string {
@@ -43,6 +50,26 @@ export function useVendorLogin(): LoginState {
   const [identifierErrorKey, setIdentifierErrorKey] = useState<string | null>(null);
   const [passwordErrorKey, setPasswordErrorKey] = useState<string | null>(null);
 
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+
+  const sendReset = useCallback(async () => {
+    if (identifier.trim().length === 0) {
+      setIdentifierErrorKey('login.errorEmail');
+      return;
+    }
+    setIdentifierErrorKey(null);
+    setErrorKey(null);
+    setSubmitting(true);
+    try {
+      await authRepository.requestPasswordReset(identifier.trim());
+      setResetSent(true);
+    } catch (error) {
+      setErrorKey(errorKeyFor(error));
+    }
+    setSubmitting(false);
+  }, [identifier]);
+
   const submit = useCallback(async () => {
     const identifierMissing = identifier.trim().length === 0;
     const passwordShort = password.length < MIN_PASSWORD_LENGTH;
@@ -54,7 +81,8 @@ export function useVendorLogin(): LoginState {
     setSubmitting(true);
     try {
       await authRepository.signIn({ identifier: identifier.trim(), password });
-      window.location.assign('/');
+      // an admin lands on the admin home, everyone else on the vendor board
+      window.location.assign((await authRepository.isAdmin()) ? '/admin/' : '/');
     } catch (error) {
       setErrorKey(errorKeyFor(error));
       setSubmitting(false);
@@ -74,5 +102,17 @@ export function useVendorLogin(): LoginState {
     setPassword,
     toggleShowPassword: () => setShowPassword((value) => !value),
     submit,
+    forgotOpen,
+    resetSent,
+    openForgot: () => {
+      setErrorKey(null);
+      setForgotOpen(true);
+    },
+    closeForgot: () => {
+      setErrorKey(null);
+      setResetSent(false);
+      setForgotOpen(false);
+    },
+    sendReset,
   };
 }
