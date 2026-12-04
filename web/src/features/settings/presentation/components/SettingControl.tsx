@@ -8,7 +8,7 @@ import { formatCount } from '@/lib/format';
 import type { SettingDefinition } from '../../domain/setting-definitions';
 import type { DraftError, SettingDraft } from '../../domain/setting-values';
 import { boundsText } from '../../domain/setting-values';
-import { choiceLabel } from './setting-labels';
+import { choiceLabel, westernDigits } from './setting-labels';
 import styles from './settings.module.css';
 
 interface SettingControlProps {
@@ -61,7 +61,7 @@ export function SettingControl({ def, draft, error, disabled, onChange }: Settin
     error === null
       ? null
       : error === 'range'
-        ? t('admin.settings.error.range', { min: formatCount(Number(min), locale), max: formatCount(Number(max), locale) })
+        ? t('admin.settings.error.range', { min: westernDigits(formatCount(Number(min), locale)), max: westernDigits(formatCount(Number(max), locale)) })
         : t(`admin.settings.error.${error}`);
 
   return (
