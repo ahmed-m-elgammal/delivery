@@ -22,6 +22,12 @@
       "etaRange": {}
     }
   },
+  "vendorCardOpensAt": "يفتح {time}",
+  "@vendorCardOpensAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "vendorCardFee": "التوصيل بـ {fee} {currency}",
   "@vendorCardFee": {
     "placeholders": {

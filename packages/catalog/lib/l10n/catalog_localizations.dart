@@ -203,6 +203,12 @@ abstract class CatalogLocalizations {
   /// **'{etaRange} min'**
   String vendorCardEta(Object etaRange);
 
+  /// No description provided for @vendorCardOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String vendorCardOpensAt(Object time);
+
   /// No description provided for @vendorCardFee.
   ///
   /// In en, this message translates to:

@@ -53,16 +53,20 @@ class VendorCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.vendorCardEta(
-                    AppNumberFormat.digitsOf(
-                      '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
-                      languageCode,
-                    ),
+                    AppNumberFormat.digitsOf(vendor.etaText, languageCode),
                   ),
                   style: metaStyle,
                 ),
                 // a closed vendor says when it opens (tasks 5.5)
                 if (vendor.isClosed)
-                  Text(vendor.hoursLine(languageCode), style: metaStyle),
+                  Text(
+                    vendor.opensAt == null
+                        ? vendor.hoursLine(languageCode)
+                        : l10n.vendorCardOpensAt(
+                            AppDateFormat.time(vendor.opensAt!, languageCode),
+                          ),
+                    style: metaStyle,
+                  ),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.xs,

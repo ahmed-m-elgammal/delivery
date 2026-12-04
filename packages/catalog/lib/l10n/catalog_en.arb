@@ -81,6 +81,12 @@
       "etaRange": {}
     }
   },
+  "vendorCardOpensAt": "Opens {time}",
+  "@vendorCardOpensAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
   "vendorCardFee": "Delivery {fee} {currency}",
   "@vendorCardFee": {
     "placeholders": {

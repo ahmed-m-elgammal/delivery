@@ -25,6 +25,8 @@ class Vendor {
     required this.categoriesEn,
     required this.categoriesAr,
     required this.fleet,
+    this.typeCode,
+    this.opensAt,
     this.recentOrders = 0,
     this.isNew = false,
     this.promoEn,
@@ -39,6 +41,13 @@ class Vendor {
   /// "Bakery") - its own bilingual field like the name.
   final String typeEn;
   final String typeAr;
+
+  /// Backend type code (restaurant, market, ...); null on fixtures.
+  final String? typeCode;
+
+  /// When a closed vendor next opens, from the backend's hours. A card
+  /// formats it itself; fixtures leave it null and use [hoursLineEn].
+  final DateTime? opensAt;
 
   final int etaMinMinutes;
   final int etaMaxMinutes;
@@ -75,6 +84,12 @@ class Vendor {
 
   /// Recently joined; lists the vendor under "New vendors" (tasks 5.5).
   final bool isNew;
+
+  /// Delivery estimate text: one number when both bounds match (no
+  /// address yet: prep time only), a range otherwise.
+  String get etaText => etaMinMinutes == etaMaxMinutes
+      ? '$etaMinMinutes'
+      : '$etaMinMinutes-$etaMaxMinutes';
 
   /// Closed vendors are dimmed and show their opening time (tasks 5.5).
   bool get isClosed => status == VendorStatus.closed;

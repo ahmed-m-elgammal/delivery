@@ -65,6 +65,11 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String vendorCardOpensAt(Object time) {
+    return 'يفتح $time';
+  }
+
+  @override
   String vendorCardFee(Object fee, Object currency) {
     return 'التوصيل بـ $fee $currency';
   }
