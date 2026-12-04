@@ -26,7 +26,7 @@ end $wrap$;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage on all sequences in schema public to authenticated;
 
-create or replace function t_ao(p_sql text) returns text
+create or replace function t_ao046(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -34,7 +34,7 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_ao(text) to authenticated;
+grant execute on function t_ao046(text) to authenticated;
 
 insert into auth.users (id) values
   ('e6100000-0000-4000-8000-000000000001'), ('e6100000-0000-4000-8000-000000000002'),
@@ -106,18 +106,18 @@ insert into order_events (order_id, part_id, status_code, actor_role) values
 -- a customer, a requested admin and a signed-out caller get nothing
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e6100000-0000-4000-8000-000000000001"}', false);
-select t_assert(t_ao($q$select admin_open_orders()$q$) = 'admin_orders:not_admin', 'a customer cannot read the board');
-select t_assert(t_ao($q$select admin_orders_page()$q$) = 'admin_orders:not_admin', 'a customer cannot read the list');
-select t_assert(t_ao($q$select admin_order_row('e6300000-0000-4000-8000-000000000001')$q$) = 'admin_orders:not_admin', 'a customer cannot read one admin row');
-select t_assert(t_ao($q$select admin_list_riders()$q$) = 'admin_orders:not_admin', 'a customer cannot list riders');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_admin', 'a customer cannot assign a rider');
-select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:not_admin', 'a customer cannot admin-cancel');
+select t_assert(t_ao046($q$select admin_open_orders()$q$) = 'admin_orders:not_admin', 'a customer cannot read the board');
+select t_assert(t_ao046($q$select admin_orders_page()$q$) = 'admin_orders:not_admin', 'a customer cannot read the list');
+select t_assert(t_ao046($q$select admin_order_row('e6300000-0000-4000-8000-000000000001')$q$) = 'admin_orders:not_admin', 'a customer cannot read one admin row');
+select t_assert(t_ao046($q$select admin_list_riders()$q$) = 'admin_orders:not_admin', 'a customer cannot list riders');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_admin', 'a customer cannot assign a rider');
+select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:not_admin', 'a customer cannot admin-cancel');
 select set_config('request.jwt.claims', '{"sub":"e6100000-0000-4000-8000-0000000000a2"}', false);
-select t_assert(t_ao($q$select admin_open_orders()$q$) = 'admin_orders:not_admin', 'a requested admin is not an admin');
-select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:not_admin', 'a requested admin cannot cancel');
+select t_assert(t_ao046($q$select admin_open_orders()$q$) = 'admin_orders:not_admin', 'a requested admin is not an admin');
+select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:not_admin', 'a requested admin cannot cancel');
 select set_config('request.jwt.claims', '{}', false);
-select t_assert(t_ao($q$select admin_open_orders()$q$) = 'admin_orders:not_signed_in', 'a signed-out caller is refused');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_signed_in', 'a signed-out caller cannot assign');
+select t_assert(t_ao046($q$select admin_open_orders()$q$) = 'admin_orders:not_signed_in', 'a signed-out caller is refused');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_signed_in', 'a signed-out caller cannot assign');
 reset role;
 select t_assert((select count(*) from order_parts where id::text like 'e6400000%' and rider_id is not null) = 0, 'refused callers changed nothing');
 select t_assert((select count(*) from order_events where status_code = 'cancelled' and order_id::text like 'e6300000%') = 0, 'refused callers cancelled nothing');
@@ -161,13 +161,13 @@ select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) 
 select t_assert((select r ->> 'name' from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' like 'e6100000%' order by (r ->> 'online') desc, r ->> 'name' limit 1) = 'Rider Online', 'riders carry a name');
 
 -- assign
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b2')$q$) = 'admin_orders:rider_unavailable', 'an offline rider cannot be picked');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b3')$q$) = 'admin_orders:rider_unavailable', 'a vendor-linked rider cannot be picked');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b4')$q$) = 'admin_orders:rider_unavailable', 'an unapproved rider cannot be picked');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-000000000001')$q$) = 'admin_orders:rider_unavailable', 'a customer id is not a rider');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-00000000ffff', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:order_not_found', 'an unknown order is refused');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000003', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'an own-rider order takes no rider from the admin');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000004', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a pickup order takes no rider');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b2')$q$) = 'admin_orders:rider_unavailable', 'an offline rider cannot be picked');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b3')$q$) = 'admin_orders:rider_unavailable', 'a vendor-linked rider cannot be picked');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b4')$q$) = 'admin_orders:rider_unavailable', 'an unapproved rider cannot be picked');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-000000000001')$q$) = 'admin_orders:rider_unavailable', 'a customer id is not a rider');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-00000000ffff', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:order_not_found', 'an unknown order is refused');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000003', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'an own-rider order takes no rider from the admin');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000004', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a pickup order takes no rider');
 select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b1') -> 'rider' ->> 'name' = 'Rider Online', 'assign answers with the card and the rider');
 select t_assert((select rider_id from order_parts where id = 'e6400000-0000-4000-8000-000000000001') = 'e6100000-0000-4000-8000-0000000000b1', 'the part carries the rider');
 select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b5') -> 'rider' ->> 'name' = 'Rider Online Two', 'an order can be moved to another rider');
@@ -182,8 +182,8 @@ select t_assert((select rider_id is null from order_parts where id = 'e6400000-0
 select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' = 'e6100000-0000-4000-8000-0000000000b1' and (r ->> 'activeOrders')::int = 1) = 1, 'the rider list counts open orders');
 
 -- cancel
-select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-00000000ffff')$q$) = 'admin_orders:order_not_found', 'cancelling an unknown order is refused');
-select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002', repeat('x', 201))$q$) = 'admin_orders:reason_too_long', 'a long reason is refused');
+select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-00000000ffff')$q$) = 'admin_orders:order_not_found', 'cancelling an unknown order is refused');
+select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002', repeat('x', 201))$q$) = 'admin_orders:reason_too_long', 'a long reason is refused');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000002', 'customer called') ->> 'statusCode' = 'cancelled', 'cancel answers with the cancelled card');
 select t_assert((select derived_status from orders where id = 'e6300000-0000-4000-8000-000000000002') = 'cancelled', 'the order status follows the events');
 select t_assert((select count(*) from order_events where part_id = 'e6400000-0000-4000-8000-000000000002' and status_code = 'cancelled' and actor_role = 'admin' and actor_id = 'e6100000-0000-4000-8000-0000000000a1') = 1, 'the event records the admin');
@@ -191,8 +191,8 @@ select t_assert((select cancel_reason from orders where id = 'e6300000-0000-4000
 select t_assert((select cancelled_at is not null from order_items where part_id = 'e6400000-0000-4000-8000-000000000002'), 'cancelled lines stop reading as active');
 select t_assert((select released_at is not null and release_reason = 'order_cancelled' from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000002'), 'an admin cancel releases the order''s promo use (0040 trigger)');
 select t_assert((select released_at is null from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000003'), 'an order that is still open keeps its promo use');
-select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:already_final', 'a closed order cannot be cancelled again');
-select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a cancelled order takes no rider');
+select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:already_final', 'a closed order cannot be cancelled again');
+select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a cancelled order takes no rider');
 select t_assert((select count(*) from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 0, 'a cancelled order leaves the board');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000005') ->> 'statusCode' = 'cancelled', 'a two-part order cancels both parts');
 select t_assert((select count(*) from order_events where order_id = 'e6300000-0000-4000-8000-000000000005' and status_code = 'cancelled') = 2, 'one cancelled event per open part');
