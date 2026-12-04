@@ -108,6 +108,7 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
             </tbody>
           </table>
         </div>
+        <p className={styles.swipeHint}>{t('admin.overview.swipeHint')}</p>
         <p className={styles.hint}>{t('admin.overview.rulesHint')}</p>
       </section>
     </div>
