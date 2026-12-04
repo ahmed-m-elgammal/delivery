@@ -57,11 +57,11 @@ jobs:
 
           echo "== existing login, padded and mixed case"
           out="$(run '  owner@EXAMPLE.com ' 2>&1)" && echo "$out" || { echo "$out"; exit 1; }
-          printf '%s' "$out" | grep -q '|admin|approved|' || { echo "::error::no admin row printed"; exit 1; }
+          printf '%s' "$out" | grep -qE 'admin[[:space:]]*\|[[:space:]]*approved' || { echo "::error::no admin row printed"; echo "$out"; exit 1; }
 
           echo "== the same again is harmless"
           out="$(run 'owner@example.com' 2>&1)" && echo "$out" || { echo "$out"; exit 1; }
-          printf '%s' "$out" | grep -q '|admin|approved|' || { echo "::error::second run did not print the row"; exit 1; }
+          printf '%s' "$out" | grep -qE 'admin[[:space:]]*\|[[:space:]]*approved' || { echo "::error::second run did not print the row"; echo "$out"; exit 1; }
 
           echo "== an unknown login is refused and grants nothing"
           if out="$(run 'nobody@example.com' 2>&1)"; then echo "::error::an unknown email was accepted"; echo "$out"; exit 1; fi
