@@ -20,7 +20,7 @@ insert into vendor_staff (vendor_id, user_id, staff_role) values
   ('fb511000-0000-4000-8000-00000000000b', 'fb510000-0000-4000-8000-000000000002', 'owner');
 
 -- the error message a call answers with, or 'ok'
-create or replace function t_ub(p_sql text) returns text
+create or replace function t_ub_044(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -28,7 +28,7 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_ub(text) to authenticated;
+grant execute on function t_ub_044(text) to authenticated;
 
 create temp table ub_result (r jsonb);
 grant all on ub_result to authenticated;
@@ -66,34 +66,34 @@ select t_assert((select address from vendor_branches where id = 'fb512000-0000-4
   'an empty address is null in the text column');
 
 -- bad values are refused and the row stays as it was
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "", "en": " "}', '{"ar": "", "en": ""}', '{}', 20)$q$) = 'update_branch:invalid_name', 'a branch needs a name');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x"}', '{"ar": "", "en": ""}', '{}', 20)$q$) = 'update_branch:invalid_name', 'both language keys are required');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '"street"', '{}', 20)$q$) = 'update_branch:invalid_address', 'the address is an object');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', array['abc'], 20)$q$) = 'update_branch:invalid_phones', 'a phone must be digits');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', array['٠١٠٠٠٠٠٠٠٠١'], 20)$q$) = 'update_branch:invalid_phones',
   'Arabic-Indic digits are not a stored phone');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', array['01000000001', '0100 000 0001'], 20)$q$) = 'update_branch:invalid_phones',
   'the same number twice is refused');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', array['01000000001','01000000002','01000000003','01000000004','01000000005','01000000006'], 20)$q$)
   = 'update_branch:invalid_phones', 'six numbers are too many');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 4)$q$) = 'update_branch:invalid_prep_time', 'under the setting minimum');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 121)$q$) = 'update_branch:invalid_prep_time', 'over the setting maximum');
 select t_assert((select prep_time_min from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 5,
   'refused saves left the row alone');
 
 -- another vendor's branch and a missing one
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000b',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000b',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 20)$q$) = 'update_branch:not_your_branch', 'not another vendor''s branch');
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-0000000000ff',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-0000000000ff',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 20)$q$) = 'update_branch:branch_not_found', 'no such branch');
 select t_assert((select prep_time_min from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000b') = 30,
   'the other branch is unchanged');
@@ -125,13 +125,13 @@ select t_assert((select name_i18n ->> 'ar' = 'x' and name = 'x' from vendor_bran
 -- the limits are settings
 update settings set value = '10' where key = 'branch_prep_time_min';
 set role authenticated;
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 5)$q$) = 'update_branch:invalid_prep_time',
   'the minimum comes from the setting');
 
 -- signed out and anon
 select set_config('request.jwt.claims', '{}', false);
-select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
+select t_assert(t_ub_044($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
   '{"ar": "x", "en": "x"}', '{"ar": "", "en": ""}', '{}', 20)$q$) = 'update_branch:not_signed_in', 'a signed-out call is refused');
 select t_assert(not has_function_privilege('anon', 'update_vendor_branch(uuid, jsonb, jsonb, text[], int)', 'execute'),
   'anon cannot call it');
@@ -139,5 +139,5 @@ select t_assert(has_function_privilege('authenticated', 'update_vendor_branch(uu
   'a signed-in session can');
 reset role;
 drop table ub_result;
-drop function t_ub(text);
+drop function t_ub_044(text);
 rollback;
