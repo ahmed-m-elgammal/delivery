@@ -1,0 +1,62 @@
+// The browser's only way to the menu photo gateway (workers/menu-photos). It
+// sends the photo with the vendor's own sign-in; the gateway holds every secret.
+export type GatewayFailure =
+  | 'notConnected'
+  | 'noSession'
+  | 'noVendor'
+  | 'manyVendors'
+  | 'tooLarge'
+  | 'badType'
+  | 'unreadable'
+  | 'failed';
+
+export class GatewayError extends Error {
+  readonly code: GatewayFailure;
+  constructor(code: GatewayFailure) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export interface UploadedPhoto {
+  photoKey: string;
+  draft: unknown;
+}
+
+export interface PhotoGateway {
+  upload(photo: Blob): Promise<UploadedPhoto>;
+}
+
+const BY_ERROR: Record<string, GatewayFailure> = {
+  unauthorized: 'noSession',
+  no_vendor: 'noVendor',
+  many_vendors: 'manyVendors',
+  image_too_large: 'tooLarge',
+  unsupported_image_type: 'badType',
+};
+
+export function createPhotoGateway(
+  baseUrl: string,
+  accessToken: () => Promise<string | null>,
+  send: typeof fetch = fetch,
+): PhotoGateway {
+  return {
+    async upload(photo) {
+      const token = await accessToken();
+      if (!token) throw new GatewayError('noSession');
+      const response = await send(`${baseUrl.replace(/\/+$/, '')}/photos`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': photo.type },
+        body: photo,
+      }).catch(() => null);
+      if (!response) throw new GatewayError('failed');
+      const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!response.ok) {
+        const code = typeof body?.error === 'string' ? body.error : '';
+        throw new GatewayError(BY_ERROR[code] ?? (response.status === 422 ? 'unreadable' : 'failed'));
+      }
+      if (typeof body?.photo_key !== 'string') throw new GatewayError('failed');
+      return { photoKey: body.photo_key, draft: body.draft };
+    },
+  };
+}
