@@ -6,6 +6,7 @@ import { arAuth } from './ar-auth.ts';
 import { arHours } from './ar-hours.ts';
 import { arMenu } from './ar-menu.ts';
 import { arCustomers } from './ar-customers.ts';
+import { arInsights } from './ar-insights.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
 export const ar: Record<string, string> = {
@@ -99,10 +100,8 @@ export const ar: Record<string, string> = {
   'order.overdueChip': 'اتأخر',
   'order.riderNoPhone': 'مفيش رقم تليفون متسجل للمندوب ده.',
   'order.actionFailed': 'العملية مامشيتش. جرّب تاني.',
-
   'footer.note':
     'من هنا تقبل الطلب أو ترفضه، وتعلّمه جاهز، وتوقف الطلبات الجديدة بمفتاح مشغول. تعديلات القائمة بتحتاج موافقة ماركتك.',
-
   'login.title': 'دخول التاجر',
   'login.subtitle': 'ادخل بحساب متجرك في ماركتك.',
   'login.brandTitle': 'لوحة التاجر',
@@ -347,4 +346,5 @@ export const ar: Record<string, string> = {
   ...arMenu,
   ...arHistory,
   ...arCustomers,
+  ...arInsights,
 };

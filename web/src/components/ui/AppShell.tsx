@@ -5,6 +5,7 @@ import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
+  IconChart,
   IconClock,
   IconHistory,
   IconLogOut,
@@ -31,6 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: true, href: '/promos/' },
   { key: 'history', labelKey: 'nav.history', icon: <IconHistory />, ready: true, href: '/history/' },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: true, href: '/branch/' },
+  { key: 'insights', labelKey: 'nav.insights', icon: <IconChart />, ready: true, href: '/insights/' },
   { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: true, href: '/payouts/' },
 ];
 

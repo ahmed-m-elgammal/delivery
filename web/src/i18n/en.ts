@@ -6,6 +6,7 @@ import { enAuth } from './en-auth.ts';
 import { enHours } from './en-hours.ts';
 import { enMenu } from './en-menu.ts';
 import { enCustomers } from './en-customers.ts';
+import { enInsights } from './en-insights.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {
@@ -99,10 +100,8 @@ export const en: Record<string, string> = {
   'order.overdueChip': 'Late',
   'order.riderNoPhone': 'No phone number on file for this rider.',
   'order.actionFailed': 'That did not go through. Try again.',
-
   'footer.note':
     'Accept or reject an order, mark it ready, and pause new orders with Busy. Menu changes need Marketak approval.',
-
   'login.title': 'Vendor sign-in',
   'login.subtitle': 'Sign in with your store account on Marketak.',
   'login.brandTitle': 'Vendor dashboard',
@@ -347,4 +346,5 @@ export const en: Record<string, string> = {
   ...enMenu,
   ...enHistory,
   ...enCustomers,
+  ...enInsights,
 };
