@@ -27,7 +27,7 @@ export type ExtractInput =
   | { kind: 'bytes'; bytes: Uint8Array; mimeType: string }
   | { kind: 'object'; key: string };
 
-export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'not_enabled';
+export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'truncated' | 'not_enabled';
 
 export class AiFailure extends Error {
   constructor(
@@ -98,7 +98,18 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
   } catch (error) {
     throw failure(error);
   }
+  const raw = modelText(result);
   const json = modelJson(result);
-  if (json === null) throw new AiFailure('bad_output', modelText(result).slice(0, 200));
+  if (json === null) {
+    // A reply that stops mid-object means the page was too much for one answer.
+    // Say so plainly: the caller splits the photo and sends each half.
+    const cut = !raw.trimEnd().endsWith('}');
+    throw new AiFailure(
+      cut ? 'truncated' : 'bad_output',
+      cut
+        ? 'the model stopped before the end of the menu: send the photo as two halves and check the second'
+        : raw.slice(0, 200),
+    );
+  }
   return { provider: PROVIDER, model: EXTRACT_MODEL, json };
 }

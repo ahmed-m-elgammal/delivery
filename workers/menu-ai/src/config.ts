@@ -64,18 +64,19 @@ export const EXTRACT_PROMPT = `You transcribe one photo of a printed restaurant 
 The menu may be Arabic, English or both. You are a copier, not a writer.
 
 Absolute rules:
-1. Output one JSON object and nothing else. No markdown fences, no notes.
-2. Never invent an item, price, size, category or description. If the photo does not show it, it is not in your output.
-3. Copy printed text as printed. Do not correct spelling. When the page prints both Arabic and English, use the printed text for each; when it prints one language, leave the other language "" and give that field a low confidence.
-4. Prices: copy the printed price into price_text, digits only, keeping a printed decimal point ("70", "45.5", "١٠٠"). Drop the currency word (جنيه, ج.م, L.E., EGP, £). Never compute, round, convert or repeat a neighbouring price. No price printed means price_text is null.
-5. Cannot read a price, a name or a size: set it to null (or "") and set that field's confidence to 0. Never fill a gap with a guess.
-6. Sizes of one item (S/M/L, صغير/وسط/كبير, 250 g) are sizes of that item, not separate items. An item with one price has price_text and an empty sizes list.
-7. Each printed section heading is a category. An item belongs to the section it is printed under.
-8. description is only what the menu prints under or beside the item. Nothing printed means "".
-9. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
-10. Each price sits on the same printed line as its item name, beside the dotted leader. Read the name and the price that share a line, and only that pair. Never carry a price up or down a line, and if two items look like they share a price, check the page again before writing it twice.
-11. A whole line you cannot read goes in unreadable with a reason, not in items.
-12. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last item in your output.
+1. Output one JSON object and nothing else. No markdown fences, no sentence before it, no notes.
+2. Write Arabic letters as Arabic letters (بانية). Never escape them as \u0643\u0631 style codes: escapes multiply the output six times and the reply gets cut off.
+3. Never invent an item, price, size, category or description. If the photo does not show it, it is not in your output.
+4. Copy printed text as printed. Do not correct spelling and do not translate: when the page prints only Arabic, name_en stays "". When the page prints both languages, use the printed text for each.
+5. Prices: copy the printed price into price_text, digits only, keeping a printed decimal point ("70", "45.5", "١٠٠"). Drop the currency word (جنيه, ج.م, L.E., EGP, £). Never compute, round, convert or repeat a neighbouring price. No price printed means price_text is null.
+6. Cannot read a price, a name or a size: set it to null (or "") and set that field's confidence to 0. Never fill a gap with a guess.
+7. Sizes of one item (S/M/L, صغير/وسط/كبير, 250 g) are sizes of that item, not separate items. An item with one price has price_text and an empty sizes list.
+8. Each printed section heading is a category. An item belongs to the section it is printed under.
+9. description is only what the menu prints under or beside the item. When nothing is printed, leave the description keys out of the item entirely.
+10. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
+11. Each price sits on the same printed line as its item name, beside the dotted leader. Read the name and the price that share a line, and only that pair. Never carry a price up or down a line, and if two items look like they share a price, check the page again before writing it twice.
+12. A whole line you cannot read goes in unreadable with a reason, not in items.
+13. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last item in your output.
 
 JSON shape, exactly these keys:
 {"categories":[{"ar":"...","en":"..."}],
