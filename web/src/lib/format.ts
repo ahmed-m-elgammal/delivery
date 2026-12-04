@@ -1,6 +1,7 @@
 // Shared formatters (AGENTS.md rule 2): no component stringifies a number,
 // a price or a time itself. Mirrors the app's AppNumberFormat: money arrives
-// as integer piasters, Arabic locales get Arabic-Indic digits.
+// as integer piasters. Money always shows Western digits 0-9, in English and
+// Arabic alike (Ali's decision); other numbers follow the locale's digits.
 import type { Locale } from '@/i18n';
 
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -15,9 +16,8 @@ export function formatCount(value: number, locale: Locale): string {
   return toLocaleDigits(String(Math.round(value)), locale);
 }
 
-function groupThousands(digits: string, locale: Locale): string {
-  const separator = locale === 'ar' ? '\u066C' : ',';
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+function groupThousands(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** Money in EGP from integer piasters. Whole pounds show no decimals. */
@@ -26,10 +26,10 @@ export function formatAmountFromPiasters(piasters: number, locale: Locale): stri
   const abs = Math.abs(Math.round(piasters));
   const pounds = Math.floor(abs / 100);
   const remainder = abs % 100;
-  const grouped = groupThousands(String(pounds), locale);
+  const grouped = groupThousands(String(pounds));
   const text =
     remainder === 0 ? `${sign}${grouped}` : `${sign}${grouped}.${String(remainder).padStart(2, '0')}`;
-  return toLocaleDigits(text, locale);
+  return text;
 }
 
 /** m:ss countdown, e.g. 0:48 (٠:٤٨ in Arabic). */

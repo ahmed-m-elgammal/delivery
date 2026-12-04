@@ -70,7 +70,8 @@ export type RowProblem = 'nameMissing' | 'categoryMissing' | 'priceInvalid' | 's
 
 /** Whole piasters from typed pounds, or null for anything that is not a price above zero. */
 export function piastersFrom(price: string): number | null {
-  const cleaned = price.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const cleaned = price.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace('٫', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
   const piasters = Math.round(Number(cleaned) * 100);
   return piasters > 0 ? piasters : null;
