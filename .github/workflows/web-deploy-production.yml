@@ -1,0 +1,113 @@
+name: web deploy production
+
+# Builds the dashboards (web/) against the production Supabase project and
+# publishes them to their own Cloudflare Pages project, marketak-dashboard-prod.
+# web-deploy.yml keeps publishing the test build to marketak-dashboard, so the
+# test dashboard Ali and the team use today is untouched.
+#
+# Two ways in, both deliberate:
+# - Actions, this workflow, Run workflow: always deploys.
+# - a push to main touching web/, but only when the repository variable
+#   PRODUCTION_DEPLOY_ON_MAIN is set to true. Unset (the default) means
+#   production never moves on its own.
+#
+# Secrets: CLOUDFLARE_API_TOKEN (Account, Cloudflare Pages, Edit),
+# CLOUDFLARE_ACCOUNT_ID, SUPABASE_PROD_URL, SUPABASE_PROD_PUBLISHABLE_KEY.
+# The Supabase pair is the public client config and is baked into the bundle at
+# build time, which is why the run refuses to build without it instead of
+# publishing a demo build.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'docs/design/tokens.json'
+      - '.github/workflows/web-deploy-production.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.PRODUCTION_DEPLOY_ON_MAIN == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    env:
+      PAGES_PROJECT: marketak-dashboard-prod
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+      SUPABASE_PROD_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: say so when the production Supabase values are missing
+        if: env.SUPABASE_PROD_URL == '' || env.SUPABASE_PROD_PUBLISHABLE_KEY == ''
+        run: |
+          echo "::error::nothing deployed: set SUPABASE_PROD_URL and SUPABASE_PROD_PUBLISHABLE_KEY first (docs/production-go-live.md part 3). A build without them is the demo sign-in."
+          exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: build against production
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+          NEXT_PUBLIC_MAP_ASSETS_URL: ${{ vars.MAP_ASSETS_URL }}
+          # empty until the menu photo gateway answers the production address
+          NEXT_PUBLIC_MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_PROD_URL }}
+        run: npm run build
+
+      - name: create the production Pages project (no-op when it exists)
+        run: |
+          npx wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | tee /tmp/create.log || true
+          grep -qiE "already exists|Successfully created|created" /tmp/create.log || { echo "::error::could not create or find the Pages project. Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare Pages > Edit."; exit 1; }
+
+      - name: deploy
+        run: npx wrangler@4 pages deploy out --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true 2>&1 | tee /tmp/deploy.log
+
+      - name: record the URL
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          if [ -z "$url" ]; then echo "no pages.dev URL in the deploy output"; exit 1; fi
+          {
+            echo "### $PAGES_PROJECT (production)"
+            echo "deployed $url"
+            echo "vendor: $url/  admin: $url/admin/"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "deployed $url"
+
+      - name: prove the pages answer
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          # a brand-new pages.dev subdomain can fail the TLS handshake for a few
+          # minutes while its certificate is issued, so retry for up to 5 minutes
+          for p in "" login/ admin/approvals/; do
+            code=000
+            for i in $(seq 1 30); do
+              code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$url/$p") || true
+              [ "$code" = 200 ] && break
+              sleep 10
+            done
+            echo "$url/$p -> $code"
+            [ "$code" = 200 ] || exit 1
+          done

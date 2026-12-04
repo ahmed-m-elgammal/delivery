@@ -115,8 +115,8 @@ new migration, not an edit to the old one.
 
 In the Supabase dashboard, Authentication:
 
-1. URL Configuration: Site URL is the dashboard address
-   (`https://marketak-dashboard.pages.dev`, or your own domain once you add
+1. URL Configuration: Site URL is the production dashboard address
+   (`https://marketak-dashboard-prod.pages.dev`, or your own domain once you add
    one). Add `https://<dashboard>/reset-password/` to the redirect list, or
    the "forgot password" mail lands on the wrong page.
 2. Providers, Email: on. This is how staff sign in to the dashboards
@@ -230,17 +230,32 @@ update public.users set phone = '01xxxxxxxxx'
 
 ## 10. Publish the dashboards
 
-`.github/workflows/web-deploy.yml` builds `web/` and publishes it to the
-Cloudflare Pages project `marketak-dashboard` on every push to `main` that
-touches `web/`. The build bakes the Supabase URL and publishable key in at
-build time, so the published dashboards talk to whichever project those
-secrets hold.
+There are two builds, side by side, and neither disturbs the other:
 
-One Pages project and one pair of public keys means test and production
-dashboards cannot both exist yet (gap B). Either add a second Pages project
-and a workflow that builds with the production values, or decide that the test
-project is retired and the repo's values point at production. Do not do the
-second by accident: it also moves CI's database work onto production.
+| Workflow | Pages project | Supabase project | When |
+| --- | --- | --- | --- |
+| `web-deploy.yml` | `marketak-dashboard` | test | every push to `main` touching `web/` |
+| `web-deploy-production.yml` | `marketak-dashboard-prod` | production | Run workflow by hand, or a push to `main` once you set the variable below |
+
+Production steps:
+
+1. Add the secrets `SUPABASE_PROD_URL` and `SUPABASE_PROD_PUBLISHABLE_KEY`
+   (part 3). Without them the production build refuses to run, because a build
+   with no Supabase values is the demo sign-in.
+2. Leave the repository variable `PRODUCTION_DEPLOY_ON_MAIN` unset while you
+   try things. Set it to `true` when you want a push to `main` to update
+   production too.
+3. Actions, "web deploy production", Run workflow. The run prints the address
+   it published, `https://marketak-dashboard-prod.pages.dev`, and proves three
+   pages answer before it calls itself done.
+4. That address is what you put in the Supabase site URL (part 5) and what you
+   and the vendors open.
+
+The menu photo gateway allows one dashboard address at a time
+(`DASHBOARD_ORIGIN`, default `https://marketak-dashboard.pages.dev`). Leave the
+variable `MENU_PHOTOS_PROD_URL` empty until you point the gateway at the
+production address by setting `DASHBOARD_ORIGIN` and re-running the menu photos
+workflow; until then photo import stays on the test dashboard.
 
 Your own domain is optional: Pages, the project, Custom domains.
 
@@ -265,10 +280,9 @@ Your own domain is optional: Pages, the project, Custom domains.
 
 - ~~A. No production migration path.~~ Done: `.github/workflows/production-migrate.yml`
   applies to production with its own secrets, started by hand (part 4).
-- **B. One Cloudflare Pages project, one public Supabase pair baked at build
-  time.** Production and test dashboards cannot coexist. Needs a second Pages
-  project plus a build that takes the production values, or a decision to retire
-  the test project.
+- ~~B. One Cloudflare Pages project, one public Supabase pair baked at build
+  time.~~ Done: `web-deploy-production.yml` builds against production into its
+  own Pages project, and the test dashboard is untouched (part 10).
 - **C. Linking a vendor owner needs a phone that no dashboard screen sets.**
   Step 8.3 is SQL. Better: assign the owner by email, or let the vendor claim
   the account with a code you read to them.
