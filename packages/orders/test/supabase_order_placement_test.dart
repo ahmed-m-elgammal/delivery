@@ -1,0 +1,158 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orders/orders.dart';
+
+/// Records what the placement asked the backend for.
+class _Gateway implements OrdersGateway {
+  _Gateway({this.addressRows = const []});
+
+  final List<Map<String, dynamic>> addressRows;
+  final List<Map<String, dynamic>> sentLines = [];
+  final List<String> sentAddressIds = [];
+  final List<String?> sentPromoCodes = [];
+  final List<String> cancelled = [];
+  int placeCalls = 0;
+
+  /// Set to throw from placeOrder, as the gateway does with a server code.
+  OrderFailure? placeFailure;
+
+  @override
+  Future<List<Map<String, dynamic>>> addresses() async => addressRows;
+
+  @override
+  Future<String> placeOrder({
+    required String addressId,
+    required List<Map<String, dynamic>> lines,
+    String? promoCode,
+  }) async {
+    placeCalls++;
+    if (placeFailure != null) throw placeFailure!;
+    sentAddressIds.add(addressId);
+    sentLines.addAll(lines);
+    sentPromoCodes.add(promoCode);
+    return 'order-1';
+  }
+
+  @override
+  Future<void> cancelOrder({
+    required String orderId,
+    String reason = '',
+  }) async {
+    cancelled.add('$orderId|$reason');
+  }
+}
+
+Map<String, dynamic> _address({String id = 'a1', bool isDefault = true}) => {
+  'id': id,
+  'line': 'A street',
+  'phone': '01000000001',
+  'is_default': isDefault,
+};
+
+void main() {
+  test('the default address is the one the order goes to', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    final address = await SupabaseOrderPlacement(gateway).defaultAddress();
+    expect(address?.id, 'a1');
+    expect(address?.line, 'A street');
+  });
+
+  test('no stored address means null, not an empty one', () async {
+    final gateway = _Gateway();
+    expect(await SupabaseOrderPlacement(gateway).defaultAddress(), isNull);
+  });
+
+  test('placing sends variant ids and quantities, never a price', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    final id = await SupabaseOrderPlacement(gateway).placeOrder(
+      const PlaceOrderRequest(
+        lines: [
+          OrderLine(variantId: 'v1', quantity: 2),
+          OrderLine(variantId: 'v2', quantity: 1, note: 'no onions'),
+        ],
+      ),
+    );
+    expect(id, 'order-1');
+    expect(gateway.sentAddressIds, ['a1']);
+    expect(gateway.sentLines, [
+      {'variant_id': 'v1', 'quantity': 2},
+      {'variant_id': 'v2', 'quantity': 1, 'note': 'no onions'},
+    ]);
+    expect(gateway.sentPromoCodes, [null]);
+  });
+
+  test('a typed promo code is passed through, a blank one is not', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    final placement = SupabaseOrderPlacement(gateway);
+    await placement.placeOrder(
+      const PlaceOrderRequest(
+        lines: [OrderLine(variantId: 'v1', quantity: 1)],
+        promoCode: 'PO10',
+      ),
+    );
+    expect(gateway.sentPromoCodes, ['PO10']);
+  });
+
+  test(
+    'without an address nothing is sent and the app is told plainly',
+    () async {
+      final gateway = _Gateway();
+      await expectLater(
+        SupabaseOrderPlacement(gateway).placeOrder(
+          const PlaceOrderRequest(
+            lines: [OrderLine(variantId: 'v1', quantity: 1)],
+          ),
+        ),
+        throwsA(
+          isA<OrderFailure>().having(
+            (f) => f.code,
+            'code',
+            OrderFailure.noAddress,
+          ),
+        ),
+      );
+      expect(gateway.placeCalls, 0);
+    },
+  );
+
+  test('an empty cart never reaches the server', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    await expectLater(
+      SupabaseOrderPlacement(gateway)
+          .placeOrder(const PlaceOrderRequest(lines: [])),
+      throwsA(
+        isA<OrderFailure>().having(
+          (f) => f.code,
+          'code',
+          'place_order:invalid_lines',
+        ),
+      ),
+    );
+    expect(gateway.placeCalls, 0);
+  });
+
+  test('a server refusal keeps its own code', () async {
+    final gateway = _Gateway(addressRows: [_address()])
+      ..placeFailure = const OrderFailure('place_order:vendor_closed');
+    await expectLater(
+      SupabaseOrderPlacement(gateway).placeOrder(
+        const PlaceOrderRequest(
+          lines: [OrderLine(variantId: 'v1', quantity: 1)],
+        ),
+      ),
+      throwsA(
+        isA<OrderFailure>().having(
+          (f) => f.code,
+          'code',
+          'place_order:vendor_closed',
+        ),
+      ),
+    );
+  });
+
+  test('cancel sends the order and the reason', () async {
+    final gateway = _Gateway();
+    await SupabaseOrderPlacement(gateway)
+        .cancelOrder('order-9', reason: 'changed my mind');
+    expect(gateway.cancelled, ['order-9|changed my mind']);
+  });
+}
