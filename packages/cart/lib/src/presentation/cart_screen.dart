@@ -10,6 +10,7 @@ import '../../l10n/cart_localizations.dart';
 import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
+import 'checkout_failure_text.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
 import 'widgets/cart_placed_state.dart';
@@ -280,9 +281,11 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.placementFailed) ...[
                   Text(
-                    _viewModel.needsAddress
-                        ? l10n.addressNeedOne
-                        : l10n.orderPlaceFailed,
+                    checkoutFailureText(
+                      l10n,
+                      code: _viewModel.placementFailureCode,
+                      needsAddress: _viewModel.needsAddress,
+                    ),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.error),

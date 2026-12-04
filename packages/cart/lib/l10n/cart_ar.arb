@@ -37,6 +37,10 @@
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
+  "orderErrorVendorBusy": "المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.",
+  "@orderErrorVendorBusy": {
+    "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
+  },
   "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
   "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
   "emptyCartTitle": "سلتك فاضية",

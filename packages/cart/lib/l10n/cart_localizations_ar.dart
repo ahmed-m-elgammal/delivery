@@ -75,6 +75,10 @@ class CartLocalizationsAr extends CartLocalizations {
   String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.';
 
   @override
+  String get orderErrorVendorBusy =>
+      'المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.';
+
+  @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override
