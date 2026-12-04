@@ -18,7 +18,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: var(--settings-tabs-width) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-lg);
   align-items: start;
 }
@@ -38,9 +38,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  min-height: var(--tap-target);
-  padding-inline: var(--space-md);
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -62,12 +62,10 @@
   color: var(--color-on-primary-soft);
 }
 
-.tabLabel {
-  flex: 1;
-  min-width: 0;
-}
-
 .tabDot {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline-end: var(--space-xs);
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-pill);
@@ -92,10 +90,6 @@
 
   .tab {
     flex: 0 0 auto;
-  }
-
-  .tabLabel {
-    flex: 0 1 auto;
   }
 }
 

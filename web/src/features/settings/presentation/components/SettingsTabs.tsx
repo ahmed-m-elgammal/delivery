@@ -29,7 +29,7 @@ const ICONS: Record<SettingsTab, ReactNode> = {
 
 const TABS: ReadonlyArray<SettingsTab> = [...SETTING_GROUPS, 'history'];
 
-/** One icon tab per group, so only one group shows at a time. A dot marks unsaved edits. */
+/** One icon per group, name as tooltip and accessible label; only one group shows at a time. A dot marks unsaved edits. */
 export function SettingsTabs({ state }: { state: AdminSettingsState }) {
   const { t } = useI18n();
   return (
@@ -45,12 +45,13 @@ export function SettingsTabs({ state }: { state: AdminSettingsState }) {
             role="tab"
             id={`settings-tab-${tab}`}
             aria-selected={active}
+            aria-label={title}
+            title={title}
             aria-controls="settings-panel"
             className={`${styles.tab} ${active ? styles.tabActive : ''}`}
             onClick={() => state.setTab(tab)}
           >
             {ICONS[tab]}
-            <span className={styles.tabLabel}>{title}</span>
             {dirty ? <span className={styles.tabDot} role="img" aria-label={t('admin.settings.dirtyMark')} /> : null}
           </button>
         );
