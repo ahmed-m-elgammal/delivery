@@ -77,14 +77,18 @@ async function post(path, headers, body) {
   return { status: response.status, json, text };
 }
 
-/** A secret set seconds ago can still be propagating; that is not a failure. */
-async function waitForSecret() {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const response = await post('/translate', { 'content-type': 'application/json' }, '{"text":"x"}');
-    if (response.status !== 500 || response.json?.error !== 'not_configured') return response;
-    await new Promise((done) => setTimeout(done, 3000));
+/**
+ * A secret set seconds ago can still be propagating: until it lands the worker
+ * either has no secret (500 not_configured) or still has the previous one (401).
+ * Neither is a real failure, so wait them out before judging anything.
+ */
+async function waitForSecret(secret) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const probe = await post('/translate', { 'content-type': 'application/json', 'x-internal-secret': secret }, '{"text":"x"}');
+    if (probe.status !== 500 && probe.status !== 401) return attempt;
+    await new Promise((done) => setTimeout(done, 5000));
   }
-  return post('/translate', { 'content-type': 'application/json' }, '{"text":"x"}');
+  return -1;
 }
 
 async function main() {
@@ -95,8 +99,10 @@ async function main() {
   console.log(`image   ${IMAGE}`);
   console.log(`menu    ${menu.length} printed rows, ${printedPrices.size} distinct prices\n`);
 
-  // 1. the gate
-  const noSecret = await waitForSecret();
+  // 1. the gate (the secret can take a few seconds to land after a deploy)
+  const waited = await waitForSecret(SECRET);
+  check('the secret reaches the worker', waited >= 0, waited >= 0 ? `after ${waited * 5}s` : 'never');
+  const noSecret = await post('/translate', { 'content-type': 'application/json' }, '{"text":"شاورما"}');
   check('no secret is rejected', noSecret.status === 401, `http ${noSecret.status}`);
 
   const wrongSecret = await post(

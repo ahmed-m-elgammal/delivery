@@ -40,6 +40,10 @@ draft, the limits and both endpoints stay as they are. `GET /health` reports
 Everything that changes is in `src/config.ts`:
 
 - `TRANSLATE_MODEL`, `EXTRACT_MODEL` - the two Workers AI model ids.
+  Translation runs on `@cf/google/gemma-4-26b-a4b-it` (zero data retention,
+  $0.10/M input, $0.30/M output). It was `@cf/meta/llama-3.1-8b-instruct` until
+  Cloudflare deprecated that id on 2026-05-30, after which every call failed
+  with error 5028; swapping it was this one line, which is the point of the file.
 - `PROVIDER` - the name every response carries.
 - `LIMITS` - characters per translation, image bytes, items and categories per
   photo, output tokens, the confidence floor.
@@ -128,7 +132,7 @@ line per call.
 
 ```json
 { "from": "ar", "to": "en", "source": "شاورما فراخ", "translation": "Chicken shawarma",
-  "provider": "workers-ai", "model": "@cf/meta/llama-3.1-8b-instruct" }
+  "provider": "workers-ai", "model": "@cf/google/gemma-4-26b-a4b-it" }
 ```
 
 ### `/extract`

@@ -2,8 +2,14 @@
 // and the limits. Swapping the provider later means editing this file and
 // src/ai.ts; the endpoints do not change.
 
-/** Cloudflare Workers AI text model, used for menu translation. */
-export const TRANSLATE_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+/**
+ * Cloudflare Workers AI text model, used for menu translation.
+ * Was @cf/meta/llama-3.1-8b-instruct until Cloudflare deprecated it on
+ * 2026-05-30 (requests now fail with error 5028), which is why the id lives
+ * here: the swap was one line.
+ * gemma-4-26b-a4b-it: zero data retention, $0.10/M input, $0.30/M output.
+ */
+export const TRANSLATE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
 /** Cloudflare Workers AI vision model, used for photo extraction.
  * Needs a one-time licence acceptance per account (README.md, "Deploy"). */
@@ -22,7 +28,7 @@ export const LIMITS = {
   max_items: 150,
   max_categories: 30,
   max_tokens_translate: 400,
-  max_tokens_extract: 3000,
+  max_tokens_extract: 4096,
   /** A field below this confidence is flagged for review, whatever else is true. */
   confidence_floor: 0.7,
 } as const;
@@ -64,11 +70,12 @@ Absolute rules:
 4. Prices: copy the printed price into price_text, digits only, keeping a printed decimal point ("70", "45.5", "١٠٠"). Drop the currency word (جنيه, ج.م, L.E., EGP, £). Never compute, round, convert or repeat a neighbouring price. No price printed means price_text is null.
 5. Cannot read a price, a name or a size: set it to null (or "") and set that field's confidence to 0. Never fill a gap with a guess.
 6. Sizes of one item (S/M/L, صغير/وسط/كبير, 250 g) are sizes of that item, not separate items. An item with one price has price_text and an empty sizes list.
-7. Every printed section heading is its own category, in printed order. An item belongs to the section it is printed under; do not reuse the first heading for later sections.
+7. Each printed section heading is a category. An item belongs to the section it is printed under.
 8. description is only what the menu prints under or beside the item. Nothing printed means "".
 9. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
 10. Read each price on the same line as its item name. Never carry a price up or down a line.
 11. A whole line you cannot read goes in unreadable with a reason, not in items.
+12. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last item in your output.
 
 JSON shape, exactly these keys:
 {"categories":[{"ar":"...","en":"..."}],
