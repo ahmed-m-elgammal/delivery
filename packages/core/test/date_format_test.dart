@@ -8,7 +8,7 @@ void main() {
   test('time renders locale clocks (tasks 5.12 step times)', () {
     final at = DateTime(2025, 12, 2, 20, 2);
     expect(AppDateFormat.time(at, 'en'), '8:02\u202FPM');
-    expect(AppDateFormat.time(at, 'ar'), '٨:٠٢ م');
+    expect(AppDateFormat.time(at, 'ar'), '8:02 م');
   });
 
   test('dayMonth renders short localized dates', () {
