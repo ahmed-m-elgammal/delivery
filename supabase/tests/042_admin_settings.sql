@@ -1,6 +1,9 @@
 -- 0049: only an admin writes settings, every value is checked against
 -- setting_rules, a card saves whole or not at all, and history records real
 -- changes with the admin's id. Runs as the authenticated role. Rolls back.
+-- the single-session runner can hand this file the role the previous test
+-- left set; the fixtures below need the owner.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 insert into auth.users (id) values
