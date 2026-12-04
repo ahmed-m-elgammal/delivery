@@ -277,6 +277,168 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'No spicy, extra bread, call me when you arrive'**
   String get specialRequestHint;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get addressTitle;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLineLabel;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get addressPhoneLabel;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Name this address (optional)'**
+  String get addressLabelOptional;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get useMyLocation;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Location found'**
+  String get locationFound;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Check that location is on and allow the app to use it.'**
+  String get locationUnavailable;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get addressSave;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get addressSaving;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'The address didn\'t save. Try again.'**
+  String get addressSaveFailed;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address.'**
+  String get addressErrorInvalidLine;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Write a phone number a rider can call.'**
+  String get addressErrorInvalidPhone;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'That location isn\'t usable. Try again.'**
+  String get addressErrorInvalidLocation;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'That name is too long.'**
+  String get addressErrorLabelTooLong;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address to place the order.'**
+  String get addressNeedOne;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved'**
+  String get addressAdded;
+
+  /// The cart button that opens the address screen when the order has no address
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address'**
+  String get addressAddTitle;
+
+  /// The name saved with an address when the customer leaves the name blank
+  ///
+  /// In en, this message translates to:
+  /// **'My address'**
+  String get addressDefaultLabel;
+
+  /// Title of the complete-profile gate reached from checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your details'**
+  String get profileTitle;
+
+  /// Name field on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileNameLabel;
+
+  /// Save button on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get profileSave;
+
+  /// Shown when a profile save is refused
+  ///
+  /// In en, this message translates to:
+  /// **'That did not save. Try again.'**
+  String get profileSaveFailed;
+
+  /// Hint under the address field on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'The rider follows your current location, so type the address and then tap Use my current location.'**
+  String get addressLocationHint;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue.'**
+  String get profileNeedsName;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number to continue.'**
+  String get profileNeedsPhone;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address to continue.'**
+  String get profileNeedsAddress;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Add your current location to continue.'**
+  String get profileNeedsLocation;
 }
 
 class _CartLocalizationsDelegate

@@ -67,6 +67,20 @@ Map<String, dynamic> _part({
 };
 
 class _Gateway implements OrdersGateway {
+  @override
+  Future<Map<String, dynamic>> profileStatus() async => {
+    'name': true,
+    'phone': true,
+    'address': true,
+    'complete': true,
+  };
+
+  @override
+  Future<Map<String, dynamic>> saveProfile({
+    String? name,
+    String? phone,
+  }) async => {'name': true, 'phone': true, 'address': false, 'complete': true};
+
   _Gateway({this.orderRows = const [], this.orderRow, this.steps = const []});
 
   final List<Map<String, dynamic>> orderRows;
@@ -74,6 +88,15 @@ class _Gateway implements OrdersGateway {
   final List<Map<String, dynamic>> steps;
   final List<String> readOrderIds = [];
   final List<List<Map<String, dynamic>>> sentLines = [];
+
+  @override
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async => 'new-address';
 
   @override
   Future<List<Map<String, dynamic>>> orders({int limit = 20}) async =>
@@ -113,11 +136,37 @@ class _Gateway implements OrdersGateway {
 }
 
 class _Placement implements OrderPlacement {
+  @override
+  Future<ProfileStatus> profileStatus() async => const ProfileStatus(
+    name: true,
+    phone: true,
+    address: true,
+    complete: true,
+  );
+
+  @override
+  Future<ProfileStatus> saveProfile({String? name, String? phone}) async =>
+      const ProfileStatus(
+        name: true,
+        phone: true,
+        address: false,
+        complete: true,
+      );
+
   _Placement(this._gateway);
 
   final _Gateway _gateway;
   final List<PlaceOrderRequest> requests = [];
   final List<String> cancelled = [];
+
+  @override
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async => CustomerAddress(id: 'new-address', line: line, phone: phone);
 
   @override
   Future<CustomerAddress?> defaultAddress() async =>

@@ -16,6 +16,29 @@ class SupabaseOrdersGateway implements OrdersGateway {
   final SupabaseClient _client;
 
   @override
+  Future<Map<String, dynamic>> profileStatus() async {
+    final result = await _client.rpc('profile_status');
+    return (result as Map).cast<String, dynamic>();
+  }
+
+  @override
+  Future<Map<String, dynamic>> saveProfile({
+    String? name,
+    String? phone,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        'save_profile',
+        params: {'p_name': name, 'p_phone': phone},
+      );
+      return (result as Map).cast<String, dynamic>();
+    } on PostgrestException catch (error) {
+      // the backend's own code, never server prose
+      throw OrderFailure(error.message);
+    }
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> addresses() async {
     final rows = await _client
         .from('addresses')
@@ -24,6 +47,31 @@ class SupabaseOrdersGateway implements OrdersGateway {
         .order('is_default', ascending: false)
         .order('created_at');
     return (rows as List).cast<Map<String, dynamic>>();
+  }
+
+  @override
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async {
+    try {
+      final id = await _client.rpc(
+        'add_address',
+        params: {
+          'p_line': line,
+          'p_phone': phone,
+          'p_lat': latitude,
+          'p_lon': longitude,
+          'p_label': (label ?? '').trim().isEmpty ? null : label,
+        },
+      );
+      return id as String;
+    } on PostgrestException catch (e) {
+      throw _failure(e.message);
+    }
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:location/location.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
@@ -21,6 +22,9 @@ Future<void> pumpCart(
   String? promoCode,
   bool place = false,
   bool failPlacement = false,
+  bool noAddress = false,
+  OrderPlacement? placement,
+  LocationService? locationService,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -44,6 +48,8 @@ Future<void> pumpCart(
             promoRepository: const FakePromoRepository(),
             ordersRepository: failPlacement
                 ? _FailingOrdersRepository()
+                : noAddress
+                ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
           );
           if (note != null) vm.setNote(note);
@@ -54,6 +60,8 @@ Future<void> pumpCart(
             : InMemoryCartRepository.fixture(),
         promoRepository: const FakePromoRepository(),
         ordersRepository: InMemoryOrdersRepository(),
+        orderPlacement: placement,
+        locationService: locationService,
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',
@@ -79,6 +87,14 @@ Future<void> pumpCart(
     // let the label float and the error fade in before capture
     await tester.pumpAndSettle();
   }
+}
+
+/// Placement is refused with no_address, so the checkout-to-address routing
+/// state can be captured.
+class _NoAddressOrdersRepository extends InMemoryOrdersRepository {
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw const OrderFailure(OrderFailure.noAddress);
 }
 
 /// Placement always fails, so the inline error state can be captured

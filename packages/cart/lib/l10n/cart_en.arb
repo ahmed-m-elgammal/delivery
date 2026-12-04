@@ -137,5 +137,113 @@
   "specialRequestHint": "No spicy, extra bread, call me when you arrive",
   "@specialRequestHint": {
     "description": "Hint inside the special request field with example instructions."
+  },
+  "addressTitle": "Delivery address",
+  "@addressTitle": {
+    "description": "Delivery address screen"
+  },
+  "addressLineLabel": "Address",
+  "@addressLineLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressPhoneLabel": "Mobile number",
+  "@addressPhoneLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressLabelOptional": "Name this address (optional)",
+  "@addressLabelOptional": {
+    "description": "Delivery address screen"
+  },
+  "useMyLocation": "Use my current location",
+  "@useMyLocation": {
+    "description": "Delivery address screen"
+  },
+  "locationFound": "Location found",
+  "@locationFound": {
+    "description": "Delivery address screen"
+  },
+  "locationUnavailable": "Couldn't get your location. Check that location is on and allow the app to use it.",
+  "@locationUnavailable": {
+    "description": "Delivery address screen"
+  },
+  "addressSave": "Save address",
+  "@addressSave": {
+    "description": "Delivery address screen"
+  },
+  "addressSaving": "Saving...",
+  "@addressSaving": {
+    "description": "Delivery address screen"
+  },
+  "addressSaveFailed": "The address didn't save. Try again.",
+  "@addressSaveFailed": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLine": "Write the address.",
+  "@addressErrorInvalidLine": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidPhone": "Write a phone number a rider can call.",
+  "@addressErrorInvalidPhone": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLocation": "That location isn't usable. Try again.",
+  "@addressErrorInvalidLocation": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorLabelTooLong": "That name is too long.",
+  "@addressErrorLabelTooLong": {
+    "description": "Delivery address screen"
+  },
+  "addressNeedOne": "Add a delivery address to place the order.",
+  "@addressNeedOne": {
+    "description": "Delivery address screen"
+  },
+  "addressAdded": "Address saved",
+  "@addressAdded": {
+    "description": "Delivery address screen"
+  },
+  "addressAddTitle": "Add a delivery address",
+  "@addressAddTitle": {
+    "description": "The cart button that opens the address screen when the order has no address"
+  },
+  "addressDefaultLabel": "My address",
+  "@addressDefaultLabel": {
+    "description": "The name saved with an address when the customer leaves the name blank"
+  },
+  "profileTitle": "Complete your details",
+  "@profileTitle": {
+    "description": "Title of the complete-profile gate reached from checkout"
+  },
+  "profileNameLabel": "Your name",
+  "@profileNameLabel": {
+    "description": "Name field on the profile gate"
+  },
+  "profileSave": "Save and continue",
+  "@profileSave": {
+    "description": "Save button on the profile gate"
+  },
+  "profileSaveFailed": "That did not save. Try again.",
+  "@profileSaveFailed": {
+    "description": "Shown when a profile save is refused"
+  },
+  "addressLocationHint": "The rider follows your current location, so type the address and then tap Use my current location.",
+  "@addressLocationHint": {
+    "description": "Hint under the address field on the profile gate"
+  },
+  "profileNeedsName": "Enter your name to continue.",
+  "@profileNeedsName": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsPhone": "Enter your mobile number to continue.",
+  "@profileNeedsPhone": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsAddress": "Enter the address to continue.",
+  "@profileNeedsAddress": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsLocation": "Add your current location to continue.",
+  "@profileNeedsLocation": {
+    "description": "Why the gate's save button is disabled"
   }
 }
