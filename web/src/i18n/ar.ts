@@ -1,5 +1,6 @@
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
+import { arHistory } from './ar-history.ts';
 import { arHours } from './ar-hours.ts';
 import { arMenu } from './ar-menu.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
@@ -47,9 +48,11 @@ export const ar: Record<string, string> = {
   'board.subtitle': 'الطلبات الجديدة بتوصل هنا أول ما تيجي.',
   'board.columnNew': 'جديد',
   'board.columnPreparing': 'بيتجهز',
+  'board.columnOut': 'في الطريق',
   'board.columnReady': 'جاهز',
   'board.emptyNew': 'مفيش طلبات جديدة دلوقتي',
   'board.emptyPreparing': 'مفيش حاجة بتتجهز',
+  'board.emptyOut': 'مفيش حاجة في الطريق',
   'board.emptyReady': 'مفيش طلب جاهز',
   'board.emptyHint': 'استنى شوية، أو اتأكد إن المطعم مفتوح.',
   'board.loadError': 'ماقدرناش نجيب الطلبات.',
@@ -72,6 +75,15 @@ export const ar: Record<string, string> = {
   'order.accept': 'اقبل الطلب',
   'order.reject': 'رفض',
   'order.markReady': 'الطلب جاهز',
+  'order.markReadyForPickup': 'جاهز للاستلام',
+  'order.markCollected': 'العميل استلم',
+  'order.markPickedUp': 'اتسلم لمندوب المحل',
+  'order.markOnTheWay': 'في الطريق',
+  'order.markDelivered': 'اتسلّم',
+  'order.chipReadyForPickup': 'جاهز للاستلام',
+  'order.chipPickedUp': 'اتسلم للمندوب',
+  'order.chipOnTheWay': 'في الطريق',
+  'order.pickupAtBranch': 'استلام من المحل، الدفع هناك',
   'order.acceptedAt': 'اتقبل {time} · التحضير {minutes} د',
   'order.rider': 'المندوب: {name}',
   'order.riderAssigned': 'اتحدد قبل {minutes} د',
@@ -329,4 +341,5 @@ export const ar: Record<string, string> = {
   ...arPhoto,
   ...arHours,
   ...arMenu,
+  ...arHistory,
 };

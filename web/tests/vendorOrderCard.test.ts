@@ -52,11 +52,26 @@ test('status codes map to the three columns', () => {
   assert.equal(boardStatus('ready_for_pickup'), 'ready');
 });
 
-test('only active steps stay on the board', () => {
-  for (const code of ['placed', 'accepted', 'preparing', 'ready', 'ready_for_pickup'])
+test('the board keeps a part until it is terminal', () => {
+  // 0058: an own-rider part the vendor is delivering stays visible until it is
+  // delivered, and a pickup part until the customer collects it.
+  for (const code of [
+    'placed',
+    'accepted',
+    'preparing',
+    'ready',
+    'ready_for_pickup',
+    'picked_up',
+    'on_the_way',
+  ])
     assert.equal(isOnBoard(code), true, code);
-  for (const code of ['rejected', 'cancelled', 'picked_up', 'delivered', 'collected'])
+  for (const code of ['rejected', 'cancelled', 'delivered', 'collected'])
     assert.equal(isOnBoard(code), false, code);
+});
+
+test('the two in-flight steps are the on-the-way column', () => {
+  assert.equal(boardStatus('picked_up'), 'out');
+  assert.equal(boardStatus('on_the_way'), 'out');
 });
 
 test('a rider and a missing customer parse without throwing', () => {

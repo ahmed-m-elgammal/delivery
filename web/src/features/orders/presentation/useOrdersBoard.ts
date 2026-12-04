@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ordersRepository } from '../data';
 import type { BoardQuery } from '../domain/orders-repository';
-import type { ConnectionState, OrderStatus, OrdersBoard, VendorOrder } from '../domain/types';
+import type { ConnectionState, OrdersBoard, VendorOrder, VendorStep } from '../domain/types';
 import { sortNewestFirst } from '../domain/types';
 
 export interface OrdersBoardState {
@@ -15,18 +15,21 @@ export interface OrdersBoardState {
   /** Part ids with an action in flight. */
   pending: string[];
   latestArrival: string | null;
-  byStatus: Record<OrderStatus, VendorOrder[]>;
+  byStatus: Record<string, VendorOrder[]>;
   unaccepted: VendorOrder[];
   accept: (partId: string) => Promise<void>;
   reject: (partId: string) => Promise<void>;
   markReady: (partId: string) => Promise<void>;
+  /** collected, picked_up, on_the_way, delivered */
+  advance: (partId: string, step: VendorStep) => Promise<void>;
   reload: () => void;
 }
 
-const EMPTY_BY_STATUS: Record<OrderStatus, VendorOrder[]> = {
+const EMPTY_BY_STATUS: Record<string, VendorOrder[]> = {
   new: [],
   preparing: [],
   ready: [],
+  out: [],
 };
 
 /** The server code on a failed action ('not_your_order', ...), if there is one. */
@@ -38,9 +41,12 @@ function failureCode(error: unknown): string {
 const upsert = (orders: VendorOrder[], order: VendorOrder): VendorOrder[] =>
   sortNewestFirst([order, ...orders.filter((item) => item.partId !== order.partId)]);
 
+/** A step that ends the order takes the card off the board. */
+const TERMINAL_STEPS: VendorStep[] = ['collected', 'delivered'];
+
 /**
  * All of the live-board logic: it opens the Realtime subscription, keeps the
- * board in memory, and runs the three vendor actions. The view renders state
+ * board in memory, and runs the vendor's actions. The view renders state
  * and forwards events only (AGENTS.md rule 1, applied to the dashboards).
  *
  * Cards are keyed by part id, never by the order code: one order can have a
@@ -121,6 +127,14 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
     [resync],
   );
 
+  const drop = useCallback((partId: string) => {
+    setBoard((current) =>
+      current
+        ? { ...current, orders: current.orders.filter((order) => order.partId !== partId) }
+        : current,
+    );
+  }, []);
+
   const accept = useCallback(
     (partId: string) =>
       runAction(partId, async () => {
@@ -136,13 +150,9 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
     (partId: string) =>
       runAction(partId, async () => {
         await ordersRepository.reject(partId);
-        setBoard((current) =>
-          current
-            ? { ...current, orders: current.orders.filter((order) => order.partId !== partId) }
-            : current,
-        );
+        drop(partId);
       }),
-    [runAction],
+    [runAction, drop],
   );
 
   const markReady = useCallback(
@@ -156,14 +166,22 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
     [runAction],
   );
 
+  const advance = useCallback(
+    (partId: string, step: VendorStep) =>
+      runAction(partId, async () => {
+        const updated = await ordersRepository.advance(partId, step);
+        if (TERMINAL_STEPS.includes(step)) drop(partId);
+        else setBoard((current) => (current ? { ...current, orders: upsert(current.orders, updated) } : current));
+      }),
+    [runAction, drop],
+  );
+
   const byStatus = useMemo(() => {
     if (!board) return EMPTY_BY_STATUS;
-    const grouped: Record<OrderStatus, VendorOrder[]> = {
-      new: [],
-      preparing: [],
-      ready: [],
-    };
-    for (const order of sortNewestFirst(board.orders)) grouped[order.status].push(order);
+    const grouped: Record<string, VendorOrder[]> = { new: [], preparing: [], ready: [], out: [] };
+    for (const order of sortNewestFirst(board.orders)) {
+      (grouped[order.status] ?? grouped.preparing).push(order);
+    }
     return grouped;
   }, [board]);
 
@@ -181,6 +199,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
     accept,
     reject,
     markReady,
+    advance,
     reload: () => setReloadKey((key) => key + 1),
   };
 }
