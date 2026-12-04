@@ -26,5 +26,5 @@ for t in vendors vendor_staff categories items item_variants item_edits users us
   echo "== rows in $t"; q "select count(*) from public.$t"
 done
 echo "== vendors by status"; q "select status||'='||count(*) from public.vendors group by status"
-echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by 1"
+echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by role, status"
 echo "== auth users (count only)"; q "select count(*) from auth.users"
