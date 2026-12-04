@@ -20,8 +20,19 @@ export interface MapEndpoints {
   assetsUrl: string;
 }
 
-/** Read once from the build's public env, never from user input. */
-export function mapEndpoints(env: Record<string, string | undefined> = process.env): MapEndpoints {
+/**
+ * The build's public env, never user input. Next replaces only the literal
+ * `process.env.NEXT_PUBLIC_X` at build time, so each one is named here; reading
+ * them off a `process.env` object would leave both empty in the browser.
+ */
+export function buildEnv(): Record<string, string | undefined> {
+  return {
+    NEXT_PUBLIC_MAP_TILES_URL: process.env.NEXT_PUBLIC_MAP_TILES_URL,
+    NEXT_PUBLIC_MAP_ASSETS_URL: process.env.NEXT_PUBLIC_MAP_ASSETS_URL,
+  };
+}
+
+export function mapEndpoints(env: Record<string, string | undefined> = buildEnv()): MapEndpoints {
   return {
     tilesUrl: env.NEXT_PUBLIC_MAP_TILES_URL || '/map/region.pmtiles',
     assetsUrl: (env.NEXT_PUBLIC_MAP_ASSETS_URL || PROTOMAPS_ASSETS).replace(/\/$/, ''),
