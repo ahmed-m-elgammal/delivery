@@ -6,17 +6,22 @@ class InMemoryAddressRepository implements AddressRepository {
   InMemoryAddressRepository({List<SavedAddress>? addresses, this.fail = false})
     : _addresses = addresses ?? fixture();
 
+  // Labels are text the customer types, so the demo rows hold sample
+  // values, not UI copy.
+  static const _sampleHome = 'Home';
+  static const _sampleWork = 'Work';
+
   static List<SavedAddress> fixture() => const [
     SavedAddress(
       id: 'a1',
-      label: 'Home',
+      label: _sampleHome,
       line: '12 El Salam St, Arish',
       phone: '+20 100 123 4567',
       isDefault: true,
     ),
     SavedAddress(
       id: 'a2',
-      label: 'Work',
+      label: _sampleWork,
       line: '4 Port Said St, Arish',
       phone: '+20 100 123 4567',
     ),
