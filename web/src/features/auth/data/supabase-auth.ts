@@ -37,5 +37,13 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
     async signOut() {
       await client.auth.signOut();
     },
+    async hasSession() {
+      try {
+        const { data, error } = await client.auth.getSession();
+        return !error && data.session !== null;
+      } catch {
+        return false;
+      }
+    },
   };
 }

@@ -20,4 +20,24 @@ export class SignInError extends Error {
 export interface AuthRepository {
   signIn(input: SignInInput): Promise<void>;
   signOut(): Promise<void>;
+  /** A stored, usable session exists (read from the client's own storage). */
+  hasSession(): Promise<boolean>;
+}
+
+export type GateDecision = 'allow' | 'toLogin' | 'toHome';
+
+const LOGIN_PATH = '/login';
+
+/**
+ * Which way a route goes for a visitor. This is the screen-level gate only:
+ * what a signed-out visitor can read from the database is decided by the
+ * database rules, not by this check.
+ */
+export function isLoginPath(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '') === LOGIN_PATH;
+}
+
+export function gateDecision(pathname: string, signedIn: boolean): GateDecision {
+  if (isLoginPath(pathname)) return signedIn ? 'toHome' : 'allow';
+  return signedIn ? 'allow' : 'toLogin';
 }

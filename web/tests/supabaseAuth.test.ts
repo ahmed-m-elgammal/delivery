@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { SignInError } from '../src/features/auth/domain/auth.ts';
+import { SignInError, gateDecision } from '../src/features/auth/domain/auth.ts';
 import {
   createSupabaseAuthRepository,
   credentialsFor,
@@ -9,7 +9,7 @@ import {
 
 type Reply = { error: { code?: string; status?: number } | null } | 'throw';
 
-function repoWith(reply: Reply, calls: unknown[] = []) {
+function repoWith(reply: Reply, calls: unknown[] = [], session: unknown = { data: { session: null }, error: null }) {
   const client = {
     auth: {
       async signInWithPassword(args: unknown) {
@@ -19,6 +19,9 @@ function repoWith(reply: Reply, calls: unknown[] = []) {
       },
       async signOut() {
         calls.push('signOut');
+      },
+      async getSession() {
+        return session;
       },
     },
   } as unknown as SupabaseClient;
@@ -60,4 +63,21 @@ test('sign out calls the client', async () => {
   const calls: unknown[] = [];
   await repoWith({ error: null }, calls).signOut();
   assert.deepEqual(calls, ['signOut']);
+});
+
+test('hasSession is true only for a stored session and never throws', async () => {
+  const has = (session: unknown) => repoWith({ error: null }, [], session).hasSession();
+  assert.equal(await has({ data: { session: { access_token: 'x' } }, error: null }), true);
+  assert.equal(await has({ data: { session: null }, error: null }), false);
+  assert.equal(await has({ data: { session: null }, error: { message: 'boom' } }), false);
+  assert.equal(await has(Promise.reject(new Error('storage'))).catch(() => 'threw'), false);
+});
+
+test('gate: signed out goes to login, signed in skips it, login stays reachable', () => {
+  assert.equal(gateDecision('/', false), 'toLogin');
+  assert.equal(gateDecision('/menu/import/', false), 'toLogin');
+  assert.equal(gateDecision('/login/', false), 'allow');
+  assert.equal(gateDecision('/login', false), 'allow');
+  assert.equal(gateDecision('/login/', true), 'toHome');
+  assert.equal(gateDecision('/menu/', true), 'allow');
 });

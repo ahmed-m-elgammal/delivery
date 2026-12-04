@@ -8,4 +8,7 @@ export const mockAuthRepository: AuthRepository = {
     await new Promise((resolve) => window.setTimeout(resolve, MOCK_LATENCY_MS));
   },
   async signOut() {},
+  async hasSession() {
+    return false;
+  },
 };
