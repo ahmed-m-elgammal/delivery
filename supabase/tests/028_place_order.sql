@@ -154,6 +154,22 @@ select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000e", "quantity": 1}]')$q$) = 'place_order:mixed_delivery_modes', 'platform plus own rider is blocked');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000b", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000c", "quantity": 1}]')$q$) = 'place_order:too_many_vendors', 'three vendors with a max of two');
 
+-- the same variant twice is one line; a note on only one of them survives
+truncate made;
+insert into made select place_order('f8a00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "f8d00000-0000-4000-8000-00000000000b", "quantity": 1},
+    {"variant_id": "f8d00000-0000-4000-8000-00000000000b", "quantity": 2, "note": "extra sauce"}]');
+select t_assert((select count(*) from order_items where part_id in (select id from order_parts where order_id = (select id from made))) = 1,
+  'duplicate lines merge into one');
+select t_assert((select quantity from order_items where part_id in (select id from order_parts where order_id = (select id from made))) = 3, 'quantities add up');
+select t_assert((select note from order_items where part_id in (select id from order_parts where order_id = (select id from made))) = 'extra sauce',
+  'the note on one duplicate is kept');
+select t_assert((select items_total from orders where id = (select id from made))
+  = (select sum(line_total) from order_items where part_id in (select id from order_parts where order_id = (select id from made))),
+  'order total equals the sum of the item lines');
+select t_assert(t_po(format($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1, "note": "%s"}]')$q$, repeat('x', 501))) = 'place_order:note_too_long', 'a 501 character note is refused');
+select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 60}, {"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 60}]')$q$) = 'place_order:invalid_lines', 'merged quantity over the cap is refused');
+
 -- an own-rider cart on its own is fine and uses the own-rider flow
 truncate made;
 insert into made select place_order('f8a00000-0000-4000-8000-000000000001',

@@ -10,7 +10,7 @@
 -- code to a localized line, never to server text:
 --   not_signed_in, profile_incomplete, blocked, outstanding_debt,
 --   address_not_found, invalid_lines, item_not_found, item_unavailable,
---   vendor_unavailable, vendor_closed, weight_item_not_supported, too_many_vendors,
+--   address_no_location, note_too_long, vendor_unavailable, vendor_closed, weight_item_not_supported, too_many_vendors,
 --   mixed_delivery_modes, promo_<promo error code>
 -- A guest (anonymous Supabase user) has no users row, so it ends in
 -- profile_incomplete: guests browse but cannot order (rules 6).
@@ -40,7 +40,8 @@ language sql stable security definer set search_path = public, pg_temp as $$
     from (
       select (e.value ->> 'variant_id')::uuid as variant_id,
              sum((e.value ->> 'quantity')::int)::int as qty,
-             (array_agg(nullif(btrim(e.value ->> 'note'), '')))[1] as note,
+             string_agg(distinct nullif(btrim(e.value ->> 'note'), ''), ' / '
+                        order by nullif(btrim(e.value ->> 'note'), '')) as note,
              min(e.ordinality)::int as first_pos
         from jsonb_array_elements(p_lines) with ordinality e(value, ordinality)
        group by 1) l
@@ -80,6 +81,7 @@ declare
   v_i int := 0;
   v_cancel_min numeric := coalesce(setting_num('cancel_window_min'), 5);
   v_promo jsonb;
+  v_lines jsonb;
 begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'place_order:not_signed_in';
@@ -113,13 +115,28 @@ begin
      where coalesce((e ->> 'quantity')::int, 0) not between 1 and 100
         or (e ->> 'variant_id')::uuid is null;
     if found then raise exception 'shape'; end if;
-    perform 1 from place_order_lines(p_lines) where qty > 100;
-    if found then raise exception 'shape'; end if;
   exception when others then
     raise exception using errcode = 'P0001', message = 'place_order:invalid_lines';
   end;
 
-  for v_r in select * from place_order_lines(p_lines) order by first_pos loop
+  -- Resolve the lines ONCE. Every read below uses this one snapshot, so the
+  -- order total, the part totals and the item lines cannot disagree even if a
+  -- price changes while the function runs.
+  select coalesce(jsonb_agg(to_jsonb(r) order by r.first_pos), '[]'::jsonb)
+    into v_lines from place_order_lines(p_lines) r;
+  -- the same variant sent twice is merged, so check the merged quantity too
+  if exists (select 1 from jsonb_to_recordset(v_lines) as q(qty int) where q.qty > 100) then
+    raise exception using errcode = 'P0001', message = 'place_order:invalid_lines';
+  end if;
+  -- a note is free text; 500 characters is a technical guard, not a business limit
+  if exists (select 1 from jsonb_to_recordset(v_lines) as n(note text) where length(n.note) > 500) then
+    raise exception using errcode = 'P0001', message = 'place_order:note_too_long';
+  end if;
+
+  for v_r in select * from jsonb_to_recordset(v_lines) as l(variant_id uuid, qty int, note text, first_pos int, item_id uuid,
+        item_name jsonb, variant_label jsonb, unit_price bigint, vendor_id uuid,
+        delivery_mode text, commission_pct_override numeric, found boolean,
+        available boolean, vendor_active boolean, by_weight boolean) order by first_pos loop
     if not v_r.found then
       raise exception using errcode = 'P0001', message = 'place_order:item_not_found';
     end if;
@@ -146,7 +163,10 @@ begin
     raise exception using errcode = 'P0001', message = 'place_order:too_many_vendors';
   end if;
   -- a cart mixing platform riders and an own-rider vendor is blocked
-  if (select count(distinct delivery_mode) from place_order_lines(p_lines)) > 1 then
+  if (select count(distinct delivery_mode) from jsonb_to_recordset(v_lines) as l(variant_id uuid, qty int, note text, first_pos int, item_id uuid,
+        item_name jsonb, variant_label jsonb, unit_price bigint, vendor_id uuid,
+        delivery_mode text, commission_pct_override numeric, found boolean,
+        available boolean, vendor_active boolean, by_weight boolean)) > 1 then
     raise exception using errcode = 'P0001', message = 'place_order:mixed_delivery_modes';
   end if;
 
@@ -156,6 +176,8 @@ begin
   v_need_distance := coalesce(setting_text('delivery_fee_mode'), 'flat') = 'per_distance'
                      or setting_num('delivery_range_km') is not null;
   foreach v_vendor in array v_vendors loop
+    -- Known limitation: the vendor's oldest active branch, not the nearest.
+    -- Fine while every vendor has one branch; revisit when branches multiply.
     select * into v_branch from vendor_branches
      where vendor_id = v_vendor and is_active order by created_at, id limit 1;
     if not found then
@@ -164,6 +186,9 @@ begin
     v_dist := 0;
     v_gap := null;
     if v_need_distance then
+      if v_addr.location is null then
+        raise exception using errcode = 'P0001', message = 'place_order:address_no_location';
+      end if;
       if v_branch.location is null then
         raise exception using errcode = 'P0001', message = 'place_order:vendor_unavailable';
       end if;
@@ -180,7 +205,10 @@ begin
   end loop;
   v_fee := calc_delivery_fee(v_legs);
 
-  select sum(unit_price * qty) into v_items_total from place_order_lines(p_lines);
+  select sum(unit_price * qty) into v_items_total from jsonb_to_recordset(v_lines) as l(variant_id uuid, qty int, note text, first_pos int, item_id uuid,
+        item_name jsonb, variant_label jsonb, unit_price bigint, vendor_id uuid,
+        delivery_mode text, commission_pct_override numeric, found boolean,
+        available boolean, vendor_active boolean, by_weight boolean);
 
   insert into orders (
     customer_id, address_id, address_line, address_phone, address_location,
@@ -224,16 +252,24 @@ begin
            'placed', sum(l.unit_price * l.qty), v_step_fee,
            case v_mode when 'own_riders' then null
              else coalesce(max(l.commission_pct_override), setting_num('commission_pct')) end,
+           -- release_at = now() is right for ASAP orders only; scheduled orders
+           -- (not built) will release later
            v_branch.prep_time_min, now(),
            now() + make_interval(mins => v_cancel_min::int)
-      from place_order_lines(p_lines) l where l.vendor_id = v_vendor
+      from jsonb_to_recordset(v_lines) as l(variant_id uuid, qty int, note text, first_pos int, item_id uuid,
+        item_name jsonb, variant_label jsonb, unit_price bigint, vendor_id uuid,
+        delivery_mode text, commission_pct_override numeric, found boolean,
+        available boolean, vendor_active boolean, by_weight boolean) where l.vendor_id = v_vendor
     returning id into v_part;
 
     insert into order_items (
       part_id, item_id, item_name, variant_label, note, quantity, unit_price, line_total)
     select v_part, l.item_id, l.item_name, l.variant_label, l.note, l.qty,
            l.unit_price, l.unit_price * l.qty
-      from place_order_lines(p_lines) l
+      from jsonb_to_recordset(v_lines) as l(variant_id uuid, qty int, note text, first_pos int, item_id uuid,
+        item_name jsonb, variant_label jsonb, unit_price bigint, vendor_id uuid,
+        delivery_mode text, commission_pct_override numeric, found boolean,
+        available boolean, vendor_active boolean, by_weight boolean)
      where l.vendor_id = v_vendor order by l.first_pos;
 
     -- every status change is an append-only event; the trigger derives the
