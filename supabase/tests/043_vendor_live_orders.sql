@@ -85,7 +85,10 @@ select t_assert((select (c ->> 'item_count')::int from vo_card) = 3, 'item count
 select t_assert((select jsonb_array_length(c -> 'lines') from vo_card) = 2, 'lines skip cancelled lines');
 select t_assert((select (c ->> 'total_piasters')::bigint from vo_card) = 8500, 'total is the part items total');
 select t_assert((select c ->> 'accept_deadline_at' from vo_card) is not null, 'a new part has an accept deadline');
-select t_assert((select c ->> 'number' from vo_card) ~ '^[0-9]+$', 'the number is numeric');
+select t_assert((select c ->> 'number' from vo_card) ~ '^MK-[0-9A-F]{6}$', 'the number is the MK- order code');
+select t_assert((select c ->> 'number' from vo_card) = order_code('fd530000-0000-4000-8000-000000000001'),
+  'the card shows order_code of its order');
+select t_assert(order_code('fd530000-0000-4000-8000-000000000001') = 'MK-FD5300', 'order_code is MK- plus six uppercase hex');
 -- the second order has no phone on the address: falls back to the user's phone
 select t_assert((vendor_board_card('fd540000-0000-4000-8000-000000000002') ->> 'customer_phone') = '01000000013',
   'phone falls back to the profile phone');

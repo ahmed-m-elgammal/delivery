@@ -21,9 +21,10 @@ select t_assert(
   'order_events is published through realtime');
 
 select t_assert(
-  (select count(*) from pg_publication_tables
-    where pubname = 'supabase_realtime' and schemaname = 'public') = 3,
-  'only the order, its events and the vendor board parts (0050) are published');
+  (select array_agg(tablename::text order by tablename) from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public')
+    = array['order_events', 'order_parts', 'orders'],
+  'exactly orders, order_events and order_parts are published');
 
 -- both published tables keep RLS on, which is what scopes the stream to the
 -- customer's own order

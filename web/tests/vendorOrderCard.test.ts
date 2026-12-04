@@ -10,7 +10,7 @@ import {
 
 const card: RawCard = {
   part_id: 'fd540000-0000-4000-8000-000000000001',
-  number: '1042',
+  number: 'MK-1A2B3C',
   status: 'placed',
   total_piasters: '8500',
   placed_at: '2026-12-04T08:00:00Z',

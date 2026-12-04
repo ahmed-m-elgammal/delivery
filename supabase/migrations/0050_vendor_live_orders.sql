@@ -14,7 +14,7 @@
 -- and that the part is not held:
 --   vendor_board(branch)  the snapshot: active cards, today's sales, server time
 --   vendor_board_card(part)  one card, fetched when a change event arrives
--- vendor_card_json is the shared shaper and is not callable by clients.
+-- order_code(order) is the shared order code. vendor_card_json is the shared shaper and is not callable by clients.
 --
 -- Writes. vendor_order_action(part, action, prep_min) is the only way a vendor
 -- moves a part: 'accept', 'reject' or 'ready'. It appends the status events
@@ -41,16 +41,21 @@ begin
 end;
 $$;
 
+-- The order code on a card has no column: order_code() is MK- plus the first
+-- six hex characters of the order id, upper case. Same body as 0053 (create or
+-- replace), so the board, the admin list and support read out one code
+-- whichever migration runs first.
+create or replace function order_code(p_order_id uuid) returns text
+language sql immutable set search_path = pg_catalog as $$
+  select 'MK-' || upper(left(replace(p_order_id::text, '-', ''), 6))
+$$;
+
 -- one card; no access check, so clients cannot call it (revoked below)
 create or replace function vendor_card_json(p_part_id uuid) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object(
     'part_id', p.id,
-    -- the id of the part's placed event: a short number that only grows
-    'number', coalesce(
-      (select min(e.id)::text from order_events e
-        where e.part_id = p.id and e.status_code = 'placed'),
-      upper(substr(replace(p.id::text, '-', ''), 1, 6))),
+    'number', order_code(p.order_id),
     'status', p.status_code,
     'fulfilment', p.fulfilment,
     'total_piasters', p.items_total,

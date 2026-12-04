@@ -125,7 +125,21 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
           }
         });
 
+      // A part that becomes held after the vendor saw it gets no event (RLS hides
+      // the row), so the board is re-read when the tab comes back to the
+      // foreground. A user action, not a timer.
+      const onVisible = () => {
+        if (document.visibilityState !== 'visible' || closed) return;
+        void loadBoard(query)
+          .then((board) => {
+            if (!closed) handlers.onSnapshot(board);
+          })
+          .catch(() => {});
+      };
+      document.addEventListener('visibilitychange', onVisible);
+
       return () => {
+        document.removeEventListener('visibilitychange', onVisible);
         closed = true;
         void client.removeChannel(channel);
       };
