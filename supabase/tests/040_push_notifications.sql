@@ -9,13 +9,13 @@ begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
 insert into auth.users (id) values
-  ('fb000000-0000-4000-8000-000000000001'),
-  ('fb000000-0000-4000-8000-000000000002');
+  ('fb470000-0000-4000-8000-000000000001'),
+  ('fb470000-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, phone) values
-  ('fb000000-0000-4000-8000-000000000001', 'google', true, '01000000021'),
-  ('fb000000-0000-4000-8000-000000000002', 'google', true, '01000000022');
+  ('fb470000-0000-4000-8000-000000000001', 'google', true, '01000000021'),
+  ('fb470000-0000-4000-8000-000000000002', 'google', true, '01000000022');
 insert into vendors (id, type_code, slug, name, status) values
-  ('fb100000-0000-4000-8000-00000000000a', 'restaurant', 'push-a', '{"ar": "أ", "en": "A"}', 'active');
+  ('fb471000-0000-4000-8000-00000000000a', 'restaurant', 'push-a', '{"ar": "أ", "en": "A"}', 'active');
 
 create or replace function t_push(p_sql text) returns text
 language plpgsql as $f$
@@ -39,10 +39,10 @@ end $f$;
 
 -- an order with one platform-delivery part, placed by customer 1
 insert into orders (id, customer_id) values
-  ('fb300000-0000-4000-8000-000000000020', 'fb000000-0000-4000-8000-000000000001');
+  ('fb473000-0000-4000-8000-000000000020', 'fb470000-0000-4000-8000-000000000001');
 insert into order_parts (id, order_id, vendor_id, flow_code) values
-  ('fb300000-0000-4000-8000-000000000021', 'fb300000-0000-4000-8000-000000000020',
-   'fb100000-0000-4000-8000-00000000000a', 'delivery_platform');
+  ('fb473000-0000-4000-8000-000000000021', 'fb473000-0000-4000-8000-000000000020',
+   'fb471000-0000-4000-8000-00000000000a', 'delivery_platform');
 
 -- token registration
 select t_assert(
@@ -50,7 +50,7 @@ select t_assert(
   'a guest cannot register a token');
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_push($q$select register_device_token('tok-1', 'android')$q$) = 'ok',
   'a customer registers a token');
 select t_assert(t_push($q$select register_device_token('tok-1', 'ios')$q$) = 'ok',
@@ -61,18 +61,18 @@ select t_assert((select platform from device_tokens where fcm_token = 'tok-1') =
   'the platform follows the latest registration');
 
 -- the same phone, another account: the token moves, it is never shared
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000002"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_push($q$select register_device_token('tok-1', 'ios')$q$) = 'ok',
   'the next account on the phone registers the same token');
 select t_assert((select user_id from device_tokens where fcm_token = 'tok-1')
-                = 'fb000000-0000-4000-8000-000000000002',
+                = 'fb470000-0000-4000-8000-000000000002',
   'the token now belongs to the new account');
 select t_assert(t_push($q$select unregister_device_token('tok-1')$q$) = 'ok', 'sign-out call works');
 select t_assert((select count(*) from device_tokens where fcm_token = 'tok-1') = 0,
   'sign-out removes the token');
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000001"}', false);
 select t_push($q$select register_device_token('tok-3', 'android')$q$);
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000002"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000002"}', false);
 select t_push($q$select unregister_device_token('tok-3')$q$);
 select t_assert((select count(*) from device_tokens) = 0,
   'RLS hides the other account token, so the delete changes nothing visible');
@@ -82,24 +82,24 @@ select t_assert((select count(*) from device_tokens where fcm_token = 'tok-3') =
 
 -- a status change writes one notification for the customer, pending
 insert into order_events (order_id, part_id, status_code, actor_role) values
-  ('fb300000-0000-4000-8000-000000000020', 'fb300000-0000-4000-8000-000000000021', 'accepted', 'vendor_staff');
+  ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'accepted', 'vendor_staff');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fb300000-0000-4000-8000-000000000020') = 1,
+                  where order_id = 'fb473000-0000-4000-8000-000000000020') = 1,
   'accepted writes one notification');
 select t_assert((select user_id from notifications
-                  where order_id = 'fb300000-0000-4000-8000-000000000020')
-                = 'fb000000-0000-4000-8000-000000000001',
+                  where order_id = 'fb473000-0000-4000-8000-000000000020')
+                = 'fb470000-0000-4000-8000-000000000001',
   'it is addressed to the customer');
 select t_assert((select status_code || '|' || text_key || '|' || delivery_state || '|' || type
-                   from notifications where order_id = 'fb300000-0000-4000-8000-000000000020')
+                   from notifications where order_id = 'fb473000-0000-4000-8000-000000000020')
                 = 'accepted|status.accepted|pending|order_status',
   'it carries the code and the localization key, no text');
 
 -- the same status again changes nothing, so no second push
 update orders set derived_status = derived_status
- where id = 'fb300000-0000-4000-8000-000000000020';
+ where id = 'fb473000-0000-4000-8000-000000000020';
 select t_assert((select count(*) from notifications
-                  where order_id = 'fb300000-0000-4000-8000-000000000020') = 1,
+                  where order_id = 'fb473000-0000-4000-8000-000000000020') = 1,
   'an update that changes no status writes nothing');
 
 -- no URL set: nothing is sent and the order still moved
@@ -110,22 +110,22 @@ select t_assert((select count(*) from net.calls) = 0,
 update settings set value = '"https://example.invalid/functions/v1/send-push"'::jsonb
  where key = 'push_function_url';
 insert into order_events (order_id, part_id, status_code, actor_role) values
-  ('fb300000-0000-4000-8000-000000000020', 'fb300000-0000-4000-8000-000000000021', 'preparing', 'vendor_staff');
+  ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'preparing', 'vendor_staff');
 select t_assert((select count(*) from net.calls) = 1, 'one call to the function');
 select t_assert((select url from net.calls) = 'https://example.invalid/functions/v1/send-push',
   'it goes to the configured URL');
 select t_assert((select body ->> 'notification_id' from net.calls)
                 = (select id::text from notifications
-                    where order_id = 'fb300000-0000-4000-8000-000000000020'
+                    where order_id = 'fb473000-0000-4000-8000-000000000020'
                       and status_code = 'preparing'),
   'the body names the new notification, nothing else');
 
 -- a step Ali switched off writes no notification
 update status_steps set notifies = false where flow_code = 'delivery_platform' and code = 'ready';
 insert into order_events (order_id, part_id, status_code, actor_role) values
-  ('fb300000-0000-4000-8000-000000000020', 'fb300000-0000-4000-8000-000000000021', 'ready', 'vendor_staff');
+  ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'ready', 'vendor_staff');
 select t_assert((select count(*) from notifications
-                  where order_id = 'fb300000-0000-4000-8000-000000000020' and status_code = 'ready') = 0,
+                  where order_id = 'fb473000-0000-4000-8000-000000000020' and status_code = 'ready') = 0,
   'notifies = false writes nothing');
 
 -- a failing send never undoes the status change
@@ -136,20 +136,20 @@ begin
   raise exception 'network down';
 end $f$;
 insert into order_events (order_id, part_id, status_code, actor_role) values
-  ('fb300000-0000-4000-8000-000000000020', 'fb300000-0000-4000-8000-000000000021', 'picked_up', 'rider');
+  ('fb473000-0000-4000-8000-000000000020', 'fb473000-0000-4000-8000-000000000021', 'picked_up', 'rider');
 select t_assert((select derived_status from orders
-                  where id = 'fb300000-0000-4000-8000-000000000020') = 'picked_up',
+                  where id = 'fb473000-0000-4000-8000-000000000020') = 'picked_up',
   'the order moved even though the send failed');
 select t_assert((select delivery_state from notifications
-                  where order_id = 'fb300000-0000-4000-8000-000000000020' and status_code = 'picked_up')
+                  where order_id = 'fb473000-0000-4000-8000-000000000020' and status_code = 'picked_up')
                 = 'pending',
   'and the notification stays pending');
 
 -- a customer reads only their own notifications
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000002"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000002"}', false);
 select t_assert((select count(*) from notifications) = 0, 'another customer sees none of them');
-select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb470000-0000-4000-8000-000000000001"}', false);
 select t_assert((select count(*) from notifications) = 3, 'the customer sees their own three');
 select t_assert(
   not has_function_privilege('authenticated', 'dispatch_notification()', 'execute')
