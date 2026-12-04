@@ -1,0 +1,99 @@
+// What the operations screens say in plain words, from figures they already
+// have. Pure functions, so the wording rules can be tested without a browser.
+import type { DispatchHourRow, StuckOrder, UnassignedPart } from './dispatch.ts';
+import type {
+  OpsTiming,
+  RefusalCost,
+  RefusalCostRow,
+  TimingNamedRow,
+  VendorQuality,
+  VendorQualityRow,
+} from './ops.ts';
+
+/** Vendors or riders with something delivered and a median, slowest first. */
+export function slowest(rows: TimingNamedRow[]): TimingNamedRow[] {
+  return rows
+    .filter((row) => row.delivered > 0 && row.totalMed !== null)
+    .sort((a, b) => (b.totalMed ?? 0) - (a.totalMed ?? 0) || a.name.localeCompare(b.name));
+}
+
+/** Where a delivered order's time goes: accept, prep, ride (medians, minutes). */
+export function stageMinutes(timing: OpsTiming): { id: 'accept' | 'prep' | 'ride'; minutes: number }[] {
+  const overall = timing.overall;
+  if (!overall) return [];
+  const stages = [
+    { id: 'accept' as const, minutes: overall.acceptMed },
+    { id: 'prep' as const, minutes: overall.prepMed },
+    { id: 'ride' as const, minutes: overall.rideMed },
+  ];
+  return stages.flatMap((stage) => (stage.minutes === null ? [] : [{ id: stage.id, minutes: stage.minutes }]));
+}
+
+/** The stage that takes the longest, or null when nothing is measured. */
+export function longestStage(timing: OpsTiming): 'accept' | 'prep' | 'ride' | null {
+  const stages = stageMinutes(timing);
+  const first = stages[0];
+  if (!first) return null;
+  return stages.reduce((best, stage) => (stage.minutes > best.minutes ? stage : best), first).id;
+}
+
+/** Share of all vendor parts that were rejected, in percent, or null with no parts. */
+export function overallRejectRate(quality: VendorQuality): number | null {
+  const parts = quality.vendors.reduce((sum, row) => sum + row.parts, 0);
+  if (parts === 0) return null;
+  const rejected = quality.vendors.reduce((sum, row) => sum + row.rejected, 0);
+  return Math.round((rejected / parts) * 1000) / 10;
+}
+
+/** Vendors that turned parts down, highest reject rate first. */
+export function mostRejecting(rows: VendorQualityRow[]): VendorQualityRow[] {
+  return rows
+    .filter((row) => row.rejectRate !== null && row.rejected > 0)
+    .sort((a, b) => (b.rejectRate ?? 0) - (a.rejectRate ?? 0) || b.rejected - a.rejected);
+}
+
+/** The most expensive refusals first: delivery fee and food together. */
+export function costliest(rows: RefusalCostRow[]): RefusalCostRow[] {
+  return [...rows].sort(
+    (a, b) => b.feeDebtPiasters + b.foodDebtPiasters - (a.feeDebtPiasters + a.foodDebtPiasters) || b.count - a.count,
+  );
+}
+
+export function refusalOwed(refusal: RefusalCost): number {
+  return refusal.total.feeDebtPiasters + refusal.total.foodDebtPiasters;
+}
+
+/** Orders by hour of the day across the window, all weekdays added together. */
+export function hourTotals(rows: DispatchHourRow[]): { hour: number; parts: number; unassigned: number }[] {
+  const byHour = new Map<number, { parts: number; unassigned: number }>();
+  for (const row of rows) {
+    const seen = byHour.get(row.hour) ?? { parts: 0, unassigned: 0 };
+    byHour.set(row.hour, { parts: seen.parts + row.parts, unassigned: seen.unassigned + row.unassigned });
+  }
+  return [...byHour.entries()].sort((a, b) => a[0] - b[0]).map(([hour, v]) => ({ hour, ...v }));
+}
+
+/** The hour with the most orders, or null when none came in. */
+export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number } | null {
+  const best = hourTotals(rows).reduce<{ hour: number; parts: number } | null>(
+    (top, row) => (row.parts > (top?.parts ?? 0) ? { hour: row.hour, parts: row.parts } : top),
+    null,
+  );
+  return best;
+}
+
+/** Waiting parts, longest wait first. */
+export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
+  return [...rows].sort((a, b) => b.ageMin - a.ageMin || a.orderCode.localeCompare(b.orderCode));
+}
+
+export function stuckByWaiting(rows: StuckOrder[]): Record<'vendor' | 'rider' | 'customer', number> {
+  const counts = { vendor: 0, rider: 0, customer: 0 };
+  for (const row of rows) counts[row.waitingOn] += 1;
+  return counts;
+}
+
+/** The part furthest past its step limit. */
+export function worstStuck(rows: StuckOrder[]): StuckOrder | null {
+  return [...rows].sort((a, b) => b.stuckOverMin - a.stuckOverMin || a.orderCode.localeCompare(b.orderCode))[0] ?? null;
+}

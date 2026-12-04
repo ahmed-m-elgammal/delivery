@@ -1,9 +1,12 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
-import { formatClock } from '@/lib/format';
+import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { formatClock, formatCount, formatDecimal } from '@/lib/format';
+import { stuckByWaiting, worstStuck } from '../../domain/ops-insight';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminStuckState } from '../useAdminStuck';
@@ -35,6 +38,10 @@ export function StuckView({ state }: { state: AdminStuckState }) {
   }
 
   const { rows, asOf } = state.stuck;
+  const counts = stuckByWaiting(rows);
+  const worst = worstStuck(rows);
+  const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
+  const ranked = [...rows].sort((a, b) => b.stuckOverMin - a.stuckOverMin).slice(0, 8);
 
   return (
     <div className={styles.page}>
@@ -51,11 +58,37 @@ export function StuckView({ state }: { state: AdminStuckState }) {
       {rows.length === 0 ? (
         <EmptyState title={t('admin.stuck.empty')} hint={t('admin.stuck.emptyHint')} />
       ) : (
-        <section className={styles.card}>
-          <header className={styles.cardHead}>
-            <h2 className={styles.cardTitle}>{t('admin.stuck.title')}</h2>
-            <span className={styles.cardMeta}>{t('admin.stuck.count', { count: rows.length })}</span>
-          </header>
+        <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: rows.length })}>
+          <InsightLead
+            lead={t('admin.opsplain.stuck.lead', {
+              count: formatCount(rows.length, locale),
+              vendor: formatCount(counts.vendor, locale),
+              rider: formatCount(counts.rider, locale),
+              customer: formatCount(counts.customer, locale),
+            })}
+            names={
+              worst
+                ? t('admin.opsplain.stuck.worst', {
+                    code: worst.orderCode,
+                    over: minutesText(worst.stuckOverMin, t, locale),
+                    who: t(`admin.stuck.waiting.${worst.waitingOn}`),
+                  })
+                : null
+            }
+            means={t('admin.opsplain.stuck.means')}
+          />
+          <InsightTiles>
+            <InsightTile label={t('admin.opsplain.stuck.onVendor')} value={formatCount(counts.vendor, locale)} />
+            <InsightTile label={t('admin.opsplain.stuck.onRider')} value={formatCount(counts.rider, locale)} />
+            <InsightTile label={t('admin.opsplain.stuck.onCustomer')} value={formatCount(counts.customer, locale)} />
+          </InsightTiles>
+          <h3 className={styles.subTitle}>{t('admin.opsplain.stuck.bars')}</h3>
+          <BarList
+            items={ranked.map((row) => ({ id: row.partId, label: row.orderCode, value: row.stuckOverMin }))}
+            formatValue={minuteValue}
+            emptyLabel={t('admin.stuck.empty')}
+          />
+          <InsightDetails>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
@@ -88,8 +121,9 @@ export function StuckView({ state }: { state: AdminStuckState }) {
               </tbody>
             </table>
           </div>
-          <p className={styles.note}>{t('admin.stuck.note')}</p>
-        </section>
+            <p className={styles.note}>{t('admin.stuck.note')}</p>
+          </InsightDetails>
+        </InsightCard>
       )}
     </div>
   );
