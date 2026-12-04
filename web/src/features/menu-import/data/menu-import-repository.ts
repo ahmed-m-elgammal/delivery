@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ImportProduct } from '../domain/importRows.ts';
 import { itemKeys, planSubmission, type LocalizedText } from '../domain/proposals.ts';
 
-export type ImportWriteFailure = 'noSession' | 'noVendor' | 'failed';
+export type ImportWriteFailure = 'noSession' | 'noVendor' | 'manyVendors' | 'failed';
 
 export class ImportWriteError extends Error {
   readonly code: ImportWriteFailure;
@@ -36,7 +36,9 @@ interface LiveRow {
 /**
  * Runs on the vendor's own session. Row level security is the gate: the vendor
  * sees only their own staff row, their own queue and the live menu, and may
- * insert only pending rows for their own vendor (migration 0031).
+ * insert only pending rows for their own vendor (migration 0031). The staff
+ * row is also filtered by user id, and staff at two restaurants is an error:
+ * the import never guesses which menu the sheet belongs to.
  */
 export function createSupabaseMenuImportRepository(client: SupabaseClient): MenuImportRepository {
   return {
@@ -45,10 +47,22 @@ export function createSupabaseMenuImportRepository(client: SupabaseClient): Menu
       const userId = sessionData.session?.user.id;
       if (!userId) throw new ImportWriteError('noSession');
 
-      const staff = await client.from('vendor_staff').select('vendor_id').limit(1);
+      const staff = await client
+        .from('vendor_staff')
+        .select('vendor_id')
+        .eq('user_id', userId);
       if (staff.error) throw new ImportWriteError('failed');
-      const vendorId = (staff.data?.[0] as { vendor_id?: string } | undefined)?.vendor_id;
+      const vendorIds = [
+        ...new Set(
+          ((staff.data ?? []) as { vendor_id?: string | null }[])
+            .map((row) => row.vendor_id)
+            .filter((id): id is string => !!id),
+        ),
+      ];
+      const [vendorId] = vendorIds;
       if (!vendorId) throw new ImportWriteError('noVendor');
+      // two restaurants on one account: ask, never pick one of them
+      if (vendorIds.length > 1) throw new ImportWriteError('manyVendors');
 
       const existing = new Set<string>();
       const pending = await client

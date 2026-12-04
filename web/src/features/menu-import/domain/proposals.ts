@@ -31,8 +31,33 @@ export function localize(text: string): LocalizedText {
   return ARABIC_LETTER.test(value) ? { ar: value } : { en: value };
 }
 
+/** Letters people read as the same one but type differently: أ إ آ ا, ة ه, ى ي, ؤ و, ئ ي. */
+const ARABIC_VARIANTS: Record<string, string> = {
+  '\u0623': '\u0627',
+  '\u0625': '\u0627',
+  '\u0622': '\u0627',
+  '\u0671': '\u0627',
+  '\u0629': '\u0647',
+  '\u0649': '\u064A',
+  '\u0624': '\u0648',
+  '\u0626': '\u064A',
+};
+const ARABIC_VARIANT_RE = /[\u0623\u0625\u0622\u0671\u0629\u0649\u0624\u0626]/g;
+/** Tashkeel, Quranic marks and tatweel: typed decoration, not part of the name. */
+const ARABIC_MARKS_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+/**
+ * One comparison form for a typed label. Case, spacing, Arabic letter variants
+ * and decoration all fold, so "أ" and "ا" or "ة" and "ه" are the same item to
+ * the double-submit guard instead of queueing the sheet twice.
+ */
 function normalize(text: string): string {
-  return text.trim().replace(/\s+/g, ' ').toLowerCase();
+  return text
+    .replace(ARABIC_MARKS_RE, '')
+    .replace(ARABIC_VARIANT_RE, (letter) => ARABIC_VARIANTS[letter] ?? letter)
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 }
 
 function texts(value: LocalizedText | null | undefined): string[] {

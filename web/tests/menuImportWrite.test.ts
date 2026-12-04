@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseDelimited } from '../src/features/menu-import/domain/csv.ts';
 import { previewImport } from '../src/features/menu-import/domain/importRows.ts';
-import { buildProposal, localize, planSubmission } from '../src/features/menu-import/domain/proposals.ts';
+import { buildProposal, itemKeys, localize, planSubmission } from '../src/features/menu-import/domain/proposals.ts';
 import {
   ImportWriteError,
   createSupabaseMenuImportRepository,
@@ -39,6 +39,17 @@ test('the double-submit guard leaves out an item already queued or live', () => 
   assert.deepEqual(planSubmission(products(), []).toSend.length, 2);
 });
 
+test('the double-submit guard folds Arabic letter variants and tashkeel', () => {
+  // سلطة and سلطه are the same item to a reader, so they must be the same key
+  assert.deepEqual(itemKeys({ ar: 'سلطة' }, { ar: 'مشروبات' }), itemKeys({ ar: 'سلطه' }, { ar: 'مشروبات' }));
+  // an alef variant, a fatha and a tatweel all fold into the sheet's spelling
+  const variant = itemKeys({ ar: 'مَـأرجريتا' }, { ar: 'بيتزا' });
+  assert.deepEqual(variant, itemKeys({ ar: 'مارجريتا' }, { ar: 'بيتزا' }));
+  const plan = planSubmission(products(), variant);
+  assert.equal(plan.alreadyThere, 1);
+  assert.equal(plan.toSend.length, 1);
+});
+
 type Call = { table: string; op: string; arg?: unknown };
 
 function fakeClient(opts: { user?: boolean; staff?: unknown[]; pending?: unknown[]; live?: unknown[]; insertError?: boolean }, calls: Call[]) {
@@ -49,7 +60,12 @@ function fakeClient(opts: { user?: boolean; staff?: unknown[]; pending?: unknown
       if (table === 'item_edits') return { data: opts.pending ?? [], error: null };
       return { data: opts.live ?? [], error: null };
     };
-    for (const m of ['select', 'eq', 'is', 'limit']) chain[m] = () => chain;
+    for (const m of ['select', 'eq', 'is', 'limit']) {
+      chain[m] = (...args: unknown[]) => {
+        calls.push({ table, op: m, arg: args.length > 1 ? args : args[0] });
+        return chain;
+      };
+    }
     chain.then = (resolve: (value: unknown) => void) => resolve(result());
     chain.insert = (rows: unknown) => {
       calls.push({ table, op: 'insert', arg: rows });
@@ -91,6 +107,20 @@ test('submit skips items that are live under their category', async () => {
   const live = [{ name: { ar: 'كولا' }, categories: { name: { ar: 'مشروبات' } } }];
   const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }], live }, []));
   assert.deepEqual(await repo.submit(products()), { sent: 1, alreadyThere: 1 });
+});
+
+test('submit filters the staff row by user and refuses to guess between two restaurants', async () => {
+  const calls: Call[] = [];
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }, { vendor_id: 'v2' }] }, calls));
+  await assert.rejects(
+    () => repo.submit(products()),
+    (error: unknown) => error instanceof ImportWriteError && error.code === 'manyVendors',
+  );
+  assert.equal(calls.filter((c) => c.op === 'insert').length, 0);
+  assert.deepEqual(
+    calls.filter((c) => c.table === 'vendor_staff' && c.op === 'eq'),
+    [{ table: 'vendor_staff', op: 'eq', arg: ['user_id', 'u1'] }],
+  );
 });
 
 test('submit fails with a code and writes nothing: no session, no vendor, insert error', async () => {

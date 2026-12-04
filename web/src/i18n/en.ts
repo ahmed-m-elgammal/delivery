@@ -309,6 +309,7 @@ export const en: Record<string, string> = {
   'import.alreadyThere.many': '{count} items were left out because they are already waiting or live.',
   'import.writeError.noSession': 'You are signed out. Sign in again, then confirm. Nothing was sent.',
   'import.writeError.noVendor': 'This account is not linked to a restaurant yet. Nothing was sent.',
+  'import.writeError.manyVendors': 'This account is staff at more than one restaurant, so we cannot tell which menu this belongs to. Nothing was sent.',
   'import.writeError.failed': 'We could not send your items. Nothing was sent, so you can try again.',
   'import.andMore.one': 'and 1 more ready row',
   'import.andMore.two': 'and 2 more ready rows',
