@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
-import { IconBell, IconLogOut, IconPercent, IconReceipt, IconStore, IconWallet } from './icons';
+import { IconBell, IconLogOut, IconPercent, IconReceipt, IconSliders, IconStore, IconWallet } from './icons';
 import shell from './app-shell.module.css';
 
 interface AdminNavItem {
@@ -20,6 +20,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: 'vendors', labelKey: 'admin.nav.vendors', icon: <IconStore />, href: '/admin/vendors/' },
   { key: 'orders', labelKey: 'admin.nav.orders', icon: <IconReceipt />, href: '/admin/orders/' },
   { key: 'offers', labelKey: 'admin.nav.offers', icon: <IconPercent />, href: '/admin/offers/' },
+  { key: 'settings', labelKey: 'admin.nav.settings', icon: <IconSliders />, href: '/admin/settings/' },
 ];
 
 /** Sidebar frame for every admin screen. Same look as the vendor shell, its own menu. */
