@@ -81,3 +81,23 @@ test('gate: signed out goes to login, signed in skips it, login stays reachable'
   assert.equal(gateDecision('/login/', true), 'toHome');
   assert.equal(gateDecision('/menu/', true), 'allow');
 });
+
+test('admin screens are for admins, everyone else goes home', async () => {
+  const { adminGateDecision, isAdminPath } = await import('../src/features/auth/domain/auth.ts');
+  assert.equal(isAdminPath('/admin/'), true);
+  assert.equal(isAdminPath('/admin/approvals'), true);
+  assert.equal(isAdminPath('/administrator/'), false);
+  assert.equal(adminGateDecision('/admin/approvals/', false), 'toHome');
+  assert.equal(adminGateDecision('/admin/', true), 'allow');
+  assert.equal(adminGateDecision('/menu/', false), 'allow');
+});
+
+test('isAdmin reads an approved admin role on the own session and fails closed', async () => {
+  const mk = (result: unknown) =>
+    createSupabaseAuthRepository({
+      from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ limit: async () => result }) }) }) }),
+    } as unknown as SupabaseClient);
+  assert.equal(await mk({ data: [{ role: 'admin' }], error: null }).isAdmin(), true);
+  assert.equal(await mk({ data: [], error: null }).isAdmin(), false);
+  assert.equal(await mk({ data: null, error: { code: '42501' } }).isAdmin(), false);
+});

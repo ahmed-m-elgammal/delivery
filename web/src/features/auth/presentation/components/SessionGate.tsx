@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { authRepository, isDemoAuth } from '../../data/auth-repository';
-import { gateDecision, isLoginPath } from '../../domain/auth';
+import { adminGateDecision, gateDecision, isAdminPath, isLoginPath } from '../../domain/auth';
 
 /**
  * Keeps signed-out visitors on the login screen and sends signed-in ones past
@@ -11,7 +11,8 @@ import { gateDecision, isLoginPath } from '../../domain/auth';
  * screens never re-reads it and never blanks the page. The login screen is
  * always rendered (its form ships in the exported HTML); a session found there
  * redirects away. A protected screen renders nothing until the first read
- * finishes, so it never flashes for a signed-out visitor. Demo builds (no
+ * finishes, so it never flashes for a signed-out visitor. Admin screens also
+ * wait for the role check and send a non-admin to the vendor home. Demo builds (no
  * Supabase config) are not gated.
  */
 export function SessionGate({ children }: { children: ReactNode }) {
@@ -30,6 +31,24 @@ export function SessionGate({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const needsAdmin = signedIn === true && isAdminPath(pathname);
+  const [admin, setAdmin] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!needsAdmin || admin !== null) return;
+    let cancelled = false;
+    void authRepository.isAdmin().then((found) => {
+      if (!cancelled) setAdmin(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsAdmin, admin]);
+
+  useEffect(() => {
+    if (needsAdmin && admin !== null && adminGateDecision(pathname, admin) === 'toHome') router.replace('/');
+  }, [needsAdmin, admin, pathname, router]);
+
   useEffect(() => {
     if (signedIn === null) return;
     const decision = gateDecision(pathname, signedIn);
@@ -37,6 +56,8 @@ export function SessionGate({ children }: { children: ReactNode }) {
     else if (decision === 'toHome') router.replace('/');
   }, [signedIn, pathname, router]);
 
-  if (isDemoAuth || isLoginPath(pathname) || signedIn === true) return <>{children}</>;
+  if (isDemoAuth || isLoginPath(pathname)) return <>{children}</>;
+  if (needsAdmin) return admin === true ? <>{children}</> : null;
+  if (signedIn === true) return <>{children}</>;
   return null;
 }

@@ -37,6 +37,19 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
     async signOut() {
       await client.auth.signOut();
     },
+    async isAdmin() {
+      try {
+        const { data, error } = await client
+          .from('user_roles')
+          .select('role')
+          .eq('role', 'admin')
+          .eq('status', 'approved')
+          .limit(1);
+        return !error && (data?.length ?? 0) > 0;
+      } catch {
+        return false;
+      }
+    },
     async hasSession() {
       try {
         const { data, error } = await client.auth.getSession();
