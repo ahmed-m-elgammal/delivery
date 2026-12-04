@@ -9,8 +9,6 @@ export interface Env {
   AI: AiBinding;
   /** Set with `wrangler secret put INTERNAL_SHARED_SECRET`. Never in the repo. */
   INTERNAL_SHARED_SECRET?: string;
-  /** Optional: absent means the Gemini adapter is switched off, not broken. */
-  GEMINI_API_KEY?: string;
 }
 
 export function json(data: unknown, status = 200): Response {

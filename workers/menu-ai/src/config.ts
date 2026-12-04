@@ -1,38 +1,23 @@
-// One file for everything that changes: provider order, model ids, prompts and
-// limits. Swapping a model or preferring Gemini for a while is a line here, not
-// a code change anywhere else (README.md section "Config").
-//
-// Provider order decides who answers first. A provider that fails for any
-// reason - spent free allowance, rate limit, timeout, a bad reply - hands the
-// request to the next one instead of failing the vendor's import.
+// One file for everything that changes: the provider's model ids, both prompts,
+// and the limits. Swapping the provider later means editing this file and
+// src/ai.ts; the endpoints do not change.
 
-import type { ProviderName } from './types.ts';
+/** Cloudflare Workers AI text model, used for menu translation. */
+export const TRANSLATE_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 
-/** The two adapters. Order is the fallback order. */
-export const PROVIDER_ORDER: readonly ProviderName[] = ['workers-ai', 'gemini'];
+/** Cloudflare Workers AI vision model, used for photo extraction.
+ * Needs a one-time licence acceptance per account (README.md, "Deploy"). */
+export const EXTRACT_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 
-export const PROVIDERS = {
-  'workers-ai': {
-    translate_model: '@cf/meta/llama-3.1-8b-instruct',
-    extract_model: '@cf/meta/llama-3.2-11b-vision-instruct',
-  },
-  gemini: {
-    translate_model: 'gemini-4-hydrogen',
-    extract_model: 'gemini-4-hydrogen',
-    base_url: 'https://generativelanguage.googleapis.com/v1beta',
-    /** Google caps the whole inline request (prompt plus image bytes) at 20 MB.
-     * Our own limit below is stricter, so this is a second fence, not the first. */
-    inline_bytes: 20 * 1024 * 1024,
-    timeout_ms: 30_000,
-  },
-} as const;
+/** Shown in every response, so a caller knows what it is talking to. */
+export const PROVIDER = 'workers-ai';
 
 export const LIMITS = {
   /** One menu line or item name per call. A whole menu is one call per item. */
   translate_chars: 600,
   /** The dashboards resize photos to about 150 KB before upload (hosting doc).
-   * This is the hard stop: an image over it is rejected before any provider is
-   * called, with a clear error, not a provider failure. */
+   * This is the hard stop: an image over it is rejected before the model is
+   * called, with a clear error, not a model failure. */
   image_bytes: 2 * 1024 * 1024,
   max_items: 150,
   max_categories: 30,
@@ -79,10 +64,11 @@ Absolute rules:
 4. Prices: copy the printed price into price_text, digits only, keeping a printed decimal point ("70", "45.5", "١٠٠"). Drop the currency word (جنيه, ج.م, L.E., EGP, £). Never compute, round, convert or repeat a neighbouring price. No price printed means price_text is null.
 5. Cannot read a price, a name or a size: set it to null (or "") and set that field's confidence to 0. Never fill a gap with a guess.
 6. Sizes of one item (S/M/L, صغير/وسط/كبير, 250 g) are sizes of that item, not separate items. An item with one price has price_text and an empty sizes list.
-7. Printed section headings are categories, in printed order. An item belongs to the section it is printed under.
+7. Every printed section heading is its own category, in printed order. An item belongs to the section it is printed under; do not reuse the first heading for later sections.
 8. description is only what the menu prints under or beside the item. Nothing printed means "".
 9. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
-10. A whole line you cannot read goes in unreadable with a reason, not in items.
+10. Read each price on the same line as its item name. Never carry a price up or down a line.
+11. A whole line you cannot read goes in unreadable with a reason, not in items.
 
 JSON shape, exactly these keys:
 {"categories":[{"ar":"...","en":"..."}],

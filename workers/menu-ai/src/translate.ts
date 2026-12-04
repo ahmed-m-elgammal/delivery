@@ -1,10 +1,9 @@
 // POST /translate: menu text in one language, the other one back.
 // One call per menu line. The app calls its own backend, the backend calls this.
-// The answer always names the provider that produced it.
 
+import { AiFailure, translateText } from './ai.ts';
 import { LIMITS } from './config.ts';
 import { fail, json, readJson, type Env } from './http.ts';
-import { NoProviderAnswered, providerStatus, translateWithFallback } from './providers/index.ts';
 
 const ARABIC = /[\u0600-\u06FF]/;
 
@@ -32,20 +31,18 @@ export async function translate(request: Request, env: Env): Promise<Response> {
   const to = asked === undefined || asked === from ? (from === 'ar' ? 'en' : 'ar') : asked;
 
   try {
-    const { reply, attempts } = await translateWithFallback({ text: source, target: to }, env);
-    return json({
-      from,
-      to,
-      source,
-      translation: reply.text ?? '',
-      provider: reply.provider,
-      model: reply.model,
-      attempts,
-    });
+    const reply = await translateText(source, to, env);
+    return json({ from, to, source, translation: reply.text ?? '', provider: reply.provider, model: reply.model });
   } catch (error) {
-    if (error instanceof NoProviderAnswered) {
-      return fail('no_provider_answered', 502, { attempts: error.attempts, providers: providerStatus(env) });
-    }
+    if (error instanceof AiFailure) return fail(error.kind, statusFor(error.kind), { detail: error.message });
     throw error;
   }
+}
+
+/** One place for how a model failure reads to a caller. */
+export function statusFor(kind: AiFailure['kind']): number {
+  if (kind === 'quota') return 503;
+  if (kind === 'rate_limit') return 429;
+  if (kind === 'not_enabled') return 501;
+  return 502;
 }

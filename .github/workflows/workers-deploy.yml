@@ -14,8 +14,7 @@ name: workers deploy
 # secrets to fork pull requests in any case.
 #
 # Secrets used: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (already in the
-# repo), WORKER_INTERNAL_SECRET (optional, see README), GEMINI_API_KEY
-# (optional; without it the Gemini adapter stays switched off).
+# repo) and WORKER_INTERNAL_SECRET (optional, see README).
 
 on:
   push:
@@ -120,21 +119,6 @@ jobs:
           printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$WORKER_NAME"
           echo "::add-mask::$value"
           echo "secret=$value" >> "$GITHUB_OUTPUT"
-
-      - name: gemini key, when the repo has one
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
-        # Absent key means the Gemini adapter reports "not configured" and the
-        # router skips it. That is a supported state, not a failure.
-        run: |
-          if [ -n "$GEMINI_KEY" ]; then
-            printf '%s' "$GEMINI_KEY" | npx wrangler secret put GEMINI_API_KEY --name "$WORKER_NAME"
-            echo "Gemini adapter configured"
-          else
-            echo "GEMINI_API_KEY is not set: the Gemini adapter stays switched off and /health says so"
-          fi
 
       - name: prove both routes on a menu image
         run: |

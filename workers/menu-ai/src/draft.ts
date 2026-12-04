@@ -5,6 +5,12 @@
 //
 // The item shape matches web/src/features/menu-import/domain/proposals.ts
 // (ProposedItem): name and category as {ar,en}, variants with integer piasters.
+//
+// Two different things are kept apart on purpose:
+//   review.*          doubt about a printed value (low confidence, unreadable)
+//   needs_translation the menu prints one language only, so the other is empty
+// A missing English name is a task for the vendor, not a misreading, and mixing
+// the two would bury the real doubts under thirty "translate me" rows.
 
 import { LIMITS } from './config.ts';
 import { priceToPiasters } from './prices.ts';
@@ -30,6 +36,8 @@ export interface DraftItem {
   variants: DraftVariant[];
   confidence: { name: number; description: number; category: number; price: number };
   review: { name: boolean; description: boolean; category: boolean; price: boolean };
+  /** Languages the menu does not print, so the vendor has to supply them. */
+  needs_translation: Array<'ar' | 'en'>;
   needs_review: boolean;
 }
 
@@ -37,7 +45,7 @@ export interface Draft {
   categories: Lang[];
   items: DraftItem[];
   unreadable: Array<{ text: string; reason: string }>;
-  counts: { categories: number; items: number; flagged: number; unreadable: number };
+  counts: { categories: number; items: number; flagged: number; needs_translation: number; unreadable: number };
   warnings: string[];
 }
 
@@ -94,14 +102,15 @@ function buildItem(raw: unknown): DraftItem | null {
     ? sizes.map((size) => variant(size, confidence(scores.price)))
     : [variant({ price_text: entry.price_text }, confidence(scores.price))];
 
-  const nameScore = confidence(scores.name);
-  const priceScore = confidence(scores.price);
+  const needsTranslation: Array<'ar' | 'en'> = [];
+  if (name.ar === undefined) needsTranslation.push('ar');
+  if (name.en === undefined) needsTranslation.push('en');
 
   const review = {
-    name: nameScore < LIMITS.confidence_floor || name.ar === undefined || name.en === undefined,
+    name: confidence(scores.name) < LIMITS.confidence_floor,
     description: confidence(scores.description) < LIMITS.confidence_floor,
     category: confidence(scores.category) < LIMITS.confidence_floor,
-    price: variants.some((v) => v.needs_review) || priceScore < LIMITS.confidence_floor,
+    price: variants.some((v) => v.needs_review) || confidence(scores.price) < LIMITS.confidence_floor,
   };
 
   return {
@@ -112,12 +121,13 @@ function buildItem(raw: unknown): DraftItem | null {
     photo_ref: null,
     variants,
     confidence: {
-      name: nameScore,
+      name: confidence(scores.name),
       description: confidence(scores.description),
       category: confidence(scores.category),
-      price: priceScore,
+      price: confidence(scores.price),
     },
     review,
+    needs_translation: needsTranslation,
     needs_review: review.name || review.description || review.category || review.price,
   };
 }
@@ -125,16 +135,15 @@ function buildItem(raw: unknown): DraftItem | null {
 /** The draft for one photo. Nothing here is published or written anywhere. */
 export function buildDraft(raw: Record<string, unknown>): Draft {
   const warnings: string[] = [];
-
   const categories: Lang[] = [];
+  const addCategory = (value: Lang): void => {
+    if (value.ar === undefined && value.en === undefined) return;
+    if (categories.some((c) => c.ar === value.ar && c.en === value.en)) return;
+    categories.push(value);
+  };
+
   for (const entry of list(raw.categories)) {
-    const value = isRecord(entry) ? lang(entry.ar, entry.en) : {};
-    const duplicate = categories.some((c) => c.ar === value.ar && c.en === value.en);
-    if (!duplicate && (value.ar !== undefined || value.en !== undefined)) categories.push(value);
-  }
-  if (categories.length > LIMITS.max_categories) {
-    warnings.push(`only the first ${LIMITS.max_categories} categories are kept`);
-    categories.length = LIMITS.max_categories;
+    addCategory(isRecord(entry) ? lang(entry.ar, entry.en) : {});
   }
 
   const items: DraftItem[] = [];
@@ -149,11 +158,17 @@ export function buildDraft(raw: Record<string, unknown>): Draft {
       });
       continue;
     }
+    // the model sometimes keeps one heading for every section: trust the items too
+    addCategory(item.category);
     items.push(item);
   }
   if (items.length > LIMITS.max_items) {
     warnings.push(`only the first ${LIMITS.max_items} items are kept, the photo has more`);
     items.length = LIMITS.max_items;
+  }
+  if (categories.length > LIMITS.max_categories) {
+    warnings.push(`only the first ${LIMITS.max_categories} categories are kept`);
+    categories.length = LIMITS.max_categories;
   }
 
   for (const entry of list(raw.unreadable)) {
@@ -162,13 +177,23 @@ export function buildDraft(raw: Record<string, unknown>): Draft {
   }
 
   const flagged = items.filter((item) => item.needs_review).length;
-  if (flagged > 0) warnings.push(`${flagged} of ${items.length} items need a human before they are queued`);
+  const needsTranslation = items.filter((item) => item.needs_translation.length > 0).length;
+  if (flagged > 0) warnings.push(`${flagged} of ${items.length} items have a value to check before they are queued`);
+  if (needsTranslation > 0) {
+    warnings.push(`${needsTranslation} items print one language only: the other language has to be filled before going live`);
+  }
 
   return {
     categories,
     items,
     unreadable,
-    counts: { categories: categories.length, items: items.length, flagged, unreadable: unreadable.length },
+    counts: {
+      categories: categories.length,
+      items: items.length,
+      flagged,
+      needs_translation: needsTranslation,
+      unreadable: unreadable.length,
+    },
     warnings,
   };
 }

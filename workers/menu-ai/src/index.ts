@@ -2,16 +2,15 @@
 //
 // POST /translate  menu text in, the other language out
 // POST /extract    menu photo in, a draft menu out (nothing published)
-// GET  /health     which providers are configured, and their model ids
+// GET  /health     the provider, the model ids and the limits in force
 //
 // Every request, including an unknown path, needs the internal shared secret
 // header. There is no public route: the Flutter app never talks to this worker
 // and never holds the secret. The app calls our backend, the backend calls here.
 
-import { PROVIDER_ORDER } from './config.ts';
+import { EXTRACT_MODEL, LIMITS, PROVIDER, TRANSLATE_MODEL } from './config.ts';
 import { extract } from './extract.ts';
 import { fail, json, sameSecret, type Env } from './http.ts';
-import { providerStatus } from './providers/index.ts';
 import { translate } from './translate.ts';
 
 const SECRET_HEADER = 'x-internal-secret';
@@ -25,7 +24,13 @@ export default {
 
     const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
     if (request.method === 'GET' && path === '/health') {
-      return json({ ok: true, order: PROVIDER_ORDER, providers: providerStatus(env) });
+      return json({
+        ok: true,
+        provider: PROVIDER,
+        models: { translate: TRANSLATE_MODEL, extract: EXTRACT_MODEL },
+        limits: { image_bytes: LIMITS.image_bytes, translate_chars: LIMITS.translate_chars },
+        object_input: 'not_enabled',
+      });
     }
     if (request.method !== 'POST') return fail('method_not_allowed', 405, { allowed: ['POST'] });
 

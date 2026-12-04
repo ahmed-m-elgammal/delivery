@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Proves both routes against a deployed worker: the secret gate, which provider
-// answers, translation on real menu lines, and extraction on a menu image. It
-// also checks the thing that matters most: no price may come back that is not
-// printed on the menu.
+// Proves both routes against a deployed worker: the secret gate, translation on
+// real menu lines, and extraction on a menu image. It also measures the thing
+// that matters most on a real menu: how many returned prices land on the row
+// they are printed on, and whether any price is one the menu never printed.
 //
 //   node test/prove.mjs --url https://marketak-menu-ai.<subdomain>.workers.dev \
 //        --secret "$SECRET" --image test/fixtures/menu-ar.png
@@ -37,15 +37,15 @@ if (WORKER === '' || SECRET === '') {
   process.exit(2);
 }
 
-/** Printed rows: category, Arabic name, printed price. No commas in this menu. */
+/** Printed rows: Arabic name, category, printed price. No commas in this menu. */
 function printedMenu() {
   return readFileSync(MENU_CSV, 'utf8')
     .trim()
     .split('\n')
     .slice(1)
     .map((line) => {
-      const [category, name, , , price] = line.split(',');
-      return { category: category ?? '', name: name ?? '', price: price ?? '' };
+      const [name, , category, , price] = line.split(',');
+      return { name: name ?? '', category: category ?? '', price: price ?? '' };
     });
 }
 
@@ -77,15 +77,14 @@ async function post(path, headers, body) {
   return { status: response.status, json, text };
 }
 
-/** Who answered, in the words the response itself used. */
-function answeredBy(body) {
-  const answered = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'answered');
-  const skipped = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'not_configured');
-  const failed = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'failed');
-  const parts = [`provider=${body?.provider ?? '?'}`, `model=${body?.model ?? '?'}`];
-  if (skipped.length) parts.push(`skipped=${skipped.map((a) => a.provider).join('+')}`);
-  if (failed.length) parts.push(`fell_back_from=${failed.map((a) => a.provider).join('+')}`);
-  return parts.join(' ');
+/** A secret set seconds ago can still be propagating; that is not a failure. */
+async function waitForSecret() {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const response = await post('/translate', { 'content-type': 'application/json' }, '{"text":"x"}');
+    if (response.status !== 500 || response.json?.error !== 'not_configured') return response;
+    await new Promise((done) => setTimeout(done, 3000));
+  }
+  return post('/translate', { 'content-type': 'application/json' }, '{"text":"x"}');
 }
 
 async function main() {
@@ -97,7 +96,7 @@ async function main() {
   console.log(`menu    ${menu.length} printed rows, ${printedPrices.size} distinct prices\n`);
 
   // 1. the gate
-  const noSecret = await post('/translate', { 'content-type': 'application/json' }, '{"text":"شاورما"}');
+  const noSecret = await waitForSecret();
   check('no secret is rejected', noSecret.status === 401, `http ${noSecret.status}`);
 
   const wrongSecret = await post(
@@ -110,12 +109,7 @@ async function main() {
   const healthResponse = await fetch(`${WORKER}/health`, { headers: { 'x-internal-secret': SECRET } });
   const health = healthResponse.status === 200 ? await healthResponse.json() : null;
   check('health answers with the secret', healthResponse.status === 200, `http ${healthResponse.status}`);
-  const providers = health?.providers ?? [];
-  const configured = providers.filter((entry) => entry.configured).map((entry) => entry.provider);
-  check('at least one provider is configured', configured.length > 0, configured.join('+') || 'none');
-  console.log(`providers  order=${(health?.order ?? []).join(',')} ${providers
-    .map((entry) => `${entry.provider}=${entry.configured ? 'on' : 'off'}`)
-    .join(' ')}\n`);
+  console.log(`health     provider=${health?.provider ?? '?'} translate=${health?.models?.translate ?? '?'} extract=${health?.models?.extract ?? '?'} object_input=${health?.object_input ?? '?'}\n`);
 
   // 2. translation, on the first four real menu lines
   const lines = menu.slice(0, 4);
@@ -127,9 +121,9 @@ async function main() {
       JSON.stringify({ text: line.name }),
     );
     const translation = response.json?.translation ?? '';
-    const ok = response.status === 200 && /[A-Za-z]{3,}/.test(translation) && typeof response.json?.provider === 'string';
-    translations.push({ source: line.name, translation, who: answeredBy(response.json) });
-    check(`translate "${line.name}"`, ok, ok ? `${translation}  [${answeredBy(response.json)}]` : `http ${response.status} ${response.text.slice(0, 160)}`);
+    const ok = response.status === 200 && /[A-Za-z]{3,}/.test(translation) && typeof response.json?.model === 'string';
+    translations.push({ source: line.name, translation });
+    check(`translate "${line.name}"`, ok, ok ? translation : `http ${response.status} ${response.text.slice(0, 160)}`);
   }
 
   // 3. extraction on the image
@@ -147,34 +141,40 @@ async function main() {
     console.error(extraction.text.slice(0, 800));
     return finish();
   }
-  console.log(`extraction  ${answeredBy(draft)}\n`);
+  console.log(`extraction model=${draft.model} ${seconds}s\n`);
 
   const items = Array.isArray(draft.items) ? draft.items : [];
-  check('the response names the provider that answered', typeof draft.provider === 'string' && draft.provider !== '');
+  check('the response names the model that answered', typeof draft.model === 'string' && draft.model !== '');
   check('draft is marked unpublished', draft.published === false && draft.status === 'draft');
   check('most of the menu came back', items.length >= Math.ceil(menu.length * 0.6), `${items.length}/${menu.length} items`);
 
   const prices = items.flatMap((item) => item.variants ?? []).map((variant) => variant.price);
-  const missing = prices.filter((price) => price === null || price === undefined).length;
   const invented = prices.filter((price) => typeof price === 'number' && !printedPrices.has(price));
   check('every price is an integer of piasters', prices.every((p) => p === null || Number.isInteger(p)));
   check('no price that is not printed on the menu', invented.length === 0, `${invented.length} invented`);
 
+  // the real risk on a dense menu: a price that belongs to the next row
+  const rows = items.map((item, index) => ({
+    printed: menu[index] ? piasters(menu[index].price) : null,
+    got: item.variants?.[0]?.price ?? null,
+    name: item.name?.ar ?? '',
+  }));
+  const aligned = rows.filter((row) => row.printed !== null && row.printed === row.got).length;
+  const shifted = rows.filter((row) => row.printed !== null && row.got !== null && row.printed !== row.got);
+  console.log(`row alignment  ${aligned}/${menu.length} prices land on the row they are printed on`);
+  for (const row of shifted) console.log(`   shifted: ${row.name} printed ${row.printed / 100} EGP, got ${row.got / 100}`);
+
   const dashRow = menu.find((row) => row.price === '-');
-  const dashItem = dashRow
-    ? items.find((item) => (item.name.ar ?? '').includes(dashRow.name))
-    : undefined;
+  const dashItem = dashRow ? items.find((item) => (item.name.ar ?? '').includes(dashRow.name)) : undefined;
   const dashUnreadable = dashRow
     ? (draft.unreadable ?? []).some((entry) => (entry.text ?? '').includes(dashRow.name))
     : false;
   const dashFlagged =
-    (dashItem !== undefined && dashItem.variants.every((v) => v.price === null) && dashItem.review?.price === true) ||
-    dashUnreadable;
-  check(`the printed "-" price is flagged, not guessed (${dashRow?.name ?? '?'})`, dashFlagged,
+    dashUnreadable || (dashItem !== undefined && dashItem.variants.every((v) => v.price === null && v.needs_review === true));
+  check(`the printed "-" price comes back flagged, not guessed (${dashRow?.name ?? '?'})`, dashFlagged,
     dashItem ? JSON.stringify(dashItem.variants) : dashUnreadable ? 'listed as unreadable' : 'not found');
 
-  const flagged = items.filter((item) => item.needs_review === true).length;
-  console.log(`\nitems ${items.length}, flagged for review ${flagged}, null prices ${missing}, unreadable lines ${(draft.unreadable ?? []).length}`);
+  console.log(`\nitems ${items.length}, flagged ${draft.counts?.flagged ?? '?'}, need the other language ${draft.counts?.needs_translation ?? '?'}, unreadable lines ${(draft.unreadable ?? []).length}`);
   console.log('\n--- extraction draft ---');
   console.log(JSON.stringify(draft, null, 2));
 
@@ -184,14 +184,16 @@ async function main() {
 function finish(translations, draft) {
   if (translations) {
     console.log('\n--- translation proof ---');
-    for (const pair of translations) console.log(`${pair.source}  ->  ${pair.translation}   [${pair.who}]`);
+    for (const pair of translations) console.log(`${pair.source}  ->  ${pair.translation}`);
   }
   if (draft) {
     console.log('\n--- draft as the vendor sees it ---');
     for (const item of draft.items ?? []) {
       const price = item.variants.map((v) => v.price ?? `null(${v.price_text ?? '-'})`).join(' / ');
-      const flag = item.needs_review ? '  [review]' : '';
-      console.log(`${item.category.ar ?? ''} | ${item.name.ar ?? ''} | ${item.name.en ?? ''} | ${price}${flag}`);
+      const flags = [item.needs_review ? 'review' : '', item.needs_translation?.length ? `needs ${item.needs_translation.join('+')}` : '']
+        .filter(Boolean)
+        .join(', ');
+      console.log(`${item.category.ar ?? ''} | ${item.name.ar ?? ''} | ${item.name.en ?? ''} | ${price}${flags ? `  [${flags}]` : ''}`);
     }
   }
   const failed = results.filter((result) => !result.ok);

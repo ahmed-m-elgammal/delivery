@@ -2,18 +2,31 @@
 // writes or approves anything: the draft is what a vendor reads on the import
 // screen before it becomes a pending item_edits row (README.md, "The queue").
 //
-// The photo is checked against our own limit before any provider is called, so
-// an oversized image is a clear 413 here, never a provider failure.
+// Two ways in, one of them wired today:
+//   image/*  body        the uploaded photo itself (works today)
+//   JSON {object_key}    a reference to a stored object (R2 next; 501 today)
+//
+// The photo is checked against our own limit before the model is called, so an
+// oversized image is a clear 413 here, never a model failure.
 
+import { AiFailure, extractMenu, type ExtractInput } from './ai.ts';
 import { IMAGE_TYPES, LIMITS } from './config.ts';
 import { buildDraft } from './draft.ts';
-import { fail, json, type Env } from './http.ts';
-import { NoProviderAnswered, extractWithFallback, providerStatus } from './providers/index.ts';
+import { fail, json, readJson, type Env } from './http.ts';
+import { statusFor } from './translate.ts';
 
-export async function extract(request: Request, env: Env): Promise<Response> {
+async function inputFor(request: Request): Promise<ExtractInput | Response> {
   const type = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+
+  if (type.includes('json')) {
+    const body = await readJson(request);
+    const key = typeof body?.object_key === 'string' ? body.object_key.trim() : '';
+    if (key === '') return fail('object_key_required', 400);
+    return { kind: 'object', key };
+  }
+
   if (!(IMAGE_TYPES as readonly string[]).includes(type)) {
-    return fail('unsupported_image_type', 415, { accepted: IMAGE_TYPES });
+    return fail('unsupported_image_type', 415, { accepted: [...IMAGE_TYPES, 'application/json'] });
   }
 
   const bytes = new Uint8Array(await request.arrayBuffer());
@@ -25,24 +38,28 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       hint: 'resize the photo before uploading; the dashboards target about 150 KB',
     });
   }
+  return { kind: 'bytes', bytes, mimeType: type };
+}
+
+export async function extract(request: Request, env: Env): Promise<Response> {
+  const input = await inputFor(request);
+  if (input instanceof Response) return input;
 
   try {
-    const { reply, attempts } = await extractWithFallback({ image: { bytes, mimeType: type } }, env);
+    const reply = await extractMenu(input, env);
     const draft = buildDraft(reply.json ?? {});
+    const source = input.kind === 'bytes' ? { mime_type: input.mimeType, bytes: input.bytes.length } : { object_key: input.key };
     return json({
       status: 'draft',
       published: false,
       provider: reply.provider,
       model: reply.model,
       currency: 'EGP',
-      source: { mime_type: type, bytes: bytes.length },
+      source,
       ...draft,
-      attempts,
     });
   } catch (error) {
-    if (error instanceof NoProviderAnswered) {
-      return fail('no_provider_answered', 502, { attempts: error.attempts, providers: providerStatus(env) });
-    }
+    if (error instanceof AiFailure) return fail(error.kind, statusFor(error.kind), { detail: error.message });
     throw error;
   }
 }
