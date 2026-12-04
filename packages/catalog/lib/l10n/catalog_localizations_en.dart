@@ -148,4 +148,36 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get offerClose => 'Close';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchDishesHint => 'Search a dish or a vendor';
+
+  @override
+  String get searchOpenNow => 'Open now';
+
+  @override
+  String get searchPromptTitle => 'Search for any dish';
+
+  @override
+  String get searchPromptMessage =>
+      'Type a dish or a vendor name, in English or Arabic.';
+
+  @override
+  String get searchNoResultsTitle => 'Nothing found';
+
+  @override
+  String get searchNoResultsMessage =>
+      'Try another word, or turn off Open now.';
+
+  @override
+  String get searchErrorTitle => 'Search is not working right now';
+
+  @override
+  String get searchErrorMessage => 'Check your connection and try again.';
+
+  @override
+  String get searchRetry => 'Try again';
 }

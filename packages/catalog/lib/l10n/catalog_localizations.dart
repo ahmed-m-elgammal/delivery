@@ -346,6 +346,66 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get offerClose;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a dish or a vendor'**
+  String get searchDishesHint;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get searchOpenNow;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for any dish'**
+  String get searchPromptTitle;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a dish or a vendor name, in English or Arabic.'**
+  String get searchPromptMessage;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchNoResultsTitle;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or turn off Open now.'**
+  String get searchNoResultsMessage;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is not working right now'**
+  String get searchErrorTitle;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get searchErrorMessage;
+
+  /// Dish search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get searchRetry;
 }
 
 class _CatalogLocalizationsDelegate

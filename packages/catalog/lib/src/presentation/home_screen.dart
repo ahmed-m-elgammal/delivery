@@ -6,18 +6,11 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
-import '../domain/promo.dart';
-import 'home_promo_tap.dart';
+import '../domain/dish_search_repository.dart';
 import 'home_view_model.dart';
 import 'offer_popup.dart';
 import 'offer_popup_view_model.dart';
-import 'vendor_screen.dart';
-import 'widgets/category_tiles.dart';
-import 'widgets/home_header.dart';
-import 'widgets/home_hero.dart';
-import 'widgets/home_search_bar.dart';
-import 'widgets/promo_carousel.dart';
-import 'widgets/vendor_section.dart';
+import 'home_body.dart';
 
 /// Customer home screen matching the agreed wireframe (docs/wireframes/
 /// 1-home.png): cart is a header icon with a badge, three bottom tabs
@@ -38,6 +31,7 @@ class HomeScreen extends StatefulWidget {
     this.onApplyPromoCode,
     this.offerPopup,
     this.profileTabBuilder,
+    this.dishSearchRepository,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -71,6 +65,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Order again from the Orders tab; the shell refills the cart.
   final void Function(PastOrderSummary order)? onOrderAgain;
+
+  /// Dish search behind the search bar; null leaves the bar inert.
+  final DishSearchRepository? dishSearchRepository;
 
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
@@ -152,13 +149,14 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, _) => IndexedStack(
             index: _vm.selectedTab,
             children: [
-              _HomeBody(
+              HomeBody(
                 vm: _vm,
                 repository: widget.repository!,
                 cartRepository: widget.cartRepository,
                 onViewCart: widget.onViewCart,
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,
+                dishSearchRepository: widget.dishSearchRepository,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,
@@ -202,139 +200,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _HomeBody extends StatelessWidget {
-  const _HomeBody({
-    required this.vm,
-    required this.repository,
-    this.cartRepository,
-    this.onViewCart,
-    this.onTrackOrder,
-    this.onApplyPromoCode,
-  });
-
-  final HomeViewModel vm;
-
-  /// Threaded to the vendor page on card tap.
-  final CatalogRepository repository;
-
-  /// Cart seam threaded to the vendor page (A11).
-  final CartRepository? cartRepository;
-
-  /// Cart entry action, threaded to the header cart and the vendor
-  /// page; guests are routed to sign-in first (Ali 52467270).
-  final VoidCallback? onViewCart;
-
-  /// Track action on the active order card (tasks 5.12).
-  final VoidCallback? onTrackOrder;
-
-  /// Code promo tapped; see [HomeScreen.onApplyPromoCode].
-  final ValueChanged<String>? onApplyPromoCode;
-
-  void _openVendor(BuildContext context, String vendorId) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => VendorScreen(
-          vendorId: vendorId,
-          repository: repository,
-          cartRepository: cartRepository,
-          onViewCart: onViewCart,
-        ),
-      ),
-    );
-  }
-
-  VoidCallback? _promoTap(BuildContext context, Promo promo) => promoTapFor(
-    context,
-    promo,
-    onApplyCode: onApplyPromoCode,
-    onOpenVendor: (id) => _openVendor(context, id),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = CatalogLocalizations.of(context);
-    final data = vm.data;
-    if (vm.failed) {
-      return AppErrorState(message: l10n.loadError, onRetry: vm.retry);
-    }
-    if (data == null) {
-      return const Center(child: AppLoader());
-    }
-    final languageCode = Localizations.localeOf(context).languageCode;
-    // CustomScrollView + a lazy SliverList for the vendor section:
-    // cards build on scroll, not eagerly (perf audit finding 3).
-    // AppContentWidth caps the column on tablets (Ali 52780749).
-    return AppContentWidth(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-                0,
-              ),
-              child: Column(
-                children: [
-                  HomeHeader(
-                    address: data.address(languageCode),
-                    cartItemCount: data.cartItemCount,
-                    onCartTap: onViewCart,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  const HomeSearchBar(),
-                  HomeHero(
-                    data: data,
-                    onTrackOrder: onTrackOrder,
-                    promoTap: (promo) => _promoTap(context, promo),
-                  ),
-                  if (data.carouselPromos.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    PromoCarousel(
-                      promos: data.carouselPromos,
-                      promoTap: (promo) => _promoTap(context, promo),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  CategoryTiles(categories: data.categories),
-                ],
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.md,
-            ),
-            // each section holds at most homeSectionSize cards, so a plain
-            // column is cheap (the old lazy list held every vendor)
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  for (final (title, vendors) in [
-                    (l10n.popularTitle, data.popularVendors),
-                    (l10n.newVendorsTitle, data.newVendors),
-                    (l10n.openNowTitle, data.openNowVendors),
-                  ])
-                    VendorSection(
-                      title: title,
-                      seeAll: l10n.seeAll,
-                      vendors: vendors,
-                      onVendorTap: (vendor) => _openVendor(context, vendor.id),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

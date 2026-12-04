@@ -40,6 +40,10 @@ OfferPopupViewModel? _offerPopup;
 /// rule): fixtures on a demo build, the live catalog on a configured one.
 CatalogRepository _catalogRepository = const FakeCatalogRepository();
 
+/// Dish search, same rule: fixtures on a demo build, search_dishes (0078) on a
+/// configured one.
+DishSearchRepository _dishSearch = const FakeDishSearchRepository();
+
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
 final _pendingPromoCode = ValueNotifier<String?>(null);
@@ -110,6 +114,7 @@ void main() async {
       _catalogRepository = SupabaseCatalogRepository(
         SupabaseCatalogGateway.initialized(),
       );
+      _dishSearch = SupabaseDishSearchRepository.initialized();
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
@@ -188,6 +193,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
   HomeScreen? homeRef;
   final home = HomeScreen(
     repository: _catalogRepository,
+    dishSearchRepository: _dishSearch,
     ordersRepository: _ordersRepository,
     cartRepository: _cartRepository,
     isGuest: isGuest,

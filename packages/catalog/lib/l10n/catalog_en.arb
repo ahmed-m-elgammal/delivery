@@ -200,5 +200,45 @@
   "offerClose": "Close",
   "@offerClose": {
     "description": "Offers popup button that dismisses it"
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Dish search screen."
+  },
+  "searchDishesHint": "Search a dish or a vendor",
+  "@searchDishesHint": {
+    "description": "Dish search screen."
+  },
+  "searchOpenNow": "Open now",
+  "@searchOpenNow": {
+    "description": "Dish search screen."
+  },
+  "searchPromptTitle": "Search for any dish",
+  "@searchPromptTitle": {
+    "description": "Dish search screen."
+  },
+  "searchPromptMessage": "Type a dish or a vendor name, in English or Arabic.",
+  "@searchPromptMessage": {
+    "description": "Dish search screen."
+  },
+  "searchNoResultsTitle": "Nothing found",
+  "@searchNoResultsTitle": {
+    "description": "Dish search screen."
+  },
+  "searchNoResultsMessage": "Try another word, or turn off Open now.",
+  "@searchNoResultsMessage": {
+    "description": "Dish search screen."
+  },
+  "searchErrorTitle": "Search is not working right now",
+  "@searchErrorTitle": {
+    "description": "Dish search screen."
+  },
+  "searchErrorMessage": "Check your connection and try again.",
+  "@searchErrorMessage": {
+    "description": "Dish search screen."
+  },
+  "searchRetry": "Try again",
+  "@searchRetry": {
+    "description": "Dish search screen."
   }
 }

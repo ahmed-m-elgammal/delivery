@@ -147,4 +147,35 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get offerClose => 'إغلاق';
+
+  @override
+  String get searchTitle => 'البحث';
+
+  @override
+  String get searchDishesHint => 'ابحث عن طبق أو مطعم';
+
+  @override
+  String get searchOpenNow => 'مفتوح الآن';
+
+  @override
+  String get searchPromptTitle => 'ابحث عن أي طبق';
+
+  @override
+  String get searchPromptMessage =>
+      'اكتب اسم طبق أو مطعم بالعربية أو الإنجليزية.';
+
+  @override
+  String get searchNoResultsTitle => 'لا توجد نتائج';
+
+  @override
+  String get searchNoResultsMessage => 'جرّب كلمة أخرى، أو أوقف «مفتوح الآن».';
+
+  @override
+  String get searchErrorTitle => 'البحث لا يعمل الآن';
+
+  @override
+  String get searchErrorMessage => 'تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get searchRetry => 'حاول مرة أخرى';
 }
