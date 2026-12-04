@@ -241,3 +241,8 @@
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
+
+.itemPlain {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
