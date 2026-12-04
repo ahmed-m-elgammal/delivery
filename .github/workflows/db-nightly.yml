@@ -1,0 +1,42 @@
+name: DB nightly
+
+# The SQL suite against the marketak-test Supabase project, once a night
+# (main, 4 Dec). Pull requests that change the database run the same suite in
+# ci.yml; this is what proves main's schema still passes it on its own, after
+# merges that never ran the suite there, and it catches drift on the project
+# itself (a hand edit, a setting changed in the dashboard).
+#
+# It applies through the same script as ci.yml, which holds a Postgres advisory
+# lock for the whole run, so a nightly apply can never interleave with an apply
+# from a pull request.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+# no concurrency group: tools/apply_migrations_supabase.sh serialises applies
+# with a Postgres advisory lock, so a nightly run waits for a PR run instead of
+# one of them being cancelled by GitHub.
+
+jobs:
+  marketak-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: apply pending migrations to marketak-test
+        if: env.SUPABASE_DB_PASSWORD != ''
+        run: tools/apply_migrations_supabase.sh
+      - name: run SQL tests in a rolled-back transaction
+        if: env.SUPABASE_DB_PASSWORD != ''
+        run: tools/run_db_tests_supabase.sh
+      - name: say so when the secrets are not available
+        if: env.SUPABASE_DB_PASSWORD == ''
+        run: "echo 'nightly skipped: no database secret on this run.'"

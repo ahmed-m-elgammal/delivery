@@ -141,15 +141,25 @@ jobs:
 
   marketak-test:
     # Ali 52064110: apply migrations to the marketak-test Supabase project
-    # (never the real one) and run the SQL tests there. On main, always; on a
-    # pull request, only when the PR touches the database (db-changes above).
+    # (never the real one) and run the SQL tests there.
+    #
+    # Pull requests only, plus the nightly in db-nightly.yml (main, 4 Dec):
+    # this job used to run on every push to main as well, and the shared
+    # `marketak-test` concurrency group then had a push run and a PR run
+    # fighting for it, so a pending PR job was dropped and reported cancelled
+    # instead of proving anything. A push to main still applies its migrations,
+    # in apply-migrations below; the SQL suite gets its coverage from the PR
+    # that changed the database and from the nightly against main.
+    #
+    # There is no concurrency group here on purpose. GitHub keeps one running
+    # and one pending job per group and cancels the older pending one, which is
+    # what produced those cancelled jobs; two applies are serialised inside the
+    # database instead, by the advisory lock in
+    # tools/apply_migrations_supabase.sh.
     runs-on: ubuntu-latest
     needs: db-changes
-    if: needs.db-changes.outputs.db == 'true' && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    if: needs.db-changes.outputs.db == 'true' && github.event_name == 'pull_request'
     timeout-minutes: 20
-    concurrency:
-      group: marketak-test
-      cancel-in-progress: false
     env:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -168,6 +178,30 @@ jobs:
       - name: say so when the secrets are not available
         if: env.SUPABASE_DB_PASSWORD == ''
         run: "echo 'marketak-test skipped: no database secret on this run (fork PR).'"
+
+  apply-migrations:
+    # A push to main applies its pending migrations and stops there. The SQL
+    # suite is not run twice on every merge: the PR that changed the database
+    # already ran it (marketak-test above), and db-nightly.yml runs it against
+    # main every night. Applying here is what keeps main's schema ahead of the
+    # next PR.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: apply pending migrations to marketak-test
+        if: env.SUPABASE_DB_PASSWORD != ''
+        run: tools/apply_migrations_supabase.sh
+      - name: say so when the secrets are not available
+        if: env.SUPABASE_DB_PASSWORD == ''
+        run: "echo 'apply-migrations skipped: no database secret on this run.'"
 
   flutter-tests:
     runs-on: ubuntu-latest
