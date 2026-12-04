@@ -1,0 +1,147 @@
+/* Admin settings. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  max-width: var(--content-max-width);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--settings-card-min-width), 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.cardHint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-block: var(--space-md);
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 var(--settings-text-min-width);
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+}
+
+.rowHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+.field {
+  flex: 0 1 var(--settings-field-width);
+  min-width: var(--settings-field-min-width);
+}
+
+.unit {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-md);
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-inline-start: auto;
+}
+
+.noticeOk,
+.noticeError {
+  flex: 1 1 var(--settings-text-min-width);
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.noticeOk {
+  color: var(--color-success);
+}
+
+.noticeError {
+  color: var(--color-error);
+}
+
+.historyMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

@@ -132,3 +132,8 @@ export function formatDay(dayIso: string, locale: Locale): string {
     timeZone: 'UTC',
   }).format(date);
 }
+
+/** A decimal that keeps its fraction (22.5, 1.3), without grouping: for settings like 1.3x or 12.5 km. */
+export function formatDecimal(value: number, locale: Locale): string {
+  return toLocaleDigits(String(value), locale);
+}

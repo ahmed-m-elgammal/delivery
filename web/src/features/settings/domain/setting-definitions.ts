@@ -1,0 +1,100 @@
+// What the admin Settings screen can edit (tasks.md 3.10, AGENTS.md rule 5).
+// Every key here also has a row in setting_rules (migration 0049), which is the
+// server's check of the same bounds; web/tests/adminSettings.test.ts fails when
+// the two lists drift. Labels and hints live in the translation files under
+// admin.settings.s.<key>.label and .hint, never here.
+
+export type SettingKind = 'bool' | 'int' | 'number' | 'piasters' | 'choice' | 'phone';
+
+/** The saved value of one setting. null means "not set". */
+export type SettingValue = boolean | number | string | null;
+
+export type SettingGroup =
+  | 'fees'
+  | 'multiVendor'
+  | 'orders'
+  | 'scheduled'
+  | 'discovery'
+  | 'limits';
+
+export type SettingUnit = 'percent' | 'minutes' | 'days' | 'km' | 'seconds' | 'kmh' | 'factor' | 'none';
+
+export interface SettingDefinition {
+  key: string;
+  group: SettingGroup;
+  kind: SettingKind;
+  /** Bounds for int, number and piasters. For piasters they are piasters. */
+  min?: number;
+  max?: number;
+  /** Allowed values of a choice, in display order. */
+  options?: ReadonlyArray<string | number>;
+  /** The setting may be empty (not set yet). */
+  nullable?: boolean;
+  unit: SettingUnit;
+}
+
+export const SETTING_GROUPS: ReadonlyArray<SettingGroup> = [
+  'fees',
+  'multiVendor',
+  'orders',
+  'scheduled',
+  'discovery',
+  'limits',
+];
+
+const def = (
+  key: string,
+  group: SettingGroup,
+  kind: SettingKind,
+  unit: SettingUnit,
+  rest: Partial<SettingDefinition> = {},
+): SettingDefinition => ({ key, group, kind, unit, ...rest });
+
+export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
+  def('delivery_fee_mode', 'fees', 'choice', 'none', { options: ['flat', 'per_distance'] }),
+  def('base_delivery_fee', 'fees', 'piasters', 'none', { min: 0, max: 100000 }),
+  def('per_km_rate', 'fees', 'piasters', 'none', { min: 0, max: 100000 }),
+  def('vendor_gap_km', 'fees', 'number', 'km', { min: 0, max: 50 }),
+  def('distance_factor', 'fees', 'number', 'factor', { min: 1, max: 3 }),
+  def('delivery_fee_rounding', 'fees', 'choice', 'none', { options: ['down', 'up'] }),
+  def('out_of_range_rule', 'fees', 'choice', 'none', { options: ['per_distance', 'double'] }),
+  def('out_of_range_per_km_rate', 'fees', 'piasters', 'none', { min: 0, max: 100000, nullable: true }),
+  def('delivery_range_km', 'fees', 'number', 'km', { min: 1, max: 200, nullable: true }),
+  def('commission_pct', 'fees', 'number', 'percent', { min: 0, max: 100 }),
+
+  def('multi_vendor_cart_enabled', 'multiVendor', 'bool', 'none'),
+  def('max_vendors_per_cart', 'multiVendor', 'choice', 'none', { options: [3, 5] }),
+  def('extra_vendor_fee_pct', 'multiVendor', 'number', 'percent', { min: 0, max: 100 }),
+  def('fee_formula', 'multiVendor', 'choice', 'none', { options: ['additive', 'compounding'] }),
+  def('pickup_multi_vendor_enabled', 'multiVendor', 'bool', 'none'),
+
+  def('cancel_window_min', 'orders', 'int', 'minutes', { min: 0, max: 60 }),
+  def('unavailable_item_cancel_min', 'orders', 'int', 'minutes', { min: 1, max: 60 }),
+  def('vendor_alert_min', 'orders', 'int', 'minutes', { min: 1, max: 30 }),
+  def('vendor_alert_repeat_min', 'orders', 'int', 'minutes', { min: 1, max: 30 }),
+  def('refusal_flag_count', 'orders', 'int', 'none', { min: 1, max: 20 }),
+  def('refusal_window_days', 'orders', 'int', 'days', { min: 1, max: 365 }),
+
+  def('scheduled_min_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
+  def('scheduled_dispatch_lead_min', 'scheduled', 'int', 'minutes', { min: 0, max: 720 }),
+  def('scheduled_free_cancel_before_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
+  def('scheduled_vendor_release_min', 'scheduled', 'int', 'minutes', { min: 0, max: 1440 }),
+  def('pickup_hold_min', 'scheduled', 'int', 'minutes', { min: 1, max: 1440 }),
+
+  def('rider_location_interval_s', 'discovery', 'int', 'seconds', { min: 5, max: 300, nullable: true }),
+  def('eta_speed_kmh', 'discovery', 'number', 'kmh', { min: 5, max: 100 }),
+  def('popular_window_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
+  def('new_vendor_days', 'discovery', 'int', 'days', { min: 1, max: 365 }),
+
+  def('max_saved_addresses', 'limits', 'int', 'none', { min: 1, max: 50 }),
+  def('max_branch_closures', 'limits', 'int', 'none', { min: 1, max: 1000 }),
+  def('help_whatsapp_number', 'limits', 'phone', 'none', { nullable: true }),
+];
+
+export function definitionsFor(group: SettingGroup): SettingDefinition[] {
+  return SETTING_DEFINITIONS.filter((item) => item.group === group);
+}
+
+export function definitionFor(key: string): SettingDefinition | undefined {
+  return SETTING_DEFINITIONS.find((item) => item.key === key);
+}
