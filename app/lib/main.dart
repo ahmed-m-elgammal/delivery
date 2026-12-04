@@ -4,8 +4,11 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
@@ -50,6 +53,12 @@ const _supabasePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
 );
 
+/// Order status push: this phone's token and the taps. Null on a demo build
+/// and when push cannot start, and every screen then works without it.
+PushService? _push;
+
+final _navigatorKey = GlobalKey<NavigatorState>();
+
 /// Real sign-in on a configured build; null keeps the demo gateway.
 /// Set once at startup (same B12 composition-root rule).
 AuthGateway? _authGateway;
@@ -85,6 +94,13 @@ void main() async {
       // the city the app serves is a setting (0054), not app copy
       _serviceAreaCity = await _readServiceAreaCity(ordersGateway);
       _offerPopup = OfferPopupViewModel(SupabaseOfferRepository.initialized());
+      _push = PushService(
+        gateway: FirebasePushGateway(),
+        registry: SupabaseDeviceTokenRegistry.initialized(),
+        platform: defaultTargetPlatform == TargetPlatform.iOS
+            ? 'ios'
+            : 'android',
+      );
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -115,6 +131,16 @@ Future<Map<String, String>?> _readServiceAreaCity(
     return null;
   }
 }
+/// The order tracking screen, with the one-time push explanation on top.
+Widget _tracking() => PushPromptHost(
+  service: _push,
+  child: OrderTrackingScreen(repository: _ordersRepository),
+);
+
+/// A tapped order push opens tracking, which shows the customer's live order.
+void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
+  MaterialPageRoute<void>(builder: (_) => _tracking()),
+);
 
 /// The held promo code, handed to the cart once.
 String? _takePendingPromoCode() {
@@ -128,12 +154,10 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void signIn() =>
       Navigator.of(homeContext)
           .pushReplacement(MaterialPageRoute<void>(builder: (_) => _login()));
-  void trackOrder() => Navigator.of(homeContext).push(
-    MaterialPageRoute<void>(
-      builder: (_) => OrderTrackingScreen(repository: _ordersRepository),
-    ),
-  );
-  return HomeScreen(
+  void trackOrder() =>
+      Navigator.of(homeContext)
+          .push(MaterialPageRoute<void>(builder: (_) => _tracking()));
+  final home = HomeScreen(
     repository: const FakeCatalogRepository(),
     ordersRepository: _ordersRepository,
     cartRepository: _cartRepository,
@@ -169,16 +193,14 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart
             onTrackOrder: () => Navigator.of(cartContext).pushReplacement(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    OrderTrackingScreen(repository: _ordersRepository),
-              ),
+              MaterialPageRoute<void>(builder: (_) => _tracking()),
             ),
           ),
         ),
       );
     },
   );
+  return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
 }
 
 /// Login/signup; both outcomes land on the customer home.
@@ -223,6 +245,7 @@ class MarketakApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       locale: locale,
+      navigatorKey: _navigatorKey,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: theme ?? AppTheme.light(),
       localizationsDelegates: const [
@@ -231,6 +254,7 @@ class MarketakApp extends StatelessWidget {
         ...CatalogLocalizations.localizationsDelegates,
         ...OrdersLocalizations.localizationsDelegates,
         ...CartLocalizations.localizationsDelegates,
+        ...NotificationsLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

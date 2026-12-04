@@ -76,6 +76,10 @@ class CartLocalizationsEn extends CartLocalizations {
       'Couldn\'t place your order. Please try again.';
 
   @override
+  String get orderErrorVendorBusy =>
+      'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.';
+
+  @override
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override

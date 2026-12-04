@@ -22,6 +22,7 @@ Future<void> pumpCart(
   String? promoCode,
   bool place = false,
   bool failPlacement = false,
+  String? failureCode,
   bool noAddress = false,
   bool pickup = false,
   OrderPlacement? placement,
@@ -47,7 +48,9 @@ Future<void> pumpCart(
                 ? InMemoryCartRepository()
                 : InMemoryCartRepository.fixture(),
             promoRepository: const FakePromoRepository(),
-            ordersRepository: failPlacement
+            ordersRepository: failureCode != null
+                ? _CodedFailingOrdersRepository(failureCode)
+                : failPlacement
                 ? _FailingOrdersRepository()
                 : noAddress
                 ? _NoAddressOrdersRepository()
@@ -110,4 +113,16 @@ class _FailingOrdersRepository extends InMemoryOrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw StateError('network down');
+}
+
+/// Placement is refused with the backend's own code, so one refusal line can be
+/// asserted instead of the generic one.
+class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
+  _CodedFailingOrdersRepository(this.code);
+
+  final String code;
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw OrderFailure(code);
 }

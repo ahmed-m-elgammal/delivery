@@ -135,10 +135,32 @@
   text-decoration: none;
 }
 
-.address {
+button.phoneAction {
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.addPhone {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.addPhone > :first-child {
+  flex: 1;
+  min-width: calc(var(--tap-target) * 4);
+}
+
+.error {
   margin: 0;
-  font-size: var(--text-body-lg);
-  color: var(--color-text-primary);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-error);
+  background: var(--color-error-soft);
+  color: var(--color-on-error-soft);
+  font-weight: var(--weight-bold);
 }
 
 .closures {

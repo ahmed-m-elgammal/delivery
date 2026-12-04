@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatDate, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
@@ -10,6 +11,24 @@ import styles from './payouts.module.css';
 export function PayoutsView({ state }: { state: PayoutsState }) {
   const { t, locale } = useI18n();
   const { totals } = state;
+
+  if (state.status === 'loading') {
+    return (
+      <div className={styles.page}>
+        <p className={styles.subtitle}>{t('common.loading')}</p>
+      </div>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <div className={styles.page}>
+        <EmptyState title={t('payouts.error')} hint={t('payouts.errorHint')} />
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.retry')}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -37,7 +56,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
           {state.adjustments.map((adjustment) => (
             <li key={adjustment.id} className={styles.breakdownRow}>
               <span className={styles.breakdownLabel}>
-                <span>{t(adjustment.noteKey)}</span>
+                <span>{adjustment.note || t('payouts.adjustmentOther')}</span>
                 <span className={styles.breakdownMeta}>
                   {adjustment.orderCode ? (
                     <>
@@ -122,8 +141,8 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
             })}
           </span>
           {state.hasMore ? (
-            <Button variant="secondary" onClick={state.loadMore}>
-              {t('payouts.loadMore')}
+            <Button variant="secondary" disabled={state.loadingMore} onClick={state.loadMore}>
+              {state.loadingMore ? t('common.working') : t('payouts.loadMore')}
             </Button>
           ) : (
             <span className={styles.detail}>{t('payouts.allShown')}</span>

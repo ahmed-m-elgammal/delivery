@@ -3,7 +3,17 @@
 // limits, Ali 52847765). The Supabase view behind them is documented in
 // docs/dashboard-realtime.md.
 
-export type OrderStatus = 'new' | 'preparing' | 'ready';
+/**
+ * The board columns. 'out' holds an own-rider part the vendor has picked up
+ * and is delivering itself, so it stays visible until it is delivered.
+ */
+export type OrderStatus = 'new' | 'preparing' | 'ready' | 'out';
+
+export type Fulfilment = 'delivery' | 'pickup';
+export type DeliveryMode = 'platform_riders' | 'own_riders';
+
+/** The steps the vendor itself can take from the board (0058). */
+export type VendorStep = 'collected' | 'picked_up' | 'on_the_way' | 'delivered';
 
 export interface OrderLine {
   nameAr: string;
@@ -15,12 +25,30 @@ export interface RiderInfo {
   nameAr: string;
   nameEn: string;
   assignedAt: string;
+  /** Null until the rider has a phone on file, and always in fixtures. */
+  phone?: string | null;
+}
+
+export interface CustomerInfo {
+  name: string | null;
+  phone: string | null;
 }
 
 export interface VendorOrder {
-  /** Order number as shown to the vendor, e.g. "1042". */
+  /**
+   * The order part this card is. It is the identity of a card: one order can
+   * have a part per vendor, and two parts of the same order share the order
+   * code, so keys, lookups and actions all use this, never the code.
+   */
+  partId: string;
+  /** Order code as the vendor reads it to support, e.g. "MK-1A2B3C". Display only. */
   number: string;
+  /** The step code the server holds, e.g. 'ready_for_pickup'. */
+  statusCode: string;
   status: OrderStatus;
+  fulfilment: Fulfilment;
+  /** Null on a pickup part: nobody delivers it. */
+  deliveryMode: DeliveryMode | null;
   lines: OrderLine[];
   itemCount: number;
   totalPiasters: number;
@@ -34,11 +62,17 @@ export interface VendorOrder {
   acceptedAt: string | null;
   prepMinutes: number | null;
   rider: RiderInfo | null;
+  /** Who ordered. Absent in fixtures; the server sends it for real orders. */
+  customer?: CustomerInfo | null;
 }
 
 export interface OrdersBoard {
   orders: VendorOrder[];
   todaySalesPiasters: number;
+  /** True while the vendor paused new orders (0057). */
+  isBusy: boolean;
+  /** When that pause ends; null when it lasts until the vendor resumes. */
+  busyUntil: string | null;
   /** Server time when the snapshot was produced; the client never polls for it. */
   serverTime: string;
 }

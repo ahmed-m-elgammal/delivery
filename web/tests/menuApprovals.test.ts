@@ -82,3 +82,24 @@ test('a photo-import proposal exposes its menu photo key; a spreadsheet file nam
   assert.equal(parseEdit(row('pizza.jpg')).photoKey, null);
   assert.equal(parseEdit(row(null)).photoKey, null);
 });
+
+test('a live edit reads the item name and old and new prices from the joined rows', () => {
+  const edit = parseEdit({
+    id: 'e3',
+    item_id: 'i1',
+    submitted_at: 'x',
+    vendors: { name: { en: 'Pizza Corner' } },
+    items: { name: { en: 'Kebab' }, item_variants: [{ id: 'v1', label: { en: 'Half' }, price: 7000 }] },
+    proposed: { variants: [{ id: 'v1', price: 7500 }, { id: 'gone', price: 1 }], is_available: false },
+  });
+  assert.equal(edit.kind, 'change');
+  assert.equal(pick(edit.name, 'en'), 'Kebab');
+  assert.deepEqual(edit.changes[0], { label: { en: 'Half' }, oldPricePiasters: 7000, newPricePiasters: 7500, available: null });
+  assert.equal(edit.changes[1]?.oldPricePiasters, null);
+  assert.equal(edit.changes[2]?.available, false);
+});
+
+test('a new item stays a new item', () => {
+  assert.equal(parseEdit(ROW).kind, 'new');
+  assert.deepEqual(parseEdit(ROW).changes, []);
+});

@@ -24,4 +24,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.photo.loading': 'Loading the photo...',
   'approvals.photo.alt': 'The menu photo these items were read from',
   'approvals.photo.failed': 'The photo could not be loaded. Check the item against the vendor before you approve.',
+  'approvals.changeKind': 'Price change',
+  'approvals.to': 'to',
+  'approvals.backInStock': 'Back in stock',
 };

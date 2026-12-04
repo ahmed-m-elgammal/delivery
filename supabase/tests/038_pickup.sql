@@ -1,6 +1,9 @@
 -- 0045: pickup orders. No address, no fee, no commission, the pickup flow, and
 -- the delivery path unchanged behind the default argument. Runs as the
 -- authenticated role. Rolls back. Flat fee mode, so no PostGIS needed.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its fixtures.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 update settings set value = '"flat"' where key = 'delivery_fee_mode';
@@ -34,7 +37,7 @@ insert into item_variants (id, item_id, label, price) values
   ('f9d00000-0000-4000-8000-00000000000a', 'f9c00000-0000-4000-8000-00000000000a', '{}', 10000),
   ('f9d00000-0000-4000-8000-00000000000b', 'f9c00000-0000-4000-8000-00000000000b', '{}', 8000);
 
-create or replace function t_po(p_sql text) returns text
+create or replace function t_po_038(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -42,7 +45,7 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_po(text) to authenticated;
+grant execute on function t_po_038(text) to authenticated;
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
@@ -87,7 +90,7 @@ select t_assert((select cancellable_until > now() from order_parts where order_i
 select t_assert((select count(*) from ledger_entries where order_id = (select id from made)) = 0,
   'pickup writes no ledger entries');
 
-select t_assert(t_po($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}]')$q$) = 'place_order:address_not_found',
+select t_assert(t_po_038($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}]')$q$) = 'place_order:address_not_found',
   'a delivery order with no address is still refused');
 truncate made;
 insert into made select place_order(
@@ -98,9 +101,9 @@ select t_assert((select delivery_fee_total from orders where id = (select id fro
 select t_assert((select fulfilment from order_parts where order_id = (select id from made)) = 'delivery',
   'the default fulfilment is delivery');
 
-select t_assert(t_po($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}]', null, 'drone')$q$) = 'place_order:invalid_fulfilment',
+select t_assert(t_po_038($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}]', null, 'drone')$q$) = 'place_order:invalid_fulfilment',
   'an unknown fulfilment is refused');
-select t_assert(t_po($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f9d00000-0000-4000-8000-00000000000b", "quantity": 1}]', null, 'pickup')$q$) = 'place_order:pickup_one_vendor',
+select t_assert(t_po_038($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f9d00000-0000-4000-8000-00000000000b", "quantity": 1}]', null, 'pickup')$q$) = 'place_order:pickup_one_vendor',
   'Q37: pickup is single-vendor while the setting is off');
 
 -- settings are written as the owner: a customer cannot (0018)
@@ -109,6 +112,6 @@ update settings set value = 'true' where key = 'pickup_multi_vendor_enabled';
 select t_assert((select value from settings where key = 'pickup_multi_vendor_enabled') = 'true'::jsonb,
   'the pickup multi-vendor setting was written');
 set role authenticated;
-select t_assert(t_po($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f9d00000-0000-4000-8000-00000000000b", "quantity": 1}]', null, 'pickup')$q$) = 'ok',
+select t_assert(t_po_038($q$select place_order(null, '[{"variant_id": "f9d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f9d00000-0000-4000-8000-00000000000b", "quantity": 1}]', null, 'pickup')$q$) = 'ok',
   'with the setting on, a multi-vendor pickup is allowed');
 rollback;
