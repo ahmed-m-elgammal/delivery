@@ -8,6 +8,7 @@ insert into promos (code, source, applies_to, discount_type, value, max_discount
  ('CART10', 'platform', 'products', 'percent', 10, null,
   now() - interval '1 day', now() + interval '1 day', 'active', 'platform', 'single_use');
 
+drop table if exists cart_promo_items; -- single-session runner: a re-run must not clash
 create temp table cart_promo_items(j jsonb);
 insert into cart_promo_items values
   ('[{"vendor_id": "fc000000-0000-4000-8000-0000000000aa", "line_total": 20000}]');
