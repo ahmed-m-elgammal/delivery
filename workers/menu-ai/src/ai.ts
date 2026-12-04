@@ -13,7 +13,7 @@
 //   - a reply that is empty, unparsable or cut off is asked for once more, and
 //     a cut reply still gives up the items it finished.
 
-import { EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
+import { EXTRACT_INPUT, EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
 import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
 import { mergeChunks, nameKey, printedPrice, rowCount, rowsToItems, salvageRows } from './rows.ts';
 
@@ -95,6 +95,39 @@ async function ask<T>(capability: string, attempt: () => Promise<T>, tries: numb
   throw last;
 }
 
+/** Base64 for a data URL, in chunks so a 2 MB photo does not blow the stack. */
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+  }
+  return btoa(binary);
+}
+
+const mimeOf = (bytes: Uint8Array): string =>
+  bytes.length > 3 && bytes[0] === 0x89 && bytes[1] === 0x50 ? 'image/png' : 'image/jpeg';
+
+/** The payload for one extraction call, in the shape the chosen model expects. */
+function extractPayload(image: Uint8Array, prompt: string): Record<string, unknown> {
+  const common = { max_tokens: LIMITS.max_tokens_extract, temperature: 0 };
+  if (EXTRACT_INPUT === 'chat') {
+    return {
+      ...common,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: `data:${mimeOf(image)};base64,${toBase64(image)}` } },
+          ],
+        },
+      ],
+    };
+  }
+  return { ...common, image: toBytes(image), prompt };
+}
+
 /** Vision models take the image as a plain array of bytes. */
 function toBytes(bytes: Uint8Array): number[] {
   const out = new Array<number>(bytes.length);
@@ -129,7 +162,7 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
 
 /** One pass over the photo: the items that pass finished, and whether it was cut. */
 async function readChunk(
-  image: number[],
+  imageBytes: Uint8Array,
   prompt: string,
   env: Env,
 ): Promise<{
@@ -141,12 +174,7 @@ async function readChunk(
   return ask('extractMenu', async () => {
     let result: unknown;
     try {
-      result = await env.AI.run(EXTRACT_MODEL, {
-        image,
-        prompt,
-        max_tokens: LIMITS.max_tokens_extract,
-        temperature: 0,
-      });
+      result = await env.AI.run(EXTRACT_MODEL, extractPayload(imageBytes, prompt));
     } catch (error) {
       throw failure(error);
     }
@@ -194,7 +222,7 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     // Storage today, and R2 is where they move next (README.md, "Inputs").
     throw new AiFailure('not_enabled', `object input is not enabled yet: ${input.key}`);
   }
-  const image = toBytes(input.bytes);
+  const imageBytes = input.bytes;
   const total = Math.max(1, LIMITS.extract_chunks);
 
   const chunks: ChunkReport[] = [];
@@ -212,7 +240,7 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     const prompt =
       index === 0 ? EXTRACT_PROMPT : continuationPrompt(collected.map((item) => ({ name_ar: nameKey(item), price_text: printedPrice(item) })));
     try {
-      const { value, attempts: used } = await readChunk(image, prompt, env);
+      const { value, attempts: used } = await readChunk(imageBytes, prompt, env);
       attempts += used;
       lastRaw = value.raw;
       parts.push(value.items);

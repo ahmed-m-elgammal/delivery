@@ -14,9 +14,26 @@
  */
 export const TRANSLATE_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
 
-/** Cloudflare Workers AI vision model, used for photo extraction.
- * Needs a one-time licence acceptance per account (README.md, "Deploy"). */
-export const EXTRACT_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+/**
+ * Cloudflare Workers AI vision model, used for photo extraction.
+ *
+ * Was @cf/meta/llama-3.2-11b-vision-instruct, which needs a one-time licence
+ * acceptance per account and could not read a dense real page: it answered a two
+ * page menu with 272 and 409 rows and a 30 row page with two. Mistral Small 3.1
+ * is 24B, state of the art at vision, zero data retention, and it is the model
+ * translation already uses, so there is no second licence for Ali to accept.
+ * @cf/meta/llama-4-scout-17b-16e-instruct is the other candidate (vision, zero
+ * data retention, $0.27/$0.85 per M tokens) if this one disappoints.
+ */
+export const EXTRACT_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+
+/**
+ * How the photo is handed to the extraction model:
+ *   chat   a chat message with the image as a data URL (multimodal chat models:
+ *          mistral-small-3.1, llama-4-scout)
+ *   image  { image, prompt } (the llama-3.2-vision shape)
+ */
+export const EXTRACT_INPUT: 'chat' | 'image' = 'chat';
 
 /** Shown in every response, so a caller knows what it is talking to. */
 export const PROVIDER = 'workers-ai';
@@ -44,6 +61,14 @@ export const LIMITS = {
    * is inventing: a printed menu page has tens of rows, not hundreds. Such a
    * pass is rejected rather than merged. */
   max_rows_per_pass: 60,
+  /** A tall page is cut into this many horizontal strips, each read on its own.
+   * One call over a whole dense page is where this model stops reading: it
+   * answered a two page menu with 272 and 409 rows and a 30 row menu with two. */
+  strips: 3,
+  /** Neighbouring strips overlap by this share of a strip's height, so a row on
+   * a seam is fully inside at least one of them. */
+  strip_overlap: 0.12,
+  max_strip_px: 1400,
   /** A field below this confidence is flagged for review, whatever else is true. */
   confidence_floor: 0.7,
 } as const;
@@ -105,6 +130,21 @@ If you cannot find ${stop} on the page, transcribe the whole page from the top i
  * half; a row here costs about ten. The draft the worker returns is unchanged:
  * src/draft.ts expands rows into the shape the import queue already takes.
  */
+/**
+ * The prompt for one horizontal strip of a tall page. Strips exist because a
+ * whole dense page is more than this model reads in one call: it either stops
+ * after two rows or writes hundreds of invented ones.
+ */
+export function stripPrompt(index: number, total: number): string {
+  const place = index === 0 ? 'the top' : index === total - 1 ? 'the bottom' : 'the middle';
+  return `${EXTRACT_PROMPT}
+
+THIS PHOTO IS A STRIP: it is ${place} strip of ${total} that a taller page was cut into, with a little overlap between neighbours.
+- Transcribe every printed row that lies fully inside this strip.
+- A row cut by the top edge or the bottom edge is only partly here: leave it out, the neighbouring strip reads it.
+- Do not describe the strip, do not say what you are doing, and do not write any sentence before the JSON.`;
+}
+
 export const EXTRACT_PROMPT = `You transcribe one photo of a printed restaurant menu into JSON.
 The menu may be Arabic, English or both. You are a copier, not a writer.
 
@@ -120,8 +160,8 @@ Absolute rules:
 9. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last row in your output.
 10. A whole line you cannot read goes in unreadable with a reason, not in rows.
 11. A printed section heading is never an item row: a line that names a section and has no price of its own is a ["##", ar, en] row.
-12. A line of ingredients separated by dashes (صوص - بطاطس - جبن) is not a row: it belongs to the item printed above it. Never write an ingredient list as an item name.
-13. When the page prints more than one price column for a section (150 جرام and 250 جرام, or 270 and 280), write one ["~", "<first column header>", "<second column header>"] row under that section heading, and then give each item one price cell per column, in that order, "" where the printed cell is blank or dotted. One item row, not one row per column.
+12. An ingredient list separated by dashes (صوص - بطاطس - جبن) belongs to the item printed above it, never to a row of its own.
+13. If a section prints several price columns (150 جرام and 250 جرام), give each item one price cell per column in that order, "" where the printed cell is blank or dotted, and never repeat the item once per column.
 
 The JSON, exactly these keys:
 {"rows":[["##","<section heading ar>","<section heading en>"],

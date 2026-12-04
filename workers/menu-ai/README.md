@@ -28,7 +28,11 @@ when it is not set the worker is answering only through a binding, and there is
 no secret for Ali to paste. `GET /health` reports `secret_gate: "on" | "off"`, so
 a caller never has to guess.
 
-Provider today: **Cloudflare Workers AI**, one text model and one vision model.
+Provider today: **Cloudflare Workers AI**, and extraction now runs on the same
+24B multimodal model as translation (`mistral-small-3.1-24b-instruct`): the 11B
+vision model could not read a dense real page, answering a two page menu with 272
+and 409 rows and a 30 row page with two. Nothing changes for Ali: no new licence
+to accept, because the account already accepted this model's terms.
 The two capabilities call `src/ai.ts`, which is the only file that talks to a
 model; the model ids and both prompts live in `src/config.ts`. Swapping the
 provider later is those two files, and neither endpoint changes.
@@ -52,7 +56,9 @@ draft, the limits and both endpoints stay as they are. `GET /health` reports
 
 Everything that changes is in `src/config.ts`:
 
-- `TRANSLATE_MODEL`, `EXTRACT_MODEL` - the two Workers AI model ids.
+- `TRANSLATE_MODEL`, `EXTRACT_MODEL`, `EXTRACT_INPUT` - the two Workers AI model
+  ids and the shape the photo is sent in (`chat` for a multimodal chat model,
+  `image` for the llama-3.2-vision shape).
   Translation runs on `@cf/mistralai/mistral-small-3.1-24b-instruct` (zero data
   retention, $0.351/M input, $0.555/M output, no reasoning pass, so a 400 token
   budget goes on the translation). `@cf/google/gemma-4-26b-a4b-it` was cheaper
