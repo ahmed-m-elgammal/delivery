@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
-import { IconLogOut, IconStore, IconWallet } from './icons';
+import { IconLogOut, IconReceipt, IconStore, IconWallet } from './icons';
 import shell from './app-shell.module.css';
 
 interface AdminNavItem {
@@ -16,6 +16,7 @@ interface AdminNavItem {
 const NAV_ITEMS: AdminNavItem[] = [
   { key: 'overview', labelKey: 'admin.nav.overview', icon: <IconWallet />, href: '/admin/' },
   { key: 'vendors', labelKey: 'admin.nav.vendors', icon: <IconStore />, href: '/admin/vendors/' },
+  { key: 'orders', labelKey: 'admin.nav.orders', icon: <IconReceipt />, href: '/admin/orders/' },
 ];
 
 /** Sidebar frame for every admin screen. Same look as the vendor shell, its own menu. */

@@ -1,0 +1,233 @@
+/* The admin order card. Sizes, colors and radii come from tokens only. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.headMain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.code {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.headTime {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.elapsed {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.vendors {
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
+  background: var(--color-surface-alt);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.personAlert {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.personName {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.phone {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--tap-target);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.address {
+  font-size: var(--text-body);
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--tap-target);
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+.unassigned {
+  color: var(--color-on-warning-soft);
+  font-weight: var(--weight-bold);
+}
+
+.slotNote {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.muted {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.items {
+  display: flex;
+  flex: 1 1 var(--alert-copy-min-width);
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.itemsCount {
+  font-weight: var(--weight-bold);
+}
+
+.money {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.total {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-border);
+}
+
+.danger {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-surface-alt);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.panelTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.riderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.riderInfo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.failure {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-error-soft);
+  color: var(--color-on-error-soft);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions > * {
+    flex: 1 1 calc(50% - var(--space-sm));
+  }
+}

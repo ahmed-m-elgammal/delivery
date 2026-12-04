@@ -1,0 +1,66 @@
+// What an admin can do from an order card, and the rules that decide whether
+// a button shows. The server has the last word on every write; these rules only
+// keep the card from offering what can never work.
+import type { AdminOrderRow, OrderItemPreview, OrderStatusStep } from './orders';
+
+export interface AdminRider {
+  id: string;
+  name: string;
+  phone: string;
+  online: boolean;
+  /** Orders this rider is carrying right now. */
+  activeOrders: number;
+}
+
+export type ActionFailure = 'notAllowed' | 'alreadyFinal' | 'riderUnavailable' | 'unavailable';
+
+export type ActionResult = { ok: true; row: AdminOrderRow } | { ok: false; reason: ActionFailure };
+
+/** The three writes the card can ask for, plus the rider list the picker needs. */
+export interface OrderActions {
+  listRiders: () => Promise<AdminRider[]>;
+  assignRider: (orderId: string, riderId: string) => Promise<ActionResult>;
+  cancelOrder: (orderId: string) => Promise<ActionResult>;
+}
+
+const isFinal = (row: AdminOrderRow, steps: OrderStatusStep[]) =>
+  steps.some((step) => step.code === row.statusCode && step.isFinal);
+
+/** Only open delivery orders carried by Marketak riders take a rider from the admin. */
+export function canAssign(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
+  return (
+    row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && !isFinal(row, steps)
+  );
+}
+
+export function canCancel(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
+  return !isFinal(row, steps);
+}
+
+export type RiderSlot = 'assigned' | 'unassigned' | 'ownRider' | 'pickup';
+
+/** What the driver block says for this order. */
+export function riderSlot(row: AdminOrderRow): RiderSlot {
+  if (row.fulfilment === 'pickup') return 'pickup';
+  if (row.rider) return 'assigned';
+  return row.deliveryMode === 'own_riders' ? 'ownRider' : 'unassigned';
+}
+
+/** A tel: link target: digits and a leading plus only. */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
+/** Directions to the dropped pin on the public map site. Needs no key. */
+export function directionsUrl(location: { lat: number; lon: number }): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lon}`;
+}
+
+export function previewName(item: OrderItemPreview, locale: 'ar' | 'en'): string {
+  return locale === 'ar' ? item.nameAr : item.nameEn;
+}
+
+/** How many items the preview leaves out. */
+export function hiddenItemCount(row: AdminOrderRow): number {
+  return Math.max(0, row.itemCount - row.itemPreview.reduce((sum, item) => sum + item.quantity, 0));
+}
