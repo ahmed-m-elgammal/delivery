@@ -1,0 +1,100 @@
+name: workers deploy
+
+# Deploys workers/menu-ai to Cloudflare on every push to main that touches it.
+# Run it by hand from the Actions tab (workflow_dispatch) to deploy and prove a
+# branch before it merges. Secrets: CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID (already in the repo), plus the optional
+# WORKER_INTERNAL_SECRET (see workers/menu-ai/README.md).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/**'
+      - '.github/workflows/workers-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workers-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/menu-ai
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: install
+        run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: accept the vision model licence (one time per account)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # llama-3.2-11b-vision-instruct needs a one-time licence acceptance: the
+        # call carries prompt "agree". Re-running is harmless. This never fails
+        # the deploy: a token without Workers AI permission shows up here, and
+        # the proof step below reports the same problem in plain words.
+        run: |
+          code=$(curl -sS -o /tmp/licence.json -w '%{http_code}' -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/meta/llama-3.2-11b-vision-instruct" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'content-type: application/json' \
+            -d '{"prompt":"agree"}')
+          echo "licence call: http $code"
+          head -c 500 /tmp/licence.json || true
+          echo
+
+      - name: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+
+      - name: read the worker URL
+        id: worker
+        run: |
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          if [ -z "$url" ]; then echo "no workers.dev URL in the deploy output" && exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "deployed $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: set the internal shared secret
+        id: secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
+        run: |
+          if [ -n "$FROM_REPO" ]; then
+            value="$FROM_REPO"
+            echo "using WORKER_INTERNAL_SECRET from the repo secrets"
+          else
+            value="$(openssl rand -hex 32)"
+            echo "::warning::WORKER_INTERNAL_SECRET is not set. Using a per-run secret, so the backend cannot match it yet. Add WORKER_INTERNAL_SECRET to the repo secrets and the same value to the backend."
+          fi
+          printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET
+          echo "::add-mask::$value"
+          echo "secret=$value" >> "$GITHUB_OUTPUT"
+
+      - name: prove both endpoints on a menu image
+        run: |
+          node test/prove.mjs \
+            --url "${{ steps.worker.outputs.url }}" \
+            --secret "${{ steps.secret.outputs.secret }}" \
+            --image test/fixtures/menu-ar.png

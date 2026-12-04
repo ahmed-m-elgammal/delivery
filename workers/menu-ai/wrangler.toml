@@ -1,0 +1,12 @@
+# Marketak menu worker: translation and photo-to-draft extraction.
+# Stateless by design: one AI binding, no KV, no D1, no R2. Model ids, prompts
+# and limits live in src/config.ts, not here.
+name = "marketak-menu-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true

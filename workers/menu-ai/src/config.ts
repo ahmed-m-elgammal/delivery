@@ -1,0 +1,79 @@
+// One file for everything that changes: model ids, prompts and limits.
+// Swapping a model is one line here, never a code change elsewhere
+// (README.md section "Config").
+
+/** Cheap Workers AI text model for menu translation. */
+export const TEXT_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+
+/** Vision model for turning a menu photo into a draft. Its licence is accepted
+ * once per account with the prompt "agree" (see README.md and the deploy job). */
+export const VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+
+export const LIMITS = {
+  /** One menu line or item name per call. A whole menu is one call per item. */
+  translate_chars: 600,
+  /** The dashboards resize photos to about 150 KB before upload (hosting doc);
+   * this is the hard stop, not the target. */
+  image_bytes: 2 * 1024 * 1024,
+  max_items: 150,
+  max_categories: 30,
+  max_tokens_translate: 400,
+  max_tokens_extract: 3000,
+  /** A field below this confidence is flagged for review, whatever else is true. */
+  confidence_floor: 0.7,
+} as const;
+
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/**
+ * Translation prompt. The model returns the translation and nothing else: no
+ * quotes, no notes, no romanization. Egyptian street-food names keep the form
+ * Egyptian menus print in English, so "بانيه" is "pania" and not "breaded cutlet".
+ */
+export function translatePrompt(target: 'ar' | 'en'): string {
+  const language = target === 'ar' ? 'Egyptian Arabic' : 'English';
+  return [
+    `You translate restaurant menu text into ${language}.`,
+    'Rules:',
+    '- Return the translation only, on one line. No quotes, no explanation, no romanization.',
+    '- It is a menu, so keep it a menu: a dish name stays a dish name, never a description or a recipe.',
+    '- Keep numbers, sizes and brand names as they are.',
+    '- Do not add, remove or reorder anything. One input, one output.',
+    '- Use the English form Egyptian menus print: بانيه pania, سجق sausage, طعمية falafel, شاورما فراخ chicken shawarma.',
+    `- If the text is already in ${language}, return it unchanged.`,
+    '- If a word cannot be translated, keep that word as printed instead of inventing a meaning.',
+  ].join('\n');
+}
+
+/**
+ * Extraction prompt. The model transcribes, it never decides: no item, price,
+ * size or description that is not printed may appear. Everything unreadable
+ * comes back null with confidence 0, and the code flags it for a human.
+ */
+export const EXTRACT_PROMPT = `You transcribe one photo of a printed restaurant menu into JSON.
+The menu may be Arabic, English or both. You are a copier, not a writer.
+
+Absolute rules:
+1. Output one JSON object and nothing else. No markdown fences, no notes.
+2. Never invent an item, price, size, category or description. If the photo does not show it, it is not in your output.
+3. Copy printed text as printed. Do not correct spelling. When the page prints both Arabic and English, use the printed text for each; when it prints one language, leave the other language "" and give that field a low confidence.
+4. Prices: copy the printed price into price_text, digits only, keeping a printed decimal point ("70", "45.5", "١٠٠"). Drop the currency word (جنيه, ج.م, L.E., EGP, £). Never compute, round, convert or repeat a neighbouring price. No price printed means price_text is null.
+5. Cannot read a price, a name or a size: set it to null (or "") and set that field's confidence to 0. Never fill a gap with a guess.
+6. Sizes of one item (S/M/L, صغير/وسط/كبير, 250 g) are sizes of that item, not separate items. An item with one price has price_text and an empty sizes list.
+7. Printed section headings are categories, in printed order. An item belongs to the section it is printed under.
+8. description is only what the menu prints under or beside the item. Nothing printed means "".
+9. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
+10. A whole line you cannot read goes in unreadable with a reason, not in items.
+
+JSON shape, exactly these keys:
+{"categories":[{"ar":"...","en":"..."}],
+ "items":[{"category_ar":"...","category_en":"...",
+           "name_ar":"...","name_en":"...",
+           "description_ar":"...","description_en":"...",
+           "price_text":"70",
+           "sizes":[{"label_ar":"وسط","label_en":"Medium","price_text":"90","confidence":0.9}],
+           "confidence":{"name":0.95,"description":0.9,"price":0.9,"category":0.95}}],
+ "unreadable":[{"text":"...","reason":"price cut off"}]}
+
+Example of one correct item line (Arabic menu, English not printed):
+{"category_ar":"المشروبات","category_en":"","name_ar":"كانز بيبسي","name_en":"","description_ar":"","description_en":"","price_text":"15","sizes":[],"confidence":{"name":0.97,"description":1,"price":0.95,"category":0.9}}`;
