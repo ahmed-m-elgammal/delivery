@@ -2,7 +2,7 @@
 
 // Vendor area root: the live incoming-orders board (tasks.md 4.2).
 import { AppShell } from '@/components/ui/AppShell';
-import { useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
+import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useAlertChime } from '@/features/orders/presentation/useAlertChime';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useOrdersBoard } from '@/features/orders/presentation/useOrdersBoard';

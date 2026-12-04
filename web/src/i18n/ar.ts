@@ -1,4 +1,5 @@
-import { arApprovals } from './ar-approvals';
+import { arApprovals } from './ar-approvals.ts';
+import { arHours } from './ar-hours.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
 export const ar: Record<string, string> = {
@@ -105,35 +106,6 @@ export const ar: Record<string, string> = {
   'login.demoHint': 'نسخة تجريبية: أي إيميل وكلمة سر ٦ خانات تدخلك.',
   'login.showPassword': 'أظهر كلمة السر',
   'login.hidePassword': 'اخفي كلمة السر',
-  'hours.title': 'ساعات العمل والانشغال',
-  'hours.subtitle': 'حدد إمتى المطعم بيستقبل طلبات، ووقّفها مؤقتًا لو المطبخ زحم.',
-  'hours.statusTitle': 'حالة المطعم دلوقتي',
-  'hours.openNow': 'المطعم مفتوح بيستقبل طلبات',
-  'hours.closedNow': 'المطعم مقفول دلوقتي',
-  'hours.openToggle': 'استقبال الطلبات',
-  'hours.openHint': 'لما تقفله، مفيش طلبات جديدة توصلك',
-  'hours.pauseTitle': 'وقّف الطلبات مؤقتًا',
-  'hours.pauseHint': 'الطلبات اللي عندك مش بتتأثر. الطلبات الجديدة بس هي اللي بتوقف.',
-  'hours.pause30': 'نص ساعة',
-  'hours.pause60': 'ساعة',
-  'hours.pauseToday': 'لحد آخر اليوم',
-  'hours.pausedUntil': 'الطلبات موقوفة لحد {time}',
-  'hours.resume': 'رجّع الطلبات',
-  'hours.weekTitle': 'ساعات الأسبوع',
-  'hours.weekHint': 'التوقيت بتوقيت القاهرة. لو القفل بعد نص الليل، اكتب الساعة اللي بعديه.',
-  'hours.from': 'من',
-  'hours.to': 'لحد',
-  'hours.dayOpen': 'مفتوح',
-  'hours.dayClosedHint': '{day} مقفول خالص',
-  'hours.save': 'احفظ التعديلات',
-  'hours.unsaved': 'فيه تعديلات لسه متحفظتش',
-  'hours.day.sat': 'السبت',
-  'hours.day.sun': 'الأحد',
-  'hours.day.mon': 'الاتنين',
-  'hours.day.tue': 'التلات',
-  'hours.day.wed': 'الأربع',
-  'hours.day.thu': 'الخميس',
-  'hours.day.fri': 'الجمعة',
   'menu.title': 'القائمة',
   'menu.subtitle': 'اقفل أي صنف خلص في ثانية، وهيرجع يظهر لما تفتحه تاني.',
   'menu.searchLabel': 'دوّر على صنف',
@@ -336,4 +308,5 @@ export const ar: Record<string, string> = {
   'quick.keys': 'Enter بيروح للسعر اللي بعده. Esc بيرجّع السعر القديم.',
   'menu.quickLink': 'تعديل سريع للأسعار',
   ...arApprovals,
+  ...arHours,
 };
