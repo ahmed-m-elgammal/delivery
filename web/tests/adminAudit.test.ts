@@ -121,6 +121,10 @@ test('the trail filters by actor, action and day, and pages the rest', async () 
   const oneActor = await adminAuditRepository.list({ actorId: 'a2', action: '', from: '', to: '', offset: 0, limit: 50 });
   assert.ok(oneActor.rows.every((row) => row.actorId === 'a2'));
 
+  // Every demo row is dated inside today's local day, so the day filter keeps
+  // all of them at any hour, including just past local midnight.
+  assert.ok(all.rows.every((row) => localDay(row.at) === today));
+
   const todayOnly = await adminAuditRepository.list({ actorId: null, action: '', from: today, to: today, offset: 0, limit: 50 });
   assert.equal(todayOnly.total, all.total);
 
