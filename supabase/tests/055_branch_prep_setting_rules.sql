@@ -16,7 +16,7 @@ insert into settings (key, value) values
   ('push_function_url', '"https://example.invalid/push"')
 on conflict (key) do nothing;
 
-create or replace function t_fails(p_sql text, p_state text, p_msg text default null) returns boolean
+create or replace function t_fails_055(p_sql text, p_state text, p_msg text default null) returns boolean
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -24,7 +24,7 @@ begin
 exception when others then
   return sqlstate = p_state and (p_msg is null or sqlerrm = p_msg);
 end $f$;
-grant execute on function t_fails(text, text, text) to authenticated;
+grant execute on function t_fails_055(text, text, text) to authenticated;
 
 select t_assert((select count(*) from setting_rules
   where key in ('branch_prep_time_min', 'branch_prep_time_max') and kind = 'int') = 2,
@@ -36,13 +36,13 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f9555555-5555-4555-8555-555555555555"}', false);
 select t_assert(update_settings('{"branch_prep_time_min": 10, "branch_prep_time_max": 60}') = 2,
   'the admin saves both prep times');
-select t_assert(t_fails($q$select update_settings('{"branch_prep_time_min": 0}')$q$, 'P0001',
+select t_assert(t_fails_055($q$select update_settings('{"branch_prep_time_min": 0}')$q$, 'P0001',
   'update_settings:invalid_value:branch_prep_time_min'), 'zero minutes refused');
-select t_assert(t_fails($q$select update_settings('{"branch_prep_time_max": 12.5}')$q$, 'P0001',
+select t_assert(t_fails_055($q$select update_settings('{"branch_prep_time_max": 12.5}')$q$, 'P0001',
   'update_settings:invalid_value:branch_prep_time_max'), 'a fraction of a minute refused');
-select t_assert(t_fails($q$select update_settings('{"branch_prep_time_max": 481}')$q$, 'P0001',
+select t_assert(t_fails_055($q$select update_settings('{"branch_prep_time_max": 481}')$q$, 'P0001',
   'update_settings:invalid_value:branch_prep_time_max'), 'above the upper bound refused');
-select t_assert(t_fails($q$select update_settings('{"push_function_url": "https://evil.invalid"}')$q$, 'P0001',
+select t_assert(t_fails_055($q$select update_settings('{"push_function_url": "https://evil.invalid"}')$q$, 'P0001',
   'update_settings:unknown_setting:push_function_url'), 'push_function_url cannot be changed from the screen');
 reset role;
 select t_assert((select updated_by from settings where key = 'push_function_url') is null,
