@@ -1,13 +1,28 @@
 // Shared formatters (AGENTS.md rule 2): no component stringifies a number,
 // a price or a time itself. Mirrors the app's AppNumberFormat: money arrives
-// as integer piasters, Arabic locales get Arabic-Indic digits.
+// as integer piasters. Every number shows Western digits 0-9 in English and
+// Arabic alike (Ali's decision): money, counts, minutes, dates, times, percents.
 import type { Locale } from '@/i18n';
 
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const ARABIC_INDIC_ZERO = 0x0660;
+const EXTENDED_ARABIC_INDIC_ZERO = 0x06f0;
 
-export function toLocaleDigits(text: string, locale: Locale): string {
-  if (locale !== 'ar') return text;
-  return text.replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)] ?? digit);
+/**
+ * The one place digits are decided. Turns Arabic-Indic and Persian digits (and
+ * the Arabic decimal and thousands marks) into 0-9 . , so text typed or
+ * produced by Intl in Arabic reads the same as everything else.
+ */
+export function westernDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - ARABIC_INDIC_ZERO))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - EXTENDED_ARABIC_INDIC_ZERO))
+    .replace(/\u066b/g, '.')
+    .replace(/\u066c/g, ',');
+}
+
+/** Kept for existing callers: the locale no longer changes the digits. */
+export function toLocaleDigits(text: string, _locale?: Locale): string {
+  return westernDigits(text);
 }
 
 /** Integer counts: quantities, badge counts, minute values. */
@@ -15,9 +30,8 @@ export function formatCount(value: number, locale: Locale): string {
   return toLocaleDigits(String(Math.round(value)), locale);
 }
 
-function groupThousands(digits: string, locale: Locale): string {
-  const separator = locale === 'ar' ? '\u066C' : ',';
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+function groupThousands(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** Money in EGP from integer piasters. Whole pounds show no decimals. */
@@ -26,13 +40,13 @@ export function formatAmountFromPiasters(piasters: number, locale: Locale): stri
   const abs = Math.abs(Math.round(piasters));
   const pounds = Math.floor(abs / 100);
   const remainder = abs % 100;
-  const grouped = groupThousands(String(pounds), locale);
+  const grouped = groupThousands(String(pounds));
   const text =
     remainder === 0 ? `${sign}${grouped}` : `${sign}${grouped}.${String(remainder).padStart(2, '0')}`;
-  return toLocaleDigits(text, locale);
+  return text;
 }
 
-/** m:ss countdown, e.g. 0:48 (٠:٤٨ in Arabic). */
+/** m:ss countdown, e.g. 0:48. */
 export function formatCountdown(totalSeconds: number, locale: Locale): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const minutes = Math.floor(safe / 60);
@@ -40,7 +54,7 @@ export function formatCountdown(totalSeconds: number, locale: Locale): string {
   return toLocaleDigits(`${minutes}:${String(seconds).padStart(2, '0')}`, locale);
 }
 
-/** Wall-clock time of day for timestamps on cards, e.g. 8:04 PM / ٨:٠٤ م. */
+/** Wall-clock time of day for timestamps on cards, e.g. 8:04 PM / 8:04 م. */
 export function formatClock(isoTimestamp: string, locale: Locale): string {
   const date = new Date(isoTimestamp);
   const hours24 = date.getHours();
@@ -75,7 +89,7 @@ const EN_MONTHS = [
 ];
 
 /**
- * A localized date from an ISO day. Arabic reads ٣١-٠١-٢٠٢٧; English carries a
+ * A localized date from an ISO day. Arabic reads 31-01-2027; English carries a
  * month name, 31 Jan 2027, so a day-first number cannot be read two ways.
  */
 export function formatDate(isoDay: string, locale: Locale): string {
@@ -108,13 +122,18 @@ export function formatPlural(
   return t(count === 1 ? keys.one : keys.many, { count: digits });
 }
 
-/** A calendar day from 'YYYY-MM-DD', e.g. 7 Jan / ٧ يناير. */
+/** A calendar day from 'YYYY-MM-DD', e.g. 7 Jan / 7 يناير (Western digits in both). */
 export function formatDay(dayIso: string, locale: Locale): string {
   const [year, month, day] = dayIso.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day, 12));
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
   }).format(date);
+}
+
+/** A decimal that keeps its fraction (22.5, 1.3), without grouping: for settings like 1.3x or 12.5 km. */
+export function formatDecimal(value: number, locale: Locale): string {
+  return toLocaleDigits(String(value), locale);
 }

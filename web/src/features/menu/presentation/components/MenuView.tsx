@@ -6,9 +6,16 @@ import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatCount, formatPlural } from '@/lib/format';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { formatCount } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { MENU_CATEGORIES, MENU_PAGE_SIZE } from '../../domain/menu';
+import {
+  MENU_PAGE_SIZE,
+  hasSizes,
+  itemName,
+  localName,
+  lowestPrice,
+} from '../../domain/menu';
 import type { MenuState } from '../useMenu';
 import styles from './menu.module.css';
 
@@ -37,19 +44,19 @@ export function MenuView({ state }: { state: MenuState }) {
         <Link href="/menu/import/" className={styles.importLink}>
           {t('menu.importLink')}
         </Link>
+        <Link href="/menu/photo/" className={styles.importLink}>
+          {t('menu.photoLink')}
+        </Link>
         <Link href="/menu/edit/" className={styles.importLink}>
           {t('menu.quickLink')}
         </Link>
       </div>
 
-      <span className={styles.countLine}>
-        {formatPlural(state.outOfStockCount, locale, t, {
-          one: 'menu.out.one',
-          two: 'menu.out.two',
-          few: 'menu.out.few',
-          many: 'menu.out.many',
-        })}
-      </span>
+      {state.stockFailed ? (
+        <p className={styles.notice} role="alert">
+          {t('menu.stockFailed')}
+        </p>
+      ) : null}
 
       <div className={styles.categories}>
         <button
@@ -60,7 +67,7 @@ export function MenuView({ state }: { state: MenuState }) {
         >
           {t('menu.allCategories')}
         </button>
-        {MENU_CATEGORIES.map((category) => (
+        {state.categories.map((category) => (
           <button
             key={category.id}
             type="button"
@@ -70,42 +77,60 @@ export function MenuView({ state }: { state: MenuState }) {
             aria-pressed={state.categoryId === category.id}
             onClick={() => state.setCategory(category.id)}
           >
-            {locale === 'ar' ? category.nameAr : category.nameEn}
+            {localName(category.nameAr, category.nameEn, locale)}
           </button>
         ))}
       </div>
 
-      {page.total === 0 ? (
+      {state.status === 'error' ? (
+        <div className={styles.list}>
+          <EmptyState title={t('menu.loadFailedTitle')} hint={t('menu.loadFailedHint')} />
+          <div className={styles.retry}>
+            <Button variant="secondary" onClick={state.retry}>
+              {t('menu.retry')}
+            </Button>
+          </div>
+        </div>
+      ) : state.status === 'loading' && page.items.length === 0 ? (
+        <div className={styles.list}>
+          <EmptyState title={t('menu.loading')} />
+        </div>
+      ) : page.total === 0 ? (
         <div className={styles.list}>
           <div className={styles.empty}>
-            <span className={styles.emptyTitle}>{t('menu.emptyTitle')}</span>
-            <span>{t('menu.emptyHint')}</span>
+            <span className={styles.emptyTitle}>
+              {t(state.query === '' && state.categoryId === null ? 'menu.noItemsTitle' : 'menu.emptyTitle')}
+            </span>
+            <span>
+              {t(state.query === '' && state.categoryId === null ? 'menu.noItemsHint' : 'menu.emptyHint')}
+            </span>
           </div>
         </div>
       ) : (
         <>
           <div className={styles.list}>
             {page.items.map((item) => {
-              const category = MENU_CATEGORIES.find((entry) => entry.id === item.categoryId);
-              const categoryName = category
-                ? locale === 'ar'
-                  ? category.nameAr
-                  : category.nameEn
-                : '';
+              const category = state.categories.find((entry) => entry.id === item.categoryId);
+              const categoryName = category ? localName(category.nameAr, category.nameEn, locale) : '';
+              const name = itemName(item, locale);
               return (
                 <div
                   key={item.id}
                   className={`${styles.row} ${item.available ? '' : styles.rowOut}`}
                 >
                   <div className={styles.itemText}>
-                    <span className={styles.itemName}>
-                      {locale === 'ar' ? item.nameAr : item.nameEn}
-                    </span>
+                    <span className={styles.itemName}>{name}</span>
                     <span className={styles.itemMeta}>{categoryName}</span>
+                    {item.pendingEdit ? (
+                      <span className={styles.badges}>
+                        <Pill tone="neutral">{t('menu.pricePending')}</Pill>
+                      </span>
+                    ) : null}
                   </div>
 
                   <span className={styles.price}>
-                    <PriceLabel piasters={item.pricePiasters} />
+                    {hasSizes(item) ? <span className={styles.itemMeta}>{t('menu.from')}</span> : null}
+                    <PriceLabel piasters={lowestPrice(item)} />
                   </span>
 
                   <div className={styles.rowToggle}>
@@ -113,9 +138,7 @@ export function MenuView({ state }: { state: MenuState }) {
                     <Toggle
                       checked={item.available}
                       label={t('menu.available')}
-                      hint={t(item.available ? 'menu.hintOn' : 'menu.hintOff', {
-                        item: locale === 'ar' ? item.nameAr : item.nameEn,
-                      })}
+                      hint={t(item.available ? 'menu.hintOn' : 'menu.hintOff', { item: name })}
                       onChange={() => state.toggleItem(item.id)}
                     />
                   </div>
@@ -139,7 +162,7 @@ export function MenuView({ state }: { state: MenuState }) {
               <Button
                 variant="secondary"
                 onClick={state.nextPage}
-                disabled={page.page >= page.pageCount}
+                disabled={page.page >= page.pageCount || state.status === 'loading'}
               >
                 {t('menu.nextPage')}
               </Button>

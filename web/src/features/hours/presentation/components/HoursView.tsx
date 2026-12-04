@@ -23,7 +23,7 @@ import styles from './hours.module.css';
 export function HoursView() {
   const { t, locale } = useI18n();
   const branch = useBranchStatus();
-  const paused = branch.pausedUntil !== null;
+  const paused = branch.paused;
   // A closed branch is closed, whatever pause was running when it closed.
   const status = statusFor({
     isOpen: branch.isOpen,
@@ -42,6 +42,12 @@ export function HoursView() {
       {branch.error ? (
         <p className={styles.error} role="alert">
           {t(`hours.error.${branch.error}`)}
+        </p>
+      ) : null}
+
+      {branch.busyError ? (
+        <p className={styles.error} role="alert">
+          {t('hours.busyError')}
         </p>
       ) : null}
 
@@ -91,7 +97,7 @@ export function HoursView() {
                 time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
               })}
             </span>
-            <Button variant="secondary" onClick={branch.resume}>
+            <Button variant="secondary" disabled={branch.busySaving} onClick={branch.resume}>
               {t('hours.resume')}
             </Button>
           </div>
@@ -102,6 +108,7 @@ export function HoursView() {
                 key={choice.key}
                 type="button"
                 className={styles.chip}
+                disabled={branch.busySaving}
                 onClick={() => branch.pause(choice)}
               >
                 {t(choice.labelKey)}

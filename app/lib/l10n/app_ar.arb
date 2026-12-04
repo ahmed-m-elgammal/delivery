@@ -5,5 +5,8 @@
     "description": "App display name (Arabic script)"
   },
   "checkoutAddressLine": "شارع السلام، عمارة 12، الدور 3",
-  "checkoutEtaLine": "العريش · 8 دقايق"
+  "checkoutEtaLine": "العريش",
+  "@checkoutEtaLine": {
+    "description": "The city the app serves, shown on checkout when the backend has no setting yet"
+  }
 }

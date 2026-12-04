@@ -14,7 +14,7 @@ export default function AdminVendorsPage() {
   const state = useAdminVendors();
 
   return (
-    <AdminShell activeKey="vendors" onSignOut={session.signOut}>
+    <AdminShell activeKey="vendors" onSignOut={session.signOut} fixture>
       <AdminTopBar title={t('admin.vendors.title')} session={session} />
       <VendorsView state={state} />
     </AdminShell>

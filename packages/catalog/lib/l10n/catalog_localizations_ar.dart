@@ -138,4 +138,13 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String promoCodeSaved(Object code) {
     return 'كود $code اتحفظ. هيتطبق في السلة.';
   }
+
+  @override
+  String get offerCodeLabel => 'كود الخصم';
+
+  @override
+  String get offerUseCode => 'استخدم الكود';
+
+  @override
+  String get offerClose => 'إغلاق';
 }

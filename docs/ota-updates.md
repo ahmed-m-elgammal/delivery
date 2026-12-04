@@ -1,0 +1,210 @@
+# Over-the-air updates (Shorebird code push)
+
+How a fix reaches a phone without waiting for a store review, and what still
+needs a store release. Ali asked for this (Telegram 52379812, restated 4 Dec
+2026 in 57134240) and set the scope to Android **and** iOS (57136831).
+
+Shorebird is the only OTA mechanism in this repo. It patches the Dart code of
+a Flutter app; it is not a second release channel and not a way to change
+native code.
+
+## The one rule that decides everything else
+
+**A build can only take a patch if it was built with `shorebird release`.**
+
+`flutter build apk` / `flutter build appbundle`, and therefore
+`.github/workflows/android-apk.yml`, produce a build that will never check for
+or accept a patch. Those artifacts stay install-and-look only. Every build that
+reaches a customer or a rider comes from
+`.github/workflows/shorebird-release-android.yml` (or the iOS lane).
+
+## What can go out as a patch
+
+| Change | Patch | Store release |
+| --- | --- | --- |
+| Dart code: screens, ViewModels, business logic, formatters | yes | |
+| Generated localization code (`app_localizations*.dart`, ARB strings) | yes | |
+| A pure-Dart dependency (no native code) | yes | |
+| Native code: Kotlin/Java, Swift/Objective-C, `android/` or `ios/` build files | | yes |
+| A plugin with native code, added or upgraded | | yes |
+| Assets: images, fonts, anything under `pubspec` assets, `assets/lottie/` | | yes |
+| Flutter version change | | yes |
+| Anything that changes the app id, permissions, or the store listing | | yes |
+
+Shorebird checks for native and asset differences itself and blocks the patch.
+`--allow-native-diffs` and `--allow-asset-diffs` are not used here: a patch
+cannot carry either, so the flag would only ship a lie.
+
+On iOS the changed Dart runs in an interpreter rather than as compiled code.
+Unchanged code still runs natively. For ordinary screens and logic this is not
+noticeable; image or large-data processing can be. A patch installs on a
+physical iPhone only, never the simulator.
+
+## One-time setup
+
+### What Ali has to do or buy
+
+1. **Shorebird account** at shorebird.dev (free to start). Then create a
+   **service account** (Console -> organization Settings -> Service accounts,
+   role Developer) and an **API key** on it. A service account key keeps
+   working whoever set up CI, and the audit log shows the job's actions.
+   Personal keys from `shorebird login:ci` stopped working on 1 Oct 2026, so
+   the key has to come from the console.
+2. **Google Play account**, $25 once, to upload the first `.aab`.
+3. **Apple Developer Program**, $99 a year, plus an **App Store Connect API
+   key** (key id, issuer id and the `.p8`), needed before the iOS lane can run.
+4. **The Android upload keystore.** It has to be created once and kept: Play
+   refuses a later upload signed with a different key, and a build signed with
+   a throwaway key can never be patched. Back it up the way `tasks.md` 0.30
+   says (Ali's vault plus one encrypted offline copy). The ephemeral keystore
+   in `android-apk.yml` is not this key.
+
+### Repository secrets
+
+| Secret | What it is |
+| --- | --- |
+| `SHOREBIRD_TOKEN` | the service account API key |
+| `ANDROID_KEYSTORE_BASE64` | the upload keystore, base64 (`base64 -w0 upload.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD` | its store password |
+| `ANDROID_KEY_ALIAS` | its key alias |
+| `ANDROID_KEY_PASSWORD` | its key password |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | already set; a release refuses to build without them, because that build would be a demo app |
+| `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
+| `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
+
+An unset secret reaches the runner as an empty string and nothing warns about
+it, so both Android workflows check the four signing secrets by name before
+they build, and then run `keytool -list -alias "$ANDROID_KEY_ALIAS"` against
+the decoded keystore. A missing or wrong alias stops the run in seconds with
+the secret's name in the message, instead of a Gradle build failing at
+`signReleaseBundle` with `No key with alias '' found in keystore`. If a run
+fails that way, the missing secret is `ANDROID_KEY_ALIAS` (the alias passed to
+`keytool -genkeypair`, usually `upload`), not a damaged keystore.
+
+### Initialize the app once
+
+`app/shorebird.yaml` is committed with a placeholder `app_id` so the app builds
+and the asset is wired. Replace it once, with the CLI signed in as Ali's
+account:
+
+```
+cd app
+rm shorebird.yaml          # init stops if a file is already there
+shorebird init --display-name Marketak
+git add shorebird.yaml pubspec.yaml && git commit -m "ota: the real Shorebird app id"
+```
+
+`init` writes the real `app_id`, keeps `shorebird.yaml` in `pubspec` assets and
+checks that the app is ready (INTERNET permission, no legacy
+`keepDebugSymbols`). Do not run `shorebird init --force` after the first
+release: it creates new apps and the builds already on phones keep asking the
+old id for patches.
+
+The release and patch workflows refuse to run while the placeholder is still
+in the file.
+
+## Running a release
+
+Actions -> **Shorebird release (Android)** -> Run workflow.
+
+- `release_version`: build name and number together, e.g. `1.0.0+1`. This is
+  the version users see and the version a patch later targets.
+- `artifact`: `aab` for Google Play, `apk` for a rehearsal on a real phone.
+- `flutter_version`: `latest`, or a version from
+  `shorebird flutter versions list`. Keep the same version for later releases
+  where you can; a patch always builds with its release's version.
+
+The workflow keeps the `.aab` (or `.apk`) and the release log as artifacts.
+Upload the `.aab` to Play Console by hand for now; automating that needs a Play
+service account, which is not set up.
+
+A rehearsal on a real phone is its own release: build it as an `apk` with its
+own version (say `0.0.1+10`), install it, patch it, and confirm the patch
+lands. Then the store release is a separate version (`1.0.0+1`) built as an
+`aab`.
+
+## Running a patch
+
+Actions -> **Shorebird patch (Android)** -> Run workflow.
+
+- `release_version`: the version users actually have, **not** a newer release
+  that is still in store review. `latest` in the CLI means the most recently
+  updated release, which may be the one in review, so the workflow asks for the
+  exact version instead.
+- `description`: one line on what the fix is. It goes into the run summary;
+  copy it into the patch's Notes in the Shorebird console if you want it kept
+  there (the CLI has no notes flag).
+- `track`: `staging` first.
+- `dry_run`: builds and checks the patch without publishing it.
+
+The patch carries the release's dart-defines and build flags, or it would
+change values it never meant to touch.
+
+### The rollout policy
+
+1. Patch to the `staging` track. This app asks for the `stable` track, so a
+   staging patch reaches **no** device until it is promoted; publishing to
+   staging is how a patch is built and checked without serving it to anyone.
+   Only a build that asks for another track (`package:shorebird_code_push`)
+   would pick it up directly.
+2. Promote to `stable`, then install on a real phone, open the app twice (the
+   update downloads on one launch and applies on the next), and check the fix.
+   With no users on the release yet, promote first and roll back after the
+   check; once a release is in the store, test on a phone that reads `staging`
+   and promote only after that.
+   Promote from Actions -> **Shorebird patch track** -> action `promote`, or
+   `shorebird patches promote --release-version 1.0.0+1 --patch-number 3`
+4. If you want to go gradually, publish to `stable` with `--rollout 10`
+   (percentage rollouts are on every plan; the device needs a release built
+   with Flutter 3.35.7 or newer) and raise it later with
+   `shorebird patches rollout --release-version 1.0.0+1 --patch-number 3 --percentage 50`.
+5. A patch that makes things worse is rolled back, not deleted. Actions ->
+   **Shorebird patch track** -> action `rollback` (or
+   `shorebird patches rollback --release-version 1.0.0+1 --patch-number 3`),
+   and `rollforward` puts it back once it is fixed. Rollback is remote: devices
+   drop the patch and run the release code again on their next check, so nobody
+   has to reinstall anything.
+
+`shorebird-patch-track.yml` exists so promoting and rolling back need no
+laptop and no API key: it runs `promote`, `set-track`, `rollback`,
+`rollforward` or `list` against a release and patch number, and every one of
+those is reversible.
+
+A patch is never published straight to `stable` from CI without the staging
+check. That is the policy this repo follows.
+
+## The iOS lane
+
+`.github/workflows/shorebird-release-ios.yml` is written and switched off. Set
+the repository variable `IOS_RELEASE_ENABLED` to `true` to turn it on, once the
+Apple Developer Program, the App Store Connect API key and the iOS signing
+secrets exist. Before that, `app/ios/ExportOptions.plist` also needs Ali's team
+id and the App Store provisioning profile name.
+
+It runs on `macos-26`, so no Mac of our own is needed. A release and every
+patch to it must use the same Xcode on the same runner image, or Shorebird can
+report asset or native changes that were never made; the workflow takes the
+Xcode path as an input so both can be kept identical.
+
+## Not built here
+
+- **An in-app "restart to update" prompt.** By default the patch downloads in
+  the background and applies on the next launch, which needs no code. A prompt
+  would need `shorebird_code_push`, a ViewModel, localized strings and a
+  widget test, and it touches the app shell, so it belongs with the app work
+  rather than with this wiring.
+- **Play and App Store upload automation.** Both are manual for now.
+- **Obfuscation.** Not enabled; if it is turned on later, patch debug info has
+  to be handled with it.
+
+## Cost, checked 4 Dec 2026
+
+Source: https://shorebird.dev/pricing
+
+- Hobby, $0: 5,000 patch installs a month.
+- Pro, $20/month or $240/year: 50,000 patch installs a month.
+- Business, $400/month: 1,000,000 patch installs a month.
+
+Plans change on 14 Dec 2026: monthly prices stay the same, yearly plans get
+cheaper, and every plan gets an app limit. Re-check the page before relying on
+any of these numbers.

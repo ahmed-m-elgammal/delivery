@@ -2,10 +2,12 @@
 
 import { useCallback, useState } from 'react';
 import { authRepository } from '@/features/auth/data/auth-repository';
-import { demoVendor, type VendorIdentity } from '../domain/vendor-session';
+import type { VendorIdentity } from '../domain/vendor-session';
+import { useVendorIdentity } from './VendorSessionProvider';
 
 export interface VendorSessionState {
-  vendor: VendorIdentity;
+  /** Null on admin screens, where the signed-in person has no vendor. */
+  vendor: VendorIdentity | null;
   soundEnabled: boolean;
   toggleSound: (unlock: () => void) => void;
   signOut: () => void;
@@ -17,6 +19,7 @@ export interface VendorSessionState {
  * screen and the board all read.
  */
 export function useVendorSession(): VendorSessionState {
+  const { vendor } = useVendorIdentity();
   const [soundEnabled, setSoundEnabled] = useState(false);
 
   const toggleSound = useCallback(
@@ -34,9 +37,9 @@ export function useVendorSession(): VendorSessionState {
       .signOut()
       .catch(() => {})
       .finally(() => {
-      window.location.href = '/login/';
-    });
+        window.location.href = '/login/';
+      });
   }, []);
 
-  return { vendor: demoVendor, soundEnabled, toggleSound, signOut };
+  return { vendor, soundEnabled, toggleSound, signOut };
 }

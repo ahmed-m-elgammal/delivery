@@ -40,7 +40,11 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) async {
     final id = await _placement.placeOrder(
-      PlaceOrderRequest(lines: order.lines, promoCode: order.promoCode),
+      PlaceOrderRequest(
+        lines: order.lines,
+        promoCode: order.promoCode,
+        fulfilment: order.fulfilment,
+      ),
     );
     _revision.value++;
     final row = await _gateway.order(id);

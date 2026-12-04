@@ -66,6 +66,10 @@ export function useHoursEditor(branchId: string): HoursEditorState {
   const [error, setError] = useState<HoursFailure | null>(null);
 
   const load = useCallback(async () => {
+    if (!branchId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const { rows, closures: savedClosures } = await hoursRepository.load(branchId);

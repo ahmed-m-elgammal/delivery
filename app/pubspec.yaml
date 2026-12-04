@@ -24,6 +24,8 @@ dependencies:
     path: ../packages/cart
   promo:
     path: ../packages/promo
+  notifications:
+    path: ../packages/notifications
   core:
     path: ../packages/core
   shared_ui:
@@ -39,3 +41,6 @@ flutter:
   generate: true
   assets:
     - assets/lottie/
+    # Shorebird reads its app id from this file at runtime, so it ships with
+    # the app (docs/ota-updates.md).
+    - shorebird.yaml

@@ -26,3 +26,8 @@ __pycache__/
 
 # Next.js type build cache
 *.tsbuildinfo
+
+# Android signing: CI writes key.properties from secrets, nothing here is committed
+**/key.properties
+**/*.jks
+**/*.keystore

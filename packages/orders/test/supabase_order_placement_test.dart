@@ -21,7 +21,8 @@ class _Gateway implements OrdersGateway {
 
   final List<Map<String, dynamic>> addressRows;
   final List<Map<String, dynamic>> sentLines = [];
-  final List<String> sentAddressIds = [];
+  final List<String?> sentAddressIds = [];
+  final List<Fulfilment> sentFulfilments = [];
   final List<String?> sentPromoCodes = [];
   final List<String> cancelled = [];
   int placeCalls = 0;
@@ -34,13 +35,15 @@ class _Gateway implements OrdersGateway {
 
   @override
   Future<String> placeOrder({
-    required String addressId,
+    required String? addressId,
     required List<Map<String, dynamic>> lines,
     String? promoCode,
+    Fulfilment fulfilment = Fulfilment.delivery,
   }) async {
     placeCalls++;
     if (placeFailure != null) throw placeFailure!;
     sentAddressIds.add(addressId);
+    sentFulfilments.add(fulfilment);
     sentLines.addAll(lines);
     sentPromoCodes.add(promoCode);
     return 'order-1';

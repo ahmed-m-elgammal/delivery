@@ -1,10 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
   IconClock,
+  IconHistory,
   IconLogOut,
   IconPercent,
   IconPin,
@@ -27,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: true, href: '/menu/' },
   { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: true, href: '/promos/' },
+  { key: 'history', labelKey: 'nav.history', icon: <IconHistory />, ready: true, href: '/history/' },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: true, href: '/branch/' },
   { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: true, href: '/payouts/' },
 ];
@@ -34,10 +37,13 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell({
   activeKey,
   onSignOut,
+  fixture = false,
   children,
 }: {
   activeKey: string;
   onSignOut: () => void;
+  /** This screen still shows fixture data. The Demo data pill shows only then (or in a demo build). */
+  fixture?: boolean;
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -102,7 +108,7 @@ export function AppShell({
         </nav>
 
         <div className={shell.sidebarFooter}>
-          <Pill tone="neutral">{t('common.demoData')}</Pill>
+          {isDemoBackend || fixture ? <Pill tone="neutral">{t('common.demoData')}</Pill> : null}
           <button type="button" className={shell.signOut} onClick={onSignOut}>
             <IconLogOut size="sm" />
             <span>{t('common.signOut')}</span>
