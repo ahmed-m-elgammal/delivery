@@ -245,5 +245,14 @@
   "profileNeedsLocation": "Add your current location to continue.",
   "@profileNeedsLocation": {
     "description": "Why the gate's save button is disabled"
+  },
+  "promoDiscountLine": "{amount} EGP off your order",
+  "@promoDiscountLine": {
+    "description": "Line under an applied promo code, showing the backend's discount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -25,6 +25,10 @@ export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: strin
   const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   if (!response.ok) {
     const code = typeof body?.error === 'string' ? body.error : 'extract_failed';
+    // The menu worker refusing the gateway is not the vendor's sign-in failing: say so.
+    if (response.status === 401 || response.status === 403) {
+      return { ok: false, status: 502, code: 'menu_worker_refused_gateway' };
+    }
     return { ok: false, status: response.status >= 500 ? 502 : response.status, code };
   }
   return { ok: true, draft: body };

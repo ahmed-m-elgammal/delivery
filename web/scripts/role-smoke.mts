@@ -85,15 +85,17 @@ try {
 
   const vp = await (await browser.newContext()).newPage();
   await login(vp, vendorEmail, need('CYCLE_VENDOR_PASSWORD'));
+  // the vendor screens render after the vendor session read (vendor, branch)
+  await vp.locator('nav').first().waitFor({ timeout: 15000 }).catch(() => undefined);
   const vPath = new URL(vp.url()).pathname;
   report('vendor lands in the vendor view', vPath === '/' && (await vp.locator('nav').count()) > 0, `path ${vPath}`);
   await vp.screenshot({ path: 'smoke-vendor.png' });
   await vp.goto(`${site}/admin/approvals/?lang=en`, { waitUntil: 'networkidle' });
   await vp.waitForTimeout(3000);
   const vAdminText = await bodyText(vp);
-  const vButtons = await vp.getByRole('button', { name: /^(Approve|Reject)$/ }).count();
+  const vButtons = await vp.getByRole('button', { name: /^Approve$/ }).count();
   report('vendor is sent home from /admin/approvals/', new URL(vp.url()).pathname === '/', `path ${new URL(vp.url()).pathname}`);
-  report('vendor sees no Approve or Reject buttons', vButtons === 0, `buttons ${vButtons}, page text ${vAdminText.length} chars`);
+  report('vendor sees no Approve button (Reject is a normal vendor order action)', vButtons === 0, `buttons ${vButtons}, page text ${vAdminText.length} chars`);
   await vp.screenshot({ path: 'smoke-vendor-admin.png' });
 
   const ap = await (await browser.newContext()).newPage();

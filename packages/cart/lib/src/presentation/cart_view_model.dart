@@ -14,7 +14,7 @@ class CartViewModel extends ChangeNotifier {
     required this._promoRepository,
     required this._ordersRepository,
   }) {
-    _cartRepository.parts.addListener(_emit);
+    _cartRepository.parts.addListener(_onCartChanged);
   }
 
   final CartRepository _cartRepository;
@@ -22,7 +22,8 @@ class CartViewModel extends ChangeNotifier {
   final OrdersRepository _ordersRepository;
   bool _disposed = false;
   String _note = '';
-  PromoCode? _appliedPromo;
+  PromoPrice? _appliedPromo;
+  int _promoToken = 0;
   bool _promoApplying = false;
   bool _promoInvalid = false;
   bool _placing = false;
@@ -33,13 +34,20 @@ class CartViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _cartRepository.parts.removeListener(_emit);
+    _cartRepository.parts.removeListener(_onCartChanged);
     super.dispose();
   }
 
   void _emit() {
     // cart mutations can land after the view is gone (back pressed)
     if (!_disposed) notifyListeners();
+  }
+
+  /// A cart change moves the totals, so an applied code has to be priced
+  /// again by the backend: the customer must see what they will pay.
+  void _onCartChanged() {
+    _emit();
+    if (_appliedPromo != null) _repriceApplied();
   }
 
   /// Live vendor parts (schema-v1: one part per vendor; single-vendor
@@ -59,20 +67,52 @@ class CartViewModel extends ChangeNotifier {
       parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
 
   /// Discount from the applied promo in integer piasters (0 when no
-  /// promo applies).
-  int get discountPiasters =>
-      _appliedPromo?.discountPiasters(
-        itemsSubtotalPiasters: itemsSubtotalPiasters,
-        deliveryPiasters: deliveryPiasters,
-      ) ??
-      0;
+  /// promo applies). The backend's number, never computed here.
+  int get discountPiasters => _appliedPromo?.discountTotalPiasters ?? 0;
 
   /// Grand total in integer piasters, after the promo discount.
   int get totalPiasters =>
       itemsSubtotalPiasters + deliveryPiasters - discountPiasters;
 
-  /// The applied promo, or null (tasks 5.9/5.10 promo apply flow).
-  PromoCode? get appliedPromo => _appliedPromo;
+  /// The applied promo and what the backend says it is worth, or null
+  /// (tasks 5.9/5.10 promo apply flow).
+  PromoPrice? get appliedPromo => _appliedPromo;
+
+  /// The cart as the promo engine takes it: one line per vendor part.
+  List<PromoLine> get _promoLines => [
+    for (final part in parts)
+      PromoLine(
+        vendorId: part.vendor.id,
+        lineTotalPiasters: part.subtotalPiasters,
+      ),
+  ];
+
+  /// Prices a code against the current cart. The backend is the only place
+  /// a discount is computed, so this is the only way the cart gets one.
+  Future<PromoPrice?> _pricePromo(String code) => _promoRepository.price(
+    code: code,
+    lines: _promoLines,
+    deliveryFeePiasters: deliveryPiasters,
+  );
+
+  /// Re-prices the applied code after the cart changed. A newer apply, a
+  /// removal or a newer re-price wins, so a slow answer cannot overwrite it.
+  Future<void> _repriceApplied() async {
+    final applied = _appliedPromo;
+    if (applied == null) return;
+    final token = ++_promoToken;
+    final price = await _pricePromo(applied.code);
+    if (token != _promoToken || _disposed) return;
+    if (price == null) {
+      // the cart moved out of the code's reach: say so instead of showing a
+      // discount the backend will refuse at place time
+      _appliedPromo = null;
+      _promoInvalid = true;
+    } else {
+      _appliedPromo = price;
+    }
+    _emit();
+  }
 
   /// True while a code is being validated; the view shows the Apply
   /// button loading.
@@ -90,7 +130,9 @@ class CartViewModel extends ChangeNotifier {
     _promoApplying = true;
     _promoInvalid = false;
     _emit();
-    final promo = await _promoRepository.validate(trimmed);
+    final token = ++_promoToken;
+    final promo = await _pricePromo(trimmed);
+    if (token != _promoToken) return;
     _promoApplying = false;
     if (promo == null) {
       _promoInvalid = true;
@@ -111,6 +153,7 @@ class CartViewModel extends ChangeNotifier {
   /// Remove button on the applied promo row.
   void removePromo() {
     if (_appliedPromo == null) return;
+    _promoToken++;
     _appliedPromo = null;
     _promoInvalid = false;
     _emit();
@@ -219,6 +262,8 @@ class CartViewModel extends ChangeNotifier {
         ),
       );
       _placedOrder = placed;
+      // a re-price still in flight must not resurrect the used code
+      _promoToken++;
       _appliedPromo = null;
       _promoInvalid = false;
       _note = '';

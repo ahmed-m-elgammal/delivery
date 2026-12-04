@@ -14,6 +14,7 @@ import { IMAGE_TYPES, LIMITS } from './config.ts';
 import { buildDraft } from './draft.ts';
 import { fail, json, readJson, type Env } from './http.ts';
 import { statusFor } from './translate.ts';
+import { draftVerdict, failureMessage } from './verdict.ts';
 
 async function inputFor(request: Request): Promise<ExtractInput | Response> {
   const type = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
@@ -58,8 +59,15 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       );
     }
     const source = input.kind === 'bytes' ? { mime_type: input.mimeType, bytes: input.bytes.length } : { object_key: input.key };
+    // A page that did not read is never dressed up as a menu: no rows at all is a
+    // failed draft with the instruction to type them in, and a page that stopped
+    // early is a partial one. The dashboard shows status, needs_manual_entry and
+    // message; the rows are still there for a partial page, so nothing is hidden.
+    const verdict = draftVerdict(draft.counts, reply.partial === true);
     return json({
-      status: 'draft',
+      status: verdict.status,
+      needs_manual_entry: verdict.needs_manual_entry,
+      message: verdict.message,
       published: false,
       provider: reply.provider,
       model: reply.model,
@@ -70,7 +78,9 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       ...draft,
     });
   } catch (error) {
-    if (error instanceof AiFailure) return fail(error.kind, statusFor(error.kind), { detail: error.message });
+    if (error instanceof AiFailure) {
+      return fail(error.kind, statusFor(error.kind), { detail: error.message, message: failureMessage(error.kind) });
+    }
     throw error;
   }
 }

@@ -153,5 +153,6 @@
   "profileNeedsName": "اكتب اسمك عشان تكمّل.",
   "profileNeedsPhone": "اكتب رقم موبايلك عشان تكمّل.",
   "profileNeedsAddress": "اكتب العنوان عشان تكمّل.",
-  "profileNeedsLocation": "حدد موقعك الحالي عشان تكمّل."
+  "profileNeedsLocation": "حدد موقعك الحالي عشان تكمّل.",
+  "promoDiscountLine": "خصم {amount} ج.م على طلبك"
 }
