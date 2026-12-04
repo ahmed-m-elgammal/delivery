@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActionResult } from '../domain/order-actions.ts';
+import { isSearching } from '../domain/orders-search.ts';
 import type { AdminOrdersRepository } from '../domain/orders-repository.ts';
 import { createRefusalApi } from './refusal-api.ts';
 import {
@@ -35,11 +36,24 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
       return mergeSteps((data ?? []) as StatusStepRow[]);
     },
     async page(query) {
-      const { data, error } = await client.rpc('admin_orders_page', {
-        p_status: query.statusCode,
-        p_cursor: query.cursor,
-        p_size: query.size,
-      });
+      const search = query.search;
+      // Without filters the plain page read is used, so the list works as before.
+      const { data, error } =
+        search && isSearching(search)
+          ? await client.rpc('admin_orders_search', {
+              p_status: query.statusCode,
+              p_from: search.from || null,
+              p_to: search.to || null,
+              p_fulfilment: search.fulfilment,
+              p_query: search.query.trim() || null,
+              p_cursor: query.cursor,
+              p_size: query.size,
+            })
+          : await client.rpc('admin_orders_page', {
+              p_status: query.statusCode,
+              p_cursor: query.cursor,
+              p_size: query.size,
+            });
       if (error) throw new Error(error.message);
       const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown };
       return {

@@ -13,6 +13,7 @@ import { ar } from './ar';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
 import { arGrowth } from './ar-growth';
+import { arAdminOrderSearch } from './ar-adminordersearch';
 import { arAudit } from './ar-audit';
 import { arPwa } from './ar-pwa';
 import { arOps } from './ar-ops';
@@ -24,6 +25,7 @@ import { en } from './en';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
 import { enGrowth } from './en-growth';
+import { enAdminOrderSearch } from './en-adminordersearch';
 import { enAudit } from './en-audit';
 import { enPwa } from './en-pwa';
 import { enOps } from './en-ops';
@@ -48,6 +50,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arDispatch,
     ...arGrowth,
     ...arOrderSearch,
+    ...arAdminOrderSearch,
   },
   en: {
     ...en,
@@ -61,6 +64,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enDispatch,
     ...enGrowth,
     ...enOrderSearch,
+    ...enAdminOrderSearch,
   },
 };
 const STORAGE_KEY = 'marketak.vendor.locale';
