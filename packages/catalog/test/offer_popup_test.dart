@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:test_harness/test_harness.dart';
 
 class _Failing implements OfferRepository {
@@ -25,7 +26,7 @@ Offer _offer(String id) =>
 
 void main() {
   group('OfferPopupViewModel', () {
-    test('shows an offer once per app open', () async {
+    test('shows an offer once', () async {
       final vm = OfferPopupViewModel(const FakeOfferRepository.sample());
       expect(await vm.takeNext(), isNotNull);
       expect(await vm.takeNext(), isNull);
@@ -38,6 +39,25 @@ void main() {
       expect((await vm.takeNext())?.id, 'a');
       expect(await vm.takeNext(), isNull);
       expect((await vm.takeNext())?.id, 'b');
+    });
+
+    test('an offer closed in an earlier launch stays closed', () async {
+      final seen = InMemorySeenOffers();
+      final first = OfferPopupViewModel(_Sequence([_offer('a')]), seen: seen);
+      expect((await first.takeNext())?.id, 'a');
+      final afterRestart = OfferPopupViewModel(
+        _Sequence([_offer('a'), _offer('b')]),
+        seen: seen,
+      );
+      expect(await afterRestart.takeNext(), isNull);
+      expect((await afterRestart.takeNext())?.id, 'b');
+    });
+
+    test('the device store remembers across instances', () async {
+      SharedPreferences.setMockInitialValues({});
+      await PrefsSeenOffers().markSeen('a');
+      expect(await PrefsSeenOffers().hasSeen('a'), isTrue);
+      expect(await PrefsSeenOffers().hasSeen('b'), isFalse);
     });
 
     test('no live offer shows nothing', () async {

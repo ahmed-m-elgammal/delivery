@@ -1,0 +1,87 @@
+'use client';
+
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useI18n } from '@/i18n';
+import { marginIsEmpty, type VendorMargin } from '../../domain/growth';
+import { moneyText, rateText, countText } from '../cell-text';
+import styles from './growth.module.css';
+
+/** Q5 and Q14: what each vendor sells, what the platform keeps, how concentrated it is. */
+export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
+  const { t, locale } = useI18n();
+
+  if (marginIsEmpty(margin)) {
+    return (
+      <section className={styles.card}>
+        <header className={styles.cardHead}>
+          <h2 className={styles.cardTitle}>{t('admin.growth.margin.title')}</h2>
+        </header>
+        <EmptyState title={t('admin.growth.margin.empty')} hint={t('admin.growth.margin.emptyHint')} />
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.card}>
+      <header className={styles.cardHead}>
+        <h2 className={styles.cardTitle}>{t('admin.growth.margin.title')}</h2>
+        <span className={styles.cardMeta}>
+          {t('admin.growth.margin.count', { count: countText(margin.vendors.length, locale) })}
+        </span>
+      </header>
+      <div className={styles.tiles}>
+        <div className={styles.tile}>
+          <span className={styles.tileLabel}>{t('admin.growth.margin.top3Gmv')}</span>
+          <span className={styles.tileValue}>{rateText(margin.top3.gmvShare, t, locale)}</span>
+          <span className={styles.tileHint}>
+            {t('admin.growth.margin.rest', { value: rateText(margin.top3.restGmvShare, t, locale) })}
+          </span>
+        </div>
+        <div className={styles.tile}>
+          <span className={styles.tileLabel}>{t('admin.growth.margin.top3Revenue')}</span>
+          <span className={styles.tileValue}>{rateText(margin.top3.revenueShare, t, locale)}</span>
+          <span className={styles.tileHint}>
+            {t('admin.growth.margin.rest', { value: rateText(margin.top3.restRevenueShare, t, locale) })}
+          </span>
+        </div>
+        <div className={styles.tile}>
+          <span className={styles.tileLabel}>{t('admin.growth.margin.top3Names')}</span>
+          <span className={styles.tileHint}>
+            {margin.top3.vendors
+              .map((vendor) => (locale === 'ar' ? vendor.nameAr : vendor.nameEn))
+              .join(locale === 'ar' ? '، ' : ', ')}
+          </span>
+        </div>
+      </div>
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">{t('admin.growth.margin.colVendor')}</th>
+              <th scope="col">{t('admin.growth.margin.colGmv')}</th>
+              <th scope="col">{t('admin.growth.margin.colPayable')}</th>
+              <th scope="col">{t('admin.growth.margin.colCommission')}</th>
+              <th scope="col">{t('admin.growth.margin.colPromo')}</th>
+              <th scope="col">{t('admin.growth.margin.colMargin')}</th>
+              <th scope="col">{t('admin.growth.margin.colRefusalPaid')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {margin.vendors.map((row) => (
+              <tr key={row.vendorId}>
+                <th scope="row">{locale === 'ar' ? row.nameAr : row.nameEn}</th>
+                <td>{moneyText(row.gmvPiasters, t, locale)}</td>
+                <td>{moneyText(row.payablePiasters, t, locale)}</td>
+                <td>{moneyText(row.commissionAllocatedPiasters, t, locale)}</td>
+                <td>{moneyText(row.promoDiscountPiasters, t, locale)}</td>
+                <td>{moneyText(row.platformMarginPiasters, t, locale)}</td>
+                <td>{moneyText(row.refusalFoodPaidPiasters, t, locale)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className={styles.note}>{t('admin.growth.margin.note')}</p>
+    </section>
+  );
+}

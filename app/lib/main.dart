@@ -28,7 +28,8 @@ final _cartRepository = InMemoryCartRepository.fixture();
 /// as the cart): the backend on a configured build, fixtures on a demo one.
 PromoRepository _promoRepository = const FakePromoRepository();
 
-/// The newest live offer for the home popup, shown once per app open (same
+/// The newest live offer for the home popup, shown once per offer on this
+/// device (same
 /// B12 rule). Null on a demo build, which has no backend to read offers from.
 OfferPopupViewModel? _offerPopup;
 
@@ -93,7 +94,10 @@ void main() async {
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
       _serviceAreaCity = await _readServiceAreaCity(ordersGateway);
-      _offerPopup = OfferPopupViewModel(SupabaseOfferRepository.initialized());
+      _offerPopup = OfferPopupViewModel(
+        SupabaseOfferRepository.initialized(),
+        seen: PrefsSeenOffers(),
+      );
       _push = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
@@ -131,6 +135,7 @@ Future<Map<String, String>?> _readServiceAreaCity(
     return null;
   }
 }
+
 /// The order tracking screen, with the one-time push explanation on top.
 Widget _tracking() => PushPromptHost(
   service: _push,
@@ -186,9 +191,8 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             initialPromoCode: _takePendingPromoCode(),
             addressLine: AppLocalizations.of(homeContext).checkoutAddressLine,
             etaLine:
-                _serviceAreaCity?[Localizations.localeOf(
-                  homeContext,
-                ).languageCode] ??
+                _serviceAreaCity?[Localizations.localeOf(homeContext)
+                    .languageCode] ??
                 AppLocalizations.of(homeContext).checkoutEtaLine,
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart

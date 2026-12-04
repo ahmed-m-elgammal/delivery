@@ -13,6 +13,7 @@ dependencies:
   orders:
     path: ../orders
   supabase_flutter: ^2.8.0
+  shared_preferences: ^2.5.0
   shared_ui:
     path: ../shared_ui
 dev_dependencies:
