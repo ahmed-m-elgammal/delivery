@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Read-only look at the Supabase test project: which migrations are applied
+# and how many vendor / staff / catalog rows exist. Prints counts and names
+# only, never emails or ids. Every statement runs in a READ ONLY transaction.
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
+# the password export inside the subshell above dies with it
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
+echo "== migration bookkeeping tables"
+q "select table_schema||'.'||table_name from information_schema.tables where table_name ilike '%migration%' order by 1"
+echo "== migrations recorded by CI (count, last)"
+q "select count(*)||' last='||coalesce(max(filename),'none') from public._ci_migrations"
+echo "== public tables (count)"
+q "select count(*) from information_schema.tables where table_schema='public'"
+echo "== catalog and edit tables present"
+q "select table_name from information_schema.tables where table_schema='public' and table_name in ('vendors','vendor_staff','categories','items','item_variants','item_edits','users','user_roles') order by 1"
+echo "== item_edits policies"
+q "select polname from pg_policy where polrelid = to_regclass('public.item_edits') order by 1"
+echo "== catalog write policies (should be none)"
+q "select polrelid::regclass||':'||polname from pg_policy where polrelid in (to_regclass('public.items'),to_regclass('public.categories'),to_regclass('public.item_variants')) and polcmd <> 'r' order by 1"
+echo "== functions that touch item_edits"
+q "select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and prosrc ilike '%item_edits%' order by 1"
+for t in vendors vendor_staff categories items item_variants item_edits users user_roles; do
+  echo "== rows in $t"; q "select count(*) from public.$t"
+done
+echo "== vendors by status"; q "select status||'='||count(*) from public.vendors group by status"
+echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by 1"
+echo "== auth users (count only)"; q "select count(*) from auth.users"
