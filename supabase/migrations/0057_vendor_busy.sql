@@ -109,7 +109,10 @@ create trigger order_parts_busy_guard
   before insert on order_parts
   for each row execute function order_parts_busy_guard();
 
-create or replace function catalog_vendor_cards(p_vendor_id uuid default null)
+-- drop first: the live database's copy of this function can carry a different
+-- column list than 0034, and create or replace cannot change a return type
+drop function if exists catalog_vendor_cards(uuid);
+create function catalog_vendor_cards(p_vendor_id uuid default null)
 returns table (
   vendor_id uuid,
   type_code text,
@@ -213,3 +216,6 @@ revoke execute on function vendor_busy(uuid) from public, anon;
 revoke execute on function vendor_set_busy(uuid, boolean, int) from public, anon;
 grant execute on function vendor_busy(uuid) to authenticated;
 grant execute on function vendor_set_busy(uuid, boolean, int) to authenticated;
+
+revoke execute on function catalog_vendor_cards(uuid) from public;
+grant execute on function catalog_vendor_cards(uuid) to anon, authenticated;
