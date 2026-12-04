@@ -20,10 +20,15 @@
 -- database the moment this migration runs (docs/decisions-log.md, process rule
 -- of 4 Dec). So the bilingual values go in name_i18n and address_i18n, and the
 -- function keeps the text columns in step so the readers that exist today keep
--- showing the vendor's current words: name takes the English text (the Arabic
--- one when English is empty) and address takes the Arabic text (the English
--- one when Arabic is empty), the language most customers read. A later
--- migration can drop the text columns once the customer app reads the jsonb.
+-- showing the vendor's current words. The customer app is Arabic-first, so
+-- name and address both take the Arabic text and fall back to the English one
+-- when Arabic is empty. A later migration can drop the text columns once the
+-- customer app reads the jsonb.
+--
+-- The two copies cannot drift: a trigger watches every update. When the text
+-- column changes and the jsonb does not (an admin edit, a script, a future
+-- feature), the jsonb is set to null, and the dashboard falls back to the text.
+-- When the jsonb changes and the text does not, the text is recomputed from it.
 --
 -- The preparation time limits are settings (AGENTS.md rule 5), read on every
 -- call: branch_prep_time_min and branch_prep_time_max, 5 and 120.
@@ -124,7 +129,7 @@ begin
   update vendor_branches
      set name_i18n = jsonb_build_object('ar', v_name_ar, 'en', v_name_en),
          address_i18n = jsonb_build_object('ar', v_addr_ar, 'en', v_addr_en),
-         name = coalesce(nullif(v_name_en, ''), v_name_ar),
+         name = coalesce(nullif(v_name_ar, ''), v_name_en),
          address = coalesce(nullif(v_addr_ar, ''), nullif(v_addr_en, '')),
          phones = v_phones,
          prep_time_min = p_prep_time_min
@@ -141,3 +146,26 @@ end $$;
 
 revoke execute on function update_vendor_branch(uuid, jsonb, jsonb, text[], int) from public;
 grant execute on function update_vendor_branch(uuid, jsonb, jsonb, text[], int) to authenticated;
+
+-- Keeps name/name_i18n and address/address_i18n describing the same words.
+-- update_vendor_branch changes both together, so it passes through untouched.
+create or replace function vendor_branches_sync_i18n() returns trigger
+language plpgsql as $$
+begin
+  if new.name is distinct from old.name and new.name_i18n is not distinct from old.name_i18n then
+    new.name_i18n := null;
+  elsif new.name_i18n is distinct from old.name_i18n and new.name_i18n is not null then
+    new.name := coalesce(nullif(new.name_i18n ->> 'ar', ''), nullif(new.name_i18n ->> 'en', ''));
+  end if;
+
+  if new.address is distinct from old.address and new.address_i18n is not distinct from old.address_i18n then
+    new.address_i18n := null;
+  elsif new.address_i18n is distinct from old.address_i18n and new.address_i18n is not null then
+    new.address := coalesce(nullif(new.address_i18n ->> 'ar', ''), nullif(new.address_i18n ->> 'en', ''));
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists vendor_branches_sync_i18n on vendor_branches;
+create trigger vendor_branches_sync_i18n before update of name, address, name_i18n, address_i18n
+  on vendor_branches for each row execute function vendor_branches_sync_i18n();

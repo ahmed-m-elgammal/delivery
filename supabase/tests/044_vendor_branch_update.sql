@@ -47,8 +47,8 @@ select t_assert((select address_i18n ->> 'en' from vendor_branches where id = 'f
   'the English address is saved');
 select t_assert((select phones from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a')
                 = array['+201000000000', '01000000001'], 'phones are stored without spaces and dashes');
-select t_assert((select name from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 'El Salam',
-  'the text name follows the English name');
+select t_assert((select name from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 'فرع السلام',
+  'the text name follows the Arabic name, which the customer app reads');
 select t_assert((select address from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = '٧ شارع التحرير',
   'the text address follows the Arabic address, which the customer app reads');
 select t_assert((select prep_time_min from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 35,
@@ -56,11 +56,11 @@ select t_assert((select prep_time_min from vendor_branches where id = 'fb512000-
 select t_assert((select is_active from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a'),
   'is_active is untouched');
 
--- an empty English name falls back to the Arabic one in the text column
+-- an empty Arabic name falls back to the English one in the text column
 select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
-  '{"ar": "فرع", "en": ""}', '{"ar": "", "en": ""}', '{}', 5);
-select t_assert((select name from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 'فرع',
-  'name falls back to the Arabic text');
+  '{"ar": "", "en": "Branch"}', '{"ar": "", "en": ""}', '{}', 5);
+select t_assert((select name from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') = 'Branch',
+  'name falls back to the English text');
 select t_assert((select address from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a') is null,
   'an empty address is null in the text column');
 
@@ -102,8 +102,26 @@ update vendor_branches set is_active = false, prep_time_min = 99 where id = 'fb5
 select t_assert((select is_active and prep_time_min = 5 from vendor_branches where id = 'fb512000-0000-4000-8000-00000000000a'),
   'a direct update changes nothing');
 
--- the limits are settings
+-- the two copies cannot drift: a text edit outside the function clears the jsonb,
+-- a jsonb edit outside it rewrites the text
 reset role;
+update vendor_branches set name = 'edited', address = 'edited street'
+ where id = 'fb512000-0000-4000-8000-00000000000a';
+select t_assert((select name_i18n is null and address_i18n is null from vendor_branches
+                  where id = 'fb512000-0000-4000-8000-00000000000a'),
+  'a text edit clears the jsonb so the dashboard falls back to the text');
+update vendor_branches set name_i18n = '{"ar": "جديد", "en": "New"}', address_i18n = '{"ar": "", "en": "New St"}'
+ where id = 'fb512000-0000-4000-8000-00000000000a';
+select t_assert((select name = 'جديد' and address = 'New St' from vendor_branches
+                  where id = 'fb512000-0000-4000-8000-00000000000a'),
+  'a jsonb edit rewrites the text, Arabic first');
+update vendor_branches set name = 'both', name_i18n = '{"ar": "x", "en": "y"}'
+ where id = 'fb512000-0000-4000-8000-00000000000a';
+select t_assert((select name_i18n ->> 'ar' = 'x' and name = 'x' from vendor_branches
+                  where id = 'fb512000-0000-4000-8000-00000000000a'),
+  'when both change, the jsonb wins');
+
+-- the limits are settings
 update settings set value = '10' where key = 'branch_prep_time_min';
 set role authenticated;
 select t_assert(t_ub($q$select update_vendor_branch('fb512000-0000-4000-8000-00000000000a',
