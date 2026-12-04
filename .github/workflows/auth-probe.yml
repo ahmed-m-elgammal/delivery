@@ -1,6 +1,8 @@
 name: Auth probe
 on:
   workflow_dispatch:
+  push:
+    branches: [chore/auth-probe]
   pull_request:
     paths:
       - tools/auth_probe.sh
