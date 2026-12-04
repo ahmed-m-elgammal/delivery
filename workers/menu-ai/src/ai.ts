@@ -62,11 +62,10 @@ function toBytes(bytes: Uint8Array): number[] {
 export async function translateText(text: string, target: 'ar' | 'en', env: Env): Promise<AiReply> {
   let result: unknown;
   try {
+    // One user message, no system role: Gemma's chat template has no system
+    // turn, and a system message there comes back as an empty answer.
     result = await env.AI.run(TRANSLATE_MODEL, {
-      messages: [
-        { role: 'system', content: translatePrompt(target) },
-        { role: 'user', content: text },
-      ],
+      messages: [{ role: 'user', content: `${translatePrompt(target)}\n\nText:\n${text}` }],
       max_tokens: LIMITS.max_tokens_translate,
       temperature: 0,
     });

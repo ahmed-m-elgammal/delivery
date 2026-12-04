@@ -51,10 +51,25 @@ export async function readJson(request: Request): Promise<Record<string, unknown
   }
 }
 
-/** Text of a model reply, whatever shape the binding hands back. */
+/**
+ * Text of a model reply, whatever shape the binding hands back. Cloudflare
+ * returns {response} for most chat models and {choices:[{message:{content}}]}
+ * for others; a reply read as empty because of the wrapper is not a real answer,
+ * so every shape the binding uses is read here.
+ */
 export function modelText(result: unknown): string {
   if (typeof result === 'string') return result;
-  if (isRecord(result) && typeof result.response === 'string') return result.response;
+  if (!isRecord(result)) return '';
+  if (typeof result.response === 'string') return result.response;
+  const choices = result.choices;
+  if (Array.isArray(choices)) {
+    const first = choices[0];
+    if (isRecord(first)) {
+      const message = first.message;
+      if (isRecord(message) && typeof message.content === 'string') return message.content;
+      if (typeof first.text === 'string') return first.text;
+    }
+  }
   return '';
 }
 

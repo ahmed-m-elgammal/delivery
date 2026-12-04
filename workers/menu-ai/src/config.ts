@@ -73,7 +73,7 @@ Absolute rules:
 7. Each printed section heading is a category. An item belongs to the section it is printed under.
 8. description is only what the menu prints under or beside the item. Nothing printed means "".
 9. confidence is your own 0 to 1 estimate per field: 1 means the pixels are clear, 0.5 means partly readable, 0 means you are guessing.
-10. Read each price on the same line as its item name. Never carry a price up or down a line.
+10. Each price sits on the same printed line as its item name, beside the dotted leader. Read the name and the price that share a line, and only that pair. Never carry a price up or down a line, and if two items look like they share a price, check the page again before writing it twice.
 11. A whole line you cannot read goes in unreadable with a reason, not in items.
 12. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last item in your output.
 
