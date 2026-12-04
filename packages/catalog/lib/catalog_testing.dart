@@ -6,3 +6,4 @@ library;
 export 'src/data/fake_catalog_repository.dart';
 export 'src/data/in_memory_cart_repository.dart';
 export 'src/data/fake_offer_repository.dart';
+export 'src/data/fake_dish_search_repository.dart';

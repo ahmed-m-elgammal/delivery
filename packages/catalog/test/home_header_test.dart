@@ -9,9 +9,7 @@ Widget _host(String address) => MaterialApp(
     ...GlobalMaterialLocalizations.delegates,
   ],
   supportedLocales: CatalogLocalizations.supportedLocales,
-  home: Scaffold(
-    body: HomeHeader(address: address, cartItemCount: 0),
-  ),
+  home: Scaffold(body: HomeHeader(address: address, cartItemCount: 0)),
 );
 
 void main() {

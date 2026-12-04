@@ -77,5 +77,45 @@
   "promoCodeSaved": "كود {code} اتحفظ. هيتطبق في السلة.",
   "offerCodeLabel": "كود الخصم",
   "offerUseCode": "استخدم الكود",
-  "offerClose": "إغلاق"
+  "offerClose": "إغلاق",
+  "searchTitle": "البحث",
+  "@searchTitle": {
+    "description": "Dish search screen."
+  },
+  "searchDishesHint": "ابحث عن طبق أو مطعم",
+  "@searchDishesHint": {
+    "description": "Dish search screen."
+  },
+  "searchOpenNow": "مفتوح الآن",
+  "@searchOpenNow": {
+    "description": "Dish search screen."
+  },
+  "searchPromptTitle": "ابحث عن أي طبق",
+  "@searchPromptTitle": {
+    "description": "Dish search screen."
+  },
+  "searchPromptMessage": "اكتب اسم طبق أو مطعم بالعربية أو الإنجليزية.",
+  "@searchPromptMessage": {
+    "description": "Dish search screen."
+  },
+  "searchNoResultsTitle": "لا توجد نتائج",
+  "@searchNoResultsTitle": {
+    "description": "Dish search screen."
+  },
+  "searchNoResultsMessage": "جرّب كلمة أخرى، أو أوقف «مفتوح الآن».",
+  "@searchNoResultsMessage": {
+    "description": "Dish search screen."
+  },
+  "searchErrorTitle": "البحث لا يعمل الآن",
+  "@searchErrorTitle": {
+    "description": "Dish search screen."
+  },
+  "searchErrorMessage": "تحقق من الاتصال وحاول مرة أخرى.",
+  "@searchErrorMessage": {
+    "description": "Dish search screen."
+  },
+  "searchRetry": "حاول مرة أخرى",
+  "@searchRetry": {
+    "description": "Dish search screen."
+  }
 }
