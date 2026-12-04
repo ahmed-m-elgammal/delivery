@@ -16,11 +16,87 @@
   max-width: var(--content-max-width);
 }
 
-.grid {
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--settings-card-min-width), 1fr));
+  grid-template-columns: var(--settings-tabs-width) minmax(0, 1fr);
   gap: var(--space-lg);
   align-items: start;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.tab:focus-visible {
+  outline: var(--focus-outline) solid var(--color-control-border);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.tabActive {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+}
+
+.tabLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.tabDot {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.panel {
+  min-width: 0;
+  max-width: var(--settings-panel-max-width);
+}
+
+/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabs {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+  }
+
+  .tabLabel {
+    flex: 0 1 auto;
+  }
 }
 
 .card {

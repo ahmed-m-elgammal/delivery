@@ -39,7 +39,8 @@
     var(--toggle-width) - var(--toggle-knob-size) - var(--toggle-inset)
   );
   --form-max-width: 420px;
-  --settings-card-min-width: 480px;
+  --settings-tabs-width: 240px;
+  --settings-panel-max-width: 760px;
   --settings-text-min-width: 200px;
   --settings-field-width: 180px;
   --settings-field-min-width: 140px;

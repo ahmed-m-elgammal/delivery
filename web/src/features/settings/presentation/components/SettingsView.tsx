@@ -3,10 +3,10 @@
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
-import { SETTING_GROUPS } from '../../domain/setting-definitions';
 import type { AdminSettingsState } from '../useAdminSettings';
 import { SettingsCard } from './SettingsCard';
 import { SettingsHistory } from './SettingsHistory';
+import { SettingsTabs } from './SettingsTabs';
 import styles from './settings.module.css';
 
 export function SettingsView({ state }: { state: AdminSettingsState }) {
@@ -33,12 +33,16 @@ export function SettingsView({ state }: { state: AdminSettingsState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.settings.subtitle')}</p>
-      <div className={styles.grid}>
-        {SETTING_GROUPS.map((group) => (
-          <SettingsCard key={group} group={group} state={state} />
-        ))}
+      <div className={styles.layout}>
+        <SettingsTabs state={state} />
+        <div className={styles.panel} id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${state.tab}`}>
+          {state.tab === 'history' ? (
+            <SettingsHistory entries={state.history} />
+          ) : (
+            <SettingsCard key={state.tab} group={state.tab} state={state} />
+          )}
+        </div>
       </div>
-      <SettingsHistory entries={state.history} />
     </div>
   );
 }

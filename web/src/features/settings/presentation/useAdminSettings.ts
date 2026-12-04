@@ -12,6 +12,9 @@ import type { SettingHistoryEntry, SettingsFailure } from '../domain/settings-re
 import { SettingsError } from '../domain/settings-repository';
 import { parseDraft, sameValue, toDraft, type DraftError, type SettingDraft } from '../domain/setting-values';
 
+/** One tab of the screen: a settings group, or the change history. */
+export type SettingsTab = SettingGroup | 'history';
+
 export interface CardNotice {
   kind: 'saved' | 'error';
   failure?: SettingsFailure;
@@ -29,6 +32,8 @@ export interface AdminSettingsState {
   isSaving: (group: SettingGroup) => boolean;
   noticeFor: (group: SettingGroup) => CardNotice | null;
   history: SettingHistoryEntry[];
+  tab: SettingsTab;
+  setTab: (tab: SettingsTab) => void;
   setDraft: (def: SettingDefinition, draft: SettingDraft) => void;
   save: (group: SettingGroup) => void;
   discard: (group: SettingGroup) => void;
@@ -43,6 +48,7 @@ export function useAdminSettings(): AdminSettingsState {
   const [status, setStatus] = useState<AdminSettingsState['status']>('loading');
   const [saving, setSaving] = useState<SettingGroup | null>(null);
   const [notices, setNotices] = useState<Partial<Record<SettingGroup, CardNotice>>>({});
+  const [tab, setTab] = useState<SettingsTab>('flags');
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -163,6 +169,8 @@ export function useAdminSettings(): AdminSettingsState {
     isSaving: (group) => saving === group,
     noticeFor: (group) => notices[group] ?? null,
     history,
+    tab,
+    setTab,
     setDraft,
     save,
     discard,

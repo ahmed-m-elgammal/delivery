@@ -10,8 +10,9 @@ export type SettingKind = 'bool' | 'int' | 'number' | 'piasters' | 'choice' | 'p
 export type SettingValue = boolean | number | string | null;
 
 export type SettingGroup =
-  | 'fees'
-  | 'multiVendor'
+  | 'flags'
+  | 'delivery'
+  | 'commission'
   | 'orders'
   | 'scheduled'
   | 'discovery'
@@ -34,8 +35,9 @@ export interface SettingDefinition {
 }
 
 export const SETTING_GROUPS: ReadonlyArray<SettingGroup> = [
-  'fees',
-  'multiVendor',
+  'flags',
+  'delivery',
+  'commission',
   'orders',
   'scheduled',
   'discovery',
@@ -51,22 +53,22 @@ const def = (
 ): SettingDefinition => ({ key, group, kind, unit, ...rest });
 
 export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
-  def('delivery_fee_mode', 'fees', 'choice', 'none', { options: ['flat', 'per_distance'] }),
-  def('base_delivery_fee', 'fees', 'piasters', 'none', { min: 0, max: 100000 }),
-  def('per_km_rate', 'fees', 'piasters', 'none', { min: 0, max: 100000 }),
-  def('vendor_gap_km', 'fees', 'number', 'km', { min: 0, max: 50 }),
-  def('distance_factor', 'fees', 'number', 'factor', { min: 1, max: 3 }),
-  def('delivery_fee_rounding', 'fees', 'choice', 'none', { options: ['down', 'up'] }),
-  def('out_of_range_rule', 'fees', 'choice', 'none', { options: ['per_distance', 'double'] }),
-  def('out_of_range_per_km_rate', 'fees', 'piasters', 'none', { min: 0, max: 100000, nullable: true }),
-  def('delivery_range_km', 'fees', 'number', 'km', { min: 1, max: 200, nullable: true }),
-  def('commission_pct', 'fees', 'number', 'percent', { min: 0, max: 100 }),
+  def('delivery_fee_mode', 'delivery', 'choice', 'none', { options: ['flat', 'per_distance'] }),
+  def('base_delivery_fee', 'delivery', 'piasters', 'none', { min: 0, max: 100000 }),
+  def('per_km_rate', 'delivery', 'piasters', 'none', { min: 0, max: 100000 }),
+  def('vendor_gap_km', 'delivery', 'number', 'km', { min: 0, max: 50 }),
+  def('distance_factor', 'delivery', 'number', 'factor', { min: 1, max: 3 }),
+  def('delivery_fee_rounding', 'delivery', 'choice', 'none', { options: ['down', 'up'] }),
+  def('out_of_range_rule', 'delivery', 'choice', 'none', { options: ['per_distance', 'double'] }),
+  def('out_of_range_per_km_rate', 'delivery', 'piasters', 'none', { min: 0, max: 100000, nullable: true }),
+  def('delivery_range_km', 'delivery', 'number', 'km', { min: 1, max: 200, nullable: true }),
+  def('commission_pct', 'commission', 'number', 'percent', { min: 0, max: 100 }),
 
-  def('multi_vendor_cart_enabled', 'multiVendor', 'bool', 'none'),
-  def('max_vendors_per_cart', 'multiVendor', 'choice', 'none', { options: [3, 5] }),
-  def('extra_vendor_fee_pct', 'multiVendor', 'number', 'percent', { min: 0, max: 100 }),
-  def('fee_formula', 'multiVendor', 'choice', 'none', { options: ['additive', 'compounding'] }),
-  def('pickup_multi_vendor_enabled', 'multiVendor', 'bool', 'none'),
+  def('multi_vendor_cart_enabled', 'flags', 'bool', 'none'),
+  def('max_vendors_per_cart', 'commission', 'choice', 'none', { options: [3, 5] }),
+  def('extra_vendor_fee_pct', 'commission', 'number', 'percent', { min: 0, max: 100 }),
+  def('fee_formula', 'commission', 'choice', 'none', { options: ['additive', 'compounding'] }),
+  def('pickup_multi_vendor_enabled', 'flags', 'bool', 'none'),
 
   def('cancel_window_min', 'orders', 'int', 'minutes', { min: 0, max: 60 }),
   def('unavailable_item_cancel_min', 'orders', 'int', 'minutes', { min: 1, max: 60 }),

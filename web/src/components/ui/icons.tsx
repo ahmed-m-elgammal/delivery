@@ -219,3 +219,30 @@ export function IconSliders(props: IconProps) {
     </Glyph>
   );
 }
+
+export function IconTruck(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M3 6.5h11v9H3zM14 10h4l3 3v2.5h-7" />
+      <circle cx="7.5" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </Glyph>
+  );
+}
+
+export function IconFlag(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M5 21V4M5 4.5h12l-2.2 4 2.2 4H5" />
+    </Glyph>
+  );
+}
+
+export function IconGauge(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4.5 17a8 8 0 1 1 15 0" />
+      <path d="m12 13 4-4" />
+    </Glyph>
+  );
+}
