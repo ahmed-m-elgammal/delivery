@@ -15,6 +15,7 @@ import {
 import type { OrderActions } from '../../domain/order-actions';
 import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
+import { orderPlainKey } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -65,6 +66,8 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           {open ? <span className={styles.elapsed}>{elapsed}</span> : null}
         </div>
       </header>
+
+      <p className={styles.plainLine}>{t(orderPlainKey(row, step))}</p>
 
       {row.needsConfirmationCall || row.fulfilment === 'pickup' ? (
         <div className={styles.flags}>

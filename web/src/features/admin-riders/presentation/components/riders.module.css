@@ -157,3 +157,13 @@
     padding-inline: var(--space-md);
   }
 }
+
+.subTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.rowHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}

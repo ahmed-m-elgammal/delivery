@@ -43,3 +43,8 @@
   align-items: flex-end;
   gap: var(--space-sm);
 }
+
+.subTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
