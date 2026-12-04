@@ -1,5 +1,6 @@
 -- 0052: vendor menu page, stock switch, live-item edit apply. Runs as the
 -- authenticated role. Rolls back, creates no temp tables.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 insert into auth.users (id) values
