@@ -10,7 +10,15 @@ const row = (id: string, placedAt: string, statusCode = 'placed'): AdminOrderRow
   vendorNamesAr: ['أ', 'ب'],
   vendorNamesEn: ['A', 'B'],
   fulfilment: 'delivery',
+  deliveryMode: 'platform_riders',
   totalPiasters: 1000,
+  paymentMethod: 'cash',
+  itemCount: 1,
+  itemPreview: [],
+  customer: { name: 'n', phone: '0100' },
+  addressLine: 'a',
+  location: null,
+  rider: null,
   needsConfirmationCall: false,
 });
 
@@ -34,6 +42,18 @@ test('pages follow the cursor with no gaps or repeats', () => {
   const second = pageOf(rows, { statusCode: null, cursor: first.nextCursor, size: 3 });
   assert.deepEqual(second.rows.map((r) => r.id), ['c']);
   assert.equal(second.nextCursor, null);
+});
+
+test('a cursor row that has since gone does not restart the list or repeat a page', () => {
+  const first = pageOf(rows, { statusCode: null, cursor: null, size: 2 });
+  const without = rows.filter((r) => r.id !== first.rows[1]?.id);
+  const second = pageOf(without, { statusCode: null, cursor: first.nextCursor, size: 2 });
+  assert.deepEqual(second.rows.map((r) => r.id), ['a', 'c']);
+});
+
+test('a cursor that cannot be read gives an empty page', () => {
+  const page = pageOf(rows, { statusCode: null, cursor: 'garbage', size: 2 });
+  assert.deepEqual(page, { rows: [], nextCursor: null });
 });
 
 test('a page that ends exactly on the last row has no next cursor', () => {

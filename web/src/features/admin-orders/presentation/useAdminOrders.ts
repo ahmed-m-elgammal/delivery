@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminOrdersRepository } from '../data';
+import type { OrderActions } from '../domain/order-actions';
 import { ORDERS_PAGE_SIZE, type AdminOrderRow, type OrderStatusStep } from '../domain/orders';
+import { useOrderActions } from './useOrderActions';
 
 export interface AdminOrdersState {
   status: 'loading' | 'error' | 'ready';
@@ -15,6 +17,8 @@ export interface AdminOrdersState {
   selectStatus: (code: string | null) => void;
   loadMore: () => void;
   reload: () => void;
+  /** The writes the cards can ask for; the list takes the server's answer. */
+  actions: OrderActions;
 }
 
 /**
@@ -33,6 +37,17 @@ export function useAdminOrders(): AdminOrdersState {
   const generation = useRef(0);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  const applyChanged = useCallback(
+    (changed: AdminOrderRow) =>
+      setRows((current) =>
+        current
+          .map((row) => (row.id === changed.id ? changed : row))
+          .filter((row) => statusCode === null || row.statusCode === statusCode),
+      ),
+    [statusCode],
+  );
+  const actions = useOrderActions(applyChanged);
 
   useEffect(() => {
     generation.current += 1;
@@ -81,5 +96,6 @@ export function useAdminOrders(): AdminOrdersState {
     selectStatus: setStatusCode,
     loadMore,
     reload,
+    actions,
   };
 }

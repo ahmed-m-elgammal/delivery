@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  canAssign,
+  canCancel,
+  directionsUrl,
+  hiddenItemCount,
+  riderSlot,
+  telHref,
+} from '../src/features/admin-orders/domain/order-actions.ts';
+import {
+  splitElapsed,
+  type AdminOrderRow,
+  type OrderStatusStep,
+} from '../src/features/admin-orders/domain/orders.ts';
+
+const steps: OrderStatusStep[] = [
+  { code: 'placed', labelKey: 'p', tone: 'warning', isFinal: false },
+  { code: 'delivered', labelKey: 'd', tone: 'success', isFinal: true },
+];
+
+const row = (over: Partial<AdminOrderRow> = {}): AdminOrderRow => ({
+  id: 'o',
+  code: 'MK-1',
+  placedAt: '2026-12-04T10:00:00',
+  statusCode: 'placed',
+  vendorNamesAr: [],
+  vendorNamesEn: [],
+  fulfilment: 'delivery',
+  deliveryMode: 'platform_riders',
+  totalPiasters: 0,
+  paymentMethod: 'cash',
+  itemCount: 3,
+  itemPreview: [{ nameAr: 'أ', nameEn: 'A', quantity: 2 }],
+  customer: { name: 'n', phone: '010 0000 0001' },
+  addressLine: 'a',
+  location: { lat: 31.1, lon: 33.8 },
+  rider: null,
+  needsConfirmationCall: false,
+  ...over,
+});
+
+test('an open Marketak-rider delivery can take a rider and be cancelled', () => {
+  assert.equal(canAssign(row(), steps), true);
+  assert.equal(canCancel(row(), steps), true);
+});
+
+test('own-rider and pickup orders take no rider from the admin', () => {
+  assert.equal(canAssign(row({ deliveryMode: 'own_riders' }), steps), false);
+  assert.equal(canAssign(row({ fulfilment: 'pickup' }), steps), false);
+});
+
+test('a closed order offers neither action', () => {
+  assert.equal(canAssign(row({ statusCode: 'delivered' }), steps), false);
+  assert.equal(canCancel(row({ statusCode: 'delivered' }), steps), false);
+});
+
+test('driver block: assigned, unassigned, own rider, pickup', () => {
+  assert.equal(riderSlot(row({ rider: { name: 'r', phone: '1' } })), 'assigned');
+  assert.equal(riderSlot(row()), 'unassigned');
+  assert.equal(riderSlot(row({ deliveryMode: 'own_riders' })), 'ownRider');
+  assert.equal(riderSlot(row({ fulfilment: 'pickup' })), 'pickup');
+});
+
+test('tel link keeps digits and a leading plus only', () => {
+  assert.equal(telHref('010 0000-0001'), 'tel:01000000001');
+  assert.equal(telHref('+20 100 000 0001'), 'tel:+201000000001');
+});
+
+test('directions link points at the dropped pin and needs no key', () => {
+  const url = directionsUrl({ lat: 31.1, lon: 33.8 });
+  assert.equal(url.includes('destination=31.1,33.8'), true);
+  assert.equal(url.includes('key='), false);
+});
+
+test('hidden items are the quantity the preview leaves out', () => {
+  assert.equal(hiddenItemCount(row()), 1);
+});
+
+test('elapsed splits into hours and minutes and never goes negative', () => {
+  assert.deepEqual(splitElapsed(135), { hours: 2, minutes: 15 });
+  assert.deepEqual(splitElapsed(-4), { hours: 0, minutes: 0 });
+});

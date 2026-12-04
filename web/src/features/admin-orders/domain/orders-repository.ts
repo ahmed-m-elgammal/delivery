@@ -1,11 +1,16 @@
-// Seam for the orders list. Supabase version: a select on orders with its
-// parts' vendor names, filtered by derived_status, keyset-paged on
-// (placed_at, id); the steps come from status_steps.
+// Seam for the orders screens. Supabase version: a select on orders with its
+// parts' vendor names, customer, address and rider, filtered by derived_status
+// and keyset-paged on (placed_at, id); the steps come from status_steps.
+// Writes are one rpc each, checked by the server: assign_rider and cancel_order.
+import type { ActionResult, AdminRider } from './order-actions';
 import type { AdminOrderRow, OrderStatusStep, OrdersPage, OrdersPageQuery } from './orders';
 
 export interface AdminOrdersRepository {
   statuses(): Promise<OrderStatusStep[]>;
   page(query: OrdersPageQuery): Promise<OrdersPage>;
+  listRiders(): Promise<AdminRider[]>;
+  assignRider(orderId: string, riderId: string): Promise<ActionResult>;
+  cancelOrder(orderId: string): Promise<ActionResult>;
 }
 
 export type { AdminOrderRow };

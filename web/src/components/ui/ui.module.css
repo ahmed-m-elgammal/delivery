@@ -269,3 +269,8 @@
   height: var(--brand-mark-sm);
   flex: none;
 }
+
+/* LinkButton: an anchor wearing the Button classes */
+.linkButton {
+  text-decoration: none;
+}

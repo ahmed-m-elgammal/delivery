@@ -1,6 +1,7 @@
 // Admin orders list. Read-only history, newest first, read a page at a time
 // with a keyset cursor (docs/dashboard-realtime.md rule 6): never a full table
-// read. The live board with manual rider assignment is tasks.md 3.2.
+// read. Each row carries what the order card needs to run a delivery from it:
+// customer, address, rider, items and money. The live board uses the same row.
 //
 // Status is data, not code (AGENTS.md rule 6): the steps, their order and the
 // customer text key come from the status config table, so the list asks the
@@ -8,11 +9,25 @@
 
 export type StatusTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
-/** One step of the status config: code, the text key to show, and its tone. */
+/** One step of the status config: code, the text key to show, its tone, and whether it ends the order. */
 export interface OrderStatusStep {
   code: string;
   labelKey: string;
   tone: StatusTone;
+  /** True for steps after which nothing more happens (delivered, cancelled). */
+  isFinal: boolean;
+}
+
+export interface OrderPerson {
+  name: string;
+  /** Digits with an optional leading +, as stored. */
+  phone: string;
+}
+
+export interface OrderItemPreview {
+  nameAr: string;
+  nameEn: string;
+  quantity: number;
 }
 
 export interface AdminOrderRow {
@@ -25,8 +40,21 @@ export interface AdminOrderRow {
   vendorNamesAr: string[];
   vendorNamesEn: string[];
   fulfilment: 'delivery' | 'pickup';
+  /** Who carries it: Marketak's riders, or the vendor's own (rules-v1, own-rider vendors). */
+  deliveryMode: 'platform_riders' | 'own_riders';
   /** What the customer pays, in integer piasters. */
   totalPiasters: number;
+  /** Cash on delivery is the only payment method in v1 (AGENTS.md rule 6). */
+  paymentMethod: 'cash';
+  /** Total quantity of items, and the first lines for the card. */
+  itemCount: number;
+  itemPreview: OrderItemPreview[];
+  customer: OrderPerson;
+  addressLine: string;
+  /** Pin the customer dropped; drives the directions link. Null for pickup. */
+  location: { lat: number; lon: number } | null;
+  /** The assigned rider, or null while nobody has the order. */
+  rider: OrderPerson | null;
   /** A flagged customer's order waits for a confirmation call. */
   needsConfirmationCall: boolean;
 }
@@ -55,19 +83,42 @@ export function compareNewestFirst(a: AdminOrderRow, b: AdminOrderRow): number {
   return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
 }
 
-/** The page the server returns for a query, over rows it holds. */
+/**
+ * The page the server returns for a query, over rows it holds. The cursor is a
+ * position (placed_at, id), not a row to find: rows after it are the ones
+ * strictly older, so a row that changed or left the filter since the last page
+ * never restarts the list or repeats a page. A cursor that cannot be read
+ * returns an empty page.
+ */
 export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPage {
   const sorted = rows
     .filter((row) => query.statusCode === null || row.statusCode === query.statusCode)
     .sort(compareNewestFirst);
-  const start = query.cursor === null ? 0 : sorted.findIndex((row) => cursorOf(row) === query.cursor) + 1;
-  const page = sorted.slice(start, start + query.size);
+  let rest = sorted;
+  if (query.cursor !== null) {
+    const split = query.cursor.indexOf('|');
+    if (split < 0) return { rows: [], nextCursor: null };
+    const at = query.cursor.slice(0, split);
+    const id = query.cursor.slice(split + 1);
+    rest = sorted.filter((row) => row.placedAt < at || (row.placedAt === at && row.id < id));
+  }
+  const page = rest.slice(0, query.size);
   const last = page[page.length - 1];
-  const hasMore = last !== undefined && start + query.size < sorted.length;
+  const hasMore = last !== undefined && rest.length > query.size;
   return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null };
 }
 
 /** Vendor names for a row, joined by the locale's separator. */
 export function vendorLabel(row: AdminOrderRow, locale: 'ar' | 'en'): string {
   return (locale === 'ar' ? row.vendorNamesAr : row.vendorNamesEn).join(locale === 'ar' ? '، ' : ', ');
+}
+
+export interface Elapsed {
+  hours: number;
+  minutes: number;
+}
+
+export function splitElapsed(totalMinutes: number): Elapsed {
+  const safe = Math.max(0, Math.floor(totalMinutes));
+  return { hours: Math.floor(safe / 60), minutes: safe % 60 };
 }
