@@ -111,10 +111,10 @@ select t_assert(t_pf($q$update users set profile_complete = true where id = 'fd0
 reset role;
 update users set profile_complete = false where id = 'fd000000-0000-4000-8000-000000000001';
 set role authenticated;
-create temp table made (id uuid);
-grant all on made to authenticated;
-insert into made select add_address('12 Nile street', '01000000001', 31.04, 31.23, 'home', true);
-select t_assert((select count(*) from made) = 1,
+create temp table made_profile (id uuid);
+grant all on made_profile to authenticated;
+insert into made_profile select add_address('12 Nile street', '01000000001', 31.04, 31.23, 'home', true);
+select t_assert((select count(*) from made_profile) = 1,
   'add_address works while the profile is still incomplete');
 
 -- a guest can ask the status and gets an honest empty answer, not an exception
