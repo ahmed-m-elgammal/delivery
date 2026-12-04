@@ -1,5 +1,8 @@
 -- 0044: a signed-in customer can price a code for the cart, and cannot reach
 -- the server-only engine directly. Rolls back.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its fixtures.
+reset role;
 begin;
 insert into auth.users (id) values ('fc000000-0000-4000-8000-000000000001');
 insert into users (id, auth_provider) values ('fc000000-0000-4000-8000-000000000001', 'google');

@@ -12,10 +12,10 @@ import { useI18n } from '@/i18n';
 export default function MenuQuickEditPage() {
   const { t } = useI18n();
   const session = useVendorSession();
-  const quickEdit = useQuickEdit();
+  const quickEdit = useQuickEdit(session.vendor?.id ?? null);
 
   return (
-    <AppShell activeKey="menu" onSignOut={session.signOut} fixture>
+    <AppShell activeKey="menu" onSignOut={session.signOut}>
       <VendorTopBar
         title={t('quick.title')}
         session={session}

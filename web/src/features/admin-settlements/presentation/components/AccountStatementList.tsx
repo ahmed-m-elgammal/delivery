@@ -1,0 +1,46 @@
+'use client';
+
+import { Button } from '@/components/ui/Button';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { useI18n } from '@/i18n';
+import { formatDate } from '@/lib/format';
+import type { SettlementsState } from '../useSettlements';
+import styles from './settlements.module.css';
+
+const KNOWN = new Set([
+  'cash_collected', 'rider_earning', 'vendor_food_due', 'platform_fee', 'refusal_fee',
+  'refusal_food_due', 'promo_cost', 'settlement', 'adjustment',
+]);
+
+/** The selected account's ledger, newest first. */
+export function AccountStatementList({ state }: { state: SettlementsState }) {
+  const { t, locale } = useI18n();
+  if (!state.statement) return <p className={styles.note}>{t('common.loading')}</p>;
+  if (state.statement.rows.length === 0) return <p className={styles.note}>{t('admin.settlements.statementEmpty')}</p>;
+  return (
+    <>
+      <ul className={styles.statement}>
+        {state.statement.rows.map((row) => (
+          <li key={row.id} className={styles.entry}>
+            <span className={styles.entryHead}>
+              <span>{t(KNOWN.has(row.entryType) ? `admin.settlements.entry.${row.entryType}` : 'admin.settlements.entry.other')}</span>
+              <span className={styles.meta}>
+                {row.orderCode ? <span dir="ltr">{row.orderCode} · </span> : null}
+                {formatDate(row.at.slice(0, 10), locale)}
+                {row.note ? ` · ${row.note}` : ''}
+              </span>
+            </span>
+            <span className={styles.entryAmount}>
+              <PriceLabel piasters={row.amountPiasters} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {state.hasMoreRows ? (
+        <Button variant="secondary" onClick={() => void state.loadOlder()}>
+          {t('admin.settlements.loadOlder')}
+        </Button>
+      ) : null}
+    </>
+  );
+}

@@ -5,42 +5,28 @@
 //
 // Supabase implementation notes (docs/dashboard-realtime.md, Ali 52847765:
 // live updates over Realtime, no polling; small queries and payloads):
-// - loadBoard: one select on the `vendor_board_orders` view filtered by
-//   vendor/branch, active statuses only, card columns only.
-// - subscribe: one Realtime channel per vendor, postgres_changes on the
-//   orders/order_parts rows for that vendor, RLS scoped. No setInterval, no
-//   refetch loop.
-// - accept/reject/markReady: one rpc each; the server writes the event row and
-//   the status, then Realtime carries the change back.
-// - list: keyset pagination (range + cursor) with server-side status and date
-//   filters, for the history and audit views that come later. Never a full
-//   table read into the browser.
+// - loadBoard: one rpc on vendor_board (0050/0058) for the branch.
+// - subscribe: one Realtime channel per vendor, postgres_changes on
+//   order_parts for that branch, RLS scoped. No setInterval, no refetch loop.
+// - accept/reject/markReady/advance: one rpc each; the server writes the event
+//   row and the status, then Realtime carries the change back.
+// - history: one rpc on vendor_order_history (0058) for a Cairo day. The day's
+//   list is bounded by the day, so it needs no cursor; an older day is read by
+//   asking for that day.
 import type {
   ConnectionState,
   OrderStatus,
   OrdersBoard,
   VendorOrder,
+  VendorStep,
 } from './types';
+import type { OrderDay } from './history';
 
 export interface BoardQuery {
   vendorId: string;
   branchId: string;
   /** True when the branch paused new orders; the backend sends none. */
   paused?: boolean;
-}
-
-export interface OrdersListQuery {
-  vendorId: string;
-  status?: OrderStatus[];
-  fromIso?: string;
-  toIso?: string;
-  cursor?: string | null;
-  limit?: number;
-}
-
-export interface OrdersListPage {
-  orders: VendorOrder[];
-  nextCursor: string | null;
 }
 
 export interface OrdersRealtimeHandlers {
@@ -57,6 +43,11 @@ export interface OrdersRepository {
   accept(partId: string): Promise<VendorOrder>;
   reject(partId: string): Promise<void>;
   markReady(partId: string): Promise<VendorOrder>;
-  /** Server-paginated history read; not used by the live board. */
-  list(query: OrdersListQuery): Promise<OrdersListPage>;
+  /** collected, picked_up, on_the_way, delivered: the vendor's own steps. */
+  advance(partId: string, step: VendorStep): Promise<VendorOrder>;
+  /** One Cairo day of this branch's orders with its reconcile. */
+  history(day: string): Promise<OrderDay>;
 }
+
+/** The columns a board holds, in the order the screen shows them. */
+export const BOARD_STATUSES: OrderStatus[] = ['new', 'preparing', 'ready', 'out'];

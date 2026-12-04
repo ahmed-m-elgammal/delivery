@@ -4,12 +4,12 @@
 // in the composition root (see docs/dashboard-realtime.md).
 import type {
   BoardQuery,
-  OrdersListQuery,
-  OrdersListPage,
   OrdersRepository,
   OrdersRealtimeHandlers,
 } from '../domain/orders-repository';
-import type { OrdersBoard, VendorOrder } from '../domain/types';
+import type { OrderDay } from '../domain/history';
+import { historyState } from '../domain/history';
+import type { OrdersBoard, VendorOrder, VendorStep } from '../domain/types';
 import { sortNewestFirst } from '../domain/types';
 import { createIncomingOrder, createMockBoard } from './fixtures';
 import { demoPacing, vendorSettings } from '@/features/settings/domain/vendor-settings';
@@ -88,17 +88,64 @@ export class MockOrdersRepository implements OrdersRepository {
     }));
   }
 
-  async list(query: OrdersListQuery): Promise<OrdersListPage> {
-    const filtered = query.status?.length
-      ? this.board.orders.filter((order) => query.status?.includes(order.status))
-      : this.board.orders;
-    const limit = query.limit ?? 20;
-    const start = query.cursor ? Number(query.cursor) : 0;
-    const page = sortNewestFirst(filtered).slice(start, start + limit);
-    const nextIndex = start + limit;
+  async advance(partId: string, step: VendorStep): Promise<VendorOrder> {
+    const terminal = step === 'collected' || step === 'delivered';
+    const updated = this.patch(partId, (order) => ({
+      ...order,
+      statusCode: step,
+      // picked_up and on_the_way are in flight; the last step leaves the board
+      status: step === 'picked_up' ? 'out' : order.status,
+    }));
+    if (terminal) {
+      this.board = {
+        ...this.board,
+        orders: this.board.orders.filter((order) => order.partId !== partId),
+      };
+    }
+    return updated;
+  }
+
+  async history(day: string): Promise<OrderDay> {
+    // The demo has no past days: today's board is the day, and the reconcile
+    // is computed with the same rules the server uses.
+    const rows = sortNewestFirst(this.board.orders)
+      .filter((order) => order.placedAt.slice(0, 10) === day)
+      .map((order) => {
+        const state = historyState(order.statusCode);
+        const vendorCash = order.fulfilment === 'pickup' || order.deliveryMode === 'own_riders';
+        return {
+          partId: order.number,
+          number: order.number,
+          statusCode: order.statusCode,
+          state,
+          fulfilment: order.fulfilment,
+          deliveryMode: order.deliveryMode,
+          totalPiasters: order.totalPiasters,
+          placedAt: order.placedAt,
+          closedAt: null,
+          itemCount: order.itemCount,
+          customerName: order.customer?.name ?? null,
+          cashHolder: (vendorCash ? 'vendor' : 'rider') as 'vendor' | 'rider',
+        };
+      });
+    const done = rows.filter((row) => row.state === 'done');
+    const sum = (list: typeof rows) => list.reduce((total, row) => total + row.totalPiasters, 0);
     return {
-      orders: page,
-      nextCursor: nextIndex < filtered.length ? String(nextIndex) : null,
+      day,
+      rows,
+      totals: {
+        orders: rows.length,
+        soldPiasters: sum(rows.filter((row) => row.state !== 'lost')),
+        openPiasters: sum(rows.filter((row) => row.state !== 'done' && row.state !== 'lost')),
+        collectedPiasters: sum(done),
+        pickupPiasters: sum(done.filter((row) => row.fulfilment === 'pickup')),
+        ownRiderPiasters: sum(done.filter((row) => row.deliveryMode === 'own_riders')),
+        platformPiasters: sum(done.filter((row) => row.deliveryMode === 'platform_riders')),
+        lostPiasters: sum(rows.filter((row) => row.state === 'lost')),
+        cancelled: rows.filter((row) => row.statusCode === 'cancelled').length,
+        rejected: rows.filter((row) => row.statusCode === 'rejected').length,
+      },
+      serverTime: new Date(this.now()).toISOString(),
     };
   }
 

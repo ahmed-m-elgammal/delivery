@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconReceipt } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import type { VendorOrder } from '../../domain/types';
+import type { VendorOrder, VendorStep } from '../../domain/types';
 import { OrderCard } from './OrderCard';
 import styles from './orders.module.css';
 
@@ -19,6 +19,7 @@ interface BoardColumnProps {
   onAccept: (partId: string) => void;
   onReject: (partId: string) => void;
   onMarkReady: (partId: string) => void;
+  onAdvance: (partId: string, step: VendorStep) => void;
   onCallRider: (partId: string) => void;
 }
 
@@ -33,6 +34,7 @@ export function BoardColumn({
   onAccept,
   onReject,
   onMarkReady,
+  onAdvance,
   onCallRider,
 }: BoardColumnProps) {
   const { t, locale } = useI18n();
@@ -63,6 +65,7 @@ export function BoardColumn({
               onAccept={onAccept}
               onReject={onReject}
               onMarkReady={onMarkReady}
+              onAdvance={onAdvance}
               onCallRider={onCallRider}
             />
           ))

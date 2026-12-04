@@ -42,6 +42,15 @@ export function IconReceipt(props: IconProps) {
   );
 }
 
+export function IconHistory(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 7h16M4 12h9M4 17h6" />
+      <circle cx="17.5" cy="16.5" r="3.5" />
+    </Glyph>
+  );
+}
+
 export function IconClock(props: IconProps) {
   return (
     <Glyph {...props}>
