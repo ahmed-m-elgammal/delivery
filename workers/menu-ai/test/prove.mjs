@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Proves both endpoints against a deployed worker: the secret gate, translation
-// on real menu lines, and extraction on a menu image. It also checks the thing
-// that matters most: no price may come back that is not printed on the menu.
+// Proves both routes against a deployed worker: the secret gate, which provider
+// answers, translation on real menu lines, and extraction on a menu image. It
+// also checks the thing that matters most: no price may come back that is not
+// printed on the menu.
 //
 //   node test/prove.mjs --url https://marketak-menu-ai.<subdomain>.workers.dev \
 //        --secret "$SECRET" --image test/fixtures/menu-ar.png
@@ -76,6 +77,17 @@ async function post(path, headers, body) {
   return { status: response.status, json, text };
 }
 
+/** Who answered, in the words the response itself used. */
+function answeredBy(body) {
+  const answered = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'answered');
+  const skipped = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'not_configured');
+  const failed = (body?.attempts ?? []).filter((attempt) => attempt.outcome === 'failed');
+  const parts = [`provider=${body?.provider ?? '?'}`, `model=${body?.model ?? '?'}`];
+  if (skipped.length) parts.push(`skipped=${skipped.map((a) => a.provider).join('+')}`);
+  if (failed.length) parts.push(`fell_back_from=${failed.map((a) => a.provider).join('+')}`);
+  return parts.join(' ');
+}
+
 async function main() {
   const menu = printedMenu();
   const printedPrices = new Set(menu.map((row) => piasters(row.price)).filter((value) => value !== null));
@@ -95,8 +107,15 @@ async function main() {
   );
   check('wrong secret is rejected', wrongSecret.status === 401, `http ${wrongSecret.status}`);
 
-  const health = await fetch(`${WORKER}/health`, { headers: { 'x-internal-secret': SECRET } });
-  check('health answers with the secret', health.status === 200, `http ${health.status}`);
+  const healthResponse = await fetch(`${WORKER}/health`, { headers: { 'x-internal-secret': SECRET } });
+  const health = healthResponse.status === 200 ? await healthResponse.json() : null;
+  check('health answers with the secret', healthResponse.status === 200, `http ${healthResponse.status}`);
+  const providers = health?.providers ?? [];
+  const configured = providers.filter((entry) => entry.configured).map((entry) => entry.provider);
+  check('at least one provider is configured', configured.length > 0, configured.join('+') || 'none');
+  console.log(`providers  order=${(health?.order ?? []).join(',')} ${providers
+    .map((entry) => `${entry.provider}=${entry.configured ? 'on' : 'off'}`)
+    .join(' ')}\n`);
 
   // 2. translation, on the first four real menu lines
   const lines = menu.slice(0, 4);
@@ -108,9 +127,9 @@ async function main() {
       JSON.stringify({ text: line.name }),
     );
     const translation = response.json?.translation ?? '';
-    translations.push({ source: line.name, translation });
-    const ok = response.status === 200 && /[A-Za-z]{3,}/.test(translation);
-    check(`translate "${line.name}"`, ok, ok ? translation : `http ${response.status} ${response.text.slice(0, 120)}`);
+    const ok = response.status === 200 && /[A-Za-z]{3,}/.test(translation) && typeof response.json?.provider === 'string';
+    translations.push({ source: line.name, translation, who: answeredBy(response.json) });
+    check(`translate "${line.name}"`, ok, ok ? `${translation}  [${answeredBy(response.json)}]` : `http ${response.status} ${response.text.slice(0, 160)}`);
   }
 
   // 3. extraction on the image
@@ -125,11 +144,13 @@ async function main() {
   const draft = extraction.json;
   check('extract answers 200', extraction.status === 200, `http ${extraction.status} in ${seconds}s`);
   if (!draft || draft.status !== 'draft') {
-    console.error(extraction.text.slice(0, 600));
+    console.error(extraction.text.slice(0, 800));
     return finish();
   }
+  console.log(`extraction  ${answeredBy(draft)}\n`);
 
   const items = Array.isArray(draft.items) ? draft.items : [];
+  check('the response names the provider that answered', typeof draft.provider === 'string' && draft.provider !== '');
   check('draft is marked unpublished', draft.published === false && draft.status === 'draft');
   check('most of the menu came back', items.length >= Math.ceil(menu.length * 0.6), `${items.length}/${menu.length} items`);
 
@@ -163,7 +184,7 @@ async function main() {
 function finish(translations, draft) {
   if (translations) {
     console.log('\n--- translation proof ---');
-    for (const pair of translations) console.log(`${pair.source}  ->  ${pair.translation}`);
+    for (const pair of translations) console.log(`${pair.source}  ->  ${pair.translation}   [${pair.who}]`);
   }
   if (draft) {
     console.log('\n--- draft as the vendor sees it ---');

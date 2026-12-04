@@ -1,5 +1,5 @@
-// Small HTTP helpers shared by both endpoints. Every response is JSON, nothing
-// is cached, and the shared secret is compared in constant time.
+// Small HTTP helpers shared by both routes. Every response is JSON, nothing is
+// cached, and the shared secret is compared in constant time.
 
 export interface AiBinding {
   run(model: string, input: unknown): Promise<unknown>;
@@ -9,6 +9,8 @@ export interface Env {
   AI: AiBinding;
   /** Set with `wrangler secret put INTERNAL_SHARED_SECRET`. Never in the repo. */
   INTERNAL_SHARED_SECRET?: string;
+  /** Optional: absent means the Gemini adapter is switched off, not broken. */
+  GEMINI_API_KEY?: string;
 }
 
 export function json(data: unknown, status = 200): Response {
@@ -60,24 +62,23 @@ export function modelText(result: unknown): string {
 
 /**
  * The JSON object a model printed, or null. Small models wrap JSON in fences or
- * add a sentence before it, so the first "{" to the last "}" is taken and
- * parsed; a reply with no JSON in it is a failed reply, not an empty menu.
+ * put a sentence before it, so the first "{" to the last "}" is taken; a reply
+ * with no JSON in it is a failed reply, not an empty menu.
  */
-export function modelJson(result: unknown): Record<string, unknown> | null {
-  if (isRecord(result) && isRecord(result.response)) return result.response;
-  const text = modelText(result).replace(/```json/gi, '```');
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
+export function jsonObjectFrom(text: string): Record<string, unknown> | null {
+  const cleaned = text.replace(/```json/gi, '```');
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
   if (start === -1 || end <= start) return null;
   try {
-    const parsed: unknown = JSON.parse(text.slice(start, end + 1));
+    const parsed: unknown = JSON.parse(cleaned.slice(start, end + 1));
     return isRecord(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 
-/** First 400 characters of a reply, for the error body when a model misbehaves. */
-export function preview(result: unknown): string {
-  return modelText(result).slice(0, 400);
+export function modelJson(result: unknown): Record<string, unknown> | null {
+  if (isRecord(result) && isRecord(result.response)) return result.response;
+  return jsonObjectFrom(modelText(result));
 }

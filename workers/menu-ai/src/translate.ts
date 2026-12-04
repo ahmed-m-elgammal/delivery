@@ -1,8 +1,10 @@
 // POST /translate: menu text in one language, the other one back.
 // One call per menu line. The app calls its own backend, the backend calls this.
+// The answer always names the provider that produced it.
 
-import { LIMITS, TEXT_MODEL, translatePrompt } from './config.ts';
-import { fail, json, modelText, readJson, type Env } from './http.ts';
+import { LIMITS } from './config.ts';
+import { fail, json, readJson, type Env } from './http.ts';
+import { NoProviderAnswered, providerStatus, translateWithFallback } from './providers/index.ts';
 
 const ARABIC = /[\u0600-\u06FF]/;
 
@@ -29,25 +31,21 @@ export async function translate(request: Request, env: Env): Promise<Response> {
   // "to" can only name the other language: translating Arabic to Arabic is not a job
   const to = asked === undefined || asked === from ? (from === 'ar' ? 'en' : 'ar') : asked;
 
-  let result: unknown;
   try {
-    result = await env.AI.run(TEXT_MODEL, {
-      messages: [
-        { role: 'system', content: translatePrompt(to) },
-        { role: 'user', content: source },
-      ],
-      max_tokens: LIMITS.max_tokens_translate,
-      temperature: 0,
+    const { reply, attempts } = await translateWithFallback({ text: source, target: to }, env);
+    return json({
+      from,
+      to,
+      source,
+      translation: reply.text ?? '',
+      provider: reply.provider,
+      model: reply.model,
+      attempts,
     });
   } catch (error) {
-    return fail('model_failed', 502, { detail: String(error).slice(0, 300) });
+    if (error instanceof NoProviderAnswered) {
+      return fail('no_provider_answered', 502, { attempts: error.attempts, providers: providerStatus(env) });
+    }
+    throw error;
   }
-
-  const translation = modelText(result)
-    .replace(/^\s*```[a-z]*|```\s*$/g, '')
-    .replace(/^["'«»]+|["'«»]+$/g, '')
-    .trim();
-  if (translation === '') return fail('model_returned_nothing', 502);
-
-  return json({ from, to, source, translation, model: TEXT_MODEL });
 }

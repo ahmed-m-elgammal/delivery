@@ -1,17 +1,14 @@
 // POST /extract: one menu photo in, one draft menu out. Nothing here publishes,
 // writes or approves anything: the draft is what a vendor reads on the import
 // screen before it becomes a pending item_edits row (README.md, "The queue").
+//
+// The photo is checked against our own limit before any provider is called, so
+// an oversized image is a clear 413 here, never a provider failure.
 
-import { EXTRACT_PROMPT, IMAGE_TYPES, LIMITS, VISION_MODEL } from './config.ts';
+import { IMAGE_TYPES, LIMITS } from './config.ts';
 import { buildDraft } from './draft.ts';
-import { fail, json, modelJson, preview, type Env } from './http.ts';
-
-/** Vision models take the image as a plain array of bytes. */
-function toBytes(bytes: Uint8Array): number[] {
-  const out = new Array<number>(bytes.length);
-  for (let i = 0; i < bytes.length; i += 1) out[i] = bytes[i] as number;
-  return out;
-}
+import { fail, json, type Env } from './http.ts';
+import { NoProviderAnswered, extractWithFallback, providerStatus } from './providers/index.ts';
 
 export async function extract(request: Request, env: Env): Promise<Response> {
   const type = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
@@ -22,36 +19,30 @@ export async function extract(request: Request, env: Env): Promise<Response> {
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length === 0) return fail('empty_body', 400);
   if (bytes.length > LIMITS.image_bytes) {
-    return fail('image_too_large', 413, { limit_bytes: LIMITS.image_bytes, bytes: bytes.length });
+    return fail('image_too_large', 413, {
+      limit_bytes: LIMITS.image_bytes,
+      bytes: bytes.length,
+      hint: 'resize the photo before uploading; the dashboards target about 150 KB',
+    });
   }
 
-  let result: unknown;
   try {
-    result = await env.AI.run(VISION_MODEL, {
-      image: toBytes(bytes),
-      prompt: EXTRACT_PROMPT,
-      max_tokens: LIMITS.max_tokens_extract,
-      temperature: 0,
+    const { reply, attempts } = await extractWithFallback({ image: { bytes, mimeType: type } }, env);
+    const draft = buildDraft(reply.json ?? {});
+    return json({
+      status: 'draft',
+      published: false,
+      provider: reply.provider,
+      model: reply.model,
+      currency: 'EGP',
+      source: { mime_type: type, bytes: bytes.length },
+      ...draft,
+      attempts,
     });
   } catch (error) {
-    return fail('model_failed', 502, {
-      detail: String(error).slice(0, 300),
-      hint: 'the vision licence may not be accepted for this account yet, see README.md',
-    });
+    if (error instanceof NoProviderAnswered) {
+      return fail('no_provider_answered', 502, { attempts: error.attempts, providers: providerStatus(env) });
+    }
+    throw error;
   }
-
-  const parsed = modelJson(result);
-  if (parsed === null) {
-    return fail('model_output_unreadable', 502, { model: VISION_MODEL, preview: preview(result) });
-  }
-
-  const draft = buildDraft(parsed);
-  return json({
-    status: 'draft',
-    published: false,
-    model: VISION_MODEL,
-    currency: 'EGP',
-    source: { mime_type: type, bytes: bytes.length },
-    ...draft,
-  });
 }

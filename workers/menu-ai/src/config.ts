@@ -1,19 +1,38 @@
-// One file for everything that changes: model ids, prompts and limits.
-// Swapping a model is one line here, never a code change elsewhere
-// (README.md section "Config").
+// One file for everything that changes: provider order, model ids, prompts and
+// limits. Swapping a model or preferring Gemini for a while is a line here, not
+// a code change anywhere else (README.md section "Config").
+//
+// Provider order decides who answers first. A provider that fails for any
+// reason - spent free allowance, rate limit, timeout, a bad reply - hands the
+// request to the next one instead of failing the vendor's import.
 
-/** Cheap Workers AI text model for menu translation. */
-export const TEXT_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+import type { ProviderName } from './types.ts';
 
-/** Vision model for turning a menu photo into a draft. Its licence is accepted
- * once per account with the prompt "agree" (see README.md and the deploy job). */
-export const VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+/** The two adapters. Order is the fallback order. */
+export const PROVIDER_ORDER: readonly ProviderName[] = ['workers-ai', 'gemini'];
+
+export const PROVIDERS = {
+  'workers-ai': {
+    translate_model: '@cf/meta/llama-3.1-8b-instruct',
+    extract_model: '@cf/meta/llama-3.2-11b-vision-instruct',
+  },
+  gemini: {
+    translate_model: 'gemini-4-hydrogen',
+    extract_model: 'gemini-4-hydrogen',
+    base_url: 'https://generativelanguage.googleapis.com/v1beta',
+    /** Google caps the whole inline request (prompt plus image bytes) at 20 MB.
+     * Our own limit below is stricter, so this is a second fence, not the first. */
+    inline_bytes: 20 * 1024 * 1024,
+    timeout_ms: 30_000,
+  },
+} as const;
 
 export const LIMITS = {
   /** One menu line or item name per call. A whole menu is one call per item. */
   translate_chars: 600,
-  /** The dashboards resize photos to about 150 KB before upload (hosting doc);
-   * this is the hard stop, not the target. */
+  /** The dashboards resize photos to about 150 KB before upload (hosting doc).
+   * This is the hard stop: an image over it is rejected before any provider is
+   * called, with a clear error, not a provider failure. */
   image_bytes: 2 * 1024 * 1024,
   max_items: 150,
   max_categories: 30,
