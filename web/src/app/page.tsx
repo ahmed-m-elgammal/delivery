@@ -9,6 +9,7 @@ import { OrdersBoardView } from '@/features/orders/presentation/components/Order
 import { VendorTopBar } from '@/features/session/presentation/components/VendorTopBar';
 import { useVendorSession } from '@/features/session/presentation/useVendorSession';
 import { useVendorSettings } from '@/features/settings/presentation/useVendorSettings';
+import { useWakeLock } from '@/features/pwa/presentation/useWakeLock';
 import { useI18n } from '@/i18n';
 
 export default function LiveOrdersPage() {
@@ -20,6 +21,8 @@ export default function LiveOrdersPage() {
     branchId: session.vendor?.branchId ?? '',
     paused: !branch.takingOrders,
   });
+  // The tablet stays awake while this screen is open, so no order is missed asleep.
+  useWakeLock(true);
   // The alert window comes from the settings table (rule 5), not from a constant.
   const settings = useVendorSettings();
   const chime = useAlertChime({

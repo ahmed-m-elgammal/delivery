@@ -4,6 +4,7 @@ import { SessionGate } from '@/features/auth/presentation/components/SessionGate
 import { BranchStatusProvider } from '@/features/hours/presentation/BranchStatusProvider';
 import { VendorGate } from '@/features/session/presentation/components/VendorGate';
 import { VendorSessionProvider } from '@/features/session/presentation/VendorSessionProvider';
+import { ServiceWorkerRegister } from '@/features/pwa/presentation/ServiceWorkerRegister';
 import { LocaleProvider } from '@/i18n';
 import './globals.css';
 
@@ -40,11 +41,15 @@ const cairoLatinExt = localFont({
 export const metadata: Metadata = {
   title: 'Marketak · ماركتك',
   description: 'Marketak vendor dashboard',
+  manifest: '/manifest.webmanifest',
+  icons: { apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'ماركتك', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#BE123C',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${cairoArabic.variable} ${cairoLatin.variable} ${cairoLatinExt.variable}`}
     >
       <body>
+        <ServiceWorkerRegister />
         <LocaleProvider>
           <SessionGate>
             <VendorSessionProvider>
