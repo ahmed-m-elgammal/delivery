@@ -1,16 +1,22 @@
 'use client';
 
+import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatDate, formatPlural } from '@/lib/format';
+import { formatAmountFromPiasters, formatDate, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import type { PayoutsState } from '../usePayouts';
+import { payoutsLead } from '../plain-payouts';
 import styles from './payouts.module.css';
 
 export function PayoutsView({ state }: { state: PayoutsState }) {
   const { t, locale } = useI18n();
   const { totals } = state;
+  const lead = payoutsLead(totals, {
+    money: (piasters) =>
+      t('vendor.plain.payouts.egp', { value: formatAmountFromPiasters(piasters, locale) }),
+  });
 
   if (state.status === 'loading') {
     return (
@@ -36,6 +42,16 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
         <p className={styles.subtitle}>{t('payouts.subtitle')}</p>
       </header>
 
+      <InsightCard title={t('vendor.plain.payouts.summaryTitle')}>
+        <InsightLead
+          lead={t(
+            lead.key,
+            lead.vars,
+          )}
+          means={t('vendor.plain.payouts.means')}
+        />
+      </InsightCard>
+
       <section className={`${styles.card} ${styles.hero}`}>
         <span className={styles.heroLabel}>{t('payouts.balanceLabel')}</span>
         <span className={styles.heroValue}>
@@ -46,6 +62,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('payouts.breakdownTitle')}</h2>
+        <p className={styles.hint}>{t('vendor.plain.payouts.section.breakdown')}</p>
         <ul className={styles.breakdown}>
           <li className={styles.breakdownRow}>
             <span className={styles.breakdownLabel}>{t('payouts.foodLine')}</span>
@@ -91,6 +108,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('payouts.settlementsTitle')}</h2>
+        <p className={styles.hint}>{t('vendor.plain.payouts.section.settlements')}</p>
         <p className={styles.hint}>{t('payouts.settlementsHint')}</p>
         {state.settlements.length === 0 ? (
           <p className={styles.emptyLine}>{t('payouts.settlementsEmpty')}</p>
@@ -112,6 +130,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t('payouts.statementTitle')}</h2>
+        <p className={styles.hint}>{t('vendor.plain.payouts.section.statement')}</p>
         <p className={styles.hint}>{t('payouts.statementHint')}</p>
         <ul className={styles.statement}>
           {state.visible.map((row) => (
