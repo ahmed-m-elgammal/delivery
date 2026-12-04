@@ -37,8 +37,10 @@ begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'cancel_order:not_signed_in';
   end if;
-  -- someone else's order is not found, not forbidden: the caller learns nothing
-  -- about orders that are not theirs
+  -- Someone else's order is answered with order_not_found, never with a
+  -- forbidden error. A distinct "not yours" answer would confirm that an order
+  -- id exists, so this is a privacy rule, not a convenience: do not turn it
+  -- into a 403 later.
   select * into v_order from orders where id = p_order_id and customer_id = v_uid;
   if not found then
     raise exception using errcode = 'P0001', message = 'cancel_order:order_not_found';
@@ -80,9 +82,12 @@ begin
      where p.order_id = v_order.id and not ss.is_terminal
      order by p.created_at, p.id
   loop
-    -- the customer asks; the system records the status change. The cancelled
-    -- step is set by system and admin (status data), so the customer's id and
-    -- the fact that they asked are in the event itself, not inferred.
+    -- The customer asks; the system records the status change. The cancelled
+    -- step is set by system and admin only (status_steps.set_by_roles), and
+    -- adding 'customer' there so the event could say "customer" would hand the
+    -- customer a status they could then set directly on any part. So the role
+    -- stays system and the customer's id and their request live in the event
+    -- itself, which keeps the audit trail without widening a status.
     insert into order_events (order_id, part_id, status_code, actor_id, actor_role, meta)
     values (v_order.id, v_part.id, 'cancelled', v_uid, 'system',
             jsonb_build_object('source', 'cancel_order',
