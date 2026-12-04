@@ -1,25 +1,16 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { InsightCard, InsightDetails, InsightTable } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { downloadCsv } from '@/lib/csv';
 import { formatCount, formatDate } from '@/lib/format';
 import { overviewCsv } from '../../domain/overview-csv';
 import type { AdminOverviewState } from '../useAdminOverview';
+import { OverviewInsight } from './OverviewInsight';
 import styles from './overview.module.css';
-
-function Tile({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
-  return (
-    <div className={styles.tile}>
-      <span className={styles.tileLabel}>{label}</span>
-      <span className={styles.tileValue}>{children}</span>
-      <span className={styles.tileHint}>{hint}</span>
-    </div>
-  );
-}
 
 export function OverviewView({ state }: { state: AdminOverviewState }) {
   const { t, locale } = useI18n();
@@ -42,7 +33,7 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
     );
   }
 
-  const { today, recentDays, commissionPct } = state.overview;
+  const { today, recentDays } = state.overview;
   const hasOrders = recentDays.some((day) => day.placed > 0);
   if (!hasOrders) {
     return (
@@ -56,34 +47,11 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.overview.subtitle', { date: formatDate(today.day, locale) })}</p>
 
-      <section className={styles.tiles} aria-label={t('admin.overview.todayTitle')}>
-        <Tile label={t('admin.overview.placed')} hint={t('admin.overview.placedHint')}>
-          {formatCount(today.placed, locale)}
-        </Tile>
-        <Tile label={t('admin.overview.open')} hint={t('admin.overview.openHint')}>
-          {formatCount(today.open, locale)}
-        </Tile>
-        <Tile label={t('admin.overview.lost')} hint={t('admin.overview.lostHint')}>
-          {formatCount(today.lost, locale)}
-        </Tile>
-        <Tile label={t('admin.overview.sales')} hint={t('admin.overview.salesHint')}>
-          <PriceLabel piasters={today.salesPiasters} />
-        </Tile>
-        <Tile label={t('admin.overview.fees')} hint={t('admin.overview.feesHint')}>
-          <PriceLabel piasters={today.feesPiasters} />
-        </Tile>
-        <Tile
-          label={t('admin.overview.income')}
-          hint={t('admin.overview.incomeHint', { pct: formatCount(commissionPct, locale) })}
-        >
-          <PriceLabel piasters={today.incomePiasters} />
-        </Tile>
-      </section>
+      <OverviewInsight overview={state.overview} />
 
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>{t('admin.overview.recentTitle')}</h2>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+      <InsightCard title={t('admin.overview.recentTitle')}>
+        <InsightDetails>
+          <InsightTable>
             <thead>
               <tr>
                 <th scope="col">{t('admin.overview.colDay')}</th>
@@ -108,8 +76,9 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </InsightTable>
+          <p className={styles.swipeHint}>{t('admin.overview.swipeHint')}</p>
+        </InsightDetails>
         <Button
           variant="secondary"
           onClick={() =>
@@ -130,9 +99,8 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
         >
           {t('admin.overview.csv.download')}
         </Button>
-        <p className={styles.swipeHint}>{t('admin.overview.swipeHint')}</p>
         <p className={styles.hint}>{t('admin.overview.rulesHint')}</p>
-      </section>
+      </InsightCard>
     </div>
   );
 }

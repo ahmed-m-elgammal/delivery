@@ -46,14 +46,3 @@ export function createSupabaseSettlementsRepository(client: SupabaseClient): Set
     },
   };
 }
-
-/** Demo build, no backend: nothing to settle. */
-export const emptySettlementsRepository: SettlementsRepository = {
-  async accounts() {
-    return [];
-  },
-  async statement() {
-    return { balancePiasters: 0, rows: [] };
-  },
-  async settle() {},
-};

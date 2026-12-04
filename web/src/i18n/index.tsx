@@ -19,6 +19,7 @@ import { arPlain } from './ar-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
 import { arPwa } from './ar-pwa';
+import { arMoneyInsight } from './ar-moneyinsight';
 import { arOps } from './ar-ops';
 import { arDispatch } from './ar-dispatch';
 import { arOrderSearch } from './ar-ordersearch';
@@ -34,6 +35,7 @@ import { enPlain } from './en-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
 import { enPwa } from './en-pwa';
+import { enMoneyInsight } from './en-moneyinsight';
 import { enOps } from './en-ops';
 import { enDispatch } from './en-dispatch';
 import { enOrderSearch } from './en-ordersearch';
@@ -53,6 +55,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arPwa,
     ...arAnalytics,
     ...arOps,
+    ...arMoneyInsight,
     ...arDispatch,
     ...arGrowth,
     ...arCharts,
@@ -70,6 +73,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enPwa,
     ...enAnalytics,
     ...enOps,
+    ...enMoneyInsight,
     ...enDispatch,
     ...enGrowth,
     ...enCharts,

@@ -15,83 +15,6 @@
   font-size: var(--text-body);
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.tileLabel {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-}
-
-.tileValue {
-  font-size: var(--text-stat);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-.tileHint {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.cardTitle {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-bold);
-}
-
-.tableWrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.table th,
-.table td {
-  padding: var(--space-sm) var(--space-md);
-  text-align: start;
-  border-block-end: var(--hairline) solid var(--color-border);
-}
-
-.table thead th {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-}
-
-.table tbody th {
-  font-weight: var(--weight-medium);
-}
-
 .swipeHint {
   display: none;
   color: var(--color-text-secondary);
@@ -103,13 +26,6 @@
   font-size: var(--text-caption);
 }
 
-/* mirrors --board-breakpoint */
-@media (max-width: 1119px) {
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* mirrors --phone-breakpoint */
 @media (max-width: 719px) {
   .page {
@@ -118,10 +34,5 @@
 
   .swipeHint {
     display: block;
-  }
-
-  .tileValue {
-    font-size: var(--text-stat-phone);
-    white-space: nowrap;
   }
 }

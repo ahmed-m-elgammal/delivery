@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/format';
 import { ACCOUNT_TYPES } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
+import { SettlementsInsight } from './SettlementsInsight';
 import { AccountStatementList } from './AccountStatementList';
 import { SettleForm } from './SettleForm';
 import styles from './settlements.module.css';
@@ -46,12 +47,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
 
       {state.status === 'ready' && state.accounts.length > 0 ? (
         <>
-          <section className={styles.hero}>
-            <span className={styles.heroLabel}>{t(`admin.settlements.${state.type}.total`)}</span>
-            <span className={styles.heroValue}>
-              <PriceLabel piasters={state.outstanding} />
-            </span>
-          </section>
+          <SettlementsInsight state={state} />
           <ul className={styles.list}>
             {state.accounts.map((account) => {
               const active = state.selected?.accountId === account.accountId;
