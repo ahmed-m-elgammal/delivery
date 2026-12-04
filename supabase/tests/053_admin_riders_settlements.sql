@@ -148,7 +148,7 @@ select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'foo
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'adjustments')::bigint = -500, 'adjustments');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'settled')::bigint = 2000, 'settled is positive');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'balance')::bigint = 5500, 'food + adjustments - settled');
-select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 1 ->> 'order_code') = order_code('fe583000-0000-4000-8000-000000000001'),
+select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 2 ->> 'order_code') = order_code('fe583000-0000-4000-8000-000000000001'),
   'rows carry the order code');
 select t_assert(t_ms($q$select vendor_payouts('fe581000-0000-4000-8000-00000000000b')$q$) = 'admin_money:not_your_vendor', 'another vendor refused');
 select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-00000000000a', 1)$q$) = 'admin_money:not_admin', 'staff cannot settle');
