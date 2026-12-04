@@ -20,9 +20,14 @@ echo "status: $code"
 jq '{has_access_token: (.access_token != null), user_id: .user.id, is_anonymous: .user.is_anonymous, role: .user.role, error_code, msg, error}' "$tmp" 2>/dev/null || echo "non-json response"
 tok="$(jq -r '.access_token // empty' "$tmp" 2>/dev/null)"
 if [ -n "$tok" ]; then
+  for t in vendor_types vendors categories items; do
+    rc=$(curl -sS --max-time 30 -o "$tmp" -w '%{http_code}' "$base/rest/v1/${t}?select=*&limit=1" \
+      -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" -H "Authorization: Bearer $tok")
+    echo "rls read ${t} with the anonymous token: status $rc, $(jq -c 'if type=="array" then {rows: length} else {code, message} end' "$tmp" 2>/dev/null || echo non-json)"
+  done
   rc=$(curl -sS --max-time 30 -o "$tmp" -w '%{http_code}' "$base/rest/v1/vendor_types?select=code&limit=1" \
-    -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" -H "Authorization: Bearer $tok")
-  echo "rls read with the anonymous token (vendor_types): status $rc, rows: $(jq 'length' "$tmp" 2>/dev/null || echo '?')"
+    -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}")
+  echo "same read with the publishable key only (anon role), vendor_types: status $rc, $(jq -c 'if type=="array" then {rows: length} else {code, message} end' "$tmp" 2>/dev/null || echo non-json)"
   lc=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$base/auth/v1/logout" \
     -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" -H "Authorization: Bearer $tok")
   echo "logout status: $lc"
