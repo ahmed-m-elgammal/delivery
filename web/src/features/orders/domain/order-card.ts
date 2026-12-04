@@ -49,6 +49,7 @@ export function parseCard(raw: RawCard): VendorOrder {
   const area = text(raw.area);
   const riderName = raw.rider ? text(raw.rider.name) : '';
   return {
+    partId: raw.part_id,
     number: raw.number,
     status: boardStatus(raw.status),
     lines,

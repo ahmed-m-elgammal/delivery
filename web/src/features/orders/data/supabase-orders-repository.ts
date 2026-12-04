@@ -5,7 +5,7 @@ import type {
   OrdersRealtimeHandlers,
   OrdersRepository,
 } from '../domain/orders-repository';
-import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '../domain/order-card';
+import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '../domain/order-card.ts';
 import type { OrdersBoard, VendorOrder } from '../domain/types';
 
 export class OrdersError extends Error {
@@ -27,26 +27,20 @@ function failure(message: string): OrdersError {
  * functions from migration 0050; the live feed is one Realtime channel on
  * order_parts filtered to the branch. The feed carries the part row only, so
  * each change fetches that one card. There is no timer anywhere in here.
+ *
+ * A card is identified by its part id. One order can have a part per vendor and
+ * both parts carry the same order code, so nothing here keys by the code.
  */
 export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRepository {
-  // the board keys cards by their short number, the server by the part id
-  const partIdByNumber = new Map<string, string>();
-  const numberByPartId = new Map<string, string>();
-
-  function remember(raw: RawCard): void {
-    partIdByNumber.set(raw.number, raw.part_id);
-    numberByPartId.set(raw.part_id, raw.number);
+  async function fetchCard(partId: string): Promise<RawCard | null> {
+    const { data, error } = await client.rpc('vendor_board_card', { p_part_id: partId });
+    if (error) throw failure(error.message);
+    return (data as RawCard | null) ?? null;
   }
 
-  function partIdFor(orderNumber: string): string {
-    const id = partIdByNumber.get(orderNumber);
-    if (!id) throw new OrdersError('part_not_found');
-    return id;
-  }
-
-  async function act(orderNumber: string, action: 'accept' | 'reject' | 'ready'): Promise<RawCard> {
+  async function act(partId: string, action: 'accept' | 'reject' | 'ready'): Promise<RawCard> {
     const { data, error } = await client.rpc('vendor_order_action', {
-      p_part_id: partIdFor(orderNumber),
+      p_part_id: partId,
       p_action: action,
     });
     if (error) throw failure(error.message);
@@ -56,9 +50,7 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
   async function loadBoard(query: BoardQuery): Promise<OrdersBoard> {
     const { data, error } = await client.rpc('vendor_board', { p_branch_id: query.branchId });
     if (error) throw failure(error.message);
-    const raw = data as RawBoard;
-    raw.orders.forEach(remember);
-    return parseBoard(raw);
+    return parseBoard(data as RawBoard);
   }
 
   return {
@@ -67,27 +59,38 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
     subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
       handlers.onConnectionChange('connecting');
       let closed = false;
+      // A change that arrives before the first snapshot has landed would be
+      // overwritten by that snapshot if it were applied straight away, and
+      // dropping it loses an order that arrived during the connect. Hold the
+      // part ids and replay them once the snapshot is in.
+      let landed = false;
+      const early = new Set<string>();
 
-      async function onChange(partId: string, deleted: boolean): Promise<void> {
-        const known = numberByPartId.get(partId);
-        if (deleted) {
-          if (known) handlers.onOrderRemoved(known);
+      async function deliver(partId: string): Promise<void> {
+        let raw: RawCard | null;
+        try {
+          raw = await fetchCard(partId);
+        } catch {
+          return; // a transient read error leaves the card as it is
+        }
+        if (closed) return;
+        if (!raw || !isOnBoard(raw.status)) {
+          // left the board (rejected, picked up, held), or not ours any more
+          handlers.onOrderRemoved(partId);
           return;
         }
-        const { data, error } = await client.rpc('vendor_board_card', { p_part_id: partId });
-        if (closed || error) return;
-        if (!data) {
-          // left the board (rejected, picked up, held): drop it if we had it
-          if (known) handlers.onOrderRemoved(known);
-          return;
-        }
-        const raw = data as RawCard;
-        if (!isOnBoard(raw.status)) {
-          handlers.onOrderRemoved(raw.number);
-          return;
-        }
-        remember(raw);
         handlers.onOrderUpserted(parseCard(raw));
+      }
+
+      async function snapshot(): Promise<void> {
+        const board = await loadBoard(query);
+        if (closed) return;
+        handlers.onSnapshot(board);
+        if (landed) return;
+        landed = true;
+        const missed = [...early];
+        early.clear();
+        for (const partId of missed) await deliver(partId);
       }
 
       const channel = client
@@ -101,10 +104,19 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             filter: `branch_id=eq.${query.branchId}`,
           },
           (payload) => {
-            const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as {
-              id?: string;
-            };
-            if (row?.id) void onChange(row.id, payload.eventType === 'DELETE');
+            if (closed) return;
+            if (payload.eventType === 'DELETE') {
+              const gone = (payload.old as { id?: string }).id;
+              if (gone) handlers.onOrderRemoved(gone);
+              return;
+            }
+            const partId = (payload.new as { id?: string }).id;
+            if (!partId) return;
+            if (!landed) {
+              early.add(partId);
+              return;
+            }
+            void deliver(partId);
           },
         )
         .subscribe((status) => {
@@ -113,13 +125,9 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
             // one snapshot on every (re)connect, so nothing missed while the
             // socket was down stays missing; this is not a poll
             handlers.onConnectionChange('live');
-            void loadBoard(query)
-              .then((board) => {
-                if (!closed) handlers.onSnapshot(board);
-              })
-              .catch(() => {
-                if (!closed) handlers.onConnectionChange('reconnecting');
-              });
+            void snapshot().catch(() => {
+              if (!closed) handlers.onConnectionChange('reconnecting');
+            });
           } else {
             handlers.onConnectionChange('reconnecting');
           }
@@ -130,11 +138,7 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       // foreground. A user action, not a timer.
       const onVisible = () => {
         if (document.visibilityState !== 'visible' || closed) return;
-        void loadBoard(query)
-          .then((board) => {
-            if (!closed) handlers.onSnapshot(board);
-          })
-          .catch(() => {});
+        void snapshot().catch(() => {});
       };
       document.addEventListener('visibilitychange', onVisible);
 
@@ -145,16 +149,16 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       };
     },
 
-    async accept(orderNumber: string): Promise<VendorOrder> {
-      return parseCard(await act(orderNumber, 'accept'));
+    async accept(partId: string): Promise<VendorOrder> {
+      return parseCard(await act(partId, 'accept'));
     },
 
-    async reject(orderNumber: string): Promise<void> {
-      await act(orderNumber, 'reject');
+    async reject(partId: string): Promise<void> {
+      await act(partId, 'reject');
     },
 
-    async markReady(orderNumber: string): Promise<VendorOrder> {
-      return parseCard(await act(orderNumber, 'ready'));
+    async markReady(partId: string): Promise<VendorOrder> {
+      return parseCard(await act(partId, 'ready'));
     },
 
     async list(): Promise<OrdersListPage> {
