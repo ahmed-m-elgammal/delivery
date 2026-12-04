@@ -5,7 +5,7 @@ import type {
   OrdersRepository,
 } from '../domain/orders-repository';
 import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '../domain/order-card.ts';
-import { parseHistory, type OrderDay, type RawHistory } from '../domain/history';
+import { parseHistory, type OrderDay, type RawHistory } from '../domain/history.ts';
 import type { OrdersBoard, VendorOrder, VendorStep } from '../domain/types';
 
 export class OrdersError extends Error {
