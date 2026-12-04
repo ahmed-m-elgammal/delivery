@@ -61,7 +61,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: the R2 bucket exists (created once, needs Workers R2 Storage: Edit)
+      - name: the R2 bucket exists, created once (needs the Workers R2 Storage Edit permission)
         run: |
           if npx wrangler r2 bucket list 2>&1 | tee /tmp/buckets.txt | grep -q 'marketak-menu-photos'; then
             echo "bucket marketak-menu-photos exists"
