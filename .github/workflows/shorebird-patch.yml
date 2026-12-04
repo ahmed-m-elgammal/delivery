@@ -127,6 +127,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           V: ${{ inputs.release_version }}
           TRACK: ${{ inputs.track }}
           DRY_RUN: ${{ inputs.dry_run }}
