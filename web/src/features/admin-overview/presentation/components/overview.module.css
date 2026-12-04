@@ -125,3 +125,21 @@
     white-space: nowrap;
   }
 }
+
+.subTitle {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.detailsSummary {
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
