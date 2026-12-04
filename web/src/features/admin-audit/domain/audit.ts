@@ -1,0 +1,207 @@
+// Admin audit log: a read-only window on audit_log, the append-only trail every
+// admin action writes. The table already carries an admin-only select policy
+// (0017), so this screen reads it directly and needs no RPC of its own.
+
+/** One audit_log row, as the screen shows it. */
+export interface AuditEntry {
+  /** bigserial, kept as text so it is a stable React key. */
+  id: string;
+  actorId: string | null;
+  /** The actor's name, when the users lookup found one. */
+  actorName: string | null;
+  action: string;
+  tableName: string | null;
+  rowId: string | null;
+  diff: Record<string, unknown> | null;
+  at: string;
+}
+
+/** An admin the actor filter can pick. */
+export interface AuditActor {
+  id: string;
+  name: string;
+  phone: string | null;
+}
+
+export interface AuditQuery {
+  actorId: string | null;
+  /** '' means every action. */
+  action: string;
+  /** Local day 'YYYY-MM-DD', or '' for no bound. */
+  from: string;
+  to: string;
+  offset: number;
+  limit: number;
+}
+
+export interface AuditPage {
+  rows: AuditEntry[];
+  total: number;
+  hasMore: boolean;
+}
+
+/** The actions the dashboard writes today. A code outside this list still shows, as its raw code. */
+export const AUDIT_ACTIONS = ['admin_assign_rider', 'admin_cancel_order', 'admin_record_refusal'] as const;
+
+export const AUDIT_PAGE_SIZE = 50;
+
+/** How many actor suggestions the picker shows. */
+export const ACTOR_MATCH_LIMIT = 8;
+
+export type AuditFailure = 'notAllowed' | 'failed';
+
+/** Thrown by the repository so the screen can word the failure instead of printing server text. */
+export class AuditError extends Error {
+  readonly code: AuditFailure;
+  constructor(code: AuditFailure) {
+    super(`audit:${code}`);
+    this.code = code;
+  }
+}
+
+export function auditFailureFor(error: { code?: string; message?: string } | null): AuditFailure {
+  if (error && error.code === '42501') return 'notAllowed';
+  return 'failed';
+}
+
+/** The local start of a day, as the timestamp the query compares against. */
+export function dayStart(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date, 0, 0, 0, 0).toISOString();
+}
+
+/** The local end of a day, so a "to" day includes everything that happened on it. */
+export function dayEnd(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date, 23, 59, 59, 999).toISOString();
+}
+
+/** The local calendar day of a timestamp, as 'YYYY-MM-DD', for the shared date formatter. */
+export function localDay(iso: string): string {
+  const date = new Date(iso);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** A filter is on when it would narrow the list. */
+export function hasFilters(query: Pick<AuditQuery, 'actorId' | 'action' | 'from' | 'to'>): boolean {
+  return Boolean(query.actorId) || query.action !== '' || query.from !== '' || query.to !== '';
+}
+
+function showValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) return value.map(showValue).join(', ');
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return '';
+    }
+  }
+  return String(value);
+}
+
+/** The diff keys the dashboard writes, each with the label the screen shows. */
+const DIFF_KEY_LABELS: Record<string, string> = {
+  part_id: 'admin.audit.key.part_id',
+  order_id: 'admin.audit.key.order_id',
+  reason: 'admin.audit.key.reason',
+  rider_id: 'admin.audit.key.rider_id',
+  parts: 'admin.audit.key.parts',
+};
+
+/**
+ * Reason codes the server may write. A reason an admin typed is free text and
+ * shows as written: only these known codes get a translated label.
+ */
+const REASON_LABELS: Record<string, string> = {
+  customer_refused: 'admin.audit.reason.customer_refused',
+  vendor_closed: 'admin.audit.reason.vendor_closed',
+  out_of_stock: 'admin.audit.reason.out_of_stock',
+  wrong_address: 'admin.audit.reason.wrong_address',
+};
+
+export function diffKeyLabel(key: string): string | null {
+  return DIFF_KEY_LABELS[key] ?? null;
+}
+
+export function reasonLabel(value: string): string | null {
+  return REASON_LABELS[value] ?? null;
+}
+
+export interface DiffPair {
+  key: string;
+  value: string;
+  /** i18n key for a known diff key, null to show the key as it came. */
+  keyLabelKey: string | null;
+  /** i18n key for a known reason code, null to show the value as written. */
+  valueLabelKey: string | null;
+}
+
+/** The diff as readable pairs. Long values are cut so one row stays one line. */
+export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
+  if (!diff) return [];
+  return Object.entries(diff)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .map(([key, value]) => {
+      const text = showValue(value);
+      return {
+        key,
+        value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
+        keyLabelKey: diffKeyLabel(key),
+        valueLabelKey: key === 'reason' ? reasonLabel(text) : null,
+      };
+    });
+}
+
+export interface AuditRowPayload {
+  id: number | string;
+  actor_id: string | null;
+  action: string;
+  table_name: string | null;
+  row_id: string | null;
+  diff: Record<string, unknown> | null;
+  at: string;
+}
+
+/** Turn a database row into the screen's shape. The actor name comes from the caller's lookup. */
+export function parseAuditRow(row: AuditRowPayload, names: Record<string, string> = {}): AuditEntry {
+  const actorId = row.actor_id ?? null;
+  return {
+    id: String(row.id),
+    actorId,
+    actorName: actorId ? (names[actorId] ?? null) : null,
+    action: row.action,
+    tableName: row.table_name ?? null,
+    rowId: row.row_id ?? null,
+    diff: row.diff ?? null,
+    at: row.at,
+  };
+}
+
+/** A person's label in the actor picker: name first, then phone, then a short id. */
+export function actorLabel(row: {
+  id: string;
+  display_name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+}): string {
+  const name = (row.display_name ?? '').trim();
+  if (name !== '') return name;
+  const phone = (row.phone ?? '').trim();
+  if (phone !== '') return phone;
+  const email = (row.email ?? '').trim();
+  if (email !== '') return email;
+  return row.id.slice(0, 8);
+}
+
+/** PostgREST reads `or=(...)` as syntax, so the search text may not carry its punctuation. */
+export function actorSearchTerm(text: string): string {
+  return text
+    .replace(/[(),*%\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
