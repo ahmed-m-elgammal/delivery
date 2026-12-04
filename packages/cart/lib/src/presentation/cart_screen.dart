@@ -12,6 +12,7 @@ import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
+import 'widgets/cart_placed_state.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
 import 'widgets/pickup_point_card.dart';
@@ -164,23 +165,11 @@ class _CartScreenState extends State<CartScreen> {
         builder: (context, _) {
           final placed = _viewModel.placedOrder;
           if (placed != null) {
-            // live region so screen readers announce the success (N4)
-            return Semantics(
-              container: true,
-              liveRegion: true,
-              child: AppEmptyState(
-                icon: Icons.check_circle_outline,
-                title: l10n.orderPlacedTitle,
-                message: l10n.orderPlacedMessage(
-                  AppNumberFormat.digitsOf(placed.displayId, lang),
-                ),
-                actionLabel: l10n.orderPlacedTrack,
-                // filled primary: this is the only way out (N3)
-                primaryAction: true,
-                onAction:
-                    widget.onTrackOrder ??
-                    () => Navigator.of(context).maybePop(),
-              ),
+            return CartPlacedState(
+              displayId: placed.displayId,
+              onTrack:
+                  widget.onTrackOrder ??
+                  () => Navigator.of(context).maybePop(),
             );
           }
           if (_viewModel.isEmpty) {
