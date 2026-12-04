@@ -7,7 +7,7 @@ import type { Env } from './http.ts';
 
 export type Caller =
   | { ok: true; userId: string; token: string; vendorId: string }
-  | { ok: false; code: 'unauthorized' | 'no_vendor' | 'many_vendors' | 'upstream_failed'; status: number };
+  | { ok: false; code: 'unauthorized' | 'no_vendor' | 'many_vendors' | 'upstream_failed'; status: number; upstream?: number };
 
 // A pasted repo secret can carry a trailing slash or a stray newline; neither may break the call.
 export const supabaseUrl = (env: Env): string => env.SUPABASE_URL.trim().replace(/\/+$/, '');
@@ -21,9 +21,12 @@ export function bearer(request: Request): string {
   return match?.[1] ?? '';
 }
 
+let lastUpstream = 0;
+
 async function userIdOf(env: Env, token: string): Promise<string | 'bad' | 'down'> {
   const response = await fetch(`${supabaseUrl(env)}/auth/v1/user`, { headers: headers(env, token) }).catch(() => null);
   if (!response) return 'down';
+  lastUpstream = response.status;
   if (response.status === 401 || response.status === 403) return 'bad';
   if (!response.ok) return 'down';
   const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
@@ -44,7 +47,7 @@ export async function identify(env: Env, request: Request): Promise<Caller> {
   const token = bearer(request);
   if (token === '') return { ok: false, code: 'unauthorized', status: 401 };
   const userId = await userIdOf(env, token);
-  if (userId === 'bad') return { ok: false, code: 'unauthorized', status: 401 };
+  if (userId === 'bad') return { ok: false, code: 'unauthorized', status: 401, upstream: lastUpstream };
   if (userId === 'down') return { ok: false, code: 'upstream_failed', status: 502 };
   const vendors = await staffVendors(env, token, userId);
   if (vendors === null) return { ok: false, code: 'upstream_failed', status: 502 };
