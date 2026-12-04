@@ -215,8 +215,16 @@ begin
      order by p.created_at, p.id
   loop
     update order_parts set rider_id = p_rider_id where id = v_part.id;
-    insert into dispatch_offers (part_id, rider_id, answer, answered_at)
-    values (v_part.id, p_rider_id, 'accepted', now());
+    -- one accepted offer per part: moving the order to another rider updates
+    -- it in place instead of stacking a second one (the audit_log keeps who
+    -- held it before)
+    update dispatch_offers
+       set rider_id = p_rider_id, offered_at = now(), answered_at = now()
+     where part_id = v_part.id and answer = 'accepted';
+    if not found then
+      insert into dispatch_offers (part_id, rider_id, answer, answered_at)
+      values (v_part.id, p_rider_id, 'accepted', now());
+    end if;
     v_count := v_count + 1;
   end loop;
   if v_count = 0 then

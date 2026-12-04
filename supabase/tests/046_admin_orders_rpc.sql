@@ -91,6 +91,11 @@ insert into order_items (part_id, item_name, quantity, unit_price, line_total) v
   ('e6400000-0000-4000-8000-000000000004', '{"en": "Soup"}', 1, 1500, 1500),
   ('e6400000-0000-4000-8000-000000000051', '{"en": "Salad"}', 3, 1000, 3000),
   ('e6400000-0000-4000-8000-000000000052', '{"en": "Rice"}', 3, 1000, 3000);
+insert into promos (code, source, applies_to, discount_type, value, starts_at, expires_at, status, funded_by, reuse_mode) values
+  ('AO046_ONCE', 'platform', 'products', 'percent', 10, now() - interval '1 day', now() + interval '1 day', 'active', 'platform', 'single_use');
+insert into promo_uses (promo_id, user_id, order_id, amount)
+  select (select id from promos where code = 'AO046_ONCE'), o.customer_id, o.id, 500
+    from orders o where o.id in ('e6300000-0000-4000-8000-000000000002', 'e6300000-0000-4000-8000-000000000003');
 insert into order_events (order_id, part_id, status_code, actor_role)
   select order_id, id, 'placed', 'system' from order_parts where id::text like 'e6400000%';
 insert into order_events (order_id, part_id, status_code, actor_role) values
@@ -166,8 +171,11 @@ select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e610
 select t_assert((select rider_id from order_parts where id = 'e6400000-0000-4000-8000-000000000001') = 'e6100000-0000-4000-8000-0000000000b1', 'the part carries the rider');
 select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b5') -> 'rider' ->> 'name' = 'Rider Online Two', 'an order can be moved to another rider');
 select t_assert((select rider_id from order_parts where id = 'e6400000-0000-4000-8000-000000000001') = 'e6100000-0000-4000-8000-0000000000b5', 'the part moved');
-select t_assert((select count(*) from dispatch_offers where part_id = 'e6400000-0000-4000-8000-000000000001' and answer = 'accepted') = 2, 'each assignment is on record as an accepted offer');
-select t_assert((select count(*) from audit_log where action = 'admin_assign_rider' and row_id = 'e6300000-0000-4000-8000-000000000001') = 2, 'each assignment is in the audit log');
+select t_assert((select count(*) from dispatch_offers where part_id = 'e6400000-0000-4000-8000-000000000001' and answer = 'accepted') = 1, 'a move keeps one accepted offer per part, not two');
+select t_assert((select rider_id from dispatch_offers where part_id = 'e6400000-0000-4000-8000-000000000001' and answer = 'accepted') = 'e6100000-0000-4000-8000-0000000000b5', 'and that offer is the current rider''s');
+select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b5') ->> 'id' = 'e6300000-0000-4000-8000-000000000001'
+  and (select count(*) from dispatch_offers where part_id = 'e6400000-0000-4000-8000-000000000001') = 1, 'assigning the same rider again adds no offer');
+select t_assert((select count(*) from audit_log where action = 'admin_assign_rider' and row_id = 'e6300000-0000-4000-8000-000000000001') = 3, 'each assignment is in the audit log');
 select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000005', 'e6100000-0000-4000-8000-0000000000b1') -> 'rider' ->> 'name' = 'Rider Online', 'a mixed order takes the rider on its platform part');
 select t_assert((select rider_id is null from order_parts where id = 'e6400000-0000-4000-8000-000000000052'), 'and leaves its own-rider part alone');
 select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' = 'e6100000-0000-4000-8000-0000000000b1' and (r ->> 'activeOrders')::int = 1) = 1, 'the rider list counts open orders');
@@ -180,6 +188,8 @@ select t_assert((select derived_status from orders where id = 'e6300000-0000-400
 select t_assert((select count(*) from order_events where part_id = 'e6400000-0000-4000-8000-000000000002' and status_code = 'cancelled' and actor_role = 'admin' and actor_id = 'e6100000-0000-4000-8000-0000000000a1') = 1, 'the event records the admin');
 select t_assert((select cancel_reason from orders where id = 'e6300000-0000-4000-8000-000000000002') = 'customer called', 'the reason is kept');
 select t_assert((select cancelled_at is not null from order_items where part_id = 'e6400000-0000-4000-8000-000000000002'), 'cancelled lines stop reading as active');
+select t_assert((select released_at is not null and release_reason = 'order_cancelled' from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000002'), 'an admin cancel releases the order''s promo use (0040 trigger)');
+select t_assert((select released_at is null from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000003'), 'an order that is still open keeps its promo use');
 select t_assert(t_ao($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:already_final', 'a closed order cannot be cancelled again');
 select t_assert(t_ao($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a cancelled order takes no rider');
 select t_assert((select count(*) from jsonb_array_elements(admin_open_orders()) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 0, 'a cancelled order leaves the board');
@@ -188,4 +198,16 @@ select t_assert((select count(*) from order_events where order_id = 'e6300000-00
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000004') ->> 'statusCode' = 'cancelled', 'a pickup order can be cancelled');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000003') ->> 'statusCode' = 'cancelled', 'an own-rider order can be cancelled');
 reset role;
+-- the push is enqueued by a trigger on orders.derived_status (0047, when it is
+-- in the schema): the admin cancel moves that column, which is the event it
+-- listens to. Checked here only when that trigger exists.
+select t_assert((select count(*) from order_events where order_id = 'e6300000-0000-4000-8000-000000000002' and status_code = 'cancelled') = 1
+  and (select derived_status from orders where id = 'e6300000-0000-4000-8000-000000000002') = 'cancelled', 'the cancel is an order event and moves derived_status, the push trigger input');
+do $push$
+begin
+  if exists (select 1 from pg_trigger where tgname = 'orders_status_notification') then
+    perform t_assert((select count(*) from notifications where order_id = 'e6300000-0000-4000-8000-000000000002' and status_code = 'cancelled') >= 1,
+      'an admin cancel queues the customer push');
+  end if;
+end $push$;
 rollback;
