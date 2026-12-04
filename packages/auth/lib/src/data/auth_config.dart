@@ -11,4 +11,11 @@ abstract final class AuthConfig {
   /// How long the gateway waits for the browser round trip before it
   /// treats the attempt as dismissed.
   static const Duration oauthTimeout = AppDuration.signInWait;
+
+  /// The Google OAuth web client id (public, not a secret), passed at
+  /// build time with --dart-define=GOOGLE_WEB_CLIENT_ID. Empty keeps the
+  /// browser sign-in; set, Android uses the native account picker.
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
 }

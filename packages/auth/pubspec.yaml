@@ -14,6 +14,7 @@ dependencies:
     path: ../core
   shared_ui:
     path: ../shared_ui
+  google_sign_in: ^7.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
