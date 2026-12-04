@@ -8,7 +8,7 @@ import { allowedOrigin, fail, json, type Env } from './http.ts';
 
 export async function upload(env: Env, request: Request): Promise<Response> {
   const caller = await identify(env, request);
-  if (!caller.ok) return fail(env, caller.code, caller.status);
+  if (!caller.ok) return fail(env, caller.code, caller.status, caller.upstream ? { upstream_status: caller.upstream } : {});
 
   const type = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
   const extension = IMAGE_TYPES[type];

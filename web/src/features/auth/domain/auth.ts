@@ -22,6 +22,8 @@ export interface AuthRepository {
   signOut(): Promise<void>;
   /** A stored, usable session exists (read from the client's own storage). */
   hasSession(): Promise<boolean>;
+  /** The signed-in user holds an approved admin role (read on their own session). */
+  isAdmin(): Promise<boolean>;
 }
 
 export type GateDecision = 'allow' | 'toLogin' | 'toHome';
@@ -40,4 +42,20 @@ export function isLoginPath(pathname: string): boolean {
 export function gateDecision(pathname: string, signedIn: boolean): GateDecision {
   if (isLoginPath(pathname)) return signedIn ? 'toHome' : 'allow';
   return signedIn ? 'allow' : 'toLogin';
+}
+
+const ADMIN_PREFIX = '/admin';
+
+export function isAdminPath(pathname: string): boolean {
+  const clean = pathname.replace(/\/+$/, '');
+  return clean === ADMIN_PREFIX || clean.startsWith(`${ADMIN_PREFIX}/`);
+}
+
+/**
+ * Admin screens are for admins: anyone else goes to the vendor home. A screen
+ * redirect only, like gateDecision; the database rules and the admin-only
+ * functions stay the real boundary.
+ */
+export function adminGateDecision(pathname: string, isAdmin: boolean): 'allow' | 'toHome' {
+  return isAdminPath(pathname) && !isAdmin ? 'toHome' : 'allow';
 }

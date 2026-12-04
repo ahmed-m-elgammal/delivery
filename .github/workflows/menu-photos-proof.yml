@@ -93,12 +93,16 @@ jobs:
         if: steps.deployed.outputs.deployed == 'true'
         env:
           GATEWAY_URL: ${{ steps.ready.outputs.url }}
-        run: node tools/prove_menu_photos.mjs 2>&1 | tee /tmp/proof.txt
+        run: |
+          set -o pipefail
+          node tools/prove_menu_photos.mjs 2>&1 | tee /tmp/proof.txt
       - name: run the real OPA menu photos
         if: always() && steps.deployed.outputs.deployed == 'true'
         env:
           GATEWAY_URL: ${{ steps.ready.outputs.url }}
-        run: node tools/prove_opa_menu.mjs 2>&1 | tee /tmp/opa.txt
+        run: |
+          set -o pipefail
+          node tools/prove_opa_menu.mjs 2>&1 | tee /tmp/opa.txt
       - name: put the result in the run summary
         if: always() && steps.deployed.outputs.deployed == 'true'
         run: |

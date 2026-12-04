@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import { IconBell, IconLogOut, IconReceipt, IconStore, IconWallet } from './icons';
@@ -24,10 +25,13 @@ const NAV_ITEMS: AdminNavItem[] = [
 export function AdminShell({
   activeKey,
   onSignOut,
+  fixture = false,
   children,
 }: {
   activeKey: string;
   onSignOut: () => void;
+  /** This screen still shows fixture data. The Demo data pill shows only then (or in a demo build). */
+  fixture?: boolean;
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -63,7 +67,7 @@ export function AdminShell({
         </nav>
 
         <div className={shell.sidebarFooter}>
-          <Pill tone="neutral">{t('common.demoData')}</Pill>
+          {isDemoBackend || fixture ? <Pill tone="neutral">{t('common.demoData')}</Pill> : null}
           <button type="button" className={shell.signOut} onClick={onSignOut}>
             <IconLogOut size="sm" />
             <span>{t('common.signOut')}</span>

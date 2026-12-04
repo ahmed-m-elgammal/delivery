@@ -55,17 +55,28 @@ jobs:
         with:
           cache: true
 
-      - name: give init the gradle wrapper it expects
+      - name: give init the Android setup a first local build would have made
         if: steps.check.outputs.done == 'false'
         run: |
-          # `shorebird init` runs ./gradlew to learn the Android setup, and a
-          # fresh checkout has no wrapper: Flutter writes it on the first build
-          # and android/.gitignore keeps it out of the repo. Copy the one
-          # Shorebird's Flutter ships, which is what a local first build would
-          # use. `shorebird flutter path` only answers after a precache, and
-          # init precaches anyway, so ask for it here first.
+          # `shorebird init` starts Gradle to read the Android setup, and a
+          # fresh checkout is missing the three things Flutter writes on a
+          # first build and .gitignore keeps out of git:
+          #
+          #   android/gradlew + gradle-wrapper.jar  the wrapper itself
+          #   android/local.properties              flutter.sdk, which
+          #                                         settings.gradle.kts reads
+          #                                         before anything else
+          #   .flutter-plugins-dependencies         read by the Flutter Gradle
+          #                                         plugin while it configures
+          #
+          # None of them is committed, so this makes them here and nothing
+          # else in the repo changes. `shorebird flutter path` only answers
+          # after a precache, and init would precache anyway.
           shorebird flutter precache
           FLUTTER="$(shorebird flutter path)"
+          echo "Flutter: $FLUTTER"
+          "$FLUTTER/bin/flutter" --version
+
           SRC="$FLUTTER/bin/cache/artifacts/gradle_wrapper"
           if [ -d "$SRC" ]; then
             cp -R "$SRC/." app/android/
@@ -74,7 +85,24 @@ jobs:
             "$FLUTTER/bin/flutter" build apk --config-only
           fi
           chmod +x app/android/gradlew
-          ls -l app/android/gradlew app/android/gradle/wrapper/gradle-wrapper.jar
+
+          if [ ! -f app/android/local.properties ]; then
+            printf 'flutter.sdk=%s\nsdk.dir=%s\n' \
+              "$FLUTTER" "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}" \
+              > app/android/local.properties
+          fi
+
+          # Generates .flutter-plugins-dependencies and .dart_tool/package_config.json,
+          # which the Flutter Gradle plugin needs to configure the project. It
+          # also proves here, early, that the app's Dart constraint accepts the
+          # Flutter version Shorebird builds with.
+          ( cd app && "$FLUTTER/bin/flutter" pub get )
+
+          java -version
+          ls -l app/android/gradlew app/android/gradle/wrapper/gradle-wrapper.jar \
+                app/android/local.properties
+          ls -l app/.flutter-plugins-dependencies \
+            || echo "note: no .flutter-plugins-dependencies, this Flutter version may not write one"
 
       - name: shorebird init
         if: steps.check.outputs.done == 'false'
