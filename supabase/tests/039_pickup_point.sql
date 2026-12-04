@@ -1,5 +1,8 @@
 -- 0046: the card carries the branch a customer collects from, and the pin
 -- comes from the same branch. Rolls back.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its fixtures.
+reset role;
 begin;
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
   ('fa000000-0000-4000-8000-00000000000a', 'restaurant', 'pp-a', '{"ar": "أ"}', 'active', 'platform_riders'),
