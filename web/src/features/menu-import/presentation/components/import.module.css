@@ -15,6 +15,11 @@
   font-size: var(--text-body);
 }
 
+.errorText {
+  color: var(--color-error);
+  font-size: var(--text-body);
+}
+
 .steps {
   margin: 0;
   padding-inline-start: var(--space-lg);

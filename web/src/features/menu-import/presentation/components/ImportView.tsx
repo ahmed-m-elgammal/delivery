@@ -31,9 +31,15 @@ export function ImportView({ state }: { state: MenuImportState }) {
     return (
       <div className={styles.page}>
         <EmptyState
-          title={plural('import.doneTitle', state.importedCount)}
-          hint={t('import.doneHint')}
+          title={plural(
+            state.sentForApproval ? 'import.sentTitle' : 'import.doneTitle',
+            state.importedCount,
+          )}
+          hint={t(state.sentForApproval ? 'import.sentHint' : 'import.doneHint')}
         />
+        {state.alreadyThereCount > 0 ? (
+          <p className={styles.hint}>{plural('import.alreadyThere', state.alreadyThereCount)}</p>
+        ) : null}
         <div className={`${styles.actions} ${styles.actionsCentered}`}>
           <Button variant="secondary" onClick={state.startOver}>
             {t('import.another')}
@@ -96,12 +102,20 @@ export function ImportView({ state }: { state: MenuImportState }) {
             </section>
           </>
         )}
+        {state.writeError ? (
+          <p className={styles.errorText} role="alert">
+            {t(`import.writeError.${state.writeError}`)}
+          </p>
+        ) : null}
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={state.back}>
+          <Button variant="secondary" onClick={state.back} disabled={state.submitting}>
             {t('import.fixSheet')}
           </Button>
-          <Button onClick={state.confirm} disabled={!preview.headerOk || items.length === 0}>
-            {plural('import.confirm', items.length)}
+          <Button
+            onClick={() => void state.confirm()}
+            disabled={!preview.headerOk || items.length === 0 || state.submitting}
+          >
+            {state.submitting ? t('import.sending') : plural('import.confirm', items.length)}
           </Button>
         </div>
       </div>

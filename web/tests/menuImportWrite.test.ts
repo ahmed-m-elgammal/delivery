@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { parseDelimited } from '../src/features/menu-import/domain/csv.ts';
+import { previewImport } from '../src/features/menu-import/domain/importRows.ts';
+import { buildProposal, localize, planSubmission } from '../src/features/menu-import/domain/proposals.ts';
+import {
+  ImportWriteError,
+  createSupabaseMenuImportRepository,
+} from '../src/features/menu-import/data/menu-import-repository.ts';
+
+const SHEET = [
+  'name_ar,name_en,category,size,price,in_stock',
+  'مارجريتا,Margherita,بيتزا,وسط,100,',
+  'مارجريتا,Margherita,بيتزا,كبير,140,',
+  'كولا,,مشروبات,,15,no',
+].join('\n');
+const products = () => previewImport(parseDelimited(SHEET)).products;
+
+test('localize puts Arabic text under ar and everything else under en', () => {
+  assert.deepEqual(localize(' وسط '), { ar: 'وسط' });
+  assert.deepEqual(localize('Large'), { en: 'Large' });
+  assert.deepEqual(localize('  '), {});
+});
+
+test('a proposal carries piasters, one variant per size and a null label for a plain item', () => {
+  const [pizza, cola] = products().map(buildProposal);
+  assert.deepEqual(pizza?.name, { ar: 'مارجريتا', en: 'Margherita' });
+  assert.deepEqual(pizza?.variants.map((v) => v.price), [10000, 14000]);
+  assert.deepEqual(pizza?.variants.map((v) => v.label), [{ ar: 'وسط' }, { ar: 'كبير' }]);
+  assert.equal(cola?.variants[0]?.label, null);
+  assert.equal(cola?.is_available, false);
+});
+
+test('the double-submit guard leaves out an item already queued or live', () => {
+  const plan = planSubmission(products(), ['margherita|بيتزا']);
+  assert.equal(plan.alreadyThere, 1);
+  assert.equal(plan.toSend.length, 1);
+  assert.deepEqual(planSubmission(products(), []).toSend.length, 2);
+});
+
+type Call = { table: string; op: string; arg?: unknown };
+
+function fakeClient(opts: { user?: boolean; staff?: unknown[]; pending?: unknown[]; live?: unknown[]; insertError?: boolean }, calls: Call[]) {
+  const reply = (table: string) => {
+    const chain: Record<string, unknown> = {};
+    const result = () => {
+      if (table === 'vendor_staff') return { data: opts.staff ?? [], error: null };
+      if (table === 'item_edits') return { data: opts.pending ?? [], error: null };
+      return { data: opts.live ?? [], error: null };
+    };
+    for (const m of ['select', 'eq', 'is', 'limit']) chain[m] = () => chain;
+    chain.then = (resolve: (value: unknown) => void) => resolve(result());
+    chain.insert = (rows: unknown) => {
+      calls.push({ table, op: 'insert', arg: rows });
+      return Promise.resolve({ error: opts.insertError ? { message: 'x' } : null });
+    };
+    return chain;
+  };
+  return {
+    auth: {
+      async getSession() {
+        return { data: { session: opts.user === false ? null : { user: { id: 'u1' } } } };
+      },
+    },
+    from: (table: string) => reply(table),
+  } as unknown as SupabaseClient;
+}
+
+test('submit writes one pending row per item in a single insert on the vendor session', async () => {
+  const calls: Call[] = [];
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }] }, calls));
+  const result = await repo.submit(products());
+  assert.deepEqual(result, { sent: 2, alreadyThere: 0 });
+  const inserts = calls.filter((c) => c.op === 'insert');
+  assert.equal(inserts.length, 1);
+  const rows = inserts[0]?.arg as Array<Record<string, unknown>>;
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((r) => r.status === 'pending' && r.vendor_id === 'v1' && r.submitted_by === 'u1' && r.item_id === null));
+});
+
+test('submit skips items already pending and writes nothing when all are there', async () => {
+  const calls: Call[] = [];
+  const pending = products().map((p) => ({ proposed: buildProposal(p) }));
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }], pending }, calls));
+  assert.deepEqual(await repo.submit(products()), { sent: 0, alreadyThere: 2 });
+  assert.equal(calls.filter((c) => c.op === 'insert').length, 0);
+});
+
+test('submit skips items that are live under their category', async () => {
+  const live = [{ name: { ar: 'كولا' }, categories: { name: { ar: 'مشروبات' } } }];
+  const repo = createSupabaseMenuImportRepository(fakeClient({ staff: [{ vendor_id: 'v1' }], live }, []));
+  assert.deepEqual(await repo.submit(products()), { sent: 1, alreadyThere: 1 });
+});
+
+test('submit fails with a code and writes nothing: no session, no vendor, insert error', async () => {
+  const code = async (opts: Parameters<typeof fakeClient>[0]) => {
+    const calls: Call[] = [];
+    try {
+      await createSupabaseMenuImportRepository(fakeClient(opts, calls)).submit(products());
+    } catch (error) {
+      return { code: error instanceof ImportWriteError ? error.code : 'other', calls };
+    }
+    return { code: 'none', calls };
+  };
+  assert.equal((await code({ user: false })).code, 'noSession');
+  assert.equal((await code({ staff: [] })).code, 'noVendor');
+  assert.equal((await code({ staff: [{ vendor_id: 'v1' }], insertError: true })).code, 'failed');
+});
