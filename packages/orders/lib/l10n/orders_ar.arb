@@ -10,7 +10,7 @@
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
   "filterActive": "نشطة",
-  "filterDelivered": "اتسلمت",
+  "filterDelivered": "اتسلم",
   "pastOrdersTitle": "طلبات سابقة",
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",

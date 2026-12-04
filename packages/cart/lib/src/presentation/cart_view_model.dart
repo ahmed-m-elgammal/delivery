@@ -147,6 +147,27 @@ class CartViewModel extends ChangeNotifier {
   /// inline error and the button stays usable (B23).
   bool get placementFailed => _placementFailed;
 
+  /// What the server needs to price the order: the variant id of every line
+  /// with its quantity, and never a price (0035). The order-level special
+  /// request rides on the first line of each vendor part, because the backend
+  /// stores notes per item line and there is no order-level note column.
+  List<OrderLine> _orderLines() {
+    final lines = <OrderLine>[];
+    for (final part in parts) {
+      for (var i = 0; i < part.lines.length; i++) {
+        final line = part.lines[i];
+        lines.add(
+          OrderLine(
+            variantId: line.product.id,
+            quantity: line.quantity,
+            note: i == 0 ? _note : '',
+          ),
+        );
+      }
+    }
+    return lines;
+  }
+
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
   /// the promo/note reset, so a reopened cart starts clean (rules-v1
@@ -174,6 +195,8 @@ class CartViewModel extends ChangeNotifier {
               ),
           ],
           note: _note,
+          promoCode: _appliedPromo?.code,
+          lines: _orderLines(),
         ),
       );
       _placedOrder = placed;
