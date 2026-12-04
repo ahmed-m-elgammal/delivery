@@ -12,9 +12,15 @@
 --   not_signed_in, not_admin, order_not_found, not_assignable, already_final,
 --   rider_unavailable, reason_too_long
 --
--- The order code on a card has no column: it is MK- plus the first six hex
--- characters of the order id, upper case, derived here once so the list, the
--- board and support read out the same code.
+-- The order code on a card has no column: order_code() is MK- plus the first
+-- six hex characters of the order id, upper case. It is the same body as 0050
+-- (create or replace), so the list, the board and support read out one code
+-- whichever migration runs first.
+
+create or replace function order_code(p_order_id uuid) returns text
+language sql immutable set search_path = pg_catalog as $$
+  select 'MK-' || upper(left(replace(p_order_id::text, '-', ''), 6))
+$$;
 
 create or replace function admin_orders_guard() returns uuid
 language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -37,7 +43,7 @@ create or replace function admin_order_json(p_order_id uuid) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object(
     'id', o.id,
-    'code', 'MK-' || upper(left(replace(o.id::text, '-', ''), 6)),
+    'code', order_code(o.id),
     'placedAt', o.placed_at,
     'statusCode', coalesce(o.derived_status, 'placed'),
     'vendorNamesAr', (select coalesce(jsonb_agg(coalesce(v.name ->> 'ar', v.name ->> 'en', '')
