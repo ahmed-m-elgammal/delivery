@@ -44,6 +44,22 @@ for entry in "${ALLOW[@]}"; do
 done
 [ "$(printf '%s\n' $bodies | sort -u | wc -l)" = 1 ] || { echo "order_code differs between the two files, nothing applied"; exit 1; }
 
+# BACKFILL=yes: no re-apply. Record the sha256 of the pinned files (the exact
+# text just applied) on their ledger rows, only where the hash is still empty,
+# so the drift guard covers them. Then list every row whose hash differs from
+# a pinned file.
+if [ "${BACKFILL:-no}" = "yes" ]; then
+  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -c "alter table public._ci_migrations add column if not exists sha256 text;"
+  for entry in "${ALLOW[@]}"; do
+    read -r name sha <<<"$entry"
+    h="$(sha256sum "$work/$name" | cut -d' ' -f1)"
+    psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -c "update public._ci_migrations set sha256 = '$h' where filename = '$name' and sha256 is null"
+    got="$(psql "$CONN" -tA --no-psqlrc -c "select coalesce(sha256,'') from public._ci_migrations where filename = '$name'")"
+    [ "$got" = "$h" ] && echo "$name hash recorded ${h:0:12}" || { echo "$name: ledger hash ${got:0:12} differs from pinned file ${h:0:12}"; exit 1; }
+  done
+  exit 0
+fi
+
 {
   printf "do \$\$ declare i int := 0; begin\n"
   printf "  while i < 120 loop\n"
