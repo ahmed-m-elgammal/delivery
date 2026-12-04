@@ -58,8 +58,16 @@ begin
   if has_column_privilege('authenticated', 'public.notifications', 'user_id', 'update') then
     raise exception 'authenticated can rewrite notifications.user_id';
   end if;
-  if not has_column_privilege('authenticated', 'public.users', 'display_name', 'update') then
-    raise exception 'authenticated cannot edit its own display_name';
+  -- 0039: the profile has exactly one writer (save_profile), so the raw name
+  -- and phone columns are no longer client-writable
+  if has_column_privilege('authenticated', 'public.users', 'display_name', 'update') then
+    raise exception 'authenticated can still write users.display_name directly';
+  end if;
+  if has_column_privilege('authenticated', 'public.users', 'phone', 'update') then
+    raise exception 'authenticated can still write users.phone directly';
+  end if;
+  if not has_column_privilege('authenticated', 'public.users', 'locale', 'update') then
+    raise exception 'authenticated cannot set its own locale';
   end if;
   if has_column_privilege('authenticated', 'public.users', 'deleted_at', 'update') then
     raise exception 'authenticated can set users.deleted_at';
