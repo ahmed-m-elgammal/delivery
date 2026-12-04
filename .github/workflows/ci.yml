@@ -12,12 +12,19 @@ on:
       - 'docs/**'
       - '**/*.md'
 
-# One run per branch: a new push cancels the run it supersedes, so a rebase or
-# fix-commit loop cannot leave a queue of stale jobs burning minutes. Main
-# never cancels, because a cancelled run there could stop the migration job
-# halfway through applying to marketak-test.
+# One run per branch and event: a new push to a PR branch cancels the run it
+# supersedes, so a rebase or fix-commit loop cannot leave a queue of stale jobs
+# burning minutes. Main never cancels a running run, because a cancelled run
+# there could stop the migration job halfway through applying to marketak-test.
+#
+# The group carries the event name so a pull_request run and a push run can
+# never share a group. GitHub keeps one pending run per group and drops the
+# older pending one when a third arrives (that is how the b2b260d main run
+# showed up cancelled with no jobs); a dropped pending run has applied nothing,
+# and the newest run applies every pending migration. The marketak-test job
+# keeps its own group so migration applies stay serialised even then.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
