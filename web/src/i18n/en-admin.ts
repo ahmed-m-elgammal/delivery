@@ -36,7 +36,7 @@ export const enAdmin: Record<string, string> = {
   'admin.overview.errorHint': 'Check the connection and try again.',
 
   'admin.vendors.title': 'Vendors',
-  'admin.vendors.subtitle': 'Every restaurant, market and store on Marketak..',
+  'admin.vendors.subtitle': 'Every restaurant, market and store on Marketak.',
   'admin.vendors.search': 'Search',
   'admin.vendors.searchHint': 'Vendor name',
   'admin.vendors.filterLabel': 'Filter by status',

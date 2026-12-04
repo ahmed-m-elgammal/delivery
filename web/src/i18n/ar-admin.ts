@@ -36,7 +36,7 @@ export const arAdmin: Record<string, string> = {
   'admin.overview.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
 
   'admin.vendors.title': 'المحلات',
-  'admin.vendors.subtitle': 'كل المطاعم والماركتات والمحلات على ماركتك. إضافة المحلات وتعديلها جاية بعد كده.',
+  'admin.vendors.subtitle': 'كل المطاعم والماركتات والمحلات على ماركتك.',
   'admin.vendors.search': 'بحث',
   'admin.vendors.searchHint': 'اسم المحل',
   'admin.vendors.filterLabel': 'فلتر بالحالة',
