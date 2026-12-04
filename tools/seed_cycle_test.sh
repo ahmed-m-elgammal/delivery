@@ -14,6 +14,26 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 base="${SUPABASE_URL%/}"
 
+# This script creates accounts and resets their passwords with the service-role
+# key, unlike the migration step which only applies DDL. Point it at the real
+# project by accident and it would write real users there, so it refuses unless
+# the caller says out loud that this is the test project, and it refuses when
+# the URL does not belong to the project ref it was given.
+[ "${CYCLE_TEST_OK:-}" = "yes" ] || {
+  echo "refusing to seed: set CYCLE_TEST_OK=yes, and only for the test project"
+  exit 1
+}
+url_host="${base#*://}"
+url_host="${url_host%%/*}"
+case "$url_host" in
+  "${SUPABASE_PROJECT_REF}.supabase.co"|"${SUPABASE_PROJECT_REF}.supabase.in") ;;
+  *)
+    echo "refusing to seed: SUPABASE_URL host (${url_host}) does not belong to project ${SUPABASE_PROJECT_REF}"
+    exit 1
+    ;;
+esac
+echo "seeding the test project ${SUPABASE_PROJECT_REF} (${url_host})"
+
 service_key="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
   "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys?reveal=true" \
   | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')"
