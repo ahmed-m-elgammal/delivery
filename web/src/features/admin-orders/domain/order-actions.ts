@@ -2,6 +2,7 @@
 // a button shows. The server has the last word on every write; these rules only
 // keep the card from offering what can never work.
 import type { AdminOrderRow, OrderItemPreview, OrderStatusStep } from './orders';
+import type { OrderPart, RefusalResult } from './refusal';
 
 export interface AdminRider {
   id: string;
@@ -21,6 +22,8 @@ export interface OrderActions {
   listRiders: () => Promise<AdminRider[]>;
   assignRider: (orderId: string, riderId: string) => Promise<ActionResult>;
   cancelOrder: (orderId: string) => Promise<ActionResult>;
+  listParts: (orderId: string) => Promise<OrderPart[]>;
+  recordRefusal: (orderId: string, partId: string, reason: string) => Promise<RefusalResult>;
 }
 
 const isFinal = (row: AdminOrderRow, steps: OrderStatusStep[]) =>
@@ -36,6 +39,9 @@ export function canAssign(row: AdminOrderRow, steps: OrderStatusStep[]): boolean
 export function canCancel(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
   return !isFinal(row, steps);
 }
+
+/** A refusal can be recorded on any order that is still open. */
+export const canRefuse = canCancel;
 
 export type RiderSlot = 'assigned' | 'unassigned' | 'ownRider' | 'pickup';
 

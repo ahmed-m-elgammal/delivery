@@ -3,6 +3,7 @@
 // and keyset-paged on (placed_at, id); the steps come from status_steps.
 // Writes are one rpc each, checked by the server: admin_assign_rider and admin_cancel_order (0053).
 import type { ActionResult, AdminRider } from './order-actions';
+import type { OrderPart, RefusalResult } from './refusal';
 import type { AdminOrderRow, OrderStatusStep, OrdersPage, OrdersPageQuery } from './orders';
 
 export interface AdminOrdersRepository {
@@ -11,6 +12,9 @@ export interface AdminOrdersRepository {
   listRiders(): Promise<AdminRider[]>;
   assignRider(orderId: string, riderId: string): Promise<ActionResult>;
   cancelOrder(orderId: string): Promise<ActionResult>;
+  listParts(orderId: string): Promise<OrderPart[]>;
+  /** Records the refusal, then returns the order as it stands now (null if it cannot be read back). */
+  recordRefusal(orderId: string, partId: string, reason: string): Promise<RefusalResult & { row?: AdminOrderRow }>;
 }
 
 export type { AdminOrderRow };

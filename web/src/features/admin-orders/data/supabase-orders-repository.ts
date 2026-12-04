@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ActionResult } from '../domain/order-actions.ts';
 import type { AdminOrdersRepository } from '../domain/orders-repository.ts';
+import { createRefusalApi } from './refusal-api.ts';
 import {
   failureOf,
   mergeSteps,
@@ -22,6 +23,8 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
     const row = parseOrderRow(data);
     return row ? { ok: true, row } : { ok: false, reason: 'unavailable' };
   }
+
+  const refusals = createRefusalApi(client);
 
   return {
     async statuses() {
@@ -52,5 +55,12 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
     assignRider: (orderId, riderId) =>
       write('admin_assign_rider', { p_order_id: orderId, p_rider_id: riderId }),
     cancelOrder: (orderId) => write('admin_cancel_order', { p_order_id: orderId }),
+    listParts: (orderId) => refusals.listParts(orderId),
+    async recordRefusal(orderId, partId, reason) {
+      const result = await refusals.record(partId, reason);
+      if (!result.ok) return result;
+      const row = await refusals.readRow(orderId);
+      return row ? { ok: true, row } : { ok: true };
+    },
   };
 }
