@@ -17,14 +17,14 @@
 -- written (commission_amount, vendor_payable, order_items.is_unavailable).
 -- Minutes are numeric rounded to one decimal; shares are percent, one decimal.
 --
--- Thresholds are settings read with a fallback, so the screens work before an
--- admin sets them (the numbers are Ali's to confirm, see the PR):
---   late_accept_min         3  accept slow: accepted - created is over this
---   late_delivery_min      30  rider late: delivered - ready is over this
+-- Thresholds are settings read with a fallback. 0068 writes the rows; the
+-- numbers here are only the safety net and match those rows:
+--   late_accept_min         5  accept slow: accepted - created is over this
+--   late_delivery_min      20  rider late: delivered - ready is over this
 --   late_prep_grace_min     5  vendor late: ready - accepted is over prep time + this
---   stuck_placed_min       vendor_alert_min  placed and not accepted
---   stuck_ready_min        10  ready, nobody dispatched, or ready for pickup
---   stuck_assigned_min     10  ready with a rider who has not picked it up
+--   stuck_placed_min        2  placed and not accepted
+--   stuck_ready_min        15  ready, nobody dispatched, or ready for pickup
+--   stuck_assigned_min     20  ready with a rider who has not picked it up
 -- A part in accepted or preparing waits on the vendor, so its allowance is the
 -- vendor's own prep time plus the grace (the vendor-late rule), not a new
 -- setting. Picked up and on the way have no threshold in the spec yet, so they
@@ -40,8 +40,8 @@ returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   v_from timestamptz; v_to timestamptz; v_days int;
-  v_accept numeric := coalesce(setting_num('late_accept_min'), 3);
-  v_late numeric := coalesce(setting_num('late_delivery_min'), 30);
+  v_accept numeric := coalesce(setting_num('late_accept_min'), 5);
+  v_late numeric := coalesce(setting_num('late_delivery_min'), 20);
   v_grace numeric := coalesce(setting_num('late_prep_grace_min'), 5);
 begin
   perform admin_orders_guard();
@@ -256,8 +256,8 @@ returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   v_placed numeric := coalesce(setting_num('stuck_placed_min'), setting_num('vendor_alert_min'), 2);
-  v_ready numeric := coalesce(setting_num('stuck_ready_min'), 10);
-  v_assigned numeric := coalesce(setting_num('stuck_assigned_min'), 10);
+  v_ready numeric := coalesce(setting_num('stuck_ready_min'), 15);
+  v_assigned numeric := coalesce(setting_num('stuck_assigned_min'), 20);
   v_grace numeric := coalesce(setting_num('late_prep_grace_min'), 5);
 begin
   perform admin_orders_guard();
