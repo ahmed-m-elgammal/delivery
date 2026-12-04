@@ -34,7 +34,7 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
         with:
           version: latest
-      - name: deploy send-push (no JWT check: the database caller has no user token)
+      - name: deploy send-push without a JWT check, since the database caller has no user token
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.FCM_SERVICE_ACCOUNT_JSON != ''
         run: supabase functions deploy send-push --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api
       - name: set the Firebase service account as a function secret
