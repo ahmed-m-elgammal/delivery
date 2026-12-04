@@ -14,7 +14,7 @@
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
-  "freeCancelNote": "إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.",
+  "freeCancelNote": "إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.",
   "placeOrder": "أكّد الطلب · {total}",
   "orderPlacedTitle": "تم إرسال طلبك!",
   "@orderPlacedTitle": {
@@ -22,7 +22,7 @@
   },
   "orderPlacedMessage": "المحل هيأكد طلبك قريب. رقم الطلب: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).",
+    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"
@@ -36,6 +36,10 @@
   "orderPlaceFailed": "حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
+  },
+  "orderErrorVendorBusy": "المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.",
+  "@orderErrorVendorBusy": {
+    "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
   },
   "cashOnlyNote": "كاش بس. مفيش كارت ولا دفع أونلاين.",
   "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
@@ -153,5 +157,13 @@
   "profileNeedsName": "اكتب اسمك عشان تكمّل.",
   "profileNeedsPhone": "اكتب رقم موبايلك عشان تكمّل.",
   "profileNeedsAddress": "اكتب العنوان عشان تكمّل.",
-  "profileNeedsLocation": "حدد موقعك الحالي عشان تكمّل."
+  "profileNeedsLocation": "حدد موقعك الحالي عشان تكمّل.",
+  "promoDiscountLine": "خصم {amount} ج.م على طلبك",
+  "fulfilmentDelivery": "توصيل",
+  "fulfilmentPickup": "استلام",
+  "pickupPointLabel": "الاستلام من",
+  "pickupBlockedOneVendor": "الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.",
+  "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام.",
+  "cashAtBranch": "كاش في الفرع",
+  "payAtBranch": "ادفع لما تستلم من الفرع"
 }

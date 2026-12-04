@@ -22,7 +22,9 @@ Future<void> pumpCart(
   String? promoCode,
   bool place = false,
   bool failPlacement = false,
+  String? failureCode,
   bool noAddress = false,
+  bool pickup = false,
   OrderPlacement? placement,
   LocationService? locationService,
 }) async {
@@ -46,7 +48,9 @@ Future<void> pumpCart(
                 ? InMemoryCartRepository()
                 : InMemoryCartRepository.fixture(),
             promoRepository: const FakePromoRepository(),
-            ordersRepository: failPlacement
+            ordersRepository: failureCode != null
+                ? _CodedFailingOrdersRepository(failureCode)
+                : failPlacement
                 ? _FailingOrdersRepository()
                 : noAddress
                 ? _NoAddressOrdersRepository()
@@ -72,6 +76,12 @@ Future<void> pumpCart(
     ),
   );
   await tester.pump();
+  if (pickup) {
+    // real flow: the customer taps the pickup choice
+    final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
+    vm.setFulfilment(Fulfilment.pickup);
+    await tester.pumpAndSettle();
+  }
   if (place) {
     // real flow: tap Place order and let the fake placement land
     final vm = tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
@@ -103,4 +113,16 @@ class _FailingOrdersRepository extends InMemoryOrdersRepository {
   @override
   Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
       throw StateError('network down');
+}
+
+/// Placement is refused with the backend's own code, so one refusal line can be
+/// asserted instead of the generic one.
+class _CodedFailingOrdersRepository extends InMemoryOrdersRepository {
+  _CodedFailingOrdersRepository(this.code);
+
+  final String code;
+
+  @override
+  Future<ActiveOrderSummary> placeOrder(PlacedOrder order) =>
+      throw OrderFailure(code);
 }

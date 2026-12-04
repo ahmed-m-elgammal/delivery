@@ -1,0 +1,169 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type {
+  BoardQuery,
+  OrdersListPage,
+  OrdersRealtimeHandlers,
+  OrdersRepository,
+} from '../domain/orders-repository';
+import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '../domain/order-card.ts';
+import type { OrdersBoard, VendorOrder } from '../domain/types';
+
+export class OrdersError extends Error {
+  /** The server code after 'vendor_order:', or 'unknown'. */
+  readonly code: string;
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
+function failure(message: string): OrdersError {
+  const match = /^vendor_order:(\w+)/.exec(message);
+  return new OrdersError(match ? match[1] : 'unknown');
+}
+
+/**
+ * Runs on the signed-in vendor's session. Reads and writes go through the
+ * functions from migration 0050; the live feed is one Realtime channel on
+ * order_parts filtered to the branch. The feed carries the part row only, so
+ * each change fetches that one card. There is no timer anywhere in here.
+ *
+ * A card is identified by its part id. One order can have a part per vendor and
+ * both parts carry the same order code, so nothing here keys by the code.
+ */
+export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRepository {
+  async function fetchCard(partId: string): Promise<RawCard | null> {
+    const { data, error } = await client.rpc('vendor_board_card', { p_part_id: partId });
+    if (error) throw failure(error.message);
+    return (data as RawCard | null) ?? null;
+  }
+
+  async function act(partId: string, action: 'accept' | 'reject' | 'ready'): Promise<RawCard> {
+    const { data, error } = await client.rpc('vendor_order_action', {
+      p_part_id: partId,
+      p_action: action,
+    });
+    if (error) throw failure(error.message);
+    return data as RawCard;
+  }
+
+  async function loadBoard(query: BoardQuery): Promise<OrdersBoard> {
+    const { data, error } = await client.rpc('vendor_board', { p_branch_id: query.branchId });
+    if (error) throw failure(error.message);
+    return parseBoard(data as RawBoard);
+  }
+
+  return {
+    loadBoard,
+
+    subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void {
+      handlers.onConnectionChange('connecting');
+      let closed = false;
+      // A change that arrives before the first snapshot has landed would be
+      // overwritten by that snapshot if it were applied straight away, and
+      // dropping it loses an order that arrived during the connect. Hold the
+      // part ids and replay them once the snapshot is in.
+      let landed = false;
+      const early = new Set<string>();
+
+      async function deliver(partId: string): Promise<void> {
+        let raw: RawCard | null;
+        try {
+          raw = await fetchCard(partId);
+        } catch {
+          return; // a transient read error leaves the card as it is
+        }
+        if (closed) return;
+        if (!raw || !isOnBoard(raw.status)) {
+          // left the board (rejected, picked up, held), or not ours any more
+          handlers.onOrderRemoved(partId);
+          return;
+        }
+        handlers.onOrderUpserted(parseCard(raw));
+      }
+
+      async function snapshot(): Promise<void> {
+        const board = await loadBoard(query);
+        if (closed) return;
+        handlers.onSnapshot(board);
+        if (landed) return;
+        landed = true;
+        const missed = [...early];
+        early.clear();
+        for (const partId of missed) await deliver(partId);
+      }
+
+      const channel = client
+        .channel(`vendor-board:${query.branchId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'order_parts',
+            filter: `branch_id=eq.${query.branchId}`,
+          },
+          (payload) => {
+            if (closed) return;
+            if (payload.eventType === 'DELETE') {
+              const gone = (payload.old as { id?: string }).id;
+              if (gone) handlers.onOrderRemoved(gone);
+              return;
+            }
+            const partId = (payload.new as { id?: string }).id;
+            if (!partId) return;
+            if (!landed) {
+              early.add(partId);
+              return;
+            }
+            void deliver(partId);
+          },
+        )
+        .subscribe((status) => {
+          if (closed) return;
+          if (status === 'SUBSCRIBED') {
+            // one snapshot on every (re)connect, so nothing missed while the
+            // socket was down stays missing; this is not a poll
+            handlers.onConnectionChange('live');
+            void snapshot().catch(() => {
+              if (!closed) handlers.onConnectionChange('reconnecting');
+            });
+          } else {
+            handlers.onConnectionChange('reconnecting');
+          }
+        });
+
+      // A part that becomes held after the vendor saw it gets no event (RLS hides
+      // the row), so the board is re-read when the tab comes back to the
+      // foreground. A user action, not a timer.
+      const onVisible = () => {
+        if (document.visibilityState !== 'visible' || closed) return;
+        void snapshot().catch(() => {});
+      };
+      document.addEventListener('visibilitychange', onVisible);
+
+      return () => {
+        document.removeEventListener('visibilitychange', onVisible);
+        closed = true;
+        void client.removeChannel(channel);
+      };
+    },
+
+    async accept(partId: string): Promise<VendorOrder> {
+      return parseCard(await act(partId, 'accept'));
+    },
+
+    async reject(partId: string): Promise<void> {
+      await act(partId, 'reject');
+    },
+
+    async markReady(partId: string): Promise<VendorOrder> {
+      return parseCard(await act(partId, 'ready'));
+    },
+
+    async list(): Promise<OrdersListPage> {
+      // The history view is a later screen; it gets its own paginated read.
+      throw new OrdersError('list_not_built');
+    },
+  };
+}

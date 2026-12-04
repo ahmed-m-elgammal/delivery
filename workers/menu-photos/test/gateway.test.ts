@@ -143,6 +143,13 @@ test('a failed extraction keeps no photo behind and passes the reason on', async
   assert.equal(stored.size, 0);
 });
 
+test('the menu worker refusing the gateway is a 502 that says so, not a 401 for the vendor', async () => {
+  aiReply = () => Response.json({ error: 'unauthorized' }, { status: 401 });
+  const response = await post('good', new Uint8Array([1, 2, 3]));
+  assert.equal(response.status, 502);
+  assert.equal(((await response.json()) as { error: string }).error, 'menu_worker_refused_gateway');
+});
+
 test('a model outage is a 502, never a 500 with a stack', async () => {
   aiReply = () => new Response('boom', { status: 500 });
   const response = await post('good', new Uint8Array([1]));

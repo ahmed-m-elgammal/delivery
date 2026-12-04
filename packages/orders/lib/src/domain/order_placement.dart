@@ -5,6 +5,19 @@
 /// carries money except for display.
 library;
 
+/// How the customer gets the order: delivered to their address, or collected
+/// from the vendor's branch (rules-v1 section 9, 0045). The wire value is what
+/// `place_order`'s `p_fulfilment` takes.
+enum Fulfilment {
+  delivery('delivery'),
+  pickup('pickup');
+
+  const Fulfilment(this.wire);
+
+  /// The value the backend reads; never shown to the customer.
+  final String wire;
+}
+
 /// One line of the order: what the customer picked and how many.
 class OrderLine {
   const OrderLine({
@@ -30,12 +43,20 @@ class OrderLine {
 
 /// What checkout asks the server to create.
 class PlaceOrderRequest {
-  const PlaceOrderRequest({required this.lines, this.promoCode});
+  const PlaceOrderRequest({
+    required this.lines,
+    this.promoCode,
+    this.fulfilment = Fulfilment.delivery,
+  });
 
   final List<OrderLine> lines;
 
   /// A code the customer typed; the server decides whether it applies.
   final String? promoCode;
+
+  /// Delivered or collected (0045). A pickup order carries no address and no
+  /// delivery fee, so the server is told which one it is up front.
+  final Fulfilment fulfilment;
 }
 
 /// The customer's stored address, as checkout shows it. The location is
@@ -146,8 +167,9 @@ abstract interface class OrderPlacement {
     String? label,
   });
 
-  /// Places the order to the default address and returns the new order id.
-  /// Throws [OrderFailure] with the server's code.
+  /// Places the order and returns the new order id. A delivery order goes to
+  /// the default address; a pickup order goes to no address at all. Throws
+  /// [OrderFailure] with the server's code.
   Future<String> placeOrder(PlaceOrderRequest request);
 
   /// Cancels the whole order. The server re-checks the window and acceptance

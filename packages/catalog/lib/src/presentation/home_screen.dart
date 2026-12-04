@@ -9,6 +9,8 @@ import '../domain/catalog_repository.dart';
 import '../domain/promo.dart';
 import 'home_promo_tap.dart';
 import 'home_view_model.dart';
+import 'offer_popup.dart';
+import 'offer_popup_view_model.dart';
 import 'vendor_screen.dart';
 import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
@@ -33,6 +35,7 @@ class HomeScreen extends StatefulWidget {
     this.onViewCart,
     this.onTrackOrder,
     this.onApplyPromoCode,
+    this.offerPopup,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -75,6 +78,10 @@ class HomeScreen extends StatefulWidget {
   /// cart applies it.
   final ValueChanged<String>? onApplyPromoCode;
 
+  /// Newest live offer shown once over the home screen; null shows none
+  /// (demo build). The composition root owns the shared instance.
+  final OfferPopupViewModel? offerPopup;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -90,6 +97,16 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _vm.load();
+    final offers = widget.offerPopup;
+    if (offers != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => showOfferPopup(
+          context,
+          offers,
+          onApplyCode: widget.onApplyPromoCode,
+        ),
+      );
+    }
   }
 
   @override

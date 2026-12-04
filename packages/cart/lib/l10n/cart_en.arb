@@ -75,7 +75,7 @@
   },
   "orderPlacedMessage": "The vendor will confirm your order shortly. Order number: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).",
+    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"
@@ -89,6 +89,10 @@
   "orderPlaceFailed": "Couldn't place your order. Please try again.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
+  },
+  "orderErrorVendorBusy": "The vendor is busy right now, so the order wasn't sent. Try again in a little while.",
+  "@orderErrorVendorBusy": {
+    "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
   },
   "cashOnlyNote": "Cash only. No card, no online payment.",
   "@cashOnlyNote": {
@@ -245,5 +249,42 @@
   "profileNeedsLocation": "Add your current location to continue.",
   "@profileNeedsLocation": {
     "description": "Why the gate's save button is disabled"
+  },
+  "promoDiscountLine": "{amount} EGP off your order",
+  "@promoDiscountLine": {
+    "description": "Line under an applied promo code, showing the backend's discount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fulfilmentDelivery": "Delivery",
+  "@fulfilmentDelivery": {
+    "description": "Checkout choice: the order comes to the address"
+  },
+  "fulfilmentPickup": "Pickup",
+  "@fulfilmentPickup": {
+    "description": "Checkout choice: the customer collects from the branch"
+  },
+  "pickupPointLabel": "Pick up from",
+  "@pickupPointLabel": {
+    "description": "Label over the branch name on the pickup card"
+  },
+  "pickupBlockedOneVendor": "Pickup is one branch at a time. Your cart has more than one vendor.",
+  "@pickupBlockedOneVendor": {
+    "description": "Why the pickup choice is disabled: multi-vendor cart"
+  },
+  "pickupBlockedNoBranch": "This vendor has no branch to collect from yet.",
+  "@pickupBlockedNoBranch": {
+    "description": "Why the pickup choice is disabled: no active branch"
+  },
+  "cashAtBranch": "Cash at the branch",
+  "@cashAtBranch": {
+    "description": "Payment row on a pickup order: the only v1 method"
+  },
+  "payAtBranch": "Pay when you collect your order",
+  "@payAtBranch": {
+    "description": "Payment row hint on a pickup order"
   }
 }

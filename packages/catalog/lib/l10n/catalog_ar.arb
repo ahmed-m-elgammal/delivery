@@ -74,5 +74,8 @@
   },
   "popularTitle": "الأكثر طلبًا قريب منك",
   "newVendorsTitle": "متاجر جديدة",
-  "promoCodeSaved": "كود {code} اتحفظ. هيتطبق في السلة."
+  "promoCodeSaved": "كود {code} اتحفظ. هيتطبق في السلة.",
+  "offerCodeLabel": "كود الخصم",
+  "offerUseCode": "استخدم الكود",
+  "offerClose": "إغلاق"
 }

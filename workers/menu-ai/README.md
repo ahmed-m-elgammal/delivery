@@ -12,10 +12,27 @@ into the existing import screen, which queues `item_edits` rows as **pending**;
 only an admin approval (`approve_item_edit`, migration 0032) writes live items.
 See "The queue" below.
 
-The Flutter app never calls this worker and never holds its secret. The app
-calls our backend, the backend calls the worker with the shared secret header.
+The Flutter app never calls this worker and never holds a secret. The app calls
+our backend, the backend calls the menu photos gateway, and the gateway calls
+this worker through its `MENU_AI` **service binding**, which never leaves
+Cloudflare.
 
-Provider today: **Cloudflare Workers AI**, one text model and one vision model.
+The production worker therefore has **no public address**: `wrangler.toml` sets
+`workers_dev = false`, and the deploy workflow asserts it after every deploy. The
+**preview** worker (`marketak-menu-ai-preview`) is public, because a pull request
+deploy has to be callable by the proof.
+
+The `x-internal-secret` header is defence in depth, not the way in. When
+`INTERNAL_SHARED_SECRET` is set on the worker it is enforced on every request;
+when it is not set the worker is answering only through a binding, and there is
+no secret for Ali to paste. `GET /health` reports `secret_gate: "on" | "off"`, so
+a caller never has to guess.
+
+Provider today: **Cloudflare Workers AI**, and extraction now runs on the same
+24B multimodal model as translation (`mistral-small-3.1-24b-instruct`): the 11B
+vision model could not read a dense real page, answering a two page menu with 272
+and 409 rows and a 30 row page with two. Nothing changes for Ali: no new licence
+to accept, because the account already accepted this model's terms.
 The two capabilities call `src/ai.ts`, which is the only file that talks to a
 model; the model ids and both prompts live in `src/config.ts`. Swapping the
 provider later is those two files, and neither endpoint changes.
@@ -39,15 +56,22 @@ draft, the limits and both endpoints stay as they are. `GET /health` reports
 
 Everything that changes is in `src/config.ts`:
 
-- `TRANSLATE_MODEL`, `EXTRACT_MODEL` - the two Workers AI model ids.
-  Translation runs on `@cf/google/gemma-4-26b-a4b-it` (zero data retention,
-  $0.10/M input, $0.30/M output). It was `@cf/meta/llama-3.1-8b-instruct` until
-  Cloudflare deprecated that id on 2026-05-30, after which every call failed
-  with error 5028; swapping it was this one line, which is the point of the file.
+- `TRANSLATE_MODEL`, `EXTRACT_MODEL`, `EXTRACT_INPUT` - the two Workers AI model
+  ids and the shape the photo is sent in (`chat` for a multimodal chat model,
+  `image` for the llama-3.2-vision shape).
+  Translation runs on `@cf/mistralai/mistral-small-3.1-24b-instruct` (zero data
+  retention, $0.351/M input, $0.555/M output, no reasoning pass, so a 400 token
+  budget goes on the translation). `@cf/google/gemma-4-26b-a4b-it` was cheaper
+  but answered empty on one call in four with the same budget. Before that it was
+  `@cf/meta/llama-3.1-8b-instruct` until Cloudflare deprecated that id on
+  2026-05-30 and every call failed with error 5028; each swap was this one line,
+  which is the point of the file.
+- `LIMITS.extract_chunks` - how many passes one photo may take (see "A page
+  that does not fit in one reply").
 - `PROVIDER` - the name every response carries.
 - `LIMITS` - characters per translation, image bytes, items and categories per
   photo, output tokens, the confidence floor.
-- `translatePrompt` and `EXTRACT_PROMPT` - the two prompts.
+- `translatePrompt`, `EXTRACT_PROMPT` and `continuationPrompt` - the prompts.
 
 Limits that matter:
 
@@ -56,18 +80,21 @@ Limits that matter:
 | Image bytes | 2 MB (`LIMITS.image_bytes`) | `/extract` answers `413 image_too_large` **before the model is called** |
 | Characters per translation | 600 | `/translate` answers `413` |
 | Items per photo | 150 | `src/draft.ts` truncates and adds a warning |
+| Passes per photo | 2 (`LIMITS.extract_chunks`) | `src/ai.ts` stops as soon as one pass finishes the page |
 
 ## Deploy
 
 `.github/workflows/workers-deploy.yml`:
 
-- **push to `main`** that touches `workers/` deploys `marketak-menu-ai` and runs
-  the proof.
-- **pull_request from a branch in this repo** deploys
-  `marketak-menu-ai-preview` and runs the proof there. A preview deploy can
-  never reach the production worker's name or its secret: the job sets
-  `WORKER_NAME` from the event, and a step fails the run if a pull request ever
-  resolves to the production name.
+Every run deploys `marketak-menu-ai-preview`, makes it public, sets its secret
+and proves both routes there, because the production worker has no address a
+runner could call.
+
+- **pull_request from a branch in this repo** does exactly that and stops. The
+  preview name is a literal in the workflow, so a pull request can never resolve
+  to the production name.
+- **push to `main`** that touches `workers/` does the same, then deploys
+  `marketak-menu-ai` with no workers.dev address and fails if one exists.
 - **workflow_dispatch** behaves like a push to `main`.
 
 The repo is public, so a pull request from a fork never runs this job: it is
@@ -87,26 +114,31 @@ curl -sS -X POST \
   -d '{"prompt":"agree"}'
 ```
 
-The internal shared secret is a Worker secret, never a file in this repo:
+The shared secret is a Worker secret, never a file in this repo, and it is
+**optional**: production has no public address, so the binding is the gate.
 
 ```bash
 cd workers/menu-ai
-printf '%s' "$INTERNAL_SHARED_SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
+printf '%s' "$INTERNAL_SHARED_SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET --name marketak-menu-ai
 ```
 
-The deploy job takes it from the optional repo secret `WORKER_INTERNAL_SECRET`.
-If that secret is not set, the job generates a fresh one for that run only and
-warns in the log: the deploy works, but the backend cannot know the secret. Ali
-has to add `WORKER_INTERNAL_SECRET` to the repo secrets and the same value to
-the backend before this goes near production.
+The preview worker always gets one, from the optional repo secret
+`WORKER_INTERNAL_SECRET` when it is set and a per-run value otherwise. If it is
+not set, the quality gate step is skipped with that reason in the step summary:
+those numbers would describe a secret the backend cannot use. The proof itself
+still runs and still prints its numbers, and it cannot fail a build on how well
+the model read the page (see "Proof").
 
 Local run: `npm install && npx wrangler dev --var INTERNAL_SHARED_SECRET=dev-secret`.
 
 ## The two curls
 
+Production has no public address, so these are run against the preview worker,
+or from inside Cloudflare through the gateway's binding.
+
 ```bash
-WORKER=https://marketak-menu-ai.<subdomain>.workers.dev
-SECRET=...   # the INTERNAL_SHARED_SECRET value
+WORKER=https://marketak-menu-ai-preview.<subdomain>.workers.dev
+SECRET=...   # the preview worker's INTERNAL_SHARED_SECRET
 
 # 1. translate one menu line (Arabic in, English out; swap the text for English)
 curl -sS -X POST "$WORKER/translate" \
@@ -144,9 +176,15 @@ so send the resized file.
 ```json
 {
   "status": "draft",
+  "needs_manual_entry": false,
+  "message": "Check every row before queueing: an admin approves the menu before it goes live.",
   "published": false,
   "provider": "workers-ai",
-  "model": "@cf/meta/llama-3.2-11b-vision-instruct",
+  "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  "attempts": 1,
+  "chunks": [
+    { "chunk": 1, "items": 30, "partial": false, "read": [{ "name_ar": "بانية", "price_text": "70" }] }
+  ],
   "currency": "EGP",
   "source": { "mime_type": "image/png", "bytes": 108454 },
   "categories": [{ "ar": "كريبات الفراخ" }],
@@ -164,17 +202,36 @@ so send the resized file.
       "needs_review": false
     }
   ],
-  "unreadable": [{ "text": "سجق", "reason": "no price printed" }],
-  "counts": { "categories": 1, "items": 1, "flagged": 0, "needs_translation": 1, "unreadable": 1 },
+  "unreadable": [],
+  "counts": { "categories": 1, "items": 1, "flagged": 0, "needs_translation": 1, "unreadable": 0 },
   "warnings": []
 }
 ```
+
+`status` is what the import screen switches on, and the worker decides it from
+what came back, never from how confident the model sounded:
+
+| `status` | When | What the vendor sees |
+| --- | --- | --- |
+| `draft` | rows came back, no pass was cut | the rows, each flagged or not |
+| `partial` | a pass was cut or failed, so part of the page is missing | the rows it did get, plus `message` telling them to add the missing items by hand (`needs_manual_entry: true`) |
+| `failed` | no rows at all | no menu, just `message`: add the items manually or upload a sharper photo |
+
+A page that reads badly never arrives looking like a short menu. When the model
+cannot answer at all, the status code says whose problem it is and `message` says
+what to do next: `503` with `"error": "quota"` is the account's daily Workers AI
+allocation being spent, and it reads as "add the items manually, or try again
+later", not as a broken photo. `test/status.test.ts` holds that contract and runs
+without a model, a network or an account.
 
 Rules the code enforces, whatever the model says:
 
 - **Prices are integers of piasters.** The model copies the printed price into
   `price_text`; `src/prices.ts` converts it ("70" to 7000, "45.5" to 4550). No
   arithmetic ever happens inside a model.
+- **Money is shown in Western digits in both languages.** Arabic-Indic digits are
+  accepted on the way in and normalised, so a printed ٧٠ comes back as
+  `price_text: "70"` and `price: 7000`: the display layer never has to know.
 - **No price that is not printed.** A price the parser cannot read is `null`
   and the variant is flagged. A missing price is never filled with a neighbour's
   price or a guess.
@@ -185,6 +242,48 @@ Rules the code enforces, whatever the model says:
   misreading. `needs_review` is true when any field is in doubt.
 - **A line nobody can read is reported, not invented.** It goes in `unreadable`
   with a reason.
+- **A printed dash is a value, not a gap.** The model copies the dash into
+  `price_text`, and the row comes back with `price: null` and
+  `needs_review: true`: the vendor sees the row and supplies the price, and no
+  neighbouring price is copied onto it.
+- **Two cheap checks flag the classic dense-page slips**, with no second model
+  call: a smaller size priced above a larger one, and a base row priced above its
+  own "large" or "double" sibling (the two drinks on the proof menu came back
+  swapped once, which is what this catches). The rows are flagged with a
+  `review_reason`, never corrected: the worker does not edit a printed price.
+- **A heading is not an item.** A row with no price whose name is one of the
+  model's own section headings is dropped before the draft.
+
+### A page that does not fit in one reply
+
+Thirty rows of Arabic with a price each do not fit in one vision reply: the model
+stops at about 99 seconds with the JSON still open, and before this was handled
+the whole call came back `502 truncated` with nothing extracted at all.
+
+Two things fixed it. The model now answers in short rows (`config.ts`,
+`EXTRACT_PROMPT`): `["##","المشروبات",""]` starts a section and
+`["","كانز بيبسي","","15"]` is one item, with a `"?"` for a row the model is
+unsure of. A verbose item object cost about 250 tokens, so thirty rows ran past
+the output cap; a row costs about ten, and `src/draft.ts` expands rows into the
+same draft shape as before. Second, the worker reads the same photo again when
+the first pass stopped early, and tells that pass where to carry on from: the
+last item the first pass actually wrote (`continuationPrompt`).
+
+Splitting the page into
+bands and asking for one band per pass was tried first and lost rows on both
+sides of the seam: 11 items in the top band and 1 in the bottom band of a 30 row
+menu, because a small vision model cannot see where a band ends.
+
+- A pass that finishes the page ends the work: a menu that fits costs one call.
+- A pass that is cut still gives up the items it finished, including in the
+  short-row schema: a finished row is a complete `[...]`, so the rows before the
+  cut are kept even though the reply has no closing brace. A draft built from a
+  cut page comes back with `partial: true` and a warning naming the part that is
+  missing, never as a silent short menu.
+- `chunks` in the response says what each pass produced, so a page that keeps
+  failing is diagnosed from the response instead of from a log hunt.
+- The vendor still photographs one whole menu. Nothing about the split reaches
+  the app or the vendor.
 
 ## The queue: how a draft becomes live items
 
@@ -218,11 +317,27 @@ a human instead of guessing.
 
 `test/prove.mjs` runs both routes against a deployed worker and checks the gate,
 the translations and the draft, including that no returned price is one the menu
-never printed, and how many prices land on the row they are printed on:
+never printed, and how many prices land on the row they are printed on.
+
+Only a broken worker fails the build (no answer, no draft, a price the menu never
+printed). How well the model read this page is printed as numbers, per pass, and
+needs `--strict` to fail anything:
 
 ```bash
 node test/prove.mjs --url "$WORKER" --secret "$SECRET" --image test/fixtures/menu-ar.png
 ```
+
+`test/photo-report.mjs` does the same for a **real phone photo**, which has no
+ground truth to compare against, so it prints every row with its printed price
+text, its piasters and its flags, and never fails a build:
+
+```bash
+node test/photo-report.mjs --url "$WORKER" --secret "$SECRET" \
+  --image test/fixtures/real/opa-page1.jpg --image test/fixtures/real/opa-page2.jpg
+```
+
+`test/fixtures/real/` holds two phone photos of one printed Arabic menu (OPA!,
+both pages), which the deploy workflow runs on every deploy.
 
 `test/fixtures/menu-ar.png` is **rendered** from
 `web/tests/fixtures/menus/plainmenu.csv` by `test/make-fixture.py` (real menu
@@ -233,5 +348,6 @@ with glare, folds and a cracked screen, is still the test that counts.
 ## Free tier
 
 Workers AI: 10,000 neurons a day, reset at 00:00 UTC, and requests fail once
-they are used. A 30 item menu is one `/extract` call; a whole menu translated
+they are used. A 30 item menu is one `/extract` call and usually one model call (a second pass
+only when the first stops early); a whole menu translated
 line by line is about 30 `/translate` calls.

@@ -1,0 +1,159 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:notifications/notifications.dart';
+import 'package:notifications/notifications_testing.dart';
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  Locale locale = const Locale('en'),
+}) => tester.pumpWidget(
+  MaterialApp(
+    locale: locale,
+    localizationsDelegates: const [
+      ...NotificationsLocalizations.localizationsDelegates,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: NotificationsLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  ),
+);
+
+PushService _service(
+  FakePushGateway gateway,
+  FakeDeviceTokenRegistry registry,
+) => PushService(gateway: gateway, registry: registry, platform: 'android');
+
+void main() {
+  testWidgets('tracking asks once, in words, then shows the system prompt', (
+    tester,
+  ) async {
+    final gateway = FakePushGateway();
+    final registry = FakeDeviceTokenRegistry();
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(gateway, registry),
+        child: const Text('tracking'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Get order updates'), findsOneWidget);
+    expect(gateway.requests, 0, reason: 'our words come before the system ask');
+
+    await tester.tap(find.text('Turn on notifications'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.requests, 1);
+    expect(registry.registered, ['android:token-1']);
+    expect(find.text('Get order updates'), findsNothing);
+  });
+
+  testWidgets('Not now asks nothing and registers nothing', (tester) async {
+    final gateway = FakePushGateway();
+    final registry = FakeDeviceTokenRegistry();
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(gateway, registry),
+        child: const Text('tracking'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.requests, 0);
+    expect(registry.registered, isEmpty);
+  });
+
+  testWidgets('a customer who already allowed or refused is not asked', (
+    tester,
+  ) async {
+    for (final state in [PushPermission.granted, PushPermission.denied]) {
+      await _pump(
+        tester,
+        PushPromptHost(
+          service: _service(
+            FakePushGateway(current: state),
+            FakeDeviceTokenRegistry(),
+          ),
+          child: const Text('tracking'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Get order updates'), findsNothing);
+    }
+  });
+
+  testWidgets('the prompt reads in Arabic, right to left', (tester) async {
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(FakePushGateway(), FakeDeviceTokenRegistry()),
+        child: const Text('tracking'),
+      ),
+      locale: const Locale('ar'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('خليك عارف حالة طلبك'), findsOneWidget);
+    expect(find.text('مش دلوقتي'), findsOneWidget);
+  });
+
+  testWidgets('no service (demo build) shows the child and nothing else', (
+    tester,
+  ) async {
+    await _pump(tester, const PushPromptHost(child: Text('tracking')));
+    await tester.pumpAndSettle();
+    expect(find.text('tracking'), findsOneWidget);
+    await _pump(
+      tester,
+      PushHost(onOpenOrder: (_) {}, child: const Text('home')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('a push while the app is open shows its line in the language', (
+    tester,
+  ) async {
+    final gateway = FakePushGateway(current: PushPermission.granted);
+    await _pump(
+      tester,
+      PushHost(
+        service: _service(gateway, FakeDeviceTokenRegistry()),
+        onOpenOrder: (_) {},
+        child: const Text('home'),
+      ),
+      locale: const Locale('ar'),
+    );
+    await tester.pump();
+    gateway.foreground.add(const PushMessage(statusCode: 'on_the_way'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('طلبك في الطريق'), findsOneWidget);
+  });
+
+  testWidgets('a tapped push, warm or cold, opens the order once', (
+    tester,
+  ) async {
+    final opened = <String?>[];
+    final gateway = FakePushGateway(
+      current: PushPermission.granted,
+      initial: const PushMessage(statusCode: 'ready', orderId: 'cold'),
+    );
+    await _pump(
+      tester,
+      PushHost(
+        service: _service(gateway, FakeDeviceTokenRegistry()),
+        onOpenOrder: (m) => opened.add(m.orderId),
+        child: const Text('home'),
+      ),
+    );
+    await tester.pump();
+    gateway.opened.add(const PushMessage(statusCode: 'ready', orderId: 'warm'));
+    await tester.pump();
+    expect(opened, ['cold', 'warm']);
+  });
+}
