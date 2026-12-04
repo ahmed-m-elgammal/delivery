@@ -1,0 +1,161 @@
+/* Shared pieces of the plain-language admin cards. Tokens only. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.leadBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+}
+
+.leadNames {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.leadMeans {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.tileLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.tileValue {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileDelta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.tileHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.details {
+  border-block-start: var(--hairline) solid var(--color-border);
+  padding-block-start: var(--space-sm);
+}
+
+.detailsSummary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: start;
+  border-block-end: var(--hairline) solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+/* mirrors --board-breakpoint */
+@media (max-width: 1119px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
