@@ -93,8 +93,12 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
             >
               <div className={styles.itemText}>
                 <span className={styles.itemName}>{name}</span>
-                {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
-                {item.pendingEdit ? <Pill tone="primary">{t('menu.pricePending')}</Pill> : null}
+                {item.available && !item.pendingEdit ? null : (
+                  <span className={styles.badges}>
+                    {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
+                    {item.pendingEdit ? <Pill tone="neutral">{t('menu.pricePending')}</Pill> : null}
+                  </span>
+                )}
               </div>
               <div className={`${styles.priceCell} ${locale === 'ar' ? styles.priceCellRtl : ''}`}>
                 {item.variants.map((variant) => {

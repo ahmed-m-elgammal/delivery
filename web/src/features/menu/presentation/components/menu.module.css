@@ -235,3 +235,9 @@
   justify-content: center;
   padding-block-end: var(--space-lg);
 }
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}

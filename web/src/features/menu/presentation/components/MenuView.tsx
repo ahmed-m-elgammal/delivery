@@ -121,7 +121,11 @@ export function MenuView({ state }: { state: MenuState }) {
                   <div className={styles.itemText}>
                     <span className={styles.itemName}>{name}</span>
                     <span className={styles.itemMeta}>{categoryName}</span>
-                    {item.pendingEdit ? <Pill tone="primary">{t('menu.pricePending')}</Pill> : null}
+                    {item.pendingEdit ? (
+                      <span className={styles.badges}>
+                        <Pill tone="neutral">{t('menu.pricePending')}</Pill>
+                      </span>
+                    ) : null}
                   </div>
 
                   <span className={styles.price}>
