@@ -1,6 +1,7 @@
 -- 0053: admin orders and board RPCs. Reads, assign rider, cancel, and the
 -- refusals for a customer, a requested admin and a signed-out caller. Runs as
 -- the real authenticated role. Rolls back. Fixture ids start with e6.
+reset role;
 begin;
 do $wrap$
 begin
