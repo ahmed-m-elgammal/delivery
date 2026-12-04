@@ -107,6 +107,30 @@ select t_assert((select next_open_at from cards where vendor_id = 'f7000000-0000
   < now() + interval '5 days',
   'and not further than the first window after it');
 
+-- one vendor's card, the same row as in the full list; category names ride along
+insert into categories (vendor_id, name, sort_order) values
+  ('f7000000-0000-4000-8000-00000000000a', '{"ar": "ب", "en": "B"}', 2),
+  ('f7000000-0000-4000-8000-00000000000a', '{"ar": "أ", "en": "A"}', 1);
+select t_assert((select count(*) from catalog_vendor_cards('f7000000-0000-4000-8000-00000000000a')) = 1,
+  'a single vendor id returns only that vendor');
+select t_assert((select count(*) from catalog_vendor_cards('f7000000-0000-4000-8000-00000000000e')) = 0,
+  'a draft vendor is not reachable by id either');
+select t_assert((select category_names from catalog_vendor_cards('f7000000-0000-4000-8000-00000000000a'))
+  = '[{"ar": "أ", "en": "A"}, {"ar": "ب", "en": "B"}]'::jsonb, 'category names come in sort order');
+select t_assert((select next_open_local from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000b')
+  = (select next_open_at at time zone 'Africa/Cairo' from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000b'),
+  'the next opening is also given as Cairo wall-clock time');
+select t_assert((select next_open_local from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a') is null,
+  'and is null for an open vendor');
+
+-- the single definition of open, used by the cards and by place_order
+select t_assert(vendor_is_open('f7000000-0000-4000-8000-00000000000a'), 'vendor_is_open: inside hours');
+select t_assert(not vendor_is_open('f7000000-0000-4000-8000-00000000000b'), 'vendor_is_open: outside hours');
+select t_assert(not vendor_is_open('f7000000-0000-4000-8000-00000000000d'), 'vendor_is_open: closure');
+select t_assert(vendor_is_open('f7000000-0000-4000-8000-00000000000a', now() + interval '30 minutes'), 'vendor_is_open: later today, still inside');
+select t_assert(not vendor_is_open('f7000000-0000-4000-8000-00000000000a', now() + interval '3 hours'), 'vendor_is_open: later, outside the window');
+select t_assert(not vendor_is_open('f7000000-0000-4000-8000-0000000000ff'), 'vendor_is_open: unknown vendor is not open');
+
 -- the new setting is a row, not a constant
 select t_assert((select count(*) from settings where key = 'new_vendor_days') = 1, 'new_vendor_days exists');
 

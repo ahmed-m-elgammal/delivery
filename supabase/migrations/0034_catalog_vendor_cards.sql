@@ -18,7 +18,32 @@
 insert into settings (key, value, description) values
   ('new_vendor_days', '14', 'Days a vendor counts as new on the home screen');
 
-create or replace function catalog_vendor_cards()
+-- The one definition of "open" in the codebase: the cards below and
+-- place_order both call it. Busy is still open (Ali 52401086).
+create or replace function vendor_is_open(p_vendor_id uuid, p_at timestamptz default now())
+returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (
+    select 1
+      from vendor_branches b
+      join branch_hours h on h.branch_id = b.id
+      cross join lateral (
+        select date_trunc('day', p_at at time zone 'Africa/Cairo') + (n || ' day')::interval as day
+          from generate_series(-1, 0) n) d
+     where b.vendor_id = p_vendor_id and b.is_active
+       and extract(dow from d.day)::int = h.weekday
+       and ((d.day + h.opens) at time zone 'Africa/Cairo') <= p_at
+       and p_at < ((d.day + h.closes
+             + case when h.closes <= h.opens then interval '1 day' else interval '0' end)
+             at time zone 'Africa/Cairo')
+       and not exists (
+         select 1 from branch_closures x
+          where x.branch_id = b.id and x.starts_at <= p_at and p_at < x.ends_at))
+$$;
+revoke execute on function vendor_is_open(uuid, timestamptz) from public;
+grant execute on function vendor_is_open(uuid, timestamptz) to anon, authenticated;
+
+create or replace function catalog_vendor_cards(p_vendor_id uuid default null)
 returns table (
   vendor_id uuid,
   type_code text,
@@ -29,10 +54,12 @@ returns table (
   is_busy boolean,
   is_open boolean,
   next_open_at timestamptz,
+  next_open_local timestamp,
   prep_time_min int,
   from_fee bigint,
   recent_orders bigint,
-  is_new boolean
+  is_new boolean,
+  category_names jsonb
 )
 language sql stable security definer set search_path = public, pg_temp as $$
   with clock as (
@@ -55,15 +82,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
           from generate_series(-1, 7) n) d
      where b.is_active
        and extract(dow from d.day)::int = h.weekday
-  ),
-  open_now as (
-    select distinct h.vendor_id
-      from hours h cross join clock c
-     where h.starts_at <= c.ts and c.ts < h.ends_at
-       and not exists (
-         select 1 from branch_closures x
-          where x.branch_id = h.branch_id
-            and x.starts_at <= c.ts and c.ts < x.ends_at)
   ),
   -- next opening: the first moment after now inside an hours window and
   -- outside every closure. A window that starts (or is running) under a
@@ -101,25 +119,31 @@ language sql stable security definer set search_path = public, pg_temp as $$
   )
   select v.id, v.type_code, v.name, v.description, v.logo_key,
          v.delivery_mode, v.is_busy,
-         (o.vendor_id is not null) as is_open,
-         case when o.vendor_id is null then n.at end as next_open_at,
+         vendor_is_open(v.id, c.ts) as is_open,
+         case when not vendor_is_open(v.id, c.ts) then n.at end as next_open_at,
+         -- the same instant as Cairo wall-clock time, so a phone in another
+         -- time zone still shows the opening time the vendor means
+         case when not vendor_is_open(v.id, c.ts) then n.at at time zone 'Africa/Cairo' end
+           as next_open_local,
          pr.minutes as prep_time_min,
          setting_num('base_delivery_fee')::bigint as from_fee,
          coalesce(po.n, 0) as recent_orders,
          v.created_at >= c.ts
-           - make_interval(days => coalesce(setting_num('new_vendor_days'), 14)::int) as is_new
+           - make_interval(days => coalesce(setting_num('new_vendor_days'), 14)::int) as is_new,
+         -- the card's category line, so the app needs no second query
+         (select coalesce(jsonb_agg(ct.name order by ct.sort_order, ct.id), '[]'::jsonb)
+            from categories ct where ct.vendor_id = v.id and ct.is_active) as category_names
     from vendors v
     cross join clock c
-    left join open_now o on o.vendor_id = v.id
     left join next_open n on n.vendor_id = v.id
     left join prep pr on pr.vendor_id = v.id
     left join popular po on po.vendor_id = v.id
-   where v.status = 'active'
+   where v.status = 'active' and (p_vendor_id is null or v.id = p_vendor_id)
    order by v.created_at, v.id
 $$;
 
 -- the popular count scans order_parts by time on every home load
 create index order_parts_created_idx on order_parts (created_at);
 
-revoke execute on function catalog_vendor_cards() from public;
-grant execute on function catalog_vendor_cards() to anon, authenticated;
+revoke execute on function catalog_vendor_cards(uuid) from public;
+grant execute on function catalog_vendor_cards(uuid) to anon, authenticated;
