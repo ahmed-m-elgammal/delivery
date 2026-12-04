@@ -5,7 +5,7 @@ import { useI18n } from '@/i18n';
 import { formatClock, formatDate } from '@/lib/format';
 import { definitionFor } from '../../domain/setting-definitions';
 import type { SettingHistoryEntry } from '../../domain/settings-repository';
-import { valueText, westernDigits } from './setting-labels';
+import { valueText } from './setting-labels';
 import styles from './settings.module.css';
 
 /** The last saved changes, newest first: what changed, from what, by whom, when. */
@@ -42,7 +42,7 @@ export function SettingsHistory({ entries }: { entries: SettingHistoryEntry[] })
                 <div className={styles.historyMeta}>
                   <span>{t('admin.settings.history.by', { name })}</span>
                   <span>
-                    {westernDigits(`${formatDate(entry.at.slice(0, 10), locale)} ${formatClock(entry.at, locale)}`)}
+                    {formatDate(entry.at.slice(0, 10), locale)} {formatClock(entry.at, locale)}
                   </span>
                 </div>
               </li>
