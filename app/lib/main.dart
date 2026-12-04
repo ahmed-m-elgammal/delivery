@@ -13,6 +13,7 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
@@ -136,10 +137,23 @@ Future<Map<String, String>?> _readServiceAreaCity(
   }
 }
 
+/// Opens a call or WhatsApp link in the phone's own app. A failure is
+/// silent: the button does nothing rather than show a raw error.
+Future<void> _openLink(Uri link) async {
+  try {
+    await launchUrl(link, mode: LaunchMode.externalApplication);
+  } on Object {
+    // nothing to open it with
+  }
+}
+
 /// The order tracking screen, with the one-time push explanation on top.
 Widget _tracking() => PushPromptHost(
   service: _push,
-  child: OrderTrackingScreen(repository: _ordersRepository),
+  child: OrderTrackingScreen(
+    repository: _ordersRepository,
+    onOpenLink: _openLink,
+  ),
 );
 
 /// A tapped order push opens tracking, which shows the customer's live order.
@@ -171,6 +185,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
     offerPopup: _offerPopup,
+    onOpenLink: _openLink,
     onViewCart: () {
       // Ali 52467270: every cart entry routes guests to
       // sign-in first

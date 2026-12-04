@@ -26,6 +26,7 @@ class VendorScreen extends StatefulWidget {
     this.viewModel,
     this.cartRepository,
     this.onViewCart,
+    this.onOpenLink,
     super.key,
   }) : assert(
          (repository != null && cartRepository != null) || viewModel != null,
@@ -47,6 +48,9 @@ class VendorScreen extends StatefulWidget {
   /// Cart entry action (cover button and cart bar); the shell routes
   /// guests to sign-in first (Ali 52467270).
   final VoidCallback? onViewCart;
+
+  /// Opens a call or WhatsApp link; null leaves those buttons disabled.
+  final void Function(Uri link)? onOpenLink;
 
   @override
   State<VendorScreen> createState() => _VendorScreenState();
@@ -121,11 +125,14 @@ class _VendorScreenState extends State<VendorScreen> {
                             child: VendorInfoCard(data: data),
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.md,
                           ),
-                          child: VendorContactButtons(),
+                          child: VendorContactButtons(
+                            phone: data.phone,
+                            onOpenLink: widget.onOpenLink,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.md),
                         MenuSectionChips(
