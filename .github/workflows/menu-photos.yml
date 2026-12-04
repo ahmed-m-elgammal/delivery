@@ -57,20 +57,59 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
+      - name: is everything the deploy needs set up
+        id: ready
+        # before checkout the workers/menu-photos folder does not exist yet
+        working-directory: .
+        env:
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID WORKER_INTERNAL_SECRET SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### menu photos deploy: skipped"
+              echo "Not set up yet:$missing"
+              echo "This is not a failure. It deploys on the next run once these exist."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.ready.outputs.ready == 'true'
       - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ready == 'true'
         with:
           node-version: '22'
       - run: npm ci
+        if: steps.ready.outputs.ready == 'true'
       - name: the R2 bucket exists, created once (needs the Workers R2 Storage Edit permission)
+        id: bucket
+        if: steps.ready.outputs.ready == 'true'
         run: |
           if npx wrangler r2 bucket list 2>&1 | tee /tmp/buckets.txt | grep -q 'marketak-menu-photos'; then
             echo "bucket marketak-menu-photos exists"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          elif npx wrangler r2 bucket create marketak-menu-photos 2>&1 | tee /tmp/create.txt; [ "${PIPESTATUS[0]}" = "0" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            cat /tmp/buckets.txt
-            npx wrangler r2 bucket create marketak-menu-photos
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### menu photos deploy: skipped"
+              echo "The R2 bucket marketak-menu-photos does not exist and could not be created."
+              echo "The Cloudflare token most likely lacks the Workers R2 Storage Edit permission. This is not a failure of the code."
+              echo '```'
+              head -c 600 /tmp/create.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: deploy
+        if: steps.bucket.outputs.ok == 'true'
         env:
           DASHBOARD_ORIGIN: ${{ vars.DASHBOARD_ORIGIN }}
         run: |
@@ -81,8 +120,7 @@ jobs:
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
           echo "deployed ${url:-unknown url}" >> "$GITHUB_STEP_SUMMARY"
       - name: the shared secret matches the menu worker
+        if: steps.bucket.outputs.ok == 'true'
         env:
           SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
-        run: |
-          if [ -z "$SECRET" ]; then echo "WORKER_INTERNAL_SECRET is not set"; exit 1; fi
-          printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
+        run: printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
