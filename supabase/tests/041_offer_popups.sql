@@ -1,6 +1,7 @@
 -- 0048: the offers popup. The public (guests included) reads only a live row,
 -- an admin reads and writes all of them, nobody else writes, and the table's
 -- checks refuse an empty or lopsided offer. Rolls back.
+reset role;
 begin;
 do $wrap$
 begin
