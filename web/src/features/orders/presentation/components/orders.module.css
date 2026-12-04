@@ -176,6 +176,18 @@
   font-size: var(--text-caption);
 }
 
+.customerLine {
+  color: var(--color-text-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
+.customerPhone {
+  color: inherit;
+  text-decoration: underline;
+  unicode-bidi: isolate;
+}
+
 .countdownBlock {
   display: flex;
   flex-direction: column;

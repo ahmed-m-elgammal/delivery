@@ -75,11 +75,12 @@ export const en: Record<string, string> = {
   'order.riderAssigned': 'assigned {minutes} min ago',
   'order.riderUnassigned': 'No rider assigned yet',
   'order.readyChip': 'Ready',
+  'order.callCustomer': 'Call customer {phone}',
   'order.callRider': 'Call rider',
   'order.preparingChip': 'Preparing',
   'order.newChip': 'New',
   'order.overdueChip': 'Late',
-  'order.callRiderDemo': 'Rider phone numbers come with the live build.',
+  'order.riderNoPhone': 'No phone number on file for this rider.',
   'order.actionFailed': 'That did not go through. Try again.',
 
   'footer.note':

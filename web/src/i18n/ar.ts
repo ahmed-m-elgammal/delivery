@@ -75,11 +75,12 @@ export const ar: Record<string, string> = {
   'order.riderAssigned': 'اتحدد قبل {minutes} د',
   'order.riderUnassigned': 'المندوب لسه ما اتحددش',
   'order.readyChip': 'جاهز',
+  'order.callCustomer': 'اتصل بالعميل {phone}',
   'order.callRider': 'كلم المندوب',
   'order.preparingChip': 'بيتجهز',
   'order.newChip': 'جديد',
   'order.overdueChip': 'اتأخر',
-  'order.callRiderDemo': 'أرقام المندوبين بتوصل مع النسخة الحقيقية.',
+  'order.riderNoPhone': 'مفيش رقم تليفون متسجل للمندوب ده.',
   'order.actionFailed': 'العملية مامشيتش. جرّب تاني.',
 
   'footer.note':

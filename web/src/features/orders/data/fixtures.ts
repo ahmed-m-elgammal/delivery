@@ -33,6 +33,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       acceptedAt: null,
       prepMinutes: null,
       rider: null,
+      customer: { name: 'Mona Adel', phone: '01012345678' },
     },
     {
       number: '1041',
@@ -51,6 +52,7 @@ export function createMockBoard(nowMs: number): OrdersBoard {
       acceptedAt: iso(nowMs, -19 * MINUTE),
       prepMinutes: 18,
       rider: null,
+      customer: { name: 'Karim Said', phone: '01098765432' },
     },
     {
       number: '1039',
@@ -129,5 +131,6 @@ export function createIncomingOrder(nowMs: number): VendorOrder {
     acceptedAt: null,
     prepMinutes: null,
     rider: null,
+    customer: { name: 'Youssef Hany', phone: '01155512345' },
   };
 }

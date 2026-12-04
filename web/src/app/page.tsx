@@ -29,7 +29,7 @@ export default function LiveOrdersPage() {
   });
 
   return (
-    <AppShell activeKey="orders" onSignOut={session.signOut} fixture>
+    <AppShell activeKey="orders" onSignOut={session.signOut}>
       <VendorTopBar
         title={t('board.title')}
         session={session}

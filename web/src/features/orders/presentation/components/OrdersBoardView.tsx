@@ -32,6 +32,16 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
     element?.focus({ preventScroll: true });
   };
 
+  const callRider = (orderNumber: string) => {
+    const phone = board?.orders.find((order) => order.number === orderNumber)?.rider?.phone;
+    if (phone) {
+      setNotice(null);
+      window.location.href = `tel:${phone}`;
+    } else {
+      setNotice(t('order.riderNoPhone'));
+    }
+  };
+
   if (!board) {
     return (
       <div className={styles.page}>
@@ -79,7 +89,7 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
             onAccept={state.accept}
             onReject={state.reject}
             onMarkReady={state.markReady}
-            onCallRider={() => setNotice(t('order.callRiderDemo'))}
+            onCallRider={(orderNumber) => callRider(orderNumber)}
           />
         ))}
       </div>

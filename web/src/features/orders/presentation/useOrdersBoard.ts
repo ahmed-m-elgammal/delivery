@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ordersRepository } from '../data/mock-orders-repository';
+import { ordersRepository } from '../data';
 import type { BoardQuery } from '../domain/orders-repository';
 import type { ConnectionState, OrderStatus, OrdersBoard, VendorOrder } from '../domain/types';
 import { sortNewestFirst } from '../domain/types';
@@ -41,6 +41,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (!branchId) return;
     setError(null);
     const unsubscribe = ordersRepository.subscribe(
       { vendorId, branchId, paused },
@@ -59,7 +60,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
                 }
               : current,
           );
-          setLatestArrival(order.number);
+          if (order.status === 'new') setLatestArrival(order.number);
         },
         onOrderRemoved: (orderNumber) =>
           setBoard((current) =>
@@ -95,6 +96,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
           current
             ? {
                 ...current,
+                todaySalesPiasters: current.todaySalesPiasters + updated.totalPiasters,
                 orders: current.orders.map((order) =>
                   order.number === orderNumber ? updated : order,
                 ),
