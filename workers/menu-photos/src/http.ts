@@ -19,9 +19,18 @@ export interface Env {
   INTERNAL_SHARED_SECRET?: string;
 }
 
+/**
+ * Every route needs the caller's Supabase bearer token and nothing rides on
+ * cookies, so an open origin gives a page on another site nothing it could not
+ * already do with the token. ALLOWED_ORIGIN narrows it when it is set.
+ */
+export function allowedOrigin(env: Env): string {
+  return env.ALLOWED_ORIGIN || '*';
+}
+
 export function corsHeaders(env: Env): Record<string, string> {
   return {
-    'access-control-allow-origin': env.ALLOWED_ORIGIN,
+    'access-control-allow-origin': allowedOrigin(env),
     'access-control-allow-headers': 'authorization, content-type',
     'access-control-allow-methods': 'GET, POST, OPTIONS',
     vary: 'origin',

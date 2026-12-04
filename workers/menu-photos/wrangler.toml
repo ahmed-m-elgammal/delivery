@@ -10,6 +10,7 @@ compatibility_date = "2026-11-01"
 # Public values only. Set ALLOWED_ORIGIN to the dashboard's address at deploy.
 SUPABASE_URL = ""
 SUPABASE_ANON_KEY = ""
+# Empty means any origin (bearer token only, no cookies). Set to narrow it.
 ALLOWED_ORIGIN = ""
 
 [[r2_buckets]]

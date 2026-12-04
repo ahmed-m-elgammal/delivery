@@ -4,7 +4,7 @@
 import { identify, isAdmin, bearer } from './auth.ts';
 import { IMAGE_TYPES, KEY_PATTERN, LIMITS } from './config.ts';
 import { extractDraft } from './extract.ts';
-import { fail, json, type Env } from './http.ts';
+import { allowedOrigin, fail, json, type Env } from './http.ts';
 
 export async function upload(env: Env, request: Request): Promise<Response> {
   const caller = await identify(env, request);
@@ -47,7 +47,7 @@ export async function read(env: Env, request: Request, key: string): Promise<Res
     headers: {
       'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
       'cache-control': 'private, no-store',
-      'access-control-allow-origin': env.ALLOWED_ORIGIN,
+      'access-control-allow-origin': allowedOrigin(env),
       vary: 'origin',
     },
   });

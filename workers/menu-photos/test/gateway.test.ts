@@ -94,6 +94,14 @@ test('a vendor upload is stored under their restaurant and returns the draft, un
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://dash.test');
 });
 
+test('with no ALLOWED_ORIGIN the gateway answers any origin, and the token is still required', async () => {
+  const open = { ...env(), ALLOWED_ORIGIN: '' };
+  const preflight = await worker.fetch(new Request('https://w.test/photos', { method: 'OPTIONS' }), open);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), '*');
+  const noToken = await worker.fetch(new Request('https://w.test/photos', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: new Uint8Array([1]) }), open);
+  assert.equal(noToken.status, 401);
+});
+
 test('no token or a bad token is refused before anything is stored or sent to the model', async () => {
   for (const token of [null, 'bad']) {
     const response = await post(token, new Uint8Array([1]));

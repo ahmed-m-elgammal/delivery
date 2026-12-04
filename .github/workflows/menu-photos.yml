@@ -6,8 +6,9 @@ name: menu photos gateway
 #
 # Needs repo secrets CLOUDFLARE_API_TOKEN (with Workers R2 Storage: Edit),
 # CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and
-# WORKER_INTERNAL_SECRET (the same value the menu worker holds), and the repo
-# variable DASHBOARD_ORIGIN (the dashboard's address, no trailing slash).
+# WORKER_INTERNAL_SECRET (the same value the menu worker holds). The repo
+# variable DASHBOARD_ORIGIN is optional: set it to limit browsers to the
+# dashboard's address (no trailing slash); empty allows any origin.
 
 on:
   push:
@@ -70,11 +71,13 @@ jobs:
             npx wrangler r2 bucket create marketak-menu-photos
           fi
       - name: deploy
+        env:
+          DASHBOARD_ORIGIN: ${{ vars.DASHBOARD_ORIGIN }}
         run: |
           npx wrangler deploy \
             --var "SUPABASE_URL:${{ secrets.SUPABASE_URL }}" \
             --var "SUPABASE_ANON_KEY:${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" \
-            --var "ALLOWED_ORIGIN:${{ vars.DASHBOARD_ORIGIN }}" 2>&1 | tee /tmp/deploy.log
+            ${DASHBOARD_ORIGIN:+--var "ALLOWED_ORIGIN:$DASHBOARD_ORIGIN"} 2>&1 | tee /tmp/deploy.log
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
           echo "deployed ${url:-unknown url}" >> "$GITHUB_STEP_SUMMARY"
       - name: the shared secret matches the menu worker
