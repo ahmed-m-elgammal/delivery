@@ -5,7 +5,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.loading': 'Loading the queue...',
   'approvals.empty.title': 'Nothing waiting',
   'approvals.empty.hint': 'New items from vendors show up here.',
-  'approvals.vendor': 'Restaurant',
+  'approvals.vendor': 'Store',
   'approvals.category': 'Category',
   'approvals.noCategory': 'None',
   'approvals.approve': 'Approve',
