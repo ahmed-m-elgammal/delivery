@@ -1,5 +1,6 @@
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
+import { enHistory } from './en-history.ts';
 import { enHours } from './en-hours.ts';
 import { enMenu } from './en-menu.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
@@ -48,9 +49,11 @@ export const en: Record<string, string> = {
   'board.columnNew': 'New',
   'board.columnPreparing': 'Preparing',
   'board.columnReady': 'Ready',
+  'board.columnOut': 'On the way',
   'board.emptyNew': 'No new orders right now',
   'board.emptyPreparing': 'Nothing is being prepared',
   'board.emptyReady': 'No order is ready',
+  'board.emptyOut': 'Nothing is on the way',
   'board.emptyHint': 'Give it a minute, or check the restaurant is open.',
   'board.loadError': 'Orders could not be loaded.',
 
@@ -72,6 +75,15 @@ export const en: Record<string, string> = {
   'order.accept': 'Accept order',
   'order.reject': 'Reject',
   'order.markReady': 'Order is ready',
+  'order.markReadyForPickup': 'Ready for pickup',
+  'order.markCollected': 'Customer collected',
+  'order.markPickedUp': 'Handed to our rider',
+  'order.markOnTheWay': 'On the way',
+  'order.markDelivered': 'Delivered',
+  'order.chipReadyForPickup': 'Ready for pickup',
+  'order.chipPickedUp': 'Picked up',
+  'order.chipOnTheWay': 'On the way',
+  'order.pickupAtBranch': 'Pickup, paid at the branch',
   'order.acceptedAt': 'Accepted {time} · prep {minutes} min',
   'order.rider': 'Rider: {name}',
   'order.riderAssigned': 'assigned {minutes} min ago',
@@ -329,4 +341,5 @@ export const en: Record<string, string> = {
   ...enPhoto,
   ...enHours,
   ...enMenu,
+  ...enHistory,
 };

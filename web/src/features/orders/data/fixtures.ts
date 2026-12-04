@@ -19,7 +19,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     {
       partId: 'part-1042',
       number: '1042',
+      statusCode: 'placed',
       status: 'new',
+      fulfilment: 'delivery',
+      deliveryMode: 'platform_riders',
       lines: [
         { nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2 },
         { nameAr: 'بيبسي', nameEn: 'Pepsi', quantity: 1 },
@@ -39,7 +42,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     {
       partId: 'part-1041',
       number: '1041',
+      statusCode: 'preparing',
       status: 'preparing',
+      fulfilment: 'delivery',
+      deliveryMode: 'platform_riders',
       lines: [
         { nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 1 },
         { nameAr: 'أرز', nameEn: 'Rice', quantity: 1 },
@@ -59,7 +65,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     {
       partId: 'part-1039',
       number: '1039',
+      statusCode: 'preparing',
       status: 'preparing',
+      fulfilment: 'delivery',
+      deliveryMode: 'platform_riders',
       lines: [
         { nameAr: 'مشكل مشاوي', nameEn: 'Mixed grill', quantity: 2 },
         { nameAr: 'لحمي', nameEn: 'Lahmi', quantity: 1 },
@@ -78,7 +87,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     {
       partId: 'part-1036',
       number: '1036',
-      status: 'preparing',
+      statusCode: 'ready_for_pickup',
+      status: 'ready',
+      fulfilment: 'pickup',
+      deliveryMode: null,
       lines: [{ nameAr: 'طبق كفتة', nameEn: 'Kofta plate', quantity: 1 }],
       itemCount: 1,
       totalPiasters: 6000,
@@ -94,7 +106,10 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     {
       partId: 'part-1033',
       number: '1033',
+      statusCode: 'ready',
       status: 'ready',
+      fulfilment: 'delivery',
+      deliveryMode: 'own_riders',
       lines: [
         { nameAr: 'كباب', nameEn: 'Kebab', quantity: 2 },
         { nameAr: 'حمام محشي', nameEn: 'Stuffed pigeon', quantity: 1 },
@@ -117,7 +132,13 @@ export function createMockBoard(nowMs: number): OrdersBoard {
     },
   ];
 
-  return { orders, todaySalesPiasters: 324_000, serverTime: new Date(nowMs).toISOString() };
+  return {
+    orders,
+    todaySalesPiasters: 324_000,
+    isBusy: false,
+    busyUntil: null,
+    serverTime: new Date(nowMs).toISOString(),
+  };
 }
 
 /** The order that arrives while the vendor watches the board (demo stream). */
@@ -125,7 +146,10 @@ export function createIncomingOrder(nowMs: number): VendorOrder {
   return {
     partId: 'part-1045',
     number: '1045',
+    statusCode: 'placed',
     status: 'new',
+    fulfilment: 'delivery',
+    deliveryMode: 'platform_riders',
     lines: [{ nameAr: 'كفتة مشوية', nameEn: 'Grilled kofta', quantity: 1 }],
     itemCount: 1,
     totalPiasters: 4500,

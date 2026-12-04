@@ -15,6 +15,9 @@ const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string }
   { status: 'new', titleKey: 'board.columnNew', emptyKey: 'board.emptyNew' },
   { status: 'preparing', titleKey: 'board.columnPreparing', emptyKey: 'board.emptyPreparing' },
   { status: 'ready', titleKey: 'board.columnReady', emptyKey: 'board.emptyReady' },
+  // only a vendor that delivers with its own riders ever fills this one, so it
+  // appears when the first part goes out and leaves when the last one lands
+  { status: 'out', titleKey: 'board.columnOut', emptyKey: 'board.emptyOut' },
 ];
 
 interface OrdersBoardViewProps {
@@ -29,6 +32,8 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, unaccepted, pending } = state;
 
+  const showOut = byStatus.out.length > 0;
+  const columns = showOut ? COLUMNS : COLUMNS.filter((column) => column.status !== 'out');
   const oldestUnaccepted = [...unaccepted].sort(
     (a, b) => Date.parse(a.placedAt) - Date.parse(b.placedAt),
   )[0];
@@ -89,8 +94,8 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
         </p>
       ) : null}
 
-      <div className={styles.board}>
-        {COLUMNS.map((column) => (
+      <div className={`${styles.board} ${showOut ? styles.boardOut : ''}`}>
+        {columns.map((column) => (
           <BoardColumn
             key={column.status}
             titleKey={column.titleKey}
@@ -103,6 +108,7 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
             onAccept={state.accept}
             onReject={state.reject}
             onMarkReady={state.markReady}
+            onAdvance={state.advance}
             onCallRider={(partId) => callRider(partId)}
           />
         ))}

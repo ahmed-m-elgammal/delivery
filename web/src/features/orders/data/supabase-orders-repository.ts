@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   BoardQuery,
-  OrdersListPage,
   OrdersRealtimeHandlers,
   OrdersRepository,
 } from '../domain/orders-repository';
 import { isOnBoard, parseBoard, parseCard, type RawBoard, type RawCard } from '../domain/order-card.ts';
-import type { OrdersBoard, VendorOrder } from '../domain/types';
+import { parseHistory, type OrderDay, type RawHistory } from '../domain/history';
+import type { OrdersBoard, VendorOrder, VendorStep } from '../domain/types';
 
 export class OrdersError extends Error {
   /** The server code after 'vendor_order:', or 'unknown'. */
@@ -24,9 +24,10 @@ function failure(message: string): OrdersError {
 
 /**
  * Runs on the signed-in vendor's session. Reads and writes go through the
- * functions from migration 0050; the live feed is one Realtime channel on
- * order_parts filtered to the branch. The feed carries the part row only, so
- * each change fetches that one card. There is no timer anywhere in here.
+ * functions from migrations 0050 and 0058; the live feed is one Realtime
+ * channel on order_parts filtered to the branch. The feed carries the part row
+ * only, so each change fetches that one card. There is no timer anywhere in
+ * here.
  *
  * A card is identified by its part id. One order can have a part per vendor and
  * both parts carry the same order code, so nothing here keys by the code.
@@ -38,7 +39,7 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
     return (data as RawCard | null) ?? null;
   }
 
-  async function act(partId: string, action: 'accept' | 'reject' | 'ready'): Promise<RawCard> {
+  async function act(partId: string, action: string): Promise<RawCard> {
     const { data, error } = await client.rpc('vendor_order_action', {
       p_part_id: partId,
       p_action: action,
@@ -161,9 +162,14 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       return parseCard(await act(partId, 'ready'));
     },
 
-    async list(): Promise<OrdersListPage> {
-      // The history view is a later screen; it gets its own paginated read.
-      throw new OrdersError('list_not_built');
+    async advance(partId: string, step: VendorStep): Promise<VendorOrder> {
+      return parseCard(await act(partId, step));
+    },
+
+    async history(day: string): Promise<OrderDay> {
+      const { data, error } = await client.rpc('vendor_order_history', { p_day: day });
+      if (error) throw failure(error.message);
+      return parseHistory(data as RawHistory);
     },
   };
 }

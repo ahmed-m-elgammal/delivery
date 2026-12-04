@@ -94,6 +94,10 @@
   align-items: start;
 }
 
+.boardOut {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .column {
   display: flex;
   flex-direction: column;

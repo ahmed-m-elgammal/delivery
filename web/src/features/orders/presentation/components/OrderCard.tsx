@@ -7,7 +7,8 @@ import { IconClock, IconPhone } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatCountdown, formatItemsLabel } from '@/lib/format';
 import { useNow } from '../useNow';
-import type { VendorOrder } from '../../domain/types';
+import { nextVendorStep } from '../../domain/order-card';
+import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
 
 interface OrderCardProps {
@@ -20,7 +21,25 @@ interface OrderCardProps {
   onAccept: (partId: string) => void;
   onReject: (partId: string) => void;
   onMarkReady: (partId: string) => void;
+  onAdvance: (partId: string, step: VendorStep) => void;
   onCallRider: (partId: string) => void;
+}
+
+/** The label for each step the vendor itself can take (0058). */
+const STEP_LABEL: Record<VendorStep, string> = {
+  collected: 'order.markCollected',
+  picked_up: 'order.markPickedUp',
+  on_the_way: 'order.markOnTheWay',
+  delivered: 'order.markDelivered',
+};
+
+/** The chip a card wears when the plain status word would mislead. */
+function statusChipKey(order: VendorOrder): string | null {
+  if (order.statusCode === 'ready_for_pickup') return 'order.chipReadyForPickup';
+  if (order.statusCode === 'picked_up') return 'order.chipPickedUp';
+  if (order.statusCode === 'on_the_way') return 'order.chipOnTheWay';
+  if (order.status === 'ready') return 'order.readyChip';
+  return null;
 }
 
 export function OrderCard({
@@ -31,6 +50,7 @@ export function OrderCard({
   onAccept,
   onReject,
   onMarkReady,
+  onAdvance,
   onCallRider,
 }: OrderCardProps) {
   const { t, locale } = useI18n();
@@ -48,6 +68,9 @@ export function OrderCard({
       ? Math.max(0, Math.round((Date.parse(order.acceptDeadlineAt) - now) / 1000))
       : null;
   const urgent = secondsLeft !== null && secondsLeft <= urgentSeconds;
+  const step = nextVendorStep(order);
+  const chipKey = statusChipKey(order);
+  const isPickup = order.fulfilment === 'pickup';
 
   return (
     <article
@@ -61,7 +84,9 @@ export function OrderCard({
           #{order.number} · {formatItemsLabel(order.itemCount, locale, t)} ·{' '}
           <PriceLabel piasters={order.totalPiasters} />
         </span>
-        {order.status === 'ready' ? <Pill tone="success">{t('order.readyChip')}</Pill> : null}
+        {chipKey ? (
+          <Pill tone={order.status === 'out' ? 'primary' : 'success'}>{t(chipKey)}</Pill>
+        ) : null}
       </div>
 
       <div className={styles.cardLines}>
@@ -71,7 +96,8 @@ export function OrderCard({
       </div>
 
       <span className={styles.cardMeta}>
-        {t('order.cashOnDelivery')} · {locale === 'ar' ? order.areaAr : order.areaEn}
+        {isPickup ? t('order.pickupAtBranch') : t('order.cashOnDelivery')} ·{' '}
+        {locale === 'ar' ? order.areaAr : order.areaEn}
       </span>
 
       {order.customer && (order.customer.name || order.customer.phone) ? (
@@ -93,9 +119,7 @@ export function OrderCard({
 
       {secondsLeft !== null ? (
         <div className={styles.countdownBlock}>
-          <span
-            className={`${styles.countdown} ${urgent ? styles.countdownCritical : ''}`}
-          >
+          <span className={`${styles.countdown} ${urgent ? styles.countdownCritical : ''}`}>
             {formatCountdown(secondsLeft, locale)}
           </span>
           <span className={styles.countdownCaption}>{t('order.leftToAccept')}</span>
@@ -127,12 +151,23 @@ export function OrderCard({
             </span>
           ) : null}
           <Button variant="primary" block disabled={pending} onClick={() => onMarkReady(order.partId)}>
-            {t('order.markReady')}
+            {t(isPickup ? 'order.markReadyForPickup' : 'order.markReady')}
           </Button>
         </>
       ) : null}
 
-      {order.status === 'ready' ? (
+      {step !== null ? (
+        <Button
+          variant="primary"
+          block
+          disabled={pending}
+          onClick={() => onAdvance(order.partId, step)}
+        >
+          {t(STEP_LABEL[step])}
+        </Button>
+      ) : null}
+
+      {order.status === 'ready' && !isPickup && step === null ? (
         <>
           <span className={styles.riderLine}>
             <IconClock size="sm" />

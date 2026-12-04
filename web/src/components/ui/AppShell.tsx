@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import {
   IconClock,
+  IconHistory,
   IconLogOut,
   IconPercent,
   IconPin,
@@ -28,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'menu', labelKey: 'nav.menu', icon: <IconStore />, ready: true, href: '/menu/' },
   { key: 'hours', labelKey: 'nav.hoursBusy', icon: <IconClock />, ready: true, href: '/hours/' },
   { key: 'promos', labelKey: 'nav.promos', icon: <IconPercent />, ready: true, href: '/promos/' },
+  { key: 'history', labelKey: 'nav.history', icon: <IconHistory />, ready: true, href: '/history/' },
   { key: 'branch', labelKey: 'nav.branch', icon: <IconPin />, ready: true, href: '/branch/' },
   { key: 'payouts', labelKey: 'nav.payouts', icon: <IconWallet />, ready: true, href: '/payouts/' },
 ];
