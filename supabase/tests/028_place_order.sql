@@ -150,6 +150,37 @@ select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-000000000011", "quantity": 1}]')$q$) = 'place_order:item_unavailable', 'sold out variant');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000d", "quantity": 1}]')$q$) = 'place_order:vendor_unavailable', 'draft vendor');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-000000000012", "quantity": 1}]')$q$) = 'place_order:vendor_closed', 'a closed vendor cannot be ordered from');
+
+-- The card and the order must agree. Whatever catalog_vendor_cards() says
+-- about a vendor being open is exactly what place_order enforces: the vendor
+-- the card shows as open can be ordered from, the one it shows as closed is
+-- refused. Both read vendor_is_open (0034), and this assertion is what stops
+-- the two from drifting apart when either side is edited later.
+do $agree$
+declare
+  v_vendor uuid;
+  v_variant uuid;
+  v_open boolean;
+  v_err text;
+begin
+  foreach v_vendor in array array[
+      'f8b00000-0000-4000-8000-00000000000a'::uuid,  -- open all day
+      'f8b00000-0000-4000-8000-000000000011'::uuid]  -- opens in two hours
+  loop
+    select is_open into v_open from catalog_vendor_cards(v_vendor);
+    select iv.id into v_variant
+      from item_variants iv join items i on i.id = iv.item_id
+     where i.vendor_id = v_vendor order by iv.id limit 1;
+    v_err := t_po(format($q$select place_order('f8a00000-0000-4000-8000-000000000001',
+      '[{"variant_id": "%s", "quantity": 1}]')$q$, v_variant));
+    perform t_assert(
+      v_open = (v_err is distinct from 'place_order:vendor_closed'),
+      format('card says open=%s and place_order answered %s for %s',
+             v_open, coalesce(v_err, 'no error'), v_vendor));
+    perform t_assert(v_open or v_err = 'place_order:vendor_closed',
+      'the closed vendor is refused with the closed code');
+  end loop;
+end $agree$;
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-000000000010", "quantity": 1}]')$q$) = 'place_order:weight_item_not_supported', 'weight item');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000e", "quantity": 1}]')$q$) = 'place_order:mixed_delivery_modes', 'platform plus own rider is blocked');
 select t_assert(t_po($q$select place_order('f8a00000-0000-4000-8000-000000000001', '[{"variant_id": "f8d00000-0000-4000-8000-00000000000a", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000b", "quantity": 1}, {"variant_id": "f8d00000-0000-4000-8000-00000000000c", "quantity": 1}]')$q$) = 'place_order:too_many_vendors', 'three vendors with a max of two');
