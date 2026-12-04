@@ -1,23 +1,36 @@
 'use client';
 
 import { useState } from 'react';
+import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { IconAlert, IconRefresh } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
+import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { AlertBanner } from './AlertBanner';
 import { BoardColumn } from './BoardColumn';
 import { StatTiles } from './StatTiles';
+import { vendorBoardLead } from '../plain-vendor-board';
 import type { OrdersBoardState } from '../useOrdersBoard';
 import styles from './orders.module.css';
 
-const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string }> = [
-  { status: 'new', titleKey: 'board.columnNew', emptyKey: 'board.emptyNew' },
-  { status: 'preparing', titleKey: 'board.columnPreparing', emptyKey: 'board.emptyPreparing' },
-  { status: 'ready', titleKey: 'board.columnReady', emptyKey: 'board.emptyReady' },
+const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string; plainKey: string }> = [
+  { status: 'new', titleKey: 'board.columnNew', emptyKey: 'board.emptyNew', plainKey: 'vendor.plain.board.column.new' },
+  {
+    status: 'preparing',
+    titleKey: 'board.columnPreparing',
+    emptyKey: 'board.emptyPreparing',
+    plainKey: 'vendor.plain.board.column.preparing',
+  },
+  {
+    status: 'ready',
+    titleKey: 'board.columnReady',
+    emptyKey: 'board.emptyReady',
+    plainKey: 'vendor.plain.board.column.ready',
+  },
   // only a vendor that delivers with its own riders ever fills this one, so it
   // appears when the first part goes out and leaves when the last one lands
-  { status: 'out', titleKey: 'board.columnOut', emptyKey: 'board.emptyOut' },
+  { status: 'out', titleKey: 'board.columnOut', emptyKey: 'board.emptyOut', plainKey: 'vendor.plain.board.column.out' },
 ];
 
 interface OrdersBoardViewProps {
@@ -28,7 +41,7 @@ interface OrdersBoardViewProps {
 }
 
 export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, unaccepted, pending } = state;
 
@@ -66,6 +79,22 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
 
+      <InsightCard title={t('vendor.plain.board.summaryTitle')}>
+        <InsightLead
+          lead={t(
+            vendorBoardLead(
+              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+              { count: (value) => formatCount(value, locale) },
+            ).key,
+            vendorBoardLead(
+              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+              { count: (value) => formatCount(value, locale) },
+            ).vars,
+          )}
+          means={t('vendor.plain.board.means')}
+        />
+      </InsightCard>
+
       <StatTiles
         counts={{
           new: byStatus.new.length,
@@ -100,6 +129,7 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
             key={column.status}
             titleKey={column.titleKey}
             emptyKey={column.emptyKey}
+            plainKey={column.plainKey}
             orders={byStatus[column.status]}
             pending={pending}
             prepDefaultMinutes={prepDefaultMinutes}

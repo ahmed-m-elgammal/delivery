@@ -11,6 +11,8 @@ import styles from './orders.module.css';
 interface BoardColumnProps {
   titleKey: string;
   emptyKey: string;
+  /** One plain line saying what to do with this column. */
+  plainKey: string;
   orders: VendorOrder[];
   pending: string[];
   prepDefaultMinutes: number;
@@ -26,6 +28,7 @@ interface BoardColumnProps {
 export function BoardColumn({
   titleKey,
   emptyKey,
+  plainKey,
   orders,
   pending,
   prepDefaultMinutes,
@@ -46,6 +49,8 @@ export function BoardColumn({
         <span aria-hidden="true">·</span>
         <span className={styles.columnCount}>{formatCount(orders.length, locale)}</span>
       </header>
+
+      <p className={styles.columnPlain}>{t(plainKey)}</p>
 
       <div className={styles.cards}>
         {orders.length === 0 ? (
