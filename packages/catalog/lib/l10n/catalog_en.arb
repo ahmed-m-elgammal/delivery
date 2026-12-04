@@ -188,5 +188,17 @@
     "placeholders": {
       "code": {}
     }
+  },
+  "offerCodeLabel": "Promo code",
+  "@offerCodeLabel": {
+    "description": "Label above the promo code in the offers popup"
+  },
+  "offerUseCode": "Use code",
+  "@offerUseCode": {
+    "description": "Offers popup button that sends the promo code to the cart"
+  },
+  "offerClose": "Close",
+  "@offerClose": {
+    "description": "Offers popup button that dismisses it"
   }
 }
