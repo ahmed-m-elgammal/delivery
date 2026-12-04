@@ -40,8 +40,12 @@ language sql stable security definer set search_path = public, pg_temp as $$
          select 1 from branch_closures x
           where x.branch_id = b.id and x.starts_at <= p_at and p_at < x.ends_at))
 $$;
+-- Internal: only the security definer callers (this file and place_order) use
+-- it, so no client role has execute. It does not look at vendor status: an
+-- unknown id or an unpublished vendor's id would answer with its hours, which
+-- must not be askable by a client. An unknown id returns false, so a typo'd id
+-- looks like a closed vendor; callers pass ids they already resolved.
 revoke execute on function vendor_is_open(uuid, timestamptz) from public;
-grant execute on function vendor_is_open(uuid, timestamptz) to anon, authenticated;
 
 create or replace function catalog_vendor_cards(p_vendor_id uuid default null)
 returns table (
@@ -119,11 +123,11 @@ language sql stable security definer set search_path = public, pg_temp as $$
   )
   select v.id, v.type_code, v.name, v.description, v.logo_key,
          v.delivery_mode, v.is_busy,
-         vendor_is_open(v.id, c.ts) as is_open,
-         case when not vendor_is_open(v.id, c.ts) then n.at end as next_open_at,
+         oo.open_now as is_open,
+         case when not oo.open_now then n.at end as next_open_at,
          -- the same instant as Cairo wall-clock time, so a phone in another
          -- time zone still shows the opening time the vendor means
-         case when not vendor_is_open(v.id, c.ts) then n.at at time zone 'Africa/Cairo' end
+         case when not oo.open_now then n.at at time zone 'Africa/Cairo' end
            as next_open_local,
          pr.minutes as prep_time_min,
          setting_num('base_delivery_fee')::bigint as from_fee,
@@ -135,6 +139,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
             from categories ct where ct.vendor_id = v.id and ct.is_active) as category_names
     from vendors v
     cross join clock c
+    cross join lateral (select vendor_is_open(v.id, c.ts) as open_now) oo
     left join next_open n on n.vendor_id = v.id
     left join prep pr on pr.vendor_id = v.id
     left join popular po on po.vendor_id = v.id

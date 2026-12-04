@@ -130,6 +130,9 @@ select t_assert(not vendor_is_open('f7000000-0000-4000-8000-00000000000d'), 'ven
 select t_assert(vendor_is_open('f7000000-0000-4000-8000-00000000000a', now() + interval '30 minutes'), 'vendor_is_open: later today, still inside');
 select t_assert(not vendor_is_open('f7000000-0000-4000-8000-00000000000a', now() + interval '3 hours'), 'vendor_is_open: later, outside the window');
 select t_assert(not vendor_is_open('f7000000-0000-4000-8000-0000000000ff'), 'vendor_is_open: unknown vendor is not open');
+select t_assert(not has_function_privilege('anon', 'vendor_is_open(uuid, timestamptz)', 'execute')
+  and not has_function_privilege('authenticated', 'vendor_is_open(uuid, timestamptz)', 'execute'),
+  'no client role can call vendor_is_open directly');
 
 -- the new setting is a row, not a constant
 select t_assert((select count(*) from settings where key = 'new_vendor_days') = 1, 'new_vendor_days exists');
