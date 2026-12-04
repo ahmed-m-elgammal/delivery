@@ -62,10 +62,10 @@ export function createSupabaseVendorsRepository(client: SupabaseClient): AdminVe
       const { error } = await client.rpc('admin_set_vendor_status', { p_vendor_id: vendorId, p_status: status });
       if (error) fail(error);
     },
-    async assignOwner(vendorId, phone) {
-      const { error } = await client.rpc('admin_assign_vendor_staff_by_phone', {
+    async assignOwner(vendorId, email) {
+      const { error } = await client.rpc('admin_assign_vendor_staff_by_email', {
         p_vendor_id: vendorId,
-        p_phone: phone.trim(),
+        p_email: email.trim(),
         p_staff_role: 'owner',
       });
       if (error) fail(error);

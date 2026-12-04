@@ -178,28 +178,23 @@ approved (part 8).
    supermarket or store) and the delivery mode. It is created as a draft with
    one branch (`admin_create_vendor`).
 2. Create the owner's login: Authentication, Users, Add user, their email and a
-   password, confirmed. Dashboards sign in with email and password.
-3. Give that profile a phone number, because the Assign owner box matches on
-   phone and no dashboard screen sets one:
-
-```sql
-update public.users set phone = '01xxxxxxxxx'
- where email = 'owner@example.com';
-```
-
-4. Back on `/admin/vendors/`: type the owner's phone, press Assign owner, then
+   password, confirmed. Dashboards sign in with email and password, and the
+   email is all the link needs: nothing has to be typed into the database.
+3. Back on `/admin/vendors/`: type the owner's email, press Link owner, then
    Activate. Activation refuses a vendor with no owner login or no open branch
    (`vendor:needs_staff_and_branch`, `supabase/migrations/0055_admin_vendor_management.sql`).
-5. The owner signs in at `https://<dashboard>/login/` and sets the branch up:
+   "No login found with that email" means the account in step 2 does not exist
+   yet, or its address is spelled differently.
+4. The owner signs in at `https://<dashboard>/login/` and sets the branch up:
    `/branch/` for the pin on the map, the address and the prep time, `/hours/`
    for opening hours. The delivery fee and the range are computed from that
    pin, so nothing orders correctly until it is set.
-6. The owner builds the menu at `/menu/`, or imports a sheet there. Either way
+5. The owner builds the menu at `/menu/`, or imports a sheet there. Either way
    the rows are queued, not live: AGENTS.md says vendor menu and price edits go
    live only after admin approval. You approve them at `/admin/approvals/`,
    which creates the category, the item and its prices
    (`approve_item_edit`, `supabase/migrations/0032_approve_item_edit.sql`).
-7. Optional, both harmless to skip for the first order: `/promos/` for the
+6. Optional, both harmless to skip for the first order: `/promos/` for the
    vendor's offers, and the menu photo import on the same screen once the photo
    gateway is deployed.
 
@@ -297,9 +292,10 @@ summary line that says the object was read back and matched.
 - ~~B. One Cloudflare Pages project, one public Supabase pair baked at build
   time.~~ Done: `web-deploy-production.yml` builds against production into its
   own Pages project, and the test dashboard is untouched (part 10).
-- **C. Linking a vendor owner needs a phone that no dashboard screen sets.**
-  Step 8.3 is SQL. Better: assign the owner by email, or let the vendor claim
-  the account with a code you read to them.
+- ~~C. Linking a vendor owner needs a phone that no dashboard screen sets.~~
+  Done: the owner is linked by the email their login was created with
+  (`admin_assign_vendor_staff_by_email`, migration 0077), so step 8 needs no
+  SQL.
 - ~~D. The first admin role can only be granted with SQL.~~ Done: "Grant admin"
   in Actions takes an email and grants the role on production
   (`.github/workflows/grant-admin.yml`, step 6). A screen inside the dashboard
