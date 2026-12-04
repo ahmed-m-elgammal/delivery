@@ -157,6 +157,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ inputs.release_version }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
@@ -173,6 +174,7 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             | tee release-out.txt
 
       - name: keep the artifacts and the release log
