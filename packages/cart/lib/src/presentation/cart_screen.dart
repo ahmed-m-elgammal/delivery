@@ -123,8 +123,6 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
-  /// The customer has no address: save one, then place the order again, which
-  /// now has somewhere to go.
   /// The complete-profile gate: it asks only for what is missing and returns
   /// when nothing is, so checkout retries the placement with the order ready.
   Future<void> _openProfileGate() async {
@@ -292,7 +290,11 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
+                // The profile gate also covers a missing address (it asks
+                // only for what is missing), so when both flags are up only
+                // its button shows; two identical buttons read as a bug.
                 if (_viewModel.needsAddress &&
+                    !_viewModel.needsProfile &&
                     widget.orderPlacement != null &&
                     widget.locationService != null) ...[
                   AppButton(

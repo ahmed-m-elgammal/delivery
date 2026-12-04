@@ -1,3 +1,4 @@
+import { arPromos } from './ar-promos.ts';
 import { arOffers } from './ar-offers.ts';
 // Arabic copy for the admin area. Mirrors en-admin.ts (AGENTS.md rule 2).
 export const arAdmin: Record<string, string> = {
@@ -163,4 +164,5 @@ export const arAdmin: Record<string, string> = {
   'admin.board.error': 'مقدرناش نفتح اللوحة',
   'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   ...arOffers,
+  ...arPromos,
 };

@@ -50,6 +50,8 @@
   --board-sheet-width: 520px;
   --z-sheet: 50;
   --menu-min-width: 220px;
+  --insights-chart-height: 140px;
+  --insights-stat-min-width: 140px;
   --letter-spacing-caps: 0.08em;
   --letter-spacing-tight: 0.02em;
   --alert-pulse-spread: 6px;

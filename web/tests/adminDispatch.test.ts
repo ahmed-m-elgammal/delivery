@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { parseDispatchGaps, parseStuckOrders, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
+import { stepLabelKey } from '../src/lib/step-label.ts';
+
+const GAPS = {
+  period: '7d',
+  from_at: '2026-11-28T00:00:00.000Z',
+  to_at: '2026-12-04T14:00:00.000Z',
+  days: 7,
+  as_of: '2026-12-04T14:00:00.000Z',
+  held: 1,
+  riders_available: null,
+  by_hour: [
+    { dow: 4, hour: 20, parts: 22, unassigned: 4, assign_med_min: 6.8 },
+    { dow: 4, hour: 13, parts: 14, unassigned: 1, assign_med_min: 2.4 },
+    { dow: 5, hour: 14, parts: 18, unassigned: 2, assign_med_min: null },
+  ],
+  unassigned: [
+    {
+      order_code: 'MK-1188',
+      part_id: 'p-3f2a',
+      status: 'ready',
+      vendor: { ar: 'أبو طارق', en: 'Abu Tarek' },
+      rider: null,
+      age_min: 12.4,
+    },
+  ],
+};
+
+test('dispatch keeps the demand rows and reads missing rider supply as unknown, not zero', () => {
+  const gaps = parseDispatchGaps(GAPS);
+  assert.equal(gaps.ridersAvailable, null);
+  assert.equal(gaps.held, 1);
+  assert.equal(gaps.byHour.length, 3);
+  assert.equal(gaps.byHour[0]?.assignMedMin, 6.8);
+  assert.equal(gaps.unassigned[0]?.orderCode, 'MK-1188');
+  assert.equal(gaps.unassigned[0]?.vendorEn, 'Abu Tarek');
+  assert.equal(gaps.unassigned[0]?.rider, null);
+});
+
+test('a vendor name given as a plain string still fills both languages', () => {
+  const gaps = parseDispatchGaps({
+    ...GAPS,
+    unassigned: [{ ...GAPS.unassigned[0], vendor: 'Abu Tarek' }],
+  });
+  assert.equal(gaps.unassigned[0]?.vendorAr, 'Abu Tarek');
+  assert.equal(gaps.unassigned[0]?.vendorEn, 'Abu Tarek');
+});
+
+test('the week reads Sunday first, then by hour', () => {
+  const rows = weekOrder(parseDispatchGaps(GAPS).byHour);
+  assert.deepEqual(
+    rows.map((row) => `${row.dow}-${row.hour}`),
+    ['4-13', '4-20', '5-14'],
+  );
+});
+
+test('stuck rows keep how far over the limit and who they wait on', () => {
+  const stuck = parseStuckOrders({
+    as_of: '2026-12-04T14:00:00.000Z',
+    rows: [
+      {
+        order_code: 'MK-1180',
+        part_id: 'p-51aa',
+        status: 'ready',
+        age_min: 47.2,
+        stuck_over_min: 32.2,
+        waiting_on: 'rider',
+        vendor: { ar: 'أبو طارق', en: 'Abu Tarek' },
+        rider: null,
+        alert_fired_at: null,
+      },
+      {
+        order_code: 'MK-1183',
+        part_id: 'p-9c11',
+        status: 'placed',
+        age_min: 9.6,
+        stuck_over_min: 7.6,
+        waiting_on: 'vendor',
+        vendor: { ar: 'ماركت السلام', en: 'El Salam Market' },
+        rider: null,
+        alert_fired_at: '2026-12-04T13:54:00.000Z',
+      },
+    ],
+  });
+  assert.equal(stuck.rows.length, 2);
+  assert.equal(stuck.rows[0]?.waitingOn, 'rider');
+  assert.equal(stuck.rows[0]?.stuckOverMin, 32.2);
+  assert.equal(stuck.rows[0]?.alertFiredAt, null);
+  assert.equal(stuck.rows[1]?.waitingOn, 'vendor');
+  assert.equal(stuck.rows[1]?.alertFiredAt, '2026-12-04T13:54:00.000Z');
+});
+
+test('an unknown waiting-on value falls back to the vendor step', () => {
+  const stuck = parseStuckOrders({ as_of: '', rows: [{ part_id: 'p', waiting_on: 'ops' }] });
+  assert.equal(stuck.rows[0]?.waitingOn, 'vendor');
+  assert.equal(stuck.rows[0]?.rider, null);
+});
+
+test('a status code reads the step label the order screens already use', () => {
+  assert.equal(stepLabelKey('placed'), 'admin.orders.step.placed');
+  assert.equal(stepLabelKey('on_the_way'), 'admin.orders.step.onTheWay');
+  assert.equal(stepLabelKey('ready_for_pickup'), 'admin.orders.step.readyForPickup');
+});
