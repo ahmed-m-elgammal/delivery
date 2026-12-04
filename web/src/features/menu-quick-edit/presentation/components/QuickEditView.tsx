@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { formatCount, formatPlural, toLocaleDigits } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { MENU_CATEGORIES, MENU_PAGE_SIZE } from '@/features/menu/domain/menu';
+import { MENU_PAGE_SIZE, hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import { checkPrice, priceInputText } from '../../domain/quickEdit';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
-import type { QuickEditState } from '../useQuickEdit';
+import type { QuickEditState, SaveOutcome } from '../useQuickEdit';
 import styles from './quick-edit.module.css';
 
 export function QuickEditView({ state }: { state: QuickEditState }) {
@@ -18,6 +19,7 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
   const listRef = useRef<HTMLDivElement>(null);
   const focusFirstOnPage = useRef(false);
   const { page, changes } = state;
+  const outcomeText = saveOutcomeKey(state.outcome);
   const first = page.total === 0 ? 0 : (page.page - 1) * MENU_PAGE_SIZE + 1;
   const last = first === 0 ? 0 : first + page.items.length - 1;
   const badDrafts = Object.entries(state.drafts).filter(
@@ -65,11 +67,25 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
       </div>
 
       <div className={styles.list} ref={listRef}>
+        {state.status === 'error' ? (
+          <>
+            <EmptyState title={t('menu.loadFailedTitle')} hint={t('menu.loadFailedHint')} />
+            <div className={styles.retry}>
+              <Button variant="secondary" onClick={state.retry}>
+                {t('menu.retry')}
+              </Button>
+            </div>
+          </>
+        ) : state.status === 'loading' && page.items.length === 0 ? (
+          <EmptyState title={t('menu.loading')} />
+        ) : page.total === 0 ? (
+          <EmptyState
+            title={t(state.query === '' ? 'menu.noItemsTitle' : 'menu.emptyTitle')}
+            hint={t(state.query === '' ? 'menu.noItemsHint' : 'menu.emptyHint')}
+          />
+        ) : null}
         {page.items.map((item) => {
-          const category = MENU_CATEGORIES.find((entry) => entry.id === item.categoryId);
-          const name = locale === 'ar' ? item.nameAr : item.nameEn;
-          const draft = state.drafts[item.id];
-          const invalid = draft !== undefined && !checkPrice(draft, parsePricePiasters).ok;
+          const name = itemName(item, locale);
           return (
             <div
               key={item.id}
@@ -77,23 +93,30 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
             >
               <div className={styles.itemText}>
                 <span className={styles.itemName}>{name}</span>
-                <span className={styles.itemMeta}>
-                  {category ? (locale === 'ar' ? category.nameAr : category.nameEn) : ''}
-                </span>
                 {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
+                {item.pendingEdit ? <Pill tone="primary">{t('menu.pricePending')}</Pill> : null}
               </div>
               <div className={`${styles.priceCell} ${locale === 'ar' ? styles.priceCellRtl : ''}`}>
-                <TextField
-                  label={`${t('quick.priceLabel')} (${t('common.egp')})`}
-                  inputMode="decimal"
-                  dir="ltr"
-                  data-price=""
-                  value={draft ?? toLocaleDigits(priceInputText(item.pricePiasters), locale)}
-                  error={invalid ? t('quick.priceError') : null}
-                  onChange={(event) => state.editPrice(item.id, event.target.value)}
-                  onKeyDown={(event) => onKeyDown(event, item.id)}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
+                {item.variants.map((variant) => {
+                  const draft = state.drafts[variant.id];
+                  const invalid = draft !== undefined && !checkPrice(draft, parsePricePiasters).ok;
+                  const size = hasSizes(item) ? variantLabel(variant, locale) : '';
+                  return (
+                    <TextField
+                      key={variant.id}
+                      label={`${size === '' ? t('quick.priceLabel') : size} (${t('common.egp')})`}
+                      inputMode="decimal"
+                      dir="ltr"
+                      data-price=""
+                      disabled={item.pendingEdit}
+                      value={draft ?? toLocaleDigits(priceInputText(variant.pricePiasters), locale)}
+                      error={invalid ? t('quick.priceError') : null}
+                      onChange={(event) => state.editPrice(variant.id, event.target.value)}
+                      onKeyDown={(event) => onKeyDown(event, variant.id)}
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  );
+                })}
               </div>
               <div className={styles.stockCell}>
                 <Toggle
@@ -106,12 +129,6 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
             </div>
           );
         })}
-        {page.total === 0 ? (
-          <div className={styles.empty}>
-            <span className={styles.emptyTitle}>{t('menu.emptyTitle')}</span>
-            <span>{t('menu.emptyHint')}</span>
-          </div>
-        ) : null}
       </div>
 
       <div className={styles.pager}>
@@ -126,7 +143,7 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
           <Button variant="secondary" onClick={state.previousPage} disabled={page.page === 1}>
             {t('menu.previousPage')}
           </Button>
-          <Button variant="secondary" onClick={state.nextPage} disabled={page.page >= page.pageCount}>
+          <Button variant="secondary" onClick={state.nextPage} disabled={page.page >= page.pageCount || state.status === 'loading'}>
             {t('menu.nextPage')}
           </Button>
         </div>
@@ -134,8 +151,8 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
 
       <div className={styles.saveBar}>
         <span className={styles.saveText}>
-          {state.justSaved
-            ? t('quick.saved')
+          {outcomeText
+            ? t(outcomeText)
             : badDrafts > 0
               ? t('quick.fixPrices')
               : changes.total === 0
@@ -148,10 +165,10 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
                   })}
         </span>
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={state.discard} disabled={changes.total === 0 && badDrafts === 0}>
+          <Button variant="secondary" onClick={state.discard} disabled={(changes.total === 0 && badDrafts === 0) || state.saving}>
             {t('quick.discard')}
           </Button>
-          <Button onClick={state.save} disabled={changes.total === 0 || badDrafts > 0}>
+          <Button onClick={state.save} disabled={changes.total === 0 || badDrafts > 0 || state.saving}>
             {t('quick.save')}
           </Button>
         </div>
@@ -159,4 +176,12 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
       <p className={styles.hint}>{t('quick.keys')}</p>
     </div>
   );
+}
+
+function saveOutcomeKey(outcome: SaveOutcome | null): string | null {
+  if (!outcome) return null;
+  if (outcome.kind === 'failed') return 'quick.saveFailed';
+  if (outcome.kind === 'alreadyPending') return 'quick.alreadyPending';
+  if (outcome.stock > 0 && outcome.prices > 0) return 'quick.savedBoth';
+  return outcome.prices > 0 ? 'quick.savedPrices' : 'quick.savedStock';
 }

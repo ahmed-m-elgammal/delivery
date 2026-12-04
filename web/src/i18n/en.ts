@@ -1,6 +1,7 @@
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enHours } from './en-hours.ts';
+import { enMenu } from './en-menu.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {
@@ -155,10 +156,6 @@ export const en: Record<string, string> = {
   'promo.emptyHint': 'Try another filter, or wait until creating promos is ready.',
   'menu.hintOn': '{item} can be ordered now.',
   'menu.hintOff': '{item} is off. Turn it on to take orders again.',
-  'menu.out.one': '1 item out',
-  'menu.out.two': '2 items out',
-  'menu.out.few': '{count} items out',
-  'menu.out.many': '{count} items out',
   'promo.hint.pending': 'Code {code} is waiting for Marketak to approve it and cannot be switched here.',
   'promo.hint.rejected': 'Code {code} was rejected. Ask support to review it.',
   'promo.hint.expired': 'Code {code} has ended and cannot be switched on again.',
@@ -303,7 +300,6 @@ export const en: Record<string, string> = {
   'quick.changes.few': '{count} items changed',
   'quick.changes.many': '{count} items changed',
   'quick.fixPrices': 'Fix the prices marked in red to save',
-  'quick.saved': 'Held on this screen only. Nothing is written to your menu yet.',
   'quick.save': 'Save changes',
   'quick.discard': 'Undo all',
   'quick.keys': 'Enter goes to the next price. Esc puts the old price back.',
@@ -317,4 +313,5 @@ export const en: Record<string, string> = {
   ...enApprovals,
   ...enPhoto,
   ...enHours,
+  ...enMenu,
 };

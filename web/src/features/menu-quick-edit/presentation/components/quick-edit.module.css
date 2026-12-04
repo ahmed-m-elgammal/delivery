@@ -66,6 +66,9 @@
 }
 
 .priceCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
@@ -134,4 +137,10 @@
 /* the field stays left-to-right for digits, but its value sits under the right-aligned label in Arabic */
 .priceCellRtl input {
   text-align: right;
+}
+
+.retry {
+  display: flex;
+  justify-content: center;
+  padding-block-end: var(--space-lg);
 }

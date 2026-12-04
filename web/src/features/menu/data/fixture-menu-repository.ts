@@ -1,0 +1,66 @@
+// Demo build only (no Supabase config): an in-memory menu with the same
+// repository shape, so the screens render and every state can be looked at.
+// A configured build never reads this file (see ./index.ts).
+import {
+  MENU_PAGE_SIZE,
+  type MenuCategory,
+  type MenuItem,
+} from '../domain/menu';
+import { MenuError, type MenuRepository } from './menu-repository';
+
+const CATEGORIES: MenuCategory[] = [
+  { id: 'sandwiches', nameAr: 'سندوتشات', nameEn: 'Sandwiches' },
+  { id: 'grills', nameAr: 'مشاوي', nameEn: 'Grills' },
+  { id: 'sides', nameAr: 'أطباق جانبية', nameEn: 'Sides' },
+  { id: 'drinks', nameAr: 'مشروبات', nameEn: 'Drinks' },
+  { id: 'desserts', nameAr: 'حلو', nameEn: 'Desserts' },
+];
+
+
+const ITEMS: MenuItem[] = [
+  { id: 'sh-1', categoryId: 'sandwiches', nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', available: true, pendingEdit: false, sortOrder: 1, variants: [{ id: 'sh-1-v', labelAr: '', labelEn: '', pricePiasters: 4500 }] },
+  { id: 'sh-2', categoryId: 'sandwiches', nameAr: 'شاورما لحمة', nameEn: 'Beef shawarma', available: true, pendingEdit: false, sortOrder: 2, variants: [{ id: 'sh-2-v', labelAr: '', labelEn: '', pricePiasters: 5500 }] },
+  { id: 'sh-3', categoryId: 'sandwiches', nameAr: 'فاهيتا فراخ', nameEn: 'Chicken fajita', available: false, pendingEdit: false, sortOrder: 3, variants: [{ id: 'sh-3-v', labelAr: '', labelEn: '', pricePiasters: 6000 }] },
+  { id: 'sh-4', categoryId: 'sandwiches', nameAr: 'سندوتش كفتة', nameEn: 'Kofta sandwich', available: true, pendingEdit: false, sortOrder: 4, variants: [{ id: 'sh-4-v', labelAr: '', labelEn: '', pricePiasters: 5000 }] },
+  { id: 'gr-1', categoryId: 'grills', nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', available: true, pendingEdit: false, sortOrder: 5, variants: [{ id: 'gr-1-v', labelAr: '', labelEn: '', pricePiasters: 12000 }] },
+  { id: 'gr-2', categoryId: 'grills', nameAr: 'مشكل مشاوي', nameEn: 'Mixed grill', available: true, pendingEdit: false, sortOrder: 6, variants: [{ id: 'gr-2-v', labelAr: '', labelEn: '', pricePiasters: 18000 }] },
+  { id: 'gr-3', categoryId: 'grills', nameAr: 'كباب', nameEn: 'Kebab', available: true, pendingEdit: false, sortOrder: 7, variants: [{ id: 'gr-3-v', labelAr: '', labelEn: '', pricePiasters: 14000 }] },
+  { id: 'gr-4', categoryId: 'grills', nameAr: 'حمام محشي', nameEn: 'Stuffed pigeon', available: false, pendingEdit: false, sortOrder: 8, variants: [{ id: 'gr-4-v', labelAr: '', labelEn: '', pricePiasters: 21000 }] },
+  { id: 'sd-1', categoryId: 'sides', nameAr: 'أرز', nameEn: 'Rice', available: true, pendingEdit: false, sortOrder: 9, variants: [{ id: 'sd-1-v', labelAr: '', labelEn: '', pricePiasters: 3000 }] },
+  { id: 'sd-2', categoryId: 'sides', nameAr: 'سلطة', nameEn: 'Salad', available: true, pendingEdit: false, sortOrder: 10, variants: [{ id: 'sd-2-v', labelAr: '', labelEn: '', pricePiasters: 2500 }] },
+  { id: 'sd-3', categoryId: 'sides', nameAr: 'بطاطس', nameEn: 'Fries', available: true, pendingEdit: false, sortOrder: 11, variants: [{ id: 'sd-3-v', labelAr: '', labelEn: '', pricePiasters: 3500 }] },
+  { id: 'dr-1', categoryId: 'drinks', nameAr: 'بيبسي', nameEn: 'Pepsi', available: true, pendingEdit: false, sortOrder: 12, variants: [{ id: 'dr-1-v', labelAr: '', labelEn: '', pricePiasters: 1500 }] },
+  { id: 'dr-2', categoryId: 'drinks', nameAr: 'عصير مانجا', nameEn: 'Mango juice', available: false, pendingEdit: false, sortOrder: 13, variants: [{ id: 'dr-2-v', labelAr: '', labelEn: '', pricePiasters: 2500 }] },
+  { id: 'ds-1', categoryId: 'desserts', nameAr: 'أم علي', nameEn: 'Om Ali', available: true, pendingEdit: false, sortOrder: 14, variants: [{ id: 'ds-1-v', labelAr: '', labelEn: '', pricePiasters: 4000 }] },
+];
+
+function fold(text: string): string {
+  return text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+}
+
+export function createFixtureMenuRepository(): MenuRepository {
+  let items = ITEMS.map((item) => ({ ...item }));
+  return {
+    async categories() {
+      return CATEGORIES;
+    },
+    async page({ categoryId, query, cursor }) {
+      const word = fold(query);
+      const matching = items.filter(
+        (item) =>
+          (categoryId === null || item.categoryId === categoryId) &&
+          (word === '' || fold(item.nameAr).includes(word) || fold(item.nameEn).includes(word)),
+      );
+      const after = cursor ? matching.findIndex((item) => item.id === cursor.id) + 1 : 0;
+      return { items: matching.slice(after, after + MENU_PAGE_SIZE), total: matching.length };
+    },
+    async setAvailability(itemId, available) {
+      items = items.map((item) => (item.id === itemId ? { ...item, available } : item));
+    },
+    async submitPriceEdits(_vendorId, edits) {
+      const ids = new Set(edits.map((edit) => edit.itemId));
+      if (items.some((item) => ids.has(item.id) && item.pendingEdit)) throw new MenuError('alreadyPending');
+      items = items.map((item) => (ids.has(item.id) ? { ...item, pendingEdit: true } : item));
+    },
+  };
+}

@@ -12,7 +12,7 @@ import { useI18n } from '@/i18n';
 export default function MenuPage() {
   const { t } = useI18n();
   const session = useVendorSession();
-  const menu = useMenu();
+  const menu = useMenu(session.vendor.id);
 
   return (
     <AppShell activeKey="menu" onSignOut={session.signOut} fixture>
