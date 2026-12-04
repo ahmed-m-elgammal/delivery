@@ -106,6 +106,8 @@ Written by a server function on delivery and on refusal:
 **promos**: `id`, `code` (unique, case insensitive), `source` (platform or vendor) [AGREED], `vendor_id` null (required when source is vendor, and the discount then applies only to that vendor's items), `applies_to` (products, delivery_fee, both) [AGREED], `discount_type` (percent, fixed, free_delivery) [SPEC PICK, delegated by Ali 51992654], `value`, `max_discount` null, `starts_at`, `expires_at`, `reuse_mode` (single_use or reusable_until_expiry, set in the promo config [AGREED, Ali 51989885]), `max_discount` and `total_limit` (both optional, set in the promo config [SPEC PICK, delegated by Ali 51992654]), `total_limit` null, `status` (draft, pending, active, rejected, expired), `approved_by`, `funded_by` (vendor or platform, always equal to `source`: the creator pays [SPEC PICK, delegated by Ali 51992654]). Ali approves vendor promos before they go live [AGREED].
 **promo_uses**: `id`, `promo_id`, `user_id`, `order_id`, `amount`, `at`. Unique (promo_id, order_id). Validation and totals are computed on the server.
 
+**offer_popups** (0048): `id`, `title` and `body` (jsonb `{ar, en}`, both required), `promo_code` null (display only, the cart still prices it on the server), `starts_at`, `ends_at`, `is_active`. The public reads only a switched-on row inside its dates; an approved admin reads and writes all rows. Text only in v1, no image column.
+
 ## 9. Settings and flags (tasks 0.11, 3.10)
 
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
