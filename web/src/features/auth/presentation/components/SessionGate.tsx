@@ -53,7 +53,10 @@ export function SessionGate({ children }: { children: ReactNode }) {
     if (signedIn === null) return;
     const decision = gateDecision(pathname, signedIn);
     if (decision === 'toLogin') router.replace('/login/');
-    else if (decision === 'toHome') router.replace('/');
+    else if (decision === 'toHome') {
+      // an admin signing in lands on the admin home, everyone else on the vendor board
+      void authRepository.isAdmin().then((found) => router.replace(found ? '/admin/' : '/'));
+    }
   }, [signedIn, pathname, router]);
 
   if (isDemoAuth || isLoginPath(pathname)) return <>{children}</>;
