@@ -61,6 +61,12 @@ select t_assert(t_fails_048($q$select admin_set_vendor_status((select v from t48
 select admin_assign_vendor_staff((select v from t48 where k = 'v'), 'fd800000-0000-4000-8000-000000000002');
 select t_assert(t_fails_048($q$select admin_assign_vendor_staff((select v from t48 where k = 'v'), gen_random_uuid())$q$, 'P0001'),
   'an unknown user is refused');
+select t_assert(t_fails_048($q$select admin_assign_vendor_staff_by_phone((select v from t48 where k = 'v'), '01000000000')$q$, 'P0001'),
+  'an unknown phone is refused');
+select admin_assign_vendor_staff_by_phone((select v from t48 where k = 'v'), '01000000482', 'staff');
+select t_assert((select staff_role from vendor_staff where user_id = 'fd800000-0000-4000-8000-000000000002') = 'staff',
+  'assign by phone sets the role');
+select admin_assign_vendor_staff((select v from t48 where k = 'v'), 'fd800000-0000-4000-8000-000000000002', 'owner');
 select admin_update_vendor((select v from t48 where k = 'v'), '{"ar":"مطبخ٢","en":"T48 Kitchen 2"}', 'own_riders', true, 12.5);
 select t_assert((select name->>'en' = 'T48 Kitchen 2' and delivery_mode = 'own_riders' and supports_pickup
                    and commission_pct_override = 12.5 from vendors where id = (select v from t48 where k = 'v')),

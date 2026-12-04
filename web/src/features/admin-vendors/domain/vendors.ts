@@ -1,4 +1,4 @@
-// Admin vendors list. Read-only: create and edit come with tasks.md 3.3.
+// Admin vendors: list, add (as a draft), assign the owner login, activate or suspend.
 // Statuses and delivery modes are the column values of the vendors table
 // (schema-v1 section 3); the type is the vendor_types code.
 
@@ -7,6 +7,7 @@ export type VendorDeliveryMode = 'platform_riders' | 'own_riders';
 
 export interface AdminVendor {
   id: string;
+  slug: string;
   nameAr: string;
   nameEn: string;
   typeCode: 'restaurant' | 'market' | 'supermarket' | 'store';
@@ -14,7 +15,50 @@ export interface AdminVendor {
   deliveryMode: VendorDeliveryMode;
   isBusy: boolean;
   branchCount: number;
+  staffCount: number;
   ordersToday: number;
+}
+
+export type VendorType = AdminVendor['typeCode'];
+export const VENDOR_TYPES: VendorType[] = ['restaurant', 'market', 'supermarket', 'store'];
+
+/** What the admin types to add a vendor. It starts as a draft. */
+export interface NewVendor {
+  typeCode: VendorType;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  deliveryMode: VendorDeliveryMode;
+}
+
+export type VendorFailure = 'notAllowed' | 'slugTaken' | 'invalid' | 'needsStaff' | 'noUser' | 'failed';
+
+export class VendorsError extends Error {
+  readonly code: VendorFailure;
+  constructor(code: VendorFailure) {
+    super(`vendors:${code}`);
+    this.code = code;
+  }
+}
+
+/** The slug rule the database enforces, checked first so the form can say so. */
+export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,62}$/;
+
+export function validateNewVendor(vendor: NewVendor): VendorFailure | null {
+  if (!SLUG_PATTERN.test(vendor.slug)) return 'invalid';
+  if (vendor.nameAr.trim() === '' || vendor.nameEn.trim() === '') return 'invalid';
+  return null;
+}
+
+/** Map a database error to the failure the screen words. */
+export function vendorFailureFor(error: { code?: string; message?: string }): VendorFailure {
+  if (error.code === '42501') return 'notAllowed';
+  const message = error.message ?? '';
+  if (message.includes('vendor:slug_taken')) return 'slugTaken';
+  if (message.includes('vendor:needs_staff_and_branch')) return 'needsStaff';
+  if (message.includes('vendor:user_not_found')) return 'noUser';
+  if (/vendor:(bad_slug|name_needs_ar_and_en|bad_status|bad_commission)/.test(message)) return 'invalid';
+  return 'failed';
 }
 
 export type StatusFilter = VendorStatus | 'all';

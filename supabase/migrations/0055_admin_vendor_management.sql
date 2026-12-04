@@ -100,6 +100,24 @@ begin
     on conflict (vendor_id, user_id) do update set staff_role = excluded.staff_role;
 end $$;
 
+-- the admin picks the login by the phone it signed up with
+create or replace function admin_assign_vendor_staff_by_phone(
+  p_vendor_id uuid, p_phone text, p_staff_role text default 'owner')
+returns void
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  v_user uuid;
+begin
+  if not is_admin() then
+    raise exception 'admin only' using errcode = '42501';
+  end if;
+  select id into v_user from users where phone = p_phone;
+  if v_user is null then
+    raise exception 'vendor:user_not_found' using errcode = 'P0001';
+  end if;
+  perform admin_assign_vendor_staff(p_vendor_id, v_user, p_staff_role);
+end $$;
+
 create or replace function admin_vendors_list()
 returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -111,7 +129,9 @@ begin
     select jsonb_agg(jsonb_build_object(
       'id', v.id, 'slug', v.slug, 'type_code', v.type_code, 'name', v.name,
       'status', v.status, 'delivery_mode', v.delivery_mode,
-      'supports_pickup', v.supports_pickup,
+      'supports_pickup', v.supports_pickup, 'is_busy', v.is_busy,
+      'orders_today', (select count(*) from order_parts op where op.vendor_id = v.id
+        and op.created_at >= (date_trunc('day', now() at time zone 'Africa/Cairo') at time zone 'Africa/Cairo')),
       'commission_pct_override', v.commission_pct_override,
       'branch_count', (select count(*) from vendor_branches b where b.vendor_id = v.id),
       'staff_count', (select count(*) from vendor_staff s where s.vendor_id = v.id),
@@ -124,6 +144,8 @@ revoke execute on function admin_create_vendor(text, text, jsonb, text, text) fr
 revoke execute on function admin_update_vendor(uuid, jsonb, text, boolean, numeric) from public, anon;
 revoke execute on function admin_set_vendor_status(uuid, text) from public, anon;
 revoke execute on function admin_assign_vendor_staff(uuid, uuid, text) from public, anon;
+revoke execute on function admin_assign_vendor_staff_by_phone(uuid, text, text) from public, anon;
+grant execute on function admin_assign_vendor_staff_by_phone(uuid, text, text) to authenticated;
 revoke execute on function admin_vendors_list() from public, anon;
 grant execute on function admin_create_vendor(text, text, jsonb, text, text) to authenticated;
 grant execute on function admin_update_vendor(uuid, jsonb, text, boolean, numeric) to authenticated;

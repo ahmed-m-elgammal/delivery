@@ -5,8 +5,13 @@ import { adminVendorsRepository } from '../data';
 import {
   countByStatus,
   filterVendors,
+  validateNewVendor,
+  VendorsError,
   type AdminVendor,
+  type NewVendor,
   type StatusFilter,
+  type VendorFailure,
+  type VendorStatus,
 } from '../domain/vendors';
 
 export interface AdminVendorsState {
@@ -19,6 +24,12 @@ export interface AdminVendorsState {
   setStatusFilter: (status: StatusFilter) => void;
   setQuery: (query: string) => void;
   reload: () => void;
+  /** The last action's failure, or null. */
+  failure: VendorFailure | null;
+  working: boolean;
+  create: (vendor: NewVendor) => Promise<boolean>;
+  setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
+  assignOwner: (vendorId: string, phone: string) => Promise<boolean>;
 }
 
 /** All vendors-list logic; the view renders it. */
@@ -28,6 +39,8 @@ export function useAdminVendors(): AdminVendorsState {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [failure, setFailure] = useState<VendorFailure | null>(null);
+  const [working, setWorking] = useState(false);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
@@ -48,11 +61,50 @@ export function useAdminVendors(): AdminVendorsState {
     };
   }, [reloadKey]);
 
+  /** Run one write, then reload the list so the screen shows what the database holds. */
+  const run = useCallback(async (action: () => Promise<unknown>): Promise<boolean> => {
+    setWorking(true);
+    setFailure(null);
+    try {
+      await action();
+      setReloadKey((key) => key + 1);
+      return true;
+    } catch (error) {
+      setFailure(error instanceof VendorsError ? error.code : 'failed');
+      return false;
+    } finally {
+      setWorking(false);
+    }
+  }, []);
+
+  const create = useCallback(
+    async (vendor: NewVendor) => {
+      const invalid = validateNewVendor(vendor);
+      if (invalid) {
+        setFailure(invalid);
+        return false;
+      }
+      return run(() => adminVendorsRepository.create(vendor));
+    },
+    [run],
+  );
+  const setVendorStatus = useCallback(
+    async (vendorId: string, next: VendorStatus) => {
+      await run(() => adminVendorsRepository.setStatus(vendorId, next));
+    },
+    [run],
+  );
+  const assignOwner = useCallback(
+    (vendorId: string, phone: string) => run(() => adminVendorsRepository.assignOwner(vendorId, phone)),
+    [run],
+  );
+
   const visible = useMemo(
     () => filterVendors(vendors, { status: statusFilter, query }),
     [vendors, statusFilter, query],
   );
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
-  return { status, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload };
+  return { status, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
+    failure, working, create, setVendorStatus, assignOwner };
 }
