@@ -25,9 +25,11 @@ exception when others then
 end $f$;
 grant execute on function t_fails(text, text, text) to authenticated;
 
--- every seeded setting has a rule, so the screen can edit all of them
-select t_assert(not exists (select 1 from settings s where not exists
-  (select 1 from setting_rules r where r.key = s.key)), 'every seeded setting has a rule');
+-- every seeded setting has a rule, so the screen can edit all of them.
+-- Allow-list: the service_area_* labels (added by 0054) are set by migration or
+-- SQL, not from the settings screen, so they have no setting_rules row on purpose.
+select t_assert(not exists (select 1 from settings s where s.key not like 'service\_area\_%'
+  and not exists (select 1 from setting_rules r where r.key = s.key)), 'every seeded setting has a rule');
 
 -- a customer cannot write or read history
 set role authenticated;
