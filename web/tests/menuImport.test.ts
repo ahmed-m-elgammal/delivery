@@ -38,6 +38,17 @@ test('price: pounds to piasters, any digits, decimal comma, thousands', () => {
   assert.equal(parsePricePiasters('1,250.50'), 125050);
   assert.equal(parsePricePiasters('45 جنيه'), 4500);
   assert.equal(parsePricePiasters('45 EGP'), 4500);
+  assert.equal(parsePricePiasters('LE 220'), 22000);
+  assert.equal(parsePricePiasters('LE220'), 22000);
+  assert.equal(parsePricePiasters('45 L.E.'), 4500);
+  assert.equal(parsePricePiasters('ج.م 100'), 10000);
+  assert.equal(parsePricePiasters('جنيه 100'), 10000);
+  assert.equal(parsePricePiasters('EGP 45'), 4500);
+  assert.equal(parsePricePiasters('£100'), 10000);
+  assert.equal(parsePricePiasters('100/-'), 10000);
+  assert.equal(parsePricePiasters('100-'), 10000);
+  assert.equal(parsePricePiasters('-'), null);
+  assert.equal(parsePricePiasters('LE'), null);
   assert.equal(parsePricePiasters('abc'), null);
   assert.equal(parsePricePiasters('4.555'), null);
   assert.equal(parsePricePiasters('-5'), null);
@@ -58,6 +69,7 @@ test('preview: a good sheet gives items in piasters with stock and photo ref', (
     nameAr: 'شاورما',
     nameEn: 'Shawarma',
     category: 'Sandwiches',
+    size: '',
     pricePiasters: 4500,
     available: true,
     photoRef: 'shawarma.jpg',
@@ -142,7 +154,57 @@ test('preview: a sheet without name and price columns is rejected as a whole', (
 test('the template reads back through the importer', () => {
   const preview = previewImport(parseDelimited(templateCsv()));
   assert.equal(preview.headerOk, true);
-  assert.equal(preview.validCount, 1);
+  assert.equal(preview.validCount, 3);
   assert.equal(preview.errorCount, 0);
   assert.equal(templateCsv().startsWith('\uFEFF'), true);
+});
+
+const sizedHeader = 'name_ar,name_en,category,size,price,in_stock,photo\n';
+
+test('sizes: rows with the same name and category become one item with a variant per row', () => {
+  const preview = previewImport(
+    parseDelimited(
+      `${sizedHeader}فتة شاورما,,الفتات,وسط,125,,\nفتة شاورما,,الفتات,كبير,150,,f.jpg\nتومية,,المقبلات,,10,,\nBox,,Combos,250 g,40,no,\nBox,,Combos,500 g,70,,`,
+    ),
+  );
+  assert.equal(preview.errorCount, 0);
+  assert.equal(preview.validCount, 5);
+  assert.equal(preview.products.length, 3);
+  const [fatta, tomia, box] = preview.products;
+  assert.deepEqual(fatta?.variants.map((v) => [v.size, v.pricePiasters]), [['وسط', 12500], ['كبير', 15000]]);
+  assert.equal(fatta?.photoRef, 'f.jpg');
+  assert.deepEqual(tomia?.variants.map((v) => v.size), ['']);
+  assert.deepEqual(box?.variants.map((v) => v.available), [false, true]);
+});
+
+test('sizes: spelling variants of a name still group, same size twice is a duplicate', () => {
+  const preview = previewImport(
+    parseDelimited(`${sizedHeader}أرز,,Sides,M,30,,\nارز,,Sides,L,40,,\nأرز,,Sides,M,31,,`),
+  );
+  assert.deepEqual(preview.rows.map((row) => row.errors), [[], [], ['duplicate']]);
+  assert.equal(preview.products.length, 1);
+  assert.equal(preview.products[0]?.variants.length, 2);
+});
+
+test('sizes: a row with no size beside sized rows of the same item is flagged', () => {
+  const preview = previewImport(
+    parseDelimited(`${sizedHeader}Pizza,,Mains,M,100,,\nPizza,,Mains,,120,,\nPizza,,Mains,L,150,,`),
+  );
+  assert.deepEqual(preview.rows.map((row) => row.errors), [[], ['sizeMissing'], []]);
+  assert.equal(preview.validCount, 2);
+  assert.equal(preview.errorCount, 1);
+  assert.equal(preview.products[0]?.variants.length, 2);
+});
+
+test('sizes: a sheet without a size column imports exactly as before', () => {
+  const preview = previewImport(parseDelimited(`${header}Tea,,Drinks,10,,\nTea,,Mains,12,,`));
+  assert.equal(preview.products.length, 2);
+  assert.ok(preview.products.every((product) => product.variants[0]?.size === ''));
+});
+
+test('template: has a size column and round-trips with one sized example item', () => {
+  const preview = previewImport(parseDelimited(templateCsv()));
+  assert.equal(preview.errorCount, 0);
+  assert.equal(preview.products.length, 2);
+  assert.equal(preview.products[1]?.variants.length, 2);
 });
