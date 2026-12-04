@@ -23,6 +23,16 @@ class SupabaseOrderPlacement implements OrderPlacement {
   }
 
   @override
+  Future<ProfileStatus> profileStatus() async =>
+      ProfileStatus.fromJson(await _gateway.profileStatus());
+
+  @override
+  Future<ProfileStatus> saveProfile({String? name, String? phone}) async =>
+      ProfileStatus.fromJson(
+        await _gateway.saveProfile(name: name, phone: phone),
+      );
+
+  @override
   Future<CustomerAddress> addAddress({
     required String line,
     required String phone,

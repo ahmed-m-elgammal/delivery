@@ -67,6 +67,20 @@ Map<String, dynamic> _part({
 };
 
 class _Gateway implements OrdersGateway {
+  @override
+  Future<Map<String, dynamic>> profileStatus() async => {
+    'name': true,
+    'phone': true,
+    'address': true,
+    'complete': true,
+  };
+
+  @override
+  Future<Map<String, dynamic>> saveProfile({
+    String? name,
+    String? phone,
+  }) async => {'name': true, 'phone': true, 'address': false, 'complete': true};
+
   _Gateway({this.orderRows = const [], this.orderRow, this.steps = const []});
 
   final List<Map<String, dynamic>> orderRows;
@@ -122,6 +136,23 @@ class _Gateway implements OrdersGateway {
 }
 
 class _Placement implements OrderPlacement {
+  @override
+  Future<ProfileStatus> profileStatus() async => const ProfileStatus(
+    name: true,
+    phone: true,
+    address: true,
+    complete: true,
+  );
+
+  @override
+  Future<ProfileStatus> saveProfile({String? name, String? phone}) async =>
+      const ProfileStatus(
+        name: true,
+        phone: true,
+        address: false,
+        complete: true,
+      );
+
   _Placement(this._gateway);
 
   final _Gateway _gateway;

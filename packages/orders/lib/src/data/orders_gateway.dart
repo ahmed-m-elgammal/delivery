@@ -17,6 +17,13 @@ abstract interface class OrdersGateway {
     String? label,
   });
 
+  /// `profile_status` (0039): what the profile is missing, in one answer.
+  Future<Map<String, dynamic>> profileStatus();
+
+  /// `save_profile` (0039): the one writer for the customer's name and phone.
+  /// Both optional; returns the new status.
+  Future<Map<String, dynamic>> saveProfile({String? name, String? phone});
+
   /// `place_order` (0035): the server prices the order and returns its id.
   Future<String> placeOrder({
     required String addressId,

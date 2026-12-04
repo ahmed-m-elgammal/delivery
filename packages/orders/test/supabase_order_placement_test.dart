@@ -3,6 +3,20 @@ import 'package:orders/orders.dart';
 
 /// Records what the placement asked the backend for.
 class _Gateway implements OrdersGateway {
+  @override
+  Future<Map<String, dynamic>> profileStatus() async => {
+    'name': true,
+    'phone': true,
+    'address': true,
+    'complete': true,
+  };
+
+  @override
+  Future<Map<String, dynamic>> saveProfile({
+    String? name,
+    String? phone,
+  }) async => {'name': true, 'phone': true, 'address': false, 'complete': true};
+
   _Gateway({this.addressRows = const []});
 
   final List<Map<String, dynamic>> addressRows;

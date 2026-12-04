@@ -16,6 +16,29 @@ class SupabaseOrdersGateway implements OrdersGateway {
   final SupabaseClient _client;
 
   @override
+  Future<Map<String, dynamic>> profileStatus() async {
+    final result = await _client.rpc('profile_status');
+    return (result as Map).cast<String, dynamic>();
+  }
+
+  @override
+  Future<Map<String, dynamic>> saveProfile({
+    String? name,
+    String? phone,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        'save_profile',
+        params: {'p_name': name, 'p_phone': phone},
+      );
+      return (result as Map).cast<String, dynamic>();
+    } on PostgrestException catch (error) {
+      // the backend's own code, never server prose
+      throw OrderFailure(error.message);
+    }
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> addresses() async {
     final rows = await _client
         .from('addresses')
