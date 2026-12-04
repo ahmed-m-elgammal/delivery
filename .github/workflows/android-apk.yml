@@ -1,0 +1,100 @@
+name: Android APK
+# Builds the customer app in release mode, signs it with a keystore made in
+# this job, checks the signature, installs and opens it in an emulator, and
+# uploads the APK. Signed this way, builds cannot upgrade over each other
+# (a new key every run): install-and-look only, not for testers who keep data.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/android-apk.yml
+      - app/android/**
+      - tools/ci_apk_smoke.sh
+  push:
+    branches: [main]
+    paths:
+      - app/**
+      - packages/**
+      - .github/workflows/android-apk.yml
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: make an ephemeral signing keystore
+        run: |
+          PW="$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          KS="$RUNNER_TEMP/ci-release.jks"
+          keytool -genkeypair -v -keystore "$KS" -storetype JKS -alias marketak-ci \
+            -keyalg RSA -keysize 2048 -validity 30 \
+            -dname "CN=Marketak CI ephemeral, O=Marketak" \
+            -storepass "$PW" -keypass "$PW" > /dev/null
+          {
+            echo "storeFile=$KS"
+            echo "storePassword=$PW"
+            echo "keyAlias=marketak-ci"
+            echo "keyPassword=$PW"
+          } > app/android/key.properties
+      - name: build release APK
+        working-directory: app
+        # Public client values (URL + publishable key), the same secrets the
+        # web build uses. Empty on fork PRs; the app only reads them once the
+        # mobile auth gateway lands.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter pub get
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+      - name: check the APK exists and is signed with the CI key
+        run: |
+          APK=app/build/app/outputs/flutter-apk/app-release.apk
+          ls -l "$APK"
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          grep -q "CN=Marketak CI ephemeral" apk-signature.txt
+          if grep -qi "Android Debug" apk-signature.txt; then echo "FAIL: debug-signed"; exit 1; fi
+          cp "$APK" marketak-release.apk
+          echo "size_bytes=$(stat -c %s "$APK")" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketak-release-apk-${{ github.sha }}
+          path: |
+            marketak-release.apk
+            apk-signature.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: install and open the APK in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: tools/ci_apk_smoke.sh marketak-release.apk smoke-out
+      - name: upload emulator proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-proof-${{ github.sha }}
+          path: smoke-out
+          if-no-files-found: ignore
+          retention-days: 14
