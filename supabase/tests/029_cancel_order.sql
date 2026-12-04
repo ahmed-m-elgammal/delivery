@@ -49,6 +49,7 @@ grant execute on function t_co(text) to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa000000-0000-4000-8000-000000000001"}', false);
 
+drop table if exists made; -- single-session runner: 028 leaves its temp table
 create temp table made (id uuid);
 grant all on made to authenticated;
 create temp table ledger_before as select count(*) as n from ledger_entries;
