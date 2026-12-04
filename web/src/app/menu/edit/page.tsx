@@ -15,7 +15,7 @@ export default function MenuQuickEditPage() {
   const quickEdit = useQuickEdit();
 
   return (
-    <AppShell activeKey="menu" onSignOut={session.signOut}>
+    <AppShell activeKey="menu" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('quick.title')}
         session={session}

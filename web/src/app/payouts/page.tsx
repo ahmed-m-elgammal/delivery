@@ -15,7 +15,7 @@ export default function PayoutsPage() {
   const payouts = usePayouts();
 
   return (
-    <AppShell activeKey="payouts" onSignOut={session.signOut}>
+    <AppShell activeKey="payouts" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('payouts.title')}
         session={session}

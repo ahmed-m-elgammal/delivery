@@ -15,7 +15,7 @@ export default function MenuPage() {
   const menu = useMenu();
 
   return (
-    <AppShell activeKey="menu" onSignOut={session.signOut}>
+    <AppShell activeKey="menu" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('menu.title')}
         session={session}
