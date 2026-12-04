@@ -109,7 +109,8 @@ create trigger order_parts_busy_guard
   before insert on order_parts
   for each row execute function order_parts_busy_guard();
 
--- drop first: the live database's copy of this function can carry a different
+-- This is 0046's 19-column shape (pickup branch) with the busy change on top,
+-- because 0046 merges first. Drop first: the live database's copy of this function can carry a different
 -- column list than 0034, and create or replace cannot change a return type
 drop function if exists catalog_vendor_cards(uuid);
 create function catalog_vendor_cards(p_vendor_id uuid default null)
@@ -128,7 +129,11 @@ returns table (
   from_fee bigint,
   recent_orders bigint,
   is_new boolean,
-  category_names jsonb
+  category_names jsonb,
+  branch_id uuid,
+  branch_name text,
+  branch_address text,
+  branch_phones text[]
 )
 language sql stable security definer set search_path = public, pg_temp as $$
   with clock as (
@@ -201,8 +206,19 @@ language sql stable security definer set search_path = public, pg_temp as $$
            - make_interval(days => coalesce(setting_num('new_vendor_days'), 14)::int) as is_new,
          -- the card's category line, so the app needs no second query
          (select coalesce(jsonb_agg(ct.name order by ct.sort_order, ct.id), '[]'::jsonb)
-            from categories ct where ct.vendor_id = v.id and ct.is_active) as category_names
+            from categories ct where ct.vendor_id = v.id and ct.is_active) as category_names,
+         -- the branch a customer collects from (0046): the same one place_order
+         -- picks (oldest active), so the card and the order cannot disagree
+         br.id as branch_id,
+         br.name as branch_name,
+         br.address as branch_address,
+         br.phones as branch_phones
     from vendors v
+    left join lateral (
+      select b.id, b.name, b.address, b.phones
+        from vendor_branches b
+       where b.vendor_id = v.id and b.is_active
+       order by b.created_at, b.id limit 1) br on true
     cross join clock c
     cross join lateral (select vendor_is_open(v.id, c.ts) as open_now) oo
     left join next_open n on n.vendor_id = v.id
