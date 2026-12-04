@@ -50,3 +50,8 @@ flutter:
     # Shorebird reads its app id from this file at runtime, so it ships with
     # the app (docs/ota-updates.md).
     - shorebird.yaml
+
+# pmtiles (map file reader in packages/location) still asks for archive 3 while lottie needs 4;
+# reading a real tile with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart
+dependency_overrides:
+  archive: ^4.0.0
