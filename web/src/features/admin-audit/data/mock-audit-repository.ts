@@ -23,8 +23,8 @@ function entry(id: number, actor: AuditActor, action: string, tableName: string,
 }
 
 const ROWS: AuditEntry[] = [
-  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 12, { reason: 'customer refused', part_id: 'p-3f2a' }),
-  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 40, { reason: 'vendor closed', parts: 2 }),
+  entry(9, ACTORS[0], 'admin_record_refusal', 'order_parts', 'p-3f2a', 12, { reason: 'customer_refused', part_id: 'p-3f2a' }),
+  entry(8, ACTORS[1], 'admin_cancel_order', 'orders', 'o-1188', 40, { reason: 'vendor_closed', parts: 2 }),
   entry(7, ACTORS[0], 'admin_assign_rider', 'orders', 'o-1187', 75, { rider_id: 'r-77', parts: 1 }),
   entry(6, ACTORS[2], 'admin_assign_rider', 'orders', 'o-1182', 140, { rider_id: 'r-12', parts: 3 }),
   entry(5, ACTORS[1], 'admin_record_refusal', 'order_parts', 'p-9c11', 190, { part_id: 'p-9c11' }),

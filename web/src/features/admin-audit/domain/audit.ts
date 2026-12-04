@@ -104,14 +104,56 @@ function showValue(value: unknown): string {
   return String(value);
 }
 
+/** The diff keys the dashboard writes, each with the label the screen shows. */
+const DIFF_KEY_LABELS: Record<string, string> = {
+  part_id: 'admin.audit.key.part_id',
+  order_id: 'admin.audit.key.order_id',
+  reason: 'admin.audit.key.reason',
+  rider_id: 'admin.audit.key.rider_id',
+  parts: 'admin.audit.key.parts',
+};
+
+/**
+ * Reason codes the server may write. A reason an admin typed is free text and
+ * shows as written: only these known codes get a translated label.
+ */
+const REASON_LABELS: Record<string, string> = {
+  customer_refused: 'admin.audit.reason.customer_refused',
+  vendor_closed: 'admin.audit.reason.vendor_closed',
+  out_of_stock: 'admin.audit.reason.out_of_stock',
+  wrong_address: 'admin.audit.reason.wrong_address',
+};
+
+export function diffKeyLabel(key: string): string | null {
+  return DIFF_KEY_LABELS[key] ?? null;
+}
+
+export function reasonLabel(value: string): string | null {
+  return REASON_LABELS[value] ?? null;
+}
+
+export interface DiffPair {
+  key: string;
+  value: string;
+  /** i18n key for a known diff key, null to show the key as it came. */
+  keyLabelKey: string | null;
+  /** i18n key for a known reason code, null to show the value as written. */
+  valueLabelKey: string | null;
+}
+
 /** The diff as readable pairs. Long values are cut so one row stays one line. */
-export function describeDiff(diff: Record<string, unknown> | null): { key: string; value: string }[] {
+export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
   if (!diff) return [];
   return Object.entries(diff)
     .filter(([, value]) => value !== null && value !== undefined)
     .map(([key, value]) => {
       const text = showValue(value);
-      return { key, value: text.length > 80 ? `${text.slice(0, 79)}…` : text };
+      return {
+        key,
+        value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
+        keyLabelKey: diffKeyLabel(key),
+        valueLabelKey: key === 'reason' ? reasonLabel(text) : null,
+      };
     });
 }
 

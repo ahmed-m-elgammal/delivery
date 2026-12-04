@@ -36,9 +36,11 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
       ) : (
         <dl className={styles.diff}>
           {pairs.map((pair) => (
-            <div key={pair.key} className={styles.pair}>
-              <dt>{pair.key}</dt>
-              <dd>{pair.value}</dd>
+            <div key={pair.key} className={styles.pair} dir="auto">
+              <dt>{pair.keyLabelKey ? t(pair.keyLabelKey) : pair.key}</dt>
+              <dd>
+                <bdi>{pair.valueLabelKey ? t(pair.valueLabelKey) : pair.value}</bdi>
+              </dd>
             </div>
           ))}
         </dl>

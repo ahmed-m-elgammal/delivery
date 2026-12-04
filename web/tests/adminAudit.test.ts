@@ -6,9 +6,11 @@ import {
   dayEnd,
   dayStart,
   describeDiff,
+  diffKeyLabel,
   hasFilters,
   localDay,
   parseAuditRow,
+  reasonLabel,
 } from '../src/features/admin-audit/domain/audit.ts';
 import { adminAuditRepository } from '../src/features/admin-audit/data/mock-audit-repository.ts';
 
@@ -55,15 +57,38 @@ test('a permission failure is worded by the screen, never as server text', () =>
 
 test('the diff reads as pairs, and long values are cut', () => {
   const pairs = describeDiff({ rider_id: 'r-7', parts: 2, open: false, gone: null, tags: ['a', 'b'] });
-  assert.deepEqual(pairs, [
-    { key: 'rider_id', value: 'r-7' },
-    { key: 'parts', value: '2' },
-    { key: 'open', value: 'false' },
-    { key: 'tags', value: 'a, b' },
-  ]);
+  assert.deepEqual(
+    pairs.map((pair) => [pair.key, pair.value]),
+    [
+      ['rider_id', 'r-7'],
+      ['parts', '2'],
+      ['open', 'false'],
+      ['tags', 'a, b'],
+    ],
+  );
   const long = describeDiff({ note: 'x'.repeat(200) })[0];
   assert.ok(long && long.value.length < 200);
   assert.deepEqual(describeDiff(null), []);
+});
+
+test('known diff keys and reason codes carry a label; anything else stays raw', () => {
+  assert.equal(diffKeyLabel('part_id'), 'admin.audit.key.part_id');
+  assert.equal(diffKeyLabel('rider_id'), 'admin.audit.key.rider_id');
+  assert.equal(diffKeyLabel('something_new'), null);
+  assert.equal(reasonLabel('customer_refused'), 'admin.audit.reason.customer_refused');
+  assert.equal(reasonLabel('vendor closed by phone'), null);
+
+  const [reason, rider, other] = describeDiff({
+    reason: 'customer_refused',
+    rider_id: 'r-7',
+    note: 'a reason someone typed',
+  });
+  assert.equal(reason?.keyLabelKey, 'admin.audit.key.reason');
+  assert.equal(reason?.valueLabelKey, 'admin.audit.reason.customer_refused');
+  assert.equal(rider?.keyLabelKey, 'admin.audit.key.rider_id');
+  assert.equal(rider?.valueLabelKey, null);
+  assert.equal(other?.keyLabelKey, null);
+  assert.equal(other?.valueLabelKey, null);
 });
 
 test('filters are on only when they would narrow the list', () => {
