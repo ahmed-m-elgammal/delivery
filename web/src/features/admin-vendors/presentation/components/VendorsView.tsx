@@ -1,12 +1,15 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
+import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { STATUS_FILTERS, type VendorStatus } from '../../domain/vendors';
+import { STATUS_FILTERS, type AdminVendor, type VendorStatus } from '../../domain/vendors';
+import { busiestVendors, vendorStatusHint, vendorsLead } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
 import { VendorRowActions } from './VendorRowActions';
@@ -48,9 +51,42 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
     );
   }
 
+  const count = (value: number) => formatCount(value, locale);
+  const nameOf = (vendor: AdminVendor) => (locale === 'ar' ? vendor.nameAr : vendor.nameEn);
+  const lead = vendorsLead(state.counts, { count });
+  const busy = busiestVendors(state.vendors, nameOf);
+
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+
+      <InsightCard title={t('admin.plain.vendors.summaryTitle')}>
+        <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.vendors.means')} />
+        <InsightTiles>
+          <InsightTile
+            label={t('admin.vendors.status.active')}
+            value={count(state.counts.active)}
+            hint={t('admin.plain.vendors.hint.active')}
+          />
+          <InsightTile
+            label={t('admin.vendors.status.draft')}
+            value={count(state.counts.draft)}
+            hint={t('admin.plain.vendors.hint.draft')}
+          />
+          <InsightTile
+            label={t('admin.vendors.status.suspended')}
+            value={count(state.counts.suspended)}
+            hint={t('admin.plain.vendors.hint.suspended')}
+          />
+        </InsightTiles>
+        <h3 className={styles.subTitle}>{t('admin.plain.vendors.busyTitle')}</h3>
+        <BarList
+          items={busy}
+          formatValue={count}
+          emptyLabel={t('admin.plain.vendors.busyEmpty')}
+        />
+      </InsightCard>
+
       <VendorCreateForm state={state} />
       {state.failure ? (
         <p className={formStyles.error} role="alert">{t(`admin.vendors.failure.${state.failure}`)}</p>
@@ -75,7 +111,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             >
               <span className={styles.filterLabel}>
                 <span>{t(`admin.vendors.status.${status}`)}</span>
-                <span className={styles.count}>{formatCount(state.counts[status], locale)}</span>
+                <span className={styles.count}>{count(state.counts[status])}</span>
               </span>
             </Button>
           ))}
@@ -89,8 +125,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
           {state.visible.map((vendor) => (
             <li key={vendor.id} className={styles.row}>
               <div className={styles.identity}>
-                <span className={styles.name}>{locale === 'ar' ? vendor.nameAr : vendor.nameEn}</span>
+                <span className={styles.name}>{nameOf(vendor)}</span>
                 <span className={styles.meta}>{t(`admin.vendors.type.${vendor.typeCode}`)}</span>
+                <span className={styles.rowHint}>{t(vendorStatusHint(vendor))}</span>
               </div>
               <div className={styles.pills}>
                 <Pill tone={STATUS_TONE[vendor.status]}>{t(`admin.vendors.status.${vendor.status}`)}</Pill>

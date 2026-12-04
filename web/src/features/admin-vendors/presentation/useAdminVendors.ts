@@ -16,6 +16,8 @@ import {
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
+  /** Every vendor the list holds, before the filter. */
+  vendors: AdminVendor[];
   /** Vendors after the filter, in display order. */
   visible: AdminVendor[];
   counts: Record<StatusFilter, number>;
@@ -105,6 +107,6 @@ export function useAdminVendors(): AdminVendorsState {
   );
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
-  return { status, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
+  return { status, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
     failure, working, create, setVendorStatus, assignOwner };
 }
