@@ -64,14 +64,20 @@ for (const image of IMAGES) {
   }
 
   console.log(`\n=== ${image} (${bytes.length} bytes) ===`);
-  if (draft === null || draft.status !== 'draft') {
+  if (draft === null || !Array.isArray(draft.items)) {
     console.log(`http ${response.status} in ${seconds}s`);
-    console.log(response.text.slice(0, 600));
+    if (draft && (draft.error === 'quota' || draft.error === 'rate_limit')) {
+      console.log(`capacity: ${draft.detail ?? draft.error}`);
+      console.log('not a reading of this photo: the account refused the work, so nothing here measures the worker.');
+    } else {
+      console.log(response.text.slice(0, 600));
+    }
     continue;
   }
 
   const passes = (draft.chunks ?? []).map((chunk) => `${chunk.chunk}:${chunk.items}${chunk.failed ? `(${chunk.failed})` : ''}`).join(' ');
   console.log(`http ${response.status} in ${seconds}s, passes ${passes || 'none'}, partial ${draft.partial === true}`);
+  console.log(`status ${draft.status}, needs manual entry ${draft.needs_manual_entry === true}, message: ${draft.message ?? '-'}`);
   console.log(
     `rows ${draft.counts?.items ?? 0}, sections ${draft.counts?.categories ?? 0}, flagged ${draft.counts?.flagged ?? 0}, unreadable ${draft.counts?.unreadable ?? 0}, needs the other language ${draft.counts?.needs_translation ?? 0}`,
   );

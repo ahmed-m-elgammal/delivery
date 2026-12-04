@@ -46,6 +46,10 @@ export interface DraftItem {
 export interface Draft {
   /** True when the model stopped early and only finished items are here. */
   partial?: boolean;
+  /** What the import screen says above the rows (see draftVerdict). */
+  status?: 'draft' | 'partial' | 'failed';
+  needs_manual_entry?: boolean;
+  message?: string;
   categories: Lang[];
   items: DraftItem[];
   unreadable: Array<{ text: string; reason: string }>;

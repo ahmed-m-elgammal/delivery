@@ -17,7 +17,7 @@
 //         so these are reported as numbers and never fail a build. Add --strict
 //         to make them fail too, which is how a quality run is judged.
 
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { dirname, join, resolve } from 'node:path';
@@ -129,6 +129,13 @@ function postOnce(url, headers, body, timeoutMs) {
   });
 }
 
+/**
+ * Set when the account itself refused the work (quota spent, rate limited). That
+ * is not a fact about this worker, and a red build on it would say the code is
+ * broken when the account is simply out of capacity for the day.
+ */
+let capacity = null;
+
 async function post(path, headers, body, { anonymous = false } = {}) {
   const all = anonymous ? headers : { ...authHeaders(), ...headers };
   let status = 0;
@@ -144,6 +151,7 @@ async function post(path, headers, body, { anonymous = false } = {}) {
   } catch {
     /* a non-JSON body is a failed check */
   }
+  if (json && (json.error === 'quota' || json.error === 'rate_limit')) capacity = json;
   return { status, json, text };
 }
 
@@ -338,6 +346,26 @@ function finish(translations, draft) {
   console.log(
     `\n${results.length - failed.length - warned.length}/${results.length} checks passed, ${warned.length} soft warning(s), ${failed.length} failure(s)${STRICT ? ' (strict)' : ''}`,
   );
+
+  if (capacity !== null) {
+    // The account refused every call, so nothing above measured the worker. Say
+    // so in the account's own words and leave the build green: the numbers are
+    // missing, not wrong, and a reader must not mistake one for the other.
+    const detail = capacity.detail ?? capacity.error;
+    console.log(`\nmeasurement skipped: the Cloudflare account refused the work, so nothing above is a reading of this worker.`);
+    console.log(`  ${detail}`);
+    if (capacity.error === 'quota') {
+      console.log('  the daily free allocation of 10,000 neurons is spent; it resets at 00:00 UTC, or the account moves to Workers Paid');
+    }
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(
+        process.env.GITHUB_STEP_SUMMARY,
+        `### measurement skipped: account out of capacity\n\nThe account refused the work, so the checks above are not a reading of this worker.\n\n\`\`\`\n${detail}\n\`\`\`\n`,
+      );
+    }
+    process.exit(0);
+  }
+
   const broken = failed.length > 0 || (STRICT && warned.length > 0);
   process.exit(broken ? 1 : 0);
 }

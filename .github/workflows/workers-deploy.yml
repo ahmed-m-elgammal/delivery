@@ -71,6 +71,11 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      # No model, no network, no account: the draft status contract is checked
+      # here, so a page that reads badly can never be reported as a menu.
+      - name: test the draft status contract
+        run: npm run test:status
+
       # The production worker is reachable only through the gateway's MENU_AI
       # service binding, so the binding is the gate and a shared secret there can
       # only lock the gateway out. Both invariants are asserted here, before the

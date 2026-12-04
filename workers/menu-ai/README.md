@@ -176,9 +176,11 @@ so send the resized file.
 ```json
 {
   "status": "draft",
+  "needs_manual_entry": false,
+  "message": "Check every row before queueing: an admin approves the menu before it goes live.",
   "published": false,
   "provider": "workers-ai",
-  "model": "@cf/meta/llama-3.2-11b-vision-instruct",
+  "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
   "attempts": 1,
   "chunks": [
     { "chunk": 1, "items": 30, "partial": false, "read": [{ "name_ar": "بانية", "price_text": "70" }] }
@@ -205,6 +207,22 @@ so send the resized file.
   "warnings": []
 }
 ```
+
+`status` is what the import screen switches on, and the worker decides it from
+what came back, never from how confident the model sounded:
+
+| `status` | When | What the vendor sees |
+| --- | --- | --- |
+| `draft` | rows came back, no pass was cut | the rows, each flagged or not |
+| `partial` | a pass was cut or failed, so part of the page is missing | the rows it did get, plus `message` telling them to add the missing items by hand (`needs_manual_entry: true`) |
+| `failed` | no rows at all | no menu, just `message`: add the items manually or upload a sharper photo |
+
+A page that reads badly never arrives looking like a short menu. When the model
+cannot answer at all, the status code says whose problem it is and `message` says
+what to do next: `503` with `"error": "quota"` is the account's daily Workers AI
+allocation being spent, and it reads as "add the items manually, or try again
+later", not as a broken photo. `test/status.test.ts` holds that contract and runs
+without a model, a network or an account.
 
 Rules the code enforces, whatever the model says:
 
