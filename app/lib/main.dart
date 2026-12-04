@@ -19,6 +19,7 @@ import 'package:settings/settings.dart';
 import 'features/profile/profile_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
+import 'features/checkout/service_area.dart';
 import 'l10n/app_localizations.dart';
 
 /// Pre-backend fixture cart, created once at startup (B12: route
@@ -123,7 +124,7 @@ void main() async {
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
-      _serviceAreaCity = await _readServiceAreaCity(ordersGateway);
+      _serviceAreaCity = await readServiceAreaCity(ordersGateway);
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -151,23 +152,6 @@ void main() async {
 /// Null on a build with no backend, or when the setting is missing: checkout
 /// then falls back to its own localized line.
 Map<String, String>? _serviceAreaCity;
-
-Future<Map<String, String>?> _readServiceAreaCity(
-  SupabaseOrdersGateway gateway,
-) async {
-  try {
-    final settings = await gateway.publicSettings(['service_area_city']);
-    final value = settings['service_area_city'];
-    if (value is! Map) return null;
-    return {
-      for (final entry in value.entries)
-        if (entry.value is String) '${entry.key}': entry.value as String,
-    };
-  } on Exception {
-    // the cart still opens with its own line
-    return null;
-  }
-}
 
 /// The order tracking screen, with the one-time push explanation on top.
 Widget _tracking() => PushPromptHost(
