@@ -100,9 +100,10 @@ void main() {
       vm.setFulfilment(Fulfilment.pickup);
       expect(vm.pickup, isTrue);
 
-      cart.addItem(_branchlessVendor, FakeCatalogRepository.fixtureProduct(
-        'falafel',
-      ));
+      cart.addItem(
+        _branchlessVendor,
+        FakeCatalogRepository.fixtureProduct('falafel'),
+      );
 
       expect(vm.pickupAvailable, isFalse);
       expect(vm.pickup, isFalse);

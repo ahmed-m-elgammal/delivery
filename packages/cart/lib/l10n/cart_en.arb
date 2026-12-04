@@ -286,5 +286,18 @@
   "payAtBranch": "Pay when you collect your order",
   "@payAtBranch": {
     "description": "Payment row hint on a pickup order"
+  },
+  "reorderSkipped": "Some items are no longer available. {count, plural, =1{1 item was left out.} other{{count} items were left out.}}",
+  "@reorderSkipped": {
+    "description": "Snackbar after Order again when some items could not be added.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderNothing": "None of those items are available right now.",
+  "@reorderNothing": {
+    "description": "Snackbar when Order again could add nothing."
   }
 }

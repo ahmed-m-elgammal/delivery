@@ -180,6 +180,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void trackOrder() =>
       Navigator.of(homeContext)
           .push(MaterialPageRoute<void>(builder: (_) => _tracking()));
+  HomeScreen? homeRef;
   final home = HomeScreen(
     repository: _catalogRepository,
     ordersRepository: _ordersRepository,
@@ -188,6 +189,25 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onSignIn: signIn,
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
+    onOrderAgain: (order) async {
+      final result = await ReorderUseCase(
+        catalog: const FakeCatalogRepository(),
+        cart: _cartRepository,
+      )(order);
+      if (!homeContext.mounted) return;
+      final l10n = CartLocalizations.of(homeContext);
+      if (result.isEmpty) {
+        ScaffoldMessenger.of(homeContext)
+            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
+        return;
+      }
+      if (result.skipped > 0) {
+        ScaffoldMessenger.of(homeContext).showSnackBar(
+          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
+        );
+      }
+      homeRef?.onViewCart?.call();
+    },
     offerPopup: _offerPopup,
     profileTabBuilder: (openOrders) => profileTab(
       repository: _settingsRepository,
@@ -230,6 +250,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
       );
     },
   );
+  homeRef = home;
   return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
 }
 

@@ -39,25 +39,31 @@ void main() {
       expect(ar.orderErrorVendorBusy, isNot(ar.orderPlaceFailed));
     });
 
-    test('a code the map does not know falls back to the generic line', () async {
-      final en = await load('en');
-      expect(
-        checkoutFailureText(
-          en,
-          code: 'place_order:vendor_closed',
-          needsAddress: false,
-        ),
-        en.orderPlaceFailed,
-      );
-    });
+    test(
+      'a code the map does not know falls back to the generic line',
+      () async {
+        final en = await load('en');
+        expect(
+          checkoutFailureText(
+            en,
+            code: 'place_order:vendor_closed',
+            needsAddress: false,
+          ),
+          en.orderPlaceFailed,
+        );
+      },
+    );
 
-    test('a failure that never reached the server is the generic line', () async {
-      final en = await load('en');
-      expect(
-        checkoutFailureText(en, code: null, needsAddress: false),
-        en.orderPlaceFailed,
-      );
-    });
+    test(
+      'a failure that never reached the server is the generic line',
+      () async {
+        final en = await load('en');
+        expect(
+          checkoutFailureText(en, code: null, needsAddress: false),
+          en.orderPlaceFailed,
+        );
+      },
+    );
 
     test('a missing address keeps its own line', () async {
       final en = await load('en');

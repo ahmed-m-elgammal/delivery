@@ -33,6 +33,7 @@ class HomeScreen extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
+    this.onOrderAgain,
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.offerPopup,
@@ -67,6 +68,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
+
+  /// Order again from the Orders tab; the shell refills the cart.
+  final void Function(PastOrderSummary order)? onOrderAgain;
 
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
@@ -162,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
                 onTrack: widget.onTrackOrder,
+                onOrderAgain: widget.onOrderAgain,
               ),
               if (widget.isGuest)
                 AppEmptyState(

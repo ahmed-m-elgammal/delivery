@@ -219,4 +219,12 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get payAtBranch => 'ادفع لما تستلم من الفرع';
+
+  @override
+  String reorderSkipped(int count) {
+    return 'بعض الأصناف لم تعد متاحة. تم استبعاد $count من الأصناف.';
+  }
+
+  @override
+  String get reorderNothing => 'لا توجد أي من هذه الأصناف متاحة الآن.';
 }
