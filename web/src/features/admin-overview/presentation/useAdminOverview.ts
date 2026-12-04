@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { adminOverviewRepository } from '../data/mock-overview-repository';
+import { adminOverviewRepository } from '../data';
 import type { AdminOverview } from '../domain/overview';
 
 export type AdminOverviewState =
