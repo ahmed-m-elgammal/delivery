@@ -1,4 +1,5 @@
-import { enApprovals } from './en-approvals';
+import { enApprovals } from './en-approvals.ts';
+import { enHours } from './en-hours.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {
@@ -105,35 +106,6 @@ export const en: Record<string, string> = {
   'login.demoHint': 'Demo build: any email and a password of 6+ characters opens the dashboard.',
   'login.showPassword': 'Show the password',
   'login.hidePassword': 'Hide the password',
-  'hours.title': 'Hours and busy',
-  'hours.subtitle': 'Say when the restaurant takes orders, and pause them for a while when the kitchen is slammed.',
-  'hours.statusTitle': 'Right now',
-  'hours.openNow': 'The restaurant is taking orders',
-  'hours.closedNow': 'The restaurant is closed',
-  'hours.openToggle': 'Take orders',
-  'hours.openHint': 'Turn it off and no new orders reach you',
-  'hours.pauseTitle': 'Pause new orders',
-  'hours.pauseHint': 'Orders you already have are not affected. Only new ones stop.',
-  'hours.pause30': 'Half an hour',
-  'hours.pause60': 'One hour',
-  'hours.pauseToday': 'Until the end of the day',
-  'hours.pausedUntil': 'Orders are paused until {time}',
-  'hours.resume': 'Take orders again',
-  'hours.weekTitle': 'Opening hours',
-  'hours.weekHint': 'Cairo time. If you close after midnight, pick the hour after it.',
-  'hours.from': 'From',
-  'hours.to': 'To',
-  'hours.dayOpen': 'Open',
-  'hours.dayClosedHint': '{day} is closed all day',
-  'hours.save': 'Save changes',
-  'hours.unsaved': 'You have changes that are not saved yet',
-  'hours.day.sat': 'Saturday',
-  'hours.day.sun': 'Sunday',
-  'hours.day.mon': 'Monday',
-  'hours.day.tue': 'Tuesday',
-  'hours.day.wed': 'Wednesday',
-  'hours.day.thu': 'Thursday',
-  'hours.day.fri': 'Friday',
   'menu.title': 'Menu',
   'menu.subtitle': 'Turn an item off the second it runs out, and it comes back when you turn it on again.',
   'menu.searchLabel': 'Find an item',
@@ -336,4 +308,5 @@ export const en: Record<string, string> = {
   'quick.keys': 'Enter goes to the next price. Esc puts the old price back.',
   'menu.quickLink': 'Quick edit prices',
   ...enApprovals,
+  ...enHours,
 };
