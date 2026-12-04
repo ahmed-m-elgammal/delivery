@@ -197,23 +197,23 @@ const cardOf = async () => {
   return { snapshot, card: snapshot.orders.find((o) => o.totalPiasters === Number(part?.items_total)) };
 };
 const before = await cardOf().catch((e) => ({ snapshot: null, card: null, e: (e as OrdersError).code }));
-const orderNumber = before.card?.number;
+const partId = before.card?.partId;
 report(
   '9 vendor board shows the new order with its items and total',
   !!before.card && before.card.status === 'new' && before.card.itemCount === 2,
   before.card ? `card ${before.card.number}, status ${before.card.status}, items ${before.card.itemCount}` : `no card, error ${(before as { e?: string }).e ?? 'none'}`,
 );
-if (!orderNumber) {
+if (!partId) {
   console.log(`stopping: the vendor board never showed the order (${failures} failed step(s))`);
   process.exit(1);
 }
-const accepted = await board.accept(orderNumber).then((o) => o.status, (e: OrdersError) => e.code);
+const accepted = await board.accept(partId).then((o) => o.status, (e: OrdersError) => e.code);
 report('10a vendor accepts the order', accepted === 'preparing', `status ${accepted}`);
-const ready = await board.markReady(orderNumber).then((o) => o.status, (e: OrdersError) => e.code);
+const ready = await board.markReady(partId).then((o) => o.status, (e: OrdersError) => e.code);
 report('10b vendor marks it ready', ready === 'ready', `status ${ready}`);
 
 // 11. the admin reads the same part and the append-only events behind it
-const adminPart = await admin.from('order_parts').select('id, status_code').eq('id', part?.id ?? '').maybeSingle();
+const adminPart = await admin.from('order_parts').select('id, status_code').eq('id', partId).maybeSingle();
 const events = await admin
   .from('order_events')
   .select('status_code, actor_role, at')
