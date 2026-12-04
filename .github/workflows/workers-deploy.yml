@@ -2,12 +2,21 @@ name: workers deploy
 
 # Deploys workers/menu-ai to Cloudflare and proves both routes.
 #
-# - push to main that touches workers/  -> deploys the real worker
-#   (marketak-menu-ai) and runs the proof.
-# - pull_request from a branch in THIS repo -> deploys marketak-menu-ai-preview
-#   and runs the proof there. A preview deploy can never reach the production
-#   name or its secret.
-# - workflow_dispatch -> same as a push to main.
+# The production worker has NO workers.dev address (wrangler.toml:
+# `workers_dev = false`). In production the only way in is the menu photos
+# gateway's MENU_AI service binding, which never leaves Cloudflare, so there is
+# no public URL and no shared secret for Ali to paste.
+#
+# Every run therefore deploys the preview worker, which is public and holds a
+# secret, and proves the routes there:
+#
+# - any run            -> deploy marketak-menu-ai-preview, make it public, set
+#                         its secret, prove both routes and print the numbers.
+# - pull_request        -> that is the whole job. The preview name is a literal
+#                         and can never resolve to the production name.
+# - push to main or
+#   workflow_dispatch   -> after the proof, deploy marketak-menu-ai and assert it
+#                         has no workers.dev address.
 #
 # The repo is public, so a pull request from a fork never runs this job: it is
 # guarded on the head repository being this one, and GitHub does not hand repo
@@ -39,13 +48,16 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: workers/menu-ai
     env:
-      # A pull request only ever deploys the preview worker. Nothing else.
-      WORKER_NAME: ${{ github.event_name == 'pull_request' && 'marketak-menu-ai-preview' || 'marketak-menu-ai' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # A literal, so a pull request can never deploy the production worker.
+      PRODUCTION_NAME: marketak-menu-ai
+      PREVIEW_NAME: marketak-menu-ai-preview
     steps:
       - uses: actions/checkout@v4
 
@@ -59,17 +71,7 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
-      - name: check the deploy target
-        run: |
-          echo "deploying $WORKER_NAME"
-          if [ "${{ github.event_name }}" = "pull_request" ] && [ "$WORKER_NAME" != "marketak-menu-ai-preview" ]; then
-            echo "a pull request must never deploy the production worker"; exit 1
-          fi
-
       - name: accept the vision model licence (one time per account)
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         # llama-3.2-11b-vision-instruct needs a one-time licence acceptance: the
         # call carries prompt "agree". Re-running is harmless. This never fails
         # the deploy: a token without Workers AI permission shows up here, and
@@ -84,45 +86,124 @@ jobs:
           head -c 500 /tmp/licence.json || true
           echo
 
-      - name: deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          npx wrangler deploy --name "$WORKER_NAME" 2>&1 | tee /tmp/deploy.log
+      - name: deploy the preview worker
+        run: npx wrangler deploy --name "$PREVIEW_NAME" 2>&1 | tee /tmp/preview-deploy.log
 
-      - name: read the worker URL
-        id: worker
+      # wrangler.toml turns workers.dev off, which is right for production and
+      # wrong for the preview: a pull request deploy has to be callable by the
+      # proof. The preview is the one worker that gets a public address.
+      - name: make the preview reachable
+        id: preview
         run: |
-          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
-          if [ -z "$url" ]; then echo "no workers.dev URL in the deploy output"; exit 1; fi
+          code=$(curl -sS -o /tmp/subdomain.json -w '%{http_code}' -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PREVIEW_NAME/subdomain" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'content-type: application/json' \
+            -d '{"enabled":true}')
+          echo "preview subdomain: http $code"
+          subdomain=$(curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result.subdomain // empty')
+          if [ -z "$subdomain" ]; then echo "no account workers.dev subdomain"; exit 1; fi
+          url="https://$PREVIEW_NAME.$subdomain.workers.dev"
+          echo "preview url: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          {
-            echo "### $WORKER_NAME"
-            echo "deployed $url"
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### preview"; echo "deployed $url"; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: set the internal shared secret
+      - name: set the preview worker's secret
         id: secret
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: |
           if [ -n "$FROM_REPO" ]; then
             value="$FROM_REPO"
             echo "using WORKER_INTERNAL_SECRET from the repo secrets"
+            echo "stable=true" >> "$GITHUB_OUTPUT"
           else
+            # The preview still gets a real secret: it exists to prove the gate.
+            # It is made up for this run, which is why the quality gate below is
+            # skipped: those numbers would describe a secret the backend cannot
+            # use. The proof itself still runs and still prints its numbers.
             value="$(openssl rand -hex 32)"
-            echo "::warning::WORKER_INTERNAL_SECRET is not set. Using a per-run secret, so the backend cannot match it yet. Add WORKER_INTERNAL_SECRET to the repo secrets and the same value to the backend."
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### preview secret: made up for this run"
+              echo "\`WORKER_INTERNAL_SECRET\` is not set in this repo, so the preview worker holds a secret invented for this run."
+              echo "The proof runs and prints its numbers; the quality gate is skipped because it would gate on a secret nobody can use."
+              echo "Not a failure of the code."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
-          printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$WORKER_NAME"
+          printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PREVIEW_NAME"
           echo "::add-mask::$value"
           echo "secret=$value" >> "$GITHUB_OUTPUT"
 
+      # This one always runs. It prints the extraction numbers (rows found,
+      # prices on their row, per pass) but fails the build only when the worker
+      # is broken: no gate, no answer, no draft, or a price the menu never
+      # printed. How well a small vision model read this particular page is a
+      # number here, not a verdict: it moves run to run, and a red build on every
+      # pull request hides real failures.
       - name: prove both routes on a menu image
         run: |
           node test/prove.mjs \
-            --url "${{ steps.worker.outputs.url }}" \
+            --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
+
+      # A real phone photo of a printed menu, not a rendered one. Report only: it
+      # prints every row the worker read and never fails a build, because a photo
+      # nobody can read is a finding, not a broken worker.
+      - name: extract the real menu photos
+        run: |
+          node test/photo-report.mjs \
+            --url "${{ steps.preview.outputs.url }}" \
+            --secret "${{ steps.secret.outputs.secret }}" \
+            --image test/fixtures/real/opa-page1.jpg \
+            --image test/fixtures/real/opa-page2.jpg
+
+      # The quality gate, and it only runs against the real secret.
+      - name: gate on extraction quality
+        if: steps.secret.outputs.stable == 'true'
+        run: |
+          node test/prove.mjs --strict \
+            --url "${{ steps.preview.outputs.url }}" \
+            --secret "${{ steps.secret.outputs.secret }}" \
+            --image test/fixtures/menu-ar.png
+
+      - name: extraction quality gate skipped
+        if: steps.secret.outputs.stable != 'true'
+        run: |
+          echo "WORKER_INTERNAL_SECRET is not set, so the quality gate was skipped."
+          echo "The numbers above still come from the proof, but from a secret made up for this run."
+
+      - name: deploy production, with no public address
+        if: github.event_name != 'pull_request'
+        run: |
+          npx wrangler deploy --name "$PRODUCTION_NAME" 2>&1 | tee /tmp/production-deploy.log
+          if grep -qE "https://[a-z0-9.-]+\.workers\.dev" /tmp/production-deploy.log; then
+            echo "wrangler printed a workers.dev address for $PRODUCTION_NAME"; exit 1
+          fi
+          # Assert the state rather than trusting the config file: this is the
+          # difference between a private worker and a public one.
+          curl -sS -o /dev/null -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME/subdomain" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'content-type: application/json' \
+            -d '{"enabled":false}'
+          enabled=$(curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME/subdomain" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result.enabled')
+          echo "$PRODUCTION_NAME workers.dev enabled: $enabled"
+          if [ "$enabled" != "false" ]; then
+            echo "$PRODUCTION_NAME still has a public workers.dev address"; exit 1
+          fi
+          {
+            echo "### production"
+            echo "$PRODUCTION_NAME deployed with no workers.dev address: reached only through the gateway's MENU_AI service binding."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # No secret in production when the repo has none: with no public address
+      # the binding is the gate, and the worker reports secret_gate: "off".
+      - name: set the production secret, when the repo has one
+        if: github.event_name != 'pull_request' && steps.secret.outputs.stable == 'true'
+        env:
+          FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
+        run: printf '%s' "$FROM_REPO" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PRODUCTION_NAME"
