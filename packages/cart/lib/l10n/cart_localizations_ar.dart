@@ -175,7 +175,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressLocationHint =>
-      'الطالب بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+      'الطيار بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
 
   @override
   String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';

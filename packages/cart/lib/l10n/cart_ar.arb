@@ -149,7 +149,7 @@
   "@profileSaveFailed": {
     "description": "رسالة فشل الحفظ"
   },
-  "addressLocationHint": "الطالب بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
+  "addressLocationHint": "الطيار بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».",
   "profileNeedsName": "اكتب اسمك عشان تكمّل.",
   "profileNeedsPhone": "اكتب رقم موبايلك عشان تكمّل.",
   "profileNeedsAddress": "اكتب العنوان عشان تكمّل.",
