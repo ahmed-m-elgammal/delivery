@@ -1,6 +1,7 @@
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arHours } from './ar-hours.ts';
+import { arMenu } from './ar-menu.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
 export const ar: Record<string, string> = {
@@ -157,10 +158,6 @@ export const ar: Record<string, string> = {
   'promo.emptyHint': 'جرّب فلتر تاني، أو استنى لما عمل العروض يبقى جاهز.',
   'menu.hintOn': '{item} متاح للطلب دلوقتي.',
   'menu.hintOff': '{item} مش متاح. شغّله عشان يرجع للطلبات.',
-  'menu.out.one': 'صنف واحد خلص',
-  'menu.out.two': 'صنفين خلصوا',
-  'menu.out.few': '{count} أصناف خلصت',
-  'menu.out.many': '{count} صنف خلص',
   'promo.hint.pending': 'كود {code} مستني موافقة ماركتك، ومش بيتقفل من هنا.',
   'promo.hint.rejected': 'كود {code} مرفوض. كلم الدعم لو محتاج تراجعه.',
   'promo.hint.expired': 'كود {code} خلص وقته، ومش بيتشغل تاني.',
@@ -318,7 +315,6 @@ export const ar: Record<string, string> = {
   'quick.changes.few': '{count} أصناف اتغيرت',
   'quick.changes.many': '{count} صنفًا اتغيروا',
   'quick.fixPrices': 'صلّح الأسعار الحمرا عشان تحفظ',
-  'quick.saved': 'محفوظ على الشاشة دي بس. لسه مفيش حاجة اتكتبت في المنيو.',
   'quick.save': 'احفظ التغييرات',
   'quick.discard': 'تراجع عن الكل',
   'quick.keys': 'Enter بيروح للسعر اللي بعده. Esc بيرجّع السعر القديم.',
@@ -332,4 +328,5 @@ export const ar: Record<string, string> = {
   ...arApprovals,
   ...arPhoto,
   ...arHours,
+  ...arMenu,
 };

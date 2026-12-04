@@ -24,4 +24,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.photo.loading': 'بنحمّل الصورة...',
   'approvals.photo.alt': 'صورة المنيو اللي الأصناف اتقرت منها',
   'approvals.photo.failed': 'الصورة معرفتش تتحمّل. اتأكد من الصنف مع المطعم قبل ما توافق.',
+  'approvals.changeKind': 'تعديل سعر',
+  'approvals.to': 'إلى',
+  'approvals.backInStock': 'رجع متاح',
 };
