@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../domain/auth_exceptions.dart';
 import 'auth_backend.dart';
 import 'auth_config.dart';
+import 'restored_session.dart';
 import 'supabase_auth_gateway.dart';
 
 /// Thin adapter from the Supabase client to [AuthBackend]. Holds no
@@ -22,6 +23,12 @@ class SupabaseAuthBackend implements AuthBackend {
     return SupabaseAuthGateway(
       SupabaseAuthBackend(sb.Supabase.instance.client.auth),
     );
+  }
+
+  @override
+  RestoredSession? get currentSession {
+    final user = _auth.currentSession?.user;
+    return user == null ? null : RestoredSession(isGuest: user.isAnonymous);
   }
 
   @override

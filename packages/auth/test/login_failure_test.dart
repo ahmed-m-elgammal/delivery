@@ -117,10 +117,10 @@ void main() {
     expect(seen, [LoginOutcome.guest]);
   });
 
-  test('a failed guest continue does not show the sign-in line', () async {
+  test('a failed guest continue shows the failure line too', () async {
     final vm = LoginViewModel(gateway: _GuestFailsGateway());
     await vm.exploreAsGuest();
-    expect(vm.failed, isFalse);
+    expect(vm.failed, isTrue);
     expect(vm.outcome, isNull);
     vm.dispose();
   });

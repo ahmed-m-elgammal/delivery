@@ -4,6 +4,7 @@ import '../domain/auth_exceptions.dart';
 import '../domain/auth_gateway.dart';
 import 'auth_backend.dart';
 import 'auth_config.dart';
+import 'restored_session.dart';
 
 /// Real gateway: Apple and Google through Supabase OAuth, and guests
 /// as anonymous Supabase users. Maps every backend problem onto
@@ -23,8 +24,13 @@ class SupabaseAuthGateway implements AuthGateway {
   @override
   Future<void> signInWithApple() => _oauth(SocialProvider.apple);
 
+  /// The session stored from an earlier launch, or null.
+  RestoredSession? get restoredSession => _backend.currentSession;
+
   @override
   Future<void> continueAsGuest() async {
+    // a guest who is already signed in keeps the same anonymous user
+    if (_backend.currentSession?.isGuest ?? false) return;
     try {
       await _backend.signInAnonymously();
     } on Exception {
@@ -35,14 +41,21 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<void> _oauth(SocialProvider provider) async {
     // listen before launching so a fast deep link is never missed
     final done = Completer<void>();
-    final sub = _backend.signedIn.listen((_) {
-      if (!done.isCompleted) done.complete();
-    });
+    final sub = _backend.signedIn.listen(
+      (_) {
+        if (!done.isCompleted) done.complete();
+      },
+      onError: (Object error) {
+        if (!done.isCompleted) done.completeError(const AuthFailed());
+      },
+    );
     try {
       final launched = await _backend.launchOAuth(provider);
       if (!launched) throw const AuthFailed();
       await done.future.timeout(timeout);
     } on TimeoutException {
+      // a deep link that landed just after the wait still counts
+      if (_backend.currentSession != null) return;
       // the browser was closed or abandoned: same as a dismissed sheet
       throw const AuthCancelled();
     } on AuthFailed {

@@ -14,8 +14,15 @@ class _FakeBackend implements AuthBackend {
   /// Called after launch so a test can play the deep link coming back.
   void Function()? onLaunch;
 
+  RestoredSession? session;
+
+  @override
+  RestoredSession? get currentSession => session;
+
   @override
   Stream<void> get signedIn => _controller.stream;
+
+  void failStream() => _controller.addError(Exception('stream broke'));
 
   @override
   Future<bool> launchOAuth(SocialProvider provider) async {
@@ -103,4 +110,46 @@ void main() {
       expect(failing.failed, isTrue);
     },
   );
+
+  test(
+    'a deep link that stored without an event still signs in at the timeout',
+    () async {
+      backend.onLaunch = () => Future<void>.delayed(
+        const Duration(milliseconds: 20),
+        () => backend.session = const RestoredSession(isGuest: false),
+      );
+      await gateway.signInWithGoogle();
+    },
+  );
+
+  test('a stream error ends the attempt as a failure at once', () async {
+    final slow = SupabaseAuthGateway(
+      backend,
+      timeout: const Duration(seconds: 5),
+    );
+    backend.onLaunch = () => Future<void>.microtask(backend.failStream);
+    await expectLater(slow.signInWithApple(), throwsA(isA<AuthFailed>()));
+  });
+
+  test(
+    'a guest who is already signed in keeps the same anonymous user',
+    () async {
+      backend.session = const RestoredSession(isGuest: true);
+      await gateway.continueAsGuest();
+      expect(backend.anonymousCalls, 0);
+    },
+  );
+
+  test('a stored session is reported as restored', () {
+    expect(gateway.restoredSession, isNull);
+    backend.session = const RestoredSession(isGuest: true);
+    expect(gateway.restoredSession?.isGuest, isTrue);
+  });
+
+  test('the unavailable gateway fails every sign-in', () async {
+    const g = UnavailableAuthGateway();
+    await expectLater(g.signInWithGoogle(), throwsA(isA<AuthFailed>()));
+    await expectLater(g.signInWithApple(), throwsA(isA<AuthFailed>()));
+    await expectLater(g.continueAsGuest(), throwsA(isA<AuthFailed>()));
+  });
 }
