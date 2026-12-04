@@ -1,3 +1,4 @@
+import { arOffers } from './ar-offers.ts';
 // Arabic copy for the admin area. Mirrors en-admin.ts (AGENTS.md rule 2).
 export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
@@ -129,4 +130,5 @@ export const arAdmin: Record<string, string> = {
   'admin.board.emptyHint': 'الطلبات الجديدة بتظهر هنا أول ما تتعمل.',
   'admin.board.error': 'مقدرناش نفتح اللوحة',
   'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
+  ...arOffers,
 };

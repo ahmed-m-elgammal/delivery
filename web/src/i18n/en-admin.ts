@@ -1,3 +1,4 @@
+import { enOffers } from './en-offers.ts';
 // English copy for the admin area. Mirrors ar-admin.ts (AGENTS.md rule 2).
 export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
@@ -129,4 +130,5 @@ export const enAdmin: Record<string, string> = {
   'admin.board.emptyHint': 'New orders appear here the moment they are placed.',
   'admin.board.error': 'Could not open the board',
   'admin.board.errorHint': 'Check the connection and try again.',
+  ...enOffers,
 };
