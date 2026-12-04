@@ -9,6 +9,21 @@ const ACTORS: AuditActor[] = [
   { id: 'a3', name: 'Tarek', phone: '+201000000003' },
 ];
 
+// The demo trail always sits inside today's local calendar day: the newest row
+// is a few minutes old and the oldest is pulled back no further than local
+// midnight. So the screen's "today" filter shows the whole trail at any hour,
+// and no row is ever dated in the future.
+const OLDEST_MINUTES = 320;
+
+function insideToday(minutesAgo: number): string {
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  const elapsed = Date.now() - midnight.getTime();
+  const scale = Math.min(1, elapsed / (OLDEST_MINUTES * 60000));
+  const at = Date.now() - Math.round(minutesAgo * scale) * 60000;
+  return new Date(Math.max(at, midnight.getTime())).toISOString();
+}
+
 function entry(id: number, actor: AuditActor, action: string, tableName: string, rowId: string, minutesAgo: number, diff: Record<string, unknown>): AuditEntry {
   return {
     id: String(id),
@@ -18,7 +33,7 @@ function entry(id: number, actor: AuditActor, action: string, tableName: string,
     tableName,
     rowId,
     diff,
-    at: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+    at: insideToday(minutesAgo),
   };
 }
 
