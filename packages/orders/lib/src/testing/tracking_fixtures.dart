@@ -67,7 +67,7 @@ OrderTrackingDetail wireframeTracking() {
     itemCount: 3,
     totalPiasters: 24125,
     etaEn: 'about 25 min',
-    etaAr: 'حوالي ٢٥ دقيقة',
+    etaAr: 'حوالي 25 دقيقة',
     cancelWindowMin: 5,
     parts: [
       OrderPartTracking(
@@ -116,7 +116,7 @@ OrderTrackingDetail placedTracking(
   itemCount: order.itemCount,
   totalPiasters: order.totalPiasters,
   etaEn: 'about 25 min',
-  etaAr: 'حوالي ٢٥ دقيقة',
+  etaAr: 'حوالي 25 دقيقة',
   cancelWindowMin: 5,
   parts: [
     for (final part in order.parts)

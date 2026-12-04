@@ -14,7 +14,7 @@ class CartViewModel extends ChangeNotifier {
     required this._promoRepository,
     required this._ordersRepository,
   }) {
-    _cartRepository.parts.addListener(_emit);
+    _cartRepository.parts.addListener(_onCartChanged);
   }
 
   final CartRepository _cartRepository;
@@ -22,24 +22,60 @@ class CartViewModel extends ChangeNotifier {
   final OrdersRepository _ordersRepository;
   bool _disposed = false;
   String _note = '';
-  PromoCode? _appliedPromo;
+  PromoPrice? _appliedPromo;
+  int _promoToken = 0;
   bool _promoApplying = false;
   bool _promoInvalid = false;
   bool _placing = false;
   bool _placementFailed = false;
   String? _placementFailureCode;
   ActiveOrderSummary? _placedOrder;
+  Fulfilment _fulfilment = Fulfilment.delivery;
 
   @override
   void dispose() {
     _disposed = true;
-    _cartRepository.parts.removeListener(_emit);
+    _cartRepository.parts.removeListener(_onCartChanged);
     super.dispose();
   }
 
   void _emit() {
     // cart mutations can land after the view is gone (back pressed)
     if (!_disposed) notifyListeners();
+  }
+
+  /// A cart change moves the totals, so an applied code has to be priced
+  /// again by the backend: the customer must see what they will pay.
+  void _onCartChanged() {
+    // pickup collects from one branch: a cart that grew a second vendor can no
+    // longer be collected, so the screen falls back to delivery instead of
+    // sending an order the backend will refuse
+    if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
+    _emit();
+    if (_appliedPromo != null) _repriceApplied();
+  }
+
+  /// Delivered to the address, or collected from the branch (0045).
+  Fulfilment get fulfilment => _fulfilment;
+
+  /// True when the customer is collecting the order.
+  bool get pickup => _fulfilment == Fulfilment.pickup;
+
+  /// Pickup collects from one branch (rules-v1 Q37, 0045), and only a vendor
+  /// with an active branch has somewhere to collect from. False means the
+  /// pickup choice is shown disabled rather than letting the backend refuse.
+  bool get pickupAvailable =>
+      parts.length <= 1 && (parts.isEmpty || parts.first.vendor.hasBranch);
+
+  /// Delivery or pickup choice callback. A pickup choice that is not available
+  /// is ignored, so the screen cannot set a state the backend would refuse.
+  void setFulfilment(Fulfilment value) {
+    if (value == _fulfilment) return;
+    if (value == Fulfilment.pickup && !pickupAvailable) return;
+    _fulfilment = value;
+    _emit();
+    // the fee the backend prices a code against changed with the choice
+    if (_appliedPromo != null) _repriceApplied();
   }
 
   /// Live vendor parts (schema-v1: one part per vendor; single-vendor
@@ -54,25 +90,59 @@ class CartViewModel extends ChangeNotifier {
   int get itemsSubtotalPiasters =>
       parts.fold(0, (sum, part) => sum + part.subtotalPiasters);
 
-  /// Sum of each part's vendor delivery fee in integer piasters.
-  int get deliveryPiasters =>
-      parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
+  /// Sum of each part's vendor delivery fee in integer piasters. A pickup order
+  /// is collected, so it has no delivery fee (0045).
+  int get deliveryPiasters => pickup
+      ? 0
+      : parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
 
   /// Discount from the applied promo in integer piasters (0 when no
-  /// promo applies).
-  int get discountPiasters =>
-      _appliedPromo?.discountPiasters(
-        itemsSubtotalPiasters: itemsSubtotalPiasters,
-        deliveryPiasters: deliveryPiasters,
-      ) ??
-      0;
+  /// promo applies). The backend's number, never computed here.
+  int get discountPiasters => _appliedPromo?.discountTotalPiasters ?? 0;
 
   /// Grand total in integer piasters, after the promo discount.
   int get totalPiasters =>
       itemsSubtotalPiasters + deliveryPiasters - discountPiasters;
 
-  /// The applied promo, or null (tasks 5.9/5.10 promo apply flow).
-  PromoCode? get appliedPromo => _appliedPromo;
+  /// The applied promo and what the backend says it is worth, or null
+  /// (tasks 5.9/5.10 promo apply flow).
+  PromoPrice? get appliedPromo => _appliedPromo;
+
+  /// The cart as the promo engine takes it: one line per vendor part.
+  List<PromoLine> get _promoLines => [
+    for (final part in parts)
+      PromoLine(
+        vendorId: part.vendor.id,
+        lineTotalPiasters: part.subtotalPiasters,
+      ),
+  ];
+
+  /// Prices a code against the current cart. The backend is the only place
+  /// a discount is computed, so this is the only way the cart gets one.
+  Future<PromoPrice?> _pricePromo(String code) => _promoRepository.price(
+    code: code,
+    lines: _promoLines,
+    deliveryFeePiasters: deliveryPiasters,
+  );
+
+  /// Re-prices the applied code after the cart changed. A newer apply, a
+  /// removal or a newer re-price wins, so a slow answer cannot overwrite it.
+  Future<void> _repriceApplied() async {
+    final applied = _appliedPromo;
+    if (applied == null) return;
+    final token = ++_promoToken;
+    final price = await _pricePromo(applied.code);
+    if (token != _promoToken || _disposed) return;
+    if (price == null) {
+      // the cart moved out of the code's reach: say so instead of showing a
+      // discount the backend will refuse at place time
+      _appliedPromo = null;
+      _promoInvalid = true;
+    } else {
+      _appliedPromo = price;
+    }
+    _emit();
+  }
 
   /// True while a code is being validated; the view shows the Apply
   /// button loading.
@@ -90,7 +160,9 @@ class CartViewModel extends ChangeNotifier {
     _promoApplying = true;
     _promoInvalid = false;
     _emit();
-    final promo = await _promoRepository.validate(trimmed);
+    final token = ++_promoToken;
+    final promo = await _pricePromo(trimmed);
+    if (token != _promoToken) return;
     _promoApplying = false;
     if (promo == null) {
       _promoInvalid = true;
@@ -111,6 +183,7 @@ class CartViewModel extends ChangeNotifier {
   /// Remove button on the applied promo row.
   void removePromo() {
     if (_appliedPromo == null) return;
+    _promoToken++;
     _appliedPromo = null;
     _promoInvalid = false;
     _emit();
@@ -183,8 +256,8 @@ class CartViewModel extends ChangeNotifier {
   /// no stored address, or no users row / name and phone (0039). The view then
   /// opens the complete-profile gate instead of dead-ending on an error line.
   bool get needsProfile =>
-      _placementFailureCode == OrderFailure.noAddress ||
-      _placementFailureCode == OrderFailure.missingProfile;
+      _placementFailureCode == OrderFailure.missingProfile ||
+      (!pickup && _placementFailureCode == OrderFailure.noAddress);
 
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
@@ -215,10 +288,13 @@ class CartViewModel extends ChangeNotifier {
           ],
           note: _note,
           promoCode: _appliedPromo?.code,
+          fulfilment: _fulfilment,
           lines: _orderLines(),
         ),
       );
       _placedOrder = placed;
+      // a re-price still in flight must not resurrect the used code
+      _promoToken++;
       _appliedPromo = null;
       _promoInvalid = false;
       _note = '';

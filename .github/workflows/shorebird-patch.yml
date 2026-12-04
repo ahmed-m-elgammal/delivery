@@ -86,7 +86,7 @@ jobs:
         with:
           cache: true
 
-      - name: install the upload keystore
+      - name: install the upload keystore and prove the alias works
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -95,12 +95,30 @@ jobs:
         run: |
           # A patch rebuilds the app, so it needs the same signing setup as the
           # release it patches.
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 is not set. A patch is built with the release's signing setup (docs/ota-updates.md)."
+          #
+          # An unset secret is silent in Actions: it arrives as an empty string,
+          # and the build then fails at signReleaseBundle with "No key with
+          # alias '' found in keystore", minutes in, which reads like a broken
+          # keystore instead of a missing secret. So each one is checked by name
+          # first, and the message says which.
+          MISSING=''
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::these repository secrets are empty:$MISSING. A patch is built with the release's signing setup (docs/ota-updates.md names all four)."
             exit 1
           fi
           KS="$RUNNER_TEMP/upload.jks"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          # keytool answers "is this alias in this keystore under this password"
+          # in a second, instead of after a full Gradle build.
+          if ! keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2> "$RUNNER_TEMP/keytool.err"; then
+            echo "::error::the upload keystore has no alias in ANDROID_KEY_ALIAS under the password in ANDROID_KEYSTORE_PASSWORD. keytool said:"
+            cat "$RUNNER_TEMP/keytool.err"
+            exit 1
+          fi
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
 
@@ -113,6 +131,9 @@ jobs:
           TRACK: ${{ inputs.track }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          # Without pipefail the tee below hands back its own exit status, so a
+          # failed build reports success and the failure surfaces one step later.
+          set -o pipefail
           # The patch must carry the release's dart-defines and build flags,
           # or it changes values it never meant to touch.
           EXTRA=''
@@ -128,21 +149,28 @@ jobs:
             | tee patch-out.txt
 
       - name: record the patch and how to roll it back
+        if: always()
         run: |
           {
             echo ""
             echo "Patch command output:"
             echo '```'
-            tail -25 patch-out.txt
+            if [ -f patch-out.txt ]; then
+              tail -25 patch-out.txt
+            else
+              echo "Nothing was captured: the patch step failed before it wrote output."
+            fi
             echo '```'
             echo ""
             echo "Roll back: \`shorebird patches rollback --release-version ${{ inputs.release_version }} --patch-number <n>\`"
             echo "Promote staging to stable: \`shorebird patches promote --release-version ${{ inputs.release_version }} --patch-number <n>\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Always: when the patch fails, its log is the only useful thing in the run.
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: shorebird-patch-${{ inputs.release_version }}-${{ github.run_number }}
           path: app/patch-out.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

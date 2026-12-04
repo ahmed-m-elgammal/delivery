@@ -1,3 +1,4 @@
+import { arOffers } from './ar-offers.ts';
 // Arabic copy for the admin area. Mirrors en-admin.ts (AGENTS.md rule 2).
 export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
@@ -20,8 +21,8 @@ export const arAdmin: Record<string, string> = {
   'admin.overview.fees': 'رسوم التوصيل',
   'admin.overview.feesHint': 'اللي وصّلها مناديب ماركتك. الاستلام من الفرع ومناديب المحل مالهمش رسوم.',
   'admin.overview.income': 'دخل ماركتك',
-  'admin.overview.incomeHint': 'عمولة {pct}٪ من الرسوم دي. الباقي للمندوب.',
-  'admin.overview.recentTitle': 'آخر ٧ أيام',
+  'admin.overview.incomeHint': 'عمولة {pct}% من الرسوم دي. الباقي للمندوب.',
+  'admin.overview.recentTitle': 'آخر 7 أيام',
   'admin.overview.colDay': 'اليوم',
   'admin.overview.colPlaced': 'الطلبات',
   'admin.overview.colDelivered': 'المسلّمة',
@@ -68,6 +69,12 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.step.onTheWay': 'في الطريق',
   'admin.orders.step.delivered': 'اتسلّم',
   'admin.orders.step.cancelled': 'اتلغى',
+  'admin.orders.step.accepted': 'اتقبل',
+  'admin.orders.step.ready': 'جاهز',
+  'admin.orders.step.pickedUp': 'اتستلم من المحل',
+  'admin.orders.step.readyForPickup': 'جاهز للاستلام',
+  'admin.orders.step.collected': 'اتسلّم للعميل',
+  'admin.orders.step.rejected': 'اترفض',
   'admin.orders.pickup': 'استلام من الفرع',
   'admin.orders.callNeeded': 'محتاج مكالمة تأكيد',
   'admin.orders.loadMore': 'عرض طلبات أقدم',
@@ -129,4 +136,5 @@ export const arAdmin: Record<string, string> = {
   'admin.board.emptyHint': 'الطلبات الجديدة بتظهر هنا أول ما تتعمل.',
   'admin.board.error': 'مقدرناش نفتح اللوحة',
   'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
+  ...arOffers,
 };

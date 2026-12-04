@@ -328,6 +328,24 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Code {code} saved. It will apply in your cart.'**
   String promoCodeSaved(Object code);
+
+  /// Label above the promo code in the offers popup
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get offerCodeLabel;
+
+  /// Offers popup button that sends the promo code to the cart
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get offerUseCode;
+
+  /// Offers popup button that dismisses it
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get offerClose;
 }
 
 class _CatalogLocalizationsDelegate

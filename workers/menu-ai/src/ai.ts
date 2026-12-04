@@ -13,14 +13,19 @@
 //   - a reply that is empty, unparsable or cut off is asked for once more, and
 //     a cut reply still gives up the items it finished.
 
-import { EXTRACT_MODEL, LIMITS, PROVIDER, TRANSLATE_MODEL, chunkPrompt, translatePrompt } from './config.ts';
+import { EXTRACT_INPUT, EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
 import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
+import { mergeChunks, nameKey, printedPrice, rowCount, rowsToItems, salvageRows } from './rows.ts';
 
 export interface ChunkReport {
   chunk: number;
   items: number;
   partial: boolean;
   failed?: string;
+  /** What this pass wrote, so a loss can be seen per pass instead of only in the total. */
+  read: Array<{ name_ar: string; price_text: string | null }>;
+  /** The first part of the reply, so a pass that reads nonsense can be seen. */
+  sample?: string;
 }
 
 export interface AiReply {
@@ -47,7 +52,7 @@ export type ExtractInput =
   | { kind: 'bytes'; bytes: Uint8Array; mimeType: string }
   | { kind: 'object'; key: string };
 
-export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'truncated' | 'not_enabled';
+export type AiFailureKind = 'quota' | 'rate_limit' | 'error' | 'bad_output' | 'truncated' | 'not_enabled' | 'runaway';
 
 export class AiFailure extends Error {
   constructor(
@@ -75,19 +80,52 @@ function failure(error: unknown): AiFailure {
   return new AiFailure('error', message.slice(0, 300));
 }
 
-async function ask<T>(capability: string, attempt: () => Promise<T>): Promise<{ value: T; attempts: number }> {
+async function ask<T>(capability: string, attempt: () => Promise<T>, tries: number = LIMITS.model_attempts): Promise<{ value: T; attempts: number }> {
   let last: AiFailure = new AiFailure('error', 'no attempt was made');
-  for (let n = 1; n <= LIMITS.model_attempts; n += 1) {
+  for (let n = 1; n <= tries; n += 1) {
     try {
       return { value: await attempt(), attempts: n };
     } catch (error) {
       last = error instanceof AiFailure ? error : failure(error);
-      const retry = RETRYABLE.has(last.kind) && n < LIMITS.model_attempts;
+      const retry = RETRYABLE.has(last.kind) && n < tries;
       console.log(JSON.stringify({ event: retry ? 'model_retry' : 'model_failed', capability, attempt: n, failure: last.kind }));
       if (!retry) throw last;
     }
   }
   throw last;
+}
+
+/** Base64 for a data URL, in chunks so a 2 MB photo does not blow the stack. */
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+  }
+  return btoa(binary);
+}
+
+const mimeOf = (bytes: Uint8Array): string =>
+  bytes.length > 3 && bytes[0] === 0x89 && bytes[1] === 0x50 ? 'image/png' : 'image/jpeg';
+
+/** The payload for one extraction call, in the shape the chosen model expects. */
+function extractPayload(image: Uint8Array, prompt: string): Record<string, unknown> {
+  const common = { max_tokens: LIMITS.max_tokens_extract, temperature: 0 };
+  if (EXTRACT_INPUT === 'chat') {
+    return {
+      ...common,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: `data:${mimeOf(image)};base64,${toBase64(image)}` } },
+          ],
+        },
+      ],
+    };
+  }
+  return { ...common, image: toBytes(image), prompt };
 }
 
 /** Vision models take the image as a plain array of bytes. */
@@ -96,9 +134,6 @@ function toBytes(bytes: Uint8Array): number[] {
   for (let i = 0; i < bytes.length; i += 1) out[i] = bytes[i] as number;
   return out;
 }
-
-const entries = (value: unknown): Record<string, unknown>[] =>
-  Array.isArray(value) ? value.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null) : [];
 
 export async function translateText(text: string, target: 'ar' | 'en', env: Env): Promise<AiReply> {
   const { value, attempts } = await ask('translate', async () => {
@@ -127,55 +162,58 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
 
 /** One pass over the photo: the items that pass finished, and whether it was cut. */
 async function readChunk(
-  image: number[],
+  imageBytes: Uint8Array,
   prompt: string,
   env: Env,
-): Promise<{ value: { items: Record<string, unknown>[]; partial: boolean }; attempts: number }> {
+): Promise<{
+  value: { items: Record<string, unknown>[]; partial: boolean; unreadable: Record<string, unknown>[]; raw: string };
+  attempts: number;
+}> {
+  // One try per pass, not two: the next pass over the same photo is the retry,
+  // and asking twice inside a pass is what turned a slow page into 444 seconds.
   return ask('extractMenu', async () => {
     let result: unknown;
     try {
-      result = await env.AI.run(EXTRACT_MODEL, {
-        image,
-        prompt,
-        max_tokens: LIMITS.max_tokens_extract,
-        temperature: 0,
-      });
+      result = await env.AI.run(EXTRACT_MODEL, extractPayload(imageBytes, prompt));
     } catch (error) {
       throw failure(error);
     }
     const raw = modelText(result);
     const json = modelJson(result);
-    if (json !== null) return { items: entries(json.items), partial: false };
+    if (json !== null) {
+      // A pass that answers with hundreds of rows is not reading a printed page:
+      // it is writing one. Rejecting it is honest; merging it buries the page.
+      const rows = rowCount(json);
+      if (rows > LIMITS.max_rows_per_pass) {
+        throw new AiFailure('runaway', `this pass wrote ${rows} rows for one page, which is not a menu page`);
+      }
+      const unreadable = Array.isArray(json.unreadable)
+        ? json.unreadable.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+        : [];
+      return { items: rowsToItems(json), partial: false, unreadable, raw };
+    }
 
     // A reply that stops mid-object means this pass had too much to say. The
     // items it finished are real, so they are kept and the draft says so.
     const cut = !raw.trimEnd().endsWith('}');
+    if (cut) {
+      // The row schema survives a cut better than the object one: every finished
+      // row is a complete [...] and the last, unfinished one simply has no
+      // closing bracket.
+      const rows = salvageRows(raw);
+      if (rows.length > 0) {
+        return { items: rowsToItems({ rows }), partial: true, unreadable: [], raw };
+      }
+    }
     const salvaged = cut
       ? salvageObjects(raw).filter((entry) => 'name_ar' in entry || 'name_en' in entry || 'price_text' in entry)
       : [];
-    if (salvaged.length > 0) return { items: salvaged, partial: true };
+    if (salvaged.length > 0) return { items: salvaged, partial: true, unreadable: [], raw };
     throw new AiFailure(
       cut ? 'truncated' : 'bad_output',
       cut ? 'this pass stopped before one whole item was finished' : raw.slice(0, 200),
     );
-  });
-}
-
-/** The same item read twice, at a slice boundary, is one item. */
-function mergeChunks(chunks: Record<string, unknown>[][]): Record<string, unknown>[] {
-  const seen = new Set<string>();
-  const merged: Record<string, unknown>[] = [];
-  for (const items of chunks) {
-    for (const item of items) {
-      const key = [item.name_ar, item.name_en, item.price_text, item.category_ar]
-        .map((part) => (typeof part === 'string' ? part.trim() : ''))
-        .join('|');
-      if (key === '|||' || seen.has(key)) continue;
-      seen.add(key);
-      merged.push(item);
-    }
-  }
-  return merged;
+  }, 1);
 }
 
 export async function extractMenu(input: ExtractInput, env: Env): Promise<AiReply> {
@@ -184,37 +222,57 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     // Storage today, and R2 is where they move next (README.md, "Inputs").
     throw new AiFailure('not_enabled', `object input is not enabled yet: ${input.key}`);
   }
-  const image = toBytes(input.bytes);
+  const imageBytes = input.bytes;
   const total = Math.max(1, LIMITS.extract_chunks);
 
   const chunks: ChunkReport[] = [];
   const parts: Record<string, unknown>[][] = [];
+  const collected: Record<string, unknown>[] = [];
+  const unreadable: Record<string, unknown>[] = [];
   let attempts = 0;
+  let lastRaw = '';
   let lastFailure: AiFailure | null = null;
 
   for (let index = 0; index < total; index += 1) {
+    // The first pass reads the page. A later pass is only asked for when the
+    // pass before it stopped early, and it carries on from the last item that
+    // pass wrote, so the model never has to guess where a slice of the page ends.
+    const prompt =
+      index === 0 ? EXTRACT_PROMPT : continuationPrompt(collected.map((item) => ({ name_ar: nameKey(item), price_text: printedPrice(item) })));
     try {
-      const { value, attempts: used } = await readChunk(image, chunkPrompt(index, total), env);
+      const { value, attempts: used } = await readChunk(imageBytes, prompt, env);
       attempts += used;
+      lastRaw = value.raw;
       parts.push(value.items);
-      chunks.push({ chunk: index + 1, items: value.items.length, partial: value.partial });
+      collected.push(...value.items);
+      unreadable.push(...value.unreadable);
+      chunks.push({
+        chunk: index + 1,
+        items: value.items.length,
+        partial: value.partial,
+        read: value.items.map((item) => ({ name_ar: nameKey(item), price_text: printedPrice(item) })),
+        sample: value.raw.slice(0, 300),
+      });
+      if (!value.partial) break;
     } catch (error) {
-      // One slice failing does not throw away the slices that worked.
+      // One pass failing does not throw away the pass before it.
       lastFailure = error instanceof AiFailure ? error : failure(error);
-      attempts += LIMITS.model_attempts;
-      chunks.push({ chunk: index + 1, items: 0, partial: true, failed: lastFailure.kind });
+      attempts += 1;
+      chunks.push({ chunk: index + 1, items: 0, partial: true, failed: lastFailure.kind, read: [] });
     }
   }
 
   const items = mergeChunks(parts);
   if (items.length === 0) {
-    throw lastFailure ?? new AiFailure('bad_output', 'the model returned no items');
+    throw lastFailure ?? new AiFailure('bad_output', `the model returned no rows; it sent back: ${lastRaw.slice(0, 400)}`);
   }
-  const partial = chunks.some((chunk) => chunk.partial);
+  // The page is only short when the last pass ran and did not finish it.
+  const lastChunk = chunks[chunks.length - 1];
+  const partial = lastChunk !== undefined && (lastChunk.partial || lastChunk.failed !== undefined);
   return {
     provider: PROVIDER,
     model: EXTRACT_MODEL,
-    json: { items },
+    json: { items, unreadable },
     attempts,
     partial,
     chunks,

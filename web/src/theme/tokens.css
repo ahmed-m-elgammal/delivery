@@ -39,6 +39,9 @@
     var(--toggle-width) - var(--toggle-knob-size) - var(--toggle-inset)
   );
   --form-max-width: 420px;
+  --settings-text-min-width: 200px;
+  --settings-field-width: 180px;
+  --settings-field-min-width: 140px;
   --text-stat-phone: 22px;
   --board-column-min-height: 440px;
   --alert-copy-min-width: 320px;

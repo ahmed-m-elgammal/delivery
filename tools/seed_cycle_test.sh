@@ -87,6 +87,12 @@ insert into public.vendors (type_code, slug, name, status)
 insert into public.vendor_staff (vendor_id, user_id, staff_role)
   select id, :'vid', 'owner' from public.vendors where slug = 'pizza-corner-cycle-test'
   on conflict (vendor_id, user_id) do nothing;
+-- the vendor dashboard reads vendor_staff -> vendors -> an active branch, so the
+-- test vendor needs one (created once, reused after)
+insert into public.vendor_branches (vendor_id, name)
+  select id, 'Cycle test branch' from public.vendors
+  where slug = 'pizza-corner-cycle-test'
+    and not exists (select 1 from public.vendor_branches b where b.vendor_id = vendors.id);
 -- clean slate for this test vendor only (items cascade to variants)
 delete from public.item_edits where vendor_id = (select id from public.vendors where slug = 'pizza-corner-cycle-test');
 delete from public.items where vendor_id = (select id from public.vendors where slug = 'pizza-corner-cycle-test');

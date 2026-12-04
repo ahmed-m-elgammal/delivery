@@ -120,9 +120,10 @@ class _Gateway implements OrdersGateway {
 
   @override
   Future<String> placeOrder({
-    required String addressId,
+    required String? addressId,
     required List<Map<String, dynamic>> lines,
     String? promoCode,
+    Fulfilment fulfilment = Fulfilment.delivery,
   }) async {
     sentLines.add(lines);
     return 'f8000000-0000-4000-8000-000000000001';

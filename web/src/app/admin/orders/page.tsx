@@ -14,7 +14,7 @@ export default function AdminOrdersPage() {
   const state = useAdminOrders();
 
   return (
-    <AdminShell activeKey="orders" onSignOut={session.signOut} fixture>
+    <AdminShell activeKey="orders" onSignOut={session.signOut}>
       <AdminTopBar title={t('admin.orders.title')} session={session} />
       <OrdersListView state={state} />
     </AdminShell>

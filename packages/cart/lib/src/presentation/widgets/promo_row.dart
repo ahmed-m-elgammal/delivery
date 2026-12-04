@@ -31,9 +31,9 @@ class PromoRow extends StatelessWidget {
   /// error until the text changes or a code applies.
   final bool invalid;
 
-  /// Applied promo code and its backend-verbatim description, or null
-  /// when no promo applies. The description string is already
-  /// localized (dashboard-rendered verbatim, 51996583).
+  /// Applied promo code and what the backend says it is worth, or null
+  /// when no promo applies. The line is built from the backend's amount,
+  /// never from a client-side calculation.
   final String? appliedCode;
   final String? appliedDescription;
 
