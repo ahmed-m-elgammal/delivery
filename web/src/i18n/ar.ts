@@ -2,6 +2,7 @@ import { arMoney } from './ar-money.ts';
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arHistory } from './ar-history.ts';
+import { arAuth } from './ar-auth.ts';
 import { arHours } from './ar-hours.ts';
 import { arMenu } from './ar-menu.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
@@ -113,19 +114,6 @@ export const ar: Record<string, string> = {
   'login.submit': 'ادخل',
   'login.submitting': 'بندخل…',
   'login.forgot': 'نسيت كلمة السر؟',
-  'login.forgotHint': 'اكتب إيميلك وهنبعتلك رابط تحط بيه كلمة سر جديدة.',
-  'login.forgotSend': 'ابعت الرابط',
-  'login.forgotSent': 'لو الإيميل ده عليه حساب، الرابط في طريقه. شوف صندوق الوارد.',
-  'login.forgotBack': 'رجوع للدخول',
-  'login.errorWeak': 'اختار كلمة سر أقوى، 8 خانات على الأقل.',
-  'reset.title': 'كلمة سر جديدة',
-  'reset.newPassword': 'كلمة السر الجديدة',
-  'reset.confirm': 'اكتبها تاني',
-  'reset.submit': 'احفظ كلمة السر',
-  'reset.done': 'كلمة السر اتغيرت.',
-  'reset.continue': 'كمّل',
-  'reset.errorShort': 'كلمة السر لازم تبقى 8 خانات على الأقل.',
-  'reset.errorMismatch': 'الكلمتين مش زي بعض.',
   'login.errorInvalid': 'البيانات غلط. جرّب تاني.',
   'login.errorUnconfirmed': 'أكّد إيميلك الأول. شوف الرابط في صندوق الوارد.',
   'login.errorRateLimited': 'محاولات كتير. استنى دقيقة وجرّب تاني.',
@@ -353,6 +341,7 @@ export const ar: Record<string, string> = {
   ...arApprovals,
   ...arMoney,
   ...arPhoto,
+  ...arAuth,
   ...arHours,
   ...arMenu,
   ...arHistory,

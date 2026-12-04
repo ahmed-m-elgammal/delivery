@@ -2,6 +2,7 @@ import { enMoney } from './en-money.ts';
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enHistory } from './en-history.ts';
+import { enAuth } from './en-auth.ts';
 import { enHours } from './en-hours.ts';
 import { enMenu } from './en-menu.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
@@ -113,19 +114,6 @@ export const en: Record<string, string> = {
   'login.submit': 'Sign in',
   'login.submitting': 'Signing in…',
   'login.forgot': 'Forgot your password?',
-  'login.forgotHint': 'Enter your email and we will send a link to set a new password.',
-  'login.forgotSend': 'Send the link',
-  'login.forgotSent': 'If that email has an account, a link is on its way. Check your inbox.',
-  'login.forgotBack': 'Back to sign in',
-  'login.errorWeak': 'Choose a stronger password, at least 8 characters.',
-  'reset.title': 'Set a new password',
-  'reset.newPassword': 'New password',
-  'reset.confirm': 'Type it again',
-  'reset.submit': 'Save password',
-  'reset.done': 'Your password is changed.',
-  'reset.continue': 'Continue',
-  'reset.errorShort': 'The password needs at least 8 characters.',
-  'reset.errorMismatch': 'The two passwords are not the same.',
   'login.errorInvalid': 'Those details are not right. Try again.',
   'login.errorUnconfirmed': 'Confirm your email first. Check your inbox for the link.',
   'login.errorRateLimited': 'Too many tries. Wait a minute and try again.',
@@ -353,6 +341,7 @@ export const en: Record<string, string> = {
   ...enApprovals,
   ...enMoney,
   ...enPhoto,
+  ...enAuth,
   ...enHours,
   ...enMenu,
   ...enHistory,
