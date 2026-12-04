@@ -1,7 +1,16 @@
 -- 0034: the customer vendor-card function. Hours are built from the current
 -- Cairo time on all seven weekdays so the test never depends on the clock.
 -- Weekday 0 = Sunday is the contract; the hours rows below use every day.
+--
+-- The fee setting this test asserts on is set here, not read from the ambient
+-- state. 020_fee_edges.sql leaves base_delivery_fee nulled (it proves
+-- calc_delivery_fee raises on a null base) and the single-session runner that
+-- runs this suite on marketak-test strips 020's own rollback, so the null is
+-- still in force by the time this file runs. Comparing against setting_num()
+-- then compared NULL with NULL and failed. Setting it here makes the assertion
+-- depend only on what this file does, and the literal keeps it that way.
 begin;
+update settings set value = '2500' where key = 'base_delivery_fee';
 grant select, insert, update, delete on all tables in schema public to authenticated;
 insert into vendors (id, type_code, slug, name, status, is_busy, created_at) values
   ('f7000000-0000-4000-8000-00000000000a', 'restaurant', 'cv-open',   '{"en": "Open"}',   'active',    false, now() - interval '60 days'),
@@ -86,7 +95,7 @@ select t_assert((select is_busy from cards where vendor_id = 'f7000000-0000-4000
 select t_assert((select prep_time_min from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a') = 20,
   'prep minutes come from the branch');
 select t_assert((select from_fee from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a')
-  = setting_num('base_delivery_fee')::bigint, 'from fee is the base delivery fee');
+  = 2500, 'from fee is the base delivery fee');
 select t_assert((select is_new from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000c'),
   'a vendor created today is new');
 select t_assert(not (select is_new from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a'),
