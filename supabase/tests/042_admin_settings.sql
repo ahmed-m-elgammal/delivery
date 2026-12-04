@@ -26,10 +26,16 @@ end $f$;
 grant execute on function t_fails(text, text, text) to authenticated;
 
 -- every seeded setting has a rule, so the screen can edit all of them.
--- Allow-list: the service_area_* labels (added by 0054) are set by migration or
--- SQL, not from the settings screen, so they have no setting_rules row on purpose.
-select t_assert(not exists (select 1 from settings s where s.key not like 'service\_area\_%'
-  and not exists (select 1 from setting_rules r where r.key = s.key)), 'every seeded setting has a rule');
+-- Allow-list, keys other migrations seed on the shared marketak-test database
+-- and this tree cannot give a rule: service_area_* labels (0054) are set by
+-- migration or SQL and are not screen values; branch_prep_time_min and
+-- branch_prep_time_max (0051) and push_function_url (0047) get their rules from
+-- a later migration (0061), not from here.
+select t_assert(not exists (select 1 from settings s
+  where s.key not like 'service\_area\_%'
+    and s.key not in ('branch_prep_time_min', 'branch_prep_time_max', 'push_function_url')
+    and not exists (select 1 from setting_rules r where r.key = s.key)),
+  'every seeded setting has a rule');
 
 -- a customer cannot write or read history
 set role authenticated;
