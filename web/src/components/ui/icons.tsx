@@ -199,3 +199,13 @@ export function IconChevronDown(props: IconProps) {
     </Glyph>
   );
 }
+
+export function IconMore(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="5.5" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="12" cy="18.5" r="1.2" />
+    </Glyph>
+  );
+}

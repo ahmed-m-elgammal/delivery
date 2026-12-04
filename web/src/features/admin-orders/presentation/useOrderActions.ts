@@ -1,0 +1,30 @@
+'use client';
+
+import { useMemo } from 'react';
+import { adminOrdersRepository } from '../data';
+import type { OrderActions } from '../domain/order-actions';
+import type { AdminOrderRow } from '../domain/orders';
+
+/**
+ * The card's three writes, wired to the data seam. Whoever shows cards passes
+ * `onChanged` to take the server's answer: the list replaces the row, the live
+ * board moves or removes it.
+ */
+export function useOrderActions(onChanged: (row: AdminOrderRow) => void): OrderActions {
+  return useMemo(
+    () => ({
+      listRiders: () => adminOrdersRepository.listRiders(),
+      assignRider: async (orderId, riderId) => {
+        const result = await adminOrdersRepository.assignRider(orderId, riderId);
+        if (result.ok) onChanged(result.row);
+        return result;
+      },
+      cancelOrder: async (orderId) => {
+        const result = await adminOrdersRepository.cancelOrder(orderId);
+        if (result.ok) onChanged(result.row);
+        return result;
+      },
+    }),
+    [onChanged],
+  );
+}
