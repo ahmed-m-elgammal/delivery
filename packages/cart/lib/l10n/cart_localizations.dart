@@ -218,6 +218,12 @@ abstract class CartLocalizations {
   /// **'Couldn\'t place your order. Please try again.'**
   String get orderPlaceFailed;
 
+  /// Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order.
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.'**
+  String get orderErrorVendorBusy;
+
   /// Footer note under the place-order button.
   ///
   /// In en, this message translates to:
