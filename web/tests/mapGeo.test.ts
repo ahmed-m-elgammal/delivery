@@ -71,8 +71,8 @@ test('preview count is bounded', () => {
   assert.equal(previewCount(''), 40);
   assert.equal(previewCount('?n=abc'), 40);
   assert.equal(previewCount('?n=-3'), 40);
-  assert.equal(previewCount('?n=2000'), 2000);
-  assert.equal(previewCount('?n=999999'), 5000);
+  assert.equal(previewCount('?n=10000'), 10000);
+  assert.equal(previewCount('?n=999999'), 20000);
 });
 
 test('endpoints: env wins, trailing slash trimmed, defaults for development', () => {

@@ -1,25 +1,24 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { loadMapLibre } from '../data/maplibreLoader';
+import { expandClusterAt, showVendors, type VendorColors, type VendorDot } from '../data/vendorLayers';
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
   MAX_ZOOM,
   MIN_ZOOM,
   PIN_ZOOM,
-  VENDOR_SOURCE,
   mapEndpoints,
 } from '../domain/mapConfig';
 import { buildStyle, type MapLang } from '../domain/mapStyle';
 import { boundsOf, isUsablePin, type GeoPoint } from '../domain/geo';
+import { LOAD_TIMEOUT_MS, mapStatusFrom, type MapStatus } from '../domain/mapStatus';
 
-export type MapStatus = 'loading' | 'ready' | 'error';
+export type { MapStatus };
 
-export interface MapVendorDot extends GeoPoint {
-  id: string;
-}
+export type MapVendorDot = VendorDot;
 
 interface Options {
   lang: MapLang;
@@ -35,23 +34,16 @@ export interface MapCanvasState {
   readyMs: number | null;
 }
 
-const DOT_LAYER = 'vendor-dots';
-const DOT_RADIUS = 7;
-const DOT_STROKE = 2;
 const FIT_PADDING = 48;
+const TILE_SOURCE = 'protomaps';
 
 const cssColor = (name: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-const toFeatures = (vendors: readonly MapVendorDot[]) => ({
-  type: 'FeatureCollection' as const,
-  features: vendors
-    .filter(isUsablePin)
-    .map((v) => ({
-      type: 'Feature' as const,
-      properties: { id: v.id },
-      geometry: { type: 'Point' as const, coordinates: [v.lon, v.lat] },
-    })),
+const vendorColors = (): VendorColors => ({
+  dot: cssColor('--color-primary'),
+  ring: cssColor('--color-surface'),
+  clusterText: cssColor('--color-on-primary'),
 });
 
 /**
@@ -73,6 +65,7 @@ export function useMapCanvas(container: RefObject<HTMLDivElement | null>, option
     if (!node) return undefined;
     const startedAt = performance.now();
     let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     void loadMapLibre()
       .then((maplibre) => {
@@ -90,37 +83,48 @@ export function useMapCanvas(container: RefObject<HTMLDivElement | null>, option
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
 
-        map.on('load', () => {
-          map.addSource(VENDOR_SOURCE, { type: 'geojson', data: toFeatures(latest.current.vendors) });
-          map.addLayer({
-            id: DOT_LAYER,
-            type: 'circle',
-            source: VENDOR_SOURCE,
-            paint: {
-              'circle-radius': DOT_RADIUS,
-              'circle-color': cssColor('--color-primary'),
-              'circle-stroke-color': cssColor('--color-surface'),
-              'circle-stroke-width': DOT_STROKE,
-            },
+        const facts = { idle: false, sourceLoaded: false, sourceFailed: false, timedOut: false };
+        const publish = () => {
+          if (disposed) return;
+          const status = mapStatusFrom(facts);
+          setState((prev) => {
+            if (prev.status === status) return prev;
+            const readyMs = status === 'ready' ? Math.round(performance.now() - startedAt) : null;
+            return { status, readyMs };
           });
+        };
+        timer = setTimeout(() => {
+          facts.timedOut = true;
+          publish();
+        }, LOAD_TIMEOUT_MS);
+
+        map.on('load', () => {
+          showVendors(map, latest.current.vendors, vendorColors());
           const box = boundsOf(latest.current.vendors);
           if (box && !isUsablePin(latest.current.pin)) {
             map.fitBounds(box, { padding: FIT_PADDING, maxZoom: PIN_ZOOM, animate: false });
           }
         });
-
-        map.once('idle', () => {
-          if (!disposed) setState({ status: 'ready', readyMs: Math.round(performance.now() - startedAt) });
+        map.on('idle', () => {
+          facts.idle = true;
+          facts.sourceLoaded = facts.sourceLoaded || map.isSourceLoaded(TILE_SOURCE);
+          publish();
         });
+        map.on('dataloading', () => {
+          facts.idle = false;
+        });
+        // our map file failing, or any of its tiles, is the error; a missing font or icon is not
         map.on('error', (event) => {
-          // a missing tile or glyph is noise; a source that never loads is not
-          if (event.error && /pmtiles|source|Failed to fetch/i.test(String(event.error.message))) {
-            if (!disposed) setState((s) => (s.status === 'ready' ? s : { status: 'error', readyMs: null }));
+          if ((event as { sourceId?: string }).sourceId === TILE_SOURCE) {
+            facts.sourceFailed = true;
+            publish();
           }
         });
         map.on('click', (event) => {
-          const report = latest.current.onPinChange;
-          if (report) report({ lat: event.lngLat.lat, lon: event.lngLat.lng });
+          void expandClusterAt(map, event.point).then((expanded) => {
+            const report = latest.current.onPinChange;
+            if (!expanded && report) report({ lat: event.lngLat.lat, lon: event.lngLat.lng });
+          });
         });
 
         const markerTarget = latest.current.onPinChange ? new maplibre.Marker({
@@ -142,6 +146,7 @@ export function useMapCanvas(container: RefObject<HTMLDivElement | null>, option
 
     return () => {
       disposed = true;
+      clearTimeout(timer);
       markerRef.current?.remove();
       markerRef.current = null;
       mapRef.current?.remove();
@@ -151,8 +156,7 @@ export function useMapCanvas(container: RefObject<HTMLDivElement | null>, option
 
   useEffect(() => {
     const map = mapRef.current;
-    const source = map?.getSource(VENDOR_SOURCE) as GeoJSONSource | undefined;
-    source?.setData(toFeatures(vendors));
+    if (map?.isStyleLoaded()) showVendors(map, vendors, vendorColors());
   }, [vendors, state.status]);
 
   useEffect(() => {
