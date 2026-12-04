@@ -5,6 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { IconGlobe, IconVolume, IconVolumeOff } from '@/components/ui/icons';
 import { BUSY_PAUSE_CHOICE, useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
+import { useInstallPrompt } from '@/features/pwa/presentation/useInstallPrompt';
 import { useI18n } from '@/i18n';
 import type { VendorSessionState } from '../useVendorSession';
 import topbar from './vendor-top-bar.module.css';
@@ -19,6 +20,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const { t, locale, toggleLocale } = useI18n();
   const { vendor, soundEnabled } = session;
   const branch = useBranchStatus();
+  const installer = useInstallPrompt();
   const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
   const initial = vendor ? (locale === 'ar' ? vendor.initialAr : vendor.initialEn) : t('session.adminInitial');
   const paused = branch.paused;
@@ -67,6 +69,17 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <IconGlobe size="sm" />
           <span>{t('common.switchLanguage')}</span>
         </button>
+
+        {installer.canInstall ? (
+          <button
+            type="button"
+            className={topbar.iconButton}
+            onClick={() => void installer.install()}
+            title={t('pwa.installHint')}
+          >
+            <span>{t('pwa.install')}</span>
+          </button>
+        ) : null}
 
         <Avatar initial={initial} label={vendorName} />
       </div>
