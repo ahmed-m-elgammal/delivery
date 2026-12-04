@@ -3,7 +3,15 @@
 // Errors are codes, never sentences, so the screen can show them in both
 // languages from the dictionaries (AGENTS.md rule 2).
 
-export type ImportColumn = 'name' | 'nameAr' | 'nameEn' | 'category' | 'price' | 'inStock' | 'photo';
+export type ImportColumn =
+  | 'name'
+  | 'nameAr'
+  | 'nameEn'
+  | 'category'
+  | 'size'
+  | 'price'
+  | 'inStock'
+  | 'photo';
 
 /** Header words vendors use, in English and Arabic, per column. Compared after normalizing. */
 const HEADER_ALIASES: Record<ImportColumn, string[]> = {
@@ -12,6 +20,8 @@ const HEADER_ALIASES: Record<ImportColumn, string[]> = {
   // one name column: Arabic or English is decided per row from the letters
   name: ['name', 'الاسم'],
   category: ['category', 'section', 'القسم', 'الفئة', 'التصنيف'],
+  // optional: rows with the same name and category but different sizes become one item
+  size: ['size', 'variant', 'الحجم', 'المقاس', 'الحجم المقاس'],
   price: ['price', 'price egp', 'السعر'],
   inStock: ['in_stock', 'in stock', 'available', 'متاح', 'متوفر'],
   photo: ['photo', 'image', 'الصورة', 'صورة'],
@@ -23,7 +33,8 @@ export type ImportErrorCode =
   | 'priceMissing'
   | 'priceInvalid'
   | 'inStockInvalid'
-  | 'duplicate';
+  | 'duplicate'
+  | 'sizeMissing';
 
 export interface ImportItem {
   /** Spreadsheet row number, header being row 1, so the vendor can find it. */
@@ -31,6 +42,8 @@ export interface ImportItem {
   nameAr: string;
   nameEn: string;
   category: string;
+  /** Size label as typed ("وسط", "L", "250 g"), empty for a plain item. */
+  size: string;
   pricePiasters: number;
   available: boolean;
   /**
@@ -38,6 +51,22 @@ export interface ImportItem {
    * is a later slice, this is the place it plugs in.
    */
   photoRef: string | null;
+}
+
+export interface ImportVariant {
+  line: number;
+  size: string;
+  pricePiasters: number;
+  available: boolean;
+}
+
+/** One menu item with one variant per size row (schema-v1 item_variants). */
+export interface ImportProduct {
+  nameAr: string;
+  nameEn: string;
+  category: string;
+  photoRef: string | null;
+  variants: ImportVariant[];
 }
 
 export interface ImportRowResult {
@@ -52,8 +81,11 @@ export interface ImportPreview {
   /** False when the header lacks a name or price column; rows is then empty. */
   headerOk: boolean;
   rows: ImportRowResult[];
+  /** Valid rows (one per size for a sized item). */
   validCount: number;
   errorCount: number;
+  /** Items the valid rows make up: rows sharing name and category are one item. */
+  products: ImportProduct[];
 }
 
 const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
@@ -109,8 +141,13 @@ function mapHeader(header: string[]): Partial<Record<ImportColumn, number>> {
   return columns;
 }
 
-function itemKey(item: ImportItem): string {
+/** The item a row belongs to: sizes of one product share it. */
+function productKey(item: ImportItem): string {
   return `${normalizeText(item.category)}|${normalizeText(item.nameAr)}|${normalizeText(item.nameEn)}`;
+}
+
+function itemKey(item: ImportItem): string {
+  return `${productKey(item)}|${normalizeText(item.size)}`;
 }
 
 const ARABIC_LETTER = /[\u0600-\u06FF]/;
@@ -133,7 +170,7 @@ export function previewImport(sheet: string[][]): ImportPreview {
   const hasName =
     columns.nameAr !== undefined || columns.nameEn !== undefined || columns.name !== undefined;
   if (headerIndex < 0 || !hasName || columns.category === undefined || columns.price === undefined) {
-    return { headerOk: false, rows: [], validCount: 0, errorCount: 0 };
+    return { headerOk: false, rows: [], validCount: 0, errorCount: 0, products: [] };
   }
   const body = sheet.slice(headerIndex + 1).map((row, offset) => ({ row, line: headerIndex + offset + 2 }));
   const cell = (row: string[], column: ImportColumn): string => {
@@ -166,6 +203,7 @@ export function previewImport(sheet: string[][]): ImportPreview {
       nameAr,
       nameEn,
       category,
+      size: cell(row, 'size').trim(),
       pricePiasters: price ?? 0,
       available: available ?? true,
       photoRef: photo === '' ? null : photo,
@@ -178,6 +216,53 @@ export function previewImport(sheet: string[][]): ImportPreview {
     return { line, cells: row, item: errors.length === 0 ? item : null, errors };
   });
 
+  flagMissingSizes(rows);
   const errorCount = rows.filter((row) => row.errors.length > 0).length;
-  return { headerOk: true, rows, validCount: rows.length - errorCount, errorCount };
+  return {
+    headerOk: true,
+    rows,
+    validCount: rows.length - errorCount,
+    errorCount,
+    products: groupProducts(rows),
+  };
+}
+
+/**
+ * An item with sizes needs a size on every row: a row with no size beside
+ * sized rows of the same item is flagged, never silently turned into a size.
+ */
+function flagMissingSizes(rows: ImportRowResult[]): void {
+  const sized = new Set<string>();
+  for (const row of rows) if (row.item && row.item.size !== '') sized.add(productKey(row.item));
+  for (const row of rows) {
+    if (row.item && row.item.size === '' && sized.has(productKey(row.item))) {
+      row.errors.push('sizeMissing');
+      row.item = null;
+    }
+  }
+}
+
+/** Valid rows to items, in sheet order; rows with a size become variants of one item. */
+function groupProducts(rows: ImportRowResult[]): ImportProduct[] {
+  const products = new Map<string, ImportProduct>();
+  for (const { item } of rows) {
+    if (!item) continue;
+    const key = productKey(item);
+    const product = products.get(key) ?? {
+      nameAr: item.nameAr,
+      nameEn: item.nameEn,
+      category: item.category,
+      photoRef: item.photoRef,
+      variants: [],
+    };
+    product.photoRef ??= item.photoRef;
+    product.variants.push({
+      line: item.line,
+      size: item.size,
+      pricePiasters: item.pricePiasters,
+      available: item.available,
+    });
+    products.set(key, product);
+  }
+  return [...products.values()];
 }
