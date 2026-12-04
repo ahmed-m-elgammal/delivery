@@ -1,0 +1,90 @@
+'use client';
+
+// A line with the area under it, drawn as inline SVG: no chart dependency and
+// no client-side measuring. Two series at most, both scaled to one axis, so a
+// second series is only for a measure that shares the unit.
+import { useI18n } from '@/i18n';
+import { areaPath, linePath, niceMax, plotPoints } from './chart-scale';
+import styles from './charts.module.css';
+
+export interface ChartPoint {
+  /** Short label on the axis, already formatted for the locale. */
+  label: string;
+  value: number;
+  secondary?: number;
+}
+
+const WIDTH = 640;
+const HEIGHT = 190;
+const INSET = 26;
+
+export function AreaChart({
+  points,
+  formatValue,
+  primaryName,
+  secondaryName,
+}: {
+  points: ChartPoint[];
+  /** Kept for the accessible label of the series, not printed in the legend. */
+  formatValue: (value: number) => string;
+  primaryName: string;
+  secondaryName?: string;
+}) {
+  const { dir } = useI18n();
+  // Points arrive oldest first. In Arabic the drawing is mirrored and the axis
+  // row lays out the same way, so time runs right to left in both.
+  const ordered = points;
+  const values = ordered.map((point) => point.value);
+  const secondaries = ordered.map((point) => point.secondary ?? 0);
+  const hasSecondary = ordered.some((point) => typeof point.secondary === 'number');
+  const max = niceMax(Math.max(...values, ...(hasSecondary ? secondaries : [0]), 1));
+  const primary = plotPoints(values, max, WIDTH, HEIGHT, INSET);
+  const secondary = hasSecondary ? plotPoints(secondaries, max, WIDTH, HEIGHT, INSET) : [];
+  const baseline = HEIGHT - INSET;
+  const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
+
+  return (
+    <figure className={styles.figure}>
+      <svg
+        className={`${styles.chart} ${dir === 'rtl' ? styles.chartRtl : ''}`}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        role="img"
+        aria-label={primaryName}
+        preserveAspectRatio="none"
+      >
+        {[0, 0.5, 1].map((share) => (
+          <line
+            key={share}
+            className={styles.grid}
+            x1={INSET}
+            x2={WIDTH - INSET}
+            y1={baseline - share * (HEIGHT - INSET * 2)}
+            y2={baseline - share * (HEIGHT - INSET * 2)}
+          />
+        ))}
+        <path className={styles.area} d={areaPath(primary, baseline)} />
+        <path className={styles.line} d={linePath(primary)} />
+        {hasSecondary ? <path className={styles.lineAlt} d={linePath(secondary)} /> : null}
+      </svg>
+      <div className={styles.axis}>
+        {ordered.map((point, index) => (
+          <span key={`${point.label}-${index}`} className={styles.axisLabel}>
+            {index % labelEvery === 0 || index === ordered.length - 1 ? point.label : ''}
+          </span>
+        ))}
+      </div>
+      <figcaption className={styles.legend}>
+        <span className={styles.legendItem}>
+          <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />
+          {primaryName}
+        </span>
+        {hasSecondary && secondaryName ? (
+          <span className={styles.legendItem}>
+            <span className={`${styles.swatch} ${styles.swatchAlt}`} aria-hidden="true" />
+            {secondaryName}
+          </span>
+        ) : null}
+      </figcaption>
+    </figure>
+  );
+}

@@ -1,0 +1,187 @@
+/* Chart primitives. Sizes and colors come from tokens only. */
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.chart {
+  width: 100%;
+  height: var(--chart-height);
+  overflow: visible;
+}
+
+.chartRtl {
+  transform: scaleX(-1);
+}
+
+.grid {
+  stroke: var(--color-border);
+  stroke-width: var(--hairline);
+  stroke-dasharray: var(--space-xs);
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: var(--border-strong);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.lineAlt {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--border-strong);
+  stroke-dasharray: var(--space-sm);
+  stroke-linejoin: round;
+}
+
+.area {
+  fill: var(--color-primary);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.axisLabel {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.legendValue {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+}
+
+.swatchPrimary {
+  background: var(--color-primary);
+}
+
+.swatchAlt {
+  background: var(--color-accent);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(0, var(--chart-label-width)) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body);
+}
+
+.barLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+
+.barTrack {
+  display: block;
+  height: var(--space-sm);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+}
+
+.barValue {
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.barNote {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.deltaGood {
+  background: var(--color-success-soft);
+  color: var(--color-on-success-soft);
+}
+
+.deltaBad {
+  background: var(--color-error-soft);
+  color: var(--color-on-error-soft);
+}
+
+.deltaFlat {
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+@media (max-width: 719px) {
+  .barRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .barTrack {
+    grid-column: 1 / -1;
+  }
+}
