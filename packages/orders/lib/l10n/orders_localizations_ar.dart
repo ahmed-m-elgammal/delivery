@@ -56,7 +56,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get filterActive => 'نشطة';
 
   @override
-  String get filterDelivered => 'اتسلمت';
+  String get filterDelivered => 'اتسلم';
 
   @override
   String get pastOrdersTitle => 'طلبات سابقة';

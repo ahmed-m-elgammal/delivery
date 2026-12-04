@@ -1,0 +1,173 @@
+import '../domain/order.dart';
+import '../domain/order_tracking.dart';
+import '../domain/orders_data.dart';
+
+/// Pure row-to-model mapping for the orders read (no network), so the
+/// repository is unit-testable with plain maps.
+abstract final class OrdersMapper {
+  /// The Arabic or English side of a `{ar, en}` jsonb name. A side the vendor
+  /// never wrote falls back to the other, never to empty.
+  static String name(Object? json, String languageCode) {
+    if (json is String) return json;
+    if (json is! Map) return '';
+    final side = json[languageCode];
+    if (side is String && side.isNotEmpty) return side;
+    final other = json[languageCode == 'ar' ? 'en' : 'ar'];
+    return other is String ? other : '';
+  }
+
+  /// The flow for one part: that flow's steps in position order.
+  static List<OrderStatusStep> flow(
+    String flowCode,
+    List<Map<String, dynamic>> steps,
+  ) => [
+    for (final s in steps)
+      if (s['flow_code'] == flowCode)
+        OrderStatusStep(
+          code: s['code'] as String,
+          position: (s['position'] as num).toInt(),
+          textKey: (s['text_key'] as String?) ?? '',
+          kind: switch (s['kind']) {
+            'cancel' => OrderStepKind.cancel,
+            'reject' => OrderStepKind.reject,
+            _ => OrderStepKind.normal,
+          },
+          isTerminal: s['is_terminal'] as bool? ?? false,
+        ),
+  ]..sort((a, b) => a.position.compareTo(b.position));
+
+  /// True when the order's derived status is a terminal step of its flow, so
+  /// it belongs under past orders and not in the in-flight card.
+  static bool isFinished(
+    Map<String, dynamic> order,
+    List<Map<String, dynamic>> steps,
+  ) {
+    if (order['cancelled_at'] != null) return true;
+    final code = order['derived_status'] as String?;
+    for (final s in steps) {
+      if (s['code'] == code && (s['is_terminal'] as bool? ?? false)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The orders screen: the newest order still moving on top, the rest below.
+  static OrdersData ordersData(
+    List<Map<String, dynamic>> orders,
+    List<Map<String, dynamic>> steps,
+  ) {
+    final active = <Map<String, dynamic>>[];
+    final past = <Map<String, dynamic>>[];
+    for (final order in orders) {
+      (isFinished(order, steps) ? past : active).add(order);
+    }
+    return OrdersData(
+      activeOrder: active.isEmpty ? null : activeOrder(active.first),
+      pastOrders: [for (final order in past) pastOrder(order)],
+    );
+  }
+
+  /// The in-flight order card. Status is the code the backend set, so the card
+  /// shows exactly what the order is doing.
+  static ActiveOrderSummary activeOrder(Map<String, dynamic> order) {
+    final parts = _parts(order);
+    return ActiveOrderSummary(
+      displayId: displayId(order),
+      statusCode: (order['derived_status'] as String?) ?? 'placed',
+      vendorCount: parts.length,
+      itemCount: _itemCount(parts),
+      payment: PaymentMethod.cashOnDelivery,
+      totalPiasters: _piasters(order['total_payable']),
+    );
+  }
+
+  /// One past order row. A multi-vendor order shows its first vendor's name and
+  /// the order total, which is what the row's meta line reads.
+  static PastOrderSummary pastOrder(Map<String, dynamic> order) {
+    final parts = _parts(order);
+    final first = parts.isEmpty ? const <String, dynamic>{} : parts.first;
+    final vendor = first['vendors'];
+    return PastOrderSummary(
+      vendorNameEn: name(vendor, 'en'),
+      vendorNameAr: name(vendor, 'ar'),
+      date: _date(order['placed_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      itemCount: _itemCount(parts),
+      totalPiasters: _piasters(order['total_payable']),
+      statusCode: (order['derived_status'] as String?) ?? 'delivered',
+    );
+  }
+
+  /// The tracking screen for one order, with its flow and events from the
+  /// config. The estimate is null: v1 has no ETA function, so the screen shows
+  /// no estimate rather than an invented one.
+  static OrderTrackingDetail tracking(
+    Map<String, dynamic> order,
+    List<Map<String, dynamic>> steps, {
+    required int cancelWindowMin,
+    String? helpWhatsappNumber,
+  }) {
+    final parts = _parts(order);
+    final events = (order['order_events'] as List?) ?? const [];
+    return OrderTrackingDetail(
+      displayId: displayId(order),
+      vendorCount: parts.length,
+      itemCount: _itemCount(parts),
+      totalPiasters: _piasters(order['total_payable']),
+      parts: [
+        for (final part in parts)
+          OrderPartTracking(
+            vendorNameEn: name(part['vendors'], 'en'),
+            vendorNameAr: name(part['vendors'], 'ar'),
+            itemCount: _itemCount([part]),
+            totalPiasters: _piasters(part['items_total']),
+            flow: flow((part['flow_code'] as String?) ?? '', steps),
+            events: [
+              for (final e in events)
+                if (e is Map && e['part_id'] == part['id'])
+                  if (_date(e['at']) != null)
+                    OrderStepEvent(
+                      code: (e['status_code'] as String?) ?? '',
+                      at: _date(e['at'])!,
+                    ),
+            ]..sort((a, b) => a.at.compareTo(b.at)),
+          ),
+      ],
+      cancelWindowMin: cancelWindowMin,
+      helpWhatsappNumber: helpWhatsappNumber,
+    );
+  }
+
+  /// A short order number for the UI. The schema has no human-facing order
+  /// number (flagged for Ali), so this is the first block of the uuid: stable,
+  /// short enough for a card, and never a guess about a numbering scheme.
+  static String displayId(Map<String, dynamic> order) {
+    final id = (order['id'] as String?) ?? '';
+    final dash = id.indexOf('-');
+    return dash > 0 ? id.substring(0, dash) : id;
+  }
+
+  static List<Map<String, dynamic>> _parts(Map<String, dynamic> order) {
+    final parts = (order['order_parts'] as List?) ?? const [];
+    return [
+      for (final p in parts)
+        if (p is Map<String, dynamic>) p,
+    ];
+  }
+
+  static int _itemCount(List<Map<String, dynamic>> parts) {
+    var count = 0;
+    for (final part in parts) {
+      final items = (part['order_items'] as List?) ?? const [];
+      for (final item in items) {
+        if (item is Map) count += (item['quantity'] as num?)?.toInt() ?? 0;
+      }
+    }
+    return count;
+  }
+
+  static int _piasters(Object? value) => (value as num?)?.toInt() ?? 0;
+
+  static DateTime? _date(Object? value) =>
+      value is String ? DateTime.tryParse(value) : null;
+}

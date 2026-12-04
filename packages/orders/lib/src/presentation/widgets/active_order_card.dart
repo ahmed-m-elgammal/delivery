@@ -66,7 +66,7 @@ class ActiveOrderCard extends StatelessWidget {
                 Text(
                   l10n.activeOrderTitle(
                     order.displayId,
-                    orderStatusLabel(l10n, order.status),
+                    orderStatusLabel(l10n, order.statusCode),
                   ),
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: AppFontWeights.emphasis,

@@ -141,7 +141,7 @@ class FakeCatalogRepository implements CatalogRepository {
           ? null
           : ActiveOrderSummary(
               displayId: '1042',
-              status: OrderStatus.preparing,
+              statusCode: 'preparing',
               vendorCount: 2,
               itemCount: 3,
               payment: PaymentMethod.cashOnDelivery,

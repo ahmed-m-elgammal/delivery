@@ -126,8 +126,8 @@ class OrderTrackingDetail {
     required this.vendorCount,
     required this.itemCount,
     required this.totalPiasters,
-    required this.etaEn,
-    required this.etaAr,
+    this.etaEn,
+    this.etaAr,
     required this.parts,
     required this.cancelWindowMin,
     this.helpWhatsappNumber,
@@ -145,9 +145,11 @@ class OrderTrackingDetail {
 
   /// Backend-rendered estimate line, "about X min" (Q-J: preparation
   /// plus travel time). Arrives localized like promo strings
-  /// (51996583): digits appear exactly as sent.
-  final String etaEn;
-  final String etaAr;
+  /// (51996583): digits appear exactly as sent. Null when the backend
+  /// has no estimate to give (v1 has no ETA function yet), and the
+  /// screen then omits the line rather than showing an invented one.
+  final String? etaEn;
+  final String? etaAr;
 
   /// One part per vendor (schema-v1). Never empty.
   final List<OrderPartTracking> parts;
@@ -215,7 +217,7 @@ class OrderTrackingDetail {
   }
 
   /// Estimate in the active locale.
-  String eta(String languageCode) => languageCode == 'ar' ? etaAr : etaEn;
+  String? eta(String languageCode) => languageCode == 'ar' ? etaAr : etaEn;
 
   /// The Help link (rules-v1 6.2): Ali's WhatsApp with the order
   /// number filled in. Null while the number is not configured.

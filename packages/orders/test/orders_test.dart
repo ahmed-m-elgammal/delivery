@@ -44,7 +44,7 @@ void main() {
     );
 
     expect(placed.displayId, '1043');
-    expect(placed.status, OrderStatus.preparing);
+    expect(placed.statusCode, 'preparing');
     expect(placed.vendorCount, 1);
     expect(placed.itemCount, 2);
     expect(placed.totalPiasters, 11000);
