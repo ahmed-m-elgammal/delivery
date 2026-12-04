@@ -8,8 +8,8 @@
   "@checkoutAddressLine": {
     "description": "Fixture delivery address on the cart screen until the location module lands (wireframe 3-checkout)."
   },
-  "checkoutEtaLine": "Al Arish · 8 min away",
+  "checkoutEtaLine": "Arish",
   "@checkoutEtaLine": {
-    "description": "Fixture ETA line under the cart delivery address."
+    "description": "The city the app serves, shown on checkout when the backend has no setting yet"
   }
 }

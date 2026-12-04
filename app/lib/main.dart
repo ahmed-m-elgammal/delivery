@@ -82,6 +82,8 @@ void main() async {
       _orderPlacement = placement;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
+      // the city the app serves is a setting (0054), not app copy
+      _serviceAreaCity = await _readServiceAreaCity(ordersGateway);
       _offerPopup = OfferPopupViewModel(SupabaseOfferRepository.initialized());
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
@@ -90,6 +92,28 @@ void main() async {
     }
   }
   runApp(const MarketakApp());
+}
+
+/// The city the app serves, as the backend names it in each language (0054).
+/// Null on a build with no backend, or when the setting is missing: checkout
+/// then falls back to its own localized line.
+Map<String, String>? _serviceAreaCity;
+
+Future<Map<String, String>?> _readServiceAreaCity(
+  SupabaseOrdersGateway gateway,
+) async {
+  try {
+    final settings = await gateway.publicSettings(['service_area_city']);
+    final value = settings['service_area_city'];
+    if (value is! Map) return null;
+    return {
+      for (final entry in value.entries)
+        if (entry.value is String) '${entry.key}': entry.value as String,
+    };
+  } on Exception {
+    // the cart still opens with its own line
+    return null;
+  }
 }
 
 /// The held promo code, handed to the cart once.
@@ -137,7 +161,11 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
                 : const GeolocatorLocationService(),
             initialPromoCode: _takePendingPromoCode(),
             addressLine: AppLocalizations.of(homeContext).checkoutAddressLine,
-            etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
+            etaLine:
+                _serviceAreaCity?[Localizations.localeOf(
+                  homeContext,
+                ).languageCode] ??
+                AppLocalizations.of(homeContext).checkoutEtaLine,
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart
             onTrackOrder: () => Navigator.of(cartContext).pushReplacement(
