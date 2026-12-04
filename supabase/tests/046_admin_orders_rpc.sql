@@ -62,7 +62,8 @@ insert into user_roles (user_id, role, status) values
   ('e6100000-0000-4000-8000-0000000000b5', 'rider', 'approved');
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
   ('e6200000-0000-4000-8000-000000000001', 'restaurant', 'ao-v1', '{"ar": "مطعم", "en": "Diner"}', 'active', 'platform_riders'),
-  ('e6200000-0000-4000-8000-000000000002', 'restaurant', 'ao-v2', '{"en": "Own Riders Co"}', 'active', 'own_riders');
+  ('e6200000-0000-4000-8000-000000000002', 'restaurant', 'ao-v2', '{"en": "Own Riders Co"}', 'active', 'own_riders'),
+  ('e6200000-0000-4000-8000-000000000003', 'restaurant', 'ao-v3', '{"en": "Second Diner"}', 'active', 'platform_riders');
 insert into riders (user_id, vendor_id, is_online) values
   ('e6100000-0000-4000-8000-0000000000b1', null, true),
   ('e6100000-0000-4000-8000-0000000000b2', null, false),
@@ -71,7 +72,8 @@ insert into riders (user_id, vendor_id, is_online) values
   ('e6100000-0000-4000-8000-0000000000b5', null, true);
 
 -- o1 placed (delivery, platform), o2 preparing (delivery, platform, older),
--- o3 own rider, o4 pickup, o5 two parts (platform + own rider)
+-- o3 own rider, o4 pickup, o5 two platform parts from two vendors
+-- (one order never mixes platform and vendor riders, 0027)
 insert into orders (id, customer_id, address_line, address_phone, items_total, total_payable, placed_at) values
   ('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-000000000001', '1 Nile St', '01000046101', 5000, 7500, now() - interval '10 minutes'),
   ('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-000000000002', '2 Nile St', null, 3000, 5500, now() - interval '30 minutes'),
@@ -84,7 +86,7 @@ insert into order_parts (id, order_id, vendor_id, flow_code, fulfilment, deliver
   ('e6400000-0000-4000-8000-000000000003', 'e6300000-0000-4000-8000-000000000003', 'e6200000-0000-4000-8000-000000000002', 'delivery_own_rider', 'delivery', 'own_riders'),
   ('e6400000-0000-4000-8000-000000000004', 'e6300000-0000-4000-8000-000000000004', 'e6200000-0000-4000-8000-000000000001', 'pickup', 'pickup', 'platform_riders'),
   ('e6400000-0000-4000-8000-000000000051', 'e6300000-0000-4000-8000-000000000005', 'e6200000-0000-4000-8000-000000000001', 'delivery_platform', 'delivery', 'platform_riders'),
-  ('e6400000-0000-4000-8000-000000000052', 'e6300000-0000-4000-8000-000000000005', 'e6200000-0000-4000-8000-000000000002', 'delivery_own_rider', 'delivery', 'own_riders');
+  ('e6400000-0000-4000-8000-000000000052', 'e6300000-0000-4000-8000-000000000005', 'e6200000-0000-4000-8000-000000000003', 'delivery_platform', 'delivery', 'platform_riders');
 insert into order_items (part_id, item_name, quantity, unit_price, line_total) values
   ('e6400000-0000-4000-8000-000000000001', '{"ar": "بيتزا", "en": "Pizza"}', 2, 2500, 5000),
   ('e6400000-0000-4000-8000-000000000002', '{"en": "Burger"}', 1, 3000, 3000),
@@ -177,9 +179,9 @@ select t_assert((select rider_id from dispatch_offers where part_id = 'e6400000-
 select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000001', 'e6100000-0000-4000-8000-0000000000b5') ->> 'id' = 'e6300000-0000-4000-8000-000000000001'
   and (select count(*) from dispatch_offers where part_id = 'e6400000-0000-4000-8000-000000000001') = 1, 'assigning the same rider again adds no offer');
 select t_assert((select count(*) from audit_log where action = 'admin_assign_rider' and row_id = 'e6300000-0000-4000-8000-000000000001') = 3, 'each assignment is in the audit log');
-select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000005', 'e6100000-0000-4000-8000-0000000000b1') -> 'rider' ->> 'name' = 'Rider Online', 'a mixed order takes the rider on its platform part');
-select t_assert((select rider_id is null from order_parts where id = 'e6400000-0000-4000-8000-000000000052'), 'and leaves its own-rider part alone');
-select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' = 'e6100000-0000-4000-8000-0000000000b1' and (r ->> 'activeOrders')::int = 1) = 1, 'the rider list counts open orders');
+select t_assert(admin_assign_rider('e6300000-0000-4000-8000-000000000005', 'e6100000-0000-4000-8000-0000000000b1') -> 'rider' ->> 'name' = 'Rider Online', 'a two-part order takes the rider on both parts');
+select t_assert((select count(*) from order_parts where order_id = 'e6300000-0000-4000-8000-000000000005' and rider_id = 'e6100000-0000-4000-8000-0000000000b1') = 2, 'and both parts carry that rider');
+select t_assert((select count(*) from jsonb_array_elements(admin_list_riders()) r where r ->> 'id' = 'e6100000-0000-4000-8000-0000000000b5' and (r ->> 'activeOrders')::int = 1) = 1, 'the rider list counts the rider''s open parts');
 
 -- cancel
 select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-00000000ffff')$q$) = 'admin_orders:order_not_found', 'cancelling an unknown order is refused');
