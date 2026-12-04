@@ -37,6 +37,9 @@ export function MenuView({ state }: { state: MenuState }) {
         <Link href="/menu/import/" className={styles.importLink}>
           {t('menu.importLink')}
         </Link>
+        <Link href="/menu/photo/" className={styles.importLink}>
+          {t('menu.photoLink')}
+        </Link>
         <Link href="/menu/edit/" className={styles.importLink}>
           {t('menu.quickLink')}
         </Link>

@@ -1,0 +1,18 @@
+{
+  "name": "marketak-menu-photos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vendor menu photo gateway: signed-in upload to R2, then a draft from the menu worker",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.171.0"
+  }
+}

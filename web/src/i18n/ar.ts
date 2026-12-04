@@ -1,3 +1,4 @@
+import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arHours } from './ar-hours.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
@@ -308,5 +309,6 @@ export const ar: Record<string, string> = {
   'quick.keys': 'Enter بيروح للسعر اللي بعده. Esc بيرجّع السعر القديم.',
   'menu.quickLink': 'تعديل سريع للأسعار',
   ...arApprovals,
+  ...arPhoto,
   ...arHours,
 };

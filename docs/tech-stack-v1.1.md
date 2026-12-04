@@ -33,6 +33,7 @@ One pick per layer. Tags: AGREED = Ali said it. MY PICK = the assistant's propos
 | Images | Photos uploaded to storage, resized on upload [MY PICK] | Menus are photos. Keeps the app fast on mobile data. |
 | Languages | Arabic and English, with right-to-left layout from day one [AGREED] | Adding right-to-left later is expensive. |
 | Crash and error tracking | Firebase Crashlytics for the app, Sentry for the dashboards [MY PICK] | Know about problems before riders and vendors call. |
+| App updates over the air | Shorebird code push, Android and iOS [AGREED: Ali 52379812, both platforms 57136831] | Ships a Dart-only fix without a store review. Only builds made by `shorebird release` can be patched, so the release pipeline uses it from the first store build. Native code, assets and a Flutter version change still need a store release. Free tier covers 5,000 patch installs a month |
 | Source and releases | One Git repository, automatic builds through GitHub Actions, a staging environment and a production one [MY PICK] | Safe changes during live orders. |
 
 ## Why not the alternatives

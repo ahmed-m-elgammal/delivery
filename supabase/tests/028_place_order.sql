@@ -243,8 +243,8 @@ select t_assert((select count(*) from orders where customer_id = 'f8000000-0000-
 
 -- the engines stay out of reach of clients
 select t_assert(not has_function_privilege('authenticated', 'place_order_lines(jsonb)', 'execute'), 'the line resolver is internal');
-select t_assert(not has_function_privilege('anon', 'place_order(uuid, jsonb, text)', 'execute'), 'anon cannot place orders');
-select t_assert(has_function_privilege('authenticated', 'place_order(uuid, jsonb, text)', 'execute'), 'signed-in users can');
+select t_assert(not has_function_privilege('anon', 'place_order(uuid, jsonb, text, text)', 'execute'), 'anon cannot place orders');
+select t_assert(has_function_privilege('authenticated', 'place_order(uuid, jsonb, text, text)', 'execute'), 'signed-in users can');
 reset role;
 
 -- Per-distance mode reads real distances. Only runs where PostGIS exists (CI);

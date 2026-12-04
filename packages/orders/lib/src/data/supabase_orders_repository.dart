@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/order.dart';
+import '../domain/order_live_updates.dart';
 import '../domain/order_placement.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_data.dart';
@@ -11,15 +12,19 @@ import 'orders_mapper.dart';
 /// The orders feature on the backend: the list and the tracking read, placing
 /// and cancelling through [OrderPlacement]. RLS limits every read to the
 /// customer's own orders, so nothing here filters by user id itself.
-class SupabaseOrdersRepository implements OrdersRepository {
-  SupabaseOrdersRepository(this._gateway, this._placement);
+class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
+  SupabaseOrdersRepository(this._gateway, this._placement, {this.live});
 
   final OrdersGateway _gateway;
   final OrderPlacement _placement;
 
+  /// Realtime on the customer's own order; null when the app has no client
+  /// (tests, previews). The tracking screen watches only when this is set.
+  final OrderLiveUpdates? live;
+
   /// Bumped after a placement or a cancel, which is what the orders view model
-  /// refetches on. Realtime on the live order is the next step; until then a
-  /// status change made by the vendor shows on the next fetch.
+  /// refetches on. A status change made by the vendor arrives through the
+  /// live subscription the tracking screen holds (0038).
   final ValueNotifier<int> _revision = ValueNotifier<int>(0);
 
   @override
@@ -54,47 +59,54 @@ class SupabaseOrdersRepository implements OrdersRepository {
 
   @override
   Future<OrderTrackingDetail?> fetchActiveOrderTracking() async {
+    final order = await _activeOrderRow();
+    if (order == null) return null;
+    final steps = await _gateway.statusSteps();
+    final detail = await _gateway.order(order['id'] as String);
+    if (detail == null) return null;
+    final settings = await _gateway.publicSettings(const [
+      'cancel_window_min',
+      'help_whatsapp_number',
+    ]);
+    return OrdersMapper.tracking(
+      detail,
+      steps,
+      cancelWindowMin: (settings['cancel_window_min'] as num?)?.toInt() ?? 5,
+      helpWhatsappNumber: settings['help_whatsapp_number'] as String?,
+    );
+  }
+
+  @override
+  Future<OrderLiveSubscription?> watchActiveOrder(
+    void Function() onChange,
+  ) async {
+    final live = this.live;
+    if (live == null) return null;
+    final order = await _activeOrderRow();
+    if (order == null) return null;
+    return live.watch(orderId: order['id'] as String, onChange: onChange);
+  }
+
+  /// The row of the customer's in-flight order, matched the same way the
+  /// tracking read matches it: the backend's display id, never a guess.
+  Future<Map<String, dynamic>?> _activeOrderRow() async {
     final orders = await _gateway.orders();
     final steps = await _gateway.statusSteps();
-    final data = OrdersMapper.ordersData(orders, steps);
-    final active = data.activeOrder;
+    final active = OrdersMapper.ordersData(orders, steps).activeOrder;
     if (active == null) return null;
-    // the list read carries the parts; the tracking read adds the events
     for (final order in orders) {
-      if (OrdersMapper.displayId(order) == active.displayId) {
-        final detail = await _gateway.order(order['id'] as String);
-        if (detail == null) return null;
-        final settings = await _gateway.publicSettings(const [
-          'cancel_window_min',
-          'help_whatsapp_number',
-        ]);
-        return OrdersMapper.tracking(
-          detail,
-          steps,
-          cancelWindowMin:
-              (settings['cancel_window_min'] as num?)?.toInt() ?? 5,
-          helpWhatsappNumber: settings['help_whatsapp_number'] as String?,
-        );
-      }
+      if (OrdersMapper.displayId(order) == active.displayId) return order;
     }
     return null;
   }
 
   @override
   Future<void> cancelOrder() async {
-    final orders = await _gateway.orders();
-    final steps = await _gateway.statusSteps();
-    final active = OrdersMapper.ordersData(orders, steps).activeOrder;
-    if (active == null) {
+    final order = await _activeOrderRow();
+    if (order == null) {
       throw const OrderFailure('cancel_order:order_not_found');
     }
-    for (final order in orders) {
-      if (OrdersMapper.displayId(order) == active.displayId) {
-        await _placement.cancelOrder(order['id'] as String);
-        _revision.value++;
-        return;
-      }
-    }
-    throw const OrderFailure('cancel_order:order_not_found');
+    await _placement.cancelOrder(order['id'] as String);
+    _revision.value++;
   }
 }

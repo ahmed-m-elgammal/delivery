@@ -1,0 +1,114 @@
+name: menu photos proof
+
+# After the gateway deploys on main, run the whole photo path as a real vendor
+# on the test project: sign in, upload the rendered 30 row menu, read the draft,
+# print what the review screen shows and how many prices land on the right row.
+# See tools/prove_menu_photos.mjs.
+#
+# It skips, and says so in the run summary, when something it needs is not set
+# up yet. A skip is not a failure; a red run means the path itself broke.
+
+on:
+  workflow_run:
+    workflows: ['menu photos gateway']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: menu-cycle-test
+
+jobs:
+  proof:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      # the seed writes the test accounts, so it refuses to run without this
+      CYCLE_TEST_OK: yes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: is everything the proof needs set up
+        id: ready
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          url=""
+          if [ -z "$missing" ]; then
+            url=$(tools/cf_worker_url.sh marketak-menu-photos)
+            if [ -z "$url" ]; then missing=" the workers.dev address (Cloudflare did not return the account subdomain)"; fi
+          fi
+          if [ -n "$missing" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### menu photos proof: skipped"
+              echo "Not set up yet:$missing"
+              echo "This is not a failure. The proof runs on the next gateway deploy once these exist."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: is the gateway deployed
+        id: deployed
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -X OPTIONS "${{ steps.ready.outputs.url }}/photos" || true)
+          if [ "$code" = "204" ]; then
+            echo "deployed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### menu photos proof: skipped"
+              echo "The gateway is not answering at ${{ steps.ready.outputs.url }} (http $code), so its deploy did not run or has not finished."
+              echo "This is not a failure."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.deployed.outputs.deployed == 'true'
+        with:
+          node-version: '22'
+      - name: seed the test vendor and logins
+        if: steps.deployed.outputs.deployed == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          tools/seed_cycle_test.sh
+      - name: run the photo path
+        if: steps.deployed.outputs.deployed == 'true'
+        env:
+          GATEWAY_URL: ${{ steps.ready.outputs.url }}
+        run: node tools/prove_menu_photos.mjs 2>&1 | tee /tmp/proof.txt
+      - name: run the real OPA menu photos
+        if: always() && steps.deployed.outputs.deployed == 'true'
+        env:
+          GATEWAY_URL: ${{ steps.ready.outputs.url }}
+        run: node tools/prove_opa_menu.mjs 2>&1 | tee /tmp/opa.txt
+      - name: put the result in the run summary
+        if: always() && steps.deployed.outputs.deployed == 'true'
+        run: |
+          {
+            echo "### menu photos proof"
+            echo '```'
+            grep -v -E 'MODULE_TYPELESS|Reparsing|--trace-warnings|add "type"' /tmp/proof.txt || true
+            echo '```'
+            echo "### real OPA menu photos"
+            echo '```'
+            grep -v -E 'MODULE_TYPELESS|Reparsing|--trace-warnings|add "type"' /tmp/opa.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

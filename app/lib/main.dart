@@ -68,7 +68,12 @@ void main() async {
       // same seams the demo build fills with fixtures
       final ordersGateway = SupabaseOrdersGateway.initialized();
       final placement = SupabaseOrderPlacement(ordersGateway);
-      _ordersRepository = SupabaseOrdersRepository(ordersGateway, placement);
+      _ordersRepository = SupabaseOrdersRepository(
+        ordersGateway,
+        placement,
+        // the tracking screen watches the customer's own order (0038)
+        live: SupabaseOrderLiveUpdates.initialized(),
+      );
       _orderPlacement = placement;
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every

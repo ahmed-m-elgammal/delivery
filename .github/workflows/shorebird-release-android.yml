@@ -1,0 +1,130 @@
+name: Shorebird release (Android)
+# Builds the Android release with Shorebird code push. Only a build made by
+# `shorebird release` can later take a patch, so every build that reaches a
+# customer or rider comes from this workflow, never from `flutter build`.
+# The APK from android-apk.yml is install-and-look only: a different build
+# every run, so no patch can ever apply to it.
+# See docs/ota-updates.md for the one-time setup and the patch runbook.
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Version users will see, build name and number, e.g. 1.0.0+1'
+        required: true
+      artifact:
+        description: 'aab for Google Play, apk for a rehearsal on a real phone'
+        type: choice
+        options: [aab, apk]
+        default: aab
+      flutter_version:
+        description: 'Flutter version to build with (latest, or a version from `shorebird flutter versions list`)'
+        default: latest
+
+# One release at a time: two overlapping releases of the same version confuse
+# the patch history, and a release uploads artifacts to Shorebird's servers.
+concurrency:
+  group: shorebird-release-android
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: refuse to build before the app is initialized with Shorebird
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          if [ -z "$ID" ] || [ "$ID" = "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::error::app/shorebird.yaml still holds the placeholder app_id. Run 'shorebird init' in app/ once, commit the real file, then release. See docs/ota-updates.md."
+            exit 1
+          fi
+
+      - name: check the version input
+        env:
+          V: ${{ inputs.release_version }}
+        run: |
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+          esac
+          echo "release version: $V" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: a store release must carry the real backend config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY are not set on this repository: that build would be a demo app with no backend. Set the secrets, then release."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: install the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # A store release signed with a throwaway key can never be updated:
+          # Play refuses the next upload, and the patch is tied to the build
+          # that shipped. So this fails instead of falling back to debug keys.
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set. A release must be signed with the kept upload key (docs/ota-updates.md lists the four secrets)."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
+
+      - name: shorebird release android
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          V: ${{ inputs.release_version }}
+        run: |
+          ART=''
+          if [ '${{ inputs.artifact }}' = 'apk' ]; then ART='--artifact apk'; fi
+          shorebird release android \
+            --flutter-version='${{ inputs.flutter_version }}' \
+            $ART \
+            --build-name "${V%%+*}" \
+            --build-number "${V##*+}" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            | tee release-out.txt
+
+      - name: keep the store artifact and the release log
+        run: |
+          if [ '${{ inputs.artifact }}' = 'apk' ]; then
+            cp app/build/app/outputs/flutter-apk/app-release.apk marketak-${{ inputs.release_version }}.apk
+          else
+            cp app/build/app/outputs/bundle/release/app-release.aab marketak-${{ inputs.release_version }}.aab
+          fi
+          ls -l marketak-${{ inputs.release_version }}.* | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorebird-android-${{ inputs.artifact }}-${{ inputs.release_version }}
+          path: |
+            marketak-${{ inputs.release_version }}.*
+            app/release-out.txt
+          if-no-files-found: error
+          retention-days: 30
