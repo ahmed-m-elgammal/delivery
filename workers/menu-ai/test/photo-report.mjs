@@ -76,6 +76,9 @@ for (const image of IMAGES) {
     `rows ${draft.counts?.items ?? 0}, sections ${draft.counts?.categories ?? 0}, flagged ${draft.counts?.flagged ?? 0}, unreadable ${draft.counts?.unreadable ?? 0}, needs the other language ${draft.counts?.needs_translation ?? 0}`,
   );
   for (const warning of draft.warnings ?? []) console.log(`warning: ${warning}`);
+  for (const chunk of draft.chunks ?? []) {
+    console.log(`pass ${chunk.chunk}: items ${chunk.items}${chunk.failed ? ` (${chunk.failed})` : ''} — reply starts: ${JSON.stringify((chunk.sample ?? '').slice(0, 180))}`);
+  }
 
   let section = '';
   for (const item of draft.items ?? []) {

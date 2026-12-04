@@ -15,6 +15,7 @@
 
 import { EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
 import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
+import { mergeChunks, nameKey, printedPrice, rowsToItems, salvageRows } from './rows.ts';
 
 export interface ChunkReport {
   chunk: number;
@@ -23,6 +24,8 @@ export interface ChunkReport {
   failed?: string;
   /** What this pass wrote, so a loss can be seen per pass instead of only in the total. */
   read: Array<{ name_ar: string; price_text: string | null }>;
+  /** The first part of the reply, so a pass that reads nonsense can be seen. */
+  sample?: string;
 }
 
 export interface AiReply {
@@ -99,72 +102,6 @@ function toBytes(bytes: Uint8Array): number[] {
   return out;
 }
 
-/**
- * The model writes short rows (config.ts, EXTRACT_PROMPT). They become the item
- * objects the rest of the worker already works with: a section row sets the
- * category of every row under it, and a "?" marks a row the model is unsure of,
- * which is a low confidence rather than a separate idea.
- */
-function rowsToItems(raw: Record<string, unknown>): Record<string, unknown>[] {
-  const rows = Array.isArray(raw.rows) ? raw.rows : null;
-  if (rows === null) return entries(raw.items);
-
-  const items: Record<string, unknown>[] = [];
-  const headings = new Set<string>();
-  let category = { ar: '', en: '' };
-  for (const row of rows) {
-    if (!Array.isArray(row)) continue;
-    const kind = typeof row[0] === 'string' ? row[0].trim() : '';
-    const ar = typeof row[1] === 'string' ? row[1].trim() : '';
-    const en = typeof row[2] === 'string' ? row[2].trim() : '';
-    if (kind === '##') {
-      category = { ar, en };
-      if (ar !== '') headings.add(ar);
-      if (en !== '') headings.add(en);
-      continue;
-    }
-    if (kind !== '' || (ar === '' && en === '')) continue;
-    const price = row.length > 3 && typeof row[3] === 'string' ? row[3].trim() : '';
-    const doubt = row.some((cell) => typeof cell === 'string' && cell.trim() === '?');
-    items.push({
-      category_ar: category.ar,
-      category_en: category.en,
-      name_ar: ar,
-      name_en: en,
-      price_text: price === '' ? null : price,
-      // A row carries no description, so that field is certain (1) rather than
-      // missing: a missing score reads as 0 and would flag every row.
-      confidence: { name: doubt ? 0.3 : 0.9, price: doubt || price === '' ? 0 : 0.95, category: 0.9, description: 1 },
-    });
-  }
-  // A heading written as an item (no price, and the name is one of the model's
-  // own headings) is a heading: it would otherwise reach the draft as an item
-  // with no price.
-  return items.filter((item) => {
-    if (item.price_text !== null) return true;
-    const ar = typeof item.name_ar === 'string' ? item.name_ar.trim() : '';
-    const en = typeof item.name_en === 'string' ? item.name_en.trim() : '';
-    return !headings.has(ar) && !headings.has(en);
-  });
-}
-
-/** Complete ["..."] rows out of a reply that was cut before its closing brace. */
-function salvageRows(raw: string): unknown[][] {
-  const rows: unknown[][] = [];
-  for (const chunk of raw.match(/\[[^[\]]*\]/g) ?? []) {
-    try {
-      const parsed: unknown = JSON.parse(chunk);
-      if (Array.isArray(parsed)) rows.push(parsed);
-    } catch {
-      // a row that does not parse is a row that was not finished
-    }
-  }
-  return rows;
-}
-
-const entries = (value: unknown): Record<string, unknown>[] =>
-  Array.isArray(value) ? value.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null) : [];
-
 export async function translateText(text: string, target: 'ar' | 'en', env: Env): Promise<AiReply> {
   const { value, attempts } = await ask('translate', async () => {
     let result: unknown;
@@ -216,7 +153,10 @@ async function readChunk(
     const raw = modelText(result);
     const json = modelJson(result);
     if (json !== null) {
-      return { items: rowsToItems(json), partial: false, unreadable: entries(json.unreadable), raw };
+      const unreadable = Array.isArray(json.unreadable)
+        ? json.unreadable.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+        : [];
+      return { items: rowsToItems(json), partial: false, unreadable, raw };
     }
 
     // A reply that stops mid-object means this pass had too much to say. The
@@ -240,40 +180,6 @@ async function readChunk(
       cut ? 'this pass stopped before one whole item was finished' : raw.slice(0, 200),
     );
   }, 1);
-}
-
-/** The name an item is recognised by when two passes both write it. */
-function nameKey(item: Record<string, unknown>): string {
-  const ar = typeof item.name_ar === 'string' ? item.name_ar.trim() : '';
-  const en = typeof item.name_en === 'string' ? item.name_en.trim() : '';
-  return (ar !== '' ? ar : en).replace(/\s+/g, ' ');
-}
-
-const printedPrice = (item: Record<string, unknown>): string | null =>
-  typeof item.price_text === 'string' && item.price_text.trim() !== '' ? item.price_text.trim() : null;
-
-/**
- * Two passes can write the same row, and the continuation pass is told not to.
- * When it happens anyway the row is kept once: the copy that has a price wins,
- * because a row read twice usually lost its price in one of the two.
- */
-function mergeChunks(chunks: Record<string, unknown>[][]): Record<string, unknown>[] {
-  const byName = new Map<string, Record<string, unknown>>();
-  const order: string[] = [];
-  for (const items of chunks) {
-    for (const item of items) {
-      const key = nameKey(item);
-      if (key === '') continue;
-      const seen = byName.get(key);
-      if (seen === undefined) {
-        byName.set(key, item);
-        order.push(key);
-        continue;
-      }
-      if (printedPrice(seen) === null && printedPrice(item) !== null) byName.set(key, item);
-    }
-  }
-  return order.map((key) => byName.get(key) as Record<string, unknown>);
 }
 
 export async function extractMenu(input: ExtractInput, env: Env): Promise<AiReply> {
@@ -311,6 +217,7 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
         items: value.items.length,
         partial: value.partial,
         read: value.items.map((item) => ({ name_ar: nameKey(item), price_text: printedPrice(item) })),
+        sample: value.raw.slice(0, 300),
       });
       if (!value.partial) break;
     } catch (error) {

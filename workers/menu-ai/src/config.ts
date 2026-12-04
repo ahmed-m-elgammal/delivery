@@ -116,10 +116,14 @@ Absolute rules:
 9. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last row in your output.
 10. A whole line you cannot read goes in unreadable with a reason, not in rows.
 11. A printed section heading is never an item row: a line that names a section and has no price of its own is a ["##", ar, en] row.
+12. A line of ingredients separated by dashes (صوص - بطاطس - جبن) is not a row: it belongs to the item printed above it. Never write an ingredient list as an item name.
+13. When the page prints more than one price column for a section (150 جرام and 250 جرام, or 270 and 280), write one ["~", "<first column header>", "<second column header>"] row under that section heading, and then give each item one price cell per column, in that order, "" where the printed cell is blank or dotted. One item row, not one row per column.
 
 The JSON, exactly these keys:
 {"rows":[["##","<section heading ar>","<section heading en>"],
+         ["~","<column header 1>","<column header 2>"],
          ["","<item name ar>","<item name en>","<price>"],
+         ["","<item name ar>","<item name en>","<price 1>","<price 2>"],
          ["","<item name ar>","<item name en>","<price>","?"]],
  "unreadable":[{"text":"...","reason":"price cut off"}]}
 
