@@ -60,6 +60,21 @@ class ProfileGateViewModel extends ChangeNotifier {
   bool get locating => _locating;
   bool get locationMissing => _locationMissing;
 
+  /// Why the save button is disabled, so the screen can say it in words
+  /// instead of showing a grey button the customer has to guess about.
+  ProfileGateBlock? get block {
+    if (_saving || _loading) return null;
+    if (needsName && _name.trim().isEmpty) return ProfileGateBlock.name;
+    if (needsPhone && _phone.trim().isEmpty) return ProfileGateBlock.phone;
+    if (needsAddress && _line.trim().isEmpty) {
+      return ProfileGateBlock.addressLine;
+    }
+    if (needsAddress && _fix == null) {
+      return ProfileGateBlock.location;
+    }
+    return null;
+  }
+
   /// True when every field the screen is asking for is filled.
   bool get canSave {
     if (_saving || _loading) return false;
@@ -189,3 +204,6 @@ class ProfileGateViewModel extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// What is still stopping the save, one reason at a time.
+enum ProfileGateBlock { name, phone, addressLine, location }

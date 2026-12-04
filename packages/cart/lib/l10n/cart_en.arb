@@ -225,5 +225,25 @@
   "profileSaveFailed": "That did not save. Try again.",
   "@profileSaveFailed": {
     "description": "Shown when a profile save is refused"
+  },
+  "addressLocationHint": "The rider follows your current location, so type the address and then tap Use my current location.",
+  "@addressLocationHint": {
+    "description": "Hint under the address field on the profile gate"
+  },
+  "profileNeedsName": "Enter your name to continue.",
+  "@profileNeedsName": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsPhone": "Enter your mobile number to continue.",
+  "@profileNeedsPhone": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsAddress": "Enter the address to continue.",
+  "@profileNeedsAddress": {
+    "description": "Why the gate's save button is disabled"
+  },
+  "profileNeedsLocation": "Add your current location to continue.",
+  "@profileNeedsLocation": {
+    "description": "Why the gate's save button is disabled"
   }
 }

@@ -409,6 +409,36 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'That did not save. Try again.'**
   String get profileSaveFailed;
+
+  /// Hint under the address field on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'The rider follows your current location, so type the address and then tap Use my current location.'**
+  String get addressLocationHint;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue.'**
+  String get profileNeedsName;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number to continue.'**
+  String get profileNeedsPhone;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address to continue.'**
+  String get profileNeedsAddress;
+
+  /// Why the gate's save button is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Add your current location to continue.'**
+  String get profileNeedsLocation;
 }
 
 class _CartLocalizationsDelegate

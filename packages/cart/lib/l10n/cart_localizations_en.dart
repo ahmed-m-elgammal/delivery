@@ -177,4 +177,20 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get profileSaveFailed => 'That did not save. Try again.';
+
+  @override
+  String get addressLocationHint =>
+      'The rider follows your current location, so type the address and then tap Use my current location.';
+
+  @override
+  String get profileNeedsName => 'Enter your name to continue.';
+
+  @override
+  String get profileNeedsPhone => 'Enter your mobile number to continue.';
+
+  @override
+  String get profileNeedsAddress => 'Enter the address to continue.';
+
+  @override
+  String get profileNeedsLocation => 'Add your current location to continue.';
 }

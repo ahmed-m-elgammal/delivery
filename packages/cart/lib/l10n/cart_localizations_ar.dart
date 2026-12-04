@@ -172,4 +172,20 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get profileSaveFailed => 'ما اتحفظش. جرّب تاني.';
+
+  @override
+  String get addressLocationHint =>
+      'الطالب بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+
+  @override
+  String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';
+
+  @override
+  String get profileNeedsPhone => 'اكتب رقم موبايلك عشان تكمّل.';
+
+  @override
+  String get profileNeedsAddress => 'اكتب العنوان عشان تكمّل.';
+
+  @override
+  String get profileNeedsLocation => 'حدد موقعك الحالي عشان تكمّل.';
 }

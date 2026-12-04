@@ -73,6 +73,15 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
     if (_viewModel.done && mounted) Navigator.of(context).pop(true);
   }
 
+  /// The disabled save button's own explanation, in the customer's language.
+  String _blockReason(CartLocalizations l10n, ProfileGateBlock block) =>
+      switch (block) {
+        ProfileGateBlock.name => l10n.profileNeedsName,
+        ProfileGateBlock.phone => l10n.profileNeedsPhone,
+        ProfileGateBlock.addressLine => l10n.profileNeedsAddress,
+        ProfileGateBlock.location => l10n.profileNeedsLocation,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -112,6 +121,13 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                     maxLines: 2,
                     maxLength: 200,
                     onChanged: _viewModel.setLine,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.addressLocationHint,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppTextField(
@@ -158,6 +174,15 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                   loading: _viewModel.saving,
                   onPressed: _viewModel.canSave ? _viewModel.save : null,
                 ),
+                if (_viewModel.block != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    _blockReason(l10n, _viewModel.block!),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
