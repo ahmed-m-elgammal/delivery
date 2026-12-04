@@ -16,6 +16,7 @@ import { arGrowth } from './ar-growth';
 import { arAdminOrderSearch } from './ar-adminordersearch';
 import { arCharts } from './ar-charts';
 import { arPlain } from './ar-plain';
+import { arOrdersPlain } from './ar-orders-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
@@ -34,6 +35,7 @@ import { enGrowth } from './en-growth';
 import { enAdminOrderSearch } from './en-adminordersearch';
 import { enCharts } from './en-charts';
 import { enPlain } from './en-plain';
+import { enOrdersPlain } from './en-orders-plain';
 import { enVendorsPlain } from './en-vendors-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
@@ -65,6 +67,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arGrowth,
     ...arCharts,
     ...arPlain,
+    ...arOrdersPlain,
     ...arVendorsPlain,
     ...arOrderSearch,
     ...arAdminOrderSearch,
@@ -85,6 +88,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enGrowth,
     ...enCharts,
     ...enPlain,
+    ...enOrdersPlain,
     ...enVendorsPlain,
     ...enOrderSearch,
     ...enAdminOrderSearch,
