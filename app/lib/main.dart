@@ -23,6 +23,11 @@ final _cartRepository = InMemoryCartRepository.fixture();
 /// composition-root rule as the cart).
 const _promoRepository = FakePromoRepository();
 
+/// The catalog behind home and the vendor page: fixtures on a demo build,
+/// the live Supabase catalog on a configured one. Set once at startup
+/// (same B12 composition-root rule).
+CatalogRepository _catalogRepository = const FakeCatalogRepository();
+
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
 final _pendingPromoCode = ValueNotifier<String?>(null);
@@ -58,6 +63,9 @@ void main() async {
       );
       _authGateway = gateway;
       _restoredSession = gateway.restoredSession;
+      _catalogRepository = SupabaseCatalogRepository(
+        SupabaseCatalogGateway.initialized(),
+      );
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -85,7 +93,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     ),
   );
   return HomeScreen(
-    repository: const FakeCatalogRepository(),
+    repository: _catalogRepository,
     ordersRepository: _ordersRepository,
     cartRepository: _cartRepository,
     isGuest: isGuest,

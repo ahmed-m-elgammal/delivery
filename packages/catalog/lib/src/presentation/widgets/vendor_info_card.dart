@@ -77,10 +77,7 @@ class VendorInfoCard extends StatelessWidget {
               Expanded(
                 child: _StatTile(
                   value: l10n.vendorCardEta(
-                    AppNumberFormat.digitsOf(
-                      '${vendor.etaMinMinutes}-${vendor.etaMaxMinutes}',
-                      languageCode,
-                    ),
+                    AppNumberFormat.digitsOf(vendor.etaText, languageCode),
                   ),
                   caption: l10n.vendorTimeCaption,
                 ),

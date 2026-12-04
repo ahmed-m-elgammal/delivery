@@ -1,0 +1,33 @@
+/// Raw rows behind the catalog screens. The Supabase implementation is the
+/// only code that talks to the backend; the mapper and the repository work on
+/// these plain maps, so they are unit-testable with no network.
+abstract interface class CatalogGateway {
+  /// Rows from `catalog_vendor_cards()` (0034): every active vendor, or only
+  /// [vendorId] when given. Each row carries its category names and its
+  /// next opening as Cairo wall-clock time.
+  Future<List<Map<String, dynamic>>> vendorCards({String? vendorId});
+
+  /// Browse categories: the active `vendor_types` rows (code, name).
+  Future<List<Map<String, dynamic>>> vendorTypes();
+
+  /// One vendor's live menu.
+  Future<VendorMenuRows> vendorMenu(String vendorId);
+}
+
+/// The rows of one vendor page.
+class VendorMenuRows {
+  const VendorMenuRows({
+    required this.categories,
+    required this.items,
+    required this.branches,
+  });
+
+  /// `categories`: id, name, sort_order.
+  final List<Map<String, dynamic>> categories;
+
+  /// `items` with embedded `item_variants`.
+  final List<Map<String, dynamic>> items;
+
+  /// Active `vendor_branches`: address, phones.
+  final List<Map<String, dynamic>> branches;
+}
