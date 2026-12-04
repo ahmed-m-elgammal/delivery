@@ -6,7 +6,7 @@ export interface SignInInput {
   password: string;
 }
 
-export type SignInFailure = 'invalid' | 'unconfirmed' | 'rateLimited' | 'unavailable';
+export type SignInFailure = 'invalid' | 'unconfirmed' | 'rateLimited' | 'unavailable' | 'weakPassword';
 
 /** Thrown by signIn; the hook maps `reason` to a translated message. */
 export class SignInError extends Error {
@@ -24,11 +24,21 @@ export interface AuthRepository {
   hasSession(): Promise<boolean>;
   /** The signed-in user holds an approved admin role (read on their own session). */
   isAdmin(): Promise<boolean>;
+  /** Email a reset link. Never says whether the address has an account. */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Set a new password for the session the reset link opened. */
+  setNewPassword(password: string): Promise<void>;
 }
 
 export type GateDecision = 'allow' | 'toLogin' | 'toHome';
 
 const LOGIN_PATH = '/login';
+const RESET_PATH = '/reset-password';
+
+/** The page the reset email links to. It works from the session that link opens. */
+export function isResetPath(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '') === RESET_PATH;
+}
 
 /**
  * Which way a route goes for a visitor. This is the screen-level gate only:
@@ -58,4 +68,13 @@ export function isAdminPath(pathname: string): boolean {
  */
 export function adminGateDecision(pathname: string, isAdmin: boolean): 'allow' | 'toHome' {
   return isAdminPath(pathname) && !isAdmin ? 'toHome' : 'allow';
+}
+
+export const MIN_NEW_PASSWORD_LENGTH = 8;
+
+/** Which message a new password earns, or null when it is fine. Pure, so it is tested. */
+export function newPasswordProblem(password: string, confirm: string): string | null {
+  if (password.length < MIN_NEW_PASSWORD_LENGTH) return 'reset.errorShort';
+  if (password !== confirm) return 'reset.errorMismatch';
+  return null;
 }

@@ -1,10 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
-import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { IconEye, IconEyeOff, IconGlobe } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
+import { ForgotForm } from './ForgotForm';
 import type { LoginState } from '../useVendorLogin';
 import styles from './login.module.css';
 
@@ -31,6 +31,9 @@ export function LoginForm({ state }: { state: LoginState }) {
           <p className={styles.formSubtitle}>{t('login.subtitle')}</p>
         </header>
 
+        {state.forgotOpen ? (
+          <ForgotForm state={state} />
+        ) : (
         <form
           className={styles.form}
           onSubmit={(event) => {
@@ -80,12 +83,12 @@ export function LoginForm({ state }: { state: LoginState }) {
           </Button>
 
           <span className={styles.forgotRow}>
-            <button type="button" className={styles.linkButton} disabled>
+            <button type="button" className={styles.linkButton} onClick={state.openForgot}>
               {t('login.forgot')}
             </button>
-            <Pill tone="neutral">{t('common.comingSoon')}</Pill>
           </span>
         </form>
+        )}
 
         <div className={styles.formNotes}>
           <p>{t('login.accountNote')}</p>

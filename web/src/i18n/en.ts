@@ -2,6 +2,7 @@ import { enMoney } from './en-money.ts';
 import { enPhoto } from './en-photo.ts';
 import { enApprovals } from './en-approvals.ts';
 import { enHistory } from './en-history.ts';
+import { enAuth } from './en-auth.ts';
 import { enHours } from './en-hours.ts';
 import { enMenu } from './en-menu.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
@@ -340,6 +341,7 @@ export const en: Record<string, string> = {
   ...enApprovals,
   ...enMoney,
   ...enPhoto,
+  ...enAuth,
   ...enHours,
   ...enMenu,
   ...enHistory,

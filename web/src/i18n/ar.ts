@@ -2,6 +2,7 @@ import { arMoney } from './ar-money.ts';
 import { arPhoto } from './ar-photo.ts';
 import { arApprovals } from './ar-approvals.ts';
 import { arHistory } from './ar-history.ts';
+import { arAuth } from './ar-auth.ts';
 import { arHours } from './ar-hours.ts';
 import { arMenu } from './ar-menu.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
@@ -101,7 +102,7 @@ export const ar: Record<string, string> = {
   'footer.note':
     'من هنا تقبل الطلب أو ترفضه، وتعلّمه جاهز، وتوقف الطلبات الجديدة بمفتاح مشغول. تعديلات القائمة بتحتاج موافقة ماركتك.',
 
-  'login.title': 'دخول المطعم',
+  'login.title': 'دخول التاجر',
   'login.subtitle': 'ادخل بحساب متجرك في ماركتك.',
   'login.brandTitle': 'لوحة التاجر',
   'login.brandSubtitle': 'الطلبات والقائمة وفلوسك في مكان واحد.',
@@ -340,6 +341,7 @@ export const ar: Record<string, string> = {
   ...arApprovals,
   ...arMoney,
   ...arPhoto,
+  ...arAuth,
   ...arHours,
   ...arMenu,
   ...arHistory,
