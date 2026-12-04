@@ -4,6 +4,7 @@ library;
 
 export 'l10n/catalog_localizations.dart';
 export 'src/domain/cart_repository.dart';
+export 'src/data/persistent_cart_repository.dart';
 export 'src/data/supabase_catalog_gateway.dart';
 export 'src/data/prefs_seen_offers.dart';
 export 'src/data/supabase_offer_repository.dart';

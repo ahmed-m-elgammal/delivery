@@ -25,7 +25,7 @@ import 'l10n/app_localizations.dart';
 /// builders re-run on MediaQuery/locale/theme changes, so creating the
 /// instance inside the builder would silently reset the cart and split
 /// view models onto different instances).
-final _cartRepository = InMemoryCartRepository.fixture();
+CartRepository _cartRepository = InMemoryCartRepository.fixture();
 
 /// Promo pricing, created once at startup (same B12 composition-root rule
 /// as the cart): the backend on a configured build, fixtures on a demo one.
@@ -115,6 +115,11 @@ void main() async {
         SupabaseCatalogGateway.initialized(),
       );
       _dishSearch = SupabaseDishSearchRepository.initialized();
+      // the cart starts empty and is kept on the device; prices come from
+      // the live menu each launch
+      final cart = PersistentCartRepository(store: PrefsCartStore());
+      await cart.restore(_catalogRepository);
+      _cartRepository = cart;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
@@ -228,10 +233,14 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
           builder: (_) => SavedAddressesScreen(repository: _addressRepository),
         ),
       ),
-      onSignedOut: () => Navigator.of(homeContext).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => _login()),
-        (_) => false,
-      ),
+      onSignedOut: () {
+        // the next person to sign in must not find this cart
+        _cartRepository.clear();
+        Navigator.of(homeContext).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => _login()),
+          (_) => false,
+        );
+      },
     ),
     onViewCart: () {
       // Ali 52467270: every cart entry routes guests to
