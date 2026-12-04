@@ -93,6 +93,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.moreItems': '+{count} كمان',
   'admin.orders.payment.cash': 'كاش',
   'admin.orders.callCustomer': 'اتصل بالعميل',
+  'admin.orders.moreActions': 'إجراءات تانية',
   'admin.orders.callDriver': 'اتصل بالمندوب',
   'admin.orders.assign': 'عيّن مندوب',
   'admin.orders.reassign': 'غيّر المندوب',
