@@ -1,0 +1,93 @@
+name: Grant admin
+
+# Gives an existing login the admin role on the production project, so the
+# first admin (and anyone after them) can be made without opening the SQL
+# editor. Started by hand, production only.
+#
+# The login has to exist first: Authentication, Users, Add user, with the email
+# and a password, confirmed. Then run this with the same email. Running it twice
+# is harmless, and it prints the role row it ended with.
+#
+# Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD.
+# Variable: SUPABASE_PROD_DB_HOST (optional host:port; empty means probe).
+# docs/production-go-live.md part 6 is the step-by-step for Ali.
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: 'Email of the login that becomes an admin'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grant-admin
+  cancel-in-progress: false
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      EMAIL: ${{ inputs.email }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: say so when the production secrets are missing
+        if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
+        run: |
+          echo "::error::nothing granted: set SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD first (docs/production-go-live.md part 3)."
+          exit 1
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: grant the admin role to that email
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          # psql fills :'email' in a plain statement, but not inside a dollar
+          # quoted block, so the address is handed to the block through the
+          # session setting instead. One session, one transaction's worth of
+          # work: a missing login raises and grants nothing.
+          psql "$CONN" -v ON_ERROR_STOP=1 -q -v email="$EMAIL" <<'SQL'
+          select set_config('marketak.grant_email', :'email', false);
+          do $$
+          declare
+            v_id uuid;
+            v_email text := lower(btrim(coalesce(current_setting('marketak.grant_email', true), '')));
+          begin
+            if v_email = '' then
+              raise exception 'an email is required';
+            end if;
+            select id into v_id from public.users where lower(btrim(email)) = v_email
+             order by created_at limit 1;
+            if v_id is null then
+              raise exception 'no login with that email yet: create it under Authentication, Users, Add user, then run this again';
+            end if;
+            insert into public.user_roles (user_id, role, status, decided_at)
+              values (v_id, 'admin', 'approved', now())
+            on conflict (user_id, role) do update
+              set status = 'approved', decided_at = now();
+          end $$;
+          -- the answer: the email, the role and its status
+          select u.email, r.role, r.status, r.decided_at
+            from public.user_roles r
+            join public.users u on u.id = r.user_id
+           where r.role = 'admin'
+             and lower(btrim(u.email)) = lower(btrim(current_setting('marketak.grant_email', true)));
+          SQL
+
+      - name: record it in the run summary
+        run: |
+          {
+            echo "### admin granted"
+            echo "the login with this email now has the admin role: $EMAIL"
+            echo "sign in at the production dashboard and open /admin/"
+          } >> "$GITHUB_STEP_SUMMARY"
