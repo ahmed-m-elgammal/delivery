@@ -6,6 +6,9 @@ on:
       apply:
         description: 'yes to commit, anything else is a dry run'
         default: 'no'
+      backfill:
+        description: 'yes to only record the pinned files hashes in the ledger'
+        default: 'no'
 permissions:
   contents: read
 concurrency: marketak-migrations-reapply
@@ -18,6 +21,7 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
       APPLY: ${{ inputs.apply }}
+      BACKFILL: ${{ inputs.backfill }}
     steps:
       - uses: actions/checkout@v4
         with:
