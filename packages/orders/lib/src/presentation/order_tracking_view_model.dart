@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' hide Category;
 
+import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
 
@@ -10,12 +11,19 @@ import '../domain/orders_repository.dart';
 class OrderTrackingViewModel extends ChangeNotifier {
   OrderTrackingViewModel({
     required this._repository,
+    this._live,
     this._now = DateTime.now,
   }) {
     _repository.revision.addListener(_refetch);
   }
 
   final OrdersRepository _repository;
+
+  /// Realtime on the customer's own order, when the composition root has one.
+  final LiveOrderSource? _live;
+
+  /// The open subscription; cancelled when the screen closes.
+  OrderLiveSubscription? _subscription;
 
   /// Clock for the cancel window; tests pin it.
   final DateTime Function() _now;
@@ -34,6 +42,10 @@ class OrderTrackingViewModel extends ChangeNotifier {
     _disposed = true;
     _windowTimer?.cancel();
     _repository.revision.removeListener(_refetch);
+    final subscription = _subscription;
+    _subscription = null;
+    // stop listening as the screen closes: no channel outlives its screen
+    if (subscription != null) unawaited(subscription.cancel());
     super.dispose();
   }
 
@@ -67,11 +79,39 @@ class OrderTrackingViewModel extends ChangeNotifier {
   /// The last cancel call failed (inline error, can retry).
   bool get cancelFailed => _cancelFailed;
 
-  /// First load. Called once by the view; status updates arrive via
-  /// the repository's revision listenable (Realtime later, 52847765).
+  /// First load. Called once by the view; after it, status updates arrive
+  /// from the live subscription on the customer's own order.
   Future<void> load() async {
     if (_loaded) return;
     await _refetch();
+    await _startLive();
+  }
+
+  /// Opens the subscription once, and only when there is a live order to
+  /// watch. A failure here leaves the read the screen already has.
+  Future<void> _startLive() async {
+    final live = _live;
+    if (live == null || _subscription != null || _disposed) return;
+    // nothing live means nothing to watch
+    if (_detail == null) return;
+    try {
+      final subscription = await live.watchActiveOrder(_onLiveChange);
+      if (subscription == null) return;
+      if (_disposed) {
+        await subscription.cancel();
+        return;
+      }
+      _subscription = subscription;
+    } catch (_) {
+      // live updates are an improvement, not the read: the screen keeps the
+      // snapshot it loaded
+    }
+  }
+
+  /// A change on the customer's own order: refetch the tracking read.
+  void _onLiveChange() {
+    if (_disposed) return;
+    unawaited(_refetch());
   }
 
   Future<void> _refetch() async {

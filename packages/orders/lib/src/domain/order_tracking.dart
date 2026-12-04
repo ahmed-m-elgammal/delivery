@@ -80,19 +80,26 @@ class OrderPartTracking {
   /// event lands; the part then shows the flow's first step.
   final List<OrderStepEvent> events;
 
+  /// The events in the order they happened. The list arrives in arrival
+  /// order, which is not always the order things happened (a retried event can
+  /// land after a later one), so the timeline reads this instead of the raw
+  /// list.
+  List<OrderStepEvent> get eventsInOrder =>
+      [...events]..sort((a, b) => a.at.compareTo(b.at));
+
   OrderStatusStep _byCode(String code) =>
       flow.firstWhere((s) => s.code == code, orElse: () => flow.first);
 
   /// The part's current step: the last reached, else the flow's first.
   OrderStatusStep get currentStep =>
-      events.isEmpty ? flow.first : _byCode(events.last.code);
+      events.isEmpty ? flow.first : _byCode(eventsInOrder.last.code);
 
   /// Position of the current step in the flow.
   int get currentPosition => currentStep.position;
 
   /// When a step was reached, or null.
   DateTime? reachedAt(String code) {
-    for (final event in events) {
+    for (final event in eventsInOrder) {
       if (event.code == code) return event.at;
     }
     return null;
@@ -110,7 +117,7 @@ class OrderPartTracking {
   List<OrderStatusStep> get timeline {
     final normal = flow.where((s) => s.kind == OrderStepKind.normal);
     if (!isStopped) return normal.toList();
-    final reached = {for (final e in events) e.code};
+    final reached = {for (final e in eventsInOrder) e.code};
     return [...normal.where((s) => reached.contains(s.code)), currentStep];
   }
 
