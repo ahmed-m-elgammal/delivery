@@ -42,9 +42,31 @@ insert into branch_hours (branch_id, weekday, opens, closes)
 insert into branch_closures (branch_id, starts_at, ends_at, reason) values
   ('f7b00000-0000-4000-8000-00000000000d', now() - interval '10 minutes', now() + interval '10 minutes', 'test');
 
+-- a week-long closure: next opening is after the closure, not tomorrow
+insert into vendors (id, type_code, slug, name, status, created_at) values
+  ('f7000000-0000-4000-8000-000000000010', 'store', 'cv-week', '{"en": "Week"}', 'active', now() - interval '60 days');
+insert into vendor_branches (id, vendor_id, name) values
+  ('f7b00000-0000-4000-8000-000000000010', 'f7000000-0000-4000-8000-000000000010', 'g');
+insert into branch_hours (branch_id, weekday, opens, closes)
+  select 'f7b00000-0000-4000-8000-000000000010', w, (select t + interval '2 hours' from clk),
+         (select t + interval '3 hours' from clk) from generate_series(0, 6) w;
+insert into branch_closures (branch_id, starts_at, ends_at, reason) values
+  ('f7b00000-0000-4000-8000-000000000010', now() - interval '1 day', now() + interval '3 days', 'week');
+
+-- orders: two real parts and one cancelled and one rejected for vendor a
+insert into auth.users (id) values ('f7111111-1111-4111-8111-111111111111');
+insert into users (id, auth_provider) values ('f7111111-1111-4111-8111-111111111111', 'google');
+insert into orders (id, customer_id) values
+  ('f7c00000-0000-4000-8000-000000000001', 'f7111111-1111-4111-8111-111111111111');
+insert into order_parts (order_id, vendor_id, flow_code, status_code) values
+  ('f7c00000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-00000000000a', 'delivery_platform', 'placed'),
+  ('f7c00000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-00000000000a', 'delivery_platform', 'delivered'),
+  ('f7c00000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-00000000000a', 'delivery_platform', 'cancelled'),
+  ('f7c00000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-00000000000a', 'delivery_platform', 'rejected');
+
 create temp table cards as select * from catalog_vendor_cards();
 
-select t_assert((select count(*) from cards where vendor_id::text like 'f7000000%') = 4, 'only this test''s four active vendors appear');
+select t_assert((select count(*) from cards where vendor_id::text like 'f7000000%') = 5, 'only this test''s five active vendors appear');
 select t_assert(not exists (select 1 from cards where vendor_id in
   ('f7000000-0000-4000-8000-00000000000e', 'f7000000-0000-4000-8000-00000000000f')),
   'draft and suspended vendors never appear');
@@ -69,8 +91,21 @@ select t_assert((select is_new from cards where vendor_id = 'f7000000-0000-4000-
   'a vendor created today is new');
 select t_assert(not (select is_new from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a'),
   'a vendor created 60 days ago is not new');
-select t_assert((select recent_orders from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a') = 0,
+select t_assert((select recent_orders from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a') = 2,
+  'recent orders count placed and delivered parts, not cancelled or rejected ones');
+select t_assert((select recent_orders from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000b') = 0,
   'no orders means zero recent orders');
+select t_assert((select next_open_at from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000a') is null,
+  'an open vendor reports no next opening');
+select t_assert((select next_open_at from cards where vendor_id = 'f7000000-0000-4000-8000-00000000000d')
+  between now() + interval '9 minutes' and now() + interval '11 minutes',
+  'inside its hours but under a closure: next opening is the end of the closure');
+select t_assert((select next_open_at from cards where vendor_id = 'f7000000-0000-4000-8000-000000000010')
+  > now() + interval '3 days',
+  'a week-long closure moves the next opening past the closure');
+select t_assert((select next_open_at from cards where vendor_id = 'f7000000-0000-4000-8000-000000000010')
+  < now() + interval '5 days',
+  'and not further than the first window after it');
 
 -- the new setting is a row, not a constant
 select t_assert((select count(*) from settings where key = 'new_vendor_days') = 1, 'new_vendor_days exists');
@@ -78,19 +113,20 @@ select t_assert((select count(*) from settings where key = 'new_vendor_days') = 
 -- a customer can call the function, but still cannot read the settings behind it
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f7111111-1111-4111-8111-111111111111"}', false);
-select t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 4, 'a customer reads the four cards');
+select t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 5, 'a customer reads the five cards');
 select t_assert((select from_fee from catalog_vendor_cards() where vendor_id = 'f7000000-0000-4000-8000-00000000000a') is not null,
   'the customer still gets the from fee through the function');
 select t_assert((select count(*) from settings where key in ('base_delivery_fee', 'eta_speed_kmh', 'new_vendor_days')) = 0,
   'a customer cannot read those settings directly, so the function is the only path');
 reset role;
 
--- anon can call it too; guests browse
-do $$ begin
-  if exists (select 1 from pg_roles where rolname = 'anon') then
-    set local role anon;
-    perform t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 4, 'anon reads the four cards');
-    reset role;
-  end if;
-end $$;
+-- anon (guests browse) can call it too, and cannot read the settings either.
+-- The role must exist: this assertion cannot silently skip.
+select t_assert(exists (select 1 from pg_roles where rolname = 'anon'), 'the anon role exists');
+set role anon;
+select t_assert((select count(*) from catalog_vendor_cards() where vendor_id::text like 'f7000000%') = 5,
+  'anon reads the five cards');
+select t_assert((select count(*) from settings where key in ('base_delivery_fee', 'eta_speed_kmh', 'new_vendor_days')) = 0,
+  'anon cannot read those settings directly');
+reset role;
 rollback;
