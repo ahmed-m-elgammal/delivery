@@ -15,7 +15,7 @@ insert into users (id, auth_provider, display_name) values
 insert into user_roles (user_id, role, status) values
   ('f9111111-1111-4111-8111-111111111111', 'admin', 'approved');
 
-create or replace function t_fails(p_sql text, p_state text, p_msg text default null) returns boolean
+create or replace function t_fails_042(p_sql text, p_state text, p_msg text default null) returns boolean
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -23,7 +23,7 @@ begin
 exception when others then
   return sqlstate = p_state and (p_msg is null or sqlerrm = p_msg);
 end $f$;
-grant execute on function t_fails(text, text, text) to authenticated;
+grant execute on function t_fails_042(text, text, text) to authenticated;
 
 -- every seeded setting has a rule, so the screen can edit all of them.
 -- Allow-list, keys other migrations seed on the shared marketak-test database
@@ -40,16 +40,16 @@ select t_assert(not exists (select 1 from settings s
 -- a customer cannot write or read history
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f9222222-2222-4222-8222-222222222222"}', false);
-select t_assert(t_fails($q$select update_settings('{"commission_pct": 30}')$q$, '42501'),
+select t_assert(t_fails_042($q$select update_settings('{"commission_pct": 30}')$q$, '42501'),
   'a customer cannot change settings');
-select t_assert(t_fails($q$select * from list_settings_history()$q$, '42501'),
+select t_assert(t_fails_042($q$select * from list_settings_history()$q$, '42501'),
   'a customer cannot read history');
 reset role;
 select t_assert(setting_num('commission_pct') = 25, 'the customer attempt changed nothing');
 
 -- no session at all
 select set_config('request.jwt.claims', '{}', false);
-select t_assert(t_fails($q$select update_settings('{"commission_pct": 30}')$q$, '42501'),
+select t_assert(t_fails_042($q$select update_settings('{"commission_pct": 30}')$q$, '42501'),
   'no session cannot change settings');
 
 -- the admin saves a card: two keys, one call
@@ -72,28 +72,28 @@ select t_assert((select changed_by from settings_history where key = 'base_deliv
 -- bad values are refused with a code and the key, and a bad pair blocks the good one
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f9111111-1111-4111-8111-111111111111"}', false);
-select t_assert(t_fails($q$select update_settings('{"commission_pct": 31, "per_km_rate": -1}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"commission_pct": 31, "per_km_rate": -1}')$q$, 'P0001',
   'update_settings:invalid_value:per_km_rate'), 'negative money refused, names the key');
 reset role;
 select t_assert(setting_num('commission_pct') = 22.5, 'the good key did not save beside a bad one');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"f9111111-1111-4111-8111-111111111111"}', false);
-select t_assert(t_fails($q$select update_settings('{"base_delivery_fee": 2500.5}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"base_delivery_fee": 2500.5}')$q$, 'P0001',
   'update_settings:invalid_value:base_delivery_fee'), 'a fraction of a piaster is refused');
-select t_assert(t_fails($q$select update_settings('{"max_vendors_per_cart": 4}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"max_vendors_per_cart": 4}')$q$, 'P0001',
   'update_settings:invalid_value:max_vendors_per_cart'), 'vendor cap is 3 or 5');
 select t_assert(update_settings('{"max_vendors_per_cart": 5}') = 1, 'vendor cap 5 is allowed');
-select t_assert(t_fails($q$select update_settings('{"fee_formula": "Additive"}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"fee_formula": "Additive"}')$q$, 'P0001',
   'update_settings:invalid_value:fee_formula'), 'choices are exact');
-select t_assert(t_fails($q$select update_settings('{"multi_vendor_cart_enabled": "true"}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"multi_vendor_cart_enabled": "true"}')$q$, 'P0001',
   'update_settings:invalid_value:multi_vendor_cart_enabled'), 'a flag is a boolean, not a string');
-select t_assert(t_fails($q$select update_settings('{"cancel_window_min": null}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"cancel_window_min": null}')$q$, 'P0001',
   'update_settings:invalid_value:cancel_window_min'), 'a required setting cannot be cleared');
-select t_assert(t_fails($q$select update_settings('{"made_up_key": 1}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"made_up_key": 1}')$q$, 'P0001',
   'update_settings:unknown_setting:made_up_key'), 'unknown key refused');
-select t_assert(t_fails($q$select update_settings('{}')$q$, 'P0001', 'update_settings:nothing_to_save:'),
+select t_assert(t_fails_042($q$select update_settings('{}')$q$, 'P0001', 'update_settings:nothing_to_save:'),
   'an empty save is refused');
-select t_assert(t_fails($q$select update_settings('{"help_whatsapp_number": "call me"}')$q$, 'P0001',
+select t_assert(t_fails_042($q$select update_settings('{"help_whatsapp_number": "call me"}')$q$, 'P0001',
   'update_settings:invalid_value:help_whatsapp_number'), 'phone must be digits');
 
 -- optional settings can be set and cleared again
@@ -110,5 +110,5 @@ select t_assert((select key from list_settings_history(1)) = 'delivery_range_km'
 reset role;
 
 -- history stays append-only
-select t_assert(t_fails($q$update settings_history set key = 'x'$q$, 'P0001'), 'history cannot be edited');
+select t_assert(t_fails_042($q$update settings_history set key = 'x'$q$, 'P0001'), 'history cannot be edited');
 rollback;
