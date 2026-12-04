@@ -33,6 +33,19 @@ class _Gateway implements OrdersGateway {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> orders({int limit = 20}) async => const [];
+
+  @override
+  Future<Map<String, dynamic>?> order(String orderId) async => null;
+
+  @override
+  Future<List<Map<String, dynamic>>> statusSteps() async => const [];
+
+  @override
+  Future<Map<String, dynamic>> publicSettings(List<String> keys) async =>
+      const {};
+
+  @override
   Future<void> cancelOrder({
     required String orderId,
     String reason = '',

@@ -168,7 +168,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          if (!detail.allStopped) ...[
+          if (!detail.allStopped && detail.eta(languageCode) != null) ...[
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
@@ -184,7 +184,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     ),
                   ),
                   Text(
-                    detail.eta(languageCode),
+                    detail.eta(languageCode)!,
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),

@@ -5,8 +5,10 @@ library;
 
 export 'l10n/orders_localizations.dart';
 export 'src/data/orders_gateway.dart';
+export 'src/data/orders_mapper.dart';
 export 'src/data/supabase_order_placement.dart';
 export 'src/data/supabase_orders_gateway.dart';
+export 'src/data/supabase_orders_repository.dart';
 export 'src/domain/order.dart';
 export 'src/domain/order_placement.dart';
 export 'src/domain/orders_data.dart';

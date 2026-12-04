@@ -1,3 +1,5 @@
+import 'order_placement.dart';
+
 /// Payment methods the UI renders as localized labels.
 enum PaymentMethod { cashOnDelivery }
 
@@ -10,6 +12,8 @@ class PlacedOrder {
     required this.itemCount,
     required this.totalPiasters,
     required this.parts,
+    this.lines = const [],
+    this.promoCode,
     this.note = '',
   });
 
@@ -25,6 +29,13 @@ class PlacedOrder {
   /// Per-vendor parts, so the orders feature can render the new
   /// order's tracking screen before the backend lands (tasks 5.12).
   final List<PlacedOrderPart> parts;
+
+  /// What the server needs to price the order: one entry per item variant.
+  /// The client never sends money (0035).
+  final List<OrderLine> lines;
+
+  /// A code the customer applied; the server decides whether it counts.
+  final String? promoCode;
 
   /// The order-level special request in the customer's own words;
   /// empty when they left the field blank (Ali, 3 Dec).
@@ -63,6 +74,7 @@ class ActiveOrderSummary {
 
   /// Human-facing order number, no hash (the widget adds it).
   final String displayId;
+
   /// The step code the backend set (`orders.derived_status`, a
   /// `status_steps.code`). The label comes from that step's text key, so
   /// a dashboard that renames or adds a step needs no app change
@@ -114,6 +126,7 @@ class PastOrderSummary {
     required this.date,
     required this.itemCount,
     required this.totalPiasters,
+    this.statusCode = 'delivered',
     this.noteEn,
     this.noteAr,
   });
@@ -128,6 +141,10 @@ class PastOrderSummary {
 
   /// Integer piasters, never a float (the repo money rule).
   final int totalPiasters;
+
+  /// The step code the backend set (usually `delivered`, or `cancelled` /
+  /// `rejected`); the pill's label comes from it.
+  final String statusCode;
 
   /// Optional backend-rendered note, such as an unavailable-item
   /// refund; arrives localized like promo strings (51996583).

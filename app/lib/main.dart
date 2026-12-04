@@ -27,9 +27,10 @@ const _promoRepository = FakePromoRepository();
 /// and applies it.
 final _pendingPromoCode = ValueNotifier<String?>(null);
 
-/// Pre-backend orders seam, created once at startup (same B12 rule);
-/// placing an order replaces the fixture in-flight order.
-final _ordersRepository = InMemoryOrdersRepository();
+/// Orders behind one seam, created once at startup (same B12 rule):
+/// fixtures on a demo build, the live orders on a configured one (set once
+/// the client is up). Placing an order replaces the fixture in-flight order.
+OrdersRepository _ordersRepository = InMemoryOrdersRepository();
 
 /// Public client values passed at build time (`--dart-define`). The
 /// publishable key is safe in an app; the service-role key is never
@@ -58,6 +59,13 @@ void main() async {
       );
       _authGateway = gateway;
       _restoredSession = gateway.restoredSession;
+      // the client is up: orders read and place on the backend, behind the
+      // same seams the demo build fills with fixtures
+      final ordersGateway = SupabaseOrdersGateway.initialized();
+      _ordersRepository = SupabaseOrdersRepository(
+        ordersGateway,
+        SupabaseOrderPlacement(ordersGateway),
+      );
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
