@@ -5,7 +5,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.loading': 'Loading the queue...',
   'approvals.empty.title': 'Nothing waiting',
   'approvals.empty.hint': 'New items from vendors show up here.',
-  'approvals.vendor': 'Restaurant',
+  'approvals.vendor': 'Store',
   'approvals.category': 'Category',
   'approvals.noCategory': 'None',
   'approvals.approve': 'Approve',
@@ -24,4 +24,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.photo.loading': 'Loading the photo...',
   'approvals.photo.alt': 'The menu photo these items were read from',
   'approvals.photo.failed': 'The photo could not be loaded. Check the item against the vendor before you approve.',
+  'approvals.changeKind': 'Price change',
+  'approvals.to': 'to',
+  'approvals.backInStock': 'Back in stock',
 };

@@ -111,6 +111,32 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
 
+      - name: print the upload keystore SHA-1
+        # Google Cloud's Android OAuth client is registered against the SHA-1 of
+        # the key the app is signed with, so the release prints it. Only the
+        # fingerprint is printed: `keytool -list -v` also prints the owner, the
+        # serial and the other digests, and none of that belongs in a build log.
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          FP=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" \
+              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null \
+            | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -1 | tr -d '[:space:]')
+          if ! printf '%s' "$FP" | grep -Eq '^([0-9A-Fa-f]{2}:){19}[0-9A-Fa-f]{2}$'; then
+            echo "::error::keytool printed no SHA1 fingerprint for the alias in ANDROID_KEY_ALIAS. The keystore and password were accepted, so this is the alias."
+            exit 1
+          fi
+          FP=$(printf '%s' "$FP" | tr 'a-f' 'A-F')
+          echo "Upload keystore SHA-1: $FP"
+          {
+            echo "### Upload keystore SHA-1"
+            echo ""
+            echo "\`$FP\` (alias \`$KEY_ALIAS\`)"
+            echo ""
+            echo "Paste this into Google Cloud -> APIs and Services -> Credentials -> the Android OAuth client."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: shorebird release android
         working-directory: app
         env:

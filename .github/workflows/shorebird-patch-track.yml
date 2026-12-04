@@ -74,6 +74,10 @@ jobs:
           cache: true
 
       - name: run it
+        # In app/: `shorebird patches` looks for shorebird.yaml in the working
+        # directory and stops with "Unable to find shorebird.yaml" anywhere
+        # else. The output still lands at the repo root for the steps below.
+        working-directory: app
         env:
           ACTION: ${{ inputs.action }}
           V: ${{ inputs.release_version }}
@@ -94,7 +98,7 @@ jobs:
               shorebird patches rollforward --release-version "$V" --patch-number "$N" ;;
             list)
               shorebird patches list --release-version "$V" ;;
-          esac | tee track-out.txt
+          esac | tee "$GITHUB_WORKSPACE/track-out.txt"
 
       - name: what is true now
         if: always()

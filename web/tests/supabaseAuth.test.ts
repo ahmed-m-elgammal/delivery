@@ -93,11 +93,25 @@ test('admin screens are for admins, everyone else goes home', async () => {
 });
 
 test('isAdmin reads an approved admin role on the own session and fails closed', async () => {
-  const mk = (result: unknown) =>
+  const filters: string[] = [];
+  const mk = (result: unknown, uid: string | null = 'u1') =>
     createSupabaseAuthRepository({
-      from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ limit: async () => result }) }) }) }),
+      auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid } } : null } }) },
+      from: () => {
+        const chain = {
+          select: () => chain,
+          eq: (column: string) => {
+            filters.push(column);
+            return chain;
+          },
+          limit: async () => result,
+        };
+        return chain;
+      },
     } as unknown as SupabaseClient);
   assert.equal(await mk({ data: [{ role: 'admin' }], error: null }).isAdmin(), true);
   assert.equal(await mk({ data: [], error: null }).isAdmin(), false);
   assert.equal(await mk({ data: null, error: { code: '42501' } }).isAdmin(), false);
+  assert.equal(filters.includes('user_id'), true, 'the role row is filtered to the own user');
+  assert.equal(await mk({ data: [{ role: 'admin' }], error: null }, null).isAdmin(), false, 'no session, no admin');
 });

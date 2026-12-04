@@ -1,0 +1,167 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { parsePoundsToPiasters } from '../../admin-money/domain/amount';
+import { failureFromUnknown, type MoneyFailure } from '../../admin-money/domain/money-error';
+import { settlementsRepository } from '../data';
+import {
+  STATEMENT_PAGE_SIZE,
+  amountProblem,
+  sortAccounts,
+  totalOutstanding,
+  type AccountStatement,
+  type AccountType,
+  type SettlementAccount,
+} from '../domain/settlements';
+
+export interface SettlementsState {
+  status: 'loading' | 'error' | 'ready';
+  type: AccountType;
+  accounts: SettlementAccount[];
+  outstanding: number;
+  selected: SettlementAccount | null;
+  statement: AccountStatement | null;
+  hasMoreRows: boolean;
+  amount: string;
+  note: string;
+  amountError: 'invalid' | 'exceeds' | null;
+  saving: boolean;
+  error: MoneyFailure | null;
+  /** The amount just settled, until the next action. */
+  justSettled: number | null;
+  setType: (type: AccountType) => void;
+  select: (accountId: string | null) => void;
+  setAmount: (amount: string) => void;
+  setNote: (note: string) => void;
+  settle: () => Promise<void>;
+  loadOlder: () => Promise<void>;
+  reload: () => void;
+}
+
+/** Settlement logic for one account type at a time. Money is only ever sent as integer piasters. */
+export function useSettlements(): SettlementsState {
+  const [type, setTypeState] = useState<AccountType>('rider');
+  const [accounts, setAccounts] = useState<SettlementAccount[]>([]);
+  const [status, setStatus] = useState<SettlementsState['status']>('loading');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [statement, setStatement] = useState<AccountStatement | null>(null);
+  const [hasMoreRows, setHasMoreRows] = useState(false);
+  const [amount, setAmountState] = useState('');
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<MoneyFailure | null>(null);
+  const [justSettled, setJustSettled] = useState<number | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setStatus('loading');
+    settlementsRepository
+      .accounts(type)
+      .then((rows) => {
+        if (cancelled) return;
+        setAccounts(sortAccounts(rows));
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, reloadKey]);
+
+  const selected = useMemo(
+    () => accounts.find((account) => account.accountId === selectedId) ?? null,
+    [accounts, selectedId],
+  );
+
+  const readFirstPage = useCallback(async (accountId: string) => {
+    const page = await settlementsRepository.statement(type, accountId, STATEMENT_PAGE_SIZE, null);
+    setStatement(page);
+    setHasMoreRows(page.rows.length === STATEMENT_PAGE_SIZE);
+  }, [type]);
+
+  const select = useCallback(
+    (accountId: string | null) => {
+      setSelectedId(accountId);
+      setStatement(null);
+      setAmountState('');
+      setNote('');
+      setError(null);
+      setJustSettled(null);
+      if (accountId) readFirstPage(accountId).catch((caught) => setError(failureFromUnknown(caught)));
+    },
+    [readFirstPage],
+  );
+
+  const setType = useCallback((next: AccountType) => {
+    setTypeState(next);
+    setSelectedId(null);
+    setStatement(null);
+    setError(null);
+    setJustSettled(null);
+  }, []);
+
+  const piasters = parsePoundsToPiasters(amount);
+  const amountError = amount.trim() === '' || !selected ? null : amountProblem(piasters, selected.balancePiasters);
+
+  const settle = useCallback(async () => {
+    if (saving || !selected || piasters === null || amountProblem(piasters, selected.balancePiasters)) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await settlementsRepository.settle(type, selected.accountId, piasters, note.trim());
+      setAmountState('');
+      setNote('');
+      setJustSettled(piasters);
+      setAccounts(sortAccounts(await settlementsRepository.accounts(type)));
+      await readFirstPage(selected.accountId);
+    } catch (caught) {
+      setError(failureFromUnknown(caught));
+      // the balance may have moved under us: show the current one
+      void settlementsRepository.accounts(type).then((rows) => setAccounts(sortAccounts(rows))).catch(() => {});
+    } finally {
+      setSaving(false);
+    }
+  }, [saving, selected, piasters, type, note, readFirstPage]);
+
+  const loadOlder = useCallback(async () => {
+    const last = statement?.rows[statement.rows.length - 1];
+    if (!selected || !statement || !last) return;
+    try {
+      const page = await settlementsRepository.statement(type, selected.accountId, STATEMENT_PAGE_SIZE, last.id);
+      setStatement({ ...statement, rows: [...statement.rows, ...page.rows] });
+      setHasMoreRows(page.rows.length === STATEMENT_PAGE_SIZE);
+    } catch (caught) {
+      setError(failureFromUnknown(caught));
+    }
+  }, [selected, statement, type]);
+
+  return {
+    status,
+    type,
+    accounts,
+    outstanding: totalOutstanding(accounts),
+    selected,
+    statement,
+    hasMoreRows,
+    amount,
+    note,
+    amountError,
+    saving,
+    error,
+    justSettled,
+    setType,
+    select,
+    setAmount: (value) => {
+      setAmountState(value);
+      setJustSettled(null);
+    },
+    setNote,
+    settle,
+    loadOlder,
+    reload,
+  };
+}

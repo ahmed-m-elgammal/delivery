@@ -11,6 +11,8 @@ export const mockAuthRepository: AuthRepository = {
   async hasSession() {
     return false;
   },
+  async requestPasswordReset() {},
+  async setNewPassword() {},
   async isAdmin() {
     return false;
   },

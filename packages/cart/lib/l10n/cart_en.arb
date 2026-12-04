@@ -90,6 +90,10 @@
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },
+  "orderErrorVendorBusy": "The vendor is busy right now, so the order wasn't sent. Try again in a little while.",
+  "@orderErrorVendorBusy": {
+    "description": "Checkout refusal place_order:vendor_busy: the vendor is too busy to take the order."
+  },
   "cashOnlyNote": "Cash only. No card, no online payment.",
   "@cashOnlyNote": {
     "description": "Footer note under the place-order button."

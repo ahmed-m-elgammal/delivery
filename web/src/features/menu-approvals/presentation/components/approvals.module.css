@@ -76,3 +76,8 @@
   border-radius: var(--radius-md);
   border: var(--hairline) solid var(--color-border);
 }
+
+.oldPrice {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}

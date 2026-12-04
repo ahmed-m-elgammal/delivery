@@ -21,7 +21,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const branch = useBranchStatus();
   const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
   const initial = vendor ? (locale === 'ar' ? vendor.initialAr : vendor.initialEn) : t('session.adminInitial');
-  const paused = branch.pausedUntil !== null;
+  const paused = branch.paused;
   // A closed branch is closed, whatever pause was running when it closed.
   const statusKey = !branch.isOpen
     ? 'header.vendorStatusClosed'
@@ -43,6 +43,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           checked={paused}
           label={t('header.busy')}
           hint={t('header.busyHint')}
+          disabled={branch.busySaving}
           onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
         />
 

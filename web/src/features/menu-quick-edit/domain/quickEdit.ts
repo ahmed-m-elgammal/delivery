@@ -1,6 +1,6 @@
 // Quick-edit grid logic: what a typed price means, and which rows changed
 // since the last save. Pure functions, so they are tested without a screen.
-import type { MenuItem } from '../../menu/domain/menu';
+import type { MenuItem, PriceEdit } from '../../menu/domain/menu';
 
 export type PriceCheck = { ok: true; piasters: number } | { ok: false };
 
@@ -22,8 +22,18 @@ export function priceInputText(piasters: number): string {
   return `${pounds}.${String(rest).padStart(2, '0').replace(/0$/, '')}`;
 }
 
+/** What the vendor changed on screen and has not saved yet. */
+export interface EditOverlay {
+  /** New price in piasters, by size (variant) id. */
+  prices: Record<string, number>;
+  /** New in-stock value, by item id. */
+  stock: Record<string, boolean>;
+}
+
+export const NO_EDITS: EditOverlay = { prices: {}, stock: {} };
+
 export interface PendingChanges {
-  /** Ids of items whose price differs from the saved one. */
+  /** Ids of items with a price that differs from the saved one. */
   priceIds: string[];
   /** Ids of items whose in-stock switch differs from the saved one. */
   stockIds: string[];
@@ -31,22 +41,55 @@ export interface PendingChanges {
   total: number;
 }
 
-export function pendingChanges(saved: MenuItem[], edited: MenuItem[]): PendingChanges {
-  const byId = new Map(saved.map((item) => [item.id, item]));
+function changedVariants(item: MenuItem, overlay: EditOverlay) {
+  return item.variants.filter((variant) => {
+    const next = overlay.prices[variant.id];
+    return next !== undefined && next !== variant.pricePiasters;
+  });
+}
+
+export function pendingChanges(saved: MenuItem[], overlay: EditOverlay): PendingChanges {
   const priceIds: string[] = [];
   const stockIds: string[] = [];
   const any = new Set<string>();
-  for (const item of edited) {
-    const before = byId.get(item.id);
-    if (!before) continue;
-    if (before.pricePiasters !== item.pricePiasters) {
+  for (const item of saved) {
+    if (changedVariants(item, overlay).length > 0) {
       priceIds.push(item.id);
       any.add(item.id);
     }
-    if (before.available !== item.available) {
+    const stock = overlay.stock[item.id];
+    if (stock !== undefined && stock !== item.available) {
       stockIds.push(item.id);
       any.add(item.id);
     }
   }
   return { priceIds, stockIds, total: any.size };
+}
+
+/** The item as the grid shows it: the saved row with the unsaved edits laid over it. */
+export function withEdits(item: MenuItem, overlay: EditOverlay): MenuItem {
+  return {
+    ...item,
+    available: overlay.stock[item.id] ?? item.available,
+    variants: item.variants.map((variant) => ({
+      ...variant,
+      pricePiasters: overlay.prices[variant.id] ?? variant.pricePiasters,
+    })),
+  };
+}
+
+/** The approval-queue rows for the changed prices: one per item, only its changed sizes. */
+export function priceEdits(saved: MenuItem[], overlay: EditOverlay): PriceEdit[] {
+  const edits: PriceEdit[] = [];
+  for (const item of saved) {
+    if (item.pendingEdit) continue;
+    const changed = changedVariants(item, overlay);
+    if (changed.length > 0) {
+      edits.push({
+        itemId: item.id,
+        variants: changed.map((variant) => ({ id: variant.id, price: overlay.prices[variant.id] })),
+      });
+    }
+  }
+  return edits;
 }

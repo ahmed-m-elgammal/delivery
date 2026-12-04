@@ -1,0 +1,43 @@
+/* Add-vendor form and per-row actions. Tokens only. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.heading {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--form-max-width), 1fr));
+  gap: var(--space-md);
+}
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-body);
+}
+.select select {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.error {
+  color: var(--color-error);
+  font-size: var(--text-body);
+}

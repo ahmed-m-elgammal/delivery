@@ -6,30 +6,58 @@ import { PriceLabel } from '@/components/ui/PriceLabel';
 import { IconClock, IconPhone } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatCountdown, formatItemsLabel } from '@/lib/format';
-import { vendorSettings } from '@/features/settings/domain/vendor-settings';
-import type { VendorOrder } from '../../domain/types';
+import { useNow } from '../useNow';
+import { nextVendorStep } from '../../domain/order-card';
+import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
 
 interface OrderCardProps {
   order: VendorOrder;
-  now: number;
   pending: boolean;
-  onAccept: (orderNumber: string) => void;
-  onReject: (orderNumber: string) => void;
-  onMarkReady: (orderNumber: string) => void;
-  onCallRider: (orderNumber: string) => void;
+  /** Settings default used when the branch has no preparation time. */
+  prepDefaultMinutes: number;
+  /** Seconds left at which the countdown turns critical (half the alert window). */
+  urgentSeconds: number;
+  onAccept: (partId: string) => void;
+  onReject: (partId: string) => void;
+  onMarkReady: (partId: string) => void;
+  onAdvance: (partId: string, step: VendorStep) => void;
+  onCallRider: (partId: string) => void;
+}
+
+/** The label for each step the vendor itself can take (0058). */
+const STEP_LABEL: Record<VendorStep, string> = {
+  collected: 'order.markCollected',
+  picked_up: 'order.markPickedUp',
+  on_the_way: 'order.markOnTheWay',
+  delivered: 'order.markDelivered',
+};
+
+/** The chip a card wears when the plain status word would mislead. */
+function statusChipKey(order: VendorOrder): string | null {
+  if (order.statusCode === 'ready_for_pickup') return 'order.chipReadyForPickup';
+  if (order.statusCode === 'picked_up') return 'order.chipPickedUp';
+  if (order.statusCode === 'on_the_way') return 'order.chipOnTheWay';
+  if (order.status === 'ready') return 'order.readyChip';
+  return null;
 }
 
 export function OrderCard({
   order,
-  now,
   pending,
+  prepDefaultMinutes,
+  urgentSeconds,
   onAccept,
   onReject,
   onMarkReady,
+  onAdvance,
   onCallRider,
 }: OrderCardProps) {
   const { t, locale } = useI18n();
+  // The ticker lives in the card, not on the page: a card with a countdown
+  // ticks every second, a card without one only every minute (the "assigned N
+  // min ago" line), and the board and its columns never re-render on a timer.
+  const now = useNow(order.acceptDeadlineAt ? 1000 : 60_000);
   const lines = order.lines.map((line) => ({
     key: `${line.nameEn}-${line.quantity}`,
     text: `${formatCount(line.quantity, locale)}× ${locale === 'ar' ? line.nameAr : line.nameEn}`,
@@ -39,11 +67,14 @@ export function OrderCard({
     order.acceptDeadlineAt !== null
       ? Math.max(0, Math.round((Date.parse(order.acceptDeadlineAt) - now) / 1000))
       : null;
-  const urgent = secondsLeft !== null && secondsLeft <= vendorSettings.vendorAlertUrgentSeconds;
+  const urgent = secondsLeft !== null && secondsLeft <= urgentSeconds;
+  const step = nextVendorStep(order);
+  const chipKey = statusChipKey(order);
+  const isPickup = order.fulfilment === 'pickup';
 
   return (
     <article
-      id={`order-${order.number}`}
+      id={`order-${order.partId}`}
       className={`${styles.card} ${urgent ? styles.cardAlert : ''}`}
       aria-label={t('order.number', { order: order.number })}
       tabIndex={-1}
@@ -53,7 +84,9 @@ export function OrderCard({
           #{order.number} · {formatItemsLabel(order.itemCount, locale, t)} ·{' '}
           <PriceLabel piasters={order.totalPiasters} />
         </span>
-        {order.status === 'ready' ? <Pill tone="success">{t('order.readyChip')}</Pill> : null}
+        {chipKey ? (
+          <Pill tone={order.status === 'out' ? 'primary' : 'success'}>{t(chipKey)}</Pill>
+        ) : null}
       </div>
 
       <div className={styles.cardLines}>
@@ -63,14 +96,30 @@ export function OrderCard({
       </div>
 
       <span className={styles.cardMeta}>
-        {t('order.cashOnDelivery')} · {locale === 'ar' ? order.areaAr : order.areaEn}
+        {isPickup ? t('order.pickupAtBranch') : t('order.cashOnDelivery')} ·{' '}
+        {locale === 'ar' ? order.areaAr : order.areaEn}
       </span>
+
+      {order.customer && (order.customer.name || order.customer.phone) ? (
+        <span className={styles.customerLine}>
+          {order.customer.name}
+          {order.customer.name && order.customer.phone ? ' · ' : ''}
+          {order.customer.phone ? (
+            <a
+              className={styles.customerPhone}
+              href={`tel:${order.customer.phone}`}
+              aria-label={t('order.callCustomer', { phone: order.customer.phone })}
+              dir="ltr"
+            >
+              {order.customer.phone}
+            </a>
+          ) : null}
+        </span>
+      ) : null}
 
       {secondsLeft !== null ? (
         <div className={styles.countdownBlock}>
-          <span
-            className={`${styles.countdown} ${urgent ? styles.countdownCritical : ''}`}
-          >
+          <span className={`${styles.countdown} ${urgent ? styles.countdownCritical : ''}`}>
             {formatCountdown(secondsLeft, locale)}
           </span>
           <span className={styles.countdownCaption}>{t('order.leftToAccept')}</span>
@@ -79,10 +128,10 @@ export function OrderCard({
 
       {order.status === 'new' ? (
         <div className={styles.actions}>
-          <Button variant="primary" disabled={pending} onClick={() => onAccept(order.number)}>
+          <Button variant="primary" disabled={pending} onClick={() => onAccept(order.partId)}>
             {t('order.accept')}
           </Button>
-          <Button variant="secondary" disabled={pending} onClick={() => onReject(order.number)}>
+          <Button variant="secondary" disabled={pending} onClick={() => onReject(order.partId)}>
             {t('order.reject')}
           </Button>
         </div>
@@ -95,19 +144,30 @@ export function OrderCard({
               {t('order.acceptedAt', {
                 time: formatClock(order.acceptedAt, locale),
                 minutes: formatCount(
-                  order.prepMinutes ?? vendorSettings.defaultPrepMinutes,
+                  order.prepMinutes ?? prepDefaultMinutes,
                   locale,
                 ),
               })}
             </span>
           ) : null}
-          <Button variant="primary" block disabled={pending} onClick={() => onMarkReady(order.number)}>
-            {t('order.markReady')}
+          <Button variant="primary" block disabled={pending} onClick={() => onMarkReady(order.partId)}>
+            {t(isPickup ? 'order.markReadyForPickup' : 'order.markReady')}
           </Button>
         </>
       ) : null}
 
-      {order.status === 'ready' ? (
+      {step !== null ? (
+        <Button
+          variant="primary"
+          block
+          disabled={pending}
+          onClick={() => onAdvance(order.partId, step)}
+        >
+          {t(STEP_LABEL[step])}
+        </Button>
+      ) : null}
+
+      {order.status === 'ready' && !isPickup && step === null ? (
         <>
           <span className={styles.riderLine}>
             <IconClock size="sm" />
@@ -122,7 +182,7 @@ export function OrderCard({
                 })}`
               : t('order.riderUnassigned')}
           </span>
-          <Button variant="secondary" block onClick={() => onCallRider(order.number)}>
+          <Button variant="secondary" block onClick={() => onCallRider(order.partId)}>
             <IconPhone size="sm" />
             {t('order.callRider')}
           </Button>

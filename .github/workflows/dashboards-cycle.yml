@@ -1,0 +1,41 @@
+name: dashboards cycle
+
+# Manual only. Seeds the dash-cycle vendor and three cycle-dash logins on the
+# shared test project, runs the admin to vendor to admin data flow against it,
+# then removes its own rows (always, even when the run fails). Passwords are
+# random per run, masked and never printed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: menu-cycle-test
+    env:
+      CYCLE_TEST_OK: yes
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: seed the cycle vendor and logins
+        run: tools/seed_dash_cycle.sh
+      - name: install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: run the dashboards cycle
+        working-directory: web
+        run: node scripts/dashboards-cycle.mts
+      - name: remove the cycle's own data
+        if: always()
+        run: tools/cleanup_dash_cycle.sh
