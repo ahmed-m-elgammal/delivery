@@ -75,6 +75,21 @@ function revenue(period: KpiPeriod): Revenue {
       promoCostPiasters: row.promo,
       netPiasters: row.commission + row.promo,
     })),
+    // the window before this one, as the RPC's previous block returns it
+    previous: {
+      period,
+      fromAt: ago(period === 'today' ? 36 : period === '7d' ? 24 * 14 : 24 * 60),
+      toAt: ago(period === 'today' ? 12 : period === '7d' ? 24 * 7 : 24 * 30),
+      commissionPiasters: Math.round(totals.commission * 0.88),
+      promoCostPiasters: Math.round(totals.promo * 1.1),
+      netPiasters: Math.round(totals.commission * 0.88) + Math.round(totals.promo * 1.1),
+      deliveryFeesPiasters: Math.round(totals.fees * 0.88),
+      riderEarningsPiasters: Math.round(totals.earnings * 0.88),
+      refusalCommissionPiasters: Math.round(totals.refusal * 0.9),
+      ownRiderFeesUnrecordedPiasters: Math.round(totals.own * 0.9),
+      held: 0,
+      byDay: [],
+    },
   };
 }
 
