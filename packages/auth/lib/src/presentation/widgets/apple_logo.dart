@@ -1,11 +1,11 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Apple mark for the sign-in button, drawn as a path so no
-/// third-party asset ships in the repo. Black on the white provider pill.
-///
-/// TODO(0.12): swap this hand-drawn mark for the official Apple artwork
-/// when real Sign in with Apple wiring lands (Apple brand guidelines).
+/// The Apple mark for the sign-in button, as Path commands on a 24 x 24 grid
+/// (converted once from the Simple Icons "apple" glyph, CC0 public domain:
+/// lines and cubic curves only). Drawn in code so no asset or package ships.
+/// Black on the white provider pill. The Apple logo is Apple's trademark and
+/// is used under their Sign in with Apple button guidelines.
 class AppleLogo extends StatelessWidget {
   const AppleLogo({super.key});
 
@@ -21,30 +21,37 @@ class AppleLogo extends StatelessWidget {
 class _ApplePainter extends CustomPainter {
   const _ApplePainter();
 
+  static const _grid = 24.0;
+
+  static Path bodyPath() => Path()
+    ..moveTo(12.152, 6.896)
+    ..cubicTo(11.204, 6.896, 9.737, 5.818, 8.192, 5.856)
+    ..cubicTo(6.152, 5.883, 4.282, 7.039, 3.231, 8.87)
+    ..cubicTo(1.114, 12.545, 2.685, 17.973, 4.75, 20.96)
+    ..cubicTo(5.763, 22.414, 6.958, 24.05, 8.542, 23.999)
+    ..cubicTo(10.062, 23.934, 10.632, 23.012, 12.477, 23.012)
+    ..cubicTo(14.308, 23.012, 14.827, 23.999, 16.437, 23.96)
+    ..cubicTo(18.074, 23.934, 19.113, 22.48, 20.113, 21.012)
+    ..cubicTo(21.269, 19.324, 21.749, 17.687, 21.775, 17.597)
+    ..cubicTo(21.736, 17.584, 18.593, 16.376, 18.555, 12.74)
+    ..cubicTo(18.529, 9.7, 21.035, 8.246, 21.152, 8.181)
+    ..cubicTo(19.723, 6.091, 17.529, 5.857, 16.762, 5.805)
+    ..cubicTo(14.762, 5.649, 13.087, 6.895, 12.152, 6.895)
+    ..close();
+  static Path leafPath() => Path()
+    ..moveTo(15.53, 3.83)
+    ..cubicTo(16.373, 2.818, 16.93, 1.403, 16.775, 0)
+    ..cubicTo(15.568, 0.052, 14.113, 0.805, 13.243, 1.818)
+    ..cubicTo(12.463, 2.714, 11.789, 4.156, 11.97, 5.532)
+    ..cubicTo(13.308, 5.636, 14.685, 4.844, 15.529, 3.831);
+
   @override
   void paint(Canvas canvas, Size size) {
-    // drawn on a 24 x 24 grid, scaled to the icon size
-    canvas.scale(size.width / 24, size.height / 24);
-    final body = Path()
-      ..moveTo(12, 7.6)
-      ..cubicTo(10.9, 7, 9.1, 6.6, 7.7, 8)
-      ..cubicTo(5.5, 10.1, 6.6, 15, 8.3, 17.8)
-      ..cubicTo(9.1, 19.2, 10.3, 20.4, 11.3, 20)
-      ..cubicTo(11.8, 19.8, 12.2, 19.6, 12.7, 19.8)
-      ..cubicTo(13.8, 20.3, 14.9, 19.3, 15.7, 17.9)
-      ..cubicTo(16.3, 16.9, 16.7, 16, 16.9, 15.3)
-      ..cubicTo(15.2, 14.5, 14.7, 11.9, 16.5, 10.5)
-      ..cubicTo(15.3, 8.8, 13.1, 7.1, 12, 7.6)
-      ..close();
-    final leaf = Path()
-      ..moveTo(12.3, 5.9)
-      ..cubicTo(12.2, 4.3, 13.5, 3, 15.2, 2.9)
-      ..cubicTo(15.3, 4.6, 14, 5.9, 12.3, 5.9)
-      ..close();
+    canvas.scale(size.width / _grid, size.height / _grid);
     final paint = Paint()..color = AppColors.textPrimary;
     canvas
-      ..drawPath(body, paint)
-      ..drawPath(leaf, paint);
+      ..drawPath(bodyPath(), paint)
+      ..drawPath(leafPath(), paint);
   }
 
   @override
