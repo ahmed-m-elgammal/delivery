@@ -1,0 +1,49 @@
+export interface R2Body {
+  body: ReadableStream | null;
+  httpMetadata?: { contentType?: string };
+}
+
+export interface R2Like {
+  put(key: string, value: ArrayBuffer, options: { httpMetadata: { contentType: string } }): Promise<unknown>;
+  get(key: string): Promise<R2Body | null>;
+  delete(key: string): Promise<void>;
+}
+
+export interface Env {
+  MENU_PHOTOS: R2Like;
+  MENU_AI: { fetch(request: Request): Promise<Response> };
+  SUPABASE_URL: string;
+  SUPABASE_ANON_KEY: string;
+  ALLOWED_ORIGIN: string;
+  /** Worker secret, `wrangler secret put INTERNAL_SHARED_SECRET`. Never in the repo. */
+  INTERNAL_SHARED_SECRET?: string;
+}
+
+/**
+ * Every route needs the caller's Supabase bearer token and nothing rides on
+ * cookies, so an open origin gives a page on another site nothing it could not
+ * already do with the token. ALLOWED_ORIGIN narrows it when it is set.
+ */
+export function allowedOrigin(env: Env): string {
+  return env.ALLOWED_ORIGIN || '*';
+}
+
+export function corsHeaders(env: Env): Record<string, string> {
+  return {
+    'access-control-allow-origin': allowedOrigin(env),
+    'access-control-allow-headers': 'authorization, content-type',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    vary: 'origin',
+  };
+}
+
+export function json(env: Env, data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...corsHeaders(env) },
+  });
+}
+
+export function fail(env: Env, code: string, status: number, extra: Record<string, unknown> = {}): Response {
+  return json(env, { error: code, ...extra }, status);
+}
