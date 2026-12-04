@@ -7,11 +7,12 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-# Public values only. Set ALLOWED_ORIGIN to the dashboard's address at deploy.
+# Public values only. ALLOWED_ORIGIN is the dashboard's address.
 SUPABASE_URL = ""
 SUPABASE_ANON_KEY = ""
-# Empty means any origin (bearer token only, no cookies). Set to narrow it.
-ALLOWED_ORIGIN = ""
+# Empty would mean any origin (bearer token only, no cookies). The deploy
+# workflow overrides this from the repo variable DASHBOARD_ORIGIN when set.
+ALLOWED_ORIGIN = "https://marketak-dashboard.pages.dev"
 
 [[r2_buckets]]
 binding = "MENU_PHOTOS"

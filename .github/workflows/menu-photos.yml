@@ -8,8 +8,8 @@ name: menu photos gateway
 # CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
 # WORKER_INTERNAL_SECRET is optional (the service binding is the only way
 # into the menu worker). The repo
-# variable DASHBOARD_ORIGIN is optional: set it to limit browsers to the
-# dashboard's address (no trailing slash); empty allows any origin.
+# variable DASHBOARD_ORIGIN is optional: it overrides the dashboard address
+# the gateway answers (no trailing slash). Default: https://marketak-dashboard.pages.dev
 
 on:
   push:
@@ -111,7 +111,7 @@ jobs:
       - name: deploy
         if: steps.bucket.outputs.ok == 'true'
         env:
-          DASHBOARD_ORIGIN: ${{ vars.DASHBOARD_ORIGIN }}
+          DASHBOARD_ORIGIN: ${{ vars.DASHBOARD_ORIGIN || 'https://marketak-dashboard.pages.dev' }}
         run: |
           npx wrangler deploy \
             --var "SUPABASE_URL:${{ secrets.SUPABASE_URL }}" \

@@ -28,7 +28,7 @@ does it reach the live menu. If the draft fails, the stored photo is deleted.
 | Worker secret (optional) | `INTERNAL_SHARED_SECRET`. Optional because the `MENU_AI` service binding is the only way into the menu worker, which has no public address. Sent as `x-internal-secret` only when set; if the menu worker also holds one, set the same value here. |
 | Vars | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ALLOWED_ORIGIN` |
 | Repo secrets used by deploy | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (and `WORKER_INTERNAL_SECRET`, optional) |
-| Optional repo variable | `DASHBOARD_ORIGIN` (limits browsers to the dashboard's address; empty allows any origin, which is safe because every route needs the bearer token and nothing uses cookies) |
+| Optional repo variable | `DASHBOARD_ORIGIN` (overrides the pinned dashboard address `https://marketak-dashboard.pages.dev`) |
 
 Creating the bucket needs the token permission **Workers R2 Storage: Edit**.
 The worker's address is `https://marketak-menu-photos.<account subdomain>.workers.dev`; `tools/cf_worker_url.sh` derives it in CI and the dashboard build picks it up, nobody pastes it.
@@ -37,11 +37,11 @@ requests run typecheck and tests.
 
 Run the tests: `npm ci && npm test`.
 
-## Why any origin is allowed for now
+## Allowed origin
 
-`ALLOWED_ORIGIN` is empty on purpose, which answers any origin. This is not an
-oversight. Every route needs the caller's Supabase bearer token and nothing
-uses cookies, so another site's page can do nothing it could not already do
-with the token. The dashboard has no deployed address yet. Once it has one, set
-the repo variable `DASHBOARD_ORIGIN` to it (no trailing slash) so the gateway
-only answers that origin, and remove this section.
+`ALLOWED_ORIGIN` is pinned to the dashboard, `https://marketak-dashboard.pages.dev`
+(no trailing slash), in `wrangler.toml`, and the deploy passes the same value. To
+point the gateway at another address, set the repo variable `DASHBOARD_ORIGIN`;
+it overrides the default. Every route still needs the caller's Supabase bearer
+token and nothing uses cookies, so the origin is a second fence, not the lock.
+Branch previews of the dashboard use other origins and are not answered.
