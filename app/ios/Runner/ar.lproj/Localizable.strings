@@ -1,0 +1,14 @@
+/* Sent by name from the send-push function. Same words as packages/notifications/lib/l10n, checked by a test there. */
+"push_title_order" = "طلبك";
+"push_status_placed" = "طلبك وصلنا";
+"push_status_accepted" = "طلبك اتقبل";
+"push_status_preparing" = "طلبك بيتحضّر";
+"push_status_ready" = "طلبك جاهز";
+"push_status_picked_up" = "الطيار استلم طلبك";
+"push_status_on_the_way" = "طلبك في الطريق";
+"push_status_delivered" = "طلبك اتسلم";
+"push_status_cancelled" = "طلبك اتلغى";
+"push_status_rejected" = "المحل مقدرش يقبل طلبك";
+"push_status_ready_for_pickup" = "طلبك جاهز للاستلام";
+"push_status_collected" = "تم استلام طلبك";
+"push_status_updated" = "فيه جديد في طلبك";

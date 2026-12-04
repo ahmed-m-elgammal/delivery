@@ -10,9 +10,9 @@ and payloads stay small.
 `web/src/features/orders/` follows the same split as the Flutter feature
 modules (AGENTS.md rule 1):
 
-- `domain/` - `types.ts` (the slim DTOs a card renders) and
-  `orders-repository.ts` (the seam: `loadBoard`, `subscribe`, `accept`,
-  `reject`, `markReady`, `list`).
+- `domain/` - `types.ts` (the slim DTOs a card renders), `history.ts` (a day
+  and its reconcile) and `orders-repository.ts` (the seam: `loadBoard`,
+  `subscribe`, `accept`, `reject`, `markReady`, `advance`, `history`).
 - `data/` - the fixture implementation used for the screens-first build.
 - `presentation/` - one hook for the screen (`useOrdersBoard`), one shared
   ticker (`useNow`) and the alert chime; components only render state.
@@ -33,16 +33,17 @@ the composition root that exports `ordersRepository`.
    rider name. No catalog rows, no customer profile, no history.
 4. **Countdowns are derived, not fetched.** The server supplies
    `accept_deadline_at`; the browser ticks locally from that timestamp.
-5. **Mutations are one call each.** `accept`, `reject` and `markReady` will be
+5. **Mutations are one call each.** `accept`, `reject`, `markReady` and the
+   vendor's own steps (`advance`) are
    `rpc()` calls that write the status event on the server, and the change comes
    back through Realtime. The build has no optimistic update yet: the screen
    disables the action while the call is in flight and applies the server's
    answer. Optimistic updates are a later decision, not something the current
    code does.
-6. **History and audit views are server-paginated.** `list()` takes a cursor,
-   a status filter and a date range. The mock honours the same contract so the
-   later screens (order history, payout ledger, audit log) are built against
-   the paginated shape from the start instead of a full table read.
+6. **History is one call per day.** `history(day)` asks
+   `vendor_order_history` for one Cairo calendar day and gets the rows and the
+   reconcile together, so the screen never reads a whole table or pages
+   through the day. Older days are read by asking for that day.
 7. **Realtime only where it is needed.** The vendor board and the admin live
    board subscribe; lists, reports and settings read once per view.
 

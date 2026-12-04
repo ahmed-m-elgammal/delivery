@@ -1,0 +1,14 @@
+/* Sent by name from the send-push function. Same words as packages/notifications/lib/l10n, checked by a test there. */
+"push_title_order" = "Your order";
+"push_status_placed" = "We got your order";
+"push_status_accepted" = "Your order was accepted";
+"push_status_preparing" = "Your order is being prepared";
+"push_status_ready" = "Your order is ready";
+"push_status_picked_up" = "The rider picked up your order";
+"push_status_on_the_way" = "Your order is on the way";
+"push_status_delivered" = "Your order was delivered";
+"push_status_cancelled" = "Your order was cancelled";
+"push_status_rejected" = "The vendor could not take your order";
+"push_status_ready_for_pickup" = "Your order is ready for pickup";
+"push_status_collected" = "You collected your order";
+"push_status_updated" = "Your order has a new update";

@@ -10,6 +10,7 @@ export const enHours: Record<string, string> = {
   'hours.closedByClosureHint': 'A closure covers right now. Open again removes that closure, including the other days it covers.',
   'hours.closedByHoursHint': 'Outside the opening hours below. Change them to take orders now.',
   'hours.closeHint': 'No new orders until it ends. A closure ends by itself, so nothing has to be switched back.',
+  'hours.busyError': 'The pause did not save. Check the connection and try again.',
   'hours.pauseTitle': 'Pause new orders',
   'hours.pauseHint': 'Orders you already have are not affected. Only new ones stop.',
   'hours.pause30': 'Half an hour',
