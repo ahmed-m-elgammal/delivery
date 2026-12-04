@@ -179,6 +179,13 @@ class CartViewModel extends ChangeNotifier {
   /// dead-ending on an error line.
   bool get needsAddress => _placementFailureCode == OrderFailure.noAddress;
 
+  /// True when the order could not be placed because the profile is not ready:
+  /// no stored address, or no users row / name and phone (0039). The view then
+  /// opens the complete-profile gate instead of dead-ending on an error line.
+  bool get needsProfile =>
+      _placementFailureCode == OrderFailure.noAddress ||
+      _placementFailureCode == OrderFailure.missingProfile;
+
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
   /// the promo/note reset, so a reopened cart starts clean (rules-v1

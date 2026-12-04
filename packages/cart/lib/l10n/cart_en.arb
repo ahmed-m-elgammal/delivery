@@ -209,5 +209,21 @@
   "addressDefaultLabel": "My address",
   "@addressDefaultLabel": {
     "description": "The name saved with an address when the customer leaves the name blank"
+  },
+  "profileTitle": "Complete your details",
+  "@profileTitle": {
+    "description": "Title of the complete-profile gate reached from checkout"
+  },
+  "profileNameLabel": "Your name",
+  "@profileNameLabel": {
+    "description": "Name field on the profile gate"
+  },
+  "profileSave": "Save and continue",
+  "@profileSave": {
+    "description": "Save button on the profile gate"
+  },
+  "profileSaveFailed": "That did not save. Try again.",
+  "@profileSaveFailed": {
+    "description": "Shown when a profile save is refused"
   }
 }

@@ -132,5 +132,21 @@
   "addressDefaultLabel": "عنواني",
   "@addressDefaultLabel": {
     "description": "اسم العنوان الافتراضي لما العميل يسيب الاسم فاضي"
+  },
+  "profileTitle": "كمّل بياناتك",
+  "@profileTitle": {
+    "description": "عنوان شاشة إكمال البيانات"
+  },
+  "profileNameLabel": "اسمك",
+  "@profileNameLabel": {
+    "description": "حقل الاسم"
+  },
+  "profileSave": "احفظ وكمّل",
+  "@profileSave": {
+    "description": "زر الحفظ"
+  },
+  "profileSaveFailed": "ما اتحفظش. جرّب تاني.",
+  "@profileSaveFailed": {
+    "description": "رسالة فشل الحفظ"
   }
 }

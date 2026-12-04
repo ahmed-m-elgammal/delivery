@@ -165,4 +165,16 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressDefaultLabel => 'My address';
+
+  @override
+  String get profileTitle => 'Complete your details';
+
+  @override
+  String get profileNameLabel => 'Your name';
+
+  @override
+  String get profileSave => 'Save and continue';
+
+  @override
+  String get profileSaveFailed => 'That did not save. Try again.';
 }

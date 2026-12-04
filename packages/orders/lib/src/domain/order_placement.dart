@@ -62,6 +62,8 @@ class ProfileStatus {
     required this.phone,
     required this.address,
     required this.complete,
+    this.nameValue,
+    this.phoneValue,
   });
 
   /// The backend's jsonb answer. Missing keys read as "not there", which is
@@ -71,12 +73,19 @@ class ProfileStatus {
     phone: json['phone'] == true,
     address: json['address'] == true,
     complete: json['complete'] == true,
+    nameValue: json['name_value'] as String?,
+    phoneValue: json['phone_value'] as String?,
   );
 
   final bool name;
   final bool phone;
   final bool address;
   final bool complete;
+
+  /// The customer's own values, so the gate prefills what exists and reuses the
+  /// phone for the address instead of asking for the same number twice.
+  final String? nameValue;
+  final String? phoneValue;
 
   bool get needsName => !name;
   bool get needsPhone => !phone;

@@ -385,6 +385,30 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'My address'**
   String get addressDefaultLabel;
+
+  /// Title of the complete-profile gate reached from checkout
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your details'**
+  String get profileTitle;
+
+  /// Name field on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileNameLabel;
+
+  /// Save button on the profile gate
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get profileSave;
+
+  /// Shown when a profile save is refused
+  ///
+  /// In en, this message translates to:
+  /// **'That did not save. Try again.'**
+  String get profileSaveFailed;
 }
 
 class _CartLocalizationsDelegate

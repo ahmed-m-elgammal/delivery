@@ -160,4 +160,16 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressDefaultLabel => 'عنواني';
+
+  @override
+  String get profileTitle => 'كمّل بياناتك';
+
+  @override
+  String get profileNameLabel => 'اسمك';
+
+  @override
+  String get profileSave => 'احفظ وكمّل';
+
+  @override
+  String get profileSaveFailed => 'ما اتحفظش. جرّب تاني.';
 }

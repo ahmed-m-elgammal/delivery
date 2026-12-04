@@ -7,7 +7,7 @@ import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
-import 'address_screen.dart';
+import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
@@ -120,17 +120,19 @@ class _CartScreenState extends State<CartScreen> {
 
   /// The customer has no address: save one, then place the order again, which
   /// now has somewhere to go.
-  Future<void> _addAddress() async {
+  /// The complete-profile gate: it asks only for what is missing and returns
+  /// when nothing is, so checkout retries the placement with the order ready.
+  Future<void> _openProfileGate() async {
     final placement = widget.orderPlacement;
     final service = widget.locationService;
     if (placement == null || service == null) return;
-    final saved = await Navigator.of(context).push<CustomerAddress>(
-      MaterialPageRoute<CustomerAddress>(
+    final done = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) =>
-            AddressScreen(placement: placement, locationService: service),
+            ProfileGateScreen(placement: placement, locationService: service),
       ),
     );
-    if (saved != null) await _viewModel.placeOrder();
+    if (done == true) await _viewModel.placeOrder();
   }
 
   @override
@@ -253,13 +255,13 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                if (_viewModel.needsAddress &&
+                if (_viewModel.needsProfile &&
                     widget.orderPlacement != null &&
                     widget.locationService != null) ...[
                   AppButton(
                     label: l10n.addressAddTitle,
                     kind: AppButtonKind.secondary,
-                    onPressed: _addAddress,
+                    onPressed: _openProfileGate,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
