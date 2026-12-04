@@ -5,6 +5,7 @@ import { Pill, type Tone } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { decisionsFor, type AdminRider, type RiderDecision, type RiderStatus, type RiderVendorOption } from '../../domain/riders';
+import { riderHintKey } from '../plain-riders';
 import styles from './riders.module.css';
 
 const STATUS_TONE: Record<RiderStatus, Tone> = {
@@ -36,6 +37,7 @@ export function RiderRow({
         <span className={styles.meta} dir="ltr">
           {[rider.email, rider.phone].filter(Boolean).join(' · ')}
         </span>
+        <span className={styles.rowHint}>{t(riderHintKey(rider))}</span>
       </div>
       <div className={styles.pills}>
         <Pill tone={STATUS_TONE[rider.status]}>{t(`admin.riders.status.${rider.status}`)}</Pill>

@@ -1,11 +1,14 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
+import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { RIDER_FILTERS } from '../../domain/riders';
+import { riderHintKey, ridersLead, ridersOwing } from '../plain-riders';
 import type { AdminRidersState } from '../useAdminRiders';
 import { RiderForm } from './RiderForm';
 import { RiderRow } from './RiderRow';
@@ -32,9 +35,43 @@ export function RidersView({ state }: { state: AdminRidersState }) {
     );
   }
 
+  const count = (value: number) => formatCount(value, locale);
+  const nameOf = (rider: (typeof state.visible)[number]) => rider.name || rider.email || rider.userId;
+  const lead = ridersLead(state.counts, { count });
+  const owing = ridersOwing(state.visible, nameOf);
+  const stopped = state.counts.rejected + state.counts.revoked;
+
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.riders.subtitle')}</p>
+
+      <InsightCard title={t('admin.plain.riders.summaryTitle')}>
+        <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.riders.means')} />
+        <InsightTiles>
+          <InsightTile
+            label={t('admin.plain.riders.tileApproved')}
+            value={count(state.counts.approved)}
+            hint={t('admin.plain.riders.tileApprovedHint')}
+          />
+          <InsightTile
+            label={t('admin.plain.riders.tileRequested')}
+            value={count(state.counts.requested)}
+            hint={t('admin.plain.riders.tileRequestedHint')}
+          />
+          <InsightTile
+            label={t('admin.plain.riders.tileStopped')}
+            value={count(stopped)}
+            hint={t('admin.plain.riders.tileStoppedHint')}
+          />
+        </InsightTiles>
+        <h3 className={styles.subTitle}>{t('admin.plain.riders.oweTitle')}</h3>
+        <BarList
+          items={owing}
+          formatValue={(value) => t('admin.money.egp', { value: formatCount(Math.round(value / 100), locale) })}
+          emptyLabel={t('admin.plain.riders.oweEmpty')}
+        />
+      </InsightCard>
+
       <RiderForm vendors={state.vendors} busy={state.creating} onCreate={state.create} />
       {state.error ? (
         <p className={styles.error} role="alert">
