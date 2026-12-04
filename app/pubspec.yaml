@@ -24,6 +24,8 @@ dependencies:
     path: ../packages/cart
   promo:
     path: ../packages/promo
+  notifications:
+    path: ../packages/notifications
   core:
     path: ../packages/core
   shared_ui:
