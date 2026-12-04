@@ -4,7 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Pill } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { IconGlobe, IconVolume, IconVolumeOff } from '@/components/ui/icons';
-import { BUSY_PAUSE_CHOICE, useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
+import { BUSY_PAUSE_CHOICE, useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useI18n } from '@/i18n';
 import type { VendorSessionState } from '../useVendorSession';
 import topbar from './vendor-top-bar.module.css';

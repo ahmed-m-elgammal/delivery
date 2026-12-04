@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SessionGate } from '@/features/auth/presentation/components/SessionGate';
-import { BranchStatusProvider } from '@/features/branch/presentation/BranchStatusProvider';
+import { BranchStatusProvider } from '@/features/hours/presentation/BranchStatusProvider';
 import { LocaleProvider } from '@/i18n';
 import './globals.css';
 

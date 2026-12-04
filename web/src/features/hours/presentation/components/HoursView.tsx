@@ -2,14 +2,23 @@
 
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
-import { Toggle } from '@/components/ui/Toggle';
-import { useBranchStatus } from '@/features/branch/presentation/BranchStatusProvider';
-import { PAUSE_CHOICES, formatHour, timeOptions } from '@/features/branch/domain/branch-status';
+import { formatHour, PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
 import { useI18n } from '@/i18n';
+import { useBranchStatus } from '../BranchStatusProvider';
+import { HoursClosuresCard } from './HoursClosuresCard';
+import { HoursWeekCard } from './HoursWeekCard';
 import styles from './hours.module.css';
 
-const TIME_OPTIONS = timeOptions();
-
+/**
+ * Hours and busy: when the branch trades, the closures that stop it for a day
+ * or two, and the pause that stops new orders without touching the ones on the
+ * board.
+ *
+ * The open/closed line is read from the saved week and closures, the same rule
+ * place_order enforces, so this screen cannot show a branch as open while the
+ * ordering guard refuses it. Closing for now is a closure from now until the
+ * branch would have shut, which ends by itself.
+ */
 export function HoursView() {
   const { t, locale } = useI18n();
   const branch = useBranchStatus();
@@ -38,6 +47,12 @@ export function HoursView() {
         <p className={styles.subtitle}>{t('hours.subtitle')}</p>
       </header>
 
+      {branch.error ? (
+        <p className={styles.error} role="alert">
+          {t(`hours.error.${branch.error}`)}
+        </p>
+      ) : null}
+
       <section className={styles.card} aria-labelledby="hours-status">
         <div className={styles.statusRow}>
           <div className={styles.statusText}>
@@ -48,12 +63,25 @@ export function HoursView() {
           </div>
           <Pill tone={statusTone}>{statusPill}</Pill>
         </div>
-        <Toggle
-          checked={branch.isOpen}
-          label={t('hours.openToggle')}
-          hint={t('hours.openHint')}
-          onChange={branch.toggleOpen}
-        />
+
+        <div className={styles.statusActions}>
+          {branch.isOpen ? (
+            <Button variant="secondary" onClick={() => void branch.closeNow()}>
+              {t('hours.closeForToday')}
+            </Button>
+          ) : branch.closedByClosure ? (
+            <Button variant="secondary" onClick={() => void branch.reopenNow()}>
+              {t('hours.reopenNow')}
+            </Button>
+          ) : null}
+          <p className={styles.cardHint}>
+            {branch.isOpen
+              ? t('hours.closeHint')
+              : branch.closedByClosure
+                ? t('hours.closedByClosureHint')
+                : t('hours.closedByHoursHint')}
+          </p>
+        </div>
       </section>
 
       <section className={styles.card} aria-labelledby="hours-pause">
@@ -91,74 +119,17 @@ export function HoursView() {
         )}
       </section>
 
-      <section className={styles.card} aria-labelledby="hours-week">
-        <div className={styles.statusText}>
-          <h2 className={styles.cardTitle} id="hours-week">
-            {t('hours.weekTitle')}
-          </h2>
-          <p className={styles.cardHint}>{t('hours.weekHint')}</p>
-        </div>
-
-        <div className={styles.weekList}>
-          {branch.days.map((day) => (
-            <div key={day.key} className={styles.dayRow}>
-              <span className={styles.dayName}>{t(day.labelKey)}</span>
-
-              <div className={styles.times}>
-                <label className={styles.timeLabel} htmlFor={`${day.key}-open`}>
-                  {t('hours.from')}
-                </label>
-                <select
-                  id={`${day.key}-open`}
-                  className={styles.select}
-                  value={day.opensAt}
-                  disabled={day.closed}
-                  aria-label={`${t('hours.from')} ${t(day.labelKey)}`}
-                  onChange={(event) => branch.setDay(day.key, { opensAt: event.target.value })}
-                >
-                  {TIME_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {formatHour(option, locale)}
-                    </option>
-                  ))}
-                </select>
-
-                <label className={styles.timeLabel} htmlFor={`${day.key}-close`}>
-                  {t('hours.to')}
-                </label>
-                <select
-                  id={`${day.key}-close`}
-                  className={styles.select}
-                  value={day.closesAt}
-                  disabled={day.closed}
-                  aria-label={`${t('hours.to')} ${t(day.labelKey)}`}
-                  onChange={(event) => branch.setDay(day.key, { closesAt: event.target.value })}
-                >
-                  {TIME_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {formatHour(option, locale)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className={styles.dayState}>
-                <Toggle
-                  checked={!day.closed}
-                  label={t('hours.dayOpen')}
-                  hint={t('hours.dayClosedHint', { day: t(day.labelKey) })}
-                  onChange={() => branch.setDay(day.key, { closed: !day.closed })}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <HoursWeekCard />
+      <HoursClosuresCard />
 
       {branch.dirty ? (
         <div className={styles.saveBar} role="status">
-          <span className={styles.dirtyNote}>{t('hours.unsaved')}</span>
-          <Button onClick={branch.save}>{t('hours.save')}</Button>
+          <span className={styles.dirtyNote}>
+            {branch.saving ? t('hours.saving') : t('hours.unsaved')}
+          </span>
+          <Button onClick={() => void branch.save()} disabled={branch.saving}>
+            {t('hours.save')}
+          </Button>
         </div>
       ) : null}
     </div>
