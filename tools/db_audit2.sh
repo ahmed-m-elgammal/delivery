@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Read-only. Ledger hashes vs files in this checkout, and the live signature of
-# catalog_vendor_cards. READ ONLY transactions; prints names and hashes only.
+# Read-only dump of live object facts in marketak-test for comparison with
+# migration files elsewhere. READ ONLY transactions, lock_timeout 2s. Prints
+# names, hashes, types only.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; set local lock_timeout='2s'; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
-echo "== catalog_vendor_cards live"
-q "select oid::regprocedure||' returns '||pg_get_function_result(oid)||' md5='||left(md5(prosrc),10)||' len='||length(prosrc) from pg_proc where proname='catalog_vendor_cards' and pronamespace='public'::regnamespace"
-echo "== ledger vs main"
-q "select filename||'|'||coalesce(sha256,'') from public._ci_migrations order by filename" | while IFS='|' read -r n h; do
-  if [ -f "supabase/migrations/$n" ]; then
-    now="$(sha256sum "supabase/migrations/$n" | cut -d' ' -f1)"
-    if [ -z "$h" ]; then echo "NOHASH $n file=${now:0:12}"
-    elif [ "$h" = "$now" ]; then echo "OK $n"
-    else echo "MISMATCH $n ledger=${h:0:12} file=${now:0:12}"; fi
-  else echo "NOFILE $n ledger=${h:0:12}"; fi
-done
+q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; set local lock_timeout='2s'; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$\|^SET$' || true; }
+echo "== FN"
+q "select 'FN|'||proname||'|'||pg_get_function_identity_arguments(oid)||'|'||pg_get_function_result(oid)||'|'||md5(prosrc)||'|'||length(prosrc)||'|'||prosecdef||'|'||coalesce(array_to_string(proconfig,','),'') from pg_proc where pronamespace='public'::regnamespace order by 1"
+q "select 'FNACL|'||proname||'|'||pg_get_function_identity_arguments(oid)||'|'||coalesce(array_to_string(proacl,','),'null') from pg_proc where pronamespace='public'::regnamespace order by 1"
+q "select 'COL|'||table_name||'|'||column_name||'|'||data_type||'|'||is_nullable||'|'||coalesce(column_default,'') from information_schema.columns where table_schema='public' order by 1"
+q "select 'IDX|'||indexname||'|'||indexdef from pg_indexes where schemaname='public' order by 1"
+q "select 'TRG|'||tgname||'|'||tgrelid::regclass||'|'||pg_get_triggerdef(oid) from pg_trigger where not tgisinternal and tgrelid in (select oid from pg_class where relnamespace='public'::regnamespace) order by 1"
+q "select 'POL|'||tablename||'|'||policyname||'|'||cmd||'|'||coalesce(qual,'')||'|'||coalesce(with_check,'') from pg_policies where schemaname='public' order by 1"
+q "select 'CON|'||conrelid::regclass||'|'||conname||'|'||pg_get_constraintdef(oid) from pg_constraint where connamespace='public'::regnamespace order by 1"
+q "select 'PUB|'||tablename from pg_publication_tables where pubname='supabase_realtime' and schemaname='public'"
+q "select 'SET|'||key||'|'||left(value::text,60) from settings order by 1" 
