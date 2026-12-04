@@ -31,9 +31,27 @@ final _pendingPromoCode = ValueNotifier<String?>(null);
 /// placing an order replaces the fixture in-flight order.
 final _ordersRepository = InMemoryOrdersRepository();
 
+/// Public client values passed at build time (`--dart-define`). The
+/// publishable key is safe in an app; the service-role key is never
+/// used here. Both empty means a demo build.
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabasePublishableKey = String.fromEnvironment(
+  'SUPABASE_PUBLISHABLE_KEY',
+);
+
+/// Real sign-in on a configured build; null keeps the demo gateway.
+/// Set once at startup (same B12 composition-root rule).
+AuthGateway? _authGateway;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
+    _authGateway = await SupabaseAuthBackend.connect(
+      url: _supabaseUrl,
+      publishableKey: _supabasePublishableKey,
+    );
+  }
   runApp(const MarketakApp());
 }
 
@@ -47,6 +65,7 @@ String? _takePendingPromoCode() {
 /// Login/signup; both outcomes land on the customer home.
 Widget _login() {
   return LoginScreen(
+    viewModel: LoginViewModel(gateway: _authGateway),
     onContinue: (context, outcome) {
       // Ali 52467270: guests browse freely; Orders/Profile show a
       // sign-in prompt and every cart entry routes here first.
