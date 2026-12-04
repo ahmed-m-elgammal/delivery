@@ -1,6 +1,9 @@
 -- 0045: pickup orders. No address, no fee, no commission, the pickup flow, and
 -- the delivery path unchanged behind the default argument. Runs as the
 -- authenticated role. Rolls back. Flat fee mode, so no PostGIS needed.
+-- the single-session runner can hand this file the role the previous test
+-- left set; this test needs the owner for its fixtures.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 update settings set value = '"flat"' where key = 'delivery_fee_mode';
