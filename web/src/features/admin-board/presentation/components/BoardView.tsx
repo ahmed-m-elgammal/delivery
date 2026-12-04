@@ -1,11 +1,15 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
+import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
+import { vendorLabel } from '../../../admin-orders/domain/orders';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { formatCount, minutesSince } from '@/lib/format';
+import { boardCounts, columnPlainKey, longestWaiting } from '../plain-board';
 import { useState, type CSSProperties } from 'react';
 import { BoardCard } from './BoardCard';
 import { BoardDetail } from './BoardDetail';
@@ -39,6 +43,16 @@ export function BoardView({ state }: { state: AdminBoardState }) {
   }
 
   const { columns, unplaced } = state.layout;
+  const stages = boardCounts(state.layout);
+  const parts = stages
+    .map((stage) => `${formatCount(stage.count, locale)} ${t(stage.labelKey)}`)
+    .join(locale === 'ar' ? '، ' : ', ');
+  const stageBars = stages.map((stage) => ({
+    id: stage.code,
+    label: t(stage.labelKey),
+    value: stage.count,
+  }));
+  const longest = longestWaiting(state.layout);
   const openRow =
     openId === null
       ? null
@@ -52,6 +66,28 @@ export function BoardView({ state }: { state: AdminBoardState }) {
         <Pill tone={state.connection === 'live' ? 'success' : 'warning'}>{t(connectionKey)}</Pill>
       </div>
 
+      <InsightCard title={t('admin.plain.board.summaryTitle')}>
+        <InsightLead
+          lead={t('admin.plain.board.lead', { total: formatCount(state.openCount, locale), parts })}
+          names={
+            longest
+              ? t('admin.plain.board.longest', {
+                  code: longest.code,
+                  vendor: vendorLabel(longest, locale),
+                  minutes: formatCount(minutesSince(longest.placedAt, now), locale),
+                })
+              : null
+          }
+          means={t('admin.plain.board.means')}
+        />
+        <h3 className={styles.subTitle}>{t('admin.plain.board.byStage')}</h3>
+        <BarList
+          items={stageBars}
+          formatValue={(value) => formatCount(value, locale)}
+          emptyLabel={t('admin.board.empty')}
+        />
+      </InsightCard>
+
       {state.openCount === 0 ? (
         <EmptyState title={t('admin.board.empty')} hint={t('admin.board.emptyHint')} />
       ) : (
@@ -64,6 +100,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <header className={styles.columnHeader}>
                 <h2 className={styles.columnTitle}>{t(step.labelKey)}</h2>
                 <span className={styles.columnCount}>{formatCount(rows.length, locale)}</span>
+                <p className={styles.columnPlain}>{t(columnPlainKey(step))}</p>
               </header>
               {rows.length === 0 ? (
                 <p className={styles.columnEmpty}>{t('admin.board.columnEmpty')}</p>
