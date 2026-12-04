@@ -1,0 +1,94 @@
+'use client';
+
+import type { MouseEvent } from 'react';
+import { IconPhone } from '@/components/ui/icons';
+import { Pill } from '@/components/ui/Pill';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { useI18n } from '@/i18n';
+import { formatCount, formatPlural, minutesSince } from '@/lib/format';
+import { riderSlot, telHref } from '../../../admin-orders/domain/order-actions';
+import { splitElapsed } from '../../../admin-orders/domain/orders';
+import type { AdminOrderRow, OrderStatusStep } from '../../../admin-orders/domain/orders';
+import styles from './board-card.module.css';
+
+interface BoardCardProps {
+  row: AdminOrderRow;
+  steps: OrderStatusStep[];
+  now: number;
+  onOpen: (id: string) => void;
+}
+
+/**
+ * The dense card for the live board: scanned, not read. It shows the step, the
+ * code and how long the order has waited, who to call and who has it. Anything
+ * that writes lives in the detail sheet, opened by tapping the card.
+ */
+export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
+  const { t, locale } = useI18n();
+  const step = steps.find((candidate) => candidate.code === row.statusCode);
+  const { hours, minutes } = splitElapsed(minutesSince(row.placedAt, now));
+  const elapsed =
+    hours > 0
+      ? t('admin.orders.elapsedHours', {
+          hours: formatCount(hours, locale),
+          minutes: formatCount(minutes, locale),
+        })
+      : t('admin.orders.elapsedMinutes', { minutes: formatCount(minutes, locale) });
+  const slot = riderSlot(row);
+  const items = formatPlural(row.itemCount, locale, t, {
+    one: 'admin.orders.items.one',
+    two: 'admin.orders.items.two',
+    few: 'admin.orders.items.few',
+    many: 'admin.orders.items.many',
+  });
+
+  const openFromBody = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    onOpen(row.id);
+  };
+
+  return (
+    // The card body is a pointer shortcut. The Details button is the keyboard route.
+    <article className={styles.card} onClick={openFromBody}>
+      <header className={styles.head}>
+        <span className={styles.elapsed}>{elapsed}</span>
+        <span className={styles.ident}>
+          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : row.statusCode}</Pill>
+          <span className={styles.code} dir="ltr">
+            {row.code}
+          </span>
+        </span>
+      </header>
+
+      <div className={styles.customer}>
+        <span className={styles.line}>
+          <span className={styles.name}>{row.customer.name}</span>
+          <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
+            {row.customer.phone}
+          </a>
+        </span>
+        <a
+          className={styles.call}
+          href={telHref(row.customer.phone)}
+          aria-label={t('admin.orders.callCustomer')}
+          title={t('admin.orders.callCustomer')}
+        >
+          <IconPhone />
+        </a>
+      </div>
+
+      <p className={row.rider ? styles.rider : slot === 'unassigned' ? styles.noRider : styles.rider}>
+        {row.rider ? row.rider.name : slot === 'unassigned' ? t('admin.board.noRider') : t(`admin.orders.slot.${slot}`)}
+      </p>
+
+      <div className={styles.foot}>
+        <span className={styles.meta}>
+          {items} · <PriceLabel piasters={row.totalPiasters} />
+        </span>
+        <button type="button" className={styles.details} onClick={() => onOpen(row.id)}>
+          {t('admin.board.details')}
+        </button>
+      </div>
+    </article>
+  );
+}

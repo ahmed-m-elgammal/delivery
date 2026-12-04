@@ -6,7 +6,9 @@ import { Pill } from '@/components/ui/Pill';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { OrderCard } from '../../../admin-orders/presentation/components/OrderCard';
+import { useState } from 'react';
+import { BoardCard } from './BoardCard';
+import { BoardDetail } from './BoardDetail';
 import type { AdminBoardState } from '../useAdminBoard';
 import styles from './board.module.css';
 
@@ -16,6 +18,7 @@ const CLOCK_TICK_MS = 15_000;
 export function BoardView({ state }: { state: AdminBoardState }) {
   const { t, locale } = useI18n();
   const now = useNow(CLOCK_TICK_MS);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   if (state.status === 'error') {
     return (
@@ -36,6 +39,10 @@ export function BoardView({ state }: { state: AdminBoardState }) {
   }
 
   const { columns, unplaced } = state.layout;
+  const openRow =
+    openId === null
+      ? null
+      : [...columns.flatMap((column) => column.rows), ...unplaced].find((row) => row.id === openId) ?? null;
   const connectionKey = `admin.board.connection.${state.connection}`;
 
   return (
@@ -61,8 +68,8 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                 <ul className={styles.cards}>
                   {rows.map((row) => (
                     <li key={row.id}>
-                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} compact />
-                    </li>
+                    <BoardCard row={row} steps={state.steps} now={now} onOpen={setOpenId} />
+                  </li>
                   ))}
                 </ul>
               )}
@@ -77,14 +84,23 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <ul className={styles.cards}>
                 {unplaced.map((row) => (
                   <li key={row.id}>
-                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} compact />
-                    </li>
+                    <BoardCard row={row} steps={state.steps} now={now} onOpen={setOpenId} />
+                  </li>
                 ))}
               </ul>
             </section>
           ) : null}
         </div>
       )}
+      {openRow ? (
+        <BoardDetail
+          row={openRow}
+          steps={state.steps}
+          now={now}
+          actions={state.actions}
+          onClose={() => setOpenId(null)}
+        />
+      ) : null}
     </div>
   );
 }

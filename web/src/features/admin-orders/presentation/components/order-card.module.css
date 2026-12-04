@@ -164,14 +164,6 @@
   border-block-start: var(--hairline) solid var(--color-border);
 }
 
-.compact .people {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.compact .actions > * {
-  flex: 1 1 calc(50% - var(--space-sm));
-}
-
 .danger {
   color: var(--color-error);
   border-color: var(--color-error);

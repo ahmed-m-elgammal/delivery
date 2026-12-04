@@ -27,8 +27,6 @@ interface OrderCardProps {
   steps: OrderStatusStep[];
   now: number;
   actions: OrderActions;
-  /** Narrow slot (a board column): customer and driver stack. */
-  compact?: boolean;
 }
 
 /**
@@ -36,7 +34,7 @@ interface OrderCardProps {
  * has it and who is waiting for it, what it is, and the actions that follow.
  * The list and the live board both render this card.
  */
-export function OrderCard({ row, steps, now, actions, compact = false }: OrderCardProps) {
+export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
   const { t, locale } = useI18n();
   const card = useOrderCard(row, actions);
   const step = steps.find((candidate) => candidate.code === row.statusCode);
@@ -53,7 +51,7 @@ export function OrderCard({ row, steps, now, actions, compact = false }: OrderCa
   const hidden = hiddenItemCount(row);
 
   return (
-    <article className={`${styles.card} ${compact ? styles.compact : ''}`}>
+    <article className={styles.card}>
       <header className={styles.head}>
         <div className={styles.headMain}>
           <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : row.statusCode}</Pill>
