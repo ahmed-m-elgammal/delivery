@@ -105,10 +105,15 @@ export function normalizeText(value: string): string {
     .toLowerCase();
 }
 
+const CURRENCY = '(?:egp|l\\.?e\\.?|جنيه|ج\\.م\\.?|ج|£)';
+const CURRENCY_END = new RegExp(`${CURRENCY}$`);
+const CURRENCY_START = new RegExp(`^${CURRENCY}`);
+
 /** Pounds as typed ("45", "45.5", "٤٥٫٥", "1,250.00") to integer piasters, or null. */
 export function parsePricePiasters(raw: string): number | null {
   let text = normalizeText(raw).replace(/[٫]/g, '.').replace(/[٬\s]/g, '');
-  text = text.replace(/(egp|le|جنيه|ج\.م|ج)$/, '');
+  // currency as printed on real menus: "100 جنيه", "LE 220", "ج.م 100", "45 L.E.", "£100", "100/-", "100-"
+  text = text.replace(CURRENCY_END, '').replace(CURRENCY_START, '').replace(/\/?-$/, '');
   if (text === '') return null;
   // "1,250.50" thousands commas; "45,5" a decimal comma
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, '');
