@@ -10,12 +10,17 @@ import {
   type ReactNode,
 } from 'react';
 import { ar } from './ar';
+import { arAdmin } from './ar-admin';
 import { en } from './en';
+import { enAdmin } from './en-admin';
 
 export type Locale = 'ar' | 'en';
 export type Dir = 'rtl' | 'ltr';
 
-const dictionaries: Record<Locale, Record<string, string>> = { ar, en };
+const dictionaries: Record<Locale, Record<string, string>> = {
+  ar: { ...ar, ...arAdmin },
+  en: { ...en, ...enAdmin },
+};
 const STORAGE_KEY = 'marketak.vendor.locale';
 const DEFAULT_LOCALE: Locale = 'ar';
 
