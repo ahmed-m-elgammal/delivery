@@ -7,6 +7,7 @@ import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
@@ -135,6 +136,21 @@ class _CartScreenState extends State<CartScreen> {
     if (done == true) await _viewModel.placeOrder();
   }
 
+  /// The customer has no address: save one, then place the order again, which
+  /// now has somewhere to go.
+  Future<void> _addAddress() async {
+    final placement = widget.orderPlacement;
+    final service = widget.locationService;
+    if (placement == null || service == null) return;
+    final saved = await Navigator.of(context).push<CustomerAddress>(
+      MaterialPageRoute<CustomerAddress>(
+        builder: (_) =>
+            AddressScreen(placement: placement, locationService: service),
+      ),
+    );
+    if (saved != null) await _viewModel.placeOrder();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -257,6 +273,16 @@ class _CartScreenState extends State<CartScreen> {
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (_viewModel.needsAddress &&
+                    widget.orderPlacement != null &&
+                    widget.locationService != null) ...[
+                  AppButton(
+                    label: l10n.addressAddTitle,
+                    kind: AppButtonKind.secondary,
+                    onPressed: _addAddress,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
