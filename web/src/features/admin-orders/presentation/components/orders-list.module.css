@@ -1,0 +1,85 @@
+/* Admin orders list. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.identity {
+  display: flex;
+  flex: 1 1 var(--form-max-width);
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.code {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .page {
+    padding-inline: var(--space-md);
+  }
+}

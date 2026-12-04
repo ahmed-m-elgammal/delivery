@@ -2,6 +2,7 @@
 export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
   'admin.nav.vendors': 'المحلات',
+  'admin.nav.orders': 'الطلبات',
   'admin.nav.overview': 'نظرة عامة',
 
   'admin.overview.title': 'نظرة عامة',
@@ -55,4 +56,22 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.noMatchHint': 'جرّب اسم تاني أو اختار الكل.',
   'admin.vendors.error': 'مقدرناش نحمّل المحلات',
   'admin.vendors.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
+
+  'admin.orders.title': 'الطلبات',
+  'admin.orders.subtitle': 'كل الطلبات، الأحدث الأول. لوحة الطلبات الحيّة وتعيين المناديب جاية بعد كده.',
+  'admin.orders.filterLabel': 'فلتر بالحالة',
+  'admin.orders.allStatuses': 'الكل',
+  'admin.orders.step.placed': 'جديد',
+  'admin.orders.step.preparing': 'بيتحضّر',
+  'admin.orders.step.onTheWay': 'في الطريق',
+  'admin.orders.step.delivered': 'اتسلّم',
+  'admin.orders.step.cancelled': 'اتلغى',
+  'admin.orders.pickup': 'استلام من الفرع',
+  'admin.orders.callNeeded': 'محتاج مكالمة تأكيد',
+  'admin.orders.loadMore': 'عرض طلبات أقدم',
+  'admin.orders.allShown': 'دي كل الطلبات.',
+  'admin.orders.empty': 'مفيش طلبات هنا',
+  'admin.orders.emptyHint': 'مفيش حاجة بالحالة دي لسه.',
+  'admin.orders.error': 'مقدرناش نحمّل الطلبات',
+  'admin.orders.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
 };

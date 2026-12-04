@@ -2,6 +2,7 @@
 export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
   'admin.nav.vendors': 'Vendors',
+  'admin.nav.orders': 'Orders',
   'admin.nav.overview': 'Overview',
 
   'admin.overview.title': 'Overview',
@@ -55,4 +56,22 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.noMatchHint': 'Try another name or pick All.',
   'admin.vendors.error': 'Could not load the vendors',
   'admin.vendors.errorHint': 'Check the connection and try again.',
+
+  'admin.orders.title': 'Orders',
+  'admin.orders.subtitle': 'All orders, newest first. The live board with rider assignment comes next.',
+  'admin.orders.filterLabel': 'Filter by status',
+  'admin.orders.allStatuses': 'All',
+  'admin.orders.step.placed': 'New',
+  'admin.orders.step.preparing': 'Preparing',
+  'admin.orders.step.onTheWay': 'On the way',
+  'admin.orders.step.delivered': 'Delivered',
+  'admin.orders.step.cancelled': 'Cancelled',
+  'admin.orders.pickup': 'Pickup',
+  'admin.orders.callNeeded': 'Confirmation call needed',
+  'admin.orders.loadMore': 'Show older orders',
+  'admin.orders.allShown': 'That is every order.',
+  'admin.orders.empty': 'No orders here',
+  'admin.orders.emptyHint': 'Nothing matches this status yet.',
+  'admin.orders.error': 'Could not load the orders',
+  'admin.orders.errorHint': 'Check the connection and try again.',
 };
