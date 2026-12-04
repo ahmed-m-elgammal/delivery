@@ -11,10 +11,12 @@ import {
 } from 'react';
 import { ar } from './ar';
 import { arAdmin } from './ar-admin';
+import { arAudit } from './ar-audit';
 import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
 import { enAdmin } from './en-admin';
+import { enAudit } from './en-audit';
 import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
@@ -22,8 +24,8 @@ export type Locale = 'ar' | 'en';
 export type Dir = 'rtl' | 'ltr';
 
 const dictionaries: Record<Locale, Record<string, string>> = {
-  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal },
-  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal },
+  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal, ...arAudit },
+  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal, ...enAudit },
 };
 const STORAGE_KEY = 'marketak.vendor.locale';
 const DEFAULT_LOCALE: Locale = 'ar';
