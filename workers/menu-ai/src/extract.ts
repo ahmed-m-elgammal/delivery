@@ -50,8 +50,11 @@ export async function extract(request: Request, env: Env): Promise<Response> {
     const draft = buildDraft(reply.json ?? {});
     if (reply.partial) {
       draft.partial = true;
+      const lost = (reply.chunks ?? []).filter((chunk) => chunk.failed !== undefined).map((chunk) => chunk.chunk);
       draft.warnings.push(
-        'the model stopped before the end of the photo: this draft covers only the items it finished, send the rest as a second photo',
+        lost.length > 0
+          ? `part ${lost.join(', ')} of the page could not be read in this attempt: the rows it holds are missing from the draft`
+          : 'part of the page stopped early: the rows that were not finished are missing from the draft',
       );
     }
     const source = input.kind === 'bytes' ? { mime_type: input.mimeType, bytes: input.bytes.length } : { object_key: input.key };
@@ -61,6 +64,7 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       provider: reply.provider,
       model: reply.model,
       attempts: reply.attempts,
+      chunks: reply.chunks,
       currency: 'EGP',
       source,
       ...draft,

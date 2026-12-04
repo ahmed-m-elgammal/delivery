@@ -6,26 +6,36 @@
 // neurons a day, reset at 00:00 UTC, and it stops hard when it is gone; a spent
 // allowance is reported as `quota` so the caller can say so plainly.
 //
-// A small vision model is not steady: the same photo came back as 30 items, as
-// 11 items and as a reply cut off mid-object on three runs. So a reply that is
-// empty, unparsable or cut off is asked for once more (LIMITS.model_attempts)
-// before the caller hears about it. Real refusals - quota, auth - are never
-// retried, because asking again cannot help.
+// Two things this file does because the vision model is small and unsteady:
+//   - one photo is read in LIMITS.extract_chunks passes over the same image,
+//     because thirty rows of Arabic plus English do not fit in one reply (the
+//     model stops at about 99 seconds with the JSON still open);
+//   - a reply that is empty, unparsable or cut off is asked for once more, and
+//     a cut reply still gives up the items it finished.
 
-import { EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, translatePrompt } from './config.ts';
+import { EXTRACT_MODEL, LIMITS, PROVIDER, TRANSLATE_MODEL, chunkPrompt, translatePrompt } from './config.ts';
 import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
+
+export interface ChunkReport {
+  chunk: number;
+  items: number;
+  partial: boolean;
+  failed?: string;
+}
 
 export interface AiReply {
   provider: string;
   model: string;
   /** The translation, for translate. */
   text?: string;
-  /** The model's own JSON transcription, for extractMenu. Never the final draft. */
+  /** The model's own transcription, merged across chunks, for extractMenu. */
   json?: Record<string, unknown>;
-  /** How many times the model was asked before it answered. */
+  /** How many model calls it took, retries included. */
   attempts: number;
-  /** True when the reply was cut off and only the finished items were kept. */
+  /** True when part of the page could not be read in any pass. */
   partial?: boolean;
+  /** What each pass over the photo produced. */
+  chunks?: ChunkReport[];
 }
 
 /**
@@ -87,12 +97,14 @@ function toBytes(bytes: Uint8Array): number[] {
   return out;
 }
 
+const entries = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null) : [];
+
 export async function translateText(text: string, target: 'ar' | 'en', env: Env): Promise<AiReply> {
   const { value, attempts } = await ask('translate', async () => {
     let result: unknown;
     try {
-      // One user message, no system role: Gemma's chat template has no system
-      // turn, and a system message there comes back as an empty answer.
+      // One user message, no system role: not every chat template has a system turn.
       result = await env.AI.run(TRANSLATE_MODEL, {
         messages: [{ role: 'user', content: `${translatePrompt(target)}\n\nText:\n${text}` }],
         max_tokens: LIMITS.max_tokens_translate,
@@ -105,10 +117,65 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
       .replace(/^\s*```[a-z]*|```\s*$/g, '')
       .replace(/^["'«»]+|["'«»]+$/g, '')
       .trim();
-    if (translation === '') throw new AiFailure('bad_output', `empty translation; the model sent back: ${JSON.stringify(result).slice(0, 240)}`);
+    if (translation === '') {
+      throw new AiFailure('bad_output', `empty translation; the model sent back: ${JSON.stringify(result).slice(0, 240)}`);
+    }
     return translation;
   });
   return { provider: PROVIDER, model: TRANSLATE_MODEL, text: value, attempts };
+}
+
+/** One pass over the photo: the items that pass finished, and whether it was cut. */
+async function readChunk(
+  image: number[],
+  prompt: string,
+  env: Env,
+): Promise<{ value: { items: Record<string, unknown>[]; partial: boolean }; attempts: number }> {
+  return ask('extractMenu', async () => {
+    let result: unknown;
+    try {
+      result = await env.AI.run(EXTRACT_MODEL, {
+        image,
+        prompt,
+        max_tokens: LIMITS.max_tokens_extract,
+        temperature: 0,
+      });
+    } catch (error) {
+      throw failure(error);
+    }
+    const raw = modelText(result);
+    const json = modelJson(result);
+    if (json !== null) return { items: entries(json.items), partial: false };
+
+    // A reply that stops mid-object means this pass had too much to say. The
+    // items it finished are real, so they are kept and the draft says so.
+    const cut = !raw.trimEnd().endsWith('}');
+    const salvaged = cut
+      ? salvageObjects(raw).filter((entry) => 'name_ar' in entry || 'name_en' in entry || 'price_text' in entry)
+      : [];
+    if (salvaged.length > 0) return { items: salvaged, partial: true };
+    throw new AiFailure(
+      cut ? 'truncated' : 'bad_output',
+      cut ? 'this pass stopped before one whole item was finished' : raw.slice(0, 200),
+    );
+  });
+}
+
+/** The same item read twice, at a slice boundary, is one item. */
+function mergeChunks(chunks: Record<string, unknown>[][]): Record<string, unknown>[] {
+  const seen = new Set<string>();
+  const merged: Record<string, unknown>[] = [];
+  for (const items of chunks) {
+    for (const item of items) {
+      const key = [item.name_ar, item.name_en, item.price_text, item.category_ar]
+        .map((part) => (typeof part === 'string' ? part.trim() : ''))
+        .join('|');
+      if (key === '|||' || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  return merged;
 }
 
 export async function extractMenu(input: ExtractInput, env: Env): Promise<AiReply> {
@@ -118,35 +185,38 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     throw new AiFailure('not_enabled', `object input is not enabled yet: ${input.key}`);
   }
   const image = toBytes(input.bytes);
+  const total = Math.max(1, LIMITS.extract_chunks);
 
-  const { value, attempts } = await ask('extractMenu', async () => {
-    let result: unknown;
+  const chunks: ChunkReport[] = [];
+  const parts: Record<string, unknown>[][] = [];
+  let attempts = 0;
+  let lastFailure: AiFailure | null = null;
+
+  for (let index = 0; index < total; index += 1) {
     try {
-      result = await env.AI.run(EXTRACT_MODEL, {
-        image,
-        prompt: EXTRACT_PROMPT,
-        max_tokens: LIMITS.max_tokens_extract,
-        temperature: 0,
-      });
+      const { value, attempts: used } = await readChunk(image, chunkPrompt(index, total), env);
+      attempts += used;
+      parts.push(value.items);
+      chunks.push({ chunk: index + 1, items: value.items.length, partial: value.partial });
     } catch (error) {
-      throw failure(error);
+      // One slice failing does not throw away the slices that worked.
+      lastFailure = error instanceof AiFailure ? error : failure(error);
+      attempts += LIMITS.model_attempts;
+      chunks.push({ chunk: index + 1, items: 0, partial: true, failed: lastFailure.kind });
     }
-    const raw = modelText(result);
-    const json = modelJson(result);
-    if (json !== null) return { json };
+  }
 
-    // A reply that stops mid-object means the page was too much for one answer.
-    // Keep every item that was finished: a partial draft beats a hard failure.
-    const cut = !raw.trimEnd().endsWith('}');
-    const salvaged = cut ? salvageObjects(raw).filter((entry) => 'name_ar' in entry || 'price_text' in entry) : [];
-    if (salvaged.length > 0) return { json: { items: salvaged }, partial: true };
-    throw new AiFailure(
-      cut ? 'truncated' : 'bad_output',
-      cut
-        ? 'the model stopped before the end of the menu and no item was complete: send the photo as two halves'
-        : raw.slice(0, 200),
-    );
-  });
-
-  return { provider: PROVIDER, model: EXTRACT_MODEL, json: value.json, attempts, partial: value.partial === true };
+  const items = mergeChunks(parts);
+  if (items.length === 0) {
+    throw lastFailure ?? new AiFailure('bad_output', 'the model returned no items');
+  }
+  const partial = chunks.some((chunk) => chunk.partial);
+  return {
+    provider: PROVIDER,
+    model: EXTRACT_MODEL,
+    json: { items },
+    attempts,
+    partial,
+    chunks,
+  };
 }

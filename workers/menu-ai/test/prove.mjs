@@ -147,7 +147,8 @@ async function main() {
     console.error(extraction.text.slice(0, 800));
     return finish();
   }
-  console.log(`extraction model=${draft.model} ${seconds}s\n`);
+  const chunkSummary = (draft.chunks ?? []).map((chunk) => `${chunk.chunk}:${chunk.items}${chunk.failed ? `(${chunk.failed})` : ''}`).join(' ');
+  console.log(`extraction model=${draft.model} ${seconds}s passes=${chunkSummary || 'none'}\n`);
 
   const items = Array.isArray(draft.items) ? draft.items : [];
   check('the response names the model that answered', typeof draft.model === 'string' && draft.model !== '');

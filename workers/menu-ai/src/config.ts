@@ -34,6 +34,11 @@ export const LIMITS = {
   /** How many times a model is asked when its reply is empty, unparsable or
    * cut off. Real refusals (quota, auth) are never retried. */
   model_attempts: 2,
+  /** One photo is transcribed in this many passes over the same image. Thirty
+   * rows of Arabic plus English do not fit in one reply: the model stops at
+   * about 99 seconds with the JSON still open. Two passes of about fifteen rows
+   * each fit, and the worker merges them, so the vendor still sends one photo. */
+  extract_chunks: 2,
   max_tokens_extract: 4096,
   /** A field below this confidence is flagged for review, whatever else is true. */
   confidence_floor: 0.7,
@@ -59,6 +64,25 @@ export function translatePrompt(target: 'ar' | 'en'): string {
     `- If the text is already in ${language}, return it unchanged.`,
     '- If a word cannot be translated, keep that word as printed instead of inventing a meaning.',
   ].join('\n');
+}
+
+/**
+ * The extraction prompt for one pass over the photo. The image is the whole page
+ * every time; only the slice of printed lines changes, so the vendor still takes
+ * one photo and the worker does the splitting.
+ */
+export function chunkPrompt(index: number, total: number): string {
+  if (total < 2) return EXTRACT_PROMPT;
+  const from = index === 0 ? 'the very first printed line' : `line ${index} of ${total}`;
+  const to = index === total - 1 ? 'the very last printed line' : `line ${index + 1} of ${total}`;
+  const part = index === 0 ? 'first' : index === total - 1 ? 'second' : 'middle';
+  return `${EXTRACT_PROMPT}
+
+THIS PASS: you transcribe only one slice of this page.
+The page is split into ${total} equal slices of printed lines, top to bottom.
+Transcribe the ${part} slice only: from ${from} to ${to}.
+Start at the top of your slice and stop at its end. Do not include a line that belongs to another slice.
+Keep the printed order inside your slice. The other slices are read by someone else.`;
 }
 
 /**
