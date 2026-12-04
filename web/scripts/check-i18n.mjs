@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 const keysOf = (file) =>
   [...readFileSync(file, 'utf8').matchAll(/^ {2}'([^']+)':/gm)].map((match) => match[1]);
 
-const ar = keysOf('src/i18n/ar.ts');
-const en = keysOf('src/i18n/en.ts');
+const ar = [...keysOf('src/i18n/ar.ts'), ...keysOf('src/i18n/ar-admin.ts')];
+const en = [...keysOf('src/i18n/en.ts'), ...keysOf('src/i18n/en-admin.ts')];
 const missingInEn = ar.filter((key) => !en.includes(key));
 const missingInAr = en.filter((key) => !ar.includes(key));
 const duplicated = (keys) => keys.filter((key, index) => keys.indexOf(key) !== index);
