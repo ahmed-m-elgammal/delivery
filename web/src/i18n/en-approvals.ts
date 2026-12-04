@@ -19,4 +19,9 @@ export const enApprovals: Record<string, string> = {
   'approvals.error.gone': 'This item was already decided. The list is refreshed.',
   'approvals.error.invalid': 'This item cannot be approved as sent. Reject it and ask the vendor to send it again.',
   'approvals.error.failed': 'Something went wrong. Nothing changed, so you can try again.',
+  'approvals.photo.show': 'Show the menu photo',
+  'approvals.photo.hide': 'Hide the photo',
+  'approvals.photo.loading': 'Loading the photo...',
+  'approvals.photo.alt': 'The menu photo these items were read from',
+  'approvals.photo.failed': 'The photo could not be loaded. Check the item against the vendor before you approve.',
 };

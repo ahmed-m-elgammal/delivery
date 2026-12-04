@@ -82,3 +82,17 @@ test('the gateway call sends the vendor token and the photo, and maps refusals t
   const signedOut = createPhotoGateway('https://g.test', async () => null, send);
   await assert.rejects(signedOut.upload(photo), (e: unknown) => e instanceof GatewayError && e.code === 'noSession');
 });
+
+test('an admin or owner downloads the stored photo with the token; a failure is a code', async () => {
+  const seen: Array<{ url: string; auth: string | null }> = [];
+  let ok = true;
+  const send = (async (url: string, init: RequestInit) => {
+    seen.push({ url, auth: new Headers(init.headers).get('authorization') });
+    return ok ? new Response(new Uint8Array([1, 2])) : new Response('no', { status: 403 });
+  }) as unknown as typeof fetch;
+  const gateway = createPhotoGateway('https://g.test/', async () => 'tok', send);
+  assert.equal((await gateway.download('menus/v/p.jpg')).size, 2);
+  assert.deepEqual(seen, [{ url: 'https://g.test/photos/menus/v/p.jpg', auth: 'Bearer tok' }]);
+  ok = false;
+  await assert.rejects(gateway.download('menus/v/p.jpg'), (e: unknown) => e instanceof GatewayError && e.code === 'failed');
+});

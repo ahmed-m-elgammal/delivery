@@ -8,6 +8,7 @@ import { formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { pick, type PendingEdit } from '../../domain/approvals';
 import type { MenuApprovalsState } from '../useMenuApprovals';
+import { MenuPhoto } from './MenuPhoto';
 import styles from './approvals.module.css';
 
 function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
@@ -33,6 +34,7 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           </span>
         ))}
       </div>
+      {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
       <div className={styles.actions}>
         <Button onClick={() => void state.approve(edit.id)} disabled={state.busyId !== null}>
           {busy ? t('approvals.working') : t('approvals.approve')}

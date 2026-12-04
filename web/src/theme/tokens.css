@@ -80,6 +80,7 @@
      values are the source they mirror. */
   --sidebar-width: 264px;
   --content-max-width: 1680px;
+  --photo-preview-max-height: 480px;
   --board-breakpoint: 1120px;
   --shell-stack-breakpoint: 900px;
   --phone-breakpoint: 720px;

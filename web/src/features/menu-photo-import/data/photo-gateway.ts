@@ -25,6 +25,8 @@ export interface UploadedPhoto {
 
 export interface PhotoGateway {
   upload(photo: Blob): Promise<UploadedPhoto>;
+  /** The stored photo, for the owner or an admin. */
+  download(photoKey: string): Promise<Blob>;
 }
 
 const BY_ERROR: Record<string, GatewayFailure> = {
@@ -40,11 +42,21 @@ export function createPhotoGateway(
   accessToken: () => Promise<string | null>,
   send: typeof fetch = fetch,
 ): PhotoGateway {
+  const base = baseUrl.replace(/\/+$/, '');
   return {
+    async download(photoKey) {
+      const token = await accessToken();
+      if (!token) throw new GatewayError('noSession');
+      const response = await send(`${base}/photos/${photoKey}`, {
+        headers: { authorization: `Bearer ${token}` },
+      }).catch(() => null);
+      if (!response?.ok) throw new GatewayError('failed');
+      return response.blob();
+    },
     async upload(photo) {
       const token = await accessToken();
       if (!token) throw new GatewayError('noSession');
-      const response = await send(`${baseUrl.replace(/\/+$/, '')}/photos`, {
+      const response = await send(`${base}/photos`, {
         method: 'POST',
         headers: { authorization: `Bearer ${token}`, 'content-type': photo.type },
         body: photo,
