@@ -15,6 +15,10 @@ insert into settings (key, value) values
   ('branch_prep_time_min', '15'), ('branch_prep_time_max', '45'),
   ('push_function_url', '"https://example.invalid/push"')
 on conflict (key) do nothing;
+-- the shared test database may already hold other values (an admin can have
+-- saved these two); pin them here so the save below really changes both
+update settings set value = '15' where key = 'branch_prep_time_min';
+update settings set value = '45' where key = 'branch_prep_time_max';
 
 create or replace function t_fails_055(p_sql text, p_state text, p_msg text default null) returns boolean
 language plpgsql as $f$
