@@ -4,12 +4,22 @@ import '../../l10n/orders_localizations.dart';
 import '../domain/order.dart';
 import '../domain/order_tracking.dart';
 
-/// Localized label for an order status code (MVVM audit A10).
-String orderStatusLabel(OrdersLocalizations l10n, OrderStatus status) =>
-    switch (status) {
-      OrderStatus.preparing => l10n.orderStatusPreparing,
-      OrderStatus.onTheWay => l10n.orderStatusOnTheWay,
-      OrderStatus.delivered => l10n.orderStatusDelivered,
+/// Localized label for the order's current step code (MVVM audit A10).
+/// The code is data (`status_steps.code`), so this reuses the step labels
+/// and falls back to the code itself when the dashboard adds a step the
+/// app has no string for yet.
+String orderStatusLabel(OrdersLocalizations l10n, String statusCode) =>
+    switch (statusCode) {
+      'placed' => l10n.stepPlaced,
+      'accepted' => l10n.stepAccepted,
+      'preparing' => l10n.stepPreparing,
+      'ready' || 'ready_for_pickup' => l10n.stepReady,
+      'picked_up' => l10n.stepPickedUp,
+      'on_the_way' => l10n.stepOnTheWay,
+      'delivered' => l10n.stepDelivered,
+      'cancelled' => l10n.stepCancelled,
+      'rejected' => l10n.stepRejected,
+      _ => statusCode,
     };
 
 /// Localized label for a payment method code.

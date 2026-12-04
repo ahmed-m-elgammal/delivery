@@ -1,7 +1,3 @@
-/// Order lifecycle states the UI renders as localized labels
-/// (MVVM audit A10: codes + ARB, never pre-rendered strings).
-enum OrderStatus { preparing, onTheWay, delivered }
-
 /// Payment methods the UI renders as localized labels.
 enum PaymentMethod { cashOnDelivery }
 
@@ -58,7 +54,7 @@ class PlacedOrderPart {
 class ActiveOrderSummary {
   const ActiveOrderSummary({
     required this.displayId,
-    required this.status,
+    required this.statusCode,
     required this.vendorCount,
     required this.itemCount,
     required this.payment,
@@ -67,7 +63,11 @@ class ActiveOrderSummary {
 
   /// Human-facing order number, no hash (the widget adds it).
   final String displayId;
-  final OrderStatus status;
+  /// The step code the backend set (`orders.derived_status`, a
+  /// `status_steps.code`). The label comes from that step's text key, so
+  /// a dashboard that renames or adds a step needs no app change
+  /// (schema-v1 section 4, MVVM audit A10).
+  final String statusCode;
   final int vendorCount;
   final int itemCount;
   final PaymentMethod payment;
