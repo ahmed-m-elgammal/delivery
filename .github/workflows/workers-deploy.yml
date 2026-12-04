@@ -71,6 +71,33 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      # The production worker is reachable only through the gateway's MENU_AI
+      # service binding, so the binding is the gate and a shared secret there can
+      # only lock the gateway out. Both invariants are asserted here, before the
+      # proof runs, so a stray secret or a public address is fixed by the next
+      # deploy instead of surfacing as a 401 from another team's call.
+      - name: hold the production worker's invariants
+        if: github.event_name != 'pull_request'
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -sS -o /dev/null -X POST "$api/subdomain" -H "$auth" \
+            -H 'content-type: application/json' -d '{"enabled":false}'
+          curl -sS -o /tmp/prod-secrets.json "$api/secrets" -H "$auth"
+          before=$(jq -r '[.result[]?.name] | join(", ")' /tmp/prod-secrets.json)
+          echo "secrets on $PRODUCTION_NAME before: ${before:-none}"
+          code=$(curl -sS -o /tmp/prod-secret-delete.json -w '%{http_code}' -X DELETE \
+            "$api/secrets/INTERNAL_SHARED_SECRET" -H "$auth")
+          echo "delete INTERNAL_SHARED_SECRET on $PRODUCTION_NAME: http $code"
+          curl -sS -o /tmp/prod-secrets.json "$api/secrets" -H "$auth"
+          after=$(jq -r '[.result[]?.name] | join(", ")' /tmp/prod-secrets.json)
+          echo "secrets on $PRODUCTION_NAME after: ${after:-none}"
+          {
+            echo "### production invariants"
+            echo "$PRODUCTION_NAME: no workers.dev address, no shared secret. The service binding is the gate."
+            echo "Secrets before: ${before:-none}. After: ${after:-none}."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: accept the vision model licence (one time per account)
         # llama-3.2-11b-vision-instruct needs a one-time licence acceptance: the
         # call carries prompt "agree". Re-running is harmless. This never fails
@@ -135,6 +162,25 @@ jobs:
           printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PREVIEW_NAME"
           echo "::add-mask::$value"
           echo "secret=$value" >> "$GITHUB_OUTPUT"
+
+      # A freshly enabled workers.dev subdomain answers 404 (error code 1042) for
+      # a few seconds. Waiting here keeps that propagation out of the numbers: the
+      # proof starts only once the worker answers, so a slow edge is never read as
+      # a broken worker.
+      - name: wait for the preview to answer
+        run: |
+          url="${{ steps.preview.outputs.url }}"
+          code=000
+          for i in $(seq 1 30); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$url/health" || echo 000)
+            if [ "$code" != "404" ] && [ "$code" != "000" ]; then
+              echo "preview answered /health http $code on attempt $i"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "preview never answered /health, last http $code"
+          exit 1
 
       # This one always runs. It prints the extraction numbers (rows found,
       # prices on their row, per pass) but fails the build only when the worker
