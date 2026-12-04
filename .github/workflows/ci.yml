@@ -2,11 +2,28 @@ name: CI
 on:
   push:
     branches: [main]
+    # Docs and decisions-log edits cannot break code. Four agents append to
+    # decisions-log.md all night; those pushes must not queue flutter, db and web.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+# One run per branch: a new push cancels the run it supersedes, so a rebase or
+# fix-commit loop cannot leave a queue of stale jobs burning minutes. Main
+# never cancels, because a cancelled run there could stop the migration job
+# halfway through applying to marketak-test.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: 350-line cap on hand-written source
@@ -29,6 +46,7 @@ jobs:
     # Vendor and admin dashboards (web/): its own job so the dashboard is
     # checked before merge like every Flutter package.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,6 +79,7 @@ jobs:
 
   db:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgis/postgis:16-3.4
@@ -90,6 +109,7 @@ jobs:
     # Supabase project (never the real one) and run the SQL tests there.
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 20
     concurrency:
       group: marketak-test
       cancel-in-progress: false
@@ -109,6 +129,7 @@ jobs:
 
   flutter-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
