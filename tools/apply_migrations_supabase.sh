@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Apply pending migrations to the marketak-test Supabase project, in order.
-# Ali 3 Dec 2026 (Telegram 52064110): the test project only, never the real
-# one. Credentials come from the environment and are never printed.
+# Apply pending migrations to the Supabase project named by the environment,
+# in order. Credentials come from the environment and are never printed.
+# Who runs it: ci.yml (apply-migrations, every push to main) and db-nightly.yml
+# pass the test project's values; production-migrate.yml, started by hand,
+# passes the production project's. Ali 3 Dec 2026 (Telegram 52064110) keeps the
+# two apart: never point the CI values at production, because the SQL suite
+# runs on the same values (AGENTS.md: never test against production data).
 # Tracks applied files in public._ci_migrations so reruns apply only new
 # migrations; the tracking row is written in the same transaction as its
 # migration, so a crash mid-way re-applies cleanly. Migrations are
@@ -104,4 +108,4 @@ psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_appl
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
 
 rm -f /tmp/_ci_applied.txt
-echo "MIGRATIONS APPLIED TO MARKETAK-TEST"
+echo "MIGRATIONS APPLIED TO ${SUPABASE_PROJECT_REF}"

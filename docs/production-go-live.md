@@ -65,9 +65,19 @@ applying migrations and running the SQL tests against production data, which
 AGENTS.md forbids ("Staging and production are separate projects. Never test
 against production data").
 
-So the safe order is: leave the existing values alone, and add a second set for
-production once the small workflow in part 4 exists. That workflow is a code
-change, listed in part 12 as gap A.
+So the safe order is: leave the existing values alone and add a second set for
+production, prefixed `SUPABASE_PROD_`, that only the production workflows read:
+
+| Name | Kind | Read by |
+| --- | --- | --- |
+| `SUPABASE_PROD_PROJECT_REF` | secret | production migrate, grant admin, nightly backup |
+| `SUPABASE_PROD_DB_PASSWORD` | secret | same |
+| `SUPABASE_PROD_URL` | secret | production dashboard build |
+| `SUPABASE_PROD_PUBLISHABLE_KEY` | secret | production dashboard build |
+| `SUPABASE_PROD_DB_HOST` | variable | optional `host:port` for the above; empty means probe |
+
+CI keeps reading the unprefixed names, so the test project stays the only
+place the SQL suite runs.
 
 ## 4. Apply the migrations to production
 
@@ -77,31 +87,29 @@ them, and it keeps a ledger in `public._ci_migrations` with a fingerprint of
 every file, so a re-run applies only what is new and refuses to continue if a
 file changed after it was applied.
 
-Where it runs today:
+Who runs it:
 
-- `.github/workflows/ci.yml`, job `apply-migrations`: on every push to `main`.
-- `.github/workflows/db-nightly.yml`: nightly at 02:17 UTC, then the SQL suite.
+- `.github/workflows/ci.yml`, job `apply-migrations`: every push to `main`,
+  against the test project. This is where a migration is proved.
+- `.github/workflows/db-nightly.yml`: nightly at 02:17 UTC, test project, then
+  the SQL suite.
+- `.github/workflows/production-migrate.yml`: production, started by hand and
+  never by CI. It runs the same script with the `SUPABASE_PROD_` values and
+  nothing else, so production is only ever touched on purpose.
 
-Both of them point at whatever `SUPABASE_PROJECT_REF` and
-`SUPABASE_DB_PASSWORD` hold, and the script's own header says "the test
-project only, never the real one".
+To put a migration on production:
 
-What is needed for production (gap A): a second set of secrets, for example
-`SUPABASE_PROD_PROJECT_REF`, `SUPABASE_PROD_DB_PASSWORD` and
-`SUPABASE_PROD_DB_HOST`, and one workflow that runs the same script with those
-values, started by hand (Actions, the workflow, Run workflow). The script
-needs no change: it reads those three names and nothing else. Then going live
-is: merge the migration to `main`, let CI prove it on the test project, then
-run the production workflow once and read its last line.
+1. Merge the migration to `main` and let CI prove it on the test project.
+2. GitHub, Actions, "Production migrate", Run workflow.
+3. Read the run. It refuses to start when the production secrets are empty, and
+   refuses when they hold the test project's reference. It applies only what
+   the production ledger does not have, then prints how many migrations the
+   ledger holds and the newest one.
 
-Until that workflow exists, the two ways left both need care:
-
-- Run `tools/apply_migrations_supabase.sh` from a computer that has git and
-  psql, with the production values in the environment. One command, but it is
-  a developer step.
-- Paste the files into the Supabase SQL editor one by one in filename order.
-  74 files, and the ledger has to be filled by hand afterwards. Not
-  recommended.
+The SQL suite never runs against production: the workflow applies migrations
+and reports the count, nothing else. If a file changed after it was applied,
+the script stops before applying anything and names the file, and the fix is a
+new migration, not an edit to the old one.
 
 ## 5. Auth settings
 
@@ -255,10 +263,8 @@ Your own domain is optional: Pages, the project, Custom domains.
 
 ## 12. What still needs code
 
-- **A. No production migration path.** One set of Supabase secrets, and the
-  apply script is written for the test project. Needs a production secret set
-  and a manual workflow that runs the same script. Small: about twenty lines of
-  workflow, no script change.
+- ~~A. No production migration path.~~ Done: `.github/workflows/production-migrate.yml`
+  applies to production with its own secrets, started by hand (part 4).
 - **B. One Cloudflare Pages project, one public Supabase pair baked at build
   time.** Production and test dashboards cannot coexist. Needs a second Pages
   project plus a build that takes the production values, or a decision to retire
