@@ -259,11 +259,34 @@ Your own domain is optional: Pages, the project, Custom domains.
 - Database: migrations are forward-only. There are no down files, and the
   ledger never re-applies a recorded name, so the way back from a bad
   migration is a new migration that reverses it, merged and applied like any
-  other. If a migration destroyed data, the only way back is a backup:
-  Supabase Free has no automatic backups, so take one (Database, Backups, or
-  `pg_dump`) before any migration that changes or deletes rows. There is no
-  nightly backup workflow in the repo yet, and AGENTS.md requires one from day
-  one (gap F).
+  other. If a migration destroyed data, the only way back is the nightly dump
+  below: Supabase Free has no automatic backups of its own.
+
+### The nightly backup
+
+`.github/workflows/db-backup.yml` dumps the production database every night at
+01:43 UTC, before the nightly migration run, and puts it in the Cloudflare R2
+bucket `marketak-backups` as `db/marketak-<date and time>.dump.gz`. It proves
+itself twice: the dump has to be bigger than a floor, and the object is read
+back from R2 and its sha256 compared with the local file. A run that is green
+means there is a copy in R2 that matches.
+
+To restore: create a Supabase project with the same extensions (PostGIS is the
+one the schema needs), then
+
+```
+pg_restore --no-owner --no-privileges --dbname "<connection string>" marketak-<date>.dump
+```
+
+The dump is gzipped, so unzip it first. Then point the app and the dashboards at
+that project by re-running "Production migrate" (it will find the ledger
+already filled and apply nothing) and rebuilding the dashboards.
+
+Each dump is a few MB, so the free 10 GB of R2 holds years of them. Nothing
+deletes old dumps yet; check the bucket if R2 ever warns about size.
+
+Start one by hand with Actions, "DB backup", Run workflow, and look for the
+summary line that says the object was read back and matched.
 - App: a store build cannot be pulled back. Ship a fixed build; Shorebird can
   send a patch without a store review.
 
@@ -283,9 +306,9 @@ Your own domain is optional: Pages, the project, Custom domains.
   would still be nicer than a workflow run.
 - **E. The service area labels have no screen.** Arish and North Sinai are
   seeded; changing them is SQL.
-- **F. No nightly database backup to Cloudflare R2**, which AGENTS.md requires
-  from day one and the hosting notes call the first thing that breaks on the
-  free plan. A scheduled `pg_dump` upload to R2 is enough.
+- ~~F. No nightly database backup to Cloudflare R2.~~ Done:
+  `.github/workflows/db-backup.yml` dumps production nightly, uploads it, and
+  reads it back to prove it (part 11). Nothing prunes old dumps yet.
 - **G. The app carries one Firebase project's config in the repo**
   (`app/lib/firebase_options.dart`, `app/android/app/google-services.json`,
   `app/ios/Runner/GoogleService-Info.plist`). A separate production Firebase
