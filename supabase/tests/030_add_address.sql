@@ -105,6 +105,42 @@ select t_assert((select count(*) from addresses
                   where user_id = 'fe000000-0000-4000-8000-000000000002') = 0,
   'another customer still has no addresses');
 
+
+-- one default per customer holds in the database, not only inside the
+-- transaction: the partial unique index refuses a second one even when a
+-- caller inserts directly
+select t_assert(
+  (select count(*) from addresses
+    where user_id = 'fe000000-0000-4000-8000-000000000001' and is_default) = 1,
+  'the customer has exactly one default address');
+do $dup$
+begin
+  insert into addresses (user_id, line, phone, location, is_default)
+  select user_id, 'duplicate default', phone, location, true
+    from addresses
+   where user_id = 'fe000000-0000-4000-8000-000000000001'
+   limit 1;
+  raise exception 'the index let a second default in';
+exception when unique_violation then
+  null; -- the index did its job
+end $dup$;
+
+-- the cap on saved addresses is a setting, and it refuses as a code the app
+-- can explain rather than an unhandled exception
+reset role; -- settings are written by the owner, not by a customer
+update settings set value = to_jsonb(
+  (select count(*) from addresses
+    where user_id = 'fe000000-0000-4000-8000-000000000001' and deleted_at is null))
+ where key = 'max_saved_addresses';
+set role authenticated;
+select t_assert(t_ad($q$select add_address('12 Nile street', '01000000001', 31.04, 31.23)$q$) = 'add_address:too_many',
+  'a save past max_saved_addresses is refused with a code');
+reset role;
+update settings set value = '10'::jsonb where key = 'max_saved_addresses';
+set role authenticated;
+select t_assert(t_ad($q$select add_address('12 Nile street', '01000000001', 31.04, 31.23)$q$) = 'ok',
+  'the same save goes through once the cap allows it');
+
 -- who can call it
 select set_config('request.jwt.claims', '{"sub":"fe000000-0000-4000-8000-000000000003"}', false);
 select t_assert(t_ad($q$select add_address('12 Nile street', '01000000001', 31.04, 31.23)$q$) = 'add_address:profile_incomplete',

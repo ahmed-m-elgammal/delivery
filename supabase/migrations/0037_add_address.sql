@@ -13,7 +13,39 @@
 -- Errors are P0001 with the message 'add_address:<code>' so the app maps the
 -- code to a localized line, never to server text:
 --   not_signed_in, profile_incomplete, invalid_line, invalid_phone,
---   invalid_location, label_too_long
+--   invalid_location, label_too_long, too_many, default_conflict
+
+-- One default per customer is a rule the database holds, not only the
+-- transaction: two concurrent calls could each clear the old default and then
+-- insert, which leaves a customer with two. The partial unique index makes the
+-- second insert impossible; the function also locks the customer's row so the
+-- calls run one after the other, and turns a conflict into a code the app can
+-- explain.
+--
+-- Keep the newest default before the index can hold it (a database that
+-- already has two would refuse the index).
+with ranked as (
+  select id, row_number() over (
+    partition by user_id order by updated_at desc, created_at desc, id
+  ) as rn
+    from addresses
+   where is_default and deleted_at is null
+)
+update addresses a
+   set is_default = false
+  from ranked r
+ where a.id = r.id and r.rn > 1;
+
+create unique index if not exists addresses_one_default
+  on addresses (user_id)
+  where is_default and deleted_at is null;
+
+-- how many addresses a customer may save: a business value, so it is a
+-- setting (AGENTS.md rule 5), read by the function on every call
+insert into settings (key, value, description)
+values ('max_saved_addresses', '10'::jsonb,
+        'Most delivery addresses one customer can save')
+on conflict (key) do nothing;
 
 create or replace function add_address(
   p_line text,
@@ -30,6 +62,8 @@ declare
   v_phone text := btrim(coalesce(p_phone, ''));
   v_label text := nullif(btrim(coalesce(p_label, '')), '');
   v_has_any boolean;
+  v_saved int;
+  v_max int;
   v_default boolean;
   v_loc text;
   v_id uuid;
@@ -63,6 +97,19 @@ begin
     raise exception using errcode = 'P0001', message = 'add_address:invalid_location';
   end if;
 
+  -- one call per customer at a time: the lock is what keeps two saves from
+  -- interleaving between the clear and the insert (the unique index is the
+  -- backstop when they somehow still do)
+  perform 1 from users where id = v_uid for update;
+
+  -- a cap on saved addresses, read from settings, refused as a code
+  select coalesce(setting_num('max_saved_addresses'), 10)::int into v_max;
+  select count(*) into v_saved
+    from addresses where user_id = v_uid and deleted_at is null;
+  if v_saved >= v_max then
+    raise exception using errcode = 'P0001', message = 'add_address:too_many';
+  end if;
+
   -- the first address a customer saves is their default whatever the caller
   -- asked for: an address with no default leaves checkout with nowhere to go
   select exists (
@@ -86,10 +133,15 @@ begin
       then format('SRID=4326;POINT(%s %s)', p_lon, p_lat)
     else format('(%s,%s)', p_lon, p_lat)
   end;
-  execute format(
-    'insert into addresses (user_id, label, line, phone, location, is_default) '
-    'values (%L, %L, %L, %L, %L, %L) returning id',
-    v_uid, v_label, v_line, v_phone, v_loc, v_default) into v_id;
+  begin
+    execute format(
+      'insert into addresses (user_id, label, line, phone, location, is_default) '
+      'values (%L, %L, %L, %L, %L, %L) returning id',
+      v_uid, v_label, v_line, v_phone, v_loc, v_default) into v_id;
+  exception when unique_violation then
+    -- the index refused a second default: the same code, so the app retries
+    raise exception using errcode = 'P0001', message = 'add_address:default_conflict';
+  end;
 
   return v_id;
 end;
