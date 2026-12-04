@@ -167,8 +167,7 @@ class _CartScreenState extends State<CartScreen> {
             return CartPlacedState(
               displayId: placed.displayId,
               onTrack:
-                  widget.onTrackOrder ??
-                  () => Navigator.of(context).maybePop(),
+                  widget.onTrackOrder ?? () => Navigator.of(context).maybePop(),
             );
           }
           if (_viewModel.isEmpty) {

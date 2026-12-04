@@ -79,5 +79,17 @@
   "signInLabel": "Sign in",
   "@signInLabel": {
     "description": "Guest account row action, opens sign-in"
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Profile tab title"
+  },
+  "orderHistoryLabel": "Order history",
+  "@orderHistoryLabel": {
+    "description": "Row that opens the customer orders"
+  },
+  "savedAddressesLabel": "Saved addresses",
+  "@savedAddressesLabel": {
+    "description": "Row that opens the saved addresses"
   }
 }

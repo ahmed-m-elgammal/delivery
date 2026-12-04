@@ -493,6 +493,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Pay when you collect your order'**
   String get payAtBranch;
+
+  /// Snackbar after Order again when some items could not be added.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items are no longer available. {count, plural, =1{1 item was left out.} other{{count} items were left out.}}'**
+  String reorderSkipped(int count);
+
+  /// Snackbar when Order again could add nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'None of those items are available right now.'**
+  String get reorderNothing;
 }
 
 class _CartLocalizationsDelegate

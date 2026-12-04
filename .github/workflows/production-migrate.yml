@@ -1,0 +1,68 @@
+name: Production migrate
+
+# Applies pending migrations to the production Supabase project. Started by
+# hand and never by CI: pull requests and pushes keep applying to the test
+# project (ci.yml, db-nightly.yml), and AGENTS.md keeps the two projects
+# separate ("never test against production data"). Production is only touched
+# by a person who meant to.
+#
+# The work is done by the same script CI runs, tools/apply_migrations_supabase.sh:
+# it applies only the files missing from public._ci_migrations, holds a Postgres
+# advisory lock for the whole run, and stops before applying anything when a
+# recorded file changed after it was applied (the drift guard).
+#
+# Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD.
+# Variable: SUPABASE_PROD_DB_HOST (optional host:port; empty means probe).
+# docs/production-go-live.md part 4 is the step-by-step for Ali.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One apply at a time. The script also serialises itself inside the database,
+# so a manual run and a queued one cannot interleave.
+concurrency:
+  group: production-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      # read only, to refuse a run that would apply to the test project
+      TEST_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: say so when the production secrets are missing
+        if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
+        run: |
+          echo "::error::nothing applied: set SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD first (docs/production-go-live.md part 3)."
+          exit 1
+
+      - name: refuse to run against the test project
+        if: env.SUPABASE_PROJECT_REF != '' && env.SUPABASE_PROJECT_REF == env.TEST_PROJECT_REF
+        run: |
+          echo "::error::nothing applied: SUPABASE_PROD_PROJECT_REF holds the test project's reference. The test project is applied by ci.yml and db-nightly.yml."
+          exit 1
+
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: apply pending migrations to production
+        run: tools/apply_migrations_supabase.sh
+
+      - name: report what the production ledger holds
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+        run: |
+          CONN="$(source tools/supabase_conn.sh)"
+          # read only: the count and the newest file, never a secret
+          psql "$CONN" -tA -v ON_ERROR_STOP=1 -c \
+            "begin read only; select count(*) || ' migrations recorded, newest ' || coalesce(max(filename), 'none') from public._ci_migrations; commit;"

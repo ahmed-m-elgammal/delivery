@@ -165,5 +165,18 @@
   "pickupBlockedOneVendor": "الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.",
   "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام.",
   "cashAtBranch": "كاش في الفرع",
-  "payAtBranch": "ادفع لما تستلم من الفرع"
+  "payAtBranch": "ادفع لما تستلم من الفرع",
+  "reorderSkipped": "بعض الأصناف لم تعد متاحة. تم استبعاد {count} من الأصناف.",
+  "@reorderSkipped": {
+    "description": "Snackbar after Order again when some items could not be added.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderNothing": "لا توجد أي من هذه الأصناف متاحة الآن.",
+  "@reorderNothing": {
+    "description": "Snackbar when Order again could add nothing."
+  }
 }

@@ -71,4 +71,13 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get signInLabel => 'Sign in';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get orderHistoryLabel => 'Order history';
+
+  @override
+  String get savedAddressesLabel => 'Saved addresses';
 }

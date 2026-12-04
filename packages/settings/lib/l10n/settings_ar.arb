@@ -79,5 +79,17 @@
   "signInLabel": "تسجيل الدخول",
   "@signInLabel": {
     "description": "Guest account row action, opens sign-in"
+  },
+  "profileTitle": "حسابي",
+  "@profileTitle": {
+    "description": "Profile tab title"
+  },
+  "orderHistoryLabel": "سجل الطلبات",
+  "@orderHistoryLabel": {
+    "description": "Row that opens the customer orders"
+  },
+  "savedAddressesLabel": "عناويني",
+  "@savedAddressesLabel": {
+    "description": "Row that opens the saved addresses"
   }
 }

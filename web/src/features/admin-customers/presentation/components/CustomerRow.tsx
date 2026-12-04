@@ -4,6 +4,7 @@ import { Pill } from '@/components/ui/Pill';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDate } from '@/lib/format';
 import type { AdminCustomer } from '../../domain/customers';
+import { customerHintKey } from '../plain-customers';
 import styles from './customers.module.css';
 
 export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; flagAt: number }) {
@@ -17,6 +18,7 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
         <span className={styles.meta} dir="ltr">
           {[customer.email, customer.phone].filter(Boolean).join(' · ')}
         </span>
+        <span className={styles.rowHint}>{t(customerHintKey(customer))}</span>
       </div>
       <div className={styles.pills}>
         {customer.flagged ? (

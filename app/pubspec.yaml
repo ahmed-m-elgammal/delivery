@@ -24,6 +24,10 @@ dependencies:
     path: ../packages/cart
   promo:
     path: ../packages/promo
+  settings:
+    path: ../packages/settings
+  profile:
+    path: ../packages/profile
   notifications:
     path: ../packages/notifications
   core:

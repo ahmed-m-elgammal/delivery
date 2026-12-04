@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "addressesTitle": "عناويني",
+  "addressesEmptyTitle": "مفيش عناوين محفوظة لسه",
+  "addressesEmptyHint": "هتضيف عنوان أول مرة تعمل فيها طلب.",
+  "addressNoLabel": "عنوان",
+  "defaultBadge": "الأساسي",
+  "makeDefault": "استخدمه للطلبات",
+  "deleteAddress": "امسح",
+  "deleteTitle": "تمسح العنوان ده؟",
+  "deleteBody": "الطلبات القديمة بتفضل محتفظة بعنوان التوصيل.",
+  "cancel": "إلغاء",
+  "loadError": "معرفناش نحمّل عناوينك.",
+  "actionFailed": "ما تمتش العملية. جرب تاني."
+}

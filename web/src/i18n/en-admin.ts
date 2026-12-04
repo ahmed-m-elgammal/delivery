@@ -76,7 +76,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.slug': 'Short name for the link (letters, digits, dashes)',
   'admin.vendors.typeLabel': 'Type',
   'admin.vendors.modeLabel': 'Delivery',
-  'admin.vendors.ownerPhone': 'Owner phone (as they signed up)',
+  'admin.vendors.ownerEmail': 'Owner email (the login you created for them)',
   'admin.vendors.assignOwner': 'Link owner',
   'admin.vendors.activate': 'Activate',
   'admin.vendors.suspend': 'Suspend',
@@ -84,7 +84,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.failure.slugTaken': 'That short name is already used.',
   'admin.vendors.failure.invalid': 'Check the names and the short name, then try again.',
   'admin.vendors.failure.needsStaff': 'Link an owner login before activating.',
-  'admin.vendors.failure.noUser': 'No login found with that phone.',
+  'admin.vendors.failure.noUser': 'No login found with that email.',
   'admin.vendors.failure.failed': 'Something went wrong. Try again.',
 
   'admin.orders.title': 'Orders',

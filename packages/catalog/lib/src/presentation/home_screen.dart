@@ -33,9 +33,11 @@ class HomeScreen extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
+    this.onOrderAgain,
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.offerPopup,
+    this.profileTabBuilder,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -67,6 +69,9 @@ class HomeScreen extends StatefulWidget {
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
 
+  /// Order again from the Orders tab; the shell refills the cart.
+  final void Function(PastOrderSummary order)? onOrderAgain;
+
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
   /// 5.12). Guests never see it: their orders tab is a sign-in
@@ -81,6 +86,11 @@ class HomeScreen extends StatefulWidget {
   /// Newest live offer shown once over the home screen; null shows none
   /// (demo build). The composition root owns the shared instance.
   final OfferPopupViewModel? offerPopup;
+
+  /// The signed-in customer's Profile tab, built by the composition root
+  /// (the profile screen lives in another module). It gets a callback that
+  /// switches to the Orders tab. Null keeps the placeholder.
+  final Widget Function(VoidCallback openOrders)? profileTabBuilder;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -156,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onSignIn: widget.onSignIn,
                 onBrowse: () => _vm.selectTab(0),
                 onTrack: widget.onTrackOrder,
+                onOrderAgain: widget.onOrderAgain,
               ),
               if (widget.isGuest)
                 AppEmptyState(
@@ -166,7 +177,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAction: widget.onSignIn,
                 )
               else
-                AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
+                widget.profileTabBuilder?.call(() => _vm.selectTab(1)) ??
+                    AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
             ],
           ),
         ),

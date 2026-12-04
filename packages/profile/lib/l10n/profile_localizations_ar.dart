@@ -1,0 +1,47 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'profile_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class ProfileLocalizationsAr extends ProfileLocalizations {
+  ProfileLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get addressesTitle => 'عناويني';
+
+  @override
+  String get addressesEmptyTitle => 'مفيش عناوين محفوظة لسه';
+
+  @override
+  String get addressesEmptyHint => 'هتضيف عنوان أول مرة تعمل فيها طلب.';
+
+  @override
+  String get addressNoLabel => 'عنوان';
+
+  @override
+  String get defaultBadge => 'الأساسي';
+
+  @override
+  String get makeDefault => 'استخدمه للطلبات';
+
+  @override
+  String get deleteAddress => 'امسح';
+
+  @override
+  String get deleteTitle => 'تمسح العنوان ده؟';
+
+  @override
+  String get deleteBody => 'الطلبات القديمة بتفضل محتفظة بعنوان التوصيل.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get loadError => 'معرفناش نحمّل عناوينك.';
+
+  @override
+  String get actionFailed => 'ما تمتش العملية. جرب تاني.';
+}

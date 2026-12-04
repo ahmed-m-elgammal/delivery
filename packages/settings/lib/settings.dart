@@ -3,6 +3,7 @@
 library;
 
 export 'l10n/settings_localizations.dart';
+export 'src/data/supabase_settings_repository.dart';
 export 'src/domain/settings_data.dart';
 export 'src/domain/settings_repository.dart';
 export 'src/presentation/settings_screen.dart';

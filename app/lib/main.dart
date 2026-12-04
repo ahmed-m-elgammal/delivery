@@ -12,8 +12,11 @@ import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
+import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
+import 'package:settings/settings.dart';
 
+import 'features/profile/profile_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
@@ -32,6 +35,10 @@ PromoRepository _promoRepository = const FakePromoRepository();
 /// device (same
 /// B12 rule). Null on a demo build, which has no backend to read offers from.
 OfferPopupViewModel? _offerPopup;
+
+/// Vendors and menus behind one seam, created once at startup (same B12
+/// rule): fixtures on a demo build, the live catalog on a configured one.
+CatalogRepository _catalogRepository = const FakeCatalogRepository();
 
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
@@ -59,6 +66,15 @@ const _supabasePublishableKey = String.fromEnvironment(
 PushService? _push;
 
 final _navigatorKey = GlobalKey<NavigatorState>();
+
+/// Saved addresses behind one seam (B12 rule): fixtures on a demo build.
+AddressRepository _addressRepository = addressRepository(configured: false);
+
+/// Settings and profile behind one seam, created once at startup (B12 rule).
+SettingsRepository _settingsRepository = settingsRepository(
+  configured: false,
+  push: null,
+);
 
 /// Real sign-in on a configured build; null keeps the demo gateway.
 /// Set once at startup (same B12 composition-root rule).
@@ -90,6 +106,10 @@ void main() async {
         live: SupabaseOrderLiveUpdates.initialized(),
       );
       _orderPlacement = placement;
+      // vendors and menus come from the backend, not fixtures
+      _catalogRepository = SupabaseCatalogRepository(
+        SupabaseCatalogGateway.initialized(),
+      );
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
@@ -105,12 +125,15 @@ void main() async {
             ? 'ios'
             : 'android',
       );
+      _settingsRepository = settingsRepository(configured: true, push: _push);
+      _addressRepository = addressRepository(configured: true);
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
       _authGateway = const UnavailableAuthGateway();
     }
   }
+  await loadSavedLanguage();
   runApp(const MarketakApp());
 }
 
@@ -162,15 +185,48 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void trackOrder() =>
       Navigator.of(homeContext)
           .push(MaterialPageRoute<void>(builder: (_) => _tracking()));
+  HomeScreen? homeRef;
   final home = HomeScreen(
-    repository: const FakeCatalogRepository(),
+    repository: _catalogRepository,
     ordersRepository: _ordersRepository,
     cartRepository: _cartRepository,
     isGuest: isGuest,
     onSignIn: signIn,
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
+    onOrderAgain: (order) async {
+      final result = await ReorderUseCase(
+        catalog: _catalogRepository,
+        cart: _cartRepository,
+      )(order);
+      if (!homeContext.mounted) return;
+      final l10n = CartLocalizations.of(homeContext);
+      if (result.isEmpty) {
+        ScaffoldMessenger.of(homeContext)
+            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
+        return;
+      }
+      if (result.skipped > 0) {
+        ScaffoldMessenger.of(homeContext).showSnackBar(
+          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
+        );
+      }
+      homeRef?.onViewCart?.call();
+    },
     offerPopup: _offerPopup,
+    profileTabBuilder: (openOrders) => profileTab(
+      repository: _settingsRepository,
+      openOrders: openOrders,
+      openAddresses: () => Navigator.of(homeContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SavedAddressesScreen(repository: _addressRepository),
+        ),
+      ),
+      onSignedOut: () => Navigator.of(homeContext).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => _login()),
+        (_) => false,
+      ),
+    ),
     onViewCart: () {
       // Ali 52467270: every cart entry routes guests to
       // sign-in first
@@ -204,6 +260,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
       );
     },
   );
+  homeRef = home;
   return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
 }
 
@@ -247,8 +304,15 @@ class MarketakApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: appLocale,
+      builder: (context, chosen, _) => _app(chosen ?? locale),
+    );
+  }
+
+  Widget _app(Locale? activeLocale) {
     return MaterialApp(
-      locale: locale,
+      locale: activeLocale,
       navigatorKey: _navigatorKey,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: theme ?? AppTheme.light(),
@@ -259,6 +323,8 @@ class MarketakApp extends StatelessWidget {
         ...OrdersLocalizations.localizationsDelegates,
         ...CartLocalizations.localizationsDelegates,
         ...NotificationsLocalizations.localizationsDelegates,
+        ...SettingsLocalizations.localizationsDelegates,
+        ...ProfileLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
