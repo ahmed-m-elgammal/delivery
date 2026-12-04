@@ -1,7 +1,6 @@
 /* The admin order card. Sizes, colors and radii come from tokens only. */
 
 .card {
-  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -165,6 +164,14 @@
   border-block-start: var(--hairline) solid var(--color-border);
 }
 
+.compact .people {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.compact .actions > * {
+  flex: 1 1 calc(50% - var(--space-sm));
+}
+
 .danger {
   color: var(--color-error);
   border-color: var(--color-error);
@@ -222,9 +229,8 @@
   font-weight: var(--weight-medium);
 }
 
-/* The card sizes itself, not the window: in a narrow board column or on a phone the
-   customer and driver blocks stack and the buttons share the row. */
-@container (max-width: 380px) {
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
   .people {
     grid-template-columns: minmax(0, 1fr);
   }

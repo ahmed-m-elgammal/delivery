@@ -61,7 +61,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                 <ul className={styles.cards}>
                   {rows.map((row) => (
                     <li key={row.id}>
-                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} />
+                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} compact />
                     </li>
                   ))}
                 </ul>
@@ -77,7 +77,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <ul className={styles.cards}>
                 {unplaced.map((row) => (
                   <li key={row.id}>
-                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} />
+                      <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} compact />
                     </li>
                 ))}
               </ul>
