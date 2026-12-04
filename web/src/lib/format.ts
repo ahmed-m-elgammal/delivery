@@ -122,7 +122,7 @@ export function formatPlural(
   return t(count === 1 ? keys.one : keys.many, { count: digits });
 }
 
-/** A calendar day from 'YYYY-MM-DD', e.g. 7 Jan / 7 يناير. */
+/** A calendar day from 'YYYY-MM-DD', e.g. 7 Jan / 7 يناير (Western digits in both). */
 export function formatDay(dayIso: string, locale: Locale): string {
   const [year, month, day] = dayIso.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day, 12));
