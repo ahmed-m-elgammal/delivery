@@ -31,9 +31,39 @@ final _pendingPromoCode = ValueNotifier<String?>(null);
 /// placing an order replaces the fixture in-flight order.
 final _ordersRepository = InMemoryOrdersRepository();
 
+/// Public client values passed at build time (`--dart-define`). The
+/// publishable key is safe in an app; the service-role key is never
+/// used here. Both empty means a demo build.
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabasePublishableKey = String.fromEnvironment(
+  'SUPABASE_PUBLISHABLE_KEY',
+);
+
+/// Real sign-in on a configured build; null keeps the demo gateway.
+/// Set once at startup (same B12 composition-root rule).
+AuthGateway? _authGateway;
+
+/// A session stored from an earlier launch; null when signed out. The
+/// app opens on home with it instead of the login screen.
+RestoredSession? _restoredSession;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
+    try {
+      final gateway = await SupabaseAuthBackend.connect(
+        url: _supabaseUrl,
+        publishableKey: _supabasePublishableKey,
+      );
+      _authGateway = gateway;
+      _restoredSession = gateway.restoredSession;
+    } on Exception {
+      // a wrong URL or an offline start must not blank the app: every
+      // sign-in then fails with the normal "didn't go through" line
+      _authGateway = const UnavailableAuthGateway();
+    }
+  }
   runApp(const MarketakApp());
 }
 
@@ -44,9 +74,59 @@ String? _takePendingPromoCode() {
   return code;
 }
 
+/// The customer home, shared by the sign-in path and a restored session.
+Widget _home(BuildContext homeContext, {required bool isGuest}) {
+  void signIn() =>
+      Navigator.of(homeContext)
+          .pushReplacement(MaterialPageRoute<void>(builder: (_) => _login()));
+  void trackOrder() => Navigator.of(homeContext).push(
+    MaterialPageRoute<void>(
+      builder: (_) => OrderTrackingScreen(repository: _ordersRepository),
+    ),
+  );
+  return HomeScreen(
+    repository: const FakeCatalogRepository(),
+    ordersRepository: _ordersRepository,
+    cartRepository: _cartRepository,
+    isGuest: isGuest,
+    onSignIn: signIn,
+    onTrackOrder: trackOrder,
+    onApplyPromoCode: (code) => _pendingPromoCode.value = code,
+    onViewCart: () {
+      // Ali 52467270: every cart entry routes guests to
+      // sign-in first
+      if (isGuest) {
+        signIn();
+        return;
+      }
+      Navigator.of(homeContext).push(
+        MaterialPageRoute<void>(
+          builder: (cartContext) => CartScreen(
+            cartRepository: _cartRepository,
+            promoRepository: _promoRepository,
+            ordersRepository: _ordersRepository,
+            initialPromoCode: _takePendingPromoCode(),
+            addressLine: AppLocalizations.of(homeContext).checkoutAddressLine,
+            etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
+            // replace the cart so Back from tracking lands
+            // on home, not on an empty cart
+            onTrackOrder: () => Navigator.of(cartContext).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    OrderTrackingScreen(repository: _ordersRepository),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// Login/signup; both outcomes land on the customer home.
 Widget _login() {
   return LoginScreen(
+    viewModel: LoginViewModel(gateway: _authGateway),
     onContinue: (context, outcome) {
       // Ali 52467270: guests browse freely; Orders/Profile show a
       // sign-in prompt and every cart entry routes here first.
@@ -55,60 +135,19 @@ Widget _login() {
         MaterialPageRoute<void>(
           // fixture repository until the backend lands (perf audit 6:
           // injected at the composition root, never a hidden default)
-          builder: (homeContext) {
-            void signIn() => Navigator.of(homeContext).pushReplacement(
-              MaterialPageRoute<void>(builder: (_) => _login()),
-            );
-            void trackOrder() => Navigator.of(homeContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    OrderTrackingScreen(repository: _ordersRepository),
-              ),
-            );
-            return HomeScreen(
-              repository: const FakeCatalogRepository(),
-              ordersRepository: _ordersRepository,
-              cartRepository: _cartRepository,
-              isGuest: isGuest,
-              onSignIn: signIn,
-              onTrackOrder: trackOrder,
-              onApplyPromoCode: (code) => _pendingPromoCode.value = code,
-              onViewCart: () {
-                // Ali 52467270: every cart entry routes guests to
-                // sign-in first
-                if (isGuest) {
-                  signIn();
-                  return;
-                }
-                Navigator.of(homeContext).push(
-                  MaterialPageRoute<void>(
-                    builder: (cartContext) => CartScreen(
-                      cartRepository: _cartRepository,
-                      promoRepository: _promoRepository,
-                      ordersRepository: _ordersRepository,
-                      initialPromoCode: _takePendingPromoCode(),
-                      addressLine: AppLocalizations.of(homeContext)
-                          .checkoutAddressLine,
-                      etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,
-                      // replace the cart so Back from tracking lands
-                      // on home, not on an empty cart
-                      onTrackOrder: () =>
-                          Navigator.of(cartContext).pushReplacement(
-                            MaterialPageRoute<void>(
-                              builder: (_) => OrderTrackingScreen(
-                                repository: _ordersRepository,
-                              ),
-                            ),
-                          ),
-                    ),
-                  ),
-                );
-              },
-            );
-          },
+          builder: (homeContext) => _home(homeContext, isGuest: isGuest),
         ),
       );
     },
+  );
+}
+
+/// Home for a stored session, login otherwise.
+Widget _start() {
+  final restored = _restoredSession;
+  if (restored == null) return _login();
+  return Builder(
+    builder: (context) => _home(context, isGuest: restored.isGuest),
   );
 }
 
@@ -137,7 +176,7 @@ class MarketakApp extends StatelessWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: SplashScreen(destination: _login()),
+      home: SplashScreen(destination: _start()),
     );
   }
 }
