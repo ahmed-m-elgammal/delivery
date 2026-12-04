@@ -1,4 +1,5 @@
 -- 0051: a vendor writes only its own branch, and only the columns it may.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
