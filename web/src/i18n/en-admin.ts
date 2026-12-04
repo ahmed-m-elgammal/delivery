@@ -1,6 +1,7 @@
 // English copy for the admin area. Mirrors ar-admin.ts (AGENTS.md rule 2).
 export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
+  'admin.nav.vendors': 'Vendors',
   'admin.nav.overview': 'Overview',
 
   'admin.overview.title': 'Overview',
@@ -30,4 +31,29 @@ export const enAdmin: Record<string, string> = {
   'admin.overview.emptyHint': 'The numbers show up here as soon as the first order is placed.',
   'admin.overview.error': 'Could not load the numbers',
   'admin.overview.errorHint': 'Check the connection and try again.',
+
+  'admin.vendors.title': 'Vendors',
+  'admin.vendors.subtitle': 'Every restaurant, market and store on Marketak. Adding and editing vendors comes next.',
+  'admin.vendors.search': 'Search',
+  'admin.vendors.searchHint': 'Vendor name',
+  'admin.vendors.filterLabel': 'Filter by status',
+  'admin.vendors.status.all': 'All',
+  'admin.vendors.status.active': 'Active',
+  'admin.vendors.status.draft': 'Draft',
+  'admin.vendors.status.suspended': 'Suspended',
+  'admin.vendors.type.restaurant': 'Restaurant',
+  'admin.vendors.type.market': 'Market',
+  'admin.vendors.type.supermarket': 'Supermarket',
+  'admin.vendors.type.store': 'Store',
+  'admin.vendors.mode.platform_riders': 'Marketak riders',
+  'admin.vendors.mode.own_riders': 'Own riders',
+  'admin.vendors.busy': 'Busy, paused',
+  'admin.vendors.branches': 'Branches',
+  'admin.vendors.ordersToday': 'Orders today',
+  'admin.vendors.empty': 'No vendors yet',
+  'admin.vendors.emptyHint': 'Vendors show up here once they are added.',
+  'admin.vendors.noMatch': 'No vendor matches',
+  'admin.vendors.noMatchHint': 'Try another name or pick All.',
+  'admin.vendors.error': 'Could not load the vendors',
+  'admin.vendors.errorHint': 'Check the connection and try again.',
 };

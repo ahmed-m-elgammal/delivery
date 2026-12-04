@@ -1,6 +1,7 @@
 // Arabic copy for the admin area. Mirrors en-admin.ts (AGENTS.md rule 2).
 export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
+  'admin.nav.vendors': 'المحلات',
   'admin.nav.overview': 'نظرة عامة',
 
   'admin.overview.title': 'نظرة عامة',
@@ -30,4 +31,29 @@ export const arAdmin: Record<string, string> = {
   'admin.overview.emptyHint': 'الأرقام هتظهر هنا أول ما أول طلب يتعمل.',
   'admin.overview.error': 'مقدرناش نحمّل الأرقام',
   'admin.overview.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
+
+  'admin.vendors.title': 'المحلات',
+  'admin.vendors.subtitle': 'كل المطاعم والماركتات والمحلات على ماركتك. إضافة المحلات وتعديلها جاية بعد كده.',
+  'admin.vendors.search': 'بحث',
+  'admin.vendors.searchHint': 'اسم المحل',
+  'admin.vendors.filterLabel': 'فلتر بالحالة',
+  'admin.vendors.status.all': 'الكل',
+  'admin.vendors.status.active': 'شغّال',
+  'admin.vendors.status.draft': 'مسودة',
+  'admin.vendors.status.suspended': 'موقوف',
+  'admin.vendors.type.restaurant': 'مطعم',
+  'admin.vendors.type.market': 'ماركت',
+  'admin.vendors.type.supermarket': 'سوبر ماركت',
+  'admin.vendors.type.store': 'محل',
+  'admin.vendors.mode.platform_riders': 'مناديب ماركتك',
+  'admin.vendors.mode.own_riders': 'مناديب المحل',
+  'admin.vendors.busy': 'مشغول، واقف مؤقتًا',
+  'admin.vendors.branches': 'الفروع',
+  'admin.vendors.ordersToday': 'طلبات النهاردة',
+  'admin.vendors.empty': 'مفيش محلات لسه',
+  'admin.vendors.emptyHint': 'المحلات هتظهر هنا أول ما تتضاف.',
+  'admin.vendors.noMatch': 'مفيش محل مطابق',
+  'admin.vendors.noMatchHint': 'جرّب اسم تاني أو اختار الكل.',
+  'admin.vendors.error': 'مقدرناش نحمّل المحلات',
+  'admin.vendors.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
 };
