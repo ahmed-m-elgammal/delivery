@@ -17,6 +17,7 @@ import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
+import { RefusalPanel } from './RefusalPanel';
 import { OrderCardMenu } from './OrderCardMenu';
 import styles from './order-card.module.css';
 
@@ -146,6 +147,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
 
       {card.panel === 'assign' ? <AssignPanel card={card} /> : null}
       {card.panel === 'cancel' ? <CancelPanel card={card} /> : null}
+      {card.panel === 'refuse' ? <RefusalPanel card={card} /> : null}
 
       <footer className={styles.actions}>
         <LinkButton variant="primary" href={telHref(row.customer.phone)}>
@@ -157,6 +159,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           panel={card.panel}
           onAssign={card.openAssign}
           onCancel={card.openCancel}
+          onRefuse={card.openRefuse}
         />
       </footer>
     </article>

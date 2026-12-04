@@ -19,6 +19,12 @@ export function useOrderActions(onChanged: (row: AdminOrderRow) => void): OrderA
         if (result.ok) onChanged(result.row);
         return result;
       },
+      listParts: (orderId) => adminOrdersRepository.listParts(orderId),
+      recordRefusal: async (orderId, partId, reason) => {
+        const result = await adminOrdersRepository.recordRefusal(orderId, partId, reason);
+        if (result.ok && result.row) onChanged(result.row);
+        return result.ok ? { ok: true } : result;
+      },
       cancelOrder: async (orderId) => {
         const result = await adminOrdersRepository.cancelOrder(orderId);
         if (result.ok) onChanged(result.row);

@@ -3,8 +3,9 @@
 import { useCallback, useState } from 'react';
 import type { ActionFailure, AdminRider, OrderActions } from '../domain/order-actions';
 import type { AdminOrderRow } from '../domain/orders';
+import { reasonProblem, type OrderPart, type RefusalFailure } from '../domain/refusal';
 
-export type CardPanel = 'none' | 'assign' | 'cancel';
+export type CardPanel = 'none' | 'assign' | 'cancel' | 'refuse';
 
 export interface OrderCardState {
   panel: CardPanel;
@@ -16,6 +17,10 @@ export interface OrderCardState {
   close: () => void;
   assign: (riderId: string) => void;
   confirmCancel: () => void;
+  parts: OrderPart[] | null;
+  refusalFailure: RefusalFailure | null;
+  openRefuse: () => void;
+  confirmRefusal: (partId: string, reason: string) => void;
 }
 
 /** One card's panel state and the two writes it can ask for. */
@@ -25,9 +30,13 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ActionFailure | null>(null);
 
+  const [parts, setParts] = useState<OrderPart[] | null>(null);
+  const [refusalFailure, setRefusalFailure] = useState<RefusalFailure | null>(null);
+
   const close = useCallback(() => {
     setPanel('none');
     setFailure(null);
+    setRefusalFailure(null);
   }, []);
 
   const openAssign = useCallback(() => {
@@ -44,6 +53,37 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
     setPanel('cancel');
     setFailure(null);
   }, []);
+
+  const openRefuse = useCallback(() => {
+    setPanel('refuse');
+    setRefusalFailure(null);
+    setParts(null);
+    actions
+      .listParts(row.id)
+      .then(setParts)
+      .catch(() => setRefusalFailure('unavailable'));
+  }, [actions, row.id]);
+
+  const confirmRefusal = useCallback(
+    (partId: string, reason: string) => {
+      const problem = reasonProblem(reason);
+      if (problem) {
+        setRefusalFailure(problem);
+        return;
+      }
+      setPending(true);
+      setRefusalFailure(null);
+      actions
+        .recordRefusal(row.id, partId, reason)
+        .then((result) => {
+          if (result.ok) setPanel('none');
+          else setRefusalFailure(result.reason);
+        })
+        .catch(() => setRefusalFailure('unavailable'))
+        .finally(() => setPending(false));
+    },
+    [actions, row.id],
+  );
 
   const run = useCallback(
     (write: () => ReturnType<OrderActions['cancelOrder']>) => {
@@ -66,5 +106,8 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
   );
   const confirmCancel = useCallback(() => run(() => actions.cancelOrder(row.id)), [actions, row.id, run]);
 
-  return { panel, riders, pending, failure, openAssign, openCancel, close, assign, confirmCancel };
+  return {
+    panel, riders, pending, failure, openAssign, openCancel, close, assign, confirmCancel,
+    parts, refusalFailure, openRefuse, confirmRefusal,
+  };
 }

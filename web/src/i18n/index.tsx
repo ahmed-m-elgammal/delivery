@@ -11,17 +11,19 @@ import {
 } from 'react';
 import { ar } from './ar';
 import { arAdmin } from './ar-admin';
+import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
 import { enAdmin } from './en-admin';
+import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
 export type Locale = 'ar' | 'en';
 export type Dir = 'rtl' | 'ltr';
 
 const dictionaries: Record<Locale, Record<string, string>> = {
-  ar: { ...ar, ...arAdmin, ...arSettings },
-  en: { ...en, ...enAdmin, ...enSettings },
+  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal },
+  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal },
 };
 const STORAGE_KEY = 'marketak.vendor.locale';
 const DEFAULT_LOCALE: Locale = 'ar';

@@ -34,6 +34,20 @@ export const adminOrdersRepository: AdminOrdersRepository = {
       };
     return later(result);
   },
+  listParts: (orderId) => {
+    const row = findOrder(orderId);
+    return later(
+      row
+        ? [{ id: `${orderId}-part`, vendorNameAr: row.vendorNamesAr[0] ?? '', vendorNameEn: row.vendorNamesEn[0] ?? '', statusCode: row.statusCode }]
+        : [],
+    );
+  },
+  recordRefusal: (orderId) => {
+    const row = findOrder(orderId);
+    if (!row) return later({ ok: false as const, reason: 'partNotFound' as const });
+    if (!canCancel(row, STEPS)) return later({ ok: false as const, reason: 'closed' as const });
+    return later({ ok: true as const, row: saveOrder({ ...row, statusCode: CANCELLED_CODE }) });
+  },
   cancelOrder: (orderId) => {
     const row = findOrder(orderId);
     let result: ActionResult;
