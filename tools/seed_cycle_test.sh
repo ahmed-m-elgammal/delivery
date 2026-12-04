@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Idempotent seed for the menu approval cycle test on the Supabase test
+# project: a vendor login, an admin login, a Pizza Corner test vendor linked to
+# the vendor login. Re-runnable: it reuses what exists, resets the two test
+# passwords each run, and clears only the test vendor's menu rows so every run
+# starts from an empty menu.
+#
+# Credentials are made here, masked in the Actions log and exported to the
+# next step through $GITHUB_ENV. They are never printed and never stored.
+# The service-role key is fetched with the access token for this job only and
+# stays on the runner; it never goes into the browser bundle.
+set -euo pipefail
+: "${SUPABASE_ACCESS_TOKEN:?missing}" "${SUPABASE_PROJECT_REF:?missing}" "${SUPABASE_URL:?missing}" "${GITHUB_ENV:?run inside GitHub Actions}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+base="${SUPABASE_URL%/}"
+
+service_key="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+  "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys?reveal=true" \
+  | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')"
+[ -n "$service_key" ] || { echo "could not read the service key for the seed"; exit 1; }
+echo "::add-mask::$service_key"
+
+make_password() { openssl rand -base64 24 | tr -d '/+=' | cut -c1-24; }
+VENDOR_EMAIL="cycle-vendor@marketak.test"
+ADMIN_EMAIL="cycle-admin@marketak.test"
+VENDOR_PASSWORD="$(make_password)"; echo "::add-mask::$VENDOR_PASSWORD"
+ADMIN_PASSWORD="$(make_password)"; echo "::add-mask::$ADMIN_PASSWORD"
+
+# create the login, or reset its password and confirm it when it already exists
+ensure_user() {
+  local email="$1" password="$2" id
+  id="$(curl -fsS --max-time 30 -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+    "$base/auth/v1/admin/users?per_page=1000" | jq -r --arg e "$email" '[.users[] | select(.email == $e)][0].id // empty')"
+  if [ -n "$id" ]; then
+    curl -fsS --max-time 30 -o /dev/null -X PUT -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+      -H "Content-Type: application/json" "$base/auth/v1/admin/users/$id" \
+      -d "$(jq -n --arg p "$password" '{password: $p, email_confirm: true}')"
+  else
+    id="$(curl -fsS --max-time 30 -X POST -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+      -H "Content-Type: application/json" "$base/auth/v1/admin/users" \
+      -d "$(jq -n --arg e "$email" --arg p "$password" '{email: $e, password: $p, email_confirm: true}')" | jq -r '.id')"
+  fi
+  [ -n "$id" ] && [ "$id" != "null" ] || { echo "could not create or find $email"; exit 1; }
+  printf '%s' "$id"
+}
+VENDOR_ID="$(ensure_user "$VENDOR_EMAIL" "$VENDOR_PASSWORD")"
+ADMIN_ID="$(ensure_user "$ADMIN_EMAIL" "$ADMIN_PASSWORD")"
+echo "logins ready (vendor and admin)"
+
+export PGPASSWORD="${SUPABASE_DB_PASSWORD:?missing}"
+CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+psql "$CONN" -v ON_ERROR_STOP=1 -q -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" <<'SQL'
+begin;
+-- auth_provider only allows google or apple; the test logins are password
+-- users, so they borrow 'google' (a test-only stand-in, same as the SQL tests)
+insert into public.users (id, auth_provider, display_name, email)
+  values (:'vid', 'google', 'Cycle test vendor', :'ve'),
+         (:'aid', 'google', 'Cycle test admin', :'ae')
+  on conflict (id) do update set email = excluded.email;
+insert into public.user_roles (user_id, role, status, decided_at)
+  values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now())
+  on conflict (user_id, role) do update set status = 'approved';
+insert into public.vendors (type_code, slug, name, status)
+  values ('restaurant', 'pizza-corner-cycle-test', '{"ar": "بيتزا كورنر", "en": "Pizza Corner"}', 'active')
+  on conflict (slug) do update set status = 'active';
+insert into public.vendor_staff (vendor_id, user_id, staff_role)
+  select id, :'vid', 'owner' from public.vendors where slug = 'pizza-corner-cycle-test'
+  on conflict (vendor_id, user_id) do nothing;
+-- clean slate for this test vendor only (items cascade to variants)
+delete from public.item_edits where vendor_id = (select id from public.vendors where slug = 'pizza-corner-cycle-test');
+delete from public.items where vendor_id = (select id from public.vendors where slug = 'pizza-corner-cycle-test');
+delete from public.categories where vendor_id = (select id from public.vendors where slug = 'pizza-corner-cycle-test');
+commit;
+SQL
+echo "test vendor ready: Pizza Corner (slug pizza-corner-cycle-test), empty menu"
+{
+  echo "CYCLE_VENDOR_EMAIL=$VENDOR_EMAIL"
+  echo "CYCLE_VENDOR_PASSWORD=$VENDOR_PASSWORD"
+  echo "CYCLE_ADMIN_EMAIL=$ADMIN_EMAIL"
+  echo "CYCLE_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+} >> "$GITHUB_ENV"
