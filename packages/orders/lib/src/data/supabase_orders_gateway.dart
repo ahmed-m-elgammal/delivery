@@ -65,6 +65,57 @@ class SupabaseOrdersGateway implements OrdersGateway {
     }
   }
 
+  /// One order with its parts, item lines, vendor names and, for a single
+  /// order read, its status events.
+  static const _orderColumns =
+      'id, derived_status, placed_at, items_total, delivery_fee_total, '
+      'total_payable, payment_method, cancelled_at, '
+      'order_parts(id, vendor_id, flow_code, status_code, items_total, '
+      'prep_time_min, accepted_at, cancellable_until, vendors(name), '
+      'order_items(quantity, unit_price, line_total))';
+
+  @override
+  Future<List<Map<String, dynamic>>> orders({int limit = 20}) async {
+    final rows = await _client
+        .from('orders')
+        .select(_orderColumns)
+        .order('placed_at', ascending: false)
+        .limit(limit);
+    return (rows as List).cast<Map<String, dynamic>>();
+  }
+
+  @override
+  Future<Map<String, dynamic>?> order(String orderId) async {
+    final row = await _client
+        .from('orders')
+        .select('$_orderColumns, order_events(status_code, part_id, at)')
+        .eq('id', orderId)
+        .maybeSingle();
+    return row;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> statusSteps() async {
+    final rows = await _client
+        .from('status_steps')
+        .select('flow_code, code, position, text_key, kind, is_terminal')
+        .order('position');
+    return (rows as List).cast<Map<String, dynamic>>();
+  }
+
+  @override
+  Future<Map<String, dynamic>> publicSettings(List<String> keys) async {
+    if (keys.isEmpty) return const {};
+    final rows = await _client
+        .from('settings')
+        .select('key, value')
+        .inFilter('key', keys);
+    return {
+      for (final row in (rows as List).cast<Map<String, dynamic>>())
+        row['key'] as String: row['value'],
+    };
+  }
+
   /// The server answers with `<function>:<code>` (0035, 0036) and the app maps
   /// the code to a localized line. Anything else keeps the raw message so it
   /// is not silently swallowed as a known code.

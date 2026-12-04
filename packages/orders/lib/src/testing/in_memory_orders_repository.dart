@@ -31,7 +31,7 @@ class InMemoryOrdersRepository implements OrdersRepository {
   OrdersData _data = OrdersData(
     activeOrder: const ActiveOrderSummary(
       displayId: '1042',
-      status: OrderStatus.onTheWay,
+      statusCode: 'on_the_way',
       vendorCount: 2,
       itemCount: 3,
       payment: PaymentMethod.cashOnDelivery,
@@ -111,7 +111,7 @@ class InMemoryOrdersRepository implements OrdersRepository {
     _tracking = placedTracking('$_nextDisplayId', order, _now());
     final placed = ActiveOrderSummary(
       displayId: '${_nextDisplayId++}',
-      status: OrderStatus.preparing,
+      statusCode: 'preparing',
       vendorCount: order.vendorCount,
       itemCount: order.itemCount,
       payment: PaymentMethod.cashOnDelivery,

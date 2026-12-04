@@ -35,7 +35,7 @@ class PastOrderCard extends StatelessWidget {
                 ),
               ),
               AppStatusPill(
-                label: l10n.filterDelivered,
+                label: orderStatusLabel(l10n, order.statusCode),
                 tone: AppStatusTone.neutral,
               ),
             ],
