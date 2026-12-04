@@ -1,0 +1,22 @@
+// Menu approvals copy (ar); merged into ar.ts.
+export const arApprovals: Record<string, string> = {
+  'approvals.title': 'موافقات المنيو',
+  'approvals.intro': 'أصناف بعتها التجار. الموافقة بتحط الصنف في المنيو الشغال للمطعم. الرفض بيقفله ومفيش حاجة بتشتغل.',
+  'approvals.loading': 'بنحمل القايمة...',
+  'approvals.empty.title': 'مفيش حاجة مستنية',
+  'approvals.empty.hint': 'الأصناف الجديدة من التجار هتظهر هنا.',
+  'approvals.vendor': 'المطعم',
+  'approvals.category': 'القسم',
+  'approvals.noCategory': 'مفيش',
+  'approvals.approve': 'وافق',
+  'approvals.reject': 'ارفض',
+  'approvals.working': 'ثواني...',
+  'approvals.pending.one': 'واحد مستني',
+  'approvals.pending.two': 'اتنين مستنيين',
+  'approvals.pending.few': '{count} مستنيين',
+  'approvals.pending.many': '{count} مستنيين',
+  'approvals.error.notAllowed': 'الحسابات بتاعة الأدمن بس هي اللي تقدر تقرر هنا.',
+  'approvals.error.gone': 'الصنف ده اتقرر فيه قبل كده. القايمة اتحدثت.',
+  'approvals.error.invalid': 'الصنف ده مينفعش يتوافق عليه زي ما اتبعت. ارفضه واطلب من التاجر يبعته تاني.',
+  'approvals.error.failed': 'حصلت مشكلة. مفيش حاجة اتغيرت، فتقدر تحاول تاني.',
+};

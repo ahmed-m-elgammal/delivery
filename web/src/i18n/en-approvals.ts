@@ -1,0 +1,22 @@
+// Menu approvals copy (en); merged into en.ts.
+export const enApprovals: Record<string, string> = {
+  'approvals.title': 'Menu approvals',
+  'approvals.intro': 'Items vendors sent in. Approve puts an item on the vendor\'s live menu. Reject closes it and nothing goes live.',
+  'approvals.loading': 'Loading the queue...',
+  'approvals.empty.title': 'Nothing waiting',
+  'approvals.empty.hint': 'New items from vendors show up here.',
+  'approvals.vendor': 'Restaurant',
+  'approvals.category': 'Category',
+  'approvals.noCategory': 'None',
+  'approvals.approve': 'Approve',
+  'approvals.reject': 'Reject',
+  'approvals.working': 'Working...',
+  'approvals.pending.one': '1 waiting',
+  'approvals.pending.two': '2 waiting',
+  'approvals.pending.few': '{count} waiting',
+  'approvals.pending.many': '{count} waiting',
+  'approvals.error.notAllowed': 'Only an admin account can decide these.',
+  'approvals.error.gone': 'This item was already decided. The list is refreshed.',
+  'approvals.error.invalid': 'This item cannot be approved as sent. Reject it and ask the vendor to send it again.',
+  'approvals.error.failed': 'Something went wrong. Nothing changed, so you can try again.',
+};

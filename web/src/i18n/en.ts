@@ -1,3 +1,4 @@
+import { enApprovals } from './en-approvals';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {
@@ -334,4 +335,5 @@ export const en: Record<string, string> = {
   'quick.discard': 'Undo all',
   'quick.keys': 'Enter goes to the next price. Esc puts the old price back.',
   'menu.quickLink': 'Quick edit prices',
+  ...enApprovals,
 };

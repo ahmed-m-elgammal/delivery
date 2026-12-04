@@ -1,0 +1,88 @@
+'use client';
+
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Pill } from '@/components/ui/Pill';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { formatPlural } from '@/lib/format';
+import { useI18n } from '@/i18n';
+import { pick, type PendingEdit } from '../../domain/approvals';
+import type { MenuApprovalsState } from '../useMenuApprovals';
+import styles from './approvals.module.css';
+
+function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
+  const { t, locale } = useI18n();
+  const busy = state.busyId === edit.id;
+  return (
+    <article className={styles.card}>
+      <span className={styles.name}>
+        <bdi>{pick(edit.name, locale)}</bdi>
+      </span>
+      <span className={styles.meta}>
+        {t('approvals.vendor')}: <bdi>{pick(edit.vendorName, locale)}</bdi>
+      </span>
+      <span className={styles.meta}>
+        {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
+      </span>
+      <div className={styles.chips}>
+        {edit.variants.map((variant, index) => (
+          <span key={index} className={styles.chip}>
+            {variant.label ? <bdi>{pick(variant.label, locale)}</bdi> : null}
+            <PriceLabel piasters={variant.pricePiasters} />
+            {variant.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
+          </span>
+        ))}
+      </div>
+      <div className={styles.actions}>
+        <Button onClick={() => void state.approve(edit.id)} disabled={state.busyId !== null}>
+          {busy ? t('approvals.working') : t('approvals.approve')}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => void state.reject(edit.id)}
+          disabled={state.busyId !== null}
+        >
+          {t('approvals.reject')}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
+  const { t, locale } = useI18n();
+  const pending = (value: number) =>
+    formatPlural(value, locale, t, {
+      one: 'approvals.pending.one',
+      two: 'approvals.pending.two',
+      few: 'approvals.pending.few',
+      many: 'approvals.pending.many',
+    });
+
+  return (
+    <div className={styles.page}>
+      <p className={styles.hint}>{t('approvals.intro')}</p>
+      {state.error ? (
+        <p className={styles.errorText} role="alert">
+          {t(`approvals.error.${state.error}`)}
+        </p>
+      ) : null}
+      {state.loading ? (
+        <p className={styles.hint}>{t('approvals.loading')}</p>
+      ) : state.edits.length === 0 ? (
+        <EmptyState title={t('approvals.empty.title')} hint={t('approvals.empty.hint')} />
+      ) : (
+        <>
+          <div className={styles.chips}>
+            <Pill tone="primary">{pending(state.edits.length)}</Pill>
+          </div>
+          <section className={styles.list} aria-label={t('approvals.title')}>
+            {state.edits.map((edit) => (
+              <EditCard key={edit.id} edit={edit} state={state} />
+            ))}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
