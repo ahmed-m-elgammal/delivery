@@ -92,6 +92,9 @@ if (!response.ok || !body) {
   const direct = await fetch(`${SUPABASE}/auth/v1/user`, { headers: { apikey: ANON, authorization: `Bearer ${vendorToken}` } });
   const rest = await fetch(`${SUPABASE}/rest/v1/vendor_staff?select=vendor_id`, { headers: { apikey: ANON, authorization: `Bearer ${vendorToken}` } });
   const staff = await rest.json().catch(() => null);
+  const rawUrl = process.env.SUPABASE_URL ?? '';
+  const rawKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
+  console.log(`secret shape: url ends with slash ${/\/$/.test(rawUrl)}, url has whitespace ${/\s/.test(rawUrl)}, key has whitespace ${/\s/.test(rawKey)}, key length ${rawKey.length}`);
   console.log(`diagnosis: Supabase says /auth/v1/user http ${direct.status}, vendor_staff http ${rest.status} with ${Array.isArray(staff) ? staff.length : '?'} row(s) for this vendor; the gateway answered ${response.status}`);
   process.exit(1);
 }
