@@ -17,7 +17,7 @@ export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): M
     async listPending() {
       const { data, error } = await client
         .from('item_edits')
-        .select('id, proposed, submitted_at, vendors(name)')
+        .select('id, item_id, proposed, submitted_at, vendors(name), items(name, item_variants(id, label, price))')
         .eq('status', 'pending')
         .order('submitted_at', { ascending: true });
       if (error) throw new ApprovalError(failureFor(error));
