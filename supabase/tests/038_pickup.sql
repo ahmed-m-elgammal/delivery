@@ -47,6 +47,7 @@ grant execute on function t_po(text) to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
 
+drop table if exists made; -- single-session runner: 028 and 029 leave theirs
 create temp table made (id uuid);
 grant all on made to authenticated;
 insert into made select place_order(
