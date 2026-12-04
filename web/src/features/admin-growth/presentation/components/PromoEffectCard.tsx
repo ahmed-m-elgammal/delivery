@@ -4,13 +4,16 @@ import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { promoIsEmpty, type PromoEffect } from '../../domain/growth';
-import { moneyText, rateText, countText } from '../cell-text';
+import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { promoLead, promoNamed } from '../plain-text';
 import { KpiTile } from './KpiTile';
+import { SectionLead } from './SectionLead';
 import styles from './growth.module.css';
 
 /** Q4: what platform promos cost, and whether the customers came back. */
 export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
   const { t, locale } = useI18n();
+  const fmt = plainFormat(t, locale);
 
   if (promoIsEmpty(promo)) {
     return (
@@ -44,6 +47,12 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           {t('admin.growth.promo.window', { days: promo.windowDays })}
         </span>
       </header>
+
+      <SectionLead
+        lead={promoLead(promo, fmt)}
+        names={promoNamed(promo, fmt)}
+        means={t('admin.plain.promo.means')}
+      />
 
       <div className={styles.tiles}>
         <KpiTile
@@ -86,8 +95,6 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
         </div>
       </div>
 
-      <p className={styles.note}>{t('admin.growth.promo.note')}</p>
-
       <details className={styles.details}>
         <summary className={styles.detailsSummary}>{t('admin.charts.details')}</summary>
         <div className={styles.tableWrap}>
@@ -118,6 +125,7 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
             </tbody>
           </table>
         </div>
+        <p className={styles.note}>{t('admin.growth.promo.note')}</p>
       </details>
     </section>
   );

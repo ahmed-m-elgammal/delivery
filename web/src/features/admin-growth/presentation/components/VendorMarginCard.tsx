@@ -4,13 +4,17 @@ import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { marginIsEmpty, type VendorMargin } from '../../domain/growth';
-import { moneyText, rateText, countText } from '../cell-text';
+import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { marginLead, marginNamed } from '../plain-text';
 import { KpiTile } from './KpiTile';
+import { SectionLead } from './SectionLead';
 import styles from './growth.module.css';
 
 /** Q5 and Q14: what each vendor sells, what the platform keeps, how concentrated it is. */
 export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
   const { t, locale } = useI18n();
+  const fmt = plainFormat(t, locale);
+  const nameOf = (row: (typeof margin.vendors)[number]) => (locale === 'ar' ? row.nameAr : row.nameEn);
 
   if (marginIsEmpty(margin)) {
     return (
@@ -43,6 +47,12 @@ export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
           {t('admin.growth.margin.count', { count: countText(margin.vendors.length, locale) })}
         </span>
       </header>
+
+      <SectionLead
+        lead={marginLead(margin, fmt)}
+        names={marginNamed(margin, nameOf, fmt)}
+        means={t('admin.plain.margin.means')}
+      />
 
       <div className={styles.tiles}>
         <KpiTile
@@ -100,8 +110,8 @@ export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
             </tbody>
           </table>
         </div>
+        <p className={styles.note}>{t('admin.growth.margin.note')}</p>
       </details>
-      <p className={styles.note}>{t('admin.growth.margin.note')}</p>
     </section>
   );
 }

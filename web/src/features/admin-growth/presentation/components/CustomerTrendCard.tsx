@@ -7,13 +7,16 @@ import { useI18n } from '@/i18n';
 import { formatDay, formatDecimal } from '@/lib/format';
 import { trendIsEmpty, type CustomerTrend } from '../../domain/growth';
 import { compareWindows } from '../../domain/trend-compare';
-import { moneyText, rateText, countText } from '../cell-text';
+import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { trendLead } from '../plain-text';
 import { KpiTile } from './KpiTile';
+import { SectionLead } from './SectionLead';
 import styles from './growth.module.css';
 
 /** Q12 and Q13: new and repeat customers, order value, orders per customer. */
 export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
   const { t, locale } = useI18n();
+  const fmt = plainFormat(t, locale);
 
   if (trendIsEmpty(trend)) {
     return (
@@ -44,6 +47,8 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
         <h2 className={styles.cardTitle}>{t('admin.growth.trend.title')}</h2>
         <span className={styles.cardMeta}>{t('admin.growth.visual.vsPrior')}</span>
       </header>
+
+      <SectionLead lead={trendLead(trend, fmt)} means={t('admin.plain.trend.means')} />
 
       <div className={styles.tiles}>
         <KpiTile
