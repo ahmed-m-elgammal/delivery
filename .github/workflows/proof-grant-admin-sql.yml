@@ -1,0 +1,78 @@
+name: proof grant admin sql
+
+# Throwaway proof, deleted with its branch: runs the exact statement text from
+# .github/workflows/grant-admin.yml against a local Postgres, so the psql
+# variable handling inside a dollar quoted block is checked rather than assumed.
+on:
+  # pull_request, because GitHub only dispatches a workflow that exists on the
+  # default branch. This file is proof-only and its branch is deleted after the
+  # run; nothing here is meant to merge.
+  pull_request:
+    paths:
+      - '.github/workflows/proof-grant-admin-sql.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: take the statement straight out of the workflow file
+        run: |
+          awk "/<<'SQL'/{f=1;next} /^[[:space:]]*SQL\$/{f=0} f" \
+            .github/workflows/grant-admin.yml > /tmp/proof.sql
+          echo "--- the statement under test ---"
+          cat /tmp/proof.sql
+
+      - name: the two tables it touches, and one login
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "host=localhost port=5432 dbname=postgres user=postgres" -v ON_ERROR_STOP=1 -q <<'SETUP'
+          create table public.users (id uuid primary key, email text, created_at timestamptz not null default now());
+          create table public.user_roles (user_id uuid not null references public.users(id), role text not null,
+            status text not null default 'requested', decided_at timestamptz, primary key (user_id, role));
+          insert into public.users (id, email) values ('11111111-1111-4111-8111-111111111111', 'Owner@Example.com');
+          SETUP
+
+      - name: four cases
+        env:
+          PGPASSWORD: postgres
+        run: |
+          C="host=localhost port=5432 dbname=postgres user=postgres"
+          run() { psql "$C" -v ON_ERROR_STOP=1 -q -v email="$1" -f /tmp/proof.sql; }
+
+          echo "== existing login, padded and mixed case"
+          out="$(run '  owner@EXAMPLE.com ' 2>&1)" && echo "$out" || { echo "$out"; exit 1; }
+          printf '%s' "$out" | grep -q '|admin|approved|' || { echo "::error::no admin row printed"; exit 1; }
+
+          echo "== the same again is harmless"
+          out="$(run 'owner@example.com' 2>&1)" && echo "$out" || { echo "$out"; exit 1; }
+          printf '%s' "$out" | grep -q '|admin|approved|' || { echo "::error::second run did not print the row"; exit 1; }
+
+          echo "== an unknown login is refused and grants nothing"
+          if out="$(run 'nobody@example.com' 2>&1)"; then echo "::error::an unknown email was accepted"; echo "$out"; exit 1; fi
+          echo "$out"
+          printf '%s' "$out" | grep -q 'no login with that email yet' || { echo "::error::wrong message for an unknown email"; exit 1; }
+
+          echo "== a blank email is refused"
+          if out="$(run '   ' 2>&1)"; then echo "::error::a blank email was accepted"; echo "$out"; exit 1; fi
+          echo "$out"
+          printf '%s' "$out" | grep -q 'an email is required' || { echo "::error::wrong message for a blank email"; exit 1; }
+
+          echo "== what the table holds at the end"
+          psql "$C" -c "select u.email, r.role, r.status from public.user_roles r join public.users u on u.id = r.user_id;"
+          echo "proof: all four cases behaved as the workflow expects"
