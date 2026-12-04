@@ -22,8 +22,8 @@ select t_assert(
 
 select t_assert(
   (select count(*) from pg_publication_tables
-    where pubname = 'supabase_realtime' and schemaname = 'public') = 2,
-  'only the order and its events are published');
+    where pubname = 'supabase_realtime' and schemaname = 'public') = 3,
+  'only the order, its events and the vendor board parts (0050) are published');
 
 -- both published tables keep RLS on, which is what scopes the stream to the
 -- customer's own order
@@ -32,5 +32,5 @@ select t_assert(
      from pg_class c
      join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
-      and c.relname in ('orders', 'order_events')),
+      and c.relname in ('orders', 'order_events', 'order_parts')),
   'the published tables have RLS enabled');

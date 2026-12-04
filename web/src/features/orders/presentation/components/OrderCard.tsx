@@ -66,6 +66,23 @@ export function OrderCard({
         {t('order.cashOnDelivery')} · {locale === 'ar' ? order.areaAr : order.areaEn}
       </span>
 
+      {order.customer && (order.customer.name || order.customer.phone) ? (
+        <span className={styles.customerLine}>
+          {order.customer.name}
+          {order.customer.name && order.customer.phone ? ' · ' : ''}
+          {order.customer.phone ? (
+            <a
+              className={styles.customerPhone}
+              href={`tel:${order.customer.phone}`}
+              aria-label={t('order.callCustomer', { phone: order.customer.phone })}
+              dir="ltr"
+            >
+              {order.customer.phone}
+            </a>
+          ) : null}
+        </span>
+      ) : null}
+
       {secondsLeft !== null ? (
         <div className={styles.countdownBlock}>
           <span

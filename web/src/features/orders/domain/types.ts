@@ -15,6 +15,13 @@ export interface RiderInfo {
   nameAr: string;
   nameEn: string;
   assignedAt: string;
+  /** Null until the rider has a phone on file, and always in fixtures. */
+  phone?: string | null;
+}
+
+export interface CustomerInfo {
+  name: string | null;
+  phone: string | null;
 }
 
 export interface VendorOrder {
@@ -34,6 +41,8 @@ export interface VendorOrder {
   acceptedAt: string | null;
   prepMinutes: number | null;
   rider: RiderInfo | null;
+  /** Who ordered. Absent in fixtures; the server sends it for real orders. */
+  customer?: CustomerInfo | null;
 }
 
 export interface OrdersBoard {
