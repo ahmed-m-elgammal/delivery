@@ -5,6 +5,7 @@ import { arHistory } from './ar-history.ts';
 import { arAuth } from './ar-auth.ts';
 import { arHours } from './ar-hours.ts';
 import { arMenu } from './ar-menu.ts';
+import { arCustomers } from './ar-customers.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
 export const ar: Record<string, string> = {
@@ -345,4 +346,5 @@ export const ar: Record<string, string> = {
   ...arHours,
   ...arMenu,
   ...arHistory,
+  ...arCustomers,
 };

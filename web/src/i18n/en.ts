@@ -5,6 +5,7 @@ import { enHistory } from './en-history.ts';
 import { enAuth } from './en-auth.ts';
 import { enHours } from './en-hours.ts';
 import { enMenu } from './en-menu.ts';
+import { enCustomers } from './en-customers.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
 export const en: Record<string, string> = {
@@ -345,4 +346,5 @@ export const en: Record<string, string> = {
   ...enHours,
   ...enMenu,
   ...enHistory,
+  ...enCustomers,
 };
