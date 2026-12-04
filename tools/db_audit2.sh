@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
+q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; set local lock_timeout='2s'; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
 echo "== catalog_vendor_cards live"
 q "select oid::regprocedure||' returns '||pg_get_function_result(oid)||' md5='||left(md5(prosrc),10)||' len='||length(prosrc) from pg_proc where proname='catalog_vendor_cards' and pronamespace='public'::regnamespace"
 echo "== ledger vs main"
