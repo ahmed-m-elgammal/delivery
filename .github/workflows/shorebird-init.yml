@@ -1,0 +1,104 @@
+name: Shorebird init (one-off)
+# Creates the app on Ali's Shorebird account and writes the real app_id into
+# app/shorebird.yaml. It runs here and not on someone's laptop because the API
+# key lives in the SHOREBIRD_TOKEN secret, which only a runner can read. The
+# app id itself is not a secret.
+#
+# It commits the result to the branch `ota/shorebird-init` and prints the app
+# id in the run summary; it never pushes to main. Run it once: it refuses to
+# run again once the app id is real, because re-initializing a released app
+# points the builds already on phones at an app that does not exist.
+on:
+  workflow_dispatch:
+    inputs:
+      org_id:
+        description: 'Shorebird organization id, only if the account has more than one (shorebird orgs list)'
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: stop if the app is already initialized
+        id: check
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          echo "current app id: ${ID:-none}"
+          if [ -n "$ID" ] && [ "$ID" != "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::notice::app/shorebird.yaml already holds a real app id ($ID). Nothing to do."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.done == 'false'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: setup Shorebird
+        if: steps.check.outputs.done == 'false'
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: shorebird init
+        if: steps.check.outputs.done == 'false'
+        working-directory: app
+        env:
+          ORG_ID: ${{ inputs.org_id }}
+        run: |
+          # init stops when a shorebird.yaml is already there, and --force is
+          # the wrong answer: it creates a new app and shipped builds would
+          # keep asking the old id for patches. Delete the placeholder and let
+          # init write the real file.
+          rm -f shorebird.yaml
+          if [ -n "$ORG_ID" ]; then
+            shorebird init --display-name Marketak --org-id "$ORG_ID"
+          else
+            shorebird init --display-name Marketak
+          fi
+
+      - name: show what init wrote
+        if: steps.check.outputs.done == 'false'
+        run: |
+          echo "--- app/shorebird.yaml"
+          cat app/shorebird.yaml
+          echo "--- files init touched"
+          git status --short
+
+      - name: commit the result on a branch, never on main
+        if: steps.check.outputs.done == 'false'
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          {
+            echo "### Shorebird app id"
+            echo ""
+            echo "\`$ID\`"
+            echo ""
+            echo "Committed on branch \`ota/shorebird-init\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "Marketak agent"
+          git config user.email "agent@marketak.local"
+          git checkout -B ota/shorebird-init
+          git add app/shorebird.yaml app/pubspec.yaml app/android/app/src/main/AndroidManifest.xml
+          git commit -m "ota: the real Shorebird app id
+
+          Written by shorebird init in CI, because the API key lives in the
+          SHOREBIRD_TOKEN secret and only a runner can read it. The app id is
+          not a secret. init also adds the INTERNET permission the release
+          build needs to reach Supabase and Shorebird at all."
+          git push -f origin ota/shorebird-init

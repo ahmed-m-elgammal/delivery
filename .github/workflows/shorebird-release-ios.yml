@@ -1,0 +1,181 @@
+name: Shorebird release and patch (iOS)
+# Ready, and switched off on purpose. Nothing here can run until Ali has the
+# Apple Developer Program and an App Store Connect API key, and until the
+# signing secrets exist. Turn it on by setting the repository variable
+# IOS_RELEASE_ENABLED to true (Settings -> Secrets and variables -> Actions ->
+# Variables). See docs/ota-updates.md.
+#
+# iOS needs Xcode, so both jobs run on a macOS runner: no Mac of our own is
+# needed. A release and every patch to it must be built with the same Xcode on
+# the same runner image, so both jobs here pin the same one. On iOS a patch
+# installs on physical devices only, never the simulator, and the changed Dart
+# runs in an interpreter (unchanged code still runs natively).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'release uploads a new build to App Store Connect; patch updates one already on phones'
+        type: choice
+        options: [release, patch]
+        default: release
+      release_version:
+        description: 'Version, build name and number, e.g. 1.0.0+1'
+        required: true
+      description:
+        description: 'What this patch fixes, one line (patch only)'
+        required: false
+      track:
+        description: 'Patch track: staging first, then promote to stable'
+        type: choice
+        options: [staging, stable]
+        default: staging
+      flutter_version:
+        description: 'Flutter version for a release (patch uses the release version)'
+        default: latest
+      xcode:
+        description: 'Xcode to build with, as installed on the runner image'
+        default: /Applications/Xcode_26.6.app
+
+concurrency:
+  group: shorebird-ios
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: say why this lane is off
+        run: |
+          if [ '${{ vars.IOS_RELEASE_ENABLED }}' != 'true' ]; then
+            echo "::notice::The iOS lane is off. Set the repository variable IOS_RELEASE_ENABLED to true once the Apple Developer Program, the App Store Connect API key and the signing secrets exist."
+          else
+            echo "::notice::The iOS lane is on."
+          fi
+
+  ios:
+    needs: gate
+    if: vars.IOS_RELEASE_ENABLED == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: select Xcode
+        env:
+          XCODE: ${{ inputs.xcode }}
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: install the distribution certificate and provisioning profile
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          if [ -z "$BUILD_CERTIFICATE_BASE64" ]; then
+            echo "::error::IOS_CERTIFICATE_BASE64 is not set. iOS cannot build without the distribution certificate and profile (docs/ota-updates.md)."
+            exit 1
+          fi
+          CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
+          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          PROFILES_DIR="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+
+          printf '%s' "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERTIFICATE_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERTIFICATE_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          mkdir -p "$PROFILES_DIR"
+          printf '%s' "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PROFILES_DIR/app_store.mobileprovision"
+
+      - name: shorebird release ios
+        if: inputs.mode == 'release'
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        env:
+          V: ${{ inputs.release_version }}
+        run: |
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+          esac
+          shorebird release ios \
+            --flutter-version='${{ inputs.flutter_version }}' \
+            --build-name "${V%%+*}" \
+            --build-number "${V##*+}" \
+            --export-options-plist ios/ExportOptions.plist \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            | tee ios-release-out.txt
+
+      - name: upload the build to App Store Connect
+        if: inputs.mode == 'release'
+        env:
+          ASC_KEY_ID: ${{ secrets.APPSTORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.APPSTORE_CONNECT_KEY_P8_BASE64 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8_BASE64" ]; then
+            echo "::notice::No App Store Connect API key on this repository: the IPA is kept as an artifact, upload it with Transporter."
+            exit 0
+          fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode -o "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios -f app/build/ios/ipa/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: shorebird patch ios
+        if: inputs.mode == 'patch'
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          V: ${{ inputs.release_version }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          shorebird patch ios \
+            --release-version "$V" \
+            --track "$TRACK" \
+            --build-name "${V%%+*}" \
+            --build-number "${V##*+}" \
+            --export-options-plist ios/ExportOptions.plist \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            | tee ios-patch-out.txt
+
+      - name: record what happened
+        env:
+          V: ${{ inputs.release_version }}
+          DESCRIPTION: ${{ inputs.description }}
+        run: |
+          {
+            echo "### iOS ${{ inputs.mode }} for $V"
+            if [ -n "$DESCRIPTION" ]; then echo ""; printf '%s\n' "$DESCRIPTION"; fi
+            echo ""
+            echo "Xcode: ${{ inputs.xcode }} on macos-26 (keep both for every patch to this release)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorebird-ios-${{ inputs.mode }}-${{ inputs.release_version }}
+          path: |
+            app/build/ios/ipa/*.ipa
+            app/ios-release-out.txt
+            app/ios-patch-out.txt
+          if-no-files-found: warn
+          retention-days: 30

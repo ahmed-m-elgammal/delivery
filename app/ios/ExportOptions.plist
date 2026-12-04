@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Export options for `shorebird release ios` and `shorebird patch ios`
+  (docs/ota-updates.md). Fill in YOUR_TEAM_ID and the App Store provisioning
+  profile name once the Apple Developer Program account exists.
+
+  manageAppVersionAndBuildNumber must stay false: Shorebird refuses a file
+  that sets it to true, because Xcode would then change the build number of
+  the IPA that was uploaded, and patches would no longer match the release.
+-->
+<dict>
+  <key>method</key>
+  <string>app-store-connect</string>
+  <key>signingStyle</key>
+  <string>manual</string>
+  <key>teamID</key>
+  <string>YOUR_TEAM_ID</string>
+  <key>provisioningProfiles</key>
+  <dict>
+    <key>com.jaylak.mobile</key>
+    <string>Marketak App Store</string>
+  </dict>
+  <key>manageAppVersionAndBuildNumber</key>
+  <false/>
+</dict>
+</plist>
