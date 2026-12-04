@@ -3,6 +3,7 @@
 // days: an offer starts at the first day's midnight and ends at the midnight
 // after the last day, like a branch closure, so "end date" is inclusive.
 
+import { westernDigits } from '../../../lib/format.ts';
 import { addDays, cairoDayIso, cairoDayStart } from '../../hours/domain/hours.ts';
 
 export const TITLE_MAX = 80;
@@ -95,12 +96,16 @@ export function validateDraft(draft: OfferDraft): OfferFailure | null {
   return null;
 }
 
-/** The write body for offer_popups. Call after validateDraft passed. */
+/**
+ * The write body for offer_popups. Call after validateDraft passed. Typed
+ * Arabic-Indic digits are stored as Western digits 0-9 (Ali's rule), so the
+ * app shows the same digits whichever keyboard the admin used.
+ */
 export function draftToRow(draft: OfferDraft) {
   const code = draft.promoCode.trim();
   return {
-    title: { ar: draft.titleAr.trim(), en: draft.titleEn.trim() },
-    body: { ar: draft.bodyAr.trim(), en: draft.bodyEn.trim() },
+    title: { ar: westernDigits(draft.titleAr.trim()), en: westernDigits(draft.titleEn.trim()) },
+    body: { ar: westernDigits(draft.bodyAr.trim()), en: westernDigits(draft.bodyEn.trim()) },
     promo_code: code.length > 0 ? code : null,
     starts_at: new Date(cairoDayStart(draft.startDay)).toISOString(),
     ends_at: new Date(cairoDayStart(addDays(draft.endDay, 1))).toISOString(),

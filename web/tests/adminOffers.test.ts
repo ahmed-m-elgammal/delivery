@@ -127,3 +127,17 @@ test('a day in Arabic reads with Western digits', () => {
   const arabicIndic = /[\u0660-\u0669]/;
   assert.equal(arabicIndic.test(formatDay('2026-12-06', 'ar')), false);
 });
+
+test('typed Arabic-Indic digits are stored as Western digits', () => {
+  const row = draftToRow({
+    ...good,
+    titleAr: 'خصم ١٠٪',
+    titleEn: 'Save ۲۰%',
+    bodyAr: 'من ٣ إلى ٥ ديسمبر',
+    bodyEn: 'Code 123',
+  });
+  assert.equal(row.title.ar, 'خصم 10٪');
+  assert.equal(row.title.en, 'Save 20%');
+  assert.equal(row.body.ar, 'من 3 إلى 5 ديسمبر');
+  assert.equal(row.body.en, 'Code 123');
+});

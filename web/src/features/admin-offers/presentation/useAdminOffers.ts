@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { cairoDayIso } from '@/features/hours/domain/hours';
+import { westernDigits } from '@/lib/format';
 import { OffersError, offersRepository } from '../data';
 import {
   emptyDraft,
@@ -79,7 +80,15 @@ export function useAdminOffers(): AdminOffersState {
     setDraft(offerToDraft(offer));
   }, []);
   const change = useCallback((patch: Partial<OfferDraft>) => {
-    setDraft((current) => (current ? { ...current, ...patch } : current));
+    // title and text take Western digits as they are typed, so the form
+    // shows what will be stored
+    const text = (value: string | undefined) => (value === undefined ? undefined : westernDigits(value));
+    const clean = { ...patch };
+    for (const key of ['titleAr', 'titleEn', 'bodyAr', 'bodyEn'] as const) {
+      const value = text(patch[key]);
+      if (value !== undefined) clean[key] = value;
+    }
+    setDraft((current) => (current ? { ...current, ...clean } : current));
   }, []);
   const cancel = useCallback(() => {
     setFailure(null);
