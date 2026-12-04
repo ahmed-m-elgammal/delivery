@@ -14,7 +14,7 @@ export default function AdminOverviewPage() {
   const state = useAdminOverview();
 
   return (
-    <AdminShell activeKey="overview" onSignOut={session.signOut} fixture>
+    <AdminShell activeKey="overview" onSignOut={session.signOut}>
       <AdminTopBar title={t('admin.overview.title')} session={session} />
       <OverviewView state={state} />
     </AdminShell>

@@ -1,3 +1,9 @@
-// The one place the overview screen picks its data source. The Supabase
-// implementation replaces this export and nothing else changes.
-export { adminOverviewRepository } from './mock-overview-repository';
+// The one place the overview screen picks its data source: the server
+// aggregate when the build has Supabase, the demo numbers otherwise.
+import { supabaseClient } from '@/lib/supabase';
+import { adminOverviewRepository as demo, OVERVIEW_DAYS } from './mock-overview-repository';
+import { createSupabaseOverviewRepository } from './supabase-overview-repository';
+
+export const adminOverviewRepository = supabaseClient
+  ? createSupabaseOverviewRepository(supabaseClient, OVERVIEW_DAYS)
+  : demo;
