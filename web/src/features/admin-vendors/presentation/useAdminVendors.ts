@@ -31,7 +31,7 @@ export interface AdminVendorsState {
   working: boolean;
   create: (vendor: NewVendor) => Promise<boolean>;
   setVendorStatus: (vendorId: string, status: VendorStatus) => Promise<void>;
-  assignOwner: (vendorId: string, phone: string) => Promise<boolean>;
+  assignOwner: (vendorId: string, email: string) => Promise<boolean>;
 }
 
 /** All vendors-list logic; the view renders it. */
@@ -97,7 +97,7 @@ export function useAdminVendors(): AdminVendorsState {
     [run],
   );
   const assignOwner = useCallback(
-    (vendorId: string, phone: string) => run(() => adminVendorsRepository.assignOwner(vendorId, phone)),
+    (vendorId: string, email: string) => run(() => adminVendorsRepository.assignOwner(vendorId, email)),
     [run],
   );
 

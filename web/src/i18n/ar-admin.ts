@@ -76,7 +76,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.slug': 'اسم قصير للرابط (حروف إنجليزي وأرقام وشرطات)',
   'admin.vendors.typeLabel': 'النوع',
   'admin.vendors.modeLabel': 'التوصيل',
-  'admin.vendors.ownerPhone': 'تليفون المالك (اللي سجل بيه)',
+  'admin.vendors.ownerEmail': 'إيميل المالك (الحساب اللي عملته له)',
   'admin.vendors.assignOwner': 'ربط المالك',
   'admin.vendors.activate': 'تفعيل',
   'admin.vendors.suspend': 'إيقاف',
@@ -84,7 +84,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.failure.slugTaken': 'الاسم القصير ده مستخدم.',
   'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وحاول تاني.',
   'admin.vendors.failure.needsStaff': 'اربط حساب مالك قبل التفعيل.',
-  'admin.vendors.failure.noUser': 'مفيش حساب بالتليفون ده.',
+  'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
   'admin.vendors.failure.failed': 'حصلت مشكلة. حاول تاني.',
 
   'admin.orders.title': 'الطلبات',
