@@ -87,5 +87,9 @@
   "orderHistoryLabel": "Order history",
   "@orderHistoryLabel": {
     "description": "Row that opens the customer orders"
+  },
+  "savedAddressesLabel": "Saved addresses",
+  "@savedAddressesLabel": {
+    "description": "Row that opens the saved addresses"
   }
 }

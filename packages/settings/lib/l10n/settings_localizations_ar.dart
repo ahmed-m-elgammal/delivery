@@ -76,4 +76,7 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get orderHistoryLabel => 'سجل الطلبات';
+
+  @override
+  String get savedAddressesLabel => 'عناويني';
 }

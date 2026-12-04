@@ -21,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onAccountDeleted,
     this.onSignIn,
     this.onOrderHistory,
+    this.onSavedAddresses,
     this.embedded = false,
     this.viewModel,
     super.key,
@@ -40,6 +41,9 @@ class SettingsScreen extends StatefulWidget {
 
   /// Opens the customer's orders. Null hides the Order history row.
   final VoidCallback? onOrderHistory;
+
+  /// Opens the saved addresses. Null hides the row.
+  final VoidCallback? onSavedAddresses;
 
   /// True when the screen is the Profile tab: it then reads Profile, not
   /// Settings.
@@ -219,6 +223,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 : null,
           ),
+          if (!data.isGuest && widget.onSavedAddresses != null)
+            SettingsRow(
+              title: l10n.savedAddressesLabel,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: widget.onSavedAddresses,
+            ),
           if (!data.isGuest && widget.onOrderHistory != null)
             SettingsRow(
               title: l10n.orderHistoryLabel,
