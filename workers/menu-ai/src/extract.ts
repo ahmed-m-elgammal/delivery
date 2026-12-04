@@ -48,6 +48,12 @@ export async function extract(request: Request, env: Env): Promise<Response> {
   try {
     const reply = await extractMenu(input, env);
     const draft = buildDraft(reply.json ?? {});
+    if (reply.partial) {
+      draft.partial = true;
+      draft.warnings.push(
+        'the model stopped before the end of the photo: this draft covers only the items it finished, send the rest as a second photo',
+      );
+    }
     const source = input.kind === 'bytes' ? { mime_type: input.mimeType, bytes: input.bytes.length } : { object_key: input.key };
     return json({
       status: 'draft',

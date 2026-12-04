@@ -42,6 +42,8 @@ export interface DraftItem {
 }
 
 export interface Draft {
+  /** True when the model stopped early and only finished items are here. */
+  partial?: boolean;
   categories: Lang[];
   items: DraftItem[];
   unreadable: Array<{ text: string; reason: string }>;

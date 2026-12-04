@@ -13,7 +13,7 @@
 // retried, because asking again cannot help.
 
 import { EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, translatePrompt } from './config.ts';
-import { modelJson, modelText, type Env } from './http.ts';
+import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
 
 export interface AiReply {
   provider: string;
@@ -24,6 +24,8 @@ export interface AiReply {
   json?: Record<string, unknown>;
   /** How many times the model was asked before it answered. */
   attempts: number;
+  /** True when the reply was cut off and only the finished items were kept. */
+  partial?: boolean;
 }
 
 /**
@@ -103,7 +105,7 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
       .replace(/^\s*```[a-z]*|```\s*$/g, '')
       .replace(/^["'«»]+|["'«»]+$/g, '')
       .trim();
-    if (translation === '') throw new AiFailure('bad_output', 'empty translation');
+    if (translation === '') throw new AiFailure('bad_output', `empty translation; the model sent back: ${JSON.stringify(result).slice(0, 240)}`);
     return translation;
   });
   return { provider: PROVIDER, model: TRANSLATE_MODEL, text: value, attempts };
@@ -131,18 +133,20 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     }
     const raw = modelText(result);
     const json = modelJson(result);
-    if (json === null) {
-      // A reply that stops mid-object means the page was too much for one answer.
-      const cut = !raw.trimEnd().endsWith('}');
-      throw new AiFailure(
-        cut ? 'truncated' : 'bad_output',
-        cut
-          ? 'the model stopped before the end of the menu twice: send the photo as two halves and check the second'
-          : raw.slice(0, 200),
-      );
-    }
-    return json;
+    if (json !== null) return { json };
+
+    // A reply that stops mid-object means the page was too much for one answer.
+    // Keep every item that was finished: a partial draft beats a hard failure.
+    const cut = !raw.trimEnd().endsWith('}');
+    const salvaged = cut ? salvageObjects(raw).filter((entry) => 'name_ar' in entry || 'price_text' in entry) : [];
+    if (salvaged.length > 0) return { json: { items: salvaged }, partial: true };
+    throw new AiFailure(
+      cut ? 'truncated' : 'bad_output',
+      cut
+        ? 'the model stopped before the end of the menu and no item was complete: send the photo as two halves'
+        : raw.slice(0, 200),
+    );
   });
 
-  return { provider: PROVIDER, model: EXTRACT_MODEL, json: value, attempts };
+  return { provider: PROVIDER, model: EXTRACT_MODEL, json: value.json, attempts, partial: value.partial === true };
 }

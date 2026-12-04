@@ -91,6 +91,46 @@ export function jsonObjectFrom(text: string): Record<string, unknown> | null {
   }
 }
 
+/**
+ * Every complete JSON object in a reply, at any depth. A reply cut off at a
+ * size or time limit has no closing bracket, so the whole thing will not parse;
+ * the items that were finished are still worth keeping, and a draft that covers
+ * 24 of 30 rows is more useful to a vendor than an error.
+ */
+export function salvageObjects(text: string): Record<string, unknown>[] {
+  const found: Record<string, unknown>[] = [];
+  let depth = 0;
+  let start = -1;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === '{') {
+      if (depth === 0) start = i;
+      depth += 1;
+    } else if (char === '}') {
+      depth -= 1;
+      if (depth === 0 && start !== -1) {
+        try {
+          const parsed: unknown = JSON.parse(text.slice(start, i + 1));
+          if (isRecord(parsed)) found.push(parsed);
+        } catch {
+          /* a broken fragment is skipped, not fatal */
+        }
+        start = -1;
+      }
+    }
+  }
+  return found;
+}
+
 export function modelJson(result: unknown): Record<string, unknown> | null {
   if (isRecord(result) && isRecord(result.response)) return result.response;
   return jsonObjectFrom(modelText(result));

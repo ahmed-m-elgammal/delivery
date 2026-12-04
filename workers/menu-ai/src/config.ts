@@ -7,9 +7,12 @@
  * Was @cf/meta/llama-3.1-8b-instruct until Cloudflare deprecated it on
  * 2026-05-30 (requests now fail with error 5028), which is why the id lives
  * here: the swap was one line.
- * gemma-4-26b-a4b-it: zero data retention, $0.10/M input, $0.30/M output.
+ * mistral-small-3.1-24b-instruct: zero data retention, $0.351/M input,
+ * $0.555/M output, no reasoning pass, so a 400 token budget is spent on the
+ * translation rather than on thinking. gemma-4-26b-a4b-it was cheaper but
+ * answered empty on one call in four with the same budget.
  */
-export const TRANSLATE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const TRANSLATE_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
 
 /** Cloudflare Workers AI vision model, used for photo extraction.
  * Needs a one-time licence acceptance per account (README.md, "Deploy"). */
