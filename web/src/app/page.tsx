@@ -17,8 +17,8 @@ export default function LiveOrdersPage() {
   const session = useVendorSession();
   const branch = useBranchStatus();
   const state = useOrdersBoard({
-    vendorId: session.vendor.id,
-    branchId: session.vendor.branchId,
+    vendorId: session.vendor?.id ?? '',
+    branchId: session.vendor?.branchId ?? '',
     paused: !branch.takingOrders,
   });
   const now = useNow();
@@ -29,7 +29,7 @@ export default function LiveOrdersPage() {
   });
 
   return (
-    <AppShell activeKey="orders" onSignOut={session.signOut}>
+    <AppShell activeKey="orders" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('board.title')}
         session={session}

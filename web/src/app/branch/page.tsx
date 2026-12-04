@@ -15,7 +15,7 @@ export default function BranchPage() {
   const branch = useBranch();
 
   return (
-    <AppShell activeKey="branch" onSignOut={session.signOut}>
+    <AppShell activeKey="branch" onSignOut={session.signOut} fixture>
       <VendorTopBar
         title={t('branch.title')}
         session={session}

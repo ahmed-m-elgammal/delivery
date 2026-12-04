@@ -17,7 +17,7 @@ import {
   type DayKey,
   type PauseChoice,
 } from '@/features/branch/domain/branch-status';
-import { demoVendor } from '@/features/session/domain/vendor-session';
+import { useVendorIdentity } from '@/features/session/presentation/VendorSessionProvider';
 import { closureCovers, isOpenAt, type ClosureRow, type HoursFailure } from '../domain/hours';
 import { useHoursEditor, type ClosureDraft } from './useHoursEditor';
 
@@ -64,9 +64,10 @@ const BranchStatusContext = createContext<BranchStatusValue | null>(null);
 const CLOCK_TICK_MS = 30_000;
 
 export function BranchStatusProvider({ children }: { children: ReactNode }) {
-  // The signed-in vendor's branch. Fixture until the vendor session reads its
-  // vendor_staff row (tasks.md 4.1); the repository is what changes then.
-  const editor = useHoursEditor(demoVendor.branchId);
+  // The signed-in vendor's branch, from the vendor session. Empty on screens
+  // with no vendor (admin); the editor reads nothing then.
+  const { vendor } = useVendorIdentity();
+  const editor = useHoursEditor(vendor?.branchId ?? '');
   const [pausedUntil, setPausedUntil] = useState<number | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
