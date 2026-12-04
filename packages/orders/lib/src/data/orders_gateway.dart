@@ -1,0 +1,19 @@
+/// The rows the ordering path needs from the backend, as plain maps, so the
+/// repository can be tested with no network.
+library;
+
+abstract interface class OrdersGateway {
+  /// The signed-in customer's own addresses (RLS limits this to them), the
+  /// default first.
+  Future<List<Map<String, dynamic>>> addresses();
+
+  /// `place_order` (0035): the server prices the order and returns its id.
+  Future<String> placeOrder({
+    required String addressId,
+    required List<Map<String, dynamic>> lines,
+    String? promoCode,
+  });
+
+  /// `cancel_order` (0036): the server re-checks the window and acceptance.
+  Future<void> cancelOrder({required String orderId, String reason});
+}
