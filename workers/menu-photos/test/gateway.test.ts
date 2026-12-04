@@ -17,12 +17,12 @@ let staff: string[];
 let admin: boolean;
 let realFetch: typeof fetch;
 
-function env(): Env {
+function env(withSecret = true): Env {
   return {
     SUPABASE_URL: 'https://db.test',
     SUPABASE_ANON_KEY: 'anon',
     ALLOWED_ORIGIN: 'https://dash.test',
-    INTERNAL_SHARED_SECRET: SECRET,
+    INTERNAL_SHARED_SECRET: withSecret ? SECRET : undefined,
     MENU_PHOTOS: {
       async put(key, value, options) {
         stored.set(key, { bytes: value, type: options.httpMetadata.contentType });
@@ -72,15 +72,21 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-const post = (token: string | null, body: BodyInit | null, type = 'image/jpeg') =>
+const post = (token: string | null, body: BodyInit | null, type = 'image/jpeg', withSecret = true) =>
   worker.fetch(
     new Request('https://w.test/photos', {
       method: 'POST',
       headers: { 'content-type': type, ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body,
     }),
-    env(),
+    env(withSecret),
   );
+
+test('with no secret set the upload still works and the menu worker gets no secret header', async () => {
+  const response = await post('good', new Uint8Array([1, 2, 3]), 'image/jpeg', false);
+  assert.equal(response.status, 200);
+  assert.deepEqual(aiCalls, [{ secret: null, type: 'image/jpeg', size: 3 }]);
+});
 
 test('a vendor upload is stored under their restaurant and returns the draft, unpublished', async () => {
   const response = await post('good', new Uint8Array([1, 2, 3]));

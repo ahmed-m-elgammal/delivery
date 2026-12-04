@@ -5,8 +5,9 @@ name: menu photos gateway
 # menu worker and must never be reachable from a pull request.
 #
 # Needs repo secrets CLOUDFLARE_API_TOKEN (with Workers R2 Storage: Edit),
-# CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and
-# WORKER_INTERNAL_SECRET (the same value the menu worker holds). The repo
+# CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+# WORKER_INTERNAL_SECRET is optional (the service binding is the only way
+# into the menu worker). The repo
 # variable DASHBOARD_ORIGIN is optional: set it to limit browsers to the
 # dashboard's address (no trailing slash); empty allows any origin.
 
@@ -62,12 +63,11 @@ jobs:
         # before checkout the workers/menu-photos folder does not exist yet
         working-directory: .
         env:
-          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           missing=""
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID WORKER_INTERNAL_SECRET SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then missing="$missing $name"; fi
           done
           if [ -n "$missing" ]; then
@@ -119,8 +119,18 @@ jobs:
             ${DASHBOARD_ORIGIN:+--var "ALLOWED_ORIGIN:$DASHBOARD_ORIGIN"} 2>&1 | tee /tmp/deploy.log
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
           echo "deployed ${url:-unknown url}" >> "$GITHUB_STEP_SUMMARY"
-      - name: the shared secret matches the menu worker
+      - name: the gateway's MENU_AI binding points at marketak-menu-ai
+        if: steps.bucket.outputs.ok == 'true'
+        run: |
+          binding=$(grep -E 'env\.MENU_AI' /tmp/deploy.log | head -1 || true)
+          echo "gateway binding: ${binding:-MISSING}"
+          echo "gateway binding: ${binding:-MISSING}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$binding" ]; then echo "MENU_AI binding is missing"; exit 1; fi
+          if ! printf '%s' "$binding" | grep -q 'marketak-menu-ai'; then echo "MENU_AI points somewhere other than marketak-menu-ai"; exit 1; fi
+      - name: the shared secret matches the menu worker, only when one is set
         if: steps.bucket.outputs.ok == 'true'
         env:
           SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
-        run: printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
+        run: |
+          if [ -z "$SECRET" ]; then echo "no WORKER_INTERNAL_SECRET set, nothing to do" ; exit 0; fi
+          printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET

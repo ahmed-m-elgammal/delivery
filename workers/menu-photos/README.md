@@ -25,9 +25,9 @@ does it reach the live menu. If the draft fails, the stored photo is deleted.
 | R2 bucket | `marketak-menu-photos` |
 | R2 binding | `MENU_PHOTOS` |
 | Service binding to the menu worker | `MENU_AI` (worker `marketak-menu-ai`) |
-| Worker secret | `INTERNAL_SHARED_SECRET` (same value as the menu worker's) |
+| Worker secret (optional) | `INTERNAL_SHARED_SECRET`. Optional because the `MENU_AI` service binding is the only way into the menu worker, which has no public address. Sent as `x-internal-secret` only when set; if the menu worker also holds one, set the same value here. |
 | Vars | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ALLOWED_ORIGIN` |
-| Repo secrets used by deploy | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WORKER_INTERNAL_SECRET` |
+| Repo secrets used by deploy | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (and `WORKER_INTERNAL_SECRET`, optional) |
 | Optional repo variable | `DASHBOARD_ORIGIN` (limits browsers to the dashboard's address; empty allows any origin, which is safe because every route needs the bearer token and nothing uses cookies) |
 
 Creating the bucket needs the token permission **Workers R2 Storage: Edit**.

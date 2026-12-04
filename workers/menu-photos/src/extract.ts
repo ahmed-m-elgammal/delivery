@@ -7,13 +7,16 @@ import type { Env } from './http.ts';
 export type Extraction = { ok: true; draft: unknown } | { ok: false; status: number; code: string };
 
 export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: string): Promise<Extraction> {
+  // The service binding is the only way into the menu worker, so the secret is
+  // optional: sent when set, left out when not.
   const secret = env.INTERNAL_SHARED_SECRET ?? '';
-  if (secret === '') return { ok: false, status: 500, code: 'not_configured' };
+  const headers: Record<string, string> = { 'content-type': mimeType };
+  if (secret !== '') headers['x-internal-secret'] = secret;
   const response = await env.MENU_AI
     .fetch(
       new Request('https://menu-ai/extract', {
         method: 'POST',
-        headers: { 'x-internal-secret': secret, 'content-type': mimeType },
+        headers,
         body: bytes,
       }),
     )
