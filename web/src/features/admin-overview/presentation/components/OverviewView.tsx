@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
+import { downloadCsv } from '@/lib/csv';
 import { formatCount, formatDate } from '@/lib/format';
+import { overviewCsv } from '../../domain/overview-csv';
 import type { AdminOverviewState } from '../useAdminOverview';
 import styles from './overview.module.css';
 
@@ -108,6 +110,26 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
             </tbody>
           </table>
         </div>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            downloadCsv(
+              `marketak-overview-${today.day}.csv`,
+              overviewCsv(state.overview, [
+                t('admin.overview.csv.day'),
+                t('admin.overview.csv.placed'),
+                t('admin.overview.csv.open'),
+                t('admin.overview.csv.delivered'),
+                t('admin.overview.csv.lost'),
+                t('admin.overview.csv.sales'),
+                t('admin.overview.csv.fees'),
+                t('admin.overview.csv.income'),
+              ]),
+            )
+          }
+        >
+          {t('admin.overview.csv.download')}
+        </Button>
         <p className={styles.swipeHint}>{t('admin.overview.swipeHint')}</p>
         <p className={styles.hint}>{t('admin.overview.rulesHint')}</p>
       </section>
