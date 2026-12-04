@@ -2,11 +2,14 @@
 // every user-visible string exists in both languages).
 import { readFileSync } from 'node:fs';
 
-const keysOf = (file) =>
-  [...readFileSync(file, 'utf8').matchAll(/^ {2}'([^']+)':/gm)].map((match) => match[1]);
+const keysOf = (...files) =>
+  files.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/^ {2}'([^']+)':/gm)].map((match) => match[1]),
+  );
 
-const ar = keysOf('src/i18n/ar.ts');
-const en = keysOf('src/i18n/en.ts');
+// a dictionary may be split into feature files to stay under the line limit
+const ar = keysOf('src/i18n/ar.ts', 'src/i18n/ar-approvals.ts');
+const en = keysOf('src/i18n/en.ts', 'src/i18n/en-approvals.ts');
 const missingInEn = ar.filter((key) => !en.includes(key));
 const missingInAr = en.filter((key) => !ar.includes(key));
 const duplicated = (keys) => keys.filter((key, index) => keys.indexOf(key) !== index);

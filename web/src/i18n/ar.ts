@@ -1,3 +1,4 @@
+import { arApprovals } from './ar-approvals';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
 export const ar: Record<string, string> = {
@@ -334,4 +335,5 @@ export const ar: Record<string, string> = {
   'quick.discard': 'تراجع عن الكل',
   'quick.keys': 'Enter بيروح للسعر اللي بعده. Esc بيرجّع السعر القديم.',
   'menu.quickLink': 'تعديل سريع للأسعار',
+  ...arApprovals,
 };
