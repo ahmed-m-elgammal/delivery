@@ -14,6 +14,7 @@ import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
 import { arAudit } from './ar-audit';
 import { arPwa } from './ar-pwa';
+import { arOps } from './ar-ops';
 import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
@@ -21,6 +22,7 @@ import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
 import { enAudit } from './en-audit';
 import { enPwa } from './en-pwa';
+import { enOps } from './en-ops';
 import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
@@ -28,8 +30,8 @@ export type Locale = 'ar' | 'en';
 export type Dir = 'rtl' | 'ltr';
 
 const dictionaries: Record<Locale, Record<string, string>> = {
-  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal, ...arAudit, ...arPwa, ...arAnalytics },
-  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal, ...enAudit, ...enPwa, ...enAnalytics },
+  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal, ...arAudit, ...arPwa, ...arAnalytics, ...arOps },
+  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal, ...enAudit, ...enPwa, ...enAnalytics, ...enOps },
 };
 const STORAGE_KEY = 'marketak.vendor.locale';
 const DEFAULT_LOCALE: Locale = 'ar';

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
-import { IconBell, IconCheck, IconFlag, IconGauge, IconHistory, IconLogOut, IconPercent, IconReceipt, IconSliders, IconStore, IconUser, IconWallet } from './icons';
+import { IconBell, IconCheck, IconClock, IconFlag, IconGauge, IconHistory, IconLogOut, IconPercent, IconReceipt, IconSliders, IconStore, IconUser, IconWallet } from './icons';
 import shell from './app-shell.module.css';
 
 interface AdminNavItem {
@@ -26,6 +26,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: 'offers', labelKey: 'admin.nav.offers', icon: <IconPercent />, href: '/admin/offers/' },
   { key: 'promos', labelKey: 'admin.nav.promos', icon: <IconGauge />, href: '/admin/promos/' },
   { key: 'analytics', labelKey: 'admin.nav.analytics', icon: <IconFlag />, href: '/admin/analytics/' },
+  { key: 'ops', labelKey: 'admin.nav.ops', icon: <IconClock />, href: '/admin/ops/' },
   { key: 'audit', labelKey: 'admin.nav.audit', icon: <IconHistory />, href: '/admin/audit/' },
   { key: 'settings', labelKey: 'admin.nav.settings', icon: <IconSliders />, href: '/admin/settings/' },
 ];
