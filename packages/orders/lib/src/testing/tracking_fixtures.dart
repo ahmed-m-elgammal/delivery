@@ -66,8 +66,6 @@ OrderTrackingDetail wireframeTracking() {
     vendorCount: 2,
     itemCount: 3,
     totalPiasters: 24125,
-    etaEn: 'about 25 min',
-    etaAr: 'حوالي ٢٥ دقيقة',
     cancelWindowMin: 5,
     parts: [
       OrderPartTracking(
@@ -115,8 +113,8 @@ OrderTrackingDetail placedTracking(
   vendorCount: order.vendorCount,
   itemCount: order.itemCount,
   totalPiasters: order.totalPiasters,
-  etaEn: 'about 25 min',
-  etaAr: 'حوالي ٢٥ دقيقة',
+  // no ETA: the live build has no estimate to show, so the demo must not
+  // invent one either
   cancelWindowMin: 5,
   parts: [
     for (final part in order.parts)
