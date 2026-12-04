@@ -7,8 +7,10 @@ insert into auth.users (id) values ('a2a2a2a2-0000-0000-0000-000000000001'), ('a
 insert into users (id, auth_provider) values
   ('a2a2a2a2-0000-0000-0000-000000000001', 'google'), ('a2a2a2a2-0000-0000-0000-000000000002', 'google');
 
-create temp table items(j jsonb);
-insert into items values ('[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":10000}]');
+-- named promo_items, not items: a temp table called items shadows public.items
+-- for every later file when the runner uses one session (supabase test runner)
+create temp table promo_items(j jsonb);
+insert into promo_items values ('[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":10000}]');
 
 -- helper: one promo per case
 insert into promos (code, source, applies_to, discount_type, value, max_discount, total_limit, starts_at, expires_at, status, funded_by, reuse_mode) values
@@ -30,7 +32,7 @@ insert into promos (code, source, vendor_id, applies_to, discount_type, value, s
  values ('P_VEND2','vendor','a1a1a1a1-0000-0000-0000-000000000002','products','percent',50, now()-interval '1 day', now()+interval '1 day','active','vendor');
 
 create function pp(p_code text, p_fee bigint default 2500, p_vd bigint default 0, p_user uuid default 'a2a2a2a2-0000-0000-0000-000000000001', p_now timestamptz default now())
-returns jsonb language sql as $$ select price_promo(p_code, p_user, (select j from items), p_fee, p_vd, p_now) $$;
+returns jsonb language sql as $$ select price_promo(p_code, p_user, (select j from promo_items), p_fee, p_vd, p_now) $$;
 
 -- invalid codes and statuses never discount
 select t_assert(pp('NOPE') ->> 'error' = 'not_found', 'unknown code');
@@ -69,9 +71,9 @@ select t_assert(pp('P_VEND2') ->> 'funded_by' = 'vendor', 'vendor promo funded b
 select t_assert(pp('P_ACTIVE') ->> 'funded_by' = 'platform', 'platform promo funded by the platform (Q8)');
 
 -- rounding of percent: nearest half up. 10% of 1005 = 100.5 -> 101
-update items set j = '[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":1005}]';
+update promo_items set j = '[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":1005}]';
 select t_assert((pp('P_ACTIVE') ->> 'discount_products')::bigint = 101, 'percent rounds half up');
-update items set j = '[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":10000}]';
+update promo_items set j = '[{"vendor_id":"a1a1a1a1-0000-0000-0000-000000000001","line_total":10000}]';
 
 -- single use per customer; other customers unaffected
 insert into orders (id, customer_id) values ('a3a3a3a3-0000-0000-0000-000000000001', 'a2a2a2a2-0000-0000-0000-000000000001');
@@ -122,4 +124,5 @@ do $$ begin
     raise exception 'NOT RAISED';
   exception when check_violation then null; end;
 end $$;
+drop table if exists promo_items;
 rollback;
