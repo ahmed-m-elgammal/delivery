@@ -12,11 +12,11 @@ update settings set value = '2' where key = 'max_vendors_per_cart';
 update settings set value = null where key = 'delivery_range_km';
 update settings set value = 'false' where key = 'pickup_multi_vendor_enabled';
 
-insert into auth.users (id) values ('f9000000-0000-4000-8000-000000000001');
+insert into auth.users (id) values ('fb000000-0000-4000-8000-000000000001');
 insert into users (id, auth_provider, profile_complete) values
-  ('f9000000-0000-4000-8000-000000000001', 'google', true);
+  ('fb000000-0000-4000-8000-000000000001', 'google', true);
 insert into addresses (id, user_id, line, phone, location) values
-  ('f9a00000-0000-4000-8000-000000000001', 'f9000000-0000-4000-8000-000000000001',
+  ('f9a00000-0000-4000-8000-000000000001', 'fb000000-0000-4000-8000-000000000001',
    'A street', '01000000001', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)'));
 
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
@@ -45,7 +45,7 @@ end $f$;
 grant execute on function t_po(text) to authenticated;
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"f9000000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001"}', false);
 
 create temp table made (id uuid);
 grant all on made to authenticated;
