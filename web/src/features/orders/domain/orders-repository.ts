@@ -46,7 +46,7 @@ export interface OrdersListPage {
 export interface OrdersRealtimeHandlers {
   onSnapshot: (board: OrdersBoard) => void;
   onOrderUpserted: (order: VendorOrder) => void;
-  onOrderRemoved: (orderNumber: string) => void;
+  onOrderRemoved: (partId: string) => void;
   onConnectionChange: (state: ConnectionState) => void;
 }
 
@@ -54,9 +54,9 @@ export interface OrdersRepository {
   loadBoard(query: BoardQuery): Promise<OrdersBoard>;
   /** Opens the live stream. Returns the unsubscribe function. */
   subscribe(query: BoardQuery, handlers: OrdersRealtimeHandlers): () => void;
-  accept(orderNumber: string): Promise<VendorOrder>;
-  reject(orderNumber: string): Promise<void>;
-  markReady(orderNumber: string): Promise<VendorOrder>;
+  accept(partId: string): Promise<VendorOrder>;
+  reject(partId: string): Promise<void>;
+  markReady(partId: string): Promise<VendorOrder>;
   /** Server-paginated history read; not used by the live board. */
   list(query: OrdersListQuery): Promise<OrdersListPage>;
 }

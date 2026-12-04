@@ -65,6 +65,7 @@ export const en: Record<string, string> = {
   'order.items.few': '{count} items',
   'order.items.many': '{count} items',
   'order.number': 'Order #{order}',
+  'order.gone': 'This order is no longer available.',
   'order.cashOnDelivery': 'Cash on delivery',
   'order.leftToAccept': 'left to accept',
   'order.accept': 'Accept order',
@@ -87,7 +88,7 @@ export const en: Record<string, string> = {
     'Accept or reject an order, mark it ready, and pause new orders with Busy. Menu changes need Marketak approval.',
 
   'login.title': 'Vendor sign-in',
-  'login.subtitle': 'Sign in with your restaurant account on Marketak.',
+  'login.subtitle': 'Sign in with your store account on Marketak.',
   'login.brandTitle': 'Vendor dashboard',
   'login.brandSubtitle': 'Live orders, menu and payouts in one place.',
   'login.tagline': 'Order · Shop · Delivered',
