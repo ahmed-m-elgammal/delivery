@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/dish_hit.dart';
@@ -9,10 +10,7 @@ import '../domain/dish_search_repository.dart';
 /// Typing waits a moment before it asks, and an answer to an older query
 /// never replaces a newer one.
 class SearchViewModel extends ChangeNotifier {
-  SearchViewModel({
-    required this.repository,
-    this.delay = const Duration(milliseconds: 300),
-  });
+  SearchViewModel({required this.repository, this.delay = AppDuration.medium});
 
   final DishSearchRepository repository;
   final Duration delay;
