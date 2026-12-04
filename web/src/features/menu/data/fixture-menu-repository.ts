@@ -19,12 +19,12 @@ const CATEGORIES: MenuCategory[] = [
 
 const ITEMS: MenuItem[] = [
   { id: 'sh-1', categoryId: 'sandwiches', nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', available: true, pendingEdit: false, sortOrder: 1, variants: [{ id: 'sh-1-v', labelAr: '', labelEn: '', pricePiasters: 4500 }] },
-  { id: 'sh-2', categoryId: 'sandwiches', nameAr: 'شاورما لحمة', nameEn: 'Beef shawarma', available: true, pendingEdit: false, sortOrder: 2, variants: [{ id: 'sh-2-v', labelAr: '', labelEn: '', pricePiasters: 5500 }] },
+  { id: 'sh-2', categoryId: 'sandwiches', nameAr: 'شاورما لحمة', nameEn: 'Beef shawarma', available: true, pendingEdit: false, sortOrder: 2, variants: [{ id: 'sh-2-s', labelAr: 'وسط', labelEn: 'Medium', pricePiasters: 5500 }, { id: 'sh-2-l', labelAr: 'كبير', labelEn: 'Large', pricePiasters: 7500 }] },
   { id: 'sh-3', categoryId: 'sandwiches', nameAr: 'فاهيتا فراخ', nameEn: 'Chicken fajita', available: false, pendingEdit: false, sortOrder: 3, variants: [{ id: 'sh-3-v', labelAr: '', labelEn: '', pricePiasters: 6000 }] },
   { id: 'sh-4', categoryId: 'sandwiches', nameAr: 'سندوتش كفتة', nameEn: 'Kofta sandwich', available: true, pendingEdit: false, sortOrder: 4, variants: [{ id: 'sh-4-v', labelAr: '', labelEn: '', pricePiasters: 5000 }] },
   { id: 'gr-1', categoryId: 'grills', nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', available: true, pendingEdit: false, sortOrder: 5, variants: [{ id: 'gr-1-v', labelAr: '', labelEn: '', pricePiasters: 12000 }] },
   { id: 'gr-2', categoryId: 'grills', nameAr: 'مشكل مشاوي', nameEn: 'Mixed grill', available: true, pendingEdit: false, sortOrder: 6, variants: [{ id: 'gr-2-v', labelAr: '', labelEn: '', pricePiasters: 18000 }] },
-  { id: 'gr-3', categoryId: 'grills', nameAr: 'كباب', nameEn: 'Kebab', available: true, pendingEdit: false, sortOrder: 7, variants: [{ id: 'gr-3-v', labelAr: '', labelEn: '', pricePiasters: 14000 }] },
+  { id: 'gr-3', categoryId: 'grills', nameAr: 'كباب', nameEn: 'Kebab', available: true, pendingEdit: true, sortOrder: 7, variants: [{ id: 'gr-3-v', labelAr: '', labelEn: '', pricePiasters: 14000 }] },
   { id: 'gr-4', categoryId: 'grills', nameAr: 'حمام محشي', nameEn: 'Stuffed pigeon', available: false, pendingEdit: false, sortOrder: 8, variants: [{ id: 'gr-4-v', labelAr: '', labelEn: '', pricePiasters: 21000 }] },
   { id: 'sd-1', categoryId: 'sides', nameAr: 'أرز', nameEn: 'Rice', available: true, pendingEdit: false, sortOrder: 9, variants: [{ id: 'sd-1-v', labelAr: '', labelEn: '', pricePiasters: 3000 }] },
   { id: 'sd-2', categoryId: 'sides', nameAr: 'سلطة', nameEn: 'Salad', available: true, pendingEdit: false, sortOrder: 10, variants: [{ id: 'sd-2-v', labelAr: '', labelEn: '', pricePiasters: 2500 }] },
