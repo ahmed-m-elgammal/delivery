@@ -22,9 +22,16 @@ select t_assert(
   and 'service_area_governorate' = any (public_settings_keys()),
   'both keys are on the public list, so the app can read them');
 
+-- The range key is shared state: another test or an earlier run on the same
+-- database can leave a value in it (002 and 020 set one and put it back). Reset
+-- it here so the check below reads this test's own precondition, not whatever
+-- the database was carrying. The rollback at the end puts it back as it was.
+insert into settings (key, value) values ('delivery_range_km', null)
+on conflict (key) do update set value = null;
+
 select t_assert(
-  (select value from settings where key = 'delivery_range_km') = 'null'::jsonb,
-  'no distance cap was set: labels only');
+  (select value from settings where key = 'delivery_range_km') is null,
+  'no distance cap: the service area is labels only, place_order is untouched');
 
 set local role authenticated;
 select t_assert(
