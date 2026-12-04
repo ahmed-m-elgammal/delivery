@@ -17,15 +17,17 @@
 }
 
 .layout {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-lg);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
 .tabs {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
   gap: var(--space-xs);
   padding: var(--space-sm);
   background: var(--color-surface);
@@ -39,6 +41,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   width: var(--tap-target);
   height: var(--tap-target);
   border: 0;
@@ -74,23 +77,6 @@
 
 .panel {
   min-width: 0;
-  max-width: var(--settings-panel-max-width);
-}
-
-/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
-@media (max-width: 899px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tabs {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .tab {
-    flex: 0 0 auto;
-  }
 }
 
 .card {
