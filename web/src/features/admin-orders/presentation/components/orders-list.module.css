@@ -36,3 +36,10 @@
     padding-inline: var(--space-md);
   }
 }
+
+.searchBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}

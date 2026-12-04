@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { useNow } from '@/features/orders/presentation/useNow';
 import type { AdminOrdersState } from '../useAdminOrders';
+import { OrdersSearchBar } from './OrdersSearchBar';
 import { OrderCard } from './OrderCard';
 import styles from './orders-list.module.css';
 
@@ -45,10 +46,19 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
         ))}
       </div>
 
-      {state.status === 'loading' ? (
+      <OrdersSearchBar state={state} />
+
+      {state.reversed ? (
+        <p className={styles.note} role="alert">
+          {t('admin.ordersearch.reversed')}
+        </p>
+      ) : state.status === 'loading' ? (
         <p className={styles.note}>{t('common.loading')}</p>
       ) : state.rows.length === 0 ? (
-        <EmptyState title={t('admin.orders.empty')} hint={t('admin.orders.emptyHint')} />
+        <EmptyState
+          title={state.searching ? t('admin.ordersearch.noMatch') : t('admin.orders.empty')}
+          hint={state.searching ? t('admin.ordersearch.noMatchHint') : t('admin.orders.emptyHint')}
+        />
       ) : (
         <>
           <ul className={styles.list}>

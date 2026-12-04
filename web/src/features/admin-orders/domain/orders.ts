@@ -6,6 +6,7 @@
 // Status is data, not code (AGENTS.md rule 6): the steps, their order and the
 // customer text key come from the status config table, so the list asks the
 // repository for them instead of keeping its own list of codes.
+import { NO_SEARCH, matchesSearch, type OrdersSearch } from './orders-search.ts';
 
 export type StatusTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
@@ -65,6 +66,8 @@ export interface OrdersPageQuery {
   /** Cursor from the previous page, null for the first. */
   cursor: string | null;
   size: number;
+  /** Period, kind and text filters; left out or empty means none. */
+  search?: OrdersSearch;
 }
 
 export interface OrdersPage {
@@ -93,6 +96,7 @@ export function compareNewestFirst(a: AdminOrderRow, b: AdminOrderRow): number {
 export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPage {
   const sorted = rows
     .filter((row) => query.statusCode === null || row.statusCode === query.statusCode)
+    .filter((row) => matchesSearch(row, query.search ?? NO_SEARCH))
     .sort(compareNewestFirst);
   let rest = sorted;
   if (query.cursor !== null) {
