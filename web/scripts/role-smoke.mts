@@ -91,7 +91,9 @@ try {
   await vp.goto(`${site}/admin/approvals/?lang=en`, { waitUntil: 'networkidle' });
   await vp.waitForTimeout(3000);
   const vAdminText = await bodyText(vp);
-  report('vendor on /admin/approvals/ sees no approve buttons', !/\bApprove\b/.test(vAdminText), `path ${new URL(vp.url()).pathname}, page text ${vAdminText.length} chars`);
+  const vButtons = await vp.getByRole('button', { name: /^(Approve|Reject)$/ }).count();
+  report('vendor is sent home from /admin/approvals/', new URL(vp.url()).pathname === '/', `path ${new URL(vp.url()).pathname}`);
+  report('vendor sees no Approve or Reject buttons', vButtons === 0, `buttons ${vButtons}, page text ${vAdminText.length} chars`);
   await vp.screenshot({ path: 'smoke-vendor-admin.png' });
 
   const ap = await (await browser.newContext()).newPage();
