@@ -17,4 +17,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkoutEtaLine => 'العريش';
+
+  @override
+  String get checkoutNoAddress => 'لا يوجد عنوان توصيل بعد';
 }

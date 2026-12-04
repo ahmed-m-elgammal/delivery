@@ -11,5 +11,9 @@
   "checkoutEtaLine": "Arish",
   "@checkoutEtaLine": {
     "description": "The city the app serves, shown on checkout when the backend has no setting yet"
+  },
+  "checkoutNoAddress": "No delivery address yet",
+  "@checkoutNoAddress": {
+    "description": "Checkout address line on a configured build when the customer has no saved address."
   }
 }

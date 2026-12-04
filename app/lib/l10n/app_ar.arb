@@ -8,5 +8,9 @@
   "checkoutEtaLine": "العريش",
   "@checkoutEtaLine": {
     "description": "The city the app serves, shown on checkout when the backend has no setting yet"
+  },
+  "checkoutNoAddress": "لا يوجد عنوان توصيل بعد",
+  "@checkoutNoAddress": {
+    "description": "Checkout address line on a configured build when the customer has no saved address."
   }
 }

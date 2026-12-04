@@ -227,13 +227,20 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
         (_) => false,
       ),
     ),
-    onViewCart: () {
+    onViewCart: () async {
       // Ali 52467270: every cart entry routes guests to
       // sign-in first
       if (isGuest) {
         signIn();
         return;
       }
+      final l10n = AppLocalizations.of(homeContext);
+      // a configured build shows the address the order goes to
+      final addressLine = _orderPlacement == null
+          ? l10n.checkoutAddressLine
+          : await defaultAddressLine(_addressRepository) ??
+                l10n.checkoutNoAddress;
+      if (!homeContext.mounted) return;
       Navigator.of(homeContext).push(
         MaterialPageRoute<void>(
           builder: (cartContext) => CartScreen(
@@ -245,7 +252,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
                 ? null
                 : const GeolocatorLocationService(),
             initialPromoCode: _takePendingPromoCode(),
-            addressLine: AppLocalizations.of(homeContext).checkoutAddressLine,
+            addressLine: addressLine,
             etaLine:
                 _serviceAreaCity?[Localizations.localeOf(homeContext)
                     .languageCode] ??
