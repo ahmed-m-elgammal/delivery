@@ -4,6 +4,7 @@
 -- pg_net is not in the scratch database, so a stand-in net.http_post records
 -- each call. It has the same name and argument types as the real one, which is
 -- what the dispatch trigger looks for. Everything rolls back at the end.
+reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
