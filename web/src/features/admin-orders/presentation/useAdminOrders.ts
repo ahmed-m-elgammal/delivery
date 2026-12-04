@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { adminOrdersRepository } from '../data/mock-orders-repository';
+import { adminOrdersRepository } from '../data';
 import { ORDERS_PAGE_SIZE, type AdminOrderRow, type OrderStatusStep } from '../domain/orders';
 
 export interface AdminOrdersState {
