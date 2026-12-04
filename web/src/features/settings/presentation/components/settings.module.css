@@ -1,0 +1,203 @@
+/* Admin settings. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  max-width: var(--content-max-width);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.tabs {
+  display: flex;
+  flex-direction: row;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.tab:focus-visible {
+  outline: var(--focus-outline) solid var(--color-control-border);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.tabActive {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+}
+
+.tabDot {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline-end: var(--space-xs);
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.panel {
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.cardHint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-block: var(--space-md);
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 var(--settings-text-min-width);
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+}
+
+.rowHint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+
+.field {
+  flex: 0 1 var(--settings-field-width);
+  min-width: var(--settings-field-min-width);
+}
+
+.unit {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-md);
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-inline-start: auto;
+}
+
+.noticeOk,
+.noticeError {
+  flex: 1 1 var(--settings-text-min-width);
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.noticeOk {
+  color: var(--color-success);
+}
+
+.noticeError {
+  color: var(--color-error);
+}
+
+.historyMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

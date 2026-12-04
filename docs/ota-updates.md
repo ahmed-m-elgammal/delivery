@@ -72,6 +72,15 @@ physical iPhone only, never the simulator.
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
+An unset secret reaches the runner as an empty string and nothing warns about
+it, so both Android workflows check the four signing secrets by name before
+they build, and then run `keytool -list -alias "$ANDROID_KEY_ALIAS"` against
+the decoded keystore. A missing or wrong alias stops the run in seconds with
+the secret's name in the message, instead of a Gradle build failing at
+`signReleaseBundle` with `No key with alias '' found in keystore`. If a run
+fails that way, the missing secret is `ANDROID_KEY_ALIAS` (the alias passed to
+`keytool -genkeypair`, usually `upload`), not a damaged keystore.
+
 ### Initialize the app once
 
 `app/shorebird.yaml` is committed with a placeholder `app_id` so the app builds
@@ -133,19 +142,33 @@ change values it never meant to touch.
 
 ### The rollout policy
 
-1. Patch to the `staging` track. It reaches only devices built to read that
-   track, which is a test phone.
-2. Install on a real phone, open the app twice (the update downloads on one
-   launch and applies on the next), and check the fix.
-3. Promote to `stable`:
+1. Patch to the `staging` track. This app asks for the `stable` track, so a
+   staging patch reaches **no** device until it is promoted; publishing to
+   staging is how a patch is built and checked without serving it to anyone.
+   Only a build that asks for another track (`package:shorebird_code_push`)
+   would pick it up directly.
+2. Promote to `stable`, then install on a real phone, open the app twice (the
+   update downloads on one launch and applies on the next), and check the fix.
+   With no users on the release yet, promote first and roll back after the
+   check; once a release is in the store, test on a phone that reads `staging`
+   and promote only after that.
+   Promote from Actions -> **Shorebird patch track** -> action `promote`, or
    `shorebird patches promote --release-version 1.0.0+1 --patch-number 3`
 4. If you want to go gradually, publish to `stable` with `--rollout 10`
    (percentage rollouts are on every plan; the device needs a release built
    with Flutter 3.35.7 or newer) and raise it later with
    `shorebird patches rollout --release-version 1.0.0+1 --patch-number 3 --percentage 50`.
-5. A patch that makes things worse is rolled back, not deleted:
-   `shorebird patches rollback --release-version 1.0.0+1 --patch-number 3`
-   and rolled forward again with `rollforward` once it is fixed.
+5. A patch that makes things worse is rolled back, not deleted. Actions ->
+   **Shorebird patch track** -> action `rollback` (or
+   `shorebird patches rollback --release-version 1.0.0+1 --patch-number 3`),
+   and `rollforward` puts it back once it is fixed. Rollback is remote: devices
+   drop the patch and run the release code again on their next check, so nobody
+   has to reinstall anything.
+
+`shorebird-patch-track.yml` exists so promoting and rolling back need no
+laptop and no API key: it runs `promote`, `set-track`, `rollback`,
+`rollforward` or `list` against a release and patch number, and every one of
+those is reversible.
 
 A patch is never published straight to `stable` from CI without the staging
 check. That is the policy this repo follows.

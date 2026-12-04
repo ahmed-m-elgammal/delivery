@@ -1,0 +1,67 @@
+name: Signing key fingerprint (Android)
+# Prints the SHA-1 of the upload keystore, which Google Cloud's Android OAuth
+# client is registered against. It exists because the alternative was running a
+# whole release to read one line out of the log: this takes about a minute and
+# publishes nothing.
+#
+# Only the fingerprint is printed. `keytool -list -v` also prints the owner, the
+# serial and the other digests, and none of that belongs in a build log.
+#
+# The same line appears at the start of every "Shorebird release (Android)" run.
+on:
+  workflow_dispatch:
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: check the signing secrets by name
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Same check as the release workflow: an unset secret arrives as an
+          # empty string and nothing warns about it.
+          MISSING=''
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::these repository secrets are empty:$MISSING. docs/ota-updates.md names all four."
+            exit 1
+          fi
+
+      - name: print the SHA-1
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -o pipefail
+          KS="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          FP=$(keytool -list -v -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null \
+            | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -1 | tr -d '[:space:]')
+          rm -f "$KS"
+          if ! printf '%s' "$FP" | grep -Eq '^([0-9A-Fa-f]{2}:){19}[0-9A-Fa-f]{2}$'; then
+            echo "::error::keytool printed no SHA1 fingerprint for the alias in ANDROID_KEY_ALIAS. The keystore and the password were accepted, so this is the alias."
+            exit 1
+          fi
+          FP=$(printf '%s' "$FP" | tr 'a-f' 'A-F')
+          echo "Upload keystore SHA-1: $FP"
+          {
+            echo "### Upload keystore SHA-1"
+            echo ""
+            echo "\`$FP\` (alias \`$KEY_ALIAS\`)"
+            echo ""
+            echo "Paste this into Google Cloud -> APIs and Services -> Credentials -> the Android OAuth client."
+          } >> "$GITHUB_STEP_SUMMARY"

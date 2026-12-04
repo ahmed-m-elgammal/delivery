@@ -61,6 +61,12 @@ abstract final class CatalogMapper {
           : DeliveryFleet.marketak,
       recentOrders: (row['recent_orders'] as num?)?.toInt() ?? 0,
       isNew: row['is_new'] as bool? ?? false,
+      branchName: row['branch_name'] as String?,
+      branchAddress: row['branch_address'] as String?,
+      branchPhones: [
+        for (final phone in (row['branch_phones'] as List?) ?? const [])
+          if ((phone as String?)?.trim().isNotEmpty ?? false) phone as String,
+      ],
     );
   }
 

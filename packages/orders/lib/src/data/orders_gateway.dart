@@ -2,6 +2,8 @@
 /// repository can be tested with no network.
 library;
 
+import '../domain/order_placement.dart';
+
 abstract interface class OrdersGateway {
   /// The signed-in customer's own addresses (RLS limits this to them), the
   /// default first.
@@ -24,11 +26,13 @@ abstract interface class OrdersGateway {
   /// Both optional; returns the new status.
   Future<Map<String, dynamic>> saveProfile({String? name, String? phone});
 
-  /// `place_order` (0035): the server prices the order and returns its id.
+  /// `place_order` (0035, 0045): the server prices the order and returns its
+  /// id. A pickup order sends no address (`p_address_id` null).
   Future<String> placeOrder({
-    required String addressId,
+    required String? addressId,
     required List<Map<String, dynamic>> lines,
     String? promoCode,
+    Fulfilment fulfilment = Fulfilment.delivery,
   });
 
   /// `cancel_order` (0036): the server re-checks the window and acceptance.

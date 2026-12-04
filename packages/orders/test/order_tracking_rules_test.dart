@@ -27,7 +27,7 @@ OrderTrackingDetail _detail(List<OrderPartTracking> parts) =>
       itemCount: parts.length,
       totalPiasters: 1000,
       etaEn: 'about 25 min',
-      etaAr: 'حوالي ٢٥ دقيقة',
+      etaAr: 'حوالي 25 دقيقة',
       parts: parts,
       cancelWindowMin: 5,
     );
