@@ -1,0 +1,128 @@
+name: Shorebird patch track (promote, roll back)
+# Moves a published Android patch between tracks, or stops serving it, without
+# anyone needing the Shorebird CLI or its API key on a laptop: the key is the
+# SHOREBIRD_TOKEN secret and only a runner can read it.
+#
+# Every action here is reversible. promote and set-track change which devices a
+# patch reaches; rollback stops serving it and rollforward serves it again. No
+# action deletes anything: a patch cannot be deleted, only rolled back.
+#
+# The runbook that uses this is docs/ota-updates.md.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'promote (to stable), set-track, rollback, rollforward, or list'
+        type: choice
+        options: [promote, set-track, rollback, rollforward, list]
+        default: list
+      release_version:
+        description: 'Release the patch belongs to, e.g. 0.0.1+10'
+        required: true
+      patch_number:
+        description: 'Patch number; not needed for list'
+        required: false
+      track:
+        description: 'Target track, used by set-track'
+        type: choice
+        options: [stable, staging]
+        default: stable
+
+# One change at a time: two runs moving the same patch would race, and the
+# second would win without anyone knowing which order they landed in.
+concurrency:
+  group: shorebird-patch-track
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: refuse to run before the app is initialized with Shorebird
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          if [ -z "$ID" ] || [ "$ID" = "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::error::app/shorebird.yaml still holds the placeholder app_id, so there are no patches to move. See docs/ota-updates.md."
+            exit 1
+          fi
+
+      - name: check the inputs
+        env:
+          ACTION: ${{ inputs.action }}
+          V: ${{ inputs.release_version }}
+          N: ${{ inputs.patch_number }}
+        run: |
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must be the full version with its build number, like 0.0.1+10"; exit 1 ;;
+          esac
+          if [ "$ACTION" != 'list' ]; then
+            case "$N" in
+              ''|*[!0-9]*) echo "::error::patch_number is required for $ACTION and must be a number."; exit 1 ;;
+            esac
+          fi
+
+      - name: setup Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: run it
+        env:
+          ACTION: ${{ inputs.action }}
+          V: ${{ inputs.release_version }}
+          N: ${{ inputs.patch_number }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          # pipefail, so a refused command fails this step instead of being
+          # hidden by the tee that keeps the output.
+          set -o pipefail
+          case "$ACTION" in
+            promote)
+              shorebird patches promote --release-version "$V" --patch-number "$N" ;;
+            set-track)
+              shorebird patches set-track --release-version "$V" --patch-number "$N" --track "$TRACK" ;;
+            rollback)
+              shorebird patches rollback --release-version "$V" --patch-number "$N" ;;
+            rollforward)
+              shorebird patches rollforward --release-version "$V" --patch-number "$N" ;;
+            list)
+              shorebird patches list --release-version "$V" ;;
+          esac | tee track-out.txt
+
+      - name: what is true now
+        if: always()
+        env:
+          ACTION: ${{ inputs.action }}
+          V: ${{ inputs.release_version }}
+          N: ${{ inputs.patch_number }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          {
+            echo "### $ACTION on $V${N:+ patch $N}"
+            echo ""
+            if [ "$ACTION" = 'set-track' ]; then echo "Track: $TRACK"; fi
+            echo '```'
+            if [ -f track-out.txt ]; then
+              tail -30 track-out.txt
+            else
+              echo "Nothing was captured: the step failed before it wrote output."
+            fi
+            echo '```'
+            echo ""
+            echo "Check the result with action \`list\`, or undo with \`rollback\` / \`rollforward\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorebird-patch-track-${{ inputs.action }}-${{ inputs.release_version }}
+          path: track-out.txt
+          if-no-files-found: warn
+          retention-days: 30
