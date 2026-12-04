@@ -139,4 +139,13 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String promoCodeSaved(Object code) {
     return 'Code $code saved. It will apply in your cart.';
   }
+
+  @override
+  String get offerCodeLabel => 'Promo code';
+
+  @override
+  String get offerUseCode => 'Use code';
+
+  @override
+  String get offerClose => 'Close';
 }
