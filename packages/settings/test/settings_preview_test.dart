@@ -36,6 +36,8 @@ void main() {
           onSignedOut: () {},
           onAccountDeleted: () {},
           onSignIn: () {},
+          onOrderHistory: () {},
+          embedded: true,
         ),
       ),
     );

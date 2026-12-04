@@ -20,6 +20,8 @@ class SettingsScreen extends StatefulWidget {
     required this.onSignedOut,
     required this.onAccountDeleted,
     this.onSignIn,
+    this.onOrderHistory,
+    this.embedded = false,
     this.viewModel,
     super.key,
   });
@@ -35,6 +37,13 @@ class SettingsScreen extends StatefulWidget {
   /// Opens sign-in for a guest (the same seam the home screen takes).
   /// Null hides the guest's Sign in action.
   final VoidCallback? onSignIn;
+
+  /// Opens the customer's orders. Null hides the Order history row.
+  final VoidCallback? onOrderHistory;
+
+  /// True when the screen is the Profile tab: it then reads Profile, not
+  /// Settings.
+  final bool embedded;
 
   /// Test hook; null creates the real view model.
   final SettingsViewModel? viewModel;
@@ -130,7 +139,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = SettingsLocalizations.of(context);
     return Scaffold(
-      appBar: AppAppBar(title: l10n.settingsTitle),
+      appBar: AppAppBar(
+        title: widget.embedded ? l10n.profileTitle : l10n.settingsTitle,
+      ),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -208,6 +219,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 : null,
           ),
+          if (!data.isGuest && widget.onOrderHistory != null)
+            SettingsRow(
+              title: l10n.orderHistoryLabel,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: widget.onOrderHistory,
+            ),
           if (!data.isGuest) ...[
             SettingsRow(
               title: l10n.signOutLabel,

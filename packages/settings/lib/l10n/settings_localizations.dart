@@ -220,6 +220,18 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get signInLabel;
+
+  /// Profile tab title
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Row that opens the customer orders
+  ///
+  /// In en, this message translates to:
+  /// **'Order history'**
+  String get orderHistoryLabel;
 }
 
 class _SettingsLocalizationsDelegate

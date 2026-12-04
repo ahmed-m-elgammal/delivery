@@ -13,7 +13,9 @@ import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
+import 'package:settings/settings.dart';
 
+import 'features/profile/profile_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
@@ -60,6 +62,12 @@ PushService? _push;
 
 final _navigatorKey = GlobalKey<NavigatorState>();
 
+/// Settings and profile behind one seam, created once at startup (B12 rule).
+SettingsRepository _settingsRepository = settingsRepository(
+  configured: false,
+  push: null,
+);
+
 /// Real sign-in on a configured build; null keeps the demo gateway.
 /// Set once at startup (same B12 composition-root rule).
 AuthGateway? _authGateway;
@@ -105,12 +113,14 @@ void main() async {
             ? 'ios'
             : 'android',
       );
+      _settingsRepository = settingsRepository(configured: true, push: _push);
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
       _authGateway = const UnavailableAuthGateway();
     }
   }
+  await loadSavedLanguage();
   runApp(const MarketakApp());
 }
 
@@ -171,6 +181,14 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
     offerPopup: _offerPopup,
+    profileTabBuilder: (openOrders) => profileTab(
+      repository: _settingsRepository,
+      openOrders: openOrders,
+      onSignedOut: () => Navigator.of(homeContext).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => _login()),
+        (_) => false,
+      ),
+    ),
     onViewCart: () {
       // Ali 52467270: every cart entry routes guests to
       // sign-in first
@@ -247,8 +265,15 @@ class MarketakApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: appLocale,
+      builder: (context, chosen, _) => _app(chosen ?? locale),
+    );
+  }
+
+  Widget _app(Locale? activeLocale) {
     return MaterialApp(
-      locale: locale,
+      locale: activeLocale,
       navigatorKey: _navigatorKey,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: theme ?? AppTheme.light(),
@@ -259,6 +284,7 @@ class MarketakApp extends StatelessWidget {
         ...OrdersLocalizations.localizationsDelegates,
         ...CartLocalizations.localizationsDelegates,
         ...NotificationsLocalizations.localizationsDelegates,
+        ...SettingsLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

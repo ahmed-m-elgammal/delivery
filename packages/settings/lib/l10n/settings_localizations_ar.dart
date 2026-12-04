@@ -70,4 +70,10 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get signInLabel => 'تسجيل الدخول';
+
+  @override
+  String get profileTitle => 'حسابي';
+
+  @override
+  String get orderHistoryLabel => 'سجل الطلبات';
 }
