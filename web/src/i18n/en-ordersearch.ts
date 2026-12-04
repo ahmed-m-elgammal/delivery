@@ -1,0 +1,21 @@
+// Order history search and filter copy (en); merged in i18n/index.tsx.
+export const enOrderSearch: Record<string, string> = {
+  'history.search.placeholder': 'Order number or customer',
+  'history.search.label': 'Search orders',
+  'history.filter.period': 'Period',
+  'history.filter.status': 'State',
+  'history.filter.kind': 'Kind',
+  'history.period.day': 'One day',
+  'history.period.week': '7 days',
+  'history.status.all': 'All states',
+  'history.status.open': 'Still open',
+  'history.status.done': 'Done',
+  'history.status.lost': 'Cancelled',
+  'history.kind.all': 'Delivery and pickup',
+  'history.kind.delivery': 'Delivery',
+  'history.kind.pickup': 'Pickup',
+  'history.matches': '{shown} of {total} orders',
+  'history.noMatch': 'No orders match',
+  'history.noMatchHint': 'Clear the search or a filter above.',
+  'history.weekEnding': '7 days to {day}',
+};

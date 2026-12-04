@@ -136,3 +136,33 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.search {
+  flex: 1 1 var(--menu-min-width);
+  min-width: var(--menu-min-width);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.matchCount {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
