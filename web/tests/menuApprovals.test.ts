@@ -75,3 +75,10 @@ test('a non-admin gets notAllowed and a list error is reported, not swallowed', 
   await assert.rejects(repo.approve('e1'), (e) => e instanceof ApprovalError && e.code === 'notAllowed');
   await assert.rejects(repo.listPending(), (e) => e instanceof ApprovalError && e.code === 'notAllowed');
 });
+
+test('a photo-import proposal exposes its menu photo key; a spreadsheet file name does not', () => {
+  const row = (photo: unknown) => ({ id: 'e', submitted_at: 'x', proposed: { name: { ar: 'س' }, photo_ref: photo } });
+  assert.equal(parseEdit(row('menus/v/p.jpg')).photoKey, 'menus/v/p.jpg');
+  assert.equal(parseEdit(row('pizza.jpg')).photoKey, null);
+  assert.equal(parseEdit(row(null)).photoKey, null);
+});

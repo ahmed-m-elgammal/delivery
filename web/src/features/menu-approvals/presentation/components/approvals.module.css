@@ -68,3 +68,11 @@
   gap: var(--space-md);
   flex-wrap: wrap;
 }
+
+.photo {
+  max-width: 100%;
+  max-height: var(--photo-preview-max-height);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-border);
+}
