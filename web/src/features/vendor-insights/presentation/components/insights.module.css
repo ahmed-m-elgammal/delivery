@@ -1,0 +1,203 @@
+/* Vendor insights screen. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.filter {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: var(--border-strong) solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body);
+}
+
+.filter:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filterActive {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary-soft);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.stat {
+  flex: 1 1 var(--insights-stat-min-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.statLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+}
+
+.statValue {
+  font-size: var(--text-headline);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cardTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.items,
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itemRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.dayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.itemName,
+.dayName {
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.itemQty,
+.itemSales {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  height: var(--space-md);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: var(--space-2xs);
+  align-items: stretch;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.columnTrack {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: var(--insights-chart-height);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.columnFill {
+  display: block;
+  width: 100%;
+  background: var(--color-primary);
+}
+
+.columnCount,
+.columnLabel {
+  min-height: var(--text-body);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 719px) {
+  .itemRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .itemRow .track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

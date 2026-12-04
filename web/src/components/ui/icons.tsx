@@ -255,3 +255,11 @@ export function IconGauge(props: IconProps) {
     </Glyph>
   );
 }
+
+export function IconChart(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />
+    </Glyph>
+  );
+}
