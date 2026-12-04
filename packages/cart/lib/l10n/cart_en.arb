@@ -75,7 +75,7 @@
   },
   "orderPlacedMessage": "The vendor will confirm your order shortly. Order number: {orderNumber}.",
   "@orderPlacedMessage": {
-    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Arabic-Indic digits in Arabic).",
+    "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {
       "orderNumber": {
         "type": "String"

@@ -89,6 +89,13 @@ try {
   await vp.locator('nav').first().waitFor({ timeout: 15000 }).catch(() => undefined);
   const vPath = new URL(vp.url()).pathname;
   report('vendor lands in the vendor view', vPath === '/' && (await vp.locator('nav').count()) > 0, `path ${vPath}`);
+  // the header shows the vendor read from the database (seeded as Pizza Corner), not a fixture name
+  const headerText = (await vp.locator('header').first().innerText().catch(() => '')).trim();
+  report(
+    'vendor header shows the vendor name from the database',
+    headerText.includes('Pizza Corner') || headerText.includes('بيتزا كورنر'),
+    `header text ${headerText.length} chars`,
+  );
   await vp.screenshot({ path: 'smoke-vendor.png' });
   await vp.goto(`${site}/admin/approvals/?lang=en`, { waitUntil: 'networkidle' });
   await vp.waitForTimeout(3000);

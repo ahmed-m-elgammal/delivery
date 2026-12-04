@@ -25,6 +25,10 @@ final _cartRepository = InMemoryCartRepository.fixture();
 /// as the cart): the backend on a configured build, fixtures on a demo one.
 PromoRepository _promoRepository = const FakePromoRepository();
 
+/// The newest live offer for the home popup, shown once per app open (same
+/// B12 rule). Null on a demo build, which has no backend to read offers from.
+OfferPopupViewModel? _offerPopup;
+
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
 final _pendingPromoCode = ValueNotifier<String?>(null);
@@ -78,6 +82,7 @@ void main() async {
       _orderPlacement = placement;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
+      _offerPopup = OfferPopupViewModel(SupabaseOfferRepository.initialized());
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -112,6 +117,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onSignIn: signIn,
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => _pendingPromoCode.value = code,
+    offerPopup: _offerPopup,
     onViewCart: () {
       // Ali 52467270: every cart entry routes guests to
       // sign-in first

@@ -44,7 +44,7 @@ class FakeCatalogRepository implements CatalogRepository {
       badgeEn: 'PROMO',
       badgeAr: 'عرض',
       titleEn: '20% off delivery',
-      titleAr: 'خصم ٢٠٪ على التوصيل',
+      titleAr: 'خصم 20٪ على التوصيل',
       subtitleEn: 'Code JAYLAK20',
       subtitleAr: 'كود JAYLAK20',
       action: ApplyCodeAction('JAYLAK20'),
@@ -233,7 +233,7 @@ class FakeCatalogRepository implements CatalogRepository {
       sectionId: 'drinks',
       pricePiasters: 1500,
       descriptionEn: 'Chilled 330ml can',
-      descriptionAr: 'كانز ٣٣٠ مل ساقع',
+      descriptionAr: 'كانز 330 مل ساقع',
     ),
   ];
 
