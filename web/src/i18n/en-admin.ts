@@ -3,6 +3,7 @@ export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
   'admin.nav.vendors': 'Vendors',
   'admin.nav.orders': 'Orders',
+  'admin.nav.board': 'Live board',
   'admin.nav.overview': 'Overview',
 
   'admin.overview.title': 'Overview',
@@ -111,4 +112,16 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.failure.alreadyFinal': 'This order is already closed.',
   'admin.orders.failure.riderUnavailable': 'That rider is not available. Pick another one.',
   'admin.orders.failure.unavailable': 'That did not go through. Try again.',
+
+  'admin.board.title': 'Live board',
+  'admin.board.subtitle': 'Open orders by step, oldest first, so the one that has waited longest is on top.',
+  'admin.board.connection.connecting': 'Connecting',
+  'admin.board.connection.live': 'Live',
+  'admin.board.connection.offline': 'Offline, not updating',
+  'admin.board.columnEmpty': 'Nothing here',
+  'admin.board.otherStatus': 'Other status',
+  'admin.board.empty': 'No open orders',
+  'admin.board.emptyHint': 'New orders appear here the moment they are placed.',
+  'admin.board.error': 'Could not open the board',
+  'admin.board.errorHint': 'Check the connection and try again.',
 };
