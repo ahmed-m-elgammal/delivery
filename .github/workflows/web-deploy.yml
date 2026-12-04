@@ -62,6 +62,10 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # the map file and its fonts and icons, from our map worker (workers/map-tiles);
+          # repo variables, set from the map-tiles workflow summary. Empty: local defaults.
+          NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+          NEXT_PUBLIC_MAP_ASSETS_URL: ${{ vars.MAP_ASSETS_URL }}
         run: npm run build
 
       - name: create the Pages project (no-op when it exists)
