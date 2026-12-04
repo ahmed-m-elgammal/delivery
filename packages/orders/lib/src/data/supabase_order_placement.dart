@@ -1,0 +1,46 @@
+import '../domain/order_placement.dart';
+import 'orders_gateway.dart';
+
+/// The ordering path on the backend (0035, 0036), behind [OrderPlacement] so
+/// the cart and the tracking screen never touch rows or RPC names.
+class SupabaseOrderPlacement implements OrderPlacement {
+  SupabaseOrderPlacement(this._gateway);
+
+  final OrdersGateway _gateway;
+
+  @override
+  Future<CustomerAddress?> defaultAddress() async {
+    final rows = await _gateway.addresses();
+    if (rows.isEmpty) return null;
+    // the gateway orders the default first; an address with no default set
+    // still counts, because the customer has nowhere else to send the order
+    final row = rows.first;
+    return CustomerAddress(
+      id: row['id'] as String,
+      line: (row['line'] as String?) ?? '',
+      phone: (row['phone'] as String?) ?? '',
+    );
+  }
+
+  @override
+  Future<String> placeOrder(PlaceOrderRequest request) async {
+    if (request.lines.isEmpty) {
+      throw const OrderFailure('place_order:invalid_lines');
+    }
+    final address = await defaultAddress();
+    if (address == null) {
+      // said plainly in the app: without a stored address there is nothing to
+      // deliver to, and v1 has no pin-drop map to add one at checkout
+      throw const OrderFailure(OrderFailure.noAddress);
+    }
+    return _gateway.placeOrder(
+      addressId: address.id,
+      lines: [for (final line in request.lines) line.toJson()],
+      promoCode: request.promoCode,
+    );
+  }
+
+  @override
+  Future<void> cancelOrder(String orderId, {String reason = ''}) =>
+      _gateway.cancelOrder(orderId: orderId, reason: reason);
+}
