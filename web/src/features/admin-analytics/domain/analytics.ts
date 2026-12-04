@@ -53,7 +53,7 @@ export interface RevenueDay {
   netPiasters: number;
 }
 
-export interface Revenue {
+export interface RevenueFigures {
   period: KpiPeriod;
   fromAt: string;
   toAt: string;
@@ -69,6 +69,11 @@ export interface Revenue {
   /** Orders on hold (a flagged customer not yet confirmed) are left out of every figure. */
   held: number;
   byDay: RevenueDay[];
+}
+
+export interface Revenue extends RevenueFigures {
+  /** The same figures over the window just before this one, or null when the server sent none. */
+  previous: RevenueFigures | null;
 }
 
 export interface RiderEconomicsRow {
@@ -189,8 +194,7 @@ export function parseCashPosition(json: unknown): CashPosition {
   };
 }
 
-export function parseRevenue(json: unknown): Revenue {
-  const root = record(json);
+function revenueFigures(root: Record<string, unknown>): RevenueFigures {
   const byDay: RevenueDay[] = list(root.by_day).map((row) => ({
     day: text(row.day),
     commissionPiasters: num(row.commission),
@@ -210,6 +214,15 @@ export function parseRevenue(json: unknown): Revenue {
     ownRiderFeesUnrecordedPiasters: num(root.own_rider_fees_unrecorded),
     held: num(root.held),
     byDay,
+  };
+}
+
+export function parseRevenue(json: unknown): Revenue {
+  const root = record(json);
+  const previous = root.previous;
+  return {
+    ...revenueFigures(root),
+    previous: previous === null || previous === undefined ? null : revenueFigures(record(previous)),
   };
 }
 

@@ -1,15 +1,29 @@
 'use client';
 
+import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
+import { SectionLead } from '../../../admin-growth/presentation/components/SectionLead';
 import type { RiderEconomics } from '../../domain/analytics';
+import { moneyText, plainFormat } from '../cell-text';
+import { ridersLead } from '../plain-analytics';
 import styles from './analytics.module.css';
 
 /** Q8: what each platform rider collected, earned and cost the platform. */
 export function RiderEconomicsCard({ economics }: { economics: RiderEconomics }) {
   const { t, locale } = useI18n();
+  const fmt = plainFormat(t, locale);
+  const earners: BarItem[] = [...economics.riders]
+    .sort((a, b) => b.earningsPiasters - a.earningsPiasters)
+    .slice(0, 8)
+    .map((rider) => ({
+      id: rider.riderId,
+      label: rider.name,
+      value: rider.earningsPiasters,
+      note: t('admin.analytics.riders.deliveriesNote', { count: formatCount(rider.deliveries, locale) }),
+    }));
 
   return (
     <section className={styles.card}>
@@ -17,11 +31,23 @@ export function RiderEconomicsCard({ economics }: { economics: RiderEconomics })
         <h2 className={styles.cardTitle}>{t('admin.analytics.riders.title')}</h2>
         <span className={styles.cardMeta}>{t(`admin.analytics.period.${economics.period}`)}</span>
       </header>
-      <p className={styles.note}>{t('admin.analytics.riders.note')}</p>
 
       {economics.riders.length === 0 ? (
         <EmptyState title={t('admin.analytics.riders.empty')} hint={t('admin.analytics.riders.emptyHint')} />
       ) : (
+        <>
+          <SectionLead lead={ridersLead(economics, fmt)} means={t('admin.plain.analytics.riders.means')} />
+          <h3 className={styles.subTitle}>{t('admin.analytics.riders.earnersTitle')}</h3>
+          <BarList
+            items={earners}
+            formatValue={(value) => moneyText(value, t, locale)}
+            emptyLabel={t('admin.analytics.riders.empty')}
+          />
+        </>
+      )}
+
+      <details className={styles.details}>
+        <summary className={styles.detailsSummary}>{t('admin.charts.details')}</summary>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -54,7 +80,8 @@ export function RiderEconomicsCard({ economics }: { economics: RiderEconomics })
             </tbody>
           </table>
         </div>
-      )}
+        <p className={styles.note}>{t('admin.analytics.riders.note')}</p>
+      </details>
     </section>
   );
 }
