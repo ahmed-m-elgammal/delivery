@@ -17,7 +17,14 @@ const COLUMNS: Array<{ status: OrderStatus; titleKey: string; emptyKey: string }
   { status: 'ready', titleKey: 'board.columnReady', emptyKey: 'board.emptyReady' },
 ];
 
-export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: number }) {
+interface OrdersBoardViewProps {
+  state: OrdersBoardState;
+  /** Settings the cards read: the alert window's urgent point and the prep default. */
+  urgentSeconds: number;
+  prepDefaultMinutes: number;
+}
+
+export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
   const { t } = useI18n();
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, unaccepted, pending } = state;
@@ -26,10 +33,20 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
     (a, b) => Date.parse(a.placedAt) - Date.parse(b.placedAt),
   )[0];
 
-  const openOrder = (orderNumber: string) => {
-    const element = document.getElementById(`order-${orderNumber}`);
+  const openOrder = (partId: string) => {
+    const element = document.getElementById(`order-${partId}`);
     element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     element?.focus({ preventScroll: true });
+  };
+
+  const callRider = (partId: string) => {
+    const phone = board?.orders.find((order) => order.partId === partId)?.rider?.phone;
+    if (phone) {
+      setNotice(null);
+      window.location.href = `tel:${phone}`;
+    } else {
+      setNotice(t('order.riderNoPhone'));
+    }
   };
 
   if (!board) {
@@ -53,7 +70,7 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
         todaySalesPiasters={board.todaySalesPiasters}
       />
 
-      <AlertBanner order={oldestUnaccepted ?? null} now={now} onOpenOrder={openOrder} />
+      <AlertBanner order={oldestUnaccepted ?? null} onOpenOrder={openOrder} />
 
       {state.error ? (
         <div className={styles.errorBar} role="alert">
@@ -66,6 +83,12 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
         </div>
       ) : null}
 
+      {state.notice ? (
+        <p className={styles.cardMeta} role="status">
+          {t(state.notice)}
+        </p>
+      ) : null}
+
       <div className={styles.board}>
         {COLUMNS.map((column) => (
           <BoardColumn
@@ -73,13 +96,14 @@ export function OrdersBoardView({ state, now }: { state: OrdersBoardState; now: 
             titleKey={column.titleKey}
             emptyKey={column.emptyKey}
             orders={byStatus[column.status]}
-            now={now}
             pending={pending}
+            prepDefaultMinutes={prepDefaultMinutes}
+            urgentSeconds={urgentSeconds}
             readyColumn={column.status === 'ready'}
             onAccept={state.accept}
             onReject={state.reject}
             onMarkReady={state.markReady}
-            onCallRider={() => setNotice(t('order.callRiderDemo'))}
+            onCallRider={(partId) => callRider(partId)}
           />
         ))}
       </div>

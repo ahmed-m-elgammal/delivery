@@ -22,6 +22,19 @@ function normalize(raw: string): string {
 }
 
 /**
+ * Printed price text as Western digits, everything else left alone. Money is
+ * displayed in Western digits in both languages (Ali's call), and Arabic-Indic
+ * digits are accepted wherever they come from: a printed ٧٠ becomes "70" here,
+ * not at the display layer.
+ */
+export function westernDigits(raw: string): string {
+  return raw
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_INDIC.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(EASTERN_INDIC.indexOf(d)))
+    .replace(/[٫]/g, '.');
+}
+
+/**
  * "70" -> 7000, "45.5" -> 4550, "١٠٠" -> 10000, "LE 220" -> 22000,
  * "1,250.00" -> 125000. Anything else, including "", "-" and "سعر" -> null.
  * null is the only answer for "not a price I can read", never a fallback value.

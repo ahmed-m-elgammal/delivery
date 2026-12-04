@@ -7,11 +7,16 @@ import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
+import 'checkout_failure_text.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
+import 'widgets/cart_placed_state.dart';
 import 'widgets/deliver_to_card.dart';
+import 'widgets/fulfilment_choice.dart';
+import 'widgets/pickup_point_card.dart';
 import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
 import 'widgets/special_request_field.dart';
@@ -135,6 +140,21 @@ class _CartScreenState extends State<CartScreen> {
     if (done == true) await _viewModel.placeOrder();
   }
 
+  /// The customer has no address: save one, then place the order again, which
+  /// now has somewhere to go.
+  Future<void> _addAddress() async {
+    final placement = widget.orderPlacement;
+    final service = widget.locationService;
+    if (placement == null || service == null) return;
+    final saved = await Navigator.of(context).push<CustomerAddress>(
+      MaterialPageRoute<CustomerAddress>(
+        builder: (_) =>
+            AddressScreen(placement: placement, locationService: service),
+      ),
+    );
+    if (saved != null) await _viewModel.placeOrder();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
@@ -146,23 +166,11 @@ class _CartScreenState extends State<CartScreen> {
         builder: (context, _) {
           final placed = _viewModel.placedOrder;
           if (placed != null) {
-            // live region so screen readers announce the success (N4)
-            return Semantics(
-              container: true,
-              liveRegion: true,
-              child: AppEmptyState(
-                icon: Icons.check_circle_outline,
-                title: l10n.orderPlacedTitle,
-                message: l10n.orderPlacedMessage(
-                  AppNumberFormat.digitsOf(placed.displayId, lang),
-                ),
-                actionLabel: l10n.orderPlacedTrack,
-                // filled primary: this is the only way out (N3)
-                primaryAction: true,
-                onAction:
-                    widget.onTrackOrder ??
-                    () => Navigator.of(context).maybePop(),
-              ),
+            return CartPlacedState(
+              displayId: placed.displayId,
+              onTrack:
+                  widget.onTrackOrder ??
+                  () => Navigator.of(context).maybePop(),
             );
           }
           if (_viewModel.isEmpty) {
@@ -177,14 +185,35 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           // capped centered column on tablets (Ali 52780749)
+          final pickup = _viewModel.pickup;
+          final vendor = _viewModel.parts.first.vendor;
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                DeliverToCard(
-                  addressLine: widget.addressLine,
-                  etaLine: widget.etaLine,
+                FulfilmentChoice(
+                  value: _viewModel.fulfilment,
+                  pickupAvailable: _viewModel.pickupAvailable,
+                  pickupBlockedLine: _viewModel.pickupAvailable
+                      ? null
+                      : _viewModel.parts.length > 1
+                      ? l10n.pickupBlockedOneVendor
+                      : l10n.pickupBlockedNoBranch,
+                  onChanged: _viewModel.setFulfilment,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                // a pickup order is collected from the branch, so the address
+                // card and the delivery fee are not part of it (0045)
+                if (pickup)
+                  PickupPointCard(
+                    branchName: vendor.branchName ?? '',
+                    branchAddress: vendor.branchAddress ?? '',
+                  )
+                else
+                  DeliverToCard(
+                    addressLine: widget.addressLine,
+                    etaLine: widget.etaLine,
+                  ),
                 const SizedBox(height: AppSpacing.md),
                 const SizedBox(height: AppSpacing.lg),
                 for (final part in _viewModel.parts) ...[
@@ -212,6 +241,7 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 CartFeeCard(
                   itemsSubtotalPiasters: _viewModel.itemsSubtotalPiasters,
+                  showDelivery: !pickup,
                   deliveryPiasters: _viewModel.deliveryPiasters,
                   discountPiasters: _viewModel.discountPiasters,
                   totalPiasters: _viewModel.totalPiasters,
@@ -222,9 +252,14 @@ class _CartScreenState extends State<CartScreen> {
                   applying: _viewModel.promoApplying,
                   invalid: _viewModel.promoInvalid,
                   appliedCode: _viewModel.appliedPromo?.code,
-                  appliedDescription: _viewModel.appliedPromo?.description(
-                    lang,
-                  ),
+                  appliedDescription: _viewModel.appliedPromo == null
+                      ? null
+                      : l10n.promoDiscountLine(
+                          AppNumberFormat.egpFromPiasters(
+                            _viewModel.appliedPromo!.discountTotalPiasters,
+                            lang,
+                          ),
+                        ),
                   onApply: () => _viewModel.applyPromo(_promoController.text),
                   onRemove: () {
                     _viewModel.removePromo();
@@ -235,7 +270,7 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestField(controller: _noteController),
                 const SizedBox(height: AppSpacing.md),
-                const PaymentRow(),
+                PaymentRow(pickup: pickup),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.freeCancelNote,
@@ -246,12 +281,24 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.placementFailed) ...[
                   Text(
-                    _viewModel.needsAddress
-                        ? l10n.addressNeedOne
-                        : l10n.orderPlaceFailed,
+                    checkoutFailureText(
+                      l10n,
+                      code: _viewModel.placementFailureCode,
+                      needsAddress: _viewModel.needsAddress,
+                    ),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (_viewModel.needsAddress &&
+                    widget.orderPlacement != null &&
+                    widget.locationService != null) ...[
+                  AppButton(
+                    label: l10n.addressAddTitle,
+                    kind: AppButtonKind.secondary,
+                    onPressed: _addAddress,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],

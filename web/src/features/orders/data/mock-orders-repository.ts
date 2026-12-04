@@ -59,8 +59,8 @@ export class MockOrdersRepository implements OrdersRepository {
     };
   }
 
-  async accept(orderNumber: string): Promise<VendorOrder> {
-    return this.patch(orderNumber, (order) => ({
+  async accept(partId: string): Promise<VendorOrder> {
+    return this.patch(partId, (order) => ({
       ...order,
       status: 'preparing',
       acceptDeadlineAt: null,
@@ -69,15 +69,15 @@ export class MockOrdersRepository implements OrdersRepository {
     }));
   }
 
-  async reject(orderNumber: string): Promise<void> {
+  async reject(partId: string): Promise<void> {
     this.board = {
       ...this.board,
-      orders: this.board.orders.filter((order) => order.number !== orderNumber),
+      orders: this.board.orders.filter((order) => order.partId !== partId),
     };
   }
 
-  async markReady(orderNumber: string): Promise<VendorOrder> {
-    return this.patch(orderNumber, (order) => ({
+  async markReady(partId: string): Promise<VendorOrder> {
+    return this.patch(partId, (order) => ({
       ...order,
       status: 'ready',
       rider: order.rider ?? {
@@ -102,13 +102,13 @@ export class MockOrdersRepository implements OrdersRepository {
     };
   }
 
-  private patch(orderNumber: string, update: (order: VendorOrder) => VendorOrder): VendorOrder {
-    const target = this.board.orders.find((order) => order.number === orderNumber);
-    if (!target) throw new Error(`unknown order ${orderNumber}`);
+  private patch(partId: string, update: (order: VendorOrder) => VendorOrder): VendorOrder {
+    const target = this.board.orders.find((order) => order.partId === partId);
+    if (!target) throw new Error(`unknown order ${partId}`);
     const updated = update(target);
     this.board = {
       ...this.board,
-      orders: this.board.orders.map((order) => (order.number === orderNumber ? updated : order)),
+      orders: this.board.orders.map((order) => (order.partId === partId ? updated : order)),
     };
     return updated;
   }

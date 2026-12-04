@@ -53,7 +53,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get freeCancelNote =>
-      'إلغاء مجاني خلال ٥ دقايق، أو لحد ما المحل يقبل.';
+      'إلغاء مجاني خلال 5 دقايق، أو لحد ما المحل يقبل.';
 
   @override
   String placeOrder(String total) {
@@ -73,6 +73,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.';
+
+  @override
+  String get orderErrorVendorBusy =>
+      'المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.';
 
   @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
@@ -188,4 +192,31 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get profileNeedsLocation => 'حدد موقعك الحالي عشان تكمّل.';
+
+  @override
+  String promoDiscountLine(String amount) {
+    return 'خصم $amount ج.م على طلبك';
+  }
+
+  @override
+  String get fulfilmentDelivery => 'توصيل';
+
+  @override
+  String get fulfilmentPickup => 'استلام';
+
+  @override
+  String get pickupPointLabel => 'الاستلام من';
+
+  @override
+  String get pickupBlockedOneVendor =>
+      'الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.';
+
+  @override
+  String get pickupBlockedNoBranch => 'الفرع ده لسه مالوش عنوان للاستلام.';
+
+  @override
+  String get cashAtBranch => 'كاش في الفرع';
+
+  @override
+  String get payAtBranch => 'ادفع لما تستلم من الفرع';
 }

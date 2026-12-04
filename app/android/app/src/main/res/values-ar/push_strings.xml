@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sent by name from the send-push function (supabase/functions/send-push). Same words as packages/notifications/lib/l10n, checked by a test there. -->
+<resources>
+    <string name="push_title_order">طلبك</string>
+    <string name="push_status_placed">طلبك وصلنا</string>
+    <string name="push_status_accepted">طلبك اتقبل</string>
+    <string name="push_status_preparing">طلبك بيتحضّر</string>
+    <string name="push_status_ready">طلبك جاهز</string>
+    <string name="push_status_picked_up">الطيار استلم طلبك</string>
+    <string name="push_status_on_the_way">طلبك في الطريق</string>
+    <string name="push_status_delivered">طلبك اتسلم</string>
+    <string name="push_status_cancelled">طلبك اتلغى</string>
+    <string name="push_status_rejected">المحل مقدرش يقبل طلبك</string>
+    <string name="push_status_ready_for_pickup">طلبك جاهز للاستلام</string>
+    <string name="push_status_collected">تم استلام طلبك</string>
+    <string name="push_status_updated">فيه جديد في طلبك</string>
+</resources>

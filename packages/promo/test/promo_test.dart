@@ -4,75 +4,73 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const repository = FakePromoRepository();
+  const lines = [PromoLine(vendorId: 'v1', lineTotalPiasters: 20000)];
 
   group('FakePromoRepository', () {
-    test('returns the matching code case-insensitively', () async {
-      final promo = await repository.validate(' jaylak20 ');
-      expect(promo?.code, 'JAYLAK20');
-      expect(promo?.type, PromoDiscountType.percentOffDelivery);
-      expect(promo?.value, 20);
+    test('prices a delivery code from the fee, case-insensitively', () async {
+      final price = await repository.price(
+        code: ' jaylak20 ',
+        lines: lines,
+        deliveryFeePiasters: 1499,
+      );
+      expect(price?.code, 'JAYLAK20');
+      // 20% of 1499 = 299.8, rounded nearest half up
+      expect(price?.discountDeliveryPiasters, 300);
+      expect(price?.discountProductsPiasters, 0);
+      expect(price?.discountTotalPiasters, 300);
+    });
+
+    test('prices an items code from the lines, never above them', () async {
+      final price = await repository.price(
+        code: 'MARKETAK50',
+        lines: lines,
+        deliveryFeePiasters: 2500,
+      );
+      expect(price?.discountProductsPiasters, 5000);
+      expect(price?.discountTotalPiasters, 5000);
+
+      final small = await repository.price(
+        code: 'MARKETAK50',
+        lines: const [PromoLine(vendorId: 'v1', lineTotalPiasters: 1200)],
+        deliveryFeePiasters: 2500,
+      );
+      expect(small?.discountProductsPiasters, 1200);
     });
 
     test('returns null for an unknown code', () async {
-      expect(await repository.validate('NOPE'), isNull);
+      final price = await repository.price(
+        code: 'NOPE',
+        lines: lines,
+        deliveryFeePiasters: 2500,
+      );
+      expect(price, isNull);
     });
   });
 
-  group('PromoCode.discountPiasters', () {
-    const percent = PromoCode(
-      code: 'JAYLAK20',
-      type: PromoDiscountType.percentOffDelivery,
-      value: 20,
-      descriptionEn: '20% off delivery',
-      descriptionAr: 'خصم 20% على التوصيل',
-    );
-    const fixed = PromoCode(
-      code: 'MARKETAK50',
-      type: PromoDiscountType.fixedOffItems,
-      value: 5000,
-      descriptionEn: '50 EGP off your order',
-      descriptionAr: 'خصم 50 ج.م على طلبك',
-    );
-
-    test('percent off delivery rounds nearest, half up', () {
-      // 20% of 1499 piasters = 299.8 -> 300.
-      expect(
-        percent.discountPiasters(
-          itemsSubtotalPiasters: 0,
-          deliveryPiasters: 1499,
-        ),
-        300,
-      );
-      // 20% of 1500 = 300 exactly.
-      expect(
-        percent.discountPiasters(
-          itemsSubtotalPiasters: 0,
-          deliveryPiasters: 1500,
-        ),
-        300,
-      );
+  group('PromoPrice.fromJson', () {
+    test('reads the backend amounts, upper-casing the code', () {
+      final price = PromoPrice.fromJson('welcome10', {
+        'valid': true,
+        'discount_products': 2000,
+        'discount_delivery': 0,
+        'discount_total': 2000,
+      });
+      expect(price?.code, 'WELCOME10');
+      expect(price?.discountProductsPiasters, 2000);
+      expect(price?.discountTotalPiasters, 2000);
     });
 
-    test('fixed off items is capped at the items subtotal', () {
-      expect(
-        fixed.discountPiasters(
-          itemsSubtotalPiasters: 9000,
-          deliveryPiasters: 1500,
-        ),
-        5000,
-      );
-      expect(
-        fixed.discountPiasters(
-          itemsSubtotalPiasters: 4000,
-          deliveryPiasters: 1500,
-        ),
-        4000,
-      );
+    test('a refused answer is null, with no amounts to read', () {
+      expect(PromoPrice.fromJson('NOPE', {'valid': false, 'error': 'not_found'}), isNull);
     });
+  });
 
-    test('description is locale-verbatim with no digit conversion', () {
-      expect(percent.description('en'), '20% off delivery');
-      expect(percent.description('ar'), 'خصم 20% على التوصيل');
+  group('PromoLine', () {
+    test('serializes the shape price_promo takes', () {
+      expect(
+        const PromoLine(vendorId: 'v1', lineTotalPiasters: 3400).toJson(),
+        {'vendor_id': 'v1', 'line_total': 3400},
+      );
     });
   });
 }
