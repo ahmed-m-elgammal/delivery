@@ -8,6 +8,9 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { STATUS_FILTERS, type VendorStatus } from '../../domain/vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
+import { VendorCreateForm } from './VendorCreateForm';
+import { VendorRowActions } from './VendorRowActions';
+import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
 
 const STATUS_TONE: Record<VendorStatus, Tone> = {
@@ -40,6 +43,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
     return (
       <div className={styles.page}>
         <EmptyState title={t('admin.vendors.empty')} hint={t('admin.vendors.emptyHint')} />
+        <VendorCreateForm state={state} />
       </div>
     );
   }
@@ -47,6 +51,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+      <VendorCreateForm state={state} />
+      {state.failure ? (
+        <p className={formStyles.error} role="alert">{t(`admin.vendors.failure.${state.failure}`)}</p>
+      ) : null}
 
       <div className={styles.toolbar}>
         <div className={styles.search}>
@@ -99,6 +107,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   <dd>{formatCount(vendor.ordersToday, locale)}</dd>
                 </div>
               </dl>
+              <VendorRowActions vendor={vendor} state={state} />
             </li>
           ))}
         </ul>

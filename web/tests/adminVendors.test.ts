@@ -9,6 +9,8 @@ import {
 
 const vendor = (over: Partial<AdminVendor>): AdminVendor => ({
   id: 'v',
+  slug: 'v',
+  staffCount: 1,
   nameAr: 'اسم',
   nameEn: 'Name',
   typeCode: 'restaurant',
