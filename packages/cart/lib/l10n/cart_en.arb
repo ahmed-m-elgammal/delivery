@@ -254,5 +254,25 @@
         "type": "String"
       }
     }
+  },
+  "fulfilmentDelivery": "Delivery",
+  "@fulfilmentDelivery": {
+    "description": "Checkout choice: the order comes to the address"
+  },
+  "fulfilmentPickup": "Pickup",
+  "@fulfilmentPickup": {
+    "description": "Checkout choice: the customer collects from the branch"
+  },
+  "pickupPointLabel": "Pick up from",
+  "@pickupPointLabel": {
+    "description": "Label over the branch name on the pickup card"
+  },
+  "pickupBlockedOneVendor": "Pickup is one branch at a time. Your cart has more than one vendor.",
+  "@pickupBlockedOneVendor": {
+    "description": "Why the pickup choice is disabled: multi-vendor cart"
+  },
+  "pickupBlockedNoBranch": "This vendor has no branch to collect from yet.",
+  "@pickupBlockedNoBranch": {
+    "description": "Why the pickup choice is disabled: no active branch"
   }
 }

@@ -30,6 +30,7 @@ class CartViewModel extends ChangeNotifier {
   bool _placementFailed = false;
   String? _placementFailureCode;
   ActiveOrderSummary? _placedOrder;
+  Fulfilment _fulfilment = Fulfilment.delivery;
 
   @override
   void dispose() {
@@ -46,7 +47,34 @@ class CartViewModel extends ChangeNotifier {
   /// A cart change moves the totals, so an applied code has to be priced
   /// again by the backend: the customer must see what they will pay.
   void _onCartChanged() {
+    // pickup collects from one branch: a cart that grew a second vendor can no
+    // longer be collected, so the screen falls back to delivery instead of
+    // sending an order the backend will refuse
+    if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
     _emit();
+    if (_appliedPromo != null) _repriceApplied();
+  }
+
+  /// Delivered to the address, or collected from the branch (0045).
+  Fulfilment get fulfilment => _fulfilment;
+
+  /// True when the customer is collecting the order.
+  bool get pickup => _fulfilment == Fulfilment.pickup;
+
+  /// Pickup collects from one branch (rules-v1 Q37, 0045), and only a vendor
+  /// with an active branch has somewhere to collect from. False means the
+  /// pickup choice is shown disabled rather than letting the backend refuse.
+  bool get pickupAvailable =>
+      parts.length <= 1 && (parts.isEmpty || parts.first.vendor.hasBranch);
+
+  /// Delivery or pickup choice callback. A pickup choice that is not available
+  /// is ignored, so the screen cannot set a state the backend would refuse.
+  void setFulfilment(Fulfilment value) {
+    if (value == _fulfilment) return;
+    if (value == Fulfilment.pickup && !pickupAvailable) return;
+    _fulfilment = value;
+    _emit();
+    // the fee the backend prices a code against changed with the choice
     if (_appliedPromo != null) _repriceApplied();
   }
 
@@ -62,9 +90,11 @@ class CartViewModel extends ChangeNotifier {
   int get itemsSubtotalPiasters =>
       parts.fold(0, (sum, part) => sum + part.subtotalPiasters);
 
-  /// Sum of each part's vendor delivery fee in integer piasters.
-  int get deliveryPiasters =>
-      parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
+  /// Sum of each part's vendor delivery fee in integer piasters. A pickup order
+  /// is collected, so it has no delivery fee (0045).
+  int get deliveryPiasters => pickup
+      ? 0
+      : parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
 
   /// Discount from the applied promo in integer piasters (0 when no
   /// promo applies). The backend's number, never computed here.
@@ -226,8 +256,8 @@ class CartViewModel extends ChangeNotifier {
   /// no stored address, or no users row / name and phone (0039). The view then
   /// opens the complete-profile gate instead of dead-ending on an error line.
   bool get needsProfile =>
-      _placementFailureCode == OrderFailure.noAddress ||
-      _placementFailureCode == OrderFailure.missingProfile;
+      _placementFailureCode == OrderFailure.missingProfile ||
+      (!pickup && _placementFailureCode == OrderFailure.noAddress);
 
   /// Place order button callback. Guards an empty cart, a second tap
   /// while placing, and placing twice. On success the cart clears and
@@ -258,6 +288,7 @@ class CartViewModel extends ChangeNotifier {
           ],
           note: _note,
           promoCode: _appliedPromo?.code,
+          fulfilment: _fulfilment,
           lines: _orderLines(),
         ),
       );

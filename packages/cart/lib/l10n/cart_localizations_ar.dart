@@ -193,4 +193,20 @@ class CartLocalizationsAr extends CartLocalizations {
   String promoDiscountLine(String amount) {
     return 'خصم $amount ج.م على طلبك';
   }
+
+  @override
+  String get fulfilmentDelivery => 'توصيل';
+
+  @override
+  String get fulfilmentPickup => 'استلام';
+
+  @override
+  String get pickupPointLabel => 'الاستلام من';
+
+  @override
+  String get pickupBlockedOneVendor =>
+      'الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.';
+
+  @override
+  String get pickupBlockedNoBranch => 'الفرع ده لسه مالوش عنوان للاستلام.';
 }

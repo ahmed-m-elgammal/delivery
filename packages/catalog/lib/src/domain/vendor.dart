@@ -31,6 +31,9 @@ class Vendor {
     this.isNew = false,
     this.promoEn,
     this.promoAr,
+    this.branchName,
+    this.branchAddress,
+    this.branchPhones = const [],
   });
 
   final String id;
@@ -84,6 +87,21 @@ class Vendor {
 
   /// Recently joined; lists the vendor under "New vendors" (tasks 5.5).
   final bool isNew;
+
+  /// The branch a pickup order collects from (0046): the same oldest active
+  /// branch `place_order` picks, so the card and the order cannot disagree.
+  /// Null on a vendor with no active branch, which therefore cannot take a
+  /// pickup order.
+  final String? branchName;
+
+  /// Street and building of that branch, as the customer needs to arrive.
+  final String? branchAddress;
+
+  /// The branch's phone numbers, when it has them.
+  final List<String> branchPhones;
+
+  /// True when the customer can collect from this vendor.
+  bool get hasBranch => (branchName ?? '').isNotEmpty;
 
   /// Delivery estimate text: one number when both bounds match (no
   /// address yet: prep time only), a range otherwise.

@@ -154,5 +154,10 @@
   "profileNeedsPhone": "اكتب رقم موبايلك عشان تكمّل.",
   "profileNeedsAddress": "اكتب العنوان عشان تكمّل.",
   "profileNeedsLocation": "حدد موقعك الحالي عشان تكمّل.",
-  "promoDiscountLine": "خصم {amount} ج.م على طلبك"
+  "promoDiscountLine": "خصم {amount} ج.م على طلبك",
+  "fulfilmentDelivery": "توصيل",
+  "fulfilmentPickup": "استلام",
+  "pickupPointLabel": "الاستلام من",
+  "pickupBlockedOneVendor": "الاستلام من فرع واحد بس، وسلتك فيها أكتر من فرع.",
+  "pickupBlockedNoBranch": "الفرع ده لسه مالوش عنوان للاستلام."
 }

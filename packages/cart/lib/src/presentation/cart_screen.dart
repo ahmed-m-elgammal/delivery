@@ -13,6 +13,8 @@ import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
 import 'widgets/deliver_to_card.dart';
+import 'widgets/fulfilment_choice.dart';
+import 'widgets/pickup_point_card.dart';
 import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
 import 'widgets/special_request_field.dart';
@@ -193,14 +195,35 @@ class _CartScreenState extends State<CartScreen> {
             );
           }
           // capped centered column on tablets (Ali 52780749)
+          final pickup = _viewModel.pickup;
+          final vendor = _viewModel.parts.first.vendor;
           return AppContentWidth(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                DeliverToCard(
-                  addressLine: widget.addressLine,
-                  etaLine: widget.etaLine,
+                FulfilmentChoice(
+                  value: _viewModel.fulfilment,
+                  pickupAvailable: _viewModel.pickupAvailable,
+                  pickupBlockedLine: _viewModel.pickupAvailable
+                      ? null
+                      : _viewModel.parts.length > 1
+                      ? l10n.pickupBlockedOneVendor
+                      : l10n.pickupBlockedNoBranch,
+                  onChanged: _viewModel.setFulfilment,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                // a pickup order is collected from the branch, so the address
+                // card and the delivery fee are not part of it (0045)
+                if (pickup)
+                  PickupPointCard(
+                    branchName: vendor.branchName ?? '',
+                    branchAddress: vendor.branchAddress ?? '',
+                  )
+                else
+                  DeliverToCard(
+                    addressLine: widget.addressLine,
+                    etaLine: widget.etaLine,
+                  ),
                 const SizedBox(height: AppSpacing.md),
                 const SizedBox(height: AppSpacing.lg),
                 for (final part in _viewModel.parts) ...[
@@ -228,6 +251,7 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 CartFeeCard(
                   itemsSubtotalPiasters: _viewModel.itemsSubtotalPiasters,
+                  showDelivery: !pickup,
                   deliveryPiasters: _viewModel.deliveryPiasters,
                   discountPiasters: _viewModel.discountPiasters,
                   totalPiasters: _viewModel.totalPiasters,

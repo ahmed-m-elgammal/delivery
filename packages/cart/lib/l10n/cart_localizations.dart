@@ -445,6 +445,36 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'{amount} EGP off your order'**
   String promoDiscountLine(String amount);
+
+  /// Checkout choice: the order comes to the address
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get fulfilmentDelivery;
+
+  /// Checkout choice: the customer collects from the branch
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get fulfilmentPickup;
+
+  /// Label over the branch name on the pickup card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get pickupPointLabel;
+
+  /// Why the pickup choice is disabled: multi-vendor cart
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup is one branch at a time. Your cart has more than one vendor.'**
+  String get pickupBlockedOneVendor;
+
+  /// Why the pickup choice is disabled: no active branch
+  ///
+  /// In en, this message translates to:
+  /// **'This vendor has no branch to collect from yet.'**
+  String get pickupBlockedNoBranch;
 }
 
 class _CartLocalizationsDelegate

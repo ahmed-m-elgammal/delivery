@@ -55,16 +55,20 @@ class SupabaseOrderPlacement implements OrderPlacement {
     if (request.lines.isEmpty) {
       throw const OrderFailure('place_order:invalid_lines');
     }
-    final address = await defaultAddress();
-    if (address == null) {
+    // a pickup order has no address to deliver to (rules-v1 section 9): the
+    // customer collects from the branch, so the address read is skipped
+    final delivery = request.fulfilment == Fulfilment.delivery;
+    final address = delivery ? await defaultAddress() : null;
+    if (delivery && address == null) {
       // said plainly in the app: without a stored address there is nothing to
       // deliver to, and v1 has no pin-drop map to add one at checkout
       throw const OrderFailure(OrderFailure.noAddress);
     }
     return _gateway.placeOrder(
-      addressId: address.id,
+      addressId: address?.id,
       lines: [for (final line in request.lines) line.toJson()],
       promoCode: request.promoCode,
+      fulfilment: request.fulfilment,
     );
   }
 
