@@ -36,6 +36,7 @@ class HomeScreen extends StatefulWidget {
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.offerPopup,
+    this.profileTabBuilder,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -81,6 +82,11 @@ class HomeScreen extends StatefulWidget {
   /// Newest live offer shown once over the home screen; null shows none
   /// (demo build). The composition root owns the shared instance.
   final OfferPopupViewModel? offerPopup;
+
+  /// The signed-in customer's Profile tab, built by the composition root
+  /// (the profile screen lives in another module). It gets a callback that
+  /// switches to the Orders tab. Null keeps the placeholder.
+  final Widget Function(VoidCallback openOrders)? profileTabBuilder;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -166,7 +172,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAction: widget.onSignIn,
                 )
               else
-                AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
+                widget.profileTabBuilder?.call(() => _vm.selectTab(1)) ??
+                    AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
             ],
           ),
         ),
