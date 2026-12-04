@@ -6,17 +6,19 @@ interface ToggleProps {
   checked: boolean;
   label: string;
   hint?: string;
+  /** Full accessible name when the visible label is only a state word such as On. */
+  ariaLabel?: string;
   onChange: () => void;
   disabled?: boolean;
 }
 
-export function Toggle({ checked, label, hint, onChange, disabled = false }: ToggleProps) {
+export function Toggle({ checked, label, hint, ariaLabel, onChange, disabled = false }: ToggleProps) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={hint ? `${label}. ${hint}` : label}
+      aria-label={ariaLabel ?? (hint ? `${label}. ${hint}` : label)}
       title={hint}
       className={styles.toggle}
       onClick={onChange}
