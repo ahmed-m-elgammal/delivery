@@ -7,14 +7,24 @@ import 'package:orders/orders_testing.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Promo validation seam that counts calls (double-tap guard test).
+/// Promo pricing seam that counts calls (double-tap guard test).
 class CountingPromoRepository implements PromoRepository {
   int calls = 0;
 
   @override
-  Future<PromoCode?> validate(String code) {
+  Future<PromoPrice?> price({
+    required String code,
+    required List<PromoLine> lines,
+    required int deliveryFeePiasters,
+    int vendorDiscountPiasters = 0,
+  }) {
     calls++;
-    return const FakePromoRepository().validate(code);
+    return const FakePromoRepository().price(
+      code: code,
+      lines: lines,
+      deliveryFeePiasters: deliveryFeePiasters,
+      vendorDiscountPiasters: vendorDiscountPiasters,
+    );
   }
 }
 
@@ -193,6 +203,8 @@ void main() {
         // below the fixed 5000 discount, so the cap kicks in
         vm.setQuantity('abu-tarek', 'chicken-shawarma', 0);
         expect(vm.itemsSubtotalPiasters, 2500);
+        // the backend prices the code again for the smaller cart
+        await Future<void>.delayed(const Duration(milliseconds: 400));
         expect(vm.discountPiasters, 2500);
         expect(vm.totalPiasters, 1500);
       });

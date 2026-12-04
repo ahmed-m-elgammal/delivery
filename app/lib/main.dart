@@ -8,6 +8,7 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
+import 'package:promo/promo.dart';
 import 'package:promo/promo_testing.dart';
 
 import 'features/splash/splash_screen.dart';
@@ -20,9 +21,9 @@ import 'l10n/app_localizations.dart';
 /// view models onto different instances).
 final _cartRepository = InMemoryCartRepository.fixture();
 
-/// Pre-backend promo validation, created once at startup (same B12
-/// composition-root rule as the cart).
-const _promoRepository = FakePromoRepository();
+/// Promo pricing, created once at startup (same B12 composition-root rule
+/// as the cart): the backend on a configured build, fixtures on a demo one.
+PromoRepository _promoRepository = const FakePromoRepository();
 
 /// A code picked on a home promo (tasks 5.3), held until the cart opens
 /// and applies it.
@@ -75,6 +76,8 @@ void main() async {
         live: SupabaseOrderLiveUpdates.initialized(),
       );
       _orderPlacement = placement;
+      // a promo code is priced by the backend, never on the device
+      _promoRepository = SupabasePromoRepository.initialized();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line

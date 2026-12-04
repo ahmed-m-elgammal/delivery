@@ -193,4 +193,9 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get profileNeedsLocation => 'Add your current location to continue.';
+
+  @override
+  String promoDiscountLine(String amount) {
+    return '$amount EGP off your order';
+  }
 }
