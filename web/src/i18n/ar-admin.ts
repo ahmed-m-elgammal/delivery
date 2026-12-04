@@ -3,6 +3,7 @@ export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
   'admin.nav.vendors': 'المحلات',
   'admin.nav.orders': 'الطلبات',
+  'admin.nav.board': 'لوحة الطلبات',
   'admin.nav.overview': 'نظرة عامة',
 
   'admin.overview.title': 'نظرة عامة',
@@ -112,4 +113,20 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.failure.alreadyFinal': 'الطلب ده اتقفل خلاص.',
   'admin.orders.failure.riderUnavailable': 'المندوب ده مش متاح. اختار حد تاني.',
   'admin.orders.failure.unavailable': 'العملية ماتمتش. جرّب تاني.',
+
+  'admin.board.title': 'لوحة الطلبات',
+  'admin.board.subtitle': 'الطلبات المفتوحة حسب الخطوة، الأقدم الأول، فاللي استنى أكتر يبقى فوق.',
+  'admin.board.connection.connecting': 'بيتصل',
+  'admin.board.connection.live': 'مباشر',
+  'admin.board.connection.offline': 'مقطوع، مش بيتحدّث',
+  'admin.board.details': 'التفاصيل',
+  'admin.board.close': 'قفل',
+  'admin.board.noRider': 'مفيش سواق',
+  'admin.board.detailsTitle': 'تفاصيل الطلب',
+  'admin.board.columnEmpty': 'مفيش حاجة هنا',
+  'admin.board.otherStatus': 'حالة تانية',
+  'admin.board.empty': 'مفيش طلبات مفتوحة',
+  'admin.board.emptyHint': 'الطلبات الجديدة بتظهر هنا أول ما تتعمل.',
+  'admin.board.error': 'مقدرناش نفتح اللوحة',
+  'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
 };

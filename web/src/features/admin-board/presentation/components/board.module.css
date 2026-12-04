@@ -1,0 +1,95 @@
+/* Admin live board. Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--board-columns, 1), minmax(var(--board-column-min-width), 1fr));
+  gap: var(--space-sm);
+  overflow-x: auto;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: var(--board-column-min-height);
+  padding: var(--space-sm);
+  background: var(--color-surface-alt);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.columnTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.columnCount {
+  min-width: var(--icon-button-size);
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.columnEmpty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .page {
+    padding-inline: var(--space-md);
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .column {
+    min-height: 0;
+  }
+}
