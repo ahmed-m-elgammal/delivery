@@ -1,7 +1,7 @@
 // Seam for the orders screens. Supabase version: a select on orders with its
 // parts' vendor names, customer, address and rider, filtered by derived_status
 // and keyset-paged on (placed_at, id); the steps come from status_steps.
-// Writes are one rpc each, checked by the server: assign_rider and cancel_order.
+// Writes are one rpc each, checked by the server: admin_assign_rider and admin_cancel_order (0053).
 import type { ActionResult, AdminRider } from './order-actions';
 import type { AdminOrderRow, OrderStatusStep, OrdersPage, OrdersPageQuery } from './orders';
 
