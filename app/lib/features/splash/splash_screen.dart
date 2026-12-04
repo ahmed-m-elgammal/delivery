@@ -95,6 +95,15 @@ class _SplashScreenState extends State<SplashScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                // OTA rehearsal only: a marker a person holding the phone can
+                // see, so the patch applying is visible rather than inferred.
+                // This branch never lands on main.
+                Text(
+                  'OTA rehearsal patch',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.onPrimary,
+                  ),
+                ),
               ],
             ),
           ),
