@@ -154,4 +154,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressAdded => 'العنوان اتحفظ';
+
+  @override
+  String get addressAddTitle => 'أضف عنوان توصيل';
+
+  @override
+  String get addressDefaultLabel => 'عنواني';
 }

@@ -11,7 +11,6 @@ import 'address_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
-import 'widgets/dashed_map_placeholder.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
@@ -185,7 +184,6 @@ class _CartScreenState extends State<CartScreen> {
                   etaLine: widget.etaLine,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const DashedMapPlaceholder(),
                 const SizedBox(height: AppSpacing.lg),
                 for (final part in _viewModel.parts) ...[
                   Text(
@@ -259,7 +257,7 @@ class _CartScreenState extends State<CartScreen> {
                     widget.orderPlacement != null &&
                     widget.locationService != null) ...[
                   AppButton(
-                    label: l10n.addressSave,
+                    label: l10n.addressAddTitle,
                     kind: AppButtonKind.secondary,
                     onPressed: _addAddress,
                   ),

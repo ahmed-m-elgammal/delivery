@@ -201,5 +201,13 @@
   "addressAdded": "Address saved",
   "@addressAdded": {
     "description": "Delivery address screen"
+  },
+  "addressAddTitle": "Add a delivery address",
+  "@addressAddTitle": {
+    "description": "The cart button that opens the address screen when the order has no address"
+  },
+  "addressDefaultLabel": "My address",
+  "@addressDefaultLabel": {
+    "description": "The name saved with an address when the customer leaves the name blank"
   }
 }

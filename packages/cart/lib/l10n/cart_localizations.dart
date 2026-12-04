@@ -373,6 +373,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Address saved'**
   String get addressAdded;
+
+  /// The cart button that opens the address screen when the order has no address
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address'**
+  String get addressAddTitle;
+
+  /// The name saved with an address when the customer leaves the name blank
+  ///
+  /// In en, this message translates to:
+  /// **'My address'**
+  String get addressDefaultLabel;
 }
 
 class _CartLocalizationsDelegate

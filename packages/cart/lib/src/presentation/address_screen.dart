@@ -50,6 +50,14 @@ class _AddressScreenState extends State<AddressScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // a blank name still saves, under a default one; the localized word is
+    // only available once the screen has its Localizations
+    _viewModel.defaultLabel = CartLocalizations.of(context).addressDefaultLabel;
+  }
+
+  @override
   void dispose() {
     _viewModel.removeListener(_onChanged);
     _lineController.dispose();

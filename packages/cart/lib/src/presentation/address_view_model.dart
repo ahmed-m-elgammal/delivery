@@ -7,10 +7,14 @@ import 'package:orders/orders.dart';
 /// renders this and forwards events; no business logic or navigation lives in
 /// the view (MVVM audit).
 class AddressViewModel extends ChangeNotifier {
-  AddressViewModel(this._placement, this._locationService);
+  AddressViewModel(this._placement, this._locationService, {this.defaultLabel});
 
   final OrderPlacement _placement;
   final LocationService _locationService;
+
+  /// The name saved when the customer leaves the name field blank: a customer
+  /// who tapped use-my-location should not be stopped by a name.
+  String? defaultLabel;
 
   String _line = '';
   String _phone = '';
@@ -97,7 +101,7 @@ class AddressViewModel extends ChangeNotifier {
         phone: _phone.trim(),
         latitude: fix.latitude,
         longitude: fix.longitude,
-        label: _label.trim().isEmpty ? null : _label.trim(),
+        label: _label.trim().isEmpty ? defaultLabel : _label.trim(),
       );
     } on OrderFailure catch (failure) {
       _failureCode = failure.code;

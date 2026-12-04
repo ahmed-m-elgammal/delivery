@@ -124,5 +124,13 @@
   "addressAdded": "العنوان اتحفظ",
   "@addressAdded": {
     "description": "Delivery address screen"
+  },
+  "addressAddTitle": "أضف عنوان توصيل",
+  "@addressAddTitle": {
+    "description": "زر السلة اللي يفتح شاشة العنوان"
+  },
+  "addressDefaultLabel": "عنواني",
+  "@addressDefaultLabel": {
+    "description": "اسم العنوان الافتراضي لما العميل يسيب الاسم فاضي"
   }
 }

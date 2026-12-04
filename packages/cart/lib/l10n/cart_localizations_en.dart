@@ -159,4 +159,10 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressAdded => 'Address saved';
+
+  @override
+  String get addressAddTitle => 'Add a delivery address';
+
+  @override
+  String get addressDefaultLabel => 'My address';
 }

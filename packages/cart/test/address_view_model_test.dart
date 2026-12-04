@@ -50,6 +50,24 @@ class _Placement implements OrderPlacement {
 }
 
 void main() {
+  test('a blank name saves under the default label', () async {
+    final placement = _Placement();
+    final vm = AddressViewModel(
+      placement,
+      _Location(const LocationFix(latitude: 31.04, longitude: 31.23)),
+      defaultLabel: 'عنواني',
+    );
+    addTearDown(vm.dispose);
+
+    vm.setLine('12 Nile street');
+    vm.setPhone('01000000001');
+    await vm.useMyLocation();
+    await vm.save();
+
+    expect(vm.saved, isNotNull);
+    expect(placement.saved.single['label'], 'عنواني');
+  });
+
   test('nothing can be saved until the form and the fix are there', () async {
     final vm = AddressViewModel(_Placement(), _Location(null));
     addTearDown(vm.dispose);
