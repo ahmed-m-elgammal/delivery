@@ -20,9 +20,9 @@ APPLY="${APPLY:-no}"
 
 # order matters: 0050 then 0053 (both define order_code with one body)
 ALLOW=(
-  "0050_vendor_live_orders.sql def8c8696609af9222a0626a6fcf1377795aca8c"
-  "0053_admin_orders_rpc.sql 915f0a56c4ecc3bddbaa66782ce2d2121d31a1ce"
+  "0046_pickup_point.sql 4ebfe1ef3c51898afb7e7dc25889079478bee837"
 )
+WANT_SHA1=2b689d891c260c7ae777eaa7a4904342db362bff
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -33,16 +33,14 @@ for entry in "${ALLOW[@]}"; do
   git show "$sha:supabase/migrations/$name" > "$work/$name"
   # nothing but idempotent statements at the top level of the file
   bad="$(awk '
-    /^(create|alter|drop|insert|update|delete|truncate)/ && $0 !~ /^create or replace function/ {print NR": "$0}
+    /^(create|alter|drop|insert|update|delete|truncate)/ && $0 !~ /^create or replace function/ && $0 !~ /^drop function if exists/ {print NR": "$0}
   ' "$work/$name" | head -5)"
   if [ -n "$bad" ]; then
     echo "refusing $name: statements that are not safe to repeat:"; echo "$bad"; exit 1
   fi
-  body="$(awk '/^create or replace function order_code/{f=1} f{print} f&&/^\$\$;?$/{exit}' "$work/$name" | sha256sum | cut -c1-12)"
-  echo "$name from ${sha:0:7}: $(grep -c '^create or replace function' "$work/$name") functions, order_code body $body"
-  bodies="$bodies $body"
+  [ "$(sha1sum "$work/$name" | cut -d' ' -f1)" = "$WANT_SHA1" ] || { echo "$name text does not match the expected sha1, nothing applied"; exit 1; }
+  echo "$name from ${sha:0:7}: sha1 ok, $(grep -c '^create or replace function' "$work/$name") functions"
 done
-[ "$(printf '%s\n' $bodies | sort -u | wc -l)" = 1 ] || { echo "order_code differs between the two files, nothing applied"; exit 1; }
 
 # BACKFILL=yes: no re-apply. Record the sha256 of the pinned files (the exact
 # text just applied) on their ledger rows, only where the hash is still empty,
@@ -77,4 +75,4 @@ fi
   if [ "$APPLY" = "yes" ]; then printf "commit;\n"; else printf "rollback;\n"; fi
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
-if [ "$APPLY" = "yes" ]; then echo "RE-APPLIED (committed)"; else echo "DRY RUN OK (rolled back, nothing changed)"; fi
+if [ "$APPLY" = "yes" ]; then psql "$CONN" -tA --no-psqlrc -c "select 'catalog_vendor_cards result: '||pg_get_function_result('public.catalog_vendor_cards(uuid)'::regprocedure)"; echo "RE-APPLIED (committed)"; else echo "DRY RUN OK (rolled back, nothing changed)"; fi
