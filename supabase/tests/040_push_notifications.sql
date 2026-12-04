@@ -6,6 +6,8 @@
 -- what the dispatch trigger looks for. Everything rolls back at the end.
 reset role;
 begin;
+-- the shared test project holds the deployed send-push URL; this test starts from the seeded no-URL state (rolled back with the rest)
+update settings set value = 'null'::jsonb where key = 'push_function_url';
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
 insert into auth.users (id) values
