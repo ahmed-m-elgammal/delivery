@@ -73,16 +73,15 @@ export function translatePrompt(target: 'ar' | 'en'): string {
  */
 export function chunkPrompt(index: number, total: number): string {
   if (total < 2) return EXTRACT_PROMPT;
-  const from = index === 0 ? 'the very first printed line' : `line ${index} of ${total}`;
-  const to = index === total - 1 ? 'the very last printed line' : `line ${index + 1} of ${total}`;
-  const part = index === 0 ? 'first' : index === total - 1 ? 'second' : 'middle';
+  const from = Math.round((index / total) * 100);
+  const to = Math.round(((index + 1) / total) * 100);
+  const band = total === 2 ? (index === 0 ? 'the top half' : 'the bottom half') : `part ${index + 1} of ${total}`;
   return `${EXTRACT_PROMPT}
 
-THIS PASS: you transcribe only one slice of this page.
-The page is split into ${total} equal slices of printed lines, top to bottom.
-Transcribe the ${part} slice only: from ${from} to ${to}.
-Start at the top of your slice and stop at its end. Do not include a line that belongs to another slice.
-Keep the printed order inside your slice. The other slices are read by someone else.`;
+THIS PASS: you transcribe only ${band} of this page. This replaces rule 13.
+The page is divided into ${total} equal bands of printed lines, top to bottom. Your band runs from about ${from}% down to about ${to}% of the height of the photo.
+Start at the first printed line inside your band. Stop at the last printed line inside your band. Do not include a line from another band, even when it starts a new section.
+Keep the printed order inside your band. Someone else reads the rest of the page, so a line outside your band is not yours to write.`;
 }
 
 /**
