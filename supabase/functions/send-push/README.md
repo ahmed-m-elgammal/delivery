@@ -2,7 +2,7 @@
 
 Delivers one order status notification through Firebase Cloud Messaging.
 
-The database calls it (migration 0046, `dispatch_notification`) with `{"notification_id": "<uuid>"}`
+The database calls it (migration 0047, `dispatch_notification`) with `{"notification_id": "<uuid>"}`
 after it writes a `notifications` row. The function reads that row and the customer's
 `device_tokens` with the service role key, sends one FCM HTTP v1 message per token, removes tokens
 FCM says are dead, and marks the row `sent` or `failed`. A row that is not `pending` is skipped, so

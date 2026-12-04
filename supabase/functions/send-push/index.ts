@@ -1,5 +1,5 @@
 // send-push: delivers one order status notification through Firebase Cloud
-// Messaging. The database calls it (migration 0046) with {"notification_id"}.
+// Messaging. The database calls it (migration 0047) with {"notification_id"}.
 // It sends only what a pending notifications row says, once, so the endpoint
 // is safe to leave open without a shared secret: a caller who guesses an id
 // can at most trigger a push the customer was already owed.
