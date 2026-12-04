@@ -28,6 +28,9 @@ export const LIMITS = {
   max_items: 150,
   max_categories: 30,
   max_tokens_translate: 400,
+  /** How many times a model is asked when its reply is empty, unparsable or
+   * cut off. Real refusals (quota, auth) are never retried. */
+  model_attempts: 2,
   max_tokens_extract: 4096,
   /** A field below this confidence is flagged for review, whatever else is true. */
   confidence_floor: 0.7,

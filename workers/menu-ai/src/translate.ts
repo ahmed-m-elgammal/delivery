@@ -32,7 +32,7 @@ export async function translate(request: Request, env: Env): Promise<Response> {
 
   try {
     const reply = await translateText(source, to, env);
-    return json({ from, to, source, translation: reply.text ?? '', provider: reply.provider, model: reply.model });
+    return json({ from, to, source, translation: reply.text ?? '', provider: reply.provider, model: reply.model, attempts: reply.attempts });
   } catch (error) {
     if (error instanceof AiFailure) return fail(error.kind, statusFor(error.kind), { detail: error.message });
     throw error;

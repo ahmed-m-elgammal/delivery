@@ -54,6 +54,7 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       published: false,
       provider: reply.provider,
       model: reply.model,
+      attempts: reply.attempts,
       currency: 'EGP',
       source,
       ...draft,
