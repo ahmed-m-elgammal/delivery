@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/orders_localizations.dart';
+import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_repository.dart';
 import 'order_labels.dart';
@@ -49,7 +50,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     _ownsViewModel = widget.viewModel == null;
     _viewModel =
         widget.viewModel ??
-        OrderTrackingViewModel(repository: widget.repository);
+        OrderTrackingViewModel(
+          repository: widget.repository,
+          // the repository pushes live order changes when it can
+          live: widget.repository is LiveOrderSource
+              ? widget.repository as LiveOrderSource
+              : null,
+        );
     _viewModel.load();
   }
 
