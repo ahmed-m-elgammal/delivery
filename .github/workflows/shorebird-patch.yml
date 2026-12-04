@@ -76,6 +76,20 @@ jobs:
             if [ "$DRY_RUN" = 'true' ]; then echo ""; echo "Dry run: nothing is published."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: a store release must carry the Google web client id
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          # Native Google sign-in is built in at compile time. An unset
+          # repository variable arrives as an empty string and the build would
+          # ship a Google button that cannot sign anyone in, so check it now.
+          # Only the shape is checked, and only a boolean is printed.
+          case "$GOOGLE_WEB_CLIENT_ID" in
+            *.apps.googleusercontent.com) echo "GOOGLE_WEB_CLIENT_ID is set (ends in .apps.googleusercontent.com)" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            '') echo "::error::the repository variable GOOGLE_WEB_CLIENT_ID is empty or not set (Settings -> Secrets and variables -> Actions -> Variables tab, not Secrets). Add it, then release."; exit 1 ;;
+            *) echo "::error::GOOGLE_WEB_CLIENT_ID does not look like a Google web client id: it should end in .apps.googleusercontent.com."; exit 1 ;;
+          esac
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
