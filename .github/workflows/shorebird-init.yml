@@ -61,12 +61,16 @@ jobs:
           # `shorebird init` runs ./gradlew to learn the Android setup, and a
           # fresh checkout has no wrapper: Flutter writes it on the first build
           # and android/.gitignore keeps it out of the repo. Copy the one
-          # Flutter ships, which is what a local first build would use.
+          # Shorebird's Flutter ships, which is what a local first build would
+          # use. `shorebird flutter path` only answers after a precache, and
+          # init precaches anyway, so ask for it here first.
+          shorebird flutter precache
           FLUTTER="$(shorebird flutter path)"
           SRC="$FLUTTER/bin/cache/artifacts/gradle_wrapper"
           if [ -d "$SRC" ]; then
             cp -R "$SRC/." app/android/
           else
+            echo "no gradle wrapper in the Flutter cache, generating it with a config-only build"
             "$FLUTTER/bin/flutter" build apk --config-only
           fi
           chmod +x app/android/gradlew
