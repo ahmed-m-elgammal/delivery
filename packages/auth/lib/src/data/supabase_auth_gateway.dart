@@ -29,8 +29,8 @@ class SupabaseAuthGateway implements AuthGateway {
 
   @override
   Future<void> continueAsGuest() async {
-    // a guest who is already signed in keeps the same anonymous user
-    if (_backend.currentSession?.isGuest ?? false) return;
+    // any existing session is kept: a guest tap never replaces it
+    if (_backend.currentSession != null) return;
     try {
       await _backend.signInAnonymously();
     } on Exception {
@@ -41,6 +41,8 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<void> _oauth(SocialProvider provider) async {
     // listen before launching so a fast deep link is never missed
     final done = Completer<void>();
+    // an error after the wait ended must not surface as unhandled
+    done.future.ignore();
     final sub = _backend.signedIn.listen(
       (_) {
         if (!done.isCompleted) done.complete();

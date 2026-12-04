@@ -131,14 +131,11 @@ void main() {
     await expectLater(slow.signInWithApple(), throwsA(isA<AuthFailed>()));
   });
 
-  test(
-    'a guest who is already signed in keeps the same anonymous user',
-    () async {
-      backend.session = const RestoredSession(isGuest: true);
-      await gateway.continueAsGuest();
-      expect(backend.anonymousCalls, 0);
-    },
-  );
+  test('an existing session is kept when guest is tapped', () async {
+    backend.session = const RestoredSession(isGuest: true);
+    await gateway.continueAsGuest();
+    expect(backend.anonymousCalls, 0);
+  });
 
   test('a stored session is reported as restored', () {
     expect(gateway.restoredSession, isNull);
@@ -152,4 +149,14 @@ void main() {
     await expectLater(g.signInWithApple(), throwsA(isA<AuthFailed>()));
     await expectLater(g.continueAsGuest(), throwsA(isA<AuthFailed>()));
   });
+
+  test(
+    'a stream error after a failed launch is not reported as unhandled',
+    () async {
+      backend.launchError = Exception('boom');
+      await expectLater(gateway.signInWithGoogle(), throwsA(isA<AuthFailed>()));
+      backend.failStream();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    },
+  );
 }
