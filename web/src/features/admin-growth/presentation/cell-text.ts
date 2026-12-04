@@ -2,6 +2,7 @@
 // shares keep Western digits through the shared formatters, and a null rate
 // reads as "no data", never as zero.
 import { formatAmountFromPiasters, formatDecimal } from '@/lib/format';
+import type { PlainFormat } from './plain-text';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 type Locale = 'ar' | 'en';
@@ -17,4 +18,13 @@ export function rateText(value: number | null, t: Translate, locale: Locale): st
 
 export function countText(value: number, locale: Locale): string {
   return formatDecimal(value, locale);
+}
+
+/** The formatter set the plain-language sentences use. */
+export function plainFormat(t: Translate, locale: Locale): PlainFormat {
+  return {
+    money: (piasters) => moneyText(piasters, t, locale),
+    rate: (value) => rateText(value, t, locale),
+    count: (value) => countText(value, locale),
+  };
 }

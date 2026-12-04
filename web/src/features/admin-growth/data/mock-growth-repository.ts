@@ -114,35 +114,42 @@ function vendorMargin(period: KpiPeriod): VendorMargin {
 
 function customerTrend(period: KpiPeriod): CustomerTrend {
   const scale = SCALE[period];
-  const days = period === 'today' ? 1 : period === '7d' ? 7 : 6;
+  // The real RPC returns one row per day of the window, so the demo does too:
+  // 30 rows for 30 days, which is what the day-over-day comparison needs.
+  const days = period === 'today' ? 1 : period === '7d' ? 7 : 30;
   const byDay = Array.from({ length: days }, (_, index) => {
-    const orders = Math.round((18 + (index % 3) * 5) * (period === 'today' ? 1 : 1));
-    const customers = Math.max(1, orders - 2);
+    const wave = 18 + ((index * 7) % 11) + (index % 3) * 2;
+    const orders = Math.max(4, wave);
+    const customers = Math.max(1, Math.round(orders * 0.62) + (index % 4));
+    const aov = 15_900 + ((index * 350) % 1_400);
     return {
       day: dayIso(index),
       orders,
       customers,
-      newCustomers: Math.round(customers * 0.3),
-      repeatOrders: orders - Math.round(customers * 0.3),
-      aovPiasters: 16_500,
-      aovWithFeePiasters: 18_900,
+      newCustomers: Math.max(1, Math.round(customers * (index < 15 ? 0.24 : 0.33))),
+      repeatOrders: orders - Math.max(1, Math.round(customers * (index < 15 ? 0.24 : 0.33))),
+      aovPiasters: aov,
+      aovWithFeePiasters: aov + 2_400,
       ordersPerActive: Math.round((orders / customers) * 100) / 100,
     };
   });
+  const orders = byDay.reduce((sum, row) => sum + row.orders, 0);
+  const customers = byDay.reduce((sum, row) => sum + row.customers, 0);
+  const newCustomers = byDay.reduce((sum, row) => sum + row.newCustomers, 0);
   return {
     period,
     byDay,
     totals: {
-      orders: Math.round(140 * scale),
-      customers: Math.round(96 * scale),
-      newCustomers: Math.round(34 * scale),
-      repeatOrders: Math.round(106 * scale),
+      orders,
+      customers,
+      newCustomers,
+      repeatOrders: orders - newCustomers,
       repeatRate30d: 38.6,
       repeatRate60d: 51.2,
       newOpen30d: Math.round(9 * scale),
       aovPiasters: 16_500,
       aovWithFeePiasters: 18_900,
-      ordersPerActive: 1.46,
+      ordersPerActive: Math.round((orders / customers) * 100) / 100,
     },
   };
 }

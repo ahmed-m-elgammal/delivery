@@ -1,14 +1,19 @@
 'use client';
 
+import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { promoIsEmpty, type PromoEffect } from '../../domain/growth';
-import { moneyText, rateText, countText } from '../cell-text';
+import { moneyText, rateText, countText, plainFormat } from '../cell-text';
+import { promoLead, promoNamed } from '../plain-text';
+import { KpiTile } from './KpiTile';
+import { SectionLead } from './SectionLead';
 import styles from './growth.module.css';
 
 /** Q4: what platform promos cost, and whether the customers came back. */
 export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
   const { t, locale } = useI18n();
+  const fmt = plainFormat(t, locale);
 
   if (promoIsEmpty(promo)) {
     return (
@@ -21,6 +26,19 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
     );
   }
 
+  const costBars: BarItem[] = promo.promos.map((row) => ({
+    id: row.promoId,
+    label: row.code,
+    value: row.costPiasters,
+    note: t('admin.growth.promo.uses', { count: countText(row.uses, locale) }),
+  }));
+  const rateBars: BarItem[] = promo.promos.map((row) => ({
+    id: row.promoId,
+    label: row.code,
+    value: row.repeatRate ?? 0,
+    note: t('admin.growth.promo.uses', { count: countText(row.uses, locale) }),
+  }));
+
   return (
     <section className={styles.card}>
       <header className={styles.cardHead}>
@@ -29,58 +47,86 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           {t('admin.growth.promo.window', { days: promo.windowDays })}
         </span>
       </header>
-      <p className={styles.note}>{t('admin.growth.promo.note')}</p>
+
+      <SectionLead
+        lead={promoLead(promo, fmt)}
+        names={promoNamed(promo, fmt)}
+        means={t('admin.plain.promo.means')}
+      />
+
       <div className={styles.tiles}>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.growth.promo.cost')}</span>
-          <span className={styles.tileValue}>{moneyText(promo.total.costPiasters, t, locale)}</span>
-          <span className={styles.tileHint}>
-            {t('admin.growth.promo.uses', { count: countText(promo.total.uses, locale) })}
-          </span>
+        <KpiTile
+          label={t('admin.growth.promo.cost')}
+          value={moneyText(promo.total.costPiasters, t, locale)}
+          hint={t('admin.growth.promo.uses', { count: countText(promo.total.uses, locale) })}
+        />
+        <KpiTile
+          label={t('admin.growth.promo.repeatRate')}
+          value={rateText(promo.total.repeatRate, t, locale)}
+          hint={t('admin.growth.promo.baseline', {
+            value: rateText(promo.total.baselineRepeatRate, t, locale),
+          })}
+        />
+        <KpiTile
+          label={t('admin.growth.promo.customers')}
+          value={countText(promo.total.customers, locale)}
+          hint={t('admin.growth.promo.openWindow', {
+            count: countText(promo.total.openWindowCustomers, locale),
+          })}
+        />
+      </div>
+
+      <div className={styles.chartGrid}>
+        <div>
+          <h3 className={styles.subTitle}>{t('admin.growth.visual.promoCost')}</h3>
+          <BarList
+            items={costBars}
+            formatValue={(value) => moneyText(value, t, locale)}
+            emptyLabel={t('admin.growth.visual.rankEmpty')}
+          />
         </div>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.growth.promo.repeatRate')}</span>
-          <span className={styles.tileValue}>{rateText(promo.total.repeatRate, t, locale)}</span>
-          <span className={styles.tileHint}>
-            {t('admin.growth.promo.baseline', { value: rateText(promo.total.baselineRepeatRate, t, locale) })}
-          </span>
-        </div>
-        <div className={styles.tile}>
-          <span className={styles.tileLabel}>{t('admin.growth.promo.customers')}</span>
-          <span className={styles.tileValue}>{countText(promo.total.customers, locale)}</span>
-          <span className={styles.tileHint}>
-            {t('admin.growth.promo.openWindow', { count: countText(promo.total.openWindowCustomers, locale) })}
-          </span>
+        <div>
+          <h3 className={styles.subTitle}>{t('admin.growth.visual.promoRepeat')}</h3>
+          <BarList
+            items={rateBars}
+            formatValue={(value) => rateText(value, t, locale)}
+            emptyLabel={t('admin.growth.visual.rankEmpty')}
+          />
         </div>
       </div>
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">{t('admin.growth.promo.colCode')}</th>
-              <th scope="col">{t('admin.growth.promo.colUses')}</th>
-              <th scope="col">{t('admin.growth.promo.colCost')}</th>
-              <th scope="col">{t('admin.growth.promo.colCustomers')}</th>
-              <th scope="col">{t('admin.growth.promo.colOrdersAfter')}</th>
-              <th scope="col">{t('admin.growth.promo.colRepeatRate')}</th>
-              <th scope="col">{t('admin.growth.promo.colBaseline')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {promo.promos.map((row) => (
-              <tr key={row.promoId}>
-                <th scope="row">{row.code}</th>
-                <td>{countText(row.uses, locale)}</td>
-                <td>{moneyText(row.costPiasters, t, locale)}</td>
-                <td>{countText(row.customers, locale)}</td>
-                <td>{countText(row.ordersAfter, locale)}</td>
-                <td>{rateText(row.repeatRate, t, locale)}</td>
-                <td>{rateText(row.baselineRepeatRate, t, locale)}</td>
+
+      <details className={styles.details}>
+        <summary className={styles.detailsSummary}>{t('admin.charts.details')}</summary>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">{t('admin.growth.promo.colCode')}</th>
+                <th scope="col">{t('admin.growth.promo.colUses')}</th>
+                <th scope="col">{t('admin.growth.promo.colCost')}</th>
+                <th scope="col">{t('admin.growth.promo.colCustomers')}</th>
+                <th scope="col">{t('admin.growth.promo.colOrdersAfter')}</th>
+                <th scope="col">{t('admin.growth.promo.colRepeatRate')}</th>
+                <th scope="col">{t('admin.growth.promo.colBaseline')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {promo.promos.map((row) => (
+                <tr key={row.promoId}>
+                  <th scope="row">{row.code}</th>
+                  <td>{countText(row.uses, locale)}</td>
+                  <td>{moneyText(row.costPiasters, t, locale)}</td>
+                  <td>{countText(row.customers, locale)}</td>
+                  <td>{countText(row.ordersAfter, locale)}</td>
+                  <td>{rateText(row.repeatRate, t, locale)}</td>
+                  <td>{rateText(row.baselineRepeatRate, t, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.note}>{t('admin.growth.promo.note')}</p>
+      </details>
     </section>
   );
 }

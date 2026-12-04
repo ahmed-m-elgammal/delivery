@@ -39,6 +39,31 @@
   font-weight: var(--weight-bold);
 }
 
+.leadBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.lead {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+}
+
+.leadNames {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.caption {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
 .cardMeta {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
@@ -205,6 +230,36 @@
   }
 
   .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tileDelta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.details {
+  border-block-start: var(--hairline) solid var(--color-border);
+  padding-block-start: var(--space-sm);
+}
+
+.detailsSummary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 1119px) {
+  .chartGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
