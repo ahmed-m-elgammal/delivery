@@ -13,28 +13,28 @@ update settings set value = null where key = 'delivery_range_km';
 update settings set value = '5' where key = 'cancel_window_min';
 
 insert into auth.users (id) values
-  ('fa000000-0000-4000-8000-000000000001'), ('fa000000-0000-4000-8000-000000000002');
+  ('ea000000-0000-4000-8000-000000000001'), ('ea000000-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, is_blocked) values
-  ('fa000000-0000-4000-8000-000000000001', 'google', true, false),  -- customer
-  ('fa000000-0000-4000-8000-000000000002', 'google', true, false);  -- another customer
+  ('ea000000-0000-4000-8000-000000000001', 'google', true, false),  -- customer
+  ('ea000000-0000-4000-8000-000000000002', 'google', true, false);  -- another customer
 insert into addresses (id, user_id, line, phone, location) values
-  ('faa00000-0000-4000-8000-000000000001', 'fa000000-0000-4000-8000-000000000001', 'A street', '01000000001', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)')),
-  ('faa00000-0000-4000-8000-000000000002', 'fa000000-0000-4000-8000-000000000002', 'B street', '01000000002', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)'));
+  ('eaa00000-0000-4000-8000-000000000001', 'ea000000-0000-4000-8000-000000000001', 'A street', '01000000001', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)')),
+  ('eaa00000-0000-4000-8000-000000000002', 'ea000000-0000-4000-8000-000000000002', 'B street', '01000000002', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)'));
 
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
-  ('fb000000-0000-4000-8000-00000000000a', 'restaurant', 'co-a', '{"ar": "أ", "en": "A"}', 'active', 'platform_riders'),
-  ('fb000000-0000-4000-8000-00000000000b', 'restaurant', 'co-b', '{"ar": "ب", "en": "B"}', 'active', 'platform_riders');
+  ('eb000000-0000-4000-8000-00000000000a', 'restaurant', 'co-a', '{"ar": "أ", "en": "A"}', 'active', 'platform_riders'),
+  ('eb000000-0000-4000-8000-00000000000b', 'restaurant', 'co-b', '{"ar": "ب", "en": "B"}', 'active', 'platform_riders');
 insert into vendor_branches (vendor_id, name, prep_time_min)
   select id, 'main', 20 from vendors where slug like 'co-%';
 insert into branch_hours (branch_id, weekday, opens, closes)
   select b.id, w, '00:00', '00:00' from vendor_branches b join vendors v on v.id = b.vendor_id
    cross join generate_series(0, 6) w where v.slug like 'co-%';
 insert into items (id, vendor_id, name) values
-  ('fc000000-0000-4000-8000-00000000000a', 'fb000000-0000-4000-8000-00000000000a', '{"ar": "ط"}'),
-  ('fc000000-0000-4000-8000-00000000000b', 'fb000000-0000-4000-8000-00000000000b', '{"ar": "ع"}');
+  ('ec000000-0000-4000-8000-00000000000a', 'eb000000-0000-4000-8000-00000000000a', '{"ar": "ط"}'),
+  ('ec000000-0000-4000-8000-00000000000b', 'eb000000-0000-4000-8000-00000000000b', '{"ar": "ع"}');
 insert into item_variants (id, item_id, label, price) values
-  ('fd000000-0000-4000-8000-00000000000a', 'fc000000-0000-4000-8000-00000000000a', '{}', 10000),
-  ('fd000000-0000-4000-8000-00000000000b', 'fc000000-0000-4000-8000-00000000000b', '{}', 8000);
+  ('ed000000-0000-4000-8000-00000000000a', 'ec000000-0000-4000-8000-00000000000a', '{}', 10000),
+  ('ed000000-0000-4000-8000-00000000000b', 'ec000000-0000-4000-8000-00000000000b', '{}', 8000);
 
 create or replace function t_co(p_sql text) returns text
 language plpgsql as $f$
@@ -47,7 +47,7 @@ end $f$;
 grant execute on function t_co(text) to authenticated;
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fa000000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"ea000000-0000-4000-8000-000000000001"}', false);
 
 drop table if exists made; -- single-session runner: 028 leaves its temp table
 create temp table made (id uuid);
@@ -57,8 +57,8 @@ grant all on ledger_before to authenticated;
 
 -- inside the window: the order, its parts and its lines all end cancelled
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 2}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 2}]');
 select t_assert((select cancellable_until > now() from order_parts where order_id = (select id from made)),
   'the cancel window is open at placement');
 select t_assert(t_co(format($q$select cancel_order(%L, 'changed my mind')$q$, (select id from made))) = 'ok',
@@ -77,11 +77,11 @@ select t_assert((select count(*) from order_items
   'no line is left looking active');
 select t_assert((select count(*) from order_events
                   where order_id = (select id from made) and status_code = 'cancelled'
-                    and actor_role = 'system' and actor_id = 'fa000000-0000-4000-8000-000000000001') = 1,
+                    and actor_role = 'system' and actor_id = 'ea000000-0000-4000-8000-000000000001') = 1,
   'the cancel is one event, recorded as the system acting for the customer');
 select t_assert((select meta ->> 'requested_by' from order_events
                   where order_id = (select id from made) and status_code = 'cancelled')
-                = 'fa000000-0000-4000-8000-000000000001',
+                = 'ea000000-0000-4000-8000-000000000001',
   'the event says who asked');
 select t_assert((select meta ->> 'source' from order_events
                   where order_id = (select id from made) and status_code = 'cancelled') = 'cancel_order',
@@ -97,8 +97,8 @@ select t_assert((select cancel_reason from orders where id = (select id from mad
 
 -- the window closed: the customer is late even though no vendor accepted
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
 reset role;
 update order_parts set cancellable_until = now() - interval '1 minute'
  where order_id = (select id from made);
@@ -110,8 +110,8 @@ select t_assert((select cancelled_at is null from orders where id = (select id f
 
 -- the vendor accepted first: whichever comes first wins
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
 reset role;
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 select order_id, id, 'accepted', null, 'vendor_staff' from order_parts where order_id = (select id from made);
@@ -121,14 +121,14 @@ select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made)
 
 -- two vendors, one accepted: the customer can still cancel everything (Q20)
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1},
-    {"variant_id": "fd000000-0000-4000-8000-00000000000b", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1},
+    {"variant_id": "ed000000-0000-4000-8000-00000000000b", "quantity": 1}]');
 reset role;
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 select p.order_id, p.id, 'accepted', null, 'vendor_staff' from order_parts p
  where p.order_id = (select id from made)
-   and p.vendor_id = 'fb000000-0000-4000-8000-00000000000a';
+   and p.vendor_id = 'eb000000-0000-4000-8000-00000000000a';
 set role authenticated;
 select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made))) = 'ok',
   'one vendor accepted, the other has not: still cancellable');
@@ -140,9 +140,9 @@ select t_assert((select derived_status from orders where id = (select id from ma
 
 -- two vendors, both accepted: out of time
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1},
-    {"variant_id": "fd000000-0000-4000-8000-00000000000b", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1},
+    {"variant_id": "ed000000-0000-4000-8000-00000000000b", "quantity": 1}]');
 reset role;
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 select p.order_id, p.id, 'accepted', null, 'vendor_staff' from order_parts p
@@ -153,8 +153,8 @@ select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made)
 
 -- an order that already finished cannot be cancelled
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
 reset role;
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role)
 select p.order_id, p.id, 'delivered', null, 'rider' from order_parts p where p.order_id = (select id from made);
@@ -164,15 +164,15 @@ select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made)
 
 -- a reason longer than 200 characters is refused, and nothing is cancelled
 truncate made;
-insert into made select place_order('faa00000-0000-4000-8000-000000000001',
-  '[{"variant_id": "fd000000-0000-4000-8000-00000000000a", "quantity": 1}]');
+insert into made select place_order('eaa00000-0000-4000-8000-000000000001',
+  '[{"variant_id": "ed000000-0000-4000-8000-00000000000a", "quantity": 1}]');
 select t_assert(t_co(format($q$select cancel_order(%L, %L)$q$, (select id from made), repeat('x', 201))) = 'cancel_order:reason_too_long',
   'a 201 character reason is refused');
 select t_assert((select cancelled_at is null from orders where id = (select id from made)),
   'and the order is still live');
 
 -- someone else's order is not found, and a guest cannot call it at all
-select set_config('request.jwt.claims', '{"sub":"fa000000-0000-4000-8000-000000000002"}', false);
+select set_config('request.jwt.claims', '{"sub":"ea000000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_co(format($q$select cancel_order(%L)$q$, (select id from made))) = 'cancel_order:order_not_found',
   'another customer''s order is not found');
 select set_config('request.jwt.claims', '{}', false);
