@@ -1,0 +1,73 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
+import { Pill } from './Pill';
+import { IconLogOut, IconWallet } from './icons';
+import shell from './app-shell.module.css';
+
+interface AdminNavItem {
+  key: string;
+  labelKey: string;
+  icon: ReactNode;
+  href: string;
+}
+
+const NAV_ITEMS: AdminNavItem[] = [
+  { key: 'overview', labelKey: 'admin.nav.overview', icon: <IconWallet />, href: '/admin/' },
+];
+
+/** Sidebar frame for every admin screen. Same look as the vendor shell, its own menu. */
+export function AdminShell({
+  activeKey,
+  onSignOut,
+  children,
+}: {
+  activeKey: string;
+  onSignOut: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className={shell.shell}>
+      <aside className={shell.sidebar}>
+        <div className={shell.brand}>
+          <img className={shell.brandMark} src="/brand/marketak_icon.svg" alt="" width={44} height={44} />
+          <div className={shell.brandText}>
+            <span className={shell.brandName}>{t('brand.name')}</span>
+            <span className={shell.brandSubtitle}>{t('admin.brandArea')}</span>
+          </div>
+        </div>
+
+        <nav className={shell.nav} aria-label={t('nav.primary')}>
+          <ul className={shell.navList}>
+            {NAV_ITEMS.map((item) => {
+              const active = item.key === activeKey;
+              return (
+                <li key={item.key}>
+                  <a
+                    className={`${shell.navItem} ${active ? shell.navItemActive : ''}`}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {item.icon}
+                    <span className={shell.navLabel}>{t(item.labelKey)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className={shell.sidebarFooter}>
+          <Pill tone="neutral">{t('common.demoData')}</Pill>
+          <button type="button" className={shell.signOut} onClick={onSignOut}>
+            <IconLogOut size="sm" />
+            <span>{t('common.signOut')}</span>
+          </button>
+        </div>
+      </aside>
+      <div className={shell.content}>{children}</div>
+    </div>
+  );
+}
