@@ -72,6 +72,15 @@ physical iPhone only, never the simulator.
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
+An unset secret reaches the runner as an empty string and nothing warns about
+it, so both Android workflows check the four signing secrets by name before
+they build, and then run `keytool -list -alias "$ANDROID_KEY_ALIAS"` against
+the decoded keystore. A missing or wrong alias stops the run in seconds with
+the secret's name in the message, instead of a Gradle build failing at
+`signReleaseBundle` with `No key with alias '' found in keystore`. If a run
+fails that way, the missing secret is `ANDROID_KEY_ALIAS` (the alias passed to
+`keytool -genkeypair`, usually `upload`), not a damaged keystore.
+
 ### Initialize the app once
 
 `app/shorebird.yaml` is committed with a placeholder `app_id` so the app builds
