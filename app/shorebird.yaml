@@ -1,0 +1,11 @@
+# This file is used to configure the Shorebird updater used by your application.
+# Learn more at https://shorebird.dev
+# This file should be checked into version control.
+
+# The unique identifier Shorebird assigned to this app. It is not a secret.
+#
+# PLACEHOLDER: this id is replaced the first time `shorebird init` runs in
+# app/ (see docs/ota-updates.md, one-time setup). A build that carried this
+# placeholder would never receive a patch, so the release and patch workflows
+# refuse to run until it is replaced.
+app_id: 00000000-0000-4000-8000-000000000000
