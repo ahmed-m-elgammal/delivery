@@ -27,7 +27,7 @@
 -- and the dashboard says "new orders paused" rather than "closed". Pickup
 -- parts are refused too: a pause stops every new order at that vendor.
 
-alter table vendors add column busy_until timestamptz;
+alter table vendors add column if not exists busy_until timestamptz;
 comment on column vendors.busy_until is
   'When the current pause ends. Null with is_busy true means paused until resumed. Read through vendor_is_busy(), never directly: is_busy stays true after the end time passes.';
 
@@ -105,6 +105,7 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists order_parts_busy_guard on order_parts;
 create trigger order_parts_busy_guard
   before insert on order_parts
   for each row execute function order_parts_busy_guard();
