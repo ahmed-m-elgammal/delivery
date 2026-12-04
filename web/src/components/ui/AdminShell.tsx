@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
-import { IconBell, IconCheck, IconClock, IconFlag, IconGauge, IconHistory, IconLogOut, IconPercent, IconPin, IconReceipt, IconSliders, IconStore, IconTruck, IconUser, IconWallet } from './icons';
+import { IconBell, IconCheck, IconClock, IconFlag, IconGauge, IconGlobe, IconHistory, IconLogOut, IconPercent, IconPin, IconReceipt, IconSliders, IconStore, IconTruck, IconUser, IconWallet } from './icons';
 import shell from './app-shell.module.css';
 
 interface AdminNavItem {
@@ -29,6 +29,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { key: 'ops', labelKey: 'admin.nav.ops', icon: <IconClock />, href: '/admin/ops/' },
   { key: 'dispatch', labelKey: 'admin.nav.dispatch', icon: <IconTruck />, href: '/admin/dispatch/' },
   { key: 'stuck', labelKey: 'admin.nav.stuck', icon: <IconPin />, href: '/admin/stuck/' },
+  { key: 'growth', labelKey: 'admin.nav.growth', icon: <IconGlobe />, href: '/admin/growth/' },
   { key: 'audit', labelKey: 'admin.nav.audit', icon: <IconHistory />, href: '/admin/audit/' },
   { key: 'settings', labelKey: 'admin.nav.settings', icon: <IconSliders />, href: '/admin/settings/' },
 ];

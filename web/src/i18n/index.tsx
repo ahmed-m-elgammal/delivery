@@ -12,6 +12,7 @@ import {
 import { ar } from './ar';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
+import { arGrowth } from './ar-growth';
 import { arAudit } from './ar-audit';
 import { arPwa } from './ar-pwa';
 import { arOps } from './ar-ops';
@@ -21,6 +22,7 @@ import { arSettings } from './ar-settings';
 import { en } from './en';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
+import { enGrowth } from './en-growth';
 import { enAudit } from './en-audit';
 import { enPwa } from './en-pwa';
 import { enOps } from './en-ops';
@@ -32,8 +34,8 @@ export type Locale = 'ar' | 'en';
 export type Dir = 'rtl' | 'ltr';
 
 const dictionaries: Record<Locale, Record<string, string>> = {
-  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal, ...arAudit, ...arPwa, ...arAnalytics, ...arOps, ...arDispatch },
-  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal, ...enAudit, ...enPwa, ...enAnalytics, ...enOps, ...enDispatch },
+  ar: { ...ar, ...arAdmin, ...arSettings, ...arRefusal, ...arAudit, ...arPwa, ...arAnalytics, ...arOps, ...arDispatch, ...arGrowth },
+  en: { ...en, ...enAdmin, ...enSettings, ...enRefusal, ...enAudit, ...enPwa, ...enAnalytics, ...enOps, ...enDispatch, ...enGrowth },
 };
 const STORAGE_KEY = 'marketak.vendor.locale';
 const DEFAULT_LOCALE: Locale = 'ar';
