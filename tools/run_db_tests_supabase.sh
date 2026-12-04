@@ -27,6 +27,16 @@ CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 
 {
   echo "begin;"
+  # One suite at a time on the shared project: concurrent PR runs collide on
+  # fixture rows and DDL locks (statement timeouts, duplicate keys). The lock is
+  # transaction-scoped, so the final rollback releases it, and so does a dropped
+  # connection. It is the same key apply_migrations_supabase.sh takes, so a
+  # migration apply also waits for a running suite. Waiting is allowed to be
+  # long (the job's own timeout still ends it); the suite itself then runs
+  # under the project's normal statement timeout again.
+  echo "set local statement_timeout = '25min';"
+  echo "select pg_advisory_xact_lock(hashtext('marketak_migrations'));"
+  echo "set local statement_timeout to default;"
   cat supabase/tests/000_assert_helper.sql
   for t in supabase/tests/*.sql; do
     name="$(basename "$t")"
