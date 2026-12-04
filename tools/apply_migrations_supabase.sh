@@ -6,6 +6,13 @@
 # migrations; the tracking row is written in the same transaction as its
 # migration, so a crash mid-way re-applies cleanly. Migrations are
 # immutable once on main, so a recorded file is never re-applied or edited.
+#
+# One apply at a time (main, 4 Dec): the whole run holds a Postgres advisory
+# lock, so two CI runs that both apply at once queue inside the database
+# instead of the second one being cancelled by a GitHub concurrency group.
+# The wait is bounded; when it runs out the script fails with a message that
+# says nothing was applied, so a red run is never mistaken for a half-applied
+# schema.
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
 # the conn resolver is sourced inside command substitution, so its export
 # of PGPASSWORD dies with that subshell; the psql calls below run here
@@ -13,6 +20,8 @@ export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
+
+LOCK_WAIT_SECONDS="${MIGRATIONS_LOCK_WAIT_SECONDS:-600}"
 
 psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
   "create table if not exists public._ci_migrations (
@@ -24,16 +33,38 @@ psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
 psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
   "alter table public._ci_migrations enable row level security;"
 
-for f in supabase/migrations/*.sql; do
-  name="$(basename "$f")"
-  applied="$(psql "$CONN" -tA -c \
-    "select 1 from public._ci_migrations where filename = '$name'")"
-  if [ "$applied" = "1" ]; then
-    continue
-  fi
-  echo "== apply $name"
-  { cat "$f"
+# the pending set is read before the lock is taken, then re-checked per file
+# inside the locked session: a file another run applied while we waited is
+# simply already recorded and is skipped.
+psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_applied.txt
+
+{
+  # bounded wait for the lock: try once a second, then fail loudly. A DO block
+  # keeps it in the same session, so the lock is still held when the applies
+  # below run.
+  printf "do \$\$ declare i int := 0; begin\n"
+  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
+  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
+  printf "    perform pg_sleep(1); i := i + 1;\n"
+  printf "  end loop;\n"
+  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
+  printf "end \$\$;\n"
+  for f in supabase/migrations/*.sql; do
+    name="$(basename "$f")"
+    if grep -qxF "$name" /tmp/_ci_applied.txt; then
+      continue
+    fi
+    printf "\\echo == apply %s\n" "$name"
+    printf "begin;\n"
+    # if another run applied this file while we waited for the lock, stop
+    # rather than re-applying it: one clear failure, nothing half done
+    printf "do \$\$ begin if exists (select 1 from public._ci_migrations where filename = '%s') then raise exception 'migrations: %s was applied by another run while waiting, nothing was applied by this run'; end if; end \$\$;\n" "$name" "$name"
+    printf "\\i %s\n" "$(cd "$(dirname "$f")" && pwd)/$name"
     printf "insert into public._ci_migrations (filename) values ('%s');\n" "$name"
-  } | psql "$CONN" -v ON_ERROR_STOP=1 -q --single-transaction
-done
+    printf "commit;\n"
+  done
+  printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
+} | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
+
+rm -f /tmp/_ci_applied.txt
 echo "MIGRATIONS APPLIED TO MARKETAK-TEST"
