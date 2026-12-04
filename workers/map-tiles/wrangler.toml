@@ -1,0 +1,17 @@
+# Marketak map tiles. The map is one PMTiles file in R2 (no egress fees). Clients
+# read it with HTTP range requests; this worker adds CORS, a cache and a tight
+# allow-list of what can be read. It holds no secret and writes nothing.
+name = "marketak-map-tiles"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Public values only. Empty means any origin (the file is public map data).
+ALLOWED_ORIGIN = ""
+
+[[r2_buckets]]
+binding = "MAP_TILES"
+bucket_name = "marketak-map-tiles"
+
+[observability]
+enabled = true

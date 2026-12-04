@@ -1,0 +1,120 @@
+name: map tiles
+
+# workers/map-tiles: tests and typecheck on every change. Deploy, and upload of
+# the map file, only from main or by hand (a pull request never touches the real
+# bucket).
+#
+# The map file is cut from the public Protomaps OpenStreetMap build with the
+# pmtiles CLI and put in the R2 bucket marketak-map-tiles as tiles/<name>.pmtiles.
+# It is uploaded only when missing, or when a manual run sets refresh. Default
+# region: the Arish area (about 7 MB). A bigger region (all of Egypt) is over the
+# size wrangler can upload; say so before changing the default.
+#
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers R2 Storage: Edit) and
+# CLOUDFLARE_ACCOUNT_ID, already used by the other worker workflows.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/map-tiles/**'
+      - '.github/workflows/map-tiles.yml'
+  pull_request:
+    paths:
+      - 'workers/map-tiles/**'
+      - '.github/workflows/map-tiles.yml'
+  workflow_dispatch:
+    inputs:
+      name:
+        description: File name without .pmtiles
+        default: arish
+      bbox:
+        description: west,south,east,north
+        default: '33.5,30.8,34.5,31.4'
+      maxzoom:
+        description: Highest zoom in the file
+        default: '15'
+      refresh:
+        description: Replace the file if it already exists
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-tiles-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/map-tiles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: workers/map-tiles
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: ${{ inputs.name || 'arish' }}
+      BBOX: ${{ inputs.bbox || '33.5,30.8,34.5,31.4' }}
+      MAXZOOM: ${{ inputs.maxzoom || '15' }}
+      REFRESH: ${{ inputs.refresh && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: the R2 bucket exists
+        run: |
+          npx wrangler r2 bucket list 2>&1 | grep -q 'marketak-map-tiles' \
+            || npx wrangler r2 bucket create marketak-map-tiles
+      - name: the map file is in the bucket
+        run: |
+          if [ "$REFRESH" != "true" ] && npx wrangler r2 object get "marketak-map-tiles/tiles/$NAME.pmtiles" --remote --file /tmp/existing.pmtiles >/dev/null 2>&1; then
+            echo "tiles/$NAME.pmtiles already in the bucket ($(stat -c %s /tmp/existing.pmtiles) bytes)"
+            exit 0
+          fi
+          curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | tar xz -C /tmp pmtiles
+          for back in 1 2 3 4 5; do
+            DAY="$(date -u -d "-$back day" +%Y%m%d)"
+            if curl -fsI "https://build.protomaps.com/$DAY.pmtiles" >/dev/null; then break; fi
+            DAY=""
+          done
+          [ -n "$DAY" ] || { echo "no Protomaps build in the last 5 days"; exit 1; }
+          /tmp/pmtiles extract "https://build.protomaps.com/$DAY.pmtiles" "/tmp/$NAME.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+          npx wrangler r2 object put "marketak-map-tiles/tiles/$NAME.pmtiles" --remote --file "/tmp/$NAME.pmtiles" --content-type application/octet-stream
+          echo "uploaded tiles/$NAME.pmtiles from build $DAY, bbox $BBOX, maxzoom $MAXZOOM, $(stat -c %s /tmp/$NAME.pmtiles) bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: deploy the worker
+        run: |
+          npx wrangler deploy 2>&1 | tee /tmp/deploy.log
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "WORKER_URL=$url" >> "$GITHUB_ENV"
+          echo "map worker: ${url:-unknown url}/tiles/$NAME.pmtiles" >> "$GITHUB_STEP_SUMMARY"
+      - name: prove a range request and the not-found answer
+        run: |
+          [ -n "$WORKER_URL" ] || { echo "no workers.dev address in the deploy log"; exit 1; }
+          sleep 5
+          code=$(curl -s -o /tmp/head.bin -w '%{http_code}' -H 'Range: bytes=0-6' "$WORKER_URL/tiles/$NAME.pmtiles")
+          [ "$code" = "206" ] || { echo "range request answered $code"; exit 1; }
+          [ "$(head -c 7 /tmp/head.bin)" = "PMTiles" ] || { echo "file does not start with PMTiles"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/tiles/missing.pmtiles")" = "404" ]
+          echo "range request 206, PMTiles header ok, unknown file 404" >> "$GITHUB_STEP_SUMMARY"
