@@ -33,6 +33,7 @@ class HomeScreen extends StatefulWidget {
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
+    this.onOpenLink,
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.offerPopup,
@@ -66,6 +67,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
+
+  /// Opens a call or WhatsApp link (the shell owns the launcher); null
+  /// leaves the vendor page's Call and WhatsApp disabled.
+  final void Function(Uri link)? onOpenLink;
 
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
@@ -147,6 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 repository: widget.repository!,
                 cartRepository: widget.cartRepository,
                 onViewCart: widget.onViewCart,
+                onOpenLink: widget.onOpenLink,
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,
               ),
@@ -201,6 +207,7 @@ class _HomeBody extends StatelessWidget {
     required this.repository,
     this.cartRepository,
     this.onViewCart,
+    this.onOpenLink,
     this.onTrackOrder,
     this.onApplyPromoCode,
   });
@@ -217,6 +224,10 @@ class _HomeBody extends StatelessWidget {
   /// page; guests are routed to sign-in first (Ali 52467270).
   final VoidCallback? onViewCart;
 
+  /// Opens a call or WhatsApp link (the shell owns the launcher); null
+  /// leaves the vendor page's Call and WhatsApp disabled.
+  final void Function(Uri link)? onOpenLink;
+
   /// Track action on the active order card (tasks 5.12).
   final VoidCallback? onTrackOrder;
 
@@ -231,6 +242,7 @@ class _HomeBody extends StatelessWidget {
           repository: repository,
           cartRepository: cartRepository,
           onViewCart: onViewCart,
+          onOpenLink: onOpenLink,
         ),
       ),
     );
