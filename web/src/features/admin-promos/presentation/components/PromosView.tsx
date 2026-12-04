@@ -1,0 +1,127 @@
+'use client';
+
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Pill, type Tone } from '@/components/ui/Pill';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { useI18n } from '@/i18n';
+import { formatCount, formatDay } from '@/lib/format';
+import { cairoDayIso } from '@/features/hours/domain/hours';
+import type { Promo, PromoFilter, PromoState } from '../../domain/promos';
+import type { AdminPromosState } from '../useAdminPromos';
+import { PromoForm } from './PromoForm';
+import styles from './promos.module.css';
+
+const STATE_TONE: Record<PromoState, Tone> = {
+  live: 'success',
+  scheduled: 'neutral',
+  ended: 'neutral',
+  off: 'error',
+};
+const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
+
+function Discount({ promo }: { promo: Promo }) {
+  const { t, locale } = useI18n();
+  if (promo.discountType === 'free_delivery' || promo.value === null) {
+    return <>{t('adminPromos.type.free_delivery')}</>;
+  }
+  if (promo.discountType === 'fixed') return <PriceLabel piasters={promo.value} />;
+  return <>{`${formatCount(promo.value, locale)}%`}</>;
+}
+
+function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
+  const { t, locale } = useI18n();
+  const first = cairoDayIso(new Date(promo.startsAt).getTime());
+  const last = cairoDayIso(new Date(promo.expiresAt).getTime() - 1);
+  const uses = promo.totalLimit === null
+    ? t('adminPromos.uses', { count: formatCount(promo.uses, locale) })
+    : t('adminPromos.usesOf', {
+        count: formatCount(promo.uses, locale),
+        limit: formatCount(promo.totalLimit, locale),
+      });
+  return (
+    <li className={styles.row}>
+      <div className={styles.identity}>
+        <span className={styles.name} dir="ltr">
+          {promo.code}
+        </span>
+        <span className={styles.meta}>
+          <Discount promo={promo} /> · {t(`adminPromos.applies.${promo.appliesTo}`)} ·{' '}
+          {t('adminPromos.range', { from: formatDay(first, locale), to: formatDay(last, locale) })}
+        </span>
+        <span className={styles.meta}>
+          {uses} · {t('adminPromos.given')} <PriceLabel piasters={promo.discountGiven} />
+        </span>
+      </div>
+      <Pill tone={STATE_TONE[promo.state]}>{t(`adminPromos.state.${promo.state}`)}</Pill>
+      <div className={styles.rowActions}>
+        <Button variant="secondary" disabled={state.busy} onClick={() => state.edit(promo)}>
+          {t('adminPromos.edit')}
+        </Button>
+        <Button variant="ghost" disabled={state.busy} onClick={() => void state.toggle(promo)}>
+          {promo.state === 'off' ? t('adminPromos.turnOn') : t('adminPromos.turnOff')}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+export function PromosView({ state }: { state: AdminPromosState }) {
+  const { t, locale } = useI18n();
+
+  if (state.status === 'loading') {
+    return (
+      <div className={styles.page}>
+        <p className={styles.note}>{t('common.loading')}</p>
+      </div>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <div className={styles.page}>
+        <EmptyState title={t('adminPromos.loadError')} hint={t('adminPromos.loadErrorHint')} />
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.retry')}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <p className={styles.note}>
+        {t('adminPromos.subtitle', { live: formatCount(state.live, locale) })}
+      </p>
+      {state.draft ? (
+        <PromoForm state={state} />
+      ) : (
+        <div className={styles.toolbar}>
+          <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
+          {FILTERS.map((filter) => (
+            <Button
+              key={filter}
+              variant={state.filter === filter ? 'primary' : 'secondary'}
+              onClick={() => state.setFilter(filter)}
+            >
+              {t(`adminPromos.filter.${filter}`)}
+            </Button>
+          ))}
+        </div>
+      )}
+      {state.visible.length === 0 ? (
+        <EmptyState title={t('adminPromos.empty')} hint={t('adminPromos.emptyHint')} />
+      ) : (
+        <ul className={styles.list}>
+          {state.visible.map((promo) => (
+            <PromoRow key={promo.id} promo={promo} state={state} />
+          ))}
+        </ul>
+      )}
+      {state.failure && !state.draft ? (
+        <span className={styles.error} role="alert">
+          {t(`adminPromos.error.${state.failure}`)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
