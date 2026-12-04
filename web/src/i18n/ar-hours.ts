@@ -1,10 +1,10 @@
 // Hours and busy copy (ar); merged into ar.ts.
 export const arHours: Record<string, string> = {
   'hours.title': 'ساعات العمل والانشغال',
-  'hours.subtitle': 'حدد إمتى المطعم بيستقبل طلبات، ووقّفها مؤقتًا لو المطبخ زحم.',
-  'hours.statusTitle': 'حالة المطعم دلوقتي',
-  'hours.openNow': 'المطعم مفتوح بيستقبل طلبات',
-  'hours.closedNow': 'المطعم مقفول دلوقتي',
+  'hours.subtitle': 'حدد إمتى المحل بيستقبل طلبات، ووقّفها مؤقتًا لو المطبخ زحم.',
+  'hours.statusTitle': 'حالة المحل دلوقتي',
+  'hours.openNow': 'المحل مفتوح بيستقبل طلبات',
+  'hours.closedNow': 'المحل مقفول دلوقتي',
   'hours.closeForToday': 'اقفل باقي اليوم',
   'hours.reopenNow': 'افتح تاني',
   'hours.closedByClosureHint': 'فيه إغلاق شامل الوقت ده. "افتح تاني" بيشيل الإغلاق ده بكل أيامه.',

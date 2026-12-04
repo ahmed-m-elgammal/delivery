@@ -1,11 +1,11 @@
 // Menu approvals copy (ar); merged into ar.ts.
 export const arApprovals: Record<string, string> = {
   'approvals.title': 'موافقات المنيو',
-  'approvals.intro': 'أصناف بعتها التجار. الموافقة بتحط الصنف في المنيو الشغال للمطعم. الرفض بيقفله ومفيش حاجة بتشتغل.',
+  'approvals.intro': 'أصناف بعتها التجار. الموافقة بتحط الصنف في المنيو الشغال للمحل. الرفض بيقفله ومفيش حاجة بتشتغل.',
   'approvals.loading': 'بنحمل القايمة...',
   'approvals.empty.title': 'مفيش حاجة مستنية',
   'approvals.empty.hint': 'الأصناف الجديدة من التجار هتظهر هنا.',
-  'approvals.vendor': 'المطعم',
+  'approvals.vendor': 'المحل',
   'approvals.category': 'القسم',
   'approvals.noCategory': 'مفيش',
   'approvals.approve': 'وافق',
@@ -23,7 +23,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.photo.hide': 'اخفي الصورة',
   'approvals.photo.loading': 'بنحمّل الصورة...',
   'approvals.photo.alt': 'صورة المنيو اللي الأصناف اتقرت منها',
-  'approvals.photo.failed': 'الصورة معرفتش تتحمّل. اتأكد من الصنف مع المطعم قبل ما توافق.',
+  'approvals.photo.failed': 'الصورة معرفتش تتحمّل. اتأكد من الصنف مع المحل قبل ما توافق.',
   'approvals.changeKind': 'تعديل سعر',
   'approvals.to': 'إلى',
   'approvals.backInStock': 'رجع متاح',

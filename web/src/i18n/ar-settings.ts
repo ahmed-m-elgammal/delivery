@@ -13,7 +13,7 @@ export const arSettings: Record<string, string> = {
   'admin.settings.discard': 'تجاهل',
   'admin.settings.saved': 'تم الحفظ. يستخدم التطبيق القيم الجديدة من الطلب التالي.',
 
-  'admin.settings.unit.percent': '٪',
+  'admin.settings.unit.percent': '%',
   'admin.settings.unit.minutes': 'دقيقة',
   'admin.settings.unit.days': 'يوم',
   'admin.settings.unit.km': 'كم',

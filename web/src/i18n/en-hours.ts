@@ -1,10 +1,10 @@
 // Hours and busy copy (en); merged into en.ts.
 export const enHours: Record<string, string> = {
   'hours.title': 'Hours and busy',
-  'hours.subtitle': 'Say when the restaurant takes orders, and pause them for a while when the kitchen is slammed.',
+  'hours.subtitle': 'Say when the store takes orders, and pause them for a while when the kitchen is slammed.',
   'hours.statusTitle': 'Right now',
-  'hours.openNow': 'The restaurant is taking orders',
-  'hours.closedNow': 'The restaurant is closed',
+  'hours.openNow': 'The store is taking orders',
+  'hours.closedNow': 'The store is closed',
   'hours.closeForToday': 'Close for the rest of today',
   'hours.reopenNow': 'Open again',
   'hours.closedByClosureHint': 'A closure covers right now. Open again removes that closure, including the other days it covers.',
