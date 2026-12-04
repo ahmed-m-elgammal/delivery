@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { formatDay } from '../src/lib/format.ts';
 import { arOffers } from '../src/i18n/ar-offers.ts';
 import { enOffers } from '../src/i18n/en-offers.ts';
 import {
@@ -115,4 +116,14 @@ test('database refusals map to a line the screen can translate', () => {
 
 test('Arabic and English carry the same offer keys', () => {
   assert.deepEqual(Object.keys(arOffers).sort(), Object.keys(enOffers).sort());
+});
+
+test('Arabic offer copy uses Western digits only', () => {
+  const arabicIndic = /[\u0660-\u0669]/;
+  for (const value of Object.values(arOffers)) assert.equal(arabicIndic.test(value), false);
+});
+
+test('a day in Arabic reads with Western digits', () => {
+  const arabicIndic = /[\u0660-\u0669]/;
+  assert.equal(arabicIndic.test(formatDay('2026-12-06', 'ar')), false);
 });

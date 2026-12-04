@@ -8,7 +8,7 @@ export function createFixtureOffersRepository(): OffersRepository {
   let offers: Offer[] = [
     {
       id: 'offer-1',
-      titleAr: 'عرض جديد: خصم ١٠٪',
+      titleAr: 'عرض جديد: خصم 10%',
       titleEn: 'New offer: 10% off',
       bodyAr: 'استخدم الكود في أول طلب ووفّر في أكلك.',
       bodyEn: 'Use the code on your first order and save on your food.',
