@@ -2,19 +2,39 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Locale } from '@/i18n';
-import { BRANCH, clampPrepTime, type Branch } from '../domain/branch';
+import { BranchError, branchRepository } from '../data';
+import {
+  MAX_PHONES,
+  clampPrepTime,
+  isValidPhone,
+  normalizePhone,
+  validateBranch,
+  type Branch,
+  type BranchFailure,
+} from '../domain/branch';
 
 export interface BranchState {
-  /** What the form holds now, including edits that are not saved yet. */
-  draft: Branch;
-  /** True when the form differs from the row the screen started from. */
+  loading: boolean;
+  saving: boolean;
+  /** Null until the row has loaded. */
+  draft: Branch | null;
+  /** True when the form differs from the row the server holds. */
   dirty: boolean;
-  /** True after Save, until the next edit. */
+  /** True after a save the server accepted, until the next edit. */
   saved: boolean;
+  error: BranchFailure | null;
+  /** What is typed in the add-a-phone box. */
+  phoneInput: string;
+  /** The add-a-phone box holds something that cannot be added, or is full. */
+  phoneBlocked: boolean;
   setName: (value: string, locale: Locale) => void;
   setAddress: (value: string, locale: Locale) => void;
   setPrepTime: (minutes: number) => void;
-  save: () => void;
+  setPhoneInput: (value: string) => void;
+  addPhone: () => void;
+  removePhone: (phone: string) => void;
+  save: () => Promise<void>;
+  reload: () => Promise<void>;
 }
 
 const same = (a: Branch, b: Branch) =>
@@ -22,27 +42,47 @@ const same = (a: Branch, b: Branch) =>
   && a.nameEn === b.nameEn
   && a.addressAr === b.addressAr
   && a.addressEn === b.addressEn
-  && a.prepTimeMin === b.prepTimeMin;
+  && a.prepTimeMin === b.prepTimeMin
+  && a.phones.join('|') === b.phones.join('|');
 
-export function useBranch(): BranchState {
-  const [baseline, setBaseline] = useState<Branch>(BRANCH);
-  const [draft, setDraft] = useState<Branch>(BRANCH);
+/**
+ * The branch row of the signed-in vendor, read from and written to Supabase.
+ * A save moves the baseline only after the server accepted it, so a refusal
+ * leaves the unsaved line and the typed values in place.
+ */
+export function useBranch(branchId: string): BranchState {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [baseline, setBaseline] = useState<Branch | null>(null);
+  const [draft, setDraft] = useState<Branch | null>(null);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<BranchFailure | null>(null);
+  const [phoneInput, setPhoneInput] = useState('');
 
-  // The review build can hide the fixture's holidays so the empty state is
-  // reachable. This is read after mount, so the first client render matches the
-  // prerendered HTML and React does not report a hydration mismatch.
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      // the gate keeps a person with no branch off this screen; an empty id is never queried
+      if (branchId === '') throw new BranchError('branchNotFound');
+      const branch = await branchRepository.load(branchId);
+      setBaseline(branch);
+      setDraft(branch);
+      setError(null);
+    } catch (caught) {
+      setError(caught instanceof BranchError ? caught.code : 'failed');
+    } finally {
+      setLoading(false);
+    }
+  }, [branchId]);
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('closures') !== 'none') return;
-    const withoutClosures: Branch = { ...BRANCH, closures: [] };
-    setBaseline(withoutClosures);
-    setDraft(withoutClosures);
-  }, []);
+    void load();
+  }, [load]);
 
   const edit = useCallback((change: (current: Branch) => Branch) => {
-    setDraft(change);
+    setDraft((current) => (current ? change(current) : current));
     setSaved(false);
+    setError(null);
   }, []);
 
   // Each language edits its own field: typing the English name never rewrites
@@ -69,14 +109,66 @@ export function useBranch(): BranchState {
     [edit],
   );
 
-  // Save moves the baseline up to the form, so the unsaved line clears and the
-  // button goes back to disabled instead of staying live against a fixture.
-  const save = useCallback(() => {
-    setBaseline(draft);
-    setSaved(true);
-  }, [draft]);
+  const typed = normalizePhone(phoneInput);
+  const phoneBlocked =
+    draft === null
+    || draft.phones.length >= MAX_PHONES
+    || (typed !== '' && (!isValidPhone(typed) || draft.phones.includes(typed)));
 
-  const dirty = useMemo(() => !same(draft, baseline), [draft, baseline]);
+  const addPhone = useCallback(() => {
+    if (typed === '' || phoneBlocked) return;
+    edit((current) => ({ ...current, phones: [...current.phones, typed] }));
+    setPhoneInput('');
+  }, [edit, phoneBlocked, typed]);
 
-  return { draft, dirty, saved, setName, setAddress, setPrepTime, save };
+  const removePhone = useCallback(
+    (phone: string) =>
+      edit((current) => ({ ...current, phones: current.phones.filter((p) => p !== phone) })),
+    [edit],
+  );
+
+  const save = useCallback(async () => {
+    if (!draft || saving) return;
+    const invalid = validateBranch(draft);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const branch = await branchRepository.save(branchId, draft);
+      setBaseline(branch);
+      setDraft(branch);
+      setSaved(true);
+    } catch (caught) {
+      setError(caught instanceof BranchError ? caught.code : 'failed');
+    } finally {
+      setSaving(false);
+    }
+  }, [branchId, draft, saving]);
+
+  const dirty = useMemo(
+    () => (draft && baseline ? !same(draft, baseline) : false),
+    [draft, baseline],
+  );
+
+  return {
+    loading,
+    saving,
+    draft,
+    dirty,
+    saved,
+    error,
+    phoneInput,
+    phoneBlocked,
+    setName,
+    setAddress,
+    setPrepTime,
+    setPhoneInput,
+    addPhone,
+    removePhone,
+    save,
+    reload: load,
+  };
 }
