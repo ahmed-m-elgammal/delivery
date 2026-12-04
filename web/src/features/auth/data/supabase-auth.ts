@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 // build accepts it through allowImportingTsExtensions.
 import { SignInError, type AuthRepository, type SignInInput } from '../domain/auth.ts';
 
+const RESET_PATH = '/reset-password';
+
 // Dashboard sign-in is email only until the Phone provider is switched on.
 export function credentialsFor(input: SignInInput) {
   return { email: input.identifier.trim(), password: input.password };
@@ -13,6 +15,9 @@ function failureFor(error: { code?: string; status?: number }): SignInError {
     case 'email_not_confirmed':
       return new SignInError('unconfirmed');
     // Wrong details and unknown accounts look the same on purpose.
+    case 'weak_password':
+    case 'same_password':
+      return new SignInError('weakPassword');
     case 'invalid_credentials':
       return new SignInError('invalid');
     case 'over_request_rate_limit':
@@ -54,6 +59,27 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
       } catch {
         return false;
       }
+    },
+    async requestPasswordReset(email) {
+      let result;
+      try {
+        result = await client.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}${RESET_PATH}/`,
+        });
+      } catch {
+        throw new SignInError('unavailable');
+      }
+      // an unknown address is not an error here: the screen must not reveal accounts
+      if (result.error && result.error.code !== 'user_not_found') throw failureFor(result.error);
+    },
+    async setNewPassword(password) {
+      let result;
+      try {
+        result = await client.auth.updateUser({ password });
+      } catch {
+        throw new SignInError('unavailable');
+      }
+      if (result.error) throw failureFor(result.error);
     },
     async hasSession() {
       try {

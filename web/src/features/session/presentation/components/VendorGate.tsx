@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { isLoginPath } from '@/features/auth/domain/auth';
+import { isLoginPath, isResetPath } from '@/features/auth/domain/auth';
 import { authRepository } from '@/features/auth/data/auth-repository';
 import { useI18n } from '@/i18n';
 import { useVendorIdentity } from '../VendorSessionProvider';
@@ -22,7 +22,7 @@ export function VendorGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { status, reload } = useVendorIdentity();
 
-  if (isLoginPath(pathname) || isAdminPath(pathname) || status === 'ready') return <>{children}</>;
+  if (isLoginPath(pathname) || isResetPath(pathname) || isAdminPath(pathname) || status === 'ready') return <>{children}</>;
   if (status === 'loading') return <div className={gate.page}>{t('common.loading')}</div>;
 
   const signOut = () => {
