@@ -1,11 +1,14 @@
 'use client';
 
+import { BarList } from '@/components/charts/BarList';
+import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { hasNext, hasPrevious, pageEnd, pageStart } from '../../domain/customers';
+import { customersLead, topRefusers } from '../plain-customers';
 import type { AdminCustomersState } from '../useAdminCustomers';
 import { CustomerRow } from './CustomerRow';
 import styles from './customers.module.css';
@@ -33,6 +36,11 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
   }
 
   const filtered = state.search !== '' || state.flaggedOnly;
+  const count = (value: number) => formatCount(value, locale);
+  const flaggedHere = page.rows.filter((row) => row.flagged).length;
+  const blockedHere = page.rows.filter((row) => row.isBlocked).length;
+  const lead = customersLead(page, { count });
+  const top = topRefusers(page.rows, (row) => row.name || row.email || row.id);
   return (
     <div className={styles.page}>
       <p className={styles.note}>
@@ -41,6 +49,32 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
           days: formatCount(page.windowDays, locale),
         })}
       </p>
+
+      <InsightCard title={t('admin.plain.customers.summaryTitle')}>
+        <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.customers.means')} />
+        <InsightTiles>
+          <InsightTile
+            label={t('admin.plain.customers.tileTotal')}
+            value={count(page.total)}
+            hint={t('admin.plain.customers.tileTotalHint')}
+          />
+          <InsightTile
+            label={t('admin.plain.customers.tileFlagged')}
+            value={count(flaggedHere)}
+            hint={t('admin.plain.customers.tileFlaggedHint', {
+              count: count(page.flagAt),
+              days: count(page.windowDays),
+            })}
+          />
+          <InsightTile
+            label={t('admin.plain.customers.tileBlocked')}
+            value={count(blockedHere)}
+            hint={t('admin.plain.customers.tileBlockedHint')}
+          />
+        </InsightTiles>
+        <h3 className={styles.subTitle}>{t('admin.plain.customers.topTitle')}</h3>
+        <BarList items={top} formatValue={count} emptyLabel={t('admin.plain.customers.topEmpty')} />
+      </InsightCard>
 
       <form
         className={styles.toolbar}
