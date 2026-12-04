@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { adminVendorsRepository } from '../data/mock-vendors-repository';
+import { adminVendorsRepository } from '../data';
 import {
   countByStatus,
   filterVendors,
