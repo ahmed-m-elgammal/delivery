@@ -1,11 +1,13 @@
 import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
+import 'address_screen.dart';
 import 'cart_view_model.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/cart_line_tile.dart';
@@ -26,6 +28,8 @@ class CartScreen extends StatefulWidget {
     required this.cartRepository,
     required this.promoRepository,
     required this.ordersRepository,
+    this.orderPlacement,
+    this.locationService,
     this.initialPromoCode,
     required this.addressLine,
     required this.etaLine,
@@ -48,6 +52,14 @@ class CartScreen extends StatefulWidget {
   /// The orders seam placement writes through, from the composition
   /// root (same single-instance rule as the cart repository).
   final OrdersRepository ordersRepository;
+
+  /// How an address is saved, when the customer has none. Null on a build
+  /// without a backend: the cart then shows the plain error line.
+  final OrderPlacement? orderPlacement;
+
+  /// Where the device is, for the address screen. Null on a build without a
+  /// backend, for the same reason.
+  final LocationService? locationService;
 
   /// A code the customer picked on a home promo (tasks 5.3); applied
   /// once when the cart opens.
@@ -105,6 +117,21 @@ class _CartScreenState extends State<CartScreen> {
     // dispose only self-created view models, never injected ones
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
+  }
+
+  /// The customer has no address: save one, then place the order again, which
+  /// now has somewhere to go.
+  Future<void> _addAddress() async {
+    final placement = widget.orderPlacement;
+    final service = widget.locationService;
+    if (placement == null || service == null) return;
+    final saved = await Navigator.of(context).push<CustomerAddress>(
+      MaterialPageRoute<CustomerAddress>(
+        builder: (_) =>
+            AddressScreen(placement: placement, locationService: service),
+      ),
+    );
+    if (saved != null) await _viewModel.placeOrder();
   }
 
   @override
@@ -219,10 +246,22 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.placementFailed) ...[
                   Text(
-                    l10n.orderPlaceFailed,
+                    _viewModel.needsAddress
+                        ? l10n.addressNeedOne
+                        : l10n.orderPlaceFailed,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (_viewModel.needsAddress &&
+                    widget.orderPlacement != null &&
+                    widget.locationService != null) ...[
+                  AppButton(
+                    label: l10n.addressSave,
+                    kind: AppButtonKind.secondary,
+                    onPressed: _addAddress,
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],

@@ -66,6 +66,10 @@ class OrderFailure implements Exception {
   /// plainly that there is no address, and the customer cannot order yet.
   static const noAddress = 'place_order:no_address';
 
+  /// True when the failure is the missing-address one, so checkout can route to
+  /// the address screen instead of dead-ending.
+  bool get isMissingAddress => code == noAddress;
+
   @override
   String toString() => 'OrderFailure($code)';
 }
@@ -74,6 +78,17 @@ class OrderFailure implements Exception {
 abstract interface class OrderPlacement {
   /// The customer's default address, or null when they have none stored.
   Future<CustomerAddress?> defaultAddress();
+
+  /// Saves an address for the customer and returns it. The server builds the
+  /// point from the coordinates and keeps one default; the app never writes the
+  /// table itself.
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  });
 
   /// Places the order to the default address and returns the new order id.
   /// Throws [OrderFailure] with the server's code.

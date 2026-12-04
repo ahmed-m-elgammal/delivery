@@ -60,5 +60,69 @@
     }
   },
   "specialRequestLabel": "طلب خاص (اختياري)",
-  "specialRequestHint": "من غير شطة، عيش زيادة، كلمّني لما توصل"
+  "specialRequestHint": "من غير شطة، عيش زيادة، كلمّني لما توصل",
+  "addressTitle": "عنوان التوصيل",
+  "@addressTitle": {
+    "description": "Delivery address screen"
+  },
+  "addressLineLabel": "العنوان",
+  "@addressLineLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressPhoneLabel": "رقم الموبايل",
+  "@addressPhoneLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressLabelOptional": "اسم العنوان (اختياري)",
+  "@addressLabelOptional": {
+    "description": "Delivery address screen"
+  },
+  "useMyLocation": "استخدم موقعي الحالي",
+  "@useMyLocation": {
+    "description": "Delivery address screen"
+  },
+  "locationFound": "تم تحديد موقعك",
+  "@locationFound": {
+    "description": "Delivery address screen"
+  },
+  "locationUnavailable": "مقدرناش نحدد موقعك. اتأكد إن خدمة الموقع مفتوحة واسمح للتطبيق يستخدمها.",
+  "@locationUnavailable": {
+    "description": "Delivery address screen"
+  },
+  "addressSave": "احفظ العنوان",
+  "@addressSave": {
+    "description": "Delivery address screen"
+  },
+  "addressSaving": "بيتحفظ...",
+  "@addressSaving": {
+    "description": "Delivery address screen"
+  },
+  "addressSaveFailed": "العنوان ما اتحفظش. جرب تاني.",
+  "@addressSaveFailed": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLine": "اكتب العنوان.",
+  "@addressErrorInvalidLine": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidPhone": "اكتب رقم يقدر المندوب يتصل بيه.",
+  "@addressErrorInvalidPhone": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLocation": "الموقع ده مش صالح. جرب تاني.",
+  "@addressErrorInvalidLocation": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorLabelTooLong": "الاسم ده طويل.",
+  "@addressErrorLabelTooLong": {
+    "description": "Delivery address screen"
+  },
+  "addressNeedOne": "ضيف عنوان توصيل علشان تقدر تطلب.",
+  "@addressNeedOne": {
+    "description": "Delivery address screen"
+  },
+  "addressAdded": "العنوان اتحفظ",
+  "@addressAdded": {
+    "description": "Delivery address screen"
+  }
 }

@@ -277,6 +277,102 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'No spicy, extra bread, call me when you arrive'**
   String get specialRequestHint;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get addressTitle;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLineLabel;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get addressPhoneLabel;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Name this address (optional)'**
+  String get addressLabelOptional;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get useMyLocation;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Location found'**
+  String get locationFound;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Check that location is on and allow the app to use it.'**
+  String get locationUnavailable;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get addressSave;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get addressSaving;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'The address didn\'t save. Try again.'**
+  String get addressSaveFailed;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Write the address.'**
+  String get addressErrorInvalidLine;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Write a phone number a rider can call.'**
+  String get addressErrorInvalidPhone;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'That location isn\'t usable. Try again.'**
+  String get addressErrorInvalidLocation;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'That name is too long.'**
+  String get addressErrorLabelTooLong;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address to place the order.'**
+  String get addressNeedOne;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved'**
+  String get addressAdded;
 }
 
 class _CartLocalizationsDelegate

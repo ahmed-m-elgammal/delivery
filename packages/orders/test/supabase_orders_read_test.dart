@@ -76,6 +76,15 @@ class _Gateway implements OrdersGateway {
   final List<List<Map<String, dynamic>>> sentLines = [];
 
   @override
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async => 'new-address';
+
+  @override
   Future<List<Map<String, dynamic>>> orders({int limit = 20}) async =>
       orderRows;
 
@@ -118,6 +127,15 @@ class _Placement implements OrderPlacement {
   final _Gateway _gateway;
   final List<PlaceOrderRequest> requests = [];
   final List<String> cancelled = [];
+
+  @override
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async => CustomerAddress(id: 'new-address', line: line, phone: phone);
 
   @override
   Future<CustomerAddress?> defaultAddress() async =>

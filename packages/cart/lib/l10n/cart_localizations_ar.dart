@@ -105,4 +105,53 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get specialRequestHint => 'من غير شطة، عيش زيادة، كلمّني لما توصل';
+
+  @override
+  String get addressTitle => 'عنوان التوصيل';
+
+  @override
+  String get addressLineLabel => 'العنوان';
+
+  @override
+  String get addressPhoneLabel => 'رقم الموبايل';
+
+  @override
+  String get addressLabelOptional => 'اسم العنوان (اختياري)';
+
+  @override
+  String get useMyLocation => 'استخدم موقعي الحالي';
+
+  @override
+  String get locationFound => 'تم تحديد موقعك';
+
+  @override
+  String get locationUnavailable =>
+      'مقدرناش نحدد موقعك. اتأكد إن خدمة الموقع مفتوحة واسمح للتطبيق يستخدمها.';
+
+  @override
+  String get addressSave => 'احفظ العنوان';
+
+  @override
+  String get addressSaving => 'بيتحفظ...';
+
+  @override
+  String get addressSaveFailed => 'العنوان ما اتحفظش. جرب تاني.';
+
+  @override
+  String get addressErrorInvalidLine => 'اكتب العنوان.';
+
+  @override
+  String get addressErrorInvalidPhone => 'اكتب رقم يقدر المندوب يتصل بيه.';
+
+  @override
+  String get addressErrorInvalidLocation => 'الموقع ده مش صالح. جرب تاني.';
+
+  @override
+  String get addressErrorLabelTooLong => 'الاسم ده طويل.';
+
+  @override
+  String get addressNeedOne => 'ضيف عنوان توصيل علشان تقدر تطلب.';
+
+  @override
+  String get addressAdded => 'العنوان اتحفظ';
 }

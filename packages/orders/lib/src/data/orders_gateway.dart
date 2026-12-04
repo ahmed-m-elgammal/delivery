@@ -7,6 +7,16 @@ abstract interface class OrdersGateway {
   /// default first.
   Future<List<Map<String, dynamic>>> addresses();
 
+  /// `add_address` (0037): saves the customer's address and returns its id.
+  /// The server builds the point and owns which address is the default.
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  });
+
   /// `place_order` (0035): the server prices the order and returns its id.
   Future<String> placeOrder({
     required String addressId,

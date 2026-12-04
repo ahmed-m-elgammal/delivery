@@ -4,6 +4,7 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
@@ -31,6 +32,10 @@ final _pendingPromoCode = ValueNotifier<String?>(null);
 /// fixtures on a demo build, the live orders on a configured one (set once
 /// the client is up). Placing an order replaces the fixture in-flight order.
 OrdersRepository _ordersRepository = InMemoryOrdersRepository();
+
+/// How an address is saved and where the device is, for the address screen.
+/// Both stay null on a demo build, which has no backend to save an address to.
+OrderPlacement? _orderPlacement;
 
 /// Public client values passed at build time (`--dart-define`). The
 /// publishable key is safe in an app; the service-role key is never
@@ -62,10 +67,9 @@ void main() async {
       // the client is up: orders read and place on the backend, behind the
       // same seams the demo build fills with fixtures
       final ordersGateway = SupabaseOrdersGateway.initialized();
-      _ordersRepository = SupabaseOrdersRepository(
-        ordersGateway,
-        SupabaseOrderPlacement(ordersGateway),
-      );
+      final placement = SupabaseOrderPlacement(ordersGateway);
+      _ordersRepository = SupabaseOrdersRepository(ordersGateway, placement);
+      _orderPlacement = placement;
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -113,6 +117,10 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             cartRepository: _cartRepository,
             promoRepository: _promoRepository,
             ordersRepository: _ordersRepository,
+            orderPlacement: _orderPlacement,
+            locationService: _orderPlacement == null
+                ? null
+                : const GeolocatorLocationService(),
             initialPromoCode: _takePendingPromoCode(),
             addressLine: AppLocalizations.of(homeContext).checkoutAddressLine,
             etaLine: AppLocalizations.of(homeContext).checkoutEtaLine,

@@ -23,6 +23,24 @@ class SupabaseOrderPlacement implements OrderPlacement {
   }
 
   @override
+  Future<CustomerAddress> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async {
+    final id = await _gateway.addAddress(
+      line: line,
+      phone: phone,
+      latitude: latitude,
+      longitude: longitude,
+      label: label,
+    );
+    return CustomerAddress(id: id, line: line, phone: phone);
+  }
+
+  @override
   Future<String> placeOrder(PlaceOrderRequest request) async {
     if (request.lines.isEmpty) {
       throw const OrderFailure('place_order:invalid_lines');

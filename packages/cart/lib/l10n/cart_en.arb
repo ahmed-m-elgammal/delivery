@@ -137,5 +137,69 @@
   "specialRequestHint": "No spicy, extra bread, call me when you arrive",
   "@specialRequestHint": {
     "description": "Hint inside the special request field with example instructions."
+  },
+  "addressTitle": "Delivery address",
+  "@addressTitle": {
+    "description": "Delivery address screen"
+  },
+  "addressLineLabel": "Address",
+  "@addressLineLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressPhoneLabel": "Mobile number",
+  "@addressPhoneLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressLabelOptional": "Name this address (optional)",
+  "@addressLabelOptional": {
+    "description": "Delivery address screen"
+  },
+  "useMyLocation": "Use my current location",
+  "@useMyLocation": {
+    "description": "Delivery address screen"
+  },
+  "locationFound": "Location found",
+  "@locationFound": {
+    "description": "Delivery address screen"
+  },
+  "locationUnavailable": "Couldn't get your location. Check that location is on and allow the app to use it.",
+  "@locationUnavailable": {
+    "description": "Delivery address screen"
+  },
+  "addressSave": "Save address",
+  "@addressSave": {
+    "description": "Delivery address screen"
+  },
+  "addressSaving": "Saving...",
+  "@addressSaving": {
+    "description": "Delivery address screen"
+  },
+  "addressSaveFailed": "The address didn't save. Try again.",
+  "@addressSaveFailed": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLine": "Write the address.",
+  "@addressErrorInvalidLine": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidPhone": "Write a phone number a rider can call.",
+  "@addressErrorInvalidPhone": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorInvalidLocation": "That location isn't usable. Try again.",
+  "@addressErrorInvalidLocation": {
+    "description": "Delivery address screen"
+  },
+  "addressErrorLabelTooLong": "That name is too long.",
+  "@addressErrorLabelTooLong": {
+    "description": "Delivery address screen"
+  },
+  "addressNeedOne": "Add a delivery address to place the order.",
+  "@addressNeedOne": {
+    "description": "Delivery address screen"
+  },
+  "addressAdded": "Address saved",
+  "@addressAdded": {
+    "description": "Delivery address screen"
   }
 }

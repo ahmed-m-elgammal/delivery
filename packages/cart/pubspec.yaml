@@ -18,6 +18,8 @@ dependencies:
     path: ../catalog
   promo:
     path: ../promo
+  location:
+    path: ../location
 dev_dependencies:
   flutter_test:
     sdk: flutter

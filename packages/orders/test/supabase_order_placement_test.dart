@@ -33,6 +33,15 @@ class _Gateway implements OrdersGateway {
   }
 
   @override
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async => 'new-address';
+
+  @override
   Future<List<Map<String, dynamic>>> orders({int limit = 20}) async => const [];
 
   @override

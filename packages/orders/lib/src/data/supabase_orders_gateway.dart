@@ -27,6 +27,31 @@ class SupabaseOrdersGateway implements OrdersGateway {
   }
 
   @override
+  Future<String> addAddress({
+    required String line,
+    required String phone,
+    required double latitude,
+    required double longitude,
+    String? label,
+  }) async {
+    try {
+      final id = await _client.rpc(
+        'add_address',
+        params: {
+          'p_line': line,
+          'p_phone': phone,
+          'p_lat': latitude,
+          'p_lon': longitude,
+          'p_label': (label ?? '').trim().isEmpty ? null : label,
+        },
+      );
+      return id as String;
+    } on PostgrestException catch (e) {
+      throw _failure(e.message);
+    }
+  }
+
+  @override
   Future<String> placeOrder({
     required String addressId,
     required List<Map<String, dynamic>> lines,
