@@ -52,13 +52,16 @@ jobs:
         run: |
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           CONN="$(source tools/supabase_conn.sh)"
-          # One statement, so a missing login grants nothing at all. The row it
-          # prints is the answer: the email, the role and its status.
+          # psql fills :'email' in a plain statement, but not inside a dollar
+          # quoted block, so the address is handed to the block through the
+          # session setting instead. One session, one transaction's worth of
+          # work: a missing login raises and grants nothing.
           psql "$CONN" -v ON_ERROR_STOP=1 -q -v email="$EMAIL" <<'SQL'
+          select set_config('marketak.grant_email', :'email', false);
           do $$
           declare
             v_id uuid;
-            v_email text := lower(btrim(:'email'));
+            v_email text := lower(btrim(coalesce(current_setting('marketak.grant_email', true), '')));
           begin
             if v_email = '' then
               raise exception 'an email is required';
@@ -73,10 +76,12 @@ jobs:
             on conflict (user_id, role) do update
               set status = 'approved', decided_at = now();
           end $$;
+          -- the answer: the email, the role and its status
           select u.email, r.role, r.status, r.decided_at
             from public.user_roles r
             join public.users u on u.id = r.user_id
-           where r.role = 'admin' and lower(btrim(u.email)) = lower(btrim(:'email'));
+           where r.role = 'admin'
+             and lower(btrim(u.email)) = lower(btrim(current_setting('marketak.grant_email', true)));
           SQL
 
       - name: record it in the run summary
