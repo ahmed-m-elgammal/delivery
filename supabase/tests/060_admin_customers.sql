@@ -6,6 +6,9 @@
 -- Rolls back. Ids use the fe66 prefix.
 reset role;
 begin;
+-- the shared test project may hold other flag settings; pin the seeded rule for this test (rolled back with the rest)
+update settings set value = '2' where key = 'refusal_flag_count';
+update settings set value = '90' where key = 'refusal_window_days';
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
 insert into auth.users (id) values
