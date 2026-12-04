@@ -9,6 +9,10 @@
 # tagged attributes {"demo": true}, so `tools/seed_demo_menus.sh remove`
 # deletes exactly what this script made.
 #
+# When no active vendor other than the cycle ones exists, it first creates one
+# demo vendor ("Demo Kitchen (test)", slug demo-marketak-kitchen, with a branch
+# and opening hours); `remove` deletes it too unless it has orders.
+#
 # Usage: tools/seed_demo_menus.sh [seed|remove]
 set -euo pipefail
 : "${SUPABASE_PROJECT_REF:?missing}" "${SUPABASE_URL:?missing}" "${SUPABASE_DB_PASSWORD:?missing}"
@@ -36,6 +40,8 @@ begin;
 delete from item_variants where item_id in (select id from items where attributes @> '{"demo": true}');
 delete from items where attributes @> '{"demo": true}';
 delete from categories where id in (select id from categories where name @> '{"demo": true}');
+delete from vendors where slug = 'demo-marketak-kitchen'
+  and not exists (select 1 from order_parts p where p.vendor_id = vendors.id);
 commit;
 SQL
   echo "demo menus removed"
@@ -63,6 +69,25 @@ declare
   c_id uuid;
   i_id uuid;
 begin
+  -- the cycle test vendors are skipped below, so with no other active vendor
+  -- there would be nothing to seed: make one clearly named demo vendor
+  if not exists (select 1 from vendors where status = 'active' and slug not like '%cycle%') then
+    insert into vendors (type_code, slug, name, status, supports_pickup, attributes)
+    values ('restaurant', 'demo-marketak-kitchen',
+            '{"en": "Demo Kitchen (test)", "ar": "مطبخ تجريبي (اختبار)"}', 'active', true,
+            '{"demo": true}')
+    on conflict (slug) do update set status = 'active';
+    insert into vendor_branches (vendor_id, name, address, phones, prep_time_min, location, is_active)
+    select id, 'Main', 'Test street, Cairo', array['01001234567'], 20,
+           ST_GeogFromText('SRID=4326;POINT(31.2357 30.0444)'), true
+      from vendors where slug = 'demo-marketak-kitchen'
+       and not exists (select 1 from vendor_branches b where b.vendor_id = vendors.id);
+    insert into branch_hours (branch_id, weekday, opens, closes)
+    select b.id, w, time '08:00', time '23:30'
+      from vendor_branches b join vendors vd on vd.id = b.vendor_id, generate_series(0, 6) w
+     where vd.slug = 'demo-marketak-kitchen'
+    on conflict do nothing;
+  end if;
   for v in
     select vd.id from vendors vd
      where vd.status = 'active' and vd.slug not like '%cycle%'
