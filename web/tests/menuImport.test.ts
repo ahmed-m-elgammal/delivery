@@ -38,6 +38,17 @@ test('price: pounds to piasters, any digits, decimal comma, thousands', () => {
   assert.equal(parsePricePiasters('1,250.50'), 125050);
   assert.equal(parsePricePiasters('45 جنيه'), 4500);
   assert.equal(parsePricePiasters('45 EGP'), 4500);
+  assert.equal(parsePricePiasters('LE 220'), 22000);
+  assert.equal(parsePricePiasters('LE220'), 22000);
+  assert.equal(parsePricePiasters('45 L.E.'), 4500);
+  assert.equal(parsePricePiasters('ج.م 100'), 10000);
+  assert.equal(parsePricePiasters('جنيه 100'), 10000);
+  assert.equal(parsePricePiasters('EGP 45'), 4500);
+  assert.equal(parsePricePiasters('£100'), 10000);
+  assert.equal(parsePricePiasters('100/-'), 10000);
+  assert.equal(parsePricePiasters('100-'), 10000);
+  assert.equal(parsePricePiasters('-'), null);
+  assert.equal(parsePricePiasters('LE'), null);
   assert.equal(parsePricePiasters('abc'), null);
   assert.equal(parsePricePiasters('4.555'), null);
   assert.equal(parsePricePiasters('-5'), null);
