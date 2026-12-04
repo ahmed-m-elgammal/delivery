@@ -1,0 +1,85 @@
+name: menu photos gateway
+
+# workers/menu-photos: tests and typecheck on every change; deploy only from
+# main (or by hand), because the worker binds the real R2 bucket and the real
+# menu worker and must never be reachable from a pull request.
+#
+# Needs repo secrets CLOUDFLARE_API_TOKEN (with Workers R2 Storage: Edit),
+# CLOUDFLARE_ACCOUNT_ID, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and
+# WORKER_INTERNAL_SECRET (the same value the menu worker holds), and the repo
+# variable DASHBOARD_ORIGIN (the dashboard's address, no trailing slash).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/menu-photos/**'
+      - '.github/workflows/menu-photos.yml'
+  pull_request:
+    paths:
+      - 'workers/menu-photos/**'
+      - '.github/workflows/menu-photos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: menu-photos-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/menu-photos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers/menu-photos
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: the R2 bucket exists (created once, needs Workers R2 Storage: Edit)
+        run: |
+          if npx wrangler r2 bucket list 2>&1 | tee /tmp/buckets.txt | grep -q 'marketak-menu-photos'; then
+            echo "bucket marketak-menu-photos exists"
+          else
+            cat /tmp/buckets.txt
+            npx wrangler r2 bucket create marketak-menu-photos
+          fi
+      - name: deploy
+        run: |
+          npx wrangler deploy \
+            --var "SUPABASE_URL:${{ secrets.SUPABASE_URL }}" \
+            --var "SUPABASE_ANON_KEY:${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" \
+            --var "ALLOWED_ORIGIN:${{ vars.DASHBOARD_ORIGIN }}" 2>&1 | tee /tmp/deploy.log
+          url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" /tmp/deploy.log | head -1)
+          echo "deployed ${url:-unknown url}" >> "$GITHUB_STEP_SUMMARY"
+      - name: the shared secret matches the menu worker
+        env:
+          SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "WORKER_INTERNAL_SECRET is not set"; exit 1; fi
+          printf '%s' "$SECRET" | npx wrangler secret put INTERNAL_SHARED_SECRET
