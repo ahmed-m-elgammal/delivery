@@ -10,11 +10,16 @@ import 'support/fake_orders.dart';
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> frame(WidgetTester t, Locale locale, String name) async {
+  Future<void> frame(
+    WidgetTester t,
+    Locale locale,
+    String name, {
+    bool totalUnknown = false,
+  }) async {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    final full = card(status: 'on_the_way');
+    final full = card(status: 'on_the_way', totalUnknown: totalUnknown);
     await t.pumpWidget(
       MaterialApp(
         locale: locale,
@@ -48,5 +53,24 @@ void main() {
   });
   testWidgets('the confirmation in Arabic', (t) async {
     await frame(t, const Locale('ar'), 'rider_confirm_ar');
+  });
+
+  testWidgets('the confirmation when the fee is not yet decided, English',
+      (t) async {
+    await frame(
+      t,
+      const Locale('en'),
+      'rider_confirm_feeopen_en',
+      totalUnknown: true,
+    );
+  });
+  testWidgets('the confirmation when the fee is not yet decided, Arabic',
+      (t) async {
+    await frame(
+      t,
+      const Locale('ar'),
+      'rider_confirm_feeopen_ar',
+      totalUnknown: true,
+    );
   });
 }

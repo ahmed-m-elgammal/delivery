@@ -299,6 +299,24 @@ abstract class RiderLocalizations {
   /// **'Delivery fee {amount}'**
   String riderDeliveryFee(String amount);
 
+  /// Label above the food cash when the server cannot name the total yet
+  ///
+  /// In en, this message translates to:
+  /// **'Food cash'**
+  String get riderFoodCash;
+
+  /// Another part of the order could be delivered first and take the delivery fee, so this card names no total
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee {amount}, collected with the first part delivered.'**
+  String riderFeeWithFirst(String amount);
+
+  /// Delivered confirmation when the server has no total: food and fee as two amounts
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can\'t be undone.'**
+  String riderDeliveredConfirmBodyFeeOpen(String food, String fee);
+
   /// Explains the delivery fee is not repeated on each bag
   ///
   /// In en, this message translates to:
@@ -626,7 +644,7 @@ abstract class RiderLocalizations {
   /// Pill shown when the online status could not be read; tapping it reads again
   ///
   /// In en, this message translates to:
-  /// **'Couldn't check your status. Tap to try again'**
+  /// **'Couldn\'t check your status. Tap to try again'**
   String get riderPresenceUnknown;
 }
 
