@@ -57,7 +57,7 @@
   "vendorAddressLine": "{address} · {phone}",
   "menuAll": "الكل",
   "soldOut": "خلص",
-  "cartBarLabel": "{count, plural, =1{منتج واحد} =2{منتجان} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}} · {total} {currency}",
+  "cartBarLabel": "{count, plural, =1{منتج واحد} =2{{countText} منتجين} few{{countText} منتجات} many{{countText} منتج} other{{countText} منتج}} · {total} {currency}",
   "viewCart": "شوف السلة",
   "emptySectionTitle": "القسم ده فاضي لسه",
   "emptySectionAction": "شوف المنيو كله",

@@ -17,8 +17,8 @@ void main() {
     'en_2': '2 items · 95 EGP',
     'en_11': '11 items · 95 EGP',
     'ar_1': 'منتج واحد · 95 ج.م',
-    'ar_2': 'منتجان · 95 ج.م',
-    'ar_11': '11 منتجًا · 95 ج.م',
+    'ar_2': '2 منتجين · 95 ج.م',
+    'ar_11': '11 منتج · 95 ج.م',
   };
 
   Future<void> frame(WidgetTester tester, Locale locale, int count) async {
@@ -51,13 +51,13 @@ void main() {
 
     final key = '${locale.languageCode}_$count';
     expect(find.text(labels[key]!), findsOneWidget);
-    // The fixed plural that this replaced: "1 items" in English, and the
-    // plural noun on the dual in Arabic.
+    // The fixed plural that this replaced: "1 items" in English, and the MSA
+    // dual on a two-item cart in Arabic.
     if (key == 'en_1') {
       expect(find.textContaining('items'), findsNothing);
     }
     if (key == 'ar_2') {
-      expect(find.textContaining('منتجات'), findsNothing);
+      expect(find.textContaining('منتجان'), findsNothing);
     }
 
     await expectLater(
