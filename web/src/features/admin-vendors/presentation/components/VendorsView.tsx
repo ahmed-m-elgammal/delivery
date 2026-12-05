@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +10,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { STATUS_FILTERS, type AdminVendor, type VendorStatus } from '../../domain/vendors';
+import { createPanelStartsOpen } from '../create-panel';
 import { busiestVendors, vendorStatusHint, vendorsLead } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
@@ -24,6 +26,8 @@ const STATUS_TONE: Record<VendorStatus, Tone> = {
 
 export function VendorsView({ state }: { state: AdminVendorsState }) {
   const { t, locale } = useI18n();
+  // The form is a panel now; only an empty list opens it by itself.
+  const [creating, setCreating] = useState(() => createPanelStartsOpen(state.counts.all));
 
   if (state.status === 'loading') {
     return (
@@ -87,7 +91,6 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
         />
       </InsightCard>
 
-      <VendorCreateForm state={state} />
       {state.failure ? (
         <p className={formStyles.error} role="alert">{t(`admin.vendors.failure.${state.failure}`)}</p>
       ) : null}
@@ -101,6 +104,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
+        <Button variant="primary" onClick={() => setCreating(true)} aria-expanded={creating} aria-controls="vendor-create-panel">
+          {t('admin.vendors.add')}
+        </Button>
         <div className={styles.filters} role="group" aria-label={t('admin.vendors.filterLabel')}>
           {STATUS_FILTERS.map((status) => (
             <Button
@@ -117,6 +123,8 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
           ))}
         </div>
       </div>
+
+      {creating ? <VendorCreateForm state={state} onClose={() => setCreating(false)} /> : null}
 
       {state.visible.length === 0 ? (
         <EmptyState title={t('admin.vendors.noMatch')} hint={t('admin.vendors.noMatchHint')} />

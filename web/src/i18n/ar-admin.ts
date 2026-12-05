@@ -165,4 +165,5 @@ export const arAdmin: Record<string, string> = {
   'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   ...arOffers,
   ...arPromos,
+  'admin.vendors.cancel': 'إلغاء',
 };

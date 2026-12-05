@@ -165,4 +165,5 @@ export const enAdmin: Record<string, string> = {
   'admin.board.errorHint': 'Check the connection and try again.',
   ...enOffers,
   ...enPromos,
+  'admin.vendors.cancel': 'Cancel',
 };

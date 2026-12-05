@@ -10,18 +10,25 @@ import styles from './vendor-form.module.css';
 
 const EMPTY: NewVendor = { typeCode: 'restaurant', slug: '', nameAr: '', nameEn: '', deliveryMode: 'platform_riders' };
 
-/** Adds a vendor as a draft. It goes live from the list once it has an owner. */
-export function VendorCreateForm({ state }: { state: AdminVendorsState }) {
+/**
+ * Adds a vendor as a draft. It goes live from the list once it has an owner.
+ * Sits in a panel behind the "add a vendor" button and closes itself once the
+ * draft is in; `onClose` is left out when there is nothing to close back to.
+ */
+export function VendorCreateForm({ state, onClose }: { state: AdminVendorsState; onClose?: () => void }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<NewVendor>(EMPTY);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (await state.create(draft)) setDraft(EMPTY);
+    if (await state.create(draft)) {
+      setDraft(EMPTY);
+      onClose?.();
+    }
   };
 
   return (
-    <form className={styles.form} onSubmit={submit} aria-label={t('admin.vendors.add')}>
+    <form id="vendor-create-panel" className={styles.form} onSubmit={submit} aria-label={t('admin.vendors.add')}>
       <h2 className={styles.heading}>{t('admin.vendors.add')}</h2>
       <div className={styles.grid}>
         <TextField label={t('admin.vendors.nameAr')} value={draft.nameAr}
@@ -47,7 +54,12 @@ export function VendorCreateForm({ state }: { state: AdminVendorsState }) {
           </select>
         </label>
       </div>
-      <Button type="submit" disabled={state.working}>{t('admin.vendors.addAction')}</Button>
+      <div className={styles.actions}>
+        <Button type="submit" disabled={state.working}>{t('admin.vendors.addAction')}</Button>
+        {onClose ? (
+          <Button variant="secondary" onClick={onClose}>{t('admin.vendors.cancel')}</Button>
+        ) : null}
+      </div>
     </form>
   );
 }
