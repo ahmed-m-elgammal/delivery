@@ -1,10 +1,12 @@
 name: order e2e
 
-# Manual only. Seeds the demo vendor with 24h hours and three e2e logins on the
+# Manual only. Seeds the demo vendor with 24h hours and four e2e logins on the
 # shared test project, then walks the whole order the way the app does: guest
 # browse, customer checkout with cash and the E2E10 promo, the vendor board and
-# its status changes, the customer's timeline, the admin views, a cancel and a
-# pickup order. Then removes its own rows (always, even when the run fails).
+# its status changes, the customer's timeline, the admin views, a cancel, a
+# pickup order, the rider's pickup / on-the-way / delivered walk with the
+# ledger and settlement rows it writes, and an admin cancel after a rider is
+# assigned. Then removes its own rows (always, even when the run fails).
 # The residue step reads the customer's leftover orders before the seed (report
 # only, since that residue is what the seed clears) and again after the cleanup,
 # where it is a gate: a run that leaves rows behind fails instead of going green.
@@ -52,9 +54,9 @@ jobs:
         run: tools/seed_demo_menus.sh
       - name: report what an earlier run left behind
         run: tools/order_e2e_residue.sh --expect ${{ inputs.pre_seed_expect }}
-      - name: seed the e2e logins, address, fee and promo
+      - name: seed the e2e logins (customer, vendor, admin, rider), address, fee and promo
         run: tools/seed_order_e2e.sh
-      - name: run the order e2e
+      - name: run the order e2e (including the rider money leg)
         working-directory: web
         run: node scripts/order-e2e.mjs
       - name: remove the e2e's own data

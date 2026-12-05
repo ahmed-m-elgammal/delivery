@@ -337,15 +337,20 @@ jobs:
           # wording changes between Flutter versions and between the terminal
           # and CI reporters, so matching on it makes the gate rot on an
           # upgrade. A skipped run prints "All tests skipped." on the terminal
-          # reporter and "0 tests passed, 50 skipped." on the CI one, and no
+          # reporter and "0 tests passed, 54 skipped." on the CI one, and no
           # per-frame lines either way, so both the wording check and the count
           # catch it, and the count catches a case that quietly stops running.
-          # 12 cases x 2 locales x 2 text scales, plus the Arabic-only name case
-          # at both scales = 50; a new case raises this number in the same PR.
+          # 13 cases x 2 locales x 2 text scales, plus the Arabic-only name case
+          # at both scales = 54; a new case raises this number in the same PR.
           if grep -qE 'All tests skipped\.|[0-9]+ skipped\.' /tmp/frames.log; then
             echo "the frames group was skipped: the define did not reach it"
             exit 1
           fi
-          ran=$(grep -c '✅ rider wave 1 frames rider_' /tmp/frames.log || true)
+          # Count from /tmp/frames.log, never from this step's own log: the step
+          # echoes the count, and a grep over the step log matches that echo as
+          # one extra hit, which would let a run with a frame missing go green.
+          # The pattern is anchored to the whole per-frame line, so it cannot
+          # match the echo, a summary line, or its own source text.
+          ran=$(grep -cE '^✅ rider wave 1 frames rider_[a-z0-9_]+$' /tmp/frames.log || true)
           echo "frames that ran: $ran"
-          test "$ran" -eq 50
+          test "$ran" -eq 54

@@ -60,6 +60,9 @@ class CartBar extends StatelessWidget {
                     fontWeight: AppFontWeights.emphasis,
                   ),
                 ),
+                // Direction-aware on its own: chevron_right_rounded carries
+                // matchTextDirection in the pinned Flutter SDK, so Icon
+                // mirrors it in RTL. Do not swap it by hand.
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.onPrimary,

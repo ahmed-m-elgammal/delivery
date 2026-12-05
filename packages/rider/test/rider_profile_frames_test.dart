@@ -11,10 +11,10 @@ import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
-/// the define on, so a pixel change fails the build. Thirteen cases: twelve
+/// the define on, so a pixel change fails the build. Fourteen cases: thirteen
 /// render in both locales at both scales, one (profile_ar_name, an Arabic name
 /// with a Latin surname, and the initials the app derives from it) only in
-/// Arabic, so there are 50 frames. The CI step asserts that number. Locally the
+/// Arabic, so there are 54 frames. The CI step asserts that number. Locally the
 /// group is skipped unless asked for, because it needs the brand fonts. Refresh
 /// the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
@@ -117,6 +117,22 @@ void main() {
         FakeAccount(online: true),
         FakeOrders([
           payload([card()], hasActivePart: true),
+        ]),
+      ),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
+    // The fee is not written yet, so the server sends no total: the card says
+    // the food cash and where the fee goes instead of a number that does not
+    // exist yet. This is its own state, not a variant of home_online, and it
+    // is the one the rider reads at the door.
+    'home_feeopen': (t, l, s) async => pumpRider(
+      t,
+      riderHome(
+        FakeAccount(online: true),
+        FakeOrders([
+          payload([card(totalUnknown: true)], hasActivePart: true),
         ]),
       ),
       locale: l,
