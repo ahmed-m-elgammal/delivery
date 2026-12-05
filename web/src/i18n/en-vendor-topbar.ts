@@ -6,9 +6,7 @@ export const enVendorTopBar: Record<string, string> = {
 
   'topbar.statusByHours': 'By opening hours',
   'topbar.statusClosure': 'Temporary closure',
-  'topbar.pauseTitle': 'Pause orders temporarily',
-  'topbar.pauseOn': 'Orders paused',
-  'topbar.pauseOff': 'Not paused',
-  'topbar.pauseUntil': 'until {time}',
+  'topbar.pauseUntil': 'Orders paused until {time}',
+  'topbar.pauseAction': 'Pause orders',
   'topbar.more': 'More options',
 };
