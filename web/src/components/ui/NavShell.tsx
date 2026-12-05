@@ -55,6 +55,9 @@ export function NavShell({
   const closeRef = useRef<HTMLButtonElement>(null);
   // Whatever opened the drawer gets focus back when it closes.
   const openerRef = useRef<HTMLElement | null>(null);
+  // The offset the page sat at when the drawer opened, put back on close.
+  const scrollRef = useRef<number | null>(null);
+  const wasOpenRef = useRef(false);
   const close = useCallback(() => setDrawerOpen(false), []);
 
   const open = useCallback((event: { currentTarget: HTMLElement }) => {
@@ -64,17 +67,45 @@ export function NavShell({
 
   // The drawer is an overlay: while it is open the page behind it must not
   // scroll, or closing it leaves the vendor somewhere else on the page.
+  // Overflow alone is not enough on iOS Safari, so the body is pinned at the
+  // current offset instead, and the offset is put back when the drawer closes
+  // without navigating. A close caused by tapping a nav link never restores
+  // it, because the next page has to start at the top: that path unmounts the
+  // shell, and the restore lives in the close path below, not in the cleanup.
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!drawerOpen) {
+      if (!wasOpenRef.current) return;
+      wasOpenRef.current = false;
+      const offset = scrollRef.current;
+      scrollRef.current = null;
+      if (offset !== null) window.scrollTo(0, offset);
+      return;
+    }
+
+    wasOpenRef.current = true;
     const html = document.documentElement;
     const body = document.body;
-    const htmlOverflow = html.style.overflow;
-    const bodyOverflow = body.style.overflow;
+    const offset = window.scrollY;
+    scrollRef.current = offset;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+    };
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${offset}px`;
+    body.style.width = '100%';
+
     return () => {
-      html.style.overflow = htmlOverflow;
-      body.style.overflow = bodyOverflow;
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
     };
   }, [drawerOpen]);
 
