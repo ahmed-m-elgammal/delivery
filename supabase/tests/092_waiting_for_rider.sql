@@ -81,7 +81,18 @@ select t_assert((select round((r ->> 'stuck_over_min')::numeric)
                    from jsonb_array_elements(admin_stuck_orders() -> 'rows') r
                   where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000c') = 5,
   'a ready part the vendor carries, with nobody assigned, is late after 15 minutes as before');
-select t_assert(not part_waiting_for_rider('delivery', 'own_riders', 'ready', null, false),
-  'and the shared definition still says it is not ours to assign');
+-- and the class the shared definition does cover, through the same call site
+insert into order_parts (id, order_id, vendor_id, delivery_mode, flow_code, items_total, commission_pct) values
+  ('fe014000-0000-4000-8000-00000000000d', 'fe013000-0000-4000-8000-000000000001',
+   'fe011000-0000-4000-8000-00000000000a', 'platform_riders', 'delivery_platform', 1000, 20);
+update order_parts set status_code = 'ready' where id = 'fe014000-0000-4000-8000-00000000000d';
+insert into order_events (order_id, part_id, status_code, actor_id, actor_role, at) values
+  ('fe013000-0000-4000-8000-000000000001', 'fe014000-0000-4000-8000-00000000000d', 'ready',
+   'fe010000-0000-4000-8000-000000000001', 'vendor_staff', now() - interval '20 minutes');
+
+select t_assert((select round((r ->> 'stuck_over_min')::numeric)
+                   from jsonb_array_elements(admin_stuck_orders() -> 'rows') r
+                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000d') = 5,
+  'a ready platform part with nobody assigned is late after 15 minutes too');
 
 rollback;

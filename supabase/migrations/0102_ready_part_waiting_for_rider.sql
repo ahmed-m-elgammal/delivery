@@ -22,13 +22,12 @@
 -- what the orders card reads, so a part inside a part-cooking order still says
 -- so on the card. Held orders stay out, as they do on dispatch.
 --
--- admin_stuck_orders asks the same function, and keeps its own branch for a
--- ready part with nobody assigned ahead of it: that branch was 15 minutes
--- before this migration and it stays 15 minutes after it, for a part the vendor
--- carries as much as for one of ours. The shared definition is narrower (it is
--- about our riders), so on its own it would have pushed an own-riders part onto
--- the 20-minute assigned limit and flagged the most urgent case five minutes
--- late. Nothing about dispatch's timing changes here.
+-- admin_stuck_orders asks the same function, with its old branch for a ready
+-- part with nobody assigned kept behind it as the catch. The shared definition
+-- is narrower (it is about our riders), so on its own it would have pushed an
+-- own-riders part onto the 20-minute assigned limit and flagged the most urgent
+-- case five minutes late. Nothing about dispatch's timing changes here: both
+-- classes of ready, unassigned part stay at 15 minutes.
 --
 -- The clock does not change here: the wait starts at the ready event, which
 -- 0087 and 0095 already put in place, and a part that never went ready has no
@@ -147,11 +146,12 @@ begin
              case when c.status_code = 'placed' then v_placed
                   when c.status_code in ('accepted', 'preparing')
                     then coalesce(c.prep_time_min, v_ready) + v_grace
-                  -- a ready part with nobody assigned keeps its 15 minutes whatever
-                  -- carries it: an own-riders part is no less urgent than ours
-                  when c.status_code = 'ready' and c.rider_id is null then v_ready
                   when part_waiting_for_rider(c.fulfilment, c.delivery_mode, c.status_code,
                                               c.rider_id, c.is_held) then v_ready
+                  -- the catch for a part the vendor carries itself: the shared
+                  -- definition is about our riders, and an own-riders part with
+                  -- nobody assigned is no less urgent than one of ours
+                  when c.status_code = 'ready' and c.rider_id is null then v_ready
                   when c.status_code = 'ready' then v_assigned
                   when c.status_code = 'ready_for_pickup' then v_ready end as limit_min
         from cur c
