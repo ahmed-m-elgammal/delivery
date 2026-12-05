@@ -358,7 +358,7 @@ jobs:
           jq -n --arg account "$CLOUDFLARE_ACCOUNT_ID" --arg day "$day" '{
             query: ("query { viewer { accounts(filter: {accountTag: \"" + $account + "\"}) {"
               + " workersInvocationsAdaptive(limit: 100, filter: {date_geq: \"" + $day + "\", date_leq: \"" + $day + "\"}, orderBy: [sum_requests_DESC])"
-              + " { count sum { requests errors } dimensions { scriptName date } } } } }")
+              + " { sum { requests errors } dimensions { scriptName date } } } } }")
           }' > /tmp/invocations-query.json
           curl -sS --max-time 25 -o /tmp/invocations.json \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
