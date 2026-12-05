@@ -41,9 +41,25 @@ how the Supabase implementation plugs in and which limits shape it.
 
 ## Checks
 
-`npm run typecheck` and `npm run build` must pass. The dashboard has no CI job
-yet: it needs its own workflow (typecheck, build, and the repo's 350-line and
-secret checks), which is proposed to Ali before it is added.
+`npm run typecheck`, `npm test` and `npm run build` must pass. CI runs them on
+every pull request and every push to main that touches anything outside `docs/`
+and `*.md` (`.github/workflows/ci.yml`), and a change to
+`docs/design/tokens.json` counts, because that file generates this directory's
+`src/theme/tokens.css` and `src/theme/colors.generated.css`.
+
+The `web` job installs with `npm ci` and then runs, in order: the token and
+hardcoded-text gate (`tools/check_web_tokens.sh`), the i18n key parity check
+(`scripts/check-i18n.mjs`), `npm run typecheck` (src and tests), `npm test`
+(`node --test "tests/*.test.ts"`, no test framework), and the static export
+build with the public Supabase values.
+
+The `checks` job runs the repo rules over the whole tree, this directory
+included: the 350-line cap on hand-written source (`tools/check_file_size.sh`,
+now covering `web/**/*.mjs` and `web/**/*.mts` too) and the secret scan
+(`tools/check_secrets.sh`).
+
+`web-deploy.yml` builds the same export and publishes it to Cloudflare Pages:
+production on a push to main, a preview URL for a pull request.
 
 ## Open decisions for Ali
 

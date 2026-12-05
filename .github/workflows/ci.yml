@@ -4,13 +4,20 @@ on:
     branches: [main]
     # Docs and decisions-log edits cannot break code. Four agents append to
     # decisions-log.md all night; those pushes must not queue flutter, db and web.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    # docs/design/tokens.json is the one exception inside docs/: it generates
+    # the dashboard's tokens.css and colors.generated.css, so a change to it
+    # runs CI like a code change (paths-ignore could not carve out one file).
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - 'docs/design/tokens.json'
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - 'docs/design/tokens.json'
 
 # One run per branch and event: a new push to a PR branch cancels the run it
 # supersedes, so a rebase or fix-commit loop cannot leave a queue of stale jobs
