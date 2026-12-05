@@ -124,6 +124,126 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Checking your account'**
   String get riderCheckingAccount;
+
+  /// Order code on a rider card
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String riderOrderNumber(String number);
+
+  /// Order step: the bag is ready at the vendor
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get riderStatusReady;
+
+  /// Order step: the rider has the bag
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get riderStatusPickedUp;
+
+  /// Order step: on the way to the customer
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get riderStatusOnTheWay;
+
+  /// Order step the app has no label for
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get riderStatusOther;
+
+  /// Time since the bag was ready, under a minute
+  ///
+  /// In en, this message translates to:
+  /// **'Ready just now'**
+  String get riderReadyJustNow;
+
+  /// Time since ready, under an hour
+  ///
+  /// In en, this message translates to:
+  /// **'Ready {minutes} min ago'**
+  String riderReadyMinutes(String minutes);
+
+  /// Time since ready, an hour or more
+  ///
+  /// In en, this message translates to:
+  /// **'Ready {hours} h {minutes} min ago'**
+  String riderReadyHours(String hours, String minutes);
+
+  /// Label above the cash amount for one vendor's bag, delivery fee not included
+  ///
+  /// In en, this message translates to:
+  /// **'Cash for this bag'**
+  String get riderCashForBag;
+
+  /// Money amount with currency
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} EGP'**
+  String riderAmountEgp(String amount);
+
+  /// Rider home error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your deliveries.'**
+  String get riderLoadError;
+
+  /// Retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get riderRetry;
+
+  /// Banner above the list when a refresh failed
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t refresh. The times shown may be out of date.'**
+  String get riderStaleNotice;
+
+  /// Shown to a non-rider that reaches the rider home
+  ///
+  /// In en, this message translates to:
+  /// **'This account isn\'t a rider'**
+  String get riderNotARiderTitle;
+
+  /// Hint for a non-rider
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and use a rider account. If you think this is a mistake, contact Marketak support.'**
+  String get riderNotARiderMessage;
+
+  /// Card line when the backend has no ready time
+  ///
+  /// In en, this message translates to:
+  /// **'Ready time unknown'**
+  String get riderReadyUnknown;
+
+  /// Button on the not-a-rider screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get riderNotARiderAction;
+
+  /// Rider home when there is no session
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out'**
+  String get riderSignedOutTitle;
+
+  /// Hint when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to see your deliveries.'**
+  String get riderSignedOutMessage;
+
+  /// Button when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get riderSignedOutAction;
 }
 
 class _RiderLocalizationsDelegate
