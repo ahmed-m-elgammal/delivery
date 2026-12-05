@@ -26,6 +26,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   test_harness:
     path: ../test_harness
+# pmtiles (map reader in packages/location) asks for archive 3, lottie (shared_ui) needs 4;
+# a real tile read with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart
+dependency_overrides:
+  archive: ^4.0.0
+
 flutter:
   uses-material-design: true
   generate: true
