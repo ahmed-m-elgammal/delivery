@@ -19,7 +19,10 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency: menu-cycle-test
+    # serialised with every other job on the test project (see ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     env:
       CYCLE_TEST_OK: yes
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

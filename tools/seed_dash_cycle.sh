@@ -75,9 +75,12 @@ echo "logins ready (vendor, admin, customer)"
 
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-psql "$CONN" -v ON_ERROR_STOP=1 -q \
-  -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" -v cid="$CUSTOMER_ID" \
-  -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" -v ce="$CUSTOMER_EMAIL" <<'SQL'
+# the seed is one transaction, so a retry after a statement timeout (a lock
+# held by another session on the shared project) starts from a clean state
+. "$SCRIPT_DIR/psql_retry.sh"
+seed_sql="$(mktemp)"
+trap 'rm -f "$seed_sql"' EXIT
+cat > "$seed_sql" <<'SQL'
 begin;
 -- auth_provider only allows google or apple; the test logins are password
 -- users, so they borrow 'google' (a test-only stand-in, same as the SQL tests)
@@ -125,6 +128,9 @@ delete from public.items where vendor_id = (select id from public.vendors where 
 delete from public.categories where vendor_id = (select id from public.vendors where slug = 'dash-cycle-kitchen');
 commit;
 SQL
+psql_retry -f "$seed_sql" -v ON_ERROR_STOP=1 -q \
+  -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" -v cid="$CUSTOMER_ID" \
+  -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" -v ce="$CUSTOMER_EMAIL" "$CONN"
 echo "cycle vendor ready: Dash Cycle Kitchen (slug dash-cycle-kitchen), empty menu"
 
 {

@@ -9,6 +9,10 @@ on:
 jobs:
   audit:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # serialised with every other job on the test project (see ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:

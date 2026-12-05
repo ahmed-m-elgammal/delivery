@@ -185,11 +185,19 @@ jobs:
     # in apply-migrations below; the SQL suite gets its coverage from the PR
     # that changed the database and from the nightly against main.
     #
-    # There is no concurrency group here on purpose. GitHub keeps one running
-    # and one pending job per group and cancels the older pending one, which is
-    # what produced those cancelled jobs; two applies are serialised inside the
-    # database instead, by the advisory lock in
-    # tools/apply_migrations_supabase.sh.
+    # One shared group for every job that touches the test project, so two runs
+    # wait for each other instead of working on it at once. On 5 Dec a PR's run
+    # died twice with another run on the project at the same time: a statement
+    # timeout while applying migrations (a catalog lock) and then a deadlock
+    # inside the SQL suite. The advisory lock in
+    # tools/apply_migrations_supabase.sh only covers the apply, not the suite.
+    # cancel-in-progress is false on purpose: a queued run has to run, not be
+    # replaced. GitHub keeps one running and one pending per group, so a third
+    # run queued while two are waiting replaces the pending one; a job reported
+    # cancelled that way is re-run by hand.
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     needs: db-changes
     if: needs.db-changes.outputs.db == 'true' && github.event_name == 'pull_request'
@@ -220,6 +228,10 @@ jobs:
     # main every night. Applying here is what keeps main's schema ahead of the
     # next PR.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # serialised with every other job on the test project (see ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
