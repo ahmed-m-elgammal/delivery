@@ -178,10 +178,32 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          Text(
-            trackingStepLabel(l10n, detail.headlinePart.currentStep),
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: AppFontWeights.emphasis,
+          // the delivered beat: the success art plays once and rests. The
+          // slot stays in the tree either way, so the headline below keeps
+          // its element (and its cross-fade) when the art appears.
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: detail.allDelivered ? AppSpacing.sm : 0.0,
+            ),
+            child: detail.allDelivered
+                ? const Center(child: AppStateArtView(art: AppStateArt.success))
+                : const SizedBox.shrink(),
+          ),
+          // the headline cross-fades when the order moves to a new step.
+          // The default layout centers its stack child, which would nudge
+          // the headline off the start edge; keep it where the text was.
+          AnimatedSwitcher(
+            duration: AppMotion.resolve(context, AppMotion.statusCrossFade),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [...previous, ?current],
+            ),
+            child: Text(
+              trackingStepLabel(l10n, detail.headlinePart.currentStep),
+              key: ValueKey(detail.headlinePart.currentStep.code),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: AppFontWeights.emphasis,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
