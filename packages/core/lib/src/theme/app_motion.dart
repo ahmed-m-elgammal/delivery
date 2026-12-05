@@ -39,6 +39,26 @@ abstract final class AppMotion {
   /// A quantity number changing in the stepper: the new number pops in.
   static const Duration valueMorph = Duration(milliseconds: 180);
 
+  /// The step the order is on in a tracking timeline: a ring pulses out from
+  /// the active dot once per cycle, so the eye finds it without reading.
+  static const Duration stepPulse = Duration(milliseconds: 1400);
+  static const double stepPulseScale = 1.35;
+
+  /// The order status headline changing: the old line fades out while the new
+  /// one fades in, in the same place, so the screen does not jump.
+  static const Duration statusCrossFade = Duration(milliseconds: 220);
+
+  /// The timeline connector drawing from a reached step to the next one.
+  static const Duration connectorGrow = Duration(milliseconds: 320);
+
+  /// A promo card in the home carousel staying put before the next one slides
+  /// in. Long enough to read the card, short enough to see there are more.
+  static const Duration carouselAdvance = Duration(milliseconds: 5000);
+
+  /// A finger on the carousel holds the advance: the next card waits until the
+  /// finger is up, so a customer reading a card is never cut off mid-read.
+  static const bool carouselPauseOnTouch = true;
+
   /// [enter] for something arriving, [exit] for something leaving.
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;

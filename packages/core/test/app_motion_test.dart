@@ -19,6 +19,31 @@ void main() {
     expect(AppMotion.pageSlide, greaterThan(0));
   });
 
+  test('the Wave 2 tracking and carousel tokens are set', () {
+    // a pulse is a slow breath, not a blink: longer than any one transition
+    expect(
+      AppMotion.stepPulse.inMilliseconds,
+      greaterThan(AppMotion.page.inMilliseconds),
+    );
+    expect(AppMotion.stepPulseScale, greaterThan(1));
+    // the headline swap is a fade between two existing transitions
+    expect(
+      AppMotion.statusCrossFade.inMilliseconds,
+      greaterThan(AppMotion.tab.inMilliseconds),
+    );
+    expect(
+      AppMotion.statusCrossFade.inMilliseconds,
+      lessThan(AppMotion.page.inMilliseconds),
+    );
+    expect(AppMotion.connectorGrow.inMilliseconds, greaterThan(0));
+    // a card has to be readable before the carousel moves on
+    expect(
+      AppMotion.carouselAdvance.inMilliseconds,
+      greaterThan(AppMotion.connectorGrow.inMilliseconds),
+    );
+    expect(AppMotion.carouselPauseOnTouch, isTrue);
+  });
+
   test('route durations follow the test switch', () {
     final route = AppPageRoute<void>(builder: (_) => const SizedBox());
     expect(route.transitionDuration, AppMotion.page);
