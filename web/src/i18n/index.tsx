@@ -30,6 +30,7 @@ import { arCustomersPlain } from './ar-customers-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
+import { arCountsPlural } from './ar-counts-plural';
 import { arPwa } from './ar-pwa';
 import { arMoneyInsight } from './ar-moneyinsight';
 import { arOps } from './ar-ops';
@@ -60,6 +61,7 @@ import { enCustomersPlain } from './en-customers-plain';
 import { enVendorsPlain } from './en-vendors-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
+import { enCountsPlural } from './en-counts-plural';
 import { enPwa } from './en-pwa';
 import { enMoneyInsight } from './en-moneyinsight';
 import { enOps } from './en-ops';
@@ -70,7 +72,15 @@ import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
-export type Locale = 'ar' | 'en';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_STORAGE_KEY,
+  localeInSearch,
+  resolveLocale,
+  type Locale,
+} from './locale-choice';
+
+export type { Locale } from './locale-choice';
 export type Dir = 'rtl' | 'ltr';
 
 const dictionaries: Record<Locale, Record<string, string>> = {
@@ -105,6 +115,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arFilters,
     ...arAdminOrderSearch,
     ...arMap,
+    ...arCountsPlural,
   },
   en: {
     ...en,
@@ -137,11 +148,9 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enFilters,
     ...enAdminOrderSearch,
     ...enMap,
+    ...enCountsPlural,
   },
 };
-const STORAGE_KEY = 'marketak.vendor.locale';
-const DEFAULT_LOCALE: Locale = 'ar';
-
 interface I18nValue {
   locale: Locale;
   dir: Dir;
@@ -152,16 +161,9 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-function isLocale(value: string | null): value is Locale {
-  return value === 'ar' || value === 'en';
-}
-
 function readInitialLocale(): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
-  const fromQuery = new URLSearchParams(window.location.search).get('lang');
-  if (isLocale(fromQuery)) return fromQuery;
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return isLocale(stored) ? stored : DEFAULT_LOCALE;
+  return resolveLocale(window.location.search, window.localStorage.getItem(LOCALE_STORAGE_KEY));
 }
 
 function interpolate(template: string, vars?: Record<string, string | number>): string {
@@ -174,8 +176,12 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
+  // Whatever we resolved is stored, so the next page holds it even though the
+  // link that got here carried no `?lang=` of its own.
   useEffect(() => {
-    setLocaleState(readInitialLocale());
+    const resolved = readInitialLocale();
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, resolved);
+    setLocaleState(resolved);
   }, []);
 
   const dir: Dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -188,7 +194,14 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
+    // The address bar follows the choice, so a reload, a bookmark or a link
+    // copied from it comes back in the language the reader picked.
+    const search = localeInSearch(window.location.search, next);
+    if (search !== window.location.search) {
+      const { pathname, hash } = window.location;
+      window.history.replaceState(window.history.state, '', `${pathname}${search}${hash}`);
+    }
   }, []);
 
   const t = useCallback(

@@ -39,53 +39,162 @@
   stroke-linejoin: round;
 }
 
+/* A point the line only touches: one value with zero on both sides. */
+.dot {
+  fill: var(--color-primary);
+  stroke: none;
+}
+
+/* The same mark on the second series, in that series' own color. */
+.dotAlt {
+  fill: var(--color-accent);
+}
+
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;
   stroke: none;
 }
 
-.axis {
+.summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: stretch;
+  /* room under the drawing for the dates, which sit outside its box */
+  padding-bottom: calc(var(--text-caption) * 2.6);
+}
+
+.gridValues {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-2xs);
+  height: var(--chart-height);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.gridValue {
+  white-space: nowrap;
+}
+
+.drawing {
+  position: relative;
+}
+
+.points {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.pointButton {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pointDot {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 var(--space-2xs) var(--color-surface);
+}
+
+.pointValue {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.point:last-child .pointValue {
+  left: auto;
+  inset-inline-end: 50%;
+  transform: none;
+}
+
+.point[data-active='true'] .pointValue {
+  opacity: 1;
+}
+
+.pointButton:hover .pointValue,
+.pointButton:focus-visible .pointValue {
+  opacity: 1;
+}
+
+.pointButton:focus-visible {
+  outline: var(--focus-outline) solid var(--color-primary);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-pill);
+}
+
+.axis {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 
 .axisLabel {
-  flex: 1;
-  text-align: center;
+  position: absolute;
+  top: var(--space-2xs);
   white-space: nowrap;
+  transform: translateX(-50%);
   /* A label spills into the empty cells beside it rather than being cut to a
      stub: with a point per hour most cells carry nothing, and a clipped "0:("
      names no hour at all. */
   overflow: visible;
 }
 
-.axisSpread {
-  position: relative;
-  min-height: var(--space-lg);
-  /* the plot's own inset: 26 of 640 units in the viewBox, so a label and the
-     point it names share one span instead of agreeing only at the ends */
-  margin-inline: 4.0625%;
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
+.axisLabel[data-edge='start'] {
+  transform: translateX(0);
 }
 
-.axisSpreadLabel {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-/* The label hangs from the inline start edge, which is the right one in Arabic,
-   so the centring shift runs the other way there. */
-.axisSpreadRtl .axisSpreadLabel {
-  transform: translateX(50%);
+.axisLabel[data-edge='end'] {
+  transform: translateX(-100%);
 }
 
 .legend {

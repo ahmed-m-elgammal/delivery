@@ -89,7 +89,7 @@ jobs:
       # proof runs, so a stray secret or a public address is fixed by the next
       # deploy instead of surfacing as a 401 from another team's call.
       - name: hold the production worker's invariants
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME"
           auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
@@ -234,7 +234,7 @@ jobs:
           echo "The numbers above still come from the proof, but from a secret made up for this run."
 
       - name: deploy production, with no public address
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           npx wrangler deploy --name "$PRODUCTION_NAME" 2>&1 | tee /tmp/production-deploy.log
           if grep -qE "https://[a-z0-9.-]+\.workers\.dev" /tmp/production-deploy.log; then
@@ -261,7 +261,17 @@ jobs:
       # No secret in production when the repo has none: with no public address
       # the binding is the gate, and the worker reports secret_gate: "off".
       - name: set the production secret, when the repo has one
-        if: github.event_name != 'pull_request' && steps.secret.outputs.stable == 'true'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.secret.outputs.stable == 'true'
         env:
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: printf '%s' "$FROM_REPO" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PRODUCTION_NAME"
+
+      # Read-only, on every run: what production is actually serving. A deploy
+      # that nobody looked at afterwards is a claim; the version id and the time
+      # Cloudflare recorded are the fact, and they outlive the run that made it.
+      - name: report what production is serving
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME/deployments?per_page=1"
+          curl -sS "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -o /tmp/live-production.json
+          jq -e '.success == true' /tmp/live-production.json > /dev/null
+          jq -r '.result.deployments[] | "  version \(.versions[0].version_id) deployed \(.created_on)"' /tmp/live-production.json

@@ -11,7 +11,7 @@ export interface AdminOrdersRepository {
   page(query: OrdersPageQuery): Promise<OrdersPage>;
   listRiders(): Promise<AdminRider[]>;
   assignRider(orderId: string, riderId: string): Promise<ActionResult>;
-  cancelOrder(orderId: string): Promise<ActionResult>;
+  cancelOrder(orderId: string, reason?: string): Promise<ActionResult>;
   listParts(orderId: string): Promise<OrderPart[]>;
   /** Records the refusal, then returns the order as it stands now (null if it cannot be read back). */
   recordRefusal(orderId: string, partId: string, reason: string): Promise<RefusalResult & { row?: AdminOrderRow }>;

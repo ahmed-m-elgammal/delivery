@@ -42,6 +42,8 @@ void main() {
           home: HomeScreen(
             repository: const FakeCatalogRepository(),
             ordersRepository: InMemoryOrdersRepository(),
+            // the real app wires this; the preview must show the action
+            onOrderAgain: (_) {},
           ),
         ),
       );

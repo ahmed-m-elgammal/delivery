@@ -34,6 +34,7 @@ function order(id: string, over: Partial<AdminOrderRow> = {}): AdminOrderRow {
     addressLine: 'Somewhere',
     location: null,
     rider: { name: 'Karim', phone: '+201000000002' },
+    cancelReason: '',
     needsConfirmationCall: false,
     ...over,
   };

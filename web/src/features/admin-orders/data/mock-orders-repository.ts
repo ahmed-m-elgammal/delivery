@@ -48,12 +48,16 @@ export const adminOrdersRepository: AdminOrdersRepository = {
     if (!canCancel(row, STEPS)) return later({ ok: false as const, reason: 'closed' as const });
     return later({ ok: true as const, row: saveOrder({ ...row, statusCode: CANCELLED_CODE }) });
   },
-  cancelOrder: (orderId) => {
+  cancelOrder: (orderId, reason) => {
     const row = findOrder(orderId);
     let result: ActionResult;
     if (!row) result = { ok: false, reason: 'unavailable' };
     else if (!canCancel(row, STEPS)) result = { ok: false, reason: 'alreadyFinal' };
-    else result = { ok: true, row: saveOrder({ ...row, statusCode: CANCELLED_CODE }) };
+    else
+      result = {
+        ok: true,
+        row: saveOrder({ ...row, statusCode: CANCELLED_CODE, cancelReason: (reason ?? '').trim() }),
+      };
     return later(result);
   },
 };

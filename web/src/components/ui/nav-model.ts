@@ -112,3 +112,15 @@ export function navSections(items: ReadonlyArray<NavSpec>): NavSection[] {
   }
   return sections;
 }
+
+/**
+ * A destination carrying the page's language, and nothing else. The language
+ * rides in `?lang=`, so a bare href would drop an English reader into Arabic.
+ * A screen's other parameters belong to the screen the reader is on, not to
+ * every destination in the menu, so they stay behind.
+ */
+export function navHref(href: string, search: string): string {
+  const lang = new URLSearchParams(search).get('lang');
+  if (!lang) return href;
+  return `${href}${href.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}`;
+}

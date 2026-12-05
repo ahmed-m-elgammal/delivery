@@ -16,6 +16,7 @@
   "pastOrdersTitle": "طلبات سابقة",
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",
+  "orderAgainUnavailable": "مبقاش عندنا اللي كان في الأوردر ده، فمش هينفع تطلبه تاني.",
   "emptyOrdersTitle": "لسه مفيش طلبات",
   "emptyOrdersMessage": "طلباتك هتظهر هنا",
   "emptyOrdersAction": "اطلب أول أوردر",

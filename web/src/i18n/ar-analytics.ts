@@ -17,7 +17,7 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.title': 'أين النقد',
   'admin.analytics.cash.asOf': 'حتى {time}',
   'admin.analytics.cash.atRisk': 'نقد جالس وقتًا طويلًا',
-  'admin.analytics.cash.atRiskHint': 'نقد الطيارين الأقدم من {hours} ساعة، إضافة إلى رسوم الرفض التي ما زال العملاء مدينين بها.',
+  'admin.analytics.cash.atRiskHint': 'نقد الطيارين الأقدم من {hours} س، إضافة إلى رسوم الرفض التي ما زال العملاء مدينين بها.',
   'admin.analytics.cash.atRiskRiders': 'الطيارين:',
   'admin.analytics.cash.atRiskCustomers': 'العملاء:',
   'admin.analytics.cash.riderCash': 'كاش مع الطيارين',
@@ -44,9 +44,9 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.note': 'الأعمار تُحسب لأقدم مال ما زال محتفظًا به، بالداخل أولًا. هذه الأرصدة تطابق شاشات التسوية لأن الاثنين يقرآن نفس مجموع دفتر الحسابات.',
 
   'admin.analytics.revenue.title': 'ما احتفظت به',
-  'admin.analytics.revenue.net': 'ما احتفظت به',
-  'admin.analytics.revenue.netHint': 'رسومك ناقص الخصومات التي دفعتها.',
-  'admin.analytics.revenue.commission': 'رسومك',
+  'admin.analytics.revenue.net': 'بعد الخصومات',
+  'admin.analytics.revenue.netHint': 'حصتك من الرسوم ناقص الخصومات التي دفعتها.',
+  'admin.analytics.revenue.commission': 'حصتك من الرسوم',
   'admin.analytics.revenue.commissionHint': 'حصتك من رسوم التوصيل، وهي كل الدخل هنا.',
   'admin.analytics.revenue.promo': 'خصومات دفعتها',
   'admin.analytics.revenue.promoHint': 'عروض دفعتها المنصة.',
@@ -54,6 +54,8 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'رسومك زائد ما كسبه الطيارون: الرسم كاملًا.',
   'admin.analytics.revenue.earnings': 'أجر الطيارين',
   'admin.analytics.revenue.earningsHint': 'حصة الطيارين من تلك الرسوم. والباقي لك.',
+  'admin.analytics.revenue.earningsRemainder':
+    'من أجر الطيارين {amount} راح لطيارين المتاجر أو لطيارين مش على المنصة دلوقتي.',
   'admin.analytics.revenue.refusal': 'رسوم رفض، للعلم',
   'admin.analytics.revenue.ownRider': 'رسوم طيار المتجر، غير محسوبة',
   'admin.analytics.revenue.held': 'طلبات معلقة، مستبعدة',
@@ -78,5 +80,5 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'نقد يحمله',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'أجر كل طيار',
-  'admin.analytics.riders.deliveriesNote': '{count} توصيلة',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

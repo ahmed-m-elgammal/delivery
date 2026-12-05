@@ -30,6 +30,7 @@ const wire = {
   addressLine: '1 Nile St',
   location: { lat: 30.1, lon: 31.2 },
   rider: null,
+  cancelReason: '',
   needsConfirmationCall: false,
 };
 
@@ -57,6 +58,12 @@ test('an order with no promo reads a zero discount and no code', () => {
   const row = parseOrderRow({ ...wire, discountPiasters: undefined, promoCode: null });
   assert.equal(row?.discountPiasters, 0);
   assert.equal(row?.promoCode, '');
+});
+
+test('the cancel reason comes back with the card, and reads empty when none', () => {
+  assert.equal(parseOrderRow({ ...wire, cancelReason: 'customer called' })?.cancelReason, 'customer called');
+  assert.equal(parseOrderRow(wire)?.cancelReason, '');
+  assert.equal(parseOrderRow({ ...wire, cancelReason: null })?.cancelReason, '');
 });
 
 test('riders read with their open order count', () => {
@@ -135,6 +142,22 @@ test('assign and cancel answer with the new row or a mapped failure', async () =
     ok: false,
     reason: 'unavailable',
   });
+});
+
+test('cancel sends the admin reason, and an empty one still cancels', async () => {
+  const ok = fakeClient({
+    admin_cancel_order: { data: { ...wire, statusCode: 'cancelled', cancelReason: 'customer called' } },
+  });
+  const withReason = await createSupabaseAdminOrdersRepository(ok.client).cancelOrder('o', 'customer called');
+  assert.deepEqual(ok.calls[0], {
+    name: 'admin_cancel_order',
+    args: { p_order_id: 'o', p_reason: 'customer called' },
+  });
+  assert.equal(withReason.ok ? withReason.row.cancelReason : null, 'customer called');
+  const blank = fakeClient({ admin_cancel_order: { data: { ...wire, statusCode: 'cancelled' } } });
+  const noReason = await createSupabaseAdminOrdersRepository(blank.client).cancelOrder('o');
+  assert.deepEqual(blank.calls[0], { name: 'admin_cancel_order', args: { p_order_id: 'o', p_reason: '' } });
+  assert.equal(noReason.ok, true);
 });
 
 test('the board reads a snapshot when the channel connects, then one row per change', async () => {

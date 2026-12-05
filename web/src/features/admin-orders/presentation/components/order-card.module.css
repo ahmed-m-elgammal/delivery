@@ -262,3 +262,28 @@
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
 }
+
+/* The cancel reason box: a caption over a full-width textarea. */
+.reasonField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.reasonField textarea {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-sm);
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.cancelReason {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}

@@ -44,9 +44,9 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.cash.note': 'Ages count the oldest money still held, first in first out. These balances equal the settlement screens because both read the same ledger sums.',
 
   'admin.analytics.revenue.title': 'What you kept',
-  'admin.analytics.revenue.net': 'What you kept',
-  'admin.analytics.revenue.netHint': 'Your fees minus the discounts you paid.',
-  'admin.analytics.revenue.commission': 'Your fee',
+  'admin.analytics.revenue.net': 'After discounts',
+  'admin.analytics.revenue.netHint': 'Your fee share minus the discounts you paid.',
+  'admin.analytics.revenue.commission': 'Fee share',
   'admin.analytics.revenue.commissionHint': 'Your share of the delivery fee, which is all the income here.',
   'admin.analytics.revenue.promo': 'Discounts you paid',
   'admin.analytics.revenue.promoHint': 'Promos the platform paid for.',
@@ -54,6 +54,8 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'Your fee plus what the riders earned: the full fee.',
   'admin.analytics.revenue.earnings': 'Rider pay',
   'admin.analytics.revenue.earningsHint': 'The riders share of those fees. You keep the rest.',
+  'admin.analytics.revenue.earningsRemainder':
+    '{amount} of that rider pay went to vendor riders, or to riders no longer on the platform.',
   'admin.analytics.revenue.refusal': 'Refusal fees, for reference',
   'admin.analytics.revenue.ownRider': 'Own-rider fees, not counted',
   'admin.analytics.revenue.held': 'Orders on hold, left out',
@@ -78,5 +80,5 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'Cash they hold',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'Rider pay by rider',
-  'admin.analytics.riders.deliveriesNote': '{count} deliveries',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

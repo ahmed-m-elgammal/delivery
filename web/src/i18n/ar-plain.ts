@@ -20,6 +20,5 @@ export const arPlain: Record<string, string> = {
   'admin.plain.margin.means':
     'كم باع كل متجر، وكم يتبقى لك أن تدفع له، وكم يبقى لك بعد الخصومات التي تحملتها.',
 
-  'admin.plain.trend.lead': 'وصلتك {orders} طلبًا من {customers} عميلًا، و{newCount} منهم عملاء جدد.',
   'admin.plain.trend.means': 'من طلب، وكم منهم كان جديدًا، وهل عاد الناس لطلب ثانٍ.',
 };

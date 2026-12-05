@@ -8,6 +8,7 @@ import {
   VENDOR_COMPACT_AT,
   VENDOR_NAV,
   VENDOR_PRIMARY_KEYS,
+  navHref,
   splitNav,
 } from '../src/components/ui/nav-model.ts';
 import { arShell } from '../src/i18n/ar-shell.ts';
@@ -204,4 +205,54 @@ test('the rail scrolls on its own so the account footer stays pinned', () => {
 test('the tabs leave room for the phone home indicator', () => {
   assert.ok(ruleBody('.shell[data-compact-at] > .tabs').includes('env(safe-area-inset-bottom)'));
   assert.ok(ruleBody('.shell[data-compact-at]').includes('padding-block-end'));
+});
+
+test('a nav link carries the language and nothing else', () => {
+  assert.equal(navHref('/admin/dispatch/', ''), '/admin/dispatch/', 'no language, no change');
+  assert.equal(navHref('/admin/dispatch/', '?'), '/admin/dispatch/', 'a bare ? is not a language');
+  assert.equal(navHref('/admin/dispatch/', '?lang=en'), '/admin/dispatch/?lang=en');
+  assert.equal(navHref('/', '?lang=en'), '/?lang=en');
+  assert.equal(navHref('/admin/dispatch/', '?lang=ar'), '/admin/dispatch/?lang=ar');
+  assert.equal(
+    navHref('/admin/dispatch/', '?status=late&lang=en'),
+    '/admin/dispatch/?lang=en',
+    'a filter on the screen the reader is on does not follow them to thirty-four destinations',
+  );
+  assert.equal(
+    navHref('/admin/dispatch/', '?status=late'),
+    '/admin/dispatch/',
+    'a query with no language leaves the link alone',
+  );
+  assert.equal(
+    navHref('/map-preview/?count=20', '?lang=en'),
+    '/map-preview/?count=20&lang=en',
+    'a destination that already has a query keeps its own',
+  );
+});
+
+test('every nav surface links through the language-carrying helper, not a bare path', () => {
+  const shell = readFileSync(
+    new URL('../src/components/ui/NavShell.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.ok(!shell.includes('href={item.href}'), 'a bare href would drop the language');
+  // the sidebar and the drawer share navLink, the bottom tabs have their own
+  assert.equal(
+    (shell.match(/navHref\(item\.href, search\)/g) ?? []).length,
+    2,
+    'both the shared nav link and the bottom tabs must carry the language',
+  );
+});
+
+test('the nav is inert until the shell has read the address bar', () => {
+  const shell = readFileSync(
+    new URL('../src/components/ui/NavShell.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.equal(
+    (shell.match(/inert=\{!ready\}/g) ?? []).length,
+    3,
+    'the sidebar, the drawer and the bottom tabs all wait for the same flag',
+  );
+  assert.ok(shell.includes('setReady(true)'), 'the flag has to flip once the query is read');
 });

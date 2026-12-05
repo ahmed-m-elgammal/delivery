@@ -30,6 +30,7 @@ const row = (id: string, statusCode: string, placedAt = '2026-12-04T10:00:00'): 
   addressLine: 'a',
   location: null,
   rider: null,
+  cancelReason: '',
   needsConfirmationCall: false,
 });
 

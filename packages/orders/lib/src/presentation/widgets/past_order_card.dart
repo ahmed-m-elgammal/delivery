@@ -7,8 +7,8 @@ import '../../domain/order.dart';
 import '../order_labels.dart';
 
 /// One past order (wireframe 6-orders: vendor name, Delivered pill,
-/// date · items · total, optional note, Order again action - the action
-/// Ali 52366683 moved here from home).
+/// date · items · total, the cancel reason when there is one, optional note,
+/// Order again action - the action Ali 52366683 moved here from home).
 class PastOrderCard extends StatelessWidget {
   const PastOrderCard({required this.order, this.onOrderAgain, super.key});
 
@@ -24,6 +24,7 @@ class PastOrderCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     final note = order.note(languageCode);
+    final cancelReason = order.cancelReason;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,6 +60,15 @@ class PastOrderCard extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
+          if (cancelReason != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              cancelReason,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -68,16 +78,37 @@ class PastOrderCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppButton(
-              label: l10n.orderAgain,
-              onPressed: onOrderAgain == null || order.lines.isEmpty
-                  ? null
-                  : () => onOrderAgain!(order),
+          // Ali 61983027: the action and the reason it cannot be used sit
+          // in the same place. A greyed button with nothing beside it reads
+          // as a broken feature, not as a rule, and a phone has no tooltip.
+          // With no handler the action can never work, so it is not drawn.
+          if (onOrderAgain != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AppButton(
+                    label: l10n.orderAgain,
+                    onPressed: order.lines.isEmpty
+                        ? null
+                        : () => onOrderAgain!(order),
+                  ),
+                  if (order.lines.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.orderAgainUnavailable,
+                      textAlign: TextAlign.end,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
