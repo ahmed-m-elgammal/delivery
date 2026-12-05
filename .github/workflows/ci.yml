@@ -76,6 +76,14 @@ jobs:
       - name: translation keys match
         working-directory: web
         run: node scripts/check-i18n.mjs
+      # the step above compares the two dictionaries with each other. This one
+      # treats every key-shaped string in src/ as a reference - in a t() call, in
+      # a ternary, in a map of statuses, on a record, as a plural base - so a key
+      # that exists in neither dictionary fails here instead of rendering as the
+      # key on screen (#342). The calls it cannot read are counted and printed.
+      - name: translation keys referenced in code exist
+        working-directory: web
+        run: node scripts/check-i18n-keys.mjs
       - name: typecheck
         working-directory: web
         run: npm run typecheck
