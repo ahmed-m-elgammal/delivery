@@ -136,6 +136,11 @@ begin
 end;
 $$;
 
+-- the trigger itself is unchanged; 0016 created it and this only re-creates
+-- the function it calls. Dropping and recreating keeps the migration re-runnable
+-- and avoids a duplicate-trigger error on apply.
+drop trigger if exists refusals_flag on refusals;
+
 create trigger refusals_flag
   after insert on refusals
   for each row execute function update_refusal_flag();
