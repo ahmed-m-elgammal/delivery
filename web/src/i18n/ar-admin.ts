@@ -80,6 +80,8 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.assignOwner': 'ربط المالك',
   'admin.vendors.activate': 'تفعيل',
   'admin.vendors.suspend': 'إيقاف',
+  'admin.vendors.fieldRequired': 'مطلوب',
+  'admin.vendors.fieldSlug': 'حروف إنجليزي وأرقام وشرطات بس',
   'admin.vendors.failure.notAllowed': 'الأدمن بس يقدر يعمل ده.',
   'admin.vendors.failure.slugTaken': 'الاسم القصير ده مستخدم.',
   'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وحاول تاني.',

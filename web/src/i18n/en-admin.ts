@@ -80,6 +80,8 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.assignOwner': 'Link owner',
   'admin.vendors.activate': 'Activate',
   'admin.vendors.suspend': 'Suspend',
+  'admin.vendors.fieldRequired': 'Required',
+  'admin.vendors.fieldSlug': 'Letters, digits and dashes only',
   'admin.vendors.failure.notAllowed': 'Only an admin can do this.',
   'admin.vendors.failure.slugTaken': 'That short name is already used.',
   'admin.vendors.failure.invalid': 'Check the names and the short name, then try again.',

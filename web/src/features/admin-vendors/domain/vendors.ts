@@ -44,6 +44,17 @@ export class VendorsError extends Error {
 /** The slug rule the database enforces, checked first so the form can say so. */
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,62}$/;
 
+/** The fields a draft is missing, in the order the form shows them. */
+export type VendorField = 'nameAr' | 'nameEn' | 'slug';
+
+export function missingVendorFields(vendor: NewVendor): VendorField[] {
+  const missing: VendorField[] = [];
+  if (vendor.nameAr.trim() === '') missing.push('nameAr');
+  if (vendor.nameEn.trim() === '') missing.push('nameEn');
+  if (!SLUG_PATTERN.test(vendor.slug)) missing.push('slug');
+  return missing;
+}
+
 export function validateNewVendor(vendor: NewVendor): VendorFailure | null {
   if (!SLUG_PATTERN.test(vendor.slug)) return 'invalid';
   if (vendor.nameAr.trim() === '' || vendor.nameEn.trim() === '') return 'invalid';
