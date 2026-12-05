@@ -13,9 +13,9 @@ export type PlainFormat = {
   money: (piasters: number) => string;
   rate: (value: number | null) => string;
   count: (value: number) => string;
-  /** A count with its noun, agreeing at every plural branch. Without it the
-   *  caller gets a bare count, which is what the wording tests want. */
-  countNoun?: (value: number, noun: TrendNoun) => string;
+  /** A count with its noun, agreeing at every plural branch. Required: a bare
+   *  count in front of a noun is the bug this formatter exists to prevent. */
+  countNoun: (value: number, noun: TrendNoun) => string;
 };
 
 export function promoLead(promo: PromoEffect, f: PlainFormat): Plain {
@@ -79,13 +79,12 @@ export function marginNamed(
 }
 
 export function trendLead(trend: CustomerTrend, f: PlainFormat): Plain {
-  const noun = f.countNoun ?? ((value: number) => f.count(value));
   return {
     key: 'admin.plain.trend.lead',
     vars: {
-      orders: noun(trend.totals.orders, 'order'),
-      customers: noun(trend.totals.customers, 'customer'),
-      newOnes: noun(trend.totals.newCustomers, 'customerNew'),
+      orders: f.countNoun(trend.totals.orders, 'order'),
+      customers: f.countNoun(trend.totals.customers, 'customer'),
+      newOnes: f.countNoun(trend.totals.newCustomers, 'customerNew'),
     },
   };
 }

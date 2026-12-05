@@ -11,10 +11,11 @@ import {
   qualityLead,
   refusalLead,
   refusalTop,
+  countNoun,
   settleLead,
   stuckLead,
-  vendorBoardLead,
 } from '../src/features/admin-ops/domain/counts-copy.ts';
+import { vendorBoardLead } from '../src/features/orders/presentation/plain-vendor-board.ts';
 
 type Vars = Record<string, string | number>;
 const reader = (dict: Record<string, string>) => (key: string, vars?: Vars) =>
@@ -103,11 +104,11 @@ test('the peak hour sentence reads right at every plural boundary in both langua
 
 test('the held orders note reads right at every plural boundary in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'فيه 0 طلب معلّق، ومش داخلين في الأرقام دي.',
+    0: 'فيه 0 طلب معلّق، ومش داخل في الأرقام دي.',
     1: 'فيه طلب واحد معلّق، ومش داخل في الأرقام دي.',
     2: 'فيه طلبين معلقين، ومش داخلين في الأرقام دي.',
     3: 'فيه 3 طلبات معلقة، ومش داخلة في الأرقام دي.',
-    11: 'فيه 11 طلب معلّق، ومش داخلين في الأرقام دي.',
+    11: 'فيه 11 طلب معلّق، ومش داخل في الأرقام دي.',
   };
   const expectedEn: Record<number, string> = {
     0: 'Held orders: 0. They are left out of these figures.',
@@ -236,27 +237,27 @@ test('the settlement sentence agrees on both counts, including mixed ones', () =
     settleLead(ar, 'ar', 'vendor', { total: '500 ج.م', all, waiting });
   assert.equal(
     arVendor(1, 1),
-    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. محل واحد، منهم محل واحد لسه عليه فلوس.',
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. محل واحد، منهم محل واحد لسه ليه فلوس.',
   );
   assert.equal(
     arVendor(11, 3),
-    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 11 محل، منهم 3 محلات لسه عليهم فلوس.',
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 11 محل، منهم 3 محلات لسه ليهم فلوس.',
   );
   assert.equal(
     arVendor(3, 11),
-    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 3 محلات، منهم 11 محل لسه عليهم فلوس.',
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 3 محلات، منهم 11 محل لسه ليهم فلوس.',
   );
   assert.equal(
     arVendor(0, 0),
-    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 0 محل، منهم 0 محل لسه عليهم فلوس.',
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 0 محل، منهم 0 محل لسه ليهم فلوس.',
   );
   assert.equal(
     settleLead(ar, 'ar', 'rider', { total: '500 ج.م', all: 2, waiting: 1 }),
-    'الطيارين ماسكين 500 ج.م كاش هو فلوس ماركتك. طيارين، منهم طيار واحد لسه عليه كاش.',
+    'الطيارين ماسكين 500 ج.م كاش، وده فلوس ماركتك. طيارين، منهم طيار واحد لسه عليه كاش.',
   );
   assert.equal(
     settleLead(en, 'en', 'vendor', { total: 'EGP 500', all: 3, waiting: 11 }),
-    'Marketak owes the vendors EGP 500 for food. Of 3 vendors, 11 vendors still owe money.',
+    'Marketak owes the vendors EGP 500 for food. Of 3 vendors, 11 vendors are still owed money.',
   );
   assert.equal(
     settleLead(en, 'en', 'rider', { total: 'EGP 500', all: 1, waiting: 1 }),
@@ -284,6 +285,19 @@ test('every plural key the five widened sentences use exists in both languages',
 });
 
 test('the vendor board banner agrees on all three counts in both languages', () => {
+  // Composed exactly the way OrdersBoardView composes it: the pipeline picks the
+  // key and the vars, and countNoun is the formatter that makes the nouns agree.
+  const banner = (
+    t: (key: string, vars?: Vars) => string,
+    locale: 'ar' | 'en',
+    counts: { toAccept: number; preparing: number; ready: number },
+  ) => {
+    const lead = vendorBoardLead(counts, {
+      count: (value) => String(value),
+      countNoun: (value, noun) => countNoun(t, locale, value, noun),
+    });
+    return t(lead.key, lead.vars);
+  };
   const expectedAr: Record<number, string> = {
     0: 'عندك 0 مستني قبول، و0 بيتطبخ، و0 جاهز للطيار.',
     1: 'عندك 1 مستني قبول، و1 بيتطبخ، و1 جاهز للطيار.',
@@ -291,24 +305,30 @@ test('the vendor board banner agrees on all three counts in both languages', () 
     3: 'عندك 3 مستنيين قبول، و3 بيتطبخوا، و3 جاهزين للطيار.',
     11: 'عندك 11 مستني قبول، و11 بيتطبخ، و11 جاهز للطيار.',
   };
-  for (const count of BOUNDARIES) {
-    const got = vendorBoardLead(ar, 'ar', { toAccept: count, preparing: count, ready: count });
+  for (const count of BOUNDARIES.filter((value) => value > 0)) {
+    const got = banner(ar, 'ar', { toAccept: count, preparing: count, ready: count });
     assert.equal(got, expectedAr[count], `vendor banner ar at ${count}`);
   }
+  // nothing waiting is its own sentence, chosen by the pipeline, not a zero count
+  const quiet = vendorBoardLead(
+    { toAccept: 0, preparing: 0, ready: 0 },
+    { count: (value) => String(value), countNoun: (value) => String(value) },
+  );
+  assert.equal(quiet.key, 'vendor.plain.board.leadQuiet');
   assert.equal(
-    vendorBoardLead(ar, 'ar', { toAccept: 0, preparing: 1, ready: 3 }),
+    banner(ar, 'ar', { toAccept: 0, preparing: 1, ready: 3 }),
     'عندك 0 مستني قبول، و1 بيتطبخ، و3 جاهزين للطيار.',
   );
   assert.equal(
-    vendorBoardLead(en, 'en', { toAccept: 0, preparing: 1, ready: 3 }),
+    banner(en, 'en', { toAccept: 0, preparing: 1, ready: 3 }),
     'You have 0 orders to accept, 1 order being cooked, and 3 orders ready for the rider.',
   );
   assert.equal(
-    vendorBoardLead(en, 'en', { toAccept: 1, preparing: 1, ready: 1 }),
+    banner(en, 'en', { toAccept: 1, preparing: 1, ready: 1 }),
     'You have 1 order to accept, 1 order being cooked, and 1 order ready for the rider.',
   );
   assert.equal(
-    vendorBoardLead(en, 'en', { toAccept: 11, preparing: 2, ready: 3 }),
+    banner(en, 'en', { toAccept: 11, preparing: 2, ready: 3 }),
     'You have 11 orders to accept, 2 orders being cooked, and 3 orders ready for the rider.',
   );
 });

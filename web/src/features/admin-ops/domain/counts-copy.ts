@@ -115,16 +115,3 @@ export function settleLead(
     [type === 'vendor' ? 'owing' : 'holding']: countNoun(t, locale, counts.waiting, owingNoun),
   });
 }
-
-/** The vendor live board banner: three counts, each agreeing on its own. */
-export function vendorBoardLead(
-  t: T,
-  locale: Locale,
-  counts: { toAccept: number; preparing: number; ready: number },
-): string {
-  return t('vendor.plain.board.lead', {
-    toAccept: countNoun(t, locale, counts.toAccept, 'orderToAccept'),
-    preparing: countNoun(t, locale, counts.preparing, 'orderPreparing'),
-    ready: countNoun(t, locale, counts.ready, 'orderReady'),
-  });
-}

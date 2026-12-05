@@ -88,6 +88,7 @@ const fmt = {
   money: (piasters: number) => `${piasters / 100} EGP`,
   rate: (value: number | null) => (value === null ? 'needs data' : `${value}%`),
   count: (value: number) => String(value),
+  countNoun: (value: number) => String(value),
 };
 
 function promoRow(code: string, customers: number, repeatRate: number | null): PromoEffect['promos'][number] {
