@@ -143,6 +143,12 @@ abstract class SettingsLocalizations {
   /// **'Get a notification when your order status changes'**
   String get notificationsHint;
 
+  /// Notifications switch helper text when the phone refuses the permission
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Marketak in your phone\'s settings. Allow them there and order updates will arrive.'**
+  String get notificationsBlockedHint;
+
   /// Account section header
   ///
   /// In en, this message translates to:

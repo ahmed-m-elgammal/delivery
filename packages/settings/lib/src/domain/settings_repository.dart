@@ -12,7 +12,10 @@ abstract interface class SettingsRepository {
   /// caller: the customer screen and the rider profile used to differ here.
   Future<void> setLanguage(String languageCode);
 
-  Future<void> setNotificationsEnabled({required bool enabled});
+  /// Turns this phone's order updates on or off and returns the state it
+  /// ended in. A phone whose notification permission is refused stays off,
+  /// so the switch shows what the phone does, never the wish.
+  Future<bool> setNotificationsEnabled({required bool enabled});
 
   Future<void> signOut();
 

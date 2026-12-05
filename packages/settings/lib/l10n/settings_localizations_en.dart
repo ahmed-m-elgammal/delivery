@@ -32,6 +32,10 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
       'Get a notification when your order status changes';
 
   @override
+  String get notificationsBlockedHint =>
+      'Notifications are off for Marketak in your phone\'s settings. Allow them there and order updates will arrive.';
+
+  @override
   String get accountSection => 'Account';
 
   @override

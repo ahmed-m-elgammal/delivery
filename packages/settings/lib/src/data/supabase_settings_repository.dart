@@ -13,16 +13,19 @@ class SupabaseSettingsRepository implements SettingsRepository {
   SupabaseSettingsRepository(
     this._client, {
     this.applyNotifications,
+    this.readNotifications,
     this.afterSignOut,
   });
 
   /// Uses the client the app already initialized at sign-in.
   factory SupabaseSettingsRepository.initialized({
-    Future<void> Function({required bool enabled})? applyNotifications,
+    Future<bool> Function({required bool enabled})? applyNotifications,
+    Future<bool> Function()? readNotifications,
     Future<void> Function()? afterSignOut,
   }) => SupabaseSettingsRepository(
     Supabase.instance.client,
     applyNotifications: applyNotifications,
+    readNotifications: readNotifications,
     afterSignOut: afterSignOut,
   );
 
@@ -32,8 +35,13 @@ class SupabaseSettingsRepository implements SettingsRepository {
 
   final SupabaseClient _client;
 
-  /// Turns this phone's push on or off (the push service owns the token).
-  final Future<void> Function({required bool enabled})? applyNotifications;
+  /// Turns this phone's push on or off (the push service owns the token) and
+  /// answers with the state it ended in: only a granted permission turns it on.
+  final Future<bool> Function({required bool enabled})? applyNotifications;
+
+  /// The phone's actual notification permission, asked on every load. Without
+  /// it (a demo build) the stored preference is all there is to show.
+  final Future<bool> Function()? readNotifications;
 
   /// Runs before the session ends, for example to drop this phone's token.
   final Future<void> Function()? afterSignOut;
@@ -47,7 +55,7 @@ class SupabaseSettingsRepository implements SettingsRepository {
     final prefs = await SharedPreferences.getInstance();
     final user = _client.auth.currentUser;
     final language = prefs.getString(languageKey) ?? 'ar';
-    final notifications = prefs.getBool(_notificationsKey) ?? true;
+    final notifications = await _effectiveNotifications(prefs);
     if (user == null || user.isAnonymous) {
       return SettingsData(
         languageCode: language,
@@ -94,12 +102,32 @@ class SupabaseSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setNotificationsEnabled({required bool enabled}) async {
-    await applyNotifications?.call(enabled: enabled);
+  Future<bool> setNotificationsEnabled({required bool enabled}) async {
+    final effective =
+        await applyNotifications?.call(enabled: enabled) ?? enabled;
     await (await SharedPreferences.getInstance()).setBool(
       _notificationsKey,
-      enabled,
+      effective,
     );
+    return effective;
+  }
+
+  /// The switch shows what the phone allows, not what was once asked for: a
+  /// customer who never granted the permission (Android 13+ asks nothing until
+  /// the app does) sees it off, and the stored value follows so the two never
+  /// disagree.
+  Future<bool> _effectiveNotifications(SharedPreferences prefs) async {
+    final reader = readNotifications;
+    if (reader == null) return prefs.getBool(_notificationsKey) ?? false;
+    var granted = false;
+    try {
+      granted = await reader();
+    } on Object {
+      // a phone that cannot answer is not a phone that pushes
+      granted = false;
+    }
+    await prefs.setBool(_notificationsKey, granted);
+    return granted;
   }
 
   @override
