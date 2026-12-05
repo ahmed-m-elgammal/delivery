@@ -11,7 +11,7 @@ build/
 *.iml
 
 # Node / web
-node_modules/
+node_modules
 .next/
 out/
 

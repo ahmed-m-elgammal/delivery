@@ -240,6 +240,19 @@ test('every nav surface links through the language-carrying helper, not a bare p
   assert.equal(
     (shell.match(/navHref\(item\.href, search\)/g) ?? []).length,
     2,
-    'both the shared nav link and the bottom tabs must carry the query string',
+    'both the shared nav link and the bottom tabs must carry the language',
   );
+});
+
+test('the nav is inert until the shell has read the address bar', () => {
+  const shell = readFileSync(
+    new URL('../src/components/ui/NavShell.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.equal(
+    (shell.match(/inert=\{!ready\}/g) ?? []).length,
+    3,
+    'the sidebar, the drawer and the bottom tabs all wait for the same flag',
+  );
+  assert.ok(shell.includes('setReady(true)'), 'the flag has to flip once the query is read');
 });
