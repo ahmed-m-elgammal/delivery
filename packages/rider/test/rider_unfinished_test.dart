@@ -14,8 +14,15 @@ void main() {
   );
 
   group('RiderOrdersSnapshot.unfinished', () {
+    // Built directly, not through fromJson: fromJson refuses a payload without
+    // has_active_part. Null here is what a snapshot built without the field
+    // carries, and what a failed read leaves the view model holding.
     RiderOrdersSnapshot snap(List<Map<String, dynamic>> o, {bool? server}) =>
-        RiderOrdersSnapshot.fromJson(payload(o, hasActivePart: server));
+        RiderOrdersSnapshot(
+          orders: [for (final j in o) RiderOrder.fromJson(j)],
+          hasActivePart: server,
+          serverTime: DateTime.utc(2026, 12, 5, 10),
+        );
 
     test('all six combinations', () {
       expect(snap([], server: true).unfinished, isTrue);
@@ -35,10 +42,25 @@ void main() {
       final json = payload([])..['has_active_part'] = 'yes';
       expect(() => RiderOrdersSnapshot.fromJson(json), throwsA(isA<Object>()));
     });
+
+    test('a payload without the field is refused, never read as "nothing '
+        'hidden"', () {
+      // the server sends it (0100); a payload that leaves it out is a broken
+      // read, so it can never come back as a quiet false
+      expect(
+        () => RiderOrdersSnapshot.fromJson(payload([])),
+        throwsFormatException,
+      );
+      expect(
+        () => RiderOrdersSnapshot.fromJson(payload([card()])),
+        throwsFormatException,
+      );
+    });
   });
 
   group('profile: the log-out question', () {
-    test('unknown stays unknown (the dialog opens)', () async {
+    test('a payload without the field is unknown, not "no hidden orders"',
+        () async {
       final v = profile([payload([])]);
       expect(await v.hasUnfinished(), isNull);
       expect(v.unfinishedIsHidden, isFalse);
@@ -62,7 +84,10 @@ void main() {
     });
 
     test('a failed read keeps the last known answer', () async {
-      final v = profile([payload([card()], hasActivePart: true), Exception('x')]);
+      final v = profile([
+        payload([card()], hasActivePart: true),
+        Exception('x'),
+      ]);
       expect(await v.hasUnfinished(), isTrue);
       expect(await v.hasUnfinished(), isTrue);
     });

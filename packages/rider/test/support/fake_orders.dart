@@ -43,7 +43,7 @@ Map<String, dynamic> payload(
 }) => {
   'orders': orders,
   'server_time': serverTime,
-  if (hasActivePart != null) 'has_active_part': hasActivePart,
+  'has_active_part': ?hasActivePart,
 };
 
 /// Answers from a script: each call takes the next step (a payload or an error).

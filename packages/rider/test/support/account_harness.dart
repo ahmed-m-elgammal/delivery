@@ -4,7 +4,6 @@ import 'package:rider/rider.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'fake_account.dart';
-import 'fake_orders.dart';
 
 /// Pumps [home] under the brand theme in [locale]. [scale] is the text scale.
 Future<void> pumpRider(

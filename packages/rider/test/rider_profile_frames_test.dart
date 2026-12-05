@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
+import 'package:rider/src/presentation/rider_deletion_screen.dart';
 import 'package:rider/src/presentation/rider_profile_screen.dart';
 import 'package:test_harness/test_harness.dart';
 
@@ -148,6 +149,22 @@ void main() {
         banner: false,
       );
       await t.tap(find.byIcon(Icons.check_circle));
+      await t.pumpAndSettle();
+    },
+    'deletion_sent': (t, l, s) async {
+      // the one sentence with a phone number inside it
+      await pumpRider(
+        t,
+        RiderDeletionScreen(
+          account: FakeAccount(),
+          canCallSupport: false,
+          phone: '+201000000009',
+        ),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
+      await t.tap(find.byType(FilledButton));
       await t.pumpAndSettle();
     },
     'no_rider_row': (t, l, s) async {

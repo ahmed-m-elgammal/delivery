@@ -49,6 +49,12 @@ TextDirection textDirectionFor(String text) {
   return TextDirection.ltr;
 }
 
+/// Wraps [value] in a left-to-right isolate (U+2066 ... U+2069), so a run with
+/// its own direction, a phone number or a code, keeps its order inside a
+/// right-to-left sentence. The marks are invisible, change no wording, and are
+/// safe to carry in both languages.
+String isolateLtr(String value) => '\u2066$value\u2069';
+
 bool _isDigit(int rune) =>
     (rune >= 0x30 && rune <= 0x39) || // 0-9
     (rune >= 0x0660 && rune <= 0x0669) || // Arabic-Indic digits

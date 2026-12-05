@@ -71,7 +71,7 @@ class _RiderDeletionScreenState extends State<RiderDeletionScreen> {
                     tone: RiderNoticeTone.success,
                     message: phone == null
                         ? l10n.riderDeleteSentNoPhone
-                        : l10n.riderDeleteSentPhone(phone),
+                        : l10n.riderDeleteSentPhone(isolateLtr(phone)),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SizedBox(

@@ -46,9 +46,10 @@ class RiderProfileViewModel extends ChangeNotifier {
     try {
       _profile = await services.account.loadProfile();
       _stale = false;
-      _status = RiderProfileStatus.ready;
-      _notify();
+      // the contacts and the link probe come in before the screen is called
+      // ready, so the support rows never pop in under a profile already read
       await _loadSupport();
+      _status = RiderProfileStatus.ready;
     } on Object {
       if (_profile == null) {
         _status = RiderProfileStatus.error;

@@ -59,7 +59,7 @@ void main() {
       cash: 4250,
     ),
     card(id: 'p3', number: 'MK-4823', status: 'picked_up', readyAt: null),
-  ]);
+  ], hasActivePart: true);
 
   testWidgets(
     'list English',
@@ -70,11 +70,21 @@ void main() {
   });
   testWidgets(
     'empty English',
-    (t) => frame(t, en, 'rider_home_empty_en', FakeOrders([payload([])])),
+    (t) => frame(
+      t,
+      en,
+      'rider_home_empty_en',
+      FakeOrders([payload([], hasActivePart: false)]),
+    ),
   );
   testWidgets(
     'empty Arabic',
-    (t) => frame(t, ar, 'rider_home_empty_ar', FakeOrders([payload([])])),
+    (t) => frame(
+      t,
+      ar,
+      'rider_home_empty_ar',
+      FakeOrders([payload([], hasActivePart: false)]),
+    ),
   );
   testWidgets(
     'error English',

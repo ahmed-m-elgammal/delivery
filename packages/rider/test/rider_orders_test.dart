@@ -6,7 +6,10 @@ import 'support/fake_orders.dart';
 void main() {
   test('the delivery fee is its own field and never part of the cash', () {
     final snap = RiderOrdersSnapshot.fromJson(
-      payload([card(cash: 18500, fee: 3125, feeCollected: true)]),
+      payload(
+        [card(cash: 18500, fee: 3125, feeCollected: true)],
+        hasActivePart: true,
+      ),
     );
     final o = snap.orders.single;
     expect(o.cashPiasters, 18500);

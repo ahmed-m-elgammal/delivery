@@ -134,7 +134,11 @@ class RiderOrdersSnapshot {
           for (final o in (json['orders'] as List? ?? const []))
             RiderOrder.fromJson(o as Map<String, dynamic>),
         ],
-        hasActivePart: json['has_active_part'] as bool?,
+        hasActivePart:
+            (json['has_active_part'] as bool?) ??
+            (throw const FormatException(
+              'rider_orders sent no has_active_part',
+            )),
         serverTime:
             AppInstant.parse(json['server_time']) ??
             (throw const FormatException('rider_orders sent no server_time')),
@@ -144,8 +148,11 @@ class RiderOrdersSnapshot {
 
   /// The server's own answer to "does this rider have an unfinished part"
   /// (`rider_has_active_part`, the rule `set_rider_online` and
-  /// `request_my_account_deletion` apply). Null means the payload did not
-  /// carry it (an older server): not known, which is never the same as false.
+  /// `request_my_account_deletion` apply). [RiderOrdersSnapshot.fromJson]
+  /// refuses a payload that does not carry it, so a server that stops sending
+  /// the field is a failed read and can never look like "nothing hidden". Null
+  /// is what a snapshot built without it carries: not known, which is never the
+  /// same as false.
   final bool? hasActivePart;
 
   /// The one client definition of "unfinished", shared by the online pill, log

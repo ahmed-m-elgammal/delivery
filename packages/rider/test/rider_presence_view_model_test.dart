@@ -79,19 +79,26 @@ void main() {
   });
 
   group('the one unfinished definition', () {
+    // Built directly: fromJson refuses a payload without has_active_part, so
+    // the field-less snapshot below is one the app never gets from the wire.
     RiderOrdersSnapshot snap(List<Map<String, dynamic>> o, {bool? server}) =>
-        RiderOrdersSnapshot.fromJson(payload(o, hasActivePart: server));
+        RiderOrdersSnapshot(
+          orders: [for (final j in o) RiderOrder.fromJson(j)],
+          hasActivePart: server,
+          serverTime: DateTime.utc(2026, 12, 5, 10),
+        );
 
     test('the server answer wins, in both directions', () {
       expect(snap([card()], server: false).unfinished, isFalse);
       expect(snap([], server: true).unfinished, isTrue);
     });
 
-    test('with no server field an open order still proves it', () {
+    test('a snapshot built without the field: an open order still proves it', () {
       expect(snap([card()]).unfinished, isTrue);
     });
 
-    test('with no server field an empty list is not known, never false', () {
+    test('a snapshot built without the field: an empty list is unknown, '
+        'never false', () {
       expect(snap([]).unfinished, isNull);
     });
   });
