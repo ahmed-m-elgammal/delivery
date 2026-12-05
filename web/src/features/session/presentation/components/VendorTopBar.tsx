@@ -103,6 +103,10 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
             disabled={branch.busySaving}
             onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
           />
+          {/* on a phone the state word is too long for the row, so a short
+              word names the switch instead: an unlabelled toggle that stops
+              orders is a trap for a sighted vendor */}
+          <span className={topbar.pauseWord}>{t('topbar.pauseWord')}</span>
         </div>
 
         <button

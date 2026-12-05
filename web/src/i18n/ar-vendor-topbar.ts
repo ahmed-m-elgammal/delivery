@@ -1,6 +1,8 @@
 // Vendor top bar: the two pause states told apart, and the secondary controls
 // folded into one menu (ar).
 export const arVendorTopBar: Record<string, string> = {
+  'topbar.pauseWord': 'مشغول',
+
   'topbar.statusByHours': 'حسب ساعات العمل',
   'topbar.statusClosure': 'إغلاق مؤقت',
   'topbar.pauseTitle': 'إيقاف الطلبات مؤقتًا',
