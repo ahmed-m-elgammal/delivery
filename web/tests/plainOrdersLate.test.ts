@@ -11,6 +11,8 @@ import {
   orderPlainKey,
 } from '../src/features/admin-orders/presentation/plain-orders.ts';
 import type { AdminOrderRow, OrderStatusStep } from '../src/features/admin-orders/domain/orders.ts';
+import { ar } from '../src/i18n/ar.ts';
+import { en } from '../src/i18n/en.ts';
 
 const steps: OrderStatusStep[] = [
   { code: 'placed', labelKey: 's.placed', tone: 'warning', isFinal: false },
@@ -110,27 +112,18 @@ test('the worst late part wins, and orders nobody flagged are left out', () => {
 });
 
 test('one minute is a minute, not "1 minutes", in both languages', () => {
-  const dict: Record<string, string> = {
-    'branch.minutes.one': '1 minute',
-    'branch.minutes.two': '2 minutes',
-    'branch.minutes.few': '{count} minutes',
-    'branch.minutes.many': '{count} minutes',
-  };
-  const arDict: Record<string, string> = {
-    'branch.minutes.one': 'دقيقة واحدة',
-    'branch.minutes.two': 'دقيقتين',
-    'branch.minutes.few': '{count} دقايق',
-    'branch.minutes.many': '{count} دقيقة',
-  };
+  // the real dictionaries, not a copy: editing branch.minutes.one must fail here
   const t = (source: Record<string, string>) => (key: string, vars: Record<string, string | number> = {}) =>
     (source[key] ?? key).replace(/\{(\w+)\}/g, (_all, name: string) => String(vars[name] ?? ''));
+  const enT = t(en);
+  const arT = t(ar);
   // the selection happens where the card formats its line, so it is asserted here
-  assert.equal(lateMinutesPhrase(1, 'en', t(dict)), '1 minute');
-  assert.equal(lateMinutesPhrase(2, 'en', t(dict)), '2 minutes');
-  assert.equal(lateMinutesPhrase(3, 'en', t(dict)), '3 minutes');
-  assert.equal(lateMinutesPhrase(11, 'en', t(dict)), '11 minutes');
-  assert.equal(lateMinutesPhrase(1, 'ar', t(arDict)), 'دقيقة واحدة');
-  assert.equal(lateMinutesPhrase(2, 'ar', t(arDict)), 'دقيقتين');
-  assert.equal(lateMinutesPhrase(3, 'ar', t(arDict)), '3 دقايق');
-  assert.equal(lateMinutesPhrase(12, 'ar', t(arDict)), '12 دقيقة');
+  assert.equal(lateMinutesPhrase(1, 'en', enT), '1 minute');
+  assert.equal(lateMinutesPhrase(2, 'en', enT), '2 minutes');
+  assert.equal(lateMinutesPhrase(3, 'en', enT), '3 minutes');
+  assert.equal(lateMinutesPhrase(11, 'en', enT), '11 minutes');
+  assert.equal(lateMinutesPhrase(1, 'ar', arT), 'دقيقة واحدة');
+  assert.equal(lateMinutesPhrase(2, 'ar', arT), 'دقيقتين');
+  assert.equal(lateMinutesPhrase(3, 'ar', arT), '3 دقايق');
+  assert.equal(lateMinutesPhrase(12, 'ar', arT), '12 دقيقة');
 });
