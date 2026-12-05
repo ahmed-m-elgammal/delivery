@@ -62,6 +62,7 @@ insert into order_items (part_id, item_name, quantity, unit_price, line_total, c
   ('fd740000-0000-4000-8000-000000000003', '{"ar": "بيتزا", "en": "Pizza"}', 1, 3000, 3000, null),
   ('fd740000-0000-4000-8000-000000000004', '{"ar": "فول", "en": "Foul"}', 1, 2500, 2500, null),
   ('fd740000-0000-4000-8000-000000000005', '{"ar": "عصير", "en": "Juice"}', 1, 1000, 1000, null),
+  ('fd740000-0000-4000-8000-000000000006', '{"ar": "كنافة", "en": "Konafa"}', 1, 1500, 1500, null),
   ('fd740000-0000-4000-8000-000000000007', '{"ar": "مياه", "en": "Water"}', 1, 2000, 2000, null);
 
 create or replace function t_act_052(p_sql text) returns text
@@ -194,6 +195,12 @@ select t_assert((select (o ->> 'item_count')::int
                           (now() at time zone 'Africa/Cairo')::date) -> 'orders') o
                   where o ->> 'part_id' = 'fd740000-0000-4000-8000-000000000003') = 1,
   'the day history counts the cancelled part''s line');
+-- 0099: a rejected part is a part that ended, so its lines stay on the card
+update order_items set cancelled_at = now() where part_id = 'fd740000-0000-4000-8000-000000000006';
+select t_assert(jsonb_array_length(vendor_card_json('fd740000-0000-4000-8000-000000000006') -> 'lines') = 1,
+  'a rejected part keeps its line on the card');
+select t_assert((vendor_card_json('fd740000-0000-4000-8000-000000000006') ->> 'item_count')::int = 1,
+  'and still counts it');
 set role authenticated;
 -- another day is empty, and another vendor cannot read this one
 select t_assert(jsonb_array_length(vendor_order_history('fd720000-0000-4000-8000-00000000000a',
