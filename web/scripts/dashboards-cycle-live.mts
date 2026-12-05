@@ -10,6 +10,8 @@
 // and moves it, and reports what arrived. It also checks that a status change
 // wrote the customer's notification row (0047) and says whether push delivery
 // is wired on this project (settings.push_function_url).
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
 
@@ -31,6 +33,19 @@ interface LiveEvent {
 const errOf = (e: { code?: string; message?: string } | null) =>
   e ? `${e.code ?? '?'} ${e.message ?? ''}`.trim() : 'none';
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// Realtime only delivers tables that are in the publication, so the list is
+// printed before any channel is opened: a silent subscription is a table
+// problem, not a client one.
+const REALTIME_TOOL = fileURLToPath(new URL('../../tools/check_realtime_tables.sh', import.meta.url));
+function realtimeTables(): string {
+  try {
+    return execFileSync('bash', [REALTIME_TOOL], { encoding: 'utf8', env: process.env }).trim();
+  } catch (e) {
+    const failed = e as { stderr?: string; message: string };
+    return `check failed: ${(failed.stderr ?? '').trim() || failed.message}`;
+  }
+}
 
 /** The same subscription shape the screens open, with the events kept in a list. */
 function watch(client: SupabaseClient, table: string, column?: string, value?: string) {
@@ -100,6 +115,14 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       `no address or no variants (address ${!!addressId}, lines ${lines.length}, error ${errOf(variants.error)})`);
     return;
   }
+
+  // 33a. what the publication carries, read straight from the project
+  const tables = realtimeTables();
+  report(
+    '33a the realtime publication carries the tables the screens subscribe to',
+    /all three tables the screens subscribe to are published/.test(tables),
+    tables.replace(/\s*\n\s*/g, ' | ').slice(0, 400),
+  );
 
   // 33. the vendor board is open, then the customer orders. Two channels: the
   // one the board opens (filtered on its branch) and one unfiltered, so a
