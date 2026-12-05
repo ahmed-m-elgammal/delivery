@@ -74,10 +74,10 @@ select t_assert(rider_cash_held('fe590000-0000-4000-8000-000000000002') = 0,
 select t_assert(money_balance('rider', 'fe590000-0000-4000-8000-000000000002') = 0,
   'and his balance is zero too, so both doors into a deletion let him through');
 
--- a rider whose cut is larger than the cash he collected: the company owes him,
--- and today there is no payout path, because admin_settle refuses a handover
--- that is not positive. If a payout direction is ever added, this assertion
--- changes with it rather than quietly passing.
+-- a rider whose cut is larger than the cash he collected: the company owes him.
+-- 0103 added the direction that pays him, so this is the case that changed with
+-- it: a handover is still refused (admin_settle records money in and nothing
+-- else), and admin_payout now walks the same two figures back to zero.
 insert into ledger_entries (account_type, account_id, entry_type, amount, created_by) values
   ('rider', 'fe590000-0000-4000-8000-000000000003', 'rider_earning', -2000,
    'fe590000-0000-4000-8000-000000000001');
@@ -90,7 +90,15 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe590000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_ms($q$select admin_settle('rider', 'fe590000-0000-4000-8000-000000000003', 1)$q$)
   = 'admin_money:exceeds_balance', 'he cannot hand over cash he does not hold');
+select t_assert(t_ms($q$select admin_payout('fe590000-0000-4000-8000-000000000003', 2001, 'cash')$q$)
+  = 'admin_money:exceeds_balance', 'a payout of one piaster more than the company owes is refused');
+select t_assert(t_ms($q$select admin_payout('fe590000-0000-4000-8000-000000000003', 2000, 'cash')$q$) = 'ok',
+  'the company can pay him what it owes');
 reset role;
+select t_assert(money_balance('rider', 'fe590000-0000-4000-8000-000000000003') = 0,
+  'after the payout his balance is zero');
+select t_assert(rider_cash_held('fe590000-0000-4000-8000-000000000003') = 0,
+  'and the cash in hand reads zero too, so the two figures still agree');
 
 -- NEGATIVE CONTROL, and the reason this guard is real: the equality above
 -- holds because no code writes a fourth entry type to a rider account, not

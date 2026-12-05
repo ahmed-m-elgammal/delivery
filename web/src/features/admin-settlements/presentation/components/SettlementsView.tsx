@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/format';
-import { ACCOUNT_TYPES } from '../../domain/settlements';
+import { ACCOUNT_TYPES, settleDirectionFor } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import { SettlementsInsight } from './SettlementsInsight';
 import { rowActionLabelKey, rowActionVariant, rowShowsAction } from '../row-action';
@@ -78,6 +78,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
           <ul className={styles.list}>
             {state.accounts.map((account) => {
               const active = state.selected?.accountId === account.accountId;
+              const direction = settleDirectionFor(state.type, account.balancePiasters);
               return (
                 <li key={account.accountId} className={styles.row}>
                   <div className={styles.identity}>
@@ -91,12 +92,12 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
                   <span className={styles.balance}>
                     <PriceLabel piasters={account.balancePiasters} />
                   </span>
-                  {rowShowsAction(account.balancePiasters, active) ? (
+                  {rowShowsAction(state.type, account.balancePiasters, active) ? (
                     <Button
                       variant={rowActionVariant(active)}
                       onClick={() => state.select(active ? null : account.accountId)}
                     >
-                      {t(rowActionLabelKey(active))}
+                      {t(rowActionLabelKey(active, direction))}
                     </Button>
                   ) : null}
                   {active ? (

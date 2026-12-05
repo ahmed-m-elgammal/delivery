@@ -12,6 +12,8 @@ export type MoneyFailure =
   | 'invalidEmail'
   | 'vendorNotFound'
   | 'notARider'
+  | 'nothingOwed'
+  | 'invalidMethod'
   | 'failed';
 
 const CODES: Record<string, MoneyFailure> = {
@@ -25,6 +27,9 @@ const CODES: Record<string, MoneyFailure> = {
   invalid_email: 'invalidEmail',
   vendor_not_found: 'vendorNotFound',
   not_a_rider: 'notARider',
+  // 0103, the payout direction
+  nothing_owed: 'nothingOwed',
+  invalid_method: 'invalidMethod',
 };
 
 export class MoneyError extends Error {

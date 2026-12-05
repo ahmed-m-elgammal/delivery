@@ -12,10 +12,12 @@ import { settlementsRepository } from '../data';
 import {
   STATEMENT_PAGE_SIZE,
   amountProblem,
+  settleDirectionFor,
   sortAccounts,
   totalOutstanding,
   type AccountStatement,
   type AccountType,
+  type PayoutMethod,
   type SettlementAccount,
 } from '../domain/settlements';
 
@@ -29,6 +31,8 @@ export interface SettlementsState {
   hasMoreRows: boolean;
   amount: string;
   note: string;
+  /** How a payout went out. Ignored in the money-in direction, which is cash. */
+  method: PayoutMethod;
   amountError: 'invalid' | 'exceeds' | null;
   saving: boolean;
   error: MoneyFailure | null;
@@ -44,6 +48,7 @@ export interface SettlementsState {
   select: (accountId: string | null) => void;
   setAmount: (amount: string) => void;
   setNote: (note: string) => void;
+  setMethod: (method: PayoutMethod) => void;
   settle: () => Promise<void>;
   loadOlder: () => Promise<void>;
   reload: () => void;
@@ -59,6 +64,7 @@ export function useSettlements(): SettlementsState {
   const [hasMoreRows, setHasMoreRows] = useState(false);
   const [amount, setAmountState] = useState('');
   const [note, setNote] = useState('');
+  const [method, setMethodState] = useState<PayoutMethod>('cash');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<MoneyFailure | null>(null);
   const [loadFailure, setLoadFailure] = useState<SettlementsState['loadFailure']>(null);
@@ -122,6 +128,7 @@ export function useSettlements(): SettlementsState {
       setStatement(null);
       setAmountState('');
       setNote('');
+      setMethodState('cash');
       setError(null);
       setJustSettled(null);
       setLoadOlderFailed(false);
@@ -143,10 +150,18 @@ export function useSettlements(): SettlementsState {
 
   const settle = useCallback(async () => {
     if (saving || !selected || piasters === null || amountProblem(piasters, selected.balancePiasters)) return;
+    const direction = settleDirectionFor(type, selected.balancePiasters);
+    if (direction === null) return;
     setSaving(true);
     setError(null);
     try {
-      await settlementsRepository.settle(type, selected.accountId, piasters, note.trim());
+      // one balance, two directions: a positive balance is cash coming in, a
+      // negative one is money going out to a rider the company owes
+      if (direction === 'out') {
+        await settlementsRepository.payout(selected.accountId, piasters, method, note.trim());
+      } else {
+        await settlementsRepository.settle(type, selected.accountId, piasters, note.trim());
+      }
       setAmountState('');
       setNote('');
       setJustSettled(piasters);
@@ -159,7 +174,7 @@ export function useSettlements(): SettlementsState {
     } finally {
       setSaving(false);
     }
-  }, [saving, selected, piasters, type, note, readFirstPage]);
+  }, [saving, selected, piasters, type, note, method, readFirstPage]);
 
   const loadOlder = useCallback(async () => {
     const last = statement?.rows[statement.rows.length - 1];
@@ -186,6 +201,7 @@ export function useSettlements(): SettlementsState {
     hasMoreRows,
     amount,
     note,
+    method,
     amountError,
     saving,
     error,
@@ -200,6 +216,10 @@ export function useSettlements(): SettlementsState {
       setJustSettled(null);
     },
     setNote,
+    setMethod: (value) => {
+      setMethodState(value);
+      setJustSettled(null);
+    },
     settle,
     loadOlder,
     reload,

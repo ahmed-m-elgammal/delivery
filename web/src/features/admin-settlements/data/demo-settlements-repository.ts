@@ -22,6 +22,8 @@ const accounts: Record<AccountType, SettlementAccount[]> = {
     account('r1', 'محمود سالم', 'Mahmoud Salem', 48500, 2),
     account('r2', 'أحمد فتحي', 'Ahmed Fathy', 21000, 1),
     account('r3', 'كريم عادل', 'Karim Adel', 9500, 4),
+    // the company owes him: his cut came out higher than the cash he collected
+    account('r5', 'مصطفى كامل', 'Mostafa Kamel', -7500, 3),
     account('r4', 'يوسف سمير', 'Youssef Samir', 0, 0),
   ],
   vendor: [
@@ -54,6 +56,24 @@ export const demoSettlementsRepository: SettlementsRepository = {
       id: (nextId += 1),
       entryType: 'settlement',
       amountPiasters: -piasters,
+      note,
+      at: row.lastSettledAt,
+      orderCode: null,
+    };
+    entries.set(accountId, [entry, ...(entries.get(accountId) ?? [])]);
+  },
+  // 0103's direction, demoed the same way: the payout walks a negative balance
+  // back to zero and adds one positive settlement row. The method is named on
+  // the way in and the demo keeps no place to show it.
+  async payout(accountId, piasters, _method, note) {
+    const row = accounts.rider.find((candidate) => candidate.accountId === accountId);
+    if (!row || piasters <= 0 || piasters > -row.balancePiasters) throw new Error('payout:exceeds_balance');
+    row.balancePiasters += piasters;
+    row.lastSettledAt = new Date().toISOString();
+    const entry: StatementEntry = {
+      id: (nextId += 1),
+      entryType: 'settlement',
+      amountPiasters: piasters,
       note,
       at: row.lastSettledAt,
       orderCode: null,
