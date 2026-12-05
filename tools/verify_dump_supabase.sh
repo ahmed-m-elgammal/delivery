@@ -6,9 +6,11 @@
 # Restores the dump's public schema into a scratch database on the server named
 # by PGHOST/PGPORT/PGUSER/PGPASSWORD (the postgis service container in
 # db-backup.yml), then prints what came back: how many tables, how many rows in
-# total, and the largest table with its row count. Exits non-zero when the dump
-# cannot be read, the restore fails, or no table arrives, because a dump nobody
-# has restored is not a backup.
+# total, and the largest table with its row count. Tables an extension owns are
+# excluded from those numbers, because PostGIS's 8,500-row spatial_ref_sys
+# lives in public and would otherwise always be the "largest table" on a dump.
+# Exits non-zero when the dump cannot be read, the restore fails, or no table
+# arrives, because a dump nobody has restored is not a backup.
 #
 # Only public is restored, on purpose: a real recovery creates a fresh Supabase
 # project (which already has auth, storage, realtime and the rest) and brings
@@ -61,15 +63,27 @@ pg_restore --no-owner --no-privileges --schema=public --exit-on-error --dbname "
 
 counts="$(psql -tA -F'|' -d "$db" <<'SQL'
 create temp table _counts(tbl text primary key, n bigint);
+-- the app's own tables: everything in public that no extension owns. PostGIS
+-- puts an 8,500-row spatial_ref_sys in public, and counting it would make it
+-- the "largest table" on every dump and hide the number that matters.
+create temp table _app(tbl text primary key);
+insert into _app
+  select c.relname
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r'
+    and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e');
 do $$
 declare r record; n bigint;
 begin
-  for r in select tablename from pg_tables where schemaname = 'public' loop
-    execute format('select count(*) from public.%I', r.tablename) into n;
-    insert into _counts values (r.tablename, n);
+  for r in select tbl from _app loop
+    execute format('select count(*) from public.%I', r.tbl) into n;
+    insert into _counts values (r.tbl, n);
   end loop;
 end $$;
-select 'TABLES|' || count(*) from pg_tables where schemaname = 'public';
+select 'TABLES|' || count(*) from _app;
+select 'EXTENSION_TABLES|' || (
+  (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind = 'r') - (select count(*) from _app));
 select 'ROWS|' || coalesce(sum(n), 0) from _counts;
 select 'LARGEST|' || tbl || '|' || n from _counts order by n desc, tbl limit 1;
 select 'TOP|' || tbl || '|' || n from _counts order by n desc, tbl limit 5;
@@ -86,7 +100,9 @@ if [ "${tables:-0}" = "0" ]; then
   exit 1
 fi
 
-echo "verify: public holds $tables tables and $rows rows in total"
+extension_tables="$(printf '%s\n' "$counts" | awk -F'|' '$1=="EXTENSION_TABLES"{print $2}')"
+[ "${extension_tables:-0}" = "0" ] || echo "verify: skipped $extension_tables extension-owned table(s) in public, not app data"
+echo "verify: public holds $tables app tables and $rows rows in total"
 echo "verify: largest table $largest with $largest_rows rows"
 echo "verify: biggest tables:"
 printf '%s\n' "$counts" | awk -F'|' '$1=="TOP"{printf "verify:   %-40s %s\n", $2, $3}'
