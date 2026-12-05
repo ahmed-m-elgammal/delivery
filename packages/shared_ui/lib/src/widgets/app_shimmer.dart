@@ -13,13 +13,6 @@ import 'package:material_ui/material_ui.dart';
 class AppShimmer extends StatefulWidget {
   const AppShimmer({required this.child, super.key});
 
-  /// Test and preview switch: widget tests and golden captures set it
-  /// false in setUpAll so a pump that waits for the screen to settle
-  /// does not wait on an endless sweep. The app never changes it; the
-  /// system "remove animations" setting is honored separately through
-  /// MediaQuery, and no skeleton is ever the only signal on a screen.
-  static bool motionEnabled = true;
-
   final Widget child;
 
   @override
@@ -30,11 +23,12 @@ class _AppShimmerState extends State<AppShimmer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppDuration.long * 2,
+    duration: AppMotion.shimmer,
   );
 
-  bool get _animates =>
-      AppShimmer.motionEnabled && !MediaQuery.disableAnimationsOf(context);
+  /// Off for a reduced-motion user and in tests, like every other
+  /// animation in the app (AppMotion owns the switch).
+  bool get _animates => AppMotion.on(context);
 
   @override
   void didChangeDependencies() {

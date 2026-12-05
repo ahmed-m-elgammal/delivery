@@ -29,7 +29,7 @@ class AppStateArtView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animate = !MediaQuery.disableAnimationsOf(context);
+    final animate = AppMotion.on(context);
     return ExcludeSemantics(
       child: SizedBox(
         width: AppSize.stateArt,
