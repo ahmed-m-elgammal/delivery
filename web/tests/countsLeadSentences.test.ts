@@ -120,7 +120,7 @@ test('the flagged threshold counts refused orders, not orders', () => {
   }
   assert.equal(
     arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'day') }),
-    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند طلبين مرفوضين أو أكتر خلال آخر 90 يوم.',
+    'العملاء اللي طلبوا قبل كده. العميل بيتعلّم عند طلبين مرفوضين أو أكتر في آخر 90 يوم.',
   );
 });
 
@@ -154,9 +154,9 @@ test('the row badge carries its noun and its window, and the older line is gone'
       days: countNoun(nouns, locale, 90, 'day'),
     });
   };
-  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض أو أكتر خلال آخر 90 يوم');
-  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين أو أكتر خلال آخر 90 يوم');
-  assert.equal(flagged('ar', 11), 'معلَّم: 11 طلب مرفوض أو أكتر خلال آخر 90 يوم');
+  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض أو أكتر في آخر 90 يوم');
+  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين أو أكتر في آخر 90 يوم');
+  assert.equal(flagged('ar', 11), 'معلَّم: 11 طلب مرفوض أو أكتر في آخر 90 يوم');
   assert.equal(flagged('en', 1), 'Flagged: 1 refused order or more in the last 90 days');
   assert.equal(flagged('en', 2), 'Flagged: 2 refused orders or more in the last 90 days');
   assert.equal(arCustomersText('admin.customers.olderRefusals', {}), 'admin.customers.olderRefusals');

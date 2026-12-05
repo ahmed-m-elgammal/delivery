@@ -127,11 +127,65 @@ const STUCK: StuckOrders = {
   ],
 };
 
+// `?demoRows=0|1|2|3` trims these fixtures to that many rows, so the count
+// sentences can be read at every plural branch in a real screen instead of only
+// in a test. Demo only, the same shape as `?demoFail`: it exists in a build with
+// no backend, and every other build reads the fixtures whole.
+//
+// It applies only where the number a sentence reads is the number it trims: the
+// stuck rows and the refused orders. Dispatch is not trimmed - its sentences
+// read the hourly totals, so slicing the waiting list left the lead saying "2
+// are still waiting for a rider" over an empty list, and a frame that
+// contradicts itself is worse than one that cannot show every branch. The money
+// headline on the refused-orders screen is separate: `refusalOwed` reads
+// `total.feeDebtPiasters` and `foodDebtPiasters`, which the trim leaves alone, so
+// `?demoRows` there can show an owed figure that disagrees with the rows below it.
+function demoRows(fallback: number): number {
+  if (typeof window === 'undefined') return fallback;
+  const asked = new URLSearchParams(window.location.search).get('demoRows');
+  if (asked === null) return fallback;
+  const limit = Number(asked);
+  return Number.isFinite(limit) && limit >= 0 ? Math.min(limit, fallback) : fallback;
+}
+
+/** The first rows that cover `limit` distinct orders, both parts of one order kept. */
+function firstOrders(rows: StuckOrders['rows'], limit: number): StuckOrders['rows'] {
+  const seen = new Set<string>();
+  const kept: StuckOrders['rows'] = [];
+  for (const row of rows) {
+    if (!seen.has(row.orderCode)) {
+      if (seen.size === limit) break;
+      seen.add(row.orderCode);
+    }
+    kept.push(row);
+  }
+  return kept;
+}
+
+/** The refusal figures trimmed to `limit` refused orders, so the lead and the rows agree. */
+function firstRefusals(cost: RefusalCost, limit: number): RefusalCost {
+  let remaining = limit;
+  const rows: RefusalCost['rows'] = [];
+  for (const row of cost.rows) {
+    if (remaining <= 0) break;
+    const take = Math.min(row.count, remaining);
+    rows.push({ ...row, count: take });
+    remaining -= take;
+  }
+  return { ...cost, total: { ...cost.total, count: limit }, rows };
+}
+
 export const adminOpsRepository: OpsRepository = {
   timing: (period) =>
     demoReadFailed('ops.timing') ? Promise.reject(new Error('demo read failed')) : Promise.resolve(timing(period)),
   vendorQuality: (period) => Promise.resolve({ ...QUALITY, period }),
-  refusalCost: (period, group) => Promise.resolve(refusalCost(period, group)),
-  dispatchGaps: (period) => Promise.resolve(dispatchGaps(period)),
-  stuckOrders: () => Promise.resolve(STUCK),
+  refusalCost: (period, group) => {
+    const cost = refusalCost(period, group);
+    return Promise.resolve(firstRefusals(cost, demoRows(cost.total.count)));
+  },
+  dispatchGaps: (period) => {
+    const gaps = dispatchGaps(period);
+    return Promise.resolve(gaps);
+  },
+  stuckOrders: () => Promise.resolve({ ...STUCK, rows: firstOrders(STUCK.rows, demoRows(4)) }),
 };

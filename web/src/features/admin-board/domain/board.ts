@@ -1,6 +1,8 @@
 // Admin live board, read-only. Open orders sit in one column per status step,
 // oldest first, so the order that has waited longest is at the top of its
-// column. The steps come from the status config (AGENTS.md rule 6): a column
+// column. Age is the one number a reader can compare across cards and the one
+// position can honestly follow; lateness is excess over a per-vendor limit, so
+// it marks a card in colour instead of moving it. The steps come from the status config (AGENTS.md rule 6): a column
 // is a step that is not final, and the screen keeps no list of codes.
 //
 // The elapsed time on each card is derived on the screen from placedAt, never
@@ -20,6 +22,9 @@ export interface BoardLayout {
 
 const oldestFirst = (a: AdminOrderRow, b: AdminOrderRow) =>
   a.placedAt < b.placedAt ? -1 : a.placedAt > b.placedAt ? 1 : a.id < b.id ? -1 : 1;
+
+/** The worst late part per order code, as the stuck screen measured it. */
+export type LateByCode = ReadonlyMap<string, { overMin: number }>;
 
 export function layoutBoard(steps: OrderStatusStep[], rows: AdminOrderRow[]): BoardLayout {
   const open = steps.filter((step) => !step.isFinal);

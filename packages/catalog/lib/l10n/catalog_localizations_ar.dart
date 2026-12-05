@@ -109,8 +109,22 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get soldOut => 'خلص';
 
   @override
-  String cartBarLabel(String count, String total, String currency) {
-    return '$count منتجات · $total $currency';
+  String cartBarLabel(
+    int count,
+    String countText,
+    String total,
+    String currency,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText منتج',
+      many: '$countText منتج',
+      few: '$countText منتجات',
+      two: '$countText منتجين',
+      one: 'منتج واحد',
+    );
+    return '$_temp0 · $total $currency';
   }
 
   @override

@@ -2,9 +2,16 @@
 -- by row level security. A missing grant answers 42501 before any policy runs,
 -- which is what the auth probe hit on marketak-test. Rolls back.
 --
--- Numbered 007z so it runs before 008: 008 ends without a rollback and commits
--- a table-wide grant on users, which would hide exactly the widening this test
--- is here to catch.
+-- This file runs LAST, and the runner decides that, not the name:
+-- tools/run_db_tests_supabase.sh holds it out of the ordered walk and pipes it
+-- in after every other file. What it asserts is the privilege state the
+-- migrations leave behind, and any test file before it may widen that state -
+-- 47 of them grant "select, insert, update, delete on all tables" to
+-- authenticated, which is exactly the widening this test is here to catch, and
+-- each file is followed by tools/sql/db_test_privilege_reset.sql so that
+-- widening is undone before this file reads the state. The name, 007z, is
+-- history: it used to run before 008 because 008's table-wide grant on users
+-- would otherwise hide the same widening.
 begin;
 
 do $$

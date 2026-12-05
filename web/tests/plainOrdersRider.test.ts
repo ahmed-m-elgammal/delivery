@@ -8,6 +8,7 @@ import type { AdminOrderRow, OrderStatusStep } from '../src/features/admin-order
 
 const steps: OrderStatusStep[] = [
   { code: 'placed', labelKey: 's.placed', tone: 'neutral', isFinal: false },
+  { code: 'preparing', labelKey: 's.preparing', tone: 'primary', isFinal: false },
   { code: 'ready', labelKey: 's.ready', tone: 'neutral', isFinal: false },
   { code: 'delivered', labelKey: 's.delivered', tone: 'success', isFinal: true },
 ];
@@ -18,6 +19,7 @@ function row(over: Partial<AdminOrderRow>): AdminOrderRow {
     code: 'MK-AF1070',
     placedAt: '2026-12-05T09:00:00Z',
     statusCode: 'ready',
+    waitingForRider: false,
     cancelReason: '',
     vendorNamesAr: ['متجر'],
     vendorNamesEn: ['Shop'],
@@ -41,7 +43,43 @@ function row(over: Partial<AdminOrderRow>): AdminOrderRow {
 const step = (code: string) => steps.find((s) => s.code === code);
 
 test('ready delivery part on platform riders with no rider reads as needing a rider', () => {
-  assert.equal(orderPlainKey(row({}), step('ready')).key, 'admin.plain.orders.line.needsRider');
+  assert.equal(orderPlainKey(row({ waitingForRider: true }), step('ready')).key, 'admin.plain.orders.line.needsRider');
+});
+
+test('a ready part beside a part that is still cooking still reads as needing a rider', () => {
+  // the order derives to preparing, so the card used to call this moving and the
+  // bag nobody is carrying went unmentioned
+  const mixed = row({ statusCode: 'preparing', waitingForRider: true });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
+});
+
+test('a server that predates the field keeps the old answer', () => {
+  // undefined is "the server did not say", which is a web build ahead of 0102:
+  // the line must not disappear, so the card answers the old way
+  assert.equal(
+    orderPlainKey(row({ waitingForRider: undefined }), step('ready')).key,
+    'admin.plain.orders.line.needsRider',
+  );
+});
+
+test('a server that says no is believed, even on a mixed order', () => {
+  // the field is present and false. The old condition would have called a
+  // mixed order ready-and-waiting off its status code alone, which is the bug
+  // 0102 removed, so the field has to win over the fallback
+  const mixed = row({ statusCode: 'preparing', waitingForRider: false });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.moving');
+});
+
+test('the reverse: the ready part has its rider and the cooking part has none', () => {
+  // nothing is waiting: the one part that is ready is already carried, and the
+  // part that is not ready cannot be waiting for a rider yet
+  const assigned = row({ statusCode: 'preparing', waitingForRider: false, rider: { name: 'R', phone: '+201111111111' } });
+  assert.equal(orderPlainKey(assigned, step('preparing')).key, 'admin.plain.orders.line.withRider');
+});
+
+test('a rider on one part does not hide the part that has none', () => {
+  const mixed = row({ statusCode: 'preparing', waitingForRider: true, rider: { name: 'R', phone: '+201111111111' } });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
 });
 
 test('the same part with a rider reads as with the rider', () => {

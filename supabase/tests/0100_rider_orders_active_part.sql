@@ -22,14 +22,14 @@
 reset role;
 begin;
 
--- No table grants here, and that is deliberate. The suite runs every file in one
--- session and one transaction (tools/run_db_tests_supabase.sh), so a broad
--- grant in this file would still be in force for every file after it, and
--- "0100" sorts before "016": 016's guard that a user cannot change a
--- notification column would then see the privilege this file handed out. Every
--- row below is inserted as the owner, before the role switches, and
--- rider_orders and set_rider_online are security definer with execute already
--- granted to authenticated (0084, 0090), so this file needs nothing granted.
+-- No table grants here, and that is deliberate. Every row below is inserted as
+-- the owner, before the role switches, and rider_orders and set_rider_online are
+-- security definer with execute already granted to authenticated (0084, 0090),
+-- so this file needs nothing granted. A grant it does not need would only be
+-- taken back a moment later: the runner resets the authenticated role's
+-- privileges after every file (tools/run_db_tests_supabase.sh), and a file that
+-- grants more than it uses hides the answer to "what does this test require"
+-- from the next reader.
 
 create or replace function t_act_0100(p_sql text) returns text
 language plpgsql as $f$

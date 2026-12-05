@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_deletion_screen.dart';
 import 'package:rider/src/presentation/rider_profile_screen.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
@@ -10,11 +11,21 @@ import 'support/fake_account.dart';
 import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
-/// and 1.3. Goldens are not committed with this change because they need a
-/// Flutter toolchain. Produce them with
+/// and 1.3. The baselines in goldens/ are committed and CI runs this file with
+/// the define on, so a pixel change fails the build.
+///
+/// Sixteen cases, 60 frames. Fourteen of them render in both locales at both
+/// scales, 14 x 2 x 2 = 56: the thirteen older cases plus
+/// order_cancelled_underneath. profile_ar_name (an Arabic name with a Latin
+/// surname, and the initials the app derives from it) renders only in Arabic,
+/// at both scales, 2 more. order_cancelled_scrolled (what sits below the fold
+/// at the larger text) renders in both locales but only at 1.3, 2 more.
+/// 56 + 2 + 2 = 60, and the CI step asserts that number.
+///
+/// Locally the group is skipped unless asked for, because it needs the brand
+/// fonts. Refresh the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
 ///     --dart-define=RIDER_FRAMES=true
-/// The group is skipped otherwise, so CI does not fail on missing files.
 const _frames = bool.fromEnvironment('RIDER_FRAMES');
 
 void main() {
@@ -39,6 +50,15 @@ void main() {
     ),
     orders: orders ?? FakeOrders([payload([], hasActivePart: false)]),
     onSignOut: () {},
+  );
+
+  // The order the rider already picked up, cancelled underneath him: the
+  // server refuses the step he taps. Two cases render this state at two scroll
+  // positions, so the fixture lives here once.
+  Widget cancelledOrder() => RiderOrderScreen(
+    order: RiderOrder.fromJson(card(status: 'picked_up')),
+    actions: FakeActions([const WrongStepException()]),
+    onCall: (_) {},
   );
 
   final cases = <String, Future<void> Function(WidgetTester, Locale, double)>{
@@ -119,6 +139,22 @@ void main() {
       scale: s,
       banner: false,
     ),
+    // The fee is not written yet, so the server sends no total: the card says
+    // the food cash and where the fee goes instead of a number that does not
+    // exist yet. This is its own state, not a variant of home_online, and it
+    // is the one the rider reads at the door.
+    'home_feeopen': (t, l, s) async => pumpRider(
+      t,
+      riderHome(
+        FakeAccount(online: true),
+        FakeOrders([
+          payload([card(totalUnknown: true)], hasActivePart: true),
+        ]),
+      ),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
     'offline_dialog': (t, l, s) async {
       await pumpRider(
         t,
@@ -178,12 +214,83 @@ void main() {
         banner: false,
       );
     },
+    // The order this rider already picked up is cancelled underneath him. The
+    // screen holds the order it loaded, so nothing on it changes until he taps
+    // the step; the server refuses and this line is the only place the app
+    // tells him. The order e2e proves the part leaves his queue and moves no
+    // money, and this is the half he can see: he still holds the food, and the
+    // cash and the live step are still on the screen under the refusal.
+    'order_cancelled_underneath': (t, l, s) async {
+      await pumpRider(
+        t,
+        cancelledOrder(),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
+      await t.tap(find.byType(AppButton).last);
+      await t.pumpAndSettle();
+    },
+    // The same state one scroll down, where the fee lines live. At 1.3 the cash
+    // card is taller than the viewport, so the unscrolled frame stops at the
+    // big figure and the two lines that explain it are below the fold: a
+    // reader of the frame cannot tell whether they are there at all. Scrolling
+    // the list in the test changes nothing on the screen, and it shows what the
+    // rider sees when he scrolls. At 1.0 the card already fits, so the same
+    // case there would be a pixel-for-pixel copy of the frame above; it runs
+    // only where the overflow exists.
+    'order_cancelled_scrolled': (t, l, s) async {
+      await pumpRider(
+        t,
+        cancelledOrder(),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
+      await t.tap(find.byType(AppButton).last);
+      await t.pumpAndSettle();
+      // To the end of the list: the drag clamps there, so the frame does not
+      // depend on how far a finger happened to move.
+      await t.drag(find.byType(ListView), const Offset(0, -600));
+      await t.pumpAndSettle();
+    },
+    // A name in Arabic, and the initials the header derives from it. These are
+    // the two places on this screen where the content's script decides the
+    // rendering, and every other case here uses a Latin fixture, so without
+    // this one no Arabic baseline can catch a name-direction regression.
+    //
+    // The surname is Latin on purpose. A name that is entirely Arabic renders
+    // the same whatever the paragraph direction: forcing this row to LTR was
+    // tried against a pure Arabic name and left every pixel identical. A Latin
+    // run beside an Arabic one is what makes direction decide the layout, and
+    // it is how Egyptian riders write their names.
+    'profile_ar_name': (t, l, s) async => pumpRider(
+      t,
+      profile(
+        FakeAccount(
+          profile: const RiderProfile(name: 'منى Ali', phone: '+201000000009'),
+        ),
+      ),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
   };
+
+  // Cases that only make sense in one locale: profile_ar_name is the Arabic
+  // name, so it renders in Arabic at both scales and nowhere else.
+  const arabicOnly = {'profile_ar_name'};
+
+  // Cases that only make sense at one scale: order_cancelled_scrolled shows
+  // what is below the fold, and at 1.0 there is nothing below it.
+  const thirteenOnly = {'order_cancelled_scrolled'};
 
   group('rider wave 1 frames', skip: !_frames, () {
     for (final entry in cases.entries) {
       for (final lang in locales.entries) {
+        if (arabicOnly.contains(entry.key) && lang.key != 'ar') continue;
         for (final scale in scales.entries) {
+          if (thirteenOnly.contains(entry.key) && scale.key != '1_3') continue;
           final name = 'rider_${entry.key}_${lang.key}_${scale.key}';
           testWidgets(name, (t) async {
             await entry.value(t, lang.value, scale.value);

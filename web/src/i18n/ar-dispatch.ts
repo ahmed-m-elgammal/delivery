@@ -8,12 +8,14 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.periodTitle': 'الفترة',
   'admin.dispatch.demandTitle': 'الطلب حسب الساعة',
   'admin.dispatch.parts': 'الأجزاء',
-  'admin.dispatch.unassignedInWindow': 'مستنيين طيار',
+  'admin.dispatch.unassignedInWindow': 'أجزاء مستنية طيار',
   'admin.dispatch.ridersAvailable': 'الطيارون المتصلون',
   'admin.dispatch.ridersWhy': 'التطبيق لسه مش بيسجل الورديات ولا وقت الاتصال، فمش بنكتب صفر.',
   'admin.dispatch.ridersWhyLong': 'الرقم ده محتاج بيانات التطبيق لسه مش بيسجلها: مفيش سجل للورديات ولا لوقت الاتصال. عشان كده الخانة فاضية مش صفر، لأن الصفر هيبان كأنه نقص.',
   'admin.dispatch.chartBases':
     'الأجزاء بتتحسب بالساعة اللي جات فيها، والاستنى بالساعة اللي الجزء بقى جاهز فيها. الجزء اللي ماوصلش لمرحلة الجاهز بيتعرض تحت بس مش على الرسم، لأن مفيش حد يقدر يقول استناه بدأ إمتى.',
+  'admin.dispatch.rowsAreParts':
+    'سطر لكل جزء، فالطلب اللي فيه جزئين مستنيين بيظهر مرتين.',
   'admin.dispatch.byHour': 'الطلبات بتيجي إمتى',
   'admin.dispatch.noDemand': 'مفيش جزء جه في الفترة دي.',
   'admin.dispatch.asOf': 'دلوقتي',

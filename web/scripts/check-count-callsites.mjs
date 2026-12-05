@@ -1,4 +1,5 @@
-// Fails when an Arabic string interpolates a bare count in front of a noun.
+// Fails when a call site hands a string a bare count instead of an agreed phrase.
+// The call-site half of the count gate: check-count-families.mjs is the other.
 //
 // Arabic agrees the noun with the number: one, two, three-to-ten, and eleven
 // and up each take a different shape, and a fixed sentence is right at only one

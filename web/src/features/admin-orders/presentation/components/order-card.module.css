@@ -102,6 +102,9 @@
 
 .address {
   font-size: var(--text-body);
+  /* an apartment number must not be orphaned onto a line of its own: it reads
+     like a separate field, and it does it in both directions */
+  text-wrap: pretty;
 }
 
 .inlineLink {
@@ -147,8 +150,14 @@
   font-weight: var(--weight-bold);
 }
 
+/* The money block takes its own line in every language. It used to size to its
+   own text, which made the wrap depend on how wide the translation happened to
+   be: English wrapped and Arabic did not, so the total sat beside the items in
+   one language and under them in the other. The items are the order and the
+   money is the summary of it, so the summary reads after the items everywhere. */
 .money {
   display: flex;
+  flex: 1 1 100%;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-2xs);
@@ -170,9 +179,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.discountCode {
+/* The amount is the fact; the code is only how it was earned. The amount carries
+   the emphasis and the code stays at the line's own caption weight, so a reader
+   takes "23 EGP" first and the code as the mechanism behind it. */
+.discountAmount {
   color: var(--color-text-primary);
   font-weight: var(--weight-medium);
+}
+
+.discountCode {
+  color: var(--color-text-secondary);
 }
 
 .total {

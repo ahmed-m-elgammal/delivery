@@ -31,7 +31,7 @@ const BOUNDARIES = [0, 1, 2, 3, 11];
 
 test('the stuck sentence reads right at every plural boundary in Arabic', () => {
   const expected: Record<number, string> = {
-    0: '0 طلب واقف. 0 مستني المحل، 0 مستني الطيار، 0 مستني العميل.',
+    0: '0 طلبات واقفة. ولا واحد مستني المحل، ولا واحد مستني الطيار، ولا واحد مستني العميل.',
     1: 'طلب واحد واقف. واحد مستني المحل، واحد مستني الطيار، واحد مستني العميل.',
     2: 'طلبين واقفين. اتنين مستنيين المحل، اتنين مستنيين الطيار، اتنين مستنيين العميل.',
     3: '3 طلبات واقفة. 3 مستنيين المحل، 3 مستنيين الطيار، 3 مستنيين العميل.',
@@ -45,7 +45,7 @@ test('the stuck sentence reads right at every plural boundary in Arabic', () => 
 
 test('the stuck sentence reads right at every plural boundary in English', () => {
   const expected: Record<number, string> = {
-    0: '0 orders are stuck. 0 are waiting on the vendor, 0 are waiting on the rider, 0 are waiting on the customer.',
+    0: '0 orders are stuck. None are waiting on the vendor, none are waiting on the rider, none are waiting on the customer.',
     1: '1 order is stuck. 1 is waiting on the vendor, 1 is waiting on the rider, 1 is waiting on the customer.',
     2: '2 orders are stuck. 2 are waiting on the vendor, 2 are waiting on the rider, 2 are waiting on the customer.',
     3: '3 orders are stuck. 3 are waiting on the vendor, 3 are waiting on the rider, 3 are waiting on the customer.',
@@ -59,11 +59,11 @@ test('the stuck sentence reads right at every plural boundary in English', () =>
 
 test('the dispatch waiting sentence reads right at every plural boundary in Arabic', () => {
   const expected: Record<number, string> = {
-    0: '0 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    0: '0 جزء مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
     1: 'جزء واحد مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
     2: 'جزئين مستنيين طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
     3: '3 أجزاء مستنية طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
-    11: '11 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    11: '11 جزء مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchWaiting(ar, 'ar', count, '12.4 دقيقة'), expected[count], `waiting at ${count}`);
@@ -85,11 +85,11 @@ test('the dispatch waiting sentence reads right at every plural boundary in Engl
 
 test('the peak hour sentence reads right at every plural boundary in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'أزحم ساعة: 21:00، فيها 0 جزءًا.',
+    0: 'أزحم ساعة: 21:00، فيها 0 جزء.',
     1: 'أزحم ساعة: 21:00، فيها جزء واحد.',
     2: 'أزحم ساعة: 21:00، فيها جزئين.',
     3: 'أزحم ساعة: 21:00، فيها 3 أجزاء.',
-    11: 'أزحم ساعة: 21:00، فيها 11 جزءًا.',
+    11: 'أزحم ساعة: 21:00، فيها 11 جزء.',
   };
   const expectedEn: Record<number, string> = {
     0: 'Busiest hour: 21:00, with 0 parts.',
@@ -127,11 +127,11 @@ test('the held orders note reads right at every plural boundary in both language
 
 test('the refusal sentence reads right at every plural boundary in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: '0 طلب اترفض عند الباب. لسه 1,200 ج.م مستحقة لمرتكت، واتدفع 300 ج.م للمحلات على أكل اترفض.',
-    1: 'طلب واحد اترفض عند الباب. لسه 1,200 ج.م مستحقة لمرتكت، واتدفع 300 ج.م للمحلات على أكل اترفض.',
-    2: 'طلبين اترفضوا عند الباب. لسه 1,200 ج.م مستحقة لمرتكت، واتدفع 300 ج.م للمحلات على أكل اترفض.',
-    3: '3 طلبات اترفضت عند الباب. لسه 1,200 ج.م مستحقة لمرتكت، واتدفع 300 ج.م للمحلات على أكل اترفض.',
-    11: '11 طلب اترفض عند الباب. لسه 1,200 ج.م مستحقة لمرتكت، واتدفع 300 ج.م للمحلات على أكل اترفض.',
+    0: '0 طلب اترفض عند الباب. لسه 1,200 ج.م مستحقة لماركتك، واتدفع 300 ج.م للمحلات على أكل اترفض.',
+    1: 'طلب واحد اترفض عند الباب. لسه 1,200 ج.م مستحقة لماركتك، واتدفع 300 ج.م للمحلات على أكل اترفض.',
+    2: 'طلبين اترفضوا عند الباب. لسه 1,200 ج.م مستحقة لماركتك، واتدفع 300 ج.م للمحلات على أكل اترفض.',
+    3: '3 طلبات اترفضت عند الباب. لسه 1,200 ج.م مستحقة لماركتك، واتدفع 300 ج.م للمحلات على أكل اترفض.',
+    11: '11 طلب اترفض عند الباب. لسه 1,200 ج.م مستحقة لماركتك، واتدفع 300 ج.م للمحلات على أكل اترفض.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(refusalLead(ar, 'ar', count, '1,200 ج.م', '300 ج.م'), expectedAr[count], `refusal ar at ${count}`);
@@ -185,11 +185,11 @@ test('every plural key a count uses exists in both languages', () => {
 
 test('the dispatch lead counts both numbers correctly in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'وصل 0 جزءًا، و0 لسه من غير طيار.',
+    0: 'وصل 0 جزء، و0 لسه من غير طيار.',
     1: 'وصل جزء واحد، وواحد لسه من غير طيار.',
     2: 'وصل جزئين، واتنين لسه من غير طيار.',
     3: 'وصل 3 أجزاء، و3 لسه من غير طيار.',
-    11: 'وصل 11 جزءًا، و11 لسه من غير طيار.',
+    11: 'وصل 11 جزء، و11 لسه من غير طيار.',
   };
   const expectedEn: Record<number, string> = {
     0: '0 parts came in, and 0 are still waiting for a rider.',
@@ -231,8 +231,8 @@ test('the board lead agrees with the open count in both languages', () => {
   for (const count of BOUNDARIES) {
     assert.equal(boardLead(ar, 'ar', count, stages), expectedAr[count], `board ar at ${count}`);
   }
-  assert.equal(boardLead(en, 'en', 1, stages), '1 order working: 3 placed.');
-  assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 placed.');
+  assert.equal(boardLead(en, 'en', 1, stages), '1 order working: 3 new.');
+  assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 new.');
 });
 
 const egpAr = (piasters: number) => `${piasters / 100} ج.م`;
