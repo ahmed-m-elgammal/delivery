@@ -22,7 +22,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderSignOut => 'تسجيل الخروج';
 
   @override
-  String get riderCheckingAccount => 'جارٍ التحقق من حسابك';
+  String get riderCheckingAccount => 'بنتأكد من حسابك…';
 
   @override
   String riderOrderNumber(String number) {
@@ -63,27 +63,27 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderLoadError => 'معرفناش نحمّل طلباتك.';
 
   @override
-  String get riderRetry => 'حاول مرة أخرى';
+  String get riderRetry => 'جرّب تاني';
 
   @override
   String get riderStaleNotice =>
-      'تعذّر التحديث. قد تكون الأوقات المعروضة قديمة.';
+      'معرفناش نحدّث. الأوقات اللي تحت ممكن تكون قديمة.';
 
   @override
-  String get riderNotARiderTitle => 'هذا الحساب ليس حساب مندوب';
+  String get riderNotARiderTitle => 'الحساب ده مش حساب مندوب';
 
   @override
   String get riderNotARiderMessage =>
-      'سجّل الخروج واستخدم حساب مندوب. إذا كنت ترى أن هذا خطأ فتواصل مع دعم ماركتك.';
+      'سجّل الخروج وادخل بحساب مندوب. لو ده غلط، كلّم دعم ماركتك.';
 
   @override
-  String get riderReadyUnknown => 'وقت الجاهزية غير معروف';
+  String get riderReadyUnknown => 'مش عارفين وقت الجاهزية';
 
   @override
   String get riderNotARiderAction => 'تسجيل الخروج';
 
   @override
-  String get riderSignedOutTitle => 'لقد سجّلت الخروج';
+  String get riderSignedOutTitle => 'إنت مسجّل خروج';
 
   @override
   String get riderSignedOutMessage => 'سجّل الدخول تاني عشان تشوف طلباتك.';
@@ -132,14 +132,14 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderActionOnTheWay => 'أنا في الطريق';
 
   @override
-  String get riderActionDelivered => 'تم التسليم';
+  String get riderActionDelivered => 'سلّمت الطلب';
 
   @override
-  String get riderDeliveredConfirmTitle => 'تم التسليم؟';
+  String get riderDeliveredConfirmTitle => 'سلّمت الطلب؟';
 
   @override
   String riderDeliveredConfirmBody(String amount) {
-    return 'أكّد فقط بعد تسليم الطلب وتحصيل $amount عن هذه الحقيبة. لا يمكن التراجع عن هذه الخطوة.';
+    return 'متأكد إنك سلّمت الطلب وخدت $amount؟ مش هينفع ترجع في الخطوة دي.';
   }
 
   @override
@@ -149,14 +149,13 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderCancel => 'إلغاء';
 
   @override
-  String get riderStepWrong =>
-      'تم تحديث هذا الطلب بالفعل. ارجع لتحديث القائمة.';
+  String get riderStepWrong => 'الطلب ده اتغيّر خلاص. ارجع حدّث القائمة.';
 
   @override
-  String get riderStepNotYours => 'لم يعد هذا الطلب مسندًا إليك.';
+  String get riderStepNotYours => 'الطلب ده مش عليك خلاص.';
 
   @override
-  String get riderStepFailed => 'تعذّر حفظ هذه الخطوة. حاول مرة أخرى.';
+  String get riderStepFailed => 'معرفناش نحفظ الخطوة دي. جرّب تاني.';
 
   @override
   String riderFoodLine(Object amount) {

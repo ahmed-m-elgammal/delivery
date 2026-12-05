@@ -194,7 +194,7 @@ abstract class RiderLocalizations {
   /// Banner above the list when a refresh failed
   ///
   /// In en, this message translates to:
-  /// **'Can\'t refresh. The times shown may be out of date.'**
+  /// **'Couldn\'t refresh. The times below may be out of date.'**
   String get riderStaleNotice;
 
   /// Shown to a non-rider that reaches the rider home
@@ -206,7 +206,7 @@ abstract class RiderLocalizations {
   /// Hint for a non-rider
   ///
   /// In en, this message translates to:
-  /// **'Sign out and use a rider account. If you think this is a mistake, contact Marketak support.'**
+  /// **'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.'**
   String get riderNotARiderMessage;
 
   /// Card line when the backend has no ready time
@@ -251,7 +251,7 @@ abstract class RiderLocalizations {
   /// **'Deliver to'**
   String get riderCustomerSection;
 
-  /// Section: items in this bag
+  /// Section: items in this order
   ///
   /// In en, this message translates to:
   /// **'Items'**
@@ -323,10 +323,10 @@ abstract class RiderLocalizations {
   /// **'Delivered?'**
   String get riderDeliveredConfirmTitle;
 
-  /// Confirm dialog body for the delivered step, with the bag's cash amount
+  /// Confirm dialog body for the delivered step, with the amount to collect
   ///
   /// In en, this message translates to:
-  /// **'Confirm only after you handed over the order and collected {amount} for this bag. This can\'t be undone.'**
+  /// **'Only confirm once you handed over the order and took {amount}. This can\'t be undone.'**
   String riderDeliveredConfirmBody(String amount);
 
   /// Confirm button
@@ -344,13 +344,13 @@ abstract class RiderLocalizations {
   /// The step on screen was out of date
   ///
   /// In en, this message translates to:
-  /// **'This order was already moved on. Go back to refresh your list.'**
+  /// **'This order moved on already. Go back and refresh your list.'**
   String get riderStepWrong;
 
   /// The order was taken off this rider
   ///
   /// In en, this message translates to:
-  /// **'This order is no longer assigned to you.'**
+  /// **'This order isn\'t yours any more.'**
   String get riderStepNotYours;
 
   /// A step call failed

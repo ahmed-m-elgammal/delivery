@@ -86,7 +86,7 @@
   "@riderRetry": {
     "description": "Retry button"
   },
-  "riderStaleNotice": "Can't refresh. The times shown may be out of date.",
+  "riderStaleNotice": "Couldn't refresh. The times below may be out of date.",
   "@riderStaleNotice": {
     "description": "Banner above the list when a refresh failed"
   },
@@ -94,7 +94,7 @@
   "@riderNotARiderTitle": {
     "description": "Shown to a non-rider that reaches the rider home"
   },
-  "riderNotARiderMessage": "Sign out and use a rider account. If you think this is a mistake, contact Marketak support.",
+  "riderNotARiderMessage": "Sign out and sign in with a rider account. If that's wrong, contact Marketak support.",
   "@riderNotARiderMessage": {
     "description": "Hint for a non-rider"
   },
@@ -128,7 +128,7 @@
   },
   "riderItemsSection": "Items",
   "@riderItemsSection": {
-    "description": "Section: items in this bag"
+    "description": "Section: items in this order"
   },
   "riderCallCustomer": "Call customer",
   "@riderCallCustomer": {
@@ -187,9 +187,9 @@
   "@riderDeliveredConfirmTitle": {
     "description": "Confirm dialog title for the delivered step"
   },
-  "riderDeliveredConfirmBody": "Confirm only after you handed over the order and collected {amount} for this bag. This can't be undone.",
+  "riderDeliveredConfirmBody": "Only confirm once you handed over the order and took {amount}. This can't be undone.",
   "@riderDeliveredConfirmBody": {
-    "description": "Confirm dialog body for the delivered step, with the bag's cash amount",
+    "description": "Confirm dialog body for the delivered step, with the amount to collect",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -204,11 +204,11 @@
   "@riderCancel": {
     "description": "Cancel button"
   },
-  "riderStepWrong": "This order was already moved on. Go back to refresh your list.",
+  "riderStepWrong": "This order moved on already. Go back and refresh your list.",
   "@riderStepWrong": {
     "description": "The step on screen was out of date"
   },
-  "riderStepNotYours": "This order is no longer assigned to you.",
+  "riderStepNotYours": "This order isn't yours any more.",
   "@riderStepNotYours": {
     "description": "The order was taken off this rider"
   },

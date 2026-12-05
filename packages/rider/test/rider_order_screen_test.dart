@@ -135,7 +135,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Delivered?'), findsOneWidget);
     expect(
-      find.textContaining('collected 185 EGP for this bag'),
+      find.textContaining('took 185 EGP'),
       findsOneWidget,
     );
     await t.tap(find.text('Cancel'));
@@ -155,7 +155,7 @@ void main() {
     await t.pump();
     expect(
       find.text(
-        'This order was already moved on. Go back to refresh your list.',
+        'This order moved on already. Go back and refresh your list.',
       ),
       findsOneWidget,
     );

@@ -68,14 +68,14 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStaleNotice =>
-      'Can\'t refresh. The times shown may be out of date.';
+      'Couldn\'t refresh. The times below may be out of date.';
 
   @override
   String get riderNotARiderTitle => 'This account isn\'t a rider';
 
   @override
   String get riderNotARiderMessage =>
-      'Sign out and use a rider account. If you think this is a mistake, contact Marketak support.';
+      'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.';
 
   @override
   String get riderReadyUnknown => 'Ready time unknown';
@@ -140,7 +140,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderDeliveredConfirmBody(String amount) {
-    return 'Confirm only after you handed over the order and collected $amount for this bag. This can\'t be undone.';
+    return 'Only confirm once you handed over the order and took $amount. This can\'t be undone.';
   }
 
   @override
@@ -151,10 +151,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStepWrong =>
-      'This order was already moved on. Go back to refresh your list.';
+      'This order moved on already. Go back and refresh your list.';
 
   @override
-  String get riderStepNotYours => 'This order is no longer assigned to you.';
+  String get riderStepNotYours => 'This order isn\'t yours any more.';
 
   @override
   String get riderStepFailed => 'Couldn\'t save that step. Try again.';
