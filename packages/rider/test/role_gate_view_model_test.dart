@@ -19,18 +19,74 @@ class _Access implements RiderAccessRepository {
   }
 }
 
+class _Store implements RiderSideStore {
+  _Store([this.saved]);
+
+  RiderSide? saved;
+
+  @override
+  Future<RiderSide?> read(String userId) async => saved;
+
+  @override
+  Future<void> write(String userId, RiderSide side) async {
+    saved = side;
+  }
+}
+
 void main() {
   RoleGateViewModel gate(
     RiderAccessRepository? access, {
     bool guest = false,
     bool fresh = false,
-  }) => RoleGateViewModel(access: access, isGuest: guest, fresh: fresh);
+    RiderSideChoice? side,
+  }) => RoleGateViewModel(
+    access: access,
+    isGuest: guest,
+    fresh: fresh,
+    side: side,
+  );
 
-  test('an approved rider opens the rider home', () async {
-    final vm = gate(_Access(() async => RiderAccess.approved));
+  RiderSideChoice side(RiderSide? saved, [_Store? store]) => RiderSideChoice(
+    store: store ?? _Store(saved),
+    userId: () => 'user-1',
+  );
+
+  test('an approved rider who signs in opens the customer home', () async {
+    final vm = gate(_Access(() async => RiderAccess.approved), fresh: true);
     expect(vm.destination, RoleGateDestination.checking);
     await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('an approved rider with no side memory never reaches the rider home: '
+      'the row that switches is the only way across', () async {
+    final vm = gate(_Access(() async => RiderAccess.approved));
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('an approved rider who chose the rider side opens the rider home on a '
+      'session already open', () async {
+    final vm = gate(
+      _Access(() async => RiderAccess.approved),
+      side: side(RiderSide.rider),
+    );
+    await vm.resolve();
     expect(vm.destination, RoleGateDestination.rider);
+  });
+
+  test('a rider side kept from an earlier session is forgotten at sign-in, so '
+      'the next launch cannot jump to the rider home', () async {
+    final store = _Store(RiderSide.rider);
+    final vm = gate(
+      _Access(() async => RiderAccess.approved),
+      fresh: true,
+      side: side(RiderSide.rider, store),
+    );
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+    // forgotten, not only overridden: a restore behind this sign-in reads it
+    expect(store.saved, RiderSide.customer);
   });
 
   test('a customer, or a rider whose role is not approved, opens the customer '
@@ -78,19 +134,25 @@ void main() {
     });
   }
 
-  test('a customer approved since the device last looked moves to the rider '
-      'home when the background check answers', () async {
+  test('a customer approved since the device last looked stays on the customer '
+      'home when the background check answers, and the rider side is offered',
+      () async {
     final vm = gate(sequence([RiderAccess.notRider, RiderAccess.approved]));
     await vm.resolve();
     await Future<void>.delayed(Duration.zero);
-    expect(vm.destination, RoleGateDestination.rider);
+    expect(vm.destination, RoleGateDestination.customer);
+    expect(vm.isApproved, isTrue);
   });
 
   test(
     'a rider is not moved away when the re-check says not a rider',
     () async {
-      final vm = gate(sequence([RiderAccess.approved, RiderAccess.notRider]));
+      final vm = gate(
+        sequence([RiderAccess.approved, RiderAccess.notRider]),
+        side: side(RiderSide.rider),
+      );
       await vm.resolve();
+      expect(vm.destination, RoleGateDestination.rider);
       await vm.recheck();
       expect(vm.destination, RoleGateDestination.rider);
     },
@@ -104,7 +166,8 @@ void main() {
   });
 
   test(
-    'a re-check after the app resumes moves a newly approved rider',
+    'a re-check after the app resumes offers a newly approved rider the side, '
+    'and leaves the home where it is',
     () async {
       final vm = gate(
         sequence([
@@ -117,8 +180,10 @@ void main() {
       await vm.resolve();
       await vm.recheck();
       expect(vm.destination, RoleGateDestination.customer);
+      expect(vm.isApproved, isFalse);
       await vm.recheck();
-      expect(vm.destination, RoleGateDestination.rider);
+      expect(vm.destination, RoleGateDestination.customer);
+      expect(vm.isApproved, isTrue);
     },
   );
 

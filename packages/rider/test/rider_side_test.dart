@@ -96,13 +96,25 @@ void main() {
     expect(vm.destination, RoleGateDestination.customer);
   });
 
-  test('an approved rider who never chose still opens the rider home', () async {
+  test('an approved rider who never chose opens the customer home', () async {
     final vm = gate(
       _Access(() async => RiderAccess.approved),
       side: choice(_SideStore()),
     );
     await vm.resolve();
-    expect(vm.destination, RoleGateDestination.rider);
+    expect(vm.destination, RoleGateDestination.customer);
+  });
+
+  test('a rider side kept on the device does not survive a sign-in', () async {
+    final store = _SideStore(RiderSide.rider);
+    final vm = gate(
+      _Access(() async => RiderAccess.approved),
+      side: choice(store),
+    );
+    await vm.resolve();
+    expect(vm.destination, RoleGateDestination.customer);
+    // forgotten, so a restore behind this sign-in cannot land on rider either
+    expect(store.saved, RiderSide.customer);
   });
 
   test('a remembered answer plus a recheck does not pull a rider back out of '
@@ -132,7 +144,7 @@ void main() {
     final side = choice(_SideStore());
     final vm = gate(_Access(() async => RiderAccess.approved), side: side);
     await vm.resolve();
-    expect(vm.destination, RoleGateDestination.rider);
+    expect(vm.destination, RoleGateDestination.customer);
 
     await side.choose(RiderSide.customer);
     expect(vm.destination, RoleGateDestination.customer);

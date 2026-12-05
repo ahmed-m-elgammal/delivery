@@ -12,7 +12,8 @@ import 'prefs_rider_side_store.dart';
 /// other home in place without a relaunch.
 ///
 /// Null means the account never chose, and an approved rider then opens the
-/// rider home, which is what they had before this existed.
+/// customer home like anyone else: the rider side is reached by choosing it,
+/// and a fresh sign-in always starts on the customer home.
 class RiderSideChoice extends ChangeNotifier
     implements ValueListenable<RiderSide?> {
   RiderSideChoice({required this._store, required this._userId});

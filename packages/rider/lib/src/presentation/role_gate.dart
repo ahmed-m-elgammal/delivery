@@ -6,9 +6,10 @@ import '../domain/rider_access.dart';
 import '../data/rider_side_choice.dart';
 import 'role_gate_view_model.dart';
 
-/// After sign-in: opens the rider home for an approved rider and the customer
-/// home for everyone else. [access] null (a demo build, which has no roles)
-/// and guests open the customer home without asking.
+/// After sign-in: opens the customer home for everyone, and the rider home only
+/// when an approved rider has chosen the rider side on this session. [access]
+/// null (a demo build, which has no roles) and guests open the customer home
+/// without asking.
 class RoleGate extends StatefulWidget {
   const RoleGate({
     required this.access,
@@ -31,8 +32,9 @@ class RoleGate extends StatefulWidget {
   final WidgetBuilder riderHome;
 
   /// The side an approved rider chose to open, when the app has one. Null (a
-  /// test, a demo build) keeps the old behaviour: an approved rider opens the
-  /// rider home.
+  /// test, a demo build) means there is no way to the rider home at all: the
+  /// rider side is reached only through this choice, so without it an approved
+  /// rider opens the customer home like everyone else.
   final RiderSideChoice? side;
 
   /// Told the role answer once it is known, so the customer side can show the

@@ -13,9 +13,26 @@ class _Access implements RiderAccessRepository {
   Future<RiderAccess> check({bool fresh = false}) => _answer();
 }
 
+class _Store implements RiderSideStore {
+  _Store(this.saved);
+
+  RiderSide? saved;
+
+  @override
+  Future<RiderSide?> read(String userId) async => saved;
+
+  @override
+  Future<void> write(String userId, RiderSide side) async {
+    saved = side;
+  }
+}
+
 Widget _app(
   RiderAccessRepository? access, {
   bool guest = false,
+  bool fresh = false,
+  RiderSideChoice? side,
+  void Function(bool)? onResolved,
   required List<String> built,
 }) => MaterialApp(
   localizationsDelegates: const [
@@ -26,7 +43,9 @@ Widget _app(
   home: RoleGate(
     access: access,
     isGuest: guest,
-    fresh: false,
+    fresh: fresh,
+    side: side,
+    onResolved: onResolved,
     customerHome: (_) {
       built.add('customer');
       return const Text('customer home');
@@ -39,26 +58,59 @@ Widget _app(
 );
 
 void main() {
-  testWidgets('a customer approved while the app was away moves to the rider '
-      'home when it comes back', (t) async {
+  testWidgets('a customer approved while the app was away stays on the customer '
+      'home when it comes back, and the rider side is offered', (t) async {
     final built = <String>[];
+    final resolved = <bool>[];
     var answer = RiderAccess.notRider;
-    await t.pumpWidget(_app(_Access(() async => answer), built: built));
+    await t.pumpWidget(
+      _app(
+        _Access(() async => answer),
+        onResolved: resolved.add,
+        built: built,
+      ),
+    );
     await t.pump();
     await t.pump();
     expect(find.text('customer home'), findsOneWidget);
+    expect(resolved.last, isFalse);
     answer = RiderAccess.approved;
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pump();
     await t.pump();
-    expect(find.text('rider home'), findsOneWidget);
+    expect(find.text('customer home'), findsOneWidget);
+    expect(resolved.last, isTrue);
   });
 
-  testWidgets('an approved rider lands on the rider home only', (t) async {
+  testWidgets('an approved rider lands on the customer home and the rider home '
+      'is never built', (t) async {
     final built = <String>[];
     await t.pumpWidget(
-      _app(_Access(() async => RiderAccess.approved), built: built),
+      _app(
+        _Access(() async => RiderAccess.approved),
+        fresh: true,
+        built: built,
+      ),
     );
+    await t.pump();
+    expect(find.text('customer home'), findsOneWidget);
+    expect(built, ['customer']);
+  });
+
+  testWidgets('an approved rider who chose the rider side lands on the rider '
+      'home', (t) async {
+    final built = <String>[];
+    await t.pumpWidget(
+      _app(
+        _Access(() async => RiderAccess.approved),
+        side: RiderSideChoice(
+          store: _Store(RiderSide.rider),
+          userId: () => 'user-1',
+        ),
+        built: built,
+      ),
+    );
+    await t.pump();
     await t.pump();
     expect(find.text('rider home'), findsOneWidget);
     expect(built, ['rider']);
@@ -93,7 +145,7 @@ void main() {
     expect(find.text('Checking your account'), findsOneWidget);
     pending.complete(RiderAccess.approved);
     await t.pump();
-    expect(built, ['rider']);
+    expect(built, ['customer']);
   });
 
   testWidgets('a guest never reaches the rider home, even when the role '

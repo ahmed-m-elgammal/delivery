@@ -12,7 +12,10 @@ enum RoleGateDestination { checking, rider, customer }
 
 /// Decides rider home or customer home after sign-in. Anything short of a
 /// confirmed approved rider role opens the customer home: a guest, a failed
-/// read, a slow network (it gives up after a few seconds). The rider home is never the fallback.
+/// read, a slow network (it gives up after a few seconds). The rider home is
+/// never the fallback, and it is never the landing either: a fresh sign-in
+/// opens the customer home for everyone, rider account included, and the side
+/// row in the profile is the only way across.
 class RoleGateViewModel extends ChangeNotifier {
   RoleGateViewModel({
     required this._access,
@@ -27,9 +30,10 @@ class RoleGateViewModel extends ChangeNotifier {
   final bool _isGuest;
   final bool _fresh;
 
-  /// The side this account chose, if it ever chose. A rider who chose the
-  /// customer app is an approved rider who opens the customer home, and the
-  /// background recheck must not pull them back out of it.
+  /// The side this account chose, if it ever chose. Only an approved rider who
+  /// chose the rider side opens the rider home, and only on a session that is
+  /// already open: a fresh sign-in starts on the customer home whatever the
+  /// device remembers.
   final RiderSideChoice? _side;
 
   /// The last answer from the role read. The side choice can only move an
@@ -73,43 +77,48 @@ class RoleGateViewModel extends ChangeNotifier {
   }
 
   /// Asks the backend again (at launch behind a remembered answer, and when
-  /// the app comes back to the foreground). A customer who has become an
-  /// approved rider moves to the rider home. A rider is never moved away
-  /// mid-shift: a revoked role only shows as an empty home, and the server
-  /// refuses every call. A failed read changes nothing.
+  /// the app comes back to the foreground). The answer decides whether the
+  /// rider side is offered at all; it never moves the account to the rider
+  /// home, which is reached only through the side row. A rider whose role was
+  /// revoked is not moved away mid-shift either: that only shows as an empty
+  /// home, and the server refuses every call. A failed read changes nothing.
   Future<void> recheck() async {
     final access = _access;
-    if (_isGuest ||
-        access == null ||
-        _destination == RoleGateDestination.rider) {
-      return;
-    }
+    if (_isGuest || access == null || _approved) return;
     try {
       final result = await access
           .check(fresh: true)
           .timeout(AppDuration.long * 6);
       if (result != RiderAccess.approved) return;
       _approved = true;
-      // a rider who chose the customer app stays in it: the recheck answers
-      // which role they hold, not which side they asked to open
-      if (await _side?.load() == RiderSide.customer) return;
-      _set(RoleGateDestination.rider);
+      // the home does not move: the customer side can now offer the rider row
+      _notify();
     } on Object {
       // keep the current home
     }
   }
 
-  /// The approved rider's home, or the customer home when they chose it.
+  /// The rider home only for an approved rider who chose it on this session.
+  ///
+  /// A fresh sign-in lands on the customer home for everyone, rider account
+  /// included: the side row in the profile is the only way across. A rider side
+  /// kept from an earlier session is forgotten here, so signing out and back in
+  /// cannot put the account on the rider home behind the sign-in. A restored
+  /// session keeps the side it was on, which is what a rider mid-shift wants
+  /// when the app is reopened.
   Future<void> _route() async {
     if (!_approved) {
       _set(RoleGateDestination.customer);
       return;
     }
     final chosen = await _side?.load();
+    if (chosen == RiderSide.rider && _fresh) {
+      await _side?.choose(RiderSide.customer);
+    }
     _set(
-      chosen == RiderSide.customer
-          ? RoleGateDestination.customer
-          : RoleGateDestination.rider,
+      chosen == RiderSide.rider && !_fresh
+          ? RoleGateDestination.rider
+          : RoleGateDestination.customer,
     );
   }
 
@@ -129,6 +138,13 @@ class RoleGateViewModel extends ChangeNotifier {
   void _set(RoleGateDestination value) {
     if (_disposed) return;
     _destination = value;
+    notifyListeners();
+  }
+
+  /// Tells the listeners something other than the destination changed (the
+  /// role answer), without moving the home.
+  void _notify() {
+    if (_disposed) return;
     notifyListeners();
   }
 }
