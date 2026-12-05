@@ -2,10 +2,15 @@ name: ai usage probe
 
 # Read-only: asks the Cloudflare analytics API what is spending Workers AI
 # neurons on this account, broken down by model and by script, per hour.
-# Dispatched by hand from a scratch branch; nothing here deploys anything.
+# It deploys nothing and writes nothing. Run on a pull request from a scratch
+# branch so the probe never has to live on main.
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/probes/**'
+      - '.github/workflows/ai-usage-probe.yml'
 
 permissions:
   contents: read
