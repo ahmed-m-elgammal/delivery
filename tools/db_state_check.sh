@@ -1,32 +1,16 @@
 #!/usr/bin/env bash
-# Read-only look at the Supabase test project: which migrations are applied
-# and how many vendor / staff / catalog rows exist. Prints counts and names
-# only, never emails or ids. Every statement runs in a READ ONLY transaction.
+# Read-only: the accept of order af107049, its notification rows and their delivery.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
-# the password export inside the subshell above dies with it
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 q() { psql "$CONN" -tA -v ON_ERROR_STOP=1 -c "begin read only; $1; commit;" 2>&1 | grep -v '^BEGIN$\|^COMMIT$' || true; }
-echo "== migration bookkeeping tables"
-q "select table_schema||'.'||table_name from information_schema.tables where table_name ilike '%migration%' order by 1"
-echo "== migrations recorded by CI (count, last)"
-q "select count(*)||' last='||coalesce(max(filename),'none') from public._ci_migrations"
-echo "== public tables (count)"
-q "select count(*) from information_schema.tables where table_schema='public'"
-echo "== catalog and edit tables present"
-q "select table_name from information_schema.tables where table_schema='public' and table_name in ('vendors','vendor_staff','categories','items','item_variants','item_edits','users','user_roles') order by 1"
-echo "== item_edits policies"
-q "select polname from pg_policy where polrelid = to_regclass('public.item_edits') order by 1"
-echo "== catalog write policies (should be none)"
-q "select polrelid::regclass||':'||polname from pg_policy where polrelid in (to_regclass('public.items'),to_regclass('public.categories'),to_regclass('public.item_variants')) and polcmd <> 'r' order by 1"
-echo "== functions that touch item_edits"
-q "select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and prosrc ilike '%item_edits%' order by 1"
-for t in vendors vendor_staff categories items item_variants item_edits users user_roles; do
-  echo "== rows in $t"; q "select count(*) from public.$t"
-done
-echo "== vendors by status"; q "select status||'='||count(*) from public.vendors group by status"
-echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by role, status"
-echo "== auth users (count only)"; q "select count(*) from auth.users"
-echo "== delivery fee settings"; q "select key||'='||value::text from public.settings where key in ('delivery_fee_mode','base_delivery_fee','per_km_rate','distance_factor','delivery_range_km','out_of_range_rule','extra_vendor_fee_pct') order by 1"
-echo "== demo vendor"; q "select slug||'='||status from public.vendors where slug in ('demo-marketak-kitchen','pizza-corner-cycle-test','dash-cycle-kitchen') order by 1"
+O="(select id from orders where id::text like 'af107049%')"
+echo "== now"; q "select to_char(now(),'HH24:MI:SS')||' utc'"
+echo "== order derived"; q "select 'derived='||coalesce(derived_status,'null') from orders where id = $O"
+echo "== parts"; q "select left(p.id::text,8)||' vendor='||left(p.vendor_id::text,8)||' status='||p.status_code from order_parts p where p.order_id = $O order by p.id"
+echo "== events"; q "select to_char(e.at,'HH24:MI:SS')||' '||e.status_code||' part='||left(coalesce(e.part_id::text,'-'),8) from order_events e where e.order_id = $O order by e.at"
+echo "== notifications"; q "select coalesce(string_agg(status_code||' state='||delivery_state||' created='||to_char(created_at,'HH24:MI:SS')||' sent='||coalesce(to_char(sent_at,'HH24:MI:SS'),'-'),' | ' order by created_at),'none') from notifications where order_id = $O"
+echo "== notification count"; q "select count(*) from notifications where order_id = $O"
+echo "== net responses"; q "select coalesce(string_agg(to_char(created,'HH24:MI:SS')||' http='||status_code||' '||left(coalesce(content::text,''),90),' | ' order by created),'none') from net._http_response where created > now() - interval '30 minutes'"
+echo "== tokens"; q "select coalesce(string_agg(left(user_id::text,8)||' seen='||to_char(last_seen_at,'HH24:MI:SS'),' | ' order by last_seen_at),'none') from device_tokens where user_id = (select customer_id from orders where id = $O)"
