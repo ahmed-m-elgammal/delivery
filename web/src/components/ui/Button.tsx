@@ -1,6 +1,6 @@
 'use client';
 
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import styles from './ui.module.css';
 
 /**
@@ -14,6 +14,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   block?: boolean;
   children: ReactNode;
+  /** Handed to the button itself, so a screen can put focus back on it. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const variantClass: Record<Variant, string> = {
@@ -25,7 +27,7 @@ const variantClass: Record<Variant, string> = {
   danger: styles.buttonDanger,
 };
 
-export function Button({ variant = 'primary', block = false, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', block = false, children, ref, ...rest }: ButtonProps) {
   const className = [
     styles.button,
     variantClass[variant],
@@ -35,7 +37,7 @@ export function Button({ variant = 'primary', block = false, children, ...rest }
     .filter(Boolean)
     .join(' ');
   return (
-    <button type="button" {...rest} className={className}>
+    <button type="button" {...rest} ref={ref} className={className}>
       {children}
     </button>
   );

@@ -1,5 +1,6 @@
 /* Add-vendor form and per-row actions. Tokens only. */
 .form {
+  max-width: var(--form-panel-max-width);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
