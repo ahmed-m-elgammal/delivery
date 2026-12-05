@@ -97,11 +97,29 @@ Who runs it:
   never by CI. It runs the same script with the `SUPABASE_PROD_` values and
   nothing else, so production is only ever touched on purpose.
 
+Reading production is a separate action from changing it. Before the first
+"Production migrate", and any time you want to see what production holds:
+
+- GitHub, Actions, "DB schema audit", Run workflow, target `production`. It
+  only reads. It prints a verdict line, whether the ledger table exists, which
+  migration files a deploy would apply, any drifted file, and every public
+  table with its row count. On a brand-new project the verdict reads "EMPTY
+  DATABASE ... would apply all N migration files from scratch". If it reads
+  "STOP AND LOOK", tables exist that nothing recorded: do not run "Production
+  migrate" until someone has looked.
+- Before it reads anything, it proves the connection refuses writes. If that
+  proof fails, the run fails and says so, and nothing was read. A red run is
+  never a sign that production changed.
+- It needs the same two secrets as the migrate workflow, so run it after
+  part 3. The first dispatch of this workflow should be target `test`, to see
+  a populated result once.
+
 To put a migration on production:
 
 1. Merge the migration to `main` and let CI prove it on the test project.
-2. GitHub, Actions, "Production migrate", Run workflow.
-3. Read the run. It refuses to start when the production secrets are empty, and
+2. Run "DB schema audit" with target `production` and read the verdict.
+3. GitHub, Actions, "Production migrate", Run workflow.
+4. Read the run. It refuses to start when the production secrets are empty, and
    refuses when they hold the test project's reference. It applies only what
    the production ledger does not have, then prints how many migrations the
    ledger holds and the newest one.
