@@ -31,3 +31,20 @@ export function hueIndex(seed: string, hues: number = AVATAR_HUES): number {
   }
   return hash % hues;
 }
+
+/**
+ * What keeps an avatar's colour with the identity rather than with a name: the
+ * id when there is one, and the name only as a fallback. A localized name is
+ * two different strings for one person, so seeding with it gives one person two
+ * colours, one per language.
+ */
+export function avatarSeed(id: string | null | undefined, fallback: string): string {
+  const trimmed = id?.trim() ?? '';
+  return trimmed === '' ? fallback : trimmed;
+}
+
+/** The hue an avatar wears, from its seed. The Avatar draws with this, so a
+ *  test can hold the decision without a browser. */
+export function avatarHueIndex(seed: string | null | undefined, fallback: string): number {
+  return hueIndex(avatarSeed(seed, fallback));
+}

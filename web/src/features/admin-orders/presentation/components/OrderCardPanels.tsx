@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
+import { CANCEL_REASON_MAX } from '../../domain/order-actions';
 import type { OrderCardState } from '../useOrderCard';
 import styles from './order-card.module.css';
 
@@ -57,16 +59,27 @@ export function AssignPanel({ card }: { card: OrderCardState }) {
 
 export function CancelPanel({ card }: { card: OrderCardState }) {
   const { t } = useI18n();
+  const [reason, setReason] = useState('');
   return (
     <div className={styles.panel}>
       <h3 className={styles.panelTitle}>{t('admin.orders.cancel.title')}</h3>
       <p className={styles.muted}>{t('admin.orders.cancel.hint')}</p>
+      <label className={styles.reasonField}>
+        <span className={styles.muted}>{t('admin.orders.cancelReason')}</span>
+        <textarea
+          value={reason}
+          maxLength={CANCEL_REASON_MAX}
+          rows={2}
+          placeholder={t('admin.orders.cancel.reasonPlaceholder')}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
       <Failure reason={card.failure} />
       <div className={styles.panelActions}>
         <Button
           variant="ghost"
           className={styles.danger}
-          onClick={card.confirmCancel}
+          onClick={() => card.confirmCancel(reason)}
           disabled={card.pending}
         >
           {t('admin.orders.cancel.confirm')}

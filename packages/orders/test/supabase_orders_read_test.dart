@@ -29,6 +29,7 @@ Map<String, dynamic> _order({
   required String id,
   String status = 'preparing',
   bool cancelled = false,
+  String? cancelReason,
   int total = 36500,
   List<Map<String, dynamic>>? parts,
   List<Map<String, dynamic>> events = const [],
@@ -41,6 +42,7 @@ Map<String, dynamic> _order({
   'total_payable': total,
   'payment_method': 'cash',
   'cancelled_at': cancelled ? '2026-12-04T09:02:00Z' : null,
+  'cancel_reason': cancelReason,
   'order_parts': parts ?? [_part()],
   'order_events': events,
 };
@@ -233,6 +235,30 @@ void main() {
     ], _steps);
     expect(data.activeOrder, isNull);
     expect(data.pastOrders.single.statusCode, 'preparing');
+  });
+
+  test('a cancelled order carries the admin reason into the past order', () {
+    final data = OrdersMapper.ordersData([
+      _order(
+        id: 'c0000000-0000-4000-8000-000000000004',
+        status: 'cancelled',
+        cancelled: true,
+        cancelReason: 'customer called',
+      ),
+    ], _steps);
+    expect(data.pastOrders.single.cancelReason, 'customer called');
+  });
+
+  test('a blank reason reads as null, so the card prints no empty line', () {
+    final data = OrdersMapper.ordersData([
+      _order(
+        id: 'c0000000-0000-4000-8000-000000000005',
+        status: 'cancelled',
+        cancelled: true,
+        cancelReason: '   ',
+      ),
+    ], _steps);
+    expect(data.pastOrders.single.cancelReason, isNull);
   });
 
   test('the card shows the status code the backend set', () {

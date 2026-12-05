@@ -16,7 +16,7 @@ export interface OrderCardState {
   openCancel: () => void;
   close: () => void;
   assign: (riderId: string) => void;
-  confirmCancel: () => void;
+  confirmCancel: (reason: string) => void;
   parts: OrderPart[] | null;
   refusalFailure: RefusalFailure | null;
   openRefuse: () => void;
@@ -104,7 +104,10 @@ export function useOrderCard(row: AdminOrderRow, actions: OrderActions): OrderCa
     (riderId: string) => run(() => actions.assignRider(row.id, riderId)),
     [actions, row.id, run],
   );
-  const confirmCancel = useCallback(() => run(() => actions.cancelOrder(row.id)), [actions, row.id, run]);
+  const confirmCancel = useCallback(
+    (reason: string) => run(() => actions.cancelOrder(row.id, reason)),
+    [actions, row.id, run],
+  );
 
   return {
     panel, riders, pending, failure, openAssign, openCancel, close, assign, confirmCancel,

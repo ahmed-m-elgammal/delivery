@@ -4,6 +4,13 @@ export const arCharts: Record<string, string> = {
   'admin.charts.noChange': 'بلا تغيير',
   'admin.charts.details': 'التفاصيل',
   'admin.charts.chartNote': 'الرسوم تعرض نفس أرقام الجدول تحت التفاصيل.',
+  'admin.charts.summaryOne': 'من {from} إلى {to} في يوم واحد',
+  'admin.charts.summaryTwo': 'من {from} إلى {to} في يومين',
+  'admin.charts.summaryFew': 'من {from} إلى {to} في {days} أيام',
+  'admin.charts.summaryMany': 'من {from} إلى {to} في {days} يومًا',
+  'admin.charts.pointReadout': '{label}: {value}',
+  'admin.charts.seriesLabel': '{series}: {summary}',
+  'admin.charts.twoSeries': '{primary} و{secondary}',
 
   'admin.growth.visual.ordersByDay': 'الطلبات حسب اليوم',
   'admin.growth.visual.customersByDay': 'العملاء حسب اليوم',
