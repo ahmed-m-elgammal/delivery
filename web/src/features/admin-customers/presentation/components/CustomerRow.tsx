@@ -34,7 +34,7 @@ export function CustomerRow({
           <Pill tone="error">
             {t('admin.customers.flagged', {
               countOrders: countNoun(t, locale, flagAt, 'refusedOrder'),
-              days: formatCount(windowDays, locale),
+              days: countNoun(t, locale, windowDays, 'day'),
             })}
           </Pill>
         ) : null}
@@ -54,7 +54,7 @@ export function CustomerRow({
           <dd>{formatCount(customer.lost, locale)}</dd>
         </div>
         <div className={styles.fact}>
-          <dt>{t('admin.customers.refusals', { days: formatCount(windowDays, locale) })}</dt>
+          <dt>{t('admin.customers.refusals', { days: countNoun(t, locale, windowDays, 'day') })}</dt>
           <dd className={customer.flagged ? styles.refusalsFlagged : undefined}>
             {formatCount(customer.refusals, locale)}
           </dd>
