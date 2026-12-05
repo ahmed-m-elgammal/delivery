@@ -81,7 +81,7 @@ place the SQL suite runs.
 
 ## 4. Apply the migrations to production
 
-There are 74 migration files in `supabase/migrations`, applied in filename
+There are 98 migration files in `supabase/migrations`, applied in filename
 order. `tools/apply_migrations_supabase.sh` is the only thing that applies
 them, and it keeps a ledger in `public._ci_migrations` with a fingerprint of
 every file, so a re-run applies only what is new and refuses to continue if a
