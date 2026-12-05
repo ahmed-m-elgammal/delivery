@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# The real Rokna Cafe menu on the TEST project, so Ali can try the app end to
-# end with content that came from a printed menu he sent (4 Dec 2026), not
-# demo rows.
+# The real menus Ali sent on 4 Dec 2026 on the TEST project, so he can try the
+# app end to end with content that came from printed menus, not demo rows.
 #
-# What it writes: one active vendor (rokna-cafe) with a Cairo branch, its
-# opening hours, 8 categories, 70 items with their sizes, Ali's own login as
-# customer + admin + owner of that vendor, and four orders in the states the
-# vendor and admin boards render (placed, preparing, ready, delivered).
+# What it writes: four active vendors in four parts of Cairo, each with a
+# branch, opening hours, its categories and its printed EGP prices. Rokna Cafe
+# is the deep one (8 categories, 70 items); Pizza Corner, Crepe Corner and
+# T.E.B.Y come from their own menus. Plus Ali's own login as customer + admin +
+# owner of Rokna, and four orders in the states the vendor and admin boards
+# render (placed, preparing, ready, delivered).
+#
+# No item has a photo: the menus he sent carry no image references and the repo
+# has none, so image_key stays null for all of them.
 #
 # Idempotent: every row has a deterministic id, so a second run updates the
 # same rows instead of duplicating the menu. The orders are only inserted when
@@ -70,6 +74,11 @@ export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" \
   -f "$SCRIPT_DIR/../supabase/seed/real_menu_test.sql"
 
+# 1b. the other three real menus, so the home list has more than one vendor to
+#     order nearest-first
+psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
+  -f "$SCRIPT_DIR/../supabase/seed/real_menu_more_vendors.sql"
+
 # 2. the orders, once, when there is a customer to own them
 if [ -n "$cust" ]; then
   psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v cust="$cust" \
@@ -81,19 +90,28 @@ fi
 
 # 3. what is there now, so the run says what it did
 psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" <<'SQL'
-select 'vendor: ' || v.name ->> 'en' || ' (' || v.slug || ', ' || v.status || ')'
-  from vendors v where v.slug = 'rokna-cafe';
-select 'branch: ' || b.address from vendor_branches b join vendors v on v.id = b.vendor_id
- where v.slug = 'rokna-cafe';
-select 'categories: ' || count(*) from categories c join vendors v on v.id = c.vendor_id
- where v.slug = 'rokna-cafe';
-select 'items: ' || count(*) || ', variants: ' || (select count(*) from item_variants iv
-         join items i on i.id = iv.item_id join vendors v2 on v2.id = i.vendor_id
-        where v2.slug = 'rokna-cafe')
-  from items i join vendors v on v.id = i.vendor_id where v.slug = 'rokna-cafe';
-select 'items with a photo: ' || count(*) from items i join vendors v on v.id = i.vendor_id
- where v.slug = 'rokna-cafe' and i.image_key is not null;
-select 'orders on this vendor: ' || count(distinct o.id) || ' (' ||
+select 'vendor: ' || v.name ->> 'en' || ' (' || v.slug || ', ' || v.status || ') | branch: '
+       || coalesce((select b.address || ' @ ' || round(st_y(b.location::geometry)::numeric, 4)
+                      || ',' || round(st_x(b.location::geometry)::numeric, 4)
+                      from vendor_branches b where b.vendor_id = v.id and b.is_active limit 1), 'none')
+       || ' | categories: ' || (select count(*) from categories c where c.vendor_id = v.id)
+       || ' | items: ' || (select count(*) from items i where i.vendor_id = v.id and i.deleted_at is null)
+       || ' | variants: ' || (select count(*) from item_variants iv join items i on i.id = iv.item_id
+                              where i.vendor_id = v.id)
+       || ' | items with a photo: ' || (select count(*) from items i where i.vendor_id = v.id
+                                       and i.image_key is not null)
+  from vendors v
+ where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
+ order by v.slug;
+select 'total vendors seeded: ' || count(*) from vendors
+ where slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby');
+select 'total items: ' || count(*) || ', total variants: ' ||
+       (select count(*) from item_variants iv join items i on i.id = iv.item_id
+         join vendors v2 on v2.id = i.vendor_id
+        where v2.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby'))
+  from items i join vendors v on v.id = i.vendor_id
+ where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby');
+select 'orders on rokna: ' || count(distinct o.id) || ' (' ||
        coalesce(string_agg(distinct p.status_code, ', '), 'none') || ')'
   from orders o join order_parts p on p.order_id = o.id
   join vendors v on v.id = p.vendor_id where v.slug = 'rokna-cafe';
