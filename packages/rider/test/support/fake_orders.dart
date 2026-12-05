@@ -13,6 +13,7 @@ Map<String, dynamic> card({
   int cash = 18500,
   int fee = 3125,
   bool feeCollected = false,
+  String branchName = 'Maadi',
 }) => {
   'part_id': id,
   'number': number,
@@ -20,7 +21,7 @@ Map<String, dynamic> card({
   'ready_at': readyAt,
   'vendor_name_ar': vendorAr,
   'vendor_name_en': vendorEn,
-  'branch_name': 'Maadi',
+  'branch_name': branchName,
   'branch_address': '9 Road 233',
   'branch_phones': ['+201000000001'],
   'customer_name': 'Mona',
