@@ -88,6 +88,28 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
   ('fe655000-0000-4000-8000-00000000000f', 'fe654000-0000-4000-8000-00000000000f',
    'fe652000-0000-4000-8000-00000000000b', '{"en": "Kebab"}', 1, 2000, 2000);
 
+-- order 6: one part delivered, one refused. derive_order_status calls a mixed
+-- all-terminal order delivered (0026:31), so the order is not a cancel and the
+-- refused lines can only be carried by their own part
+insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('fe653000-0000-4000-8000-000000000006', 'fe650000-0000-4000-8000-000000000002', 4000, 1000, 5000);
+insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
+  ('fe654000-0000-4000-8000-000000000010', 'fe653000-0000-4000-8000-000000000006',
+   'fe651000-0000-4000-8000-00000000000a', 'delivery_platform', 2000,
+   'fe650000-0000-4000-8000-000000000003', 20),
+  ('fe654000-0000-4000-8000-000000000011', 'fe653000-0000-4000-8000-000000000006',
+   'fe651000-0000-4000-8000-00000000000b', 'delivery_platform', 2000,
+   'fe650000-0000-4000-8000-000000000003', 20);
+update order_parts set status_code = 'delivered'
+ where id = 'fe654000-0000-4000-8000-000000000010';
+update order_parts set status_code = 'on_the_way'
+ where id = 'fe654000-0000-4000-8000-000000000011';
+insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, line_total) values
+  ('fe655000-0000-4000-8000-000000000010', 'fe654000-0000-4000-8000-000000000010',
+   'fe652000-0000-4000-8000-00000000000a', '{"en": "Platter"}', 1, 2000, 2000),
+  ('fe655000-0000-4000-8000-000000000011', 'fe654000-0000-4000-8000-000000000011',
+   'fe652000-0000-4000-8000-00000000000b', '{"en": "Kebab"}', 1, 2000, 2000);
+
 create or replace function t_rf(p_sql text) returns text
 language plpgsql as $f$
 begin
@@ -118,6 +140,8 @@ select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-000
   = 'ok', 'one part of a two-vendor order is refused');
 select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-00000000000f', 'customer refused at the door')$q$)
   = 'ok', 'a single-vendor order is refused in full');
+select t_assert(t_rf($q$select admin_record_refusal('fe654000-0000-4000-8000-000000000011', 'customer refused the second half')$q$)
+  = 'ok', 'a part of an order whose other part was delivered is refused');
 reset role;
 
 select t_assert((select customer_id from refusals
@@ -198,8 +222,15 @@ select t_assert(jsonb_array_length(admin_order_row('fe653000-0000-4000-8000-0000
 select t_assert((select derived_status from orders
   where id = 'fe653000-0000-4000-8000-000000000004') <> 'cancelled',
   'a part-refused order is not cancelled: only its refused part is');
+select t_assert((select derived_status from orders
+  where id = 'fe653000-0000-4000-8000-000000000006') = 'delivered',
+  'delivered and refused reads delivered, so the order is not the container here');
+select t_assert((admin_order_row('fe653000-0000-4000-8000-000000000006') ->> 'itemCount')::int = 2,
+  'the delivered food and the refused food both count on the card');
+select t_assert(jsonb_array_length(admin_order_row('fe653000-0000-4000-8000-000000000006') -> 'itemPreview') = 2,
+  'and both are previewed');
 select t_assert((select refusal_count from users
-  where id = 'fe650000-0000-4000-8000-000000000002') = 4,
+  where id = 'fe650000-0000-4000-8000-000000000002') = 5,
   'every refusal counts for the flag');
 
 rollback;
