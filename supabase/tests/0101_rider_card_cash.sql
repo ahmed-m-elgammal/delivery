@@ -1,6 +1,6 @@
 -- 0101: the card names the cash when it can, and says nothing when it cannot.
 --
--- Three cases, in the order they can happen:
+-- Five cases, in the order they can happen:
 --   1. two parts of one order are in flight and the fee is not ledgered: no
 --      card names a total, because whichever part is delivered first carries it
 --      (0028). Both cards still carry their own exact food cash and the
@@ -10,6 +10,13 @@
 --   3. the first part is cancelled after pickup, then the second is delivered:
 --      the fee is not ledgered by a cancelled part, so the second part's card
 --      carries its cash plus the whole fee.
+--   4. a part of another fulfilment, or of another delivery mode, is in flight:
+--      it must not count. Only a platform-rider delivery part can write the fee
+--      (0028's loop takes that set and nothing else), so a pickup part or a
+--      vendor-rider part can never carry it. Cases 1 to 3 all use two platform
+--      parts, so the filter that makes this true is exercised only here.
+--   5. discounts on the part and on the fee: the card's figure is the ledger's
+--      figure, 10000 - 1000 - 500 + 3125 - 625, and delivering it proves it.
 --
 -- The fixture's parts sum to more than any single part on purpose: an
 -- implementation that takes the first part, or the largest part, or every part
@@ -142,4 +149,79 @@ select t_assert((select count(*) from ledger_entries
                   where order_id = 'fa013000-0000-4000-8000-000000000002'
                     and entry_type = 'platform_fee') = 1,
   'still one fee for the order');
+-- ===== 4. an in-flight neighbour of another fulfilment or mode never counts =====
+insert into orders (id, customer_id, address_line, address_phone, items_total,
+                    delivery_fee_total, delivery_discount, total_payable) values
+  ('fa013000-0000-4000-8000-000000000003', 'fa010000-0000-4000-8000-000000000001',
+   '14 Nile St', '01099999997', 15000, 3125, 0, 18125);
+insert into order_parts (id, order_id, vendor_id, branch_id, fulfilment, flow_code,
+                         delivery_mode, status_code, items_total, vendor_discount,
+                         promo_discount, rider_id, ready_at, is_held, commission_pct) values
+  -- the one part that can deliver, and so the one that carries the fee
+  ('fa014000-0000-4000-8000-000000000005', 'fa013000-0000-4000-8000-000000000003',
+   'fa011000-0000-4000-8000-00000000000a', 'fa012000-0000-4000-8000-00000000000a',
+   'delivery', 'delivery_platform', 'platform_riders', 'ready', 10000, 0, 0,
+   'fa010000-0000-4000-8000-000000000002', now() - interval '5 minutes', false, 20),
+  -- a pickup part, in flight: normal and not final, and riderless by the table's check
+  ('fa014000-0000-4000-8000-000000000006', 'fa013000-0000-4000-8000-000000000003',
+   'fa011000-0000-4000-8000-00000000000a', 'fa012000-0000-4000-8000-00000000000a',
+   'pickup', 'pickup', 'platform_riders', 'ready_for_pickup', 3000, 0, 0,
+   null, null, false, 20);
+-- No vendor-rider part can join this order: 0027's guard_single_delivery_mode trigger
+-- refuses any delivery part whose delivery_mode differs from an existing delivery part
+-- of the same order, and it tests no status, so a cancelled platform part blocks it just
+-- as a live one does. The state the card's `p2.delivery_mode = 'platform_riders'` clause
+-- guards against is therefore unreachable by insert - the only way in is an UPDATE that
+-- changes a part's delivery_mode, which no flow does - so that clause is defensive and no
+-- fixture here can distinguish it. The `p2.fulfilment = 'delivery'` clause is what this
+-- case pins: a pickup part in flight must not count.
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fa010000-0000-4000-8000-000000000002"}', false);
+create temp table c_a4 as select rider_card_json('fa014000-0000-4000-8000-000000000005') as j;
+grant all on c_a4 to authenticated;
+select t_assert(not (select (j ->> 'other_parts_in_flight')::boolean from c_a4),
+  'a pickup part is in flight and does not count: only a platform-rider delivery part can write the fee');
+select t_assert((select (j ->> 'cash_to_collect_piasters')::int from c_a4) = 13125,
+  'the only part that can deliver names its food plus the whole fee, 10000 + 3125, not null');
+select t_assert((select (j ->> 'cash_piasters')::int from c_a4) = 10000,
+  'its own food cash is not moved by the neighbours');
+select t_assert(rider_card_json('fa014000-0000-4000-8000-000000000006') is null,
+  'the pickup part has no rider card to read');
+reset role;
+
+-- ===== 5. the discounts come off the card the way the ledger takes them off =====
+insert into orders (id, customer_id, address_line, address_phone, items_total,
+                    delivery_fee_total, delivery_discount, total_payable) values
+  ('fa013000-0000-4000-8000-000000000004', 'fa010000-0000-4000-8000-000000000001',
+   '15 Nile St', '01099999996', 10000, 3125, 625, 11000);
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode,
+                         status_code, items_total, vendor_discount, promo_discount,
+                         rider_id, ready_at, is_held, commission_pct) values
+  ('fa014000-0000-4000-8000-000000000008', 'fa013000-0000-4000-8000-000000000004',
+   'fa011000-0000-4000-8000-00000000000a', 'fa012000-0000-4000-8000-00000000000a',
+   'delivery_platform', 'platform_riders', 'ready', 10000, 1000, 500,
+   'fa010000-0000-4000-8000-000000000002', now(), false, 20);
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fa010000-0000-4000-8000-000000000002"}', false);
+create temp table c_a5 as select rider_card_json('fa014000-0000-4000-8000-000000000008') as j;
+grant all on c_a5 to authenticated;
+select t_assert((select (j ->> 'cash_to_collect_piasters')::int from c_a5) = 11000,
+  'the part''s food less both its discounts, plus the fee less the order''s delivery discount: 10000 - 1000 - 500 + 3125 - 625');
+select t_assert((select (j ->> 'cash_piasters')::int from c_a5) = 8500,
+  'the part''s own cash carries the part''s discounts, 10000 - 1000 - 500');
+select t_assert((select (j ->> 'delivery_fee_piasters')::int from c_a5) = 2500,
+  'the fee field is the order''s fee less its own discount, 3125 - 625');
+select rider_order_action('fa014000-0000-4000-8000-000000000008', 'picked_up');
+select rider_order_action('fa014000-0000-4000-8000-000000000008', 'on_the_way');
+select rider_order_action('fa014000-0000-4000-8000-000000000008', 'delivered');
+reset role;
+select t_assert((select sum(amount) from ledger_entries
+                  where part_id = 'fa014000-0000-4000-8000-000000000008'
+                    and entry_type = 'cash_collected') = 11000,
+  'the ledger takes the same figure the card named, 11000, so the two cannot drift apart');
+select t_assert((select count(*) from ledger_entries
+                  where order_id = 'fa013000-0000-4000-8000-000000000004'
+                    and entry_type = 'platform_fee') = 1,
+  'still one fee for the order');
+
 rollback;
