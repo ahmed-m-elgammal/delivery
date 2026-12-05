@@ -19,6 +19,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.count': '{shown} من {total}',
   'admin.audit.loadMore': 'اعرض المزيد',
   'admin.audit.noDetails': 'لا تفاصيل مسجلة',
+  'admin.audit.yes': 'أيوه',
+  'admin.audit.no': 'لأ',
   'admin.audit.key.part_id': 'القطعة',
   'admin.audit.key.order_id': 'الطلب',
   'admin.audit.key.reason': 'السبب',

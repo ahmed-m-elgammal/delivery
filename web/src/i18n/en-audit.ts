@@ -19,6 +19,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.count': '{shown} of {total}',
   'admin.audit.loadMore': 'Show more',
   'admin.audit.noDetails': 'No details recorded',
+  'admin.audit.yes': 'Yes',
+  'admin.audit.no': 'No',
   'admin.audit.key.part_id': 'Part',
   'admin.audit.key.order_id': 'Order',
   'admin.audit.key.reason': 'Reason',
