@@ -2,6 +2,7 @@
 /// (AGENTS.md rule 3). Widgets take only theme tokens and localized text.
 library;
 
+export 'src/image/app_image_cache.dart';
 export 'src/widgets/app_app_bar.dart';
 export 'src/widgets/app_badge.dart';
 export 'src/widgets/app_cart_button.dart';
