@@ -1,4 +1,5 @@
-// Fails when an Arabic string puts a count in front of a noun without a family.
+// Fails when an Arabic string puts a count in front of a counted noun without a
+// family.
 //
 // This is the dictionary half of the count gate. check-count-strings.mjs asks
 // what a call site hands a key; this asks whether the key has a family to hand
@@ -6,6 +7,14 @@
 // number unless a plural family stands behind it, and a call-site check cannot
 // see that, because a fixed sentence with a bare numeral under an unlisted name
 // passes it.
+//
+// "In front of a noun" is read literally: the placeholder has to be followed by
+// a word that is not a particle. «{shown} من {total}», «+{count} كمان» and a
+// bare «{count}» are numerals standing alone, need no family at any number, and
+// are not candidates. The first version of this file asked only whether a count
+// was present, which made 41 of its 42 findings numerals with no noun after
+// them; a rule that is right for the wrong reason is the failure this gate
+// exists to catch, so it is not allowed to make the same one.
 //
 // So every candidate here names a decision: it is a family member (one of the
 // branches one/two/few/many/zero/other, dotted or camelCase), or it is in
@@ -20,7 +29,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { EXCEPTIONS } from './count-family-exceptions.mjs';
+import { EXCEPTIONS, NAMES_NOT_COVERED } from './count-family-exceptions.mjs';
 
 const ROOT = process.argv[2] ?? join(import.meta.dirname, '..');
 const I18N = join(ROOT, 'src', 'i18n');
@@ -44,11 +53,18 @@ if (files.length === 0) {
 }
 
 const entries = new Map();
+const empty = [];
 for (const file of files) {
   const source = readFileSync(join(I18N, file), 'utf8');
-  for (const match of source.matchAll(/^ {2}['"]([A-Za-z0-9.\-]+)['"]:\s*(['"])((?:\\[\s\S]|(?!\2)[^\\])*)\2/gms)) {
+  // any leading whitespace, not exactly two spaces: a dictionary indented with
+  // four spaces or a tab used to contribute no keys at all, and the OK line
+  // still printed a total, so the file looked covered
+  let read = 0;
+  for (const match of source.matchAll(/^\s+['"]([A-Za-z0-9.\-]+)['"]:\s*(['"])((?:\\[\s\S]|(?!\2)[^\\])*)\2/gms)) {
     entries.set(match[1], { value: match[3], file });
+    read += 1;
   }
+  if (read === 0) empty.push(file);
 }
 
 /** Branches of a family, dotted and camelCase, matched exactly on the tail. */
@@ -64,19 +80,36 @@ for (const key of entries.keys()) {
   if (camel !== undefined && key.length > camel.length) familyMembers.add(key);
 }
 
+/** Particles that end a number's reach: a count followed by one has no noun after it. */
+const PARTICLES = new Set(['من', 'في', 'إلى', 'على', 'عن', 'كمان', 'أو', 'لحد', 'خلال', 'بس', 'لسه']);
+
+/** The Arabic word a placeholder is followed by, or null when no word follows. */
+function wordAfter(value, from) {
+  const rest = value.slice(from).replace(/^\s+/, '');
+  if (rest === '') return null;
+  if (!/[\u0621-\u064A]/.test(rest[0])) return null;
+  return rest.match(/^[\u0621-\u064A]+/)[0];
+}
+
 const candidates = [];
 for (const [key, { value, file }] of entries) {
   if (familyMembers.has(key)) continue;
-  const placeholders = [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
-  const bare = placeholders.filter((name) => COUNT_PLACEHOLDERS.has(name) && !ROUTED_NAME.test(name));
-  if (bare.length === 0) continue;
-  candidates.push({ key, file, bare, value });
+  const nouns = [];
+  for (const match of value.matchAll(/\{(\w+)\}/g)) {
+    const name = match[1];
+    if (!COUNT_PLACEHOLDERS.has(name) || ROUTED_NAME.test(name)) continue;
+    const word = wordAfter(value, match.index + match[0].length);
+    if (word === null || PARTICLES.has(word)) continue;
+    nouns.push({ name, word });
+  }
+  if (nouns.length === 0) continue;
+  candidates.push({ key, file, bare: nouns.map((noun) => noun.name), nouns, value });
 }
 
 const findings = [];
 for (const candidate of candidates) {
   if (EXCEPTIONS.has(candidate.key)) continue;
-  const shown = candidate.bare.map((name) => `{${name}}`).join(', ');
+  const shown = candidate.nouns.map((noun) => `{${noun.name}} ${noun.word}`).join(', ');
   findings.push(`  ${candidate.file}  ${candidate.key}  ${shown}  ${candidate.value.slice(0, 70)}`);
 }
 
@@ -110,6 +143,9 @@ for (const [key, entry] of EXCEPTIONS) {
   }
 }
 
+if (empty.length > 0) {
+  console.error(`count families failed\n${empty.length} Arabic dictionary file(s) yielded no keys, so nothing in them was read: ${empty.join(', ')}\n\nCheck the entry shape before trusting a green run.`);
+}
 if (findings.length > 0) {
   console.error(
     `count families failed\n${findings.length} Arabic string(s) put a count in front of a noun with no family behind them:\n${findings.join('\n')}\n\n` +
@@ -122,6 +158,9 @@ if (stale.length > 0) {
 if (broken.length > 0) {
   console.error(`count families failed\n${broken.length} exception(s) no longer prove what they claim:\n${broken.join('\n')}\n\nUpdate the entry to the call site as it is now.`);
 }
-if (findings.length > 0 || stale.length > 0 || broken.length > 0) process.exit(1);
+if (findings.length > 0 || stale.length > 0 || broken.length > 0 || empty.length > 0) process.exit(1);
 
-console.log(`count families OK: ${candidates.length} count-bearing key(s), ${EXCEPTIONS.size} exception(s) with a proof, ${entries.size} Arabic key(s) read`);
+console.log(
+  `count families OK: ${candidates.length} count-bearing key(s), ${EXCEPTIONS.size} exception(s) with a proof, ` +
+    `${entries.size} Arabic key(s) read, ${NAMES_NOT_COVERED.length} placeholder name(s) known to be uncovered`,
+);

@@ -85,9 +85,9 @@ jobs:
         working-directory: web
         run: node scripts/check-i18n-keys.mjs
 
-      - name: count strings agree with their number
+      - name: every count handed to a string is already agreed (call sites)
         working-directory: web
-        run: node scripts/check-count-strings.mjs
+        run: node scripts/check-count-callsites.mjs
       - name: every Arabic count has a plural family behind it
         working-directory: web
         run: node scripts/check-count-families.mjs

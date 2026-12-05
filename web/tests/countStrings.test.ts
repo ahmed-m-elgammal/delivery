@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const SCRIPT = join(process.cwd(), 'scripts', 'check-count-strings.mjs');
+const SCRIPT = join(process.cwd(), 'scripts', 'check-count-callsites.mjs');
 
 const DICTIONARY = [
   "  'admin.ops.timing.lead': '{delivered} طلب اتسلّم، {late} منهم اتأخروا.',",
