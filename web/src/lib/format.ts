@@ -113,24 +113,6 @@ export function formatDate(isoDay: string, locale: Locale): string {
 }
 
 /**
- * Parts of an order, the unit dispatch counts in: "1 part", "3 parts", «3 أجزاء».
- * A two-part order can need two riders, so a bare number before the word "part"
- * reads wrong in Arabic and the noun has to carry the count.
- */
-export function formatPartsLabel(
-  count: number,
-  locale: Locale,
-  t: (key: string, vars?: Record<string, string | number>) => string,
-): string {
-  return formatPlural(count, locale, t, {
-    one: 'admin.dispatch.part.one',
-    two: 'admin.dispatch.part.two',
-    few: 'admin.dispatch.part.few',
-    many: 'admin.dispatch.part.many',
-  });
-}
-
-/**
  * Counts with the right plural form. Arabic has one, two, a few (3-10) and
  * many; English only has one and many.
  */
