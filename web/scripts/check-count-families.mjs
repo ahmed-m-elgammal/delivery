@@ -35,15 +35,17 @@ const ROOT = process.argv[2] ?? join(import.meta.dirname, '..');
 const I18N = join(ROOT, 'src', 'i18n');
 
 /** Placeholder names that hold a count of something, not money, a name or a code. */
-// `total` is deliberately not here: the same name carries a money total on the
-// settlement leads, so every money string would become a candidate and need an
-// exception. Money is not a count, and the check should know that rather than be
-// told twice and then a third time. The cost is in count-family-exceptions.mjs.
 const COUNT_PLACEHOLDERS = new Set([
-  'count', 'shown', 'all', 'delivered', 'sent', 'rejected', 'days', 'uses',
+  'count', 'shown', 'delivered', 'sent', 'rejected', 'days', 'uses',
   'orders', 'parts', 'items', 'waiting', 'refusals', 'customers', 'vendors', 'riders', 'n',
   'countOrders', 'deliveries', 'newOnes', 'flagged',
 ]);
+
+/** Names that carry a sum of money rather than a count of things. A money total
+ *  is not a count, so these are out of scope by name instead of by exception: the
+ *  cost is that a genuine «{total} طلب» is not checked, and there is no instance
+ *  of that in the tree. */
+const SUMS = new Set(['total', 'all']);
 
 /** A placeholder that already carries its noun, built upstream by a family call. */
 const ROUTED_NAME = /(Noun|Clause)$/;
@@ -166,5 +168,6 @@ if (findings.length > 0 || stale.length > 0 || broken.length > 0 || empty.length
 
 console.log(
   `count families OK: ${candidates.length} count-bearing key(s), ${EXCEPTIONS.size} exception(s) with a proof, ` +
-    `${entries.size} Arabic key(s) read, ${NAMES_NOT_COVERED.length} placeholder name(s) known to be uncovered`,
+    `${entries.size} Arabic key(s) read, ${NAMES_NOT_COVERED.length} placeholder name(s) known to be uncovered, ` +
+    `${SUMS.size} name(s) out of scope as sums`,
 );

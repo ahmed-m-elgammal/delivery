@@ -26,9 +26,6 @@ export const NAMES_NOT_COVERED = [
   'limit',
   'from',
   'to',
-  'total', // a money total on the settlement leads, a page total elsewhere; the
-  // dictionary cannot tell which, so it is never a candidate and a count behind
-  // the name `total` is not checked
 ];
 
 export const EXCEPTIONS = new Map([
