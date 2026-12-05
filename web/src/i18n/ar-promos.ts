@@ -14,6 +14,7 @@ export const arPromos: Record<string, string> = {
   "adminPromos.filter.all": "الكل",
   "adminPromos.filter.live": "فعّال",
   "adminPromos.filter.off": "متوقف",
+  "adminPromos.filterLabel": "تصفية الأكواد",
   "adminPromos.range": "من {from} إلى {to}",
   "adminPromos.uses": "{count} استخدام",
   "adminPromos.usesOf": "{count} من {limit} استخدام",

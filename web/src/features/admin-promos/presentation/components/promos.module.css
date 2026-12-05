@@ -22,6 +22,14 @@
   gap: var(--space-sm);
 }
 
+/* the filters sit after the new-code action, quieter, and never wrap apart from
+   it on a phone */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
 .list {
   display: flex;
   flex-direction: column;

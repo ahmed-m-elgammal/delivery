@@ -14,6 +14,7 @@ export const enPromos: Record<string, string> = {
   "adminPromos.filter.all": "All",
   "adminPromos.filter.live": "Live",
   "adminPromos.filter.off": "Off",
+  "adminPromos.filterLabel": "Filter codes by state",
   "adminPromos.range": "{from} to {to}",
   "adminPromos.uses": "{count} uses",
   "adminPromos.usesOf": "{count} of {limit} uses",

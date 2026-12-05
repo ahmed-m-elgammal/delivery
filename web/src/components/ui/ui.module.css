@@ -49,6 +49,25 @@
   background: var(--color-surface-alt);
 }
 
+/* A tab or filter chip: quiet in every state, so it never competes with the
+   screen's one filled action. Pressed keeps the same weight and only tints. */
+.buttonQuiet {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+  font-weight: var(--weight-medium);
+}
+
+.buttonQuiet:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.buttonQuiet[aria-pressed='true'] {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+}
+
 .buttonGhost {
   background: transparent;
   color: var(--color-text-primary);

@@ -15,6 +15,7 @@ export type PromoFilter = 'all' | 'live' | 'off';
 export const DISCOUNT_TYPES: DiscountType[] = ['percent', 'fixed', 'free_delivery'];
 export const APPLIES_TO: AppliesTo[] = ['products', 'delivery_fee', 'both'];
 export const REUSE_MODES: ReuseMode[] = ['single_use', 'reusable_until_expiry'];
+export const PROMO_FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
