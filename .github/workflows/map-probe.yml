@@ -22,9 +22,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: open15, zoom: 15, move: 0 }
-          - { name: open16, zoom: 16, move: 0 }
-          - { name: move15to16, zoom: 15, move: 16 }
+          - { name: open16patched, zoom: 16, move: 0 }
+          - { name: move15to16patched, zoom: 15, move: 16 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -56,6 +55,12 @@ jobs:
         run: |
           [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
           flutter pub get
+          # ONE-LINE EXPERIMENT, only in this throwaway build, nothing vendored: the library's tile reduction
+          # reads `tile.z > max ? tile.z : tile.z`; make it `max` on the first branch.
+          F="$(find "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/pub.dev/vector_map_tiles-*/lib/src/grid -name tile_widgets.dart | head -1)"
+          grep -n 'tile.z > _tileProvider.maximumZoom ? tile.z : tile.z' "$F"
+          sed -i 's/tile.z > _tileProvider.maximumZoom ? tile.z : tile.z/tile.z > _tileProvider.maximumZoom ? _tileProvider.maximumZoom : tile.z/' "$F"
+          grep -n 'maximumZoom ? _tileProvider.maximumZoom : tile.z' "$F"
           flutter build apk --release -t lib/map_probe_main.dart --dart-define=MAP_TILES_URL="$MAP_TILES_URL" --dart-define=MAP_PROBE_ZOOM=${{ matrix.zoom }} --dart-define=MAP_PROBE_MOVE=${{ matrix.move }}
           cp build/app/outputs/flutter-apk/app-release.apk ../map-probe.apk
       - uses: actions/upload-artifact@v4
@@ -71,9 +76,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: open15, zoom: 15, move: 0 }
-          - { name: open16, zoom: 16, move: 0 }
-          - { name: move15to16, zoom: 15, move: 16 }
+          - { name: open16patched, zoom: 16, move: 0 }
+          - { name: move15to16patched, zoom: 15, move: 16 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
