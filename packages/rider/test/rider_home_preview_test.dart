@@ -82,6 +82,30 @@ void main() {
   testWidgets('list Arabic with the way back to shopping', (t) async {
     await frame(t, ar, 'rider_home_shop_ar', FakeOrders([list]), shop: () {});
   });
+
+  // nothing to deliver: the way back is the only thing on the screen, so it is
+  // the primary action rather than the quiet row above
+  testWidgets(
+    'nothing to deliver English, the way back to shopping is the primary '
+    'action',
+    (t) => frame(
+      t,
+      en,
+      'rider_home_shop_empty_en',
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    ),
+  );
+  testWidgets('nothing to deliver Arabic, the way back to shopping is the '
+      'primary action', (t) async {
+    await frame(
+      t,
+      ar,
+      'rider_home_shop_empty_ar',
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    );
+  });
   testWidgets(
     'empty English',
     (t) => frame(
