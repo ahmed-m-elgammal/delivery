@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatClock, formatCount, formatDecimal } from '@/lib/format';
-import { stuckByWaiting, worstStuck } from '../../domain/ops-insight';
+import { stuckByWaiting, stuckOrdersByOrder, worstStuck } from '../../domain/ops-insight';
 import { stuckLead } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
@@ -39,10 +39,13 @@ export function StuckView({ state }: { state: AdminStuckState }) {
   }
 
   const { rows, asOf } = state.stuck;
-  const counts = stuckByWaiting(rows);
-  const worst = worstStuck(rows);
+  // Orders, not parts: the headline and the tiles count stuck orders, and the
+  // table below still lists every part so two problems in one order both show.
+  const byOrder = stuckOrdersByOrder(rows);
+  const counts = stuckByWaiting(byOrder);
+  const worst = worstStuck(byOrder);
   const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
-  const ranked = [...rows].sort((a, b) => b.stuckOverMin - a.stuckOverMin).slice(0, 8);
+  const ranked = [...byOrder].sort((a, b) => b.stuckOverMin - a.stuckOverMin).slice(0, 8);
 
   return (
     <div className={styles.page}>
@@ -59,10 +62,10 @@ export function StuckView({ state }: { state: AdminStuckState }) {
       {rows.length === 0 ? (
         <EmptyState title={t('admin.stuck.empty')} hint={t('admin.stuck.emptyHint')} />
       ) : (
-        <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: rows.length })}>
+        <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: byOrder.length })}>
           <InsightLead
             lead={stuckLead(t, locale, {
-              stuck: rows.length,
+              stuck: byOrder.length,
               vendor: counts.vendor,
               rider: counts.rider,
               customer: counts.customer,

@@ -117,6 +117,9 @@ const STUCK: StuckOrders = {
     // the demo order MK-1067 (preparing, no rider) so the stuck screen and the
     // orders list show the same order as late, which is what the two now agree on
     { orderCode: 'MK-1067', partId: 'p-9c11', status: 'preparing', ageMin: 22, stuckOverMin: 12.4, waitingOn: 'vendor', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, alertFiredAt: new Date(Date.now() - 6 * 60_000).toISOString() },
+    // a second late part of the same order: one stuck order with two problems, so
+    // the headline counts it once and the table below shows both
+    { orderCode: 'MK-1067', partId: 'p-9c12', status: 'preparing', ageMin: 21, stuckOverMin: 8.1, waitingOn: 'rider', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: null, alertFiredAt: null },
     { orderCode: 'MK-1177', partId: 'p-2d4f', status: 'on_the_way', ageMin: 63.1, stuckOverMin: 21.1, waitingOn: 'rider', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: 'Tarek', alertFiredAt: null },
   ],
 };

@@ -103,7 +103,7 @@ export function useAdminOrders(): AdminOrdersState {
       // failure costs the extra sentence, never the list.
       adminOpsRepository
         .stuckOrders()
-        .then((stuck) => lateByCode(stuck.rows))
+        .then((stuck) => lateByCode(stuck.rows, stuck.asOf))
         .catch(() => new Map<string, LatePart>()),
     ])
       .then(([loadedSteps, page, lateRows]) => {

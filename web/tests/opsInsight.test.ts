@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hourlySeries, stuckByWaiting, worstStuck } from '../src/features/admin-ops/domain/ops-insight.ts';
+import { hourlySeries, stuckByWaiting, stuckOrdersByOrder, worstStuck } from '../src/features/admin-ops/domain/ops-insight.ts';
 import type { StuckOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 
 const row = (code: string, over: number, waitingOn: 'vendor' | 'rider' | 'customer'): StuckOrder =>
@@ -28,4 +28,14 @@ test('the hourly series fills the quiet hours with zeros', () => {
   assert.equal(series[21].parts, 26);
   assert.equal(series[17].parts, 0);
   assert.equal(series[17].unassigned, 0);
+});
+
+test('one stuck order counts once even when two of its parts are late', () => {
+  const rows = [row('A', 40.2, 'vendor'), row('A', 12.4, 'rider'), row('B', 5, 'vendor')];
+  const byOrder = stuckOrdersByOrder(rows);
+  assert.equal(byOrder.length, 2);
+  assert.equal(byOrder.find((r) => r.orderCode === 'A')?.stuckOverMin, 40.2);
+  // the tiles count orders too, and each order is counted on its worst side
+  assert.deepEqual(stuckByWaiting(byOrder), { vendor: 2, rider: 0, customer: 0 });
+  assert.equal(stuckOrdersByOrder([]).length, 0);
 });

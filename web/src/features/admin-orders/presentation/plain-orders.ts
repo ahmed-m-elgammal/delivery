@@ -8,8 +8,27 @@ export type Plain = { key: string; vars: Record<string, string | number> };
 
 /** One part of an order that has gone past the limit for the step it is on. */
 export interface LatePart {
+  /** Minutes past the limit as the stuck payload measured them at asOf. */
   overMin: number;
   waitingOn: 'vendor' | 'rider' | 'customer';
+  /** When that payload was read, so the minutes can be carried to the live clock. */
+  asOf: string;
+}
+
+/** What the late line prints: the side it waits on, and the minutes already formatted. */
+export interface LateLine {
+  over: string;
+  waitingOn: LatePart['waitingOn'];
+}
+
+/**
+ * Minutes past the limit right now. The stuck payload is a snapshot, so its
+ * figure is carried forward to the same live clock the elapsed line uses: a
+ * card left open must not freeze the one number that says how late it is.
+ */
+export function lateMinutesNow(late: LatePart, now: number): number {
+  const elapsed = Math.max(0, (now - new Date(late.asOf).getTime()) / 60_000);
+  return late.overMin + elapsed;
 }
 
 export type PlainFormat = { count: (value: number) => string };
@@ -45,12 +64,13 @@ export function oldestOpen(rows: AdminOrderRow[], steps: OrderStatusStep[]): Adm
  */
 export function lateByCode(
   rows: readonly { orderCode: string; stuckOverMin: number; waitingOn: LatePart['waitingOn'] }[],
+  asOf: string,
 ): Map<string, LatePart> {
   const worst = new Map<string, LatePart>();
   for (const row of rows) {
     const current = worst.get(row.orderCode);
     if (!current || row.stuckOverMin > current.overMin) {
-      worst.set(row.orderCode, { overMin: row.stuckOverMin, waitingOn: row.waitingOn });
+      worst.set(row.orderCode, { overMin: row.stuckOverMin, waitingOn: row.waitingOn, asOf });
     }
   }
   return worst;
@@ -63,7 +83,7 @@ export function lateByCode(
 export function orderPlainKey(
   row: AdminOrderRow,
   step: OrderStatusStep | undefined,
-  late?: LatePart,
+  late?: LateLine,
 ): Plain {
   const plain = (key: string, vars: Plain['vars'] = {}): Plain => ({ key, vars });
   if (row.needsConfirmationCall) return plain('admin.plain.orders.line.needsYou');
@@ -80,6 +100,6 @@ export function orderPlainKey(
     return plain('admin.plain.orders.line.needsRider');
   }
   // Past the limit for its step, so it is not "moving": say how far and on whom.
-  if (late) return plain(`admin.plain.orders.line.late.${late.waitingOn}`, { over: late.overMin });
+  if (late) return plain(`admin.plain.orders.line.late.${late.waitingOn}`, { over: late.over });
   return plain('admin.plain.orders.line.moving');
 }
