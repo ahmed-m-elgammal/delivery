@@ -60,9 +60,15 @@ export function NavShell({
   // stay on the screen. Switching the language rewrites the address in place,
   // so the links are re-read then, and on a back or forward step.
   const [search, setSearch] = useState('');
+  // The links are inert until this flips. Before the first effect flush the
+  // hrefs are the prerendered bare ones, and following one lands the reader in
+  // the default language and stores it, so a click in that moment is answered
+  // with nothing at all rather than with the wrong language.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const sync = () => setSearch(window.location.search);
     sync();
+    setReady(true);
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, [locale]);
@@ -219,7 +225,7 @@ export function NavShell({
     <div className={shell.shell} data-compact-at={compactAt}>
       <aside className={shell.sidebar}>
         {brand}
-        <nav className={shell.nav} aria-label={t('nav.primary')}>
+        <nav className={shell.nav} aria-label={t('nav.primary')} inert={!ready}>
           {sections(items)}
         </nav>
         {account}
@@ -270,7 +276,7 @@ export function NavShell({
             <IconClose />
           </button>
         </div>
-        <nav className={shell.nav} aria-label={t('nav.allScreens')}>
+        <nav className={shell.nav} aria-label={t('nav.allScreens')} inert={!ready}>
           {sections(rest)}
         </nav>
         {account}
@@ -278,7 +284,7 @@ export function NavShell({
 
       <div className={shell.content}>{children}</div>
 
-      <nav className={shell.tabs} aria-label={t('nav.primary')}>
+      <nav className={shell.tabs} aria-label={t('nav.primary')} inert={!ready}>
         {primary.map((item) => {
           const isActive = item.key === activeKey;
           return (
