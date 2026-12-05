@@ -45,5 +45,10 @@ export function orderPlainKey(row: AdminOrderRow, step: OrderStatusStep | undefi
   }
   if (step?.tone === 'warning') return 'admin.plain.orders.line.needsYou';
   if (row.rider) return 'admin.plain.orders.line.withRider';
+  // A ready delivery part on Marketak riders with no rider is not moving: the
+  // rider is the one thing missing, and dispatch exists for exactly this.
+  if (row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && row.statusCode === 'ready') {
+    return 'admin.plain.orders.line.needsRider';
+  }
   return 'admin.plain.orders.line.moving';
 }
