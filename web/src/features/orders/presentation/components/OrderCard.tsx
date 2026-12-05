@@ -7,7 +7,7 @@ import { IconClock, IconPhone } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatCountdown, formatItemsLabel } from '@/lib/format';
 import { useNow } from '../useNow';
-import { cardActions, countdownTone, type CardAction } from '../../domain/card-view';
+import { cardActions, countdownTone, prepOverdueMinutes, type CardAction } from '../../domain/card-view';
 import { nextVendorStep } from '../../domain/order-card';
 import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
@@ -69,6 +69,7 @@ export function OrderCard({
       ? Math.max(0, Math.round((Date.parse(order.acceptDeadlineAt) - now) / 1000))
       : null;
   const critical = countdownTone(secondsLeft, urgentSeconds) === 'critical';
+  const prepOver = prepOverdueMinutes(order, now, prepDefaultMinutes);
   const step = nextVendorStep(order);
   const actions = cardActions(order, step);
   const chipKey = statusChipKey(order);
@@ -106,6 +107,10 @@ export function OrderCard({
         </span>
         {chipKey ? (
           <Pill tone={order.status === 'out' ? 'primary' : 'success'}>{t(chipKey)}</Pill>
+        ) : prepOver !== null ? (
+          // cooking past its own prep time: the same escalation a new order gets,
+          // because the vendor is the one who has to move it
+          <Pill tone="warning">{t('order.overdueChip')}</Pill>
         ) : null}
       </div>
 

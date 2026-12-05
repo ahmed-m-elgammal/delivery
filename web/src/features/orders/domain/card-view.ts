@@ -48,3 +48,24 @@ export function countdownTone(secondsLeft: number | null, urgentSeconds: number)
   if (secondsLeft === null) return 'neutral';
   return secondsLeft <= urgentSeconds ? 'critical' : 'neutral';
 }
+
+/**
+ * How many minutes a cooking part is past the prep time it was given, or null
+ * while it is still inside it. A new order shouts because nobody has accepted
+ * it; a cooking one had no way to shout at all, so a part could sit for two
+ * hours and look healthy. The clock starts at acceptance, not at placement,
+ * and falls back to the branch's default prep time.
+ */
+export function prepOverdueMinutes(
+  order: { status: string; acceptedAt: string | null; prepMinutes: number | null },
+  nowMs: number,
+  prepDefaultMinutes: number,
+): number | null {
+  if (order.status !== 'preparing') return null;
+  const acceptedMs = order.acceptedAt ? Date.parse(order.acceptedAt) : Number.NaN;
+  if (Number.isNaN(acceptedMs)) return null;
+  const minutes = order.prepMinutes ?? prepDefaultMinutes;
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  const over = Math.floor((nowMs - acceptedMs) / 60_000) - minutes;
+  return over > 0 ? over : null;
+}
