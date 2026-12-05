@@ -10,7 +10,7 @@ class CartLocalizationsAr extends CartLocalizations {
   CartLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get checkoutTitle => 'السلة';
+  String get checkoutTitle => 'إتمام الطلب';
 
   @override
   String get deliverTo => 'التوصيل إلى';
