@@ -7,6 +7,13 @@
       "printed": 25,
       "reads": 20,
       "why": "the add-ons column has a price on every row, so the section check cannot see a price one step off; needs the model or the prompt to place prices by position"
+    },
+    {
+      "page": 2,
+      "name": "اوبش",
+      "printed": "280/230/170/140",
+      "reads": "280/230/160/130",
+      "why": "the model copies the price vector of the row above when neighbouring burgers repeat one (سموك هاوس 160/130, then اوبش 170/140, then بيج تيستي 160/130); it reads 4 size cells at 0.9 confidence so nothing tags it. Evidence: the row is paired by position, not by name (the printed name is a decorated 'اوبـــش' that the model reads as 'لويا تشيز'; names share almost no letters), and the two other burgers that print 170/140 or 160/130 pair EXACT under their own names, so the pairing is not the cause. Same vector read in two independent runs: production proof 2026-12-05 08:37Z (extra row 'لويا تشيز' 280/230/160/130) and PR #403 CI 09:28Z (deploy job 145625077288); the preview run at 08:43Z shows the same row with 280 as its first cell. Checked against the photo, workers/menu-ai/test/fixtures/real/opa-page2.jpg: the 280 row beside اوبش prints 170 and 140 in the 250 g and 150 g columns."
     }
   ]
 }
