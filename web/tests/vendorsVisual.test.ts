@@ -89,12 +89,12 @@ test('the lead says how many vendors can take orders', () => {
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, en, 'en'),
     'You have 1 vendor taking orders.',
   );
-  // the composed sentence, not only the key and the vars: English names the
-  // states and leaves the total to the tiles, which is a deliberate difference
-  // from the Arabic sentence asserted below
+  // the composed sentence, not only the key and the vars: both languages state
+  // the population before the split, and the English clause carries its noun, so
+  // the word repeats
   assert.equal(
     sentence({ all: 12, active: 9, draft: 2, suspended: 1 }, en, 'en'),
-    'You have 9 vendors taking orders, 2 vendors not live yet and 1 vendor suspended.',
+    'You have 12 vendors: 9 vendors taking orders, 2 vendors not live yet and 1 vendor suspended.',
   );
   assert.equal(
     sentence({ all: 5, active: 3, draft: 1, suspended: 1 }, ar, 'ar'),

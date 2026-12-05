@@ -2,7 +2,7 @@
 // strings in index.tsx.
 export const enVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.summaryTitle': 'Where you stand today',
-  'admin.plain.vendors.lead': 'You have {list}.',
+  'admin.plain.vendors.lead': 'You have {total}: {list}.',
   'admin.plain.vendors.leadEmpty': 'You have {total} so far.',
   // One state, so the count is said once: the clause carries its own noun
   'admin.plain.vendors.leadSolo': 'You have {list}.',

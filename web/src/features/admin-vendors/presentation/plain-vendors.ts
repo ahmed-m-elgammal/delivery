@@ -42,12 +42,15 @@ const CLAUSE = {
  * goes through its own plural family: one template with four numbers dropped
  * into it cannot agree in Arabic at 1, 2, 3 and 11 at once.
  *
- * The two languages part company in the multi-state sentence on purpose: Arabic
- * keeps the total because «عندك 3 محلات: محلين بيستقبلوا طلبات، ومحل واحد لسه
- * مسودة» reads the total as the population the clauses split, while English drops
- * it because the clause carries its own noun and "You have 12 vendors: 9 vendors
- * taking orders" repeats the word for nothing the three tiles below do not
- * already say.
+ * Both languages state the population in the multi-state sentence, for the same
+ * reason: the total is what makes the clauses read as a split of it rather than
+ * a list of unrelated figures. The English clause carries its own noun, so the
+ * sentence repeats the word - "You have 12 vendors: 9 vendors taking orders, 2
+ * vendors not live yet and 1 vendor suspended" - and that repetition is the
+ * price of saying the population without a second family of noun-free clauses.
+ * It was weighed, not missed: the noun in the clause is what fixed "1 not live
+ * yet", which is ungrammatical, and dropping the total to hide the repeat would
+ * have taken the population out of one language only.
  */
 export function vendorsLead(counts: VendorCounts, t: T, locale: Locale): Plain {
   const total = countNoun(t, locale, counts.all, 'vendor');
