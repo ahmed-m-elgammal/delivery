@@ -77,6 +77,8 @@ export const FAILURE_CODES = [
   'promo_reuse_invalid',
   'promo_field_unknown',
   'promo_expired',
+  /** Nothing to save to: this build has no database behind it. */
+  'no_backend',
   'failed',
 ] as const;
 export type PromoFailure = (typeof FAILURE_CODES)[number];
