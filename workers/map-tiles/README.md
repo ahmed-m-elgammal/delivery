@@ -11,3 +11,5 @@ the R2 bucket `marketak-map-tiles`, read with HTTP range requests.
 - Clients: set `NEXT_PUBLIC_MAP_TILES_URL` (dashboards) to `https://<worker>.workers.dev/tiles/arish-20261203.pmtiles`, and `NEXT_PUBLIC_MAP_ASSETS_URL` to `https://<worker>.workers.dev/assets` (repo variables MAP_TILES_URL and MAP_ASSETS_URL feed both in the web deploy). The app takes the same URL as the `MAP_TILES_URL` dart-define.
 - Cost: R2 free tier (10 GB, free reads up to 10 million a month); Workers free tier 100 000 requests a day. Check Cloudflare's pages before launch, limits change.
 - Local file for development: `tools/map/extract.sh`.
+
+<!-- scratch: one inert line, used to observe the workers-deploy reach skip path. Do not merge. -->
