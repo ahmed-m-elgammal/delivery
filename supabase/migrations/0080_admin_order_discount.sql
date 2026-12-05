@@ -1,4 +1,4 @@
--- 0079: the admin order card says what the order gave away.
+-- 0080: the admin order card says what the order gave away.
 --
 -- admin_order_json (0053) carried only the discounted total, so an owner
 -- reading a card could not tell that a promo had been applied, or what the

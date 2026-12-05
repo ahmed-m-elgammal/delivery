@@ -1,4 +1,4 @@
--- 0079: the admin order card carries what the order gave away, the discount in
+-- 0080: the admin order card carries what the order gave away, the discount in
 -- piasters and the promo code. Rolls back. Ids use the d150 prefix.
 reset role;
 begin;
