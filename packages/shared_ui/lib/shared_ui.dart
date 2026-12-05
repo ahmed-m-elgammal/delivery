@@ -26,6 +26,7 @@ export 'src/widgets/app_pressable.dart';
 export 'src/widgets/app_refresh_indicator.dart';
 export 'src/widgets/app_snack_bar.dart';
 export 'src/widgets/app_spinner.dart';
+export 'src/widgets/app_stale_banner.dart';
 export 'src/widgets/app_status_pill.dart';
 export 'src/widgets/app_tab_switcher.dart';
 export 'src/widgets/app_text_field.dart';
