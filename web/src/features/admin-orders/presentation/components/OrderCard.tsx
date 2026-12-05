@@ -193,7 +193,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           <span className={styles.moneyTotal}>
             <span className={styles.total}>
               <PriceLabel piasters={row.totalPiasters} />
-            </span>
+            </span>{' '}
             <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
           </span>
           <span className={styles.muted}>{t('admin.orders.totalBasis')}</span>
