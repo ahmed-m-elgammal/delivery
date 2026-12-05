@@ -31,7 +31,23 @@ assert.match(photoReport, /--truth \.\.\/\.\.\/web\/tests\/fixtures\/menus\/opa-
 assert.match(photoReport, /--image test\/fixtures\/real\/opa-page1\.jpg/, 'page 1 is no longer read');
 assert.match(photoReport, /--image test\/fixtures\/real\/opa-page2\.jpg/, 'page 2 is no longer read');
 assert.match(photoReport, /\$strict/, 'the strictness variable is no longer passed to the gate');
-assert.doesNotMatch(photoReport, /\n {8}if: /, 'the real-photo step now has a condition; it must run on every run or say so here');
+
+// No model call on a push to main: that tree was proved by the pull request
+// that produced it, and re-proving it spends the daily allowance vendors share.
+// If this condition is removed, every push to main costs about seven model calls
+// again, and nothing else in the file would say so.
+assert.match(photoReport, /if: github\.event_name != 'push'/, 'the real-photo step calls the model on push to main again');
+
+const proveStep = step('prove both routes on a menu image');
+assert.match(proveStep, /if: github\.event_name != 'push'/, 'the route proof calls the model on push to main again');
+
+const qualityGate = step('gate on extraction quality');
+assert.match(qualityGate, /github\.event_name != 'push'/, 'the quality gate calls the model on push to main again');
+
+// The preview deploy and the production deploy still run on every push: what is
+// skipped is the model call, not the deploy.
+assert.doesNotMatch(step('deploy the preview worker'), /github\.event_name != 'push'/, 'the preview deploy is now skipped on push');
+assert.doesNotMatch(step('deploy production, with no public address'), /github\.event_name != 'push'/, 'the production deploy is now skipped on push');
 
 // The strictness switch must be decided by the extractor's own paths, and this
 // workflow must not be one of them: nothing in this file chooses the model, the
@@ -49,4 +65,4 @@ for (const line of modelLines) {
   assert.match(line, /llama-3\.2-11b-vision-instruct/, `the workflow names a model other than the one-time licence call: ${line.trim()}`);
 }
 
-console.log('gate wiring: 9 checks passed');
+console.log('gate wiring: 15 checks passed');
