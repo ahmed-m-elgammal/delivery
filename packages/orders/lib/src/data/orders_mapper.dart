@@ -18,6 +18,13 @@ abstract final class OrdersMapper {
     return other is String ? other : '';
   }
 
+  /// A part's vendor row as PostgREST sends it. The embed is the whole row,
+  /// so the name sits under `name`; reading the row itself as if it were the
+  /// name returned '' and every past order and tracking part lost its vendor
+  /// name on a live backend (Ali 61983027).
+  static String vendorName(Object? row, String languageCode) =>
+      name(row is Map ? row['name'] : null, languageCode);
+
   /// The flow for one part: that flow's steps in position order.
   static List<OrderStatusStep> flow(
     String flowCode,
@@ -91,8 +98,8 @@ abstract final class OrdersMapper {
     final first = parts.isEmpty ? const <String, dynamic>{} : parts.first;
     final vendor = first['vendors'];
     return PastOrderSummary(
-      vendorNameEn: name(vendor, 'en'),
-      vendorNameAr: name(vendor, 'ar'),
+      vendorNameEn: vendorName(vendor, 'en'),
+      vendorNameAr: vendorName(vendor, 'ar'),
       date: _date(order['placed_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
@@ -136,8 +143,8 @@ abstract final class OrdersMapper {
       parts: [
         for (final part in parts)
           OrderPartTracking(
-            vendorNameEn: name(part['vendors'], 'en'),
-            vendorNameAr: name(part['vendors'], 'ar'),
+            vendorNameEn: vendorName(part['vendors'], 'en'),
+            vendorNameAr: vendorName(part['vendors'], 'ar'),
             itemCount: _itemCount([part]),
             totalPiasters: _piasters(part['items_total']),
             flow: flow((part['flow_code'] as String?) ?? '', steps),

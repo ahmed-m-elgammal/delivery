@@ -81,6 +81,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get orderAgain => 'اطلب تاني';
 
   @override
+  String get orderAgainUnavailable =>
+      'مبقاش عندنا اللي كان في الأوردر ده، فمش هينفع تطلبه تاني.';
+
+  @override
   String get emptyOrdersTitle => 'لسه مفيش طلبات';
 
   @override
