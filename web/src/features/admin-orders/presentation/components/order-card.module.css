@@ -85,6 +85,9 @@
 .personName {
   font-size: var(--text-body-lg);
   font-weight: var(--weight-bold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 .phone {
