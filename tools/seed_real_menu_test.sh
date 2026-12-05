@@ -42,6 +42,7 @@ echo "seeding the real menu into the test project ${SUPABASE_PROJECT_REF} (${url
 # it is created once and reused. Without the access token the menu and Ali's
 # roles still go in and the orders are skipped with a line saying so.
 ALI_EMAIL="${ALI_EMAIL:-ahmedmelgammal6@gmail.com}"
+ALI_PHONE="${ALI_PHONE:-+201025846123}"
 CUSTOMER_EMAIL="seed-customer@marketak.test"
 cust=""
 if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
@@ -71,7 +72,7 @@ CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
 # 1. the vendor, its branch, its hours, the menu, and Ali's roles
-psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" \
+psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" \
   -f "$SCRIPT_DIR/../supabase/seed/real_menu_test.sql"
 
 # 1b. the other three real menus, so the home list has more than one vendor to
@@ -89,7 +90,7 @@ else
 fi
 
 # 3. what is there now, so the run says what it did
-psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" <<'SQL'
+psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" <<'SQL'
 select 'vendor: ' || (v.name ->> 'en') || ' (' || v.slug || ', ' || v.status || ') | branch: '
        || coalesce((select b.address || ' @ ' || round(st_y(b.location::geometry)::numeric, 4)
                       || ',' || round(st_x(b.location::geometry)::numeric, 4)
@@ -116,13 +117,21 @@ select 'orders on rokna: ' || count(distinct o.id) || ' (' ||
   from orders o join order_parts p on p.order_id = o.id
   join vendors v on v.id = p.vendor_id where v.slug = 'rokna-cafe';
 select 'ali login: ' || coalesce((select u.id::text from users u
-         where lower(btrim(u.email)) = lower(:'ali')), 'MISSING - sign in with Google once, then run this again');
+         where lower(btrim(u.email)) = lower(:'ali')
+            or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+                = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))),
+       'MISSING - sign in with Google once, then run this again');
 select 'ali roles: ' || coalesce((select string_agg(r.role || '=' || r.status, ', ')
          from user_roles r join users u on u.id = r.user_id
-        where lower(btrim(u.email)) = lower(:'ali')), 'none');
-select 'ali owns the vendor: ' || coalesce((select 'yes' from vendor_staff s join users u on u.id = s.user_id
-         join vendors v on v.id = s.vendor_id
-        where v.slug = 'rokna-cafe' and lower(btrim(u.email)) = lower(:'ali') limit 1), 'no');
+        where lower(btrim(u.email)) = lower(:'ali')
+           or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+               = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))), 'none');
+select 'ali owns the seeded vendors: ' || coalesce((select string_agg(v.slug, ', ' order by v.slug)
+         from vendor_staff s join users u on u.id = s.user_id join vendors v on v.id = s.vendor_id
+        where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
+          and (lower(btrim(u.email)) = lower(:'ali')
+               or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+                   = regexp_replace(:'ali_phone', '[^0-9]', '', 'g')))), 'none');
 -- who has signed in at all, without printing anyone's address into a public log
 select 'logins on this project: ' || count(*) from auth.users;
 select 'google sign-ins: ' || count(*) from auth.users u
