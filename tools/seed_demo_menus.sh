@@ -48,8 +48,11 @@ SQL
   exit 0
 fi
 
-psql "$CONN" -v ON_ERROR_STOP=1 -q <<'SQL'
+psql "$CONN" -v ON_ERROR_STOP=1 -q -v suspend="${DEMO_SUSPEND_CYCLE_VENDORS:-yes}" <<'SQL'
 begin;
+-- the switch below is read inside the do block, where psql does not
+-- substitute variables, so it is set on the connection first
+select set_config('demo.suspend_cycle_vendors', :'suspend', true);
 -- category names carry a demo flag so remove can find them
 create temp table demo_menu (cat int, cat_en text, cat_ar text, item_en text,
   item_ar text, desc_en text, desc_ar text, price bigint, pos int);
@@ -70,9 +73,13 @@ declare
   i_id uuid;
 begin
   -- leftovers of the cycle tests must not show in the customer app; their own
-  -- seeds switch them back on when a cycle runs
-  update vendors set status = 'suspended'
-   where slug in ('pizza-corner-cycle-test', 'dash-cycle-kitchen') and status = 'active';
+  -- seeds switch them back on when a cycle runs. Only when the caller asks: a
+  -- run sharing the project with a cycle must not switch its vendor off under
+  -- it (the order e2e workflow passes DEMO_SUSPEND_CYCLE_VENDORS=no).
+  if coalesce(current_setting('demo.suspend_cycle_vendors', true), 'yes') = 'yes' then
+    update vendors set status = 'suspended'
+     where slug in ('pizza-corner-cycle-test', 'dash-cycle-kitchen') and status = 'active';
+  end if;
   -- the cycle test vendors are skipped below, so with no other active vendor
   -- there would be nothing to seed: make one clearly named demo vendor
   if not exists (select 1 from vendors where status = 'active' and slug not like '%cycle%') then

@@ -75,12 +75,16 @@ if (Array.isArray(st.data)) for (const r of st.data) settings[r.key] = r.value;
 report('A1 a guest reads the public settings the app uses', st.status === 200 && Object.keys(settings).length >= 4,
   `http ${st.status}, ${Object.keys(settings).join(',') || 'none'}`);
 
+// the vendor this run needs, by slug: the seed's own row first, then its card
+// in the guest list. Another cycle's vendor may be anywhere in that list, so
+// nothing here depends on what else the test project holds.
+const seeded = await table('vendors', `select=id,slug,status&slug=eq.${SLUG}`);
+const seededRow = Array.isArray(seeded.data) ? seeded.data[0] : null;
 const cards = await rpc('catalog_vendor_cards', { p_vendor_id: null });
 const vendors = Array.isArray(cards.data) ? cards.data : [];
-const vendor = vendors.find((v) => (v.name?.en || '').toLowerCase().includes('demo'))
-  || vendors.find((v) => v.branch_name && v.is_open);
-report('A2 catalog_vendor_cards lists the seeded vendor to a guest', !!vendor,
-  `http ${cards.status}, ${vendors.length} vendors: ${vendors.map((v) => `${v.name?.en}(open=${v.is_open},fee=${v.from_fee})`).join('; ')}`);
+const vendor = seededRow ? vendors.find((v) => v.vendor_id === seededRow.id) : null;
+report('A2 the vendor the e2e needs is on the menu list, by slug', !!vendor && seededRow.status === 'active',
+  `slug ${SLUG}: ${seededRow ? seededRow.status : 'not found'}, http ${cards.status}, ${vendors.length} vendors: ${vendors.map((v) => `${v.name?.en}(open=${v.is_open},fee=${v.from_fee})`).join('; ')}`);
 if (!vendor) { console.log('\ncannot continue without a vendor'); process.exit(1); }
 report('A3 the seeded vendor is open now (fixture: 24h branch hours)', vendor.is_open === true,
   `is_open=${vendor.is_open}, next_open_local=${vendor.next_open_local ?? 'now'}`);
