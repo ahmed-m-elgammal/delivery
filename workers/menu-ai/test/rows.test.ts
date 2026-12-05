@@ -158,7 +158,7 @@ const cases: Array<[string, () => void]> = [
     },
   ],
   [
-    'page 1 meals as the model read them: 170 on the dish above an empty row is emptied, the rest are tagged',
+    'page 1 meals as the model read them: only the 170 above the empty row is tagged, nothing is emptied',
     () => {
       // Printed: زنجر 160, لهاليبو 160, اوبا 200, بانيه 160, فاهيتا 160, فوتوتشيني 170.
       // Read:    160, 160, 160, 160, 170, and nothing on the last row.
@@ -172,15 +172,37 @@ const cases: Array<[string, () => void]> = [
         ['', 'مكرونه فوتوتشيني', '', ''],
       ];
       const meals = items(rows);
+      const flagged = meals.filter((item) => (item.confidence as Record<string, number>).price <= 0.3).map((item) => item.name_ar);
+      // the empty row has price confidence 0 as well; it is flagged by having no price
+      assert.deepEqual(flagged, ['وحيه فاهيتا', 'مكرونه فوتوتشيني']);
       const fahita = meals.find((item) => item.name_ar === 'وحيه فاهيتا') as Record<string, unknown>;
-      assert.equal(fahita.price_text, null);
-      assert.equal((fahita.confidence as Record<string, number>).price, 0);
-      assert.match(String(fahita.review_reason), /170/);
-      for (const name of ['وحيه زنجر', 'وحيه لاهمو', 'وحيه اوبا', 'وحيه بانيه']) {
-        const item = meals.find((entry) => entry.name_ar === name) as Record<string, unknown>;
-        assert.ok((item.confidence as Record<string, number>).price <= 0.3, `${name} is tagged`);
-        assert.equal(item.price_text, '160', `${name} keeps what was read`);
-      }
+      assert.equal(fahita.price_text, '170', 'the value is kept, not blanked');
+      assert.match(String(fahita.review_reason), /170.*row below/);
+    },
+  ],
+  [
+    'a correct price above a row the model dropped is tagged, not blanked (the kids meal on page 1)',
+    () => {
+      const rows = [
+        ['##', 'وجبات الاطفال', ''],
+        ['', 'وحيه كيدز ميل لحم', '', '100'],
+        ['', 'وحيه كيدز ميل شكن', '', ''],
+      ];
+      const [meat] = items(rows);
+      assert.equal(meat.price_text, '100');
+      assert.ok((meat.confidence as Record<string, number>).price <= 0.3);
+    },
+  ],
+  [
+    'a priced row above an empty row in another section is left alone',
+    () => {
+      const rows = [
+        ['##', 'بطاطس', ''],
+        ['', 'بطاطس ملح', '', '35'],
+        ['##', 'اضافات', ''],
+        ['', 'بوله', '', ''],
+      ];
+      assert.equal((items(rows)[0].confidence as Record<string, number>).price, 0.95);
     },
   ],
   [

@@ -88,47 +88,35 @@ const noPriceText = (item: Record<string, unknown>): boolean =>
  * reads that column by order, so one dish's price lands on its neighbour. On the
  * real OPA page 1 the meals column printed 160, 160, 200, 160, 160, 170 against
  * six dishes and came back 160, 160, 160, 160, 170 and an empty row: the 170
- * sat on وجبه فاهيتا, which printed 160, and the 200 was gone.
+ * sat on وجبه فاهيتا, which printed 160.
  *
- * A structural test, no model and no knowledge of any dish. In a section with
- * at least one row that has no price text and at least one that has a price:
- *  - the priced row directly above an empty one is the likeliest to have taken
- *    the price of the row below it, so it is emptied: an empty price is safe,
- *    a neighbour's price is not;
- *  - every other price in the section is tagged, because a section whose
- *    prices ran short by a row may be off by one anywhere in it.
- * Rows with sizes are not touched: their price cells are read by column.
- * What this cannot see: a section with the right number of prices, one of which
- * is wrong (page 1 prints بول شيدر at 25 and the model reads 20).
+ * A structural test, no model and no knowledge of any dish: in a section, the
+ * priced row directly above a row with no price text is the likeliest to have
+ * taken the price of the row below it, so it is tagged with that reason. It is
+ * tagged and not emptied. The worker cannot tell a slid price from a right one
+ * (on page 1 the kids' meal printed 100 and 90, 100 was read right and 90 was
+ * dropped, and the same rule fires on it), and blanking a right price costs the
+ * vendor a retype on every import where the model drops one. A tagged value is
+ * looked at, an emptied one is retyped. Only the one row above is touched: a
+ * flag on half the menu is a flag nobody reads.
+ *
+ * Rows with sizes are not touched: their price cells are read by column. What
+ * this cannot see: a wrong price in a section where every row has one (page 1
+ * prints بول شيدر at 25 and the model reads 20), and a price that slid without
+ * leaving an empty row behind. The OPA gate in test/photo-report.mjs is what
+ * sees those, against the printed prices.
  */
 function checkSectionPrices(items: Record<string, unknown>[]): void {
-  let start = 0;
-  while (start < items.length) {
-    let end = start + 1;
-    const key = (item: Record<string, unknown> | undefined): string => `${String(item?.category_ar ?? '')}|${String(item?.category_en ?? '')}`;
-    while (end < items.length && key(items[end]) === key(items[start])) end += 1;
-    const section = items.slice(start, end).filter((item) => !hasSizes(item));
-    const anyEmpty = section.some(noPriceText);
-    const anyPriced = section.some(readablePrice);
-    if (anyEmpty && anyPriced) {
-      section.forEach((item, index) => {
-        const below = section[index + 1];
-        if (readablePrice(item) && below !== undefined && noPriceText(below)) {
-          const printed = String(item.price_text).trim();
-          item.price_text = null;
-          const scores = (item.confidence ?? {}) as Scores;
-          scores.price = 0;
-          item.confidence = scores;
-          item.review_reason = `a price of ${printed} was read here and may belong to the row below, which has none`;
-        } else if (readablePrice(item)) {
-          doubtPrice(item, 'a row in this section has no price, so the prices here may be one row off');
-        }
-      });
+  const key = (item: Record<string, unknown> | undefined): string => `${String(item?.category_ar ?? '')}|${String(item?.category_en ?? '')}`;
+  items.forEach((item, index) => {
+    const below = items[index + 1];
+    if (below === undefined || hasSizes(item) || hasSizes(below)) return;
+    if (key(item) !== key(below)) return;
+    if (readablePrice(item) && noPriceText(below)) {
+      doubtPrice(item, `a price of ${String(item.price_text).trim()} was read here and may belong to the row below, which has none`);
     }
-    start = end;
-  }
+  });
 }
-
 export function rowsToItems(raw: Record<string, unknown>): Record<string, unknown>[] {
   const rows = Array.isArray(raw.rows) ? raw.rows : null;
   if (rows === null) return entries(raw.items);
@@ -174,11 +162,11 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
     // ingredient line is not moved onto the item and not summed into it. On the
     // real pages that price is the item's own read a second time, or a
     // neighbouring dish's price (page 1 reads وجبه فاهيتا at 170, which is
-    // مكرونه فوتوتشيني's printed 170 one row below it). A disagreement was
-    // flagged at first and it was noise: it fired five times across the two
-    // pages and every one of the five items had its own price right. So the
-    // line's price is discarded without a flag, and a price read onto the wrong
-    // row is left to the work that matches prices to printed columns.
+    // مكرونه فوتوتشيني's printed 170 one row below it). The line's price is
+    // discarded, but when it disagrees with the item's own the item is tagged
+    // for a person (below): that flag was dropped once as noise and is back,
+    // because the count behind "noise" was made by matching names and missed
+    // وجبه اوبا, whose 200 sat on its ingredient line while the item kept 160.
     if (ingredientLine(ar !== '' ? ar : en)) {
       const above = items[items.length - 1];
       if (above === undefined) {

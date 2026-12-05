@@ -135,12 +135,21 @@ for (const [imageIndex, image] of IMAGES.entries()) {
 }
 
 if (truthPages !== null) {
-  if (gateRan === 0) console.log('\nprice gate: did not run, no page was read (see above).');
-  else {
-    const bad = [gateFailures > 0 ? `${gateFailures} price(s) wrong and not tagged` : '', staleEntries > 0 ? `${staleEntries} stale entr${staleEntries === 1 ? 'y' : 'ies'} in test/opa-known-wrong.json` : ''].filter(Boolean);
-    console.log(`\nprice gate: ${bad.length === 0 ? 'passed' : `FAILED, ${bad.join(' and ')}`} on ${gateRan} of ${IMAGES.length} page(s).`);
-  }
-  if (STRICT && (gateFailures > 0 || staleEntries > 0)) process.exit(1);
+  // A gate that read no page must not look like a gate that passed. Under
+  // --strict every page has to have been read and compared, or the build fails.
+  const pagesWanted = IMAGES.length;
+  const ranAll = gateRan === pagesWanted;
+  const failed = gateFailures > 0;
+  const result = failed ? 'fail' : ranAll ? 'pass' : gateRan === 0 ? 'not-run' : 'incomplete';
+  const detail = [
+    failed ? `${gateFailures} price(s) wrong and not tagged` : '',
+    !ranAll ? `read and compared ${gateRan} of ${pagesWanted} page(s), the rest were not read (refused, unreachable or unreadable, see above)` : '',
+    staleEntries > 0 ? `${staleEntries} stale known-wrong entr${staleEntries === 1 ? 'y' : 'ies'} (a warning, not a failure)` : '',
+  ].filter(Boolean);
+  console.log(`\nprice gate: ${result.toUpperCase()}${detail.length ? `: ${detail.join('; ')}` : ''}`);
+  // one greppable line, always the same shape, so a run that did not run is findable
+  console.log(`PRICE_GATE result=${result} strict=${STRICT ? 'yes' : 'no'} pages_compared=${gateRan}/${pagesWanted} untagged_wrong=${gateFailures} stale_known=${staleEntries}`);
+  if (STRICT && result !== 'pass') process.exit(1);
 }
 
-console.log(STRICT ? '\nstrict: the price gate above decides the exit code.' : '\nreport only: this script never fails a build.');
+console.log(truthPages !== null && STRICT ? '\nstrict: the build failed above if the gate did not pass.' : '\nreport only: this run does not fail the build.');

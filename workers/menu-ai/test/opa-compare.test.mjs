@@ -1,10 +1,14 @@
-// The gate has to catch what it was written for. These are two readings of OPA
-// page 1: the one the preview returned on 2026-12-05 (08:43Z, run 47500524372)
-// and the same page after the worker empties a price it suspects. No model.
+// What these prove: the comparison fails on a wrong price nothing tagged, and
+// passes the safe cases. `preview` below is the draft the preview returned for
+// OPA page 1 on 2026-12-05 (08:43Z, run 47500524372), BEFORE rows.ts tagged
+// anything. The worker now tags two of its three wrong prices before the gate
+// sees them, so this is a test of the comparison on a hand-built untagged
+// reading, not a replay of what the gate sees today. No model.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { checkKnown, compareToTruth } from './opa-compare.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -14,6 +18,12 @@ const row = (name, price, tagged = false) => ({
   name: { ar: name },
   variants: [{ price: price === null ? null : price * 100, price_text: price === null ? null : String(price) }],
   needs_review: tagged || price === null,
+});
+
+const sized = (name, prices) => ({
+  name: { ar: name },
+  variants: prices.map((price) => ({ price: price === null ? null : price * 100, price_text: price === null ? null : String(price) })),
+  needs_review: false,
 });
 
 // what the preview returned: names as the model garbled them, prices as read
@@ -27,36 +37,91 @@ const preview = [
 ];
 
 const cases = [
-  ['the preview reading of page 1 fails the gate on the untagged wrong prices', () => {
+  ['the pre-tagging preview draft of page 1 has three untagged wrong prices and the comparison names all three', () => {
     const { failures } = compareToTruth(truth['1'], preview);
     const names = failures.map((entry) => entry.name).sort();
     assert.deepEqual(names, ['بول شيدر', 'وجبه اوبا', 'وجبه فاهيتا'].sort());
   }],
   ['a listed known-wrong price is reported, not failed', () => {
-    const { failures, results } = compareToTruth(truth['1'], preview, [{ name: 'بول شيدر' }]);
+    const { failures, results } = compareToTruth(truth['1'], preview, [{ name: 'بول شيدر', reads: 20 }]);
     assert.ok(!failures.some((entry) => entry.name === 'بول شيدر'));
     assert.equal(results.find((entry) => entry.name === 'بول شيدر').verdict, 'KNOWN-WRONG');
   }],
   ['a known-wrong entry prints printed against read, every run', () => {
-    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
     const { results } = compareToTruth(truth['1'], preview, known);
     const out = checkKnown(known, results);
     assert.equal(out.stale.length, 0);
     assert.match(out.lines.join('\n'), /بول شيدر printed 25, read 20/);
   }],
   ['a known-wrong entry the worker now reads right is stale, and the gate says so', () => {
-    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
     const fixed = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', 25) : entry));
     const { results } = compareToTruth(truth['1'], fixed, known);
     const out = checkKnown(known, results);
     assert.equal(out.stale.length, 1);
-    assert.match(out.lines.join('\n'), /STALE/);
+    assert.match(out.lines.join('\n'), /WARNING stale known-wrong/);
   }],
   ['an entry whose row was not paired this run is neither stale nor checked', () => {
-    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
     const gone = preview.filter((entry) => entry.name.ar !== 'بوله شيدر');
     const { results } = compareToTruth(truth['1'], gone, known);
     assert.equal(checkKnown(known, results).stale.length, 0);
+  }],
+  ['a known-wrong entry excuses only the value it lists: the same row at another wrong value fails', () => {
+    const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
+    for (const price of [5, 18]) {
+      const reading = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', price) : entry));
+      const { failures } = compareToTruth(truth['1'], reading, known);
+      assert.ok(failures.some((entry) => entry.name === 'بول شيدر'), `reading ${price} must fail`);
+    }
+  }],
+  ['page 2: an exact read of every size passes', () => {
+    const page = truth['2'];
+    const reading = page.map(([name, prices]) => sized(name, prices));
+    const { failures, results } = compareToTruth(page, reading);
+    assert.equal(failures.length, 0);
+    assert.ok(results.every((entry) => entry.verdict === 'EXACT'));
+  }],
+  ['page 2: كلاسيك reading 250 for the printed 270 fails', () => {
+    const page = truth['2'];
+    const reading = page.map(([name, prices]) => (name === 'كلاسيك' ? sized(name, [250, 210, 150, 120]) : sized(name, prices)));
+    const { failures } = compareToTruth(page, reading);
+    assert.deepEqual(failures.map((entry) => entry.name), ['كلاسيك']);
+  }],
+  ['page 2: a price invented in a printed blank column fails', () => {
+    const page = truth['2'];
+    const reading = page.map(([name, prices]) => (name === 'انجري اوبا' ? sized(name, [180, null, 200, 160]) : sized(name, prices)));
+    const { failures } = compareToTruth(page, reading);
+    assert.deepEqual(failures.map((entry) => entry.name), ['انجري اوبا']);
+  }],
+  ['page 2: the اوبش misread (170/140 read as 160/130) fails unless it is listed with that exact reading', () => {
+    const page = truth['2'];
+    const reading = page.map(([name, prices]) => (name === 'اوبش' ? sized(name, [280, 230, 160, 130]) : sized(name, prices)));
+    assert.deepEqual(compareToTruth(page, reading).failures.map((entry) => entry.name), ['اوبش']);
+    const known = [{ name: 'اوبش', reads: '280/230/160/130' }];
+    assert.equal(compareToTruth(page, reading, known).failures.length, 0);
+    const other = page.map(([name, prices]) => (name === 'اوبش' ? sized(name, [280, 230, 150, 130]) : sized(name, prices)));
+    assert.deepEqual(compareToTruth(page, other, known).failures.map((entry) => entry.name), ['اوبش']);
+  }],
+  ['under --strict a worker that never answers fails the build and says it did not run', () => {
+    const run = spawnSync(
+      process.execPath,
+      [join(here, 'photo-report.mjs'), '--url', 'http://127.0.0.1:1', '--image', join(here, 'fixtures/real/opa-page1.jpg'), '--truth', join(here, '../../../web/tests/fixtures/menus/opa-truth.json'), '--strict'],
+      { encoding: 'utf8' },
+    );
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /PRICE_GATE result=not-run strict=yes pages_compared=0\/1/);
+    assert.doesNotMatch(run.stdout, /strictness decided|the price gate above decides/);
+  }],
+  ['without --strict the same dead worker reports not-run and does not fail', () => {
+    const run = spawnSync(
+      process.execPath,
+      [join(here, 'photo-report.mjs'), '--url', 'http://127.0.0.1:1', '--image', join(here, 'fixtures/real/opa-page1.jpg'), '--truth', join(here, '../../../web/tests/fixtures/menus/opa-truth.json')],
+      { encoding: 'utf8' },
+    );
+    assert.equal(run.status, 0);
+    assert.match(run.stdout, /PRICE_GATE result=not-run strict=no/);
   }],
   ['an empty price is not a failure', () => {
     const { failures, results } = compareToTruth(truth['1'], preview);

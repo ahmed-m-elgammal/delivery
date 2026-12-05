@@ -1,5 +1,5 @@
 {
-  "note": "Printed prices the worker is known to read wrong with nothing tagged, so the gate reports them (printed against read, every run) instead of failing on them. Anything not listed here fails the gate. When the gate says an entry is STALE, look at what the model read in that run before touching this list: one read at the printed value followed by a run back at the wrong value is noise, and deleting the entry on noise empties the list of its purpose. Remove an entry only after two consecutive runs read it at the printed value.",
+  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build.",
   "known": [
     {
       "page": 1,

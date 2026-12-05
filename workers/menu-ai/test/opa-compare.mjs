@@ -73,6 +73,16 @@ export function pairRows(truth, items) {
   return { pairs, unmatchedRows: items.map((_, i) => i).filter((i) => !taken.has(i)) };
 }
 
+/**
+ * A known-wrong entry excuses one reading, the value it lists in `reads`, and
+ * nothing else: the same row reading 5 or 18 instead of 20 is a new wrong price.
+ * `reads` is a number or "a/b/c/d" in pounds, "...." for an empty cell.
+ */
+function sameReading(reads, shown) {
+  const want = String(reads ?? '').split('/').map((cell) => (cell.trim() === '....' ? null : Number(cell)));
+  return want.length === shown.length && want.every((price, k) => (price === null ? shown[k] === null : shown[k] === price * 100));
+}
+
 /** One page: the verdict for each printed item and what has to fail the build. */
 export function compareToTruth(truth, items, known = []) {
   const { pairs, unmatchedRows } = pairRows(truth, items);
@@ -92,7 +102,7 @@ export function compareToTruth(truth, items, known = []) {
     let verdict;
     if (!wrong && !invented) verdict = shown.every((price, k) => price === want[k]) ? 'EXACT' : 'EMPTY';
     else if (tagged) verdict = 'WRONG-TAGGED';
-    else verdict = known.some((entry) => entry.name === name) ? 'KNOWN-WRONG' : 'WRONG-UNTAGGED';
+    else verdict = known.some((entry) => entry.name === name && sameReading(entry.reads, shown)) ? 'KNOWN-WRONG' : 'WRONG-UNTAGGED';
     results.push({ name, verdict, printed: prices, shown, row: row.name?.ar ?? row.name?.en ?? '', tagged });
   });
   const failures = results.filter((entry) => entry.verdict === 'WRONG-UNTAGGED');
@@ -108,9 +118,12 @@ export function describe(entry) {
 
 /**
  * The known-wrong list rots if nothing reads it. Every run prints each entry
- * with what was printed and what was read, and an entry the worker no longer
- * reads wrong is stale: the gate fails until it is removed. A row that was not
- * paired this run (MISSING) says nothing either way.
+ * with what was printed and what was read. An entry the worker no longer reads
+ * wrong is stale and is printed as a loud warning on every run, never as a
+ * failure: it means the model got better, and failing the build for that makes
+ * deleting the entry the easy fix. It comes out after two consecutive runs read
+ * it at the printed value, by a person who has looked. A row that was not paired
+ * this run (MISSING) says nothing either way.
  */
 export function checkKnown(known, results) {
   const lines = [];
@@ -125,7 +138,7 @@ export function checkKnown(known, results) {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
     } else {
       stale.push(entry);
-      lines.push(`  STALE known-wrong entry: ${entry.name} is now ${now.verdict}; remove it from test/opa-known-wrong.json`);
+      lines.push(`  WARNING stale known-wrong entry: ${entry.name} is now ${now.verdict}. If the previous run read it right too, remove it from test/opa-known-wrong.json; if not, leave it.`);
     }
   }
   return { lines, stale };
