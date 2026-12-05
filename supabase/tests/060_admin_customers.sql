@@ -31,14 +31,19 @@ insert into vendors (id, type_code, slug, name, status) values
   ('fe661000-0000-4000-8000-00000000000a', 'restaurant', 'ac66-a', '{"ar": "أ", "en": "A"}', 'active');
 
 -- Alice: three orders, one delivered, one cancelled, one open
--- Bob: one order. Cara: one delivered order, newer than Bob's. Eve is deleted.
+-- Bob: one order. Cara: a delivered order and an open one, newer than Bob's.
+-- Eve is deleted.
+-- Cara's open order has two parts, and both are refused inside the window: one
+-- order refused twice at the door. That must count as one refused order, not
+-- two, or a customer who refused a single order gets flagged (0090).
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable, placed_at) values
   ('fe663000-0000-4000-8000-000000000001', 'fe660000-0000-4000-8000-000000000002', 1000, 0, 1000, now() - interval '3 days'),
   ('fe663000-0000-4000-8000-000000000002', 'fe660000-0000-4000-8000-000000000002', 1000, 0, 1000, now() - interval '2 days'),
   ('fe663000-0000-4000-8000-000000000003', 'fe660000-0000-4000-8000-000000000002', 1000, 0, 1000, now() - interval '1 day'),
   ('fe663000-0000-4000-8000-000000000004', 'fe660000-0000-4000-8000-000000000003', 1000, 0, 1000, now() - interval '30 days'),
   ('fe663000-0000-4000-8000-000000000005', 'fe660000-0000-4000-8000-000000000004', 1000, 0, 1000, now() - interval '5 days'),
-  ('fe663000-0000-4000-8000-000000000006', 'fe660000-0000-4000-8000-000000000006', 1000, 0, 1000, now());
+  ('fe663000-0000-4000-8000-000000000006', 'fe660000-0000-4000-8000-000000000006', 1000, 0, 1000, now()),
+  ('fe663000-0000-4000-8000-000000000007', 'fe660000-0000-4000-8000-000000000004', 2000, 0, 2000, now() - interval '20 days');
 update orders set derived_status = 'delivered' where id in
   ('fe663000-0000-4000-8000-000000000001', 'fe663000-0000-4000-8000-000000000005');
 update orders set derived_status = 'cancelled' where id = 'fe663000-0000-4000-8000-000000000002';
@@ -50,13 +55,19 @@ insert into order_parts (id, order_id, vendor_id, fulfilment, flow_code, items_t
   ('fe664000-0000-4000-8000-000000000001', 'fe663000-0000-4000-8000-000000000001', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000),
   ('fe664000-0000-4000-8000-000000000002', 'fe663000-0000-4000-8000-000000000002', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000),
   ('fe664000-0000-4000-8000-000000000004', 'fe663000-0000-4000-8000-000000000004', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000),
-  ('fe664000-0000-4000-8000-000000000005', 'fe663000-0000-4000-8000-000000000003', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000);
--- Alice: two refusals inside the window. Bob: two, both 200 days old
+  ('fe664000-0000-4000-8000-000000000005', 'fe663000-0000-4000-8000-000000000003', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000),
+  ('fe664000-0000-4000-8000-000000000007', 'fe663000-0000-4000-8000-000000000007', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000),
+  ('fe664000-0000-4000-8000-000000000008', 'fe663000-0000-4000-8000-000000000007', 'fe661000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 1000);
+-- Alice: two refusals inside the window, on two different orders. Bob: two,
+-- both 200 days old. Cara: two refusals inside the window, both on the same
+-- order (its two parts), so one refused order.
 insert into refusals (part_id, customer_id, reason, at) values
   ('fe664000-0000-4000-8000-000000000001', 'fe660000-0000-4000-8000-000000000002', 'a', now() - interval '10 days'),
   ('fe664000-0000-4000-8000-000000000002', 'fe660000-0000-4000-8000-000000000002', 'b', now() - interval '2 days'),
   ('fe664000-0000-4000-8000-000000000004', 'fe660000-0000-4000-8000-000000000003', 'c', now() - interval '200 days'),
-  ('fe664000-0000-4000-8000-000000000005', 'fe660000-0000-4000-8000-000000000003', 'd', now() - interval '199 days');
+  ('fe664000-0000-4000-8000-000000000005', 'fe660000-0000-4000-8000-000000000003', 'd', now() - interval '199 days'),
+  ('fe664000-0000-4000-8000-000000000007', 'fe660000-0000-4000-8000-000000000004', 'e', now() - interval '12 days'),
+  ('fe664000-0000-4000-8000-000000000008', 'fe660000-0000-4000-8000-000000000004', 'f', now() - interval '11 days');
 -- the stored flag is stale for Bob: it never decays by itself
 update users set is_flagged = true where id = 'fe660000-0000-4000-8000-000000000003';
 
@@ -99,6 +110,15 @@ select t_assert((select (r -> 'rows' -> 0 ->> 'orders')::int from ac_all) = 3
 select t_assert((select (r -> 'rows' -> 0 ->> 'refusals')::int from ac_all) = 2
   and (select (r -> 'rows' -> 0 ->> 'flagged')::boolean from ac_all),
   'two refusals in the window flag the customer');
+select t_assert((select (e ->> 'refusals')::int = 1
+                        and (e ->> 'refusals_total')::int = 1
+                        and not (e ->> 'flagged')::boolean
+                   from ac_all, jsonb_array_elements(r -> 'rows') e
+                  where e ->> 'name' = 'Cara 50% Clean'),
+  'two refusals on one order count as one refused order, and one is below the flag');
+select t_assert((select refusal_count = 1 and not is_flagged from users
+                  where id = 'fe660000-0000-4000-8000-000000000004'),
+  'the stored column counts orders too: one refused order is not flagged');
 select t_assert((select r -> 'rows' -> 0 ->> 'phone' from ac_all) = '+201000000066',
   'the phone comes with the row');
 select t_assert((select r -> 'rows' -> 1 ->> 'name' from ac_all) = 'Cara 50% Clean'
