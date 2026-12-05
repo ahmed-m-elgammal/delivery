@@ -87,14 +87,31 @@ export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
-# 1. the vendor, its branch, its hours, the menu, and Ali's roles
-psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" -v ali_user_id="$ALI_USER_ID" \
-  -f "$SCRIPT_DIR/../supabase/seed/real_menu_test.sql"
-
-# 1b. the other three real menus, so the home list has more than one vendor to
-#     order nearest-first
-psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
-  -f "$SCRIPT_DIR/../supabase/seed/real_menu_more_vendors.sql"
+# 1. The menu files, in this order and no other. Each one is under the 350-line
+#    cap (AGENTS.md rule 4), which is why one vendor's menu is several files.
+#    The list is written out rather than globbed: a glob sorts by name, and a
+#    name sort is not a dependency order.
+#
+#    Rokna first because it is the vendor the seeded orders use, then the other
+#    three, then the roles. The roles go last on purpose: the owner rows name
+#    all four vendors, and a roles file that runs before the vendors exist
+#    would leave three of them without an owner.
+SEED_FILES="
+real_menu_rokna_part1.sql
+real_menu_rokna_part2.sql
+real_menu_rokna_part3.sql
+real_menu_vendor_pizza_corner_part1.sql
+real_menu_vendor_pizza_corner_part2.sql
+real_menu_vendor_crepe_corner_part1.sql
+real_menu_vendor_crepe_corner_part2.sql
+real_menu_vendor_teby.sql
+real_menu_roles.sql
+"
+for f in $SEED_FILES; do
+  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
+    -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" -v ali_user_id="$ALI_USER_ID" \
+    -f "$SCRIPT_DIR/../supabase/seed/$f"
+done
 
 # 2. the orders, once, when there is a customer to own them
 if [ -n "$cust" ]; then
