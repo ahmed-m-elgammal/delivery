@@ -74,12 +74,17 @@ begin
     (select count(*) from jsonb_array_elements(v_waiting) e
       where (e ->> 'part_id')::uuid = v_ready_part) = 1,
     'a ready part with no rider is waiting for a rider');
+  -- the counts are this test's own orders: the project holds other waiting parts
   perform t_assert(
     (select count(*) from jsonb_array_elements(v_waiting) e
-      where e ->> 'status' in ('placed', 'accepted')) = 0,
+      where (e ->> 'part_id')::uuid in (select id from order_parts
+                                         where order_id in (v_placed, v_accepted, v_ready))
+        and e ->> 'status' in ('placed', 'accepted')) = 0,
     'a placed or accepted part is not waiting for a rider: the vendor still has it');
   perform t_assert(
-    (select count(*) from jsonb_array_elements(v_waiting)) = 1,
+    (select count(*) from jsonb_array_elements(v_waiting) e
+      where (e ->> 'part_id')::uuid in (select id from order_parts
+                                         where order_id in (v_placed, v_accepted, v_ready))) = 1,
     'the waiting count follows the rule: one ready part, one row');
   perform t_assert(
     (select (e ->> 'age_min')::numeric between 4 and 6
