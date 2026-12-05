@@ -282,6 +282,14 @@ deletes old dumps yet; check the bucket if R2 ever warns about size.
 
 Start one by hand with Actions, "DB backup", Run workflow, and look for the
 summary line that says the object was read back and matched.
+
+Every run also restores the object it read back into a scratch Postgres and
+prints how many tables and rows came back, so a green run means the dump is a
+recovery point and not just a file that exists. The steps live in
+`db-backup-job.yml`: `db-backup.yml` runs them against production, and
+`db-backup-selftest.yml` runs the same steps against the test project by hand,
+which is how the pipeline was proved before production existed. The selftest
+writes to the `marketak-backups-selftest` bucket, never to `marketak-backups`.
 - App: a store build cannot be pulled back. Ship a fixed build; Shorebird can
   send a patch without a store review.
 
