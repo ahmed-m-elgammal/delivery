@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
+import { hourlySeries, longestWaiting } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { dispatchLead, dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
@@ -45,7 +45,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
-  const peak = peakHour(gaps.byHour);
   const waiting = longestWaiting(gaps.unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
@@ -71,11 +70,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             totalParts === 0
               ? t('admin.dispatch.noDemand')
               : dispatchLead(t, locale, totalParts, totalUnassigned)
-          }
-          names={
-            peak
-              ? dispatchPeak(t, locale, `${formatCount(peak.hour, locale)}:00`, peak.parts)
-              : null
           }
           means={t('admin.opsplain.dispatch.means')}
         />
