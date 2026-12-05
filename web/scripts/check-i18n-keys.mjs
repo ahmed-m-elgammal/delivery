@@ -146,6 +146,17 @@ for (const file of sourceFiles) {
       referenced.set(key, `${file}:${source.slice(0, match.index).split('\n').length}`);
     }
   }
+  // the rest of the unresolved calls are mostly `t(item.labelKey)`: the key is
+  // not in the call, it is on the record the call was handed. Those fields are
+  // typed `string`, so a wrong key is not a type error either - this is the
+  // only place it can be caught. 103 values are written this way today.
+  for (const match of source.matchAll(/\b\w*[Kk]ey\s*:\s*(['"])([^'"]+)\1/g)) {
+    const key = match[2];
+    if (!keyShaped(key)) continue;
+    if (!referenced.has(key)) {
+      referenced.set(key, `${file}:${source.slice(0, match.index).split('\n').length}`);
+    }
+  }
 }
 
 const hasUnder = (keys, prefix) => [...keys].some((key) => key.startsWith(prefix));
