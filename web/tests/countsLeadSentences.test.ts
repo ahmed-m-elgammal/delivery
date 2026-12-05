@@ -141,22 +141,38 @@ test('the flagged tile hint states the same rule as the lead, at every boundary'
   assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in 90 days');
 });
 
-// The row badge and the older-refusals line are the last two places on the
-// customers screen where a count met a noun directly.
-test('the row badge and the older refusals line carry their noun', () => {
+// The row badge says the whole rule, not just the number: it carries the noun
+// and the window, because "2 refused orders" without the window is a different
+// promise from the one the list makes. The older-refusals line is gone (0090:
+// lifetime counts belong on a detail page), so its key is gone from both
+// languages too and cannot come back with a stale number.
+test('the row badge carries its noun and its window, and the older line is gone', () => {
   const flagged = (locale: 'ar' | 'en', at: number) => {
     const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
-    return t('admin.customers.flagged', { countOrders: countNoun(nouns, locale, at, 'refusedOrder') });
+    return t('admin.customers.flagged', {
+      countOrders: countNoun(nouns, locale, at, 'refusedOrder'),
+      days: countNoun(nouns, locale, 90, 'day'),
+    });
   };
-  const older = (locale: 'ar' | 'en', at: number) => {
+  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض أو أكتر خلال آخر 90 يوم');
+  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين أو أكتر خلال آخر 90 يوم');
+  assert.equal(flagged('ar', 11), 'معلَّم: 11 طلب مرفوض أو أكتر خلال آخر 90 يوم');
+  assert.equal(flagged('en', 1), 'Flagged: 1 refused order or more in the last 90 days');
+  assert.equal(flagged('en', 2), 'Flagged: 2 refused orders or more in the last 90 days');
+  assert.equal(arCustomersText('admin.customers.olderRefusals', {}), 'admin.customers.olderRefusals');
+  assert.equal(enCustomersText('admin.customers.olderRefusals', {}), 'admin.customers.olderRefusals');
+});
+
+// Both refusal figures on the row now count orders, and each says its own
+// period: the card's other number is all time, this one is the window.
+test('the two refusal labels state their periods', () => {
+  const refusals = (locale: 'ar' | 'en', days: number) => {
     const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
-    return t('admin.customers.olderRefusals', { countOrders: countNoun(nouns, locale, at, 'refusedOrder') });
+    return t('admin.customers.refusals', { days: countNoun(nouns, locale, days, 'day') });
   };
-  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين');
-  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض');
-  assert.equal(flagged('en', 2), 'Flagged: 2 refused orders');
-  assert.equal(older('ar', 2), 'طلبين مرفوضين أقدم من الفترة، وبره الحساب.');
-  assert.equal(older('ar', 11), '11 طلب مرفوض أقدم من الفترة، وبره الحساب.');
-  assert.equal(older('en', 1), '1 refused order, older and no longer counted.');
+  assert.equal(refusals('en', 90), 'Refusals in the last 90 days');
+  assert.equal(refusals('ar', 90), 'مرات رفض في آخر 90 يوم');
+  assert.equal(enCustomersText('admin.customers.lost', {}), 'Orders cancelled or refused, all time');
+  assert.equal(arCustomersText('admin.customers.lost', {}), 'طلبات اتلغت أو اترفضت، من الأول');
 });
 

@@ -13,6 +13,8 @@ const { SettlementsView } = await import(
 );
 const { AppStaleBanner } = await import('../src/components/ui/AppStaleBanner.tsx');
 const { afterFailure } = await import('../src/components/ui/stale-state.ts');
+const { arRefresh } = await import('../src/i18n/ar-refresh.ts');
+const { enRefresh } = await import('../src/i18n/en-refresh.ts');
 const { CustomersView } = await import(
   '../src/features/admin-customers/presentation/components/CustomersView.tsx'
 );
@@ -130,12 +132,13 @@ test('the stale rule and its banner, driven through a store, in both languages',
   // a refresh that fails with rows on screen: the rows stay, the banner says why
   store.set(afterFailure(true, 'failed'));
   const en = renderScreen(createElement(Screen), 'en');
-  assert.match(en, /Can't refresh\. What's below may be out of date\./);
+  // the sentence that ships, not a copy of it: a copy change must not red this
+  assert.ok(en.includes(enRefresh['common.stale']), en);
   assert.match(en, /Mahmoud Salem/);
   assert.match(en, /Ahmed Fathy/);
 
   const ar = renderScreen(createElement(Screen), 'ar');
-  assert.match(ar, /تعذّر التحديث/);
+  assert.ok(ar.includes(arRefresh['common.stale']), ar);
   assert.match(ar, /Mahmoud Salem/);
 
   // a signed-out answer is never "what's below may be old"

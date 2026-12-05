@@ -8,7 +8,15 @@ import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { customerHintKey } from '../plain-customers';
 import styles from './customers.module.css';
 
-export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; flagAt: number }) {
+export function CustomerRow({
+  customer,
+  flagAt,
+  windowDays,
+}: {
+  customer: AdminCustomer;
+  flagAt: number;
+  windowDays: number;
+}) {
   const { t, locale } = useI18n();
   const name = customer.name || customer.email || customer.id;
   const lastOrder = customer.lastOrderAt ? formatDate(customer.lastOrderAt.slice(0, 10), locale) : null;
@@ -24,7 +32,10 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
       <div className={styles.pills}>
         {customer.flagged ? (
           <Pill tone="error">
-            {t('admin.customers.flagged', { countOrders: countNoun(t, locale, flagAt, 'refusedOrder') })}
+            {t('admin.customers.flagged', {
+              countOrders: countNoun(t, locale, flagAt, 'refusedOrder'),
+              days: countNoun(t, locale, windowDays, 'day'),
+            })}
           </Pill>
         ) : null}
         {customer.isBlocked ? <Pill tone="error">{t('admin.customers.blocked')}</Pill> : null}
@@ -43,7 +54,7 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
           <dd>{formatCount(customer.lost, locale)}</dd>
         </div>
         <div className={styles.fact}>
-          <dt>{t('admin.customers.refusals')}</dt>
+          <dt>{t('admin.customers.refusals', { days: countNoun(t, locale, windowDays, 'day') })}</dt>
           <dd className={customer.flagged ? styles.refusalsFlagged : undefined}>
             {formatCount(customer.refusals, locale)}
           </dd>
@@ -53,13 +64,6 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
           <dd>{lastOrder ?? t('admin.customers.never')}</dd>
         </div>
       </dl>
-      {customer.refusalsTotal > customer.refusals ? (
-        <span className={styles.meta}>
-          {t('admin.customers.olderRefusals', {
-            countOrders: countNoun(t, locale, customer.refusalsTotal - customer.refusals, 'refusedOrder'),
-          })}
-        </span>
-      ) : null}
     </li>
   );
 }
