@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
+import { PriceLabel } from '@/components/ui/PriceLabel';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
 import type { OrdersBoardState } from '../useOrdersBoard';
@@ -68,6 +69,11 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
   return (
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
+
+      <p className={styles.phoneSales}>
+        <span className={styles.phoneSalesLabel}>{t('stats.todaySales')}</span>
+        <PriceLabel piasters={board.todaySalesPiasters} />
+      </p>
 
       <div className={styles.summary}>
         <InsightCard title={t('vendor.plain.board.summaryTitle')}>

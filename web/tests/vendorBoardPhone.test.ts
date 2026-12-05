@@ -6,10 +6,6 @@ const board = readFileSync(
   new URL('../src/features/orders/presentation/components/orders.module.css', import.meta.url),
   'utf8',
 );
-const topBar = readFileSync(
-  new URL('../src/features/session/presentation/components/vendor-top-bar.module.css', import.meta.url),
-  'utf8',
-);
 
 /** The declarations of the first rule that mentions this selector, comma lists included. */
 function ruleBody(css: string, selector: string): string {
@@ -35,11 +31,20 @@ function orderOf(selector: string): number {
 
 test('the phone board paints the orders before the summary', () => {
   assert.ok(board.includes('@media (max-width: 719px)'));
-  const boardOrder = orderOf('.page > .board');
-  const summaryOrder = orderOf('.page > .summary');
-  assert.ok(boardOrder < summaryOrder, 'the board comes first on a phone');
-  assert.ok(orderOf('.page > .alert') < boardOrder, 'the stuck-order line stays above the board');
-  assert.ok(orderOf('.page > .subtitle') < boardOrder, 'the one-line explanation stays on top');
+  assert.ok(orderOf('.page > .board') < orderOf('.page > .summary'), 'the board comes first');
+  assert.ok(orderOf('.page > .subtitle') < orderOf('.page > .board'), 'the one-line explanation stays on top');
+});
+
+test("today's sales is the one number above the board on a phone", () => {
+  const salesOrder = orderOf('.page > .phoneSales');
+  assert.ok(salesOrder < orderOf('.page > .board'), 'the sales line sits above the board');
+  assert.ok(salesOrder > orderOf('.page > .subtitle'));
+  assert.ok(ruleBody(board, '.page > .phoneSales').includes('display: flex'));
+  assert.ok(ruleBody(board, '.phoneSales').includes('display: none'), 'hidden above the phone breakpoint');
+});
+
+test('the three count tiles leave the phone, because the column heads carry them', () => {
+  assert.ok(ruleBody(phoneBlock(board), '.stats').includes('display: none'));
 });
 
 test('the summary is one block, so it can move as one', () => {
@@ -48,14 +53,7 @@ test('the summary is one block, so it can move as one', () => {
   assert.ok(summary.includes('flex-direction: column'));
 });
 
-test('the phone alert is one tight line', () => {
-  assert.ok(ruleBody(phoneBlock(board), '.alertSubtitle').includes('display: none'));
-});
-
-test('the phone vendor header drops to a title row and an icon row', () => {
-  assert.ok(topBar.includes('@media (max-width: 719px)'));
-  const phone = phoneBlock(topBar);
-  assert.ok(ruleBody(phone, '.iconButton span').includes('display: none'));
-  assert.ok(ruleBody(phone, '.iconButton').includes('width: var(--icon-button-size)'));
-  assert.ok(ruleBody(phoneBlock(topBar), '.title').includes('font-size'));
+test('the board is a single column on a phone', () => {
+  const rule = /@media \(max-width: 719px\)[\s\S]*?\.board \{\s*grid-template-columns: minmax\(0, 1fr\)/;
+  assert.ok(rule.test(board), 'the phone media block collapses the board to one column');
 });

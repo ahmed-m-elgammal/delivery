@@ -14,6 +14,23 @@
   margin-block-start: calc(var(--space-sm) * -1);
 }
 
+/* One number, on a phone only: the figure the board's own column heads
+   cannot give. Hidden above the phone breakpoint, where the tiles carry it. */
+.phoneSales {
+  display: none;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.phoneSalesLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
 /* Stat tiles */
 /* The plain sentence and the four tiles travel together: on a phone they move
    below the orders as one block. */
@@ -263,17 +280,18 @@
   font-size: var(--text-caption);
 }
 
-/* Phone: the orders come first and the summary follows them, so the first
-   order is on screen without scrolling past the insight card and the tiles.
-   Order only moves what is painted; the only focusable piece that changes
-   place is the alert's button, which stays above the board either way. */
+/* Phone: the orders come first. Above them sits one number, today's sales,
+   which is the figure the board's own column heads cannot give; the plain
+   sentence and the tiles follow the board. Order only moves what is painted,
+   and nothing in the moved blocks takes focus. */
 @media (max-width: 719px) {
   .page > .subtitle {
     order: 1;
   }
 
-  .page > .alert {
+  .page > .phoneSales {
     order: 2;
+    display: flex;
   }
 
   .page > .board {
@@ -296,17 +314,9 @@
     order: 7;
   }
 
-  /* one tight line: the order and the clock, then the button */
-  .alert {
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md);
-  }
-
-  .alertTitle {
-    font-size: var(--text-body);
-  }
-
-  .alertSubtitle {
+  /* New, Preparing and Ready are the board's own column heads, and today's
+     sales now sits above the board, so the whole tile strip goes on a phone */
+  .stats {
     display: none;
   }
 }
