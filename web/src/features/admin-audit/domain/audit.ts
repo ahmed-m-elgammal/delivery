@@ -91,6 +91,23 @@ export function hasFilters(query: Pick<AuditQuery, 'actorId' | 'action' | 'from'
   return Boolean(query.actorId) || query.action !== '' || query.from !== '' || query.to !== '';
 }
 
+/** A code the trail writes in snake_case reads as words: order_parts -> Order parts. */
+export function humanizeCode(code: string): string {
+  const words = code.replace(/_/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : code;
+}
+
+/** An action code also carries its namespace, which the reader does not need:
+ *  admin_assign_rider -> Assign rider. */
+export function humanizeAction(code: string): string {
+  return humanizeCode(code.replace(/^(admin|vendor|system)_/, ''));
+}
+
+/** Only a snake_case code is rewritten, so a name or a note keeps its own words. */
+export function looksLikeCode(value: string): boolean {
+  return /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/.test(value);
+}
+
 function showValue(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) return value.map(showValue).join(', ');
@@ -147,12 +164,20 @@ export function describeDiff(diff: Record<string, unknown> | null): DiffPair[] {
   return Object.entries(diff)
     .filter(([, value]) => value !== null && value !== undefined)
     .map(([key, value]) => {
-      const text = showValue(value);
+      const raw = showValue(value);
+      const text = looksLikeCode(raw) ? humanizeCode(raw) : raw;
       return {
         key,
         value: text.length > 80 ? `${text.slice(0, 79)}…` : text,
         keyLabelKey: diffKeyLabel(key),
-        valueLabelKey: key === 'reason' ? reasonLabel(text) : null,
+        valueLabelKey:
+          typeof value === 'boolean'
+            ? value
+              ? 'admin.audit.yes'
+              : 'admin.audit.no'
+            : key === 'reason'
+              ? reasonLabel(raw)
+              : null,
       };
     });
 }
