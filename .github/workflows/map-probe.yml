@@ -1,0 +1,95 @@
+name: Map probe
+
+# DIAGNOSTIC, delete after use. Builds app/lib/map_probe_main.dart at map zoom 15
+# and at 16, runs each in an emulator against the live worker, uploads a frame and
+# the tile requests the layer logged. Never given to anyone, publishes nothing.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - app/lib/map_probe_main.dart
+      - packages/location/lib/src/presentation/zoom_probe_map.dart
+      - tools/map_probe_smoke.sh
+      - .github/workflows/map-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        zoom: [15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: make an ephemeral signing keystore
+        run: |
+          PW="$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          KS="$RUNNER_TEMP/ci-release.jks"
+          keytool -genkeypair -keystore "$KS" -storetype JKS -alias marketak-ci \
+            -keyalg RSA -keysize 2048 -validity 30 \
+            -dname "CN=Marketak CI ephemeral, O=Marketak" \
+            -storepass "$PW" -keypass "$PW" > /dev/null
+          {
+            echo "storeFile=$KS"
+            echo "storePassword=$PW"
+            echo "keyAlias=marketak-ci"
+            echo "keyPassword=$PW"
+          } > app/android/key.properties
+      - name: build the map check APK (release mode)
+        working-directory: app
+        env:
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+        run: |
+          [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
+          flutter pub get
+          flutter build apk --release -t lib/map_probe_main.dart --dart-define=MAP_TILES_URL="$MAP_TILES_URL" --dart-define=MAP_PROBE_ZOOM=${{ matrix.zoom }}
+          cp build/app/outputs/flutter-apk/app-release.apk ../map-probe.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-probe-apk-${{ matrix.zoom }}
+          path: map-probe.apk
+          retention-days: 3
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        zoom: [15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-probe-apk-${{ matrix.zoom }}
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: run the map in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: tools/map_probe_smoke.sh map-probe.apk probe-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-probe-out-${{ matrix.zoom }}
+          path: probe-out
+          if-no-files-found: ignore
+          retention-days: 14
