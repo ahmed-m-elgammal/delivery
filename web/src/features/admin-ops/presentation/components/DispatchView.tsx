@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, liveMinutes, splitWaiting } from '../../domain/ops-insight';
+import { hourlySeries, liveMinutes, splitWaiting, waitingParts } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { dispatchLead, dispatchPeak, dispatchUnmeasured, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
@@ -53,8 +53,10 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const unassigned = gaps.unassigned.map((row) => ({ ...row, ageMin: liveMinutes(row.ageMin, gaps.asOf, now) }));
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
-  const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
   const waiting = splitWaiting(unassigned);
+  // parts waiting on a rider, not waits we managed to measure: the tile, the
+  // lead and the list below are one number
+  const waitingTotal = waitingParts(gaps.byHour, unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
@@ -80,13 +82,13 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           lead={
             totalParts === 0
               ? t('admin.dispatch.noDemand')
-              : dispatchLead(t, locale, totalParts, totalUnassigned)
+              : dispatchLead(t, locale, totalParts, waitingTotal)
           }
           means={t('admin.opsplain.dispatch.means')}
         />
         <InsightTiles>
           <InsightTile label={t('admin.dispatch.parts')} value={formatCount(totalParts, locale)} />
-          <InsightTile label={t('admin.dispatch.unassignedInWindow')} value={formatCount(totalUnassigned, locale)} />
+          <InsightTile label={t('admin.dispatch.unassignedInWindow')} value={formatCount(waitingTotal, locale)} />
           <InsightTile
             label={t('admin.dispatch.ridersAvailable')}
             value={
@@ -164,7 +166,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
                   lead={dispatchWaiting(
                     t,
                     locale,
-                    waiting.known.length,
+                    waitingTotal,
                     minutesText(waiting.known[0]?.ageMin ?? null, t, locale),
                   )}
                   means={t('admin.opsplain.dispatch.waitingMeans')}
@@ -182,6 +184,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               </>
             )}
             <InsightDetails>
+              <p className={styles.note}>{t('admin.dispatch.rowsAreParts')}</p>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>

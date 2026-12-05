@@ -7,9 +7,12 @@ import assert from 'node:assert/strict';
 import {
   lateByCode,
   lateMinutesNow,
+  lateMinutesPhrase,
   orderPlainKey,
 } from '../src/features/admin-orders/presentation/plain-orders.ts';
 import type { AdminOrderRow, OrderStatusStep } from '../src/features/admin-orders/domain/orders.ts';
+import { ar } from '../src/i18n/ar.ts';
+import { en } from '../src/i18n/en.ts';
 
 const steps: OrderStatusStep[] = [
   { code: 'placed', labelKey: 's.placed', tone: 'warning', isFinal: false },
@@ -39,6 +42,7 @@ function row(over: Partial<AdminOrderRow> = {}): AdminOrderRow {
     addressLine: 'Cairo',
     location: { lat: 30, lon: 31 },
     rider: null,
+    waitingForRider: false,
     needsConfirmationCall: false,
     ...over,
   };
@@ -49,7 +53,7 @@ const AS_OF = '2026-12-05T09:00:00Z';
 const at = (iso: string) => new Date(iso).getTime();
 
 test('an order past its limit names the side it waits on and carries the minutes it is given', () => {
-  const plain = orderPlainKey(row(), step('preparing'), { over: '235', waitingOn: 'vendor' });
+  const plain = orderPlainKey(row(), step('preparing'), { over: '235', minutes: 235, waitingOn: 'vendor' });
   assert.equal(plain.key, 'admin.plain.orders.line.late.vendor');
   assert.deepEqual(plain.vars, { over: '235' });
 });
@@ -60,12 +64,13 @@ test('the same order with nothing late still reads as moving', () => {
 
 test('the customer and the rider each get their own sentence', () => {
   assert.equal(
-    orderPlainKey(row(), step('preparing'), { over: '30', waitingOn: 'customer' }).key,
+    orderPlainKey(row(), step('preparing'), { over: '30', minutes: 30, waitingOn: 'customer' }).key,
     'admin.plain.orders.line.late.customer',
   );
   assert.equal(
-    orderPlainKey(row({ statusCode: 'ready', rider: null }), step('ready'), {
+    orderPlainKey(row({ statusCode: 'ready', rider: null, waitingForRider: true }), step('ready'), {
       over: '15',
+      minutes: 15,
       waitingOn: 'rider',
     }).key,
     'admin.plain.orders.line.needsRider',
@@ -76,6 +81,7 @@ test('a finished order is finished even when the stuck screen still lists it', (
   assert.equal(
     orderPlainKey(row({ statusCode: 'delivered' }), step('delivered'), {
       over: '9',
+      minutes: 9,
       waitingOn: 'vendor',
     }).key,
     'admin.plain.orders.line.done',
@@ -104,4 +110,21 @@ test('the worst late part wins, and orders nobody flagged are left out', () => {
   assert.deepEqual(late.get('MK-2'), { overMin: 3.1, waitingOn: 'customer', asOf: AS_OF });
   assert.equal(late.get('MK-3'), undefined);
   assert.equal(lateByCode([], AS_OF).size, 0);
+});
+
+test('one minute is a minute, not "1 minutes", in both languages', () => {
+  // the real dictionaries, not a copy: editing branch.minutes.one must fail here
+  const t = (source: Record<string, string>) => (key: string, vars: Record<string, string | number> = {}) =>
+    (source[key] ?? key).replace(/\{(\w+)\}/g, (_all, name: string) => String(vars[name] ?? ''));
+  const enT = t(en);
+  const arT = t(ar);
+  // the selection happens where the card formats its line, so it is asserted here
+  assert.equal(lateMinutesPhrase(1, 'en', enT), '1 minute');
+  assert.equal(lateMinutesPhrase(2, 'en', enT), '2 minutes');
+  assert.equal(lateMinutesPhrase(3, 'en', enT), '3 minutes');
+  assert.equal(lateMinutesPhrase(11, 'en', enT), '11 minutes');
+  assert.equal(lateMinutesPhrase(1, 'ar', arT), 'دقيقة واحدة');
+  assert.equal(lateMinutesPhrase(2, 'ar', arT), 'دقيقتين');
+  assert.equal(lateMinutesPhrase(3, 'ar', arT), '3 دقايق');
+  assert.equal(lateMinutesPhrase(12, 'ar', arT), '12 دقيقة');
 });

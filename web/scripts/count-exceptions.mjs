@@ -1,4 +1,4 @@
-// Why each of these needs no count family. The rule is in check-count-strings.mjs:
+// Why each of these needs no count family. The rule is in check-count-callsites.mjs:
 // a count that needs no agreeing noun - a page position, a duration with a unit,
 // a list of names, an amount that arrives already formatted - is named here with
 // its reason, so the next person reads a decision rather than a rule quietly

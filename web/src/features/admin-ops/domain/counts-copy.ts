@@ -24,10 +24,23 @@ export const listComma = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
 export type StuckCounts = { stuck: number; vendor: number; rider: number; customer: number };
 
 export function stuckLead(t: T, locale: Locale, counts: StuckCounts): string {
+  // A zero inside the sentence reads as a word, not as a bare number: «0 مستني
+  // العميل» and "0 are waiting on the customer" reconcile the total but do not
+  // read. The tiles keep the bare 0, because there the zero is what adds up.
+  // The plural machinery has no zero category, so a `.zero` branch on those keys
+  // would never be selected and would look like a fix; the case is taken here.
   const clause = (who: 'vendor' | 'rider' | 'customer') =>
-    formatPlural(counts[who], locale, t, keys(`admin.opsplain.stuck.clause.${who}`));
+    counts[who] === 0
+      ? t(`admin.opsplain.stuck.clause.${who}.zero`)
+      : formatPlural(counts[who], locale, t, keys(`admin.opsplain.stuck.clause.${who}`));
   const parts = [clause('vendor'), clause('rider'), clause('customer')].join(listComma(locale));
-  return `${formatPlural(counts.stuck, locale, t, keys('admin.opsplain.stuck.lead'))} ${parts}.`;
+  // zero takes the plural genitive, the same family as three to ten, so the
+  // singular the `many` branch prints would be the same defect one boundary
+  // over: «0 طلبات واقفة», not «0 طلب واقف»
+  const lead = counts.stuck === 0
+    ? t('admin.opsplain.stuck.lead.zero', { count: 0 })
+    : formatPlural(counts.stuck, locale, t, keys('admin.opsplain.stuck.lead'));
+  return `${lead} ${parts}.`;
 }
 
 export function dispatchWaiting(t: T, locale: Locale, count: number, longest: string): string {

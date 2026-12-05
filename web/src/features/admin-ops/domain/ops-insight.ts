@@ -101,9 +101,26 @@ export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number
 
 /** Waiting parts, longest wait first. */
 /** A wait we can measure and a wait we cannot are two different populations. */
-export function splitWaiting(rows: UnassignedPart[]): { known: UnassignedPart[]; unmeasured: number } {
+export function splitWaiting(rows: UnassignedPart[]): {
+  known: UnassignedPart[];
+  unmeasured: number;
+  total: number;
+} {
   const known = longestWaiting(rows.filter((row) => row.ageMin !== null));
-  return { known, unmeasured: rows.length - known.length };
+  return { known, unmeasured: rows.length - known.length, total: rows.length };
+}
+
+/**
+ * The number of parts waiting for a rider, which is every ready part with no
+ * rider: the ones whose wait we measured plus the ones whose wait nobody
+ * started (0095 keeps those in the list with no figure). The chart can only
+ * draw the measured ones, so the tile and the lead add the rest back in;
+ * otherwise the screen says "2 waiting" over a list of three rows, and a
+ * dispatcher reads two undelivered orders where there are three.
+ */
+export function waitingParts(byHour: { unassigned: number }[], rows: UnassignedPart[]): number {
+  const measured = byHour.reduce((sum, row) => sum + row.unassigned, 0);
+  return measured + rows.filter((row) => row.ageMin === null).length;
 }
 
 export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {

@@ -131,6 +131,15 @@ const STUCK: StuckOrders = {
 // sentences can be read at every plural branch in a real screen instead of only
 // in a test. Demo only, the same shape as `?demoFail`: it exists in a build with
 // no backend, and every other build reads the fixtures whole.
+//
+// It applies only where the number a sentence reads is the number it trims: the
+// stuck rows and the refused orders. Dispatch is not trimmed - its sentences
+// read the hourly totals, so slicing the waiting list left the lead saying "2
+// are still waiting for a rider" over an empty list, and a frame that
+// contradicts itself is worse than one that cannot show every branch. The money
+// headline on the refused-orders screen is separate: `refusalOwed` reads
+// `total.feeDebtPiasters` and `foodDebtPiasters`, which the trim leaves alone, so
+// `?demoRows` there can show an owed figure that disagrees with the rows below it.
 function demoRows(fallback: number): number {
   if (typeof window === 'undefined') return fallback;
   const asked = new URLSearchParams(window.location.search).get('demoRows');
@@ -141,26 +150,15 @@ function demoRows(fallback: number): number {
 
 // `?demoFill=N` repeats the fixtures up to N rows, so the `many` branch (eleven
 // and up) can be read on a real screen. Demo only, the same shape as
-// `?demoRows`: it exists in a build with no backend.
+// `?demoRows`: it exists in a build with no backend. It is applied only where
+// the number a sentence reads is the number it fills - the stuck rows and the
+// refused orders - for the same reason `?demoRows` no longer trims dispatch.
 function demoFill(): number {
   if (typeof window === 'undefined') return 0;
   const asked = new URLSearchParams(window.location.search).get('demoFill');
   if (asked === null) return 0;
   const target = Number(asked);
   return Number.isFinite(target) && target > 0 ? Math.min(target, 60) : 0;
-}
-
-/** `rows` repeated to `target`, each round's copies given their own code. */
-function repeat<T extends { orderCode: string; partId: string }>(rows: T[], target: number): T[] {
-  const out: T[] = [];
-  // nothing to repeat: the screen shows its own empty state rather than a throw
-  if (rows.length === 0) return out;
-  for (let index = 0; out.length < target; index += 1) {
-    const row = rows[index % rows.length];
-    const round = Math.floor(index / rows.length);
-    out.push(round === 0 ? row : { ...row, orderCode: `${row.orderCode}-${round}`, partId: `${row.partId}-${round}` });
-  }
-  return out;
 }
 
 /** The first rows that cover `limit` distinct orders, both parts of one order kept. */
@@ -209,16 +207,7 @@ export const adminOpsRepository: OpsRepository = {
   },
   dispatchGaps: (period) => {
     const gaps = dispatchGaps(period);
-    const trimmed = gaps.unassigned.slice(0, demoRows(gaps.unassigned.length));
-    const fill = demoFill();
-    if (fill <= trimmed.length) return Promise.resolve({ ...gaps, unassigned: trimmed });
-    // the waiting count is the rows with a measured wait, so those are what get
-    // repeated; the rows with no ready event stay single, which is what they are
-    const aged = trimmed.filter((row) => row.ageMin !== null);
-    const unmeasured = trimmed.filter((row) => row.ageMin === null);
-    // the same combination on this branch: no measured rows to repeat
-    if (aged.length === 0) return Promise.resolve({ ...gaps, unassigned: trimmed });
-    return Promise.resolve({ ...gaps, unassigned: [...repeat(aged, fill), ...unmeasured] });
+    return Promise.resolve(gaps);
   },
   stuckOrders: () => {
     const rows = firstOrders(STUCK.rows, demoRows(4));

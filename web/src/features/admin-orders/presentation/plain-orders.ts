@@ -2,6 +2,8 @@
 // which single order is waiting longest, and one plain line per order saying
 // whether it needs the admin at all. Pure functions, so the wording rules are
 // tested without a browser.
+import { formatPlural } from '../../../lib/format.ts';
+import type { Locale } from '../../../i18n/locale-choice.ts';
 import type { AdminOrderRow, OrderStatusStep } from '../domain/orders.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
@@ -18,6 +20,8 @@ export interface LatePart {
 /** What the late line prints: the side it waits on, and the minutes already formatted. */
 export interface LateLine {
   over: string;
+  /** The same minutes unformatted, so a caller can pick the plural family. */
+  minutes: number;
   waitingOn: LatePart['waitingOn'];
 }
 
@@ -33,10 +37,29 @@ export function lateMinutesNow(late: LatePart, now: number): number {
 
 /** The late line exactly as the card prints it, from the card's own clock. */
 export function cardLateLine(late: LatePart, now: number, format: (value: number) => string): LateLine {
-  return { over: format(lateMinutesNow(late, now)), waitingOn: late.waitingOn };
+  const minutes = lateMinutesNow(late, now);
+  return { over: format(minutes), minutes, waitingOn: late.waitingOn };
 }
 
 export type PlainFormat = { count: (value: number) => string };
+
+/**
+ * The minutes phrase the late line prints. One minute is not "1 minutes", and
+ * the family is the one the branch screens already use, so there is a single
+ * copy of it in each language rather than one per screen.
+ */
+export function lateMinutesPhrase(
+  minutes: number,
+  locale: Locale,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  return formatPlural(Math.round(minutes), locale, t, {
+    one: 'branch.minutes.one',
+    two: 'branch.minutes.two',
+    few: 'branch.minutes.few',
+    many: 'branch.minutes.many',
+  });
+}
 
 /** How many orders on the page sit at each status step, biggest group first. */
 export function statusCounts(
@@ -103,12 +126,17 @@ export function orderPlainKey(
     );
   }
   if (step?.tone === 'warning') return plain('admin.plain.orders.line.needsYou');
+  // A part on Marketak riders with nobody assigned is not moving: the rider is
+  // the one thing missing, and dispatch exists for exactly this. The server says
+  // which orders have one (0102), so a ready part inside an order that is still
+  // cooking is not hidden behind the order's own status. A server that predates
+  // the field says nothing, and then the card answers the old way rather than
+  // dropping the line.
+  const waitingForRider = row.waitingForRider ?? (
+    row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && row.statusCode === 'ready'
+  );
+  if (waitingForRider) return plain('admin.plain.orders.line.needsRider');
   if (row.rider) return plain('admin.plain.orders.line.withRider');
-  // A ready delivery part on Marketak riders with no rider is not moving: the
-  // rider is the one thing missing, and dispatch exists for exactly this.
-  if (row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && row.statusCode === 'ready') {
-    return plain('admin.plain.orders.line.needsRider');
-  }
   // Past the limit for its step, so it is not "moving": say how far and on whom.
   if (late) return plain(`admin.plain.orders.line.late.${late.waitingOn}`, { over: late.over });
   return plain('admin.plain.orders.line.moving');
