@@ -109,6 +109,19 @@ export function stuckByWaiting(rows: StuckOrder[]): Record<'vendor' | 'rider' | 
   return counts;
 }
 
+/**
+ * One row per order. An order stuck in two places is one stuck order with two
+ * problems, so the worst part speaks for it and the count is orders, not parts.
+ */
+export function stuckOrdersByOrder(rows: StuckOrder[]): StuckOrder[] {
+  const worst = new Map<string, StuckOrder>();
+  for (const row of rows) {
+    const current = worst.get(row.orderCode);
+    if (!current || row.stuckOverMin > current.stuckOverMin) worst.set(row.orderCode, row);
+  }
+  return [...worst.values()];
+}
+
 /** The part furthest past its step limit. */
 export function worstStuck(rows: StuckOrder[]): StuckOrder | null {
   return [...rows].sort((a, b) => b.stuckOverMin - a.stuckOverMin || a.orderCode.localeCompare(b.orderCode))[0] ?? null;

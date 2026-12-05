@@ -17,7 +17,8 @@ import type { OrderActions } from '../../domain/order-actions';
 import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { orderPlainKey } from '../plain-orders';
-import type { LatePart } from '../plain-orders';
+import type { LateLine, LatePart } from '../plain-orders';
+import { lateMinutesNow } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -51,7 +52,12 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           minutes: formatCount(minutes, locale),
         })
       : t('admin.orders.elapsedMinutes', { minutes: formatCount(minutes, locale) });
-  const plain = orderPlainKey(row, step, late);
+  // The same live clock as the elapsed line above, and the same formatter as
+  // every other count on the card: one card, one clock, one way of printing it.
+  const lateLine: LateLine | undefined = late
+    ? { over: formatCount(lateMinutesNow(late, now), locale), waitingOn: late.waitingOn }
+    : undefined;
+  const plain = orderPlainKey(row, step, lateLine);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
 
