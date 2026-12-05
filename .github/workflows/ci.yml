@@ -255,6 +255,8 @@ jobs:
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
     steps:
       - uses: actions/checkout@v4
+      - name: migration numbers are unique (no database, runs on fork PRs too)
+        run: MIGRATIONS_CHECK_NUMBERS_ONLY=yes tools/apply_migrations_supabase.sh
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: apply pending migrations to marketak-test

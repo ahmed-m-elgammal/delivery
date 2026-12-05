@@ -18,6 +18,59 @@
 # The wait is bounded; when it runs out the script fails with a message that
 # says nothing was applied, so a red run is never mistaken for a half-applied
 # schema.
+# Duplicate-number guard (5 Dec 2026): the applier keys on filename and applies
+# in glob order, so two files with the same four-digit prefix both run and
+# nothing reports it (0077 shipped twice that way). This walks the same
+# supabase/migrations/*.sql the apply loop below walks and fails when two files
+# share a prefix. It needs no database, so it runs before the secret check, and
+# MIGRATIONS_CHECK_NUMBERS_ONLY=yes stops right after it (ci.yml uses that on
+# every PR, including fork PRs that have no database secret).
+#   - only regular *.sql files count, the same set the applier takes; a
+#     directory or another extension is ignored
+#   - a .sql file whose name does not start with four digits is not numbered,
+#     so it cannot collide: it is skipped with a note, never a failure
+#   - KNOWN_DUPLICATE_MIGRATIONS lists the one pair already recorded on
+#     marketak-test, which cannot be renamed. A group passes only if every file
+#     in it is on that list, so a third 0077 file still fails.
+KNOWN_DUPLICATE_MIGRATIONS=(
+  0077_assign_owner_by_email.sql
+  0077_order_items_variant_from_price.sql
+)
+check_migration_numbers() {
+  local dir="${MIGRATIONS_DIR:-supabase/migrations}" f name prefix k known bad=0
+  local -A groups=()
+  for f in "$dir"/*.sql; do
+    [ -f "$f" ] || continue
+    name="$(basename "$f")"
+    prefix="${name:0:4}"
+    if [[ ! "$prefix" =~ ^[0-9]{4}$ ]]; then
+      echo "note: $name has no four-digit number prefix, skipped by the duplicate-number check" >&2
+      continue
+    fi
+    groups[$prefix]+="$name"$'\n'
+  done
+  for k in $(printf '%s\n' "${!groups[@]}" | sort); do
+    [ "$(printf '%s' "${groups[$k]}" | grep -c .)" -gt 1 ] || continue
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      known=no
+      for f in "${KNOWN_DUPLICATE_MIGRATIONS[@]}"; do [ "$f" = "$name" ] && known=yes; done
+      [ "$known" = yes ] || bad=1
+    done <<< "${groups[$k]}"
+    if [ "$bad" = 1 ]; then
+      echo "DUPLICATE MIGRATION NUMBER $k: these files share the prefix and the applier would run them all by name, in glob order:" >&2
+      printf '  %s\n' $(printf '%s' "${groups[$k]}") >&2
+      echo "Give the new file the next free number. Do not rename a file that is already on main or recorded on marketak-test." >&2
+      return 1
+    fi
+  done
+}
+check_migration_numbers || exit 1
+if [ "${MIGRATIONS_CHECK_NUMBERS_ONLY:-no}" = "yes" ]; then
+  echo "migration numbers are unique"
+  exit 0
+fi
+
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
 # the conn resolver is sourced inside command substitution, so its export
 # of PGPASSWORD dies with that subshell; the psql calls below run here
