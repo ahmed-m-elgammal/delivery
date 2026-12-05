@@ -2,12 +2,14 @@
 
 import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { BarList } from '@/components/charts/BarList';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
+import { useNow } from '@/features/orders/presentation/useNow';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, longestWaiting } from '../../domain/ops-insight';
+import { hourlySeries, liveMinutes, longestWaiting } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { dispatchLead, dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
@@ -15,6 +17,9 @@ import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
 import { OpsPeriodSwitch } from './OpsPeriodSwitch';
 import styles from './ops.module.css';
+
+/** The elapsed minute count only needs a tick every few seconds. */
+const CLOCK_TICK_MS = 15_000;
 
 /** Q10: when orders come in, where they wait for a rider, and what supply we cannot see. */
 export function DispatchView({ state }: { state: AdminDispatchState }) {
@@ -42,10 +47,14 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   }
 
   const { gaps } = state;
+  const now = useNow(CLOCK_TICK_MS);
+  // a waiting order's age counts from this screen's live clock, not from the
+  // asOf the payload was measured at
+  const unassigned = gaps.unassigned.map((row) => ({ ...row, ageMin: liveMinutes(row.ageMin, gaps.asOf, now) }));
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
-  const waiting = longestWaiting(gaps.unassigned);
+  const waiting = longestWaiting(unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
@@ -63,6 +72,8 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
         <h2 className={styles.cardTitle}>{t('admin.dispatch.periodTitle')}</h2>
         <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />
       </div>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.dispatch.demandTitle')} meta={t(`admin.ops.period.${gaps.period}`)}>
         <InsightLead
@@ -164,7 +175,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
                 </tr>
               </thead>
               <tbody>
-                {gaps.unassigned.map((row) => (
+                {unassigned.map((row) => (
                   <tr key={row.partId}>
                     <th scope="row">{row.orderCode}</th>
                     <td>{t(stepLabelKey(row.status))}</td>

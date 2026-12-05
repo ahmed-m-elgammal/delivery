@@ -54,6 +54,10 @@ export const enDispatch: Record<string, string> = {
   'admin.stuck.waiting.vendor': 'Vendor',
   'admin.stuck.waiting.rider': 'Rider',
   'admin.stuck.waiting.customer': 'Customer',
+  // mid-sentence, so not a proper noun: "waiting on rider", not "waiting on Rider"
+  'admin.stuck.waitingMid.vendor': 'vendor',
+  'admin.stuck.waitingMid.rider': 'rider',
+  'admin.stuck.waitingMid.customer': 'customer',
   'admin.stuck.noRider': 'no rider',
   'admin.stuck.noAlert': 'not sent yet',
   'admin.stuck.note': 'A part counts as stuck when it sits past its step limit: the accept limit while placed, the vendor prep time plus grace while accepted or preparing, the ready limit while ready, and the assigned limit once a rider holds it. Alert sent shows the last vendor not-accepted alert on that part.',

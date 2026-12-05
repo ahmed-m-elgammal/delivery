@@ -2,6 +2,7 @@
 
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
@@ -56,6 +57,8 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
           days: countNoun(page.windowDays, 'day'),
         })}
       </p>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.plain.customers.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.customers.means')} />

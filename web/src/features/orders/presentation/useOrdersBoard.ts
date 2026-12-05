@@ -10,6 +10,8 @@ export interface OrdersBoardState {
   board: OrdersBoard | null;
   connection: ConnectionState;
   error: string | null;
+  /** The live feed dropped while cards are on screen: they stay and say they may be old. */
+  stale: boolean;
   /** A one-line message that is not an error, e.g. the card is gone. */
   notice: string | null;
   /** Part ids with an action in flight. */
@@ -200,6 +202,7 @@ export function useOrdersBoard(query: BoardQuery): OrdersBoardState {
     reject,
     markReady,
     advance,
+    stale: connection === 'reconnecting' && (board?.orders.length ?? 0) > 0,
     reload: () => setReloadKey((key) => key + 1),
   };
 }

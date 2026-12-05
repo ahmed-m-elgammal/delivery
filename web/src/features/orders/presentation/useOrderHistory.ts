@@ -25,6 +25,8 @@ export interface OrderHistoryState {
   setFilter: (patch: Partial<HistoryFilter>) => void;
   loading: boolean;
   error: string | null;
+  /** A reload failed while a day is on screen: the day stays and says it may be old. */
+  stale: boolean;
   setDay: (day: string) => void;
   step: (deltaDays: number) => void;
   goToday: () => void;
@@ -92,6 +94,7 @@ export function useOrderHistory(branchId: string): OrderHistoryState {
     setDay,
     step,
     goToday,
+    stale: error !== null && data !== null,
     reload: () => setReloadKey((key) => key + 1),
   };
 }

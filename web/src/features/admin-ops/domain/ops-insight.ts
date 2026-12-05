@@ -1,5 +1,6 @@
 // What the operations screens say in plain words, from figures they already
 // have. Pure functions, so the wording rules can be tested without a browser.
+import { minutesSince } from '../../../lib/format.ts';
 import type { DispatchHourRow, StuckOrder, UnassignedPart } from './dispatch.ts';
 import type {
   OpsTiming,
@@ -101,6 +102,15 @@ export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number
 /** Waiting parts, longest wait first. */
 export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
   return [...rows].sort((a, b) => b.ageMin - a.ageMin || a.orderCode.localeCompare(b.orderCode));
+}
+
+/**
+ * A duration the payload measured at its asOf, carried to the screen's own
+ * clock: a figure baked at fetch time stops moving the moment the screen goes
+ * stale, which is exactly when the reader needs it to keep counting.
+ */
+export function liveMinutes(payloadMinutes: number, asOf: string, nowMs: number): number {
+  return payloadMinutes + minutesSince(asOf, nowMs);
 }
 
 export function stuckByWaiting(rows: StuckOrder[]): Record<'vendor' | 'rider' | 'customer', number> {

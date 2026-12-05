@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ar } from './ar';
+import { arRefresh } from './ar-refresh';
 import { arShell } from './ar-shell';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
@@ -42,6 +43,7 @@ import { arRefusal } from './ar-refusal';
 import { arBasis } from './ar-basis';
 import { arSettings } from './ar-settings';
 import { en } from './en';
+import { enRefresh } from './en-refresh';
 import { enShell } from './en-shell';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
@@ -119,6 +121,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arAdminOrderSearch,
     ...arMap,
     ...arCountsPlural,
+    ...arRefresh,
   },
   en: {
     ...en,
@@ -153,6 +156,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enAdminOrderSearch,
     ...enMap,
     ...enCountsPlural,
+    ...enRefresh,
   },
 };
 interface I18nValue {

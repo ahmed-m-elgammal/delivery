@@ -1,11 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { customersRepository } from '../data';
 import { PAGE_SIZE, hasNext, hasPrevious, type CustomersPage } from '../domain/customers';
 
 export interface AdminCustomersState {
   status: 'loading' | 'error' | 'ready';
+  /** A refresh failed while a page of customers is on screen. */
+  stale: boolean;
   page: CustomersPage | null;
   /** What is in the box, not yet sent. */
   draft: string;
@@ -32,19 +35,30 @@ export function useAdminCustomers(): AdminCustomersState {
   const [flaggedOnly, setFlagged] = useState(false);
   const [offset, setOffset] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
+  const [stale, setStale] = useState(false);
+  const pageShown = useRef(false);
+  // what the page on screen was actually fetched with: while it is stale the
+  // controls show that, not a filter whose result never arrived
+  const shownQuery = useRef({ search: '', flaggedOnly: false });
+  pageShown.current = page !== null;
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    if (!pageShown.current) setStatus('loading');
     customersRepository
       .list({ search, flaggedOnly, limit: PAGE_SIZE, offset })
       .then((result) => {
         if (cancelled) return;
         setPage(result);
+        shownQuery.current = { search, flaggedOnly };
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const next = afterFailure(pageShown.current, isNotAllowed(error) ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -63,10 +77,14 @@ export function useAdminCustomers(): AdminCustomersState {
 
   return {
     status,
+    stale,
     page,
     draft,
-    search,
-    flaggedOnly,
+    // the banner covers the data, not the controls: a pressed chip is a claim
+    // about the list below it, so while the list is old the chip shows what
+    // that list was filtered by
+    search: stale ? shownQuery.current.search : search,
+    flaggedOnly: stale ? shownQuery.current.flaggedOnly : flaggedOnly,
     setDraft,
     submitSearch,
     setFlaggedOnly,

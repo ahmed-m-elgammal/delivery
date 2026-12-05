@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminOpsRepository } from '@/features/admin-ops/data';
+import { afterFailure } from '@/components/ui/stale-state';
+import { failureOf } from '../data/order-row';
 import { adminOrdersRepository } from '../data';
 import type { OrderActions } from '../domain/order-actions';
 import { NO_SEARCH, isSearching, periodReversed, type OrdersSearch } from '../domain/orders-search';
@@ -24,6 +26,10 @@ export interface AdminOrdersState {
   rows: AdminOrderRow[];
   /** The worst part past its step limit, by order code, from the stuck screen's rows. */
   lateByCode: Map<string, LatePart>;
+  /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
+  stale: boolean;
+  /** The next page failed to load. Nothing on screen is old; the page is missing. */
+  moreFailed: boolean;
   hasMore: boolean;
   loadingMore: boolean;
   selectStatus: (code: string | null) => void;
@@ -46,6 +52,10 @@ export function useAdminOrders(): AdminOrdersState {
   const [search, setSearchState] = useState<OrdersSearch>(NO_SEARCH);
   const [sentQuery, setSentQuery] = useState('');
   const [rows, setRows] = useState<AdminOrderRow[]>([]);
+  const [stale, setStale] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const rowsShown = useRef(0);
+  rowsShown.current = rows.length;
   const [late, setLate] = useState<Map<string, LatePart>>(() => new Map());
   const [cursor, setCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminOrdersState['status']>('loading');
@@ -94,7 +104,7 @@ export function useAdminOrders(): AdminOrdersState {
       setStatus('ready');
       return;
     }
-    setStatus('loading');
+    if (rowsShown.current === 0) setStatus('loading');
     Promise.all([
       adminOrdersRepository.statuses(),
       adminOrdersRepository.page({ statusCode, cursor: null, size: ORDERS_PAGE_SIZE, search: sent }),
@@ -113,9 +123,14 @@ export function useAdminOrders(): AdminOrdersState {
         setLate(lateRows);
         setCursor(page.nextCursor);
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (generation.current === mine) setStatus('error');
+      .catch((error: unknown) => {
+        if (generation.current !== mine) return;
+        const notAllowed = failureOf(error as { message?: string; code?: string }) === 'notAllowed';
+        const next = afterFailure(rowsShown.current > 0, notAllowed ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
   }, [statusCode, sent, reloadKey]);
 
@@ -129,9 +144,13 @@ export function useAdminOrders(): AdminOrdersState {
         if (generation.current !== mine) return;
         setRows((current) => [...current, ...page.rows]);
         setCursor(page.nextCursor);
+        setMoreFailed(false);
       })
+      // the rows on screen are still current: the next page never arrived, so
+      // this is a retry at the foot of the list, not a claim that the list is old
       .catch(() => {
-        if (generation.current === mine) setStatus('error');
+        if (generation.current !== mine) return;
+        setMoreFailed(true);
       })
       .finally(() => setLoadingMore(false));
   }, [cursor, loadingMore, statusCode, sent]);
@@ -147,6 +166,8 @@ export function useAdminOrders(): AdminOrdersState {
     clearSearch,
     rows,
     lateByCode: late,
+    stale,
+    moreFailed,
     hasMore: cursor !== null,
     loadingMore,
     selectStatus: setStatusCode,

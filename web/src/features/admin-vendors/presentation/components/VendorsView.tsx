@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
@@ -68,12 +69,21 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
 
   const count = (value: number) => formatCount(value, locale);
   const nameOf = (vendor: AdminVendor) => (locale === 'ar' ? vendor.nameAr : vendor.nameEn);
-  const lead = vendorsLead(state.counts, { count });
+  const lead = vendorsLead(state.counts, t, locale);
   const busy = busiestVendors(state.vendors, nameOf);
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+      <div className={styles.headerRow}>
+        <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+        {/* the same secondary Refresh the other screens carry: without it the
+            stale state on this screen can never be entered */}
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.refresh')}
+        </Button>
+      </div>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.plain.vendors.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.vendors.means')} />

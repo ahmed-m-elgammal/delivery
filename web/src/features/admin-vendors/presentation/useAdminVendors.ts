@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { adminVendorsRepository } from '../data';
 import {
   countByStatus,
@@ -16,6 +17,8 @@ import {
 
 export interface AdminVendorsState {
   status: 'loading' | 'error' | 'ready';
+  /** A refresh failed while the vendor list is on screen. */
+  stale: boolean;
   /** Every vendor the list holds, before the filter. */
   vendors: AdminVendor[];
   /** Vendors after the filter, in display order. */
@@ -42,21 +45,28 @@ export function useAdminVendors(): AdminVendorsState {
   const [query, setQuery] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [failure, setFailure] = useState<VendorFailure | null>(null);
+  const [stale, setStale] = useState(false);
+  const listShown = useRef(false);
+  listShown.current = vendors.length > 0;
   const [working, setWorking] = useState(false);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    if (!listShown.current) setStatus('loading');
     adminVendorsRepository
       .list()
       .then((rows) => {
         if (cancelled) return;
         setVendors(rows);
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const next = afterFailure(listShown.current, isNotAllowed(error) ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -107,6 +117,6 @@ export function useAdminVendors(): AdminVendorsState {
   );
   const counts = useMemo(() => countByStatus(vendors), [vendors]);
 
-  return { status, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
+  return { status, stale, vendors, visible, counts, statusFilter, query, setStatusFilter, setQuery, reload,
     failure, working, create, setVendorStatus, assignOwner };
 }

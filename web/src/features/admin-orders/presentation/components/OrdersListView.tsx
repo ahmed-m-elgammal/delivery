@@ -2,6 +2,7 @@
 
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
@@ -54,6 +55,8 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.orders.subtitle')}</p>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       {emptyStateShown ? null : (
       <InsightCard title={t('admin.plain.orders.summaryTitle')}>
@@ -126,7 +129,16 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
               </li>
             ))}
           </ul>
-          {state.hasMore ? (
+          {state.moreFailed ? (
+            // the rows above are still current; only the next page is missing,
+            // so the way out sits here rather than a banner over the whole list
+            <p className={styles.note}>
+              {t('admin.orders.loadMoreFailed')}{' '}
+              <Button variant="ghost" onClick={state.loadMore}>
+                {t('common.retry')}
+              </Button>
+            </p>
+          ) : state.hasMore ? (
             <Button variant="secondary" onClick={state.loadMore} disabled={state.loadingMore}>
               {t('admin.orders.loadMore')}
             </Button>
