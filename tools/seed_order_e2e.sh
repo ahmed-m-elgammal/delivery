@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Seed for the order end to end test (web/scripts/order-e2e.mjs) on the
+# Supabase TEST project: a customer, a vendor and an admin login, the customer's
+# default address at the demo vendor's branch, the demo vendor's owner link, the
+# E2E10 promo, and the flat delivery fee the totals assume. Run
+# tools/seed_demo_menus.sh first: it makes the open-all-day demo vendor, its
+# branch and its menu. Re-runnable: it reuses what exists and resets the three
+# passwords each run. The fee settings it pins are remembered for
+# tools/cleanup_order_e2e.sh, which puts them back.
+#
+# Credentials are made here, masked in the Actions log and exported to the
+# next step through $GITHUB_ENV. They are never printed and never stored.
+# The service-role key is fetched with the access token for this job only and
+# stays on the runner; it never goes into the browser bundle.
+set -euo pipefail
+: "${SUPABASE_ACCESS_TOKEN:?missing}" "${SUPABASE_PROJECT_REF:?missing}" "${SUPABASE_URL:?missing}" "${GITHUB_ENV:?run inside GitHub Actions}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+base="${SUPABASE_URL%/}"
+
+# This script creates accounts and resets their passwords with the service-role
+# key, unlike the migration step which only applies DDL. Point it at the real
+# project by accident and it would write real users there, so it refuses unless
+# the caller says out loud that this is the test project, and it refuses when
+# the URL does not belong to the project ref it was given.
+[ "${CYCLE_TEST_OK:-}" = "yes" ] || {
+  echo "refusing to seed: set CYCLE_TEST_OK=yes, and only for the test project"
+  exit 1
+}
+url_host="${base#*://}"
+url_host="${url_host%%/*}"
+case "$url_host" in
+  "${SUPABASE_PROJECT_REF}.supabase.co"|"${SUPABASE_PROJECT_REF}.supabase.in") ;;
+  *)
+    echo "refusing to seed: SUPABASE_URL host (${url_host}) does not belong to project ${SUPABASE_PROJECT_REF}"
+    exit 1
+    ;;
+esac
+echo "seeding the test project ${SUPABASE_PROJECT_REF} (${url_host})"
+
+service_key="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+  "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys?reveal=true" \
+  | jq -r '[.[] | select(.name == "service_role")][0].api_key // empty')"
+[ -n "$service_key" ] || { echo "could not read the service key for the seed"; exit 1; }
+echo "::add-mask::$service_key"
+
+make_password() { openssl rand -base64 24 | tr -d '/+=' | cut -c1-24; }
+CUSTOMER_EMAIL="e2e-customer@marketak.test"
+VENDOR_EMAIL="e2e-vendor@marketak.test"
+ADMIN_EMAIL="e2e-admin@marketak.test"
+CUSTOMER_PASSWORD="$(make_password)"; echo "::add-mask::$CUSTOMER_PASSWORD"
+VENDOR_PASSWORD="$(make_password)"; echo "::add-mask::$VENDOR_PASSWORD"
+ADMIN_PASSWORD="$(make_password)"; echo "::add-mask::$ADMIN_PASSWORD"
+
+# create the login, or reset its password and confirm it when it already exists
+ensure_user() {
+  local email="$1" password="$2" id
+  id="$(curl -fsS --max-time 30 -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+    "$base/auth/v1/admin/users?per_page=1000" | jq -r --arg e "$email" '[.users[] | select(.email == $e)][0].id // empty')"
+  if [ -n "$id" ]; then
+    curl -fsS --max-time 30 -o /dev/null -X PUT -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+      -H "Content-Type: application/json" "$base/auth/v1/admin/users/$id" \
+      -d "$(jq -n --arg p "$password" '{password: $p, email_confirm: true}')"
+  else
+    id="$(curl -fsS --max-time 30 -X POST -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+      -H "Content-Type: application/json" "$base/auth/v1/admin/users" \
+      -d "$(jq -n --arg e "$email" --arg p "$password" '{email: $e, password: $p, email_confirm: true}')" | jq -r '.id')"
+  fi
+  [ -n "$id" ] && [ "$id" != "null" ] || { echo "could not create or find $email"; exit 1; }
+  printf '%s' "$id"
+}
+CUSTOMER_ID="$(ensure_user "$CUSTOMER_EMAIL" "$CUSTOMER_PASSWORD")"
+VENDOR_ID="$(ensure_user "$VENDOR_EMAIL" "$VENDOR_PASSWORD")"
+ADMIN_ID="$(ensure_user "$ADMIN_EMAIL" "$ADMIN_PASSWORD")"
+echo "logins ready (customer, vendor and admin)"
+
+export PGPASSWORD="${SUPABASE_DB_PASSWORD:?missing}"
+CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
+export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+
+# the fee settings are pinned below so the fee the cart shows is the fee the
+# server charges; read what the project has now so the cleanup can put it back
+prev_fee_mode="$(psql "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'delivery_fee_mode'")"
+prev_base_fee="$(psql "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'base_delivery_fee'")"
+
+psql "$CONN" -v ON_ERROR_STOP=1 -q -v cid="$CUSTOMER_ID" -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" \
+  -v ce="$CUSTOMER_EMAIL" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" <<'SQL'
+begin;
+do $check$
+begin
+  if not exists (select 1 from public.vendors where slug = 'demo-marketak-kitchen') then
+    raise exception 'run tools/seed_demo_menus.sh first: the demo vendor does not exist';
+  end if;
+end $check$;
+-- auth_provider only allows google or apple; the test logins are password
+-- users, so they borrow 'google' (a test-only stand-in, same as the SQL tests)
+insert into public.users (id, auth_provider, display_name, email, phone, profile_complete)
+  values (:'cid', 'google', 'E2E customer', :'ce', '01000000099', true),
+         (:'vid', 'google', 'E2E vendor', :'ve', null, false),
+         (:'aid', 'google', 'E2E admin', :'ae', null, false)
+  on conflict (id) do update set email = excluded.email,
+    profile_complete = excluded.profile_complete, phone = excluded.phone;
+insert into public.user_roles (user_id, role, status, decided_at)
+  values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now())
+  on conflict (user_id, role) do update set status = 'approved';
+insert into public.vendor_staff (vendor_id, user_id, staff_role)
+  select id, :'vid', 'owner' from public.vendors where slug = 'demo-marketak-kitchen'
+  on conflict (vendor_id, user_id) do nothing;
+-- the customer's default address sits at the demo branch (Arish)
+delete from public.addresses where user_id = :'cid';
+insert into public.addresses (user_id, line, phone, location, is_default)
+  values (:'cid', 'Test street 1, Arish', '01000000099',
+          ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true);
+-- totals in the test are exact only in flat mode (same as supabase/tests/028)
+update public.settings set value = '"flat"' where key = 'delivery_fee_mode';
+update public.settings set value = '2500' where key = 'base_delivery_fee';
+-- E2E10: 10% on products, platform funded, reusable so a re-run is not refused
+insert into public.promos (code, source, applies_to, discount_type, value, starts_at,
+                           expires_at, reuse_mode, status, funded_by)
+  values ('E2E10', 'platform', 'products', 'percent', 10, now() - interval '1 day',
+          now() + interval '1 day', 'reusable_until_expiry', 'active', 'platform')
+  on conflict (upper(code)) do update set status = 'active', value = 10,
+    starts_at = excluded.starts_at, expires_at = excluded.expires_at,
+    reuse_mode = excluded.reuse_mode;
+commit;
+SQL
+echo "order e2e fixtures ready"
+{
+  echo "E2E_CUSTOMER_EMAIL=$CUSTOMER_EMAIL"
+  echo "E2E_CUSTOMER_PASSWORD=$CUSTOMER_PASSWORD"
+  echo "E2E_VENDOR_EMAIL=$VENDOR_EMAIL"
+  echo "E2E_VENDOR_PASSWORD=$VENDOR_PASSWORD"
+  echo "E2E_ADMIN_EMAIL=$ADMIN_EMAIL"
+  echo "E2E_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+  echo "E2E_PREV_FEE_MODE=$prev_fee_mode"
+  echo "E2E_PREV_BASE_FEE=$prev_base_fee"
+} >> "$GITHUB_ENV"
