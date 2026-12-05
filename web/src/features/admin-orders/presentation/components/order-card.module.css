@@ -102,6 +102,9 @@
 
 .address {
   font-size: var(--text-body);
+  /* an apartment number must not be orphaned onto a line of its own: it reads
+     like a separate field, and it does it in both directions */
+  text-wrap: pretty;
 }
 
 .inlineLink {

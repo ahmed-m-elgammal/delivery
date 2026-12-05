@@ -1,4 +1,7 @@
--- 0101: one definition of "waiting for a rider", and the order carries it.
+-- 0102: one definition of "waiting for a rider", and the order carries it.
+--
+-- 0102 and not 0101: 0101 is in flight on another branch (rider card cash to
+-- collect), and the numbers stay unique across open PRs.
 --
 -- A ready delivery part on Marketak's own riders with nobody assigned is the
 -- one thing dispatch exists for. Until now two surfaces each decided it in

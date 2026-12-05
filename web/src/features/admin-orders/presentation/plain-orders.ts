@@ -105,7 +105,7 @@ export function orderPlainKey(
   if (step?.tone === 'warning') return plain('admin.plain.orders.line.needsYou');
   // A part on Marketak riders with nobody assigned is not moving: the rider is
   // the one thing missing, and dispatch exists for exactly this. The server says
-  // which orders have one (0101), so a ready part inside an order that is still
+  // which orders have one (0102), so a ready part inside an order that is still
   // cooking is not hidden behind the order's own status.
   if (row.waitingForRider) return plain('admin.plain.orders.line.needsRider');
   if (row.rider) return plain('admin.plain.orders.line.withRider');

@@ -40,7 +40,7 @@ export interface AdminOrderRow {
   statusCode: string;
   /**
    * Some part of this order is a ready delivery part on platform riders with
-   * nobody assigned (0101's definition, from admin_order_json). The order's own
+   * nobody assigned (0102's definition, from admin_order_json). The order's own
    * status cannot say it: a two-part order with one ready and one cooking
    * derives to preparing, and the ready part would go unmentioned.
    */

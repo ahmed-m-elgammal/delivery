@@ -1,4 +1,4 @@
--- 0101: one definition of waiting for a rider, and the order carries it. The
+-- 0102: one definition of waiting for a rider, and the order carries it. The
 -- case that matters is the mixed one: a two-part order with one part ready and
 -- unassigned and one part still cooking derives to preparing, so the order's own
 -- status cannot say that somebody is standing there with a bag. Rolls back. Ids
