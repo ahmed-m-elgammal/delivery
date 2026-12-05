@@ -94,19 +94,6 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
             </span>
           </p>
         ) : null}
-        <InsightLead
-          lead={t(
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).key,
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).vars,
-          )}
-          means={t('vendor.plain.board.means')}
-        />
         <InsightLead lead={t(bannerLead.key, bannerLead.vars)} means={t('vendor.plain.board.means')} />
       </InsightCard>
 

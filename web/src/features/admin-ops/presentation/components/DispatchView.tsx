@@ -103,6 +103,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             secondaryName={t('admin.opsplain.dispatch.chartWaited')}
             formatValue={(value) => formatCount(value, locale)}
             unit="hour"
+            peakSentence={(hour, count) => dispatchPeak(t, locale, hour, count)}
           />
         ) : null}
         {gaps.held > 0 ? (
