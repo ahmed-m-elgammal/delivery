@@ -235,9 +235,12 @@ test('the board lead agrees with the open count in both languages', () => {
   assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 placed.');
 });
 
+const egpAr = (piasters: number) => `${piasters / 100} ج.م`;
+const egpEn = (piasters: number) => `EGP ${piasters / 100}`;
+
 test('the settlement sentence agrees on both counts, including mixed ones', () => {
   const arVendor = (all: number, waiting: number) =>
-    settleLead(ar, 'ar', 'vendor', { total: '500 ج.م', all, waiting });
+    settleLead(ar, 'ar', 'vendor', { outstanding: 50000, all, waiting }, egpAr);
   assert.equal(
     arVendor(1, 1),
     'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. محل واحد، منهم محل واحد لسه ليه فلوس.',
@@ -255,15 +258,15 @@ test('the settlement sentence agrees on both counts, including mixed ones', () =
     'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 0 محل، منهم 0 محل لسه ليهم فلوس.',
   );
   assert.equal(
-    settleLead(ar, 'ar', 'rider', { total: '500 ج.م', all: 2, waiting: 1 }),
+    settleLead(ar, 'ar', 'rider', { outstanding: 50000, all: 2, waiting: 1 }, egpAr),
     'الطيارين ماسكين 500 ج.م كاش، وده فلوس ماركتك. طيارين، منهم طيار واحد لسه عليه كاش.',
   );
   assert.equal(
-    settleLead(en, 'en', 'vendor', { total: 'EGP 500', all: 3, waiting: 11 }),
+    settleLead(en, 'en', 'vendor', { outstanding: 50000, all: 3, waiting: 11 }, egpEn),
     'Marketak owes the vendors EGP 500 for food. Of 3 vendors, 11 vendors are still owed money.',
   );
   assert.equal(
-    settleLead(en, 'en', 'rider', { total: 'EGP 500', all: 1, waiting: 1 }),
+    settleLead(en, 'en', 'rider', { outstanding: 50000, all: 1, waiting: 1 }, egpEn),
     "Riders are holding EGP 500 of cash that is Marketak's money. Of 1 rider, 1 rider still holds cash.",
   );
 });
@@ -279,8 +282,8 @@ test('every plural key the five widened sentences use exists in both languages',
     qualityLead(recorder, 'ar', count, count, 'x');
     boardLead(recorder, 'ar', count, [{ code: 'placed', count }]);
   }
-  settleLead(recorder, 'ar', 'vendor', { total: 'x', all: 3, waiting: 11 });
-  settleLead(recorder, 'ar', 'rider', { total: 'x', all: 2, waiting: 1 });
+  settleLead(recorder, 'ar', 'vendor', { outstanding: 1, all: 3, waiting: 11 }, String);
+  settleLead(recorder, 'ar', 'rider', { outstanding: 1, all: 2, waiting: 1 }, String);
   for (const key of used) {
     assert.ok(key in arCountsPlural || key in arBoardPlain, `missing Arabic copy for ${key}`);
     assert.ok(key in enCountsPlural || key in enBoardPlain, `missing English copy for ${key}`);

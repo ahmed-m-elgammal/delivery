@@ -44,6 +44,51 @@ function run(root: string) {
   }
 }
 
+test('a comment inside the arguments does not hide the call site', () => {
+  const commented = [
+    'export const leadOf = (t: T, overall: Overall) =>',
+    "  t('admin.ops.timing.lead', {",
+    '    // the delivered count, agreed below',
+    '    delivered: formatCount(overall.delivered),',
+    '    late: formatCount(overall.late),',
+    '  });',
+  ].join('\n');
+  const oneKey = "  'admin.ops.timing.lead': '{delivered} طلب اتسلّم، {late} منهم اتأخروا.',";
+  const result = run(tree(commented, oneKey));
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /admin\.ops\.timing\.lead\b/);
+  assert.match(result.output, /TimingCard\.tsx/, 'the call site is read, not written off');
+  assert.doesNotMatch(result.output, /no call site/);
+});
+
+const TEMPLATE_DICTIONARY = [
+  "  'admin.money.settle.vendor.lead': '{total} من {all} محل.',",
+].join('\n');
+
+const TEMPLATE_CALL = (total: string) =>
+  [
+    'export const leadOf = (t: T, type: SettleType, all: number, money: Money) =>',
+    '  t(`admin.money.settle.${type}.lead`, {',
+    `    total: ${total},`,
+    "    all: countNoun(all, 'vendor'),",
+    '  });',
+  ].join('\n');
+
+test('a template key with a hole finds its call site, and a money slot passes', () => {
+  const result = run(tree(TEMPLATE_CALL('money(50000)'), TEMPLATE_DICTIONARY));
+
+  assert.equal(result.status, 0, result.output);
+  assert.doesNotMatch(result.output, /no call site/);
+});
+
+test('the same template key goes red when a bare count lands in the money slot', () => {
+  const result = run(tree(TEMPLATE_CALL('all'), TEMPLATE_DICTIONARY));
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /\{total\}/);
+});
+
 test('both keys of one ternary are read, and both bare counts fail', () => {
   const result = run(tree(CALL('formatCount(overall.delivered)', 'formatCount(overall.late)')));
 
