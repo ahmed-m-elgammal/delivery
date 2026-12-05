@@ -5,9 +5,21 @@ name: order e2e
 # browse, customer checkout with cash and the E2E10 promo, the vendor board and
 # its status changes, the customer's timeline, the admin views, a cancel and a
 # pickup order. Then removes its own rows (always, even when the run fails).
+# The residue step reads the customer's leftover orders before the seed (report
+# only, since that residue is what the seed clears) and again after the cleanup,
+# where it is a gate: a run that leaves rows behind fails instead of going green.
 # Passwords are random per run, masked and never printed.
 on:
   workflow_dispatch:
+    inputs:
+      pre_seed_expect:
+        # The reading taken before the seed. "any" reports what a previous run
+        # left and lets the seed clear it; "clean" makes that reading a gate too,
+        # which is how the checker itself is shown to bite on real residue.
+        description: "expect clean or any before the seed"
+        type: choice
+        options: [any, clean]
+        default: any
 
 permissions:
   contents: read
@@ -38,6 +50,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: seed the demo vendor, its menu and 24h hours
         run: tools/seed_demo_menus.sh
+      - name: report what an earlier run left behind
+        run: tools/order_e2e_residue.sh --expect ${{ inputs.pre_seed_expect }}
       - name: seed the e2e logins, address, fee and promo
         run: tools/seed_order_e2e.sh
       - name: run the order e2e
@@ -46,3 +60,6 @@ jobs:
       - name: remove the e2e's own data
         if: always()
         run: tools/cleanup_order_e2e.sh
+      - name: check that the cleanup left nothing behind
+        if: always()
+        run: tools/order_e2e_residue.sh --expect clean
