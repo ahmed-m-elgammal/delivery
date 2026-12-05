@@ -119,11 +119,20 @@ const address = Array.isArray(addrs.data) ? addrs.data[0] : null;
 report('B3 checkout finds a default address', addrs.status === 200 && !!address,
   `http ${addrs.status}, ${JSON.stringify(addrs.data)}`);
 
-// the cart as the app builds it: one line per vendor, and the delivery fee it
-// shows is the vendor card's from_fee (what the customer sees before ordering)
+// the cart as the app builds it: one line per variant. The delivery fee the
+// cart shows is the one quote_cart answers (0079, #294); the card's from_fee is
+// only the fallback the app uses while that quote is loading, so it is used
+// here only when the quote itself failed.
 const lines = variants.slice(0, 2).map((v) => ({ variant_id: v.variantId, quantity: 1 }));
 const itemsTotal = variants.slice(0, 2).reduce((n, v) => n + v.price, 0);
-const shownFee = vendor.from_fee;
+
+const quote = await rpc('quote_cart', { p_address_id: null, p_lines: lines, p_fulfilment: 'delivery' }, customer);
+const quoteFee = Number(quote.data?.delivery_fee);
+report('B4 the cart quotes the fee before ordering (quote_cart)', quote.status === 200 && Number.isFinite(quoteFee),
+  `http ${quote.status}, ${quote.status === 200 ? JSON.stringify(quote.data) : errOf(quote)}`);
+report('B4b the quote prices the same items the menu shows', Number(quote.data?.items_total) === itemsTotal,
+  `menu ${itemsTotal}, quote ${quote.data?.items_total}`);
+const shownFee = Number.isFinite(quoteFee) ? quoteFee : vendor.from_fee;
 
 const priced = await rpc('price_cart_promo', {
   p_code: PROMO,
@@ -131,7 +140,7 @@ const priced = await rpc('price_cart_promo', {
   p_delivery_fee: shownFee,
   p_vendor_discount: 0,
 }, customer);
-report('B4 the promo prices at checkout (price_cart_promo)', priced.status === 200 && priced.data?.valid === true,
+report('B4c the promo prices at checkout (price_cart_promo)', priced.status === 200 && priced.data?.valid === true,
   `http ${priced.status}, ${JSON.stringify(priced.data)}`);
 const discount = priced.data?.valid === true ? Number(priced.data.discount_total || 0) : 0;
 const expectedTotal = itemsTotal + shownFee - discount;
@@ -155,8 +164,8 @@ if (orderId) {
     `${(part?.order_items || []).length}/${lines.length} lines, unit prices ${unitPricesOk ? 'match the menu' : 'DIFFER: ' + JSON.stringify(part?.order_items)}`);
   report('B8 the charged items total is the menu price the app showed', Number(order?.items_total) === itemsTotal,
     `menu ${itemsTotal}, charged ${order?.items_total}`);
-  report('B9 the charged delivery fee equals the fee the cart showed (card from_fee)', Number(order?.delivery_fee_total) === shownFee,
-    `cart showed ${shownFee}, charged ${order?.delivery_fee_total}` + (Number(order?.delivery_fee_total) !== shownFee ? '  <-- the customer saw a different total' : ''));
+  report('B9 the charged delivery fee equals the fee quote_cart showed the cart', Number(order?.delivery_fee_total) === shownFee,
+    `quote showed ${shownFee}, charged ${order?.delivery_fee_total}` + (Number(order?.delivery_fee_total) !== shownFee ? '  <-- the customer saw a different total' : ''));
   report('B10 THE TOTAL THE CART SHOWED IS THE TOTAL THE SERVER CHARGED (promo applied)',
     Number(order?.total_payable) === expectedTotal,
     `cart ${expectedTotal}, charged ${order?.total_payable}` + (Number(order?.total_payable) !== expectedTotal ? '  <-- mismatch' : ''));
