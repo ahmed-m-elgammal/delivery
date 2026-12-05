@@ -8,12 +8,13 @@
 // command line — had nothing watching it. Removing the file from the list closed
 // the first problem; this test closes the second.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const WORKFLOW = readFileSync(join(here, '../../../.github/workflows/workers-deploy.yml'), 'utf8');
+const REPO = join(here, '../../..');
+const WORKFLOW = readFileSync(join(REPO, '.github/workflows/workers-deploy.yml'), 'utf8');
 
 /** The block of a named step: from its `- name:` to the next step or group. */
 function step(name: string): string {
@@ -65,4 +66,51 @@ for (const line of modelLines) {
   assert.match(line, /llama-3\.2-11b-vision-instruct/, `the workflow names a model other than the one-time licence call: ${line.trim()}`);
 }
 
-console.log('gate wiring: 15 checks passed');
+// A pull request that cannot reach the model must not call it. "Cannot reach"
+// is a claim about the import graph, so the graph is what this checks.
+const reachStep = step('decide whether this change can reach the model');
+const reachLine = reachStep.split('\n').find((line) => line.includes('diff --name-only'));
+assert.ok(reachLine, 'the reach decision no longer looks at the diff');
+assert.match(reachLine!, /-- workers\/menu-ai/, 'the reach condition no longer covers the worker');
+assert.match(reachLine!, /web\/tests\/fixtures\/menus/, 'the reach condition no longer covers the truth fixtures');
+
+assert.match(proveStep, /steps\.reach\.outputs\.reach == 'true'/, 'the route proof no longer waits for the reach decision');
+assert.match(photoReport, /steps\.reach\.outputs\.reach == 'true'/, 'the real-photo gate no longer waits for the reach decision');
+assert.match(qualityGate, /steps\.reach\.outputs\.reach == 'true'/, 'the quality gate no longer waits for the reach decision');
+
+const reachAt = WORKFLOW.indexOf('- name: decide whether this change can reach the model');
+assert.ok(reachAt > 0 && reachAt < WORKFLOW.indexOf('- name: prove both routes on a menu image'), 'the reach decision runs after the step that reads it');
+
+// The import graph. Every relative import under workers/menu-ai must resolve
+// inside workers/menu-ai, because that is what the reach condition covers. The
+// day someone imports a shared package, the proof would skip on exactly the pull
+// request that could break the model, and this is the check that says so.
+function sourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      if (name !== 'node_modules') out.push(...sourceFiles(full));
+      continue;
+    }
+    if (/\.(ts|mjs|js)$/.test(name)) out.push(full);
+  }
+  return out;
+}
+
+const workerRoot = join(REPO, 'workers/menu-ai');
+const outside: string[] = [];
+let imports = 0;
+for (const file of sourceFiles(workerRoot)) {
+  const text = readFileSync(file, 'utf8');
+  for (const match of text.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {
+    imports += 1;
+    const target = resolve(dirname(file), match[1]!);
+    const rel = relative(REPO, target);
+    if (!rel.startsWith('workers/menu-ai/')) outside.push(`${relative(REPO, file)} -> ${rel}`);
+  }
+}
+assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
+assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
+
+console.log(`gate wiring: 18 checks passed, ${imports} imports walked, 0 outside the worker`);

@@ -214,6 +214,33 @@ jobs:
           echo "preview never answered /health, last http $code"
           exit 1
 
+      # Can this change reach the model at all? Everything the worker sends to
+      # the model is decided by files under workers/menu-ai: model ids, prompts,
+      # limits, the row rules, the price parser, the draft shape, and the images
+      # and truth file the gate reads. The worker imports nothing from outside
+      # that tree (test/gate-wiring.test.ts walks the import graph and fails if
+      # that stops being true), so a pull request touching none of it cannot move
+      # what the model does, and calling the model to prove it teaches everyone
+      # to ignore a red. Push and manual dispatch: reach is true, and the push
+      # case is then skipped by the event condition on the model steps.
+      - name: decide whether this change can reach the model
+        id: reach
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          reach="true"
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai web/tests/fixtures/menus | grep -q .; then
+              reach="true"
+            else
+              reach="false"
+            fi
+          fi
+          echo "reach=$reach" >> "$GITHUB_OUTPUT"
+          echo "this change can reach the model: $reach"
+
       # This one always runs. It prints the extraction numbers (rows found,
       # prices on their row, per pass) but fails the build only when the worker
       # is broken: no gate, no answer, no draft, or a price the menu never
@@ -225,7 +252,7 @@ jobs:
       # difference between CI competing with vendors for the daily allowance and
       # CI not touching it. A manual dispatch still proves before it deploys.
       - name: prove both routes on a menu image
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true'
         run: |
           node test/prove.mjs \
             --url "${{ steps.preview.outputs.url }}" \
@@ -243,7 +270,7 @@ jobs:
       # a push to main it reports and does not stop the deploy until a run there
       # has shown the gate is not flaky.
       - name: extract the real menu photos
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true'
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -275,18 +302,21 @@ jobs:
 
       # The quality gate, and it only runs against the real secret.
       - name: gate on extraction quality
-        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push'
+        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push' && steps.reach.outputs.reach == 'true'
         run: |
           node test/prove.mjs --strict \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
 
-      - name: extraction quality gate skipped
-        if: steps.secret.outputs.stable != 'true' || github.event_name == 'push'
+      - name: the model proof was skipped
+        if: github.event_name == 'push' || steps.reach.outputs.reach != 'true' || steps.secret.outputs.stable != 'true'
         run: |
-          echo "The quality gate did not run: no stable secret, or this is a push to main, which makes no model call."
-          echo "A pull request run proves the same tree with the numbers."
+          echo "No model call was made on this run:"
+          echo "  push to main: the pull request that produced this tree already proved it"
+          echo "  pull request that cannot reach the model: nothing it changes is sent to the model"
+          echo "  no stable secret: the quality gate has nothing to authenticate with"
+          echo "The preview still deployed, and the deploy steps below still run."
 
       - name: deploy production, with no public address
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
