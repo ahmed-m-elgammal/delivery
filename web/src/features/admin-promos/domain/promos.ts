@@ -185,6 +185,13 @@ export function filterPromos(promos: Promo[], filter: PromoFilter): Promo[] {
   return promos;
 }
 
+/** Which subtitle the screen prints. With no codes at all there is no count to
+ *  report, and a zero on an empty page reads as a fact about the codes rather
+ *  than about the page. */
+export function subtitleKey(total: number): 'adminPromos.subtitle' | 'adminPromos.subtitleEmpty' {
+  return total === 0 ? 'adminPromos.subtitleEmpty' : 'adminPromos.subtitle';
+}
+
 export function liveCount(promos: Promo[]): number {
   return promos.filter((promo) => promo.state === 'live').length;
 }

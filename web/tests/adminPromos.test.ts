@@ -10,6 +10,7 @@ import {
   filterPromos,
   poundsToPiasters,
   promoToDraft,
+  subtitleKey,
   validateDraft,
   type Promo,
 } from '../src/features/admin-promos/domain/promos.ts';
@@ -101,4 +102,10 @@ test('an empty code asks for a code, a malformed one states the format', () => {
   assert.equal(validateDraft({ ...base, code: '   ' }), 'promo_code_required');
   assert.equal(validateDraft({ ...base, code: 'x' }), 'promo_code_invalid');
   assert.equal(validateDraft(base), null);
+});
+
+test('an empty screen does not print a zero count', () => {
+  assert.equal(subtitleKey(0), 'adminPromos.subtitleEmpty');
+  assert.equal(subtitleKey(1), 'adminPromos.subtitle');
+  assert.equal(subtitleKey(30), 'adminPromos.subtitle');
 });
