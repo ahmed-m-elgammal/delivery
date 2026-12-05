@@ -75,6 +75,31 @@ test('the same screen with no accounts shows the empty state instead of a list',
   assert.match(empty, /No riders yet/);
 });
 
+test('a rider the company owes offers Pay, and the open form asks how the money went', () => {
+  // 0103: his cut came out higher than the cash he collected, so the balance is
+  // negative and the direction is money out
+  const owed = { accountId: 'r9', nameAr: 'مصطفى كامل', nameEn: 'Mostafa Kamel', balancePiasters: -7_500, lastSettledAt: null };
+  const closedEn = renderScreen(createElement(SettlementsView, { state: readyState({ accounts: [owed] }) as never }), 'en');
+  assert.ok(closedEn.includes(enMoney['admin.settlements.pay']), closedEn);
+  assert.ok(!closedEn.includes(enMoney['admin.settlements.open']), closedEn);
+
+  const open = readyState({ accounts: [owed], selected: owed, method: 'cash' });
+  for (const [lang, dict] of [
+    ['en', { ...enMoney, ...enSettlements }],
+    ['ar', { ...arMoney, ...arSettlements }],
+  ] as const) {
+    const out = renderScreen(createElement(SettlementsView, { state: open as never }), lang);
+    // the group's own name is an aria-label, which the text renderer does not
+    // print; the two choices it names are what a person sees
+    assert.ok(out.includes(dict['admin.settlements.method.cash']), out);
+    assert.ok(out.includes(dict['admin.settlements.method.wallet']), out);
+    assert.ok(out.includes(dict['admin.settlements.rider.payoutSubmit']), out);
+    // the money-in submit and hint never show on a row that is owed
+    assert.ok(!out.includes(dict['admin.settlements.rider.submit']), out);
+    assert.ok(!out.includes(dict['admin.settlements.rider.hint']), out);
+  }
+});
+
 test('the harness renders a second screen without changes: customers, in both languages', () => {
   const customer = {
     id: 'c1',

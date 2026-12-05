@@ -7,6 +7,7 @@ import {
   type AccountStatement,
   type AccountType,
   type EntryRow,
+  type PayoutMethod,
   type SettlementAccount,
 } from '../domain/settlements.ts';
 
@@ -14,6 +15,7 @@ export interface SettlementsRepository {
   accounts(type: AccountType): Promise<SettlementAccount[]>;
   statement(type: AccountType, accountId: string, limit: number, before: number | null): Promise<AccountStatement>;
   settle(type: AccountType, accountId: string, piasters: number, note: string): Promise<void>;
+  payout(accountId: string, piasters: number, method: PayoutMethod, note: string): Promise<void>;
 }
 
 /** Admin-only server functions; the server checks the balance and writes the ledger. */
@@ -40,6 +42,17 @@ export function createSupabaseSettlementsRepository(client: SupabaseClient): Set
         p_type: type,
         p_account: accountId,
         p_amount: piasters,
+        p_note: note || null,
+      });
+      if (error) fail(error);
+    },
+    // 0103: the other direction, for a rider the company owes. The server holds
+    // the balance check and the method vocabulary; this only names them.
+    async payout(accountId, piasters, method, note) {
+      const { error } = await client.rpc('admin_payout', {
+        p_account: accountId,
+        p_amount: piasters,
+        p_method: method,
         p_note: note || null,
       });
       if (error) fail(error);

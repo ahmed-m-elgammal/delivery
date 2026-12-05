@@ -1,9 +1,27 @@
 // Cash settlement (cash only, integer piasters, maths on the server).
-// A rider's balance is the cash the rider still owes Marketak. A vendor's
-// balance is the food money Marketak still owes the vendor. A settlement is
-// the only thing that lowers it, and it can never be more than the balance.
+// One balance per account, settled whichever way it points: a rider's balance is
+// the cash he still owes Marketak when it is positive, and what Marketak owes him
+// when it is negative. A vendor's balance is the food money Marketak still owes
+// the vendor. A settlement is the only thing that moves it, it can never be more
+// than the balance, and on a rider it runs in the direction the balance points.
 export type AccountType = 'rider' | 'vendor';
 export const ACCOUNT_TYPES: AccountType[] = ['rider', 'vendor'];
+
+/** Money in (a rider hands cash over) or money out (Marketak pays him). */
+export type SettleDirection = 'in' | 'out';
+
+/** How a payout left the company's hands. Recorded on the settlement row; the
+ *  app holds no wallet, so this is a method an admin names, not an account. */
+export type PayoutMethod = 'cash' | 'wallet';
+export const PAYOUT_METHODS: PayoutMethod[] = ['cash', 'wallet'];
+
+/** The direction this account settles, or null when an admin has nothing to
+ *  record: square, or a vendor balance below zero, which no payout can fix. */
+export function settleDirectionFor(type: AccountType, balancePiasters: number): SettleDirection | null {
+  if (balancePiasters > 0) return 'in';
+  if (balancePiasters < 0) return type === 'rider' ? 'out' : null;
+  return null;
+}
 
 export interface SettlementAccount {
   accountId: string;
@@ -84,8 +102,9 @@ export function totalOutstanding(accounts: SettlementAccount[]): number {
   return accounts.reduce((total, account) => total + Math.max(0, account.balancePiasters), 0);
 }
 
-/** Why a typed amount cannot be sent yet, or null when it can. Final say stays with the server. */
+/** Why a typed amount cannot be sent yet, or null when it can. Final say stays with the server.
+ *  The balance's sign says which way it settles, so the ceiling is its size. */
 export function amountProblem(piasters: number | null, balance: number): 'invalid' | 'exceeds' | null {
   if (piasters === null) return 'invalid';
-  return piasters > balance ? 'exceeds' : null;
+  return piasters > Math.abs(balance) ? 'exceeds' : null;
 }
