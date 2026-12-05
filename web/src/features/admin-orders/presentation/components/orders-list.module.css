@@ -15,12 +15,6 @@
   font-size: var(--text-body);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--order-card-min-width)), 1fr));
@@ -35,13 +29,6 @@
   .page {
     padding-inline: var(--space-md);
   }
-}
-
-.searchBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-sm);
 }
 
 .subTitle {

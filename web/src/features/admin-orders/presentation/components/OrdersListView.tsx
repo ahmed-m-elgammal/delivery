@@ -10,7 +10,7 @@ import { useNow } from '@/features/orders/presentation/useNow';
 import { vendorLabel } from '../../domain/orders';
 import { oldestOpen, statusCounts } from '../plain-orders';
 import type { AdminOrdersState } from '../useAdminOrders';
-import { OrdersSearchBar } from './OrdersSearchBar';
+import { OrdersFilterBar } from './OrdersFilterBar';
 import { OrderCard } from './OrderCard';
 import styles from './orders-list.module.css';
 
@@ -32,7 +32,6 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
     );
   }
 
-  const filters = [{ code: null, labelKey: 'admin.orders.allStatuses' }, ...state.steps];
   const counts = statusCounts(state.rows, state.steps);
   const parts = counts
     .map((row) => `${formatCount(row.count, locale)} ${t(row.labelKey)}`)
@@ -66,20 +65,7 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
         />
       </InsightCard>
 
-      <div className={styles.filters} role="group" aria-label={t('admin.orders.filterLabel')}>
-        {filters.map((filter) => (
-          <Button
-            key={filter.code ?? 'all'}
-            variant={state.statusCode === filter.code ? 'primary' : 'secondary'}
-            aria-pressed={state.statusCode === filter.code}
-            onClick={() => state.selectStatus(filter.code)}
-          >
-            {t(filter.labelKey)}
-          </Button>
-        ))}
-      </div>
-
-      <OrdersSearchBar state={state} />
+      <OrdersFilterBar state={state} />
 
       {state.reversed ? (
         <p className={styles.note} role="alert">

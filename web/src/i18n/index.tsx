@@ -34,6 +34,7 @@ import { arOps } from './ar-ops';
 import { arOpsPlain } from './ar-opsplain';
 import { arDispatch } from './ar-dispatch';
 import { arOrderSearch } from './ar-ordersearch';
+import { arFilters } from './ar-filters';
 import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
@@ -61,6 +62,7 @@ import { enOps } from './en-ops';
 import { enOpsPlain } from './en-opsplain';
 import { enDispatch } from './en-dispatch';
 import { enOrderSearch } from './en-ordersearch';
+import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
@@ -94,6 +96,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arCustomersPlain,
     ...arVendorsPlain,
     ...arOrderSearch,
+    ...arFilters,
     ...arAdminOrderSearch,
     ...arMap,
   },
@@ -123,6 +126,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enCustomersPlain,
     ...enVendorsPlain,
     ...enOrderSearch,
+    ...enFilters,
     ...enAdminOrderSearch,
     ...enMap,
   },
