@@ -55,4 +55,5 @@ export const enDispatch: Record<string, string> = {
   'admin.stuck.noRider': 'no rider',
   'admin.stuck.noAlert': 'not sent',
   'admin.stuck.note': 'A part counts as stuck when it sits past its step limit: the accept limit while placed, the vendor prep time plus grace while accepted or preparing, the ready limit while ready, and the assigned limit once a rider holds it. Alert sent shows the last vendor not-accepted alert on that part.',
+  'admin.dispatch.noValue': '—',
 };

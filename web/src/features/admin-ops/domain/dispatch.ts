@@ -160,3 +160,16 @@ export function busiestHours(rows: DispatchHourRow[], limit: number): DispatchHo
 export function weekOrder(rows: DispatchHourRow[]): DispatchHourRow[] {
   return [...rows].sort((a, b) => a.dow - b.dow || a.hour - b.hour);
 }
+
+/**
+ * What the riders tile prints: the count when the server can see supply, and a
+ * dash when it cannot. A dash says "we do not know"; a zero would say "none",
+ * which is a different and wrong claim.
+ */
+export function ridersTileValue(
+  ridersAvailable: number | null,
+  format: (value: number) => string,
+  dash: string,
+): string {
+  return ridersAvailable === null ? dash : format(ridersAvailable);
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseDispatchGaps, parseStuckOrders, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
+import { parseDispatchGaps, parseStuckOrders, ridersTileValue, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
 
 const GAPS = {
@@ -102,4 +102,10 @@ test('a status code reads the step label the order screens already use', () => {
   assert.equal(stepLabelKey('placed'), 'admin.orders.step.placed');
   assert.equal(stepLabelKey('on_the_way'), 'admin.orders.step.onTheWay');
   assert.equal(stepLabelKey('ready_for_pickup'), 'admin.orders.step.readyForPickup');
+});
+
+test('rider supply the server cannot see prints a dash, not a zero', () => {
+  assert.equal(ridersTileValue(null, (value) => String(value), '—'), '—');
+  assert.equal(ridersTileValue(0, (value) => String(value), '—'), '0');
+  assert.equal(ridersTileValue(4, (value) => String(value), '—'), '4');
 });

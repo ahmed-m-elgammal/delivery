@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
 import { hourTotals, longestWaiting, peakHour } from '../../domain/ops-insight';
-import { weekOrder } from '../../domain/dispatch';
+import { ridersTileValue, weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -86,13 +86,8 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           <InsightTile label={t('admin.dispatch.unassignedInWindow')} value={formatCount(totalUnassigned, locale)} />
           <InsightTile
             label={t('admin.dispatch.ridersAvailable')}
-            value={
-              gaps.ridersAvailable === null ? (
-                <span className={styles.needsData}>{t('admin.ops.needsData')}</span>
-              ) : (
-                formatCount(gaps.ridersAvailable, locale)
-              )
-            }
+            value={ridersTileValue(gaps.ridersAvailable, (value) => formatCount(value, locale), t('admin.dispatch.noValue'))}
+            hint={gaps.ridersAvailable === null ? t('admin.dispatch.ridersWhy') : undefined}
           />
         </InsightTiles>
         {points.length > 1 ? (
@@ -103,7 +98,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             formatValue={(value) => formatCount(value, locale)}
           />
         ) : null}
-        <p className={styles.note}>{t('admin.dispatch.ridersWhy')}</p>
         {gaps.held > 0 ? (
           <p className={styles.note}>{t('admin.dispatch.held', { count: formatCount(gaps.held, locale) })}</p>
         ) : null}
