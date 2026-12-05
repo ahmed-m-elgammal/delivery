@@ -1,12 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
-import { menuPhotoImport } from '@/lib/flags';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatCount } from '@/lib/format';
@@ -20,6 +18,7 @@ import {
 } from '../../domain/menu';
 import type { MenuState } from '../useMenu';
 import { itemPlainKey, menuLead } from '../plain-menu';
+import { MenuActionsBar } from './MenuActionsBar';
 import styles from './menu.module.css';
 
 export function MenuView({ state }: { state: MenuState }) {
@@ -50,17 +49,7 @@ export function MenuView({ state }: { state: MenuState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
-        <Link href="/menu/import/" className={styles.importLink}>
-          {t('menu.importLink')}
-        </Link>
-        {menuPhotoImport ? (
-          <Link href="/menu/photo/" className={styles.importLink}>
-            {t('menu.photoLink')}
-          </Link>
-        ) : null}
-        <Link href="/menu/edit/" className={styles.importLink}>
-          {t('menu.quickLink')}
-        </Link>
+        <MenuActionsBar />
       </div>
 
       {state.stockFailed ? (

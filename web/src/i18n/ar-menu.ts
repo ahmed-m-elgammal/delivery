@@ -7,6 +7,7 @@ export const arMenu: Record<string, string> = {
   'menu.noItemsTitle': 'مفيش أصناف في المنيو لسه',
   'menu.noItemsHint': 'استورد ملف إكسل أو صورة المنيو عشان تضيفها.',
   'menu.stockFailed': 'التغيير ماتحفظش، فالصنف رجع زي ما كان. جرب تاني.',
+  'menu.importMenu': 'استيراد',
   'menu.pricePending': 'السعر مستني الموافقة',
   'menu.from': 'من',
   'quick.savedStock': 'اتحفظ. تغييرات المخزون شغالة دلوقتي.',
