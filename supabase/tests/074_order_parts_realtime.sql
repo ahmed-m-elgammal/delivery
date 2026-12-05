@@ -15,7 +15,7 @@ begin
   perform t_assert(
     exists (select 1 from pg_publication_rel pr
               join pg_class c on c.oid = pr.prrelid
-             where pr.prpubrelid = v_pub
+             where pr.prpubid = v_pub
                and c.relnamespace = 'public'::regnamespace
                and c.relname = 'order_parts'),
     'order_parts is a direct member of supabase_realtime');
@@ -23,7 +23,7 @@ begin
     (select bool_and(pr.prpubinsert and pr.prpubupdate and pr.prpubdelete)
        from pg_publication_rel pr
        join pg_class c on c.oid = pr.prrelid
-      where pr.prpubrelid = v_pub
+      where pr.prpubid = v_pub
         and c.relnamespace = 'public'::regnamespace
         and c.relname = 'order_parts'),
     'order_parts publishes inserts, updates and deletes, so a change reaches Realtime');

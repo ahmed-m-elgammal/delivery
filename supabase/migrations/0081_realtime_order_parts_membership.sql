@@ -25,7 +25,7 @@ declare
              'delete', pr.prpubdelete) order by c.relname), '[]'::jsonb)::text
       from pg_publication_rel pr
       join pg_class c on c.oid = pr.prrelid
-      join pg_publication p on p.oid = pr.prpubrelid
+      join pg_publication p on p.oid = pr.prpubid
      where p.pubname = 'supabase_realtime'
        and c.relnamespace = 'public'::regnamespace
        and c.relname in ('order_events', 'order_parts', 'orders')$q$;
@@ -39,7 +39,7 @@ begin
     select 1
       from pg_publication_rel pr
       join pg_class c on c.oid = pr.prrelid
-      join pg_publication p on p.oid = pr.prpubrelid
+      join pg_publication p on p.oid = pr.prpubid
      where p.pubname = 'supabase_realtime'
        and c.relnamespace = 'public'::regnamespace
        and c.relname = 'order_parts') into v_direct;
