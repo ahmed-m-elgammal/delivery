@@ -38,7 +38,6 @@ select '3bda23f7-39ec-5f7e-befe-dca28c86ad25', 'f177b9d3-34da-5568-b8e5-f44d7d2c
 
 
 insert into orders (id, customer_id, address_line, address_phone, address_location,
-insert into orders (id, customer_id, address_line, address_phone, address_location,
                     payment_method, items_total, delivery_fee_total, total_payable, placed_at)
 select '1be23aaa-d90c-5320-8768-517b2d374c30', :'cust', '12 Sharia El-Duwaidar, Hada''iq El Qobbah, Cairo', '01000000002', ST_GeogFromText('SRID=4326;POINT(31.2831000 30.0789000)'),
        'cash', 13500, 2500, 16000, now() - interval '18 minutes'
@@ -77,7 +76,6 @@ select '1be23aaa-d90c-5320-8768-517b2d374c30', 'f12912ff-d2d2-517a-9077-7e949e35
  where not exists (select 1 from order_events where part_id = 'f12912ff-d2d2-517a-9077-7e949e3590f2' and status_code = 'preparing');
 
 
-insert into orders (id, customer_id, address_line, address_phone, address_location,
 insert into orders (id, customer_id, address_line, address_phone, address_location,
                     payment_method, items_total, delivery_fee_total, total_payable, placed_at)
 select 'a9de292e-6d0a-5309-a84d-3ec361d5f920', :'cust', '5 Sharia El-Gaish, Hada''iq El Qobbah, Cairo', '01000000003', ST_GeogFromText('SRID=4326;POINT(31.2831000 30.0789000)'),
@@ -122,7 +120,6 @@ select 'a9de292e-6d0a-5309-a84d-3ec361d5f920', 'f663afa6-b7a0-5eee-ada3-7d64fb06
  where not exists (select 1 from order_events where part_id = 'f663afa6-b7a0-5eee-ada3-7d64fb0605af' and status_code = 'ready');
 
 
-insert into orders (id, customer_id, address_line, address_phone, address_location,
 insert into orders (id, customer_id, address_line, address_phone, address_location,
                     payment_method, items_total, delivery_fee_total, total_payable, placed_at)
 select '5e4b361c-07ae-51d3-b2aa-5b7e18275e8f', :'cust', '9 Sharia Port Said, Hada''iq El Qobbah, Cairo', '01000000004', ST_GeogFromText('SRID=4326;POINT(31.2831000 30.0789000)'),
