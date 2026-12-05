@@ -16,6 +16,12 @@ export interface PhotoImportState {
   step: PhotoStep;
   connected: boolean;
   rows: ReviewRow[];
+  /**
+   * INTERIM source check: the reviewer can open and pan the full uploaded page, but cannot see
+   * a row-level crop beside the fields yet. Follow-up: return a source-line bounding box for each
+   * extracted row and render that crop with its editable name/price. If a review ever accepts
+   * multiple pages, attach a page ID to each row before showing any source image.
+   */
   /** Local resized source photo kept visible during review. */
   previewUrl: string;
   unreadable: number;

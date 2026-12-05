@@ -117,8 +117,8 @@
 
 .photoPreview img {
   display: block;
-  width: 3rem;
-  height: 3.5rem;
+  width: var(--photo-thumbnail-width);
+  height: var(--photo-thumbnail-height);
   object-fit: cover;
   border-radius: var(--radius-sm);
 }
@@ -130,14 +130,14 @@
   display: grid;
   place-items: center;
   padding: var(--space-md);
-  background: rgb(0 0 0 / 78%);
+  background: var(--color-scrim);
 }
 
 .photoModalContent {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  width: min(100%, 64rem);
+  width: min(100%, var(--photo-modal-max-width));
   max-height: 100%;
   overflow: hidden;
   padding: var(--space-md);
@@ -158,9 +158,10 @@
 }
 
 .photoModalScroll {
+  direction: ltr;
   overflow: auto;
   overscroll-behavior: contain;
-  max-height: calc(100vh - 8rem);
+  max-height: calc(100vh - var(--photo-modal-vertical-padding));
 }
 
 .photoModalScroll img {
@@ -170,6 +171,7 @@
 }
 
 .photoModalScroll img.photoZoomed {
-  width: 300%;
+  width: auto;
+  height: var(--photo-modal-image-height);
   max-width: none;
 }
