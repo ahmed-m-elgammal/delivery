@@ -1,10 +1,10 @@
+begin;
 -- Seed the real Rokna Cafe menu into the TEST Supabase project.
 -- Source: the printed menu Ali sent on 4 Dec 2026 (Telegram), transcribed to
 -- web/tests/fixtures/menus/rokna.csv. Prices are the printed EGP prices, stored
 -- as integer piasters. English names are a translation of the printed Arabic
 -- (the menu is Arabic only). Ids are deterministic, so a re-run updates the
 -- same rows instead of duplicating the menu.
-begin;
 
 insert into vendors (id, type_code, slug, name, description, status,
                      supports_pickup, supports_delivery, attributes)
@@ -797,7 +797,6 @@ insert into item_variants (id, item_id, label, price, sort_order, is_available)
 values ('1567f69a-7a2b-5ef3-8b62-dae590432633', 'c0aefd40-25c9-5ded-8e3c-7a69f4652af7', '{}', 14000, 1, true)
 on conflict (id) do update set label = excluded.label, price = excluded.price, is_available = true;
 
-begin;
 
 -- ---------------------------------------------------------------------------
 -- Ali's own login gets every surface on the test project, and the board gets
