@@ -29,7 +29,8 @@
 // matches a count is printed too, so the list cannot rot.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EXCEPTIONS } from './count-exceptions.mjs';
+// the shipped list, unless a test points the check at its own
+const { EXCEPTIONS } = await import(process.argv[3] ?? join(import.meta.dirname, 'count-exceptions.mjs'));
 
 const ROOT = process.argv[2] ?? '.';
 const I18N = join(ROOT, 'src', 'i18n');
@@ -325,6 +326,8 @@ for (const [key, supplied] of verdicts) {
   findings.push(`  ${entries.get(key).file}  ${key}  ${shown}  (${where.file}: ${expression})`);
 }
 
+// An exception whose key no longer interpolates a count is a defect, not a note:
+// it is an exemption nothing needs, and the next reader takes it as a reason.
 const stale = [...EXCEPTIONS.keys()].filter((key) => !verdicts.has(key));
 
 if (findings.length > 0) {
@@ -332,11 +335,15 @@ if (findings.length > 0) {
     `count check failed\n${findings.length} Arabic string(s) put a bare count in front of a noun:\n${findings.join('\n')}\n\n` +
       'Build the count with countNoun/formatPlural and pass it as {somethingNoun}, or add the key to EXCEPTIONS with the reason it needs no family.',
   );
-  if (stale.length > 0) console.error(`\n${stale.length} exception(s) name a key that no longer interpolates a count: ${stale.join(', ')}`);
-  process.exit(1);
 }
+if (stale.length > 0) {
+  console.error(
+    `count check failed\n${stale.length} exception(s) name a key that no longer interpolates a count: ${stale.join(', ')}\n\n` +
+      'Delete the exception, or say why the key still needs one.',
+  );
+}
+if (findings.length > 0 || stale.length > 0) process.exit(1);
 
 console.log(
   `counts OK: every Arabic count arrives with its noun, ${EXCEPTIONS.size} exception(s) named with a reason, ${verdicts.size} key(s) with a count`,
 );
-if (stale.length > 0) console.log(`${stale.length} exception(s) no longer match a count: ${stale.join(', ')}`);

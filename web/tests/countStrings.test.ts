@@ -31,12 +31,19 @@ function tree(call: string, dictionary = DICTIONARY) {
   mkdirSync(join(root, 'src', 'features'), { recursive: true });
   writeFileSync(join(root, 'src', 'i18n', 'ar-ops.ts'), `export const ar = {\n${dictionary}\n};\n`);
   writeFileSync(join(root, 'src', 'features', 'TimingCard.tsx'), `${call}\n`);
+  // each fixture carries its own exception list, empty by default: the shipped
+  // list names keys this tree does not have, and every one of those would be a
+  // stale exception, which the check now fails on
+  writeFileSync(join(root, 'exceptions.mjs'), 'export const EXCEPTIONS = new Map();\n');
   return root;
 }
 
 function run(root: string) {
   try {
-    const stdout = execFileSync('node', [SCRIPT, root], { encoding: 'utf8', stdio: 'pipe' });
+    const stdout = execFileSync('node', [SCRIPT, root, join(root, 'exceptions.mjs')], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
     return { status: 0, output: stdout };
   } catch (error) {
     const failed = error as { status?: number; stdout?: string; stderr?: string };
@@ -134,4 +141,20 @@ test('a count under a name nobody listed is still a count', () => {
 
   assert.equal(result.status, 1, result.output);
   assert.match(result.output, /admin\.ops\.timing\.leadNoLate/);
+});
+
+test('an exception for a key that carries no count fails the check, it does not warn', () => {
+  // An exemption nothing needs is how the next person inherits a wrong reason.
+  // The check has to stop, not print a note and pass.
+  const root = tree(CALL("countNoun(overall.delivered, 'order')", "countNoun(overall.late, 'order')"));
+  writeFileSync(
+    join(root, 'exceptions.mjs'),
+    "export const EXCEPTIONS = new Map([['admin.ops.timing.leadNone', 'a reason that is no longer true']]);",
+  );
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /no longer interpolates a count/);
+  assert.match(result.output, /admin\.ops\.timing\.leadNone/);
 });

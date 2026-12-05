@@ -42,7 +42,7 @@ export const enMoney: Record<string, string> = {
   'admin.settlements.tab.rider': 'Riders',
   'admin.settlements.tab.vendor': 'Vendors',
   'admin.settlements.error.load': 'Could not load the accounts',
-  'admin.settlements.error.loadHint': 'Nothing of yours was changed.',
+  'admin.settlements.error.loadHint': 'Check the connection and try again.',
   'admin.settlements.rider.empty': 'No riders yet',
   'admin.settlements.vendor.empty': 'No vendors yet',
   'admin.settlements.emptyHint': 'Accounts show up here when they exist.',
