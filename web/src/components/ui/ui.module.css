@@ -78,6 +78,115 @@
   filter: brightness(0.92);
 }
 
+.buttonDanger {
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.buttonDanger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* RowAction: an action that stays quiet until it is used */
+.rowAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.rowAction:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  background: var(--color-surface-alt);
+}
+
+.rowAction:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.rowActionDanger {
+  color: var(--color-error);
+}
+
+.rowActionDanger:hover:not(:disabled) {
+  color: var(--color-error);
+  background: var(--color-alert-surface);
+}
+
+/* ConfirmSheet: the shared confirmation for a destructive action */
+.sheetRoot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheetScrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
+}
+
+.sheetPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: min(var(--form-max-width), 100%);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.sheetPanel:focus-visible {
+  outline: var(--border-strong) solid var(--color-control-border);
+  outline-offset: calc(-1 * var(--border-strong));
+}
+
+.sheetTitle {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+}
+
+.sheetBody {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-sm);
+}
+
+/* mirrors --phone-breakpoint: on a phone the confirmation is a bottom sheet */
+@media (max-width: 719px) {
+  .sheetRoot {
+    align-items: flex-end;
+  }
+
+  .sheetPanel {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
 .button:disabled {
   opacity: 0.55;
   cursor: not-allowed;

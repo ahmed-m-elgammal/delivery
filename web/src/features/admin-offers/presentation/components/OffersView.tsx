@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
+import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
@@ -38,12 +39,39 @@ function OfferRow({ offer, state }: { offer: Offer; state: AdminOffersState }) {
         <Button variant="secondary" disabled={state.busy} onClick={() => state.edit(offer)}>
           {t('offers.edit')}
         </Button>
-        <Button variant="ghost" disabled={state.busy} onClick={() => void state.toggle(offer)}>
-          {offer.isActive ? t('offers.turnOff') : t('offers.turnOn')}
-        </Button>
-        <Button variant="ghost" disabled={state.busy} onClick={() => void state.remove(offer)}>
-          {t('offers.delete')}
-        </Button>
+        {offer.isActive ? (
+          <RowAction
+            kind="turnOff"
+            label={t('offers.turnOff')}
+            busy={state.busy}
+            confirm={{
+              title: t('offers.confirmTurnOff'),
+              body: t('offers.confirmTurnOffBody'),
+              confirmLabel: t('offers.confirmTurnOffCta'),
+              cancelLabel: t('offers.cancel'),
+            }}
+            onAct={() => void state.toggle(offer)}
+          />
+        ) : (
+          <RowAction
+            kind="turnOn"
+            label={t('offers.turnOn')}
+            busy={state.busy}
+            onAct={() => void state.toggle(offer)}
+          />
+        )}
+        <RowAction
+          kind="delete"
+          label={t('offers.delete')}
+          busy={state.busy}
+          confirm={{
+            title: t('offers.confirmDelete'),
+            body: t('offers.confirmDeleteBody'),
+            confirmLabel: t('offers.confirmDeleteCta'),
+            cancelLabel: t('offers.cancel'),
+          }}
+          onAct={() => void state.remove(offer)}
+        />
       </div>
     </li>
   );

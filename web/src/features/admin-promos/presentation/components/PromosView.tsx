@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
@@ -58,9 +59,27 @@ function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
         <Button variant="secondary" disabled={state.busy} onClick={() => state.edit(promo)}>
           {t('adminPromos.edit')}
         </Button>
-        <Button variant="ghost" disabled={state.busy} onClick={() => void state.toggle(promo)}>
-          {promo.state === 'off' ? t('adminPromos.turnOn') : t('adminPromos.turnOff')}
-        </Button>
+        {promo.state === 'off' ? (
+          <RowAction
+            kind="turnOn"
+            label={t('adminPromos.turnOn')}
+            busy={state.busy}
+            onAct={() => void state.toggle(promo)}
+          />
+        ) : (
+          <RowAction
+            kind="turnOff"
+            label={t('adminPromos.turnOff')}
+            busy={state.busy}
+            confirm={{
+              title: t('adminPromos.confirmTurnOff'),
+              body: t('adminPromos.confirmTurnOffBody'),
+              confirmLabel: t('adminPromos.confirmTurnOffCta'),
+              cancelLabel: t('adminPromos.cancel'),
+            }}
+            onAct={() => void state.toggle(promo)}
+          />
+        )}
       </div>
     </li>
   );
