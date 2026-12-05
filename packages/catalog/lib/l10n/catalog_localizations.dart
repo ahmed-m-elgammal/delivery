@@ -275,8 +275,13 @@ abstract class CatalogLocalizations {
   /// Bottom cart bar label
   ///
   /// In en, this message translates to:
-  /// **'{count} items · {total} {currency}'**
-  String cartBarLabel(String count, String total, String currency);
+  /// **'{count, plural, =1{{countText} item} other{{countText} items}} · {total} {currency}'**
+  String cartBarLabel(
+    int count,
+    String countText,
+    String total,
+    String currency,
+  );
 
   /// Bottom cart bar action
   ///
