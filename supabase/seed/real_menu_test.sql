@@ -803,17 +803,29 @@ on conflict (id) do update set label = excluded.label, price = excluded.price, i
 -- orders in the states it renders. Both are idempotent.
 -- ---------------------------------------------------------------------------
 
+-- Matched on his email or on the phone in his profile, so whichever of the two
+-- is filled in after he signs in with Google is enough.
 insert into user_roles (user_id, role, status, decided_at)
 select u.id, r.role, 'approved', now()
   from users u
   cross join (values ('customer'), ('admin')) as r(role)
  where lower(btrim(u.email)) = lower(:'ali')
+    or (:'ali_phone' <> ''
+        and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+            = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))
 on conflict (user_id, role) do update set status = 'approved', decided_at = now();
 
+-- owner of every vendor this seed puts on the test project, so the vendor
+-- board opens each real menu for editing
 insert into vendor_staff (vendor_id, user_id, staff_role)
-select '6c06baaa-f179-503e-b3e9-bdb01325fb7a', u.id, 'owner'
+select v.id, u.id, 'owner'
   from users u
- where lower(btrim(u.email)) = lower(:'ali')
+  cross join vendors v
+ where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
+   and (lower(btrim(u.email)) = lower(:'ali')
+        or (:'ali_phone' <> ''
+            and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
+                = regexp_replace(:'ali_phone', '[^0-9]', '', 'g')))
 on conflict (vendor_id, user_id) do update set staff_role = 'owner';
 
 
