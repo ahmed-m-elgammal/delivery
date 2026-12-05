@@ -145,7 +145,7 @@ class _CartScreenState extends State<CartScreen> {
     final service = widget.locationService;
     if (placement == null || service == null) return;
     final done = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+      AppPageRoute<bool>(
         builder: (_) =>
             ProfileGateScreen(placement: placement, locationService: service),
       ),
@@ -160,7 +160,7 @@ class _CartScreenState extends State<CartScreen> {
     final service = widget.locationService;
     if (placement == null || service == null) return;
     final saved = await Navigator.of(context).push<CustomerAddress>(
-      MaterialPageRoute<CustomerAddress>(
+      AppPageRoute<CustomerAddress>(
         builder: (_) =>
             AddressScreen(placement: placement, locationService: service),
       ),

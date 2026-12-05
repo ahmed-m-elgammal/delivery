@@ -132,6 +132,7 @@ class _MenuPhoto extends StatelessWidget {
                 child: AppIconButton(
                   icon: Icons.add_rounded,
                   onTap: onAdd,
+                  haptic: AppHaptic.selection,
                   diameter: AppSize.addButton,
                   iconSize: AppIconSize.meta,
                   background: AppColors.primary,

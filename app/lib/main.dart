@@ -161,7 +161,7 @@ Widget _tracking() => PushPromptHost(
 
 /// A tapped order push opens tracking, which shows the customer's live order.
 void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
-  MaterialPageRoute<void>(builder: (_) => _tracking()),
+  AppPageRoute<void>(builder: (_) => _tracking()),
 );
 
 /// The held promo code, handed to the cart once.
@@ -175,10 +175,10 @@ String? _takePendingPromoCode() {
 Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void signIn() =>
       Navigator.of(homeContext)
-          .pushReplacement(MaterialPageRoute<void>(builder: (_) => _login()));
+          .pushReplacement(AppPageRoute<void>(builder: (_) => _login()));
   void trackOrder() =>
       Navigator.of(homeContext)
-          .push(MaterialPageRoute<void>(builder: (_) => _tracking()));
+          .push(AppPageRoute<void>(builder: (_) => _tracking()));
   HomeScreen? homeRef;
   final home = HomeScreen(
     repository: _catalogRepository,
@@ -213,7 +213,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
       repository: _settingsRepository,
       openOrders: openOrders,
       openAddresses: () => Navigator.of(homeContext).push(
-        MaterialPageRoute<void>(
+        AppPageRoute<void>(
           builder: (_) => SavedAddressesScreen(repository: _addressRepository),
         ),
       ),
@@ -221,7 +221,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
         // the next person to sign in must not find this cart
         _cartRepository.clear();
         Navigator.of(homeContext).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => _login()),
+          AppPageRoute<void>(builder: (_) => _login()),
           (_) => false,
         );
       },
@@ -241,7 +241,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
                 l10n.checkoutNoAddress;
       if (!homeContext.mounted) return;
       Navigator.of(homeContext).push(
-        MaterialPageRoute<void>(
+        AppPageRoute<void>(
           builder: (cartContext) => CartScreen(
             cartRepository: _cartRepository,
             promoRepository: _promoRepository,
@@ -263,7 +263,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart
             onTrackOrder: () => Navigator.of(cartContext).pushReplacement(
-              MaterialPageRoute<void>(builder: (_) => _tracking()),
+              AppPageRoute<void>(builder: (_) => _tracking()),
             ),
           ),
         ),
@@ -283,7 +283,7 @@ Widget _login() {
       // sign-in prompt and every cart entry routes here first.
       final isGuest = outcome == LoginOutcome.guest;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
+        AppPageRoute<void>(
           // fixture repository until the backend lands (perf audit 6:
           // injected at the composition root, never a hidden default)
           builder: (homeContext) => _home(homeContext, isGuest: isGuest),

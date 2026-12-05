@@ -57,11 +57,27 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ? widget.repository as LiveOrderSource
               : null,
         );
+    _viewModel.addListener(_onStepChanged);
     _viewModel.load();
+  }
+
+  /// The last step shown, so a status change buzzes once (tasks 5.21).
+  String? _lastStepCode;
+
+  /// Plays the impact haptic when the headline part moves to a new step; a
+  /// refresh that changed nothing stays silent.
+  void _onStepChanged() {
+    final detail = _viewModel.detail;
+    if (detail == null || detail.parts.isEmpty) return;
+    final code = detail.headlinePart.currentStep.code;
+    final previous = _lastStepCode;
+    _lastStepCode = code;
+    if (previous != null && previous != code) AppHaptic.impact.fire();
   }
 
   @override
   void dispose() {
+    _viewModel.removeListener(_onStepChanged);
     // dispose only self-created view models, never injected ones
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
