@@ -1,0 +1,35 @@
+name: DB backup selftest
+
+# Runs the production backup steps against the TEST project, by hand, so the
+# pipeline can be proved before a production database exists: dump, size floor,
+# upload, read back, restore into a scratch Postgres, count the rows.
+#
+# It writes to its own bucket, never to marketak-backups, so a test dump can
+# never be mistaken for a production recovery point. It also does not count
+# towards the production freshness check, which reads db-backup.yml's runs only.
+#
+# Secrets used: SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD,
+# CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. Variable: SUPABASE_DB_HOST.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/db-backup-selftest.yml'
+      - '.github/workflows/db-backup-job.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup-selftest
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    uses: ./.github/workflows/db-backup-job.yml
+    with:
+      target: test
+      bucket: marketak-backups-selftest
+      key_prefix: selftest/
+    secrets: inherit

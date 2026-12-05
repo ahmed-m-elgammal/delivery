@@ -96,7 +96,7 @@ largest="$(printf '%s\n' "$counts" | awk -F'|' '$1=="LARGEST"{print $2}')"
 largest_rows="$(printf '%s\n' "$counts" | awk -F'|' '$1=="LARGEST"{print $3}')"
 
 if [ "${tables:-0}" = "0" ]; then
-  echo "::error::the dump restored but holds no public tables: it is not a backup of this app"
+  echo "::error::the dump restored cleanly but public holds no app tables: this is a dump of a project that has not been migrated yet, so it is not a recovery point. Apply the migrations, then take the backup."
   exit 1
 fi
 
