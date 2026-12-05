@@ -43,6 +43,9 @@ echo "seeding the real menu into the test project ${SUPABASE_PROJECT_REF} (${url
 # roles still go in and the orders are skipped with a line saying so.
 ALI_EMAIL="${ALI_EMAIL:-ahmedmelgammal6@gmail.com}"
 ALI_PHONE="${ALI_PHONE:-+201025846123}"
+# the account the app is signed into (his phone says so); set to "" to match on
+# the address or phone only
+ALI_USER_ID="${ALI_USER_ID:-ac2348de-b3ab-462a-8160-bc832248d9f0}"
 CUSTOMER_EMAIL="seed-customer@marketak.test"
 cust=""
 if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
@@ -72,7 +75,7 @@ CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
 # 1. the vendor, its branch, its hours, the menu, and Ali's roles
-psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" \
+psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" -v ali_user_id="$ALI_USER_ID" \
   -f "$SCRIPT_DIR/../supabase/seed/real_menu_test.sql"
 
 # 1b. the other three real menus, so the home list has more than one vendor to
