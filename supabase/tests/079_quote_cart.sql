@@ -17,6 +17,11 @@ insert into vendors (id, type_code, slug, name, status, delivery_mode) values
 insert into vendor_branches (id, vendor_id, name, is_active, location) values
   ('9f3c0000-0000-4000-8000-000000000001', '9f3b0000-0000-4000-8000-000000000001',
    'Main', true, ST_GeogFromText('SRID=4326;POINT(33.82 31.14)'));
+-- the vendor has to be open when place_order runs below, or it refuses with
+-- vendor_closed: open around the clock, like the demo seed's branch
+insert into branch_hours (branch_id, weekday, opens, closes)
+  select '9f3c0000-0000-4000-8000-000000000001', d, time '00:00', time '23:59'
+    from generate_series(0, 6) d;
 insert into items (id, vendor_id, name, is_available) values
   ('9f3d0000-0000-4000-8000-000000000001', '9f3b0000-0000-4000-8000-000000000001',
    '{"en": "Mixed grill", "ar": "مشويات مشكلة"}', true);
