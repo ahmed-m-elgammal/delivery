@@ -166,26 +166,27 @@ insert into order_parts (id, order_id, vendor_id, branch_id, fulfilment, flow_co
   ('fa014000-0000-4000-8000-000000000006', 'fa013000-0000-4000-8000-000000000003',
    'fa011000-0000-4000-8000-00000000000a', 'fa012000-0000-4000-8000-00000000000a',
    'pickup', 'pickup', 'platform_riders', 'ready_for_pickup', 3000, 0, 0,
-   null, null, false, 20),
-  -- a vendor-rider part, in flight: a delivery, but the platform fee is not its business
-  ('fa014000-0000-4000-8000-000000000007', 'fa013000-0000-4000-8000-000000000003',
-   'fa011000-0000-4000-8000-00000000000a', 'fa012000-0000-4000-8000-00000000000a',
-   'delivery', 'delivery_own_rider', 'own_riders', 'ready', 2000, 0, 0,
    null, null, false, 20);
+-- No vendor-rider part can join this order: 0027's guard_single_delivery_mode trigger
+-- refuses any delivery part whose delivery_mode differs from an existing delivery part
+-- of the same order, and it tests no status, so a cancelled platform part blocks it just
+-- as a live one does. The state the card's `p2.delivery_mode = 'platform_riders'` clause
+-- guards against is therefore unreachable by insert - the only way in is an UPDATE that
+-- changes a part's delivery_mode, which no flow does - so that clause is defensive and no
+-- fixture here can distinguish it. The `p2.fulfilment = 'delivery'` clause is what this
+-- case pins: a pickup part in flight must not count.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa010000-0000-4000-8000-000000000002"}', false);
 create temp table c_a4 as select rider_card_json('fa014000-0000-4000-8000-000000000005') as j;
 grant all on c_a4 to authenticated;
 select t_assert(not (select (j ->> 'other_parts_in_flight')::boolean from c_a4),
-  'a pickup part and a vendor-rider part are in flight and neither counts: only a platform-rider delivery part can write the fee');
+  'a pickup part is in flight and does not count: only a platform-rider delivery part can write the fee');
 select t_assert((select (j ->> 'cash_to_collect_piasters')::int from c_a4) = 13125,
   'the only part that can deliver names its food plus the whole fee, 10000 + 3125, not null');
 select t_assert((select (j ->> 'cash_piasters')::int from c_a4) = 10000,
   'its own food cash is not moved by the neighbours');
 select t_assert(rider_card_json('fa014000-0000-4000-8000-000000000006') is null,
   'the pickup part has no rider card to read');
-select t_assert(rider_card_json('fa014000-0000-4000-8000-000000000007') is null,
-  'nor does the vendor-rider part');
 reset role;
 
 -- ===== 5. the discounts come off the card the way the ledger takes them off =====
