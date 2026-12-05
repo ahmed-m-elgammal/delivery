@@ -11,10 +11,6 @@ on:
         type: choice
         options: [seed, remove, walk, diag]
         default: seed
-      ali_email:
-        description: Ali's Google address on the test project (leave blank for the current guess)
-        type: string
-        required: false
 
 permissions:
   contents: read
@@ -38,9 +34,11 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - run: tools/seed_demo_menus.sh "${{ inputs.action }}"
       - name: seed the real menus, their Cairo branches, Ali's roles and the board orders
-        if: inputs.action == 'seed' || inputs.action == 'walk' || inputs.action == 'diag'
+        if: inputs.action == 'walk' || inputs.action == 'diag'
         env:
-          ALI_EMAIL: ${{ inputs.ali_email || 'ahmedmelgammal6@gmail.com' }}
+          ALI_EMAIL: ${{ vars.ALI_EMAIL }}
+          ALI_PHONE: ${{ vars.ALI_PHONE }}
+          ALI_USER_ID: ${{ vars.ALI_USER_ID }}
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
