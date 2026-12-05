@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 /// The one disk cache every remote image in the app goes through.
@@ -9,7 +10,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 /// extra pass for a phone that sits idle and never downloads anything.
 abstract final class AppImageCache {
   static const int maxObjects = 200;
-  static const Duration maxAge = Duration(days: 14);
+  static const Duration maxAge = AppDuration.imageCacheTtl;
   static const String key = 'app_image_disk_cache';
 
   static final Config config = Config(
