@@ -1,6 +1,7 @@
 // One place the money screen turns a server number into words: money and
 // counts keep Western digits through the shared formatters.
 import { formatCount, formatDecimal, formatMoney } from '@/lib/format';
+import { countNoun } from '../../admin-ops/domain/counts-copy';
 import type { PlainFormat } from './plain-analytics';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
@@ -24,5 +25,6 @@ export function plainFormat(t: Translate, locale: Locale): PlainFormat {
   return {
     money: (piasters) => moneyText(piasters, t, locale),
     count: (value) => countText(value, locale),
+    countNoun: (value, noun) => countNoun(t, locale, value, noun),
   };
 }

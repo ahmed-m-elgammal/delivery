@@ -17,11 +17,23 @@ import { enAnalytics } from '../src/i18n/en-analytics.ts';
 import { arAnalytics } from '../src/i18n/ar-analytics.ts';
 import { enAnalyticsPlain } from '../src/i18n/en-analytics-plain.ts';
 import { arAnalyticsPlain } from '../src/i18n/ar-analytics-plain.ts';
+import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
+import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
+import { countNoun as countNounOf } from '../src/features/admin-ops/domain/counts-copy.ts';
+
 
 const fmt = {
   money: (piasters: number) => `${piasters / 100} EGP`,
   count: (value: number) => String(value),
+  countNoun: (value: number, noun: 'rider' | 'delivery' | 'hour') =>
+    countNounOf(tIn('en'), 'en', value, noun),
 };
+const countsDicts: Record<string, Record<string, string>> = { ar: arCountsPlural, en: enCountsPlural };
+function tIn(locale: 'ar' | 'en') {
+  return (key: string, vars: Record<string, string | number> = {}) =>
+    (countsDicts[locale][key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+}
+
 
 function revenueOf(over: Partial<Revenue>): Revenue {
   return {
@@ -99,7 +111,7 @@ test('the cash sentence says how much riders hold and how much is late', () => {
     fmt,
   );
   assert.equal(lead.key, 'admin.plain.analytics.cash.lead');
-  assert.deepEqual(lead.vars, { riders: '7200 EGP', late: '2100 EGP', hours: '48' });
+  assert.deepEqual(lead.vars, { riders: '7200 EGP', late: '2100 EGP', hours: '48 hours' });
 });
 
 test('the rider holding the most cash is named, and nobody is named when the till is empty', () => {
@@ -145,9 +157,12 @@ test('the rider sentence adds up deliveries, pay and what was kept', () => {
       },
     ],
   };
-  const lead = ridersLead(economics, fmt);
+  const lead = ridersLead(economics, fmt, tIn('en'), 'en');
   assert.equal(lead.key, 'admin.plain.analytics.riders.lead');
-  assert.deepEqual(lead.vars, { riders: '2', deliveries: '20', earnings: '600 EGP', kept: '300 EGP' });
+  assert.deepEqual(lead.vars, {
+    ridersClause: '2 riders made 20 deliveries and earned 600 EGP',
+    kept: '300 EGP',
+  });
 });
 
 test('the money copy uses no jargon', () => {

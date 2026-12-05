@@ -2,11 +2,7 @@
 // strings in index.tsx.
 export const enCustomersPlain: Record<string, string> = {
   'admin.plain.customers.summaryTitle': 'Where you stand today',
-  'admin.plain.customers.lead':
-    'This page shows {shown} of {total} customers. {flagged} of them refused {count} orders or more in the last {days} days.',
   'admin.plain.customers.leadEmpty': 'No customers on this page right now.',
-  'admin.plain.customers.leadNone':
-    'This page shows {shown} of {total} customers. None of them is flagged for refusals right now.',
   'admin.plain.customers.means':
     'A customer is flagged after too many refusals inside the window, and blocking stops them ordering again.',
   'admin.plain.customers.tileTotal': 'Customers',

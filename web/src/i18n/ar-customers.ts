@@ -3,7 +3,7 @@ export const arCustomers: Record<string, string> = {
   'admin.nav.customers': 'العملاء',
   'admin.customers.title': 'العملاء',
   'admin.customers.subtitle':
-    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند {count} رفض خلال آخر {days} يوم.',
+    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند {countOrders} أو أكثر خلال آخر {days}.',
   'admin.customers.search': 'بحث',
   'admin.customers.searchHint': 'الاسم أو الإيميل أو الموبايل',
   'admin.customers.searchSubmit': 'بحث',

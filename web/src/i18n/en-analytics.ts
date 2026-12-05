@@ -78,5 +78,5 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'Cash they hold',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'Rider pay by rider',
-  'admin.analytics.riders.deliveriesNote': '{count} deliveries',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

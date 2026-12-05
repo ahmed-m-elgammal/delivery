@@ -2,12 +2,22 @@
 // section and a named worst offender, built from the same figures the tables
 // show. Pure functions, so the wording rules are tested without a browser.
 import type { CashPosition, Revenue, RiderEconomics } from '../domain/analytics.ts';
+import { formatPlural } from '../../../lib/format.ts';
+
+type T = (key: string, vars?: Record<string, string | number>) => string;
+type Locale = 'ar' | 'en';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
+
+/** The nouns these sentences count, each with four agreeing forms. */
+export type AnalyticsNoun = 'rider' | 'delivery' | 'hour';
 
 export type PlainFormat = {
   money: (piasters: number) => string;
   count: (value: number) => string;
+  /** A count with its noun, agreeing at every plural branch. Required: a bare
+   *  count in front of a noun is the bug this formatter exists to prevent. */
+  countNoun: (value: number, noun: AnalyticsNoun) => string;
 };
 
 /** What the platform kept, and what the discounts cost. */
@@ -44,7 +54,7 @@ export function cashLead(cash: CashPosition, f: PlainFormat): Plain {
     vars: {
       riders: f.money(cash.totals.riderCashPiasters),
       late: f.money(cash.atRisk.riderCashPiasters),
-      hours: f.count(cash.atRisk.ageHours),
+      hours: f.countNoun(cash.atRisk.ageHours, 'hour'),
     },
   };
 }
@@ -61,17 +71,24 @@ export function cashWorstHolder(cash: CashPosition, f: PlainFormat): Plain | nul
 }
 
 /** Deliveries, what the riders earned, and what the platform kept. */
-export function ridersLead(economics: RiderEconomics, f: PlainFormat): Plain {
+export function ridersLead(economics: RiderEconomics, f: PlainFormat, t: T, locale: Locale): Plain {
   const deliveries = economics.riders.reduce((sum, row) => sum + row.deliveries, 0);
   const earnings = economics.riders.reduce((sum, row) => sum + row.earningsPiasters, 0);
   const kept = economics.riders.reduce((sum, row) => sum + row.commissionPiasters, 0);
+  // "one rider made ... and earned ..." needs the verb to agree with the rider
+  // count, so the count family carries the clause and the delivery count
+  // agrees inside it.
+  const ridersClause = formatPlural(economics.riders.length, locale, t, {
+    one: 'admin.plain.analytics.riders.clause.one',
+    two: 'admin.plain.analytics.riders.clause.two',
+    few: 'admin.plain.analytics.riders.clause.few',
+    many: 'admin.plain.analytics.riders.clause.many',
+  }, {
+    deliveries: f.countNoun(deliveries, 'delivery'),
+    earnings: f.money(earnings),
+  });
   return {
     key: 'admin.plain.analytics.riders.lead',
-    vars: {
-      riders: f.count(economics.riders.length),
-      deliveries: f.count(deliveries),
-      earnings: f.money(earnings),
-      kept: f.money(kept),
-    },
+    vars: { ridersClause, kept: f.money(kept) },
   };
 }
