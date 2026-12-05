@@ -12,10 +12,18 @@ import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 /// prints every tile the layer asks for, so the log says whether a zoom past the
 /// file's last zoom is requested as that zoom or as the file's own.
 class ZoomProbeMap extends StatefulWidget {
-  const ZoomProbeMap({super.key, required this.tilesUrl, required this.zoom});
+  const ZoomProbeMap({
+    super.key,
+    required this.tilesUrl,
+    required this.zoom,
+    this.moveTo = 0,
+  });
 
   final String tilesUrl;
   final double zoom;
+
+  /// When above 0: after 15 s the camera moves to this zoom through the controller, the way PinMap does after a tap.
+  final double moveTo;
 
   @override
   State<ZoomProbeMap> createState() => _ZoomProbeMapState();
@@ -23,8 +31,26 @@ class ZoomProbeMap extends StatefulWidget {
 
 class _ZoomProbeMapState extends State<ZoomProbeMap> {
   final _theme = ProtomapsThemes.lightV4();
+  final _controller = MapController();
   late final Future<PmTilesVectorTileProvider> _provider =
       PmTilesVectorTileProvider.fromSource(widget.tilesUrl);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.moveTo > 0) {
+      Future<void>.delayed(const Duration(seconds: 15), () {
+        print('PROBE move ${widget.zoom} -> ${widget.moveTo}');
+        _controller.move(const LatLng(31.1316, 33.7984), widget.moveTo);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +61,7 @@ class _ZoomProbeMapState extends State<ZoomProbeMap> {
         if (inner == null) return const SizedBox.shrink();
         print('PROBE file zoom ${inner.minimumZoom}..${inner.maximumZoom}, map zoom ${widget.zoom}');
         return FlutterMap(
+          mapController: _controller,
           options: MapOptions(
             initialCenter: const LatLng(31.1316, 33.7984),
             initialZoom: widget.zoom,

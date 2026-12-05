@@ -10,6 +10,7 @@ void main() => runApp(
       body: ZoomProbeMap(
         tilesUrl: MapEndpoints.tilesUrl,
         zoom: 1.0 * int.fromEnvironment('MAP_PROBE_ZOOM', defaultValue: 15),
+        moveTo: 1.0 * int.fromEnvironment('MAP_PROBE_MOVE', defaultValue: 0),
       ),
     ),
   ),

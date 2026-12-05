@@ -6,7 +6,7 @@ APK="$1"; OUT="$2"; PKG=com.jaylak.mobile
 mkdir -p "$OUT"
 adb install -r "$APK"
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 45
+sleep 70
 adb exec-out screencap -p > "$OUT/frame.png"
 adb logcat -d > "$OUT/logcat.txt" || true
 grep -a "PROBE" "$OUT/logcat.txt" | head -60 > "$OUT/probe.txt" || true
