@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareToTruth } from './opa-compare.mjs';
+import { checkKnown, compareToTruth } from './opa-compare.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const truth = JSON.parse(readFileSync(join(here, '../../../web/tests/fixtures/menus/opa-truth.json'), 'utf8')).pages;
@@ -36,6 +36,27 @@ const cases = [
     const { failures, results } = compareToTruth(truth['1'], preview, [{ name: 'بول شيدر' }]);
     assert.ok(!failures.some((entry) => entry.name === 'بول شيدر'));
     assert.equal(results.find((entry) => entry.name === 'بول شيدر').verdict, 'KNOWN-WRONG');
+  }],
+  ['a known-wrong entry prints printed against read, every run', () => {
+    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const { results } = compareToTruth(truth['1'], preview, known);
+    const out = checkKnown(known, results);
+    assert.equal(out.stale.length, 0);
+    assert.match(out.lines.join('\n'), /بول شيدر printed 25, read 20/);
+  }],
+  ['a known-wrong entry the worker now reads right is stale, and the gate says so', () => {
+    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const fixed = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', 25) : entry));
+    const { results } = compareToTruth(truth['1'], fixed, known);
+    const out = checkKnown(known, results);
+    assert.equal(out.stale.length, 1);
+    assert.match(out.lines.join('\n'), /STALE/);
+  }],
+  ['an entry whose row was not paired this run is neither stale nor checked', () => {
+    const known = [{ name: 'بول شيدر', printed: 25, why: 'x' }];
+    const gone = preview.filter((entry) => entry.name.ar !== 'بوله شيدر');
+    const { results } = compareToTruth(truth['1'], gone, known);
+    assert.equal(checkKnown(known, results).stale.length, 0);
   }],
   ['an empty price is not a failure', () => {
     const { failures, results } = compareToTruth(truth['1'], preview);
