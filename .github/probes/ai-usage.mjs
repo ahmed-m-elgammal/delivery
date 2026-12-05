@@ -86,10 +86,10 @@ for (const r of rows) {
 say('\n## one minimal live call, to see the refusal right now');
 {
   const started = Date.now();
-  const r = await fetch(`${API}/accounts/${acct}/ai/run/@cf/meta/llama-3.2-1b-instruct`, {
+  const r = await fetch(`${API}/accounts/${acct}/ai/run/@cf/mistralai/mistral-small-3.1-24b-instruct`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tok}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ prompt: 'hi', max_tokens: 3 }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'say ok' }], max_tokens: 3 }),
   });
   const text = await r.text();
   say(`LIVE http ${r.status} in ${Date.now() - started}ms cf-ai-req-id ${r.headers.get('cf-ai-req-id') ?? '-'}`);
