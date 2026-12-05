@@ -8,7 +8,7 @@ export const enOrderSearch: Record<string, string> = {
   'history.period.day': 'One day',
   'history.period.week': '7 days',
   'history.status.all': 'All states',
-  'history.status.open': 'Still open',
+  'history.status.open': 'Open',
   'history.status.done': 'Done',
   'history.status.lost': 'Cancelled',
   'history.kind.all': 'Delivery and pickup',
