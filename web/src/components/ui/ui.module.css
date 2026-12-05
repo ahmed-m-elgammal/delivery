@@ -246,6 +246,33 @@
   flex: none;
 }
 
+.avatarSm {
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  font-size: var(--text-caption);
+}
+
+/* One stable colour per person: the same person keeps the same hue. */
+.avatarHue1 {
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+}
+
+.avatarHue2 {
+  background: var(--color-success-soft);
+  color: var(--color-on-success-soft);
+}
+
+.avatarHue3 {
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+}
+
+.avatarHue4 {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
 /* Empty state */
 .emptyState {
   display: flex;
