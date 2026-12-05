@@ -22,7 +22,7 @@ export const arOpsPlain: Record<string, string> = {
   'admin.opsplain.quality.taken': 'الطلبات المبعوتة',
   'admin.opsplain.quality.rateBars': 'أكتر محلات بترفض',
   'admin.opsplain.quality.acceptBars': 'أبطأ محلات في القبول',
-  'admin.opsplain.refusal.means': 'مصاريف التوصيل غير المدفوعة مع الأكل غير المدفوع هي فلوس مرتكت لسه ما حصّلتهاش.',
+  'admin.opsplain.refusal.means': 'مصاريف التوصيل غير المدفوعة مع الأكل غير المدفوع هي فلوس ماركتك لسه ما حصّلتهاش.',
   'admin.opsplain.refusal.bars.customer': 'العملاء اللي عليهم أكتر فلوس',
   'admin.opsplain.refusal.bars.rider': 'الطيارين المرتبطين بأكتر فلوس غير مدفوعة',
   'admin.opsplain.dispatch.means': 'لما الأعمدة تبقى عالية وأجزاء كتير تستنى، محتاج طيارين أكتر في الساعة دي.',
