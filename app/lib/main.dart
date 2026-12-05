@@ -247,6 +247,9 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             promoRepository: _promoRepository,
             ordersRepository: _ordersRepository,
             catalog: _catalogRepository,
+            quoteSource: _orderPlacement is CartQuoteSource
+                ? _orderPlacement as CartQuoteSource
+                : null,
             orderPlacement: _orderPlacement,
             locationService: _orderPlacement == null
                 ? null

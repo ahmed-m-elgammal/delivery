@@ -1,9 +1,10 @@
+import '../domain/cart_quote.dart';
 import '../domain/order_placement.dart';
 import 'orders_gateway.dart';
 
 /// The ordering path on the backend (0035, 0036), behind [OrderPlacement] so
 /// the cart and the tracking screen never touch rows or RPC names.
-class SupabaseOrderPlacement implements OrderPlacement {
+class SupabaseOrderPlacement implements OrderPlacement, CartQuoteSource {
   SupabaseOrderPlacement(this._gateway);
 
   final OrdersGateway _gateway;
@@ -49,6 +50,17 @@ class SupabaseOrderPlacement implements OrderPlacement {
     );
     return CustomerAddress(id: id, line: line, phone: phone);
   }
+
+  @override
+  Future<CartQuote> quoteCart({
+    required List<OrderLine> lines,
+    required Fulfilment fulfilment,
+  }) async => CartQuote.fromJson(
+    await _gateway.quoteCart(
+      lines: [for (final line in lines) line.toJson()],
+      fulfilment: fulfilment.wire,
+    ),
+  );
 
   @override
   Future<String> placeOrder(PlaceOrderRequest request) async {
