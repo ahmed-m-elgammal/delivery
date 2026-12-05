@@ -4,7 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const keysOf = (...files) =>
   files.flatMap((file) =>
-    [...readFileSync(file, 'utf8').matchAll(/^ {2}'([^']+)':/gm)].map((match) => match[1]),
+    // a dictionary may be written with either quote: en-promos.ts and
+    // ar-promos.ts use double quotes, and a single-quote pattern cannot see
+    // them, which left 74 keys per language outside the parity check
+    [...readFileSync(file, 'utf8').matchAll(/^ {2}['"]([^'"]+)['"]:/gm)].map((match) => match[1]),
   );
 
 // a dictionary may be split into feature files to stay under the line limit,

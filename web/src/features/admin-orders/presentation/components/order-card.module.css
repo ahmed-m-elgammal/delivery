@@ -272,7 +272,7 @@
 
 .reasonField textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--tap-target);
   padding: var(--space-sm);
   font: inherit;
   color: var(--color-text-primary);
