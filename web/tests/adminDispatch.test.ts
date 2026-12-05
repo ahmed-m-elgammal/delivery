@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseDispatchGaps, parseStuckOrders, ridersNoteKey, ridersSupply, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
-import { splitWaiting } from '../src/features/admin-ops/domain/ops-insight.ts';
+import { splitWaiting, waitingParts } from '../src/features/admin-ops/domain/ops-insight.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
 import { adminOpsRepository } from '../src/features/admin-ops/data/mock-ops-repository.ts';
 import { hourlySeries } from '../src/features/admin-ops/domain/ops-insight.ts';
@@ -134,6 +134,13 @@ test('the demo cannot show a lead and a list that count different parts', async 
     gaps.unassigned.some((row) => row.ageMin === null),
     'the demo shows a part whose wait is unknown, or the unknown state is unreachable on screen',
   );
+  // the number the tile and the lead show is the number of rows in the list,
+  // unmeasured parts included: "2 waiting" over three rows is the defect
+  assert.equal(
+    waitingParts(gaps.byHour, gaps.unassigned),
+    gaps.unassigned.length,
+    'the waiting number counts every part in the waiting list, measured or not',
+  );
   // 0087 lists only packed parts: a placed part is not waiting for a rider
   assert.deepEqual(
     [...new Set(gaps.unassigned.map((row) => row.status))],
@@ -168,4 +175,20 @@ test('a waiting part with no measured wait is counted in words, not drawn as a b
   const noneKnown = splitWaiting(rows.filter((row) => row.ageMin === null));
   assert.equal(noneKnown.known.length, 0);
   assert.equal(noneKnown.unmeasured, 1);
+  assert.equal(noneKnown.total, 1);
+});
+
+test('the waiting number is the parts waiting, not the waits we measured', () => {
+  const rows = [
+    { orderCode: 'MK-1', partId: 'p1', status: 'ready' as const, vendorEn: 'a', vendorAr: 'أ', rider: null, ageMin: 41 },
+    { orderCode: 'MK-2', partId: 'p2', status: 'ready' as const, vendorEn: 'b', vendorAr: 'ب', rider: null, ageMin: 12 },
+    { orderCode: 'MK-3', partId: 'p3', status: 'ready' as const, vendorEn: 'c', vendorAr: 'ج', rider: null, ageMin: null },
+  ];
+  // by_hour holds only the two it can bucket (0095 drops the part that never
+  // went ready), so a number read off the chart alone would say two
+  const byHour = [{ unassigned: 2 }];
+  assert.equal(waitingParts(byHour, rows), 3, 'three parts are waiting for a rider');
+  assert.equal(waitingParts(byHour, rows), splitWaiting(rows).total);
+  // and it does not invent a part when every wait was measured
+  assert.equal(waitingParts(byHour, rows.filter((row) => row.ageMin !== null)), 2);
 });
