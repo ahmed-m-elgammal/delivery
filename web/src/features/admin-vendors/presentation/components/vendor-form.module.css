@@ -1,7 +1,6 @@
 /* Add-vendor form and per-row actions. Tokens only. */
 .form {
-  /* #325 defines this token; the fallback keeps the cap until it lands. */
-  max-width: var(--form-panel-max-width, 680px);
+  max-width: var(--form-panel-max-width);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
