@@ -2,9 +2,24 @@ name: DB backup freshness
 
 # A backup that stops running is worse than one that runs late, and GitHub drops
 # scheduled runs under load: the 43 1 * * * dump has fired once, at 09:46Z. So
-# "the cron is set" is not evidence that anything ran. This job asks GitHub when
-# the dump last succeeded and fails when that is older than 30 hours, which is
-# one missed night rather than two.
+# "the cron is set" is not evidence that anything ran. This check asks GitHub
+# when the dump last succeeded and fails when that is too long ago.
+#
+# FOUR STATES, and they mean different things. Do not collapse them into one
+# comparison. A check that is red from the day it lands teaches everyone to
+# ignore it, and then it is red on the day it matters and nobody looks.
+#
+#   1. No production database is configured yet: the newest backup run stopped
+#      at the missing-secrets guard and no backup has ever succeeded.
+#      -> gate passes with a notice naming the reason, freshness is SKIPPED.
+#         Skipped is not passed and not failed: there is nothing to check yet.
+#   2. Production is configured, but no dump has ever succeeded.
+#      -> FAIL. This is the hour after the production project is created, and
+#         it is a real problem: production is unbacked.
+#   3. Production is configured, newest success older than MAX_AGE_HOURS.
+#      -> FAIL. 30 hours, so one missed night is caught, not two.
+#   4. Production is configured, newest success inside MAX_AGE_HOURS.
+#      -> PASS, with the age in the summary.
 #
 # It holds no database credentials and no Cloudflare token: it reads the Actions
 # API with the job's own token, so it can neither leak a secret nor touch
@@ -14,13 +29,69 @@ on:
   schedule:
     - cron: '23 13 * * *'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/db-backup-freshness.yml'
 
 permissions:
   actions: read
   contents: read
 
 jobs:
+  # state 1 is decided here: is there anything to check at all
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: is a production database configured yet
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY/actions"
+          configured=false
+
+          # a dump that succeeded proves production exists, whatever else is true
+          if [ -n "$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+                "$api/workflows/db-backup.yml/runs?status=success&per_page=1" \
+                | jq -r '.workflow_runs[0].id // empty')" ]; then
+            configured=true
+          else
+            # otherwise read the newest run's guard step: "skipped" means both
+            # production secrets are set, "failure" means the step ran and
+            # refused because they are empty
+            run_id="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+              "$api/workflows/db-backup.yml/runs?per_page=1" | jq -r '.workflow_runs[0].id // empty')"
+            if [ -n "$run_id" ]; then
+              guard="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/runs/$run_id/jobs" \
+                | jq -r '[.jobs[].steps[]? | select(.name == "say so when the production secrets are missing") | .conclusion] | first // "none"')"
+              if [ "$guard" = "skipped" ]; then
+                configured=true
+              fi
+              echo "newest backup run $run_id, secrets guard conclusion: $guard"
+            else
+              echo "no backup run exists yet"
+            fi
+          fi
+
+          echo "configured=$configured" >> "$GITHUB_OUTPUT"
+          if [ "$configured" = "true" ]; then
+            echo "production is configured; the freshness check will run"
+          else
+            echo "::notice::nothing to check yet: no production database is configured. The last DB backup run stopped at the missing-secrets guard (SUPABASE_PROD_PROJECT_REF / SUPABASE_PROD_DB_PASSWORD) and no backup has ever succeeded. This check starts failing as soon as a production dump is possible and there is still no successful one."
+            {
+              echo "### backup freshness: skipped"
+              echo "No production database is configured yet: the last DB backup run stopped at the missing-secrets guard and no backup has ever succeeded."
+              echo "Skipped, not passed. This check starts failing as soon as a production dump is possible and there is still no successful one."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   freshness:
+    needs: gate
+    if: needs.gate.outputs.configured == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -34,7 +105,7 @@ jobs:
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/runs?status=success&per_page=1" \
             | jq -r '.workflow_runs[0].created_at // empty')"
           if [ -z "$newest" ]; then
-            echo "::error::no DB backup run has ever succeeded, so there is no dump to recover from"
+            echo "::error::production is configured but no DB backup has ever succeeded: production is unbacked"
             exit 1
           fi
           age_h=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
