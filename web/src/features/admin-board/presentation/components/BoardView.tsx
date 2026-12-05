@@ -110,7 +110,13 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                 <ul className={styles.cards}>
                   {rows.map((row) => (
                     <li key={row.id}>
-                    <BoardCard row={row} steps={state.steps} now={now} onOpen={setOpenId} />
+                    <BoardCard
+                      row={row}
+                      steps={state.steps}
+                      now={now}
+                      late={state.late.get(row.code)}
+                      onOpen={setOpenId}
+                    />
                   </li>
                   ))}
                 </ul>
@@ -126,7 +132,13 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <ul className={styles.cards}>
                 {unplaced.map((row) => (
                   <li key={row.id}>
-                    <BoardCard row={row} steps={state.steps} now={now} onOpen={setOpenId} />
+                    <BoardCard
+                      row={row}
+                      steps={state.steps}
+                      now={now}
+                      late={state.late.get(row.code)}
+                      onOpen={setOpenId}
+                    />
                   </li>
                 ))}
               </ul>

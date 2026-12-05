@@ -8,6 +8,7 @@ import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount, formatPlural, minutesSince } from '@/lib/format';
 import { riderSlot, telHref } from '../../../admin-orders/domain/order-actions';
+import { cardLateLine, type LatePart } from '../../../admin-orders/presentation/plain-orders';
 import { splitElapsed } from '../../../admin-orders/domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../../admin-orders/domain/orders';
 import styles from './board-card.module.css';
@@ -16,6 +17,8 @@ interface BoardCardProps {
   row: AdminOrderRow;
   steps: OrderStatusStep[];
   now: number;
+  /** The worst part of this order that is past the limit for its step, if any. */
+  late?: LatePart;
   onOpen: (id: string) => void;
 }
 
@@ -24,7 +27,7 @@ interface BoardCardProps {
  * code and how long the order has waited, who to call and who has it. Anything
  * that writes lives in the detail sheet, opened by tapping the card.
  */
-export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
+export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
   const { t, locale } = useI18n();
   const step = steps.find((candidate) => candidate.code === row.statusCode);
   const { hours, minutes } = splitElapsed(minutesSince(row.placedAt, now));
@@ -36,6 +39,10 @@ export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
         })
       : t('admin.orders.elapsedMinutes', { minutes: formatCount(minutes, locale) });
   const slot = riderSlot(row);
+  // The stuck screen is the one place that knows a part went past its limit, so
+  // the card's colour and its late line both come from there, never from the
+  // stage alone.
+  const lateLine = late ? cardLateLine(late, now, (value) => formatCount(value, locale)) : null;
   const items = formatPlural(row.itemCount, locale, t, {
     one: 'admin.orders.items.one',
     two: 'admin.orders.items.two',
@@ -54,7 +61,9 @@ export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
       <header className={styles.head}>
         <span className={styles.elapsed}>{elapsed}</span>
         <span className={styles.ident}>
-          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : row.statusCode}</Pill>
+          <Pill tone={lateLine ? 'warning' : step?.tone ?? 'neutral'}>
+            {step ? t(step.labelKey) : row.statusCode}
+          </Pill>
           <span className={styles.code} dir="ltr">
             {row.code}
           </span>
@@ -87,6 +96,12 @@ export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
       <p className={row.rider ? styles.rider : slot === 'unassigned' ? styles.noRider : styles.rider}>
         {row.rider ? row.rider.name : slot === 'unassigned' ? t('admin.board.noRider') : t(`admin.orders.slot.${slot}`)}
       </p>
+
+      {lateLine ? (
+        <p className={styles.late}>
+          {t(`admin.plain.orders.line.late.${lateLine.waitingOn}`, { over: lateLine.over })}
+        </p>
+      ) : null}
 
       <div className={styles.foot}>
         <span className={styles.meta}>
