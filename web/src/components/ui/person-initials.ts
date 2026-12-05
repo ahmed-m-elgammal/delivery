@@ -6,14 +6,17 @@
 export const AVATAR_HUES = 4;
 
 /**
- * The initials of a name: the first letter of its first two words. One word
- * gives one letter; Arabic keeps its own letters, Latin is upper-cased.
+ * The initials of a name: the first letter of its first two words, with a
+ * middle dot between them. One word gives one letter; Arabic keeps its own
+ * letters, Latin is upper-cased. The dot is not decoration: two Arabic letters
+ * set next to each other join into one glyph, so initials without a separator
+ * read as a single fused letter.
  */
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter((word) => word !== '');
   if (words.length === 0) return '';
   const letters = words.slice(0, 2).map((word) => [...word][0] ?? '');
-  return letters.join('').toUpperCase();
+  return letters.join('·').toUpperCase();
 }
 
 /**
