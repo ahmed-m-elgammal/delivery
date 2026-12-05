@@ -170,6 +170,21 @@ if [ -s "$work/missing_tables" ]; then
   exit 1
 fi
 
+# tables that came back without the archive declaring them, named rather than
+# left to arithmetic: a count that says 50 restored against 47 declared and
+# nothing else is what makes the next reader distrust the tool and go back to
+# checking by hand. The archive is the only thing that builds this database, so
+# anything here was created by restoring the archive -- an extension's objects,
+# or a table an extension installed on the way -- and not by the app. This
+# block prints and nothing else: it cannot fail the run and it cannot change
+# any other check's result.
+comm -13 "$work/declared_app_tables" <(cut -f1 "$work/restored_rows") > "$work/undeclared" || true
+if [ -s "$work/undeclared" ]; then
+  echo "verify: $(grep -c . "$work/undeclared") restored table(s) the archive does not declare, with their row counts:"
+  join -t$'\t' -j1 "$work/undeclared" "$work/restored_rows" \
+    | awk -F'\t' '{printf "verify:   %-40s %s\n", $1, $2}' | sed -n '1,20p'
+fi
+
 # the floor: every table has to come back with at least half the rows the
 # source estimated when the dump was taken. This is the only check that sees a
 # table which restored with some rows but lost most of them.
