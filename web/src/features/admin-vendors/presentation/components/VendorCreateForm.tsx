@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
@@ -15,9 +15,27 @@ const EMPTY: NewVendor = { typeCode: 'restaurant', slug: '', nameAr: '', nameEn:
  * Sits in a panel behind the "add a vendor" button and closes itself once the
  * draft is in; `onClose` is left out when there is nothing to close back to.
  */
-export function VendorCreateForm({ state, onClose }: { state: AdminVendorsState; onClose?: () => void }) {
+export function VendorCreateForm({
+  state,
+  onClose,
+  focusFirst = false,
+}: {
+  state: AdminVendorsState;
+  onClose?: () => void;
+  /** The admin just opened it; a panel that opens by itself on an empty list leaves focus alone. */
+  focusFirst?: boolean;
+}) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<NewVendor>(EMPTY);
+  const form = useRef<HTMLFormElement>(null);
+
+  // The panel opens right under the button, so for a keyboard user it may as
+  // well not exist until the cursor moves into it. VendorsView hands focus back
+  // to the button when the panel closes.
+  useEffect(() => {
+    if (!focusFirst) return;
+    form.current?.querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });
+  }, [focusFirst]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -28,7 +46,13 @@ export function VendorCreateForm({ state, onClose }: { state: AdminVendorsState;
   };
 
   return (
-    <form id="vendor-create-panel" className={styles.form} onSubmit={submit} aria-label={t('admin.vendors.add')}>
+    <form
+      ref={form}
+      id="vendor-create-panel"
+      className={styles.form}
+      onSubmit={submit}
+      aria-label={t('admin.vendors.add')}
+    >
       <h2 className={styles.heading}>{t('admin.vendors.add')}</h2>
       <div className={styles.grid}>
         <TextField label={t('admin.vendors.nameAr')} value={draft.nameAr}

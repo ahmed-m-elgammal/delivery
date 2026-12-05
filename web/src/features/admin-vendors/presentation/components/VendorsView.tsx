@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +28,17 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   const { t, locale } = useI18n();
   // The form is a panel now; only an empty list opens it by itself.
   const [creating, setCreating] = useState(() => createPanelStartsOpen(state.counts.all));
+  // Only a panel the admin opened takes the cursor; the one that opens by
+  // itself on an empty list leaves focus where the admin left it.
+  const [openedByHand, setOpenedByHand] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+
+  /** Closing the panel puts the cursor back on the button that opened it. */
+  const closePanel = () => {
+    setOpenedByHand(false);
+    setCreating(false);
+    addButton.current?.focus();
+  };
 
   if (state.status === 'loading') {
     return (
@@ -104,7 +115,16 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
             onChange={(event) => state.setQuery(event.target.value)}
           />
         </div>
-        <Button variant="primary" onClick={() => setCreating(true)} aria-expanded={creating} aria-controls="vendor-create-panel">
+        <Button
+          ref={addButton}
+          variant="primary"
+          onClick={() => {
+            setOpenedByHand(true);
+            setCreating(true);
+          }}
+          aria-expanded={creating}
+          aria-controls="vendor-create-panel"
+        >
           {t('admin.vendors.add')}
         </Button>
         <div className={styles.filters} role="group" aria-label={t('admin.vendors.filterLabel')}>
@@ -124,7 +144,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
         </div>
       </div>
 
-      {creating ? <VendorCreateForm state={state} onClose={() => setCreating(false)} /> : null}
+      {creating ? <VendorCreateForm state={state} focusFirst={openedByHand} onClose={closePanel} /> : null}
 
       {state.visible.length === 0 ? (
         <EmptyState title={t('admin.vendors.noMatch')} hint={t('admin.vendors.noMatchHint')} />
