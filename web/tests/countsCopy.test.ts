@@ -83,18 +83,18 @@ test('the dispatch waiting sentence reads right at every plural boundary in Engl
 
 test('the peak hour sentence reads right at every plural boundary in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'أزحم ساعة: 21:00، فيها 0 طلب.',
-    1: 'أزحم ساعة: 21:00، فيها طلب واحد.',
-    2: 'أزحم ساعة: 21:00، فيها طلبين.',
-    3: 'أزحم ساعة: 21:00، فيها 3 طلبات.',
-    11: 'أزحم ساعة: 21:00، فيها 11 طلب.',
+    0: 'أزحم ساعة: 21:00، فيها 0 جزءًا.',
+    1: 'أزحم ساعة: 21:00، فيها جزء واحد.',
+    2: 'أزحم ساعة: 21:00، فيها جزئين.',
+    3: 'أزحم ساعة: 21:00، فيها 3 أجزاء.',
+    11: 'أزحم ساعة: 21:00، فيها 11 جزءًا.',
   };
   const expectedEn: Record<number, string> = {
-    0: 'Busiest hour: 21:00, with 0 orders.',
-    1: 'Busiest hour: 21:00, with 1 order.',
-    2: 'Busiest hour: 21:00, with 2 orders.',
-    3: 'Busiest hour: 21:00, with 3 orders.',
-    11: 'Busiest hour: 21:00, with 11 orders.',
+    0: 'Busiest hour: 21:00, with 0 parts.',
+    1: 'Busiest hour: 21:00, with 1 part.',
+    2: 'Busiest hour: 21:00, with 2 parts.',
+    3: 'Busiest hour: 21:00, with 3 parts.',
+    11: 'Busiest hour: 21:00, with 11 parts.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchPeak(ar, 'ar', '21:00', count), expectedAr[count], `peak ar at ${count}`);
@@ -183,18 +183,18 @@ test('every plural key a count uses exists in both languages', () => {
 
 test('the dispatch lead counts both numbers correctly in both languages', () => {
   const expectedAr: Record<number, string> = {
-    0: 'جالك 0 طلب. منهم 0 طلب مستني طيار.',
-    1: 'جالك طلب واحد. منهم طلب واحد مستني طيار.',
-    2: 'جالك طلبين. منهم طلبين مستنيين طيار.',
-    3: 'جالك 3 طلبات. منهم 3 طلبات مستنية طيار.',
-    11: 'جالك 11 طلب. منهم 11 طلب مستني طيار.',
+    0: 'وصل 0 جزءًا، و0 لسه من غير طيار.',
+    1: 'وصل جزء واحد، و1 لسه من غير طيار.',
+    2: 'وصل جزئين، و2 لسه من غير طيار.',
+    3: 'وصل 3 أجزاء، و3 لسه من غير طيار.',
+    11: 'وصل 11 جزءًا، و11 لسه من غير طيار.',
   };
   const expectedEn: Record<number, string> = {
-    0: '0 orders came in. 0 orders waiting for a rider.',
-    1: '1 order came in. 1 order waiting for a rider.',
-    2: '2 orders came in. 2 orders waiting for a rider.',
-    3: '3 orders came in. 3 orders waiting for a rider.',
-    11: '11 orders came in. 11 orders waiting for a rider.',
+    0: '0 parts came in, and 0 are still waiting for a rider.',
+    1: '1 part came in, and 1 is still waiting for a rider.',
+    2: '2 parts came in, and 2 are still waiting for a rider.',
+    3: '3 parts came in, and 3 are still waiting for a rider.',
+    11: '11 parts came in, and 11 are still waiting for a rider.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchLead(ar, 'ar', count, count), expectedAr[count], `dispatch lead ar at ${count}`);

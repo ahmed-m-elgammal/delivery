@@ -109,7 +109,7 @@ test('the busiest-hour sentence the hourly chart borrows exists in both language
   // wording for the same fact, and the line agrees with its own count
   const ar = dispatchPeak(readCounts(arCountsPlural), 'ar', '19:00', 2);
   const en = dispatchPeak(readCounts(enCountsPlural), 'en', '19:00', 2);
-  assert.equal(ar, 'أزحم ساعة: 19:00، فيها طلبين.');
-  assert.equal(en, 'Busiest hour: 19:00, with 2 orders.');
-  assert.equal(dispatchPeak(readCounts(arCountsPlural), 'ar', '19:00', 11), 'أزحم ساعة: 19:00، فيها 11 طلب.');
+  assert.equal(ar, 'أزحم ساعة: 19:00، فيها جزئين.');
+  assert.equal(en, 'Busiest hour: 19:00, with 2 parts.');
+  assert.equal(dispatchPeak(readCounts(arCountsPlural), 'ar', '19:00', 11), 'أزحم ساعة: 19:00، فيها 11 جزءًا.');
 });
