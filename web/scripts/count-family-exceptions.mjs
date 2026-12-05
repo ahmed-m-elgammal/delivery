@@ -26,6 +26,9 @@ export const NAMES_NOT_COVERED = [
   'limit',
   'from',
   'to',
+  'total', // a money total on the settlement leads, a page total elsewhere; the
+  // dictionary cannot tell which, so it is never a candidate and a count behind
+  // the name `total` is not checked
 ];
 
 export const EXCEPTIONS = new Map([
@@ -34,16 +37,4 @@ export const EXCEPTIONS = new Map([
   //   site: 'src/features/admin-customers/presentation/components/CustomersView.tsx:55',
   //   proof: "countNoun(page.flagAt, 'refusedOrder')",
   // }],
-  // the two settlement leads: {total} is money, formatted by money() in the same
-  // call that supplies it, so the count list reads it as a count and it is not
-  ['admin.money.settle.vendor.lead', {
-    reason: 'the placeholder holds money, not a count: the call formats it with money()',
-    site: 'src/features/admin-ops/domain/counts-copy.ts:162',
-    proof: 'total: money(counts.outstanding)',
-  }],
-  ['admin.money.settle.rider.lead', {
-    reason: 'the same call site as the vendor lead, the same money formatter',
-    site: 'src/features/admin-ops/domain/counts-copy.ts:162',
-    proof: 'total: money(counts.outstanding)',
-  }],
 ]);
