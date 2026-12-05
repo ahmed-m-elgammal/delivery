@@ -35,7 +35,11 @@ class _SplashScreenState extends State<SplashScreen> {
   void _onChanged() {
     if (_vm.finished && mounted) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => widget.destination),
+        AppPageRoute<void>(
+          builder: (_) => widget.destination,
+          // the splash hands off with a fade, not a push
+          transition: AppRouteTransition.fade,
+        ),
       );
     }
   }

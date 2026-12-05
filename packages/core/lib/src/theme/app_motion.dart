@@ -1,0 +1,59 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Motion tokens (AGENTS.md rule 2): every duration, curve and press value
+/// comes from here, never from a widget. The numbers mirror the `motion`
+/// section of docs/design/tokens.json.
+abstract final class AppMotion {
+  /// A tappable shrinks to [pressScale] while a finger is down.
+  static const Duration press = Duration(milliseconds: 90);
+  static const Curve pressCurve = Curves.easeOut;
+  static const double pressScale = 0.97;
+
+  /// How far a finger may travel before a press counts as a scroll, in
+  /// logical pixels (Flutter's own touch slop).
+  static const double pressSlop = 18;
+
+  /// A pushed screen fades in while it rises by [pageSlide].
+  static const Duration page = Duration(milliseconds: 280);
+
+  /// Rise of an incoming screen, as a fraction of its height.
+  static const double pageSlide = 0.02;
+
+  /// The splash handing off to the first screen: a pure fade.
+  static const Duration splashFade = Duration(milliseconds: 400);
+
+  /// A bottom tab switch: the incoming tab cross-fades in.
+  static const Duration tab = Duration(milliseconds: 180);
+
+  /// [enter] for something arriving, [exit] for something leaving.
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve exit = Curves.easeInCubic;
+
+  static bool _offForTests = false;
+
+  /// True while tests and previews run with motion off.
+  static bool get offForTests => _offForTests;
+
+  /// Switches motion off for this process: previews, goldens and widget
+  /// tests that must not wait on an animation. Call [turnOnForTests] when
+  /// done, so one test cannot leak the setting into the next.
+  static void turnOffForTests() => _offForTests = true;
+
+  static void turnOnForTests() => _offForTests = false;
+
+  /// Whether motion may play: off for a reduced-motion user
+  /// (MediaQuery.disableAnimations) and off while the test switch is set.
+  static bool on(BuildContext context) =>
+      !_offForTests &&
+      !(MediaQuery.maybeOf(context)?.disableAnimations ?? false);
+
+  /// [duration], or nothing at all when motion is off.
+  static Duration resolve(BuildContext context, Duration duration) =>
+      on(context) ? duration : Duration.zero;
+
+  /// For a route, whose timings are fixed when it is created and cannot
+  /// read a context: only the test switch shortens them. [on] still drops
+  /// the transition itself for a reduced-motion user.
+  static Duration forRoute(Duration timing) =>
+      _offForTests ? Duration.zero : timing;
+}

@@ -53,7 +53,7 @@ class HomeBody extends StatelessWidget {
 
   void _openSearch(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (_) => SearchScreen(
           repository: dishSearchRepository!,
           onOpenVendor: (id) => _openVendor(context, id),
@@ -64,7 +64,7 @@ class HomeBody extends StatelessWidget {
 
   void _openVendor(BuildContext context, String vendorId) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (_) => VendorScreen(
           vendorId: vendorId,
           repository: repository,

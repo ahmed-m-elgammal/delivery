@@ -1,7 +1,10 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Plus/minus stepper for cart quantities.
+import 'app_pressable.dart';
+
+/// Plus/minus stepper for cart quantities. Each side shrinks under the
+/// finger and ticks the selection haptic when the quantity changes.
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     required this.value,
@@ -25,9 +28,13 @@ class QuantityStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: const Icon(Icons.remove_rounded),
-          onPressed: value > min ? () => onChanged(value - 1) : null,
+        AppPressable(
+          enabled: value > min,
+          haptic: AppHaptic.selection,
+          child: IconButton(
+            icon: const Icon(Icons.remove_rounded),
+            onPressed: value > min ? () => onChanged(value - 1) : null,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
@@ -36,11 +43,15 @@ class QuantityStepper extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        IconButton(
-          icon: const Icon(Icons.add_rounded),
-          onPressed: (max == null || value < max!)
-              ? () => onChanged(value + 1)
-              : null,
+        AppPressable(
+          enabled: max == null || value < max!,
+          haptic: AppHaptic.selection,
+          child: IconButton(
+            icon: const Icon(Icons.add_rounded),
+            onPressed: (max == null || value < max!)
+                ? () => onChanged(value + 1)
+                : null,
+          ),
         ),
       ],
     );

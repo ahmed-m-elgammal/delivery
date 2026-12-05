@@ -122,6 +122,8 @@ class CheckoutActions extends StatelessWidget {
             ),
           ),
           loading: placing,
+          // the customer just committed an order: one haptic on release
+          haptic: AppHaptic.success,
           onPressed: refreshing ? null : onPlaceOrder,
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_pressable.dart';
 import 'app_spinner.dart';
 
 enum AppButtonKind {
@@ -22,6 +23,7 @@ class AppButton extends StatelessWidget {
     this.kind = AppButtonKind.primary,
     this.loading = false,
     this.leading,
+    this.haptic,
     super.key,
   });
 
@@ -33,6 +35,11 @@ class AppButton extends StatelessWidget {
 
   /// Optional leading widget (provider logo on provider buttons).
   final Widget? leading;
+
+  /// Haptic played when the finger lifts on the button. Only the actions
+  /// that commit something (place order) pass one, so a tap stays quiet
+  /// everywhere else.
+  final AppHaptic? haptic;
 
   @override
   Widget build(BuildContext context) {
@@ -72,12 +79,16 @@ class AppButton extends StatelessWidget {
         child: child,
       ),
     };
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: AppSize.tapTarget,
-        minWidth: AppSize.tapTarget,
+    return AppPressable(
+      enabled: effectiveOnPressed != null,
+      haptic: haptic,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppSize.tapTarget,
+          minWidth: AppSize.tapTarget,
+        ),
+        child: button,
       ),
-      child: button,
     );
   }
 }

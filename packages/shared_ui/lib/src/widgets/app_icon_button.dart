@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_pressable.dart';
+
 /// Circular icon button with a real 48px hit area; the visible circle
 /// stays smaller where the design wants it (MVVM audit A3). Used for
 /// cover overlay buttons, the menu add button and the cart button.
@@ -12,6 +14,7 @@ class AppIconButton extends StatelessWidget {
     this.iconSize = AppIconSize.overlayIcon,
     this.background,
     this.foreground = AppColors.primary,
+    this.haptic,
     super.key,
   });
 
@@ -27,23 +30,30 @@ class AppIconButton extends StatelessWidget {
   final Color? background;
   final Color foreground;
 
+  /// Haptic played when the finger lifts on the button; null stays quiet.
+  final AppHaptic? haptic;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppSize.tapTarget,
-      height: AppSize.tapTarget,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Center(
-          child: Container(
-            width: diameter,
-            height: diameter,
-            decoration: BoxDecoration(
-              color: background,
-              shape: BoxShape.circle,
+    return AppPressable(
+      enabled: onTap != null,
+      haptic: haptic,
+      child: SizedBox(
+        width: AppSize.tapTarget,
+        height: AppSize.tapTarget,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Center(
+            child: Container(
+              width: diameter,
+              height: diameter,
+              decoration: BoxDecoration(
+                color: background,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: iconSize, color: foreground),
             ),
-            child: Icon(icon, size: iconSize, color: foreground),
           ),
         ),
       ),

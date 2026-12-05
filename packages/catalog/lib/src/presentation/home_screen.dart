@@ -140,13 +140,15 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
-      // IndexedStack keeps every tab's state (and its view model)
-      // alive across switches; the old switch destroyed and refetched
-      // Orders on every tap (perf audit finding 2).
+      // AppTabSwitcher keeps every tab's state (and its view model)
+      // alive across switches, like the IndexedStack it replaces, and
+      // cross-fades the new tab in instead of cutting; the old switch
+      // destroyed and refetched Orders on every tap (perf audit
+      // finding 2).
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _vm,
-          builder: (context, _) => IndexedStack(
+          builder: (context, _) => AppTabSwitcher(
             index: _vm.selectedTab,
             children: [
               HomeBody(
@@ -185,7 +187,10 @@ class _HomeScreenState extends State<HomeScreen> {
         listenable: _vm,
         builder: (context, _) => NavigationBar(
           selectedIndex: _vm.selectedTab,
-          onDestinationSelected: _vm.selectTab,
+          onDestinationSelected: (index) {
+            if (index != _vm.selectedTab) AppHaptic.selection.fire();
+            _vm.selectTab(index);
+          },
           destinations: [
             NavigationDestination(
               icon: brandMark(AppColors.textSecondary),
