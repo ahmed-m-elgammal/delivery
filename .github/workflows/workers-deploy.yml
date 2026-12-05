@@ -11,12 +11,21 @@ name: workers deploy
 # secret, and proves the routes there:
 #
 # - any run            -> deploy marketak-menu-ai-preview, make it public, set
-#                         its secret, prove both routes and print the numbers.
+#                         its secret.
+# - pull_request and
+#   workflow_dispatch   -> then prove both routes and print the numbers.
+# - push to main        -> no model call at all. The proof that decides a merge
+#                         is the pull request's, on the same tree; re-proving it
+#                         here spends the account's daily neurons to re-answer a
+#                         question already answered, and that allowance is the
+#                         one vendors share (10,000 a day, gone by midday).
 # - pull_request        -> that is the whole job. The preview name is a literal
 #                         and can never resolve to the production name.
-# - push to main or
-#   workflow_dispatch   -> after the proof, deploy marketak-menu-ai and assert it
+# - workflow_dispatch   -> after the proof, deploy marketak-menu-ai and assert it
 #                         has no workers.dev address.
+# - push to main        -> deploy marketak-menu-ai and assert it has no
+#                         workers.dev address, with no model call: the pull
+#                         request that produced this tree already proved it.
 #
 # The repo is public, so a pull request from a fork never runs this job: it is
 # guarded on the head repository being this one, and GitHub does not hand repo
@@ -211,7 +220,12 @@ jobs:
       # printed. How well a small vision model read this particular page is a
       # number here, not a verdict: it moves run to run, and a red build on every
       # pull request hides real failures.
+      # Not on push to main: this is the step that costs neurons, and a push to
+      # main is a tree a pull request already proved. Skipping it here is the
+      # difference between CI competing with vendors for the daily allowance and
+      # CI not touching it. A manual dispatch still proves before it deploys.
       - name: prove both routes on a menu image
+        if: github.event_name != 'push'
         run: |
           node test/prove.mjs \
             --url "${{ steps.preview.outputs.url }}" \
@@ -229,6 +243,7 @@ jobs:
       # a push to main it reports and does not stop the deploy until a run there
       # has shown the gate is not flaky.
       - name: extract the real menu photos
+        if: github.event_name != 'push'
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -260,7 +275,7 @@ jobs:
 
       # The quality gate, and it only runs against the real secret.
       - name: gate on extraction quality
-        if: steps.secret.outputs.stable == 'true'
+        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push'
         run: |
           node test/prove.mjs --strict \
             --url "${{ steps.preview.outputs.url }}" \
@@ -268,10 +283,10 @@ jobs:
             --image test/fixtures/menu-ar.png
 
       - name: extraction quality gate skipped
-        if: steps.secret.outputs.stable != 'true'
+        if: steps.secret.outputs.stable != 'true' || github.event_name == 'push'
         run: |
-          echo "WORKER_INTERNAL_SECRET is not set, so the quality gate was skipped."
-          echo "The numbers above still come from the proof, but from a secret made up for this run."
+          echo "The quality gate did not run: no stable secret, or this is a push to main, which makes no model call."
+          echo "A pull request run proves the same tree with the numbers."
 
       - name: deploy production, with no public address
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
