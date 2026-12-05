@@ -204,6 +204,17 @@ select t_assert((select count(*) from order_events where order_id = 'e6300000-00
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000004') ->> 'statusCode' = 'cancelled', 'a pickup order can be cancelled');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000003') ->> 'statusCode' = 'cancelled', 'an own-rider order can be cancelled');
 reset role;
+-- 0098: a cancelled order still shows what was ordered (it used to read 0)
+select t_assert((admin_order_row('e6300000-0000-4000-8000-000000000002') ->> 'itemCount')::int = 1,
+  'a cancelled order still counts the food that was ordered');
+select t_assert(jsonb_array_length(admin_order_row('e6300000-0000-4000-8000-000000000002') -> 'itemPreview') = 1,
+  'a cancelled order still previews it');
+select t_assert((admin_order_json('e6300000-0000-4000-8000-000000000002') ->> 'itemCount')::int = 1,
+  'and the card the admin opens after the cancel says so too');
+-- a line cancelled on an order that is still live keeps dropping out
+update order_items set cancelled_at = now() where part_id = 'e6400000-0000-4000-8000-000000000001';
+select t_assert((admin_order_row('e6300000-0000-4000-8000-000000000001') ->> 'itemCount')::int = 0,
+  'a line cancelled inside a live order still drops out of the card');
 -- the push is enqueued by a trigger on orders.derived_status (0047, when it is
 -- in the schema): the admin cancel moves that column, which is the event it
 -- listens to. Checked here only when that trigger exists.
