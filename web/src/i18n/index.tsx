@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ar } from './ar';
+import { arShell } from './ar-shell';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
 import { arGrowth } from './ar-growth';
@@ -37,6 +38,7 @@ import { arOrderSearch } from './ar-ordersearch';
 import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
+import { enShell } from './en-shell';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
 import { enGrowth } from './en-growth';
@@ -70,6 +72,7 @@ export type Dir = 'rtl' | 'ltr';
 const dictionaries: Record<Locale, Record<string, string>> = {
   ar: {
     ...ar,
+    ...arShell,
     ...arAdmin,
     ...arSettings,
     ...arRefusal,
@@ -99,6 +102,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
   },
   en: {
     ...en,
+    ...enShell,
     ...enAdmin,
     ...enSettings,
     ...enRefusal,
