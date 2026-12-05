@@ -6,11 +6,13 @@ import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import { IconClose, IconLogOut, IconMenu, IconMore } from './icons';
 import shell from './app-shell.module.css';
-import { splitNav } from './nav-model';
+import { navSections, splitNav } from './nav-model';
 
 export interface NavEntry {
   key: string;
   labelKey: string;
+  /** A quiet heading this row sits under; rows without one share a section. */
+  group?: string;
   icon: ReactNode;
   href?: string;
   /** False draws a disabled item with a "coming soon" pill. */
@@ -103,6 +105,24 @@ export function NavShell({
 
   const { primary, rest } = splitNav(items, primaryKeys);
 
+  /** The rows with their group headings, used by the rail and the drawer alike. */
+  const sections = (entries: NavEntry[]) => (
+    <ul className={shell.navSections}>
+      {navSections(entries).map((section) => (
+        <li key={section.group || 'plain'} className={shell.navSection}>
+          {section.labelKey ? (
+            <h2 className={shell.navGroupTitle}>{t(section.labelKey)}</h2>
+          ) : null}
+          <ul className={shell.navList}>
+            {section.items.map((item) => (
+              <li key={item.key}>{navLink(item as NavEntry, shell.navItem)}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+
   const navLink = (item: NavEntry, className: string) => {
     const isActive = item.key === activeKey;
     const content = (
@@ -170,11 +190,7 @@ export function NavShell({
       <aside className={shell.sidebar}>
         {brand}
         <nav className={shell.nav} aria-label={t('nav.primary')}>
-          <ul className={shell.navList}>
-            {items.map((item) => (
-              <li key={item.key}>{navLink(item, shell.navItem)}</li>
-            ))}
-          </ul>
+          {sections(items)}
         </nav>
         {account}
       </aside>
@@ -225,11 +241,7 @@ export function NavShell({
           </button>
         </div>
         <nav className={shell.nav} aria-label={t('nav.allScreens')}>
-          <ul className={shell.navList}>
-            {rest.map((item) => (
-              <li key={item.key}>{navLink(item, shell.navItem)}</li>
-            ))}
-          </ul>
+          {sections(rest)}
         </nav>
         {account}
       </div>

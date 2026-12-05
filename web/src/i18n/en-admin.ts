@@ -172,4 +172,9 @@ export const enAdmin: Record<string, string> = {
   ...enOffers,
   ...enPromos,
   'admin.vendors.cancel': 'Cancel',
+  'admin.navGroup.today': 'Today',
+  'admin.navGroup.orders': 'Orders and partners',
+  'admin.navGroup.money': 'Money and offers',
+  'admin.navGroup.ops': 'Analysis and operations',
+  'admin.navGroup.admin': 'Administration',
 };
