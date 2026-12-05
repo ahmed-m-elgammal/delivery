@@ -42,7 +42,7 @@ export const emptyCustomersRepository: CustomersRepository = {
 
 /** The demo build has no database: a page of customers, three of them flagged.
  *  Every row adds up (delivered + lost + open = orders) and refusals counts
- *  refused orders in the window (0090), so no row shows more refusals than
+ *  refused orders in the window (0092), so no row shows more refusals than
  *  orders it could have refused. */
 const DEMO_TOTAL = 57;
 const DEMO_ROWS: AdminCustomer[] = [
