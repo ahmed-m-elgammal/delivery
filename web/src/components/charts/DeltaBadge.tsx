@@ -10,11 +10,15 @@ export function DeltaBadge({
   change,
   goodWhen,
   formatChange,
+  window,
 }: {
   /** Percentage change, or null when there is nothing to compare with. */
   change: number | null;
   goodWhen: 'up' | 'down';
   formatChange: (value: number) => string;
+  /** What the change is measured against. A percentage with no window says
+   *  nothing, so the card names it next to the pill. */
+  window?: string;
 }) {
   const { t } = useI18n();
 
@@ -28,9 +32,12 @@ export function DeltaBadge({
   const tone = flat ? styles.deltaFlat : good ? styles.deltaGood : styles.deltaBad;
 
   return (
-    <span className={`${styles.delta} ${tone}`}>
-      <span aria-hidden="true">{flat ? '–' : rising ? '▲' : '▼'}</span>
-      {flat ? t('admin.charts.noChange') : formatChange(Math.abs(rounded))}
-    </span>
+    <>
+      <span className={`${styles.delta} ${tone}`}>
+        <span aria-hidden="true">{flat ? '–' : rising ? '▲' : '▼'}</span>
+        {flat ? t('admin.charts.noChange') : formatChange(Math.abs(rounded))}
+      </span>
+      {window ? <span className={styles.deltaWindow}>{window}</span> : null}
+    </>
   );
 }

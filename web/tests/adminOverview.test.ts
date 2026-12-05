@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { earlierDayCount } from '../src/features/admin-overview/domain/overview-insight.ts';
 import {
   buildOverview,
   commissionOf,
@@ -81,4 +82,9 @@ test('overview: today is the first recent day and the percent is kept', () => {
   assert.equal(overview.recentDays.length, 7);
   assert.equal(overview.today.day, '2026-12-04');
   assert.equal(overview.commissionPct, 25);
+});
+
+test('the delta window counts the earlier days shown, never today', () => {
+  assert.equal(earlierDayCount(buildOverview([order({})], '2026-12-04', 25, 7)), 6);
+  assert.equal(earlierDayCount(buildOverview([order({})], '2026-12-04', 25, 1)), 0);
 });
