@@ -6,9 +6,10 @@ import styles from './ui.module.css';
 /**
  * `tonal` means "this one is chosen": a soft brand surface with brand text, so
  * the filled crimson keeps one meaning on a screen, the primary action.
+ * `quiet` is a tab or filter chip: it never competes with either.
  * `danger` is the commit step of a destructive sheet, and nothing else.
  */
-type Variant = 'primary' | 'secondary' | 'ghost' | 'success' | 'tonal' | 'danger';
+export type Variant = 'primary' | 'secondary' | 'ghost' | 'success' | 'tonal' | 'quiet' | 'danger';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -22,8 +23,9 @@ const variantClass: Record<Variant, string> = {
   primary: styles.buttonPrimary,
   secondary: styles.buttonSecondary,
   ghost: styles.buttonGhost,
-  success: styles.buttonSuccess,
+  quiet: styles.buttonQuiet,
   tonal: styles.buttonTonal,
+  success: styles.buttonSuccess,
   danger: styles.buttonDanger,
 };
 

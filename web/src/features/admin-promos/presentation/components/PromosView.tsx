@@ -8,7 +8,7 @@ import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
-import type { Promo, PromoFilter, PromoState } from '../../domain/promos';
+import { PROMO_FILTERS, type Promo, type PromoState } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
 import { PromoForm } from './PromoForm';
 import styles from './promos.module.css';
@@ -19,7 +19,6 @@ const STATE_TONE: Record<PromoState, Tone> = {
   ended: 'neutral',
   off: 'error',
 };
-const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 function Discount({ promo }: { promo: Promo }) {
   const { t, locale } = useI18n();
@@ -115,19 +114,23 @@ export function PromosView({ state }: { state: AdminPromosState }) {
         <PromoForm state={state} />
       ) : (
         <div className={styles.toolbar}>
-          {/* Empty list: the create action is in the empty state, once. */}
+          {/* Empty list: the create action is in the empty state, once. The
+              filters stay, because a filter is what emptied the list. */}
           {state.visible.length === 0 ? null : (
             <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
           )}
-          {FILTERS.map((filter) => (
-            <Button
-              key={filter}
-              variant={state.filter === filter ? 'primary' : 'secondary'}
-              onClick={() => state.setFilter(filter)}
-            >
-              {t(`adminPromos.filter.${filter}`)}
-            </Button>
-          ))}
+          <div className={styles.filters} role="group" aria-label={t('adminPromos.filterLabel')}>
+            {PROMO_FILTERS.map((filter) => (
+              <Button
+                key={filter}
+                variant="quiet"
+                aria-pressed={state.filter === filter}
+                onClick={() => state.setFilter(filter)}
+              >
+                {t(`adminPromos.filter.${filter}`)}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
       {state.visible.length === 0 ? (

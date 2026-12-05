@@ -49,6 +49,25 @@
   background: var(--color-surface-alt);
 }
 
+/* A tab or filter chip: quiet in every state, so it never competes with the
+   screen's one filled action. Pressed keeps the same weight and only tints. */
+.buttonQuiet {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+  font-weight: var(--weight-medium);
+}
+
+.buttonQuiet:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+
+.buttonQuiet[aria-pressed='true'] {
+  background: var(--color-quiet-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+}
+
 .buttonGhost {
   background: transparent;
   color: var(--color-text-primary);
@@ -187,8 +206,13 @@
   }
 }
 
+/* A control that cannot be pressed yet reads as inert: no brand colour at all,
+   a neutral surface and muted text, so brand colour keeps meaning "live". */
 .button:disabled {
-  opacity: 0.55;
+  background: var(--color-background);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  opacity: 1;
   cursor: not-allowed;
 }
 

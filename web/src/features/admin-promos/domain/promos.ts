@@ -15,6 +15,7 @@ export type PromoFilter = 'all' | 'live' | 'off';
 export const DISCOUNT_TYPES: DiscountType[] = ['percent', 'fixed', 'free_delivery'];
 export const APPLIES_TO: AppliesTo[] = ['products', 'delivery_fee', 'both'];
 export const REUSE_MODES: ReuseMode[] = ['single_use', 'reusable_until_expiry'];
+export const PROMO_FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -62,6 +63,9 @@ export const FAILURE_CODES = [
   'not_admin',
   'promo_not_found',
   'promo_not_platform',
+  // client-side only: the field was empty, so nothing was sent. The server's
+  // promo_code_invalid stays the answer for a value that is there but wrong.
+  'promo_code_required',
   'promo_code_invalid',
   'promo_code_taken',
   'promo_applies_invalid',
@@ -125,6 +129,7 @@ export function promoToDraft(promo: Promo): PromoDraft {
 
 /** The first problem with the form, or null when it can be sent. */
 export function validateDraft(draft: PromoDraft): PromoFailure | null {
+  if (draft.code.trim() === '') return 'promo_code_required';
   if (!CODE_PATTERN.test(draft.code.trim())) return 'promo_code_invalid';
   const value = draft.value.trim();
   if (draft.discountType === 'percent') {
