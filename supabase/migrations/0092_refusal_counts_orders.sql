@@ -139,3 +139,29 @@ $$;
 create trigger refusals_flag
   after insert on refusals
   for each row execute function update_refusal_flag();
+
+-- One-time: release the people the old unit already flagged.
+--
+-- The trigger only recomputes on a new refusal, so a customer flagged on three
+-- parts of one order would keep is_flagged = true for ever — and place_order
+-- reads is_flagged, so the list being right would not have unblocked anyone.
+-- Recomputing here is the whole point of the change: the people this migration
+-- is meant to release are exactly the ones the old unit already wrote.
+--
+-- is_flagged has one writer, update_refusal_flag above; nothing else sets it, so
+-- this cannot clear a flag a person set by hand.
+update users u
+   set refusal_count = c.n,
+       is_flagged = c.n >= c.flag_at
+  from (
+    select u2.id,
+           coalesce(setting_num('refusal_flag_count'), 2)::int as flag_at,
+           (select count(distinct p.order_id)
+              from refusals r join order_parts p on p.id = r.part_id
+             where r.customer_id = u2.id
+               and r.at >= now() - make_interval(days => coalesce(setting_num('refusal_window_days'), 90)::int)) as n
+      from users u2
+  ) c
+ where c.id = u.id
+   and (u.refusal_count is distinct from c.n
+        or u.is_flagged is distinct from (c.n >= c.flag_at));
