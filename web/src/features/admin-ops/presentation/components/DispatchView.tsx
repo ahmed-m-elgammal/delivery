@@ -159,7 +159,10 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               means={t('admin.opsplain.dispatch.waitingMeans')}
             />
             <BarList
-              items={waiting.slice(0, 8).map((row) => ({ id: row.partId, label: row.orderCode, value: row.ageMin }))}
+              items={waiting
+                .filter((row) => row.ageMin !== null)
+                .slice(0, 8)
+                .map((row) => ({ id: row.partId, label: row.orderCode, value: row.ageMin as number }))}
               formatValue={minuteValue}
               emptyLabel={t('admin.dispatch.waitingEmpty')}
             />
@@ -180,7 +183,11 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
                     <th scope="row">{row.orderCode}</th>
                     <td>{t(stepLabelKey(row.status))}</td>
                     <td>{locale === 'ar' ? row.vendorAr : row.vendorEn}</td>
-                    <td>{minutesText(row.ageMin, t, locale)}</td>
+                    <td>
+                      {row.ageMin === null
+                        ? t('admin.dispatch.waitUnknown')
+                        : minutesText(row.ageMin, t, locale)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

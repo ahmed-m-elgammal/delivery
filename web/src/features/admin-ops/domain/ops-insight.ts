@@ -101,7 +101,11 @@ export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number
 
 /** Waiting parts, longest wait first. */
 export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
-  return [...rows].sort((a, b) => b.ageMin - a.ageMin || a.orderCode.localeCompare(b.orderCode));
+  // unknown waits sort last: they are not the longest, they are the ones we
+  // cannot compare, and putting them first would claim they are the worst
+  return [...rows].sort(
+    (a, b) => (b.ageMin ?? -1) - (a.ageMin ?? -1) || a.orderCode.localeCompare(b.orderCode),
+  );
 }
 
 /**
@@ -109,7 +113,10 @@ export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
  * clock: a figure baked at fetch time stops moving the moment the screen goes
  * stale, which is exactly when the reader needs it to keep counting.
  */
-export function liveMinutes(payloadMinutes: number, asOf: string, nowMs: number): number {
+export function liveMinutes(payloadMinutes: number | null, asOf: string, nowMs: number): number | null {
+  // A wait nobody measured does not start counting when the screen opens: it
+  // stays unknown, and the screen says so.
+  if (payloadMinutes === null) return null;
   return payloadMinutes + minutesSince(asOf, nowMs);
 }
 

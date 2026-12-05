@@ -121,11 +121,17 @@ test('riders online is a dash with its reason, and a real zero is still a number
 
 test('the demo cannot show a lead and a list that count different parts', async () => {
   const gaps = await adminOpsRepository.dispatchGaps('7d');
-  // the chart's waiting series and the list under it are one population
+  // The chart's waiting series and the list under it are one population, minus
+  // the parts whose wait nobody measured (0095): a part that never went ready is
+  // in the list with no figure and is not a bucket in the chart.
   assert.equal(
     gaps.byHour.reduce((sum, row) => sum + row.unassigned, 0),
-    gaps.unassigned.length,
-    'by_hour.unassigned adds up to the rows in the waiting list',
+    gaps.unassigned.filter((row) => row.ageMin !== null).length,
+    'by_hour.unassigned adds up to the rows in the waiting list whose wait is known',
+  );
+  assert.ok(
+    gaps.unassigned.some((row) => row.ageMin === null),
+    'the demo shows a part whose wait is unknown, or the unknown state is unreachable on screen',
   );
   // 0087 lists only packed parts: a placed part is not waiting for a rider
   assert.deepEqual(

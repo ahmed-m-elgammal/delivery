@@ -49,8 +49,8 @@ export function StuckView({ state }: { state: AdminStuckState }) {
   // screen, never from the asOf the payload was measured at
   const rows = state.stuck.rows.map((row) => ({
     ...row,
-    ageMin: liveMinutes(row.ageMin, asOf, now),
-    stuckOverMin: liveMinutes(row.stuckOverMin, asOf, now),
+    ageMin: liveMinutes(row.ageMin, asOf, now) ?? row.ageMin,
+    stuckOverMin: liveMinutes(row.stuckOverMin, asOf, now) ?? row.stuckOverMin,
   }));
   // Orders, not parts: the headline and the tiles count stuck orders, and the
   // table below still lists every part so two problems in one order both show.

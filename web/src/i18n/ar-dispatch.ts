@@ -12,7 +12,8 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.ridersAvailable': 'الطيارون المتصلون',
   'admin.dispatch.ridersWhy': 'التطبيق لسه مش بيسجل الورديات ولا وقت الاتصال، فمش بنكتب صفر.',
   'admin.dispatch.ridersWhyLong': 'الرقم ده محتاج بيانات التطبيق لسه مش بيسجلها: مفيش سجل للورديات ولا لوقت الاتصال. عشان كده الخانة فاضية مش صفر، لأن الصفر هيبان كأنه نقص.',
-  'admin.dispatch.chartBases': 'الأجزاء بتتحسب بالساعة اللي جات فيها، والاستنى بالساعة اللي الجزء بقى جاهز فيها.',
+  'admin.dispatch.chartBases':
+    'الأجزاء بتتحسب بالساعة اللي جات فيها، والاستنى بالساعة اللي الجزء بقى جاهز فيها. الجزء اللي ماوصلش لمرحلة الجاهز بيتعرض تحت بس مش على الرسم، لأن مفيش حد يقدر يقول استناه بدأ إمتى.',
   'admin.dispatch.byHour': 'الطلبات بتيجي إمتى',
   'admin.dispatch.noDemand': 'مفيش جزء جه في الفترة دي.',
   'admin.dispatch.asOf': 'دلوقتي',
@@ -24,6 +25,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.colStatus': 'الحالة',
   'admin.dispatch.colVendor': 'المتجر',
   'admin.dispatch.colAge': 'الانتظار',
+  'admin.dispatch.waitUnknown': 'لسه مش معروف',
   'admin.dispatch.dow.0': 'الأحد',
   'admin.dispatch.dow.1': 'الاثنين',
   'admin.dispatch.dow.2': 'الثلاثاء',

@@ -107,6 +107,8 @@ function dispatchGaps(period: KpiPeriod): DispatchGaps {
     unassigned: [
       { orderCode: 'MK-1188', partId: 'p-3f2a', status: 'ready', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: null, ageMin: 12.4 },
       { orderCode: 'MK-1191', partId: 'p-77b1', status: 'ready', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, ageMin: 3.8 },
+      // went ready with no ready event: it needs a rider, and nobody can say how long
+      { orderCode: 'MK-6522', partId: 'p-0c4d', status: 'ready', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: null, ageMin: null },
     ],
   };
 }
