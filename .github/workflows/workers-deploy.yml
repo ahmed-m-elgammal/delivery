@@ -295,6 +295,9 @@ jobs:
       # Read-only, on every run: what production is actually serving. A deploy
       # that nobody looked at afterwards is a claim; the version id and the time
       # Cloudflare recorded are the fact, and they outlive the run that made it.
+      - name: probe row bands (throwaway)
+        run: node test/band-probe.mjs
+
       - name: report what production is serving
         run: |
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$PRODUCTION_NAME/deployments?per_page=1"
