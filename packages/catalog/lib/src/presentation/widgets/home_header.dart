@@ -1,8 +1,10 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../../domain/cart_repository.dart';
 
 /// Home header (wireframe 1-home): deliver-to address block, cart icon
 /// with the item-count badge on the trailing side. The Speed M brand
@@ -11,12 +13,22 @@ class HomeHeader extends StatelessWidget {
   const HomeHeader({
     required this.address,
     required this.cartItemCount,
+    this.cart,
     this.onCartTap,
     super.key,
   });
 
   final String address;
+
+  /// The count the home data arrived with, used until the cart says
+  /// otherwise.
   final int cartItemCount;
+
+  /// The live cart. When given, the badge follows the cart itself, so an
+  /// add or a removal shows at once and a cart being re-read keeps its
+  /// number instead of waiting for the page to reload (Wave 2: the badge
+  /// never flashes zero while the cart refreshes).
+  final ValueListenable<CartSnapshot>? cart;
 
   /// Cart entry action; the shell routes guests to sign-in first
   /// (Ali 52467270).
@@ -26,6 +38,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final live = cart;
     return Row(
       children: [
         ClipRRect(
@@ -79,13 +92,21 @@ class HomeHeader extends StatelessWidget {
                   ],
                 ),
         ),
-        AppCartButton(
-          count: cartItemCount,
-          onTap: onCartTap ?? () {},
-          foreground: AppColors.textPrimary,
-          iconSize: AppIconSize.headerAction,
-        ),
+        if (live == null)
+          _cartButton(cartItemCount)
+        else
+          ValueListenableBuilder<CartSnapshot>(
+            valueListenable: live,
+            builder: (context, snapshot, _) => _cartButton(snapshot.itemCount),
+          ),
       ],
     );
   }
+
+  Widget _cartButton(int count) => AppCartButton(
+    count: count,
+    onTap: onCartTap ?? () {},
+    foreground: AppColors.textPrimary,
+    iconSize: AppIconSize.headerAction,
+  );
 }

@@ -2,6 +2,7 @@ import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:catalog/src/presentation/widgets/home_hero.dart';
 import 'package:catalog/src/presentation/widgets/promo_carousel.dart';
+import 'package:catalog/src/presentation/widgets/promo_carousel_dots.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,18 +40,13 @@ void main() {
 
   Widget host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-  Finder dots() => find.byWidgetPredicate(
-    (w) =>
-        w is Container &&
-        w.decoration is BoxDecoration &&
-        (w.decoration! as BoxDecoration).shape == BoxShape.circle,
-  );
+  Finder dots() => find.byType(PromoCarouselDots);
 
   testWidgets('one carousel card shows no dots, two show two', (tester) async {
     await tester.pumpWidget(host(const PromoCarousel(promos: [promo])));
     expect(dots(), findsNothing);
     await tester.pumpWidget(host(const PromoCarousel(promos: [promo, promo])));
-    expect(dots(), findsNWidgets(2));
+    expect(tester.widget<PromoCarouselDots>(dots()).count, 2);
   });
 
   testWidgets('a home with nothing to lead with renders no hero', (

@@ -55,6 +55,27 @@ class HomeViewModel extends ChangeNotifier {
     _emit();
   }
 
+  /// Pull to refresh: re-read the home data in place, keeping what the
+  /// customer already sees (no skeleton, no error screen). Returns false
+  /// when the read failed, so the view can say so once; a failure on a
+  /// screen that already has data leaves that data on screen.
+  Future<bool> refresh() async {
+    try {
+      _data = await _repository.fetchHome();
+      _failed = false;
+      _offline = false;
+      _emit();
+      return true;
+    } catch (error) {
+      if (_data == null) {
+        _failed = true;
+        _offline = isOfflineFailure(error);
+        _emit();
+      }
+      return false;
+    }
+  }
+
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;

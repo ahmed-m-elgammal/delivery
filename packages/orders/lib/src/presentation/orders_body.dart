@@ -120,56 +120,70 @@ class _OrdersBodyState extends State<OrdersBody> {
         }
         // capped centered column on tablets (Ali 52780749)
         return AppContentWidth(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              Text(
-                l10n.ordersTitle,
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: AppFontWeights.emphasis),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  for (final (filter, label) in filters) ...[
-                    AppChip(
-                      label: label,
-                      selected: _vm.filter == filter,
-                      onSelected: (_) => _vm.selectFilter(filter),
-                    ),
-                    if (filter != filters.last.$1)
-                      const SizedBox(width: AppSpacing.sm),
-                  ],
-                ],
-              ),
-              if (activeOrder != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                ActiveOrderCard(
-                  order: activeOrder,
-                  showIcon: false,
-                  onTrack: widget.onTrack,
-                ),
-              ],
-              if (pastOrders.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
+          child: AppRefreshIndicator(
+            onRefresh: () => _refresh(context, l10n),
+            child: ListView(
+              // a short list must still accept the pull
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
                 Text(
-                  l10n.pastOrdersTitle,
-                  style: Theme.of(context).textTheme.labelMedium
-                      ?.copyWith(color: AppColors.textSecondary),
+                  l10n.ordersTitle,
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                for (final order in pastOrders) ...[
-                  PastOrderCard(
-                    order: order,
-                    onOrderAgain: widget.onOrderAgain,
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    for (final (filter, label) in filters) ...[
+                      AppChip(
+                        label: label,
+                        selected: _vm.filter == filter,
+                        onSelected: (_) => _vm.selectFilter(filter),
+                      ),
+                      if (filter != filters.last.$1)
+                        const SizedBox(width: AppSpacing.sm),
+                    ],
+                  ],
+                ),
+                if (activeOrder != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ActiveOrderCard(
+                    order: activeOrder,
+                    showIcon: false,
+                    onTrack: widget.onTrack,
+                  ),
+                ],
+                if (pastOrders.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    l10n.pastOrdersTitle,
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  for (final order in pastOrders) ...[
+                    PastOrderCard(
+                      order: order,
+                      onOrderAgain: widget.onOrderAgain,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                 ],
               ],
-            ],
+            ),
           ),
         );
       },
     );
+  }
+
+  /// Pull to refresh: re-read the orders in place, and say so once when the
+  /// read failed instead of leaving the customer guessing.
+  Future<void> _refresh(BuildContext context, OrdersLocalizations l10n) async {
+    final refreshed = await _vm.refresh();
+    if (!refreshed && context.mounted) {
+      AppSnackBar.show(context, l10n.loadError, isError: true);
+    }
   }
 }

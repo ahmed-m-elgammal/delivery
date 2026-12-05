@@ -22,6 +22,7 @@ export 'src/widgets/app_skeleton.dart';
 export 'src/widgets/app_state_art.dart';
 export 'src/widgets/app_photo_placeholder.dart';
 export 'src/widgets/app_pressable.dart';
+export 'src/widgets/app_refresh_indicator.dart';
 export 'src/widgets/app_snack_bar.dart';
 export 'src/widgets/app_spinner.dart';
 export 'src/widgets/app_status_pill.dart';
