@@ -6,7 +6,7 @@ import { ImportWriteError, type ImportWriteFailure } from '../../menu-import/dat
 import { GatewayError, type GatewayFailure } from '../data/photo-gateway';
 import { photoGateway } from '../data';
 import { shrinkPhoto } from '../data/resize-photo';
-import { problemsOf, productsFrom, rowsFromDraft, type ReviewRow } from '../domain/reviewDraft';
+import { checked, problemsOf, productsFrom, rowsFromDraft, type ReviewRow } from '../domain/reviewDraft';
 
 export type PhotoStep = 'pick' | 'working' | 'review' | 'done';
 export type PhotoError = GatewayFailure | ImportWriteFailure;
@@ -84,14 +84,14 @@ export function usePhotoImport(): PhotoImportState {
   }, []);
 
   const setText = useCallback((id: number, field: TextField, value: string) => {
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
+    setRows((current) => current.map((row) => (row.id === id ? checked({ ...row, [field]: value }) : row)));
   }, []);
 
   const setSize = useCallback((id: number, index: number, field: 'label' | 'price', value: string) => {
     setRows((current) =>
       current.map((row) =>
         row.id === id
-          ? { ...row, sizes: row.sizes.map((size, at) => (at === index ? { ...size, [field]: value } : size)) }
+          ? checked({ ...row, sizes: row.sizes.map((size, at) => (at === index ? { ...size, [field]: value } : size)) })
           : row,
       ),
     );

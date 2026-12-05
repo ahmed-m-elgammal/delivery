@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { GatewayError, createPhotoGateway } from '../src/features/menu-photo-import/data/photo-gateway.ts';
 import {
   piastersFrom,
+  checked,
   problemsOf,
   productsFrom,
   rowsFromDraft,
@@ -39,6 +40,15 @@ test('flagged rows come first and each group keeps its printed order', () => {
   const item = (ar: string, needs_review: boolean) => ({ name: { ar }, category: { ar: 'x' }, variants: [{ label: null, price: 1000 }], needs_review });
   const { rows } = rowsFromDraft({ items: [item('أ', false), item('ب', true), item('ج', false), item('د', true)] });
   assert.deepEqual(rows.map((row) => row.nameAr), ['ب', 'د', 'أ', 'ج']);
+});
+
+test('editing a flagged row clears its flag and leaves the rest alone', () => {
+  const { rows } = rowsFromDraft(DRAFT);
+  const flagged = rows[0]!;
+  const after = checked({ ...flagged, nameAr: 'x' });
+  assert.equal(after.doubt, false);
+  assert.equal(after.nameAr, 'x');
+  assert.equal(checked(rows[1]!), rows[1]);
 });
 
 test('junk in the draft gives no rows instead of an error', () => {

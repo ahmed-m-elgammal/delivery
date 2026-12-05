@@ -69,6 +69,11 @@ export function rowsFromDraft(draft: unknown): PhotoDraft {
   return { rows: sorted, unreadable: list(source.unreadable).length };
 }
 
+/** An edit means a person looked at the row, so it is no longer waiting for a check. */
+export function checked(row: ReviewRow): ReviewRow {
+  return row.doubt ? { ...row, doubt: false } : row;
+}
+
 export type RowProblem = 'nameMissing' | 'categoryMissing' | 'priceInvalid' | 'sizeMissing';
 
 /** Whole piasters from typed pounds, or null for anything that is not a price above zero. */
