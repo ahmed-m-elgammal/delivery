@@ -4,7 +4,7 @@
 // no client-side measuring. Two series at most, both scaled to one axis, so a
 // second series is only for a measure that shares the unit.
 import { useI18n } from '@/i18n';
-import { areaPath, linePath, niceMax, plotPoints, plotPointsAt } from './chart-scale';
+import { areaPath, linePath, loneIndexes, niceMax, plotPoints, plotPointsAt } from './chart-scale';
 import styles from './charts.module.css';
 
 export interface ChartPoint {
@@ -52,6 +52,11 @@ export function AreaChart({
     : positions
       ? plotPointsAt(secondaries, positions, max, WIDTH, HEIGHT, INSET)
       : plotPoints(secondaries, max, WIDTH, HEIGHT, INSET);
+  // A point with zero on both sides is only touched at one pixel by the line,
+  //  so the chart says nothing about it. Mark it, and one order in a dead hour
+  //  reads as one order instead of a spike.
+  const lone = loneIndexes(values);
+  const loneAlt = hasSecondary ? loneIndexes(secondaries) : [];
   const baseline = HEIGHT - INSET;
   const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
 
@@ -77,6 +82,24 @@ export function AreaChart({
         <path className={styles.area} d={areaPath(primary, baseline)} />
         <path className={styles.line} d={linePath(primary)} />
         {hasSecondary ? <path className={styles.lineAlt} d={linePath(secondary)} /> : null}
+        {lone.map((index) => (
+          <circle
+            key={`lone-${index}`}
+            className={styles.dot}
+            cx={primary[index].x}
+            cy={primary[index].y}
+            r={2.5}
+          />
+        ))}
+        {loneAlt.map((index) => (
+          <circle
+            key={`lone-alt-${index}`}
+            className={`${styles.dot} ${styles.dotAlt}`}
+            cx={secondary[index].x}
+            cy={secondary[index].y}
+            r={2.5}
+          />
+        ))}
       </svg>
       {positions ? (
         <div className={`${styles.axisSpread} ${dir === 'rtl' ? styles.axisSpreadRtl : ''}`}>

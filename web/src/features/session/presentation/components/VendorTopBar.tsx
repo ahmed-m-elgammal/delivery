@@ -93,7 +93,9 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       <div className={topbar.heading}>
         <h1 className={topbar.title}>{title}</h1>
         <span className={topbar.identity} title={vendorName}>
-          <Avatar initial={initial} label={vendorName} />
+          {/* the colour comes from the vendor's id, not from the localized
+              name, so one vendor keeps one colour in both languages */}
+          <Avatar initial={initial} label={vendorName} seed={vendor?.id ?? vendorName} />
           <span className={topbar.vendorName}>{vendorName}</span>
           <span className={topbar.branchName}>{branchName}</span>
         </span>

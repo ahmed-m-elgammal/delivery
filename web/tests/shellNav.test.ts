@@ -240,7 +240,7 @@ test('every nav surface links through the language-carrying helper, not a bare p
   assert.equal(
     (shell.match(/navHref\(item\.href, search\)/g) ?? []).length,
     2,
-    'both the shared nav link and the bottom tabs must carry the query string',
+    'both the shared nav link and the bottom tabs must carry the language',
   );
 });
 
