@@ -28,3 +28,5 @@ done
 echo "== vendors by status"; q "select status||'='||count(*) from public.vendors group by status"
 echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by role, status"
 echo "== auth users (count only)"; q "select count(*) from auth.users"
+echo "== delivery fee settings"; q "select key||'='||value::text from public.settings where key in ('delivery_fee_mode','base_delivery_fee','per_km_rate','distance_factor','delivery_range_km','out_of_range_rule','extra_vendor_fee_pct') order by 1"
+echo "== demo vendor"; q "select slug||'='||status from public.vendors where slug in ('demo-marketak-kitchen','pizza-corner-cycle-test','dash-cycle-kitchen') order by 1"

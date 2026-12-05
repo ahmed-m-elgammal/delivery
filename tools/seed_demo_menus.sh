@@ -69,6 +69,10 @@ declare
   c_id uuid;
   i_id uuid;
 begin
+  -- leftovers of the cycle tests must not show in the customer app; their own
+  -- seeds switch them back on when a cycle runs
+  update vendors set status = 'suspended'
+   where slug in ('pizza-corner-cycle-test', 'dash-cycle-kitchen') and status = 'active';
   -- the cycle test vendors are skipped below, so with no other active vendor
   -- there would be nothing to seed: make one clearly named demo vendor
   if not exists (select 1 from vendors where status = 'active' and slug not like '%cycle%') then
@@ -82,12 +86,16 @@ begin
            ST_GeogFromText('SRID=4326;POINT(31.2357 30.0444)'), true
       from vendors where slug = 'demo-marketak-kitchen'
        and not exists (select 1 from vendor_branches b where b.vendor_id = vendors.id);
-    insert into branch_hours (branch_id, weekday, opens, closes)
-    select b.id, w, time '08:00', time '23:30'
-      from vendor_branches b join vendors vd on vd.id = b.vendor_id, generate_series(0, 6) w
-     where vd.slug = 'demo-marketak-kitchen'
-    on conflict do nothing;
   end if;
+  -- the demo vendor is open around the clock, so a test order never meets a
+  -- closed kitchen (closes = opens means the window runs to the next midnight)
+  delete from branch_hours where branch_id in (
+    select b.id from vendor_branches b join vendors vd on vd.id = b.vendor_id
+     where vd.slug = 'demo-marketak-kitchen');
+  insert into branch_hours (branch_id, weekday, opens, closes)
+  select b.id, w, time '00:00', time '00:00'
+    from vendor_branches b join vendors vd on vd.id = b.vendor_id, generate_series(0, 6) w
+   where vd.slug = 'demo-marketak-kitchen';
   for v in
     select vd.id from vendors vd
      where vd.status = 'active' and vd.slug not like '%cycle%'
