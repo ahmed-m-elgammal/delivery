@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Selectable filter chip. The label is already localized (rule 2).
@@ -6,6 +7,8 @@ class AppChip extends StatelessWidget {
     required this.label,
     this.selected = false,
     this.onSelected,
+    this.filled = true,
+    this.labelColor,
     super.key,
   });
 
@@ -13,13 +16,56 @@ class AppChip extends StatelessWidget {
   final bool selected;
   final ValueChanged<bool>? onSelected;
 
+  /// False paints the chip itself instead of a [ChoiceChip]: an unselected
+  /// chip gets the surface and hairline border, a selected one paints no
+  /// container at all so a fill behind it (the menu section pill) shows
+  /// through. Every chip that uses it takes the same padding, so selecting
+  /// one never changes the row's widths.
+  final bool filled;
+
+  /// Label color override; null keeps the theme's own.
+  final Color? labelColor;
+
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: onSelected,
-      showCheckmark: false,
+    if (filled) {
+      return ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: onSelected,
+        showCheckmark: false,
+      );
+    }
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onSelected == null ? null : () => onSelected!(!selected),
+        customBorder: const StadiumBorder(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: ShapeDecoration(
+            shape: StadiumBorder(
+              // same width either way: a selected chip must not be a hair
+              // taller than its neighbours
+              side: BorderSide(
+                color: selected ? Colors.transparent : AppColors.border,
+              ),
+            ),
+            color: selected ? Colors.transparent : AppColors.surface,
+          ),
+          child: Text(
+            label,
+            style: textTheme.labelLarge?.copyWith(
+              color: labelColor ?? AppColors.textPrimary,
+              fontWeight: selected ? AppFontWeights.emphasis : null,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
