@@ -89,6 +89,17 @@ test('the lead says how many vendors can take orders', () => {
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, en, 'en'),
     'You have 1 vendor taking orders.',
   );
+  // the composed sentence, not only the key and the vars: English names the
+  // states and leaves the total to the tiles, which is a deliberate difference
+  // from the Arabic sentence asserted below
+  assert.equal(
+    sentence({ all: 12, active: 9, draft: 2, suspended: 1 }, en, 'en'),
+    'You have 9 vendors taking orders, 2 vendors not live yet and 1 vendor suspended.',
+  );
+  assert.equal(
+    sentence({ all: 5, active: 3, draft: 1, suspended: 1 }, ar, 'ar'),
+    'عندك 5 محلات: 3 محلات بيستقبلوا طلبات، ومحل واحد لسه مسودة، ومحل واحد موقوف.',
+  );
   // the one-state sentence has its own key, so the stutter cannot come back
   // through a template that still prints the total in front of the clause
   assert.equal(vendorsLead({ all: 1, active: 1, draft: 0, suspended: 0 }, ar, 'ar').key, 'admin.plain.vendors.leadSolo');

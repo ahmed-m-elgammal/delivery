@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
+import { customersLead, type CustomerNoun } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { countNoun as countNounOf } from '../src/features/admin-ops/domain/counts-copy.ts';
 import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import { ridersLead } from '../src/features/admin-riders/presentation/plain-riders.ts';
@@ -10,7 +10,7 @@ const tEn = (key: string, vars: Record<string, string | number> = {}) =>
   (enCountsPlural[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 const customerFormat = {
   count,
-  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'lastDays' | 'flaggedGroup' | 'refusedOrder') =>
+  countNoun: (value: number, noun: CustomerNoun) =>
     countNounOf(tEn, 'en', value, noun),
 };
 

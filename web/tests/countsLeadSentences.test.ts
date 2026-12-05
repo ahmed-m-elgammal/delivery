@@ -7,7 +7,7 @@ import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
 import { enCustomers } from '../src/i18n/en-customers.ts';
 import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
-import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
+import { customersLead, type CustomerNoun } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
 type Vars = Record<string, string | number>;
@@ -23,7 +23,7 @@ const enTile = reader(enCustomersPlain);
 
 const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
   count: (value: number) => String(value),
-  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'lastDays' | 'flaggedGroup' | 'refusedOrder') =>
+  countNoun: (value: number, noun: CustomerNoun) =>
     countNoun(t, locale, value, noun),
 });
 
