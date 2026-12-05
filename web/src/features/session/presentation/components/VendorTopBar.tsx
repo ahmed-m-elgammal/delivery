@@ -92,6 +92,15 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <span className={topbar.hint}>{t(status.reasonKey)}</span>
         </div>
 
+        {/* when the hours say open the branch pill is gone, so the pause has
+            to say in words that orders are stopped: a crimson switch and a
+            control name leave the vendor to infer it */}
+        {paused && status.quiet ? (
+          <span className={topbar.pauseNotice}>
+            <Pill tone="warning">{t('topbar.pausedNotice')}</Pill>
+          </span>
+        ) : null}
+
         <div className={topbar.pauseGroup}>
           <span className={topbar.groupLabel}>{t('topbar.pauseTitle')}</span>
           <Toggle

@@ -73,6 +73,11 @@
   border-radius: var(--radius-pill);
 }
 
+.pauseNotice {
+  /* desktop keeps the group label and the state word, which say it in words */
+  display: none;
+}
+
 .pauseWord {
   /* desktop already has the group label and the state word */
   display: none;
@@ -203,6 +208,12 @@
 
   .pauseWord {
     display: inline;
+  }
+
+  /* the branch pill is gone when the hours say open, so the pause states
+     itself in words instead of leaving it to a switch and a name */
+  .pauseNotice {
+    display: inline-flex;
   }
 
   .pauseGroup {
