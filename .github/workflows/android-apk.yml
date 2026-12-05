@@ -1,8 +1,10 @@
 name: Android APK
-# Builds the customer app in release mode, signs it with a keystore made in
-# this job, checks the signature, installs and opens it in an emulator, and
-# uploads the APK. Signed this way, builds cannot upgrade over each other
-# (a new key every run): install-and-look only, not for testers who keep data.
+# Builds the customer app in release mode, signs it with the persistent upload
+# keystore, checks the signature, installs and opens it in an emulator, and
+# uploads the APK. The upload key is the one the Google Cloud Android OAuth
+# client is registered against, so native Google sign-in works and builds
+# install over each other. A pull request from a fork cannot see secrets, so it
+# falls back to a throwaway key and is install-and-look only.
 on:
   workflow_dispatch:
   pull_request:
@@ -32,21 +34,54 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: make an ephemeral signing keystore
+      - name: sign with the persistent upload keystore (PR checks may use a throwaway one)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          PW="$(openssl rand -hex 16)"
-          echo "::add-mask::$PW"
           KS="$RUNNER_TEMP/ci-release.jks"
-          keytool -genkeypair -v -keystore "$KS" -storetype JKS -alias marketak-ci \
-            -keyalg RSA -keysize 2048 -validity 30 \
-            -dname "CN=Marketak CI ephemeral, O=Marketak" \
-            -storepass "$PW" -keypass "$PW" > /dev/null
-          {
-            echo "storeFile=$KS"
-            echo "storePassword=$PW"
-            echo "keyAlias=marketak-ci"
-            echo "keyPassword=$PW"
-          } > app/android/key.properties
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            # Stable certificate: the SHA-1 registered on the Google Cloud
+            # Android OAuth client matches every build, so native Google
+            # sign-in works and builds install over each other.
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+            echo "SIGNING=persistent" >> "$GITHUB_ENV"
+            {
+              echo "storeFile=$KS"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > app/android/key.properties
+          elif [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            # A build someone will install must not be signed with a key
+            # nobody registered. Fail instead of falling back quietly.
+            echo "::error::ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD must all be set (docs/ota-updates.md). Without them this APK would be signed with a throwaway key and Google sign-in would fail."
+            exit 1
+          else
+            # Pull requests only (forks get no secrets): throwaway key, a
+            # build check, never handed to anyone.
+            PW="$(openssl rand -hex 16)"
+            echo "::add-mask::$PW"
+            keytool -genkeypair -v -keystore "$KS" -storetype JKS -alias marketak-ci \
+              -keyalg RSA -keysize 2048 -validity 30 \
+              -dname "CN=Marketak CI ephemeral, O=Marketak" \
+              -storepass "$PW" -keypass "$PW" > /dev/null
+            echo "SIGNING=ephemeral" >> "$GITHUB_ENV"
+            {
+              echo "storeFile=$KS"
+              echo "storePassword=$PW"
+              echo "keyAlias=marketak-ci"
+              echo "keyPassword=$PW"
+            } > app/android/key.properties
+          fi
+      - name: say whether Google sign-in is native in this build
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then M="native (needs the Android OAuth client SHA-1 to match the signing key)"; else M="browser (Supabase redirect)"; fi
+          echo "Google sign-in: $M. Signing: $SIGNING" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: build release APK
         working-directory: app
         # Public client values (URL + publishable key), the same secrets the
@@ -70,7 +105,7 @@ jobs:
           ls -l "$APK"
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
-          grep -q "CN=Marketak CI ephemeral" apk-signature.txt
+          if [ "$SIGNING" = ephemeral ]; then grep -q "CN=Marketak CI ephemeral" apk-signature.txt; fi
           if grep -qi "Android Debug" apk-signature.txt; then echo "FAIL: debug-signed"; exit 1; fi
           cp "$APK" marketak-release.apk
           echo "size_bytes=$(stat -c %s "$APK")" | tee -a "$GITHUB_STEP_SUMMARY"
