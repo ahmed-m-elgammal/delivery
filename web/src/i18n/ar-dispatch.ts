@@ -10,7 +10,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.parts': 'الطلبات',
   'admin.dispatch.unassignedInWindow': 'بدون مندوب',
   'admin.dispatch.ridersAvailable': 'المندوبون المتصلون',
-  'admin.dispatch.ridersWhy': 'المندوبون المتصلون تحتاج بيانات لا يسجلها التطبيق بعد: لا يوجد سجل للورديات ولا لوقت الاتصال. الشرطة تعني أننا لا نعرف، وليست صفرًا يبدو كأنه نقص.',
+  'admin.dispatch.ridersWhy': 'تحتاج بيانات لا يسجلها التطبيق بعد: لا يوجد سجل للورديات ولا لوقت الاتصال. الشرطة تعني أننا لا نعرف، وليست صفرًا يبدو كأنه نقص.',
   'admin.dispatch.held': 'الطلبات المعلقة: {count}. وهي مستبعدة من هذه الأرقام.',
   'admin.dispatch.byHour': 'متى تأتي الطلبات',
   'admin.dispatch.noDemand': 'لم يأت أي طلب في هذه الفترة.',

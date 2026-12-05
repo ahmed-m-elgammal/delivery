@@ -97,9 +97,9 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
                 </span>
               )
             }
+            hint={supplyNote ? t(supplyNote) : undefined}
           />
         </InsightTiles>
-        {supplyNote ? <p className={styles.note}>{t(supplyNote)}</p> : null}
         {points.length > 1 ? (
           <AreaChart
             points={points}
