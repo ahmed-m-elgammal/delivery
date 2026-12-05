@@ -10,10 +10,11 @@
 #
 # Read-only: it selects, it never writes.
 #
-# What it does not cover yet: the rider money leg leaves a settlements row, its
-# ledger entry and a riders row, and none of those carries an order_id, so none
-# of them appears in these counts. #430 adds that leg; the three counts are owed
-# once it lands, and until then this checker is not complete.
+# It covers the rider money leg as well as the customer's rows: that leg settles
+# the e2e rider, and a settlement and its ledger entry are account-level, so
+# they carry no order_id and no order-shaped count would ever see them. The
+# three rider counts are read here for the same reason the order counts are: a
+# count that only prints cannot fail.
 set -euo pipefail
 expect=clean
 while [ $# -gt 0 ]; do
@@ -40,7 +41,8 @@ esac
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 echo "residue for the order e2e customer (e2e-customer@marketak.test), expect=$expect:"
-psql "$CONN" -v ON_ERROR_STOP=1 -q -tA -F ' | ' -v ce="e2e-customer@marketak.test" <<'SQL'
+psql "$CONN" -v ON_ERROR_STOP=1 -q -tA -F ' | ' -v ce="e2e-customer@marketak.test" \
+  -v re="e2e-rider@marketak.test" <<'SQL'
 select 'orders for the e2e customer', count(*)
   from public.orders o join public.users u on u.id = o.customer_id
  where u.email = :'ce';
@@ -59,14 +61,30 @@ select 'orders pointing at address ' || a.id, count(o.id)
 select 'address rows for the e2e customer (fixture, not residue)', count(*)
   from public.addresses a join public.users u on u.id = a.user_id
  where u.email = :'ce' and a.deleted_at is null;
+select 'settlements for the e2e rider', count(*)
+  from public.settlements s join public.users u on u.id = s.account_id
+ where u.email = :'re';
+select 'ledger entries on the e2e rider account', count(*)
+  from public.ledger_entries le join public.users u on u.id = le.account_id
+ where u.email = :'re' and le.account_type = 'rider';
+select 'riders row for the e2e rider', count(*)
+  from public.riders r join public.users u on u.id = r.user_id
+ where u.email = :'re';
 SQL
-left="$(psql "$CONN" -v ON_ERROR_STOP=1 -q -tA -v ce="e2e-customer@marketak.test" <<'SQL'
+left="$(psql "$CONN" -v ON_ERROR_STOP=1 -q -tA -v ce="e2e-customer@marketak.test" \
+  -v re="e2e-rider@marketak.test" <<'SQL'
 select (select count(*) from public.orders o join public.users u on u.id = o.customer_id
          where u.email = :'ce')
      + (select count(*) from public.ledger_entries le
           join public.orders o on o.id = le.order_id
           join public.users u on u.id = o.customer_id
-         where u.email = :'ce');
+         where u.email = :'ce')
+     + (select count(*) from public.settlements s join public.users u on u.id = s.account_id
+         where u.email = :'re')
+     + (select count(*) from public.ledger_entries le join public.users u on u.id = le.account_id
+         where u.email = :'re' and le.account_type = 'rider')
+     + (select count(*) from public.riders r join public.users u on u.id = r.user_id
+         where u.email = :'re');
 SQL
 )"
 left="$(printf '%s' "$left" | tr -d '[:space:]')"

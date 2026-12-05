@@ -31,6 +31,7 @@ esac
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 psql "$CONN" -v ON_ERROR_STOP=1 -q -v ce="e2e-customer@marketak.test" \
+  -v re="e2e-rider@marketak.test" \
   -v pm="${E2E_PREV_FEE_MODE:-}" -v bf="${E2E_PREV_BASE_FEE:-}" <<'SQL'
 begin;
 create temp table e2e_order on commit drop as
@@ -59,6 +60,17 @@ alter table public.order_item_price_events enable trigger order_item_price_event
 delete from public.order_items where part_id in (select id from e2e_part);
 delete from public.order_parts where id in (select id from e2e_part);
 delete from public.orders where id in (select id from e2e_order);
+-- the money leg settles the e2e rider, and a settlement is account-level: it
+-- carries no order_id, so it is removed by account, together with its own
+-- ledger entry, before the rider row goes
+create temp table e2e_rider on commit drop as
+  select u.id from public.users u where u.email = :'re';
+alter table public.ledger_entries disable trigger ledger_entries_append_only;
+delete from public.ledger_entries
+ where settlement_id in (select id from public.settlements where account_id in (select id from e2e_rider));
+alter table public.ledger_entries enable trigger ledger_entries_append_only;
+delete from public.settlements where account_id in (select id from e2e_rider);
+delete from public.riders where user_id in (select id from e2e_rider);
 delete from public.promos where upper(code) = 'E2E10';
 -- put back the fee settings the seed pinned (empty means it never got that far).
 -- nullif first: an empty psql variable is a constant, so Postgres folds
