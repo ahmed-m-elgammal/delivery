@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Seed for the order end to end test (web/scripts/order-e2e.mjs) on the
-# Supabase TEST project: a customer, a vendor and an admin login, the customer's
+# Supabase TEST project: a customer, a vendor, an admin and a platform rider
+# login, the customer's
 # default address at the demo vendor's branch, the demo vendor's owner link, the
 # E2E10 promo, and the flat delivery fee the totals assume. Run
 # tools/seed_demo_menus.sh first: it makes the open-all-day demo vendor, its
-# branch and its menu. Re-runnable: it reuses what exists and resets the three
+# branch and its menu. Re-runnable: it reuses what exists and resets the four
 # passwords each run. The fee settings it pins are remembered for
 # tools/cleanup_order_e2e.sh, which puts them back.
 #
@@ -47,9 +48,13 @@ make_password() { openssl rand -base64 24 | tr -d '/+=' | cut -c1-24; }
 CUSTOMER_EMAIL="e2e-customer@marketak.test"
 VENDOR_EMAIL="e2e-vendor@marketak.test"
 ADMIN_EMAIL="e2e-admin@marketak.test"
+# the rider the money leg drives: a platform rider (vendor_id null) who is
+# online, so admin_assign_rider accepts him
+RIDER_EMAIL="e2e-rider@marketak.test"
 CUSTOMER_PASSWORD="$(make_password)"; echo "::add-mask::$CUSTOMER_PASSWORD"
 VENDOR_PASSWORD="$(make_password)"; echo "::add-mask::$VENDOR_PASSWORD"
 ADMIN_PASSWORD="$(make_password)"; echo "::add-mask::$ADMIN_PASSWORD"
+RIDER_PASSWORD="$(make_password)"; echo "::add-mask::$RIDER_PASSWORD"
 
 # create the login, or reset its password and confirm it when it already exists
 ensure_user() {
@@ -71,7 +76,8 @@ ensure_user() {
 CUSTOMER_ID="$(ensure_user "$CUSTOMER_EMAIL" "$CUSTOMER_PASSWORD")"
 VENDOR_ID="$(ensure_user "$VENDOR_EMAIL" "$VENDOR_PASSWORD")"
 ADMIN_ID="$(ensure_user "$ADMIN_EMAIL" "$ADMIN_PASSWORD")"
-echo "logins ready (customer, vendor and admin)"
+RIDER_ID="$(ensure_user "$RIDER_EMAIL" "$RIDER_PASSWORD")"
+echo "logins ready (customer, vendor, admin and rider)"
 
 export PGPASSWORD="${SUPABASE_DB_PASSWORD:?missing}"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
@@ -100,12 +106,18 @@ end $check$;
 insert into public.users (id, auth_provider, display_name, email, phone, profile_complete)
   values (:'cid', 'google', 'E2E customer', :'ce', '01000000099', true),
          (:'vid', 'google', 'E2E vendor', :'ve', null, false),
-         (:'aid', 'google', 'E2E admin', :'ae', null, false)
+         (:'aid', 'google', 'E2E admin', :'ae', null, false),
+         (:'rid', 'google', 'E2E rider', :'re', '01000000098', true)
   on conflict (id) do update set email = excluded.email,
     profile_complete = excluded.profile_complete, phone = excluded.phone;
 insert into public.user_roles (user_id, role, status, decided_at)
-  values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now())
+  values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now()),
+         (:'rid', 'rider', 'approved', now())
   on conflict (user_id, role) do update set status = 'approved';
+-- a platform rider: no vendor, online, so admin_assign_rider takes him (0053)
+insert into public.riders (user_id, vendor_id, is_online)
+  values (:'rid', null, true)
+  on conflict (user_id) do update set vendor_id = null, is_online = true;
 insert into public.vendor_staff (vendor_id, user_id, staff_role)
   select id, :'vid', 'owner' from public.vendors where slug = 'demo-marketak-kitchen'
   on conflict (vendor_id, user_id) do nothing;
@@ -128,7 +140,8 @@ insert into public.promos (code, source, applies_to, discount_type, value, start
 commit;
 SQL
 psql_retry -f "$seed_sql" -v ON_ERROR_STOP=1 -q -v cid="$CUSTOMER_ID" -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" \
-  -v ce="$CUSTOMER_EMAIL" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" "$CONN"
+  -v rid="$RIDER_ID" -v ce="$CUSTOMER_EMAIL" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" \
+  -v re="$RIDER_EMAIL" "$CONN"
 echo "order e2e fixtures ready"
 {
   echo "E2E_CUSTOMER_EMAIL=$CUSTOMER_EMAIL"
@@ -137,6 +150,8 @@ echo "order e2e fixtures ready"
   echo "E2E_VENDOR_PASSWORD=$VENDOR_PASSWORD"
   echo "E2E_ADMIN_EMAIL=$ADMIN_EMAIL"
   echo "E2E_ADMIN_PASSWORD=$ADMIN_PASSWORD"
+  echo "E2E_RIDER_EMAIL=$RIDER_EMAIL"
+  echo "E2E_RIDER_PASSWORD=$RIDER_PASSWORD"
   echo "E2E_PREV_FEE_MODE=$prev_fee_mode"
   echo "E2E_PREV_BASE_FEE=$prev_base_fee"
 } >> "$GITHUB_ENV"

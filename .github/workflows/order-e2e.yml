@@ -1,10 +1,12 @@
 name: order e2e
 
-# Manual only. Seeds the demo vendor with 24h hours and three e2e logins on the
+# Manual only. Seeds the demo vendor with 24h hours and four e2e logins on the
 # shared test project, then walks the whole order the way the app does: guest
 # browse, customer checkout with cash and the E2E10 promo, the vendor board and
-# its status changes, the customer's timeline, the admin views, a cancel and a
-# pickup order. Then removes its own rows (always, even when the run fails).
+# its status changes, the customer's timeline, the admin views, a cancel, a
+# pickup order, the rider's pickup / on-the-way / delivered walk with the
+# ledger and settlement rows it writes, and an admin cancel after a rider is
+# assigned. Then removes its own rows (always, even when the run fails).
 # Passwords are random per run, masked and never printed.
 on:
   workflow_dispatch:
@@ -38,9 +40,9 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: seed the demo vendor, its menu and 24h hours
         run: tools/seed_demo_menus.sh
-      - name: seed the e2e logins, address, fee and promo
+      - name: seed the e2e logins (customer, vendor, admin, rider), address, fee and promo
         run: tools/seed_order_e2e.sh
-      - name: run the order e2e
+      - name: run the order e2e (including the rider money leg)
         working-directory: web
         run: node scripts/order-e2e.mjs
       - name: remove the e2e's own data
