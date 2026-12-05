@@ -92,3 +92,12 @@ test('when no waiting part has a measured wait, the card says so and the tile st
   assert.ok(ar.includes('وفيه جزء واحد من المستنيين استناه مش مقيس'), 'Arabic says the wait is unmeasured');
   assert.ok(ar.includes('أجزاء مستنية طيار 1'), 'Arabic tile counts it');
 });
+
+test('beside measured waits, the card says how many waiting parts have none', async () => {
+  const gaps = await demo();
+  const none = gaps.unassigned.filter((row) => row.ageMin === null).length;
+  assert.equal(none, 1, 'the demo has one unmeasured part next to measured ones');
+  assert.ok(gaps.unassigned.length > none, 'measured waits are on screen too, so this is the bar-list branch');
+  assert.ok(render(gaps, 'en').includes('1 of the waiting parts has no measured wait yet'), 'English note');
+  assert.ok(render(gaps, 'ar').includes('وفيه جزء واحد من المستنيين استناه مش مقيس'), 'Arabic note');
+});
