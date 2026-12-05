@@ -127,7 +127,7 @@
   "@addressErrorInvalidLine": {
     "description": "Delivery address screen"
   },
-  "addressErrorInvalidPhone": "اكتب رقم يقدر المندوب يتصل بيه.",
+  "addressErrorInvalidPhone": "اكتب رقم يقدر الطيار يتصل بيه.",
   "@addressErrorInvalidPhone": {
     "description": "Delivery address screen"
   },

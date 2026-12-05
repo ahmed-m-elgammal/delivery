@@ -216,7 +216,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressErrorInvalidLine => 'اكتب العنوان.';
 
   @override
-  String get addressErrorInvalidPhone => 'اكتب رقم يقدر المندوب يتصل بيه.';
+  String get addressErrorInvalidPhone => 'اكتب رقم يقدر الطيار يتصل بيه.';
 
   @override
   String get addressErrorInvalidLocation => 'الموقع ده مش صالح. جرب تاني.';

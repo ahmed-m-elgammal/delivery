@@ -9,7 +9,7 @@ export const arOrdersPlain: Record<string, string> = {
   'admin.plain.orders.byStatus': 'الطلبات حسب الحالة في الصفحة دي',
   'admin.plain.orders.line.needsYou': 'محتاج منك حاجة: حد لازم يتصرف في الطلب ده.',
   'admin.plain.orders.line.moving': 'ماشي، ومحدش واقف عنده.',
-  'admin.plain.orders.line.withRider': 'مع مندوب وفي السكة.',
+  'admin.plain.orders.line.withRider': 'مع طيار وفي السكة.',
   'admin.plain.orders.line.done': 'خلص، مفيش حاجة باقية.',
   'admin.plain.orders.line.stopped': 'اتوقف، ومفيش شغل عليه تاني.',
 };
