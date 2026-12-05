@@ -324,6 +324,29 @@ jobs:
           echo "  no stable secret: the quality gate has nothing to authenticate with"
           echo "The preview still deployed, and the deploy steps below still run."
 
+      # What the run actually cost, from the account's own meter. A call that
+      # carries a photo and a call that carries text do not move the neuron count
+      # by the same amount, so counting calls cannot say what a run costs, and the
+      # daily allowance is what decides whether this feature holds for real users.
+      # Non-fatal on purpose: a token without analytics read should say so in the
+      # log rather than hide the run behind a red.
+      - name: report the account's neurons for today
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          printf '{"query":"query { viewer { accounts(filter: {accountTag: \"%s\"}) { aiInferenceAdaptiveGroups(limit: 1000, filter: {date_geq: \"%s\", date_leq: \"%s\"}, orderBy: [date_ASC]) { count sum { neurons } dimensions { date modelId } } } } }"}' \
+            "$CLOUDFLARE_ACCOUNT_ID" "$day" "$day" > /tmp/neurons-query.json
+          code=$(curl -sS -o /tmp/neurons.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/neurons-query.json \
+            https://api.cloudflare.com/client/v4/graphql)
+          echo "neurons: the analytics endpoint answered http $code"
+          node test/neurons.mjs /tmp/neurons.json
+
       - name: deploy production, with no public address
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
