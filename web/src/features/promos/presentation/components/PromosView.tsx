@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/Button';
 import { Pill, type Tone } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -79,8 +78,16 @@ export function PromosView({ state }: { state: PromosState }) {
       {state.visible.length === 0 ? (
         <div className={styles.list}>
           <div className={styles.empty}>
-            <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
-            <span>{t('promo.emptyHint')}</span>
+            {state.promos.length === 0 ? (
+              // Nothing to filter to: a plain statement, no next step to offer.
+              <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
+            ) : (
+              // The promos are there, the filter is hiding them.
+              <>
+                <span className={styles.emptyTitle}>{t('promo.noMatch')}</span>
+                <span>{t('promo.noMatchHint')}</span>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -146,15 +153,6 @@ export function PromosView({ state }: { state: PromosState }) {
           })}
         </div>
       )}
-
-      <div className={styles.footer}>
-        <span className={styles.countLine}>{t('promo.createSoon')}</span>
-        <div className={styles.footerActions}>
-          <Button variant="secondary" disabled>
-            {t('promo.create')}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }
