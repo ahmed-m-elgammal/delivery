@@ -222,7 +222,7 @@ void main() {
       for (final word in ['cash', 'holding', 'in your hand', 'earned', 'paid']) {
         expect(text.contains(word), isFalse, reason: '$key says "$word"');
       }
-      expect((ar[key] as String).contains('كاش'), isFalse, reason: '$key');
+      expect((ar[key] as String).contains('كاش'), isFalse, reason: key);
     }
   });
 }
