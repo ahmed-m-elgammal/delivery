@@ -194,6 +194,13 @@ test('tab labels wrap to two lines instead of truncating', () => {
   assert.ok(!label.includes('text-overflow'), 'no ellipsis on a tab');
 });
 
+test('the rail scrolls on its own so the account footer stays pinned', () => {
+  const nav = ruleBody('.nav');
+  assert.ok(nav.includes('overflow-y: auto'), 'the rail needs its own scroll');
+  assert.ok(nav.includes('min-height: 0'), 'without this the flex child never shrinks');
+  assert.ok(ruleBody('.sidebar').includes('overflow: hidden'));
+});
+
 test('the tabs leave room for the phone home indicator', () => {
   assert.ok(ruleBody('.shell[data-compact-at] > .tabs').includes('env(safe-area-inset-bottom)'));
   assert.ok(ruleBody('.shell[data-compact-at]').includes('padding-block-end'));

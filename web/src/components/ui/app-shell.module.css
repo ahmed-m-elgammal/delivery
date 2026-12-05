@@ -15,6 +15,7 @@
   position: sticky;
   inset-block-start: 0;
   height: 100vh;
+  overflow: hidden;
 }
 
 .brand {
@@ -46,8 +47,12 @@
   color: var(--color-text-secondary);
 }
 
+/* The rail scrolls on its own, so the account footer stays pinned at the
+   bottom instead of riding off below the last screen on a short viewport. */
 .nav {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .navList {
@@ -222,15 +227,15 @@
     border-inline-end: var(--hairline) solid var(--color-border);
     overflow-y: auto;
     transform: translateX(-100%);
-    visibility: hidden;
-    transition:
-      transform var(--duration-base) var(--ease-standard),
-      visibility var(--duration-base) var(--ease-standard);
+    /* inert while closed keeps it out of the tab order, so focus can move in
+       the moment it opens instead of waiting on a visibility transition */
+    pointer-events: none;
+    transition: transform var(--duration-base) var(--ease-standard);
   }
 
   .shell[data-compact-at] > .drawer[data-open='true'] {
     transform: translateX(0);
-    visibility: visible;
+    pointer-events: auto;
   }
 
   /* Arabic reads right to left, so the drawer slides in from the right. */

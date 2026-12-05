@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { isDemoBackend } from '@/lib/supabase';
 import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
@@ -52,7 +52,45 @@ export function NavShell({
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  // Whatever opened the drawer gets focus back when it closes.
+  const openerRef = useRef<HTMLElement | null>(null);
   const close = useCallback(() => setDrawerOpen(false), []);
+
+  const open = useCallback((event: { currentTarget: HTMLElement }) => {
+    openerRef.current = event.currentTarget;
+    setDrawerOpen(true);
+  }, []);
+
+  // The drawer is an overlay: while it is open the page behind it must not
+  // scroll, or closing it leaves the vendor somewhere else on the page.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const htmlOverflow = html.style.overflow;
+    const bodyOverflow = body.style.overflow;
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    return () => {
+      html.style.overflow = htmlOverflow;
+      body.style.overflow = bodyOverflow;
+    };
+  }, [drawerOpen]);
+
+  // Focus moves in with the drawer and goes back to the control that opened
+  // it, so a keyboard user is never dropped at the top of the document.
+  useEffect(() => {
+    if (drawerOpen) {
+      closeRef.current?.focus();
+      return;
+    }
+    const opener = openerRef.current;
+    if (opener) {
+      openerRef.current = null;
+      opener.focus();
+    }
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -148,7 +186,7 @@ export function NavShell({
           aria-label={t('nav.openMenu')}
           aria-expanded={drawerOpen}
           aria-controls={drawerId}
-          onClick={() => setDrawerOpen(true)}
+          onClick={open}
         >
           <IconMenu />
         </button>
@@ -170,6 +208,7 @@ export function NavShell({
         data-open={drawerOpen ? 'true' : 'false'}
         role="dialog"
         aria-modal="true"
+        inert={!drawerOpen}
         aria-label={t('nav.allScreens')}
         aria-hidden={drawerOpen ? undefined : true}
       >
@@ -177,6 +216,7 @@ export function NavShell({
           {brand}
           <button
             type="button"
+            ref={closeRef}
             className={shell.topbarButton}
             aria-label={t('nav.closeMenu')}
             onClick={close}
@@ -217,7 +257,7 @@ export function NavShell({
           aria-label={t('nav.openMenu')}
           aria-expanded={drawerOpen}
           aria-controls={drawerId}
-          onClick={() => setDrawerOpen(true)}
+          onClick={open}
         >
           <IconMore />
           <span className={shell.tabLabel}>{t('nav.more')}</span>
