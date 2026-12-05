@@ -42,7 +42,7 @@ interface OrdersBoardViewProps {
 
 export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
   const { t, locale } = useI18n();
-  const { paused } = useBranchStatus();
+  const { paused, pausedUntilClock } = useBranchStatus();
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, pending } = state;
 
@@ -77,7 +77,12 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
         {paused ? (
           <p className={styles.pausedHead} role="status">
             <IconAlert size="sm" />
-            <span>{t('vendor.pausedNotice')}</span>
+            {/* the pill carries the clock, and this block is the more prominent
+                of the two, so it carries it too: an operator reading why nothing
+                is coming in needs to know when orders come back */}
+            <span>
+              {pausedUntilClock ? t('topbar.pauseUntil', { time: pausedUntilClock }) : t('vendor.pausedNotice')}
+            </span>
           </p>
         ) : null}
         <InsightLead
