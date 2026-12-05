@@ -10,11 +10,10 @@ import '../domain/legal_parser.dart';
 /// The view renders this and forwards the language choice.
 class LegalViewModel extends ChangeNotifier {
   LegalViewModel({
-    required LegalSource source,
+    required this._source,
     required this.document,
-    required LegalLanguage language,
-  }) : _source = source,
-       _language = language;
+    required this._language,
+  });
 
   final LegalSource _source;
   final LegalDocument document;
