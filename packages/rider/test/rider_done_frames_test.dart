@@ -12,12 +12,14 @@ import 'support/fake_statement.dart';
 /// rows of every type including an unknown one, the empty and the error state,
 /// a six-digit amount at 1.3, "see older" and the stale banner over data.
 ///
-/// The baselines are not committed yet: this machine has no Flutter toolchain,
-/// so the file sits behind its own define until an agent with one runs
+/// The baselines are committed: goldens/rider_done_*.png, forty frames written
+/// on the CI image (ubuntu-latest, Flutter 3.50.2) with
 ///   flutter test test/rider_done_frames_test.dart --update-goldens \
 ///     --dart-define=RIDER_EARNINGS_FRAMES=true
-/// and commits goldens/rider_done_*.png. Until then CI (which passes only
-/// RIDER_FRAMES) skips this file rather than failing on missing baselines.
+/// and then compared clean by a second run on that same image with no update
+/// flag, because a baseline written on a different Flutter version or runner
+/// does not match pixel-exactly. The file still sits behind its own define:
+/// ci.yml passes only RIDER_FRAMES, so the normal gate skips it.
 const _frames = bool.fromEnvironment('RIDER_EARNINGS_FRAMES');
 
 /// Bumps the refresh token once, after the first read, so a frame can show
