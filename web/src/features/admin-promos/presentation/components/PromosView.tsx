@@ -114,9 +114,10 @@ export function PromosView({ state }: { state: AdminPromosState }) {
         <PromoForm state={state} />
       ) : (
         <div className={styles.toolbar}>
-          {/* Empty list: the create action is in the empty state, once. The
-              filters stay, because a filter is what emptied the list. */}
-          {state.visible.length === 0 ? null : (
+          {/* Only a true-empty list hides the create button, because the empty
+              state carries it. A filter that matches nothing keeps it: the
+              filters stay, and the way out of a filter is not the only action. */}
+          {state.promos.length === 0 ? null : (
             <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
           )}
           <div className={styles.filters} role="group" aria-label={t('adminPromos.filterLabel')}>
@@ -134,15 +135,27 @@ export function PromosView({ state }: { state: AdminPromosState }) {
         </div>
       )}
       {state.visible.length === 0 ? (
-        <EmptyState
-          title={t('adminPromos.empty')}
-          hint={t('adminPromos.emptyHint')}
-          action={
-            <Button variant="secondary" onClick={state.startNew}>
-              {t('adminPromos.new')}
-            </Button>
-          }
-        />
+        state.promos.length === 0 ? (
+          <EmptyState
+            title={t('adminPromos.empty')}
+            hint={t('adminPromos.emptyHint')}
+            action={
+              <Button variant="secondary" onClick={state.startNew}>
+                {t('adminPromos.new')}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title={t('adminPromos.noMatchTitle')}
+            hint={t('adminPromos.noMatchHint')}
+            action={
+              <Button variant="secondary" onClick={() => state.setFilter('all')}>
+                {t('adminPromos.clearFilter')}
+              </Button>
+            }
+          />
+        )
       ) : (
         <ul className={styles.list}>
           {state.visible.map((promo) => (
