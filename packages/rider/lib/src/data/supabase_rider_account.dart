@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/rider_account.dart';
@@ -35,13 +36,14 @@ class SupabaseRiderAccount implements RiderAccountRepository {
   }
 
   @override
-  Future<bool> isOnline() async {
+  Future<bool?> isOnline() async {
     final row = await _client
         .from('riders')
         .select('is_online')
         .eq('user_id', _uid)
         .maybeSingle();
-    return row?['is_online'] == true;
+    if (row == null) return null;
+    return row['is_online'] == true;
   }
 
   @override
@@ -53,7 +55,7 @@ class SupabaseRiderAccount implements RiderAccountRepository {
       );
       return result == true;
     } on PostgrestException catch (e) {
-      throw _refusal(e) ?? e;
+      throw riderRefusalFromError(e) ?? e;
     }
   }
 
@@ -63,7 +65,7 @@ class SupabaseRiderAccount implements RiderAccountRepository {
       final result = await _client.rpc<dynamic>('request_my_account_deletion');
       return DateTime.parse(result as String);
     } on PostgrestException catch (e) {
-      throw _refusal(e) ?? e;
+      throw riderRefusalFromError(e) ?? e;
     }
   }
 
@@ -83,17 +85,20 @@ class SupabaseRiderAccount implements RiderAccountRepository {
     }
     return RiderSupport(whatsapp: whatsapp);
   }
+}
 
-  RiderRefusal? _refusal(PostgrestException e) {
-    const codes = {
-      'rider:active_part': RiderRefusalCode.activePart,
-      'rider:cash_unsettled': RiderRefusalCode.cashUnsettled,
-      'rider:no_rider_row': RiderRefusalCode.noRiderRow,
-      'rider:not_a_rider': RiderRefusalCode.notARider,
-    };
-    for (final entry in codes.entries) {
-      if (e.message.contains(entry.key)) return RiderRefusal(entry.value);
-    }
-    return null;
+/// The refusal a `rider:<code>` server error stands for, or null for any other
+/// error. Public so it can be tested without a client.
+@visibleForTesting
+RiderRefusal? riderRefusalFromError(PostgrestException e) {
+  const codes = {
+    'rider:active_part': RiderRefusalCode.activePart,
+    'rider:cash_unsettled': RiderRefusalCode.cashUnsettled,
+    'rider:no_rider_row': RiderRefusalCode.noRiderRow,
+    'rider:not_a_rider': RiderRefusalCode.notARider,
+  };
+  for (final entry in codes.entries) {
+    if (e.message.contains(entry.key)) return RiderRefusal(entry.value);
   }
+  return null;
 }

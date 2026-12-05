@@ -95,6 +95,17 @@ void main() {
     expect(find.text('Offline'), findsOneWidget);
   });
 
+  testWidgets('no riders row: the banner is there on load and there is no pill',
+      (t) async {
+    final a = FakeAccount()..hasRiderRow = false;
+    await pumpRider(t, riderHome(a, orders(active: false)));
+    expect(find.text("Your account isn't set up as a rider yet."),
+        findsOneWidget);
+    expect(find.text('Offline'), findsNothing);
+    expect(find.text('Online'), findsNothing);
+    expect(a.onlineWrites, isEmpty);
+  });
+
   testWidgets('a failed write restores the pill with the retry line', (t) async {
     final a = FakeAccount()..nextWrite = Exception('offline');
     await pumpRider(t, riderHome(a, orders(active: false)));

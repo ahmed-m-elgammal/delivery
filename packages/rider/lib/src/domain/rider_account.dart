@@ -38,8 +38,9 @@ class RiderRefusal implements Exception {
 abstract interface class RiderAccountRepository {
   Future<RiderProfile> loadProfile();
 
-  /// `riders.is_online`, as the server holds it.
-  Future<bool> isOnline();
+  /// `riders.is_online`, as the server holds it. Null when this user has no
+  /// riders row at all: that is not "offline", there is nobody to be offline.
+  Future<bool?> isOnline();
 
   /// `set_rider_online`. Returns the state the server accepted. Throws
   /// [RiderRefusal] when the server refuses.

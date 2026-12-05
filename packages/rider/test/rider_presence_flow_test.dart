@@ -86,6 +86,28 @@ void main() {
     expect(v.refusal, isNull);
   });
 
+  test('three states: online, offline, and no riders row is neither', () async {
+    final on = vm(FakeAccount(online: true));
+    await on.load();
+    expect((on.online, on.noRiderRow), (true, false));
+    final off = vm(FakeAccount());
+    await off.load();
+    expect((off.online, off.noRiderRow), (false, false));
+    final none = vm(FakeAccount()..hasRiderRow = false);
+    await none.load();
+    expect((none.online, none.noRiderRow), (null, true));
+  });
+
+  test('a row that appears later clears the no-row state', () async {
+    final a = FakeAccount()..hasRiderRow = false;
+    final v = vm(a);
+    await v.load();
+    expect(v.noRiderRow, isTrue);
+    a.hasRiderRow = true;
+    await v.load();
+    expect((v.online, v.noRiderRow), (false, false));
+  });
+
   test('a load that fails leaves the pill hidden, never guessed', () async {
     final a = _FailingLoad();
     final v = vm(a);

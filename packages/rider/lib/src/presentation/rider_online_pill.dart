@@ -43,8 +43,18 @@ class RiderOnlineHeader extends StatelessWidget {
       listenable: viewModel,
       builder: (context, _) {
         final online = viewModel.online;
-        if (online == null) return const SizedBox.shrink();
         final l10n = RiderLocalizations.of(context);
+        if (viewModel.noRiderRow) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: RiderNotice(
+              message: canCallSupport
+                  ? l10n.riderRefusedNoRiderRowSupport
+                  : l10n.riderRefusedNoRiderRow,
+            ),
+          );
+        }
+        if (online == null) return const SizedBox.shrink();
         final refusal = viewModel.refusal;
         final notice = refusal != null
             ? riderRefusalText(

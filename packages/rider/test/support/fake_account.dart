@@ -15,6 +15,9 @@ class FakeAccount implements RiderAccountRepository {
 
   RiderProfile profile;
   bool online;
+
+  /// False: the server has no riders row for this user.
+  bool hasRiderRow = true;
   RiderSupport support;
   bool loadFails;
   Object? nextWrite;
@@ -29,7 +32,7 @@ class FakeAccount implements RiderAccountRepository {
   }
 
   @override
-  Future<bool> isOnline() async => online;
+  Future<bool?> isOnline() async => hasRiderRow ? online : null;
 
   @override
   Future<bool> setOnline({required bool online}) async {

@@ -23,6 +23,7 @@ class RiderPresenceViewModel extends ChangeNotifier {
   final bool Function() _isHidden;
 
   bool? _online;
+  bool _noRiderRow = false;
   bool _busy = false;
   RiderRefusalCode? _refusal;
   bool _writeFailed = false;
@@ -31,6 +32,10 @@ class RiderPresenceViewModel extends ChangeNotifier {
   /// Null until the server has answered; the pill is hidden until then.
   bool? get online => _online;
   bool get busy => _busy;
+
+  /// The server has no riders row for this user. The pill stays hidden and the
+  /// screen says so on load, instead of showing Offline and failing on a tap.
+  bool get noRiderRow => _noRiderRow;
 
   /// The refusal is for an unfinished order the list cannot show.
   bool get refusalIsHidden =>
@@ -54,7 +59,9 @@ class RiderPresenceViewModel extends ChangeNotifier {
   Future<void> load() async {
     if (_busy) return;
     try {
-      _online = await _account.isOnline();
+      final state = await _account.isOnline();
+      _noRiderRow = state == null;
+      _online = state;
     } on Object {
       // the pill stays hidden: it never guesses
     }

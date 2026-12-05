@@ -12,12 +12,14 @@ Future<void> pumpRider(
   Widget home, {
   Locale locale = const Locale('en'),
   double scale = 1.0,
+  bool banner = true,
 }) async {
   t.view.physicalSize = const Size(1170, 2532);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: banner,
       locale: locale,
       theme: brandTestTheme(),
       localizationsDelegates: const [

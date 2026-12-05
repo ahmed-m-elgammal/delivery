@@ -49,29 +49,44 @@ void main() {
       ),
       locale: l,
       scale: s,
+      banner: false,
     ),
     'profile_no_name': (t, l, s) async => pumpRider(
       t,
       profile(FakeAccount(profile: const RiderProfile(phone: '+201000000009'))),
       locale: l,
       scale: s,
+      banner: false,
     ),
     'profile_no_phone': (t, l, s) async => pumpRider(
       t,
       profile(FakeAccount(profile: const RiderProfile(name: 'Mona Ali'))),
       locale: l,
       scale: s,
+      banner: false,
     ),
-    'profile_no_support': (t, l, s) async =>
-        pumpRider(t, profile(FakeAccount(), version: null), locale: l, scale: s),
+    'profile_no_support': (t, l, s) async => pumpRider(
+      t,
+      profile(FakeAccount(), version: null),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
     'profile_error': (t, l, s) async => pumpRider(
       t,
       profile(FakeAccount(loadFails: true)),
       locale: l,
       scale: s,
+      banner: false,
     ),
     'logout_dialog': (t, l, s) async {
-      await pumpRider(t, profile(FakeAccount()), locale: l, scale: s);
+      await pumpRider(
+        t,
+        profile(FakeAccount()),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
       await t.tap(find.byIcon(Icons.logout_rounded));
       await t.pumpAndSettle();
     },
@@ -80,10 +95,13 @@ void main() {
         t,
         profile(
           FakeAccount(),
-          orders: FakeOrders([payload([card()], hasActivePart: true)]),
+          orders: FakeOrders([
+            payload([card()], hasActivePart: true),
+          ]),
         ),
         locale: l,
         scale: s,
+        banner: false,
       );
       await t.tap(find.byIcon(Icons.logout_rounded));
       await t.pumpAndSettle();
@@ -92,10 +110,13 @@ void main() {
       t,
       riderHome(
         FakeAccount(online: true),
-        FakeOrders([payload([card()], hasActivePart: true)]),
+        FakeOrders([
+          payload([card()], hasActivePart: true),
+        ]),
       ),
       locale: l,
       scale: s,
+      banner: false,
     ),
     'offline_dialog': (t, l, s) async {
       await pumpRider(
@@ -106,6 +127,7 @@ void main() {
         ),
         locale: l,
         scale: s,
+        banner: false,
       );
       await t.tap(find.byIcon(Icons.check_circle));
       await t.pumpAndSettle();
@@ -115,24 +137,29 @@ void main() {
         ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);
       await pumpRider(
         t,
-        riderHome(a, FakeOrders([payload([card()], hasActivePart: true)])),
+        riderHome(
+          a,
+          FakeOrders([
+            payload([card()], hasActivePart: true),
+          ]),
+        ),
         locale: l,
         scale: s,
+        banner: false,
       );
       await t.tap(find.byIcon(Icons.check_circle));
       await t.pumpAndSettle();
     },
     'no_rider_row': (t, l, s) async {
-      final a = FakeAccount()
-        ..nextWrite = const RiderRefusal(RiderRefusalCode.noRiderRow);
+      // the server read says there is no riders row: banner on load, no pill
+      final a = FakeAccount()..hasRiderRow = false;
       await pumpRider(
         t,
         riderHome(a, FakeOrders([payload([], hasActivePart: false)])),
         locale: l,
         scale: s,
+        banner: false,
       );
-      await t.tap(find.byIcon(Icons.pause_circle_outline));
-      await t.pumpAndSettle();
     },
   };
 
