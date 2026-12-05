@@ -99,11 +99,13 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
     //
     // The item's own printed price is the one that wins: the price beside an
     // ingredient line is not moved onto the item and not summed into it. On the
-    // real page it is the item's own price read a second time, or the price of a
-    // row further down (page 1 reads وجبه فاهيتا at 170, which is مكرونه
-    // فوتوتشيني's printed 170 one row below it). When the two disagree the item
-    // keeps its own price and its price is flagged for a human instead, so the
-    // disagreement is visible rather than silently resolved either way.
+    // real pages that price is the item's own read a second time, or a
+    // neighbouring dish's price (page 1 reads وجبه فاهيتا at 170, which is
+    // مكرونه فوتوتشيني's printed 170 one row below it). A disagreement was
+    // flagged at first and it was noise: it fired five times across the two
+    // pages and every one of the five items had its own price right. So the
+    // line's price is discarded without a flag, and a price read onto the wrong
+    // row is left to the work that matches prices to printed columns.
     if (ingredientLine(ar !== '' ? ar : en)) {
       const above = items[items.length - 1];
       if (above === undefined) {
@@ -122,11 +124,6 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
         if (above.description_ar === undefined && above.description_en === undefined) {
           if (ar !== '') above.description_ar = ar;
           if (en !== '') above.description_en = en;
-        }
-        const carried = priced[0];
-        const own = typeof above.price_text === 'string' ? above.price_text.trim() : '';
-        if (carried !== undefined && own !== '' && carried !== own) {
-          (above.confidence as Record<string, number>).price = 0.3;
         }
       }
       continue;
