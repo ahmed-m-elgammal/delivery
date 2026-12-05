@@ -25,7 +25,7 @@ export const arOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.means': 'مصاريف التوصيل غير المدفوعة مع الأكل غير المدفوع هي فلوس مرتكت لسه ما حصّلتهاش.',
   'admin.opsplain.refusal.bars.customer': 'العملاء اللي عليهم أكتر فلوس',
   'admin.opsplain.refusal.bars.rider': 'الطيارين المرتبطين بأكتر فلوس غير مدفوعة',
-  'admin.opsplain.dispatch.means': 'لما الأعمدة تبقى عالية وطلبات كتير تستنى، محتاج طيارين أكتر في الساعة دي.',
+  'admin.opsplain.dispatch.means': 'لما الأعمدة تبقى عالية وأجزاء كتير تستنى، محتاج طيارين أكتر في الساعة دي.',
   'admin.opsplain.dispatch.chartOrders': 'الأجزاء',
   'admin.opsplain.dispatch.chartWaited': 'مستنيين طيار',
   'admin.opsplain.dispatch.waitingMeans': 'الأجزاء اللي فوق مستنية أطول وقت، فاختار لها طيار الأول.',
