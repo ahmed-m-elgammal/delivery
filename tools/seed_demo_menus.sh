@@ -82,11 +82,15 @@ begin
             '{"demo": true}')
     on conflict (slug) do update set status = 'active';
     insert into vendor_branches (vendor_id, name, address, phones, prep_time_min, location, is_active)
-    select id, 'Main', 'Test street, Cairo', array['01001234567'], 20,
-           ST_GeogFromText('SRID=4326;POINT(31.2357 30.0444)'), true
+    select id, 'Main', 'Test street, Arish', array['01001234567'], 20,
+           ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true
       from vendors where slug = 'demo-marketak-kitchen'
        and not exists (select 1 from vendor_branches b where b.vendor_id = vendors.id);
   end if;
+  -- the branch sits in Arish, where the app serves, also when an earlier run put it in Cairo
+  update vendor_branches b set address = 'Test street, Arish',
+         location = ST_GeogFromText('SRID=4326;POINT(33.80 31.13)')
+    from vendors vd where vd.id = b.vendor_id and vd.slug = 'demo-marketak-kitchen';
   -- the demo vendor is open around the clock, so a test order never meets a
   -- closed kitchen (closes = opens means the window runs to the next midnight)
   delete from branch_hours where branch_id in (
