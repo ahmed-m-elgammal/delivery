@@ -67,3 +67,5 @@ production on a push to main, a preview URL for a pull request.
   and password for a shared restaurant tablet.
 - The wireframe shows English with an Arabic mirror; this build is Arabic-first
   with an English switch.
+
+<!-- scratch: one inert line used to observe the workers-deploy reach skip path. Do not merge. -->
