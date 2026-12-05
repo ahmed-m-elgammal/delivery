@@ -130,6 +130,24 @@ select (select count(*) from pg_tables where schemaname = 'public') as public_ta
        (select count(*) from pg_views where schemaname = 'public') as public_views;
 
 \echo
+\echo '== database roles (names and attributes only; pg_* built-ins hidden)'
+select r.rolname as role,
+       case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
+                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
+                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
+                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor')
+            then 'standard' else 'NON-STANDARD' end as kind,
+       r.rolcanlogin as login, r.rolsuper as super, r.rolcreaterole as createrole, r.rolcreatedb as createdb,
+       r.rolbypassrls as bypassrls, r.rolreplication as replication,
+       coalesce(to_char(r.rolvaliduntil at time zone 'UTC', 'YYYY-MM-DD'), '-') as valid_until,
+       coalesce((select string_agg(g.rolname, ',' order by g.rolname) from pg_auth_members m join pg_roles g on g.oid = m.roleid where m.member = r.oid), '-') as member_of
+from pg_roles r where r.rolname !~ '^pg_'
+order by (case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
+                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
+                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
+                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor') then 1 else 0 end), r.rolname;
+
+\echo
 \echo '== extensions'
 select string_agg(extname || ' ' || extversion, ', ' order by extname) as installed from pg_extension;
 
