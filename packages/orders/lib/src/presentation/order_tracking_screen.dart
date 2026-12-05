@@ -272,6 +272,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           const SizedBox(height: AppSpacing.sm),
           CancelRow(
             available: _viewModel.cancelAvailable,
+            cancelling: _viewModel.cancelling,
             windowMinutes: detail.cancelWindowMin,
             failed: _viewModel.cancelFailed,
             onCancel: () => _confirmCancel(l10n),
