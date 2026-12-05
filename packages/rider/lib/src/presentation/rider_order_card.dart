@@ -75,7 +75,7 @@ class RiderOrderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(order.vendorName(locale), style: text.bodyLarge),
+          AppBidiText(order.vendorName(locale), style: text.bodyLarge),
           const SizedBox(height: AppSpacing.xs),
           Text(
             ago,
