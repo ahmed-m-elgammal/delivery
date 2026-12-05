@@ -373,7 +373,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneSignZeroSub => 'مفيش عليك ولا ليك حاجة';
 
   @override
-  String get riderDoneNetCaption => 'اللي حصّلته ناقص اللي سلّمته واللي اتحسب ليك';
+  String get riderDoneNetCaption => 'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
 
   @override
   String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';

@@ -482,7 +482,7 @@
   "@riderDoneSignZeroSub": {
     "description": "Second line under a zero net figure"
   },
-  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you.",
+  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you, plus what the company paid you.",
   "@riderDoneNetCaption": {
     "description": "Always under the net figure: says the number is a net, not cash in hand"
   },

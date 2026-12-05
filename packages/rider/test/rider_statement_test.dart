@@ -5,13 +5,13 @@ import 'package:rider/rider.dart';
 /// server's own figures, the sign that splits a settlement into two different
 /// events, and the neutral row an unknown entry type gets.
 void main() {
-  Map<String, Object?> payload({
+  Map<String, dynamic> payload({
     int balance = 0,
     int earned = 0,
     int collected = 0,
     int handedIn = 0,
     int paidOut = 0,
-    List<Map<String, Object?>> rows = const [],
+    List<Map<String, dynamic>> rows = const [],
   }) => {
     'is_online': true,
     'balance': balance,
@@ -22,7 +22,7 @@ void main() {
     'rows': rows,
   };
 
-  Map<String, Object?> entry(
+  Map<String, dynamic> entry(
     String type,
     int amount, {
     int id = 1,

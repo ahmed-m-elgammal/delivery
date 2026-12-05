@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider/rider.dart';
+import 'package:rider/src/presentation/rider_done_view_model.dart';
 
 import 'support/fake_statement.dart';
 

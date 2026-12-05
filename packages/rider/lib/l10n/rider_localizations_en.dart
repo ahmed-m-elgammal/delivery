@@ -375,7 +375,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneSignZeroSub => 'Nothing owed either way';
 
   @override
-  String get riderDoneNetCaption => 'What you collected, minus what you handed in and what was credited to you.';
+  String get riderDoneNetCaption => 'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
 
   @override
   String get riderDoneNetSupport => 'To settle your account, call support';

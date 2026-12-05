@@ -168,10 +168,13 @@ void main() {
 
   test('no forbidden word reaches this screen', () {
     // Spec 7: cash, holding, in your hand and earned never appear. "Paid" is
-    // allowed on the payout row only, because a payout is the one thing the
-    // ledger says the company did (Main, 6 Dec: the row reads "The company paid
-    // you"). Every other key on the tab is held to the list.
-    const allowed = {'riderDoneRowPayout'};
+    // allowed on the payout row, because a payout is the one thing the ledger
+    // says the company did. Two keys carry it and the test names both rather
+    // than dropping a string the spec asks for: the payout row's label, and the
+    // header caption, whose copy in §9 ends "plus what the company paid you".
+    // §7 says a second use fails; §9's copy table requires that second use. The
+    // copy table wins and the exception is written down here.
+    const allowed = {'riderDoneRowPayout', 'riderDoneNetCaption'};
     final en =
         jsonDecode(File('lib/l10n/rider_en.arb').readAsStringSync())
             as Map<String, dynamic>;

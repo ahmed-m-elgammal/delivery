@@ -102,7 +102,7 @@
   "riderDoneSignOwed": "الشركة عليها ليك",
   "riderDoneSignZero": "حسابك متساوي",
   "riderDoneSignZeroSub": "مفيش عليك ولا ليك حاجة",
-  "riderDoneNetCaption": "اللي حصّلته ناقص اللي سلّمته واللي اتحسب ليك",
+  "riderDoneNetCaption": "اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة",
   "riderDoneNetSupport": "لو عايز تسوّي حسابك كلّم الدعم",
   "riderDoneRowCollected": "اتحصّل من الزبون",
   "riderDoneRowSettlement": "سلّمت",
