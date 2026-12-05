@@ -118,14 +118,10 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <header className={styles.columnHeader}>
                 <h2 className={styles.columnTitle}>{t(step.labelKey)}</h2>
                 <span className={styles.columnCount}>{formatCount(rows.length, locale)}</span>
-                {rows.length === 0 ? null : (
-                  <p className={styles.columnPlain}>
-                    {(() => {
-                      const key = columnPlainKey(step, hasLate(rows));
-                      return key === null ? null : t(key, { stage: t(step.labelKey) });
-                    })()}
-                  </p>
-                )}
+                {(() => {
+                  const key = columnPlainKey(step, rows.length, hasLate(rows));
+                  return key === null ? null : <p className={styles.columnPlain}>{t(key)}</p>;
+                })()}
               </header>
               {rows.length === 0 ? (
                 <p className={styles.columnEmpty}>{t('admin.board.columnEmpty')}</p>
@@ -152,7 +148,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                 <h2 className={styles.columnTitle}>{t('admin.board.otherStatus')}</h2>
                 <span className={styles.columnCount}>{formatCount(unplaced.length, locale)}</span>
                 {(() => {
-                  const key = unplacedPlainKey(hasLate(unplaced));
+                  const key = unplacedPlainKey(unplaced.length, hasLate(unplaced));
                   return key === null ? null : <p className={styles.columnPlain}>{t(key)}</p>;
                 })()}
               </header>

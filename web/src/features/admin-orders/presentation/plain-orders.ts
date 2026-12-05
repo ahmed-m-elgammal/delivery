@@ -18,6 +18,8 @@ export interface LatePart {
 /** What the late line prints: the side it waits on, and the minutes already formatted. */
 export interface LateLine {
   over: string;
+  /** The same minutes unformatted, so a caller can pick the plural family. */
+  minutes: number;
   waitingOn: LatePart['waitingOn'];
 }
 
@@ -33,7 +35,8 @@ export function lateMinutesNow(late: LatePart, now: number): number {
 
 /** The late line exactly as the card prints it, from the card's own clock. */
 export function cardLateLine(late: LatePart, now: number, format: (value: number) => string): LateLine {
-  return { over: format(lateMinutesNow(late, now)), waitingOn: late.waitingOn };
+  const minutes = lateMinutesNow(late, now);
+  return { over: format(minutes), minutes, waitingOn: late.waitingOn };
 }
 
 export type PlainFormat = { count: (value: number) => string };

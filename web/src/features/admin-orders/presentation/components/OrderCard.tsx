@@ -57,7 +57,16 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
   const lateLine: LateLine | undefined = late
     ? cardLateLine(late, now, (value) => formatCount(value, locale))
     : undefined;
-  const plain = orderPlainKey(row, step, lateLine);
+  // one minute is not "1 minutes": the phrase goes through the plural family
+  const lateOver = late
+    ? formatPlural(Math.round(lateLine!.minutes), locale, t, {
+        one: 'admin.plain.orders.minutes.one',
+        two: 'admin.plain.orders.minutes.two',
+        few: 'admin.plain.orders.minutes.few',
+        many: 'admin.plain.orders.minutes.many',
+      })
+    : '';
+  const plain = orderPlainKey(row, step, lateLine ? { ...lateLine, over: lateOver } : undefined);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
 

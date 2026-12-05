@@ -50,7 +50,13 @@ export function longestWaiting(layout: BoardLayout): AdminOrderRow | null {
  * with no cards gets no line at all: "Nothing here" already says the true
  * thing, and a claim about who is blocked needs cards to be about.
  */
-export function columnPlainKey(step: OrderStatusStep, hasLate?: boolean): string | null {
+export function columnPlainKey(
+  step: OrderStatusStep,
+  rowCount: number,
+  hasLate?: boolean,
+): string | null {
+  // an empty column prints no claim at all: "Nothing here" already says the true thing
+  if (rowCount === 0) return null;
   // nothing loaded yet: the column makes no claim rather than a wrong one
   if (hasLate === undefined) return null;
   if (step.tone === 'warning' || hasLate) return 'admin.plain.board.column.act';
@@ -59,8 +65,8 @@ export function columnPlainKey(step: OrderStatusStep, hasLate?: boolean): string
 }
 
 /** The same line for the column of statuses the board's steps do not cover. */
-export function unplacedPlainKey(hasLate?: boolean): string | null {
-  if (hasLate === undefined) return null;
+export function unplacedPlainKey(rowCount: number, hasLate?: boolean): string | null {
+  if (rowCount === 0 || hasLate === undefined) return null;
   return hasLate ? 'admin.plain.board.column.act' : 'admin.plain.board.column.other';
 }
 

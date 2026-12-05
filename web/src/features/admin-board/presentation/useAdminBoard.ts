@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminOpsRepository } from '@/features/admin-ops/data';
 import { adminOrdersRepository } from '../../admin-orders/data';
 import type { OrderActions } from '../../admin-orders/domain/order-actions';
@@ -10,6 +10,9 @@ import { useOrderActions } from '../../admin-orders/presentation/useOrderActions
 import { afterFailure } from '@/components/ui/stale-state';
 import { adminBoardRepository } from '../data';
 import { applyUpsert, layoutBoard, type BoardConnection, type BoardLayout } from '../domain/board';
+
+/** How often the board re-reads the stuck rows, however many events arrive. */
+const LATE_REFRESH_MS = 10_000;
 
 export interface AdminBoardState {
   status: 'loading' | 'error' | 'ready';
@@ -44,13 +47,38 @@ export function useAdminBoard(): AdminBoardState {
   // The same rule the stuck screen reads, so a card may not paint a stage tone
   // over an order that screen is showing as past its limit. A failure keeps the
   // minutes already on screen rather than clearing a late card.
-  const refreshLate = useCallback(() => {
+  const lateReadAt = useRef(0);
+  const lateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readLate = useCallback(() => {
+    lateReadAt.current = Date.now();
     // a failed read keeps the last good map, so a late card never clears itself
     adminOpsRepository
       .stuckOrders()
       .then((stuck) => setLate(lateByCode(stuck.rows, stuck.asOf)))
       .catch(() => undefined);
   }, []);
+  // A live board upserts on every order change, and each one would otherwise buy
+  // its own stuck read. The minutes are carried forward on the card's own clock,
+  // so one read every LATE_REFRESH_MS is enough: events inside the window fold
+  // into the next one, and the first read after a quiet spell goes immediately.
+  const refreshLate = useCallback(() => {
+    if (lateTimer.current !== null) return;
+    const wait = Math.max(0, LATE_REFRESH_MS - (Date.now() - lateReadAt.current));
+    if (wait === 0) {
+      readLate();
+      return;
+    }
+    lateTimer.current = setTimeout(() => {
+      lateTimer.current = null;
+      readLate();
+    }, wait);
+  }, [readLate]);
+  useEffect(
+    () => () => {
+      if (lateTimer.current !== null) clearTimeout(lateTimer.current);
+    },
+    [],
+  );
   const applyChanged = useCallback(
     (row: AdminOrderRow) => {
       setRows((current) => applyUpsert(current ?? [], row, steps ?? []));

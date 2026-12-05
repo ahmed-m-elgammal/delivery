@@ -43,6 +43,15 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
   // the card's colour and its late line both come from there, never from the
   // stage alone.
   const lateLine = late ? cardLateLine(late, now, (value) => formatCount(value, locale)) : null;
+  // one minute is not "1 minutes": the phrase goes through the plural family
+  const lateOver = late
+    ? formatPlural(Math.round(lateLine!.minutes), locale, t, {
+        one: 'admin.plain.orders.minutes.one',
+        two: 'admin.plain.orders.minutes.two',
+        few: 'admin.plain.orders.minutes.few',
+        many: 'admin.plain.orders.minutes.many',
+      })
+    : '';
   const items = formatPlural(row.itemCount, locale, t, {
     one: 'admin.orders.items.one',
     two: 'admin.orders.items.two',
@@ -99,7 +108,7 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
 
       {lateLine ? (
         <p className={styles.late}>
-          {t(`admin.plain.orders.line.late.${lateLine.waitingOn}`, { over: lateLine.over })}
+          {t(`admin.plain.orders.line.late.${lateLine.waitingOn}`, { over: lateOver })}
         </p>
       ) : null}
 

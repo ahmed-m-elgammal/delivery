@@ -68,18 +68,22 @@ test('the longest wait is found across columns and leftovers', () => {
 });
 
 test('each stage gets a plain line from its own tone', () => {
-  assert.equal(columnPlainKey(steps[0]!, false), 'admin.plain.board.column.act');
-  assert.equal(columnPlainKey(steps[1]!, false), 'admin.plain.board.column.moving');
-  assert.equal(columnPlainKey(steps[2]!, false), 'admin.plain.board.column.problem');
+  assert.equal(columnPlainKey(steps[0]!, 2, false), 'admin.plain.board.column.act');
+  assert.equal(columnPlainKey(steps[1]!, 2, false), 'admin.plain.board.column.moving');
+  assert.equal(columnPlainKey(steps[2]!, 2, false), 'admin.plain.board.column.problem');
   // a calm column holding a late card reads as work, or the line contradicts the card below it
-  assert.equal(columnPlainKey(steps[1]!, true), 'admin.plain.board.column.act');
-  assert.equal(columnPlainKey(steps[1]!, false), 'admin.plain.board.column.moving');
+  assert.equal(columnPlainKey(steps[1]!, 2, true), 'admin.plain.board.column.act');
   // before the stuck read lands the column claims nothing rather than a false alarm
-  assert.equal(columnPlainKey(steps[1]!), null);
-  assert.equal(unplacedPlainKey(undefined), null);
-  assert.equal(unplacedPlainKey(false), 'admin.plain.board.column.other');
-  assert.equal(unplacedPlainKey(true), 'admin.plain.board.column.act');
+  assert.equal(columnPlainKey(steps[1]!, 2), null);
+  // an empty column prints no claim, whatever the late state says
+  assert.equal(columnPlainKey(steps[1]!, 0, true), null);
+  assert.equal(columnPlainKey(steps[0]!, 0, false), null);
+  assert.equal(unplacedPlainKey(1, undefined), null);
+  assert.equal(unplacedPlainKey(1, false), 'admin.plain.board.column.other');
+  assert.equal(unplacedPlainKey(1, true), 'admin.plain.board.column.act');
+  assert.equal(unplacedPlainKey(0, true), null);
 });
+
 
 const plainT =
   (dict: Record<string, string>) =>

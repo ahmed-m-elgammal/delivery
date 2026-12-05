@@ -2,7 +2,7 @@
 export const arBoardPlain: Record<string, string> = {
   'admin.plain.board.summaryTitle': 'شغّال دلوقتي',
   'admin.plain.board.means':
-    'كل عمود مرحلة من مراحل الطلب. الكارت اللي فوق في العمود هو الأطول انتظارًا. اللي عدّى وقته متعالّم بلون، فده اللي تتابعه الأول.',
+    'كل عمود مرحلة من مراحل الطلب. الكارت اللي فوق في العمود هو الأطول انتظارًا. اللي عدّى وقته مكتوب على الكارت، فده اللي تتابعه الأول.',
   'admin.plain.board.longest': 'الأطول انتظارًا: {code} من {vendor}، مفتوح من {minutes} د.',
   'admin.plain.board.byStage': 'الشغل واقف فين',
   'admin.plain.board.late.one': 'طلب واحد فوق الحد.',
@@ -10,9 +10,9 @@ export const arBoardPlain: Record<string, string> = {
   'admin.plain.board.late.few': '{count} طلبات فوق الحد.',
   'admin.plain.board.late.many': '{count} طلب فوق الحد.',
   'admin.plain.board.column.act': 'حد لازم يتصرف هنا.',
-  'admin.plain.board.column.moving': '{stage}: محدش متعطل.',
+  'admin.plain.board.column.moving': 'محدش متعطل.',
   'admin.plain.board.column.problem': 'فيه حاجة غلط في الطلبات دي.',
-  'admin.plain.board.column.other': 'حالة مش ظاهرة على البورد.',
+  'admin.plain.board.column.other': 'ملهاش عمود لوحدها.',
   'admin.plain.step.placed.one': 'طلب واحد جديد',
   'admin.plain.step.placed.two': 'طلبين جداد',
   'admin.plain.step.placed.few': '{count} طلبات جديدة',
@@ -57,8 +57,8 @@ export const arBoardPlain: Record<string, string> = {
   'admin.plain.step.ready_for_pickup.two': 'طلبين جاهزين للطيار',
   'admin.plain.step.ready_for_pickup.few': '{count} طلبات جاهزة للطيار',
   'admin.plain.step.ready_for_pickup.many': '{count} طلب جاهز للطيار',
-  'admin.plain.step.collected.one': 'طلب واحد مع الطيار',
-  'admin.plain.step.collected.two': 'طلبين مع الطيار',
-  'admin.plain.step.collected.few': '{count} طلبات مع الطيار',
-  'admin.plain.step.collected.many': '{count} طلب مع الطيار',
+  'admin.plain.step.collected.one': 'طلب واحد اتسلّم للعميل',
+  'admin.plain.step.collected.two': 'طلبين اتسلموا للعميل',
+  'admin.plain.step.collected.few': '{count} طلبات اتسلمت للعميل',
+  'admin.plain.step.collected.many': '{count} طلب اتسلّم للعميل',
 };

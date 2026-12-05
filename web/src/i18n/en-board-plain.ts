@@ -3,7 +3,7 @@
 export const enBoardPlain: Record<string, string> = {
   'admin.plain.board.summaryTitle': 'Live right now',
   'admin.plain.board.means':
-    'Every column is a stage of the order. The card at the top of a column has waited longest. Anything past its limit is marked in colour, and that is the one to chase first.',
+    'Every column is a stage of the order. The card at the top of a column has waited longest. Anything past its limit says so on the card, and that is the one to chase first.',
   'admin.plain.board.longest': 'Waiting longest: {code} from {vendor}, open {minutes} minutes.',
   'admin.plain.board.byStage': 'Where the work sits',
   'admin.plain.board.late.one': '{count} order is past its limit.',
@@ -11,9 +11,9 @@ export const enBoardPlain: Record<string, string> = {
   'admin.plain.board.late.few': '{count} orders are past their limit.',
   'admin.plain.board.late.many': '{count} orders are past their limit.',
   'admin.plain.board.column.act': 'Someone has to act here.',
-  'admin.plain.board.column.moving': '{stage}: nobody is blocked.',
+  'admin.plain.board.column.moving': 'Nobody is blocked.',
   'admin.plain.board.column.problem': 'Something went wrong on these.',
-  'admin.plain.board.column.other': 'A status the board does not show.',
+  'admin.plain.board.column.other': 'No column of its own.',
   'admin.plain.step.placed.one': '{count} new',
   'admin.plain.step.placed.two': '{count} new',
   'admin.plain.step.placed.few': '{count} new',
@@ -58,8 +58,8 @@ export const enBoardPlain: Record<string, string> = {
   'admin.plain.step.ready_for_pickup.two': '{count} ready for a rider',
   'admin.plain.step.ready_for_pickup.few': '{count} ready for a rider',
   'admin.plain.step.ready_for_pickup.many': '{count} ready for a rider',
-  'admin.plain.step.collected.one': '{count} collected',
-  'admin.plain.step.collected.two': '{count} collected',
-  'admin.plain.step.collected.few': '{count} collected',
-  'admin.plain.step.collected.many': '{count} collected',
+  'admin.plain.step.collected.one': '{count} delivered to the customer',
+  'admin.plain.step.collected.two': '{count} delivered to the customer',
+  'admin.plain.step.collected.few': '{count} delivered to the customer',
+  'admin.plain.step.collected.many': '{count} delivered to the customer',
 };
