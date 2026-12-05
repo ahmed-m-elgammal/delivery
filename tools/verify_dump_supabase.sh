@@ -21,13 +21,13 @@
 # Errors are counted and printed, not fatal: Supabase-only extensions (pg_cron,
 # pg_net, supabase_vault) are not in a stock postgis image, and the objects
 # that depend on them are not the app's. What must be true is the part the dump
-# itself declares: every public table the archive says carries data has to
-# exist afterwards with rows in it. That is compared against the archive's own
+# itself declares: every public table in the archive has to exist afterwards,
+# with the rows counted and printed. That is compared against the archive's own
 # table of contents, so nothing here is hardcoded and the same check works for
 # the test project and for production.
 #
-# Exits non-zero when the archive cannot be read, when fewer public tables
-# restore than the archive declares, or when no public table comes back with
+# Exits non-zero when the archive cannot be read, when a public table the
+# archive declares does not come back, or when no public table comes back with
 # data (which is what a dump of a project that has not been migrated yet looks
 # like: a valid archive of an empty app schema, not a recovery point).
 set -euo pipefail
@@ -47,8 +47,9 @@ echo "verify: dump is $(stat -c %s "$dump") bytes uncompressed"
 # the archive's own table of contents: what it claims to hold, before any
 # database is touched. A truncated or corrupt file dies here.
 toc="$(pg_restore --list "$dump")"
-toc_data="$(printf '%s\n' "$toc" | grep -c ' TABLE DATA public ' || true)"
-echo "verify: $(printf '%s\n' "$toc" | wc -l) archive entries, $toc_data public tables declared to carry data"
+declared="$(printf '%s\n' "$toc" | sed -n 's/.* TABLE DATA public //p' | awk '{print $1}' | sort)"
+declared_n="$(printf '%s\n' "$declared" | grep -c . || true)"
+echo "verify: $(printf '%s\n' "$toc" | wc -l) archive entries, $declared_n public tables declared"
 
 db=marketak_verify
 dropdb --if-exists "$db" >/dev/null 2>&1 || true
@@ -122,9 +123,15 @@ echo "verify: largest table $largest with $largest_rows rows"
 echo "verify: biggest tables:"
 printf '%s\n' "$counts" | awk -F'|' '$1=="TOP"{printf "verify:   %-40s %s\n", $2, $3}'
 
-if [ "${with_data:-0}" -lt "${toc_data:-0}" ]; then
-  echo "::error::the archive declares $toc_data public tables with data but only $with_data came back with rows: the dump is incomplete"
+# every public table the archive declares has to exist after the restore. A
+# count would pass a dump that silently lost one table and gained another, and
+# pg_dump writes a TABLE DATA entry for an empty table too, so "tables with
+# rows" is not the right comparison
+restored_named="$(psql -tA -d "$db" -c "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' order by 1")"
+missing="$(comm -23 <(printf '%s\n' "$declared") <(printf '%s\n' "$restored_named" | sort))"
+if [ -n "$missing" ]; then
+  echo "::error::the archive declares public tables that did not come back: $(printf '%s' "$missing" | tr '\n' ' ')"
   exit 1
 fi
 
-echo "tables=$tables rows=$rows tables_with_data=$with_data declared_with_data=$toc_data largest_table=$largest largest_rows=$largest_rows"
+echo "tables=$tables rows=$rows tables_with_data=$with_data declared_tables=$declared_n largest_table=$largest largest_rows=$largest_rows"
