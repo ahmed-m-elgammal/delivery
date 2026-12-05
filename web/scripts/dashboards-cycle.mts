@@ -23,6 +23,7 @@ import { createSupabaseMenuImportRepository } from '../src/features/menu-import/
 import { createSupabaseMenuApprovalsRepository } from '../src/features/menu-approvals/data/menu-approvals-repository.ts';
 import { runMoneyLegs } from './dashboards-cycle-money.mts';
 import { runPromoLegs } from './dashboards-cycle-promos.mts';
+import { runLiveLegs } from './dashboards-cycle-live.mts';
 import { createSupabaseOrdersRepository, OrdersError } from '../src/features/orders/data/supabase-orders-repository.ts';
 
 const need = (name: string): string => {
@@ -288,6 +289,10 @@ await runPromoLegs({
   report,
   later,
 });
+
+// 33-36. the live half: the vendor board and the customer's tracking screen
+// get their Realtime events, and a status change writes the notification row
+await runLiveLegs({ admin, vendor, customer, vendorId, branchId, report, later });
 
 // 14-19. riders, delivery and cash settlement (0059, 0060)
 await runMoneyLegs({
