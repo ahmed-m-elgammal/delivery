@@ -84,6 +84,13 @@ for (const [imageIndex, image] of IMAGES.entries()) {
     if (draft && (draft.error === 'quota' || draft.error === 'rate_limit')) {
       console.log(`capacity: ${draft.detail ?? draft.error}`);
       console.log('not a reading of this photo: the account refused the work, so nothing here measures the worker.');
+      // Say why the run is red on the run page itself. Without this a reader sees
+      // a missing success line and has to infer the cause, and the inference they
+      // reach for is usually the code rather than the account's allowance.
+      console.log(
+        `::error::capacity: the account refused the work (${draft.error}), so the gate could not read this page. `
+        + 'This red is the daily neuron allowance, not a defect in the extractor: it clears after the 00:00 UTC reset.',
+      );
     } else {
       console.log(response.text.slice(0, 600));
     }
