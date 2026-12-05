@@ -48,6 +48,8 @@ export function useAdminOps(): AdminOpsState {
   const [refusalStale, setRefusalStale] = useState(false);
   /** Whether this block has ever loaded, so a refresh keeps the rows instead of blanking. */
   const loadedMain = useRef(false);
+  /** The window the cards on screen were fetched with, so a failed switch cannot leave the switch claiming another. */
+  const shownPeriod = useRef<KpiPeriod>(period);
   const loadedRefusal = useRef(false);
   const [reloadKey, setReloadKey] = useState(0);
   /** One counter per load, so a slow answer for an older switch cannot land. */
@@ -63,6 +65,7 @@ export function useAdminOps(): AdminOpsState {
         if (id !== mainGeneration.current) return;
         setTiming(nextTiming);
         setQuality(nextQuality);
+        shownPeriod.current = period;
         loadedMain.current = true;
         setMainStatus('ready');
         setMainStale(false);
@@ -76,6 +79,10 @@ export function useAdminOps(): AdminOpsState {
         const next = afterFailure(loadedMain.current, code === 'notAllowed' ? 'notAllowed' : 'failed');
         setMainStatus(code === 'failed' ? (next.status as Status) : 'error');
         setMainStale(next.stale);
+        // A control must never claim a window whose result never arrived: the
+        // cards on screen are the last good read, so the switch goes back to
+        // the window they came from instead of staying on the one that failed.
+        if (code === 'failed') setPeriod(shownPeriod.current);
       });
   }, [period, reloadKey]);
 

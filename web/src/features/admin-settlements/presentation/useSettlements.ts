@@ -65,6 +65,8 @@ export function useSettlements(): SettlementsState {
   const [reloadKey, setReloadKey] = useState(0);
   /** Whether the list has ever loaded, so a refresh keeps the rows instead of blanking. */
   const loaded = useRef(false);
+  /** The tab the rows on screen were fetched with, so a failed switch cannot leave the tabs claiming another. */
+  const shownType = useRef<AccountType>(type);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
@@ -75,6 +77,7 @@ export function useSettlements(): SettlementsState {
       .then((rows) => {
         if (cancelled) return;
         setAccounts(sortAccounts(rows));
+        shownType.current = type;
         loaded.current = true;
         setStatus('ready');
         setStale(false);
@@ -86,6 +89,10 @@ export function useSettlements(): SettlementsState {
         const next = afterFailure(loaded.current, isNotAllowedFailure(failure) ? 'notAllowed' : 'failed');
         setStatus(next.status);
         setStale(next.stale);
+        // A control must never claim a filter whose result never arrived: the
+        // rows on screen are the last good read, so the tab goes back to the
+        // filter they came from instead of staying on the one that failed.
+        setTypeState(shownType.current);
       });
     return () => {
       cancelled = true;
