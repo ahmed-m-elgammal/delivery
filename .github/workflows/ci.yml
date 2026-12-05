@@ -76,6 +76,12 @@ jobs:
       - name: translation keys match
         working-directory: web
         run: node scripts/check-i18n.mjs
+      # the step above compares the two dictionaries with each other; this one
+      # reads the keys where code writes them, so a key that exists in neither
+      # dictionary fails here instead of rendering as the key on screen (#342)
+      - name: translation keys referenced in code exist
+        working-directory: web
+        run: node scripts/check-i18n-keys.mjs
       - name: typecheck
         working-directory: web
         run: npm run typecheck
