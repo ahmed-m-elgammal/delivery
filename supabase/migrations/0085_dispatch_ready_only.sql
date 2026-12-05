@@ -5,12 +5,13 @@
 -- from created_at: the dispatch page showed a 68-minute wait for an order the
 -- vendor had not accepted.
 --
--- Three things change, all in the same direction: the open CTE's predicate moves
+-- Four things change, all in the same direction: the open CTE's predicate moves
 -- from "not terminal" to "ready", which is the state where a rider is the one
 -- thing missing; by_hour's `unassigned` counts the same ready parts (it used to
--- count every status, so the count and the list under it disagreed); and age_min
--- is measured from the event that moved the part to ready, the same clock
--- admin_stuck_orders uses for the same question, instead of from created_at.
+-- count every status, so the count and the list under it disagreed); and both
+-- clocks that measure a wait, age_min and assign_med_min, are measured from the
+-- event that packed the part, the same clock admin_stuck_orders uses, instead of
+-- from created_at.
 create or replace function admin_dispatch_gaps(p_period text default '7d')
 returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -28,14 +29,20 @@ begin
        where p.fulfilment = 'delivery' and p.delivery_mode = 'platform_riders'
          and p.created_at >= v_from and p.created_at <= v_to
     ), live as (
-      select * from need where not is_held
+      -- packed_at is the same clock the open list uses below, so the median wait
+      -- for a rider measures the wait and not the vendor's cooking time
+      select n.*,
+             coalesce((select max(e.at) from order_events e
+                        where e.part_id = n.id and e.status_code = 'ready'),
+                      n.created_at) as packed_at
+        from need n where not n.is_held
     ), hr as (
       select extract(dow from created_at at time zone 'Africa/Cairo')::int as dow,
              extract(hour from created_at at time zone 'Africa/Cairo')::int as hour,
              count(*) as parts,
              count(*) filter (where rider_id is null and status_code = 'ready') as unassigned,
              round((percentile_cont(0.5) within group
-                    (order by extract(epoch from offered - created_at) / 60))::numeric, 1) as assign_med_min
+                    (order by extract(epoch from offered - packed_at) / 60))::numeric, 1) as assign_med_min
         from live group by 1, 2
     ), open as (
       -- the wait is measured from the event that packed the part, the same clock
