@@ -9,18 +9,32 @@
 // flag on each row. The comparison against the printed page is a person reading
 // the two side by side, which is why the whole table is printed.
 //
-// It never fails a build. A photo that cannot be read at all is a finding to
-// report, not a broken worker, and the proof that gates is prove.mjs.
+// By default it never fails a build: a photo that cannot be read at all is a
+// finding to report, not a broken worker, and the proof that gates is prove.mjs.
+//
+// With --truth <opa-truth.json> it also compares each page, in the order the
+// images are given, with the prices read by eye from the printed menu, and with
+// --strict it exits 1 when a price is wrong and the review screen did not tag the
+// row (test/opa-compare.mjs says why that is the one that matters). A page the
+// account refused (quota) is not a reading: the gate says it did not run.
 
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
+import { compareToTruth, describe } from './opa-compare.mjs';
 
 const args = process.argv.slice(2);
 const values = (name) => args.flatMap((value, index) => (value === `--${name}` ? [args[index + 1]] : [])).filter(Boolean);
 const WORKER = (values('url')[0] ?? process.env.WORKER_URL ?? '').replace(/\/+$/, '');
 const SECRET = values('secret')[0] ?? process.env.INTERNAL_SHARED_SECRET ?? '';
 const IMAGES = values('image');
+const TRUTH = values('truth')[0] ?? '';
+const STRICT = args.includes('--strict');
+const here = new URL('.', import.meta.url).pathname;
+const KNOWN = TRUTH === '' ? [] : JSON.parse(readFileSync(`${here}opa-known-wrong.json`, 'utf8')).known;
+const truthPages = TRUTH === '' ? null : JSON.parse(readFileSync(TRUTH, 'utf8')).pages;
+let gateFailures = 0;
+let gateRan = 0;
 
 if (WORKER === '' || IMAGES.length === 0) {
   console.error('usage: node test/photo-report.mjs --url <worker url> [--secret <secret>] --image <path> [--image <path>]');
@@ -50,7 +64,7 @@ function post(path, headers, body) {
 
 const money = (piasters) => (piasters === null || piasters === undefined ? 'null' : (piasters / 100).toFixed(2));
 
-for (const image of IMAGES) {
+for (const [imageIndex, image] of IMAGES.entries()) {
   const bytes = readFileSync(image);
   const started = Date.now();
   const response = await post('/extract', { 'content-type': 'image/jpeg', ...(SECRET === '' ? {} : { 'x-internal-secret': SECRET }) }, bytes);
@@ -100,6 +114,30 @@ for (const image of IMAGES) {
     console.log(`  ${item.name.ar ?? item.name.en ?? ''}  |  printed "${variant.price_text ?? ''}"  |  ${money(variant.price)}  |  ${flags}`);
   }
   for (const entry of draft.unreadable ?? []) console.log(`  unreadable: ${entry.text} — ${entry.reason}`);
+
+  const page = truthPages?.[String(imageIndex + 1)];
+  if (page !== undefined) {
+    const pageKnown = KNOWN.filter((entry) => entry.page === imageIndex + 1);
+    const { results, failures, unmatchedRows } = compareToTruth(page, draft.items ?? [], pageKnown);
+    gateRan += 1;
+    gateFailures += failures.length;
+    console.log(`\n  --- against the printed prices (page ${imageIndex + 1}) ---`);
+    for (const entry of results) console.log(describe(entry));
+    const count = (verdict) => results.filter((entry) => entry.verdict === verdict).length;
+    console.log(
+      `  exact ${count('EXACT')}, empty ${count('EMPTY')}, wrong and tagged ${count('WRONG-TAGGED')}, known wrong ${count('KNOWN-WRONG')}, wrong and NOT tagged ${failures.length}, missing ${count('MISSING')}, rows with no printed item ${unmatchedRows.length}`,
+    );
+    for (const entry of pageKnown) {
+      const now = results.find((result) => result.name === entry.name);
+      if (now !== undefined && now.verdict !== 'KNOWN-WRONG') console.log(`  note: ${entry.name} is no longer a known wrong price (${now.verdict}); remove it from test/opa-known-wrong.json`);
+    }
+  }
 }
 
-console.log('\nreport only: this script never fails a build.');
+if (truthPages !== null) {
+  if (gateRan === 0) console.log('\nprice gate: did not run, no page was read (see above).');
+  else console.log(`\nprice gate: ${gateFailures === 0 ? 'passed' : `FAILED, ${gateFailures} price(s) wrong and not tagged`} on ${gateRan} of ${IMAGES.length} page(s).`);
+  if (STRICT && gateFailures > 0) process.exit(1);
+}
+
+console.log(STRICT ? '\nstrict: the price gate above decides the exit code.' : '\nreport only: this script never fails a build.');
