@@ -56,21 +56,25 @@ jobs:
     # Read-only is not lock-free: the per-table counts take ACCESS SHARE and
     # wait behind another session's DDL, and that wait is what turned #450's
     # run of this job into a 2m43s failure (the server's statement cap plus
-    # overhead) while the same audit took 25s in #455. The wrapper now sets a
+    # overhead) while the same audit took 25s in #455. The wrapper also sets a
     # bounded lock_timeout, so a blocked audit fails fast and names the wait
     # instead of hanging.
     #
-    # This key is marketak-test-${{ github.ref }}, the same per-branch key ci.yml
-    # uses for the SQL suite and the migration apply, so the audit serialises
-    # with its own branch's apply-migrations - the collision that killed #450.
-    # It does NOT serialise with the cross-branch runs that also hold that
-    # project: order-e2e, db-nightly, seed-demo-menus and the cycle workflows
-    # use a plain `marketak-test` group, which is a different lock. A
-    # cross-branch overlap is therefore still possible, and the 5s lock_timeout
-    # is what covers it: a fast failure that names the wait is a better trade
-    # than queueing the audit behind every nightly.
+    # The group is the project-wide `marketak-test` (5 Dec, #468), the same
+    # constant key the jobs that apply, dump or seed the test project use.
+    # This job only reads, and it is in the group anyway: a read is not
+    # lock-free, and #450 was this audit meeting another session's DDL. The
+    # short read-only checks (db-ledger-audit, db-state-check, auth-probe,
+    # supabase-verify) stay out, because they do not hold the project open.
+    # Until this change the key was `marketak-test-${{ github.ref }}`, which
+    # serialised the audit with its own branch's apply and with nothing else:
+    # order-e2e, db-nightly, seed-demo-menus and the cycle workflows were a
+    # different lock, so a cross-branch overlap was still possible, and #450
+    # was that collision. The audit now waits at the runner, and the
+    # lock_timeout only has to cover sessions outside the group (a hand-run
+    # psql, a dump).
     concurrency:
-      group: marketak-test-${{ github.ref }}
+      group: marketak-test
       cancel-in-progress: false
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch' && inputs.target == 'test'
     runs-on: ubuntu-latest
