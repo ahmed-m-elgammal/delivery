@@ -3,7 +3,7 @@
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { useI18n } from '@/i18n';
-import { formatAmountFromPiasters, formatCount } from '@/lib/format';
+import { formatCount, formatMoney } from '@/lib/format';
 import { largest, owing } from '../../domain/settlements-insight';
 import type { SettlementsState } from '../useSettlements';
 
@@ -13,7 +13,7 @@ const RANK_LIMIT = 8;
 export function SettlementsInsight({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
   const type = state.type;
-  const money = (piasters: number) => t('admin.money.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  const money = (piasters: number) => formatMoney(piasters, locale, t('common.egp'));
   const nameOf = (account: { nameAr: string; nameEn: string }) => (locale === 'ar' ? account.nameAr : account.nameEn);
   const waiting = owing(state.accounts);
   const top = largest(state.accounts);

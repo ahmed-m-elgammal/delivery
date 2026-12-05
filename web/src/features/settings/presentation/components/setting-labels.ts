@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n';
-import { formatAmountFromPiasters, formatCount, formatDecimal } from '@/lib/format';
+import { formatCount, formatDecimal, formatMoney } from '@/lib/format';
 import type { SettingDefinition, SettingValue } from '../../domain/setting-definitions';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
@@ -20,7 +20,7 @@ export function valueText(def: SettingDefinition, value: SettingValue, t: Transl
   if (value === null) return t('admin.settings.notSet');
   if (def.kind === 'bool') return value === true ? t('admin.settings.on') : t('admin.settings.off');
   if (def.kind === 'choice') return choiceLabel(def, value as string | number, t, locale);
-  if (def.kind === 'piasters') return `${formatAmountFromPiasters(Number(value), locale)} ${t('common.egp')}`;
+  if (def.kind === 'piasters') return formatMoney(Number(value), locale, t('common.egp'));
   if (def.kind === 'phone') return String(value);
   const text = def.kind === 'int' ? formatCount(Number(value), locale) : formatDecimal(Number(value), locale);
   return def.unit === 'none' ? text : `${text} ${t(`admin.settings.unit.${def.unit}`)}`;

@@ -6,7 +6,7 @@ import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { InsightCard, InsightCharts, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatAmountFromPiasters, formatCount, formatDay, formatDecimal } from '@/lib/format';
+import { formatCount, formatDay, formatDecimal, formatMoney } from '@/lib/format';
 import { changeVsEarlier, chronological, leadKind, riderShare } from '../../domain/overview-insight';
 import type { AdminOverview } from '../../domain/overview';
 
@@ -14,7 +14,7 @@ import type { AdminOverview } from '../../domain/overview';
 export function OverviewInsight({ overview }: { overview: AdminOverview }) {
   const { t, locale } = useI18n();
   const { today, commissionPct } = overview;
-  const money = (piasters: number) => t('admin.money.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  const money = (piasters: number) => formatMoney(piasters, locale, t('common.egp'));
   const count = (value: number) => formatCount(value, locale);
   const percent = (value: number) => t('admin.money.percent', { value: formatDecimal(value, locale) });
   const days = chronological(overview);

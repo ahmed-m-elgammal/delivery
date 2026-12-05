@@ -46,6 +46,16 @@ export function formatAmountFromPiasters(piasters: number, locale: Locale): stri
   return text;
 }
 
+/**
+ * Money as one string: the amount from piasters, then the localized unit.
+ * Every screen composes money through here (AGENTS.md rule 2), so the same
+ * amount cannot read one way on settlements and another on growth. The unit
+ * comes from the dictionaries (`common.egp`), never from a call site.
+ */
+export function formatMoney(piasters: number, locale: Locale, unit: string): string {
+  return `${formatAmountFromPiasters(piasters, locale)} ${unit}`;
+}
+
 /** m:ss countdown, e.g. 0:48. */
 export function formatCountdown(totalSeconds: number, locale: Locale): string {
   const safe = Math.max(0, Math.floor(totalSeconds));

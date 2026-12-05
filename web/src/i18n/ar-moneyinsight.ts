@@ -1,6 +1,5 @@
 // Money screens, plain-language copy (ar); merged in i18n/index.tsx.
 export const arMoneyInsight: Record<string, string> = {
-  'admin.money.egp': '{value} ج.م',
   'admin.money.percent': '{value}%',
   'admin.money.vsEarlier': 'التغيير عن متوسط الأيام اللي قبلها',
   'admin.money.lead.none': 'النهارده جالك {placed} طلب ولسه ولا واحد اتسلّم. الفلوس بتتحسب بس لما الطلب يتسلّم.',

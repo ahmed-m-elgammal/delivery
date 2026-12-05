@@ -13,7 +13,7 @@ export const ar: Record<string, string> = {
   'brand.name': 'ماركتك',
   'brand.vendorArea': 'لوحة التاجر',
 
-  'common.egp': 'ج.م',
+  'common.egp': 'جنيه',
   'common.minuteShort': 'د',
   'common.demoData': 'نسخة تجريبية',
   'common.comingSoon': 'قريبًا',

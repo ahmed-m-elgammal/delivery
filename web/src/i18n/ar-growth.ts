@@ -5,7 +5,6 @@ export const arGrowth: Record<string, string> = {
   'admin.growth.subtitle': 'هل العروض التي دفعتها أعادت العملاء، وكم يبيع كل متجر، وهل يعود الناس للطلب مرة أخرى. كل فترة محسوبة بأيام القاهرة، مثل النظرة العامة.',
   'admin.growth.periodTitle': 'خلال',
   'admin.growth.noValue': 'يحتاج بيانات',
-  'admin.growth.egp': '{value} جنيه',
   'admin.growth.percent': '{value}%',
 
   'admin.growth.promo.title': 'هل العروض تستحق تكلفتها؟',
