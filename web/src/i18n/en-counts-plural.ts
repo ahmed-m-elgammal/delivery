@@ -118,4 +118,8 @@ export const enCountsPlural: Record<string, string> = {
   'admin.plain.analytics.riders.clause.few': '{count} riders made {deliveries} and earned {earnings}',
   'admin.plain.analytics.riders.clause.many': '{count} riders made {deliveries} and earned {earnings}',
   'admin.plain.analytics.riders.lead': '{ridersClause}; you kept {kept}.',
+  'admin.counts.noun.refusedOrder.one': '{count} refused order',
+  'admin.counts.noun.refusedOrder.two': '{count} refused orders',
+  'admin.counts.noun.refusedOrder.few': '{count} refused orders',
+  'admin.counts.noun.refusedOrder.many': '{count} refused orders',
 };

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
 import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import { countNoun } from '../src/features/admin-ops/domain/counts-copy.ts';
+import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
@@ -12,10 +13,11 @@ const reader = (dict: Record<string, string>) => (key: string, vars?: Vars) =>
 
 const ar = reader(arCountsPlural);
 const en = reader(enCountsPlural);
+const arCustomersText = reader(arCustomers);
 
 const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
   count: (value: number) => String(value),
-  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'flaggedGroup') =>
+  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder') =>
     countNoun(t, locale, value, noun),
 });
 
@@ -97,6 +99,22 @@ test('the riders sentence counts deliveries on their own in English', () => {
   assert.equal(
     en(lead.key, lead.vars),
     '1 rider made 1 delivery and earned 100 EGP; you kept 50 EGP.',
+  );
+});
+
+test('the flagged threshold counts refused orders, not orders', () => {
+  const cases: Array<[number, string]> = [
+    [1, 'طلب واحد مرفوض'],
+    [2, 'طلبين مرفوضين'],
+    [3, '3 طلبات مرفوضة'],
+    [11, '11 طلب مرفوض'],
+  ];
+  for (const [count, want] of cases) {
+    assert.equal(countNoun(ar, 'ar', count, 'refusedOrder'), want, `refused orders at ${count}`);
+  }
+  assert.equal(
+    arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'day') }),
+    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند طلبين مرفوضين خلال آخر 90 يوم.',
   );
 });
 

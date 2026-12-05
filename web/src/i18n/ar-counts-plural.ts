@@ -118,4 +118,8 @@ export const arCountsPlural: Record<string, string> = {
   'admin.plain.analytics.riders.clause.few': '{count} طيارين عملوا {deliveries} وكسبوا {earnings}',
   'admin.plain.analytics.riders.clause.many': '{count} طيارًا عملوا {deliveries} وكسبوا {earnings}',
   'admin.plain.analytics.riders.lead': '{ridersClause}، واحتفظت أنت بـ{kept}.',
+  'admin.counts.noun.refusedOrder.one': 'طلب واحد مرفوض',
+  'admin.counts.noun.refusedOrder.two': 'طلبين مرفوضين',
+  'admin.counts.noun.refusedOrder.few': '{count} طلبات مرفوضة',
+  'admin.counts.noun.refusedOrder.many': '{count} طلب مرفوض',
 };

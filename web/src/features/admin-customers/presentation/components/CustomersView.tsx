@@ -52,7 +52,7 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
     <div className={styles.page}>
       <p className={styles.note}>
         {t('admin.customers.subtitle', {
-          countOrders: countNoun(page.flagAt, 'order'),
+          countOrders: countNoun(page.flagAt, 'refusedOrder'),
           days: countNoun(page.windowDays, 'day'),
         })}
       </p>

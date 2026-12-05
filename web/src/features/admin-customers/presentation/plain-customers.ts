@@ -7,7 +7,7 @@ import type { AdminCustomer, CustomersPage } from '../domain/customers.ts';
 export type Plain = { key: string; vars: Record<string, string | number> };
 
 /** The nouns the page sentence counts, each with four agreeing forms. */
-export type CustomerNoun = 'customer' | 'order' | 'day' | 'flaggedGroup';
+export type CustomerNoun = 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder';
 
 export type PlainFormat = {
   count: (value: number) => string;
