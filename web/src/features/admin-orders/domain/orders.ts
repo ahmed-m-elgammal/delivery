@@ -39,6 +39,13 @@ export interface AdminOrderRow {
   placedAt: string;
   statusCode: string;
   /**
+   * Some part of this order is a ready delivery part on platform riders with
+   * nobody assigned (0101's definition, from admin_order_json). The order's own
+   * status cannot say it: a two-part order with one ready and one cooking
+   * derives to preparing, and the ready part would go unmentioned.
+   */
+  waitingForRider: boolean;
+  /**
    * Why the order was cancelled, as the admin typed it (orders.cancel_reason).
    * Free text, not localized; '' when nobody gave a reason, which is the case
    * for every customer's own cancel.

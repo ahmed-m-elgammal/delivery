@@ -8,6 +8,7 @@ import type { AdminOrderRow, OrderStatusStep } from '../src/features/admin-order
 
 const steps: OrderStatusStep[] = [
   { code: 'placed', labelKey: 's.placed', tone: 'neutral', isFinal: false },
+  { code: 'preparing', labelKey: 's.preparing', tone: 'primary', isFinal: false },
   { code: 'ready', labelKey: 's.ready', tone: 'neutral', isFinal: false },
   { code: 'delivered', labelKey: 's.delivered', tone: 'success', isFinal: true },
 ];
@@ -18,6 +19,7 @@ function row(over: Partial<AdminOrderRow>): AdminOrderRow {
     code: 'MK-AF1070',
     placedAt: '2026-12-05T09:00:00Z',
     statusCode: 'ready',
+    waitingForRider: false,
     cancelReason: '',
     vendorNamesAr: ['متجر'],
     vendorNamesEn: ['Shop'],
@@ -41,7 +43,19 @@ function row(over: Partial<AdminOrderRow>): AdminOrderRow {
 const step = (code: string) => steps.find((s) => s.code === code);
 
 test('ready delivery part on platform riders with no rider reads as needing a rider', () => {
-  assert.equal(orderPlainKey(row({}), step('ready')).key, 'admin.plain.orders.line.needsRider');
+  assert.equal(orderPlainKey(row({ waitingForRider: true }), step('ready')).key, 'admin.plain.orders.line.needsRider');
+});
+
+test('a ready part beside a part that is still cooking still reads as needing a rider', () => {
+  // the order derives to preparing, so the card used to call this moving and the
+  // bag nobody is carrying went unmentioned
+  const mixed = row({ statusCode: 'preparing', waitingForRider: true });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
+});
+
+test('a rider on one part does not hide the part that has none', () => {
+  const mixed = row({ statusCode: 'preparing', waitingForRider: true, rider: { name: 'R', phone: '+201111111111' } });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
 });
 
 test('the same part with a rider reads as with the rider', () => {

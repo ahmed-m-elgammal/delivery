@@ -103,12 +103,12 @@ export function orderPlainKey(
     );
   }
   if (step?.tone === 'warning') return plain('admin.plain.orders.line.needsYou');
+  // A part on Marketak riders with nobody assigned is not moving: the rider is
+  // the one thing missing, and dispatch exists for exactly this. The server says
+  // which orders have one (0101), so a ready part inside an order that is still
+  // cooking is not hidden behind the order's own status.
+  if (row.waitingForRider) return plain('admin.plain.orders.line.needsRider');
   if (row.rider) return plain('admin.plain.orders.line.withRider');
-  // A ready delivery part on Marketak riders with no rider is not moving: the
-  // rider is the one thing missing, and dispatch exists for exactly this.
-  if (row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && row.statusCode === 'ready') {
-    return plain('admin.plain.orders.line.needsRider');
-  }
   // Past the limit for its step, so it is not "moving": say how far and on whom.
   if (late) return plain(`admin.plain.orders.line.late.${late.waitingOn}`, { over: late.over });
   return plain('admin.plain.orders.line.moving');
