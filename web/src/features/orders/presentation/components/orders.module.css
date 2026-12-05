@@ -51,41 +51,6 @@
   color: var(--color-warning);
 }
 
-/* Alert banner */
-.alert {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-strong) solid var(--color-warning);
-  border-radius: var(--radius-md);
-  background: var(--color-warning-soft);
-  color: var(--color-on-warning-soft);
-  flex-wrap: wrap;
-}
-
-.alertIcon {
-  display: inline-flex;
-  color: var(--color-warning);
-}
-
-.alertBody {
-  flex: 1 1 var(--alert-copy-min-width);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.alertTitle {
-  font-weight: var(--weight-bold);
-  font-size: var(--text-body-lg);
-}
-
-.alertSubtitle {
-  font-size: var(--text-caption);
-  opacity: 0.9;
-}
-
 /* Board */
 .board {
   display: grid;
@@ -143,21 +108,6 @@
   padding: var(--space-md);
 }
 
-.cardAlert {
-  border: var(--border-strong) solid var(--color-warning);
-  animation: ringPulse var(--duration-pulse) var(--ease-standard) infinite;
-}
-
-@keyframes ringPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 28%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 var(--alert-pulse-spread) color-mix(in srgb, var(--color-warning) 0%, transparent);
-  }
-}
-
 .cardHeader {
   display: flex;
   align-items: baseline;
@@ -200,14 +150,21 @@
 }
 
 .countdown {
-  font-size: var(--text-countdown);
-  font-weight: var(--weight-bold);
-  line-height: 1;
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
 }
 
+/* the board's one escalation: the same number, red, inside the urgent window */
 .countdownCritical {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-tight);
   color: var(--color-error);
 }
 
@@ -219,10 +176,7 @@
 .actions {
   display: flex;
   gap: var(--space-sm);
-}
-
-.actions > * {
-  flex: 1;
+  flex-wrap: wrap;
 }
 
 .cardFooter {

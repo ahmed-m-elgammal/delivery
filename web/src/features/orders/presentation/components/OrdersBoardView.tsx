@@ -7,7 +7,6 @@ import { IconAlert, IconRefresh } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
-import { AlertBanner } from './AlertBanner';
 import { BoardColumn } from './BoardColumn';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
@@ -43,19 +42,10 @@ interface OrdersBoardViewProps {
 export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
   const { t, locale } = useI18n();
   const [notice, setNotice] = useState<string | null>(null);
-  const { board, byStatus, unaccepted, pending } = state;
+  const { board, byStatus, pending } = state;
 
   const showOut = byStatus.out.length > 0;
   const columns = showOut ? COLUMNS : COLUMNS.filter((column) => column.status !== 'out');
-  const oldestUnaccepted = [...unaccepted].sort(
-    (a, b) => Date.parse(a.placedAt) - Date.parse(b.placedAt),
-  )[0];
-
-  const openOrder = (partId: string) => {
-    const element = document.getElementById(`order-${partId}`);
-    element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    element?.focus({ preventScroll: true });
-  };
 
   const callRider = (partId: string) => {
     const phone = board?.orders.find((order) => order.partId === partId)?.rider?.phone;
@@ -103,8 +93,6 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
         }}
         todaySalesPiasters={board.todaySalesPiasters}
       />
-
-      <AlertBanner order={oldestUnaccepted ?? null} onOpenOrder={openOrder} />
 
       {state.error ? (
         <div className={styles.errorBar} role="alert">
