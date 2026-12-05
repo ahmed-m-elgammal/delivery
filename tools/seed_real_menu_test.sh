@@ -90,7 +90,7 @@ fi
 
 # 3. what is there now, so the run says what it did
 psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" <<'SQL'
-select 'vendor: ' || v.name ->> 'en' || ' (' || v.slug || ', ' || v.status || ') | branch: '
+select 'vendor: ' || (v.name ->> 'en') || ' (' || v.slug || ', ' || v.status || ') | branch: '
        || coalesce((select b.address || ' @ ' || round(st_y(b.location::geometry)::numeric, 4)
                       || ',' || round(st_x(b.location::geometry)::numeric, 4)
                       from vendor_branches b where b.vendor_id = v.id and b.is_active limit 1), 'none')
@@ -123,4 +123,12 @@ select 'ali roles: ' || coalesce((select string_agg(r.role || '=' || r.status, '
 select 'ali owns the vendor: ' || coalesce((select 'yes' from vendor_staff s join users u on u.id = s.user_id
          join vendors v on v.id = s.vendor_id
         where v.slug = 'rokna-cafe' and lower(btrim(u.email)) = lower(:'ali') limit 1), 'no');
+-- who has signed in at all, without printing anyone's address into a public log
+select 'logins on this project: ' || count(*) from auth.users;
+select 'google sign-ins: ' || count(*) from auth.users u
+ where to_jsonb(u) -> 'raw_app_meta_data' ->> 'provider' = 'google';
+select 'address domains seen: ' || coalesce(string_agg(distinct split_part(lower(email), '@', 2), ', '), 'none')
+  from auth.users where email is not null;
+select 'exact match for the guessed address: ' || count(*) from auth.users
+ where lower(email) = lower(:'ali');
 SQL
