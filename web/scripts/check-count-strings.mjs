@@ -11,7 +11,10 @@
 // one, or through a PlainFormat `f.countNoun`); it holds money rather than a
 // count when the call formats an amount; and it is a defect when the call drops
 // a bare numeral (formatCount, countText, `f.count`, a raw number) in front of
-// the noun the dictionary prints after it.
+// the noun the dictionary prints after it. Which way it fails: a bare value
+// under an unlisted name passes (most are money, ids); a numeral formatter is
+// caught whatever the name, so only a count arriving as a plain function
+// parameter can slip through unseen.
 //
 // A key is found through every shape this tree uses to reach t(): a literal, a
 // ternary of literals, and a template whose hole stands for a namespace segment
