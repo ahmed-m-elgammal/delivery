@@ -83,6 +83,12 @@ jobs:
       - name: test the row rules
         run: npm run test:rows
 
+      # The price gate's own logic, no model: it has to fail on the reading the
+      # preview returned for OPA page 1 on 2026-12-05 (170 on وجبه فاهيتا, 160 on
+      # وجبه اوبا, 20 on بول شيدر, none tagged).
+      - name: test the price gate
+        run: npm run test:gate
+
       # The production worker is reachable only through the gateway's MENU_AI
       # service binding, so the binding is the gate and a shared secret there can
       # only lock the gateway out. Both invariants are asserted here, before the
@@ -207,14 +213,21 @@ jobs:
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
 
-      # A real phone photo of a printed menu, not a rendered one. Report only: it
-      # prints every row the worker read and never fails a build, because a photo
-      # nobody can read is a finding, not a broken worker.
+      # A real phone photo of a printed menu, not a rendered one. It prints every
+      # row the worker read. A photo nobody can read is a finding, not a broken
+      # worker, so reading badly never fails a build. A wrong price that the
+      # review screen did not tag does, on a pull request: that is the one
+      # failure nothing downstream catches (test/opa-compare.mjs). On a push to
+      # main it reports the same thing and does not stop the deploy until a run
+      # there has shown the gate is not flaky; flip STRICT below when it has.
       - name: extract the real menu photos
+        env:
+          STRICT: ${{ github.event_name == 'pull_request' && '--strict' || '' }}
         run: |
           node test/photo-report.mjs \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
+            --truth ../../web/tests/fixtures/menus/opa-truth.json $STRICT \
             --image test/fixtures/real/opa-page1.jpg \
             --image test/fixtures/real/opa-page2.jpg
 
