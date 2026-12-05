@@ -74,7 +74,14 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+      <div className={styles.headerRow}>
+        <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+        {/* the same secondary Refresh the other screens carry: without it the
+            stale state on this screen can never be entered */}
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.refresh')}
+        </Button>
+      </div>
 
       {state.stale ? <AppStaleBanner /> : null}
 

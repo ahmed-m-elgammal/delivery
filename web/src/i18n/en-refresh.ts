@@ -2,5 +2,5 @@
 export const enRefresh: Record<string, string> = {
   'common.stale': "Can't refresh. What's below may be out of date.",
   'admin.orders.loadMoreFailed': 'The rest did not load.',
-  'payouts.refresh': 'Refresh',
+  'common.refresh': 'Refresh',
 };

@@ -43,7 +43,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
         {/* the same secondary Refresh the other screens carry: a vendor reading
             a money figure needs a way to re-read it without reloading the tab */}
         <Button variant="secondary" onClick={state.reload}>
-          {t('payouts.refresh')}
+          {t('common.refresh')}
         </Button>
       </header>
 
