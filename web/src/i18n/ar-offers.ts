@@ -14,7 +14,7 @@ export const arOffers: Record<string, string> = {
   'offers.confirmTurnOffBody': 'هيختفي من قدام العملاء على طول. تقدر تشغّله تاني في أي وقت.',
   'offers.confirmTurnOffCta': 'اقفله',
   'offers.confirmDelete': 'تحذف العرض ده؟',
-  'offers.confirmDeleteBody': 'الحذف مابيرجعش، والعرض هيشيل خلاص.',
+  'offers.confirmDeleteBody': 'الحذف مابيرجعش، والعرض هيتشال خلاص.',
   'offers.confirmDeleteCta': 'احذفه',
   'offers.range': 'من {from} إلى {to}',
   'offers.state.live': 'ظاهر الآن',
