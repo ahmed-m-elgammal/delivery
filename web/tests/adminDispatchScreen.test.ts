@@ -2,6 +2,10 @@
 // reader sees on the waiting tile and in the lead is the number of parts waiting,
 // including the part whose wait nobody measured. The helper tests pin the
 // arithmetic; this one fails if the screen goes back to reading the chart sum.
+//
+// N below is the row count of the DEMO list. That is a property of the demo
+// payload, not a rule: the live list is capped at 200 rows and the number counts
+// every waiting part, so above 200 the number is right and the list is capped.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
