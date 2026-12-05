@@ -1,6 +1,5 @@
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
-import 'package:catalog/src/presentation/vendor_screen.dart';
 import 'package:catalog/src/presentation/widgets/menu_section_chips.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
