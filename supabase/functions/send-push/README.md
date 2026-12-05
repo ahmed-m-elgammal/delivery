@@ -16,8 +16,13 @@ string keys:
   `push_status_on_the_way`; anything that is not a plain name becomes `push_status_updated`)
 
 The app owns those strings in Arabic and English (Android `strings.xml`, iOS `Localizable.strings`),
-so the phone shows the text in its own language even when the app is closed. The `data` block
-carries `order_id` and `status_code` for the tap.
+so the phone shows the text in its own language even when the app is closed.
+
+On Android the push names the channel `order_updates` (`CHANNEL_ID` in `payload.ts`). The app
+creates it at startup (`OrderUpdatesChannel.kt`) with a localized name and description from
+`strings.xml`, and the manifest names it as the FCM default. Never change that id after release: a
+new id resets every customer's notification settings for the old one. The `data` block carries
+`order_id` and `status_code` for the tap.
 
 ## Configuration
 
