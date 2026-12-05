@@ -2,7 +2,7 @@
 
 import { Pill } from '@/components/ui/Pill';
 import { useI18n } from '@/i18n';
-import { formatCount, formatDate } from '@/lib/format';
+import { formatCount, formatDate, formatPlural } from '@/lib/format';
 import type { AdminCustomer } from '../../domain/customers';
 import { customerHintKey } from '../plain-customers';
 import styles from './customers.module.css';
@@ -54,8 +54,11 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
       </dl>
       {customer.refusalsTotal > customer.refusals ? (
         <span className={styles.meta}>
-          {t('admin.customers.olderRefusals', {
-            count: formatCount(customer.refusalsTotal - customer.refusals, locale),
+          {formatPlural(customer.refusalsTotal - customer.refusals, locale, t, {
+            one: 'admin.customers.olderRefusalsOne',
+            two: 'admin.customers.olderRefusalsTwo',
+            few: 'admin.customers.olderRefusalsFew',
+            many: 'admin.customers.olderRefusalsMany',
           })}
         </span>
       ) : null}
