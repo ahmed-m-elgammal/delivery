@@ -145,16 +145,19 @@ void main() {
   });
 
   test(
-    'a rider is not moved away when the re-check says not a rider',
+    'a confirmed rider is not asked again, so no later answer can move the '
+    'home',
     () async {
-      final vm = gate(
-        sequence([RiderAccess.approved, RiderAccess.notRider]),
-        side: side(RiderSide.rider),
-      );
+      final access = sequence([RiderAccess.approved, RiderAccess.notRider]);
+      final vm = gate(access, side: side(RiderSide.rider));
       await vm.resolve();
       expect(vm.destination, RoleGateDestination.rider);
       await vm.recheck();
       expect(vm.destination, RoleGateDestination.rider);
+      // the guard is the mechanism: the role is read once for a confirmed
+      // rider, so the not-a-rider answer queued behind it is never consumed.
+      // Without this line the test would pass whether the home moves or not.
+      expect(access.calls, 1);
     },
   );
 
