@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DateField';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import {
@@ -147,21 +148,22 @@ export function PromoForm({ state }: { state: AdminPromosState }) {
         </Pick>
       </div>
       <div className={styles.pair}>
-        <TextField
+        <DateField
           label={t('adminPromos.form.start')}
-          type="date"
           value={draft.startDay}
-          onChange={(event) => state.change({ startDay: event.target.value })}
+          onChange={(day) => state.change({ startDay: day })}
         />
-        <TextField
+        <DateField
           label={t('adminPromos.form.end')}
-          type="date"
           value={draft.endDay}
-          min={draft.startDay}
-          error={fieldError('dates')}
-          onChange={(event) => state.change({ endDay: event.target.value })}
+          onChange={(day) => state.change({ endDay: day })}
         />
       </div>
+      {fieldError('dates') ? (
+        <span className={styles.error} role="alert">
+          {fieldError('dates')}
+        </span>
+      ) : null}
       <p className={styles.hint}>{t('adminPromos.form.offHint')}</p>
       {failure && !shown ? (
         <span className={styles.error} role="alert">
