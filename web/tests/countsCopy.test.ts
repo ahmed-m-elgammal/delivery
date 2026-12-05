@@ -13,6 +13,7 @@ import {
   refusalTop,
   settleLead,
   stuckLead,
+  vendorBoardLead,
 } from '../src/features/admin-ops/domain/counts-copy.ts';
 
 type Vars = Record<string, string | number>;
@@ -280,4 +281,34 @@ test('every plural key the five widened sentences use exists in both languages',
     assert.ok(key in arCountsPlural, `missing Arabic copy for ${key}`);
     assert.ok(key in enCountsPlural, `missing English copy for ${key}`);
   }
+});
+
+test('the vendor board banner agrees on all three counts in both languages', () => {
+  const expectedAr: Record<number, string> = {
+    0: 'عندك 0 مستني قبول، و0 بيتطبخ، و0 جاهز للطيار.',
+    1: 'عندك 1 مستني قبول، و1 بيتطبخ، و1 جاهز للطيار.',
+    2: 'عندك 2 مستنيين قبول، و2 بيتطبخوا، و2 جاهزين للطيار.',
+    3: 'عندك 3 مستنيين قبول، و3 بيتطبخوا، و3 جاهزين للطيار.',
+    11: 'عندك 11 مستني قبول، و11 بيتطبخ، و11 جاهز للطيار.',
+  };
+  for (const count of BOUNDARIES) {
+    const got = vendorBoardLead(ar, 'ar', { toAccept: count, preparing: count, ready: count });
+    assert.equal(got, expectedAr[count], `vendor banner ar at ${count}`);
+  }
+  assert.equal(
+    vendorBoardLead(ar, 'ar', { toAccept: 0, preparing: 1, ready: 3 }),
+    'عندك 0 مستني قبول، و1 بيتطبخ، و3 جاهزين للطيار.',
+  );
+  assert.equal(
+    vendorBoardLead(en, 'en', { toAccept: 0, preparing: 1, ready: 3 }),
+    'You have 0 orders to accept, 1 order being cooked, and 3 orders ready for the rider.',
+  );
+  assert.equal(
+    vendorBoardLead(en, 'en', { toAccept: 1, preparing: 1, ready: 1 }),
+    'You have 1 order to accept, 1 order being cooked, and 1 order ready for the rider.',
+  );
+  assert.equal(
+    vendorBoardLead(en, 'en', { toAccept: 11, preparing: 2, ready: 3 }),
+    'You have 11 orders to accept, 2 orders being cooked, and 3 orders ready for the rider.',
+  );
 });

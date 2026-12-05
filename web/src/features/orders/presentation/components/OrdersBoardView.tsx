@@ -11,6 +11,7 @@ import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import type { OrdersBoardState } from '../useOrdersBoard';
 import styles from './orders.module.css';
 
@@ -67,6 +68,14 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     );
   }
 
+  const bannerLead = vendorBoardLead(
+    { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+    {
+      count: (value) => formatCount(value, locale),
+      countNoun: (value, noun) => countNoun(t, locale, value, noun),
+    },
+  );
+
   return (
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
@@ -98,6 +107,7 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
           )}
           means={t('vendor.plain.board.means')}
         />
+        <InsightLead lead={t(bannerLead.key, bannerLead.vars)} means={t('vendor.plain.board.means')} />
       </InsightCard>
 
       <StatTiles
