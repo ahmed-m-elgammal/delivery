@@ -20,7 +20,7 @@
   "@orderPlacedTitle": {
     "description": "Success state title after the order is placed (tasks 5.9; tracking screen is tasks 5.12)."
   },
-  "orderPlacedMessage": "المحل هيأكد طلبك قريب. رقم الطلب: {orderNumber}.",
+  "orderPlacedMessage": "المحل هيتأكد من طلبك قريب. رقم الطلب: {orderNumber}.",
   "@orderPlacedMessage": {
     "description": "Success state message; the order number arrives pre-formatted via AppNumberFormat.digitsOf (Western digits in both languages).",
     "placeholders": {

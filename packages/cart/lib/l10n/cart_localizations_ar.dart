@@ -65,7 +65,7 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String orderPlacedMessage(String orderNumber) {
-    return 'المحل هيأكد طلبك قريب. رقم الطلب: $orderNumber.';
+    return 'المحل هيتأكد من طلبك قريب. رقم الطلب: $orderNumber.';
   }
 
   @override
