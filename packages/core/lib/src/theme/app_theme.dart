@@ -218,6 +218,10 @@ abstract final class AppDuration {
   /// How long a GPS fix may take before the screen offers the text fields
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
+
+  /// How long a downloaded image stays on disk before it counts as a miss and
+  /// is fetched again (the image disk cache TTL).
+  static const Duration imageCacheTtl = Duration(days: 14);
 }
 
 /// Opacity tokens.
