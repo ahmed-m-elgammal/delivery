@@ -33,7 +33,7 @@ void main() {
     expect(find.text('Order MK-4821'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Ready for pickup'), findsOneWidget);
-    expect(find.text('Ready 12 min ago'), findsOneWidget);
+    expect(find.text('Ready 12 minutes ago'), findsOneWidget);
     // The number he asks for at the door, so the fee is in it while the fee
     // is still uncollected. The fee's own line belongs to the order screen.
     expect(find.text('216.25 EGP'), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
       ]),
       const Locale('en'),
     );
-    expect(find.text('Ready 42 min ago'), findsOneWidget);
+    expect(find.text('Ready 42 minutes ago'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

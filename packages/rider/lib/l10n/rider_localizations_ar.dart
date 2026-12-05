@@ -45,18 +45,44 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderReadyJustNow => 'جاهز الآن';
 
   @override
-  String riderReadyMinutes(String minutes) {
-    return 'جاهز منذ $minutes د';
+  String riderReadyAgo(String duration) {
+    return 'جاهز منذ $duration';
   }
 
   @override
-  String riderReadyHours(String hours, String minutes) {
-    return 'جاهز منذ $hours س $minutes د';
+  String riderDurationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderDurationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderDurationAnd(String first, String second) {
+    return '$first و$second';
   }
 
   @override
   String riderAmountEgp(String amount) {
-    return '$amount ج.م';
+    return '$amount جنيه';
   }
 
   @override
@@ -223,16 +249,18 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderTakeBreak => 'آه، ارتاح';
 
   @override
-  String get riderRefusedActivePart => 'مش هينفع تخرج أوفلاين وعندك طلب مش خلصان.';
+  String get riderRefusedActivePart =>
+      'مش هينفع تخرج أوفلاين وعندك طلب مش خلصان.';
 
   @override
-  String get riderRefusedNoRiderRowSupport => 'حسابك لسه مش متفعّل كطيار. كلّم الدعم';
+  String get riderRefusedNoRiderRowSupport =>
+      'حسابك لسه مش متفعّل كطيار. كلّم الدعم';
 
   @override
   String get riderRefusedNoRiderRow => 'حسابك لسه مش متفعّل كطيار.';
 
   @override
-  String get riderWriteFailed => 'ما اتغيّرش. حاول تاني';
+  String get riderWriteFailed => 'ما اتغيّرش. جرّب تاني';
 
   @override
   String get riderDeleteRow => 'طلب حذف الحساب';
@@ -244,13 +272,15 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDeleteTitle => 'طلب حذف الحساب';
 
   @override
-  String get riderDeleteBlockTeam => 'طلبك بيروح للفريق، وحسابك بيفضل شغّال لحد ما يأكدوا';
+  String get riderDeleteBlockTeam =>
+      'طلبك بيروح للفريق، وحسابك بيفضل شغّال لحد ما يأكدوا';
 
   @override
   String get riderDeleteBlockOrder => 'لو عندك طلب شغّال، خلّصه الأول';
 
   @override
-  String get riderDeleteBlockCash => 'لو معاك فلوس من التوصيل، سلّمها قبل ما نقفل حسابك';
+  String get riderDeleteBlockCash =>
+      'لو معاك فلوس من التوصيل، سلّمها قبل ما نقفل حسابك';
 
   @override
   String get riderDeleteSend => 'ابعت الطلب';
@@ -259,7 +289,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDeleteNo => 'لأ، سيبني';
 
   @override
-  String get riderRefusedDeleteActivePart => 'مش هينفع تطلب حذف الحساب وعندك طلب مش خلصان.';
+  String get riderRefusedDeleteActivePart =>
+      'مش هينفع تطلب حذف الحساب وعندك طلب مش خلصان.';
 
   @override
   String get riderRefusedCashUnsettled => 'معاك فلوس من التوصيل. سلّمها الأول';
@@ -278,14 +309,16 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderAccountLoadError => 'مقدرناش نحمّل حسابك. حاول تاني';
+  String get riderAccountLoadError => 'مقدرناش نحمّل حسابك. جرّب تاني';
 
   @override
-  String get riderTryAgain => 'حاول تاني';
+  String get riderTryAgain => 'جرّب تاني';
 
   @override
-  String get riderUnfinishedHidden => 'في طلب عليك مش ظاهر في القايمة. كلّم الدعم';
+  String get riderUnfinishedHidden =>
+      'في طلب عليك مش ظاهر في القايمة. كلّم الدعم';
 
   @override
-  String get riderUnfinishedHiddenNoSupport => 'في طلب عليك مش ظاهر في القايمة.';
+  String get riderUnfinishedHiddenNoSupport =>
+      'في طلب عليك مش ظاهر في القايمة.';
 }

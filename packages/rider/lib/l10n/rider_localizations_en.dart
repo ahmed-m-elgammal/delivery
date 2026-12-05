@@ -46,13 +46,35 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderReadyJustNow => 'Ready just now';
 
   @override
-  String riderReadyMinutes(String minutes) {
-    return 'Ready $minutes min ago';
+  String riderReadyAgo(String duration) {
+    return 'Ready $duration ago';
   }
 
   @override
-  String riderReadyHours(String hours, String minutes) {
-    return 'Ready $hours h $minutes min ago';
+  String riderDurationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderDurationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderDurationAnd(String first, String second) {
+    return '$first and $second';
   }
 
   @override
@@ -201,7 +223,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderLogOutConfirm => 'Log out';
 
   @override
-  String get riderLogOutBlocked => 'You have an order in progress. Finish it first.';
+  String get riderLogOutBlocked =>
+      'You have an order in progress. Finish it first.';
 
   @override
   String get riderOk => 'OK';
@@ -225,13 +248,16 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderTakeBreak => 'Yes, take a break';
 
   @override
-  String get riderRefusedActivePart => 'You can\'t go offline while you have an unfinished order.';
+  String get riderRefusedActivePart =>
+      'You can\'t go offline while you have an unfinished order.';
 
   @override
-  String get riderRefusedNoRiderRowSupport => 'Your account isn\'t set up as a rider yet. Call support.';
+  String get riderRefusedNoRiderRowSupport =>
+      'Your account isn\'t set up as a rider yet. Call support.';
 
   @override
-  String get riderRefusedNoRiderRow => 'Your account isn\'t set up as a rider yet.';
+  String get riderRefusedNoRiderRow =>
+      'Your account isn\'t set up as a rider yet.';
 
   @override
   String get riderWriteFailed => 'Didn\'t change. Try again.';
@@ -246,13 +272,16 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDeleteTitle => 'Request account deletion';
 
   @override
-  String get riderDeleteBlockTeam => 'Your request goes to the team. Your account keeps working until they confirm';
+  String get riderDeleteBlockTeam =>
+      'Your request goes to the team. Your account keeps working until they confirm';
 
   @override
-  String get riderDeleteBlockOrder => 'If you have an order in progress, finish it first';
+  String get riderDeleteBlockOrder =>
+      'If you have an order in progress, finish it first';
 
   @override
-  String get riderDeleteBlockCash => 'If you have cash from deliveries, hand it in before we close your account';
+  String get riderDeleteBlockCash =>
+      'If you have cash from deliveries, hand it in before we close your account';
 
   @override
   String get riderDeleteSend => 'Send request';
@@ -261,10 +290,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDeleteNo => 'No, leave it';
 
   @override
-  String get riderRefusedDeleteActivePart => 'You can\'t ask to delete your account while you have an unfinished order.';
+  String get riderRefusedDeleteActivePart =>
+      'You can\'t ask to delete your account while you have an unfinished order.';
 
   @override
-  String get riderRefusedCashUnsettled => 'You have cash from deliveries. Hand it in first.';
+  String get riderRefusedCashUnsettled =>
+      'You have cash from deliveries. Hand it in first.';
 
   @override
   String riderDeleteSentPhone(String phone) {
@@ -280,14 +311,17 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderAccountLoadError => 'We couldn\'t load your account. Try again';
+  String get riderAccountLoadError =>
+      'We couldn\'t load your account. Try again';
 
   @override
   String get riderTryAgain => 'Try again';
 
   @override
-  String get riderUnfinishedHidden => 'One of your orders isn\'t in the list. Call support.';
+  String get riderUnfinishedHidden =>
+      'One of your orders isn\'t in the list. Call support.';
 
   @override
-  String get riderUnfinishedHiddenNoSupport => 'One of your orders isn\'t in the list.';
+  String get riderUnfinishedHiddenNoSupport =>
+      'One of your orders isn\'t in the list.';
 }

@@ -161,17 +161,29 @@ abstract class RiderLocalizations {
   /// **'Ready just now'**
   String get riderReadyJustNow;
 
-  /// Time since ready, under an hour
+  /// Time since the order was ready; duration is a minutes or hours phrase
   ///
   /// In en, this message translates to:
-  /// **'Ready {minutes} min ago'**
-  String riderReadyMinutes(String minutes);
+  /// **'Ready {duration} ago'**
+  String riderReadyAgo(String duration);
 
-  /// Time since ready, an hour or more
+  /// A number of minutes, spelled out
   ///
   /// In en, this message translates to:
-  /// **'Ready {hours} h {minutes} min ago'**
-  String riderReadyHours(String hours, String minutes);
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String riderDurationMinutes(int count);
+
+  /// A number of hours, spelled out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String riderDurationHours(int count);
+
+  /// Joins an hours phrase and a minutes phrase
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String riderDurationAnd(String first, String second);
 
   /// Money amount with currency
   ///
@@ -422,7 +434,7 @@ abstract class RiderLocalizations {
   /// Log out confirmation body
   ///
   /// In en, this message translates to:
-  /// **'You won't get orders'**
+  /// **'You won\'t get orders'**
   String get riderLogOutBody;
 
   /// Log out confirmation: primary button, keeps the rider signed in
@@ -470,7 +482,7 @@ abstract class RiderLocalizations {
   /// Go offline confirmation body
   ///
   /// In en, this message translates to:
-  /// **'You won't get new orders'**
+  /// **'You won\'t get new orders'**
   String get riderOfflineBody;
 
   /// Go offline confirmation: primary button, keeps the rider online
@@ -488,25 +500,25 @@ abstract class RiderLocalizations {
   /// Server refused going offline: the rider has an unfinished order
   ///
   /// In en, this message translates to:
-  /// **'You can't go offline while you have an unfinished order.'**
+  /// **'You can\'t go offline while you have an unfinished order.'**
   String get riderRefusedActivePart;
 
   /// Server refused: no rider row, with support reachable
   ///
   /// In en, this message translates to:
-  /// **'Your account isn't set up as a rider yet. Call support.'**
+  /// **'Your account isn\'t set up as a rider yet. Call support.'**
   String get riderRefusedNoRiderRowSupport;
 
   /// Server refused: no rider row, no support reachable
   ///
   /// In en, this message translates to:
-  /// **'Your account isn't set up as a rider yet.'**
+  /// **'Your account isn\'t set up as a rider yet.'**
   String get riderRefusedNoRiderRow;
 
   /// A write did not go through, the screen kept its old state
   ///
   /// In en, this message translates to:
-  /// **'Didn't change. Try again.'**
+  /// **'Didn\'t change. Try again.'**
   String get riderWriteFailed;
 
   /// Profile footer button to ask for account deletion
@@ -560,7 +572,7 @@ abstract class RiderLocalizations {
   /// Server refused the deletion request: unfinished order
   ///
   /// In en, this message translates to:
-  /// **'You can't ask to delete your account while you have an unfinished order.'**
+  /// **'You can\'t ask to delete your account while you have an unfinished order.'**
   String get riderRefusedDeleteActivePart;
 
   /// Server refused the deletion request: cash not handed in. Written to fill a gap in the spec
@@ -572,13 +584,13 @@ abstract class RiderLocalizations {
   /// Deletion request recorded, with the rider's phone
   ///
   /// In en, this message translates to:
-  /// **'Request sent. We'll call you on {phone}.'**
+  /// **'Request sent. We\'ll call you on {phone}.'**
   String riderDeleteSentPhone(String phone);
 
   /// Deletion request recorded, no phone on the profile
   ///
   /// In en, this message translates to:
-  /// **'Request sent. We'll be in touch.'**
+  /// **'Request sent. We\'ll be in touch.'**
   String get riderDeleteSentNoPhone;
 
   /// Profile footer, app version
@@ -590,7 +602,7 @@ abstract class RiderLocalizations {
   /// Profile could not be loaded and there is nothing to show
   ///
   /// In en, this message translates to:
-  /// **'We couldn't load your account. Try again'**
+  /// **'We couldn\'t load your account. Try again'**
   String get riderAccountLoadError;
 
   /// Button that retries a failed load
@@ -602,13 +614,13 @@ abstract class RiderLocalizations {
   /// Extra line when the server says the rider has an unfinished order that the orders list does not show
   ///
   /// In en, this message translates to:
-  /// **'One of your orders isn't in the list. Call support.'**
+  /// **'One of your orders isn\'t in the list. Call support.'**
   String get riderUnfinishedHidden;
 
   /// Same line when support cannot be reached from the app
   ///
   /// In en, this message translates to:
-  /// **'One of your orders isn't in the list.'**
+  /// **'One of your orders isn\'t in the list.'**
   String get riderUnfinishedHiddenNoSupport;
 }
 

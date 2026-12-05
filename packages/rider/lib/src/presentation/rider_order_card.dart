@@ -42,7 +42,7 @@ class RiderOrderCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (label, tone) = _step(l10n);
     final ago =
-        readyAgo(l10n, locale, order.readyAt, now) ?? l10n.riderReadyUnknown;
+        readyAgo(l10n, order.readyAt, now) ?? l10n.riderReadyUnknown;
     final onTap = this.onTap;
     return AppCard(
       onTap: onTap,

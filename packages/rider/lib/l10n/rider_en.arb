@@ -48,23 +48,41 @@
   "@riderReadyJustNow": {
     "description": "Time since the bag was ready, under a minute"
   },
-  "riderReadyMinutes": "Ready {minutes} min ago",
-  "@riderReadyMinutes": {
-    "description": "Time since ready, under an hour",
+  "riderReadyAgo": "Ready {duration} ago",
+  "@riderReadyAgo": {
+    "description": "Time since the order was ready; duration is a minutes or hours phrase",
     "placeholders": {
-      "minutes": {
+      "duration": {
         "type": "String"
       }
     }
   },
-  "riderReadyHours": "Ready {hours} h {minutes} min ago",
-  "@riderReadyHours": {
-    "description": "Time since ready, an hour or more",
+  "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@riderDurationMinutes": {
+    "description": "A number of minutes, spelled out",
     "placeholders": {
-      "hours": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@riderDurationHours": {
+    "description": "A number of hours, spelled out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riderDurationAnd": "{first} and {second}",
+  "@riderDurationAnd": {
+    "description": "Joins an hours phrase and a minutes phrase",
+    "placeholders": {
+      "first": {
         "type": "String"
       },
-      "minutes": {
+      "second": {
         "type": "String"
       }
     }
