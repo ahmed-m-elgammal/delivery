@@ -140,12 +140,23 @@ select (select count(*) from pg_tables where schemaname = 'public') as public_ta
 -- To re-derive by hand: open the URL above, then search supabase/cli for where ReservedRoles lives now.
 -- Then replace the names and update the commit and dates here. Nothing fetches this at audit time.
 -- NON-STANDARD never fails the audit; it only says "look at this".
+--
+-- The set is the UNION of two Supabase sources, because they disagree: the CLI's
+-- ReservedRoles above is narrower than the image's own supautils config, so a
+-- name below that the CLI lacks is here because the image reserves it, not by
+-- oversight. supabase_etl_admin is in supautils.reserved_roles and
+-- supabase_privileged_role is what supautils.privileged_role names, both at
+-- https://github.com/supabase/postgres/blob/eb89ac480ab02553327d1028a82fc95b0abc757b/ansible/files/postgresql_config/supautils.conf.j2
+-- That file ships in the image this audit reads; the CLI's list describes what
+-- the CLI manages. Where they differ, the one describing the thing being
+-- inspected wins, which here means both: the union is the honest set, and either
+-- source alone flags a real Supabase role.
 with reserved(rolname) as (
   values ('anon'), ('authenticated'), ('authenticator'), ('dashboard_user'), ('pgbouncer'), ('postgres'),
-         ('service_role'), ('supabase_admin'), ('supabase_auth_admin'), ('supabase_functions_admin'),
-         ('supabase_read_only_user'), ('supabase_realtime_admin'), ('supabase_replication_admin'),
-         ('supabase_storage_admin'), ('pgsodium_keyholder'), ('pgsodium_keyiduser'), ('pgsodium_keymaker'),
-         ('pgtle_admin')
+         ('service_role'), ('supabase_admin'), ('supabase_auth_admin'), ('supabase_etl_admin'),
+         ('supabase_functions_admin'), ('supabase_privileged_role'), ('supabase_read_only_user'),
+         ('supabase_realtime_admin'), ('supabase_replication_admin'), ('supabase_storage_admin'),
+         ('pgsodium_keyholder'), ('pgsodium_keyiduser'), ('pgsodium_keymaker'), ('pgtle_admin')
 ), roles as (
   select r.*, exists (select 1 from reserved x where x.rolname = r.rolname) as is_standard
   from pg_roles r where r.rolname !~ '^pg_'
