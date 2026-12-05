@@ -139,7 +139,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     if (_viewModel.isEmpty || (detail != null && detail.parts.isEmpty)) {
       return AppEmptyState(
         title: l10n.trackingEmptyTitle,
-        icon: Icons.receipt_long_outlined,
+        icon: Icons.receipt_long_rounded,
         message: l10n.trackingEmptyMessage,
         actionLabel: l10n.trackingEmptyAction,
         onAction: () => Navigator.of(context).maybePop(),

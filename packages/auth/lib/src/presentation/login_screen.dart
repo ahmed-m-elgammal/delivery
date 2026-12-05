@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.verified_user_outlined,
+                          Icons.verified_user_rounded,
                           size: AppSize.authProviderIcon,
                           color: AppColors.onPrimary.withValues(alpha: 0.85),
                         ),

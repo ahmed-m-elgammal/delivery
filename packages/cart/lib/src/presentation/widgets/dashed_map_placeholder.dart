@@ -19,7 +19,7 @@ class DashedMapPlaceholder extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
-              Icons.near_me_outlined,
+              Icons.near_me_rounded,
               color: AppColors.textSecondary,
               size: AppIconSize.vendorTile,
             ),

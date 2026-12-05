@@ -54,7 +54,7 @@ class CartBar extends StatelessWidget {
                 ),
               ),
               const Icon(
-                Icons.chevron_right,
+                Icons.chevron_right_rounded,
                 color: AppColors.onPrimary,
                 size: AppIconSize.meta,
               ),

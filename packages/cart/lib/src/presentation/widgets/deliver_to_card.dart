@@ -29,7 +29,7 @@ class DeliverToCard extends StatelessWidget {
       child: Row(
         children: [
           const Icon(
-            Icons.location_on_outlined,
+            Icons.location_on_rounded,
             color: AppColors.primary,
             size: AppIconSize.headerAction,
           ),

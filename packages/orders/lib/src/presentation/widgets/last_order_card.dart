@@ -29,7 +29,7 @@ class LastOrderCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(
-              Icons.photo_outlined,
+              Icons.photo_rounded,
               size: AppIconSize.vendorTile,
               color: AppColors.primary,
             ),

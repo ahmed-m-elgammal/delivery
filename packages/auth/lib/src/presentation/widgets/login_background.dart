@@ -11,16 +11,16 @@ class LoginBackground extends StatelessWidget {
 
   /// Faint floating icons: fractional position, size factor, rotation.
   static const _icons = [
-    (Icons.shopping_bag_outlined, 0.08, 0.09, 1.0, -0.1),
-    (Icons.bolt, 0.85, 0.11, 0.8, 0.2),
-    (Icons.dinner_dining_outlined, 0.80, 0.21, 0.9, 0.0),
-    (Icons.pedal_bike, 0.10, 0.23, 0.9, 0.0),
-    (Icons.flatware, 0.05, 0.44, 0.9, 0.0),
-    (Icons.lunch_dining_outlined, 0.88, 0.42, 1.0, 0.1),
+    (Icons.shopping_bag_rounded, 0.08, 0.09, 1.0, -0.1),
+    (Icons.bolt_rounded, 0.85, 0.11, 0.8, 0.2),
+    (Icons.dinner_dining_rounded, 0.80, 0.21, 0.9, 0.0),
+    (Icons.pedal_bike_rounded, 0.10, 0.23, 0.9, 0.0),
+    (Icons.flatware_rounded, 0.05, 0.44, 0.9, 0.0),
+    (Icons.lunch_dining_rounded, 0.88, 0.42, 1.0, 0.1),
     (Icons.apple, 0.14, 0.62, 1.0, -0.1),
-    (Icons.coffee_outlined, 0.82, 0.60, 0.9, 0.0),
-    (Icons.storefront_outlined, 0.08, 0.88, 1.1, 0.0),
-    (Icons.auto_awesome, 0.88, 0.88, 0.8, 0.0),
+    (Icons.coffee_rounded, 0.82, 0.60, 0.9, 0.0),
+    (Icons.storefront_rounded, 0.08, 0.88, 1.1, 0.0),
+    (Icons.auto_awesome_rounded, 0.88, 0.88, 0.8, 0.0),
   ];
 
   @override

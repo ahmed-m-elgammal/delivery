@@ -18,7 +18,7 @@ class LoginErrorLine extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
-              Icons.error_outline,
+              Icons.error_rounded,
               size: AppSize.authProviderIcon,
               color: AppColors.onPrimary,
             ),

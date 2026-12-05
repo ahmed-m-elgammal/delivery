@@ -35,7 +35,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          Icons.photo_outlined,
+          Icons.photo_rounded,
           size: iconSize,
           color: muted ? AppColors.textSecondary : AppColors.primary,
         ),

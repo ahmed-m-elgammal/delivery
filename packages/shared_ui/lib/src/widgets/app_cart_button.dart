@@ -34,7 +34,7 @@ class AppCartButton extends StatelessWidget {
     return AppBadge(
       count: count,
       child: AppIconButton(
-        icon: Icons.shopping_cart_outlined,
+        icon: Icons.shopping_cart_rounded,
         onTap: onTap,
         background: background,
         foreground: foreground,

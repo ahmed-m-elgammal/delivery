@@ -75,7 +75,7 @@ class VendorCard extends StatelessWidget {
                     if (promo != null)
                       VendorPill(
                         label: promo,
-                        icon: Icons.local_offer_outlined,
+                        icon: Icons.local_offer_rounded,
                         filled: true,
                       ),
                     VendorPill(

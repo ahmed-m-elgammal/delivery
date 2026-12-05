@@ -39,7 +39,7 @@ class PaymentRow extends StatelessWidget {
             ),
           ),
           const Icon(
-            Icons.radio_button_checked,
+            Icons.radio_button_checked_rounded,
             color: AppColors.primary,
             size: AppIconSize.headerAction,
           ),

@@ -169,7 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _check(SettingsData data, String code) => data.languageCode == code
-      ? const Icon(Icons.check, color: AppColors.primary)
+      ? const Icon(Icons.check_rounded, color: AppColors.primary)
       : const SizedBox.shrink();
 
   List<Widget> _sections(SettingsLocalizations l10n, SettingsData data) {
@@ -226,13 +226,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (!data.isGuest && widget.onSavedAddresses != null)
             SettingsRow(
               title: l10n.savedAddressesLabel,
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: widget.onSavedAddresses,
             ),
           if (!data.isGuest && widget.onOrderHistory != null)
             SettingsRow(
               title: l10n.orderHistoryLabel,
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: widget.onOrderHistory,
             ),
           if (!data.isGuest) ...[

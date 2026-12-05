@@ -172,7 +172,7 @@ class _CartScreenState extends State<CartScreen> {
           }
           if (_viewModel.isEmpty) {
             return AppEmptyState(
-              icon: Icons.shopping_cart_outlined,
+              icon: Icons.shopping_cart_rounded,
               title: l10n.emptyCartTitle,
               message: l10n.emptyCartMessage,
               actionLabel: l10n.browseVendors,

@@ -82,7 +82,7 @@ class _OrdersBodyState extends State<OrdersBody> {
     if (widget.isGuest) {
       return AppEmptyState(
         title: l10n.guestOrdersTitle,
-        icon: Icons.receipt_long_outlined,
+        icon: Icons.receipt_long_rounded,
         message: l10n.guestOrdersMessage,
         actionLabel: l10n.signIn,
         onAction: widget.onSignIn,
@@ -108,7 +108,7 @@ class _OrdersBodyState extends State<OrdersBody> {
         if (activeOrder == null && pastOrders.isEmpty) {
           return AppEmptyState(
             title: l10n.emptyOrdersTitle,
-            icon: Icons.receipt_long_outlined,
+            icon: Icons.receipt_long_rounded,
             message: l10n.emptyOrdersMessage,
             actionLabel: l10n.emptyOrdersAction,
             onAction: widget.onBrowse,

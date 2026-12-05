@@ -18,7 +18,7 @@ class HomeSearchBar extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppColors.textSecondary),
+          const Icon(Icons.search_rounded, color: AppColors.textSecondary),
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.searchHint,

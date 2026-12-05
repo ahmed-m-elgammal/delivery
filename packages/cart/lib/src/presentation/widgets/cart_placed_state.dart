@@ -28,7 +28,7 @@ class CartPlacedState extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: AppEmptyState(
-        icon: Icons.check_circle_outline,
+        icon: Icons.check_circle_rounded,
         title: l10n.orderPlacedTitle,
         message: l10n.orderPlacedMessage(
           AppNumberFormat.digitsOf(displayId, lang),

@@ -26,7 +26,7 @@ class QuantityStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          icon: const Icon(Icons.remove),
+          icon: const Icon(Icons.remove_rounded),
           onPressed: value > min ? () => onChanged(value - 1) : null,
         ),
         Padding(
@@ -37,7 +37,7 @@ class QuantityStepper extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.add),
+          icon: const Icon(Icons.add_rounded),
           onPressed: (max == null || value < max!)
               ? () => onChanged(value + 1)
               : null,

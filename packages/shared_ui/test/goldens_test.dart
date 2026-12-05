@@ -81,7 +81,7 @@ void main() {
     await golden(tester, 'status', const [
       AppStatusPill(label: 'Accepted', tone: AppStatusTone.success),
       SizedBox(height: 8),
-      AppBadge(count: 4, child: Icon(Icons.shopping_cart_outlined)),
+      AppBadge(count: 4, child: Icon(Icons.shopping_cart_rounded)),
       SizedBox(height: 8),
       AppChip(label: 'Vegan', selected: true),
     ]);

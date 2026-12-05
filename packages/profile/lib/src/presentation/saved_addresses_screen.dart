@@ -98,7 +98,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             return AppEmptyState(
               title: l10n.addressesEmptyTitle,
               message: l10n.addressesEmptyHint,
-              icon: Icons.location_on_outlined,
+              icon: Icons.location_on_rounded,
             );
           }
           return AppContentWidth(
