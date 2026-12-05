@@ -31,6 +31,7 @@ export const arMoney: Record<string, string> = {
   'admin.riders.filter.revoked': 'مقفولين',
   'admin.riders.empty': 'مفيش مناديب لسه',
   'admin.riders.emptyHint': 'اكتب إيميل حد سجّل دخول على التطبيق عشان تعمل أول مندوب.',
+  'admin.riders.emptyAction': 'ضيف أول مندوب',
   'admin.riders.noMatch': 'مفيش مندوب مطابق',
   'admin.riders.noMatchHint': 'جرّب اسم تاني أو اختار الكل.',
   'admin.riders.error': 'مقدرناش نحمّل المناديب',

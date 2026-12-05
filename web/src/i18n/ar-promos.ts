@@ -27,7 +27,7 @@ export const arPromos: Record<string, string> = {
   "adminPromos.reuse.single_use": "مرة لكل عميل",
   "adminPromos.reuse.reusable_until_expiry": "قابل للتكرار حتى ينتهي",
   "adminPromos.empty": "لا توجد أكواد خصم هنا",
-  "adminPromos.emptyHint": "أنشئ كودًا بالزر أعلاه.",
+  "adminPromos.emptyHint": "اعمل أول كود عشان تبدأ.",
   "adminPromos.loadError": "تعذّر تحميل أكواد الخصم",
   "adminPromos.loadErrorHint": "تأكد من الاتصال وحاول مرة أخرى.",
   "adminPromos.form.newTitle": "كود خصم جديد",

@@ -35,6 +35,13 @@ export function RidersView({ state }: { state: AdminRidersState }) {
     );
   }
 
+  /** The form is on this screen, so the empty state takes them to it. */
+  const focusRiderForm = () => {
+    const field = document.querySelector<HTMLInputElement>('input[name="rider-email"]');
+    field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    field?.focus({ preventScroll: true });
+  };
+
   const count = (value: number) => formatCount(value, locale);
   const nameOf = (rider: (typeof state.visible)[number]) => rider.name || rider.email || rider.userId;
   const lead = ridersLead(state.counts, { count });
@@ -106,7 +113,15 @@ export function RidersView({ state }: { state: AdminRidersState }) {
       </div>
 
       {state.counts.all === 0 ? (
-        <EmptyState title={t('admin.riders.empty')} hint={t('admin.riders.emptyHint')} />
+        <EmptyState
+          title={t('admin.riders.empty')}
+          hint={t('admin.riders.emptyHint')}
+          action={
+            <Button variant="secondary" onClick={focusRiderForm}>
+              {t('admin.riders.emptyAction')}
+            </Button>
+          }
+        />
       ) : state.visible.length === 0 ? (
         <EmptyState title={t('admin.riders.noMatch')} hint={t('admin.riders.noMatchHint')} />
       ) : (

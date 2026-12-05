@@ -96,7 +96,10 @@ export function PromosView({ state }: { state: AdminPromosState }) {
         <PromoForm state={state} />
       ) : (
         <div className={styles.toolbar}>
-          <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
+          {/* Empty list: the create action is in the empty state, once. */}
+          {state.visible.length === 0 ? null : (
+            <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
+          )}
           {FILTERS.map((filter) => (
             <Button
               key={filter}
@@ -109,7 +112,15 @@ export function PromosView({ state }: { state: AdminPromosState }) {
         </div>
       )}
       {state.visible.length === 0 ? (
-        <EmptyState title={t('adminPromos.empty')} hint={t('adminPromos.emptyHint')} />
+        <EmptyState
+          title={t('adminPromos.empty')}
+          hint={t('adminPromos.emptyHint')}
+          action={
+            <Button variant="secondary" onClick={state.startNew}>
+              {t('adminPromos.new')}
+            </Button>
+          }
+        />
       ) : (
         <ul className={styles.list}>
           {state.visible.map((promo) => (

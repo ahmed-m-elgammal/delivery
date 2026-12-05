@@ -5,6 +5,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.loading': 'بنحمل القايمة...',
   'approvals.empty.title': 'مفيش حاجة مستنية',
   'approvals.empty.hint': 'الأصناف الجديدة من التجار هتظهر هنا.',
+  'approvals.emptyAction': 'افتح المحلات',
   'approvals.vendor': 'المحل',
   'approvals.category': 'القسم',
   'approvals.noCategory': 'مفيش',
