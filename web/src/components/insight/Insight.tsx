@@ -56,14 +56,28 @@ export function InsightTile({
   value,
   hint,
   delta,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   delta?: ReactNode;
+  /** How much the figure asks for the eye: money leads, a healthy figure is
+   *  tinted ok, a problem is tinted alert, and a plain count stays quiet. */
+  tone?: 'lead' | 'ok' | 'alert' | 'quiet';
 }) {
+  const toneClass =
+    tone === 'lead'
+      ? styles.tileLead
+      : tone === 'ok'
+        ? styles.tileOk
+        : tone === 'alert'
+          ? styles.tileAlert
+          : tone === 'quiet'
+            ? styles.tileQuiet
+            : '';
   return (
-    <div className={styles.tile}>
+    <div className={toneClass ? `${styles.tile} ${toneClass}` : styles.tile}>
       <span className={styles.tileLabel}>{label}</span>
       <span className={styles.tileValue}>{value}</span>
       {delta ? <span className={styles.tileDelta}>{delta}</span> : null}

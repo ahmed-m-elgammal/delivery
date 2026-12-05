@@ -10,6 +10,7 @@ export const enAdmin: Record<string, string> = {
 
   'admin.overview.title': 'Overview',
   'admin.overview.subtitle': 'Today, {date}. Figures come from delivered orders unless a card says otherwise.',
+  'admin.overview.deltaWindow': 'vs the average of the last {days} days',
   'admin.overview.todayTitle': 'Today',
   'admin.overview.placed': 'Orders placed',
   'admin.overview.placedHint': 'Placed today, any status',
