@@ -46,11 +46,13 @@ export function useAdminOps(): AdminOpsState {
   const [failure, setFailure] = useState<OpsFailure | null>(null);
   const [mainStale, setMainStale] = useState(false);
   const [refusalStale, setRefusalStale] = useState(false);
-  /** Whether this block has ever loaded, so a refresh keeps the rows instead of blanking. */
-  const loadedMain = useRef(false);
+  /** Whether a block holds data, so a refresh keeps it instead of blanking. */
+  const mainShown = useRef(false);
+  mainShown.current = timing !== null;
+  const refusalShown = useRef(false);
+  refusalShown.current = refusal !== null;
   /** The window the cards on screen were fetched with, so a failed switch cannot leave the switch claiming another. */
   const shownPeriod = useRef<KpiPeriod>(period);
-  const loadedRefusal = useRef(false);
   const [reloadKey, setReloadKey] = useState(0);
   /** One counter per load, so a slow answer for an older switch cannot land. */
   const mainGeneration = useRef(0);
@@ -59,14 +61,13 @@ export function useAdminOps(): AdminOpsState {
   useEffect(() => {
     const id = mainGeneration.current + 1;
     mainGeneration.current = id;
-    if (!loadedMain.current) setMainStatus('loading');
+    if (!mainShown.current) setMainStatus('loading');
     Promise.all([adminOpsRepository.timing(period), adminOpsRepository.vendorQuality(period)])
       .then(([nextTiming, nextQuality]) => {
         if (id !== mainGeneration.current) return;
         setTiming(nextTiming);
         setQuality(nextQuality);
         shownPeriod.current = period;
-        loadedMain.current = true;
         setMainStatus('ready');
         setMainStale(false);
       })
@@ -76,26 +77,25 @@ export function useAdminOps(): AdminOpsState {
         setFailure(code);
         // a rejected request is not a refresh that failed: only a plain failure
         // keeps the rows up and calls them old
-        const next = afterFailure(loadedMain.current, code === 'notAllowed' ? 'notAllowed' : 'failed');
+        const next = afterFailure(mainShown.current, code === 'notAllowed' ? 'notAllowed' : 'failed');
         setMainStatus(code === 'failed' ? (next.status as Status) : 'error');
         setMainStale(next.stale);
         // A control must never claim a window whose result never arrived: the
         // cards on screen are the last good read, so the switch goes back to
         // the window they came from instead of staying on the one that failed.
-        if (code === 'failed') setPeriod(shownPeriod.current);
+        if (next.stale) setPeriod(shownPeriod.current);
       });
   }, [period, reloadKey]);
 
   useEffect(() => {
     const id = refusalGeneration.current + 1;
     refusalGeneration.current = id;
-    if (!loadedRefusal.current) setRefusalStatus('loading');
+    if (!refusalShown.current) setRefusalStatus('loading');
     adminOpsRepository
       .refusalCost(period, group)
       .then((next) => {
         if (id !== refusalGeneration.current) return;
         setRefusal(next);
-        loadedRefusal.current = true;
         setRefusalStatus('ready');
         setRefusalStale(false);
       })
@@ -103,7 +103,7 @@ export function useAdminOps(): AdminOpsState {
         if (id !== refusalGeneration.current) return;
         const code = error instanceof OpsError ? error.code : 'failed';
         setFailure(code);
-        const next = afterFailure(loadedRefusal.current, code === 'notAllowed' ? 'notAllowed' : 'failed');
+        const next = afterFailure(refusalShown.current, code === 'notAllowed' ? 'notAllowed' : 'failed');
         setRefusalStatus(code === 'failed' ? (next.status as Status) : 'error');
         setRefusalStale(next.stale);
       });

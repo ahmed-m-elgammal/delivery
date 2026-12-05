@@ -63,22 +63,22 @@ export function useSettlements(): SettlementsState {
   const [stale, setStale] = useState(false);
   const [loadOlderFailed, setLoadOlderFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  /** Whether the list has ever loaded, so a refresh keeps the rows instead of blanking. */
-  const loaded = useRef(false);
+  /** Whether the list holds rows, so a refresh keeps them instead of blanking. */
+  const listShown = useRef(false);
+  listShown.current = accounts.length > 0;
   /** The tab the rows on screen were fetched with, so a failed switch cannot leave the tabs claiming another. */
   const shownType = useRef<AccountType>(type);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    if (!loaded.current) setStatus('loading');
+    if (!listShown.current) setStatus('loading');
     settlementsRepository
       .accounts(type)
       .then((rows) => {
         if (cancelled) return;
         setAccounts(sortAccounts(rows));
         shownType.current = type;
-        loaded.current = true;
         setStatus('ready');
         setStale(false);
         setLoadOlderFailed(false);
@@ -86,13 +86,13 @@ export function useSettlements(): SettlementsState {
       .catch((caught: unknown) => {
         if (cancelled) return;
         const failure = failureFromUnknown(caught);
-        const next = afterFailure(loaded.current, isNotAllowedFailure(failure) ? 'notAllowed' : 'failed');
+        const next = afterFailure(listShown.current, isNotAllowedFailure(failure) ? 'notAllowed' : 'failed');
         setStatus(next.status);
         setStale(next.stale);
         // A control must never claim a filter whose result never arrived: the
         // rows on screen are the last good read, so the tab goes back to the
         // filter they came from instead of staying on the one that failed.
-        setTypeState(shownType.current);
+        if (next.stale) setTypeState(shownType.current);
       });
     return () => {
       cancelled = true;

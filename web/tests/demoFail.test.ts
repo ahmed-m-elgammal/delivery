@@ -45,6 +45,16 @@ test('without the parameter nothing fails', () => {
   }
 });
 
+test('the first read can be made to fail too, which is the load that never arrived', () => {
+  fakeWindow('?demoFail=first');
+  try {
+    assert.equal(demoReadFailed('t.first'), true);
+    assert.equal(demoReadFailed('t.first'), true);
+  } finally {
+    clearWindow();
+  }
+});
+
 test('nothing fails where there is no window', () => {
   assert.equal(demoReadFailed('t.server'), false);
 });

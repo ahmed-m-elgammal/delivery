@@ -21,18 +21,22 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.settlements.subtitle')}</p>
-      <div className={styles.tabs} role="group" aria-label={t('admin.settlements.typeLabel')}>
-        {ACCOUNT_TYPES.map((type) => (
-          <Button
-            key={type}
-            variant="quiet"
-            aria-pressed={state.type === type}
-            onClick={() => state.setType(type)}
-          >
-            {t(`admin.settlements.tab.${type}`)}
-          </Button>
-        ))}
-      </div>
+      {/* A chip claims a filter, so it only appears when there is data to claim
+          it for: a first load that failed is the error state and nothing else. */}
+      {state.status === 'error' ? null : (
+        <div className={styles.tabs} role="group" aria-label={t('admin.settlements.typeLabel')}>
+          {ACCOUNT_TYPES.map((type) => (
+            <Button
+              key={type}
+              variant="quiet"
+              aria-pressed={state.type === type}
+              onClick={() => state.setType(type)}
+            >
+              {t(`admin.settlements.tab.${type}`)}
+            </Button>
+          ))}
+        </div>
+      )}
 
       {state.stale ? <AppStaleBanner /> : null}
       {state.status === 'loading' ? <p className={styles.note}>{t('common.loading')}</p> : null}
