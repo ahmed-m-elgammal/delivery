@@ -204,7 +204,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         rows: [
           SettingsRow(
             title: l10n.notificationsLabel,
-            hint: l10n.notificationsHint,
+            hint: _viewModel.notificationsBlocked
+                ? l10n.notificationsBlockedHint
+                : l10n.notificationsHint,
             trailing: Switch(
               value: data.notificationsEnabled,
               onChanged: busy

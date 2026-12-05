@@ -31,6 +31,10 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get notificationsHint => 'استلم إشعارًا عند تغيّر حالة طلبك';
 
   @override
+  String get notificationsBlockedHint =>
+      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.';
+
+  @override
   String get accountSection => 'الحساب';
 
   @override

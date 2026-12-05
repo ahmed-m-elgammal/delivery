@@ -15,6 +15,7 @@ class SettingsViewModel extends ChangeNotifier {
   bool _failed = false;
   bool _busy = false;
   bool _actionFailed = false;
+  bool _notificationsBlocked = false;
   bool _disposed = false;
 
   SettingsData? get data => _data;
@@ -29,6 +30,10 @@ class SettingsViewModel extends ChangeNotifier {
   /// calls [clearActionFailed].
   bool get actionFailed => _actionFailed;
 
+  /// True once the customer asked for order updates and the phone refused
+  /// them; the view says where to allow them instead of flipping the switch.
+  bool get notificationsBlocked => _notificationsBlocked;
+
   @override
   void dispose() {
     _disposed = true;
@@ -41,6 +46,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   Future<void> load() async {
     _failed = false;
+    _notificationsBlocked = false;
     _emit();
     try {
       _data = await _repository.fetchSettings();
@@ -85,13 +91,18 @@ class SettingsViewModel extends ChangeNotifier {
     );
   }
 
-  Future<void> setNotifications({required bool enabled}) {
+  Future<void> setNotifications({required bool enabled}) async {
     final current = _data;
-    if (current == null) return Future.value();
-    return _run(
-      () => _repository.setNotificationsEnabled(enabled: enabled),
-      () => _data = current.copyWith(notificationsEnabled: enabled),
-    );
+    if (current == null) return;
+    // the switch follows the phone, so the state applied is the one the write
+    // answered with, never the one that was asked for
+    var applied = enabled;
+    final ok = await _run(() async {
+      applied = await _repository.setNotificationsEnabled(enabled: enabled);
+    }, () => _data = current.copyWith(notificationsEnabled: applied));
+    if (!ok) return;
+    _notificationsBlocked = enabled && !applied;
+    _emit();
   }
 
   Future<bool> signOut() => _run(_repository.signOut);

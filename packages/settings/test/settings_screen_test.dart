@@ -57,6 +57,40 @@ void main() {
     expect((await repo.fetchSettings()).notificationsEnabled, isFalse);
   });
 
+  testWidgets('order updates turn on when the phone grants them', (
+    tester,
+  ) async {
+    final repo = InMemorySettingsRepository(notificationsEnabled: false);
+    await tester.pumpWidget(app(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect((await repo.fetchSettings()).notificationsEnabled, isTrue);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('a refused permission leaves the switch off and says where', (
+    tester,
+  ) async {
+    final repo = InMemorySettingsRepository(
+      notificationsEnabled: false,
+      notificationsGranted: false,
+    );
+    await tester.pumpWidget(app(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect((await repo.fetchSettings()).notificationsEnabled, isFalse);
+    expect(
+      find.text(
+        "Notifications are off for Marketak in your phone's settings. "
+        'Allow them there and order updates will arrive.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('sign out asks first, then signs out', (tester) async {
     final repo = InMemorySettingsRepository();
     var signedOut = false;
