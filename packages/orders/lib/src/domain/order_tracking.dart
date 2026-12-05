@@ -111,6 +111,10 @@ class OrderPartTracking {
   /// A cancel or reject step was reached; the part is finished.
   bool get isStopped => currentStep.kind != OrderStepKind.normal;
 
+  /// The part reached the last step of its flow and did not stop early, so
+  /// it is finished: its timeline dot rests instead of breathing.
+  bool get isFinished => !isStopped && currentStep.isTerminal;
+
   /// Steps the timeline draws: the normal flow, or - when the part
   /// was cancelled or rejected - the steps reached plus that final
   /// cancel/reject step (the unreached rest never happens).
@@ -212,6 +216,11 @@ class OrderTrackingDetail {
   /// Every part was cancelled or rejected: nothing is on its way, so
   /// the estimate no longer applies.
   bool get allStopped => parts.every((p) => p.isStopped);
+
+  /// Every part has reached the last step of its flow and none stopped early,
+  /// so the order is delivered: the tracking screen shows the delivered art.
+  bool get allDelivered =>
+      parts.isNotEmpty && parts.every((p) => p.isFinished);
 
   /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
   /// within the cancel window, and while at least one vendor has not

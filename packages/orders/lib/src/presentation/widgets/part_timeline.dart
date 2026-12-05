@@ -45,7 +45,8 @@ class PartTimeline extends StatelessWidget {
                   Column(
                     children: [
                       PulsingStepDot(
-                        active: isCurrent && !stopped,
+                        // a finished part sits still (the doc on the dot)
+                        active: isCurrent && !stopped && !part.isFinished,
                         child: Icon(
                           stopped && isCurrent
                               ? Icons.cancel_rounded
@@ -93,7 +94,9 @@ class PartTimeline extends StatelessWidget {
                               : '—',
                           style: textTheme.bodySmall,
                         ),
-                        if (isCurrent && !stopped)
+                        // "now" only while the part is still moving: a
+                        // finished part shows just when it got there
+                        if (isCurrent && !stopped && !part.isFinished)
                           Text(
                             l10n.nowLabel,
                             style: textTheme.bodySmall?.copyWith(

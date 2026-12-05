@@ -105,6 +105,39 @@ OrderTrackingDetail wireframeTracking() {
   );
 }
 
+/// Every part delivered: the tracking screen shows its delivered beat.
+OrderTrackingDetail deliveredTracking() {
+  final base = DateTime(2025, 12, 2, 20);
+  const deliveredAt = {
+    'placed': 2,
+    'accepted': 4,
+    'preparing': 6,
+    'ready': 19,
+    'picked_up': 24,
+    'on_the_way': 26,
+    'delivered': 41,
+  };
+  final wireframe = wireframeTracking();
+  return OrderTrackingDetail(
+    displayId: wireframe.displayId,
+    vendorCount: wireframe.vendorCount,
+    itemCount: wireframe.itemCount,
+    totalPiasters: wireframe.totalPiasters,
+    cancelWindowMin: wireframe.cancelWindowMin,
+    parts: [
+      for (final part in wireframe.parts)
+        OrderPartTracking(
+          vendorNameEn: part.vendorNameEn,
+          vendorNameAr: part.vendorNameAr,
+          itemCount: part.itemCount,
+          totalPiasters: part.totalPiasters,
+          flow: deliveryFlow,
+          events: _events(base, deliveredAt),
+        ),
+    ],
+  );
+}
+
 /// A just-placed order: every part has only its Placed event.
 OrderTrackingDetail placedTracking(
   String displayId,

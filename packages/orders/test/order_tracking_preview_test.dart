@@ -27,6 +27,17 @@ PlacedOrder orderOf(int count) => PlacedOrder(
   ],
 );
 
+/// A repository that always returns the same tracking detail, for a state
+/// the in-memory order cannot reach in one test run (delivered).
+class _FixedTrackingRepository extends InMemoryOrdersRepository {
+  _FixedTrackingRepository(this.detail);
+
+  final OrderTrackingDetail detail;
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async => detail;
+}
+
 void main() {
   setUpAll(() async {
     await loadBrandFonts();
@@ -42,14 +53,15 @@ void main() {
     required bool justPlaced,
     bool cancelled = false,
     int parts = 2,
+    OrderTrackingDetail? detail,
     Size size = const Size(1170, 4200),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    final repository = InMemoryOrdersRepository(
-      now: () => DateTime(2025, 12, 3, 20, 2),
-    );
+    final InMemoryOrdersRepository repository = detail == null
+        ? InMemoryOrdersRepository(now: () => DateTime(2025, 12, 3, 20, 2))
+        : _FixedTrackingRepository(detail);
     if (justPlaced) {
       await tester.runAsync(() => repository.placeOrder(orderOf(parts)));
       if (cancelled) await tester.runAsync(repository.cancelOrder);
@@ -130,6 +142,24 @@ void main() {
       'tracking_cancelled_ar',
       justPlaced: true,
       cancelled: true,
+    );
+  });
+  testWidgets('tracking delivered English', (t) async {
+    await preview(
+      t,
+      en,
+      'tracking_delivered_en',
+      justPlaced: false,
+      detail: deliveredTracking(),
+    );
+  });
+  testWidgets('tracking delivered Arabic', (t) async {
+    await preview(
+      t,
+      ar,
+      'tracking_delivered_ar',
+      justPlaced: false,
+      detail: deliveredTracking(),
     );
   });
   testWidgets('tracking three vendors English', (t) async {

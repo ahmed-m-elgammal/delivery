@@ -9,6 +9,11 @@ import 'package:material_ui/material_ui.dart';
 /// fraction, with the timing read from [AppMotion]. With motion off
 /// (a reduced-motion user, or a test) it draws the finished line, which is
 /// what the goldens capture.
+///
+/// The growing fill is painted, not laid out: a fractional box with a
+/// factor of zero asks for an infinite height while the timeline measures
+/// its rows ([IntrinsicHeight]), which trips a layout assertion on the
+/// screen the moment motion is on. A painter has no intrinsic height.
 class TimelineConnector extends StatelessWidget {
   const TimelineConnector({required this.filled, super.key});
 
@@ -30,14 +35,31 @@ class TimelineConnector extends StatelessWidget {
         tween: Tween<double>(begin: 0, end: filled ? 1 : 0),
         duration: AppMotion.page,
         curve: AppMotion.enter,
-        builder: (context, value, child) => Align(
-          alignment: Alignment.topCenter,
-          child: FractionallySizedBox(
-            heightFactor: value,
-            child: ColoredBox(color: AppColors.primary),
-          ),
+        builder: (context, value, child) => CustomPaint(
+          painter: _ConnectorFill(fraction: value, color: AppColors.primary),
         ),
       ),
     );
   }
+}
+
+/// Paints the reached part of the connector from the top down.
+class _ConnectorFill extends CustomPainter {
+  const _ConnectorFill({required this.fraction, required this.color});
+
+  final double fraction;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (fraction <= 0) return;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height * fraction),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ConnectorFill old) =>
+      old.fraction != fraction || old.color != color;
 }
