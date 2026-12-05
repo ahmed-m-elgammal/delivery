@@ -89,6 +89,11 @@ jobs:
       - name: test the price gate
         run: npm run test:gate
 
+      # Reads .github/workflows/workers-deploy.yml and fails if the price gate's
+      # invocation is weakened: no model, no network, no account.
+      - name: test the gate's own wiring
+        run: npm run test:wiring
+
       # The production worker is reachable only through the gateway's MENU_AI
       # service binding, so the binding is the gate and a shared secret there can
       # only lock the gateway out. Both invariants are asserted here, before the
@@ -231,7 +236,16 @@ jobs:
           strict=""
           if [ "$EVENT" = pull_request ]; then
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
-            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai .github/workflows/workers-deploy.yml web/tests/fixtures/menus | grep -q .; then
+            # The extractor's own paths only. This file is deliberately NOT in the
+            # list: nothing here chooses the model, the prompt or the images the
+            # gate reads (model ids and prompts live in src/config.ts, and
+            # wrangler.toml says so), so a change to this workflow cannot move what
+            # the vision model does, and gating it on a model reading made a config
+            # change wait on a measurement it cannot affect. What guards this file
+            # instead is test/gate-wiring.test.ts: it reads this workflow and fails
+            # if the gate stops being invoked with --truth, --strict and both real
+            # pages, so weakening the gate here is a red build, without a model call.
+            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai web/tests/fixtures/menus | grep -q .; then
               strict="--strict"
             else
               echo "This pull request does not touch the extractor, so the price gate reports and does not fail."
