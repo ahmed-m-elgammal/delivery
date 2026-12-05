@@ -8,7 +8,8 @@
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locale_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -44,6 +45,13 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="order_updates" />
+        <!-- The status bar icon of every push. An adaptive launcher icon is not a
+             valid small icon, so without this Android draws a blank square. The
+             drawable is the Speed M mark flattened to one white silhouette, which
+             the system tints (drawable/ic_stat_marketak.xml). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_marketak" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

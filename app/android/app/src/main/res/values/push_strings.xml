@@ -2,16 +2,16 @@
 <!-- Sent by name from the send-push function (supabase/functions/send-push). Same words as packages/notifications/lib/l10n, checked by a test there. -->
 <resources>
     <string name="push_title_order">Your order</string>
-    <string name="push_status_placed">We got your order</string>
-    <string name="push_status_accepted">Your order was accepted</string>
-    <string name="push_status_preparing">Your order is being prepared</string>
-    <string name="push_status_ready">Your order is ready</string>
-    <string name="push_status_picked_up">The rider picked up your order</string>
-    <string name="push_status_on_the_way">Your order is on the way</string>
-    <string name="push_status_delivered">Your order was delivered</string>
-    <string name="push_status_cancelled">Your order was cancelled</string>
-    <string name="push_status_rejected">The vendor could not take your order</string>
-    <string name="push_status_ready_for_pickup">Your order is ready for pickup</string>
-    <string name="push_status_collected">You collected your order</string>
-    <string name="push_status_updated">Your order has a new update</string>
+    <string name="push_status_placed">Received</string>
+    <string name="push_status_accepted">Accepted</string>
+    <string name="push_status_preparing">Being prepared</string>
+    <string name="push_status_ready">Ready</string>
+    <string name="push_status_picked_up">Picked up</string>
+    <string name="push_status_on_the_way">On the way</string>
+    <string name="push_status_delivered">Delivered</string>
+    <string name="push_status_cancelled">Cancelled</string>
+    <string name="push_status_rejected">Declined</string>
+    <string name="push_status_ready_for_pickup">Ready for pickup</string>
+    <string name="push_status_collected">Collected</string>
+    <string name="push_status_updated">New update</string>
 </resources>

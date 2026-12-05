@@ -3,51 +3,51 @@
   "@pushTitleOrder": {
     "description": "Title of every order status push."
   },
-  "pushStatusPlaced": "We got your order",
+  "pushStatusPlaced": "Received",
   "@pushStatusPlaced": {
     "description": "Push body when the order is placed."
   },
-  "pushStatusAccepted": "Your order was accepted",
+  "pushStatusAccepted": "Accepted",
   "@pushStatusAccepted": {
     "description": "Push body when a vendor accepts."
   },
-  "pushStatusPreparing": "Your order is being prepared",
+  "pushStatusPreparing": "Being prepared",
   "@pushStatusPreparing": {
     "description": "Push body while the vendor prepares it."
   },
-  "pushStatusReady": "Your order is ready",
+  "pushStatusReady": "Ready",
   "@pushStatusReady": {
     "description": "Push body when the order is ready."
   },
-  "pushStatusPickedUp": "The rider picked up your order",
+  "pushStatusPickedUp": "Picked up",
   "@pushStatusPickedUp": {
     "description": "Push body when the rider has the order."
   },
-  "pushStatusOnTheWay": "Your order is on the way",
+  "pushStatusOnTheWay": "On the way",
   "@pushStatusOnTheWay": {
     "description": "Push body when the order is on its way."
   },
-  "pushStatusDelivered": "Your order was delivered",
+  "pushStatusDelivered": "Delivered",
   "@pushStatusDelivered": {
     "description": "Push body when the order is delivered."
   },
-  "pushStatusCancelled": "Your order was cancelled",
+  "pushStatusCancelled": "Cancelled",
   "@pushStatusCancelled": {
     "description": "Push body when the order is cancelled."
   },
-  "pushStatusRejected": "The vendor could not take your order",
+  "pushStatusRejected": "Declined",
   "@pushStatusRejected": {
     "description": "Push body when a vendor rejects."
   },
-  "pushStatusReadyForPickup": "Your order is ready for pickup",
+  "pushStatusReadyForPickup": "Ready for pickup",
   "@pushStatusReadyForPickup": {
     "description": "Push body for a pickup order that is ready."
   },
-  "pushStatusCollected": "You collected your order",
+  "pushStatusCollected": "Collected",
   "@pushStatusCollected": {
     "description": "Push body when a pickup order is collected."
   },
-  "pushStatusUpdated": "Your order has a new update",
+  "pushStatusUpdated": "New update",
   "@pushStatusUpdated": {
     "description": "Push body for a status with no specific line."
   },
