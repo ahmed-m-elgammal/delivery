@@ -5,11 +5,14 @@
 #
 # Restores the dump into a scratch database on the server named by
 # PGHOST/PGPORT/PGUSER/PGPASSWORD (the postgis service container in
-# db-backup-job.yml), then prints what came back: how many app tables, how many
-# rows in total, and the largest table with its row count. Tables an extension
-# owns are left out of those numbers, because PostGIS's 8,500-row
-# spatial_ref_sys lives in public and would otherwise always be the "largest
-# table" on a dump.
+# db-backup-job.yml), then checks the restore against the archive itself:
+#
+#   1. every public table the archive declares exists afterwards, by name;
+#   2. nothing failed that is not a Supabase-only extension, and every error
+#      that is not on that short list is printed and fails the run.
+#
+# The expected set comes from the archive, never from this script, so the same
+# check works for the test project and for production.
 #
 # The whole archive is restored, not just public, because a bare Postgres has
 # none of the schemas a Supabase database carries and public's policies name
@@ -18,18 +21,15 @@
 # public back the same way; this scratch database just has to supply everything
 # from the archive instead.
 #
-# Errors are counted and printed, not fatal: Supabase-only extensions (pg_cron,
-# pg_net, supabase_vault) are not in a stock postgis image, and the objects
-# that depend on them are not the app's. What must be true is the part the dump
-# itself declares: every public table in the archive has to exist afterwards,
-# with the rows counted and printed. That is compared against the archive's own
-# table of contents, so nothing here is hardcoded and the same check works for
-# the test project and for production.
+# Tables an extension owns are left out of the census, because PostGIS's
+# 8,500-row spatial_ref_sys lives in public and would otherwise always be the
+# "largest table" on a dump.
 #
-# Exits non-zero when the archive cannot be read, when a public table the
-# archive declares does not come back, or when no public table comes back with
-# data (which is what a dump of a project that has not been migrated yet looks
-# like: a valid archive of an empty app schema, not a recovery point).
+# Exits non-zero when the archive cannot be read, when a declared public table
+# does not come back, when the restore reports an error that is not a
+# Supabase-only extension, or when no public table comes back with data (which
+# is what a dump of a project that has not been migrated yet looks like: a valid
+# archive of an empty app schema, not a recovery point).
 set -euo pipefail
 
 dump="${1:?usage: verify_dump_supabase.sh <dump-file>}"
@@ -44,11 +44,11 @@ esac
 dump="$work/dump"
 echo "verify: dump is $(stat -c %s "$dump") bytes uncompressed"
 
-# the archive's own table of contents: what it claims to hold, before any
-# database is touched. A truncated or corrupt file dies here.
+# the archive's own table of contents. A truncated or corrupt file dies here,
+# before any database is touched.
 toc="$(pg_restore --list "$dump")"
-declared="$(printf '%s\n' "$toc" | sed -n 's/.* TABLE DATA public //p' | awk '{print $1}' | sort)"
-declared_n="$(printf '%s\n' "$declared" | grep -c . || true)"
+printf '%s\n' "$toc" | sed -n 's/.* TABLE DATA public //p' | awk '{print $1}' | sort > "$work/declared_tables"
+declared_n="$(grep -c . "$work/declared_tables" || true)"
 echo "verify: $(printf '%s\n' "$toc" | wc -l) archive entries, $declared_n public tables declared"
 
 db=marketak_verify
@@ -71,14 +71,31 @@ restore_rc=0
 pg_restore --no-owner --no-privileges --dbname "$db" "$dump" > "$work/restore.log" 2>&1 || restore_rc=$?
 errors="$(grep -c '^pg_restore: error:' "$work/restore.log" || true)"
 echo "verify: pg_restore exited $restore_rc with $errors errors"
+
+# Supabase-only extensions cannot exist in a stock postgis image, and the
+# objects that depend on them are not the app's. Everything else has to be
+# clean: a restore that loads every row and then fails on every index,
+# constraint, trigger and policy is not a recovery point.
+allowed='extension "(pg_cron|pg_net|supabase_vault)" (is not available|does not exist)'
 if [ "${errors:-0}" != "0" ]; then
-  echo "verify: first errors, for the record (Supabase-only extensions and roles cannot exist in a stock image):"
-  grep '^pg_restore: error:' "$work/restore.log" | sed 's/^pg_restore: error: /verify:   /' | sort -u | head -5
+  grep '^pg_restore: error:' "$work/restore.log" | grep -Ev "$allowed" > "$work/unexpected" || true
+  unexpected="$(grep -c . "$work/unexpected" || true)"
+  echo "verify: $((errors - unexpected)) of those are Supabase-only extensions (pg_cron, pg_net, supabase_vault)"
+  if [ "${unexpected:-0}" != "0" ]; then
+    echo "::error::the restore reported $unexpected error(s) that are not Supabase-only extensions:"
+    sed 's/^pg_restore: error: /::error::  /' "$work/unexpected" | sort -u | head -20
+    exit 1
+  fi
+fi
+if [ "${restore_rc:-0}" != "0" ] && [ "${errors:-0}" = "0" ]; then
+  echo "::error::pg_restore exited $restore_rc without printing an error line: the log follows"
+  tail -20 "$work/restore.log"
+  exit 1
 fi
 
-counts="$(psql -tA -F'|' -d "$db" <<'SQL'
+# the restored census, by name, extension-owned tables excluded
+psql -tA -F'|' -d "$db" > "$work/census" <<'SQL'
 create temp table _counts(tbl text primary key, n bigint);
--- the app's own tables: everything in public that no extension owns
 create temp table _app(tbl text primary key);
 insert into _app
   select c.relname
@@ -93,25 +110,13 @@ begin
     insert into _counts values (r.tbl, n);
   end loop;
 end $$;
-select 'TABLES|' || count(*) from _app;
-select 'WITH_DATA|' || count(*) from _counts where n > 0;
-select 'EXTENSION_TABLES|' || (
-  (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
-   where n.nspname = 'public' and c.relkind = 'r') - (select count(*) from _app));
-select 'ROWS|' || coalesce(sum(n), 0) from _counts;
-select 'LARGEST|' || tbl || '|' || n from _counts order by n desc, tbl limit 1;
-select 'TOP|' || tbl || '|' || n from _counts order by n desc, tbl limit 5;
+select tbl || '|' || n from _counts order by tbl;
 SQL
-)"
-
-tables="$(printf '%s\n' "$counts" | awk -F'|' '$1=="TABLES"{print $2}')"
-with_data="$(printf '%s\n' "$counts" | awk -F'|' '$1=="WITH_DATA"{print $2}')"
-rows="$(printf '%s\n' "$counts" | awk -F'|' '$1=="ROWS"{print $2}')"
-largest="$(printf '%s\n' "$counts" | awk -F'|' '$1=="LARGEST"{print $2}')"
-largest_rows="$(printf '%s\n' "$counts" | awk -F'|' '$1=="LARGEST"{print $3}')"
-extension_tables="$(printf '%s\n' "$counts" | awk -F'|' '$1=="EXTENSION_TABLES"{print $2}')"
-
-[ "${extension_tables:-0}" = "0" ] || echo "verify: skipped $extension_tables extension-owned table(s) in public, not app data"
+awk -F'|' '{print $1"\t"$2}' "$work/census" | sort > "$work/restored_rows"
+tables="$(grep -c . "$work/restored_rows" || true)"
+rows="$(awk -F'\t' '{s+=$2} END{print s+0}' "$work/restored_rows")"
+largest="$(sort -t$'\t' -k2,2nr "$work/restored_rows" | head -1 | cut -f1)"
+largest_rows="$(sort -t$'\t' -k2,2nr "$work/restored_rows" | head -1 | cut -f2)"
 
 if [ "${tables:-0}" = "0" ]; then
   echo "::error::the dump restored but public holds no app tables: this is a dump of a project that has not been migrated yet, so it is not a recovery point. Apply the migrations, then take the backup."
@@ -121,17 +126,27 @@ fi
 echo "verify: public holds $tables app tables and $rows rows in total"
 echo "verify: largest table $largest with $largest_rows rows"
 echo "verify: biggest tables:"
-printf '%s\n' "$counts" | awk -F'|' '$1=="TOP"{printf "verify:   %-40s %s\n", $2, $3}'
+sort -t$'\t' -k2,2nr "$work/restored_rows" | head -5 | awk -F'\t' '{printf "verify:   %-40s %s\n", $1, $2}'
 
-# every public table the archive declares has to exist after the restore. A
-# count would pass a dump that silently lost one table and gained another, and
-# pg_dump writes a TABLE DATA entry for an empty table too, so "tables with
-# rows" is not the right comparison
-restored_named="$(psql -tA -d "$db" -c "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' order by 1")"
-missing="$(comm -23 <(printf '%s\n' "$declared") <(printf '%s\n' "$restored_named" | sort))"
-if [ -n "$missing" ]; then
-  echo "::error::the archive declares public tables that did not come back: $(printf '%s' "$missing" | tr '\n' ' ')"
+# every declared public table has to come back, by name. Extension-owned tables
+# are dropped from the declared set with the same predicate the census uses, so
+# a PostGIS table cannot look like a missing app table, and a table that failed
+# to create is named rather than lost in a difference of counts.
+psql -tA -d "$db" -c "
+  select c.relname
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'r'
+    and exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e')
+  order by 1" | sort > "$work/extension_tables"
+if [ -s "$work/extension_tables" ]; then
+  echo "verify: skipped $(grep -c . "$work/extension_tables") extension-owned table(s) in public, not app data"
+fi
+comm -23 "$work/declared_tables" "$work/extension_tables" > "$work/declared_app_tables"
+comm -23 "$work/declared_app_tables" <(cut -f1 "$work/restored_rows") > "$work/missing_tables"
+if [ -s "$work/missing_tables" ]; then
+  echo "::error::the archive declares public tables that did not come back:"
+  sed 's/^/::error::  /' "$work/missing_tables"
   exit 1
 fi
 
-echo "tables=$tables rows=$rows tables_with_data=$with_data declared_tables=$declared_n largest_table=$largest largest_rows=$largest_rows"
+echo "tables=$tables rows=$rows declared_tables=$declared_n largest_table=$largest largest_rows=$largest_rows"
