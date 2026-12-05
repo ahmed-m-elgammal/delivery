@@ -181,6 +181,31 @@
       }
     }
   },
+  "riderFoodCash": "Food cash",
+  "@riderFoodCash": {
+    "description": "Label above the food cash when the server cannot name the total yet"
+  },
+  "riderFeeWithFirst": "Delivery fee {amount}, collected with the first part delivered.",
+  "@riderFeeWithFirst": {
+    "description": "Another part of the order could be delivered first and take the delivery fee, so this card names no total",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "riderDeliveredConfirmBodyFeeOpen": "Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can't be undone.",
+  "@riderDeliveredConfirmBodyFeeOpen": {
+    "description": "Delivered confirmation when the server has no total: food and fee as two amounts",
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
   "riderDeliveryFeeNote": "Charged once for the order.",
   "@riderDeliveryFeeNote": {
     "description": "Explains the delivery fee is not repeated on each bag"
