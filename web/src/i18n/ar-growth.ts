@@ -15,7 +15,7 @@ export const arGrowth: Record<string, string> = {
   'admin.growth.promo.repeatRate': 'أعادوا الطلب',
   'admin.growth.promo.baseline': 'بدون عرض: {value}',
   'admin.growth.promo.customers': 'عملاء استخدموا عرضًا',
-  'admin.growth.promo.openWindow': '{count} لسه ممكن يرجعوا',
+  'admin.growth.promo.openWindow': '{count} لسه في فترة العودة',
   'admin.growth.promo.empty': 'لا يوجد طلب بعرض من المنصة في هذه الفترة',
   'admin.growth.promo.emptyHint': 'جرب فترة أطول.',
   'admin.growth.promo.colCode': 'العرض',

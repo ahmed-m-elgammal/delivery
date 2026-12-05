@@ -15,7 +15,7 @@ export const enGrowth: Record<string, string> = {
   'admin.growth.promo.repeatRate': 'Ordered again',
   'admin.growth.promo.baseline': 'Without a promo: {value}',
   'admin.growth.promo.customers': 'Customers who used a promo',
-  'admin.growth.promo.openWindow': '{count} can still come back',
+  'admin.growth.promo.openWindow': '{count} still inside the return window',
   'admin.growth.promo.empty': 'No platform promo order in this window',
   'admin.growth.promo.emptyHint': 'Try a longer window.',
   'admin.growth.promo.colCode': 'Promo',

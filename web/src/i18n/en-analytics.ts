@@ -25,7 +25,7 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.cash.vendorOwed': 'Still to pay vendors',
   'admin.analytics.cash.vendorOwedHint': 'Planned payouts, not money in trouble.',
   'admin.analytics.cash.customerDebt': 'Customers still owe',
-  'admin.analytics.cash.customerDebtHint': '{count} with a refusal fee still open.',
+  'admin.analytics.cash.customerDebtHint': 'Refusal fees still open on {count}.',
   'admin.analytics.cash.empty': 'Nobody holds money right now',
   'admin.analytics.cash.emptyHint': 'No rider cash, no vendor payout and no customer debt.',
   'admin.analytics.cash.ridersTitle': 'Riders holding your cash',
