@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { GatewayError, createPhotoGateway } from '../src/features/menu-photo-import/data/photo-gateway.ts';
 import {
   piastersFrom,
+  checked,
   problemsOf,
   productsFrom,
   rowsFromDraft,
@@ -28,11 +29,26 @@ const DRAFT = {
 test('a draft becomes rows in pounds; a price the model could not read stays empty and flagged', () => {
   const { rows, unreadable } = rowsFromDraft(DRAFT);
   assert.equal(unreadable, 1);
-  assert.deepEqual(rows[0]?.sizes, [{ label: '', price: '70' }]);
-  assert.deepEqual(rows[1]?.sizes, [{ label: 'وسط', price: '100' }, { label: 'كبير', price: '' }]);
-  assert.equal(rows[1]?.doubt, true);
-  assert.deepEqual(problemsOf(rows[0]!), []);
-  assert.deepEqual(problemsOf(rows[1]!), ['priceInvalid']);
+  assert.deepEqual(rows[1]?.sizes, [{ label: '', price: '70' }]);
+  assert.deepEqual(rows[0]?.sizes, [{ label: 'وسط', price: '100' }, { label: 'كبير', price: '' }]);
+  assert.equal(rows[0]?.doubt, true);
+  assert.deepEqual(problemsOf(rows[1]!), []);
+  assert.deepEqual(problemsOf(rows[0]!), ['priceInvalid']);
+});
+
+test('flagged rows come first and each group keeps its printed order', () => {
+  const item = (ar: string, needs_review: boolean) => ({ name: { ar }, category: { ar: 'x' }, variants: [{ label: null, price: 1000 }], needs_review });
+  const { rows } = rowsFromDraft({ items: [item('أ', false), item('ب', true), item('ج', false), item('د', true)] });
+  assert.deepEqual(rows.map((row) => row.nameAr), ['ب', 'د', 'أ', 'ج']);
+});
+
+test('editing a flagged row clears its flag and leaves the rest alone', () => {
+  const { rows } = rowsFromDraft(DRAFT);
+  const flagged = rows[0]!;
+  const after = checked({ ...flagged, nameAr: 'x' });
+  assert.equal(after.doubt, false);
+  assert.equal(after.nameAr, 'x');
+  assert.equal(checked(rows[1]!), rows[1]);
 });
 
 test('junk in the draft gives no rows instead of an error', () => {
@@ -52,7 +68,7 @@ test('only rows with no problem are queued, and they carry the photo key', () =>
   assert.equal(productsFrom(rows, 'menus/v/p.jpg').length, 1);
   const products = productsFrom(fixed, 'menus/v/p.jpg');
   assert.equal(products.length, 2);
-  const proposal = buildProposal(products[1]!);
+  const proposal = buildProposal(products[0]!);
   assert.deepEqual(proposal.variants.map((v) => v.price), [10000, 14000]);
   assert.equal(proposal.photo_ref, 'menus/v/p.jpg');
 });

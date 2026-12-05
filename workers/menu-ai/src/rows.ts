@@ -6,7 +6,10 @@
 // keeping the items a cut reply did finish.
 //
 // Nothing here decides what is true: a row is dropped only when it carries no
-// name, and a printed price is never changed, only carried or dropped.
+// name, and a printed price is never changed, only carried, dropped or handed
+// to a person with a reason (see doubtPrice and checkSectionPrices).
+
+import { priceToPiasters } from './prices.ts';
 
 export interface RawRowItem extends Record<string, unknown> {
   category_ar?: string;
@@ -56,6 +59,64 @@ function ingredientLine(name: string): boolean {
   return parts.filter((part) => /\p{L}/u.test(part)).length >= 2;
 }
 
+
+type Scores = Record<string, number>;
+
+/**
+ * Hand an item's price to a person. The price stays as read (or is emptied by
+ * the caller) and the confidence drops under the review floor, so the review
+ * screen tags the row; the reason says why, in the vendor's own terms.
+ */
+function doubtPrice(item: Record<string, unknown>, reason: string): void {
+  const scores = (item.confidence ?? {}) as Scores;
+  scores.price = Math.min(typeof scores.price === 'number' ? scores.price : 0, 0.3);
+  item.confidence = scores;
+  if (typeof item.review_reason !== 'string') item.review_reason = reason;
+}
+
+const hasSizes = (item: Record<string, unknown>): boolean => Array.isArray(item.sizes);
+
+/** A readable price: "170" yes; "", null, and a printed "-" no. */
+const readablePrice = (item: Record<string, unknown>): boolean => priceToPiasters(item.price_text) !== null;
+
+/** No price text at all. A printed dash is text, so it is not empty: it is a blank the menu itself prints. */
+const noPriceText = (item: Record<string, unknown>): boolean =>
+  typeof item.price_text !== 'string' || item.price_text.trim() === '';
+
+/**
+ * Prices float beside the line between a dish and its ingredients, and the model
+ * reads that column by order, so one dish's price lands on its neighbour. On the
+ * real OPA page 1 the meals column printed 160, 160, 200, 160, 160, 170 against
+ * six dishes and came back 160, 160, 160, 160, 170 and an empty row: the 170
+ * sat on وجبه فاهيتا, which printed 160.
+ *
+ * A structural test, no model and no knowledge of any dish: in a section, the
+ * priced row directly above a row with no price text is the likeliest to have
+ * taken the price of the row below it, so it is tagged with that reason. It is
+ * tagged and not emptied. The worker cannot tell a slid price from a right one
+ * (on page 1 the kids' meal printed 100 and 90, 100 was read right and 90 was
+ * dropped, and the same rule fires on it), and blanking a right price costs the
+ * vendor a retype on every import where the model drops one. A tagged value is
+ * looked at, an emptied one is retyped. Only the one row above is touched: a
+ * flag on half the menu is a flag nobody reads.
+ *
+ * Rows with sizes are not touched: their price cells are read by column. What
+ * this cannot see: a wrong price in a section where every row has one (page 1
+ * prints بول شيدر at 25 and the model reads 20), and a price that slid without
+ * leaving an empty row behind. The OPA gate in test/photo-report.mjs is what
+ * sees those, against the printed prices.
+ */
+function checkSectionPrices(items: Record<string, unknown>[]): void {
+  const key = (item: Record<string, unknown> | undefined): string => `${String(item?.category_ar ?? '')}|${String(item?.category_en ?? '')}`;
+  items.forEach((item, index) => {
+    const below = items[index + 1];
+    if (below === undefined || hasSizes(item) || hasSizes(below)) return;
+    if (key(item) !== key(below)) return;
+    if (readablePrice(item) && noPriceText(below)) {
+      doubtPrice(item, `a price of ${String(item.price_text).trim()} was read here and may belong to the row below, which has none`);
+    }
+  });
+}
 export function rowsToItems(raw: Record<string, unknown>): Record<string, unknown>[] {
   const rows = Array.isArray(raw.rows) ? raw.rows : null;
   if (rows === null) return entries(raw.items);
@@ -101,11 +162,11 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
     // ingredient line is not moved onto the item and not summed into it. On the
     // real pages that price is the item's own read a second time, or a
     // neighbouring dish's price (page 1 reads وجبه فاهيتا at 170, which is
-    // مكرونه فوتوتشيني's printed 170 one row below it). A disagreement was
-    // flagged at first and it was noise: it fired five times across the two
-    // pages and every one of the five items had its own price right. So the
-    // line's price is discarded without a flag, and a price read onto the wrong
-    // row is left to the work that matches prices to printed columns.
+    // مكرونه فوتوتشيني's printed 170 one row below it). The line's price is
+    // discarded, but when it disagrees with the item's own the item is tagged
+    // for a person (below): that flag was dropped once as noise and is back,
+    // because the count behind "noise" was made by matching names and missed
+    // وجبه اوبا, whose 200 sat on its ingredient line while the item kept 160.
     if (ingredientLine(ar !== '' ? ar : en)) {
       const above = items[items.length - 1];
       if (above === undefined) {
@@ -124,6 +185,13 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
         if (above.description_ar === undefined && above.description_en === undefined) {
           if (ar !== '') above.description_ar = ar;
           if (en !== '') above.description_en = en;
+        }
+        // The price beside an ingredient line is thrown away, but when it
+        // disagrees with the item's own, one of the two sits on the wrong
+        // dish and the row has to be looked at. It is never moved or summed.
+        const linePrice = priced[0];
+        if (linePrice !== undefined && !hasSizes(above) && priceToPiasters(linePrice) !== priceToPiasters(above.price_text)) {
+          doubtPrice(above, `an ingredient line under this dish carried ${linePrice}, not ${String(above.price_text ?? 'nothing')}: one of the two is on the wrong dish`);
         }
       }
       continue;
@@ -163,13 +231,15 @@ export function rowsToItems(raw: Record<string, unknown>): Record<string, unknow
 
   // A heading written as an item (no price, and the name is one of the model's
   // own headings) is a heading: it would otherwise reach the draft as an item.
-  return items.filter((item) => {
+  const kept = items.filter((item) => {
     const hasPrice = item.price_text !== null || Array.isArray(item.sizes);
     if (hasPrice) return true;
     const itemAr = typeof item.name_ar === 'string' ? item.name_ar.trim() : '';
     const itemEn = typeof item.name_en === 'string' ? item.name_en.trim() : '';
     return !headings.has(itemAr) && !headings.has(itemEn);
   });
+  checkSectionPrices(kept);
+  return kept;
 }
 
 /** Complete ["..."] rows out of a reply that was cut before its closing brace. */

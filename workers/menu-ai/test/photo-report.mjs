@@ -9,18 +9,33 @@
 // flag on each row. The comparison against the printed page is a person reading
 // the two side by side, which is why the whole table is printed.
 //
-// It never fails a build. A photo that cannot be read at all is a finding to
-// report, not a broken worker, and the proof that gates is prove.mjs.
+// By default it never fails a build: a photo that cannot be read at all is a
+// finding to report, not a broken worker, and the proof that gates is prove.mjs.
+//
+// With --truth <opa-truth.json> it also compares each page, in the order the
+// images are given, with the prices read by eye from the printed menu, and with
+// --strict it exits 1 when a price is wrong and the review screen did not tag the
+// row (test/opa-compare.mjs says why that is the one that matters). A page the
+// account refused (quota) is not a reading: the gate says it did not run.
 
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
+import { checkKnown, compareToTruth, describe } from './opa-compare.mjs';
 
 const args = process.argv.slice(2);
 const values = (name) => args.flatMap((value, index) => (value === `--${name}` ? [args[index + 1]] : [])).filter(Boolean);
 const WORKER = (values('url')[0] ?? process.env.WORKER_URL ?? '').replace(/\/+$/, '');
 const SECRET = values('secret')[0] ?? process.env.INTERNAL_SHARED_SECRET ?? '';
 const IMAGES = values('image');
+const TRUTH = values('truth')[0] ?? '';
+const STRICT = args.includes('--strict');
+const here = new URL('.', import.meta.url).pathname;
+const KNOWN = TRUTH === '' ? [] : JSON.parse(readFileSync(`${here}opa-known-wrong.json`, 'utf8')).known;
+const truthPages = TRUTH === '' ? null : JSON.parse(readFileSync(TRUTH, 'utf8')).pages;
+let gateFailures = 0;
+let staleEntries = 0;
+let gateRan = 0;
 
 if (WORKER === '' || IMAGES.length === 0) {
   console.error('usage: node test/photo-report.mjs --url <worker url> [--secret <secret>] --image <path> [--image <path>]');
@@ -50,7 +65,7 @@ function post(path, headers, body) {
 
 const money = (piasters) => (piasters === null || piasters === undefined ? 'null' : (piasters / 100).toFixed(2));
 
-for (const image of IMAGES) {
+for (const [imageIndex, image] of IMAGES.entries()) {
   const bytes = readFileSync(image);
   const started = Date.now();
   const response = await post('/extract', { 'content-type': 'image/jpeg', ...(SECRET === '' ? {} : { 'x-internal-secret': SECRET }) }, bytes);
@@ -100,6 +115,41 @@ for (const image of IMAGES) {
     console.log(`  ${item.name.ar ?? item.name.en ?? ''}  |  printed "${variant.price_text ?? ''}"  |  ${money(variant.price)}  |  ${flags}`);
   }
   for (const entry of draft.unreadable ?? []) console.log(`  unreadable: ${entry.text} — ${entry.reason}`);
+
+  const page = truthPages?.[String(imageIndex + 1)];
+  if (page !== undefined) {
+    const pageKnown = KNOWN.filter((entry) => entry.page === imageIndex + 1);
+    const { results, failures, unmatchedRows } = compareToTruth(page, draft.items ?? [], pageKnown);
+    gateRan += 1;
+    gateFailures += failures.length;
+    console.log(`\n  --- against the printed prices (page ${imageIndex + 1}) ---`);
+    for (const entry of results) console.log(describe(entry));
+    const count = (verdict) => results.filter((entry) => entry.verdict === verdict).length;
+    console.log(
+      `  exact ${count('EXACT')}, empty ${count('EMPTY')}, wrong and tagged ${count('WRONG-TAGGED')}, known wrong ${count('KNOWN-WRONG')}, wrong and NOT tagged ${failures.length}, missing ${count('MISSING')}, rows with no printed item ${unmatchedRows.length}`,
+    );
+    const known = checkKnown(pageKnown, results);
+    for (const line of known.lines) console.log(line);
+    staleEntries += known.stale.length;
+  }
 }
 
-console.log('\nreport only: this script never fails a build.');
+if (truthPages !== null) {
+  // A gate that read no page must not look like a gate that passed. Under
+  // --strict every page has to have been read and compared, or the build fails.
+  const pagesWanted = IMAGES.length;
+  const ranAll = gateRan === pagesWanted;
+  const failed = gateFailures > 0;
+  const result = failed ? 'fail' : ranAll ? 'pass' : gateRan === 0 ? 'not-run' : 'incomplete';
+  const detail = [
+    failed ? `${gateFailures} price(s) wrong and not tagged` : '',
+    !ranAll ? `read and compared ${gateRan} of ${pagesWanted} page(s), the rest were not read (refused, unreachable or unreadable, see above)` : '',
+    staleEntries > 0 ? `${staleEntries} stale known-wrong entr${staleEntries === 1 ? 'y' : 'ies'} (a warning, not a failure)` : '',
+  ].filter(Boolean);
+  console.log(`\nprice gate: ${result.toUpperCase()}${detail.length ? `: ${detail.join('; ')}` : ''}`);
+  // one greppable line, always the same shape, so a run that did not run is findable
+  console.log(`PRICE_GATE result=${result} strict=${STRICT ? 'yes' : 'no'} pages_compared=${gateRan}/${pagesWanted} untagged_wrong=${gateFailures} stale_known=${staleEntries}`);
+  if (STRICT && result !== 'pass') process.exit(1);
+}
+
+console.log(truthPages !== null && STRICT ? '\nstrict: the build failed above if the gate did not pass.' : '\nreport only: this run does not fail the build.');

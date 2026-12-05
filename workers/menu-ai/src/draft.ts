@@ -137,6 +137,8 @@ function buildItem(raw: unknown): DraftItem | null {
     review,
     needs_translation: needsTranslation,
     needs_review: review.name || review.description || review.category || review.price,
+    // a reason the row parser already gave (rows.ts), kept so the vendor sees why
+    ...(text(entry.review_reason) !== '' ? { review_reason: text(entry.review_reason) } : {}),
   };
 }
 
