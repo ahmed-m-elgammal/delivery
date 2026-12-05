@@ -4,7 +4,10 @@ name: zz dump verify selftest
 # is wired into db-backup.yml. Deleted before the PR that adds the step.
 
 on:
-  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/zz-dump-verify-selftest.yml'
+      - 'tools/verify_dump_supabase.sh'
 
 permissions:
   contents: read

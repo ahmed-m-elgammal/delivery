@@ -1,0 +1,49 @@
+name: DB backup freshness
+
+# A backup that stops running is worse than one that runs late, and GitHub drops
+# scheduled runs under load: the 43 1 * * * dump has fired once, at 09:46Z. So
+# "the cron is set" is not evidence that anything ran. This job asks GitHub when
+# the dump last succeeded and fails when that is older than 30 hours, which is
+# one missed night rather than two.
+#
+# It holds no database credentials and no Cloudflare token: it reads the Actions
+# API with the job's own token, so it can neither leak a secret nor touch
+# production.
+
+on:
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: fail when the newest successful dump is older than 30 hours
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_AGE_HOURS: '30'
+        run: |
+          set -euo pipefail
+          newest="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/runs?status=success&per_page=1" \
+            | jq -r '.workflow_runs[0].created_at // empty')"
+          if [ -z "$newest" ]; then
+            echo "::error::no DB backup run has ever succeeded, so there is no dump to recover from"
+            exit 1
+          fi
+          age_h=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
+          echo "newest successful dump: $newest, ${age_h}h old, limit ${MAX_AGE_HOURS}h"
+          if [ "$age_h" -gt "$MAX_AGE_HOURS" ]; then
+            echo "::error::the newest successful dump is ${age_h}h old, over the ${MAX_AGE_HOURS}h limit: the nightly backup has stopped working"
+            exit 1
+          fi
+          {
+            echo "### backup freshness"
+            echo "newest successful dump $newest, ${age_h}h old, limit ${MAX_AGE_HOURS}h"
+          } >> "$GITHUB_STEP_SUMMARY"
