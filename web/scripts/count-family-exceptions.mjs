@@ -7,7 +7,7 @@
 // passing a bare number, the entry fails loudly rather than staying plausibly
 // true. Add nothing here without both.
 //
-// The companion check (check-count-strings.mjs) reads the call site and fails
+// The companion check (check-count-callsites.mjs) reads the call site and fails
 // when a key that claims a routed phrase is handed a bare numeral.
 // A count under a placeholder name this file does not know is never a candidate,
 // so it is never checked. That is the weakest link of the dictionary check, and

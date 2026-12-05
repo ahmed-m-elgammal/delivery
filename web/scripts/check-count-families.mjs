@@ -1,7 +1,7 @@
 // Fails when an Arabic string puts a count in front of a counted noun without a
 // family.
 //
-// This is the dictionary half of the count gate. check-count-strings.mjs asks
+// This is the dictionary half of the count gate. check-count-callsites.mjs asks
 // what a call site hands a key; this asks whether the key has a family to hand
 // it to. A key that prints {count} in front of a noun is right at exactly one
 // number unless a plural family stands behind it, and a call-site check cannot
