@@ -29,7 +29,12 @@ export const enOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.means': 'the delivery fees not paid plus the food not paid for are money Marketak has not collected.',
   'admin.opsplain.refusal.bars.customer': 'Customers who owe the most',
   'admin.opsplain.refusal.bars.rider': 'Riders linked to the most unpaid money',
-  'admin.opsplain.dispatch.lead': '{parts} came in, and {unassigned} still waiting for a rider.',
+  'admin.opsplain.dispatch.lead': '{parts} came in, and {waiting}.',
+  // the verb agrees with the count: one part is waiting, two parts are waiting
+  'admin.opsplain.dispatch.waitingOne': '1 is still waiting for a rider',
+  'admin.opsplain.dispatch.waitingTwo': '2 are still waiting for a rider',
+  'admin.opsplain.dispatch.waitingFew': '{count} are still waiting for a rider',
+  'admin.opsplain.dispatch.waitingMany': '{count} are still waiting for a rider',
   'admin.opsplain.dispatch.peak': 'Busiest hour: {hour}, with {count}.',
   'admin.opsplain.dispatch.means': 'when the bars are tall and many orders wait, you need more riders at that hour.',
   'admin.opsplain.dispatch.chartOrders': 'Parts',

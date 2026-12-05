@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseDispatchGaps, parseStuckOrders, ridersNoteKey, ridersSupply, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
+import { adminOpsRepository } from '../src/features/admin-ops/data/mock-ops-repository.ts';
 
 const GAPS = {
   period: '7d',
@@ -115,4 +116,20 @@ test('riders online is a dash with its reason, and a real zero is still a number
   const none = parseDispatchGaps({ ...GAPS, riders_available: 0 });
   assert.deepEqual(ridersSupply(none), { known: true, value: 0 });
   assert.equal(ridersNoteKey(none), null);
+});
+
+test('the demo cannot show a lead and a list that count different parts', async () => {
+  const gaps = await adminOpsRepository.dispatchGaps('7d');
+  // the chart's waiting series and the list under it are one population
+  assert.equal(
+    gaps.byHour.reduce((sum, row) => sum + row.unassigned, 0),
+    gaps.unassigned.length,
+    'by_hour.unassigned adds up to the rows in the waiting list',
+  );
+  // 0087 lists only packed parts: a placed part is not waiting for a rider
+  assert.deepEqual(
+    [...new Set(gaps.unassigned.map((row) => row.status))],
+    ['ready'],
+    'every part in the waiting list is packed',
+  );
 });

@@ -29,7 +29,12 @@ export const arOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.means': 'مصاريف التوصيل غير المدفوعة مع الأكل غير المدفوع هي فلوس مرتكت لسه ما حصّلتهاش.',
   'admin.opsplain.refusal.bars.customer': 'العملاء اللي عليهم أكتر فلوس',
   'admin.opsplain.refusal.bars.rider': 'الطيارين المرتبطين بأكتر فلوس غير مدفوعة',
-  'admin.opsplain.dispatch.lead': 'وصل {parts}، و{unassigned} لسه من غير طيار.',
+  'admin.opsplain.dispatch.lead': 'وصل {parts}، و{waiting}.',
+  // Egyptian Arabic needs no verb here, so one form carries every count
+  'admin.opsplain.dispatch.waitingOne': '1 لسه من غير طيار',
+  'admin.opsplain.dispatch.waitingTwo': '2 لسه من غير طيار',
+  'admin.opsplain.dispatch.waitingFew': '{count} لسه من غير طيار',
+  'admin.opsplain.dispatch.waitingMany': '{count} لسه من غير طيار',
   'admin.opsplain.dispatch.peak': 'أزحم ساعة: {hour}، فيها {count}.',
   'admin.opsplain.dispatch.means': 'لما الأعمدة تبقى عالية وطلبات كتير تستنى، محتاج طيارين أكتر في الساعة دي.',
   'admin.opsplain.dispatch.chartOrders': 'الأجزاء',

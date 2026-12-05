@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
-import { formatCount, formatDecimal, formatPartsLabel } from '@/lib/format';
+import { formatCount, formatDecimal, formatPartsLabel, formatPlural } from '@/lib/format';
 import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
@@ -71,7 +71,12 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               ? t('admin.dispatch.noDemand')
               : t('admin.opsplain.dispatch.lead', {
                   parts: formatPartsLabel(totalParts, locale, t),
-                  unassigned: formatPartsLabel(totalUnassigned, locale, t),
+                  waiting: formatPlural(totalUnassigned, locale, t, {
+                    one: 'admin.opsplain.dispatch.waitingOne',
+                    two: 'admin.opsplain.dispatch.waitingTwo',
+                    few: 'admin.opsplain.dispatch.waitingFew',
+                    many: 'admin.opsplain.dispatch.waitingMany',
+                  }),
                 })
           }
           names={
