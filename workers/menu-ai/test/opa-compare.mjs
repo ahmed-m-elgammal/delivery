@@ -155,13 +155,21 @@ export function checkKnown(known, results) {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, read ${read === '' ? 'nothing' : read} (${entry.why})`);
     } else if (now.verdict === 'MISSING') {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
-    } else if (acceptsPrinted(entry)) {
+    } else if (now.verdict === 'EXACT' && acceptsPrinted(entry)) {
       // Expected, not stale: this entry accepts both the printed value and the
       // misreading, so reading it right is one of the two outcomes it allows.
+      // Gated on EXACT because "accepts the printed value" is a fact about the
+      // entry, not about this run: without the verdict a flaky row that read
+      // some third value would be announced as having read the printed one.
       lines.push(`  known flaky: ${entry.name} printed ${entry.printed}, read the printed value this run; both readings are accepted`);
-    } else {
+    } else if (now.verdict === 'EXACT') {
       stale.push(entry);
       lines.push(`  WARNING stale known-wrong entry: ${entry.name} is now ${now.verdict}. If the previous run read it right too, remove it from test/opa-known-wrong.json; if not, leave it.`);
+    } else {
+      // Empty, or a reading this entry does not accept. The entry still stands:
+      // the wrong reading is already a failure from compareToTruth, and calling
+      // the entry stale here would tell a reviewer to delete one still needed.
+      lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, now ${now.verdict}, so the entry still stands`);
     }
   }
   return { lines, stale };

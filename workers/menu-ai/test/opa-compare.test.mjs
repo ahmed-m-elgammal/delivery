@@ -152,6 +152,17 @@ const cases = [
     assert.equal(stale.length, 0);
     assert.match(lines.join('\n'), /known flaky: وجبه اوبا printed 200, read the printed value this run/);
   }],
+  ['a flaky entry reading a third value is a failure, and is neither flaky nor stale', () => {
+    const known = [{ name: 'وجبه اوبا', printed: 200, reads: [160, 200], why: 'flips' }];
+    const third = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? row('وحيه اوبا', 170) : entry));
+    const { failures, results } = compareToTruth(truth['1'], third, known);
+    assert.ok(failures.some((entry) => entry.name === 'وجبه اوبا'));
+    const { lines, stale } = checkKnown(known, results);
+    const said = lines.join('\n');
+    assert.equal(stale.length, 0);
+    assert.doesNotMatch(said, /known flaky/);
+    assert.match(said, /now WRONG-UNTAGGED, so the entry still stands/);
+  }],
   ['an entry with one reading is still stale when the row reads right', () => {
     const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'one reading' }];
     const right = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', 25) : entry));
