@@ -121,7 +121,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.driver': 'الطيار',
   'admin.orders.directions': 'الاتجاهات',
   'admin.orders.elapsedMinutes': 'من {minutes} د',
-  'admin.orders.elapsedHours': 'من {hours} س و{minutes} د',
+  'admin.orders.elapsedHours': 'من {hours} س {minutes} د',
   'admin.orders.placedAt': 'اتعمل {time}',
   'admin.orders.slot.unassigned': 'لسه مفيش طيار',
   'admin.orders.slot.ownRider': 'طيار المحل نفسه',

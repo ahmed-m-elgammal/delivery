@@ -17,7 +17,7 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.title': 'أين النقد',
   'admin.analytics.cash.asOf': 'حتى {time}',
   'admin.analytics.cash.atRisk': 'نقد جالس وقتًا طويلًا',
-  'admin.analytics.cash.atRiskHint': 'نقد الطيارين الأقدم من {hours} ساعة، إضافة إلى رسوم الرفض التي ما زال العملاء مدينين بها.',
+  'admin.analytics.cash.atRiskHint': 'نقد الطيارين الأقدم من {hours} س، إضافة إلى رسوم الرفض التي ما زال العملاء مدينين بها.',
   'admin.analytics.cash.atRiskRiders': 'الطيارين:',
   'admin.analytics.cash.atRiskCustomers': 'العملاء:',
   'admin.analytics.cash.riderCash': 'كاش مع الطيارين',
