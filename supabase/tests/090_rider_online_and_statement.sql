@@ -9,15 +9,18 @@ grant select, insert, update, delete on all tables in schema public to authentic
 -- 1 customer, 2 rider A, 3 rider B, 4 plain customer with no rider role
 insert into auth.users (id) values
   ('fb900000-0000-4000-8000-000000000001'), ('fb900000-0000-4000-8000-000000000002'),
-  ('fb900000-0000-4000-8000-000000000003'), ('fb900000-0000-4000-8000-000000000004');
+  ('fb900000-0000-4000-8000-000000000003'), ('fb900000-0000-4000-8000-000000000004'),
+  ('fb900000-0000-4000-8000-000000000005');
 insert into users (id, auth_provider, profile_complete, display_name, phone) values
   ('fb900000-0000-4000-8000-000000000001', 'google', true, 'Customer One', '01000000001'),
   ('fb900000-0000-4000-8000-000000000002', 'google', true, 'Rider A', '01000000002'),
   ('fb900000-0000-4000-8000-000000000003', 'google', true, 'Rider B', '01000000003'),
-  ('fb900000-0000-4000-8000-000000000004', 'google', true, 'Plain Customer', '01000000004');
+  ('fb900000-0000-4000-8000-000000000004', 'google', true, 'Plain Customer', '01000000004'),
+  ('fb900000-0000-4000-8000-000000000005', 'google', true, 'Ops Admin', null);
 insert into user_roles (user_id, role, status) values
   ('fb900000-0000-4000-8000-000000000002', 'rider', 'approved'),
-  ('fb900000-0000-4000-8000-000000000003', 'rider', 'approved');
+  ('fb900000-0000-4000-8000-000000000003', 'rider', 'approved'),
+  ('fb900000-0000-4000-8000-000000000005', 'admin', 'approved');
 -- A platform rider: vendor_id stays null, which is the case 0053 dispatches on
 insert into riders (user_id, is_online) values
   ('fb900000-0000-4000-8000-000000000002', true),
@@ -141,6 +144,9 @@ select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-0000000
 select t_assert(t_act_090($q$select admin_clear_account_deletion('fb900000-0000-4000-8000-000000000002')$q$)
   = 'rider:not_admin', 'a rider cannot clear their own request');
 reset role;
+-- the ops side calls as an approved admin: reset role restores the database role but
+-- leaves request.jwt.claims alone, so the claims have to name the admin explicitly
+select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-000000000005"}', false);
 select admin_clear_account_deletion('fb900000-0000-4000-8000-000000000002');
 select t_assert((select deletion_requested_at is null from users
                   where id = 'fb900000-0000-4000-8000-000000000002'), 'ops cleared the request');
