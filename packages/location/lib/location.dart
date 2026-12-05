@@ -11,4 +11,3 @@ export 'src/domain/geo_distance.dart';
 export 'src/domain/nearest_first.dart';
 export 'src/presentation/pin_map.dart';
 export 'src/presentation/pin_picker_view_model.dart';
-export 'src/presentation/zoom_probe_map.dart';

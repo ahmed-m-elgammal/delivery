@@ -10,10 +10,13 @@ import '../domain/location_fix.dart';
 
 const _sourceName = 'protomaps';
 const _defaultZoom = 12.0;
-const _pinZoom = 16.0;
-const _maxZoom = 19.0;
-// The file ends at zoom 15 (tools/map/extract.sh); the map overzooms past it.
+// The file ends at zoom 15: the Protomaps basemap itself stops there (the web map
+// draws the same file past it by overzooming). In this Flutter layer a zoom past
+// 15 asks for the right z15 tile, gets real bytes and paints nothing (emulator
+// probe, PR 247), so the map and the pin stop at the file's own last zoom.
 const _maxTileZoom = 15;
+const _pinZoom = 15.0;
+const _maxZoom = 15.0;
 // Arish, the launch city (docs/hosting-free-tiers-v1.1.md).
 const _defaultCenter = LatLng(31.1316, 33.7984);
 
