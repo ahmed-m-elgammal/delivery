@@ -8,7 +8,7 @@ export const arGrowth: Record<string, string> = {
   'admin.growth.percent': '{value}%',
 
   'admin.growth.promo.title': 'هل العروض تستحق تكلفتها؟',
-  'admin.growth.promo.window': 'يُحسب العميل عائدًا إذا طلب مرة أخرى خلال {days}',
+  'admin.growth.promo.window': 'العميل بيتحسب راجع لو طلب تاني خلال {days}',
   'admin.growth.promo.note': 'التكلفة هي الخصم على الطلبات المسلَّمة التي تحملتها المنصة، مقروءة من الطلبات نفسها. «أعادوا الطلب» يقارن عملاء العروض بعملاء لم يستخدم أول طلبهم عرضًا. هي قراءة في الأرقام، وليست دليلًا على أن العرض هو سبب الطلب التالي.',
   'admin.growth.promo.cost': 'الخصومات التي دفعتها',
   'admin.growth.promo.uses': '{count}',

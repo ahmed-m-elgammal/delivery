@@ -90,6 +90,29 @@ export function countNoun(t: T, locale: Locale, count: number, noun: Noun): stri
   return formatPlural(count, locale, t, keys(NOUNS[noun]));
 }
 
+/**
+ * The step codes the platform can send, from the seeded status_steps table. A
+ * code that is not here is a code the copy has no clause for, and it falls back
+ * to the generic one rather than printing a key on the board.
+ */
+export const STEP_CODES = new Set([
+  'placed',
+  'accepted',
+  'preparing',
+  'ready',
+  'picked_up',
+  'on_the_way',
+  'delivered',
+  'cancelled',
+  'rejected',
+]);
+
+/** A count of orders in one step, agreeing at every number: «3 طلبات جاهزة». */
+export function stepClause(t: T, locale: Locale, count: number, code: string): string {
+  const known = STEP_CODES.has(code) ? code : 'unplaced';
+  return formatPlural(count, locale, t, keys(`admin.plain.step.${known}`));
+}
+
 export function dispatchLead(t: T, locale: Locale, parts: number, waiting: number): string {
   // the figure is by_hour.parts, one row per part, so the sentence says parts
   return t('admin.opsplain.dispatch.lead', {
@@ -106,7 +129,13 @@ export function qualityLead(t: T, locale: Locale, sent: number, rejected: number
   });
 }
 
-export function boardLead(t: T, locale: Locale, open: number, parts: string): string {
+export function boardLead(
+  t: T,
+  locale: Locale,
+  open: number,
+  stages: { code: string; count: number }[],
+): string {
+  const parts = stages.map((stage) => stepClause(t, locale, stage.count, stage.code)).join(listComma(locale));
   return t('admin.plain.board.lead', { working: countNoun(t, locale, open, 'orderWorking'), parts });
 }
 

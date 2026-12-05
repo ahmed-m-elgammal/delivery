@@ -44,7 +44,7 @@ const ROUTED_NAME = /(Noun|Clause)$/;
 /** The plural categories a family is written under, dotted and camelCase. */
 const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
-const FAMILY_CALL = /\b(?:countNoun|formatPlural)\s*\(/;
+const FAMILY_CALL = /\b(?:countNoun|formatPlural|stepClause)\s*\(/;
 const MONEY_CALL = /\b(?:f\.)?money\s*\(|\bformatMoney\s*\(|\bformatPrice\s*\(|\bprice\s*\(/;
 const NUMERAL_CALL = /\b(?:formatCount|countText|formatNumber|numberText)\s*\(|\bcount\s*\(/;
 
@@ -137,7 +137,8 @@ function bindingsOf(source) {
       else if (char === ')' || char === ']' || char === '}') {
         if (depth === 0) break;
         depth -= 1;
-      } else if ((char === ';' || char === '\n') && depth === 0) break;
+      } else if (char === ';' && depth === 0) break;
+      else if (char === '\n' && depth === 0 && !/^\s*\./.test(source.slice(end, end + 40))) break;
     }
     found.set(match[1], source.slice(start, end));
   }

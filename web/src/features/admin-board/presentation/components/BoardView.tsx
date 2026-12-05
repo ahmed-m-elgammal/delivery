@@ -11,6 +11,7 @@ import { useNow } from '@/features/orders/presentation/useNow';
 import { useI18n } from '@/i18n';
 import { formatCount, minutesSince } from '@/lib/format';
 import { boardCounts, columnPlainKey, longestWaiting } from '../plain-board';
+import { stepClause } from '../../../admin-ops/domain/counts-copy';
 import { useState, type CSSProperties } from 'react';
 import { boardLead } from '../../../admin-ops/domain/counts-copy';
 import { BoardCard } from './BoardCard';
@@ -47,7 +48,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
   const { columns, unplaced } = state.layout;
   const stages = boardCounts(state.layout);
   const parts = stages
-    .map((stage) => `${formatCount(stage.count, locale)} ${t(stage.labelKey)}`)
+    .map((stage) => stepClause(t, locale, stage.count, stage.code))
     .join(locale === 'ar' ? '، ' : ', ');
   const stageBars = stages.map((stage) => ({
     id: stage.code,
@@ -72,7 +73,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
 
       <InsightCard title={t('admin.plain.board.summaryTitle')}>
         <InsightLead
-          lead={boardLead(t, locale, state.openCount, parts)}
+          lead={boardLead(t, locale, state.openCount, stages)}
           names={
             longest
               ? t('admin.plain.board.longest', {

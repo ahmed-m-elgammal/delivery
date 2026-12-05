@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
 import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
+import { arBoardPlain } from '../src/i18n/ar-board-plain.ts';
+import { enBoardPlain } from '../src/i18n/en-board-plain.ts';
 import {
   boardLead,
   dispatchLead,
@@ -21,8 +23,8 @@ type Vars = Record<string, string | number>;
 const reader = (dict: Record<string, string>) => (key: string, vars?: Vars) =>
   (dict[key] ?? key).replace(/\{(\w+)\}/g, (_whole, name: string) => String(vars?.[name] ?? `{${name}}`));
 
-const ar = reader(arCountsPlural);
-const en = reader(enCountsPlural);
+const ar = reader({ ...arCountsPlural, ...arBoardPlain });
+const en = reader({ ...enCountsPlural, ...enBoardPlain });
 
 /** The five counts where a plural branch changes: zero, one, two, three to ten, eleven and up. */
 const BOUNDARIES = [0, 1, 2, 3, 11];
@@ -176,8 +178,8 @@ test('every plural key a count uses exists in both languages', () => {
     refusalTop(recorder, 'ar', 'rider', { name: 'n', value: 'v', count });
   }
   for (const key of used) {
-    assert.ok(key in arCountsPlural, `missing Arabic copy for ${key}`);
-    assert.ok(key in enCountsPlural, `missing English copy for ${key}`);
+    assert.ok(key in arCountsPlural || key in arBoardPlain, `missing Arabic copy for ${key}`);
+    assert.ok(key in enCountsPlural || key in enBoardPlain, `missing English copy for ${key}`);
   }
 });
 
@@ -218,18 +220,19 @@ test('the quality lead counts both numbers correctly in both languages', () => {
 });
 
 test('the board lead agrees with the open count in both languages', () => {
+  const stages = [{ code: 'placed', count: 3 }];
   const expectedAr: Record<number, string> = {
-    0: '0 طلب شغّال: x.',
-    1: 'طلب شغّال واحد: x.',
-    2: 'طلبين شغالين: x.',
-    3: '3 طلبات شغالة: x.',
-    11: '11 طلب شغّال: x.',
+    0: '0 طلب شغّال: 3 طلبات جديدة.',
+    1: 'طلب شغّال واحد: 3 طلبات جديدة.',
+    2: 'طلبين شغالين: 3 طلبات جديدة.',
+    3: '3 طلبات شغالة: 3 طلبات جديدة.',
+    11: '11 طلب شغّال: 3 طلبات جديدة.',
   };
   for (const count of BOUNDARIES) {
-    assert.equal(boardLead(ar, 'ar', count, 'x'), expectedAr[count], `board ar at ${count}`);
+    assert.equal(boardLead(ar, 'ar', count, stages), expectedAr[count], `board ar at ${count}`);
   }
-  assert.equal(boardLead(en, 'en', 1, 'x'), '1 order working: x.');
-  assert.equal(boardLead(en, 'en', 3, 'x'), '3 orders working: x.');
+  assert.equal(boardLead(en, 'en', 1, stages), '1 order working: 3 placed.');
+  assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 placed.');
 });
 
 test('the settlement sentence agrees on both counts, including mixed ones', () => {
@@ -274,13 +277,13 @@ test('every plural key the five widened sentences use exists in both languages',
   for (const count of BOUNDARIES) {
     dispatchLead(recorder, 'ar', count, count);
     qualityLead(recorder, 'ar', count, count, 'x');
-    boardLead(recorder, 'ar', count, 'x');
+    boardLead(recorder, 'ar', count, [{ code: 'placed', count }]);
   }
   settleLead(recorder, 'ar', 'vendor', { total: 'x', all: 3, waiting: 11 });
   settleLead(recorder, 'ar', 'rider', { total: 'x', all: 2, waiting: 1 });
   for (const key of used) {
-    assert.ok(key in arCountsPlural, `missing Arabic copy for ${key}`);
-    assert.ok(key in enCountsPlural, `missing English copy for ${key}`);
+    assert.ok(key in arCountsPlural || key in arBoardPlain, `missing Arabic copy for ${key}`);
+    assert.ok(key in enCountsPlural || key in enBoardPlain, `missing English copy for ${key}`);
   }
 });
 

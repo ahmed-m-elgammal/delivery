@@ -11,6 +11,7 @@ import { formatCount, minutesSince } from '@/lib/format';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { vendorLabel } from '../../domain/orders';
 import { oldestOpen, statusCounts } from '../plain-orders';
+import { stepClause } from '../../../admin-ops/domain/counts-copy';
 import type { AdminOrdersState } from '../useAdminOrders';
 import { OrdersFilterBar } from './OrdersFilterBar';
 import { OrderCard } from './OrderCard';
@@ -36,7 +37,7 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
 
   const counts = statusCounts(state.rows, state.steps);
   const parts = counts
-    .map((row) => `${formatCount(row.count, locale)} ${t(row.labelKey)}`)
+    .map((row) => stepClause(t, locale, row.count, row.code))
     .join(locale === 'ar' ? '، ' : ', ');
   const bars = counts.map((row) => ({ id: row.code, label: t(row.labelKey), value: row.count }));
   const oldest = oldestOpen(state.rows, state.steps);
