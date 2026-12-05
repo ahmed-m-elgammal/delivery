@@ -10,6 +10,7 @@ import 'vendor_view_model.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/menu_item_row.dart';
 import 'widgets/menu_section_chips.dart';
+import 'widgets/vendor_skeleton.dart';
 import 'widgets/vendor_contact_buttons.dart';
 import 'widgets/vendor_info_card.dart';
 
@@ -87,11 +88,16 @@ class _VendorScreenState extends State<VendorScreen> {
           final data = _vm.data;
           if (_vm.failed) {
             return SafeArea(
-              child: AppErrorState(message: l10n.loadError, onRetry: _vm.retry),
+              child: AppErrorState(
+                message: _vm.offline ? l10n.offlineError : l10n.loadError,
+                art: _vm.offline ? AppStateArt.offline : AppStateArt.error,
+                retryLabel: l10n.retry,
+                onRetry: _vm.retry,
+              ),
             );
           }
           if (data == null) {
-            return const Center(child: AppLoader());
+            return const VendorSkeleton();
           }
           // One CustomScrollView with slivers: the header adapts in a
           // SliverToBoxAdapter and the menu rows build lazily in a
@@ -143,7 +149,6 @@ class _VendorScreenState extends State<VendorScreen> {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: AppEmptyState(
                           title: l10n.emptySectionTitle,
-                          icon: Icons.restaurant_menu_rounded,
                           actionLabel: l10n.emptySectionAction,
                           onAction: () => _vm.selectSection(null),
                         ),

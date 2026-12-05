@@ -47,6 +47,12 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get loadError => 'Couldn\'t load. Please try again.';
 
   @override
+  String get offlineError => 'You\'re offline. Check your connection.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
   String get ordersTitle => 'Orders';
 
   @override

@@ -1,7 +1,8 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_spinner.dart';
+import 'app_shimmer.dart';
+import 'app_skeleton.dart';
 
 /// Network image with placeholder and error fallback, rounded by tokens.
 class AppImage extends StatelessWidget {
@@ -28,14 +29,12 @@ class AppImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        // a shimmering block instead of a spinner (tasks 5.21): the
+        // photo slot keeps its shape while the bytes arrive
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
-          return Container(
-            width: width,
-            height: height,
-            alignment: Alignment.center,
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            child: const AppSpinner(),
+          return AppShimmer(
+            child: AppSkeleton(width: width, height: height),
           );
         },
         errorBuilder: (context, error, stack) => Container(

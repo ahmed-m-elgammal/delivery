@@ -79,11 +79,15 @@ export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
 # the fee settings are pinned below so the fee the cart shows is the fee the
 # server charges; read what the project has now so the cleanup can put it back
-prev_fee_mode="$(psql "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'delivery_fee_mode'")"
-prev_base_fee="$(psql "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'base_delivery_fee'")"
+. "$SCRIPT_DIR/psql_retry.sh"
+prev_fee_mode="$(psql_retry "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'delivery_fee_mode'")"
+prev_base_fee="$(psql_retry "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'base_delivery_fee'")"
 
-psql "$CONN" -v ON_ERROR_STOP=1 -q -v cid="$CUSTOMER_ID" -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" \
-  -v ce="$CUSTOMER_EMAIL" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" <<'SQL'
+# the seed is one transaction, so a retry after a statement timeout (a lock
+# held by another session on the shared project) starts from a clean state
+seed_sql="$(mktemp)"
+trap 'rm -f "$seed_sql"' EXIT
+cat > "$seed_sql" <<'SQL'
 begin;
 do $check$
 begin
@@ -123,6 +127,8 @@ insert into public.promos (code, source, applies_to, discount_type, value, start
     reuse_mode = excluded.reuse_mode;
 commit;
 SQL
+psql_retry -f "$seed_sql" -v ON_ERROR_STOP=1 -q -v cid="$CUSTOMER_ID" -v vid="$VENDOR_ID" -v aid="$ADMIN_ID" \
+  -v ce="$CUSTOMER_EMAIL" -v ve="$VENDOR_EMAIL" -v ae="$ADMIN_EMAIL" "$CONN"
 echo "order e2e fixtures ready"
 {
   echo "E2E_CUSTOMER_EMAIL=$CUSTOMER_EMAIL"

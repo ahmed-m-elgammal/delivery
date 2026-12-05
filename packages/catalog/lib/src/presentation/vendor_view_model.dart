@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:core/core.dart';
 
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
@@ -25,6 +26,7 @@ class VendorViewModel extends ChangeNotifier {
   List<Product> _products = const [];
   List<MenuSectionGroup> _groups = const [];
   bool _failed = false;
+  bool _offline = false;
   bool _disposed = false;
 
   /// Live cart summary from the injected cart repository (A11); a
@@ -47,6 +49,10 @@ class VendorViewModel extends ChangeNotifier {
 
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
+
+  /// True when the last failure was a connection failure, so the screen
+  /// shows the offline state instead of the generic error (tasks 5.21).
+  bool get offline => _offline;
 
   /// Active menu section; null is the synthetic All tab.
   String? get selectedSectionId => _selectedSectionId;
@@ -90,8 +96,9 @@ class VendorViewModel extends ChangeNotifier {
       _data = await _repository.fetchVendor(vendorId);
       _failed = false;
       _refilter();
-    } catch (_) {
+    } catch (error) {
       _failed = true;
+      _offline = isOfflineFailure(error);
     }
     _emit();
   }
@@ -99,6 +106,7 @@ class VendorViewModel extends ChangeNotifier {
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;
+    _offline = false;
     _data = null;
     _emit();
     await load();

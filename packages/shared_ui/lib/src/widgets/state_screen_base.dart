@@ -2,14 +2,19 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_button.dart';
+import 'app_state_art.dart';
 
-/// Shared layout for empty and error screens: icon, title, optional
-/// message, optional action. Not exported; use AppEmptyState/AppErrorState.
+/// Shared layout for empty, error and offline screens: a small Lottie
+/// accent, one line of text, an optional second line and an optional
+/// action. Not exported; use AppEmptyState/AppErrorState.
+///
+/// Scrolls instead of overflowing: a 220 px screen at 2x text used to
+/// overflow the column (finding on PR #48), so the content now sits in
+/// a scroll view that still centers when there is room.
 class StateScreenBase extends StatelessWidget {
   const StateScreenBase({
     required this.title,
-    required this.icon,
-    required this.iconColor,
+    this.art = AppStateArt.empty,
     this.message,
     this.actionLabel,
     this.onAction,
@@ -18,8 +23,7 @@ class StateScreenBase extends StatelessWidget {
   });
 
   final String title;
-  final IconData icon;
-  final Color iconColor;
+  final AppStateArt art;
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -32,38 +36,47 @@ class StateScreenBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: AppIconSize.stateScreen, color: iconColor),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              title,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.hasBoundedHeight ? constraints.maxHeight : 0,
+          ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppStateArtView(art: art),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      message!,
+                      style: theme.textTheme.bodyMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (actionLabel != null && onAction != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: actionLabel!,
+                      kind: primaryAction
+                          ? AppButtonKind.primary
+                          : AppButtonKind.text,
+                      onPressed: onAction,
+                    ),
+                  ],
+                ],
+              ),
             ),
-            if (message != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                message!,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: actionLabel!,
-                kind: primaryAction
-                    ? AppButtonKind.primary
-                    : AppButtonKind.text,
-                onPressed: onAction,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

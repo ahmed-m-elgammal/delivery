@@ -7,6 +7,8 @@
   "lastOrderDelivered": "اتسلم {date}",
   "currencyEgp": "ج.م",
   "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "offlineError": "مفيش نت. اتأكد من الاتصال.",
+  "retry": "حاول تاني",
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
   "filterActive": "نشطة",

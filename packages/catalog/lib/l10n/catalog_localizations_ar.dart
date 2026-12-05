@@ -49,6 +49,12 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
 
   @override
+  String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
   String get call => 'اتصل';
 
   @override

@@ -22,6 +22,9 @@ abstract final class AppMotion {
   /// The splash handing off to the first screen: a pure fade.
   static const Duration splashFade = Duration(milliseconds: 400);
 
+  /// One skeleton sweep crossing a loading placeholder.
+  static const Duration shimmer = Duration(milliseconds: 1100);
+
   /// A bottom tab switch: the incoming tab cross-fades in.
   static const Duration tab = Duration(milliseconds: 180);
 

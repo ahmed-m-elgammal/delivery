@@ -76,14 +76,13 @@ class _SearchScreenState extends State<SearchScreen> {
     if (!_vm.hasQuery) {
       return AppEmptyState(
         title: l10n.searchPromptTitle,
-        icon: Icons.search_rounded,
         message: l10n.searchPromptMessage,
       );
     }
     if (_vm.failed) {
       return AppEmptyState(
         title: l10n.searchErrorTitle,
-        icon: Icons.cloud_off_rounded,
+        art: AppStateArt.error,
         message: l10n.searchErrorMessage,
         actionLabel: l10n.searchRetry,
         onAction: _vm.retry,
@@ -95,7 +94,6 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_vm.results.isEmpty) {
       return AppEmptyState(
         title: l10n.searchNoResultsTitle,
-        icon: Icons.search_off_rounded,
         message: l10n.searchNoResultsMessage,
       );
     }

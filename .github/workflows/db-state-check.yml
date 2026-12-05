@@ -9,6 +9,9 @@ jobs:
   check:
     # Read-only. Same-repo PRs only: fork PRs never receive secrets.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # read-only, so it stays out of the `marketak-test` group in ci.yml: it
+    # takes no write locks, and a job queued behind the group is the one GitHub
+    # cancels when another run joins it
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:

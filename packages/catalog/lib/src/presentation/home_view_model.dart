@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:core/core.dart';
 
 import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
@@ -13,6 +14,7 @@ class HomeViewModel extends ChangeNotifier {
   HomeData? _data;
   int _selectedTab = 0;
   bool _failed = false;
+  bool _offline = false;
   bool _disposed = false;
 
   @override
@@ -32,6 +34,10 @@ class HomeViewModel extends ChangeNotifier {
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
 
+  /// True when the last failure was a connection failure, so the screen
+  /// shows the offline state instead of the generic error (tasks 5.21).
+  bool get offline => _offline;
+
   /// Bottom navigation selection (0 = home; wireframe 1-home has three
   /// tabs: home, orders, profile).
   int get selectedTab => _selectedTab;
@@ -42,8 +48,9 @@ class HomeViewModel extends ChangeNotifier {
     try {
       _data = await _repository.fetchHome();
       _failed = false;
-    } catch (_) {
+    } catch (error) {
       _failed = true;
+      _offline = isOfflineFailure(error);
     }
     _emit();
   }
@@ -51,6 +58,7 @@ class HomeViewModel extends ChangeNotifier {
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;
+    _offline = false;
     _data = null;
     _emit();
     await load();

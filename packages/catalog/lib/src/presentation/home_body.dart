@@ -15,6 +15,7 @@ import 'widgets/category_tiles.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_search_bar.dart';
+import 'widgets/home_skeleton.dart';
 import 'widgets/promo_carousel.dart';
 import 'widgets/vendor_section.dart';
 
@@ -87,10 +88,16 @@ class HomeBody extends StatelessWidget {
     final l10n = CatalogLocalizations.of(context);
     final data = vm.data;
     if (vm.failed) {
-      return AppErrorState(message: l10n.loadError, onRetry: vm.retry);
+      return AppErrorState(
+        message: vm.offline ? l10n.offlineError : l10n.loadError,
+        art: vm.offline ? AppStateArt.offline : AppStateArt.error,
+        retryLabel: l10n.retry,
+        onRetry: vm.retry,
+      );
     }
     if (data == null) {
-      return const Center(child: AppLoader());
+      // the real layout in placeholder shape (tasks 5.21)
+      return const HomeSkeleton();
     }
     final languageCode = Localizations.localeOf(context).languageCode;
     // CustomScrollView + a lazy SliverList for the vendor section:

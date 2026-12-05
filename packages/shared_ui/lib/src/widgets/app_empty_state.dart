@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state_art.dart';
 import 'state_screen_base.dart';
 
-/// Friendly empty screen: icon, title, optional message and action.
+/// Friendly empty screen: Lottie accent, title, optional message and
+/// action. The accent is decoration; the text carries the meaning.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     required this.title,
-    required this.icon,
+    this.art = AppStateArt.empty,
     this.message,
     this.actionLabel,
     this.onAction,
@@ -15,7 +17,7 @@ class AppEmptyState extends StatelessWidget {
   });
 
   final String title;
-  final IconData icon;
+  final AppStateArt art;
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -29,8 +31,7 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return StateScreenBase(
       title: title,
-      icon: icon,
-      iconColor: Theme.of(context).colorScheme.outline,
+      art: art,
       message: message,
       actionLabel: actionLabel,
       onAction: onAction,
