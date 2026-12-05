@@ -2,9 +2,8 @@
 export const enMoneyInsight: Record<string, string> = {
   'admin.money.percent': '{value}%',
   'admin.money.vsEarlier': 'change against the daily average of the earlier days',
-  'admin.money.lead.none': 'Today {placed} orders came in and none is delivered yet. Money is only counted once an order is delivered.',
-  'admin.money.lead.some': 'Today {placed} orders came in and {delivered} are delivered. The vendors are owed {sales} for their food, and Marketak keeps {income} from the delivery fees.',
-  'admin.money.names': 'Of {fees} in delivery fees, the riders keep {rider} and Marketak keeps {income}.',
+  'admin.money.lead.none': 'Orders came in today, but none has been delivered yet. Money is only counted once an order is delivered.',
+  'admin.money.lead.some': 'Orders came in today and some are already delivered. The vendors are owed their food money, and Marketak keeps a share of each delivery fee.',
   'admin.money.means': 'the orders placed today, the food money that belongs to the vendors, and the small part of each delivery fee that is Marketak income.',
   'admin.money.split.title': "Where today's money goes",
   'admin.money.split.vendors': 'Owed to vendors (food)',
