@@ -1,8 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { afterFailure } from '@/components/ui/stale-state';
 import { parsePoundsToPiasters } from '../../admin-money/domain/amount';
-import { failureFromUnknown, type MoneyFailure } from '../../admin-money/domain/money-error';
+import {
+  failureFromUnknown,
+  isNotAllowedFailure,
+  type MoneyFailure,
+} from '../../admin-money/domain/money-error';
 import { settlementsRepository } from '../data';
 import {
   STATEMENT_PAGE_SIZE,
@@ -27,6 +32,10 @@ export interface SettlementsState {
   amountError: 'invalid' | 'exceeds' | null;
   saving: boolean;
   error: MoneyFailure | null;
+  /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
+  stale: boolean;
+  /** The next page failed: the rows on screen are current, only the rest is missing. */
+  loadOlderFailed: boolean;
   /** The amount just settled, until the next action. */
   justSettled: number | null;
   setType: (type: AccountType) => void;
@@ -51,21 +60,32 @@ export function useSettlements(): SettlementsState {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<MoneyFailure | null>(null);
   const [justSettled, setJustSettled] = useState<number | null>(null);
+  const [stale, setStale] = useState(false);
+  const [loadOlderFailed, setLoadOlderFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  /** Whether the list has ever loaded, so a refresh keeps the rows instead of blanking. */
+  const loaded = useRef(false);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    if (!loaded.current) setStatus('loading');
     settlementsRepository
       .accounts(type)
       .then((rows) => {
         if (cancelled) return;
         setAccounts(sortAccounts(rows));
+        loaded.current = true;
         setStatus('ready');
+        setStale(false);
+        setLoadOlderFailed(false);
       })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        const failure = failureFromUnknown(caught);
+        const next = afterFailure(loaded.current, isNotAllowedFailure(failure) ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -91,6 +111,7 @@ export function useSettlements(): SettlementsState {
       setNote('');
       setError(null);
       setJustSettled(null);
+      setLoadOlderFailed(false);
       if (accountId) readFirstPage(accountId).catch((caught) => setError(failureFromUnknown(caught)));
     },
     [readFirstPage],
@@ -134,8 +155,11 @@ export function useSettlements(): SettlementsState {
       const page = await settlementsRepository.statement(type, selected.accountId, STATEMENT_PAGE_SIZE, last.id);
       setStatement({ ...statement, rows: [...statement.rows, ...page.rows] });
       setHasMoreRows(page.rows.length === STATEMENT_PAGE_SIZE);
-    } catch (caught) {
-      setError(failureFromUnknown(caught));
+      setLoadOlderFailed(false);
+    } catch {
+      // the rows already on screen are current; only the next page is missing,
+      // so this gets a retry at the foot of the list and not a stale banner
+      setLoadOlderFailed(true);
     }
   }, [selected, statement, type]);
 
@@ -152,6 +176,8 @@ export function useSettlements(): SettlementsState {
     amountError,
     saving,
     error,
+    stale,
+    loadOlderFailed,
     justSettled,
     setType,
     select,

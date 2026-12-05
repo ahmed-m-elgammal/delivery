@@ -47,6 +47,11 @@ export function fail(error: { code?: string; message?: string }): never {
   throw new MoneyError(failureOf(error));
 }
 
+/** A refusal for want of a session or a permission is never "may be out of date". */
+export function isNotAllowedFailure(failure: MoneyFailure): boolean {
+  return failure === 'notAdmin' || failure === 'notSignedIn';
+}
+
 export function failureFromUnknown(caught: unknown): MoneyFailure {
   return caught instanceof MoneyError ? caught.failure : 'failed';
 }

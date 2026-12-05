@@ -1,5 +1,6 @@
 'use client';
 
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -33,6 +34,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
         ))}
       </div>
 
+      {state.stale ? <AppStaleBanner /> : null}
       {state.status === 'loading' ? <p className={styles.note}>{t('common.loading')}</p> : null}
       {state.status === 'error' ? (
         <>
