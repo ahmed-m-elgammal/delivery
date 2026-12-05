@@ -85,6 +85,8 @@ Tests: header number equals `balance`; sign words match sign; a negative `settle
 
 **The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, "The company paid you" / «استلمت من الشركة». The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any second use of "paid" anywhere else on the screen fails the test.
 
+**The principle behind the exemption** (Main, 6 Dec 2026): it covers a string that names a payment the company actually made, and nothing else. Both exempt strings do that, and they are the same fact said once to the row and once to the total. A third use would be describing something that is not a payout, which is exactly what the ban exists to catch.
+
 ## 8. Do not ship
 
 No cash figure, no "what you're owed", no weekly or daily totals, no chips, no limit bar, no promise of payment.
