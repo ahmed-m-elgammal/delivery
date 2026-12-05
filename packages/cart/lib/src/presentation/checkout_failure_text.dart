@@ -19,6 +19,36 @@ String checkoutFailureText(
   if (needsAddress) return l10n.addressNeedOne;
   return switch (code) {
     'place_order:vendor_busy' => l10n.orderErrorVendorBusy,
+    'place_order:vendor_closed' => l10n.orderErrorVendorClosed,
+    'place_order:vendor_unavailable' => l10n.orderErrorVendorUnavailable,
+    'place_order:item_unavailable' => l10n.orderErrorItemUnavailable,
+    'place_order:item_not_found' => l10n.orderErrorItemNotFound,
+    'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
+    'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,
+    'place_order:blocked' => l10n.orderErrorBlocked,
+    'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
+    'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
+    'place_order:promo_already_used' => l10n.promoErrorAlreadyUsed,
+    'place_order:promo_not_found' => l10n.promoErrorNotFound,
+    'place_order:promo_exhausted' => l10n.promoErrorExhausted,
+    'place_order:promo_not_in_period' => l10n.promoErrorNotInPeriod,
+    final other
+        when other != null && other.startsWith('place_order:promo_') =>
+      l10n.promoErrorInvalid,
     _ => l10n.orderPlaceFailed,
   };
 }
+
+/// True when the refusal means the menu moved under the cart: the customer has
+/// to see the lines again, so checkout re-reads the live menu instead of
+/// leaving a cart that will be refused again.
+bool checkoutFailureMovesMenu(String? code) =>
+    code == 'place_order:item_unavailable' ||
+    code == 'place_order:item_not_found' ||
+    code == 'place_order:weight_item_not_supported';
+
+/// True when the promo code is what the server refused. place_order rolls the
+/// whole order back (0045), so the discount the cart still shows is not real
+/// and has to go before the customer reads the total again.
+bool checkoutFailureClearsPromo(String? code) =>
+    code != null && code.startsWith('place_order:promo_');

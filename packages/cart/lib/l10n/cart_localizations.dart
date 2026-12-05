@@ -224,6 +224,102 @@ abstract class CartLocalizations {
   /// **'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.'**
   String get orderErrorVendorBusy;
 
+  /// Checkout refusal place_order:vendor_closed: the vendor's hours say closed.
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor is closed right now, so the order wasn\'t sent. Try again when they open.'**
+  String get orderErrorVendorClosed;
+
+  /// Checkout refusal place_order:vendor_unavailable: the vendor is not accepting orders.
+  ///
+  /// In en, this message translates to:
+  /// **'The vendor can\'t take orders right now, so nothing was sent.'**
+  String get orderErrorVendorUnavailable;
+
+  /// Checkout refusal place_order:item_unavailable: an item is sold out or paused; the app refreshes the menu and drops the line.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.'**
+  String get orderErrorItemUnavailable;
+
+  /// Checkout refusal place_order:item_not_found: the variant is gone from the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.'**
+  String get orderErrorItemNotFound;
+
+  /// Checkout refusal place_order:weight_item_not_supported: sold-by-weight items are not orderable in v1.
+  ///
+  /// In en, this message translates to:
+  /// **'Items sold by weight can\'t be ordered in the app yet. Remove that line and try again.'**
+  String get orderErrorWeightItem;
+
+  /// Checkout refusal place_order:outstanding_debt: the customer owes money from an earlier order.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s an unpaid balance on your account, so the order wasn\'t sent. Settle it with support and try again.'**
+  String get orderErrorOutstandingDebt;
+
+  /// Checkout refusal place_order:blocked: the customer account is blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This account can\'t place orders right now. Contact support and we\'ll sort it out.'**
+  String get orderErrorBlocked;
+
+  /// Checkout refusal place_order:too_many_vendors: max_vendors_per_cart is exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart has more vendors than one order can take. Order from one vendor at a time.'**
+  String get orderErrorTooManyVendors;
+
+  /// Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart mixes vendors that deliver differently. Order from one vendor at a time.'**
+  String get orderErrorMixedDeliveryModes;
+
+  /// Checkout refusal place_order:promo_already_used: place_order rolls the order back and the cart drops the discount.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was already used, so the order wasn\'t placed. Your cart is still here, without the discount.'**
+  String get promoErrorAlreadyUsed;
+
+  /// Checkout refusal place_order:promo_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t exist any more, so the order wasn\'t placed. Your cart is still here, without the discount.'**
+  String get promoErrorNotFound;
+
+  /// Checkout refusal place_order:promo_exhausted: the promo hit its total limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has been used up, so the order wasn\'t placed. Your cart is still here, without the discount.'**
+  String get promoErrorExhausted;
+
+  /// Checkout refusal place_order:promo_not_in_period: the code expired or has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t valid right now, so the order wasn\'t placed. Your cart is still here, without the discount.'**
+  String get promoErrorNotInPeriod;
+
+  /// Checkout refusal for any other place_order:promo_* code (invalid, already applied).
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t use that code, so the order wasn\'t placed. Your cart is still here, without the discount.'**
+  String get promoErrorInvalid;
+
+  /// Line under the cart while the cart re-reads the live menu when the screen opens, before Place order is enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking prices and availability...'**
+  String get cartCheckingAvailability;
+
+  /// Line above the totals after a refresh changed the cart (a price moved, a line dropped).
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart changed: some prices or items are not what they were. Check the lines before you place the order.'**
+  String get cartLinesUpdated;
+
   /// Footer note under the place-order button.
   ///
   /// In en, this message translates to:

@@ -64,6 +64,12 @@ class PersistentCartRepository implements CartRepository {
   @override
   void clear() => _inner.clear();
 
+  /// Same re-read as [restore], on a cart the customer already has: the lines
+  /// it drops are saved, so the next launch starts from the live menu too.
+  @override
+  Future<CartRefresh> refresh(CatalogRepository catalog) =>
+      _inner.refresh(catalog);
+
   /// Refills the cart from what was saved, reading each vendor's live menu.
   /// A vendor that cannot be read, an item that is gone or sold out is
   /// dropped. Never throws: a bad store or an offline start gives an empty

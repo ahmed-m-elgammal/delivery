@@ -80,6 +80,69 @@ class CartLocalizationsEn extends CartLocalizations {
       'The vendor is busy right now, so the order wasn\'t sent. Try again in a little while.';
 
   @override
+  String get orderErrorVendorClosed =>
+      'The vendor is closed right now, so the order wasn\'t sent. Try again when they open.';
+
+  @override
+  String get orderErrorVendorUnavailable =>
+      'The vendor can\'t take orders right now, so nothing was sent.';
+
+  @override
+  String get orderErrorItemUnavailable =>
+      'One of the items you picked isn\'t available right now. We updated your cart: check the lines and place the order again.';
+
+  @override
+  String get orderErrorItemNotFound =>
+      'One of the items you picked is no longer on the menu. We updated your cart: check the lines and place the order again.';
+
+  @override
+  String get orderErrorWeightItem =>
+      'Items sold by weight can\'t be ordered in the app yet. Remove that line and try again.';
+
+  @override
+  String get orderErrorOutstandingDebt =>
+      'There\'s an unpaid balance on your account, so the order wasn\'t sent. Settle it with support and try again.';
+
+  @override
+  String get orderErrorBlocked =>
+      'This account can\'t place orders right now. Contact support and we\'ll sort it out.';
+
+  @override
+  String get orderErrorTooManyVendors =>
+      'Your cart has more vendors than one order can take. Order from one vendor at a time.';
+
+  @override
+  String get orderErrorMixedDeliveryModes =>
+      'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
+
+  @override
+  String get promoErrorAlreadyUsed =>
+      'This code was already used, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get promoErrorNotFound =>
+      'That code doesn\'t exist any more, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get promoErrorExhausted =>
+      'That code has been used up, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get promoErrorNotInPeriod =>
+      'That code isn\'t valid right now, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get promoErrorInvalid =>
+      'We couldn\'t use that code, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get cartCheckingAvailability => 'Checking prices and availability...';
+
+  @override
+  String get cartLinesUpdated =>
+      'Your cart changed: some prices or items are not what they were. Check the lines before you place the order.';
+
+  @override
   String get cashOnlyNote => 'Cash only. No card, no online payment.';
 
   @override

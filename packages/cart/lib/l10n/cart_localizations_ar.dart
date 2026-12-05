@@ -79,6 +79,69 @@ class CartLocalizationsAr extends CartLocalizations {
       'المحل مشغول دلوقتي، فالطلب ما اتبعتش. جرّب تاني بعد شوية.';
 
   @override
+  String get orderErrorVendorClosed =>
+      'المحل قافل دلوقتي، فالطلب ما اتبعتش. جرّب تاني لما يفتح.';
+
+  @override
+  String get orderErrorVendorUnavailable =>
+      'المحل مش بياخد طلبات دلوقتي، فمافيش حاجة اتبعتت.';
+
+  @override
+  String get orderErrorItemUnavailable =>
+      'صنف من اللي اخترته مش متاح دلوقتي. حدّثنا السلة: بص على الأصناف واطلب تاني.';
+
+  @override
+  String get orderErrorItemNotFound =>
+      'صنف من اللي اخترته بقى مش موجود في المنيو. حدّثنا السلة: بص على الأصناف واطلب تاني.';
+
+  @override
+  String get orderErrorWeightItem =>
+      'الأصناف اللي بتتوزن لسه مش بتنفع تتطلب من التطبيق. شيل الصنف ده وجرّب تاني.';
+
+  @override
+  String get orderErrorOutstandingDebt =>
+      'عليك مبلغ متأخر، فالطلب ما اتبعتش. سدده مع الدعم وجرّب تاني.';
+
+  @override
+  String get orderErrorBlocked =>
+      'الحساب ده مش بيقدر يطلب دلوقتي. كلّم الدعم وإحنا نظبطها.';
+
+  @override
+  String get orderErrorTooManyVendors =>
+      'السلة فيها محلات أكتر من اللي الطلب الواحد بياخدهم. اطلب من محل واحد في المرة.';
+
+  @override
+  String get orderErrorMixedDeliveryModes =>
+      'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
+
+  @override
+  String get promoErrorAlreadyUsed =>
+      'الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get promoErrorNotFound =>
+      'الكود ده مش موجود خلاص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get promoErrorExhausted =>
+      'الكود ده خلص، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get promoErrorNotInPeriod =>
+      'الكود ده مش شغال دلوقتي، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get promoErrorInvalid =>
+      'مقدرناش نستخدم الكود ده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get cartCheckingAvailability => 'بنتأكد من الأسعار والإتاحة...';
+
+  @override
+  String get cartLinesUpdated =>
+      'السلة اتغيّرت: فيه أسعار أو أصناف مش زي ما كانت. بص على الأصناف قبل ما تطلب.';
+
+  @override
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override

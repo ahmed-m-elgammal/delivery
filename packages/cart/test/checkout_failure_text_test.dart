@@ -46,7 +46,7 @@ void main() {
         expect(
           checkoutFailureText(
             en,
-            code: 'place_order:vendor_closed',
+            code: 'place_order:an_unknown_code',
             needsAddress: false,
           ),
           en.orderPlaceFailed,
@@ -64,6 +64,87 @@ void main() {
         );
       },
     );
+
+    test('every permanent refusal code says its own line, in both '
+        'languages', () async {
+      final en = await load('en');
+      final ar = await load('ar');
+      const codes = [
+        'place_order:vendor_closed',
+        'place_order:vendor_unavailable',
+        'place_order:item_unavailable',
+        'place_order:item_not_found',
+        'place_order:weight_item_not_supported',
+        'place_order:outstanding_debt',
+        'place_order:blocked',
+        'place_order:too_many_vendors',
+        'place_order:mixed_delivery_modes',
+      ];
+      final linesEn = <String>{};
+      for (final code in codes) {
+        final lineEn = checkoutFailureText(en, code: code, needsAddress: false);
+        final lineAr = checkoutFailureText(ar, code: code, needsAddress: false);
+        expect(lineEn, isNot(en.orderPlaceFailed), reason: code);
+        expect(lineAr, isNot(ar.orderPlaceFailed), reason: code);
+        expect(lineEn, isNot(en.orderErrorVendorBusy), reason: code);
+        expect(linesEn.add(lineEn), isTrue, reason: '\$code repeats a line');
+      }
+    });
+
+    test('a promo refusal says the code was the problem, in both '
+        'languages', () async {
+      final en = await load('en');
+      final ar = await load('ar');
+      const codes = [
+        'place_order:promo_already_used',
+        'place_order:promo_not_found',
+        'place_order:promo_exhausted',
+        'place_order:promo_not_in_period',
+      ];
+      for (final code in codes) {
+        final lineEn = checkoutFailureText(en, code: code, needsAddress: false);
+        final lineAr = checkoutFailureText(ar, code: code, needsAddress: false);
+        expect(lineEn, isNot(en.orderPlaceFailed), reason: code);
+        expect(lineEn, isNot(en.promoErrorInvalid), reason: code);
+        expect(lineAr, isNot(ar.orderPlaceFailed), reason: code);
+        expect(lineAr, isNot(ar.promoErrorInvalid), reason: code);
+      }
+      // a promo code the map has no line for still reads as a promo problem
+      expect(
+        checkoutFailureText(
+          en,
+          code: 'place_order:promo_something_new',
+          needsAddress: false,
+        ),
+        en.promoErrorInvalid,
+      );
+    });
+
+    test('a promo refusal is the one that clears the applied code', () {
+      expect(
+        checkoutFailureClearsPromo('place_order:promo_already_used'),
+        isTrue,
+      );
+      expect(checkoutFailureClearsPromo('place_order:promo_exhausted'), isTrue);
+      expect(checkoutFailureClearsPromo('place_order:vendor_closed'), isFalse);
+      expect(
+        checkoutFailureClearsPromo('place_order:item_unavailable'),
+        isFalse,
+      );
+      expect(checkoutFailureClearsPromo(null), isFalse);
+    });
+
+    test('only a refusal about the menu re-reads it', () {
+      expect(checkoutFailureMovesMenu('place_order:item_unavailable'), isTrue);
+      expect(checkoutFailureMovesMenu('place_order:item_not_found'), isTrue);
+      expect(
+        checkoutFailureMovesMenu('place_order:weight_item_not_supported'),
+        isTrue,
+      );
+      expect(checkoutFailureMovesMenu('place_order:vendor_closed'), isFalse);
+      expect(checkoutFailureMovesMenu('place_order:outstanding_debt'), isFalse);
+      expect(checkoutFailureMovesMenu(null), isFalse);
+    });
 
     test('a missing address keeps its own line', () async {
       final en = await load('en');
@@ -91,6 +172,22 @@ void main() {
       failureCode: 'place_order:vendor_busy',
     );
     expect(find.text(en.orderErrorVendorBusy), findsOneWidget);
+    expect(find.text(en.orderPlaceFailed), findsNothing);
+  });
+
+  testWidgets('an item_unavailable refusal shows its line on the cart', (
+    tester,
+  ) async {
+    final en = await load('en');
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: const Size(1170, 4200),
+      place: true,
+      failureCode: 'place_order:item_unavailable',
+    );
+    expect(find.text(en.orderErrorItemUnavailable), findsOneWidget);
     expect(find.text(en.orderPlaceFailed), findsNothing);
   });
 

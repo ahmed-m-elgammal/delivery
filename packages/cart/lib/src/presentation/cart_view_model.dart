@@ -4,6 +4,10 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
+import 'cart_refresher.dart';
+import 'order_lines.dart';
+import 'checkout_failure_text.dart';
+
 /// Cart screen state: the view renders this and forwards events; no
 /// business logic or navigation lives in the view. All money is
 /// integer piasters (the repo money rule); the view formats with
@@ -13,14 +17,26 @@ class CartViewModel extends ChangeNotifier {
     required this._cartRepository,
     required this._promoRepository,
     required this._ordersRepository,
+    CatalogRepository? catalog,
   }) {
     _cartRepository.parts.addListener(_onCartChanged);
+    _refresher = CartRefresher(
+      cart: _cartRepository,
+      catalog: catalog,
+      onChanged: _emit,
+      canRefresh: () => !isEmpty && _placedOrder == null,
+    );
   }
 
   final CartRepository _cartRepository;
   final PromoRepository _promoRepository;
   final OrdersRepository _ordersRepository;
+
+  /// The live-menu read behind [refreshParts].
+  late final CartRefresher _refresher;
+
   bool _disposed = false;
+  bool _refreshAfterFailure = false;
   String _note = '';
   PromoPrice? _appliedPromo;
   int _promoToken = 0;
@@ -212,6 +228,19 @@ class CartViewModel extends ChangeNotifier {
   /// order button loading.
   bool get placing => _placing;
 
+  /// True while the cart is re-reading the live menu; Place order waits, so the
+  /// customer never accepts a price the server has already moved.
+  bool get refreshing => _refresher.refreshing;
+
+  /// True when the last refresh changed what the cart holds (a price moved, a
+  /// line dropped); the screen says so above the totals.
+  bool get linesChanged => _refresher.linesChanged;
+
+  /// Re-reads the live menu for every part: once when the cart opens, and again
+  /// after a refusal that means the menu moved under the cart.
+  Future<void> refreshParts({bool force = false}) =>
+      _refresher.refresh(force: force);
+
   /// The just-placed order, or null before placement; the view swaps
   /// to the success state (the tracking screen is a later slice,
   /// tasks 5.12).
@@ -220,27 +249,6 @@ class CartViewModel extends ChangeNotifier {
   /// True when the last placement attempt failed; the view shows an
   /// inline error and the button stays usable (B23).
   bool get placementFailed => _placementFailed;
-
-  /// What the server needs to price the order: the variant id of every line
-  /// with its quantity, and never a price (0035). The order-level special
-  /// request rides on the first line of each vendor part, because the backend
-  /// stores notes per item line and there is no order-level note column.
-  List<OrderLine> _orderLines() {
-    final lines = <OrderLine>[];
-    for (final part in parts) {
-      for (var i = 0; i < part.lines.length; i++) {
-        final line = part.lines[i];
-        lines.add(
-          OrderLine(
-            variantId: line.product.id,
-            quantity: line.quantity,
-            note: i == 0 ? _note : '',
-          ),
-        );
-      }
-    }
-    return lines;
-  }
 
   /// The backend's own code when the last placement was refused, so the view
   /// can say what actually went wrong (`place_order:vendor_closed`, and so on)
@@ -266,7 +274,11 @@ class CartViewModel extends ChangeNotifier {
   /// failure resets the spinner and surfaces placementFailed instead
   /// of leaving the button stuck (B23).
   Future<void> placeOrder() async {
-    if (_placing || isEmpty || _placedOrder != null) return;
+    // the menu is being re-read: the price on screen may not be the price the
+    // server charges, so nothing is sent until the cart settles
+    if (_placing || _refresher.refreshing || isEmpty || _placedOrder != null) {
+      return;
+    }
     _placing = true;
     _placementFailed = false;
     _placementFailureCode = null;
@@ -289,7 +301,7 @@ class CartViewModel extends ChangeNotifier {
           note: _note,
           promoCode: _appliedPromo?.code,
           fulfilment: _fulfilment,
-          lines: _orderLines(),
+          lines: orderLinesFor(parts, _note),
         ),
       );
       _placedOrder = placed;
@@ -298,14 +310,27 @@ class CartViewModel extends ChangeNotifier {
       _appliedPromo = null;
       _promoInvalid = false;
       _note = '';
+      _refresher.clear();
       _cartRepository.clear();
     } on OrderFailure catch (failure) {
       _placementFailed = true;
       _placementFailureCode = failure.code;
+      _refreshAfterFailure = checkoutFailureMovesMenu(failure.code);
+      if (checkoutFailureClearsPromo(failure.code)) {
+        // place_order rolled the order back, so the discount the cart still
+        // shows is not real: drop it before the customer reads the total
+        _promoToken++;
+        _appliedPromo = null;
+        _promoInvalid = false;
+      }
     } catch (_) {
       _placementFailed = true;
     }
     _placing = false;
     _emit();
+    if (_refreshAfterFailure) {
+      _refreshAfterFailure = false;
+      await refreshParts(force: true);
+    }
   }
 }

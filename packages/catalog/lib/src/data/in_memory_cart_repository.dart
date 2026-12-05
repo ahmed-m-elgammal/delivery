@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/cart_repository.dart';
+import '../domain/catalog_repository.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
+import '../domain/vendor_page_data.dart';
 import 'fake_catalog_repository.dart';
 
 /// Pre-backend cart: an in-memory [CartRepository]. The composition
@@ -105,6 +107,54 @@ class InMemoryCartRepository implements CartRepository {
     if (_parts.value.isEmpty) return;
     _parts.value = const [];
     _syncSnapshot();
+  }
+
+  @override
+  Future<CartRefresh> refresh(CatalogRepository catalog) async {
+    if (_parts.value.isEmpty) return const CartRefresh();
+    final dropped = <String>[];
+    var priceChanged = false;
+    var vendorChanged = false;
+    final parts = <CartVendorPart>[];
+    for (final part in _parts.value) {
+      VendorPageData page;
+      try {
+        page = await catalog.fetchVendor(part.vendor.id);
+      } on Object {
+        // offline or a failed read: the line stays as the customer left it
+        parts.add(part);
+        continue;
+      }
+      if (page.vendor.deliveryFeePiasters != part.vendor.deliveryFeePiasters ||
+          page.vendor.status != part.vendor.status ||
+          page.vendor.branchName != part.vendor.branchName ||
+          page.vendor.branchAddress != part.vendor.branchAddress) {
+        vendorChanged = true;
+      }
+      final byId = {for (final product in page.products) product.id: product};
+      final lines = <CartLine>[];
+      for (final line in part.lines) {
+        final fresh = byId[line.product.id];
+        if (fresh == null || fresh.soldOut) {
+          dropped.add(line.product.id);
+          continue;
+        }
+        if (fresh.pricePiasters != line.product.pricePiasters) {
+          priceChanged = true;
+        }
+        lines.add(CartLine(product: fresh, quantity: line.quantity));
+      }
+      // a part with nothing left to sell drops out of the cart
+      if (lines.isEmpty) continue;
+      parts.add(CartVendorPart(vendor: page.vendor, lines: lines));
+    }
+    _parts.value = parts;
+    _syncSnapshot();
+    return CartRefresh(
+      droppedProductIds: dropped,
+      priceChanged: priceChanged,
+      vendorChanged: vendorChanged,
+    );
   }
 
   /// Keeps the badge/bar summary equal to the parts, so the two
