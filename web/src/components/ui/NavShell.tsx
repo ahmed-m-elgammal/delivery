@@ -7,6 +7,7 @@ import { Pill } from './Pill';
 import { IconClose, IconLogOut, IconMenu, IconMore } from './icons';
 import shell from './app-shell.module.css';
 import { splitNav } from './nav-model';
+import { pinPage, type ScrollLock } from './scroll-lock';
 
 export interface NavEntry {
   key: string;
@@ -56,7 +57,7 @@ export function NavShell({
   // Whatever opened the drawer gets focus back when it closes.
   const openerRef = useRef<HTMLElement | null>(null);
   // The offset the page sat at when the drawer opened, put back on close.
-  const scrollRef = useRef<number | null>(null);
+  const scrollRef = useRef<ScrollLock | null>(null);
   const wasOpenRef = useRef(false);
   const close = useCallback(() => setDrawerOpen(false), []);
 
@@ -68,44 +69,30 @@ export function NavShell({
   // The drawer is an overlay: while it is open the page behind it must not
   // scroll, or closing it leaves the vendor somewhere else on the page.
   // Overflow alone is not enough on iOS Safari, so the body is pinned at the
-  // current offset instead, and the offset is put back when the drawer closes
-  // without navigating. A close caused by tapping a nav link never restores
-  // it, because the next page has to start at the top: that path unmounts the
-  // shell, and the restore lives in the close path below, not in the cleanup.
+  // current offset instead (see scroll-lock.ts), and the offset is put back
+  // when the drawer closes while the shell stays mounted: Escape, the scrim and
+  // the close button all run through close(). A nav link runs close() too, so
+  // the restore may fire just before the next document replaces this one, and
+  // it does not fire at all when the shell unmounts first. Either way the vendor
+  // lands at the top of the next page, which is what navigation wants.
   useEffect(() => {
     if (!drawerOpen) {
-      if (!wasOpenRef.current) return;
+      if (!wasOpenRef.current) return undefined;
       wasOpenRef.current = false;
-      const offset = scrollRef.current;
+      const lock = scrollRef.current;
       scrollRef.current = null;
-      if (offset !== null) window.scrollTo(0, offset);
-      return;
+      lock?.release(true);
+      return undefined;
     }
 
     wasOpenRef.current = true;
-    const html = document.documentElement;
-    const body = document.body;
-    const offset = window.scrollY;
-    scrollRef.current = offset;
-    const previous = {
-      htmlOverflow: html.style.overflow,
-      bodyOverflow: body.style.overflow,
-      bodyPosition: body.style.position,
-      bodyTop: body.style.top,
-      bodyWidth: body.style.width,
-    };
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    body.style.position = 'fixed';
-    body.style.top = `-${offset}px`;
-    body.style.width = '100%';
+    const lock = pinPage(window, document);
+    scrollRef.current = lock;
 
     return () => {
-      html.style.overflow = previous.htmlOverflow;
-      body.style.overflow = previous.bodyOverflow;
-      body.style.position = previous.bodyPosition;
-      body.style.top = previous.bodyTop;
-      body.style.width = previous.bodyWidth;
+      // styles back, offset untouched: leaving this page must not drag the next
+      // one to the offset the old one sat at
+      lock.release(false);
     };
   }, [drawerOpen]);
 
