@@ -104,6 +104,7 @@ export function OrderCard({
         <span>
           #{order.number} · {formatItemsLabel(order.itemCount, locale, t)} ·{' '}
           <PriceLabel piasters={order.totalPiasters} />
+          <span className={styles.basis}>{t('order.totalBasis')}</span>
         </span>
         {chipKey ? (
           <Pill tone={order.status === 'out' ? 'primary' : 'success'}>{t(chipKey)}</Pill>
