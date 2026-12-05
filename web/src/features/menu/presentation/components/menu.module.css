@@ -260,9 +260,14 @@
 @media (max-width: 719px) {
   .actionMenu {
     position: fixed;
-    inset-inline: var(--space-md);
-    inset-block: auto var(--space-md);
+    /* full bleed on a phone: an inset here leaves the tab bar reading through
+       the gutters beside the sheet */
+    inset-inline: 0;
+    inset-block: auto 0;
     z-index: calc(var(--z-sheet) + 1);
+    padding-block-end: calc(var(--space-md) + env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 
   .actionScrim {
