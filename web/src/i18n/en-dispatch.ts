@@ -10,7 +10,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.parts': 'Orders',
   'admin.dispatch.unassignedInWindow': 'Unassigned',
   'admin.dispatch.ridersAvailable': 'Riders online',
-  'admin.dispatch.ridersWhy': 'This figure needs data the app does not record yet: rider shifts and online time have no history. So it is not a zero, because a zero would read as a shortage.',
+  'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
+  'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
   'admin.dispatch.held': 'Held orders: {count}. They are left out of these figures.',
   'admin.dispatch.byHour': 'When orders come in',
   'admin.dispatch.noDemand': 'No order came in during this window.',
@@ -53,6 +54,6 @@ export const enDispatch: Record<string, string> = {
   'admin.stuck.waiting.rider': 'Rider',
   'admin.stuck.waiting.customer': 'Customer',
   'admin.stuck.noRider': 'no rider',
-  'admin.stuck.noAlert': 'not sent',
+  'admin.stuck.noAlert': 'not sent yet',
   'admin.stuck.note': 'A part counts as stuck when it sits past its step limit: the accept limit while placed, the vendor prep time plus grace while accepted or preparing, the ready limit while ready, and the assigned limit once a rider holds it. Alert sent shows the last vendor not-accepted alert on that part.',
 };

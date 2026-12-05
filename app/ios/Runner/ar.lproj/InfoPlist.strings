@@ -1,0 +1,2 @@
+/* The home screen name in Arabic. English is CFBundleDisplayName in Info.plist. */
+"CFBundleDisplayName" = "ماركتك";

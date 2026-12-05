@@ -5,7 +5,7 @@ export const arAnalyticsPlain: Record<string, string> = {
   'admin.plain.analytics.revenue.means': 'المال المتبقي لك بعد الخصومات التي دفعتها وما كسبه الطيارون.',
 
   'admin.plain.analytics.cash.lead':
-    'مع الطيارين {riders} من نقدك، ومنه {late} جالس أكثر من {hours} ساعة.',
+    'مع الطيارين {riders} من نقدك، ومنه {late} جالس أكثر من {hours} س.',
   'admin.plain.analytics.cash.worst': '{name} يحمل الأكثر: {balance}.',
   'admin.plain.analytics.cash.means': 'أين مالك الآن: مع الطيارين، أو مستحق للمتاجر، أو على العملاء.',
 

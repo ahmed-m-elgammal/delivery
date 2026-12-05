@@ -100,81 +100,83 @@ class _OrdersBodyState extends State<OrdersBody> {
             onRetry: _vm.retry,
           );
         }
-        if (data == null) {
-          return const OrdersSkeleton();
-        }
-        final filters = [
-          (OrdersFilter.all, l10n.filterAll),
-          (OrdersFilter.active, l10n.filterActive),
-          (OrdersFilter.delivered, l10n.filterDelivered),
-        ];
-        final activeOrder = _vm.activeOrder;
-        final pastOrders = _vm.pastOrders;
-        if (activeOrder == null && pastOrders.isEmpty) {
-          return AppEmptyState(
-            title: l10n.emptyOrdersTitle,
-            message: l10n.emptyOrdersMessage,
-            actionLabel: l10n.emptyOrdersAction,
-            onAction: widget.onBrowse,
-          );
-        }
-        // capped centered column on tablets (Ali 52780749)
-        return AppContentWidth(
-          child: AppRefreshIndicator(
-            onRefresh: () => _refresh(context, l10n),
-            child: ListView(
-              // a short list must still accept the pull
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.md),
+        return AppSkeletonGate(
+          loading: data == null,
+          skeleton: const OrdersSkeleton(),
+          builder: (context) => _loaded(context, l10n),
+        );
+      },
+    );
+  }
+
+  Widget _loaded(BuildContext context, OrdersLocalizations l10n) {
+    final filters = [
+      (OrdersFilter.all, l10n.filterAll),
+      (OrdersFilter.active, l10n.filterActive),
+      (OrdersFilter.delivered, l10n.filterDelivered),
+    ];
+    final activeOrder = _vm.activeOrder;
+    final pastOrders = _vm.pastOrders;
+    if (activeOrder == null && pastOrders.isEmpty) {
+      return AppEmptyState(
+        title: l10n.emptyOrdersTitle,
+        message: l10n.emptyOrdersMessage,
+        actionLabel: l10n.emptyOrdersAction,
+        onAction: widget.onBrowse,
+      );
+    }
+    // capped centered column on tablets (Ali 52780749)
+    return AppContentWidth(
+      child: AppRefreshIndicator(
+        onRefresh: () => _refresh(context, l10n),
+        child: ListView(
+          // a short list must still accept the pull
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Text(
+              l10n.ordersTitle,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: AppFontWeights.emphasis),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
               children: [
-                Text(
-                  l10n.ordersTitle,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    for (final (filter, label) in filters) ...[
-                      AppChip(
-                        label: label,
-                        selected: _vm.filter == filter,
-                        onSelected: (_) => _vm.selectFilter(filter),
-                      ),
-                      if (filter != filters.last.$1)
-                        const SizedBox(width: AppSpacing.sm),
-                    ],
-                  ],
-                ),
-                if (activeOrder != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  ActiveOrderCard(
-                    order: activeOrder,
-                    showIcon: false,
-                    onTrack: widget.onTrack,
+                for (final (filter, label) in filters) ...[
+                  AppChip(
+                    label: label,
+                    selected: _vm.filter == filter,
+                    onSelected: (_) => _vm.selectFilter(filter),
                   ),
-                ],
-                if (pastOrders.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.pastOrdersTitle,
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final order in pastOrders) ...[
-                    PastOrderCard(
-                      order: order,
-                      onOrderAgain: widget.onOrderAgain,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
+                  if (filter != filters.last.$1)
+                    const SizedBox(width: AppSpacing.sm),
                 ],
               ],
             ),
-          ),
-        );
-      },
+            if (activeOrder != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              ActiveOrderCard(
+                order: activeOrder,
+                showIcon: false,
+                onTrack: widget.onTrack,
+              ),
+            ],
+            if (pastOrders.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.pastOrdersTitle,
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final order in pastOrders) ...[
+                PastOrderCard(order: order, onOrderAgain: widget.onOrderAgain),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
+          ],
+        ),
+      ),
     );
   }
 

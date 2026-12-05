@@ -13,6 +13,8 @@ import {
   subtitleKey,
   validateDraft,
   type Promo,
+  listState,
+  toolbarCreate,
 } from '../src/features/admin-promos/domain/promos.ts';
 import { parsePromo } from '../src/features/admin-promos/data/promos-repository.ts';
 
@@ -120,4 +122,17 @@ test('a build with no backend says so instead of blaming the save', async () => 
     () => emptyPromosRepository.setActive('x', false),
     (error: { code?: string }) => error.code === 'no_backend',
   );
+});
+
+test('a filter that matches nothing is not an empty screen', () => {
+  assert.equal(listState(0, 0), 'empty');
+  assert.equal(listState(1, 0), 'noMatch');
+  assert.equal(listState(1, 1), 'rows');
+  assert.equal(listState(30, 0), 'noMatch');
+});
+
+test('the toolbar keeps its create action unless the empty state carries it', () => {
+  assert.equal(toolbarCreate(0), false);
+  assert.equal(toolbarCreate(1), true);
+  assert.equal(toolbarCreate(30), true);
 });

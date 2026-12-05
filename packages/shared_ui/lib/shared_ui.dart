@@ -19,6 +19,7 @@ export 'src/widgets/app_image.dart';
 export 'src/widgets/app_loader.dart';
 export 'src/widgets/app_shimmer.dart';
 export 'src/widgets/app_skeleton.dart';
+export 'src/widgets/app_skeleton_gate.dart';
 export 'src/widgets/app_state_art.dart';
 export 'src/widgets/app_photo_placeholder.dart';
 export 'src/widgets/app_pressable.dart';
