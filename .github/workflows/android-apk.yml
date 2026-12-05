@@ -1,8 +1,10 @@
 name: Android APK
-# Builds the customer app in release mode, signs it with a keystore made in
-# this job, checks the signature, installs and opens it in an emulator, and
-# uploads the APK. Signed this way, builds cannot upgrade over each other
-# (a new key every run): install-and-look only, not for testers who keep data.
+# Builds the customer app in release mode, signs it with the persistent upload
+# keystore, checks the signature, installs and opens it in an emulator, and
+# uploads the APK. The upload key is the one the Google Cloud Android OAuth
+# client is registered against, so native Google sign-in works and builds
+# install over each other. A pull request from a fork cannot see secrets, so it
+# falls back to a throwaway key and is install-and-look only.
 on:
   workflow_dispatch:
   pull_request:
