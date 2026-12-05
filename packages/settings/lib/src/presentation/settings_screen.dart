@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
     this.onSignIn,
     this.onOrderHistory,
     this.onSavedAddresses,
+    this.extraAccountRows = const [],
     this.embedded = false,
     this.viewModel,
     super.key,
@@ -44,6 +45,12 @@ class SettingsScreen extends StatefulWidget {
 
   /// Opens the saved addresses. Null hides the row.
   final VoidCallback? onSavedAddresses;
+
+  /// Rows the app adds to the Account section, above sign out. Empty on every
+  /// build that has nothing to add, which is why the goldens did not move: the
+  /// rider module's mode row is the first one, and it exists only for an
+  /// approved rider (a rider who can open the rider app).
+  final List<Widget> extraAccountRows;
 
   /// True when the screen is the Profile tab: it then reads Profile, not
   /// Settings.
@@ -235,6 +242,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: widget.onOrderHistory,
             ),
+          ...widget.extraAccountRows,
           if (!data.isGuest) ...[
             SettingsRow(
               title: l10n.signOutLabel,

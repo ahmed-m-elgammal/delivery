@@ -341,4 +341,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   @override
   String get riderPresenceUnknown =>
       'Couldn\'t check your status. Tap to try again';
+  @override
+  String get riderModeLabel => 'Rider mode';
+
+  @override
+  String get riderModeHint => 'Open your rider app';
+
+  @override
+  String get riderShopAsCustomer => 'Shop as a customer';
 }

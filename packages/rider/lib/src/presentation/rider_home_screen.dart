@@ -24,6 +24,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.actions,
     this.onCall,
     this.services,
+    this.onShopAsCustomer,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class RiderHomeScreen extends StatefulWidget {
   /// The account screens (profile, online pill). Null on a build without them:
   /// the app bar then keeps its sign out button and there is no pill.
   final RiderAccountServices? services;
+  /// Opens the customer app. Null (a build with no side choice) hides the row,
+  /// and the rider home stays the only screen a rider can reach.
+  final VoidCallback? onShopAsCustomer;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -113,6 +117,14 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     _presence?.dispose();
     super.dispose();
   }
+
+  /// Nothing to deliver and nothing to retry: the way out of this screen is
+  /// then the only thing a rider can do on it, so it takes the primary style.
+  /// With a list above it, or a retry to offer, it stays a quiet secondary.
+  bool get _nothingToDo =>
+      _viewModel.status != RiderHomeStatus.loading &&
+      _viewModel.status != RiderHomeStatus.error &&
+      _viewModel.orders.isEmpty;
 
   Widget _body(RiderLocalizations l10n) {
     final vm = _viewModel;
@@ -193,7 +205,51 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
               builder: (context, _) => _body(l10n),
             ),
           ),
+          // the way back to the customer side: outside the list and below it, so
+          // it is on screen in the empty and error states too and a rider scrolled
+          // into a long list never has to hunt for the only exit from this screen
+          if (widget.onShopAsCustomer != null)
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) => switch (_viewModel.status) {
+                RiderHomeStatus.notARider ||
+                RiderHomeStatus.signedOut => const SizedBox.shrink(),
+                _ => _ShopAsCustomerRow(
+                  onTap: widget.onShopAsCustomer!,
+                  primary: _nothingToDo,
+                ),
+              },
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// The rider's way back into the customer app. Secondary while there are
+/// deliveries to work; primary when there is nothing else on the screen, so the
+/// rider with no deliveries at all gets the loudest version of the one thing
+/// they can do.
+class _ShopAsCustomerRow extends StatelessWidget {
+  const _ShopAsCustomerRow({required this.onTap, required this.primary});
+
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: AppButton(
+        label: l10n.riderShopAsCustomer,
+        kind: primary ? AppButtonKind.primary : AppButtonKind.secondary,
+        onPressed: onTap,
       ),
     );
   }

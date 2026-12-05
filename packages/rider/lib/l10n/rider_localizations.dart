@@ -646,6 +646,15 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check your status. Tap to try again'**
   String get riderPresenceUnknown;
+
+  /// In AppLocalizations of the rider app: the settings row that opens the rider side.
+  String get riderModeLabel;
+
+  /// The hint under [riderModeLabel].
+  String get riderModeHint;
+
+  /// The row on the rider home that opens the customer app.
+  String get riderShopAsCustomer;
 }
 
 class _RiderLocalizationsDelegate

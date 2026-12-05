@@ -18,8 +18,9 @@ void main() {
     WidgetTester tester,
     Locale locale,
     String name,
-    RiderOrdersRepository orders,
-  ) async {
+    RiderOrdersRepository orders, {
+    VoidCallback? shop,
+  }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -32,7 +33,11 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: RiderLocalizations.supportedLocales,
-        home: RiderHomeScreen(orders: orders, onSignOut: () {}),
+        home: RiderHomeScreen(
+          orders: orders,
+          onSignOut: () {},
+          onShopAsCustomer: shop,
+        ),
       ),
     );
     await tester.pump();
@@ -67,6 +72,39 @@ void main() {
   );
   testWidgets('list Arabic reads right to left', (t) async {
     await frame(t, ar, 'rider_home_ar', FakeOrders([list]));
+  });
+
+  // the way back to the customer app, where a rider orders food like anyone
+  testWidgets(
+    'list English with the way back to shopping',
+    (t) => frame(t, en, 'rider_home_shop_en', FakeOrders([list]), shop: () {}),
+  );
+  testWidgets('list Arabic with the way back to shopping', (t) async {
+    await frame(t, ar, 'rider_home_shop_ar', FakeOrders([list]), shop: () {});
+  });
+
+  // nothing to deliver: the way back is the only thing on the screen, so it is
+  // the primary action rather than the quiet row above
+  testWidgets(
+    'nothing to deliver English, the way back to shopping is the primary '
+    'action',
+    (t) => frame(
+      t,
+      en,
+      'rider_home_shop_empty_en',
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    ),
+  );
+  testWidgets('nothing to deliver Arabic, the way back to shopping is the '
+      'primary action', (t) async {
+    await frame(
+      t,
+      ar,
+      'rider_home_shop_empty_ar',
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    );
   });
   testWidgets(
     'empty English',

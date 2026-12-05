@@ -437,5 +437,17 @@
   "riderPresenceUnknown": "Couldn't check your status. Tap to try again",
   "@riderPresenceUnknown": {
     "description": "Pill shown when the online status could not be read; tapping it reads again"
+  },
+  "riderModeLabel": "Rider mode",
+  "@riderModeLabel": {
+    "description": "Row label: the switch that opens the rider app"
+  },
+  "riderModeHint": "Open your rider app",
+  "@riderModeHint": {
+    "description": "Row hint: what the switch does"
+  },
+  "riderShopAsCustomer": "Shop as a customer",
+  "@riderShopAsCustomer": {
+    "description": "Row on the rider home: open the customer app"
   }
 }

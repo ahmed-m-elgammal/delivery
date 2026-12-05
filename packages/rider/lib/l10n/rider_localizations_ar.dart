@@ -339,4 +339,12 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderPresenceUnknown => 'معرفناش نعرف حالتك. دوس عشان تجرّب تاني';
+  @override
+  String get riderModeLabel => 'وضع المندوب';
+
+  @override
+  String get riderModeHint => 'افتح تطبيق المندوب';
+
+  @override
+  String get riderShopAsCustomer => 'اطلب كعميل';
 }

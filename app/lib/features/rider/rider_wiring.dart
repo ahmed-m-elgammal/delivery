@@ -10,6 +10,23 @@ import 'rider_account_wiring.dart';
 /// build, which has no roles: every account then opens the customer home.
 RiderAccessRepository? riderAccess;
 
+/// The side an approved rider chose to open, kept per account on this device.
+/// A rider is a customer on the same phone: without this, the only way to shop
+/// was to sign out, and signing back in put them straight back on the rider
+/// side. The gate reads it before it routes; the two rows that switch sides
+/// write it.
+RiderSideChoice riderSide = RiderSideChoice.initialized();
+
+/// Test hook: a side choice with a known answer. Production sets [riderSide]
+/// once, at declaration.
+@visibleForTesting
+void useRiderSide(RiderSideChoice choice) => riderSide = choice;
+
+/// The last role answer, true only for a confirmed approved rider. The
+/// customer's rider row shows on it, so the row cannot appear for an account
+/// the gate would not route to the rider home.
+final riderApproved = ValueNotifier<bool>(false);
+
 /// Where the rider's orders are read, set with [riderAccess]. The home only
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
@@ -82,6 +99,8 @@ Widget afterSignIn(
   access: riderAccess,
   isGuest: isGuest,
   fresh: fresh,
+  side: riderSide,
+  onResolved: (approved) => riderApproved.value = approved,
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => RiderHomeScreen(
     orders: riderOrders ?? const _NoRiderOrders(),
@@ -90,6 +109,9 @@ Widget afterSignIn(
     onCall: riderOpenLink == null
         ? null
         : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+    // the gate is listening: choosing the customer side puts the customer home
+    // in place of this one, with no relaunch and nothing to pop
+    onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
     onSignOut: () async {
       await settings.signOut();
       if (!context.mounted) return;

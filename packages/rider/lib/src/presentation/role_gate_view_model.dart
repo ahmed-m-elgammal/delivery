@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_access.dart';
+import '../data/rider_side_choice.dart';
+import '../domain/rider_side.dart';
 
 /// Which home the signed-in account opens.
 enum RoleGateDestination { checking, rider, customer }
@@ -16,20 +18,37 @@ class RoleGateViewModel extends ChangeNotifier {
     required this._access,
     required this._isGuest,
     required this._fresh,
-  });
+    this._side,
+  }) {
+    _side?.addListener(_onSideChanged);
+  }
 
   final RiderAccessRepository? _access;
   final bool _isGuest;
   final bool _fresh;
+
+  /// The side this account chose, if it ever chose. A rider who chose the
+  /// customer app is an approved rider who opens the customer home, and the
+  /// background recheck must not pull them back out of it.
+  final RiderSideChoice? _side;
+
+  /// The last answer from the role read. The side choice can only move an
+  /// approved rider; a customer's tap cannot reach it, and a stale one cannot
+  /// either.
+  bool _approved = false;
 
   RoleGateDestination _destination = RoleGateDestination.checking;
   bool _disposed = false;
 
   RoleGateDestination get destination => _destination;
 
+  /// The last role answer: true only for a confirmed approved rider.
+  bool get isApproved => _approved;
+
   @override
   void dispose() {
     _disposed = true;
+    _side?.removeListener(_onSideChanged);
     super.dispose();
   }
 
@@ -43,14 +62,11 @@ class RoleGateViewModel extends ChangeNotifier {
       final result = await access
           .check(fresh: _fresh)
           .timeout(AppDuration.long * 6);
-      _set(
-        result == RiderAccess.approved
-            ? RoleGateDestination.rider
-            : RoleGateDestination.customer,
-      );
+      _approved = result == RiderAccess.approved;
     } on Object {
-      _set(RoleGateDestination.customer);
+      _approved = false;
     }
+    await _route();
     // an answer from the device may be old: ask the backend now, in the
     // background, and move the account if the role has changed
     if (!_fresh) unawaited(recheck());
@@ -72,9 +88,41 @@ class RoleGateViewModel extends ChangeNotifier {
       final result = await access
           .check(fresh: true)
           .timeout(AppDuration.long * 6);
-      if (result == RiderAccess.approved) _set(RoleGateDestination.rider);
+      if (result != RiderAccess.approved) return;
+      _approved = true;
+      // a rider who chose the customer app stays in it: the recheck answers
+      // which role they hold, not which side they asked to open
+      if (await _side?.load() == RiderSide.customer) return;
+      _set(RoleGateDestination.rider);
     } on Object {
       // keep the current home
+    }
+  }
+
+  /// The approved rider's home, or the customer home when they chose it.
+  Future<void> _route() async {
+    if (!_approved) {
+      _set(RoleGateDestination.customer);
+      return;
+    }
+    final chosen = await _side?.load();
+    _set(
+      chosen == RiderSide.customer
+          ? RoleGateDestination.customer
+          : RoleGateDestination.rider,
+    );
+  }
+
+  /// The choice changed from one of the two rows that switch sides. Moving an
+  /// account that is not an approved rider would be a way around the gate.
+  void _onSideChanged() {
+    switch (_side?.value) {
+      case RiderSide.customer:
+        _set(RoleGateDestination.customer);
+      case RiderSide.rider:
+        if (_approved) _set(RoleGateDestination.rider);
+      case null:
+        break;
     }
   }
 

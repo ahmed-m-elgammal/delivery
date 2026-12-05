@@ -3,6 +3,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_access.dart';
+import '../data/rider_side_choice.dart';
 import 'role_gate_view_model.dart';
 
 /// After sign-in: opens the rider home for an approved rider and the customer
@@ -15,6 +16,8 @@ class RoleGate extends StatefulWidget {
     required this.fresh,
     required this.customerHome,
     required this.riderHome,
+    this.side,
+    this.onResolved,
     super.key,
   });
 
@@ -26,6 +29,15 @@ class RoleGate extends StatefulWidget {
 
   final WidgetBuilder customerHome;
   final WidgetBuilder riderHome;
+
+  /// The side an approved rider chose to open, when the app has one. Null (a
+  /// test, a demo build) keeps the old behaviour: an approved rider opens the
+  /// rider home.
+  final RiderSideChoice? side;
+
+  /// Told the role answer once it is known, so the customer side can show the
+  /// rider row only to an approved rider. Never called for a guest.
+  final void Function(bool approved)? onResolved;
 
   @override
   State<RoleGate> createState() => _RoleGateState();
@@ -41,7 +53,9 @@ class _RoleGateState extends State<RoleGate> with WidgetsBindingObserver {
       access: widget.access,
       isGuest: widget.isGuest,
       fresh: widget.fresh,
+      side: widget.side,
     )..resolve();
+    _viewModel.addListener(_reportApproved);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -52,8 +66,11 @@ class _RoleGateState extends State<RoleGate> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) _viewModel.recheck();
   }
 
+  void _reportApproved() => widget.onResolved?.call(_viewModel.isApproved);
+
   @override
   void dispose() {
+    _viewModel.removeListener(_reportApproved);
     WidgetsBinding.instance.removeObserver(this);
     _viewModel.dispose();
     super.dispose();
