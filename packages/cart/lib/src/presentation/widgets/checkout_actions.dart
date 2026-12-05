@@ -122,8 +122,8 @@ class CheckoutActions extends StatelessWidget {
             ),
           ),
           loading: placing,
-          // the customer just committed an order: one haptic on release
-          haptic: AppHaptic.success,
+          // no haptic here: the celebration beat is the placed screen,
+          // which fires AppHaptic.success once when it appears
           onPressed: refreshing ? null : onPlaceOrder,
         ),
       ],
