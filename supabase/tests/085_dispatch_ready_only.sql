@@ -53,6 +53,8 @@ declare
   v_ready uuid := place_order('9f4a0000-0000-4000-8000-000000000001', v_line);
   v_ready_part uuid;
   v_waiting jsonb;
+  v_before jsonb;
+  v_after jsonb;
 begin
   -- the vendor has taken one and is cooking it, packed another, and has not
   -- touched the third: one part at each of the three states before ready
@@ -91,6 +93,24 @@ begin
        from jsonb_array_elements(v_waiting) e
       where (e ->> 'part_id')::uuid = v_ready_part),
     'the wait is counted from the moment the part was packed, not from when the order was placed');
+
+  -- a part that went ready with no ready event: it still needs a rider, so it
+  -- stays in the list, but nobody can say how long it has waited. The list shows
+  -- it with no figure, and the chart does not plot a figure it does not have.
+  v_before := admin_dispatch_gaps('7d');
+  update order_parts set status_code = 'ready' where order_id = v_accepted;
+  v_after := admin_dispatch_gaps('7d');
+  perform t_assert(
+    (select (e ->> 'age_min') is null
+       from jsonb_array_elements(v_after -> 'unassigned') e
+      where (e ->> 'part_id')::uuid = (select id from order_parts where order_id = v_accepted)),
+    'a ready part with no ready event is listed, and its wait is unknown rather than made up');
+  perform t_assert(
+    (select coalesce(sum((h ->> 'unassigned')::int), 0)
+       from jsonb_array_elements(v_after -> 'by_hour') h)
+    = (select coalesce(sum((h ->> 'unassigned')::int), 0)
+         from jsonb_array_elements(v_before -> 'by_hour') h),
+    'the chart counts only the waits it can measure: an unknown wait is a gap, not a bucket');
 
   -- the third part is ready too, but it was created eight days ago: the figure
   -- sits under a 7-day window and must not count it
