@@ -6,10 +6,12 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/product.dart';
 import 'vendor_view_model.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/menu_item_row.dart';
-import 'widgets/menu_section_chips.dart';
+import 'widgets/vendor_chips_header.dart';
+import 'widgets/vendor_cover_header.dart';
 import 'widgets/vendor_skeleton.dart';
 import 'widgets/vendor_contact_buttons.dart';
 import 'widgets/vendor_info_card.dart';
@@ -65,16 +67,33 @@ class _VendorScreenState extends State<VendorScreen> {
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
 
+  final ScrollController _scroll = ScrollController();
+
+  /// Cover zoom, fed by the scroll offset through its own notifier so a
+  /// scroll frame repaints the cover alone, not the whole page.
+  final ValueNotifier<double> _coverScale = ValueNotifier<double>(1);
+
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
     _vm.load();
   }
 
   @override
   void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    _coverScale.dispose();
     if (_ownsVm) _vm.dispose();
     super.dispose();
+  }
+
+  /// The cover grows by [AppMotion.coverZoom] as the first screen of
+  /// scrolling goes by, then holds.
+  void _onScroll() {
+    final progress = (_scroll.offset / AppSize.vendorCover).clamp(0.0, 1.0);
+    _coverScale.value = 1 + progress * AppMotion.coverZoom;
   }
 
   @override
@@ -109,14 +128,22 @@ class _VendorScreenState extends State<VendorScreen> {
             context: context,
             removeTop: true,
             child: AppContentWidth(
-              child: CustomScrollView(
-                slivers: [
+              child: RefreshIndicator(
+                onRefresh: _vm.refresh,
+                child: CustomScrollView(
+                  controller: _scroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        _CoverHeader(
-                          cart: _vm.cart,
-                          onViewCart: widget.onViewCart,
+                        ValueListenableBuilder<double>(
+                          valueListenable: _coverScale,
+                          builder: (context, scale, _) => VendorCoverHeader(
+                            cart: _vm.cart,
+                            scale: scale,
+                            onViewCart: widget.onViewCart,
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -134,13 +161,15 @@ class _VendorScreenState extends State<VendorScreen> {
                           child: VendorContactButtons(),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        MenuSectionChips(
-                          sections: data.sections,
-                          selectedId: _vm.selectedSectionId,
-                          onSelect: _vm.selectSection,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
                       ],
+                    ),
+                  ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: VendorChipsHeader(
+                      sections: data.sections,
+                      selectedId: _vm.selectedSectionId,
+                      onSelect: _vm.selectSection,
                     ),
                   ),
                   if (_vm.products.isEmpty)
@@ -181,18 +210,22 @@ class _VendorScreenState extends State<VendorScreen> {
                           itemCount: group.products.length,
                           itemBuilder: (context, index) {
                             final product = group.products[index];
-                            return MenuItemRow(
+                            return _MenuRowWithQuantity(
                               product: product,
-                              onAdd: () => _vm.addToCart(product),
+                              parts: _vm.parts,
+                              quantityOf: _vm.quantityOf,
+                              onAdd: _vm.addToCart,
+                              onQuantity: _vm.setQuantity,
                             );
                           },
                         ),
                       ),
                     ],
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.md),
-                  ),
-                ],
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.md),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -215,57 +248,37 @@ class _VendorScreenState extends State<VendorScreen> {
   }
 }
 
-/// Full-bleed cover with circular white overlay buttons: back on the
-/// start side, the cart with its badge on the end side.
-class _CoverHeader extends StatelessWidget {
-  const _CoverHeader({required this.cart, this.onViewCart});
+/// One menu row bound to the live cart, so a row shows how many of its
+/// product are in the cart and can change that number without the whole
+/// page rebuilding: only this row listens.
+class _MenuRowWithQuantity extends StatelessWidget {
+  const _MenuRowWithQuantity({
+    required this.product,
+    required this.parts,
+    required this.quantityOf,
+    required this.onAdd,
+    required this.onQuantity,
+  });
 
-  /// Cart listenable; only the badge rebuilds on add-to-cart.
-  final ValueListenable<CartSnapshot> cart;
-
-  /// Cart entry action; the shell routes guests to sign-in first.
-  final VoidCallback? onViewCart;
+  final Product product;
+  final ValueListenable<List<CartVendorPart>> parts;
+  final int Function(List<CartVendorPart>, String) quantityOf;
+  final ValueChanged<Product> onAdd;
+  final void Function(Product, int) onQuantity;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSize.vendorCover,
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: AppPhotoPlaceholder(
-              radius: 0,
-              iconSize: AppIconSize.stateScreen,
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  AppIconButton(
-                    icon: Icons.arrow_back_rounded,
-                    onTap: () => Navigator.of(context).maybePop(),
-                    background: AppColors.surface,
-                  ),
-                  const Spacer(),
-                  ValueListenableBuilder<CartSnapshot>(
-                    valueListenable: cart,
-                    builder: (context, snapshot, _) => AppCartButton(
-                      count: snapshot.itemCount,
-                      onTap: onViewCart ?? () {},
-                      background: AppColors.surface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ValueListenableBuilder<List<CartVendorPart>>(
+      valueListenable: parts,
+      builder: (context, cartParts, _) {
+        final quantity = quantityOf(cartParts, product.id);
+        return MenuItemRow(
+          product: product,
+          onAdd: () => onAdd(product),
+          quantity: quantity,
+          onQuantityChanged: (value) => onQuantity(product, value),
+        );
+      },
     );
   }
 }

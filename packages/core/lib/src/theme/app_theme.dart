@@ -159,6 +159,10 @@ abstract final class AppSize {
   /// Vendor page: cover photo height.
   static const double vendorCover = 200;
 
+  /// Vendor page: the pinned section chips header. Chips are 32 high plus
+  /// the vertical breathing room above and below them.
+  static const double chipsHeader = 52;
+
   /// Vendor page: circular overlay button on the cover (back, cart).
   static const double overlayButton = 40;
 

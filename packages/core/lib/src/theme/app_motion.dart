@@ -46,6 +46,10 @@ abstract final class AppMotion {
   /// The menu section pill sliding from one chip to the next.
   static const Duration chipPill = Duration(milliseconds: 220);
 
+  /// How much the vendor cover grows (as a fraction) by the time the first
+  /// screen of scrolling is done.
+  static const double coverZoom = 0.08;
+
   static bool _offForTests = false;
 
   /// True while tests and previews run with motion off.

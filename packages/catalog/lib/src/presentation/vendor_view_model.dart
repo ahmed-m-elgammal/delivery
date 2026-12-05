@@ -33,6 +33,20 @@ class VendorViewModel extends ChangeNotifier {
   /// narrow listenable: only the badge and cart bar rebuild on add.
   ValueListenable<CartSnapshot> get cart => _cartRepository.cart;
 
+  /// Live cart lines, so each menu row can show how many of its product are
+  /// already in the cart. Same underlying state as [cart].
+  ValueListenable<List<CartVendorPart>> get parts => _cartRepository.parts;
+
+  /// How many of [productId] the cart holds right now.
+  int quantityOf(List<CartVendorPart> cartParts, String productId) {
+    for (final part in cartParts) {
+      for (final line in part.lines) {
+        if (line.product.id == productId) return line.quantity;
+      }
+    }
+    return 0;
+  }
+
   @override
   void dispose() {
     _disposed = true;
@@ -112,6 +126,22 @@ class VendorViewModel extends ChangeNotifier {
     await load();
   }
 
+  /// Pull to refresh: re-reads the vendor and its menu without dropping the
+  /// page to the skeleton, keeping the customer's section choice.
+  Future<void> refresh() async {
+    try {
+      _data = await _repository.fetchVendor(vendorId);
+      _failed = false;
+      _offline = false;
+      _refilter();
+    } catch (error) {
+      // keep what is on screen; a failed pull only flips the flags
+      _failed = _data == null;
+      _offline = isOfflineFailure(error);
+    }
+    _emit();
+  }
+
   /// Menu section chip selection; null selects All.
   void selectSection(String? sectionId) {
     if (sectionId == _selectedSectionId) return;
@@ -126,5 +156,10 @@ class VendorViewModel extends ChangeNotifier {
     final vendor = _data?.vendor;
     if (product.soldOut || vendor == null) return;
     _cartRepository.addItem(vendor, product);
+  }
+
+  /// Sets how many of [product] the cart holds; 0 removes the line.
+  void setQuantity(Product product, int quantity) {
+    _cartRepository.setQuantity(vendorId, product.id, quantity);
   }
 }
