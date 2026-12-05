@@ -44,9 +44,12 @@ class RiderNotARiderState extends StatelessWidget {
 /// There is no session. A retry cannot fix this, so the one action is to sign
 /// in again.
 class RiderSignedOutState extends StatelessWidget {
-  const RiderSignedOutState({required this.onSignIn, super.key});
+  const RiderSignedOutState({required this.onReturnToLogin, super.key});
 
-  final VoidCallback onSignIn;
+  /// Ends what is left of the session and opens the login screen: the same
+  /// callback as sign out. The button is labelled "Sign in" because that is
+  /// what the rider does next.
+  final VoidCallback onReturnToLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +59,7 @@ class RiderSignedOutState extends StatelessWidget {
       title: l10n.riderSignedOutTitle,
       message: l10n.riderSignedOutMessage,
       actionLabel: l10n.riderSignedOutAction,
-      onAction: onSignIn,
+      onAction: onReturnToLogin,
       primaryAction: true,
     );
   }
@@ -74,7 +77,7 @@ class RiderStaleBanner extends StatelessWidget {
       child: Text(
         l10n.riderStaleNotice,
         style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: Theme.of(context).colorScheme.error),
+            ?.copyWith(color: AppColors.error),
       ),
     );
   }

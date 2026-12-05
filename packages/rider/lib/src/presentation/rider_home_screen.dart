@@ -56,7 +56,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
         onSignOut: widget.onSignOut,
       ),
       RiderHomeStatus.signedOut => RiderSignedOutState(
-        onSignIn: widget.onSignOut,
+        onReturnToLogin: widget.onSignOut,
       ),
       RiderHomeStatus.error => AppErrorState(
         message: l10n.riderLoadError,
