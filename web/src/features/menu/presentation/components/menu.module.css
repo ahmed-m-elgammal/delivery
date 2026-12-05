@@ -206,20 +206,72 @@
   }
 }
 
-.importLink {
-  display: inline-flex;
+.actions {
+  display: flex;
   align-items: center;
-  min-height: var(--tap-target);
-  padding-inline: var(--space-lg);
-  border-radius: var(--radius-md);
-  border: var(--border-strong) solid var(--color-text-primary);
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  font-weight: var(--weight-bold);
+  gap: var(--space-sm);
+  flex-wrap: wrap;
 }
 
-.importLink:hover {
+.actionMenuRoot {
+  position: relative;
+}
+
+.actionMenuTrigger {
+  gap: var(--space-xs);
+}
+
+.actionMenu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2xs));
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: var(--menu-min-width);
+  margin: 0;
+  padding: var(--space-2xs);
+  list-style: none;
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.actionMenuItem {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  text-decoration: none;
+}
+
+.actionMenuItem:hover {
   background: var(--color-surface-alt);
+}
+
+.actionScrim {
+  display: none;
+}
+
+/* the same sheet and scrim the top bar's menu uses on a compact screen, so
+   the two overlays in one screen behave alike */
+@media (max-width: 719px) {
+  .actionMenu {
+    position: fixed;
+    inset-inline: var(--space-md);
+    inset-block: auto var(--space-md);
+    z-index: calc(var(--z-sheet) + 1);
+  }
+
+  .actionScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet);
+    background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
+  }
 }
 
 .notice {
