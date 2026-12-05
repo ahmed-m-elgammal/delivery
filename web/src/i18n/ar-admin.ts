@@ -10,7 +10,7 @@ export const arAdmin: Record<string, string> = {
 
   'admin.overview.title': 'نظرة عامة',
   'admin.overview.subtitle': 'النهاردة، {date}. الأرقام من الطلبات اللي اتسلمت إلا لو الكارت مكتوب فيه غير كده.',
-  'admin.overview.deltaWindow': 'مقارنة بمتوسط آخر {days}',
+  'admin.overview.deltaWindow': 'مقارنة بمتوسط {days}',
   'admin.overview.todayTitle': 'النهاردة',
   'admin.overview.placed': 'الطلبات',
   'admin.overview.placedHint': 'اتعملت النهاردة، بأي حالة',

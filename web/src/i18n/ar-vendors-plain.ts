@@ -3,6 +3,8 @@ export const arVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.summaryTitle': 'وضعك النهاردة',
   'admin.plain.vendors.lead': 'عندك {total}: {list}.',
   'admin.plain.vendors.leadEmpty': 'عندك {total} لحد دلوقتي.',
+  // One sentence per state, so the count is said once instead of twice
+  'admin.plain.vendors.leadSolo': 'عندك {list}.',
   'admin.plain.vendors.clause.active.one': 'محل واحد بيستقبل طلبات',
   'admin.plain.vendors.clause.active.two': 'محلين بيستقبلوا طلبات',
   'admin.plain.vendors.clause.active.few': '{count} محلات بيستقبلوا طلبات',

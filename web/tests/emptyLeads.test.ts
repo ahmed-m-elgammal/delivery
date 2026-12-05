@@ -10,7 +10,7 @@ const tEn = (key: string, vars: Record<string, string | number> = {}) =>
   (enCountsPlural[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 const customerFormat = {
   count,
-  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder') =>
+  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'lastDays' | 'flaggedGroup' | 'refusedOrder') =>
     countNounOf(tEn, 'en', value, noun),
 };
 

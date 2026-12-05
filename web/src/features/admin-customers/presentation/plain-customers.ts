@@ -7,7 +7,7 @@ import type { AdminCustomer, CustomersPage } from '../domain/customers.ts';
 export type Plain = { key: string; vars: Record<string, string | number> };
 
 /** The nouns the page sentence counts, each with four agreeing forms. */
-export type CustomerNoun = 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder';
+export type CustomerNoun = 'customer' | 'order' | 'day' | 'lastDays' | 'flaggedGroup' | 'refusedOrder';
 
 export type PlainFormat = {
   count: (value: number) => string;
@@ -36,7 +36,7 @@ export function customersLead(page: CustomersPage, f: PlainFormat): Plain {
       totalCustomers: f.countNoun(page.total, 'customer'),
       flagged: f.countNoun(flagged, 'flaggedGroup'),
       countOrders: f.countNoun(page.flagAt, 'order'),
-      days: f.countNoun(page.windowDays, 'day'),
+      days: f.countNoun(page.windowDays, 'lastDays'),
     },
   };
 }

@@ -37,6 +37,7 @@ const CLAUSE = {
   },
 } as const;
 
+
 /**
  * How many vendors there are, and how many of them can take orders. Every count
  * goes through its own plural family: one template with four numbers dropped
@@ -46,20 +47,29 @@ export function vendorsLead(counts: VendorCounts, t: T, locale: Locale): Plain {
   const total = countNoun(t, locale, counts.all, 'vendor');
   // a clause whose count is zero says nothing and costs the reader attention,
   // so the sentence only carries the states that are actually there
-  const clauses = [
+  const present = [
     { count: counts.active, keys: CLAUSE.active },
     { count: counts.draft, keys: CLAUSE.draft },
     { count: counts.suspended, keys: CLAUSE.suspended },
-  ]
-    .filter((clause) => clause.count > 0)
-    .map((clause) => formatPlural(clause.count, locale, t, clause.keys));
+  ].filter((clause) => clause.count > 0);
+  const clauses = present.map((clause) => formatPlural(clause.count, locale, t, clause.keys));
   if (clauses.length === 0) return { key: 'admin.plain.vendors.leadEmpty', vars: { total } };
+  // One state means the total and the clause would say the same number twice:
+  // «عندك محل واحد: محل واحد بيستقبل طلبات». The count is already in the clause,
+  // so the sentence is the clause and no total in front of it.
+  if (clauses.length === 1) {
+    return {
+      key: 'admin.plain.vendors.leadSolo',
+      vars: { list: clauses[0] },
+    };
+  }
+  // Two or more states: the total names the population, the clauses name the
+  // split. The one-clause case returned above, so there is no single-clause
+  // branch here to go stale.
   const list =
-    clauses.length === 1
-      ? clauses[0]
-      : locale === 'ar'
-        ? clauses.join('، و')
-        : `${clauses.slice(0, -1).join(', ')} and ${clauses[clauses.length - 1]}`;
+    locale === 'ar'
+      ? clauses.join('، و')
+      : `${clauses.slice(0, -1).join(', ')} and ${clauses[clauses.length - 1]}`;
   return { key: 'admin.plain.vendors.lead', vars: { total, list } };
 }
 
