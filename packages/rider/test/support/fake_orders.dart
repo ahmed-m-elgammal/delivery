@@ -43,9 +43,9 @@ Map<String, dynamic> card({
   'delivery_fee_piasters': fee,
   'delivery_fee_collected': feeCollected,
   'cash_piasters': cash,
-  // what a server would send once a migration computes the field: the cash
-  // alone once the fee is written, null while another part could be delivered
-  // first, else cash + fee. Nothing sends it today.
+  // what a server sends now that 0101 computes the field: the part's cash once
+  // the fee is written, null while another part could be delivered first, else
+  // the cash plus the fee net of its discount.
   'cash_to_collect_piasters':
       totalPiasters ??
       (feeCollected
@@ -57,6 +57,42 @@ Map<String, dynamic> card({
     {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
   ],
 };
+
+/// The four money states 0101's rider_card_json can send, named for the state
+/// rather than for the knob, so a test or a frame reads as the contract does.
+///
+/// The server picks one; the client prints it and never does the sums. Each is
+/// a payload, not a rule: if 0101's case list changes, these change with it.
+
+/// The fee is already ledgered for this order, so this part's cash is all the
+/// rider collects.
+Map<String, dynamic> cardFeeLedgered({int cash = 18500}) =>
+    card(cash: cash, feeCollected: true);
+
+/// Fee already ledgered and the part's items net to nothing once the vendor
+/// and promo discounts are applied: a real zero, and the client prints it as a
+/// figure rather than as "the server does not know yet". The food line says 0
+/// too, because that is what the part's cash is.
+Map<String, dynamic> cardZero({int fee = 3125}) =>
+    card(cash: 0, fee: fee, totalPiasters: 0, feeCollected: true);
+
+/// Nothing else in flight, fee not ledgered: this part's delivery writes the
+/// fee, so the total is the cash plus the fee.
+Map<String, dynamic> cardOnlyPartLeft({int cash = 18500, int fee = 3125}) =>
+    card(cash: cash, fee: fee);
+
+/// Nothing else in flight, and a discount makes the total smaller than the two
+/// lines under it: 200 EGP for food 185 and a fee of 31.25.
+Map<String, dynamic> cardDiscounted({
+  int cash = 18500,
+  int fee = 3125,
+  int discount = 1625,
+}) => card(cash: cash, fee: fee, totalPiasters: cash + fee - discount);
+
+/// Another platform part of this order is still on a normal step, so whichever
+/// is delivered first carries the fee and the server sends no total.
+Map<String, dynamic> cardOtherPartInFlight({int cash = 18500}) =>
+    card(cash: cash, totalUnknown: true);
 
 Map<String, dynamic> payload(
   List<Map<String, dynamic>> orders, {

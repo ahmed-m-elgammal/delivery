@@ -14,15 +14,16 @@ import 'support/fake_orders.dart';
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
 /// the define on, so a pixel change fails the build.
 ///
-/// Seventeen cases, 61 frames. Fourteen of them render in both locales at
-/// both scales, 14 x 2 x 2 = 56: the thirteen older cases plus
-/// order_cancelled_underneath. profile_ar_name (an Arabic name with a Latin
-/// surname, and the initials the app derives from it) renders only in Arabic,
-/// at both scales, 2 more. order_cancelled_scrolled (what sits below the fold
-/// at the larger text) renders in both locales but only at 1.3, 2 more.
-/// order_server_total (a server total that disagrees with cash plus fee)
-/// renders once, English at 1.0. 56 + 2 + 2 + 1 = 61, and the CI step asserts
-/// that number.
+/// Twenty-one cases, 77 frames. Eighteen of them render in both locales at
+/// both scales, 18 x 2 x 2 = 72: the thirteen older cases,
+/// order_cancelled_underneath, and the four money states 0101 can send
+/// (cash_fee_collected, cash_zero, cash_discounted, cash_fee_open).
+/// profile_ar_name (an Arabic name with a Latin surname, and the initials the
+/// app derives from it) renders only in Arabic, at both scales, 2 more.
+/// order_cancelled_scrolled (what sits below the fold at the larger text)
+/// renders in both locales but only at 1.3, 2 more. order_server_total (a
+/// server total that disagrees with cash plus fee) renders once, English at
+/// 1.0. 72 + 2 + 2 + 1 = 77, and the CI step asserts that number.
 ///
 /// Locally the group is skipped unless asked for, because it needs the brand
 /// fonts. Refresh the baselines with
@@ -54,13 +55,28 @@ void main() {
     onSignOut: () {},
   );
 
-  // The order the rider already picked up, cancelled underneath him: the
-  // server refuses the step he taps. Two cases render this state at two scroll
-  // positions, so the fixture lives here once.
-  Widget cancelledOrder() => RiderOrderScreen(
-    order: RiderOrder.fromJson(card(status: 'picked_up')),
-    actions: FakeActions([const WrongStepException()]),
-    onCall: (_) {},
+  // An order screen built from a card payload. Every case below that shows the
+  // order screen goes through this, so a new money state is one line and the
+  // fixture stays the only thing that differs between them.
+  Widget orderScreen(Map<String, dynamic> c, {RiderOrderActions? actions}) =>
+      RiderOrderScreen(
+        order: RiderOrder.fromJson(c),
+        actions: actions ?? FakeActions([c]),
+        onCall: (_) {},
+      );
+
+  Future<void> frameOrder(
+    WidgetTester t,
+    Locale l,
+    double s,
+    Map<String, dynamic> c, {
+    RiderOrderActions? actions,
+  }) => pumpRider(
+    t,
+    orderScreen(c, actions: actions),
+    locale: l,
+    scale: s,
+    banner: false,
   );
 
   final cases = <String, Future<void> Function(WidgetTester, Locale, double)>{
@@ -223,12 +239,12 @@ void main() {
     // money, and this is the half he can see: he still holds the food, and the
     // cash and the live step are still on the screen under the refusal.
     'order_cancelled_underneath': (t, l, s) async {
-      await pumpRider(
+      await frameOrder(
         t,
-        cancelledOrder(),
-        locale: l,
-        scale: s,
-        banner: false,
+        l,
+        s,
+        card(status: 'picked_up'),
+        actions: FakeActions([const WrongStepException()]),
       );
       await t.tap(find.byType(AppButton).last);
       await t.pumpAndSettle();
@@ -242,12 +258,12 @@ void main() {
     // case there would be a pixel-for-pixel copy of the frame above; it runs
     // only where the overflow exists.
     'order_cancelled_scrolled': (t, l, s) async {
-      await pumpRider(
+      await frameOrder(
         t,
-        cancelledOrder(),
-        locale: l,
-        scale: s,
-        banner: false,
+        l,
+        s,
+        card(status: 'picked_up'),
+        actions: FakeActions([const WrongStepException()]),
       );
       await t.tap(find.byType(AppButton).last);
       await t.pumpAndSettle();
@@ -258,21 +274,23 @@ void main() {
     },
     // The server's total, when it disagrees with cash plus fee: 200 EGP for a
     // 185 order with a 31.25 fee. The headline is the server's number and the
-    // two lines under it are still the parts, so the frame shows a total this
-    // app could not have computed. One frame, English at 1.0: the state is
-    // about which number is printed, not about direction or text scale, and
-    // the same render path is framed eighteen other times.
-    'order_server_total': (t, l, s) async => pumpRider(
-      t,
-      RiderOrderScreen(
-        order: RiderOrder.fromJson(card(totalPiasters: 20000)),
-        actions: FakeActions([card()]),
-        onCall: (_) {},
-      ),
-      locale: l,
-      scale: s,
-      banner: false,
-    ),
+    // two lines under it are still the parts. One frame, English at 1.0: which
+    // number is printed does not depend on direction or text scale.
+    'order_server_total': (t, l, s) async =>
+        frameOrder(t, l, s, card(totalPiasters: 20000)),
+    // The four money states 0101's rider_card_json can send, on the screen a
+    // rider reads at the door: a fee already ledgered (the part's cash, and the
+    // note says so), a real zero (a figure, not the fee-open copy), a total
+    // smaller than the parts because of a discount, and NULL while another part
+    // could still be delivered first. The null state had no frame until now.
+    'cash_fee_collected': (t, l, s) async =>
+        frameOrder(t, l, s, cardFeeLedgered()),
+    'cash_zero': (t, l, s) async =>
+        frameOrder(t, l, s, cardZero()),
+    'cash_discounted': (t, l, s) async =>
+        frameOrder(t, l, s, cardDiscounted()),
+    'cash_fee_open': (t, l, s) async =>
+        frameOrder(t, l, s, cardOtherPartInFlight()),
     // A name in Arabic, and the initials the header derives from it. These are
     // the two places on this screen where the content's script decides the
     // rendering, and every other case here uses a Latin fixture, so without
