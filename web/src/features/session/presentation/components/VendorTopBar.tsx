@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
+import { avatarSeed } from '@/components/ui/person-initials';
 import { Pill } from '@/components/ui/Pill';
 import { IconGlobe, IconMore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
 import { PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
@@ -93,7 +94,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       <div className={topbar.heading}>
         <h1 className={topbar.title}>{title}</h1>
         <span className={topbar.identity} title={vendorName}>
-          <Avatar initial={initial} label={vendorName} />
+          <Avatar initial={initial} label={vendorName} seed={avatarSeed(vendor?.id, vendorName)} />
           <span className={topbar.vendorName}>{vendorName}</span>
           <span className={topbar.branchName}>{branchName}</span>
         </span>
