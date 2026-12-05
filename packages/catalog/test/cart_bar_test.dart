@@ -37,7 +37,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('View cart'), findsOneWidget);
-    expect(find.textContaining('1 items'), findsOneWidget);
+    expect(find.textContaining('1 item ·'), findsOneWidget);
   });
 
   testWidgets('the bar stays put while the count goes up', (tester) async {
