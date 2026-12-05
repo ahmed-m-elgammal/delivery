@@ -43,7 +43,7 @@ class AppImage extends StatelessWidget {
           height: height,
           alignment: Alignment.center,
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: const Icon(Icons.broken_image_outlined),
+          child: const Icon(Icons.broken_image_rounded),
         ),
       ),
     );

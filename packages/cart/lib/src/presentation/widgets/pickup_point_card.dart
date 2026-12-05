@@ -30,7 +30,7 @@ class PickupPointCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
-            Icons.storefront_outlined,
+            Icons.storefront_rounded,
             color: AppColors.primary,
             size: AppIconSize.headerAction,
           ),

@@ -52,7 +52,7 @@ class ActiveOrderCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Icon(
-                Icons.receipt_long_outlined,
+                Icons.receipt_long_rounded,
                 size: AppIconSize.meta,
                 color: AppColors.primary,
               ),

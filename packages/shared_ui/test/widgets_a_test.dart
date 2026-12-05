@@ -45,8 +45,8 @@ void main() {
       _wrap(
         const Column(
           children: [
-            AppBadge(count: 3, child: Icon(Icons.shopping_cart_outlined)),
-            AppBadge(child: Icon(Icons.notifications_outlined)),
+            AppBadge(count: 3, child: Icon(Icons.shopping_cart_rounded)),
+            AppBadge(child: Icon(Icons.notifications_rounded)),
           ],
         ),
       ),

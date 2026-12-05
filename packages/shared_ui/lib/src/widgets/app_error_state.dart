@@ -19,7 +19,7 @@ class AppErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return StateScreenBase(
       title: message,
-      icon: Icons.error_outline,
+      icon: Icons.error_rounded,
       iconColor: Theme.of(context).colorScheme.error,
       actionLabel: retryLabel,
       onAction: onRetry,

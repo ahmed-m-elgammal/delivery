@@ -12,11 +12,11 @@ class CategoryTiles extends StatelessWidget {
   final List<Category> categories;
 
   static IconData _iconFor(String id) => switch (id) {
-    'restaurants' => Icons.restaurant_outlined,
-    'markets' => Icons.storefront_outlined,
-    'supermarkets' => Icons.shopping_cart_outlined,
-    'stores' => Icons.store_outlined,
-    _ => Icons.category_outlined,
+    'restaurants' => Icons.restaurant_rounded,
+    'markets' => Icons.storefront_rounded,
+    'supermarkets' => Icons.shopping_cart_rounded,
+    'stores' => Icons.store_rounded,
+    _ => Icons.category_rounded,
   };
 
   @override

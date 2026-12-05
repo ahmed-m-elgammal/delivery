@@ -55,7 +55,7 @@ class HomeHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.location_on_outlined,
+                          Icons.location_on_rounded,
                           size: AppIconSize.meta,
                           color: AppColors.primary,
                         ),
@@ -70,7 +70,7 @@ class HomeHeader extends StatelessWidget {
                           ),
                         ),
                         const Icon(
-                          Icons.keyboard_arrow_down,
+                          Icons.keyboard_arrow_down_rounded,
                           size: AppIconSize.meta,
                           color: AppColors.textSecondary,
                         ),

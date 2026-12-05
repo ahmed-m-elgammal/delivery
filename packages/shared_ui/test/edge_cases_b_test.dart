@@ -89,7 +89,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.broken_image_rounded), findsOneWidget);
     });
   });
 }

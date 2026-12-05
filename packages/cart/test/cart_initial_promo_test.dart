@@ -38,7 +38,7 @@ void main() {
     await pumpCart(tester, 'JAYLAK20');
     // the applied row shows the code with its remove button
     expect(find.text('JAYLAK20', skipOffstage: false), findsOneWidget);
-    expect(find.byIcon(Icons.close, skipOffstage: false), findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded, skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('a bad initialPromoCode shows the invalid error', (tester) async {
@@ -48,6 +48,6 @@ void main() {
       find.textContaining("doesn't work", skipOffstage: false),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.close, skipOffstage: false), findsNothing);
+    expect(find.byIcon(Icons.close_rounded, skipOffstage: false), findsNothing);
   });
 }

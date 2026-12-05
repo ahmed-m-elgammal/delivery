@@ -18,7 +18,7 @@ class VendorContactButtons extends StatelessWidget {
           child: AppButton(
             label: l10n.call,
             kind: AppButtonKind.secondary,
-            leading: const Icon(Icons.call_outlined, size: AppIconSize.meta),
+            leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
             onPressed: null, // disabled until call integration lands (A14)
           ),
         ),
@@ -28,7 +28,7 @@ class VendorContactButtons extends StatelessWidget {
             label: l10n.whatsapp,
             kind: AppButtonKind.secondary,
             leading: const Icon(
-              Icons.chat_bubble_outline,
+              Icons.chat_bubble_rounded,
               size: AppIconSize.meta,
             ),
             onPressed: null, // disabled until WhatsApp integration lands (A14)

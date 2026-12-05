@@ -130,7 +130,7 @@ class _MenuPhoto extends StatelessWidget {
               child: Transform.translate(
                 offset: const Offset(0, AppSpacing.xs),
                 child: AppIconButton(
-                  icon: Icons.add,
+                  icon: Icons.add_rounded,
                   onTap: onAdd,
                   diameter: AppSize.addButton,
                   iconSize: AppIconSize.meta,

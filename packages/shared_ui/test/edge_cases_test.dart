@@ -13,11 +13,11 @@ void main() {
           QuantityStepper(value: 1, valueLabel: '1', onChanged: seen.add),
         ),
       );
-      await tester.tap(find.byIcon(Icons.remove));
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.tap(find.byIcon(Icons.add_rounded));
       expect(seen, [2]);
       final minus = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.remove),
+        find.widgetWithIcon(IconButton, Icons.remove_rounded),
       );
       expect(minus.onPressed, isNull);
     });
@@ -34,11 +34,11 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.add));
-      await tester.tap(find.byIcon(Icons.remove));
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.tap(find.byIcon(Icons.remove_rounded));
       expect(seen, [4]);
       final plus = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.add),
+        find.widgetWithIcon(IconButton, Icons.add_rounded),
       );
       expect(plus.onPressed, isNull);
     });
@@ -57,7 +57,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.remove));
+      await tester.tap(find.byIcon(Icons.remove_rounded));
       expect(seen, isEmpty);
     });
 
@@ -80,7 +80,7 @@ void main() {
           QuantityStepper(value: 2, valueLabel: '2', onChanged: (_) {}),
         ),
       );
-      for (final icon in [Icons.add, Icons.remove]) {
+      for (final icon in [Icons.add_rounded, Icons.remove_rounded]) {
         final size = tester.getSize(find.widgetWithIcon(IconButton, icon));
         expect(size.width, greaterThanOrEqualTo(48));
         expect(size.height, greaterThanOrEqualTo(48));
@@ -186,7 +186,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrapForTest(
-          const AppEmptyState(title: 'Nothing here', icon: Icons.inbox),
+          const AppEmptyState(title: 'Nothing here', icon: Icons.inbox_rounded),
         ),
       );
       expect(find.text('Nothing here'), findsOneWidget);
@@ -199,7 +199,7 @@ void main() {
         wrapForTest(
           AppEmptyState(
             title: 'Nothing',
-            icon: Icons.inbox,
+            icon: Icons.inbox_rounded,
             message: 'Add something',
             actionLabel: 'Add',
             onAction: () => taps++,

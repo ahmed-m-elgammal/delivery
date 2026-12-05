@@ -143,7 +143,7 @@ class _VendorScreenState extends State<VendorScreen> {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: AppEmptyState(
                           title: l10n.emptySectionTitle,
-                          icon: Icons.restaurant_menu_outlined,
+                          icon: Icons.restaurant_menu_rounded,
                           actionLabel: l10n.emptySectionAction,
                           onAction: () => _vm.selectSection(null),
                         ),
@@ -242,7 +242,7 @@ class _CoverHeader extends StatelessWidget {
               child: Row(
                 children: [
                   AppIconButton(
-                    icon: Icons.arrow_back,
+                    icon: Icons.arrow_back_rounded,
                     onTap: () => Navigator.of(context).maybePop(),
                     background: AppColors.surface,
                   ),

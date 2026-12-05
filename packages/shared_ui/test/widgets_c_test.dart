@@ -14,7 +14,7 @@ void main() {
         AppEmptyState(
           title: 'No orders yet',
           message: 'Browse the market to start',
-          icon: Icons.receipt_long_outlined,
+          icon: Icons.receipt_long_rounded,
           actionLabel: 'Browse',
           onAction: () => taps++,
         ),
@@ -58,7 +58,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.broken_image_rounded), findsOneWidget);
   });
 
   testWidgets('PriceLabel joins amount and currency', (tester) async {
@@ -84,23 +84,23 @@ void main() {
       ),
     );
     expect(find.text('2'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(value, 3);
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add))
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_rounded))
           .onPressed,
       isNull,
     );
-    await tester.tap(find.byIcon(Icons.remove));
+    await tester.tap(find.byIcon(Icons.remove_rounded));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.remove));
+    await tester.tap(find.byIcon(Icons.remove_rounded));
     await tester.pump();
     expect(value, 1);
     expect(
       tester
-          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove))
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove_rounded))
           .onPressed,
       isNull,
     );

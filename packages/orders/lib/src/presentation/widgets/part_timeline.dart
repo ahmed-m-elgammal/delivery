@@ -44,12 +44,12 @@ class PartTimeline extends StatelessWidget {
                     children: [
                       Icon(
                         stopped && isCurrent
-                            ? Icons.cancel
+                            ? Icons.cancel_rounded
                             : reached && !isCurrent
-                            ? Icons.check_circle
+                            ? Icons.check_circle_rounded
                             : isCurrent
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
                         size: AppIconSize.step,
                         color: color,
                       ),

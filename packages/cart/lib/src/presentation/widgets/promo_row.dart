@@ -67,7 +67,7 @@ class PromoRow extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close_rounded),
               tooltip: l10n.removePromo,
               onPressed: onRemove,
             ),
