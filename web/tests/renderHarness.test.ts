@@ -10,7 +10,9 @@ const { createStore } = await import('./harness/store.ts');
 const { SettlementsView } = await import(
   '../src/features/admin-settlements/presentation/components/SettlementsView.tsx'
 );
-const { Button } = await import('../src/components/ui/Button.tsx');
+const { AppStaleBanner } = await import('../src/components/ui/AppStaleBanner.tsx');
+const { afterFailure } = await import('../src/components/ui/stale-state.ts');
+const type ScreenState = import('../src/components/ui/stale-state.ts').ScreenState;
 const { CustomersView } = await import(
   '../src/features/admin-customers/presentation/components/CustomersView.tsx'
 );
@@ -102,36 +104,43 @@ test('the harness renders a second screen without changes: customers, in both la
   assert.match(ar, /Mona Hassan/);
 });
 
-test('a control follows the data it kept when a switch fails, and moves when the retry works', () => {
-  // The shape every screen should adopt: the filter the rows were fetched with
-  // lives in a store beside the rows, so a failed switch can put the control
-  // back on it and a test can assert the words a reader would see.
-  type State = { shown: string; stale: boolean };
-  const store = createStore<State>({ shown: 'riders', stale: false });
-  const Chip = () => {
+test('the stale rule and its banner, driven through a store, in both languages', () => {
+  // The adoption recipe: the screen's state lives in a store, the rule that
+  // changes it is the product's own, and the assertion is about the words a
+  // reader sees. Break `afterFailure` and this goes red.
+  const rows = ['Mahmoud Salem', 'Ahmed Fathy'];
+  const store = createStore<ScreenState>({ status: 'loading', stale: false });
+  const Screen = () => {
     const state = store.get();
     return createElement(
-      'p',
+      'div',
       null,
-      createElement(Button, { variant: 'quiet', children: state.shown }),
-      state.stale ? createElement('span', null, 'stale') : null,
+      state.stale ? createElement(AppStaleBanner) : null,
+      state.status === 'error' ? createElement('p', null, 'could not load') : null,
+      ...rows.map((row) => createElement('p', { key: row }, row)),
     );
   };
 
-  const atRest = renderScreen(createElement(Chip), 'en');
-  assert.match(atRest, /riders/);
-  assert.doesNotMatch(atRest, /stale/);
+  // a first load that fails: the error state, no banner over nothing
+  store.set(afterFailure(false, 'failed'));
+  const firstLoad = renderScreen(createElement(Screen), 'en');
+  assert.match(firstLoad, /could not load/);
+  assert.doesNotMatch(firstLoad, /refresh/i);
 
-  // the admin asks for vendors, the read fails: the rows stay, the chip goes back
-  store.set({ shown: 'riders', stale: true });
-  const afterFailure = renderScreen(createElement(Chip), 'en');
-  assert.match(afterFailure, /riders/);
-  assert.doesNotMatch(afterFailure, /vendors/);
-  assert.match(afterFailure, /stale/);
+  // a refresh that fails with rows on screen: the rows stay, the banner says why
+  store.set(afterFailure(true, 'failed'));
+  const en = renderScreen(createElement(Screen), 'en');
+  assert.match(en, /Can't refresh\. What's below may be out of date\./);
+  assert.match(en, /Mahmoud Salem/);
+  assert.match(en, /Ahmed Fathy/);
 
-  // the retry works: the chip follows the data that arrived
-  store.set({ shown: 'vendors', stale: false });
-  const afterRetry = renderScreen(createElement(Chip), 'en');
-  assert.match(afterRetry, /vendors/);
-  assert.doesNotMatch(afterRetry, /stale/);
+  const ar = renderScreen(createElement(Screen), 'ar');
+  assert.match(ar, /تعذّر التحديث/);
+  assert.match(ar, /محمود سالم/);
+
+  // a signed-out answer is never "what's below may be old"
+  store.set(afterFailure(true, 'notAllowed'));
+  const refused = renderScreen(createElement(Screen), 'en');
+  assert.doesNotMatch(refused, /refresh/i);
+  assert.match(refused, /could not load/);
 });
