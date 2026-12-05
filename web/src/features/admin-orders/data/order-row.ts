@@ -49,6 +49,7 @@ export function parseOrderRow(value: unknown): AdminOrderRow | null {
     code: text(value.code),
     placedAt: text(value.placedAt),
     statusCode: text(value.statusCode) || 'placed',
+    waitingForRider: typeof value.waitingForRider === 'boolean' ? value.waitingForRider : undefined,
     cancelReason: text(value.cancelReason),
     vendorNamesAr: strings(value.vendorNamesAr),
     vendorNamesEn: strings(value.vendorNamesEn),

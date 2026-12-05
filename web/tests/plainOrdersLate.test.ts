@@ -42,6 +42,7 @@ function row(over: Partial<AdminOrderRow> = {}): AdminOrderRow {
     addressLine: 'Cairo',
     location: { lat: 30, lon: 31 },
     rider: null,
+    waitingForRider: false,
     needsConfirmationCall: false,
     ...over,
   };
@@ -67,7 +68,7 @@ test('the customer and the rider each get their own sentence', () => {
     'admin.plain.orders.line.late.customer',
   );
   assert.equal(
-    orderPlainKey(row({ statusCode: 'ready', rider: null }), step('ready'), {
+    orderPlainKey(row({ statusCode: 'ready', rider: null, waitingForRider: true }), step('ready'), {
       over: '15',
       minutes: 15,
       waitingOn: 'rider',
