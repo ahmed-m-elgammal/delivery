@@ -175,7 +175,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _check(SettingsData data, String code) => data.languageCode == code
+  /// The language the app is actually rendering in. The checkmark follows it,
+  /// not the saved value alone: the two can disagree (nothing saved yet, or a
+  /// launch that has not applied a choice), and a checkmark on a language the
+  /// screen is not speaking is a claim the user cannot undo by tapping that
+  /// row. The saved value is the fallback for a code this screen does not offer.
+  String _current(SettingsData data) {
+    final resolved = Localizations.localeOf(context).languageCode;
+    return resolved == 'ar' || resolved == 'en' ? resolved : data.languageCode;
+  }
+
+  Widget _check(SettingsData data, String code) => _current(data) == code
       ? const Icon(Icons.check_rounded, color: AppColors.primary)
       : const SizedBox.shrink();
 

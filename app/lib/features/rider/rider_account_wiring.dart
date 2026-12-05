@@ -46,7 +46,7 @@ Future<void> Function(String code) riderLanguageSelected(
   SettingsRepository settings,
   ValueNotifier<Locale?> locale,
 ) => (code) async {
-  await settings.setLanguage(code, bestEffortProfile: true);
+  await settings.setLanguage(code);
   locale.value = Locale(code);
 };
 

@@ -76,8 +76,13 @@ class SettingsViewModel extends ChangeNotifier {
 
   Future<bool> setLanguage(String code) {
     final current = _data;
-    if (current == null || current.languageCode == code) {
-      return Future.value(false);
+    if (current == null) return Future.value(false);
+    if (current.languageCode == code) {
+      // The row already looks selected, and it must still apply: the saved
+      // value and the language the app is rendering in can disagree, and
+      // returning false here made the selected row impossible to apply by
+      // tapping it. Nothing to write, because the value is already this.
+      return Future.value(true);
     }
     return _run(
       () => _repository.setLanguage(code),
