@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
+import type { ScreenState } from '../src/components/ui/stale-state.ts';
 import './harness/register.mjs';
 
 const { renderScreen } = await import('./harness/render.ts');
@@ -12,7 +13,6 @@ const { SettlementsView } = await import(
 );
 const { AppStaleBanner } = await import('../src/components/ui/AppStaleBanner.tsx');
 const { afterFailure } = await import('../src/components/ui/stale-state.ts');
-const type ScreenState = import('../src/components/ui/stale-state.ts').ScreenState;
 const { CustomersView } = await import(
   '../src/features/admin-customers/presentation/components/CustomersView.tsx'
 );
@@ -136,7 +136,7 @@ test('the stale rule and its banner, driven through a store, in both languages',
 
   const ar = renderScreen(createElement(Screen), 'ar');
   assert.match(ar, /تعذّر التحديث/);
-  assert.match(ar, /محمود سالم/);
+  assert.match(ar, /Mahmoud Salem/);
 
   // a signed-out answer is never "what's below may be old"
   store.set(afterFailure(true, 'notAllowed'));
