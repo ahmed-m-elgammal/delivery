@@ -55,11 +55,14 @@ void useRiderAccess(
   RiderOrdersRepository? orders,
   RiderOrderActions? actions,
   void Function(Uri link)? openLink,
+  RiderAccountRepository? account,
 }) {
   riderAccess = access;
   riderOrders = orders;
   riderActions = actions;
   riderOpenLink = openLink;
+  riderAccountOverride = account;
+  resetRiderAccountServices();
 }
 
 /// The home screen builder the customer path uses.

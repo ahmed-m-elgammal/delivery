@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
 import 'package:mobile/features/rider/rider_account_wiring.dart';

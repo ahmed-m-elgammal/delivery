@@ -16,7 +16,7 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
   if (cached != null && identical(_cachedFor, settings)) return cached;
   final dial = riderOpenLink;
   final services = RiderAccountServices(
-    account: SupabaseRiderAccount.initialized(),
+    account: riderAccountOverride ?? SupabaseRiderAccount.initialized(),
     // the device preference first, the profile best effort, then the app
     onLanguageSelected: riderLanguageSelected(settings, appLocale),
     onCall: dial == null
@@ -49,6 +49,16 @@ Future<void> Function(String code) riderLanguageSelected(
   await settings.setLanguage(code, bestEffortProfile: true);
   locale.value = Locale(code);
 };
+
+/// A test hands in its own account instead of the real backend client, which
+/// needs `Supabase.initialize`. Production never sets it.
+RiderAccountRepository? riderAccountOverride;
+
+/// Forgets the services built for the last settings repository.
+void resetRiderAccountServices() {
+  _cached = null;
+  _cachedFor = null;
+}
 
 /// Built once per settings repository, not on every build of the role gate.
 RiderAccountServices? _cached;
