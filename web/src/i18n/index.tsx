@@ -181,8 +181,18 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
   );
 }
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+/**
+ * `initialLocale` is for a render with no browser behind it, where the effect
+ * that reads the address bar never runs: a test says which language it wants.
+ */
+export function LocaleProvider({
+  children,
+  initialLocale,
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? DEFAULT_LOCALE);
 
   // Whatever we resolved is stored, so the next page holds it even though the
   // link that got here carried no `?lang=` of its own.
