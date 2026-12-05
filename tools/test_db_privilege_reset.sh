@@ -9,7 +9,9 @@
 #   2. a grant on an object a test file created (a helper function) survives,
 #      and the next file can still call it as authenticated;
 #   3. a grant a file removed is handed back;
-#   4. the reset's own check fires when a difference survives it.
+#   4. the reset runs twice in the same session, which is what the runner does
+#      (it emits the file after every test file, 80 times);
+#   5. the reset's own check fires when a difference survives it.
 #
 # Usage: tools/test_db_privilege_reset.sh "postgresql://user@host/db"
 set -euo pipefail
@@ -27,6 +29,8 @@ grant execute on function t_reset_probe(text) to authenticated;
 grant truncate on users to anon;
 revoke select on users from authenticated;
 \i $SQL/db_test_privilege_reset.sql
+\i $SQL/db_test_privilege_reset.sql
+select 'second reset in the same session=ok';
 select 'helper survives=' || has_function_privilege('authenticated', 't_reset_probe(text)', 'execute');
 select 'widening undone=' || (not has_table_privilege('anon', 'users', 'truncate'));
 select 'removed grant restored=' || has_table_privilege('authenticated', 'users', 'select');
@@ -37,6 +41,8 @@ rollback;
 EOF
 )"
 
+grep -qx 'second reset in the same session=ok' <<< "$out" \
+  || fail "the reset cannot run twice in one session: $(grep 'second reset' <<< "$out")"
 grep -qx 'helper survives=true' <<< "$out" \
   || fail "the reset revoked a grant on an object a test file created: $(grep 'helper survives' <<< "$out")"
 grep -qx 'widening undone=true' <<< "$out" \

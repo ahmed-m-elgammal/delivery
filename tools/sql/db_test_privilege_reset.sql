@@ -32,8 +32,10 @@
 -- own grants is not allowed.
 reset role;
 
--- The drift between the snapshot and now, on migration objects only.
-create function pg_temp.db_test_priv_drift()
+-- The drift between the snapshot and now, on migration objects only. or
+-- replace: the runner emits this whole file after every file, so it runs 80
+-- times in one session and the helper must be re-creatable.
+create or replace function pg_temp.db_test_priv_drift()
 returns table (direction text, role_name text, rel text, kind text, priv text,
                col text)
 language sql stable as $fn$
