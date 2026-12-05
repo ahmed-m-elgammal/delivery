@@ -71,8 +71,8 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
                 label={t('admin.plain.customers.tileFlagged')}
                 value={count(flaggedHere)}
                 hint={t('admin.plain.customers.tileFlaggedHint', {
-                  count: count(page.flagAt),
-                  days: count(page.windowDays),
+                  countOrders: countNoun(page.flagAt, 'order'),
+                  days: countNoun(page.windowDays, 'day'),
                 })}
               />
               <InsightTile

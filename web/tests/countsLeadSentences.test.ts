@@ -4,6 +4,8 @@ import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
 import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import { countNoun } from '../src/features/admin-ops/domain/counts-copy.ts';
 import { arCustomers } from '../src/i18n/ar-customers.ts';
+import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
+import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
 import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
@@ -14,6 +16,8 @@ const reader = (dict: Record<string, string>) => (key: string, vars?: Vars) =>
 const ar = reader(arCountsPlural);
 const en = reader(enCountsPlural);
 const arCustomersText = reader(arCustomers);
+const arTile = reader(arCustomersPlain);
+const enTile = reader(enCustomersPlain);
 
 const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
   count: (value: number) => String(value),
@@ -83,10 +87,10 @@ const ridersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en')
 
 test('the riders sentence agrees the verb with its own count in Arabic', () => {
   const cases: Array<[number, string]> = [
-    [1, 'طيار واحد عمل 10 توصيلات وكسب 100 EGP، واحتفظت أنت بـ50 EGP.'],
-    [2, 'اتنين طيارين عملوا 20 توصيلة وكسبوا 200 EGP، واحتفظت أنت بـ100 EGP.'],
-    [3, '3 طيارين عملوا 30 توصيلة وكسبوا 300 EGP، واحتفظت أنت بـ150 EGP.'],
-    [11, '11 طيارًا عملوا 110 توصيلة وكسبوا 1100 EGP، واحتفظت أنت بـ550 EGP.'],
+    [1, 'واحد من طيارين المنصة عمل 10 توصيلات وكسب 100 EGP، واحتفظت أنت بـ50 EGP.'],
+    [2, 'اتنين من طيارين المنصة عملوا 20 توصيلة وكسبوا 200 EGP، واحتفظت أنت بـ100 EGP.'],
+    [3, '3 من طيارين المنصة عملوا 30 توصيلة وكسبوا 300 EGP، واحتفظت أنت بـ150 EGP.'],
+    [11, '11 من طيارين المنصة عملوا 110 توصيلة وكسبوا 1100 EGP، واحتفظت أنت بـ550 EGP.'],
   ];
   for (const [riders, want] of cases) {
     const lead = ridersLead(economicsOf(riders, 10), ridersFmt(ar, 'ar'), ar, 'ar');
@@ -98,7 +102,7 @@ test('the riders sentence counts deliveries on their own in English', () => {
   const lead = ridersLead(economicsOf(1, 1), ridersFmt(en, 'en'), en, 'en');
   assert.equal(
     en(lead.key, lead.vars),
-    '1 rider made 1 delivery and earned 100 EGP; you kept 50 EGP.',
+    '1 platform rider made 1 delivery and earned 100 EGP; you kept 50 EGP.',
   );
 });
 
@@ -114,7 +118,24 @@ test('the flagged threshold counts refused orders, not orders', () => {
   }
   assert.equal(
     arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'day') }),
-    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند طلبين مرفوضين خلال آخر 90 يوم.',
+    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند طلبين مرفوضين أو أكتر خلال آخر 90 يوم.',
   );
+});
+
+// The tile sits directly under the lead and states the same rule, so it has to
+// say it the same way: the families are the only thing keeping them together.
+test('the flagged tile hint states the same rule as the lead, at every boundary', () => {
+  const hint = (tile: (key: string, vars?: Vars) => string, locale: 'ar' | 'en', at: number) => {
+    const nouns = locale === 'ar' ? ar : en;
+    return tile('admin.plain.customers.tileFlaggedHint', {
+      countOrders: countNoun(nouns, locale, at, 'order'),
+      days: countNoun(nouns, locale, at === 1 ? 1 : 90, 'day'),
+    });
+  };
+  assert.equal(hint(arTile, 'ar', 1), 'رفضوا طلب واحد أو أكتر في يوم واحد');
+  assert.equal(hint(arTile, 'ar', 2), 'رفضوا طلبين أو أكتر في 90 يوم');
+  assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في 90 يوم');
+  assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in 1 day');
+  assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in 90 days');
 });
 

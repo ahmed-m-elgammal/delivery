@@ -3,7 +3,7 @@ export const enCustomers: Record<string, string> = {
   'admin.nav.customers': 'Customers',
   'admin.customers.title': 'Customers',
   'admin.customers.subtitle':
-    'Customers who have ordered. A customer is flagged at {countOrders} in the last {days}.',
+    'Customers who have ordered. A customer is flagged at {countOrders} or more in the last {days}.',
   'admin.customers.search': 'Search',
   'admin.customers.searchHint': 'Name, email or phone',
   'admin.customers.searchSubmit': 'Search',

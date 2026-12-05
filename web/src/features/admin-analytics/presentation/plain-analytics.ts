@@ -70,6 +70,32 @@ export function cashWorstHolder(cash: CashPosition, f: PlainFormat): Plain | nul
   };
 }
 
+/**
+ * The part of the money card's rider pay that belongs to no rider row on the
+ * riders card: earnings booked to vendor riders, or to riders no longer on the
+ * platform. Zero today, and it is shown only when it is not.
+ */
+export function riderPayUnallocated(revenue: Revenue, economics: RiderEconomics): number {
+  const allocated = economics.riders.reduce((sum, row) => sum + row.earningsPiasters, 0);
+  return revenue.riderEarningsPiasters - allocated;
+}
+
+/**
+ * The remainder line's value, or null when there is nothing to say.
+ *
+ * The line appears when the two account sets do not give the same number, not
+ * merely when the arithmetic is non-zero: equal sums mean the money card's
+ * rider pay is entirely the riders the card below shows. The rider set is a
+ * subset of the ledger total, so a negative cannot happen on real data; if it
+ * ever did, it would be a bug in the query rather than a screen, so it is
+ * clamped here and never printed.
+ */
+export function riderPayRemainder(revenue: Revenue, economics: RiderEconomics): number | null {
+  const gap = riderPayUnallocated(revenue, economics);
+  if (gap === 0) return null;
+  return Math.max(0, gap);
+}
+
 /** Deliveries, what the riders earned, and what the platform kept. */
 export function ridersLead(economics: RiderEconomics, f: PlainFormat, t: T, locale: Locale): Plain {
   const deliveries = economics.riders.reduce((sum, row) => sum + row.deliveries, 0);

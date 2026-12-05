@@ -54,6 +54,8 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'Your fee plus what the riders earned: the full fee.',
   'admin.analytics.revenue.earnings': 'Rider pay',
   'admin.analytics.revenue.earningsHint': 'The riders share of those fees. You keep the rest.',
+  'admin.analytics.revenue.earningsRemainder':
+    '{amount} of that rider pay went to vendor riders, or to riders no longer on the platform.',
   'admin.analytics.revenue.refusal': 'Refusal fees, for reference',
   'admin.analytics.revenue.ownRider': 'Own-rider fees, not counted',
   'admin.analytics.revenue.held': 'Orders on hold, left out',

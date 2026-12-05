@@ -8,7 +8,7 @@ export const enCustomersPlain: Record<string, string> = {
   'admin.plain.customers.tileTotal': 'Customers',
   'admin.plain.customers.tileTotalHint': 'Matching your search or filter',
   'admin.plain.customers.tileFlagged': 'Flagged here',
-  'admin.plain.customers.tileFlaggedHint': 'Refused {count} orders or more in {days} days',
+  'admin.plain.customers.tileFlaggedHint': 'Refused {countOrders} or more in {days}',
   'admin.plain.customers.tileBlocked': 'Blocked here',
   'admin.plain.customers.tileBlockedHint': 'Cannot order again until unblocked',
   'admin.plain.customers.topTitle': 'Who refused the most',

@@ -160,7 +160,7 @@ test('the rider sentence adds up deliveries, pay and what was kept', () => {
   const lead = ridersLead(economics, fmt, tIn('en'), 'en');
   assert.equal(lead.key, 'admin.plain.analytics.riders.lead');
   assert.deepEqual(lead.vars, {
-    ridersClause: '2 riders made 20 deliveries and earned 600 EGP',
+    ridersClause: '2 platform riders made 20 deliveries and earned 600 EGP',
     kept: '300 EGP',
   });
 });

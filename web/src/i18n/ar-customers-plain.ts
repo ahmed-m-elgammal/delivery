@@ -7,7 +7,7 @@ export const arCustomersPlain: Record<string, string> = {
   'admin.plain.customers.tileTotal': 'العملاء',
   'admin.plain.customers.tileTotalHint': 'مطابقين للبحث أو الفلتر',
   'admin.plain.customers.tileFlagged': 'متعلم عليهم هنا',
-  'admin.plain.customers.tileFlaggedHint': 'رفضوا {count} طلبات أو أكتر في {days} يوم',
+  'admin.plain.customers.tileFlaggedHint': 'رفضوا {countOrders} أو أكتر في {days}',
   'admin.plain.customers.tileBlocked': 'محجوبين هنا',
   'admin.plain.customers.tileBlockedHint': 'مش هيقدروا يطلبوا لحد ما يتفك الحجب',
   'admin.plain.customers.topTitle': 'الأكتر رفضًا',
