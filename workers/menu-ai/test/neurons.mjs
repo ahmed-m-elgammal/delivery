@@ -37,9 +37,9 @@ const groups = accounts[0]?.aiInferenceAdaptiveGroups ?? [];
 let total = 0;
 const byModel = new Map();
 for (const group of groups) {
-  const neurons = group?.sum?.neurons ?? 0;
+  const neurons = group?.sum?.totalNeurons ?? 0;
   total += neurons;
-  const model = group?.dimensions?.modelId ?? 'unknown';
+  const model = `${group?.dimensions?.modelId ?? 'unknown'} (${group?.dimensions?.requestSource ?? '?'})`;
   byModel.set(model, (byModel.get(model) ?? 0) + neurons);
 }
 
