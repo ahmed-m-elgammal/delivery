@@ -3,7 +3,17 @@ export const enCustomers: Record<string, string> = {
   'admin.nav.customers': 'Customers',
   'admin.customers.title': 'Customers',
   'admin.customers.subtitle':
-    'Customers who have ordered. A customer is flagged at {count} refusals in the last {days} days.',
+    'Customers who have ordered. A customer is flagged at {n} refused orders or more in the last {day}.',
+  // The rule this screen states three times counts refused orders and days, so
+  // both carry their own plural family and no sentence holds a bare numeral.
+  'admin.customers.refusedOrderOne': '1 refused order',
+  'admin.customers.refusedOrderTwo': '2 refused orders',
+  'admin.customers.refusedOrderFew': '{count} refused orders',
+  'admin.customers.refusedOrderMany': '{count} refused orders',
+  'admin.customers.dayOne': '1 day',
+  'admin.customers.dayTwo': '2 days',
+  'admin.customers.dayFew': '{count} days',
+  'admin.customers.dayMany': '{count} days',
   'admin.customers.search': 'Search',
   'admin.customers.searchHint': 'Name, email or phone',
   'admin.customers.searchSubmit': 'Search',

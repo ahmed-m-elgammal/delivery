@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatPlural } from '@/lib/format';
 import { hasNext, hasPrevious, pageEnd, pageStart } from '../../domain/customers';
 import { customersLead, topRefusers } from '../plain-customers';
 import type { AdminCustomersState } from '../useAdminCustomers';
@@ -49,8 +49,18 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
     <div className={styles.page}>
       <p className={styles.note}>
         {t('admin.customers.subtitle', {
-          count: formatCount(page.flagAt, locale),
-          days: formatCount(page.windowDays, locale),
+          n: formatPlural(page.flagAt, locale, t, {
+            one: 'admin.customers.refusedOrderOne',
+            two: 'admin.customers.refusedOrderTwo',
+            few: 'admin.customers.refusedOrderFew',
+            many: 'admin.customers.refusedOrderMany',
+          }),
+          day: formatPlural(page.windowDays, locale, t, {
+            one: 'admin.customers.dayOne',
+            two: 'admin.customers.dayTwo',
+            few: 'admin.customers.dayFew',
+            many: 'admin.customers.dayMany',
+          }),
         })}
       </p>
 
@@ -68,8 +78,18 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
                 label={t('admin.plain.customers.tileFlagged')}
                 value={count(flaggedHere)}
                 hint={t('admin.plain.customers.tileFlaggedHint', {
-                  count: count(page.flagAt),
-                  days: count(page.windowDays),
+                  refusedOrder: formatPlural(page.flagAt, locale, t, {
+                    one: 'admin.customers.refusedOrderOne',
+                    two: 'admin.customers.refusedOrderTwo',
+                    few: 'admin.customers.refusedOrderFew',
+                    many: 'admin.customers.refusedOrderMany',
+                  }),
+                  day: formatPlural(page.windowDays, locale, t, {
+                    one: 'admin.customers.dayOne',
+                    two: 'admin.customers.dayTwo',
+                    few: 'admin.customers.dayFew',
+                    many: 'admin.customers.dayMany',
+                  }),
                 })}
               />
               <InsightTile
