@@ -178,6 +178,14 @@
   font-weight: var(--weight-medium);
 }
 
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
 .periodRow {
   display: flex;
   flex-wrap: wrap;

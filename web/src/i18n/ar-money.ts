@@ -42,7 +42,7 @@ export const arMoney: Record<string, string> = {
   'admin.settlements.tab.rider': 'الطيارين',
   'admin.settlements.tab.vendor': 'المتاجر',
   'admin.settlements.error.load': 'مقدرناش نحمّل الحسابات',
-  'admin.settlements.error.loadHint': 'اتأكد من النت وجرّب تاني.',
+  'admin.settlements.error.loadHint': 'جرّب تاني بعد شوية.',
   'admin.settlements.rider.empty': 'مفيش طيارين لسه',
   'admin.settlements.vendor.empty': 'مفيش متاجر لسه',
   'admin.settlements.emptyHint': 'الحسابات بتظهر هنا لما تتعمل.',
