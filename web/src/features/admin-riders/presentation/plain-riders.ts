@@ -17,6 +17,8 @@ export type RiderCounts = {
 
 /** How many riders there are, and how many can take deliveries. */
 export function ridersLead(counts: RiderCounts, f: PlainFormat): Plain {
+  // Nothing to count yet: a sentence of zeroes reads like a shortfall.
+  if (counts.all === 0) return { key: 'admin.plain.riders.leadNone', vars: {} };
   return {
     key: 'admin.plain.riders.lead',
     vars: {

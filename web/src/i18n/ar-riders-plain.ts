@@ -3,6 +3,7 @@ export const arRidersPlain: Record<string, string> = {
   'admin.plain.riders.summaryTitle': 'وضعك النهاردة',
   'admin.plain.riders.lead':
     'عندك {total} مندوب: {approved} مقبولين، و{requested} مستنيين ردك، و{stopped} مش بيوصّلوا.',
+  'admin.plain.riders.leadNone': 'مفيش مناديب عندك لسه.',
   'admin.plain.riders.means':
     'المندوب مايوصّلش غير لما يكون مقبول. الطلب بيستنى لحد ما توافق عليه، والسحب بيرجّع التوصيل منه.',
   'admin.plain.riders.tileApproved': 'مقبولين',
