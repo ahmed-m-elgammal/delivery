@@ -89,6 +89,10 @@ else
   echo "orders not seeded: no customer login"
 fi
 
+# 2b. the demo rows the older seed leaves behind, so the list is the real menus
+psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
+  -f "$SCRIPT_DIR/../supabase/seed/demo_rows_cleanup.sql"
+
 # 3. what is there now, so the run says what it did
 psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" <<'SQL'
 select 'vendor: ' || (v.name ->> 'en') || ' (' || v.slug || ', ' || v.status || ') | branch: '
@@ -138,6 +142,14 @@ select 'address domains seen: ' || coalesce(string_agg(distinct split_part(lower
   from auth.users where email is not null;
 select 'exact match for the guessed address: ' || count(*) from auth.users
  where lower(email) = lower(:'ali');
+select 'accounts created in the last hour: ' || count(*) from auth.users
+ where created_at > now() - interval '1 hour';
+select 'vendor-side owner account: ' || coalesce((select string_agg(distinct
+         regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
+         from vendor_staff s join users u on u.id = s.user_id
+         join vendors v on v.id = s.vendor_id
+        where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
+          and s.staff_role = 'owner'), 'none');
 select 'admin roles now on: ' || coalesce((select string_agg(regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
          from user_roles r join users u on u.id = r.user_id where r.role = 'admin'), 'none');
 SQL

@@ -14,7 +14,7 @@ on conflict (slug) do update
       supports_pickup = true, supports_delivery = true, attributes = excluded.attributes;
 
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min, location, is_active)
-values ('bc113970-ad71-5831-99c6-b53e7891ddb3', 'cee72023-f634-569d-9dd0-78cd81014b7c', 'Heliopolis', 'Heliopolis, Cairo', array['+20224567890'], 25,
+values ('bc113970-ad71-5831-99c6-b53e7891ddb3', 'cee72023-f634-569d-9dd0-78cd81014b7c', 'Heliopolis', 'Heliopolis, Cairo (seed location, not a verified storefront)', array['+20224567890'], 25,
         ST_GeogFromText('SRID=4326;POINT(30.0915 31.3272)'), true)
 on conflict (id) do update
   set name = excluded.name, address = excluded.address, prep_time_min = excluded.prep_time_min,
@@ -614,7 +614,7 @@ on conflict (slug) do update
       supports_pickup = true, supports_delivery = true, attributes = excluded.attributes;
 
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min, location, is_active)
-values ('b2270cc2-9e93-54ac-8495-9fc30dde0479', '594dc6af-ad9e-5fbc-996c-c6faec36f1ae', 'Maadi', 'Maadi, Cairo', array['+20224567890'], 20,
+values ('b2270cc2-9e93-54ac-8495-9fc30dde0479', '594dc6af-ad9e-5fbc-996c-c6faec36f1ae', 'Maadi', 'Maadi, Cairo (seed location, not a verified storefront)', array['+20224567890'], 20,
         ST_GeogFromText('SRID=4326;POINT(29.96 31.26)'), true)
 on conflict (id) do update
   set name = excluded.name, address = excluded.address, prep_time_min = excluded.prep_time_min,
@@ -1101,7 +1101,7 @@ on conflict (slug) do update
       supports_pickup = true, supports_delivery = true, attributes = excluded.attributes;
 
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min, location, is_active)
-values ('d5bfc3e2-af1a-5dc3-a110-535fe23710b8', 'b2b375a6-f147-572f-8acf-71a8752a417f', 'Nasr City', 'Nasr City, Cairo', array['+20224567890'], 15,
+values ('d5bfc3e2-af1a-5dc3-a110-535fe23710b8', 'b2b375a6-f147-572f-8acf-71a8752a417f', 'Nasr City', 'Nasr City, Cairo (seed location, not a verified storefront)', array['+20224567890'], 15,
         ST_GeogFromText('SRID=4326;POINT(30.056 31.34)'), true)
 on conflict (id) do update
   set name = excluded.name, address = excluded.address, prep_time_min = excluded.prep_time_min,
