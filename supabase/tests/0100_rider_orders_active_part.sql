@@ -8,6 +8,14 @@
 -- client had no way to tell "nothing to do" from "something the list hides",
 -- and the sentence that explains the refusal could never appear.
 --
+-- The hold is a property of the order, not of the part: 0025's trigger
+-- order_parts_set_hold writes is_held from
+-- (orders.needs_confirmation_call and orders.call_confirmed_at is null) on
+-- every insert, so a fixture that sets is_held by hand gets false back and the
+-- test then fails on the outcome, where it reads like a product bug. The held
+-- part therefore gets its own unconfirmed order, and the preconditions below
+-- assert the state the fixture meant to create before any outcome is checked.
+--
 -- Rider B's only part is delivered, so the answer there is false, not unknown.
 -- Rider C has an ordinary ready part: the field agrees with the list.
 -- Runs as the authenticated role. Rolls back. Ids use the fa10 prefix.
@@ -45,41 +53,61 @@ insert into vendors (id, type_code, slug, name, status) values
 insert into vendor_branches (id, vendor_id, name, address, phones) values
   ('fa102000-0000-4000-8000-00000000000a', 'fa101000-0000-4000-8000-00000000000a',
    'Main', 'Branch St 1', array['0222222222']);
+-- order 1 is ordinary; order 2 is the one nobody confirmed by phone, which is
+-- what holds every part on it
 insert into orders (id, customer_id, address_line, address_phone, items_total,
-                    delivery_fee_total, delivery_discount, total_payable) values
+                    delivery_fee_total, delivery_discount, total_payable,
+                    needs_confirmation_call) values
   ('fa103000-0000-4000-8000-000000000001', 'fa100000-0000-4000-8000-000000000001',
-   '12 Nile St', '01099999999', 15000, 3125, 0, 18125);
--- p1 held for A, p2 delivered for B, p3 ready for C
+   '12 Nile St', '01099999999', 10000, 3125, 0, 13125, false),
+  ('fa103000-0000-4000-8000-000000000002', 'fa100000-0000-4000-8000-000000000001',
+   '5 Held St', '01077777777', 5000, 1000, 0, 6000, true);
+-- p1 held for A (order 2), p2 delivered for B, p3 ready for C (order 1).
+-- is_held is not set here: 0025's trigger owns it.
 insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode, status_code,
-                         items_total, vendor_discount, promo_discount, rider_id, ready_at, is_held,
+                         items_total, vendor_discount, promo_discount, rider_id, ready_at,
                          commission_pct) values
-  ('fa104000-0000-4000-8000-000000000001', 'fa103000-0000-4000-8000-000000000001',
+  ('fa104000-0000-4000-8000-000000000001', 'fa103000-0000-4000-8000-000000000002',
    'fa101000-0000-4000-8000-00000000000a', 'fa102000-0000-4000-8000-00000000000a',
    'delivery_platform', 'platform_riders', 'ready', 5000, 0, 0,
-   'fa100000-0000-4000-8000-000000000002', now(), true, 20),
+   'fa100000-0000-4000-8000-000000000002', now(), 20),
   ('fa104000-0000-4000-8000-000000000002', 'fa103000-0000-4000-8000-000000000001',
    'fa101000-0000-4000-8000-00000000000a', 'fa102000-0000-4000-8000-00000000000a',
    'delivery_platform', 'platform_riders', 'delivered', 5000, 0, 0,
-   'fa100000-0000-4000-8000-000000000003', now(), false, 20),
+   'fa100000-0000-4000-8000-000000000003', now(), 20),
   ('fa104000-0000-4000-8000-000000000003', 'fa103000-0000-4000-8000-000000000001',
    'fa101000-0000-4000-8000-00000000000a', 'fa102000-0000-4000-8000-00000000000a',
    'delivery_platform', 'platform_riders', 'ready', 5000, 0, 0,
-   'fa100000-0000-4000-8000-000000000004', now(), false, 20);
+   'fa100000-0000-4000-8000-000000000004', now(), 20);
 insert into order_items (part_id, item_name, variant_label, note, quantity, unit_price, line_total, cancelled_at) values
   ('fa104000-0000-4000-8000-000000000003', '{"ar": "كشري", "en": "Koshari"}', null, null, 1, 5000, 5000, null);
+
+-- ===== the fixture is the state the test means, checked before any outcome =====
+select t_assert((select p.is_held from order_parts p
+                  where p.id = 'fa104000-0000-4000-8000-000000000001'),
+  'the held part really is held (0025: its order waits for a confirmation call)');
+select t_assert((select o.needs_confirmation_call and o.call_confirmed_at is null
+                   from orders o where o.id = 'fa103000-0000-4000-8000-000000000002'),
+  'the order it sits on is the unconfirmed one, with no call confirmed');
+select t_assert((select not p.is_held from order_parts p
+                  where p.id = 'fa104000-0000-4000-8000-000000000003'),
+  'the visible part is not held, or rider C would be the same case as rider A');
+select t_assert((select p.rider_id = 'fa100000-0000-4000-8000-000000000002'
+                   from order_parts p where p.id = 'fa104000-0000-4000-8000-000000000001'),
+  'and the held part is assigned to rider A');
 
 -- ===== rider A: the list is empty and the server still says active =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa100000-0000-4000-8000-000000000002"}', false);
 create temp table ra_0100 as select rider_orders() as j;
 grant all on ra_0100 to authenticated;
-select t_assert((select j ? 'has_active_part' from ra_0100),
+select t_assert((select j -> 'has_active_part' is not null from ra_0100),
   'the payload carries has_active_part at all');
 select t_assert((select jsonb_array_length(j -> 'orders') from ra_0100) = 0,
   'a held part is not on the list');
 select t_assert((select (j ->> 'has_active_part')::boolean from ra_0100) = true,
   'the server still counts the held part as unfinished, so the client can explain rider:active_part');
-select t_assert(not (select j::text from ra_0100) like '%12 Nile St%',
+select t_assert(not (select j::text from ra_0100) like '%5 Held St%',
   'the held order still leaks nothing into the list');
 
 -- the refusal that needs that answer, from the same seat: the rider has a
