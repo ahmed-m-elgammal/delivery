@@ -96,6 +96,22 @@ void main() {
     },
   );
 
+  test('a line that cannot be an address keeps the button off', () async {
+    final vm = AddressViewModel(
+      _Placement(),
+      _Location(const LocationFix(latitude: 31.04, longitude: 31.23)),
+    );
+    addTearDown(vm.dispose);
+    vm.setPhone('01000000001');
+    await vm.useMyLocation();
+
+    vm.setLine('25-');
+    expect(vm.canSave, isFalse, reason: 'digits and a dash are not an address');
+
+    vm.setLine('ش 9');
+    expect(vm.canSave, isTrue, reason: 'a short real address still saves');
+  });
+
   test('a (0, 0) fix is not a location', () async {
     final vm = AddressViewModel(
       _Placement(),
