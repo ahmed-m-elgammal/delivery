@@ -139,12 +139,17 @@
   "@soldOut": {
     "description": "Product sold out badge"
   },
-  "cartBarLabel": "{count} items · {total} {currency}",
+  "cartBarLabel": "{count, plural, =1{{countText} item} other{{countText} items}} · {total} {currency}",
   "@cartBarLabel": {
     "description": "Bottom cart bar label",
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int",
+        "description": "Item count, used only to pick the plural form"
+      },
+      "countText": {
+        "type": "String",
+        "description": "Item count already formatted for the locale"
       },
       "total": {
         "type": "String"
