@@ -14,6 +14,23 @@ void main() {
     );
   });
 
+  test('Arabic minutes: 0, 100, 103 and 111 follow the CLDR categories', () {
+    // 0 is zero, 100 is other (n % 100 == 0), 103 is few (n % 100 in 3..10),
+    // 111 is many (n % 100 in 11..99). The message defines few and other
+    // only, so zero and many fall back to other.
+    expect(
+      [for (final n in [0, 100, 103, 111]) ar.riderDurationMinutes(n)],
+      ['0 دقيقة', '100 دقيقة', '103 دقايق', '111 دقيقة'],
+    );
+  });
+
+  test('Arabic hours: 0, 100, 103 and 111 follow the CLDR categories', () {
+    expect(
+      [for (final n in [0, 100, 103, 111]) ar.riderDurationHours(n)],
+      ['0 ساعة', '100 ساعة', '103 ساعات', '111 ساعة'],
+    );
+  });
+
   test('Arabic hours: the exact words at 1, 2, 3, 10, 11, 12', () {
     expect(
       [for (final n in [1, 2, 3, 10, 11, 12]) ar.riderDurationHours(n)],

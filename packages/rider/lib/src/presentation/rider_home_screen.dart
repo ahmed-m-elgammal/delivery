@@ -12,6 +12,7 @@ import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
 import 'rider_order_card.dart';
 import 'rider_order_screen.dart';
+import 'rider_skeleton.dart';
 import 'rider_states.dart';
 
 /// The rider's home: the open deliveries assigned to this rider, oldest ready
@@ -129,7 +130,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       ),
       _ => AppSkeletonGate(
         loading: vm.status == RiderHomeStatus.loading,
-        skeleton: const _Skeleton(),
+        skeleton: const RiderSkeleton(),
         builder: (context) => vm.orders.isEmpty
             ? const RiderNoOrdersState()
             : _List(
@@ -243,18 +244,4 @@ class _List extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    children: const [
-      AppSkeletonLines(count: 4),
-      SizedBox(height: AppSpacing.md),
-      AppSkeletonLines(count: 4),
-    ],
-  );
 }

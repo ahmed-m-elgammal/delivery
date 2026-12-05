@@ -161,4 +161,30 @@ void main() {
     );
     expect(find.text('Online'), findsOneWidget);
   });
+
+  testWidgets('a failed presence read shows the unknown pill and a retry', (
+    t,
+  ) async {
+    final a = _FlakyLoad(online: true);
+    await pumpRider(t, riderHome(a, orders(active: false)));
+    expect(find.text("Couldn't check your status. Tap to try again"),
+        findsOneWidget);
+    expect(find.text('Online'), findsNothing);
+    a.failing = false;
+    await t.tap(find.byIcon(Icons.cloud_off_rounded));
+    await t.pumpAndSettle();
+    expect(find.text('Online'), findsOneWidget);
+  });
+}
+
+class _FlakyLoad extends FakeAccount {
+  _FlakyLoad({super.online});
+
+  bool failing = true;
+
+  @override
+  Future<bool> isOnline() async {
+    if (failing) throw Exception('offline');
+    return online;
+  }
 }

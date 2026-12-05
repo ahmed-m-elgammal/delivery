@@ -9,6 +9,7 @@ import 'rider_deletion_screen.dart';
 import 'rider_profile_footer.dart';
 import 'rider_profile_header.dart';
 import 'rider_profile_view_model.dart';
+import 'rider_skeleton.dart';
 import 'rider_stacked_dialog.dart';
 import 'rider_support_row.dart';
 
@@ -169,25 +170,14 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
               onAction: _viewModel.retry,
               primaryAction: true,
             ),
-            RiderProfileStatus.loading => const _Skeleton(),
+            RiderProfileStatus.loading => const RiderSkeleton(
+              firstLines: 3,
+              gap: AppSpacing.lg,
+            ),
             RiderProfileStatus.ready => _ready(l10n, profile!),
           };
         },
       ),
     );
   }
-}
-
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    children: const [
-      AppSkeletonLines(count: 3),
-      SizedBox(height: AppSpacing.lg),
-      AppSkeletonLines(count: 4),
-    ],
-  );
 }

@@ -622,6 +622,12 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'One of your orders isn\'t in the list.'**
   String get riderUnfinishedHiddenNoSupport;
+
+  /// Pill shown when the online status could not be read; tapping it reads again
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn't check your status. Tap to try again'**
+  String get riderPresenceUnknown;
 }
 
 class _RiderLocalizationsDelegate

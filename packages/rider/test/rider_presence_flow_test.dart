@@ -108,11 +108,33 @@ void main() {
     expect((v.online, v.noRiderRow), (false, false));
   });
 
-  test('a load that fails leaves the pill hidden, never guessed', () async {
+  test('a load that fails is an explicit unknown state, never guessed', () async {
     final a = _FailingLoad();
     final v = vm(a);
+    expect(v.loadFailed, isFalse); // before the first read: nothing to say yet
     await v.load();
     expect(v.online, isNull);
+    expect(v.noRiderRow, isFalse);
+    expect(v.loadFailed, isTrue);
+  });
+
+  test('a retry after a failed load clears the unknown state', () async {
+    final a = _FlakyLoad(online: true);
+    final v = vm(a);
+    await v.load();
+    expect(v.loadFailed, isTrue);
+    a.failing = false;
+    await v.load();
+    expect((v.online, v.loadFailed), (true, false));
+  });
+
+  test('a failed re-read keeps the state already known', () async {
+    final a = _FlakyLoad(online: true)..failing = false;
+    final v = vm(a);
+    await v.load();
+    a.failing = true;
+    await v.load();
+    expect((v.online, v.loadFailed), (true, false));
   });
 
   test('refusalIsHidden only when the server refused AND the list is empty',
@@ -138,4 +160,16 @@ void main() {
 class _FailingLoad extends FakeAccount {
   @override
   Future<bool> isOnline() async => throw Exception('offline');
+}
+
+class _FlakyLoad extends FakeAccount {
+  _FlakyLoad({super.online});
+
+  bool failing = true;
+
+  @override
+  Future<bool> isOnline() async {
+    if (failing) throw Exception('offline');
+    return online;
+  }
 }

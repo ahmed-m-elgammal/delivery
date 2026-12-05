@@ -54,6 +54,15 @@ class RiderOnlineHeader extends StatelessWidget {
             ),
           );
         }
+        if (online == null && viewModel.loadFailed) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: _UnknownPill(
+              reading: viewModel.reading,
+              onTap: viewModel.load,
+            ),
+          );
+        }
         if (online == null) return const SizedBox.shrink();
         final refusal = viewModel.refusal;
         final notice = refusal != null
@@ -150,6 +159,61 @@ class _Pill extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The online status could not be read. Says so and offers the retry: a
+/// failed read must never look like nothing happened.
+class _UnknownPill extends StatelessWidget {
+  const _UnknownPill({required this.reading, required this.onTap});
+
+  final bool reading;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: Material(
+        color: AppColors.surface,
+        shape: const StadiumBorder(
+          side: BorderSide(color: AppColors.fieldBorder),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: reading ? null : onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.primaryAction),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (reading)
+                    const AppSpinner()
+                  else
+                    const Icon(Icons.cloud_off_rounded),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      l10n.riderPresenceUnknown,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: AppFontWeights.emphasis,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

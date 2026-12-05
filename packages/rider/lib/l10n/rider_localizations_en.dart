@@ -324,4 +324,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   @override
   String get riderUnfinishedHiddenNoSupport =>
       'One of your orders isn\'t in the list.';
+
+  @override
+  String get riderPresenceUnknown => 'Couldn\'t check your status. Tap to try again';
 }

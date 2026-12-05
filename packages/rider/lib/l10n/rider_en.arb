@@ -408,5 +408,9 @@
   "riderUnfinishedHiddenNoSupport": "One of your orders isn't in the list.",
   "@riderUnfinishedHiddenNoSupport": {
     "description": "Same line when support cannot be reached from the app"
+  },
+  "riderPresenceUnknown": "Couldn't check your status. Tap to try again",
+  "@riderPresenceUnknown": {
+    "description": "Pill shown when the online status could not be read; tapping it reads again"
   }
 }
