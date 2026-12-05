@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag]
+        options: [seed, remove, walk, diag, db48]
         default: seed
 
 permissions:
@@ -42,3 +42,17 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      - name: clear the seeded customer's phone and run test 048
+        if: inputs.action == 'db48'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "== now"
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/fix_seed_customer_phone.sql
+          {
+            echo "begin;"
+            cat supabase/tests/000_assert_helper.sql
+            sed '/^begin;$/d; /^rollback;$/d' supabase/tests/048_admin_vendor_management.sql
+            echo "rollback;"
+            echo "select 'TEST 048 PASSED' as result;"
+          } | psql "$CONN" -v ON_ERROR_STOP=1

@@ -4,8 +4,11 @@ begin;
 -- admin API in tools/seed_real_menu_test.sh; the public row is written here
 -- because the auth trigger only copies google and apple logins (the same
 -- stand-in the SQL tests and tools/seed_cycle_test.sh use).
+-- no phone on purpose: this login never signs in, the phone a customer is
+-- called on lives on orders.address_phone, and a seeded row must not hold a
+-- number that the function tests use as their "belongs to nobody" case (048).
 insert into users (id, auth_provider, display_name, phone, profile_complete, email)
-select :'cust', 'google', 'Test Customer', '01000000000', true, 'seed-customer@marketak.test'
+select :'cust', 'google', 'Test Customer', null, true, 'seed-customer@marketak.test'
  where not exists (select 1 from users where id = :'cust');
 
 insert into orders (id, customer_id, address_line, address_phone, address_location,
