@@ -140,6 +140,18 @@ lock_wait() {
 {
   lock_wait
   lock_prologue
+  # The ledger DDL waits on a catalog lock, not on work of its own: a running
+  # pg_dump (the backup selftest) or another session's DDL holds the pg_class
+  # tuple, and 120s is not a bound on anything this script controls. On 5 Dec
+  # main's own apply died here, 2 minutes after taking the advisory lock, with
+  # "canceling statement due to statement timeout" on the enable-row-level-
+  # security statement, while a backup selftest was dumping the same project.
+  # The advisory lock does not stop that: it serialises applies, and a dump
+  # never takes it. So this block runs under the same raised timeout as the
+  # lock wait, in its own transaction so the setting reverts at COMMIT. The
+  # applies below keep the normal ceiling, so a runaway migration still dies.
+  printf "begin;\n"
+  printf "set local statement_timeout = '%ss';\n" "$((LOCK_WAIT_SECONDS + 50))"
   printf "create table if not exists public._ci_migrations (\n"
   printf "  filename text primary key,\n"
   printf "  applied_at timestamptz not null default now());\n"
@@ -148,6 +160,7 @@ lock_wait() {
   printf "alter table public._ci_migrations enable row level security;\n"
   printf "alter table public._ci_migrations add column if not exists sha256 text;\n"
   lock_epilogue
+  printf "commit;\n"
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
 
