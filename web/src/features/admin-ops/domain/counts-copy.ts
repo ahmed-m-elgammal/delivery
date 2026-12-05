@@ -57,3 +57,58 @@ export function refusalTop(
 export function heldCount(t: T, locale: Locale, count: number): string {
   return formatPlural(count, locale, t, keys('admin.dispatch.held'));
 }
+
+/** The nouns a count can be attached to, each with four agreeing forms. */
+export const NOUNS = {
+  order: 'admin.counts.noun.order',
+  orderWaiting: 'admin.counts.noun.orderWaiting',
+  orderWorking: 'admin.counts.noun.orderWorking',
+  customer: 'admin.counts.noun.customer',
+  customerNew: 'admin.counts.noun.customerNew',
+  vendor: 'admin.counts.noun.vendor',
+  vendorOwing: 'admin.counts.noun.vendorOwing',
+  rider: 'admin.counts.noun.rider',
+  riderHolding: 'admin.counts.noun.riderHolding',
+} as const;
+
+export type Noun = keyof typeof NOUNS;
+
+/** A count with its noun, agreeing: "3 طلبات" / "11 طلب" / "1 order". */
+export function countNoun(t: T, locale: Locale, count: number, noun: Noun): string {
+  return formatPlural(count, locale, t, keys(NOUNS[noun]));
+}
+
+export function dispatchLead(t: T, locale: Locale, orders: number, waiting: number): string {
+  return t('admin.opsplain.dispatch.lead', {
+    orders: countNoun(t, locale, orders, 'order'),
+    waiting: countNoun(t, locale, waiting, 'orderWaiting'),
+  });
+}
+
+export function qualityLead(t: T, locale: Locale, sent: number, rejected: number, rate: string): string {
+  return t('admin.opsplain.quality.lead', {
+    sent: countNoun(t, locale, sent, 'order'),
+    rejected: countNoun(t, locale, rejected, 'order'),
+    rate,
+  });
+}
+
+export function boardLead(t: T, locale: Locale, open: number, parts: string): string {
+  return t('admin.plain.board.lead', { working: countNoun(t, locale, open, 'orderWorking'), parts });
+}
+
+/** The two counts in a settlement sentence, each agreeing on its own. */
+export function settleLead(
+  t: T,
+  locale: Locale,
+  type: 'vendor' | 'rider',
+  counts: { total: string; all: number; waiting: number },
+): string {
+  const allNoun: Noun = type === 'vendor' ? 'vendor' : 'rider';
+  const owingNoun: Noun = type === 'vendor' ? 'vendorOwing' : 'riderHolding';
+  return t(`admin.money.settle.${type}.lead`, {
+    total: counts.total,
+    all: countNoun(t, locale, counts.all, allNoun),
+    [type === 'vendor' ? 'owing' : 'holding']: countNoun(t, locale, counts.waiting, owingNoun),
+  });
+}

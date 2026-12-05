@@ -3,11 +3,15 @@ import { test } from 'node:test';
 import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
 import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import {
+  boardLead,
+  dispatchLead,
   dispatchPeak,
   dispatchWaiting,
   heldCount,
+  qualityLead,
   refusalLead,
   refusalTop,
+  settleLead,
   stuckLead,
 } from '../src/features/admin-ops/domain/counts-copy.ts';
 
@@ -169,6 +173,109 @@ test('every plural key a count uses exists in both languages', () => {
     refusalTop(recorder, 'ar', 'customer', { name: 'n', value: 'v', count });
     refusalTop(recorder, 'ar', 'rider', { name: 'n', value: 'v', count });
   }
+  for (const key of used) {
+    assert.ok(key in arCountsPlural, `missing Arabic copy for ${key}`);
+    assert.ok(key in enCountsPlural, `missing English copy for ${key}`);
+  }
+});
+
+test('the dispatch lead counts both numbers correctly in both languages', () => {
+  const expectedAr: Record<number, string> = {
+    0: 'جالك 0 طلب. منهم 0 طلب مستني طيار.',
+    1: 'جالك طلب واحد. منهم طلب واحد مستني طيار.',
+    2: 'جالك طلبين. منهم طلبين مستنيين طيار.',
+    3: 'جالك 3 طلبات. منهم 3 طلبات مستنية طيار.',
+    11: 'جالك 11 طلب. منهم 11 طلب مستني طيار.',
+  };
+  const expectedEn: Record<number, string> = {
+    0: '0 orders came in. 0 orders waiting for a rider.',
+    1: '1 order came in. 1 order waiting for a rider.',
+    2: '2 orders came in. 2 orders waiting for a rider.',
+    3: '3 orders came in. 3 orders waiting for a rider.',
+    11: '11 orders came in. 11 orders waiting for a rider.',
+  };
+  for (const count of BOUNDARIES) {
+    assert.equal(dispatchLead(ar, 'ar', count, count), expectedAr[count], `dispatch lead ar at ${count}`);
+    assert.equal(dispatchLead(en, 'en', count, count), expectedEn[count], `dispatch lead en at ${count}`);
+  }
+});
+
+test('the quality lead counts both numbers correctly in both languages', () => {
+  const expectedAr: Record<number, string> = {
+    0: 'اتبعت للمحلات 0 طلب، ورفضوا 0 طلب، يعني 27.3%.',
+    1: 'اتبعت للمحلات طلب واحد، ورفضوا طلب واحد، يعني 27.3%.',
+    2: 'اتبعت للمحلات طلبين، ورفضوا طلبين، يعني 27.3%.',
+    3: 'اتبعت للمحلات 3 طلبات، ورفضوا 3 طلبات، يعني 27.3%.',
+    11: 'اتبعت للمحلات 11 طلب، ورفضوا 11 طلب، يعني 27.3%.',
+  };
+  for (const count of BOUNDARIES) {
+    assert.equal(qualityLead(ar, 'ar', count, count, '27.3%'), expectedAr[count], `quality ar at ${count}`);
+  }
+  assert.equal(qualityLead(en, 'en', 1, 1, '27.3%'), 'Vendors were sent 1 order and turned down 1 order, 27.3%.');
+  assert.equal(qualityLead(en, 'en', 11, 3, '27.3%'), 'Vendors were sent 11 orders and turned down 3 orders, 27.3%.');
+});
+
+test('the board lead agrees with the open count in both languages', () => {
+  const expectedAr: Record<number, string> = {
+    0: '0 طلب شغّال: x.',
+    1: 'طلب شغّال واحد: x.',
+    2: 'طلبين شغالين: x.',
+    3: '3 طلبات شغالة: x.',
+    11: '11 طلب شغّال: x.',
+  };
+  for (const count of BOUNDARIES) {
+    assert.equal(boardLead(ar, 'ar', count, 'x'), expectedAr[count], `board ar at ${count}`);
+  }
+  assert.equal(boardLead(en, 'en', 1, 'x'), '1 order working: x.');
+  assert.equal(boardLead(en, 'en', 3, 'x'), '3 orders working: x.');
+});
+
+test('the settlement sentence agrees on both counts, including mixed ones', () => {
+  const arVendor = (all: number, waiting: number) =>
+    settleLead(ar, 'ar', 'vendor', { total: '500 ج.م', all, waiting });
+  assert.equal(
+    arVendor(1, 1),
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. محل واحد، منهم محل واحد لسه عليه فلوس.',
+  );
+  assert.equal(
+    arVendor(11, 3),
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 11 محل، منهم 3 محلات لسه عليهم فلوس.',
+  );
+  assert.equal(
+    arVendor(3, 11),
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 3 محلات، منهم 11 محل لسه عليهم فلوس.',
+  );
+  assert.equal(
+    arVendor(0, 0),
+    'ماركتك مديونة للمحلات بـ 500 ج.م تمن أكل. 0 محل، منهم 0 محل لسه عليهم فلوس.',
+  );
+  assert.equal(
+    settleLead(ar, 'ar', 'rider', { total: '500 ج.م', all: 2, waiting: 1 }),
+    'الطيارين ماسكين 500 ج.م كاش هو فلوس ماركتك. طيارين، منهم طيار واحد لسه عليه كاش.',
+  );
+  assert.equal(
+    settleLead(en, 'en', 'vendor', { total: 'EGP 500', all: 3, waiting: 11 }),
+    'Marketak owes the vendors EGP 500 for food. Of 3 vendors, 11 vendors still owe money.',
+  );
+  assert.equal(
+    settleLead(en, 'en', 'rider', { total: 'EGP 500', all: 1, waiting: 1 }),
+    "Riders are holding EGP 500 of cash that is Marketak's money. Of 1 rider, 1 rider still holds cash.",
+  );
+});
+
+test('every plural key the five widened sentences use exists in both languages', () => {
+  const used = new Set<string>();
+  const recorder = (key: string, vars?: Vars) => {
+    used.add(key);
+    return reader({})(key, vars);
+  };
+  for (const count of BOUNDARIES) {
+    dispatchLead(recorder, 'ar', count, count);
+    qualityLead(recorder, 'ar', count, count, 'x');
+    boardLead(recorder, 'ar', count, 'x');
+  }
+  settleLead(recorder, 'ar', 'vendor', { total: 'x', all: 3, waiting: 11 });
+  settleLead(recorder, 'ar', 'rider', { total: 'x', all: 2, waiting: 1 });
   for (const key of used) {
     assert.ok(key in arCountsPlural, `missing Arabic copy for ${key}`);
     assert.ok(key in enCountsPlural, `missing English copy for ${key}`);

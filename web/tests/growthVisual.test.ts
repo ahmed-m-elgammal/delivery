@@ -240,7 +240,7 @@ test('one vendor gets the one-vendor sentence', () => {
 test('the trend sentence counts orders, customers and new customers', () => {
   const lead = trendLead(trendOf({ orders: 412, customers: 268, newCustomers: 91 }), fmt);
   assert.equal(lead.key, 'admin.plain.trend.lead');
-  assert.deepEqual(lead.vars, { orders: '412', customers: '268', newCount: '91' });
+  assert.deepEqual(lead.vars, { orders: '412', customers: '268', newOnes: '91' });
 });
 
 test('no growth copy uses the jargon words Ali called out', () => {

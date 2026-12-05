@@ -9,7 +9,7 @@ import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } f
 import { formatCount, formatDecimal } from '@/lib/format';
 import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
-import { dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
+import { dispatchLead, dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -70,10 +70,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           lead={
             totalParts === 0
               ? t('admin.dispatch.noDemand')
-              : t('admin.opsplain.dispatch.lead', {
-                  parts: formatCount(totalParts, locale),
-                  unassigned: formatCount(totalUnassigned, locale),
-                })
+              : dispatchLead(t, locale, totalParts, totalUnassigned)
           }
           names={
             peak
