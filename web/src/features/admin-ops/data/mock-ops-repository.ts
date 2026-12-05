@@ -148,6 +148,19 @@ function demoRows(fallback: number): number {
   return Number.isFinite(limit) && limit >= 0 ? Math.min(limit, fallback) : fallback;
 }
 
+// `?demoFill=N` repeats the fixtures up to N rows, so the `many` branch (eleven
+// and up) can be read on a real screen. Demo only, the same shape as
+// `?demoRows`: it exists in a build with no backend. It is applied only where
+// the number a sentence reads is the number it fills - the stuck rows and the
+// refused orders - for the same reason `?demoRows` no longer trims dispatch.
+function demoFill(): number {
+  if (typeof window === 'undefined') return 0;
+  const asked = new URLSearchParams(window.location.search).get('demoFill');
+  if (asked === null) return 0;
+  const target = Number(asked);
+  return Number.isFinite(target) && target > 0 ? Math.min(target, 60) : 0;
+}
+
 /** The first rows that cover `limit` distinct orders, both parts of one order kept. */
 function firstOrders(rows: StuckOrders['rows'], limit: number): StuckOrders['rows'] {
   const seen = new Set<string>();
@@ -181,11 +194,35 @@ export const adminOpsRepository: OpsRepository = {
   vendorQuality: (period) => Promise.resolve({ ...QUALITY, period }),
   refusalCost: (period, group) => {
     const cost = refusalCost(period, group);
-    return Promise.resolve(firstRefusals(cost, demoRows(cost.total.count)));
+    const trimmed = firstRefusals(cost, demoRows(cost.total.count));
+    const fill = demoFill();
+    // demoRows=0 and a fill together leave nothing to repeat, and the screen has
+    // its own empty state for that; filling an empty list would throw
+    if (fill <= trimmed.rows.length || trimmed.rows.length === 0) return Promise.resolve(trimmed);
+    const rows = Array.from({ length: fill }, (_, index) => ({
+      ...trimmed.rows[index % trimmed.rows.length],
+      key: `${trimmed.rows[index % trimmed.rows.length].key}-${Math.floor(index / trimmed.rows.length)}`,
+    }));
+    return Promise.resolve({ ...trimmed, total: { ...trimmed.total, count: fill }, rows });
   },
   dispatchGaps: (period) => {
     const gaps = dispatchGaps(period);
     return Promise.resolve(gaps);
   },
-  stuckOrders: () => Promise.resolve({ ...STUCK, rows: firstOrders(STUCK.rows, demoRows(4)) }),
+  stuckOrders: () => {
+    const rows = firstOrders(STUCK.rows, demoRows(4));
+    const fill = demoFill();
+    // the stuck headline counts distinct orders, so a filled row needs its own
+    // code or the count stays at the four orders the fixture names
+    // demoRows=0 with a fill: there is no row to copy, and the screen has its own
+    // empty state, so the list stays empty rather than throwing
+    const filled = fill > rows.length && rows.length > 0
+      ? Array.from({ length: fill }, (_, index) => ({
+          ...rows[index % rows.length],
+          orderCode: `${rows[index % rows.length].orderCode}-${index}`,
+          partId: `${rows[index % rows.length].partId}-${index}`,
+        }))
+      : rows;
+    return Promise.resolve({ ...STUCK, rows: filled });
+  },
 };
