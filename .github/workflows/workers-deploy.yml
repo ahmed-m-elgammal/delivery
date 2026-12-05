@@ -337,8 +337,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           day=$(date -u +%Y-%m-%d)
-          printf '{"query":"query { viewer { accounts(filter: {accountTag: \"%s\"}) { aiInferenceAdaptiveGroups(limit: 1000, filter: {date_geq: \"%s\", date_leq: \"%s\"}, orderBy: [date_ASC]) { count sum { neurons } dimensions { date modelId } } } } }"}' \
-            "$CLOUDFLARE_ACCOUNT_ID" "$day" "$day" > /tmp/neurons-query.json
+          # Build the JSON with jq: a hand-escaped printf produced a body the
+          # endpoint rejected, and the error it gave named the wrong thing.
+          jq -n --arg account "$CLOUDFLARE_ACCOUNT_ID" --arg day "$day" '{
+            query: ("query { viewer { accounts(filter: {accountTag: \"" + $account + "\"}) {"
+              + " aiInferenceAdaptiveGroups(limit: 1000, filter: {date_geq: \"" + $day + "\", date_leq: \"" + $day + "\"}, orderBy: [date_ASC])"
+              + " { count sum { neurons } dimensions { date modelId } } } } }")
+          }' > /tmp/neurons-query.json
           code=$(curl -sS -o /tmp/neurons.json -w '%{http_code}' \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             -H "Content-Type: application/json" \
