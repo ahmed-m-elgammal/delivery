@@ -128,16 +128,67 @@ void main() {
     expect(find.text('Mark as on the way'), findsOneWidget);
   });
 
+  // One order, one figure, three screens: the list he taps, the screen he
+  // reads, and the step he cannot undo. A shared expression is easy to write
+  // and easy to unpick later, so this reads the rendered text of all three
+  // and says which two disagree.
+  testWidgets('the card, the headline and the dialog print one figure', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: RiderLocalizations.localizationsDelegates,
+        supportedLocales: RiderLocalizations.supportedLocales,
+        home: Scaffold(
+          body: RiderOrderCard(
+            order: RiderOrder.fromJson(card(status: 'on_the_way')),
+            now: DateTime.now(),
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    final onCard = t
+        .widget<Text>(find.byKey(const Key('rider_card_cash')))
+        .data!;
+
+    await show(
+      t,
+      FakeActions([card(status: 'delivered')]),
+      status: 'on_the_way',
+    );
+    final onScreen = t
+        .widget<Text>(find.byKey(const Key('rider_cash_headline')))
+        .data!;
+    await t.tap(find.text('Mark as delivered'));
+    await t.pumpAndSettle();
+    final inDialog =
+        (t.widget<AlertDialog>(find.byType(AlertDialog)).content! as Text).data!;
+
+    expect(
+      onScreen,
+      onCard,
+      reason: 'the list card and the screen headline disagree',
+    );
+    expect(
+      inDialog,
+      contains(onCard),
+      reason: 'the dialog and the screen headline disagree',
+    );
+    // And the figure itself, so three screens agreeing on a wrong number
+    // cannot pass: the food plus the fee while the fee is still uncollected,
+    // because the first delivered part carries it (rules-v1 Q5, Q11).
+    expect(onCard, '216.25 EGP');
+  });
+
   testWidgets('delivered asks first and a cancel takes no step', (t) async {
     final actions = FakeActions([card(status: 'delivered')]);
     await show(t, actions, status: 'on_the_way');
     await t.tap(find.text('Mark as delivered'));
     await t.pumpAndSettle();
     expect(find.text('Delivered?'), findsOneWidget);
-    expect(
-      find.textContaining('took 185 EGP'),
-      findsOneWidget,
-    );
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
     expect(actions.taken, isEmpty);

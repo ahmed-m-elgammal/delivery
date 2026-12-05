@@ -189,12 +189,15 @@ class CashSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     String egp(int p) =>
         l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(p, locale));
-    final feeDue = order.deliveryFeeCollected ? 0 : order.deliveryFeePiasters;
     return OrderSection(
       // No heading: the first line already says what the cash is.
       children: [
         Text(l10n.riderCashToCollect),
-        Text(egp(order.cashPiasters + feeDue), style: text.headlineSmall),
+        Text(
+          egp(order.cashToCollectPiasters),
+          key: const Key('rider_cash_headline'),
+          style: text.headlineSmall,
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.riderFoodLine(egp(order.cashPiasters)),

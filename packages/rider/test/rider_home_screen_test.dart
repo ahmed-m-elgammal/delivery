@@ -20,7 +20,7 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   }
 
-  testWidgets('a card shows code, vendor, step, age and the bag cash only', (
+  testWidgets('a card shows code, vendor, step, age and the cash to collect', (
     t,
   ) async {
     await show(
@@ -34,7 +34,10 @@ void main() {
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Ready for pickup'), findsOneWidget);
     expect(find.text('Ready 12 min ago'), findsOneWidget);
-    expect(find.text('185 EGP'), findsOneWidget);
+    // The number he asks for at the door, so the fee is in it while the fee
+    // is still uncollected. The fee's own line belongs to the order screen.
+    expect(find.text('216.25 EGP'), findsOneWidget);
+    expect(find.text('185 EGP'), findsNothing);
     expect(find.textContaining('31.25'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });

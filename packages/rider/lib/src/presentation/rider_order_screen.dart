@@ -55,7 +55,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
         body: l10n.riderDeliveredConfirmBody(
           l10n.riderAmountEgp(
             AppNumberFormat.egpFromPiasters(
-              _viewModel.order.cashPiasters,
+              _viewModel.order.cashToCollectPiasters,
               Localizations.localeOf(context).languageCode,
             ),
           ),

@@ -7,7 +7,9 @@ import '../domain/rider_order.dart';
 import 'ready_ago.dart';
 
 /// One row of the rider home: order code, vendor, current step, time since
-/// ready and the cash for this bag. The delivery fee is not shown here.
+/// ready and the cash to collect. The number is the one he asks for at the
+/// door, so it carries the delivery fee while that fee is still uncollected;
+/// the fee's own line lives on the order screen, not here.
 class RiderOrderCard extends StatelessWidget {
   const RiderOrderCard({
     required this.order,
@@ -84,8 +86,12 @@ class RiderOrderCard extends StatelessWidget {
           ),
           Text(
             l10n.riderAmountEgp(
-              AppNumberFormat.egpFromPiasters(order.cashPiasters, locale),
+              AppNumberFormat.egpFromPiasters(
+                order.cashToCollectPiasters,
+                locale,
+              ),
             ),
+            key: const Key('rider_card_cash'),
             style: text.titleLarge,
           ),
         ],
