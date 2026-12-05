@@ -71,6 +71,12 @@ insert into refusals (part_id, customer_id, reason, at) values
 -- the stored flag is stale for Bob: it never decays by itself
 update users set is_flagged = true where id = 'fe660000-0000-4000-8000-000000000003';
 
+-- The trigger's own write, read as the owner: under set role authenticated
+-- below, RLS hides other people's user rows, so this cannot be checked there.
+select t_assert((select refusal_count = 1 and not is_flagged from users
+                  where id = 'fe660000-0000-4000-8000-000000000004'),
+  'the stored column counts orders too: one refused order is not flagged');
+
 create or replace function t_ac_060(p_sql text) returns text
 language plpgsql as $f$
 begin
@@ -116,9 +122,6 @@ select t_assert((select (e ->> 'refusals')::int = 1
                    from ac_all, jsonb_array_elements(r -> 'rows') e
                   where e ->> 'name' = 'Cara 50% Clean'),
   'two refusals on one order count as one refused order, and one is below the flag');
-select t_assert((select refusal_count = 1 and not is_flagged from users
-                  where id = 'fe660000-0000-4000-8000-000000000004'),
-  'the stored column counts orders too: one refused order is not flagged');
 select t_assert((select r -> 'rows' -> 0 ->> 'phone' from ac_all) = '+201000000066',
   'the phone comes with the row');
 select t_assert((select r -> 'rows' -> 1 ->> 'name' from ac_all) = 'Cara 50% Clean'
