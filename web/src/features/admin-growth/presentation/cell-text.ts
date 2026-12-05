@@ -31,6 +31,9 @@ const TREND_NOUNS = {
   order: 'admin.counts.noun.order',
   customer: 'admin.counts.noun.customer',
   customerNew: 'admin.counts.noun.customerNew',
+  day: 'admin.counts.noun.day',
+  use: 'admin.counts.noun.use',
+  vendor: 'admin.counts.noun.vendor',
 } as const;
 
 /** The formatter set the plain-language sentences use. */

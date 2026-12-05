@@ -25,7 +25,7 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.vendorOwed': 'متبقٍ للمتاجر',
   'admin.analytics.cash.vendorOwedHint': 'دفعات مخططة، وليست مالًا في خطر.',
   'admin.analytics.cash.customerDebt': 'على العملاء',
-  'admin.analytics.cash.customerDebtHint': '{count} عميل عليهم رسوم رفض لسه.',
+  'admin.analytics.cash.customerDebtHint': 'رسوم رفض لسه على {count}.',
   'admin.analytics.cash.empty': 'مفيش حد ماسك فلوس دلوقتي',
   'admin.analytics.cash.emptyHint': 'لا كاش مع طيارين، لا مستحقات محلات، لا ديون عملاء.',
   'admin.analytics.cash.ridersTitle': 'طيارون يحملون نقدك',

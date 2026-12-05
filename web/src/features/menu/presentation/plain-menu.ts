@@ -3,7 +3,11 @@
 // Pure functions, so the wording rules are tested without a browser.
 export type Plain = { key: string; vars: Record<string, string | number> };
 
-export type PlainFormat = { count: (value: number) => string };
+export type PlainFormat = {
+  count: (value: number) => string;
+  /** A count with its noun: a bare numeral in front of «صنف» is wrong at 2 and 11. */
+  countNoun: (value: number, noun: 'item') => string;
+};
 
 export type MenuPageCounts = { shown: number; soldOut: number };
 
@@ -13,11 +17,11 @@ export function menuLead(counts: MenuPageCounts, f: PlainFormat): Plain {
     return { key: 'vendor.plain.menu.leadEmpty', vars: {} };
   }
   if (counts.soldOut === 0) {
-    return { key: 'vendor.plain.menu.leadAllOn', vars: { shown: f.count(counts.shown) } };
+    return { key: 'vendor.plain.menu.leadAllOn', vars: { shown: f.countNoun(counts.shown, 'item') } };
   }
   return {
     key: 'vendor.plain.menu.lead',
-    vars: { shown: f.count(counts.shown), soldOut: f.count(counts.soldOut) },
+    vars: { shown: f.countNoun(counts.shown, 'item'), soldOut: f.countNoun(counts.soldOut, 'item') },
   };
 }
 

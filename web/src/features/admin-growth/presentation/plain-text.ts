@@ -7,7 +7,7 @@ export type Plain = { key: string; vars: Record<string, string | number> };
 
 /** How the card turns a server number into words, in the current language. */
 /** The nouns the trend sentence counts, each with four agreeing forms. */
-export type TrendNoun = 'order' | 'customer' | 'customerNew';
+export type TrendNoun = 'order' | 'customer' | 'customerNew' | 'day' | 'use' | 'vendor';
 
 export type PlainFormat = {
   money: (piasters: number) => string;

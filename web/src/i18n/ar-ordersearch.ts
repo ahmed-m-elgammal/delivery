@@ -14,7 +14,7 @@ export const arOrderSearch: Record<string, string> = {
   'history.kind.all': 'توصيل واستلام',
   'history.kind.delivery': 'توصيل',
   'history.kind.pickup': 'استلام',
-  'history.matches': '{shown} من {total} طلب',
+  'history.matches': '{shown} من {total}',
   'history.noMatch': 'لا توجد طلبات مطابقة',
   'history.noMatchHint': 'امسح البحث أو أحد الفلاتر أعلاه.',
   'history.weekEnding': '٧ أيام حتى {day}',

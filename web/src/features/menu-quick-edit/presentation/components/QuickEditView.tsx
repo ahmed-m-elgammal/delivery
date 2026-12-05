@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { formatCount, formatPlural, toLocaleDigits } from '@/lib/format';
 import { useI18n } from '@/i18n';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { MENU_PAGE_SIZE, hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import { checkPrice, priceInputText } from '../../domain/quickEdit';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
@@ -140,7 +141,7 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
           {t('menu.showing', {
             first: formatCount(first, locale),
             last: formatCount(last, locale),
-            total: formatCount(page.total, locale),
+            total: countNoun(t, locale, page.total, 'item'),
           })}
         </span>
         <div className={styles.actions}>

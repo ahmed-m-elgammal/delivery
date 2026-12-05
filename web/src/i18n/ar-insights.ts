@@ -14,7 +14,7 @@ export const arInsights: Record<string, string> = {
   'insights.basketHint': 'المبيعات مقسومة على عدد الطلبات.',
   'insights.rejectRate': 'المرفوض',
   'insights.cancelRate': 'الملغي',
-  'insights.countOf': '{count} من {total} طلب وصل',
+  'insights.countOf': '{count} من أصل {total}',
   'insights.percent': '{value}%',
   'insights.none': '-',
   'insights.topItems': 'الأكتر مبيعًا',

@@ -65,7 +65,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
     <article className={styles.card}>
       <header className={styles.head}>
         <div className={styles.headMain}>
-          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : row.statusCode}</Pill>
+          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : t('admin.board.otherStatus')}</Pill>
           <span className={styles.code} dir="ltr">
             {row.code}
           </span>

@@ -6,6 +6,7 @@ import { LinkButton } from '@/components/ui/LinkButton';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatCount, formatDecimal } from '@/lib/format';
 import { useI18n } from '@/i18n';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { INSIGHTS_PERIODS, barPercent, itemName, type Bucket } from '../../domain/insights';
 import type { InsightsState } from '../useInsights';
 import styles from './insights.module.css';
@@ -91,8 +92,8 @@ export function InsightsView({ state }: { state: InsightsState }) {
             <Stat
               label={t('insights.rejectRate')}
               hint={t('insights.countOf', {
-                count: formatCount(insights.rejected, locale),
-                total: formatCount(insights.received, locale),
+                count: countNoun(t, locale, insights.rejected, 'order'),
+                total: countNoun(t, locale, insights.received, 'order'),
               })}
             >
               {percent(insights.rejectRate)}
@@ -100,8 +101,8 @@ export function InsightsView({ state }: { state: InsightsState }) {
             <Stat
               label={t('insights.cancelRate')}
               hint={t('insights.countOf', {
-                count: formatCount(insights.cancelled, locale),
-                total: formatCount(insights.received, locale),
+                count: countNoun(t, locale, insights.cancelled, 'order'),
+                total: countNoun(t, locale, insights.received, 'order'),
               })}
             >
               {percent(insights.cancelRate)}

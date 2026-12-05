@@ -2,6 +2,7 @@
 
 import { FilterBar } from '@/components/ui/FilterBar';
 import { useI18n } from '@/i18n';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { formatCount } from '@/lib/format';
 import type { HistoryKindFilter, HistoryStatusFilter } from '../../domain/history-filter';
 import type { OrderHistoryState } from '../useOrderHistory';
@@ -54,8 +55,8 @@ export function HistoryFilters({ state }: { state: OrderHistoryState }) {
         state.data ? (
           <span className={styles.matchCount}>
             {t('history.matches', {
-              shown: formatCount(state.rows.length, locale),
-              total: formatCount(state.data.rows.length, locale),
+              shown: countNoun(t, locale, state.rows.length, 'order'),
+              total: countNoun(t, locale, state.data.rows.length, 'order'),
             })}
           </span>
         ) : null

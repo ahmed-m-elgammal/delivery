@@ -9,6 +9,7 @@ import { formatCount, formatDay, formatDecimal } from '@/lib/format';
 import { longestStage, slowest, stageMinutes } from '../../domain/ops-insight';
 import { timingIsEmpty, type OpsTiming } from '../../domain/ops';
 import { minutesText, percentText } from '../cell-text';
+import { countNoun } from '../../domain/counts-copy';
 import styles from './ops.module.css';
 import { TimingTable } from './TimingTable';
 
@@ -51,7 +52,7 @@ export function TimingCard({ timing }: { timing: OpsTiming }) {
     <InsightCard title={title} meta={meta}>
       <InsightLead
         lead={t(overall.lateShare === null ? 'admin.opsplain.timing.leadNoLate' : 'admin.opsplain.timing.lead', {
-          delivered: formatCount(overall.delivered, locale),
+          delivered: countNoun(t, locale, overall.delivered, 'order'),
           med: minutes(overall.totalMed),
           p90: minutes(overall.totalP90),
           late: percentText(overall.lateShare, t, locale),

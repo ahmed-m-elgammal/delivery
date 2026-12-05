@@ -19,7 +19,7 @@ const keys = (prefix: string): Keys => ({
 });
 
 /** The separator between items in a list, per language. */
-const listComma = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
+export const listComma = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
 
 export type StuckCounts = { stuck: number; vendor: number; rider: number; customer: number };
 
@@ -84,6 +84,8 @@ export const NOUNS = {
   delivery: 'admin.counts.noun.delivery',
   hour: 'admin.counts.noun.hour',
   refusedOrder: 'admin.counts.noun.refusedOrder',
+  item: 'admin.counts.noun.item',
+  use: 'admin.counts.noun.use',
 } as const;
 
 export type Noun = keyof typeof NOUNS;
@@ -91,6 +93,31 @@ export type Noun = keyof typeof NOUNS;
 /** A count with its noun, agreeing: "3 طلبات" / "11 طلب" / "1 order". */
 export function countNoun(t: T, locale: Locale, count: number, noun: Noun): string {
   return formatPlural(count, locale, t, keys(NOUNS[noun]));
+}
+
+/**
+ * The step codes the platform can send, from the seeded status_steps table. A
+ * code that is not here is a code the copy has no clause for, and it falls back
+ * to the generic one rather than printing a key on the board.
+ */
+export const STEP_CODES = new Set([
+  'placed',
+  'accepted',
+  'preparing',
+  'ready',
+  'ready_for_pickup',
+  'picked_up',
+  'collected',
+  'on_the_way',
+  'delivered',
+  'cancelled',
+  'rejected',
+]);
+
+/** A count of orders in one step, agreeing at every number: «3 طلبات جاهزة». */
+export function stepClause(t: T, locale: Locale, count: number, code: string): string {
+  const known = STEP_CODES.has(code) ? code : 'unplaced';
+  return formatPlural(count, locale, t, keys(`admin.plain.step.${known}`));
 }
 
 export function dispatchLead(t: T, locale: Locale, parts: number, waiting: number): string {
@@ -109,7 +136,13 @@ export function qualityLead(t: T, locale: Locale, sent: number, rejected: number
   });
 }
 
-export function boardLead(t: T, locale: Locale, open: number, parts: string): string {
+export function boardLead(
+  t: T,
+  locale: Locale,
+  open: number,
+  stages: { code: string; count: number }[],
+): string {
+  const parts = stages.map((stage) => stepClause(t, locale, stage.count, stage.code)).join(listComma(locale));
   return t('admin.plain.board.lead', { working: countNoun(t, locale, open, 'orderWorking'), parts });
 }
 

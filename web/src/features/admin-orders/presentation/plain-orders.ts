@@ -43,14 +43,19 @@ export function statusCounts(
   rows: AdminOrderRow[],
   steps: OrderStatusStep[],
 ): { code: string; labelKey: string; count: number }[] {
-  return steps
-    .map((step) => ({
-      code: step.code,
-      labelKey: step.labelKey,
-      count: rows.filter((row) => row.statusCode === step.code).length,
-    }))
-    .filter((row) => row.count > 0)
-    .sort((a, b) => b.count - a.count);
+  const counted = steps.map((step) => ({
+    code: step.code,
+    labelKey: step.labelKey,
+    count: rows.filter((row) => row.statusCode === step.code).length,
+  }));
+  // a row whose status is not one of the seeded steps still renders on the page,
+  // so the lead has to account for it too rather than undercount the list
+  const known = new Set(steps.map((step) => step.code));
+  const other = rows.filter((row) => !known.has(row.statusCode)).length;
+  if (other > 0) {
+    counted.push({ code: 'unplaced', labelKey: 'admin.board.otherStatus', count: other });
+  }
+  return counted.filter((row) => row.count > 0).sort((a, b) => b.count - a.count);
 }
 
 /** The open order that has been waiting the longest, or null when none is open. */
