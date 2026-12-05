@@ -278,6 +278,12 @@ abstract class CartLocalizations {
   /// **'Your cart mixes vendors that deliver differently. Order from one vendor at a time.'**
   String get orderErrorMixedDeliveryModes;
 
+  /// Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out, so the order wasn\'t placed. Sign in and try again.'**
+  String get orderErrorNotSignedIn;
+
   /// Checkout refusal place_order:promo_already_used: place_order rolls the order back and the cart drops the discount.
   ///
   /// In en, this message translates to:
@@ -302,7 +308,13 @@ abstract class CartLocalizations {
   /// **'That code isn\'t valid right now, so the order wasn\'t placed. Your cart is still here, without the discount.'**
   String get promoErrorNotInPeriod;
 
-  /// Checkout refusal for any other place_order:promo_* code (invalid, already applied).
+  /// Checkout refusal place_order:promo_already_applied: the code was already applied to this order.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is already on this order, so it wasn\'t placed again. Your cart is still here, without the discount.'**
+  String get promoErrorAlreadyApplied;
+
+  /// Checkout refusal for any other place_order:promo_* code the map has no line for (for example invalid).
   ///
   /// In en, this message translates to:
   /// **'We couldn\'t use that code, so the order wasn\'t placed. Your cart is still here, without the discount.'**

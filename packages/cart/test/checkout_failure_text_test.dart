@@ -79,6 +79,7 @@ void main() {
         'place_order:blocked',
         'place_order:too_many_vendors',
         'place_order:mixed_delivery_modes',
+        'place_order:not_signed_in',
       ];
       final linesEn = <String>{};
       for (final code in codes) {
@@ -100,6 +101,7 @@ void main() {
         'place_order:promo_not_found',
         'place_order:promo_exhausted',
         'place_order:promo_not_in_period',
+        'place_order:promo_already_applied',
       ];
       for (final code in codes) {
         final lineEn = checkoutFailureText(en, code: code, needsAddress: false);
@@ -157,6 +159,23 @@ void main() {
         en.addressNeedOne,
       );
     });
+  });
+
+  testWidgets('an already-applied promo refusal shows its own line', (
+    tester,
+  ) async {
+    final en = await load('en');
+    await pumpCart(
+      tester,
+      const Locale('en'),
+      empty: false,
+      size: const Size(1170, 4200),
+      place: true,
+      failureCode: 'place_order:promo_already_applied',
+    );
+    expect(find.text(en.promoErrorAlreadyApplied), findsOneWidget);
+    expect(find.text(en.promoErrorInvalid), findsNothing);
+    expect(find.text(en.orderPlaceFailed), findsNothing);
   });
 
   testWidgets('a vendor_busy refusal shows its line on the cart', (

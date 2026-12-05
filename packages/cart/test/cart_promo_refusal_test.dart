@@ -31,6 +31,7 @@ void main() {
     'place_order:promo_not_found',
     'place_order:promo_exhausted',
     'place_order:promo_not_in_period',
+    'place_order:promo_already_applied',
   ]) {
     test('$code drops the applied code and its discount', () async {
       final vm = _viewModel(code);
@@ -45,6 +46,9 @@ void main() {
       expect(vm.appliedPromo, isNull);
       expect(vm.discountPiasters, 0);
       expect(vm.totalPiasters, greaterThan(withDiscount));
+      // the promo field shows the code was rejected, not only the line
+      // under Place order
+      expect(vm.promoInvalid, isTrue);
       // the cart itself is untouched: the customer only lost the code
       expect(vm.isEmpty, isFalse);
       vm.dispose();
@@ -60,6 +64,7 @@ void main() {
 
     expect(vm.placementFailed, isTrue);
     expect(vm.appliedPromo, isNotNull);
+    expect(vm.promoInvalid, isFalse);
     vm.dispose();
   });
 }
