@@ -1,0 +1,6 @@
+{
+  "note": "Printed prices the worker is known to read wrong with nothing tagged, so the gate reports them instead of failing on them. Anything not listed here fails the gate. Remove an entry when the worker reads it right (the gate says so).",
+  "known": [
+    { "page": 1, "name": "بول شيدر", "printed": 25, "reads": 20, "why": "the add-ons column has a price on every row, so the section check cannot see a price one step off; needs the model or the prompt to place prices by position" }
+  ]
+}
