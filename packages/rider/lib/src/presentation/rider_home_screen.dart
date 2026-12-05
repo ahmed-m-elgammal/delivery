@@ -126,14 +126,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       _viewModel.status != RiderHomeStatus.error &&
       _viewModel.orders.isEmpty;
 
-  /// Nothing to deliver and nothing to retry: the way out of this screen is
-  /// then the only thing a rider can do on it, so it takes the primary style.
-  /// With a list above it, or a retry to offer, it stays a quiet secondary.
-  bool get _nothingToDo =>
-      _viewModel.status != RiderHomeStatus.loading &&
-      _viewModel.status != RiderHomeStatus.error &&
-      _viewModel.orders.isEmpty;
-
   Widget _body(RiderLocalizations l10n) {
     final vm = _viewModel;
     return switch (vm.status) {
