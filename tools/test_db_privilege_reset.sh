@@ -4,7 +4,7 @@
 # this runs it, so a reset that cannot do what it says fails in the db job
 # instead of in the marketak-test job.
 #
-# Four cases, all inside one rolled-back transaction:
+# Five cases, all inside one rolled-back transaction:
 #   1. a grant on a migration table (what 47 test files do) is undone;
 #   2. a grant on an object a test file created (a helper function) survives,
 #      and the next file can still call it as authenticated;
