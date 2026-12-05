@@ -38,6 +38,7 @@ class RiderOrder {
     required this.vendorNameAr,
     required this.vendorNameEn,
     required this.cashPiasters,
+    required this.cashToCollectPiasters,
     required this.deliveryFeePiasters,
     required this.deliveryFeeCollected,
     required this.itemsPiasters,
@@ -72,6 +73,7 @@ class RiderOrder {
     deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
+    cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
     lines: [
       for (final l in (json['lines'] as List? ?? const []))
         RiderOrderLine.fromJson(l as Map<String, dynamic>),
@@ -100,19 +102,33 @@ class RiderOrder {
   /// order, not per bag: it is never part of [cashPiasters].
   final int deliveryFeePiasters;
 
-  /// True once the fee was recorded against this order (another bag of the
-  /// same order already carried it).
+  /// True once the fee was written to the ledger for this order, by whichever
+  /// part was delivered first (0028). After that no part carries it again.
   final bool deliveryFeeCollected;
 
   /// Cash for this bag only: items minus discounts, no delivery fee.
   final int cashPiasters;
 
-  /// What the rider asks for at the door: this bag's cash plus the order's
-  /// delivery fee while that fee is still uncollected, because the first
-  /// delivered bag carries it. One number for the card and the confirmation,
-  /// so they can never name different amounts.
-  int get cashToCollectPiasters =>
-      cashPiasters + (deliveryFeeCollected ? 0 : deliveryFeePiasters);
+  /// What the rider asks for at the door. No RPC sends
+  /// `cash_to_collect_piasters` today, so on every real order this is null and
+  /// the screens take their fallback. The field is forward-looking until a
+  /// migration computes it: when one does, the figure is this part's cash plus
+  /// the order's delivery fee when this part is the only one left to deliver,
+  /// and the client still never adds the fee itself.
+  ///
+  /// In the meantime the card and the delivered confirmation print the food
+  /// cash, which is exact, and a line naming the fee and the part that carries
+  /// it, so the rider adds the two at the door rather than reading a total
+  /// nobody computed. On a single-part order that is two lines where one
+  /// 216.25 figure used to be. It is the price of not printing a total the
+  /// server did not compute.
+  ///
+  /// Null also covers an order the server could not name even once it can: with
+  /// two parts still in flight the ledger gives the fee to whichever part is
+  /// delivered first (rules-v1 Q5, 0060, 0028), so no card can name its own
+  /// total before then. Naming the carrier earlier would need a fee write at
+  /// cancel time, which is a money-rules change and is not made.
+  final int? cashToCollectPiasters;
   final List<RiderOrderLine> lines;
 
   String vendorName(String languageCode) =>

@@ -41,6 +41,26 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     super.dispose();
   }
 
+  /// The delivered confirmation. No server sends the figure yet, so it names
+  /// the food and the fee as two amounts and says the fee is taken once, rather
+  /// than telling the rider a total nobody has computed. When a migration
+  /// starts sending it, the confirmation names that one amount, and keeps the
+  /// two-amount form while another part could be delivered first and take the
+  /// fee.
+  String _confirmBody(RiderLocalizations l10n) {
+    final order = _viewModel.order;
+    final locale = Localizations.localeOf(context).languageCode;
+    String egp(int p) =>
+        l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(p, locale));
+    final total = order.cashToCollectPiasters;
+    return total != null
+        ? l10n.riderDeliveredConfirmBody(egp(total))
+        : l10n.riderDeliveredConfirmBodyFeeOpen(
+            egp(order.cashPiasters),
+            egp(order.deliveryFeePiasters),
+          );
+  }
+
   String _label(RiderLocalizations l10n, String action) => switch (action) {
     'picked_up' => l10n.riderActionPickedUp,
     'on_the_way' => l10n.riderActionOnTheWay,
@@ -52,14 +72,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
       final ok = await AppDialog.show<bool>(
         context,
         title: l10n.riderDeliveredConfirmTitle,
-        body: l10n.riderDeliveredConfirmBody(
-          l10n.riderAmountEgp(
-            AppNumberFormat.egpFromPiasters(
-              _viewModel.order.cashToCollectPiasters,
-              Localizations.localeOf(context).languageCode,
-            ),
-          ),
-        ),
+        body: _confirmBody(l10n),
         actions: [
           AppButton(
             label: l10n.riderCancel,

@@ -18,13 +18,22 @@ void main() {
     expect(o.itemsPiasters, 19500);
   });
 
-  test('the door figure carries the fee until it is collected', () {
+  test('the door figure is the server\'s field, never a sum of ours', () {
     final due = RiderOrder.fromJson(card(cash: 18500, fee: 3125));
     expect(due.cashToCollectPiasters, 21625);
     final paid = RiderOrder.fromJson(
       card(cash: 18500, fee: 3125, feeCollected: true),
     );
     expect(paid.cashToCollectPiasters, 18500);
+    // The server can also refuse to name one (0093): another part could be
+    // delivered first and take the fee. Then the field is null, and the food
+    // cash must not be turned into cash plus fee by the client.
+    final open = RiderOrder.fromJson(
+      card(cash: 18500, fee: 3125, totalUnknown: true),
+    );
+    expect(open.cashToCollectPiasters, isNull);
+    expect(open.cashPiasters, 18500);
+    expect(open.deliveryFeeCollected, isFalse);
   });
 
   test('a card keeps its vendor, branch, customer and lines', () {
