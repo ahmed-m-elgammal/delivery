@@ -23,8 +23,9 @@ import 'support/money_frames.dart';
 /// only in Arabic, at both scales, 2 more. order_cancelled_scrolled (what sits
 /// below the fold at the larger text) renders in both locales but only at 1.3,
 /// 2 more. cash_note_scrolled (the note under the fee, past the pinned bar)
-/// renders once, Arabic at 1.3. order_server_total (a server total that
-/// disagrees with cash plus fee) renders once, English at 1.0.
+/// renders once, Arabic at 1.3. order_server_total (a total the server would
+/// not send, which is what proves the headline is read) renders once, English
+/// at 1.0.
 /// 68 + 2 + 2 + 1 + 1 = 74, and the CI step asserts that number.
 ///
 /// Locally the group is skipped unless asked for, because it needs the brand
@@ -274,10 +275,12 @@ void main() {
       await t.drag(find.byType(ListView), const Offset(0, -600));
       await t.pumpAndSettle();
     },
-    // The server's total, when it disagrees with cash plus fee: 200 EGP for a
-    // 185 order with a 31.25 fee. The headline is the server's number and the
-    // two lines under it are still the parts. One frame, English at 1.0: which
-    // number is printed does not depend on direction or text scale.
+    // The probe that proves the headline is read rather than recomputed: 200
+    // EGP under a 185 order with a 31.25 fee. 0101 cannot send that number, and
+    // that is the point: a total the client could derive from its own lines
+    // cannot tell reading from recomputing apart. So this is not a state a
+    // rider is ever in. One frame, English at 1.0: which number is printed does
+    // not depend on direction or text scale.
     'order_server_total': (t, l, s) async =>
         frameOrder(t, l, s, card(totalPiasters: 20000)),
     // The money states 0101's rider_card_json can send, and the note under the
@@ -318,7 +321,8 @@ void main() {
   const thirteenOnly = {'order_cancelled_scrolled', 'cash_note_scrolled'};
 
   // Cases that render exactly once: order_server_total is about which number
-  // is printed, which direction and scale do not change.
+  // is printed, which direction and scale do not change, and the payload it
+  // prints is one the server would not send.
   const singleFrame = {'order_server_total'};
 
   group('rider wave 1 frames', skip: !_frames, () {
