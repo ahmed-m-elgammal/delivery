@@ -22,6 +22,14 @@
 # the next file can change it. The reset ends by checking itself: a difference
 # it could not close stops the suite with the role, object and privilege named.
 #
+# The reset covers the objects that existed when the snapshot was taken, and
+# nothing else. An object a test file creates - a helper function like t_bh, a
+# temp table - has no baseline, so the reset leaves it and its grants alone:
+# create or replace keeps a function's ACL, and 035 creates t_bh and grants it
+# to authenticated for the files after it to call. Whoever adds a test that
+# creates an object needs to know that its grants survive the reset, and that
+# the reset will not clean up after it.
+#
 # The stripping. Standalone begin;/rollback; lines are deleted from every file
 # before it is piped in (020, 021, 022, 024 and the guard carry them), so no
 # inner rollback can wipe the outer transaction. What that means for whoever
