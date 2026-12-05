@@ -73,17 +73,14 @@
   border-radius: var(--radius-pill);
 }
 
-.pauseNotice {
-  /* desktop keeps the group label and the state word, which say it in words */
+.menuSoundItem {
+  /* the sound button is on the bar from 720 up */
   display: none;
 }
 
-.pauseWord {
-  /* desktop already has the group label and the state word */
+.pauseNotice {
+  /* desktop keeps the group label and the state word, which say it in words */
   display: none;
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-  color: var(--color-text-secondary);
 }
 
 .groupLabel {
@@ -200,15 +197,22 @@
     gap: var(--space-xs);
   }
 
-  /* the words go, the switch and its accessible name stay */
+  /* the action's name goes; the state word stays, because the state is what
+     the vendor opened the screen to read and a state word that contradicts
+     the switch is worse than no word at all */
   .groupLabel,
-  .pauseLabel,
   .iconButtonText {
     display: none;
   }
 
-  .pauseWord {
-    display: inline;
+  /* sound is a set-once preference, so on a compact bar it moves into the
+     menu and gives the switch its state word back */
+  .soundButton {
+    display: none;
+  }
+
+  .menuSoundItem {
+    display: block;
   }
 
   /* the branch pill is gone when the hours say open, so the pause states

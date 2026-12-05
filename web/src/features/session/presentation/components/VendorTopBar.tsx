@@ -106,21 +106,16 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <Toggle
             checked={paused}
             label={paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}
-            labelClassName={topbar.pauseLabel}
             ariaLabel={`${t('topbar.pauseTitle')}: ${paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}`}
             hint={pauseHint}
             disabled={branch.busySaving}
             onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
           />
-          {/* on a phone the state word is too long for the row, so a short
-              word names the switch instead: an unlabelled toggle that stops
-              orders is a trap for a sighted vendor */}
-          <span className={topbar.pauseWord}>{t('topbar.pauseWord')}</span>
         </div>
 
         <button
           type="button"
-          className={`${topbar.iconButton} ${soundEnabled ? topbar.iconButtonOn : ''}`}
+          className={`${topbar.iconButton} ${topbar.soundButton} ${soundEnabled ? topbar.iconButtonOn : ''}`}
           onClick={onToggleSound}
           title={soundEnabled ? t('header.soundHintOn') : t('header.soundHintOff')}
           aria-pressed={soundEnabled}
@@ -149,6 +144,17 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           ) : null}
           {menuOpen ? (
             <ul className={topbar.menu} role="menu">
+              <li role="none" className={topbar.menuSoundItem}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={topbar.menuItem}
+                  onClick={pick(onToggleSound)}
+                >
+                  {soundEnabled ? <IconVolume size="sm" /> : <IconVolumeOff size="sm" />}
+                  <span>{soundEnabled ? t('header.soundOff') : t('header.soundOn')}</span>
+                </button>
+              </li>
               <li role="none">
                 <button
                   type="button"

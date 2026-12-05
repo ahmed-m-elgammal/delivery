@@ -3,7 +3,6 @@
 export const enVendorTopBar: Record<string, string> = {
   'topbar.pausedNotice': 'Orders paused',
 
-  'topbar.pauseWord': 'Busy',
 
   'topbar.statusByHours': 'By opening hours',
   'topbar.statusClosure': 'Temporary closure',

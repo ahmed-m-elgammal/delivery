@@ -3,7 +3,6 @@
 export const arVendorTopBar: Record<string, string> = {
   'topbar.pausedNotice': 'الطلبات موقوفة',
 
-  'topbar.pauseWord': 'مشغول',
 
   'topbar.statusByHours': 'حسب ساعات العمل',
   'topbar.statusClosure': 'إغلاق مؤقت',
