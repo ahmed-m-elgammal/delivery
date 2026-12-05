@@ -51,6 +51,31 @@ export function areaPath(points: PlotPoint[], baseline: number): string {
   return `${linePath(points)} L${round(last.x)} ${round(baseline)} L${round(first.x)} ${round(baseline)} Z`;
 }
 
+/** The three gridline values, bottom to top: zero, the middle, the top. */
+export function gridValues(max: number): number[] {
+  const safe = Number.isFinite(max) && max > 0 ? max : 1;
+  return [0, safe / 2, safe];
+}
+
+export interface SeriesSummary {
+  /** First value in the series. */
+  from: number;
+  /** Last value in the series. */
+  to: number;
+  /** How many points, which is how many days the chart covers. */
+  days: number;
+  /** Percent change from the first value to the last, or null when there is nothing to compare. */
+  change: number | null;
+}
+
+/** What the series says in words: where it started, where it ended, over how long. */
+export function seriesSummary(values: number[]): SeriesSummary | null {
+  if (values.length === 0) return null;
+  const from = values[0] as number;
+  const to = values[values.length - 1] as number;
+  return { from, to, days: values.length, change: deltaPercent(to, from) };
+}
+
 /** Change against the value before it. Null when there is nothing to compare with. */
 export function deltaPercent(current: number, previous: number): number | null {
   if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) return null;

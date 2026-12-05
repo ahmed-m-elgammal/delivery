@@ -45,6 +45,115 @@
   stroke: none;
 }
 
+.summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: stretch;
+}
+
+.gridValues {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--chart-height);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.gridValue {
+  white-space: nowrap;
+}
+
+.drawing {
+  position: relative;
+}
+
+.points {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.pointButton {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pointDot {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 var(--space-2xs) var(--color-surface);
+}
+
+.pointValue {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.point:last-child .pointValue {
+  left: auto;
+  inset-inline-end: 50%;
+  transform: none;
+}
+
+.point[data-active='true'] .pointValue {
+  opacity: 1;
+}
+
+.pointButton:hover .pointValue,
+.pointButton:focus-visible .pointValue {
+  opacity: 1;
+}
+
+.pointButton:focus-visible {
+  outline: var(--focus-outline) solid var(--color-primary);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-pill);
+}
+
 .axis {
   display: flex;
   justify-content: space-between;

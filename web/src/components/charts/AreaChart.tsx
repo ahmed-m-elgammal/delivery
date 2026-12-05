@@ -3,8 +3,17 @@
 // A line with the area under it, drawn as inline SVG: no chart dependency and
 // no client-side measuring. Two series at most, both scaled to one axis, so a
 // second series is only for a measure that shares the unit.
+//
+// The chart says what the line says: three gridline values, the last value in
+// the legend and above its point, one sentence from the first value to the
+// last, and a button per day that a finger or a keyboard can read out. Every
+// piece of text is HTML laid over the drawing, so a stretched drawing never
+// stretches a glyph, and the strokes keep one weight through
+// vector-effect: non-scaling-stroke.
+import { useState } from 'react';
 import { useI18n } from '@/i18n';
-import { areaPath, linePath, niceMax, plotPoints } from './chart-scale';
+import { formatCount } from '@/lib/format';
+import { areaPath, gridValues, linePath, niceMax, plotPoints, seriesSummary } from './chart-scale';
 import styles from './charts.module.css';
 
 export interface ChartPoint {
@@ -25,12 +34,13 @@ export function AreaChart({
   secondaryName,
 }: {
   points: ChartPoint[];
-  /** Kept for the accessible label of the series, not printed in the legend. */
+  /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
   formatValue: (value: number) => string;
   primaryName: string;
   secondaryName?: string;
 }) {
-  const { dir } = useI18n();
+  const { t, locale, dir } = useI18n();
+  const [active, setActive] = useState<number | null>(null);
   // Points arrive oldest first. In Arabic the drawing is mirrored and the axis
   // row lays out the same way, so time runs right to left in both.
   const ordered = points;
@@ -42,30 +52,103 @@ export function AreaChart({
   const secondary = hasSecondary ? plotPoints(secondaries, max, WIDTH, HEIGHT, INSET) : [];
   const baseline = HEIGHT - INSET;
   const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
+  const grid = gridValues(max);
+  const summary = seriesSummary(values);
+  const lastValue = values.length > 0 ? formatValue(values[values.length - 1] as number) : null;
+  const lastSecondary =
+    hasSecondary && secondaries.length > 0
+      ? formatValue(secondaries[secondaries.length - 1] as number)
+      : null;
+  const sentence = summary
+    ? t(summary.days > 1 ? 'admin.charts.summary' : 'admin.charts.summaryOne', {
+        from: formatValue(summary.from),
+        to: formatValue(summary.to),
+        days: formatCount(summary.days, locale),
+      })
+    : null;
+  const seriesName = secondaryName
+    ? t('admin.charts.twoSeries', { primary: primaryName, secondary: secondaryName })
+    : primaryName;
+  const chartLabel = sentence
+    ? t('admin.charts.seriesLabel', { series: seriesName, summary: sentence })
+    : seriesName;
+  // The drawing is mirrored in Arabic, the overlays are not: mirror their x.
+  const xShare = (x: number) => (dir === 'rtl' ? 100 - (x / WIDTH) * 100 : (x / WIDTH) * 100);
+  const yShare = (y: number) => (y / HEIGHT) * 100;
 
   return (
     <figure className={styles.figure}>
-      <svg
-        className={`${styles.chart} ${dir === 'rtl' ? styles.chartRtl : ''}`}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label={primaryName}
-        preserveAspectRatio="none"
-      >
-        {[0, 0.5, 1].map((share) => (
-          <line
-            key={share}
-            className={styles.grid}
-            x1={INSET}
-            x2={WIDTH - INSET}
-            y1={baseline - share * (HEIGHT - INSET * 2)}
-            y2={baseline - share * (HEIGHT - INSET * 2)}
-          />
-        ))}
-        <path className={styles.area} d={areaPath(primary, baseline)} />
-        <path className={styles.line} d={linePath(primary)} />
-        {hasSecondary ? <path className={styles.lineAlt} d={linePath(secondary)} /> : null}
-      </svg>
+      {sentence ? <p className={styles.summary}>{sentence}</p> : null}
+      <div className={styles.plot}>
+        <div
+          className={styles.gridValues}
+          aria-hidden="true"
+          style={{ paddingBlock: `calc(var(--chart-height) * ${INSET / HEIGHT} - 0.5em)` }}
+        >
+          {/* gridValues runs bottom to top; the column draws top to bottom */}
+          {[...grid].reverse().map((value) => (
+            <span key={value} className={styles.gridValue}>
+              {formatValue(value)}
+            </span>
+          ))}
+        </div>
+        <div className={styles.drawing}>
+        <svg
+          className={`${styles.chart} ${dir === 'rtl' ? styles.chartRtl : ''}`}
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="img"
+          aria-label={chartLabel}
+          preserveAspectRatio="none"
+        >
+          {[0, 0.5, 1].map((share) => (
+            <line
+              key={share}
+              className={styles.grid}
+              x1={INSET}
+              x2={WIDTH - INSET}
+              y1={baseline - share * (HEIGHT - INSET * 2)}
+              y2={baseline - share * (HEIGHT - INSET * 2)}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <path className={styles.area} d={areaPath(primary, baseline)} vectorEffect="non-scaling-stroke" />
+          <path className={styles.line} d={linePath(primary)} vectorEffect="non-scaling-stroke" />
+          {hasSecondary ? (
+            <path className={styles.lineAlt} d={linePath(secondary)} vectorEffect="non-scaling-stroke" />
+          ) : null}
+        </svg>
+        <ul className={styles.points}>
+          {ordered.map((point, index) => {
+            const spot = primary[index];
+            if (!spot) return null;
+            const isLast = index === ordered.length - 1;
+            return (
+              <li
+                key={`${point.label}-${index}`}
+                className={styles.point}
+                data-active={active === index || isLast ? 'true' : undefined}
+                style={{ left: `${xShare(spot.x)}%`, top: `${yShare(spot.y)}%` }}
+              >
+                <button
+                  type="button"
+                  className={styles.pointButton}
+                  aria-label={t('admin.charts.pointReadout', {
+                    label: point.label,
+                    value: formatValue(point.value),
+                  })}
+                  onFocus={() => setActive(index)}
+                  onBlur={() => setActive(null)}
+                  onClick={() => setActive(active === index ? null : index)}
+                >
+                  <span className={styles.pointDot} aria-hidden="true" />
+                  <span className={styles.pointValue}>{formatValue(point.value)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        </div>
+      </div>
       <div className={styles.axis}>
         {ordered.map((point, index) => (
           <span key={`${point.label}-${index}`} className={styles.axisLabel}>
@@ -77,11 +160,13 @@ export function AreaChart({
         <span className={styles.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />
           {primaryName}
+          {lastValue ? <span className={styles.legendValue}>{lastValue}</span> : null}
         </span>
         {hasSecondary && secondaryName ? (
           <span className={styles.legendItem}>
             <span className={`${styles.swatch} ${styles.swatchAlt}`} aria-hidden="true" />
             {secondaryName}
+            {lastSecondary ? <span className={styles.legendValue}>{lastSecondary}</span> : null}
           </span>
         ) : null}
       </figcaption>
