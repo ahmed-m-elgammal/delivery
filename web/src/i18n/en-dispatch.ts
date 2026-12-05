@@ -12,7 +12,6 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.ridersAvailable': 'Riders online',
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
   'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
-  'admin.dispatch.held': 'Held orders: {count}. They are left out of these figures.',
   'admin.dispatch.byHour': 'When orders come in',
   'admin.dispatch.noDemand': 'No order came in during this window.',
   'admin.dispatch.asOf': 'Live now',

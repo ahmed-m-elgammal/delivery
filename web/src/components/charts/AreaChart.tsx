@@ -51,6 +51,7 @@ export function AreaChart({
   primaryName,
   secondaryName,
   unit = 'day',
+  peakSentence,
 }: {
   points: ChartPoint[];
   /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
@@ -59,6 +60,9 @@ export function AreaChart({
   secondaryName?: string;
   /** What one point covers. A chart plots days unless its caller says hours. */
   unit?: SeriesUnit;
+  /** The busiest-hour sentence, written by the caller that owns the wording, so
+   *  the chart does not keep a second copy of a sentence the page already has. */
+  peakSentence?: (hour: string, count: number) => string;
 }) {
   const { t, locale, dir } = useI18n();
   const [active, setActive] = useState<number | null>(null);
@@ -113,10 +117,9 @@ export function AreaChart({
   const sentence =
     unit === 'hour'
       ? peak >= 0
-        ? t('admin.opsplain.dispatch.peak', {
-            hour: ordered[peak]?.label ?? '',
-            count: formatValue(values[peak] as number),
-          })
+        ? peakSentence
+          ? peakSentence(ordered[peak]?.label ?? '', values[peak] as number)
+          : null
         : null
       : summary
         ? t(summaryKey(summary.count), {
