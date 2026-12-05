@@ -1,0 +1,51 @@
+# Scratch workflow, not for main: renders the Done tab's frames on the CI image
+# so the baselines come from the same Flutter version the gate would use.
+#
+# Two passes on purpose. The first writes the baselines with --update-goldens,
+# which is the only way to get PNGs at all because the file skips without
+# RIDER_EARNINGS_FRAMES. The second runs the same file with no update flag, so
+# the run proves the baselines it just wrote compare clean on this image rather
+# than only proving the writer ran.
+name: render rider earnings frames
+
+on: push
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: write the baselines
+        run: |
+          set -o pipefail
+          cd packages/rider
+          flutter pub get
+          flutter test test/rider_done_frames_test.dart --update-goldens \
+            --dart-define=RIDER_EARNINGS_FRAMES=true 2>&1 | tee /tmp/write.log
+          test "${PIPESTATUS[0]}" -eq 0
+          # a skipped file also exits 0, so count the PNGs it says it wrote:
+          # seven cases x two locales x two scales
+          n=$(ls test/goldens/rider_done_*.png 2>/dev/null | wc -l)
+          echo "goldens written: $n"
+          test "$n" -eq 28
+      - name: compare the baselines it just wrote
+        run: |
+          set -o pipefail
+          cd packages/rider
+          flutter test test/rider_done_frames_test.dart \
+            --dart-define=RIDER_EARNINGS_FRAMES=true 2>&1 | tee /tmp/compare.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earnings-goldens
+          path: |
+            packages/rider/test/goldens/rider_done_*.png
+            /tmp/write.log
+            /tmp/compare.log
+          if-no-files-found: error
