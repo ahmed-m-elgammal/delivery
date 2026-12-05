@@ -6,7 +6,15 @@ import type { AdminCustomer, CustomersPage } from '../domain/customers.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
 
-export type PlainFormat = { count: (value: number) => string };
+/** The nouns the page sentence counts, each with four agreeing forms. */
+export type CustomerNoun = 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder';
+
+export type PlainFormat = {
+  count: (value: number) => string;
+  /** A count with its noun, agreeing at every plural branch. Required: a bare
+   *  count in front of a noun is the bug this formatter exists to prevent. */
+  countNoun: (value: number, noun: CustomerNoun) => string;
+};
 
 /** How many customers this page shows, and how many of them are flagged. */
 export function customersLead(page: CustomersPage, f: PlainFormat): Plain {
@@ -18,17 +26,17 @@ export function customersLead(page: CustomersPage, f: PlainFormat): Plain {
   if (flagged === 0) {
     return {
       key: 'admin.plain.customers.leadNone',
-      vars: { shown: f.count(shown), total: f.count(page.total) },
+      vars: { shown: f.count(shown), totalCustomers: f.countNoun(page.total, 'customer') },
     };
   }
   return {
     key: 'admin.plain.customers.lead',
     vars: {
       shown: f.count(shown),
-      total: f.count(page.total),
-      flagged: f.count(flagged),
-      count: f.count(page.flagAt),
-      days: f.count(page.windowDays),
+      totalCustomers: f.countNoun(page.total, 'customer'),
+      flagged: f.countNoun(flagged, 'flaggedGroup'),
+      countOrders: f.countNoun(page.flagAt, 'order'),
+      days: f.countNoun(page.windowDays, 'day'),
     },
   };
 }

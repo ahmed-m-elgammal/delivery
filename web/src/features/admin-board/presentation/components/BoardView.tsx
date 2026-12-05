@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { formatCount, minutesSince } from '@/lib/format';
 import { boardCounts, columnPlainKey, longestWaiting } from '../plain-board';
 import { useState, type CSSProperties } from 'react';
+import { boardLead } from '../../../admin-ops/domain/counts-copy';
 import { BoardCard } from './BoardCard';
 import { BoardDetail } from './BoardDetail';
 import type { AdminBoardState } from '../useAdminBoard';
@@ -68,7 +69,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
 
       <InsightCard title={t('admin.plain.board.summaryTitle')}>
         <InsightLead
-          lead={t('admin.plain.board.lead', { total: formatCount(state.openCount, locale), parts })}
+          lead={boardLead(t, locale, state.openCount, parts)}
           names={
             longest
               ? t('admin.plain.board.longest', {

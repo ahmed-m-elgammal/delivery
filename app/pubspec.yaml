@@ -30,6 +30,8 @@ dependencies:
     path: ../packages/profile
   notifications:
     path: ../packages/notifications
+  rider:
+    path: ../packages/rider
   core:
     path: ../packages/core
   shared_ui:

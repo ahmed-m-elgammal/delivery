@@ -304,6 +304,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
       - name: analyze and test every package that has tests (app included, Ali 52204346)
         run: |
           for d in packages/*/ app/; do

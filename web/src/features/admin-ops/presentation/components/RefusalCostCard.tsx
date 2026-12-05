@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n';
 import { formatCount, formatDate, formatMoney } from '@/lib/format';
 import { costliest, refusalOwed } from '../../domain/ops-insight';
 import { REFUSAL_GROUPS, type RefusalCost, type RefusalGroup } from '../../domain/ops';
+import { refusalLead, refusalTop } from '../../domain/counts-copy';
 import styles from './ops.module.css';
 
 /** Q6: what refusals cost, grouped by customer or by rider. */
@@ -47,17 +48,13 @@ export function RefusalCostCard({
       ) : (
         <>
           <InsightLead
-            lead={t('admin.opsplain.refusal.lead', {
-              count: formatCount(refusal.total.count, locale),
-              owed: money(owed),
-              paid: money(refusal.total.paidToVendorsPiasters),
-            })}
+            lead={refusalLead(t, locale, refusal.total.count, money(owed), money(refusal.total.paidToVendorsPiasters))}
             names={
               top
-                ? t(`admin.opsplain.refusal.top.${group}`, {
+                ? refusalTop(t, locale, group, {
                     name: top.name,
                     value: money(top.feeDebtPiasters + top.foodDebtPiasters),
-                    count: formatCount(top.count, locale),
+                    count: top.count,
                   })
                 : null
             }

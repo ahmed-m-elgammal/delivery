@@ -30,6 +30,7 @@ import { arCustomersPlain } from './ar-customers-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
+import { arCountsPlural } from './ar-counts-plural';
 import { arPwa } from './ar-pwa';
 import { arMoneyInsight } from './ar-moneyinsight';
 import { arOps } from './ar-ops';
@@ -60,6 +61,7 @@ import { enCustomersPlain } from './en-customers-plain';
 import { enVendorsPlain } from './en-vendors-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
+import { enCountsPlural } from './en-counts-plural';
 import { enPwa } from './en-pwa';
 import { enMoneyInsight } from './en-moneyinsight';
 import { enOps } from './en-ops';
@@ -113,6 +115,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arFilters,
     ...arAdminOrderSearch,
     ...arMap,
+    ...arCountsPlural,
   },
   en: {
     ...en,
@@ -145,6 +148,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enFilters,
     ...enAdminOrderSearch,
     ...enMap,
+    ...enCountsPlural,
   },
 };
 interface I18nValue {

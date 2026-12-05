@@ -1,7 +1,6 @@
 // Plain-language layer for the vendor's live orders board (ar).
 export const arVendorBoardPlain: Record<string, string> = {
   'vendor.plain.board.summaryTitle': 'شغلك دلوقتي',
-  'vendor.plain.board.lead': 'عندك {toAccept} مستنيين قبول، و{preparing} بيتطبخوا، و{ready} جاهزين للطيار.',
   'vendor.plain.board.leadQuiet': 'مفيش حاجة مستنية دلوقتي. الطلبات الجديدة بتوصل هنا أول ما تيجي.',
   'vendor.plain.board.means':
     'اقبل الطلب عشان تبدأ تطبخه. علّمه جاهز لما يتغلّف. الطلب الجديد اللي بيستنى كتير بيبقى أحمر.',

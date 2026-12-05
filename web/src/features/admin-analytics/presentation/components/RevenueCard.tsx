@@ -7,18 +7,22 @@ import { useI18n } from '@/i18n';
 import { formatCount, formatDate, formatDay, formatMoney } from '@/lib/format';
 import { percentChange } from '../../../admin-growth/domain/previous-compare';
 import { SectionLead } from '../../../admin-growth/presentation/components/SectionLead';
-import type { Revenue } from '../../domain/analytics';
+import type { Revenue, RiderEconomics } from '../../domain/analytics';
 import { percentFormat, plainFormat } from '../cell-text';
-import { revenueBestDay, revenueLead } from '../plain-analytics';
+import { revenueBestDay, revenueLead, riderPayRemainder } from '../plain-analytics';
 import { KpiTile } from './KpiTile';
 import styles from './analytics.module.css';
 
 /** Q2: what the platform kept in the window, and what is missing from that number. */
-export function RevenueCard({ revenue }: { revenue: Revenue }) {
+export function RevenueCard({ revenue, economics }: { revenue: Revenue; economics?: RiderEconomics }) {
   const { t, locale } = useI18n();
   const fmt = plainFormat(t, locale);
   const percent = percentFormat(t, locale);
   const before = revenue.previous;
+  // rider pay the riders card cannot attribute to a rider: vendor riders, or
+  // riders who have left. Shown only when there is some, so the two cards
+  // explain themselves on the day they stop agreeing.
+  const unallocated = economics ? riderPayRemainder(revenue, economics) : null;
   const chronological = [...revenue.byDay].reverse();
   const points: ChartPoint[] = chronological.map((row) => ({
     label: formatDay(row.day, locale),
@@ -90,6 +94,14 @@ export function RevenueCard({ revenue }: { revenue: Revenue }) {
           hint={t('admin.analytics.revenue.earningsHint')}
         />
       </div>
+
+      {unallocated !== null ? (
+        <p className={styles.note}>
+          {t('admin.analytics.revenue.earningsRemainder', {
+            amount: formatMoney(unallocated, locale, t('common.egp')),
+          })}
+        </p>
+      ) : null}
 
       {points.length > 1 ? (
         <AreaChart
