@@ -334,7 +334,8 @@ class CartViewModel extends ChangeNotifier {
         // shows is not real: drop it before the customer reads the total
         _promoToken++;
         _appliedPromo = null;
-        _promoInvalid = false;
+        // the field shows the code was rejected too, not only the line below
+        _promoInvalid = true;
       }
     } catch (_) {
       _placementFailed = true;

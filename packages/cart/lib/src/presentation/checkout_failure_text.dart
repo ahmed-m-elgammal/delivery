@@ -28,10 +28,12 @@ String checkoutFailureText(
     'place_order:blocked' => l10n.orderErrorBlocked,
     'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
     'place_order:mixed_delivery_modes' => l10n.orderErrorMixedDeliveryModes,
+    'place_order:not_signed_in' => l10n.orderErrorNotSignedIn,
     'place_order:promo_already_used' => l10n.promoErrorAlreadyUsed,
     'place_order:promo_not_found' => l10n.promoErrorNotFound,
     'place_order:promo_exhausted' => l10n.promoErrorExhausted,
     'place_order:promo_not_in_period' => l10n.promoErrorNotInPeriod,
+    'place_order:promo_already_applied' => l10n.promoErrorAlreadyApplied,
     final other
         when other != null && other.startsWith('place_order:promo_') =>
       l10n.promoErrorInvalid,

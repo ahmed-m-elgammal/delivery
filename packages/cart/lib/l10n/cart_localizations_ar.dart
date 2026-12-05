@@ -115,6 +115,10 @@ class CartLocalizationsAr extends CartLocalizations {
       'السلة فيها محلات طريقة توصيلهم مختلفة. اطلب من محل واحد في المرة.';
 
   @override
+  String get orderErrorNotSignedIn =>
+      'انت مش مسجل دخول، فالطلب ما اتحطش. سجّل الدخول وجرّب تاني.';
+
+  @override
   String get promoErrorAlreadyUsed =>
       'الكود ده اتستخدم قبل كده، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
 
@@ -129,6 +133,10 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get promoErrorNotInPeriod =>
       'الكود ده مش شغال دلوقتي، فالطلب ما اتحطش. سلتك زي ما هي بس من غير الخصم.';
+
+  @override
+  String get promoErrorAlreadyApplied =>
+      'الكود ده متطبق على الطلب ده بالفعل، فما اتحطش تاني. سلتك زي ما هي بس من غير الخصم.';
 
   @override
   String get promoErrorInvalid =>

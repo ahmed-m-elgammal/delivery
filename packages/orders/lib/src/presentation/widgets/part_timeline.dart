@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order_tracking.dart';
 import '../order_labels.dart';
+import 'pulsing_step_dot.dart';
+import 'timeline_connector.dart';
 
 /// The per-vendor step timeline (wireframe 4-tracking), drawn from the
 /// part's flow config: icons joined by a connector, reached steps with
@@ -42,24 +44,24 @@ class PartTimeline extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      Icon(
-                        stopped && isCurrent
-                            ? Icons.cancel_rounded
-                            : reached && !isCurrent
-                            ? Icons.check_circle_rounded
-                            : isCurrent
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_off_rounded,
-                        size: AppIconSize.step,
-                        color: color,
+                      PulsingStepDot(
+                        active: isCurrent && !stopped,
+                        child: Icon(
+                          stopped && isCurrent
+                              ? Icons.cancel_rounded
+                              : reached && !isCurrent
+                              ? Icons.check_circle_rounded
+                              : isCurrent
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          size: AppIconSize.step,
+                          color: color,
+                        ),
                       ),
                       if (!isLast)
                         Expanded(
-                          child: Container(
-                            width: AppSpacing.xs / 2,
-                            color: reached && !isCurrent
-                                ? AppColors.primary
-                                : AppColors.border,
+                          child: TimelineConnector(
+                            filled: reached && !isCurrent,
                           ),
                         ),
                     ],

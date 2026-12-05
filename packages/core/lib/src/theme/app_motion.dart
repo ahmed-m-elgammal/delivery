@@ -59,9 +59,20 @@ abstract final class AppMotion {
   /// finger is up, so a customer reading a card is never cut off mid-read.
   static const bool carouselPauseOnTouch = true;
 
+  /// The row's add button handing over to the quantity stepper: the button
+  /// shrinks away while the stepper grows in from the row's end.
+  static const Duration addMorph = Duration(milliseconds: 200);
+
   /// [enter] for something arriving, [exit] for something leaving.
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
+
+  /// The menu section pill sliding from one chip to the next.
+  static const Duration chipPill = Duration(milliseconds: 220);
+
+  /// How much the vendor cover grows (as a fraction) by the time the first
+  /// screen of scrolling is done.
+  static const double coverZoom = 0.08;
 
   static bool _offForTests = false;
 
