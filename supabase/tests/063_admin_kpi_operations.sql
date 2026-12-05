@@ -286,12 +286,16 @@ select t_assert(t063_err($q$select admin_refusal_cost('30d', 'area')$q$) = 'admi
 -- dispatch: the unassigned part, and the hour it took to assign one
 select t_assert(admin_dispatch_gaps('7d')->'riders_available' = 'null'::jsonb,
   'rider supply stays null until the rider app writes shifts');
-select t_assert((select (e->>'age_min')::numeric between 55 and 65 and e->>'status' = 'placed'
+select t_assert((select (e->>'age_min')::numeric between 24 and 26 and e->>'status' = 'ready'
                         and e->'vendor'->>'en' = 'Gamma'
-                        and e->>'order_code' = order_code('fe633000-0000-4000-8000-000000000009')
+                        and e->>'order_code' = order_code('fe633000-0000-4000-8000-00000000000d')
                    from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
-                  where e->>'part_id' = 'fe634000-0000-4000-8000-000000000009'),
-  'the unassigned part is listed with its age, its step and its vendor');
+                  where e->>'part_id' = 'fe634000-0000-4000-8000-00000000000d'),
+  'a packed part with no rider is listed, its wait counted from when it was packed');
+select t_assert(not exists (select 1 from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
+                  where e->>'part_id' in ('fe634000-0000-4000-8000-000000000009',
+                                          'fe634000-0000-4000-8000-00000000000f')),
+  'a part the vendor has not packed yet, and one still cooking, are not waiting for a rider');
 select t_assert(not exists (select 1 from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
                   where e->>'part_id' in ('fe634000-0000-4000-8000-000000000002',
                                           'fe634000-0000-4000-8000-00000000000b')),

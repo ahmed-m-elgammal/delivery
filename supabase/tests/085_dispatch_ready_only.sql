@@ -60,6 +60,12 @@ begin
   update order_parts set status_code = 'ready' where order_id = v_ready;
   select id into v_ready_part from order_parts where order_id = v_ready;
 
+  -- the order was placed forty minutes ago and packed five minutes ago: the wait
+  -- a dispatcher reads must be the five, not the forty
+  update order_parts set created_at = now() - interval '40 minutes' where order_id = v_ready;
+  insert into order_events (order_id, part_id, status_code, actor_role, at) values
+    (v_ready, v_ready_part, 'ready', 'vendor_staff', now() - interval '5 minutes');
+
   perform set_config('request.jwt.claims',
     '{"sub":"9f400000-0000-4000-8000-000000000001"}', true);
   v_waiting := admin_dispatch_gaps('7d') -> 'unassigned';
@@ -75,6 +81,11 @@ begin
   perform t_assert(
     (select count(*) from jsonb_array_elements(v_waiting)) = 1,
     'the waiting count follows the rule: one ready part, one row');
+  perform t_assert(
+    (select (e ->> 'age_min')::numeric between 4 and 6
+       from jsonb_array_elements(v_waiting) e
+      where (e ->> 'part_id')::uuid = v_ready_part),
+    'the wait is counted from the moment the part was packed, not from when the order was placed');
 end $$;
 
 rollback;
