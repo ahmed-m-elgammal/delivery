@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag]
+        options: [seed, remove, walk, diag, phone]
         default: seed
 
 permissions:
@@ -42,3 +42,10 @@ jobs:
           WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
           DIAG_ORDER: ${{ inputs.action == 'diag' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh
+      - name: probe who resolves to the test phone number
+        if: inputs.action == 'phone'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "== now"
+          psql "$CONN" -v ON_ERROR_STOP=0 --no-psqlrc -f supabase/seed/ops_phone_probe.sql
