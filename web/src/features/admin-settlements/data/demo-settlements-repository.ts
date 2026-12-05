@@ -3,6 +3,7 @@
 // the same rule the server holds. Nothing leaves the browser.
 import type { AccountStatement, AccountType, SettlementAccount, StatementEntry } from '../domain/settlements.ts';
 import type { SettlementsRepository } from './settlements-repository.ts';
+import { demoReadFailed } from '../../../lib/demo-fail.ts';
 
 const DAY_MS = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
@@ -33,6 +34,7 @@ let nextId = 100;
 
 export const demoSettlementsRepository: SettlementsRepository = {
   async accounts(type) {
+    if (demoReadFailed('settlements.accounts')) throw new Error('demo read failed');
     return accounts[type].map((row) => ({ ...row }));
   },
   async statement(type, accountId): Promise<AccountStatement> {
