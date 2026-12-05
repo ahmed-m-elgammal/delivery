@@ -46,7 +46,7 @@ class AddressTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(address.line, style: textTheme.bodyMedium),
+          AppBidiText(address.line, style: textTheme.bodyMedium),
           if (phone != null && phone.isNotEmpty)
             Text(
               phone,
