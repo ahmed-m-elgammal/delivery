@@ -18,6 +18,7 @@ import {
   gridValues,
   linePath,
   niceMax,
+  perPointLimit,
   plotPoints,
   seriesSummary,
   summaryKey,
@@ -72,7 +73,7 @@ export function AreaChart({
   // rather than offer a control that cannot be hit; the sentence, the
   // gridlines and the last value in the legend still say what the line says,
   // and the day values are in the table under Details.
-  const perPoint = ordered.length <= 12;
+  const perPoint = ordered.length <= perPointLimit;
   const grid = gridValues(max);
   const summary = seriesSummary(values, unit);
   const lastValue = values.length > 0 ? formatValue(values[values.length - 1] as number) : null;

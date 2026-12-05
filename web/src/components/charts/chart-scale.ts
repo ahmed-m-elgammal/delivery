@@ -57,6 +57,13 @@ export function gridValues(max: number): number[] {
   return [0, safe / 2, safe];
 }
 
+/**
+ * How many points a series can carry before a tap target per point stops
+ * fitting. Past this the points get no buttons at all: at 390 a 30-point
+ * series spaces them about 9px apart, so a tap reads out the neighbour.
+ */
+export const perPointLimit = 12;
+
 /** What one point covers. A chart plots days unless its caller says hours. */
 export type SeriesUnit = 'day' | 'hour';
 

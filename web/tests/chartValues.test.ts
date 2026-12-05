@@ -7,6 +7,7 @@ import {
   niceMax,
   plotPoints,
   seriesSummary,
+  perPointLimit,
   summaryKey,
 } from '../src/components/charts/chart-scale.ts';
 import { arCharts } from '../src/i18n/ar-charts.ts';
@@ -96,4 +97,12 @@ test('the chart copy exists in both languages with its placeholders', () => {
     assert.match(dict['admin.charts.pointReadout'] ?? '', /\{label\}.*\{value\}/);
     assert.match(dict['admin.charts.seriesLabel'] ?? '', /\{series\}.*\{summary\}/);
   }
+});
+
+test('a series keeps its per-point buttons up to the limit and loses them past it', () => {
+  assert.equal(perPointLimit, 12);
+  const fits = (count: number) => count <= perPointLimit;
+  assert.equal(fits(12), true);
+  assert.equal(fits(13), false);
+  assert.equal(fits(30), false);
 });
