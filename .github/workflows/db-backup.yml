@@ -33,6 +33,23 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # A scratch Postgres to restore the dump into, so the run proves the file
+    # pg_restore reads and not just that the bytes matched. postgis is in the
+    # image because public carries geometry columns and the go-live doc's
+    # restore path is a project with PostGIS; the tag's major tracks
+    # PG_CLIENT_MAJOR, and the image has to move with it.
+    services:
+      verify:
+        image: postgis/postgis:17-3.7
+        env:
+          POSTGRES_PASSWORD: verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     env:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
@@ -56,10 +73,13 @@ jobs:
 
       - name: install a matching pg_dump
         run: |
-          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo install -d -m 0755 /etc/apt/keyrings
+          # the armored key is used directly: `gpg --dearmor` needs a tty that a
+          # runner does not have ("gpg: cannot open '/dev/tty'") and takes this
+          # step down before pg_dump is ever installed
           curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
-            | sudo gpg --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
-          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/keyrings/apt.postgresql.org.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq "postgresql-client-${PG_CLIENT_MAJOR}"
@@ -98,6 +118,23 @@ jobs:
           echo "local  $want"
           echo "in R2  $got"
           [ "$want" = "$got" ] || { echo "::error::the object in R2 does not match the dump"; exit 1; }
+
+      - name: restore it and count what came back
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: verify
+        run: |
+          set -o pipefail
+          # the object read back from R2, not the local file: this is the copy
+          # that has to restore, and it is byte-identical to the local one or
+          # the step above already failed
+          tools/verify_dump_supabase.sh /tmp/readback.gz | tee /tmp/verify.log
+          {
+            echo "### what the dump holds"
+            grep '^verify: ' /tmp/verify.log | sed 's/^verify: /- /'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: record it
         run: |

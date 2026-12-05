@@ -1,0 +1,108 @@
+name: DB backup freshness
+
+# A backup that stops running is worse than one that runs late, and GitHub drops
+# scheduled runs under load: the 43 1 * * * dump has fired once, at 09:46Z. So
+# "the cron is set" is not evidence that anything ran. This check reads the
+# production secrets and asks GitHub when the dump last succeeded.
+#
+# FOUR STATES, and they mean different things. Do not collapse them into one
+# comparison. A check that is red from the day it lands teaches everyone to
+# ignore it, and then it is red on the day it matters and nobody looks.
+#
+#   1. No production database configured: both production secrets are empty, so
+#      no backup can run and there is nothing to be stale.
+#      -> gate passes with a notice naming the reason, freshness is SKIPPED.
+#         Skipped is not passed and not failed: there is nothing to check yet.
+#   2. Production configured, but no dump has ever succeeded.
+#      -> FAIL. This is the hour after the production project is created, and
+#         it is a real problem: production is unbacked. It also catches a
+#         nightly that has silently stopped firing, which the old version of
+#         this check could not: it used to infer "configured" from the last
+#         backup run, so a repo with secrets set and no run at all looked like
+#         state 1 forever.
+#   3. Production configured, newest success older than MAX_AGE_HOURS.
+#      -> FAIL. 30 hours, so one missed night is caught, not two.
+#   4. Production configured, newest success inside MAX_AGE_HOURS.
+#      -> PASS, with the age in the summary.
+#
+# The gate reads the secrets through a job-level env and only tests them for
+# emptiness; neither value is ever printed. It holds no database password it
+# uses and no Cloudflare token, so it can neither leak a secret nor touch
+# production.
+
+on:
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  # state 1 is decided here, from the secrets themselves
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROD_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      PROD_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: is a production database configured yet
+        id: check
+        run: |
+          if [ -n "${PROD_REF:-}" ] && [ -n "${PROD_PASSWORD:-}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "production is configured: both secrets are present (values not printed)"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "production is not configured: at least one secret is empty"
+          fi
+
+      - name: fail when only one of the two secrets is set
+        if: (env.PROD_REF == '' && env.PROD_PASSWORD != '') || (env.PROD_REF != '' && env.PROD_PASSWORD == '')
+        run: |
+          echo "::error::one of the two production secrets is set and the other is empty, so no backup can run. Set both SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD (docs/production-go-live.md part 3)."
+          exit 1
+
+      - name: say so when there is nothing to check yet
+        if: env.PROD_REF == '' && env.PROD_PASSWORD == ''
+        run: |
+          echo "::notice::nothing to check yet: no production database is configured. SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD are empty, so no backup can run and there is nothing to be stale. This check starts failing the moment both are set and there is still no successful dump."
+          {
+            echo "### backup freshness: skipped"
+            echo "No production database is configured yet: both production secrets are empty, so no backup can run."
+            echo "Skipped, not passed. This check starts failing the moment both secrets are set and there is still no successful dump."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  freshness:
+    needs: gate
+    if: needs.gate.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: fail when the newest successful dump is older than 30 hours
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_AGE_HOURS: '30'
+        run: |
+          set -euo pipefail
+          newest="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/runs?status=success&per_page=1" \
+            | jq -r '.workflow_runs[0].created_at // empty')"
+          if [ -z "$newest" ]; then
+            echo "::error::production is configured but no DB backup has ever succeeded: production is unbacked"
+            exit 1
+          fi
+          age_h=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
+          echo "newest successful dump: $newest, ${age_h}h old, limit ${MAX_AGE_HOURS}h"
+          if [ "$age_h" -gt "$MAX_AGE_HOURS" ]; then
+            echo "::error::the newest successful dump is ${age_h}h old, over the ${MAX_AGE_HOURS}h limit: the nightly backup has stopped working"
+            exit 1
+          fi
+          {
+            echo "### backup freshness"
+            echo "newest successful dump $newest, ${age_h}h old, limit ${MAX_AGE_HOURS}h"
+          } >> "$GITHUB_STEP_SUMMARY"
