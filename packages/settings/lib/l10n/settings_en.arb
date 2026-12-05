@@ -25,6 +25,10 @@
     "description": "Notifications switch label"
   },
   "notificationsHint": "Get a notification when your order status changes",
+  "notificationsBlockedHint": "Notifications are off for Marketak in your phone's settings. Allow them there and order updates will arrive.",
+  "@notificationsBlockedHint": {
+    "description": "Notifications switch helper text when the phone refuses the permission"
+  },
   "@notificationsHint": {
     "description": "Notifications switch helper text"
   },
