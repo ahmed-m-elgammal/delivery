@@ -115,15 +115,41 @@ void main() {
     );
     await side(null);
     await signIn(tester, const Locale('en'));
+    // a fresh sign-in lands on the customer home: the rider home is behind the
+    // row in the profile
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RiderHomeScreen), findsNothing);
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Rider mode'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     expect(find.byType(RiderHomeScreen), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Shop as a customer'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byType(RiderHomeScreen), findsNothing);
-    expect(store.writes, [RiderSide.customer]);
+    expect(store.writes, [RiderSide.rider, RiderSide.customer]);
+  });
+
+  testWidgets('a rider side kept on the device does not survive a sign-in', (
+    tester,
+  ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+      account: _Account(),
+    );
+    await side(RiderSide.rider);
+    await signIn(tester, const Locale('en'));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RiderHomeScreen), findsNothing);
+    // forgotten, so a restore behind this sign-in cannot land on rider either
+    expect(store.saved, RiderSide.customer);
   });
 
   testWidgets('and the profile row hands back to the rider home', (tester) async {
