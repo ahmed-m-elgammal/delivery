@@ -107,6 +107,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             primaryName={t('admin.opsplain.dispatch.chartOrders')}
             secondaryName={t('admin.opsplain.dispatch.chartWaited')}
             formatValue={(value) => formatCount(value, locale)}
+            formatSentenceCount={(value) => formatPartsLabel(value, locale, t)}
             unit="hour"
           />
         ) : null}

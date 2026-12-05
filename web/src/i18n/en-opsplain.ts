@@ -29,7 +29,7 @@ export const enOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.means': 'the delivery fees not paid plus the food not paid for are money Marketak has not collected.',
   'admin.opsplain.refusal.bars.customer': 'Customers who owe the most',
   'admin.opsplain.refusal.bars.rider': 'Riders linked to the most unpaid money',
-  'admin.opsplain.dispatch.lead': '{parts} came in and {unassigned} waited for a rider.',
+  'admin.opsplain.dispatch.lead': '{parts} came in, and {unassigned} still waiting for a rider.',
   'admin.opsplain.dispatch.peak': 'Busiest hour: {hour}, with {count}.',
   'admin.opsplain.dispatch.means': 'when the bars are tall and many orders wait, you need more riders at that hour.',
   'admin.opsplain.dispatch.chartOrders': 'Parts',
