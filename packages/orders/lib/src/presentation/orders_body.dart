@@ -7,6 +7,7 @@ import '../domain/order.dart';
 import '../domain/orders_repository.dart';
 import 'orders_view_model.dart';
 import 'widgets/active_order_card.dart';
+import 'widgets/orders_skeleton.dart';
 import 'widgets/past_order_card.dart';
 
 /// Orders tab body (wireframe 6-orders): title, All/Active/Delivered
@@ -82,7 +83,6 @@ class _OrdersBodyState extends State<OrdersBody> {
     if (widget.isGuest) {
       return AppEmptyState(
         title: l10n.guestOrdersTitle,
-        icon: Icons.receipt_long_rounded,
         message: l10n.guestOrdersMessage,
         actionLabel: l10n.signIn,
         onAction: widget.onSignIn,
@@ -93,10 +93,15 @@ class _OrdersBodyState extends State<OrdersBody> {
       builder: (context, _) {
         final data = _vm.data;
         if (_vm.failed) {
-          return AppErrorState(message: l10n.loadError, onRetry: _vm.retry);
+          return AppErrorState(
+            message: _vm.offline ? l10n.offlineError : l10n.loadError,
+            art: _vm.offline ? AppStateArt.offline : AppStateArt.error,
+            retryLabel: l10n.retry,
+            onRetry: _vm.retry,
+          );
         }
         if (data == null) {
-          return const Center(child: AppLoader());
+          return const OrdersSkeleton();
         }
         final filters = [
           (OrdersFilter.all, l10n.filterAll),
@@ -108,7 +113,6 @@ class _OrdersBodyState extends State<OrdersBody> {
         if (activeOrder == null && pastOrders.isEmpty) {
           return AppEmptyState(
             title: l10n.emptyOrdersTitle,
-            icon: Icons.receipt_long_rounded,
             message: l10n.emptyOrdersMessage,
             actionLabel: l10n.emptyOrdersAction,
             onAction: widget.onBrowse,

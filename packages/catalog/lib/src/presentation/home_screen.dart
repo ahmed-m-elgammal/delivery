@@ -171,14 +171,13 @@ class _HomeScreenState extends State<HomeScreen> {
               if (widget.isGuest)
                 AppEmptyState(
                   title: l10n.guestProfileTitle,
-                  icon: tabs[1].$2,
                   message: l10n.guestProfileMessage,
                   actionLabel: l10n.signIn,
                   onAction: widget.onSignIn,
                 )
               else
                 widget.profileTabBuilder?.call(() => _vm.selectTab(1)) ??
-                    AppEmptyState(title: l10n.comingSoon, icon: tabs[1].$2),
+                    AppEmptyState(title: l10n.comingSoon),
             ],
           ),
         ),

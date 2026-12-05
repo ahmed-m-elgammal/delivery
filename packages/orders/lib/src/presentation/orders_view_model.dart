@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:core/core.dart';
 
 import '../domain/orders_repository.dart';
 import '../domain/order.dart';
@@ -19,6 +20,7 @@ class OrdersViewModel extends ChangeNotifier {
   OrdersData? _data;
   OrdersFilter _filter = OrdersFilter.all;
   bool _failed = false;
+  bool _offline = false;
   bool _disposed = false;
 
   @override
@@ -38,6 +40,10 @@ class OrdersViewModel extends ChangeNotifier {
 
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
+
+  /// True when the last failure was a connection failure, so the screen
+  /// shows the offline state instead of the generic error (tasks 5.21).
+  bool get offline => _offline;
 
   /// Active filter chip.
   OrdersFilter get filter => _filter;
@@ -65,8 +71,9 @@ class OrdersViewModel extends ChangeNotifier {
     try {
       _data = await _repository.fetchOrders();
       _failed = false;
-    } catch (_) {
+    } catch (error) {
       _failed = true;
+      _offline = isOfflineFailure(error);
     }
     _emit();
   }
@@ -74,6 +81,7 @@ class OrdersViewModel extends ChangeNotifier {
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;
+    _offline = false;
     _data = null;
     _emit();
     await load();

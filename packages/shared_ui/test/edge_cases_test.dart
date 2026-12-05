@@ -185,9 +185,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        wrapForTest(
-          const AppEmptyState(title: 'Nothing here', icon: Icons.inbox_rounded),
-        ),
+        wrapForTest(const AppEmptyState(title: 'Nothing here')),
       );
       expect(find.text('Nothing here'), findsOneWidget);
       expect(find.byType(AppButton), findsNothing);
@@ -199,7 +197,6 @@ void main() {
         wrapForTest(
           AppEmptyState(
             title: 'Nothing',
-            icon: Icons.inbox_rounded,
             message: 'Add something',
             actionLabel: 'Add',
             onAction: () => taps++,
@@ -236,24 +233,20 @@ void main() {
       expect(find.byType(AppButton), findsNothing);
     });
 
-    testWidgets(
-      'state screens survive narrow width and large text',
-      // FINDING: StateScreenBase overflows 88 px vertically at 2x text on a
-      // 220 px wide screen; it needs to scroll. Remove skip once fixed.
-      skip: true,
-      (tester) async {
-        await tester.pumpWidget(
-          wrapForTest(
-            const AppErrorState(
-              message: 'A long error message that has to wrap across lines',
-              retryLabel: 'Retry now',
-            ),
-            width: 220,
-            textScale: 2,
+    testWidgets('state screens survive narrow width and large text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapForTest(
+          const AppErrorState(
+            message: 'A long error message that has to wrap across lines',
+            retryLabel: 'Retry now',
           ),
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
+          width: 220,
+          textScale: 2,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

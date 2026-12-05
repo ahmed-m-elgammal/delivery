@@ -33,3 +33,5 @@ export 'src/presentation/search_screen.dart';
 export 'src/presentation/search_view_model.dart';
 export 'src/presentation/vendor_screen.dart';
 export 'src/presentation/vendor_view_model.dart';
+export 'src/presentation/widgets/home_skeleton.dart';
+export 'src/presentation/widgets/vendor_skeleton.dart';
