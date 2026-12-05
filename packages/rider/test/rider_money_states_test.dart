@@ -5,14 +5,18 @@ import 'package:test_harness/test_harness.dart';
 
 import 'support/fake_orders.dart';
 
-/// The four money states 0101's rider_card_json sends, rendered by the screens
+/// The three money states 0101's rider_card_json sends, rendered by the screens
 /// a rider reads: the order screen at the door and the card on his list.
 ///
 /// The server picks the state and the client prints it. NULL is not zero: null
 /// means the server cannot name the fee's carrier yet and the screen says so,
 /// while zero is a real zero and must read as a figure. The fee already
-/// ledgered case is the part's cash, and a discount can make the total smaller
-/// than the two lines printed under it.
+/// ledgered case is the part's cash.
+///
+/// There is no discounted case, because 0101 cannot send one: the headline is
+/// items minus vendor and promo discount, plus fee minus delivery discount, and
+/// the two lines printed under it are exactly those two figures, so a headline
+/// the lines do not add up to has no server path.
 void main() {
   Future<void> shell(WidgetTester t, Widget home) async {
     t.view.physicalSize = const Size(1170, 2532);
@@ -75,19 +79,6 @@ void main() {
     expect(find.text('Cash to collect'), findsOneWidget);
     expect(find.text('Already collected on this order.'), findsOneWidget);
     // the fee is not added on top of a fee that is already written
-    expect(find.text('216.25 EGP'), findsNothing);
-  });
-
-  testWidgets('a discounted total prints as sent, under the two parts', (
-    t,
-  ) async {
-    await shell(t, orderScreen(cardDiscounted()));
-    expect(headline(t), '200 EGP');
-    // the parts are still the parts, and they do not add up to the headline:
-    // this is the state where a rider can see the difference and the screen
-    // does not explain it. Ali's call whether it should.
-    expect(find.text('Food 185 EGP'), findsOneWidget);
-    expect(find.text('Delivery fee 31.25 EGP'), findsOneWidget);
     expect(find.text('216.25 EGP'), findsNothing);
   });
 

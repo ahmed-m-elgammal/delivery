@@ -9,21 +9,23 @@ import 'package:test_harness/test_harness.dart';
 import 'support/account_harness.dart';
 import 'support/fake_account.dart';
 import 'support/fake_orders.dart';
+import 'support/money_frames.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
 /// the define on, so a pixel change fails the build.
 ///
-/// Twenty-one cases, 77 frames. Eighteen of them render in both locales at
-/// both scales, 18 x 2 x 2 = 72: the thirteen older cases,
-/// order_cancelled_underneath, and the four money states 0101 can send
-/// (cash_fee_collected, cash_zero, cash_discounted, cash_fee_open).
-/// profile_ar_name (an Arabic name with a Latin surname, and the initials the
-/// app derives from it) renders only in Arabic, at both scales, 2 more.
-/// order_cancelled_scrolled (what sits below the fold at the larger text)
-/// renders in both locales but only at 1.3, 2 more. order_server_total (a
-/// server total that disagrees with cash plus fee) renders once, English at
-/// 1.0. 72 + 2 + 2 + 1 = 77, and the CI step asserts that number.
+/// Twenty-one cases, 74 frames. Seventeen of them render in both locales at
+/// both scales, 17 x 2 x 2 = 68: the thirteen older cases,
+/// order_cancelled_underneath, and the three money states 0101 can send
+/// (cash_fee_collected, cash_zero, cash_fee_open). profile_ar_name (an Arabic
+/// name with a Latin surname, and the initials the app derives from it) renders
+/// only in Arabic, at both scales, 2 more. order_cancelled_scrolled (what sits
+/// below the fold at the larger text) renders in both locales but only at 1.3,
+/// 2 more. cash_note_scrolled (the note under the fee, past the pinned bar)
+/// renders once, Arabic at 1.3. order_server_total (a server total that
+/// disagrees with cash plus fee) renders once, English at 1.0.
+/// 68 + 2 + 2 + 1 + 1 = 74, and the CI step asserts that number.
 ///
 /// Locally the group is skipped unless asked for, because it needs the brand
 /// fonts. Refresh the baselines with
@@ -278,19 +280,10 @@ void main() {
     // number is printed does not depend on direction or text scale.
     'order_server_total': (t, l, s) async =>
         frameOrder(t, l, s, card(totalPiasters: 20000)),
-    // The four money states 0101's rider_card_json can send, on the screen a
-    // rider reads at the door: a fee already ledgered (the part's cash, and the
-    // note says so), a real zero (a figure, not the fee-open copy), a total
-    // smaller than the parts because of a discount, and NULL while another part
-    // could still be delivered first. The null state had no frame until now.
-    'cash_fee_collected': (t, l, s) async =>
-        frameOrder(t, l, s, cardFeeLedgered()),
-    'cash_zero': (t, l, s) async =>
-        frameOrder(t, l, s, cardZero()),
-    'cash_discounted': (t, l, s) async =>
-        frameOrder(t, l, s, cardDiscounted()),
-    'cash_fee_open': (t, l, s) async =>
-        frameOrder(t, l, s, cardOtherPartInFlight()),
+    // The money states 0101's rider_card_json can send, and the note under the
+    // fee once the card is scrolled: they live in support/money_frames.dart to
+    // keep this file under the line cap.
+    ...moneyCases(frameOrder),
     // A name in Arabic, and the initials the header derives from it. These are
     // the two places on this screen where the content's script decides the
     // rendering, and every other case here uses a Latin fixture, so without
@@ -315,12 +308,14 @@ void main() {
   };
 
   // Cases that only make sense in one locale: profile_ar_name is the Arabic
-  // name, so it renders in Arabic at both scales and nowhere else.
-  const arabicOnly = {'profile_ar_name'};
+  // name, and cash_note_scrolled is the Arabic money card at the larger text,
+  // so they render in Arabic and nowhere else.
+  const arabicOnly = {'profile_ar_name', 'cash_note_scrolled'};
 
-  // Cases that only make sense at one scale: order_cancelled_scrolled shows
-  // what is below the fold, and at 1.0 there is nothing below it.
-  const thirteenOnly = {'order_cancelled_scrolled'};
+  // Cases that only make sense at one scale: order_cancelled_scrolled and
+  // cash_note_scrolled show what is below the fold, and at 1.0 the content
+  // already fits.
+  const thirteenOnly = {'order_cancelled_scrolled', 'cash_note_scrolled'};
 
   // Cases that render exactly once: order_server_total is about which number
   // is printed, which direction and scale do not change.

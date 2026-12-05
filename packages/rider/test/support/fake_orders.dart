@@ -81,14 +81,6 @@ Map<String, dynamic> cardZero({int fee = 3125}) =>
 Map<String, dynamic> cardOnlyPartLeft({int cash = 18500, int fee = 3125}) =>
     card(cash: cash, fee: fee);
 
-/// Nothing else in flight, and a discount makes the total smaller than the two
-/// lines under it: 200 EGP for food 185 and a fee of 31.25.
-Map<String, dynamic> cardDiscounted({
-  int cash = 18500,
-  int fee = 3125,
-  int discount = 1625,
-}) => card(cash: cash, fee: fee, totalPiasters: cash + fee - discount);
-
 /// Another platform part of this order is still on a normal step, so whichever
 /// is delivered first carries the fee and the server sends no total.
 Map<String, dynamic> cardOtherPartInFlight({int cash = 18500}) =>
