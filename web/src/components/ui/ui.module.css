@@ -206,8 +206,13 @@
   }
 }
 
+/* A control that cannot be pressed yet reads as inert: no brand colour at all,
+   a neutral surface and muted text, so brand colour keeps meaning "live". */
 .button:disabled {
-  opacity: 0.55;
+  background: var(--color-background);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  opacity: 1;
   cursor: not-allowed;
 }
 
