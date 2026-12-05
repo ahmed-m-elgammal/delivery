@@ -205,6 +205,24 @@ function namespacePrefix(args) {
   return namespaceShaped(head) ? head : null;
 }
 
+/**
+ * Key-shaped strings that are not translation keys.
+ *
+ * The demo build has no backend, so a read that fails has to be asked for:
+ * `?demoFail=1` makes every read after the first throw, and the switch is named
+ * with a dotted string per screen so one screen's demo cannot fail another's
+ * read. A name like `settlements.accounts` is shaped exactly like a key and this
+ * file cannot tell the two apart, so each selector is listed here with the read
+ * it fails.
+ *
+ * Adding one: the string must be a switch, never copy. If it ever needs a
+ * dictionary entry it is a key, and it belongs in src/i18n instead.
+ */
+const DEMO_FAIL_SELECTORS = new Map([
+  ['ops.timing', 'the operations overview timing read'],
+  ['settlements.accounts', 'the settlements account list read'],
+]);
+
 const referenced = new Map(); // key -> first place it is written
 const namespaces = new Map(); // namespace prefix -> first place it is written
 const dynamic = new Map(); // file -> how many calls could not be resolved
@@ -224,6 +242,7 @@ for (const file of sourceFiles) {
       continue;
     }
     if (!keyShaped(literal.value) || fileNameShaped(literal.value)) continue;
+    if (DEMO_FAIL_SELECTORS.has(literal.value)) continue;
     if (!referenced.has(literal.value)) referenced.set(literal.value, `${file}:${lineOf(literal.index)}`);
   }
 
@@ -260,7 +279,8 @@ if (missing.length || missingNamespaces.length) {
 
 console.log(
   `i18n keys OK: ${referenced.size} keys referenced in code, all present in both languages` +
-    (namespaces.size ? `, and ${namespaces.size} namespace(s) built with a hole in the middle are present in both` : ''),
+    (namespaces.size ? `, and ${namespaces.size} namespace(s) built with a hole in the middle are present in both` : '') +
+    (DEMO_FAIL_SELECTORS.size ? `, and ${DEMO_FAIL_SELECTORS.size} demo-fail selector(s) excluded by name` : ''),
 );
 if (unresolved) {
   console.log(`${unresolved} call(s) take their key from a variable - so this covers every key written in src/, not every key on screen`);
