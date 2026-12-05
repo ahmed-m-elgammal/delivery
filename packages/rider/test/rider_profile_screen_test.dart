@@ -210,8 +210,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Send request'));
     await t.pumpAndSettle();
-    expect(find.text("Request sent. We'll call you on +201000000009."),
-        findsOneWidget);
+    // the phone is wrapped in a left-to-right isolate (U+2066 ... U+2069), so
+    // it keeps its order inside an Arabic sentence; the English line carries
+    // the same invisible marks
+    expect(
+      find.text("Request sent. We'll call you on \u2066+201000000009\u2069."),
+      findsOneWidget,
+    );
     expect(find.textContaining('Cancel'), findsNothing);
     expect(find.text('Send request'), findsNothing);
     expect(a.deletionRequests, 1);
