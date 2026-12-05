@@ -66,6 +66,14 @@
     "description": "Currency label for Egyptian pounds"
   },
   "loadError": "Couldn't load. Please try again.",
+  "offlineError": "You're offline. Check your connection.",
+  "@offlineError": {
+    "description": "Error state title when the load failed for lack of a connection (tasks 5.21)"
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Retry button on the error and offline states"
+  },
   "@loadError": {
     "description": "Home error state message"
   },

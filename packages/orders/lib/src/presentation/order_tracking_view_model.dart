@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:core/core.dart';
 
 import '../domain/order_live_updates.dart';
 import '../domain/order_tracking.dart';
@@ -31,6 +32,7 @@ class OrderTrackingViewModel extends ChangeNotifier {
   OrderTrackingDetail? _detail;
   bool _loaded = false;
   bool _failed = false;
+  bool _offline = false;
   bool _cancelling = false;
   bool _cancelFailed = false;
   bool _disposed = false;
@@ -63,6 +65,10 @@ class OrderTrackingViewModel extends ChangeNotifier {
 
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
+
+  /// True when the last failure was a connection failure, so the screen
+  /// shows the offline state instead of the generic error (tasks 5.21).
+  bool get offline => _offline;
 
   /// Selected vendor tab (one tab per vendor part when there is more
   /// than one).
@@ -121,8 +127,9 @@ class OrderTrackingViewModel extends ChangeNotifier {
       final partCount = _detail?.parts.length ?? 0;
       if (_selectedPart >= partCount) _selectedPart = 0;
       _armWindowTimer();
-    } catch (_) {
+    } catch (error) {
       _failed = true;
+      _offline = isOfflineFailure(error);
     }
     _loaded = true;
     _emit();
@@ -142,6 +149,7 @@ class OrderTrackingViewModel extends ChangeNotifier {
   /// Error-state retry.
   Future<void> retry() async {
     _failed = false;
+    _offline = false;
     _loaded = false;
     _detail = null;
     _emit();

@@ -167,6 +167,16 @@ abstract final class AppSize {
 
   /// Vendor page: circular add-to-cart button side.
   static const double addButton = 32;
+
+  /// State screens (tasks 5.21): side of the Lottie accent that sits
+  /// above the one-line message on empty, error and offline states.
+  static const double stateArt = 96;
+
+  /// Skeleton loading (tasks 5.21): height of one placeholder text line.
+  static const double skeletonLine = 12;
+
+  /// Skeleton loading: height of a chip or pill placeholder.
+  static const double skeletonChip = 32;
 }
 
 abstract final class AppIconSize {

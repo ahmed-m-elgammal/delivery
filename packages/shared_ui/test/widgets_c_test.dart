@@ -14,7 +14,6 @@ void main() {
         AppEmptyState(
           title: 'No orders yet',
           message: 'Browse the market to start',
-          icon: Icons.receipt_long_rounded,
           actionLabel: 'Browse',
           onAction: () => taps++,
         ),

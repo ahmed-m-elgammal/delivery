@@ -52,6 +52,14 @@
   "@loadError": {
     "description": "Home error state message"
   },
+  "offlineError": "You're offline. Check your connection.",
+  "@offlineError": {
+    "description": "Error state title when the load failed for lack of a connection (tasks 5.21)"
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Retry button on the error and offline states"
+  },
   "call": "Call",
   "@call": {
     "description": "Vendor page contact action"

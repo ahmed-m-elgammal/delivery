@@ -12,6 +12,7 @@ import 'widgets/cancel_row.dart';
 import 'widgets/part_tabs.dart';
 import 'widgets/part_timeline.dart';
 import 'widgets/tracking_part_card.dart';
+import 'widgets/tracking_skeleton.dart';
 
 /// Order tracking screen (wireframe 4-tracking, tasks 5.12): big
 /// status line, meta, estimate, one card per vendor part, vendor tabs
@@ -150,18 +151,22 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     VoidCallback? help,
   ) {
     if (_viewModel.failed) {
-      return AppErrorState(message: l10n.loadError, onRetry: _viewModel.retry);
+      return AppErrorState(
+        message: _viewModel.offline ? l10n.offlineError : l10n.loadError,
+        art: _viewModel.offline ? AppStateArt.offline : AppStateArt.error,
+        retryLabel: l10n.retry,
+        onRetry: _viewModel.retry,
+      );
     }
     if (_viewModel.isEmpty || (detail != null && detail.parts.isEmpty)) {
       return AppEmptyState(
         title: l10n.trackingEmptyTitle,
-        icon: Icons.receipt_long_rounded,
         message: l10n.trackingEmptyMessage,
         actionLabel: l10n.trackingEmptyAction,
         onAction: () => Navigator.of(context).maybePop(),
       );
     }
-    if (detail == null) return const Center(child: AppSpinner());
+    if (detail == null) return const TrackingSkeleton();
     final languageCode = Localizations.localeOf(context).languageCode;
     final textTheme = Theme.of(context).textTheme;
     final selected = detail.parts[_viewModel.selectedPart];

@@ -13,6 +13,8 @@
   "navProfile": "حسابي",
   "comingSoon": "قريبًا",
   "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "offlineError": "مفيش نت. اتأكد من الاتصال.",
+  "retry": "حاول تاني",
   "call": "اتصل",
   "whatsapp": "واتساب",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
