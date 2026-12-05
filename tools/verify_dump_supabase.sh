@@ -114,8 +114,15 @@ if [ "${restore_rc:-0}" != "0" ] && [ "${errors:-0}" = "0" ]; then
   exit 1
 fi
 
-# the restored census, by name, extension-owned tables excluded
-psql -tA -F'|' -d "$db" > "$work/census" <<'SQL'
+# the restored census, by name, extension-owned tables excluded.
+#
+# -q matters: psql prints a command tag for every utility statement even with
+# -tA ("CREATE TABLE", "DO", "INSERT 0 46"), and those tags were being counted
+# as tables -- the census read 50 tables when 46 had come back, and the
+# leftover four looked exactly like tables the archive had not declared. The
+# tag filter below is the belt to -q's braces, so a future edit that adds a
+# statement to this block cannot inflate the count again.
+psql -q -tA -F'|' -d "$db" > "$work/census" <<'SQL'
 create temp table _counts(tbl text primary key, n bigint);
 create temp table _app(tbl text primary key);
 insert into _app
@@ -133,7 +140,7 @@ begin
 end $$;
 select tbl || '|' || n from _counts order by tbl;
 SQL
-awk -F'|' '{print $1"\t"$2}' "$work/census" | sort > "$work/restored_rows"
+grep -E '^[^|]+\|[0-9]+$' "$work/census" | awk -F'|' '{print $1"\t"$2}' | sort > "$work/restored_rows" || true
 tables="$(grep -c . "$work/restored_rows" || true)"
 rows="$(awk -F'\t' '{s+=$2} END{print s+0}' "$work/restored_rows")"
 largest="$(sort -t$'\t' -k2,2nr "$work/restored_rows" | head -1 | cut -f1)"
