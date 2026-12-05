@@ -131,6 +131,15 @@ const STUCK: StuckOrders = {
 // sentences can be read at every plural branch in a real screen instead of only
 // in a test. Demo only, the same shape as `?demoFail`: it exists in a build with
 // no backend, and every other build reads the fixtures whole.
+//
+// It applies only where the number a sentence reads is the number it trims: the
+// stuck rows and the refused orders. Dispatch is not trimmed - its sentences
+// read the hourly totals, so slicing the waiting list left the lead saying "2
+// are still waiting for a rider" over an empty list, and a frame that
+// contradicts itself is worse than one that cannot show every branch. The money
+// headline on the refused-orders screen is separate: `refusalOwed` reads
+// `total.feeDebtPiasters` and `foodDebtPiasters`, which the trim leaves alone, so
+// `?demoRows` there can show an owed figure that disagrees with the rows below it.
 function demoRows(fallback: number): number {
   if (typeof window === 'undefined') return fallback;
   const asked = new URLSearchParams(window.location.search).get('demoRows');
@@ -176,7 +185,7 @@ export const adminOpsRepository: OpsRepository = {
   },
   dispatchGaps: (period) => {
     const gaps = dispatchGaps(period);
-    return Promise.resolve({ ...gaps, unassigned: gaps.unassigned.slice(0, demoRows(gaps.unassigned.length)) });
+    return Promise.resolve(gaps);
   },
   stuckOrders: () => Promise.resolve({ ...STUCK, rows: firstOrders(STUCK.rows, demoRows(4)) }),
 };
