@@ -6,6 +6,8 @@ import 'package:profile/profile_testing.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
+import '../rider/rider_mode_row.dart';
+
 /// The app language the customer picked. Null follows the device. The app
 /// root listens, so a change in Settings switches every screen at once.
 final appLocale = ValueNotifier<Locale?>(null);
@@ -65,4 +67,5 @@ Widget profileTab({
   onLanguageChanged: (code) => appLocale.value = Locale(code),
   onSignedOut: onSignedOut,
   onAccountDeleted: onSignedOut,
+  extraAccountRows: const [RiderModeRow()],
 );
