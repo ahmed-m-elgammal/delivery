@@ -39,24 +39,44 @@ class MenuSectionHeader extends StatelessWidget {
 /// replaces the v1 grid card): photo block with the add button on its
 /// bottom corner (or a Sold out badge), name, description line, price.
 class MenuItemRow extends StatelessWidget {
-  const MenuItemRow({required this.product, required this.onAdd, super.key});
+  const MenuItemRow({
+    required this.product,
+    required this.onAdd,
+    this.quantity = 0,
+    this.onQuantityChanged,
+    super.key,
+  });
 
   final Product product;
 
   /// Add tap; refused by the view model for sold-out products.
   final VoidCallback onAdd;
 
+  /// How many of this product are in the cart. 0 shows the add button.
+  final int quantity;
+
+  /// Set together with [quantity] to let the row render and change the
+  /// current quantity. Null keeps the add-only row, so callers migrate one
+  /// at a time.
+  final ValueChanged<int>? onQuantityChanged;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
     final languageCode = Localizations.localeOf(context).languageCode;
     final textTheme = Theme.of(context).textTheme;
+    final onQuantityChanged = this.onQuantityChanged;
+    final showStepper = quantity > 0 && onQuantityChanged != null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _MenuPhoto(product: product, onAdd: onAdd),
+          _MenuPhoto(
+            product: product,
+            onAdd: onAdd,
+            showAdd: !showStepper,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -78,12 +98,30 @@ class MenuItemRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                PriceLabel(
-                  amount: AppNumberFormat.egpFromPiasters(
-                    product.pricePiasters,
-                    languageCode,
-                  ),
-                  currency: l10n.currencyEgp,
+                Row(
+                  children: [
+                    PriceLabel(
+                      amount: AppNumberFormat.egpFromPiasters(
+                        product.pricePiasters,
+                        languageCode,
+                      ),
+                      currency: l10n.currencyEgp,
+                    ),
+                    if (showStepper) ...[
+                      const Spacer(),
+                      // min 0: the last tap removes the line instead of
+                      // leaving a one-item row the customer cannot clear
+                      QuantityStepper(
+                        value: quantity,
+                        valueLabel: AppNumberFormat.integer(
+                          quantity,
+                          languageCode,
+                        ),
+                        min: 0,
+                        onChanged: onQuantityChanged,
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -97,10 +135,18 @@ class MenuItemRow extends StatelessWidget {
 /// Menu item photo with the circular add button on its bottom end
 /// corner; sold-out items get the badge and no button.
 class _MenuPhoto extends StatelessWidget {
-  const _MenuPhoto({required this.product, required this.onAdd});
+  const _MenuPhoto({
+    required this.product,
+    required this.onAdd,
+    required this.showAdd,
+  });
 
   final Product product;
   final VoidCallback onAdd;
+
+  /// False once the row shows its own stepper: two ways to add would be
+  /// one too many.
+  final bool showAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +168,7 @@ class _MenuPhoto extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else if (showAdd)
             // AppIconButton keeps a 48px hit area while the visible
             // circle stays AppSize.addButton (MVVM audit A3)
             Align(

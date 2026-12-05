@@ -43,6 +43,9 @@ abstract final class AppMotion {
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
 
+  /// The menu section pill sliding from one chip to the next.
+  static const Duration chipPill = Duration(milliseconds: 220);
+
   static bool _offForTests = false;
 
   /// True while tests and previews run with motion off.
