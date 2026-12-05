@@ -109,6 +109,8 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.allShown': 'دي كل الطلبات.',
   'admin.orders.empty': 'مفيش طلبات هنا',
   'admin.orders.emptyHint': 'مفيش حاجة بالحالة دي لسه.',
+  'admin.orders.emptyAction': 'افتح لوحة الطلبات',
+  'admin.orders.emptyNewHint': 'أول طلب هيظهر هنا.',
   'admin.orders.error': 'مقدرناش نحمّل الطلبات',
   'admin.orders.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
 

@@ -27,7 +27,7 @@ export const enPromos: Record<string, string> = {
   "adminPromos.reuse.single_use": "Once per customer",
   "adminPromos.reuse.reusable_until_expiry": "Reusable until it ends",
   "adminPromos.empty": "No promo codes here",
-  "adminPromos.emptyHint": "Create one with the button above.",
+  "adminPromos.emptyHint": "Create the first one to get started.",
   "adminPromos.loadError": "Promo codes did not load",
   "adminPromos.loadErrorHint": "Check your connection and try again.",
   "adminPromos.form.newTitle": "New promo code",

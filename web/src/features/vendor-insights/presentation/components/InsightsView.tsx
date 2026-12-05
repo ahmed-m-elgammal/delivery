@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LinkButton } from '@/components/ui/LinkButton';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatCount, formatDecimal } from '@/lib/format';
 import { useI18n } from '@/i18n';
@@ -68,7 +69,13 @@ export function InsightsView({ state }: { state: InsightsState }) {
       {state.status === 'loading' ? <p className={styles.subtitle}>{t('common.loading')}</p> : null}
 
       {state.status === 'ready' && empty ? (
-        <EmptyState title={t('insights.empty')} hint={t('insights.emptyHint')} />
+        <EmptyState
+          title={t('insights.empty')}
+          hint={t('insights.emptyHint')}
+          action={
+            <LinkButton href="/menu/">{t('insights.emptyAction')}</LinkButton>
+          }
+        />
       ) : null}
 
       {state.status === 'ready' && !empty ? (

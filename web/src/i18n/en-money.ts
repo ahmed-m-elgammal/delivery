@@ -31,6 +31,7 @@ export const enMoney: Record<string, string> = {
   'admin.riders.filter.revoked': 'Off',
   'admin.riders.empty': 'No riders yet',
   'admin.riders.emptyHint': 'Type the email of someone who signed in to the app to make the first rider.',
+  'admin.riders.emptyAction': 'Add the first rider',
   'admin.riders.noMatch': 'No rider matches',
   'admin.riders.noMatchHint': 'Try another name or pick All.',
   'admin.riders.error': 'Could not load the riders',

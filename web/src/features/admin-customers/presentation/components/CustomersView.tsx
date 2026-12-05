@@ -4,6 +4,7 @@ import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LinkButton } from '@/components/ui/LinkButton';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
@@ -107,7 +108,13 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
         filtered ? (
           <EmptyState title={t('admin.customers.noMatch')} hint={t('admin.customers.noMatchHint')} />
         ) : (
-          <EmptyState title={t('admin.customers.empty')} hint={t('admin.customers.emptyHint')} />
+          <EmptyState
+            title={t('admin.customers.empty')}
+            hint={t('admin.customers.emptyHint')}
+            action={
+              <LinkButton href="/admin/orders/">{t('admin.customers.emptyAction')}</LinkButton>
+            }
+          />
         )
       ) : (
         <>
