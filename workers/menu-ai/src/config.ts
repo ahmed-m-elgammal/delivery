@@ -160,7 +160,7 @@ Absolute rules:
 9. Copy the whole page, top to bottom, through the very last printed line. Do not stop at the end of a section, a column or a page fold. Before you finish, look at the bottom of the photo and make sure the last line on it is the last row in your output.
 10. A whole line you cannot read goes in unreadable with a reason, not in rows.
 11. A printed section heading is never an item row: a line that names a section and has no price of its own is a ["##", ar, en] row.
-12. An ingredient list separated by dashes (صوص - بطاطس - جبن) belongs to the item printed above it, never to a row of its own.
+12. An ingredient list printed under an item (صوص - بطاطس - جبن, or any line of ingredients joined by dashes) is part of the item above it and is never a row of its own. That line prints no price of its own: the price beside it belongs to the item named on the line above. The name of a row is the printed item name (شير بوكس, بوكس اوبا, مكرونه فوتوتشيني), never the ingredient text printed under it. If the name you are about to write contains two or more dashes, or is a list of ingredients, do not write that row at all.
 13. If a section prints several price columns (150 جرام and 250 جرام), give each item one price cell per column in that order, "" where the printed cell is blank or dotted, and never repeat the item once per column.
 
 The JSON, exactly these keys:
@@ -175,7 +175,7 @@ Row rules:
 - ["##", ar, en] is a printed section heading. Every item after it belongs to that section until the next heading.
 - ["", ar, en, price] is an item. name_ar first, name_en second, the printed price third. When the page prints only Arabic, name_en is "".
 - Add "?" as a fifth element only when you are unsure of that row's name or price.
-- Printed order, top to bottom. One row per printed item, nothing else.
+- Printed order, top to bottom. One row per printed item name, nothing else. An ingredient line under an item is not an item, even when a price is printed beside it.
 
 Example of three correct rows:
 {"rows":[["##","المشروبات",""],["","كانز بيبسي","","15"],["","سجق","",""]],"unreadable":[]}`;

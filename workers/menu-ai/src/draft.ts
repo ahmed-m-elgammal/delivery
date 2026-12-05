@@ -226,27 +226,6 @@ function flagSuspicious(items: DraftItem[]): void {
   }
 }
 
-/**
- * A price that repeats its neighbour is the commonest dense-page error: the
- * model carries one price down four rows, and every row looks confident. It is
- * also how a printed dash gets filled in, so this is the check that catches the
- * dash row when the model writes a number instead of the dash.
- *
- * It over-flags on menus that legitimately print the same price for several
- * items, and that is the right way round: a flagged row is one a human confirms,
- * and an unflagged wrong price is one they approve.
- */
-function flagDuplicatePrices(items: DraftItem[]): void {
-  const price = (item: DraftItem): number | null => (item.variants.length === 1 ? (item.variants[0]?.price ?? null) : null);
-  for (let index = 1; index < items.length; index += 1) {
-    const before = items[index - 1] as DraftItem;
-    const item = items[index] as DraftItem;
-    const now = price(item);
-    if (now === null || now !== price(before)) continue;
-    flagForReview(item, `same price as the row above (${(now / 100).toFixed(2)} EGP): check both rows against the photo`);
-  }
-}
-
 /** The draft for one photo. Nothing here is published or written anywhere. */
 export function buildDraft(raw: Record<string, unknown>): Draft {
   const warnings: string[] = [];
@@ -291,7 +270,6 @@ export function buildDraft(raw: Record<string, unknown>): Draft {
     unreadable.push({ text: text(value.text), reason: text(value.reason) || 'unreadable' });
   }
 
-  flagDuplicatePrices(items);
   flagSuspicious(items);
   const flagged = items.filter((item) => item.needs_review).length;
   const needsTranslation = items.filter((item) => item.needs_translation.length > 0).length;
