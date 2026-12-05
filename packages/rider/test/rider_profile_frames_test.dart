@@ -10,11 +10,15 @@ import 'support/fake_account.dart';
 import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
-/// and 1.3. Goldens are not committed with this change because they need a
-/// Flutter toolchain. Produce them with
+/// and 1.3. The baselines in goldens/ are committed and CI runs this file with
+/// the define on, so a pixel change fails the build. Thirteen cases: twelve
+/// render in both locales at both scales, one (profile_ar_name, an Arabic name
+/// with a Latin surname, and the initials the app derives from it) only in
+/// Arabic, so there are 50 frames. The CI step asserts that number. Locally the
+/// group is skipped unless asked for, because it needs the brand fonts. Refresh
+/// the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
 ///     --dart-define=RIDER_FRAMES=true
-/// The group is skipped otherwise, so CI does not fail on missing files.
 const _frames = bool.fromEnvironment('RIDER_FRAMES');
 
 void main() {
@@ -178,11 +182,37 @@ void main() {
         banner: false,
       );
     },
+    // A name in Arabic, and the initials the header derives from it. These are
+    // the two places on this screen where the content's script decides the
+    // rendering, and every other case here uses a Latin fixture, so without
+    // this one no Arabic baseline can catch a name-direction regression.
+    //
+    // The surname is Latin on purpose. A name that is entirely Arabic renders
+    // the same whatever the paragraph direction: forcing this row to LTR was
+    // tried against a pure Arabic name and left every pixel identical. A Latin
+    // run beside an Arabic one is what makes direction decide the layout, and
+    // it is how Egyptian riders write their names.
+    'profile_ar_name': (t, l, s) async => pumpRider(
+      t,
+      profile(
+        FakeAccount(
+          profile: const RiderProfile(name: 'منى Ali', phone: '+201000000009'),
+        ),
+      ),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
   };
+
+  // Cases that only make sense in one locale: profile_ar_name is the Arabic
+  // name, so it renders in Arabic at both scales and nowhere else.
+  const arabicOnly = {'profile_ar_name'};
 
   group('rider wave 1 frames', skip: !_frames, () {
     for (final entry in cases.entries) {
       for (final lang in locales.entries) {
+        if (arabicOnly.contains(entry.key) && lang.key != 'ar') continue;
         for (final scale in scales.entries) {
           final name = 'rider_${entry.key}_${lang.key}_${scale.key}';
           testWidgets(name, (t) async {
