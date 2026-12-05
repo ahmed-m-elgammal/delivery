@@ -18,8 +18,12 @@ export interface AdminBoardState {
   layout: BoardLayout;
   actions: OrderActions;
   openCount: number;
-  /** The worst part past its limit per order code, from the stuck screen's own rows. */
-  late: Map<string, LatePart>;
+  /**
+   * The worst part past its limit per order code, from the stuck screen's own
+   * rows, or null before the first successful read: the board says nothing
+   * about lateness until it knows, rather than claiming everyone is late.
+   */
+  late: Map<string, LatePart> | null;
   /** The board lost its feed, or failed to load, with cards on screen. */
   stale: boolean;
   reload: () => void;
@@ -33,7 +37,7 @@ export function useAdminBoard(): AdminBoardState {
   const [steps, setSteps] = useState<OrderStatusStep[] | null>(null);
   const [rows, setRows] = useState<AdminOrderRow[] | null>(null);
   const [connection, setConnection] = useState<BoardConnection>('connecting');
-  const [late, setLate] = useState<Map<string, LatePart>>(() => new Map());
+  const [late, setLate] = useState<Map<string, LatePart> | null>(null);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -41,6 +45,7 @@ export function useAdminBoard(): AdminBoardState {
   // over an order that screen is showing as past its limit. A failure keeps the
   // minutes already on screen rather than clearing a late card.
   const refreshLate = useCallback(() => {
+    // a failed read keeps the last good map, so a late card never clears itself
     adminOpsRepository
       .stuckOrders()
       .then((stuck) => setLate(lateByCode(stuck.rows, stuck.asOf)))

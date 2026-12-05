@@ -231,8 +231,8 @@ test('the board lead agrees with the open count in both languages', () => {
   for (const count of BOUNDARIES) {
     assert.equal(boardLead(ar, 'ar', count, stages), expectedAr[count], `board ar at ${count}`);
   }
-  assert.equal(boardLead(en, 'en', 1, stages), '1 order working: 3 placed.');
-  assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 placed.');
+  assert.equal(boardLead(en, 'en', 1, stages), '1 order working: 3 new.');
+  assert.equal(boardLead(en, 'en', 3, stages), '3 orders working: 3 new.');
 });
 
 const egpAr = (piasters: number) => `${piasters / 100} ج.م`;

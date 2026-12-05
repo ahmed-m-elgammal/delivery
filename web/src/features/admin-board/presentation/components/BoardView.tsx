@@ -10,7 +10,14 @@ import { vendorLabel } from '../../../admin-orders/domain/orders';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { useI18n } from '@/i18n';
 import { formatCount, minutesSince } from '@/lib/format';
-import { boardCounts, columnPlainKey, longestWaiting } from '../plain-board';
+import {
+  boardCounts,
+  boardLateCount,
+  boardLateLine,
+  columnPlainKey,
+  longestWaiting,
+  unplacedPlainKey,
+} from '../plain-board';
 
 import { useState, type CSSProperties } from 'react';
 import { boardLead } from '../../../admin-ops/domain/counts-copy';
@@ -53,6 +60,11 @@ export function BoardView({ state }: { state: AdminBoardState }) {
     value: stage.count,
   }));
   const longest = longestWaiting(state.layout);
+  const late = state.late;
+  const hasLate = (rows: readonly { code: string }[]) =>
+    late === null ? undefined : rows.some((row) => late.has(row.code));
+  const lateCount = boardLateCount(state.layout, late ?? new Map());
+  const lateLine = boardLateLine(t, locale, lateCount);
   const openRow =
     openId === null
       ? null
@@ -70,7 +82,11 @@ export function BoardView({ state }: { state: AdminBoardState }) {
 
       <InsightCard title={t('admin.plain.board.summaryTitle')}>
         <InsightLead
-          lead={boardLead(t, locale, state.openCount, stages)}
+          lead={
+            lateLine
+              ? `${boardLead(t, locale, state.openCount, stages)} ${lateLine}`
+              : boardLead(t, locale, state.openCount, stages)
+          }
           names={
             longest
               ? t('admin.plain.board.longest', {
@@ -102,7 +118,14 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <header className={styles.columnHeader}>
                 <h2 className={styles.columnTitle}>{t(step.labelKey)}</h2>
                 <span className={styles.columnCount}>{formatCount(rows.length, locale)}</span>
-                <p className={styles.columnPlain}>{t(columnPlainKey(step))}</p>
+                {rows.length === 0 ? null : (
+                  <p className={styles.columnPlain}>
+                    {(() => {
+                      const key = columnPlainKey(step, hasLate(rows));
+                      return key === null ? null : t(key, { stage: t(step.labelKey) });
+                    })()}
+                  </p>
+                )}
               </header>
               {rows.length === 0 ? (
                 <p className={styles.columnEmpty}>{t('admin.board.columnEmpty')}</p>
@@ -114,7 +137,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                       row={row}
                       steps={state.steps}
                       now={now}
-                      late={state.late.get(row.code)}
+                      late={late ? late.get(row.code) : undefined}
                       onOpen={setOpenId}
                     />
                   </li>
@@ -128,6 +151,10 @@ export function BoardView({ state }: { state: AdminBoardState }) {
               <header className={styles.columnHeader}>
                 <h2 className={styles.columnTitle}>{t('admin.board.otherStatus')}</h2>
                 <span className={styles.columnCount}>{formatCount(unplaced.length, locale)}</span>
+                {(() => {
+                  const key = unplacedPlainKey(hasLate(unplaced));
+                  return key === null ? null : <p className={styles.columnPlain}>{t(key)}</p>;
+                })()}
               </header>
               <ul className={styles.cards}>
                 {unplaced.map((row) => (
@@ -136,7 +163,7 @@ export function BoardView({ state }: { state: AdminBoardState }) {
                       row={row}
                       steps={state.steps}
                       now={now}
-                      late={state.late.get(row.code)}
+                      late={late ? late.get(row.code) : undefined}
                       onOpen={setOpenId}
                     />
                   </li>
