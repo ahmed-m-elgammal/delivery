@@ -47,11 +47,18 @@ echo "seeding the real menu into the test project ${SUPABASE_PROJECT_REF} (${url
 # The orders need a customer. A login made here (not a real person) owns them;
 # it is created once and reused. Without the access token the menu and Ali's
 # roles still go in and the orders are skipped with a line saying so.
-ALI_EMAIL="${ALI_EMAIL:-ahmedmelgammal6@gmail.com}"
-ALI_PHONE="${ALI_PHONE:-+201025846123}"
-# the account the app is signed into (his phone says so); set to "" to match on
-# the address or phone only
-ALI_USER_ID="${ALI_USER_ID:-ac2348de-b3ab-462a-8160-bc832248d9f0}"
+# Whose account the roles go to. No defaults on purpose: a seed script that
+# defaults to one person's address, phone and user id is a script nobody else
+# can run, and the next person to run it either seeds against him without
+# meaning to or fails for a reason the message does not explain. Set
+# ALI_EMAIL and ALI_PHONE as repository variables; the run stops here if
+# either is missing.
+: "${ALI_EMAIL:?ALI_EMAIL is not set - add a repository variable ALI_EMAIL with the address of the account the roles go to}"
+: "${ALI_PHONE:?ALI_PHONE is not set - add a repository variable ALI_PHONE with the phone number in the profile of that account}"
+# The account the app is signed into. Optional: when it is empty the grant
+# matches on the address or phone only, which is what a seed that runs before
+# the first sign-in has to do.
+ALI_USER_ID="${ALI_USER_ID:-}"
 CUSTOMER_EMAIL="seed-customer@marketak.test"
 cust=""
 if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
