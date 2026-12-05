@@ -131,21 +131,57 @@ select (select count(*) from pg_tables where schemaname = 'public') as public_ta
 
 \echo
 \echo '== database roles (names and attributes only; pg_* built-ins hidden)'
-select r.rolname as role,
-       case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
-                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
-                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
-                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor')
-            then 'standard' else 'NON-STANDARD' end as kind,
-       r.rolcanlogin as login, r.rolsuper as super, r.rolcreaterole as createrole, r.rolcreatedb as createdb,
-       r.rolbypassrls as bypassrls, r.rolreplication as replication,
-       coalesce(to_char(r.rolvaliduntil at time zone 'UTC', 'YYYY-MM-DD'), '-') as valid_until,
-       coalesce((select string_agg(g.rolname, ',' order by g.rolname) from pg_auth_members m join pg_roles g on g.oid = m.roleid where m.member = r.oid), '-') as member_of
-from pg_roles r where r.rolname !~ '^pg_'
-order by (case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
-                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
-                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
-                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor') then 1 else 0 end), r.rolname;
+-- "standard" is not this repo's opinion, and it is not a list anyone maintains
+-- from memory. It is the union of three published facts, each cited so the next
+-- reader can check when it was last true:
+--
+--  1. supautils.reserved_roles: the roles Supabase's postgres image refuses to
+--     let anyone alter or drop, at commit eb89ac48 (2026-12-01),
+--     ansible/files/postgresql_config/supautils.conf.j2:
+--     https://github.com/supabase/postgres/blob/eb89ac480ab02553327d1028a82fc95b0abc757b/ansible/files/postgresql_config/supautils.conf.j2
+--     Four of its entries end in * and are prefixes upstream, so they are
+--     prefixes here: service_role*, authenticator*, authenticated*, anon*.
+--  2. supabase_functions_admin: created by that image's own post-setup script,
+--     line 69 of migrations/db/init-scripts/00000000000003-post-setup.sql at
+--     the same commit (dashboard_user, line 107 of it, is already in list 1).
+--  3. The owner of the database this audit is connected to. initdb creates it
+--     as POSTGRES_USER, which is `postgres` on Supabase, so it is a role by
+--     construction rather than by anyone's memory of a list.
+--
+-- Everything else is NON-STANDARD, and that flag is worth reading only while
+-- these three sources cover what the platform installs. A new upstream role
+-- that is genuine plumbing belongs in this comment with its source and commit,
+-- never in a bare list of names: a hand-kept list flags the next real platform
+-- role as suspicious and teaches whoever reads the output to ignore the flag.
+-- Roles an extension installs for itself (pgsodium's key holders, pg_tle's
+-- admin) are not covered by these sources; none exist on the projects this
+-- audit has run against, and one that appears should be added with its
+-- extension's source rather than guessed at here.
+with reserved(name, prefix) as (values
+  ('supabase_admin', false), ('supabase_auth_admin', false), ('supabase_storage_admin', false),
+  ('supabase_read_only_user', false), ('supabase_realtime_admin', false),
+  ('supabase_replication_admin', false), ('supabase_etl_admin', false), ('dashboard_user', false),
+  ('pgbouncer', false), ('supabase_privileged_role', false), ('multigres_probe', false),
+  ('supabase_functions_admin', false),
+  ('service_role', true), ('authenticator', true), ('authenticated', true), ('anon', true)
+), dbowner(name) as (
+  select coalesce((select o.rolname from pg_database d join pg_roles o on o.oid = d.datdba
+                   where d.datname = current_database()), '')
+)
+select s.* from (
+  select r.rolname as role,
+         case when exists (select 1 from reserved v
+                            where (v.prefix and r.rolname like v.name || '%')
+                               or (not v.prefix and r.rolname = v.name))
+                 or r.rolname in (select name from dbowner)
+              then 'standard' else 'NON-STANDARD' end as kind,
+         r.rolcanlogin as login, r.rolsuper as super, r.rolcreaterole as createrole, r.rolcreatedb as createdb,
+         r.rolbypassrls as bypassrls, r.rolreplication as replication,
+         coalesce(to_char(r.rolvaliduntil at time zone 'UTC', 'YYYY-MM-DD'), '-') as valid_until,
+         coalesce((select string_agg(g.rolname, ',' order by g.rolname) from pg_auth_members m join pg_roles g on g.oid = m.roleid where m.member = r.oid), '-') as member_of
+  from pg_roles r where r.rolname !~ '^pg_'
+) s
+order by (s.kind = 'standard'), s.role;
 
 \echo
 \echo '== extensions'
