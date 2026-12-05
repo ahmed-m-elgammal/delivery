@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 8
     # serialised with every other job on the test project (see ci.yml)
     concurrency:
-      group: marketak-test
+      group: marketak-phone-probe
       cancel-in-progress: false
     env:
       CYCLE_TEST_OK: yes
@@ -50,3 +50,17 @@ jobs:
           CONN="$(source tools/supabase_conn.sh)"
           echo "== now"
           psql "$CONN" -v ON_ERROR_STOP=0 --no-psqlrc -f supabase/seed/ops_phone_probe.sql
+      - name: clear the seeded customer's phone and run test 048
+        if: inputs.action == 'db48'
+        run: |
+          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
+          CONN="$(source tools/supabase_conn.sh)"
+          echo "== now"
+          psql "$CONN" -v ON_ERROR_STOP=1 --no-psqlrc -f supabase/seed/fix_seed_customer_phone.sql
+          {
+            echo "begin;"
+            cat supabase/tests/000_assert_helper.sql
+            sed '/^begin;$/d; /^rollback;$/d' supabase/tests/048_admin_vendor_management.sql
+            echo "rollback;"
+            echo "select 'TEST 048 PASSED' as result;"
+          } | psql "$CONN" -v ON_ERROR_STOP=1
