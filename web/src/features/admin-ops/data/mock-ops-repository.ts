@@ -136,7 +136,10 @@ const STUCK: StuckOrders = {
 // stuck rows and the refused orders. Dispatch is not trimmed - its sentences
 // read the hourly totals, so slicing the waiting list left the lead saying "2
 // are still waiting for a rider" over an empty list, and a frame that
-// contradicts itself is worse than one that cannot show every branch.
+// contradicts itself is worse than one that cannot show every branch. The money
+// headline on the refused-orders screen is separate: `refusalOwed` reads
+// `total.feeDebtPiasters` and `foodDebtPiasters`, which the trim leaves alone, so
+// `?demoRows` there can show an owed figure that disagrees with the rows below it.
 function demoRows(fallback: number): number {
   if (typeof window === 'undefined') return fallback;
   const asked = new URLSearchParams(window.location.search).get('demoRows');
