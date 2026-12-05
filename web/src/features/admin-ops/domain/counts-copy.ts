@@ -79,6 +79,8 @@ export const NOUNS = {
   delivery: 'admin.counts.noun.delivery',
   hour: 'admin.counts.noun.hour',
   refusedOrder: 'admin.counts.noun.refusedOrder',
+  item: 'admin.counts.noun.item',
+  use: 'admin.counts.noun.use',
 } as const;
 
 export type Noun = keyof typeof NOUNS;

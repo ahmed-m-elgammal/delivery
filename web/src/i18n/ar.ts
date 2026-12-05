@@ -126,7 +126,7 @@ export const ar: Record<string, string> = {
   'menu.allCategories': 'الكل',
   'menu.out': 'خلص',
   'menu.available': 'متوفر',
-  'menu.showing': 'بتشوف من {first} لـ {last} من {total} صنف',
+  'menu.showing': 'بتشوف من {first} لـ {last} من {total}',
   'menu.previousPage': 'اللي قبله',
   'menu.nextPage': 'اللي بعده',
   'menu.emptyTitle': 'مفيش صنف بالاسم ده',

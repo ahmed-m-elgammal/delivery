@@ -33,7 +33,7 @@ const SOURCE_ROOT = join(ROOT, 'src');
 
 /** Placeholder names that hold a count of something, not money, a name or a code. */
 const COUNT_PLACEHOLDERS = new Set([
-  'count', 'total', 'shown', 'all', 'delivered', 'sent', 'rejected', 'late', 'days', 'uses',
+  'count', 'total', 'shown', 'all', 'delivered', 'sent', 'rejected', 'days', 'uses',
   'orders', 'parts', 'items', 'waiting', 'refusals', 'customers', 'vendors', 'riders', 'n',
   'countOrders', 'deliveries', 'newOnes', 'flagged',
 ]);

@@ -52,7 +52,7 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
         <KpiTile
           label={t('admin.growth.trend.new')}
           value={countText(totals.newCustomers, locale)}
-          hint={t('admin.growth.trend.customers', { count: countText(totals.customers, locale) })}
+          hint={t('admin.growth.trend.customers', { count: fmt.countNoun(totals.customers, 'customer') })}
           delta={
             <DeltaBadge
               change={percentChange(totals.newCustomers, before?.totals.newCustomers ?? null)}
@@ -95,7 +95,7 @@ export function CustomerTrendCard({ trend }: { trend: CustomerTrend }) {
       />
       {totals.newOpen30d > 0 ? (
         <p className={styles.note}>
-          {t('admin.growth.trend.openWindow', { count: countText(totals.newOpen30d, locale) })}
+          {t('admin.growth.trend.openWindow', { count: fmt.countNoun(totals.newOpen30d, 'customerNew') })}
         </p>
       ) : null}
 

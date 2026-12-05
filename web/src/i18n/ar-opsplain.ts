@@ -1,7 +1,7 @@
 // Operations, Dispatch and Stuck orders, plain-language copy (ar); merged in i18n/index.tsx.
 export const arOpsPlain: Record<string, string> = {
-  'admin.opsplain.timing.lead': '{delivered} طلب اتسلّم. الطلب العادي خد {med}، وأبطأ طلب من كل 10 خد {p90} أو أكتر. {late} منهم اتأخروا.',
-  'admin.opsplain.timing.leadNoLate': '{delivered} طلب اتسلّم. الطلب العادي خد {med}، وأبطأ طلب من كل 10 خد {p90} أو أكتر.',
+  'admin.opsplain.timing.lead': 'اتسلّم {delivered}. الطلب العادي خد {med}، وأبطأ طلب من كل 10 خد {p90} أو أكتر. {late} منهم اتأخروا.',
+  'admin.opsplain.timing.leadNoLate': 'اتسلّم {delivered}. الطلب العادي خد {med}، وأبطأ طلب من كل 10 خد {p90} أو أكتر.',
   'admin.opsplain.timing.slowVendor': 'أبطأ محل: {name}، {value} للطلب العادي.',
   'admin.opsplain.timing.slowRider': 'أبطأ طيار: {name}، {value} للطلب العادي.',
   'admin.opsplain.timing.chartTypical': 'الوقت العادي',

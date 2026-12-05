@@ -1,7 +1,7 @@
 // Operations, Dispatch and Stuck orders, plain-language copy (en); merged in i18n/index.tsx.
 export const enOpsPlain: Record<string, string> = {
-  'admin.opsplain.timing.lead': '{delivered} orders were delivered. A typical one took {med}, and the slowest 1 in 10 took {p90} or more. {late} of them ran late.',
-  'admin.opsplain.timing.leadNoLate': '{delivered} orders were delivered. A typical one took {med}, and the slowest 1 in 10 took {p90} or more.',
+  'admin.opsplain.timing.lead': '{delivered} delivered. A typical one took {med}, and the slowest 1 in 10 took {p90} or more. {late} of them ran late.',
+  'admin.opsplain.timing.leadNoLate': '{delivered} delivered. A typical one took {med}, and the slowest 1 in 10 took {p90} or more.',
   'admin.opsplain.timing.slowVendor': 'Slowest vendor: {name}, {value} for a typical order.',
   'admin.opsplain.timing.slowRider': 'Slowest rider: {name}, {value} for a typical order.',
   'admin.opsplain.timing.chartTypical': 'Typical time',

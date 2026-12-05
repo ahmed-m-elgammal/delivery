@@ -4,6 +4,7 @@ import { BarList, type BarItem } from '@/components/charts/BarList';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { formatClock, formatCount } from '@/lib/format';
 import { SectionLead } from '../../../admin-growth/presentation/components/SectionLead';
 import { cashIsEmpty, type CashPosition } from '../../domain/analytics';
@@ -75,7 +76,7 @@ export function CashCard({ cash }: { cash: CashPosition }) {
         <KpiTile
           label={t('admin.analytics.cash.customerDebt')}
           value={<PriceLabel piasters={cash.totals.customerDebtPiasters} />}
-          hint={t('admin.analytics.cash.customerDebtHint', { count: formatCount(cash.customers.count, locale) })}
+          hint={t('admin.analytics.cash.customerDebtHint', { count: countNoun(t, locale, cash.customers.count, 'customer') })}
         />
       </div>
 
