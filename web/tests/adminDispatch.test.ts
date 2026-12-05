@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { parseDispatchGaps, parseStuckOrders, ridersNoteKey, ridersSupply, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
 import { adminOpsRepository } from '../src/features/admin-ops/data/mock-ops-repository.ts';
+import { hourlySeries } from '../src/features/admin-ops/domain/ops-insight.ts';
 
 const GAPS = {
   period: '7d',
@@ -132,4 +133,14 @@ test('the demo cannot show a lead and a list that count different parts', async 
     ['ready'],
     'every part in the waiting list is packed',
   );
+});
+
+test('the chart draws every part the tile counts', () => {
+  const gaps = parseDispatchGaps(GAPS);
+  const tile = gaps.byHour.reduce((sum, row) => sum + row.parts, 0);
+  const drawn = hourlySeries(gaps.byHour).reduce((sum, row) => sum + row.parts, 0);
+  assert.equal(drawn, tile, 'the hourly series adds up to the parts tile');
+  const waitingTile = gaps.byHour.reduce((sum, row) => sum + row.unassigned, 0);
+  const waitingDrawn = hourlySeries(gaps.byHour).reduce((sum, row) => sum + row.unassigned, 0);
+  assert.equal(waitingDrawn, waitingTile, 'the waiting series adds up to the waiting tile');
 });
