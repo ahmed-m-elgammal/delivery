@@ -63,7 +63,7 @@
 }
 
 .buttonQuiet[aria-pressed='true'] {
-  background: var(--color-surface-alt);
+  background: var(--color-quiet-surface);
   color: var(--color-text-primary);
   font-weight: var(--weight-bold);
 }
