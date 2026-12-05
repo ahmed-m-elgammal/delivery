@@ -53,7 +53,10 @@ assert.doesNotMatch(step('deploy production, with no public address'), /github\.
 // The strictness switch must be decided by the extractor's own paths, and this
 // workflow must not be one of them: nothing in this file chooses the model, the
 // prompt or the images the gate reads, so it cannot move what the model does.
-const diffLine = WORKFLOW.split('\n').find((line) => line.includes('diff --name-only'));
+// Scoped to the photo step's own block: the reach step above also diffs paths,
+// and the two lists answer different questions. Strict decides whether a bad
+// reading fails the build; reach decides whether the model runs at all.
+const diffLine = photoReport.split('\n').find((line) => line.includes('diff --name-only'));
 assert.ok(diffLine, 'the path check that decides --strict is gone');
 assert.match(diffLine!, /-- workers\/menu-ai/, 'the extractor is no longer in the strict path list');
 assert.match(diffLine!, /web\/tests\/fixtures\/menus/, 'the truth fixtures are no longer in the strict path list');
@@ -71,12 +74,26 @@ for (const line of modelLines) {
 const reachStep = step('decide whether this change can reach the model');
 const reachLine = reachStep.split('\n').find((line) => line.includes('diff --name-only'));
 assert.ok(reachLine, 'the reach decision no longer looks at the diff');
-assert.match(reachLine!, /-- workers\/menu-ai/, 'the reach condition no longer covers the worker');
-assert.match(reachLine!, /web\/tests\/fixtures\/menus/, 'the reach condition no longer covers the truth fixtures');
+assert.match(reachLine!, /-- .*workers\/menu-ai/, 'the reach condition no longer covers the worker');
+assert.match(reachLine!, /-- .*web\/tests\/fixtures\/menus/, 'the reach condition no longer covers the truth fixtures');
+// The worker does not import this file, but this file decides whether and how
+// the model is called, so a pull request touching only it can still move what
+// the model does.
+assert.match(reachLine!, /\.github\/workflows\/workers-deploy\.yml/, 'the reach condition no longer covers the workflow that calls the model');
+
+// The deploys are not proofs: they must not inherit the reach condition, or a
+// pull request that cannot reach the model would stop deploying a preview.
+const previewDeploy = step('deploy the preview worker');
+const prodDeploy = step('deploy production, with no public address');
+assert.ok(!previewDeploy.includes('steps.reach'), 'the preview deploy now waits on the reach decision');
+assert.ok(!prodDeploy.includes('steps.reach'), 'the production deploy now waits on the reach decision');
 
 assert.match(proveStep, /steps\.reach\.outputs\.reach == 'true'/, 'the route proof no longer waits for the reach decision');
 assert.match(photoReport, /steps\.reach\.outputs\.reach == 'true'/, 'the real-photo gate no longer waits for the reach decision');
 assert.match(qualityGate, /steps\.reach\.outputs\.reach == 'true'/, 'the quality gate no longer waits for the reach decision');
+
+// An unreadable base commit must fall towards proving, not towards skipping.
+assert.match(reachStep, /assuming this change can reach the model/, 'an unreadable base commit now skips the proof instead of running it');
 
 const reachAt = WORKFLOW.indexOf('- name: decide whether this change can reach the model');
 assert.ok(reachAt > 0 && reachAt < WORKFLOW.indexOf('- name: prove both routes on a menu image'), 'the reach decision runs after the step that reads it');
@@ -113,4 +130,4 @@ for (const file of sourceFiles(workerRoot)) {
 assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
 assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
 
-console.log(`gate wiring: 18 checks passed, ${imports} imports walked, 0 outside the worker`);
+console.log(`gate wiring: 22 checks passed, ${imports} imports walked, 0 outside the worker`);
