@@ -1,11 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { customersRepository } from '../data';
 import { PAGE_SIZE, hasNext, hasPrevious, type CustomersPage } from '../domain/customers';
 
 export interface AdminCustomersState {
   status: 'loading' | 'error' | 'ready';
+  /** A refresh failed while a page of customers is on screen. */
+  stale: boolean;
   page: CustomersPage | null;
   /** What is in the box, not yet sent. */
   draft: string;
@@ -32,19 +35,26 @@ export function useAdminCustomers(): AdminCustomersState {
   const [flaggedOnly, setFlagged] = useState(false);
   const [offset, setOffset] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
+  const [stale, setStale] = useState(false);
+  const pageShown = useRef(false);
+  pageShown.current = page !== null;
 
   useEffect(() => {
     let cancelled = false;
-    setStatus('loading');
+    if (!pageShown.current) setStatus('loading');
     customersRepository
       .list({ search, flaggedOnly, limit: PAGE_SIZE, offset })
       .then((result) => {
         if (cancelled) return;
         setPage(result);
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const next = afterFailure(pageShown.current, isNotAllowed(error) ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -63,6 +73,7 @@ export function useAdminCustomers(): AdminCustomersState {
 
   return {
     status,
+    stale,
     page,
     draft,
     search,

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
@@ -74,6 +75,8 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.vendors.subtitle')}</p>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.plain.vendors.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.vendors.means')} />
