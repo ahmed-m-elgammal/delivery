@@ -5,6 +5,7 @@ import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import { countNoun } from '../src/features/admin-ops/domain/counts-copy.ts';
 import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
+import { enCustomers } from '../src/i18n/en-customers.ts';
 import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
 import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
@@ -17,6 +18,7 @@ const ar = reader(arCountsPlural);
 const en = reader(enCountsPlural);
 const arCustomersText = reader(arCustomers);
 const arTile = reader(arCustomersPlain);
+const enCustomersText = reader(enCustomers);
 const enTile = reader(enCustomersPlain);
 
 const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
@@ -137,5 +139,24 @@ test('the flagged tile hint states the same rule as the lead, at every boundary'
   assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في 90 يوم');
   assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in 1 day');
   assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in 90 days');
+});
+
+// The row badge and the older-refusals line are the last two places on the
+// customers screen where a count met a noun directly.
+test('the row badge and the older refusals line carry their noun', () => {
+  const flagged = (locale: 'ar' | 'en', at: number) => {
+    const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
+    return t('admin.customers.flagged', { countOrders: countNoun(nouns, locale, at, 'refusedOrder') });
+  };
+  const older = (locale: 'ar' | 'en', at: number) => {
+    const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
+    return t('admin.customers.olderRefusals', { countOrders: countNoun(nouns, locale, at, 'refusedOrder') });
+  };
+  assert.equal(flagged('ar', 2), 'معلَّم: طلبين مرفوضين');
+  assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض');
+  assert.equal(flagged('en', 2), 'Flagged: 2 refused orders');
+  assert.equal(older('ar', 2), 'طلبين مرفوضين أقدم من الفترة، وبره الحساب.');
+  assert.equal(older('ar', 11), '11 طلب مرفوض أقدم من الفترة، وبره الحساب.');
+  assert.equal(older('en', 1), '1 refused order, older and no longer counted.');
 });
 
