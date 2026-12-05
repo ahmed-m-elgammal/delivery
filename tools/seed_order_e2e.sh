@@ -4,9 +4,10 @@
 # default address at the demo vendor's branch, the demo vendor's owner link, the
 # E2E10 promo, and the flat delivery fee the totals assume. Run
 # tools/seed_demo_menus.sh first: it makes the open-all-day demo vendor, its
-# branch and its menu. Re-runnable: it reuses what exists and resets the three
-# passwords each run. The fee settings it pins are remembered for
-# tools/cleanup_order_e2e.sh, which puts them back.
+# branch and its menu. Re-runnable: it reuses what exists, resets the three
+# passwords each run, and clears the customer's earlier orders first, so a run
+# that died before its own cleanup cannot leave residue behind. The fee settings
+# it pins are remembered for tools/cleanup_order_e2e.sh, which puts them back.
 #
 # Credentials are made here, masked in the Actions log and exported to the
 # next step through $GITHUB_ENV. They are never printed and never stored.
@@ -83,6 +84,16 @@ export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 prev_fee_mode="$(psql_retry "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'delivery_fee_mode'")"
 prev_base_fee="$(psql_retry "$CONN" -tA -c "select coalesce(value::text, '') from public.settings where key = 'base_delivery_fee'")"
 
+# Start from a known state, not just a legal one. A run that died before its own
+# cleanup leaves the e2e customer's orders behind, and the e2e's assertions count
+# that customer's orders: run 47528765429 failed on exactly that residue (a stale
+# order still pointed at the address this seed replaces, and the FK refused the
+# delete). tools/cleanup_order_e2e.sh already knows how to remove every dependent
+# row with the append-only triggers handled, so it is called here rather than
+# duplicating that SQL in a second place. Its fee restore is a no-op at this
+# point: E2E_PREV_* are only written at the end of this script.
+"$SCRIPT_DIR/cleanup_order_e2e.sh"
+
 # the seed is one transaction, so a retry after a statement timeout (a lock
 # held by another session on the shared project) starts from a clean state
 seed_sql="$(mktemp)"
@@ -109,11 +120,28 @@ insert into public.user_roles (user_id, role, status, decided_at)
 insert into public.vendor_staff (vendor_id, user_id, staff_role)
   select id, :'vid', 'owner' from public.vendors where slug = 'demo-marketak-kitchen'
   on conflict (vendor_id, user_id) do nothing;
--- the customer's default address sits at the demo branch (Arish)
-delete from public.addresses where user_id = :'cid';
+-- the customer's default address sits at the demo branch (Arish). The row is
+-- updated in place instead of deleted: orders from an earlier run can still point
+-- at it, orders.address_id does not cascade, and that FK is what refused the
+-- delete in run 47528765429. Address rows no order references are still removed,
+-- so a re-run does not accumulate them, and the defaults are cleared before one
+-- row is set, which keeps the one-default index from 0037 satisfied.
+delete from public.addresses a
+ where a.user_id = :'cid'
+   and not exists (select 1 from public.orders o where o.address_id = a.id);
+update public.addresses set is_default = false
+ where user_id = :'cid' and is_default and deleted_at is null;
+update public.addresses set line = 'Test street 1, Arish', phone = '01000000099',
+       location = ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'),
+       is_default = true, deleted_at = null
+ where id = (select a.id from public.addresses a
+              where a.user_id = :'cid'
+              order by a.created_at desc, a.id
+              limit 1);
 insert into public.addresses (user_id, line, phone, location, is_default)
-  values (:'cid', 'Test street 1, Arish', '01000000099',
-          ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true);
+  select :'cid', 'Test street 1, Arish', '01000000099',
+         ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true
+ where not exists (select 1 from public.addresses where user_id = :'cid');
 -- totals in the test are exact only in flat mode (same as supabase/tests/028)
 update public.settings set value = '"flat"' where key = 'delivery_fee_mode';
 update public.settings set value = '2500' where key = 'base_delivery_fee';
