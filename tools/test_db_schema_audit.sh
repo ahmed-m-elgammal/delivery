@@ -30,7 +30,18 @@ insert into public._ci_migrations values ('9999_not_on_this_checkout.sql', now()
 create role audit_probe;
 SQL
 before="$(psql "$DB_AUDIT_CONN" -X -tA -c "select count(*), max(applied_at) from public._ci_migrations")"
-out="$("$A" scratch)" || bad "seeded audit failed"
+# Two names that pin the list itself. supabase_realtime_admin is on Supabase's
+# reserved list and the old hand-written list lacked it; supabase_vault_admin
+# was on the old list and is not on Supabase's. Together they fail if the pinned
+# names are pasted on top of the old ones. Roles are cluster-wide, so they are
+# created here and dropped right after the audit. If this session may not
+# create roles, that assertion is skipped and says so; nothing is worked around.
+list_roles=no
+if psql "$DB_AUDIT_CONN" -X -q -v ON_ERROR_STOP=1 -c "create role supabase_realtime_admin; create role supabase_vault_admin" >/dev/null 2>&1; then list_roles=yes; fi
+out="$("$A" scratch)" || { [ "$list_roles" != yes ] || psql "$DB_AUDIT_CONN" -X -q -c "drop role if exists supabase_realtime_admin; drop role if exists supabase_vault_admin" >/dev/null 2>&1; bad "seeded audit failed"; }
+if [ "$list_roles" = yes ]; then
+  psql "$DB_AUDIT_CONN" -X -q -v ON_ERROR_STOP=1 -c "drop role supabase_realtime_admin; drop role supabase_vault_admin" || bad "could not drop the test roles"
+fi
 echo "$out" | grep -q 'LEDGER PRESENT: 3 recorded' || bad "ledger not read"
 echo "$out" | grep -q 'IN LEDGER, NO FILE ON THIS CHECKOUT *| *1 |' || bad "unknown ledger row not reported"
 echo "$out" | grep -q "$second (applied deadbeef" || bad "drift not reported"
@@ -40,6 +51,13 @@ echo "$out" | grep -q 'read-only canary: 3 writes attempted, 3 refused' || bad "
 echo "$out" | grep -q 'audit_probe *| *NON-STANDARD' || bad "non-standard role not flagged"
 echo "$out" | grep -q 'postgres *| *standard' || bad "a standard role was not reported as standard"
 ok "non-standard role flagged, standard role not"
+if [ "$list_roles" = yes ]; then
+  echo "$out" | grep -q 'supabase_realtime_admin *| *standard' || bad "supabase_realtime_admin (on the pinned list) did not read standard"
+  echo "$out" | grep -q 'supabase_vault_admin *| *NON-STANDARD' || bad "supabase_vault_admin (not on the pinned list) did not read NON-STANDARD"
+  ok "pinned list is the list in the SQL: realtime_admin standard, vault_admin flagged"
+else
+  echo "skip: could not create roles in this session; pinned-list assertions not run"
+fi
 [ "$before" = "$(psql "$DB_AUDIT_CONN" -X -tA -c "select count(*), max(applied_at) from public._ci_migrations")" ] || bad "ledger changed"
 ok "seeded ledger read; pending, unknown and drifted files reported; ledger unchanged"
 
