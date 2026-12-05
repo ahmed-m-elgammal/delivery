@@ -1,0 +1,122 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/rider_localizations.dart';
+import '../domain/rider_statement.dart';
+
+/// One entry on the rider's own account: what it was, which way it moved the
+/// balance, and the ledger's amount as a magnitude.
+///
+/// The tag carries the direction in words with an icon, so no row ever shows a
+/// bare minus and the colour is never the only signal (R7). A settlement is two
+/// different events with one entry type: negative is money he handed in,
+/// positive is money the company paid him (0103). Rows carry no settlement_id
+/// and no method, so a row says which way the money went and never how.
+class RiderLedgerTile extends StatelessWidget {
+  const RiderLedgerTile({required this.row, required this.locale, super.key});
+
+  final RiderLedgerRow row;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final (icon, label) = switch (row.kind) {
+      RiderLedgerKind.cashCollected => (
+        Icons.payments_rounded,
+        l10n.riderDoneRowCollected,
+      ),
+      RiderLedgerKind.handedIn => (
+        Icons.check_circle_outline_rounded,
+        l10n.riderDoneRowSettlement,
+      ),
+      RiderLedgerKind.paidOut => (
+        Icons.account_balance_wallet_rounded,
+        l10n.riderDoneRowPayout,
+      ),
+      RiderLedgerKind.earning => (
+        Icons.receipt_long_rounded,
+        l10n.riderDoneRowEarning,
+      ),
+      RiderLedgerKind.other => (
+        Icons.swap_horiz_rounded,
+        l10n.riderDoneRowOther,
+      ),
+    };
+    final (tagIcon, tag) = switch (row.kind) {
+      // a payout takes money off what the company owes him, not off what he owes
+      RiderLedgerKind.paidOut => (
+        Icons.trending_down_rounded,
+        l10n.riderDoneTagCompanyDown,
+      ),
+      _ => row.amountPiasters > 0
+          ? (Icons.trending_up_rounded, l10n.riderDoneTagUp)
+          : (Icons.trending_down_rounded, l10n.riderDoneTagDown),
+    };
+    final when = row.createdAt;
+    final code = row.orderCode;
+    final sub = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSize.primaryAction),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: AppIconSize.headerAction),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: text.bodyLarge),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Icon(tagIcon, size: AppIconSize.headerAction),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(child: Text(tag, style: sub)),
+                    ],
+                  ),
+                  if (code != null || when != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Row(
+                        children: [
+                          if (code != null) ...[
+                            Text(l10n.riderOrderNumber(code), style: sub),
+                            const SizedBox(width: AppSpacing.sm),
+                          ],
+                          if (when != null)
+                            Flexible(
+                              child: Text(
+                                l10n.riderDoneWhen(
+                                  AppDateFormat.dayMonth(when, locale),
+                                  AppDateFormat.time(when, locale),
+                                ),
+                                style: sub,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l10n.riderAmountEgp(
+                AppNumberFormat.egpFromPiasters(row.amountPiasters.abs(), locale),
+              ),
+              style: text.titleMedium?.copyWith(
+                fontWeight: AppFontWeights.emphasis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

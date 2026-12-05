@@ -34,6 +34,11 @@ RiderOrdersRepository? riderOrders;
 /// Takes a rider's next step on an order, set with [riderOrders].
 RiderOrderActions? riderActions;
 
+/// Where the rider's own money is read, set with [riderAccess]. Null on a build
+/// without a backend: the orders screen then keeps its single list and shows no
+/// Done tab, because a tab that cannot read its figures leads nowhere.
+RiderStatementRepository? riderStatement;
+
 /// Opens a phone link. Null until a launcher is approved for the app, which
 /// leaves the rider's call buttons off.
 void Function(Uri link)? riderOpenLink;
@@ -60,6 +65,7 @@ void connectRider() {
   riderAccess = CachedRiderAccess.initialized();
   riderOrders = SupabaseRiderOrders.initialized();
   riderActions = SupabaseRiderOrderActions.initialized();
+  riderStatement = SupabaseRiderStatement.initialized();
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -73,10 +79,12 @@ void useRiderAccess(
   RiderOrderActions? actions,
   void Function(Uri link)? openLink,
   RiderAccountRepository? account,
+  RiderStatementRepository? statement,
 }) {
   riderAccess = access;
   riderOrders = orders;
   riderActions = actions;
+  riderStatement = statement;
   riderOpenLink = openLink;
   riderAccountOverride = account;
   resetRiderAccountServices();
@@ -106,6 +114,7 @@ Widget afterSignIn(
     orders: riderOrders ?? const _NoRiderOrders(),
     actions: riderActions,
     services: riderAccountServices(settings),
+    statements: riderStatement,
     onCall: riderOpenLink == null
         ? null
         : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),

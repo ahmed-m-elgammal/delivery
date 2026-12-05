@@ -655,6 +655,54 @@ abstract class RiderLocalizations {
 
   /// The row on the rider home that opens the customer app.
   String get riderShopAsCustomer;
+
+  String get riderDoneTabNow;
+
+  String get riderDoneTabDone;
+
+  String get riderDoneNetLabel;
+
+  String get riderDoneCurrency;
+
+  String get riderDoneSignOwe;
+
+  String get riderDoneSignOwed;
+
+  String get riderDoneSignZero;
+
+  String get riderDoneSignZeroSub;
+
+  String get riderDoneNetCaption;
+
+  String get riderDoneNetSupport;
+
+  String get riderDoneRowCollected;
+
+  String get riderDoneRowSettlement;
+
+  String get riderDoneRowPayout;
+
+  String get riderDoneRowEarning;
+
+  String get riderDoneRowOther;
+
+  String get riderDoneTagUp;
+
+  String get riderDoneTagDown;
+
+  String get riderDoneTagCompanyDown;
+
+  String get riderDoneOlder;
+
+  String get riderDoneEmpty;
+
+  String get riderDoneError;
+
+  String get riderDoneRetry;
+
+  String get riderDoneMoreFailed;
+
+  String riderDoneWhen(String day, String time);
 }
 
 class _RiderLocalizationsDelegate

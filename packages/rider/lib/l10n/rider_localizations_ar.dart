@@ -347,4 +347,78 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderShopAsCustomer => 'اطلب كعميل';
+
+  @override
+  String get riderDoneTabNow => 'طلبات دلوقتي';
+
+  @override
+  String get riderDoneTabDone => 'اللي خلّصتها';
+
+  @override
+  String get riderDoneNetLabel => 'حسابك مع الشركة';
+
+  @override
+  String get riderDoneCurrency => 'جنيه';
+
+  @override
+  String get riderDoneSignOwe => 'عليك للشركة';
+
+  @override
+  String get riderDoneSignOwed => 'الشركة عليها ليك';
+
+  @override
+  String get riderDoneSignZero => 'حسابك متساوي';
+
+  @override
+  String get riderDoneSignZeroSub => 'مفيش عليك ولا ليك حاجة';
+
+  @override
+  String get riderDoneNetCaption => 'اللي حصّلته ناقص اللي سلّمته واللي اتحسب ليك';
+
+  @override
+  String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';
+
+  @override
+  String get riderDoneRowCollected => 'اتحصّل من الزبون';
+
+  @override
+  String get riderDoneRowSettlement => 'سلّمت';
+
+  @override
+  String get riderDoneRowPayout => 'استلمت من الشركة';
+
+  @override
+  String get riderDoneRowEarning => 'اتحسب ليك';
+
+  @override
+  String get riderDoneRowOther => 'حركة تانية';
+
+  @override
+  String get riderDoneTagUp => 'بيزوّد اللي عليك';
+
+  @override
+  String get riderDoneTagDown => 'بيقلّل اللي عليك';
+
+  @override
+  String get riderDoneTagCompanyDown => 'بيقلل اللي الشركة عليها ليك';
+
+  @override
+  String get riderDoneOlder => 'شوف أقدم';
+
+  @override
+  String get riderDoneEmpty => 'لسه مفيش حركات';
+
+  @override
+  String get riderDoneError => 'مقدرناش نحمّل. حاول تاني';
+
+  @override
+  String get riderDoneRetry => 'حاول تاني';
+
+  @override
+  String get riderDoneMoreFailed => 'معرفناش نحمّل الحركات الأقدم.';
+
+  @override
+  String riderDoneWhen(String day, String time) {
+    return '$day الساعة $time';
+  }
 }
