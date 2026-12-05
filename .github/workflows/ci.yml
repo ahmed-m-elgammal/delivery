@@ -29,7 +29,8 @@ on:
 # older pending one when a third arrives (that is how the b2b260d main run
 # showed up cancelled with no jobs); a dropped pending run has applied nothing,
 # and the newest run applies every pending migration. The marketak-test job
-# keeps its own group so migration applies stay serialised even then.
+# keeps a group of its own - the project-wide `marketak-test` - so migration
+# applies stay serialised even then.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -232,28 +233,44 @@ jobs:
     # (never the real one) and run the SQL tests there.
     #
     # Pull requests only, plus the nightly in db-nightly.yml (main, 4 Dec):
-    # this job used to run on every push to main as well, and the shared
-    # `marketak-test` concurrency group then had a push run and a PR run
-    # fighting for it, so a pending PR job was dropped and reported cancelled
-    # instead of proving anything. A push to main still applies its migrations,
-    # in apply-migrations below; the SQL suite gets its coverage from the PR
-    # that changed the database and from the nightly against main.
+    # this job used to run on every push to main as well. A push to main still
+    # applies its migrations, in apply-migrations below; the SQL suite gets its
+    # coverage from the PR that changed the database and from the nightly
+    # against main.
     #
-    # Serialised on the database, not on a GitHub group. Both scripts already
-    # hold the same advisory lock on the test project (the apply takes it for
-    # the whole run, the suite takes it transaction-scoped), so two jobs queue
-    # inside Postgres instead of in the runner queue.
+    # One project-wide group (5 Dec, #444): every job that writes to the
+    # marketak-test project, or holds it open for longer than a few seconds,
+    # joins the constant group `marketak-test` - this job and apply-migrations
+    # here, db-nightly, db-reapply, db-schema-audit, order-e2e,
+    # seed-demo-menus, cycle-test, dashboards-cycle, role-smoke and
+    # menu-photos-proof. A run of any of them queues at the runner while
+    # another holds the project, instead of both running and then fighting
+    # over a Postgres lock.
     #
-    # The group used to be the constant `marketak-test`, shared by every branch
-    # and every workflow that touches the project. GitHub keeps one running and
-    # one pending job per group and cancels the pending one when a third
-    # arrives, so on 5 Dec a PR's database job was reported cancelled without
-    # ever running, while the rest of its run finished green (#366 at 06b595a:
-    # job cancelled 29s after it started, run conclusion cancelled). Keying on
-    # the ref means one branch's queue can no longer cancel another's; the
-    # advisory lock still stops two of them touching the project at once.
+    # The key is not per-ref, and that is the fix. Until 5 Dec this job and
+    # apply-migrations keyed on `marketak-test-${{ github.ref }}`, so a PR's
+    # apply and main's apply were different locks and could overlap on the
+    # same project: that is the seven-minute marketak-test/order-e2e overlap,
+    # and the lock contention that killed two of three #428 attempts. The ref
+    # in the key bought nothing, because the advisory lock below, not the
+    # group, was doing the serialising - and the lock cannot cover a pg_dump
+    # or a seed that never takes it.
+    #
+    # cancel-in-progress is false on every member of the group, deliberately.
+    # A shared key with cancel-in-progress true would let one run cancel
+    # another run that is mid-apply, and the run it cancels is not the one that
+    # asked for it: a PR push could cancel main's apply. Waiting costs
+    # minutes; a cancelled apply loses its work and the PR whose job it was
+    # gets no SQL proof at all, so its gate becomes a re-run.
+    #
+    # GitHub keeps one running and one pending job per group and replaces the
+    # pending one when a third arrives (#366 at 06b595a). So a superseded
+    # pending job in this group is reported cancelled - and it has applied
+    # nothing, because the group is entered before the first step. The
+    # advisory lock below stays as the backstop for sessions that are not in
+    # the group at all: a hand-run psql, a dump, a dashboard.
     concurrency:
-      group: marketak-test-${{ github.ref }}
+      group: marketak-test
       cancel-in-progress: false
     runs-on: ubuntu-latest
     needs: db-changes
@@ -287,10 +304,11 @@ jobs:
     # main every night. Applying here is what keeps main's schema ahead of the
     # next PR.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # serialised with every other job on the test project (see ci.yml): the
-    # advisory lock, not a shared group keyed across branches
+    # the same project-wide group as every other job that touches
+    # marketak-test (see marketak-test above): queue behind them, never
+    # cancel them
     concurrency:
-      group: marketak-test-${{ github.ref }}
+      group: marketak-test
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
