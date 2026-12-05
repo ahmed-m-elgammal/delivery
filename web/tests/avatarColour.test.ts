@@ -47,7 +47,13 @@ test('the admin header draws the avatar from that function, not from hand-built 
     new URL('../src/features/admin-shell/presentation/components/AdminTopBar.tsx', import.meta.url),
     'utf8',
   );
-  assert.ok(bar.includes('<Avatar {...adminAvatarProps(session.admin, locale)} />'));
+  // the header has to spread the props the function builds; how the tag is
+  // spelled, wrapped or extended is not what this holds
+  assert.match(
+    bar,
+    /<Avatar\b[^>]*\{\.\.\.adminAvatarProps\(\s*session\.admin\s*,\s*locale\s*\)\s*\}/,
+    'the header draws its avatar from adminAvatarProps',
+  );
   assert.ok(!bar.includes('seed={name}'), 'never the localized name');
 });
 
