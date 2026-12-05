@@ -19,8 +19,13 @@ class _FileSource implements LegalSource {
 
 Widget _app(LegalDocument document, String code) => MaterialApp(
   locale: Locale(code),
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
   supportedLocales: [Locale(code)],
-  home: LegalScreen(document: document, source: _FileSource()),
+  home: LegalScreen(
+    key: ValueKey(document),
+    document: document,
+    source: _FileSource(),
+  ),
 );
 
 int _count(List<LegalBlock> blocks, LegalBlockKind kind) =>
