@@ -18,10 +18,7 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
   final services = RiderAccountServices(
     account: SupabaseRiderAccount.initialized(),
     // the device preference first, the profile best effort, then the app
-    onLanguageSelected: (code) async {
-      await settings.setLanguage(code, bestEffortProfile: true);
-      appLocale.value = Locale(code);
-    },
+    onLanguageSelected: riderLanguageSelected(settings, appLocale),
     onCall: dial == null
         ? null
         : (phone) => dial(Uri(scheme: 'tel', path: phone)),
@@ -40,6 +37,18 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
   _cachedFor = settings;
   return services;
 }
+
+/// The rider's language choice: the device preference first, the profile best
+/// effort, then the app locale. Takes the locale notifier so a test can hand
+/// in its own.
+@visibleForTesting
+Future<void> Function(String code) riderLanguageSelected(
+  SettingsRepository settings,
+  ValueNotifier<Locale?> locale,
+) => (code) async {
+  await settings.setLanguage(code, bestEffortProfile: true);
+  locale.value = Locale(code);
+};
 
 /// Built once per settings repository, not on every build of the role gate.
 RiderAccountServices? _cached;
