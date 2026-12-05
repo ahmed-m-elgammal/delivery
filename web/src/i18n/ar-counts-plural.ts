@@ -123,7 +123,15 @@ export const arCountsPlural: Record<string, string> = {
   'admin.counts.noun.day.two': 'يومين',
   'admin.counts.noun.day.few': '{count} أيام',
   'admin.counts.noun.day.many': '{count} يوم',
-  'admin.plain.customers.lead': 'الصفحة دي فيها {shown} من {totalCustomers}. {flagged} {countOrders} أو أكتر في آخر {days}.',
+  // «آخر» is part of the phrase, not the template: «آخر يوم» at one, «آخر يومين»
+  // at two, «آخر 3 أيام» in the few. A sentence that writes «آخر {days}» and
+  // passes the plain day noun reads «آخر يوم واحد», which is why this family
+  // exists rather than a second word glued in front of the count.
+  'admin.counts.noun.lastDays.one': 'آخر يوم',
+  'admin.counts.noun.lastDays.two': 'آخر يومين',
+  'admin.counts.noun.lastDays.few': 'آخر {count} أيام',
+  'admin.counts.noun.lastDays.many': 'آخر {count} يوم',
+  'admin.plain.customers.lead': 'الصفحة دي فيها {shown} من {totalCustomers}. {flagged} {countOrders} أو أكتر في {days}.',
   'admin.plain.customers.leadNone': 'الصفحة دي فيها {shown} من {totalCustomers}. مفيش حد فيهم متعلم عليه بسبب الرفض دلوقتي.',
   'admin.counts.noun.delivery.one': 'توصيلة واحدة',
   'admin.counts.noun.delivery.two': 'توصيلتين',

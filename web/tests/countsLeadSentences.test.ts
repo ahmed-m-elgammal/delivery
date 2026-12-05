@@ -7,7 +7,7 @@ import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
 import { enCustomers } from '../src/i18n/en-customers.ts';
 import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
-import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
+import { customersLead, type CustomerNoun } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
 type Vars = Record<string, string | number>;
@@ -23,7 +23,7 @@ const enTile = reader(enCustomersPlain);
 
 const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
   count: (value: number) => String(value),
-  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder') =>
+  countNoun: (value: number, noun: CustomerNoun) =>
     countNoun(t, locale, value, noun),
 });
 
@@ -119,7 +119,7 @@ test('the flagged threshold counts refused orders, not orders', () => {
     assert.equal(countNoun(ar, 'ar', count, 'refusedOrder'), want, `refused orders at ${count}`);
   }
   assert.equal(
-    arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'day') }),
+    arCustomersText('admin.customers.subtitle', { countOrders: countNoun(ar, 'ar', 2, 'refusedOrder'), days: countNoun(ar, 'ar', 90, 'lastDays') }),
     'العملاء اللي طلبوا قبل كده. العميل بيتعلّم عند طلبين مرفوضين أو أكتر في آخر 90 يوم.',
   );
 });
@@ -131,14 +131,14 @@ test('the flagged tile hint states the same rule as the lead, at every boundary'
     const nouns = locale === 'ar' ? ar : en;
     return tile('admin.plain.customers.tileFlaggedHint', {
       countOrders: countNoun(nouns, locale, at, 'order'),
-      days: countNoun(nouns, locale, at === 1 ? 1 : 90, 'day'),
+      days: countNoun(nouns, locale, at === 1 ? 1 : 90, 'lastDays'),
     });
   };
-  assert.equal(hint(arTile, 'ar', 1), 'رفضوا طلب واحد أو أكتر في يوم واحد');
-  assert.equal(hint(arTile, 'ar', 2), 'رفضوا طلبين أو أكتر في 90 يوم');
-  assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في 90 يوم');
-  assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in 1 day');
-  assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in 90 days');
+  assert.equal(hint(arTile, 'ar', 1), 'رفضوا طلب واحد أو أكتر في آخر يوم');
+  assert.equal(hint(arTile, 'ar', 2), 'رفضوا طلبين أو أكتر في آخر 90 يوم');
+  assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في آخر 90 يوم');
+  assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in the last day');
+  assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in the last 90 days');
 });
 
 // The row badge says the whole rule, not just the number: it carries the noun
@@ -151,7 +151,7 @@ test('the row badge carries its noun and its window, and the older line is gone'
     const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
     return t('admin.customers.flagged', {
       countOrders: countNoun(nouns, locale, at, 'refusedOrder'),
-      days: countNoun(nouns, locale, 90, 'day'),
+      days: countNoun(nouns, locale, 90, 'lastDays'),
     });
   };
   assert.equal(flagged('ar', 1), 'معلَّم: طلب واحد مرفوض أو أكتر في آخر 90 يوم');
@@ -168,7 +168,7 @@ test('the row badge carries its noun and its window, and the older line is gone'
 test('the two refusal labels state their periods', () => {
   const refusals = (locale: 'ar' | 'en', days: number) => {
     const [t, nouns] = locale === 'ar' ? [arCustomersText, ar] : [enCustomersText, en];
-    return t('admin.customers.refusals', { days: countNoun(nouns, locale, days, 'day') });
+    return t('admin.customers.refusals', { days: countNoun(nouns, locale, days, 'lastDays') });
   };
   assert.equal(refusals('en', 90), 'Refusals in the last 90 days');
   assert.equal(refusals('ar', 90), 'مرات رفض في آخر 90 يوم');

@@ -81,6 +81,7 @@ export const NOUNS = {
   orderReady: 'admin.counts.noun.orderReady',
   flaggedGroup: 'admin.counts.noun.flaggedGroup',
   day: 'admin.counts.noun.day',
+  lastDays: 'admin.counts.noun.lastDays',
   delivery: 'admin.counts.noun.delivery',
   hour: 'admin.counts.noun.hour',
   refusedOrder: 'admin.counts.noun.refusedOrder',
