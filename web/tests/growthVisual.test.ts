@@ -88,6 +88,7 @@ const fmt = {
   money: (piasters: number) => `${piasters / 100} EGP`,
   rate: (value: number | null) => (value === null ? 'needs data' : `${value}%`),
   count: (value: number) => String(value),
+  countNoun: (value: number) => String(value),
 };
 
 function promoRow(code: string, customers: number, repeatRate: number | null): PromoEffect['promos'][number] {
@@ -240,7 +241,7 @@ test('one vendor gets the one-vendor sentence', () => {
 test('the trend sentence counts orders, customers and new customers', () => {
   const lead = trendLead(trendOf({ orders: 412, customers: 268, newCustomers: 91 }), fmt);
   assert.equal(lead.key, 'admin.plain.trend.lead');
-  assert.deepEqual(lead.vars, { orders: '412', customers: '268', newCount: '91' });
+  assert.deepEqual(lead.vars, { orders: '412', customers: '268', newOnes: '91' });
 });
 
 test('no growth copy uses the jargon words Ali called out', () => {

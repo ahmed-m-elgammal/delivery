@@ -54,6 +54,8 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'رسومك زائد ما كسبه الطيارون: الرسم كاملًا.',
   'admin.analytics.revenue.earnings': 'أجر الطيارين',
   'admin.analytics.revenue.earningsHint': 'حصة الطيارين من تلك الرسوم. والباقي لك.',
+  'admin.analytics.revenue.earningsRemainder':
+    'من أجر الطيارين {amount} راح لطيارين المتاجر أو لطيارين مش على المنصة دلوقتي.',
   'admin.analytics.revenue.refusal': 'رسوم رفض، للعلم',
   'admin.analytics.revenue.ownRider': 'رسوم طيار المتجر، غير محسوبة',
   'admin.analytics.revenue.held': 'طلبات معلقة، مستبعدة',
@@ -78,5 +80,5 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'نقد يحمله',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'أجر كل طيار',
-  'admin.analytics.riders.deliveriesNote': '{count} توصيلة',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

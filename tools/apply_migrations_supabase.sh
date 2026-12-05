@@ -53,6 +53,29 @@ lock_epilogue() {
 
 LOCK_WAIT_SECONDS="${MIGRATIONS_LOCK_WAIT_SECONDS:-600}"
 
+# The wait is one DO block, which is one statement, so the connection's
+# statement_timeout (120s) would cap the whole wait, not each sleep: any wait
+# past two minutes died as a raw "canceling statement due to statement
+# timeout" and the bound below was unreachable (main run 47497112849). So the
+# wait runs under its own timeout, LOCK_WAIT_SECONDS plus a 50s margin so the
+# script's own message always fires first. It is SET LOCAL inside a
+# transaction, so the setting reverts at COMMIT and, on any error, with the
+# aborted transaction: it cannot outlive the wait and reach a pooled backend's
+# next client. The lock itself is a session lock, so it survives the COMMIT.
+# The applies and the ledger DDL keep the normal 120s ceiling.
+lock_wait() {
+  printf "begin;\n"
+  printf "set local statement_timeout = '%ss';\n" "$((LOCK_WAIT_SECONDS + 50))"
+  printf "do \$\$ declare i int := 0; begin\n"
+  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
+  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
+  printf "    perform pg_sleep(1); i := i + 1;\n"
+  printf "  end loop;\n"
+  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
+  printf "end \$\$;\n"
+  printf "commit;\n"
+}
+
 # The ledger's own DDL runs under the same advisory lock as the applies
 # (5 Dec, #386): create and alter on the ledger are real DDL, and two runs
 # doing it at once fight over that table's catalog row. On 5 Dec the
@@ -62,13 +85,7 @@ LOCK_WAIT_SECONDS="${MIGRATIONS_LOCK_WAIT_SECONDS:-600}"
 # so the "another apply still holds the lock" message never printed.
 # Nothing below touches the ledger outside a locked session.
 {
-  printf "do \$\$ declare i int := 0; begin\n"
-  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
-  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
-  printf "    perform pg_sleep(1); i := i + 1;\n"
-  printf "  end loop;\n"
-  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
-  printf "end \$\$;\n"
+  lock_wait
   lock_prologue
   printf "create table if not exists public._ci_migrations (\n"
   printf "  filename text primary key,\n"
@@ -124,13 +141,7 @@ psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_appl
   # bounded wait for the lock: try once a second, then fail loudly. A DO block
   # keeps it in the same session, so the lock is still held when the applies
   # below run.
-  printf "do \$\$ declare i int := 0; begin\n"
-  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
-  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
-  printf "    perform pg_sleep(1); i := i + 1;\n"
-  printf "  end loop;\n"
-  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
-  printf "end \$\$;\n"
+  lock_wait
   lock_prologue
   for f in supabase/migrations/*.sql; do
     name="$(basename "$f")"

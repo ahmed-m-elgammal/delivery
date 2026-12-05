@@ -40,6 +40,7 @@ Deno.test("the push carries keys and data, never words", () => {
   const m = buildMessage("tok", note).message;
   assertEquals(m.android.notification.body_loc_key, "push_status_on_the_way");
   assertEquals(m.android.notification.title_loc_key, "push_title_order");
+  assertEquals(m.android.notification.channel_id, "order_updates");
   assertEquals(m.apns.payload.aps.alert["loc-key"], "push_status_on_the_way");
   assertEquals(m.data.order_id, note.order_id);
   assertEquals(m.data.status_code, "on_the_way");

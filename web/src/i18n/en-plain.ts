@@ -23,8 +23,6 @@ export const enPlain: Record<string, string> = {
   'admin.plain.margin.means':
     'what each vendor sold, what you still have to pay them, and what is left for you after the discounts you funded.',
 
-  'admin.plain.trend.lead':
-    'You took {orders} orders from {customers} customers, and {newCount} of them were new.',
   'admin.plain.trend.means':
     'who ordered, how many of them were new, and whether people came back for a second order.',
 };

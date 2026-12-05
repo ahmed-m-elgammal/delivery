@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { formatCount, formatDecimal, formatPlural } from '@/lib/format';
 import { mostRejecting, overallRejectRate } from '../../domain/ops-insight';
 import type { VendorQuality } from '../../domain/ops';
+import { qualityLead } from '../../domain/counts-copy';
 import { minutesText, percentText } from '../cell-text';
 import styles from './ops.module.css';
 
@@ -49,11 +50,7 @@ export function QualityCard({ quality }: { quality: VendorQuality }) {
   return (
     <InsightCard title={title} meta={meta}>
       <InsightLead
-        lead={t('admin.opsplain.quality.lead', {
-          parts: formatCount(parts, locale),
-          rejected: formatCount(rejected, locale),
-          rate: percentText(rate, t, locale),
-        })}
+        lead={qualityLead(t, locale, parts, rejected, percentText(rate, t, locale))}
         names={names.join(' ')}
         means={t('admin.opsplain.quality.means')}
       />
