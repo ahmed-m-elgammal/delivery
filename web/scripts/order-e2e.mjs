@@ -235,9 +235,12 @@ if (orderId) {
     const cancel = await rpc('cancel_order', { p_order_id: order2, p_reason: null }, customer);
     const read2 = await table('orders', `select=derived_status,cancelled_at&id=eq.${order2}`, customer);
     const row2 = Array.isArray(read2.data) ? read2.data[0] : null;
+    // cancel_order returns void (0036), so PostgREST answers 204 No Content: the
+    // call succeeded on any 2xx, and the row is what proves the cancel landed
+    const cancelOk = cancel.status >= 200 && cancel.status < 300;
     report('E1 the customer cancels inside the window and the order reads cancelled',
-      cancel.status === 200 && (row2?.derived_status === 'cancelled' || !!row2?.cancelled_at),
-      `cancel http ${cancel.status}${cancel.status !== 200 ? ' ' + errOf(cancel) : ''}, now ${JSON.stringify(row2)}`);
+      cancelOk && (row2?.derived_status === 'cancelled' || !!row2?.cancelled_at),
+      `cancel http ${cancel.status}${cancelOk ? '' : ' ' + errOf(cancel)}, now ${JSON.stringify(row2)}`);
   } else {
     report('E1 the customer cancels inside the window and the order reads cancelled', false, `second place_order failed: ${errOf(place2)}`);
   }
