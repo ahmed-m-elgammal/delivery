@@ -170,6 +170,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: db test runner order and privilege isolation (no database)
+        run: tools/test_db_test_runner.sh
       - name: apply migrations and run SQL tests
         run: tools/run_db_tests.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: promo concurrency (skips until redeem_promo exists)
