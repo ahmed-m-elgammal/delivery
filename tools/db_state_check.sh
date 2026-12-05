@@ -29,4 +29,9 @@ echo "== vendors by status"; q "select status||'='||count(*) from public.vendors
 echo "== user_roles by role/status"; q "select role||'/'||status||'='||count(*) from public.user_roles group by role, status"
 echo "== auth users (count only)"; q "select count(*) from auth.users"
 echo "== delivery fee settings"; q "select key||'='||value::text from public.settings where key in ('delivery_fee_mode','base_delivery_fee','per_km_rate','distance_factor','delivery_range_km','out_of_range_rule','extra_vendor_fee_pct') order by 1"
+# Rider-ceiling trace: read-only, prints ids so the actor can be identified.
+echo "== A: platform parts waiting at ready"
+q "select p.id::text||' rider='||coalesce(p.rider_id::text,'null')||' role='||coalesce((select ur.role from public.user_roles ur where ur.user_id = p.rider_id and ur.status = 'approved' limit 1),'none')||' ready_at='||coalesce(p.ready_at::text,'null')||' advance_events='||(select count(*) from public.order_events e where e.part_id = p.id and e.status_code in ('picked_up','on_the_way'))::text from public.order_parts p where p.delivery_mode = 'platform_riders' and p.status_code = 'ready' order by p.ready_at nulls last"
+echo "== B: the delivered platform part and its actor"
+q "select p.id::text||' rider='||coalesce(p.rider_id::text,'null')||' actor_role='||coalesce(e.actor_role,'none')||' actor_id='||coalesce(e.actor_id::text,'null')||' at='||coalesce(e.at::text,'null') from public.order_parts p join public.status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code left join public.order_events e on e.part_id = p.id and e.status_code = 'delivered' where p.delivery_mode = 'platform_riders' and ss.is_terminal and ss.kind = 'normal'"
 echo "== demo vendor"; q "select slug||'='||status from public.vendors where slug in ('demo-marketak-kitchen','pizza-corner-cycle-test','dash-cycle-kitchen') order by 1"
