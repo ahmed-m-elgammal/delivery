@@ -10,3 +10,8 @@ export 'src/domain/rider_access.dart';
 export 'src/presentation/rider_home_screen.dart';
 export 'src/presentation/role_gate.dart';
 export 'src/presentation/role_gate_view_model.dart';
+export 'src/data/supabase_rider_orders.dart';
+export 'src/domain/rider_order.dart';
+export 'src/presentation/rider_home_view_model.dart';
+export 'src/presentation/rider_states.dart';
+export 'src/presentation/rider_order_card.dart';

@@ -7,15 +7,28 @@ import 'package:settings/settings.dart';
 /// build, which has no roles: every account then opens the customer home.
 RiderAccessRepository? riderAccess;
 
-/// Reads the rider role from the backend, once the client is up (startup).
-void connectRider() => riderAccess = CachedRiderAccess.initialized();
+/// Where the rider's orders are read, set with [riderAccess]. The home only
+/// builds behind the role gate, so a build without it never reads orders.
+RiderOrdersRepository? riderOrders;
+
+/// Reads the rider role and orders from the backend, once the client is up.
+void connectRider() {
+  riderAccess = CachedRiderAccess.initialized();
+  riderOrders = SupabaseRiderOrders.initialized();
+}
 
 /// The rider module's text, for the app's localization delegates.
 const riderLocalizationsDelegates = RiderLocalizations.localizationsDelegates;
 
 /// Test hook for the role gate; production sets [riderAccess] once in main.
 @visibleForTesting
-void useRiderAccess(RiderAccessRepository? access) => riderAccess = access;
+void useRiderAccess(
+  RiderAccessRepository? access, {
+  RiderOrdersRepository? orders,
+}) {
+  riderAccess = access;
+  riderOrders = orders;
+}
 
 /// The home screen builder the customer path uses.
 typedef HomeBuilder = Widget Function(BuildContext, {required bool isGuest});
@@ -36,6 +49,7 @@ Widget afterSignIn(
   fresh: fresh,
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => RiderHomeScreen(
+    orders: riderOrders ?? const _NoRiderOrders(),
     onSignOut: () async {
       await settings.signOut();
       if (!context.mounted) return;
@@ -46,3 +60,12 @@ Widget afterSignIn(
     },
   ),
 );
+
+/// A rider home reached without a backend answers as a non-rider would.
+class _NoRiderOrders implements RiderOrdersRepository {
+  const _NoRiderOrders();
+
+  @override
+  Future<RiderOrdersSnapshot> load() =>
+      Future.error(const NotARiderException());
+}

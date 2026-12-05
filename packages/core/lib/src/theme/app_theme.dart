@@ -223,6 +223,15 @@ abstract final class AppDuration {
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
 
+  /// How often a list that has no push re-reads the backend (the rider's
+  /// deliveries): how soon a new assignment shows up.
+  static const Duration listRefresh = Duration(seconds: 30);
+
+  /// How long one read of such a list may take before it counts as failed.
+  /// Shorter than [listRefresh], so a hung connection reaches the stale path
+  /// before the next poll.
+  static const Duration listReadTimeout = Duration(seconds: 10);
+
   /// How long a downloaded image stays on disk before it counts as a miss and
   /// is fetched again (the image disk cache TTL).
   static const Duration imageCacheTtl = Duration(days: 14);

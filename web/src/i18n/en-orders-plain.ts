@@ -11,6 +11,7 @@ export const enOrdersPlain: Record<string, string> = {
   'admin.plain.orders.line.needsYou': 'Needs you: someone has to act on this one.',
   'admin.plain.orders.line.moving': 'Moving, nobody is stuck on it.',
   'admin.plain.orders.line.withRider': 'A rider has it and is on the way.',
+  'admin.plain.orders.line.needsRider': 'Ready and waiting for a rider.',
   'admin.plain.orders.line.done': 'Finished, nothing left to do.',
   'admin.plain.orders.line.stopped': 'Stopped, no more work on it.',
 };
