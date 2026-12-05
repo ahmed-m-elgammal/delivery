@@ -92,6 +92,15 @@
   --board-breakpoint: 1120px;
   --shell-stack-breakpoint: 900px;
   --phone-breakpoint: 720px;
+  /* admin keeps its sidebar down to its own breakpoint (Main 06:06) */
+  --admin-compact-breakpoint: 768px;
+  /* compact phone chrome */
+  --topbar-height: 56px;
+  --tabbar-height: 64px;
+  --drawer-width: 320px;
+
+  /* scrim behind the phone drawer */
+  --color-scrim: rgb(28 25 23 / 0.45);
 
   /* motion */
   --duration-fast: 120ms;

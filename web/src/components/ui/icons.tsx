@@ -209,6 +209,25 @@ export function IconChevronDown(props: IconProps) {
   );
 }
 
+export function IconMenu(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </Glyph>
+  );
+}
+
+export function IconClose(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M6 6l12 12" />
+      <path d="M18 6L6 18" />
+    </Glyph>
+  );
+}
+
 export function IconMore(props: IconProps) {
   return (
     <Glyph {...props}>
