@@ -26,12 +26,17 @@ SettingsRepository settingsRepository({
 }) => configured
     ? SupabaseSettingsRepository.initialized(
         applyNotifications: ({required enabled}) async {
-          if (enabled) {
-            await push?.enable();
-          } else {
+          if (!enabled) {
             await push?.signOut();
+            return false;
           }
+          // asks the phone: the system prompt the first time, nothing once it
+          // has been refused, so the switch only turns on when it really can
+          final result = await push?.enable();
+          return result == PushPermission.granted;
         },
+        readNotifications: () async =>
+            await push?.permission() == PushPermission.granted,
         afterSignOut: () async => push?.signOut(),
       )
     : InMemorySettingsRepository();
