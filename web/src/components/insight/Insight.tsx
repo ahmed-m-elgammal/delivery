@@ -35,14 +35,17 @@ export function InsightLead({
 }: {
   lead: string;
   names?: string | null;
-  means: string;
+  /** The definition of the figures, for a card whose lead still needs one. */
+  means?: string;
 }) {
   const { t } = useI18n();
   return (
     <div className={styles.leadBlock}>
       <p className={styles.lead}>{lead}</p>
       {names ? <p className={styles.leadNames}>{names}</p> : null}
-      <p className={styles.leadMeans}>{`${t('admin.plain.whatMeans')}: ${means}`}</p>
+      {means ? (
+        <p className={styles.leadMeans}>{`${t('admin.plain.whatMeans')}: ${means}`}</p>
+      ) : null}
     </div>
   );
 }
@@ -62,20 +65,19 @@ export function InsightTile({
   value: ReactNode;
   hint?: ReactNode;
   delta?: ReactNode;
-  /** How much the figure asks for the eye: money leads, a healthy figure is
-   *  tinted ok, a problem is tinted alert, and a plain count stays quiet. */
-  tone?: 'lead' | 'ok' | 'alert' | 'quiet';
+  /** How much the figure asks for the eye: money leads, a problem is tinted
+   *  alert, and a plain count stays quiet. Colour appears when there is
+   *  something to say, so a zero stays quiet. */
+  tone?: 'lead' | 'alert' | 'quiet';
 }) {
   const toneClass =
     tone === 'lead'
       ? styles.tileLead
-      : tone === 'ok'
-        ? styles.tileOk
-        : tone === 'alert'
-          ? styles.tileAlert
-          : tone === 'quiet'
-            ? styles.tileQuiet
-            : '';
+      : tone === 'alert'
+        ? styles.tileAlert
+        : tone === 'quiet'
+          ? styles.tileQuiet
+          : '';
   return (
     <div className={toneClass ? `${styles.tile} ${toneClass}` : styles.tile}>
       <span className={styles.tileLabel}>{label}</span>

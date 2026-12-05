@@ -50,7 +50,6 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
       <InsightCard title={t('admin.overview.todayTitle')}>
         <InsightLead
           lead={t(leadKind(today) === 'none' ? 'admin.money.lead.none' : 'admin.money.lead.some')}
-          means={t('admin.money.means')}
         />
         <InsightTiles>
           <InsightTile
@@ -111,7 +110,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
             label={t('admin.overview.lost')}
             value={count(today.lost)}
             hint={t('admin.overview.lostHint')}
-            tone={today.lost > 0 ? 'alert' : 'ok'}
+            tone={today.lost > 0 ? 'alert' : 'quiet'}
           />
         </InsightTiles>
       </InsightCard>

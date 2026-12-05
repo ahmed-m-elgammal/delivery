@@ -76,10 +76,6 @@
   background: var(--color-quiet-surface);
 }
 
-.tileOk {
-  background: var(--color-ok-surface);
-}
-
 .tileAlert {
   background: var(--color-alert-surface);
 }
