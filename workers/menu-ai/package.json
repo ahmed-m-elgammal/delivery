@@ -11,7 +11,8 @@
     "prove": "node test/prove.mjs",
     "test:status": "node test/status.test.ts",
     "test:rows": "node test/rows.test.ts",
-    "test:gate": "node test/opa-compare.test.mjs"
+    "test:gate": "node test/opa-compare.test.mjs",
+    "test:wiring": "node test/gate-wiring.test.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
