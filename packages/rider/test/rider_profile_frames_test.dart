@@ -13,13 +13,18 @@ import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
-/// the define on, so a pixel change fails the build. Sixteen cases: thirteen
-/// render in both locales at both scales, one (profile_ar_name, an Arabic name
-/// with a Latin surname, and the initials the app derives from it) only in
-/// Arabic, and one (order_cancelled_scrolled, what sits below the fold at the
-/// larger text) only at 1.3, so there are 60 frames. The CI step asserts that number. Locally the
-/// group is skipped unless asked for, because it needs the brand fonts. Refresh
-/// the baselines with
+/// the define on, so a pixel change fails the build.
+///
+/// Sixteen cases, 60 frames. Fourteen of them render in both locales at both
+/// scales, 14 x 2 x 2 = 56: the thirteen older cases plus
+/// order_cancelled_underneath. profile_ar_name (an Arabic name with a Latin
+/// surname, and the initials the app derives from it) renders only in Arabic,
+/// at both scales, 2 more. order_cancelled_scrolled (what sits below the fold
+/// at the larger text) renders in both locales but only at 1.3, 2 more.
+/// 56 + 2 + 2 = 60, and the CI step asserts that number.
+///
+/// Locally the group is skipped unless asked for, because it needs the brand
+/// fonts. Refresh the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
 ///     --dart-define=RIDER_FRAMES=true
 const _frames = bool.fromEnvironment('RIDER_FRAMES');
