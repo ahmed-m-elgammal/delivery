@@ -8,7 +8,7 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.periodTitle': 'Window',
   'admin.dispatch.demandTitle': 'Demand by hour',
   'admin.dispatch.parts': 'Parts',
-  'admin.dispatch.unassignedInWindow': 'Unassigned',
+  'admin.dispatch.unassignedInWindow': 'Waiting for a rider',
   'admin.dispatch.ridersAvailable': 'Riders online',
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
   'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',

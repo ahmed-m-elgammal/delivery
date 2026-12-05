@@ -27,7 +27,7 @@ export const enOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.bars.rider': 'Riders linked to the most unpaid money',
   'admin.opsplain.dispatch.means': 'when the bars are tall and many orders wait, you need more riders at that hour.',
   'admin.opsplain.dispatch.chartOrders': 'Parts',
-  'admin.opsplain.dispatch.chartWaited': 'Waited for a rider',
+  'admin.opsplain.dispatch.chartWaited': 'Waiting for a rider',
   'admin.opsplain.dispatch.waitingMeans': 'the orders at the top have waited the longest, so assign them first.',
   'admin.opsplain.stuck.worst': 'Worst: order {code}, {over} past its limit, waiting on {who}.',
   'admin.opsplain.stuck.means': 'these orders passed the time they should take. Call whoever they wait on.',

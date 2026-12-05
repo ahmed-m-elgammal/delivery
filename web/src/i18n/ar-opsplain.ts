@@ -27,7 +27,7 @@ export const arOpsPlain: Record<string, string> = {
   'admin.opsplain.refusal.bars.rider': 'الطيارين المرتبطين بأكتر فلوس غير مدفوعة',
   'admin.opsplain.dispatch.means': 'لما الأعمدة تبقى عالية وطلبات كتير تستنى، محتاج طيارين أكتر في الساعة دي.',
   'admin.opsplain.dispatch.chartOrders': 'الأجزاء',
-  'admin.opsplain.dispatch.chartWaited': 'استنت طيار',
+  'admin.opsplain.dispatch.chartWaited': 'مستنيين طيار',
   'admin.opsplain.dispatch.waitingMeans': 'الطلبات اللي فوق مستنية أطول وقت، فاختار لها طيار الأول.',
   'admin.opsplain.stuck.worst': 'الأسوأ: طلب {code}، عدّى حده بـ {over}، مستني {who}.',
   'admin.opsplain.stuck.means': 'الطلبات دي عدّت الوقت المفروض ياخده. كلّم اللي مستنيينه.',

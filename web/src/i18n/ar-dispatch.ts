@@ -8,7 +8,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.periodTitle': 'الفترة',
   'admin.dispatch.demandTitle': 'الطلب حسب الساعة',
   'admin.dispatch.parts': 'الأجزاء',
-  'admin.dispatch.unassignedInWindow': 'بدون طيار',
+  'admin.dispatch.unassignedInWindow': 'مستنيين طيار',
   'admin.dispatch.ridersAvailable': 'الطيارون المتصلون',
   'admin.dispatch.ridersWhy': 'التطبيق لسه مش بيسجل الورديات ولا وقت الاتصال، فمش بنكتب صفر.',
   'admin.dispatch.ridersWhyLong': 'الرقم ده محتاج بيانات التطبيق لسه مش بيسجلها: مفيش سجل للورديات ولا لوقت الاتصال. عشان كده الخانة فاضية مش صفر، لأن الصفر هيبان كأنه نقص.',
