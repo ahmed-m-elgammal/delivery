@@ -62,12 +62,13 @@ class RiderOrderCard extends StatelessWidget {
               AppStatusPill(label: label, tone: tone),
               if (onTap != null) ...[
                 const SizedBox(width: AppSpacing.xs),
-                // chevron_right does not mirror on its own, and in an Arabic
-                // list it would point back at the text it came from.
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
+                // Direction-aware on its own: chevron_right_rounded carries
+                // matchTextDirection in the pinned Flutter SDK, so Icon
+                // mirrors it in RTL. Do not swap it by hand: the swap this
+                // replaces flipped the glyph and Icon flipped it back, which
+                // left the Arabic chevron pointing into the text.
+                const Icon(
+                  Icons.chevron_right_rounded,
                   size: AppIconSize.headerAction,
                   color: AppColors.textSecondary,
                 ),

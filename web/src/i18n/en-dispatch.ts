@@ -8,7 +8,7 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.periodTitle': 'Window',
   'admin.dispatch.demandTitle': 'Demand by hour',
   'admin.dispatch.parts': 'Parts',
-  'admin.dispatch.unassignedInWindow': 'Waiting for a rider',
+  'admin.dispatch.unassignedInWindow': 'Parts waiting for a rider',
   'admin.dispatch.ridersAvailable': 'Riders online',
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
   'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
@@ -16,6 +16,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.chartBases':
     'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready. A part that never went ready is listed below but not charted, because nobody can say when its wait started.',
   'admin.dispatch.byHour': 'When orders come in',
+  'admin.dispatch.rowsAreParts':
+    'One row per part, so an order with two parts waiting appears twice.',
   'admin.dispatch.noDemand': 'No part came in during this window.',
   'admin.dispatch.asOf': 'Live now',
   'admin.dispatch.colDay': 'Day',

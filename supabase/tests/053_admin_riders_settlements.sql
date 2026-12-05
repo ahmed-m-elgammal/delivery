@@ -27,16 +27,6 @@ insert into vendor_staff (vendor_id, user_id, staff_role) values
 insert into orders (id, customer_id, address_line, address_phone, needs_confirmation_call) values
   ('fe583000-0000-4000-8000-000000000001', 'fe580000-0000-4000-8000-000000000004', 'St', '01099999991', false);
 
-create or replace function t_ms(p_sql text) returns text
-language plpgsql as $f$
-begin
-  execute p_sql;
-  return 'ok';
-exception when sqlstate 'P0001' then
-  return sqlerrm;
-end $f$;
-grant execute on function t_ms(text) to authenticated;
-
 -- a customer and anon are refused; helpers are not callable
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000004"}', false);
@@ -155,5 +145,4 @@ select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-0
 select t_assert(t_ms($q$select admin_ledger_statement('vendor', 'fe581000-0000-4000-8000-00000000000a')$q$) = 'admin_money:not_admin', 'staff cannot read the admin statement');
 
 reset role;
-drop function t_ms(text);
 rollback;
