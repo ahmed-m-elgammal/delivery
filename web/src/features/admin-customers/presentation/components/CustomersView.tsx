@@ -45,16 +45,21 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
   // Nothing on the page means nothing to count: the card carries the sentence
   // and stops there, rather than printing three zeroes to prove it.
   const empty = page.rows.length === 0;
+  const refusedLabel = formatPlural(page.flagAt, locale, t, {
+    one: 'admin.customers.refusedOrderOne',
+    two: 'admin.customers.refusedOrderTwo',
+    few: 'admin.customers.refusedOrderFew',
+    many: 'admin.customers.refusedOrderMany',
+  });
+
   return (
     <div className={styles.page}>
       <p className={styles.note}>
         {t('admin.customers.subtitle', {
-          n: formatPlural(page.flagAt, locale, t, {
-            one: 'admin.customers.refusedOrderOne',
-            two: 'admin.customers.refusedOrderTwo',
-            few: 'admin.customers.refusedOrderFew',
-            many: 'admin.customers.refusedOrderMany',
-          }),
+          // English says {n}, Arabic says {refusedOrder}; both names carry the
+          // same label so neither language can render a raw placeholder.
+          n: refusedLabel,
+          refusedOrder: refusedLabel,
           day: formatPlural(page.windowDays, locale, t, {
             one: 'admin.customers.dayOne',
             two: 'admin.customers.dayTwo',

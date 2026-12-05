@@ -3,7 +3,7 @@ export const arCustomers: Record<string, string> = {
   'admin.nav.customers': 'العملاء',
   'admin.customers.title': 'العملاء',
   'admin.customers.subtitle':
-    'العملاء الذين طلبوا من قبل. يُعلَّم العميل عند {refusedOrder} أو أكتر خلال آخر {day}.',
+    'يُعلَّم العميل عند {refusedOrder} أو أكتر خلال آخر {day}.',
   'admin.customers.refusedOrderOne': 'طلب واحد مرفوض',
   'admin.customers.refusedOrderTwo': 'طلبين مرفوضين',
   'admin.customers.refusedOrderFew': '{count} طلبات مرفوضة',

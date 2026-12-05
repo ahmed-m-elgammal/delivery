@@ -3,7 +3,7 @@ export const enCustomers: Record<string, string> = {
   'admin.nav.customers': 'Customers',
   'admin.customers.title': 'Customers',
   'admin.customers.subtitle':
-    'Customers who have ordered. A customer is flagged at {n} refused orders or more in the last {day}.',
+    'A customer is flagged at {n} refused orders or more in the last {day}.',
   // The rule this screen states three times counts refused orders and days, so
   // both carry their own plural family and no sentence holds a bare numeral.
   'admin.customers.refusedOrderOne': '1 refused order',
