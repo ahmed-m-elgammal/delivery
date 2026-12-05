@@ -2,6 +2,9 @@
 // list, one line under each vendor saying what its status means for a
 // customer, and the busiest vendors as ranked bars. Pure functions, so the
 // wording rules are tested without a browser.
+import { formatPlural } from '../../../lib/format.ts';
+import type { Locale } from '../../../i18n/locale-choice.ts';
+import { countNoun } from '../../admin-ops/domain/counts-copy.ts';
 import type { AdminVendor } from '../domain/vendors.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
@@ -10,15 +13,43 @@ export type PlainFormat = { count: (value: number) => string };
 
 export type VendorCounts = { all: number; active: number; draft: number; suspended: number };
 
-/** How many vendors there are, and how many of them can take orders. */
-export function vendorsLead(counts: VendorCounts, f: PlainFormat): Plain {
+type T = (key: string, vars?: Record<string, string | number>) => string;
+
+/** Each state names its own count, in the form the language wants for it. */
+const CLAUSE = {
+  active: {
+    one: 'admin.plain.vendors.clause.active.one',
+    two: 'admin.plain.vendors.clause.active.two',
+    few: 'admin.plain.vendors.clause.active.few',
+    many: 'admin.plain.vendors.clause.active.many',
+  },
+  draft: {
+    one: 'admin.plain.vendors.clause.draft.one',
+    two: 'admin.plain.vendors.clause.draft.two',
+    few: 'admin.plain.vendors.clause.draft.few',
+    many: 'admin.plain.vendors.clause.draft.many',
+  },
+  suspended: {
+    one: 'admin.plain.vendors.clause.suspended.one',
+    two: 'admin.plain.vendors.clause.suspended.two',
+    few: 'admin.plain.vendors.clause.suspended.few',
+    many: 'admin.plain.vendors.clause.suspended.many',
+  },
+} as const;
+
+/**
+ * How many vendors there are, and how many of them can take orders. Every count
+ * goes through its own plural family: one template with four numbers dropped
+ * into it cannot agree in Arabic at 1, 2, 3 and 11 at once.
+ */
+export function vendorsLead(counts: VendorCounts, t: T, locale: Locale): Plain {
   return {
     key: 'admin.plain.vendors.lead',
     vars: {
-      total: f.count(counts.all),
-      active: f.count(counts.active),
-      draft: f.count(counts.draft),
-      suspended: f.count(counts.suspended),
+      total: countNoun(t, locale, counts.all, 'vendor'),
+      active: formatPlural(counts.active, locale, t, CLAUSE.active),
+      draft: formatPlural(counts.draft, locale, t, CLAUSE.draft),
+      suspended: formatPlural(counts.suspended, locale, t, CLAUSE.suspended),
     },
   };
 }

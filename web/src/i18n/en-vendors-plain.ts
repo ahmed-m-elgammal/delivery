@@ -2,8 +2,19 @@
 // strings in index.tsx.
 export const enVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.summaryTitle': 'Where you stand today',
-  'admin.plain.vendors.lead':
-    'You have {total} vendors: {active} taking orders, {draft} not live yet, {suspended} suspended.',
+  'admin.plain.vendors.lead': 'You have {total}: {active}, {draft}, {suspended}.',
+  'admin.plain.vendors.clause.active.one': '{count} taking orders',
+  'admin.plain.vendors.clause.active.two': '{count} taking orders',
+  'admin.plain.vendors.clause.active.few': '{count} taking orders',
+  'admin.plain.vendors.clause.active.many': '{count} taking orders',
+  'admin.plain.vendors.clause.draft.one': '{count} not live yet',
+  'admin.plain.vendors.clause.draft.two': '{count} not live yet',
+  'admin.plain.vendors.clause.draft.few': '{count} not live yet',
+  'admin.plain.vendors.clause.draft.many': '{count} not live yet',
+  'admin.plain.vendors.clause.suspended.one': '{count} suspended',
+  'admin.plain.vendors.clause.suspended.two': '{count} suspended',
+  'admin.plain.vendors.clause.suspended.few': '{count} suspended',
+  'admin.plain.vendors.clause.suspended.many': '{count} suspended',
   'admin.plain.vendors.means':
     'Only a live vendor can take orders. A draft is still being set up, and a suspended one is off the app until you turn it back on.',
   'admin.plain.vendors.busyTitle': 'Orders today by vendor',

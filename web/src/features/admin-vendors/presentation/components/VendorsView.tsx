@@ -69,7 +69,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
 
   const count = (value: number) => formatCount(value, locale);
   const nameOf = (vendor: AdminVendor) => (locale === 'ar' ? vendor.nameAr : vendor.nameEn);
-  const lead = vendorsLead(state.counts, { count });
+  const lead = vendorsLead(state.counts, t, locale);
   const busy = busiestVendors(state.vendors, nameOf);
 
   return (
