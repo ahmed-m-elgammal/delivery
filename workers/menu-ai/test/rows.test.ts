@@ -81,6 +81,23 @@ const cases: Array<[string, () => void]> = [
     },
   ],
   [
+    'the cost: a dish printed only as a dash-joined name with a price is folded, and lost',
+    () => {
+      // On page 1 the model writes وجبه اوبا twice: a plain row at 160 and this
+      // ingredient-shaped row at 200. The fold keeps the plain row and folds
+      // this one, so nothing is lost there. If a page ever printed a dish only
+      // in this shape, this is what happens: the row joins the item above it and
+      // the price goes with it. The rule cannot tell the two apart from the text
+      // alone, so the case is written down here instead of being a surprise.
+      const rows = [
+        ['', 'وحيه بانيه', '', '160'],
+        ['', 'صدور الدجاج الحار مشوي - ارز بطاطس - سوس', '', '200'],
+      ];
+      assert.deepEqual(names(rows), ['وحيه بانيه']);
+      assert.equal(priceOf(rows, 'وحيه بانيه'), '160');
+    },
+  ],
+  [
     'a two-part name with one hyphen stays an item',
     () => {
       const rows = [['', 'شاورما - ساندوتش', '', '70']];
