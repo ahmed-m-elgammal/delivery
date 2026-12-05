@@ -39,6 +39,12 @@
   stroke-linejoin: round;
 }
 
+/* A point the line only touches: one value with zero on both sides. */
+.dot {
+  fill: var(--color-primary);
+  stroke: none;
+}
+
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { plotPoints, plotPointsAt } from '../src/components/charts/chart-scale.ts';
+import { loneIndexes, plotPoints, plotPointsAt } from '../src/components/charts/chart-scale.ts';
 
 test('a position places a point by where it sits in the domain', () => {
   const points = plotPointsAt([0, 10, 0], [0, 0.5, 1], 10, 100, 100, 10);
@@ -23,4 +23,11 @@ test('a quiet stretch keeps its width instead of collapsing to a step', () => {
 test('even spacing is still what you get without positions', () => {
   const points = plotPoints([1, 2, 3], 3, 100, 100, 10);
   assert.deepEqual(points.map((point) => point.x), [10, 50, 90]);
+});
+
+test('a lone order between two empty hours is marked, a run of busy hours is not', () => {
+  assert.deepEqual(loneIndexes([0, 0, 1, 0, 0]), [2]);
+  assert.deepEqual(loneIndexes([0, 3, 3, 0]), []);
+  assert.deepEqual(loneIndexes([2, 0, 0, 5]), [0, 3]);
+  assert.deepEqual(loneIndexes([0, 0, 0]), []);
 });
