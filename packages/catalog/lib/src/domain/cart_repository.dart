@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'catalog_repository.dart';
 import 'product.dart';
 import 'vendor.dart';
 
@@ -47,6 +48,30 @@ class CartVendorPart {
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 }
 
+/// What re-reading the live menu found for the cart (tasks 5.24): the lines it
+/// had to drop because the item is gone or sold out, and whether a price or a
+/// vendor's delivery fee moved. The customer is told, and the server still
+/// prices the order at checkout.
+class CartRefresh {
+  const CartRefresh({
+    this.droppedProductIds = const [],
+    this.priceChanged = false,
+    this.vendorChanged = false,
+  });
+
+  /// Products that left the cart because the menu no longer sells them.
+  final List<String> droppedProductIds;
+
+  /// A line's unit price is not what the menu says now.
+  final bool priceChanged;
+
+  /// A vendor's own details moved (delivery fee, open state, branch).
+  final bool vendorChanged;
+
+  /// True when the cart the customer saw is not the cart they have now.
+  bool get changed => droppedProductIds.isNotEmpty || priceChanged || vendorChanged;
+}
+
 /// Cart state seam (MVVM audit A11): screens only mutate the cart
 /// through this interface, so the composition root owns the instance
 /// and can seed it, share it between home, vendor and the cart
@@ -70,4 +95,11 @@ abstract interface class CartRepository {
 
   /// Empties the cart after the order is placed (tasks 5.9).
   void clear();
+
+  /// Re-reads each part's live menu and rebuilds the lines from it, so the
+  /// prices and the delivery fee the cart shows are the ones the server will
+  /// charge: a moved price follows the menu, an item that is gone or sold out
+  /// drops out. A vendor that cannot be read keeps what it had, so a flaky
+  /// connection never empties a cart.
+  Future<CartRefresh> refresh(CatalogRepository catalog);
 }

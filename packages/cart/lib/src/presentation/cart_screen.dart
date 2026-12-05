@@ -10,8 +10,8 @@ import '../../l10n/cart_localizations.dart';
 import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
-import 'checkout_failure_text.dart';
 import 'widgets/cart_fee_card.dart';
+import 'widgets/checkout_actions.dart';
 import 'widgets/cart_line_tile.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/deliver_to_card.dart';
@@ -32,6 +32,7 @@ class CartScreen extends StatefulWidget {
     required this.cartRepository,
     required this.promoRepository,
     required this.ordersRepository,
+    this.catalog,
     this.orderPlacement,
     this.locationService,
     this.initialPromoCode,
@@ -56,6 +57,11 @@ class CartScreen extends StatefulWidget {
   /// The orders seam placement writes through, from the composition
   /// root (same single-instance rule as the cart repository).
   final OrdersRepository ordersRepository;
+
+  /// The live menu the cart re-reads when it opens, so the prices and the
+  /// delivery fee on screen are the ones the server will charge. Null on a
+  /// build without a backend.
+  final CatalogRepository? catalog;
 
   /// How an address is saved, when the customer has none. Null on a build
   /// without a backend: the cart then shows the plain error line.
@@ -106,12 +112,16 @@ class _CartScreenState extends State<CartScreen> {
           cartRepository: widget.cartRepository,
           promoRepository: widget.promoRepository,
           ordersRepository: widget.ordersRepository,
+          catalog: widget.catalog,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
     final initialCode = widget.initialPromoCode;
     _promoController = TextEditingController(text: initialCode);
     if (initialCode != null) _viewModel.applyPromo(initialCode);
+    // the menu may have moved since the items went in: check before the
+    // customer is allowed to place the order
+    _viewModel.refreshParts();
   }
 
   @override
@@ -276,55 +286,21 @@ class _CartScreenState extends State<CartScreen> {
                       ?.copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (_viewModel.placementFailed) ...[
-                  Text(
-                    checkoutFailureText(
-                      l10n,
-                      code: _viewModel.placementFailureCode,
-                      needsAddress: _viewModel.needsAddress,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.error),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                // The profile gate also covers a missing address (it asks
-                // only for what is missing), so when both flags are up only
-                // its button shows; two identical buttons read as a bug.
-                if (_viewModel.needsAddress &&
-                    !_viewModel.needsProfile &&
-                    widget.orderPlacement != null &&
-                    widget.locationService != null) ...[
-                  AppButton(
-                    label: l10n.addressAddTitle,
-                    kind: AppButtonKind.secondary,
-                    onPressed: _addAddress,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                if (_viewModel.needsProfile &&
-                    widget.orderPlacement != null &&
-                    widget.locationService != null) ...[
-                  AppButton(
-                    label: l10n.addressAddTitle,
-                    kind: AppButtonKind.secondary,
-                    onPressed: _openProfileGate,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                AppButton(
-                  label: l10n.placeOrder(
-                    l10n.moneyAmount(
-                      AppNumberFormat.egpFromPiasters(
-                        _viewModel.totalPiasters,
-                        lang,
-                      ),
-                      l10n.currencyEgp,
-                    ),
-                  ),
-                  loading: _viewModel.placing,
-                  onPressed: _viewModel.placeOrder,
+                CheckoutActions(
+                  totalPiasters: _viewModel.totalPiasters,
+                  placing: _viewModel.placing,
+                  refreshing: _viewModel.refreshing,
+                  linesChanged: _viewModel.linesChanged,
+                  failed: _viewModel.placementFailed,
+                  failureCode: _viewModel.placementFailureCode,
+                  needsAddress: _viewModel.needsAddress,
+                  needsProfile: _viewModel.needsProfile,
+                  canFixProfile:
+                      widget.orderPlacement != null &&
+                      widget.locationService != null,
+                  onPlaceOrder: _viewModel.placeOrder,
+                  onAddAddress: _addAddress,
+                  onOpenProfileGate: _openProfileGate,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
