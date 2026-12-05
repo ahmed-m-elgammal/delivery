@@ -84,6 +84,7 @@ export function PhotoImportView({ state }: { state: PhotoImportState }) {
         </button>
         <div className={styles.summary}>
           <Pill tone="success">{plural('photo.ready', ready)}</Pill>
+          {state.checkCount > 0 ? <Pill tone="warning">{plural('photo.toCheck', state.checkCount)}</Pill> : null}
           {state.blockedCount > 0 ? <Pill tone="error">{plural('photo.blocked', state.blockedCount)}</Pill> : null}
           {state.unreadable > 0 ? <Pill tone="warning">{plural('photo.unreadable', state.unreadable)}</Pill> : null}
         </div>

@@ -29,6 +29,7 @@ export interface PhotoImportState {
   alreadyThereCount: number;
   /** Rows still blocked by a problem; the vendor fixes or removes them. */
   blockedCount: number;
+  checkCount: number;
   submitting: boolean;
   error: PhotoError | null;
   choosePhoto: (file: File) => Promise<void>;
@@ -125,6 +126,7 @@ export function usePhotoImport(): PhotoImportState {
   }, []);
 
   const blockedCount = rows.filter((row) => problemsOf(row).length > 0).length;
+  const checkCount = rows.filter((row) => row.doubt).length;
   return useMemo(
     () => ({
       step,
@@ -135,6 +137,7 @@ export function usePhotoImport(): PhotoImportState {
       sentCount,
       alreadyThereCount,
       blockedCount,
+      checkCount,
       submitting,
       error,
       choosePhoto,
@@ -144,6 +147,6 @@ export function usePhotoImport(): PhotoImportState {
       confirm,
       startOver,
     }),
-    [step, rows, previewUrl, unreadable, sentCount, alreadyThereCount, blockedCount, submitting, error, choosePhoto, setText, setSize, removeRow, confirm, startOver],
+    [step, rows, previewUrl, unreadable, sentCount, alreadyThereCount, blockedCount, checkCount, submitting, error, choosePhoto, setText, setSize, removeRow, confirm, startOver],
   );
 }

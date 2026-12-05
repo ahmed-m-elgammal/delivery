@@ -63,7 +63,10 @@ export function rowsFromDraft(draft: unknown): PhotoDraft {
       doubt: raw.needs_review === true,
     });
   }
-  return { rows, unreadable: list(source.unreadable).length };
+  // Flagged rows first, once, when the draft is read. A stable sort on entry, so
+  // rows keep their place while the vendor edits them and nothing reshuffles.
+  const sorted = [...rows.filter((row) => row.doubt), ...rows.filter((row) => !row.doubt)];
+  return { rows: sorted, unreadable: list(source.unreadable).length };
 }
 
 export type RowProblem = 'nameMissing' | 'categoryMissing' | 'priceInvalid' | 'sizeMissing';
