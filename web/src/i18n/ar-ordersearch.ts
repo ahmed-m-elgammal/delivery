@@ -8,7 +8,7 @@ export const arOrderSearch: Record<string, string> = {
   'history.period.day': 'يوم واحد',
   'history.period.week': '٧ أيام',
   'history.status.all': 'كل الحالات',
-  'history.status.open': 'ما زال مفتوحاً',
+  'history.status.open': 'مفتوح',
   'history.status.done': 'تم',
   'history.status.lost': 'ملغي',
   'history.kind.all': 'توصيل واستلام',
