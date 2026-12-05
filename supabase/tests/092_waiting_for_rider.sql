@@ -65,4 +65,23 @@ select t_assert(not part_waiting_for_rider('pickup', 'platform_riders', 'ready',
 select t_assert(not part_waiting_for_rider('delivery', 'platform_riders', 'ready', null, true),
   'held: not waiting');
 
+-- dispatch keeps its own branch: a ready part the vendor carries itself, with
+-- nobody assigned, is as late as one of ours and stays at the 15-minute limit
+insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('fe013000-0000-4000-8000-000000000002', 'fe010000-0000-4000-8000-000000000002', 3000, 1000, 4000);
+insert into order_parts (id, order_id, vendor_id, delivery_mode, flow_code, items_total, commission_pct) values
+  ('fe014000-0000-4000-8000-00000000000c', 'fe013000-0000-4000-8000-000000000002',
+   'fe011000-0000-4000-8000-00000000000a', 'own_riders', 'delivery_platform', 3000, 20);
+update order_parts set status_code = 'ready' where id = 'fe014000-0000-4000-8000-00000000000c';
+insert into order_events (order_id, part_id, status_code, actor_id, actor_role, at) values
+  ('fe013000-0000-4000-8000-000000000002', 'fe014000-0000-4000-8000-00000000000c', 'ready',
+   'fe010000-0000-4000-8000-000000000001', 'vendor_staff', now() - interval '20 minutes');
+
+select t_assert((select round((r ->> 'stuck_over_min')::numeric)
+                   from jsonb_array_elements(admin_stuck_orders() -> 'rows') r
+                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000c') = 5,
+  'a ready part the vendor carries, with nobody assigned, is late after 15 minutes as before');
+select t_assert(not part_waiting_for_rider('delivery', 'own_riders', 'ready', null, false),
+  'and the shared definition still says it is not ours to assign');
+
 rollback;

@@ -53,6 +53,23 @@ test('a ready part beside a part that is still cooking still reads as needing a 
   assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
 });
 
+test('a server that predates the field keeps the old answer', () => {
+  // undefined is "the server did not say", which is a web build ahead of 0102:
+  // the line must not disappear, so the card answers the old way
+  assert.equal(
+    orderPlainKey(row({ waitingForRider: undefined }), step('ready')).key,
+    'admin.plain.orders.line.needsRider',
+  );
+});
+
+test('a server that says no is believed, even on a mixed order', () => {
+  // the field is present and false. The old condition would have called a
+  // mixed order ready-and-waiting off its status code alone, which is the bug
+  // 0102 removed, so the field has to win over the fallback
+  const mixed = row({ statusCode: 'preparing', waitingForRider: false });
+  assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.moving');
+});
+
 test('the reverse: the ready part has its rider and the cooking part has none', () => {
   // nothing is waiting: the one part that is ready is already carried, and the
   // part that is not ready cannot be waiting for a rider yet

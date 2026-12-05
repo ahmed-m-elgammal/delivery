@@ -106,8 +106,13 @@ export function orderPlainKey(
   // A part on Marketak riders with nobody assigned is not moving: the rider is
   // the one thing missing, and dispatch exists for exactly this. The server says
   // which orders have one (0102), so a ready part inside an order that is still
-  // cooking is not hidden behind the order's own status.
-  if (row.waitingForRider) return plain('admin.plain.orders.line.needsRider');
+  // cooking is not hidden behind the order's own status. A server that predates
+  // the field says nothing, and then the card answers the old way rather than
+  // dropping the line.
+  const waitingForRider = row.waitingForRider ?? (
+    row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && row.statusCode === 'ready'
+  );
+  if (waitingForRider) return plain('admin.plain.orders.line.needsRider');
   if (row.rider) return plain('admin.plain.orders.line.withRider');
   // Past the limit for its step, so it is not "moving": say how far and on whom.
   if (late) return plain(`admin.plain.orders.line.late.${late.waitingOn}`, { over: late.over });

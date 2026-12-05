@@ -43,8 +43,12 @@ export interface AdminOrderRow {
    * nobody assigned (0102's definition, from admin_order_json). The order's own
    * status cannot say it: a two-part order with one ready and one cooking
    * derives to preparing, and the ready part would go unmentioned.
+   *
+   * Undefined means the server did not say, which is what a web build running
+   * ahead of 0102 sees. That is not the same as false, so the card falls back
+   * to its old own condition only when the field is missing.
    */
-  waitingForRider: boolean;
+  waitingForRider?: boolean;
   /**
    * Why the order was cancelled, as the admin typed it (orders.cancel_reason).
    * Free text, not localized; '' when nobody gave a reason, which is the case
