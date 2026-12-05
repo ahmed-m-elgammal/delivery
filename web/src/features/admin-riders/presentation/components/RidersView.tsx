@@ -8,7 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount, formatMoney } from '@/lib/format';
 import { RIDER_FILTERS } from '../../domain/riders';
-import { riderHintKey, ridersLead, ridersOwing } from '../plain-riders';
+import { riderHintKey, ridersLead, ridersOwing, stoppedRiders } from '../plain-riders';
 import type { AdminRidersState } from '../useAdminRiders';
 import { RiderForm } from './RiderForm';
 import { RiderRow } from './RiderRow';
@@ -49,7 +49,7 @@ export function RidersView({ state }: { state: AdminRidersState }) {
     plural: (value) => new Intl.PluralRules(locale).select(value),
   });
   const owing = ridersOwing(state.visible, nameOf);
-  const stopped = state.counts.rejected + state.counts.revoked;
+  const stopped = stoppedRiders(state.counts);
   // Nothing to count means no tiles and no ranking, only the sentence.
   const empty = state.counts.all === 0;
 
@@ -114,7 +114,11 @@ export function RidersView({ state }: { state: AdminRidersState }) {
             >
               <span className={styles.filterLabel}>
                 <span>{t(`admin.riders.filter.${filter}`)}</span>
-                <span className={styles.count}>{formatCount(state.counts[filter], locale)}</span>
+                {/* A page with no riders carries no counts on its chips; a page
+                    with any carries all of them, zeros included. */}
+                {empty ? null : (
+                  <span className={styles.count}>{formatCount(state.counts[filter], locale)}</span>
+                )}
               </span>
             </Button>
           ))}

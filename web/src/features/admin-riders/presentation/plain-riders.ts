@@ -19,20 +19,20 @@ export type RiderCounts = {
   revoked: number;
 };
 
+/** Rejected and revoked both mean the rider is not riding. */
+export function stoppedRiders(counts: RiderCounts): number {
+  return counts.rejected + counts.revoked;
+}
+
 /** How many riders there are, and how many can take deliveries. */
 export function ridersLead(counts: RiderCounts, f: PlainFormat): Plain {
   // Nothing to count yet: a sentence of zeroes reads like a shortfall.
   if (counts.all === 0) return { key: 'admin.plain.riders.leadNone', vars: {} };
-  const one = (f.plural?.(counts.all) ?? (counts.all === 1 ? 'one' : 'other')) === 'one';
-  return {
-    key: one ? 'admin.plain.riders.leadOne' : 'admin.plain.riders.lead',
-    vars: {
-      total: f.count(counts.all),
-      approved: f.count(counts.approved),
-      requested: f.count(counts.requested),
-      stopped: f.count(counts.rejected + counts.revoked),
-    },
-  };
+  // The lead states how many riders the page holds and stops there. The tiles
+  // carry approved, waiting and stopped, so repeating them here was the same
+  // duplication this card was meant to remove, in prose instead of a tile.
+  const category = f.plural?.(counts.all) ?? (counts.all === 1 ? 'one' : 'other');
+  return { key: `admin.plain.riders.lead.${category}`, vars: { total: f.count(counts.all) } };
 }
 
 /** One plain line under a rider's name. */
