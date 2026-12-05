@@ -65,9 +65,14 @@ alter table public.order_events disable trigger order_events_append_only;
 delete from public.order_events where order_id in (select id from cycle_order);
 alter table public.order_events enable trigger order_events_append_only;
 
+-- the promo legs' redemptions point at the orders and the codes below
+delete from public.promo_uses
+ where order_id in (select id from cycle_order)
+    or promo_id in (select id from public.promos where code like 'CY-%');
 delete from public.order_items where part_id in (select id from cycle_part);
 delete from public.order_parts where id in (select id from cycle_part);
 delete from public.orders where id in (select id from cycle_order);
+delete from public.promos where code like 'CY-%';
 
 delete from public.item_edits where vendor_id in
   (select id from public.vendors where slug = 'dash-cycle-kitchen' or slug like 'dash-cycle-new-%');
