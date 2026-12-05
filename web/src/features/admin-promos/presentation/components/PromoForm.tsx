@@ -15,7 +15,7 @@ import type { AdminPromosState } from '../useAdminPromos';
 import styles from './promos.module.css';
 
 const FIELD_ERRORS: Record<string, PromoFailure[]> = {
-  code: ['promo_code_invalid', 'promo_code_taken'],
+  code: ['promo_code_required', 'promo_code_invalid', 'promo_code_taken'],
   value: ['promo_value_invalid'],
   cap: ['promo_max_discount_invalid'],
   limit: ['promo_limit_invalid'],

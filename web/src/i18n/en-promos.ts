@@ -56,6 +56,7 @@ export const enPromos: Record<string, string> = {
   "adminPromos.error.not_admin": "Only admins can change promo codes.",
   "adminPromos.error.promo_not_found": "This promo code no longer exists.",
   "adminPromos.error.promo_not_platform": "This is a vendor code. Vendor codes are not changed here.",
+  "adminPromos.error.promo_code_required": "A code is required.",
   "adminPromos.error.promo_code_invalid": "Use 3 to 32 letters, numbers, dash or underscore.",
   "adminPromos.error.promo_code_taken": "This code is already used.",
   "adminPromos.error.promo_applies_invalid": "Pick what the code applies to.",

@@ -94,3 +94,11 @@ test('every failure has copy in both languages', () => {
   }
   assert.deepEqual(Object.keys(arPromos).sort(), Object.keys(enPromos).sort());
 });
+
+test('an empty code asks for a code, a malformed one states the format', () => {
+  const base = { ...emptyDraft('2026-12-10'), code: 'WELCOME10', value: '10' };
+  assert.equal(validateDraft({ ...base, code: '' }), 'promo_code_required');
+  assert.equal(validateDraft({ ...base, code: '   ' }), 'promo_code_required');
+  assert.equal(validateDraft({ ...base, code: 'x' }), 'promo_code_invalid');
+  assert.equal(validateDraft(base), null);
+});

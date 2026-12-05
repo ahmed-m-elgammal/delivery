@@ -56,6 +56,7 @@ export const arPromos: Record<string, string> = {
   "adminPromos.error.not_admin": "تعديل أكواد الخصم للمشرفين فقط.",
   "adminPromos.error.promo_not_found": "كود الخصم ده لم يعد موجودًا.",
   "adminPromos.error.promo_not_platform": "ده كود تاجر. أكواد التجار لا تُعدَّل من هنا.",
+  "adminPromos.error.promo_code_required": "الكود مطلوب.",
   "adminPromos.error.promo_code_invalid": "استخدم من 3 إلى 32 حرفًا أو رقمًا أو شرطة أو شرطة سفلية.",
   "adminPromos.error.promo_code_taken": "الكود ده مستخدم بالفعل.",
   "adminPromos.error.promo_applies_invalid": "اختر ما يُطبَّق عليه الكود.",
