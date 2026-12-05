@@ -33,6 +33,9 @@ export function stuckLead(t: T, locale: Locale, counts: StuckCounts): string {
     counts[who] === 0
       ? t(`admin.opsplain.stuck.clause.${who}.zero`)
       : formatPlural(counts[who], locale, t, keys(`admin.opsplain.stuck.clause.${who}`));
+  // The vendor clause has to stay first: its English zero form opens the
+  // sentence with a capital ('None are waiting on the vendor') while the other
+  // two are lower case, so that capital lives in that one key and nowhere else.
   const parts = [clause('vendor'), clause('rider'), clause('customer')].join(listComma(locale));
   // zero takes the plural genitive, the same family as three to ten, so the
   // singular the `many` branch prints would be the same defect one boundary
