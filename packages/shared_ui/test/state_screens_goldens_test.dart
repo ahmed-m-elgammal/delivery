@@ -26,8 +26,10 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              const Expanded(
-                child: AppEmptyState(title: 'No orders yet'),
+              Expanded(
+                child: AppEmptyState(
+                  title: arabic ? 'لسه مفيش طلبات' : 'No orders yet',
+                ),
               ),
               Expanded(
                 child: AppErrorState(
