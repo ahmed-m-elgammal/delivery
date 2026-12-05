@@ -1,0 +1,80 @@
+-- 0085: admin_dispatch_gaps. A part waits for a rider from the moment it is
+-- ready, not from the moment it is placed. The fixture places three
+-- platform-rider orders and moves one part to ready, one to accepted, leaving
+-- one placed. The waiting list must hold the ready part alone, and its count
+-- must be one. Rolls back.
+reset role;
+begin;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
+-- the admin who is allowed to call the guarded RPC
+insert into auth.users (id) values ('9f400000-0000-4000-8000-000000000001');
+insert into users (id, auth_provider, profile_complete) values
+  ('9f400000-0000-4000-8000-000000000001', 'google', true);
+insert into user_roles (user_id, role, status) values
+  ('9f400000-0000-4000-8000-000000000001', 'admin', 'approved');
+
+-- the customer and the address the orders go to
+insert into auth.users (id) values ('9f400000-0000-4000-8000-000000000002');
+insert into users (id, auth_provider, profile_complete) values
+  ('9f400000-0000-4000-8000-000000000002', 'google', true);
+insert into addresses (id, user_id, line, phone, location) values
+  ('9f4a0000-0000-4000-8000-000000000001', '9f400000-0000-4000-8000-000000000002',
+   'Dispatch street', '01000000041', ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'));
+
+-- a platform-rider vendor, open around the clock so place_order does not refuse
+insert into vendors (id, type_code, slug, name, status, delivery_mode) values
+  ('9f4b0000-0000-4000-8000-000000000001', 'restaurant', 'dispatch-vendor',
+   '{"en": "Dispatch Grill", "ar": "مشويات الديسباتش"}', 'active', 'platform_riders');
+insert into vendor_branches (id, vendor_id, name, is_active, location) values
+  ('9f4c0000-0000-4000-8000-000000000001', '9f4b0000-0000-4000-8000-000000000001',
+   'Main', true, ST_GeogFromText('SRID=4326;POINT(33.82 31.14)'));
+insert into branch_hours (branch_id, weekday, opens, closes)
+  select '9f4c0000-0000-4000-8000-000000000001', d, time '00:00', time '23:59'
+    from generate_series(0, 6) d;
+insert into items (id, vendor_id, name, is_available) values
+  ('9f4d0000-0000-4000-8000-000000000001', '9f4b0000-0000-4000-8000-000000000001',
+   '{"en": "Kebab", "ar": "كباب"}', true);
+insert into item_variants (id, item_id, label, price) values
+  ('9f4e0000-0000-4000-8000-000000000001', '9f4d0000-0000-4000-8000-000000000001',
+   '{"en": "One"}', 9000);
+
+update settings set value = '"flat"' where key = 'delivery_fee_mode';
+update settings set value = '2500' where key = 'base_delivery_fee';
+
+select set_config('request.jwt.claims',
+  '{"sub":"9f400000-0000-4000-8000-000000000002"}', false);
+
+do $$
+declare
+  v_line jsonb := '[{"variant_id":"9f4e0000-0000-4000-8000-000000000001","quantity":1}]'::jsonb;
+  v_placed uuid := place_order('9f4a0000-0000-4000-8000-000000000001', v_line);
+  v_accepted uuid := place_order('9f4a0000-0000-4000-8000-000000000001', v_line);
+  v_ready uuid := place_order('9f4a0000-0000-4000-8000-000000000001', v_line);
+  v_ready_part uuid;
+  v_waiting jsonb;
+begin
+  -- the vendor has taken one and is cooking it, packed another, and has not
+  -- touched the third: one part at each of the three states before ready
+  update order_parts set status_code = 'accepted' where order_id = v_accepted;
+  update order_parts set status_code = 'ready' where order_id = v_ready;
+  select id into v_ready_part from order_parts where order_id = v_ready;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"9f400000-0000-4000-8000-000000000001"}', true);
+  v_waiting := admin_dispatch_gaps('7d') -> 'unassigned';
+
+  perform t_assert(
+    (select count(*) from jsonb_array_elements(v_waiting) e
+      where (e ->> 'part_id')::uuid = v_ready_part) = 1,
+    'a ready part with no rider is waiting for a rider');
+  perform t_assert(
+    (select count(*) from jsonb_array_elements(v_waiting) e
+      where e ->> 'status' in ('placed', 'accepted')) = 0,
+    'a placed or accepted part is not waiting for a rider: the vendor still has it');
+  perform t_assert(
+    (select count(*) from jsonb_array_elements(v_waiting)) = 1,
+    'the waiting count follows the rule: one ready part, one row');
+end $$;
+
+rollback;
