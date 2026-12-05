@@ -37,11 +37,17 @@ const CLAUSE = {
   },
 } as const;
 
-
 /**
  * How many vendors there are, and how many of them can take orders. Every count
  * goes through its own plural family: one template with four numbers dropped
  * into it cannot agree in Arabic at 1, 2, 3 and 11 at once.
+ *
+ * The two languages part company in the multi-state sentence on purpose: Arabic
+ * keeps the total because «عندك 3 محلات: محلين بيستقبلوا طلبات، ومحل واحد لسه
+ * مسودة» reads the total as the population the clauses split, while English drops
+ * it because the clause carries its own noun and "You have 12 vendors: 9 vendors
+ * taking orders" repeats the word for nothing the three tiles below do not
+ * already say.
  */
 export function vendorsLead(counts: VendorCounts, t: T, locale: Locale): Plain {
   const total = countNoun(t, locale, counts.all, 'vendor');
