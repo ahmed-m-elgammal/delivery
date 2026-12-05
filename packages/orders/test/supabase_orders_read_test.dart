@@ -59,7 +59,10 @@ Map<String, dynamic> _part({
   'prep_time_min': 20,
   'accepted_at': null,
   'cancellable_until': null,
-  'vendors': {'ar': 'أبو طارق', 'en': 'Abu Tarek'},
+  // PostgREST sends the whole vendor row, so the name is nested
+  'vendors': {
+    'name': {'ar': 'أبو طارق', 'en': 'Abu Tarek'},
+  },
   'order_items': [
     {'quantity': 2, 'unit_price': 10000, 'line_total': 20000},
     {'quantity': 1, 'unit_price': 14000, 'line_total': 14000},
@@ -210,6 +213,18 @@ void main() {
     expect(data.activeOrder?.displayId, 'b0000000');
     expect(data.pastOrders, hasLength(1));
     expect(data.pastOrders.first.statusCode, 'delivered');
+  });
+
+  test('a past order keeps its vendor name and its lines from the wire shape', () {
+    final data = OrdersMapper.ordersData([
+      _order(id: 'e0000000-0000-4000-8000-000000000004', status: 'delivered'),
+    ], _steps);
+    final past = data.pastOrders.single;
+    // the embed is the vendor row, so a name read from the row itself is empty
+    expect(past.vendorNameEn, 'Abu Tarek');
+    expect(past.vendorNameAr, 'أبو طارق');
+    // these lines carry no variant id, so Order again has nothing to add
+    expect(past.lines, isEmpty);
   });
 
   test('a cancelled order counts as finished even mid flow', () {
