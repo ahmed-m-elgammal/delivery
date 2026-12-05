@@ -111,7 +111,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}
           </a>
-          <span className={styles.address}>{row.addressLine}</span>
+          <span className={styles.address} dir="auto">
+            {row.addressLine}
+          </span>
           {row.location ? (
             <a
               className={styles.inlineLink}

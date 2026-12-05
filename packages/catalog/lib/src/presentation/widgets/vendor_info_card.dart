@@ -85,7 +85,7 @@ class VendorInfoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
+          AppBidiText(
             l10n.vendorAddressLine(data.address(languageCode), data.phone),
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
