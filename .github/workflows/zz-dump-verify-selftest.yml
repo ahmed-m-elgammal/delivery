@@ -1,0 +1,104 @@
+name: zz dump verify selftest
+
+# TEMPORARY. Proves tools/verify_dump_supabase.sh on a dump made here, before it
+# is wired into db-backup.yml. Deleted before the PR that adds the step.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      verify:
+        image: postgis/postgis:17-3.7
+        env:
+          POSTGRES_PASSWORD: verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install a matching pg_dump
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          pg_dump --version
+          psql --version
+
+      - name: build a scratch database shaped like this app
+        run: |
+          createdb selftest
+          psql -q -d selftest -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin;
+          create extension if not exists postgis;
+          create table vendors(id int primary key, name text not null);
+          create table orders(
+            id int primary key,
+            vendor_id int not null references vendors(id),
+            total int not null,
+            placed_at timestamptz not null,
+            drop_point geometry(Point,4326)
+          );
+          create table ledger(id bigserial primary key, order_id int not null, amount int not null);
+          insert into vendors select g, 'vendor ' || g from generate_series(1, 50) g;
+          insert into orders
+            select g, (g % 50) + 1, g * 100, now(), st_point(33.8, 31.1)
+            from generate_series(1, 500) g;
+          insert into ledger(order_id, amount)
+            select (g % 500) + 1, g from generate_series(1, 2000) g;
+          alter table orders enable row level security;
+          create policy orders_read on orders for select to authenticated using (true);
+          SQL
+
+      - name: dump it the way the backup dumps production
+        run: |
+          pg_dump selftest --format=custom --no-owner --no-privileges --file /tmp/selftest.dump
+          gzip -9 /tmp/selftest.dump
+          echo "dumped $(stat -c %s /tmp/selftest.dump.gz) bytes gzipped"
+
+      - name: make the cluster look like a bare Postgres again
+        run: |
+          # the dump is taken; now remove the role it names so the verifier's
+          # own role creation is exercised, which is the branch that runs on a
+          # fresh container in the real job
+          psql -q -d selftest -v ON_ERROR_STOP=1 -c 'drop policy orders_read on orders'
+          psql -q -d selftest -v ON_ERROR_STOP=1 -c 'drop role authenticated'
+          psql -tA -d postgres -c "select count(*) from pg_roles where rolname in ('anon','authenticated','service_role')"
+
+      - name: run the verifier on that dump
+        run: |
+          set -o pipefail
+          tools/verify_dump_supabase.sh /tmp/selftest.dump.gz | tee /tmp/verify.log
+          grep -qx 'tables=3 rows=2550 largest_table=ledger largest_rows=2000' /tmp/verify.log \
+            || { echo "::error::the verifier reported different numbers than the scratch database holds"; exit 1; }
+
+      - name: prove it fails on a dump that cannot restore
+        run: |
+          head -c 5000 /tmp/selftest.dump.gz > /tmp/truncated.dump.gz
+          if tools/verify_dump_supabase.sh /tmp/truncated.dump.gz > /tmp/truncated.log 2>&1; then
+            echo "::error::the verifier passed a truncated dump"; cat /tmp/truncated.log; exit 1
+          fi
+          echo "verifier refused the truncated dump, as it should:"
+          tail -3 /tmp/truncated.log
