@@ -28,6 +28,11 @@ export function changeVsEarlier(
   return ((pick(overview.today) - average) / average) * 100;
 }
 
+/** How many earlier days today is compared with: the window behind a delta. */
+export function earlierDayCount(overview: AdminOverview): number {
+  return Math.max(0, overview.recentDays.length - 1);
+}
+
 export type OverviewLeadKind = 'none' | 'someDelivered';
 
 /** The sentence key for today: nothing delivered yet, or the usual one. */

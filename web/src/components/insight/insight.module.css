@@ -72,6 +72,27 @@
   border-radius: var(--radius-md);
 }
 
+.tileQuiet {
+  background: var(--color-quiet-surface);
+}
+
+.tileAlert {
+  background: var(--color-alert-surface);
+}
+
+.tileLead {
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-primary-soft);
+}
+
+.tileLead .tileValue {
+  font-size: var(--text-headline);
+}
+
+.tileLead .tileLabel {
+  color: var(--color-primary-deep);
+}
+
 .tileLabel {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);

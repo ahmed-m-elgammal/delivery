@@ -1,6 +1,7 @@
 'use client';
 
 import type { MouseEvent } from 'react';
+import { Avatar } from '@/components/ui/Avatar';
 import { IconPhone } from '@/components/ui/icons';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -62,6 +63,12 @@ export function BoardCard({ row, steps, now, onOpen }: BoardCardProps) {
 
       <div className={styles.customer}>
         <span className={styles.line}>
+          <Avatar
+            size="sm"
+            name={row.customer.name}
+            seed={`${row.customer.name}${row.customer.phone}`}
+            label={row.customer.name}
+          />
           <span className={styles.name}>{row.customer.name}</span>
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}

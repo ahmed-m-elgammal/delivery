@@ -39,6 +39,8 @@
     var(--toggle-width) - var(--toggle-knob-size) - var(--toggle-inset)
   );
   --form-max-width: 420px;
+  /* A form that is revealed behind a button, wider than a sign-in form. */
+  --form-panel-max-width: 680px;
   --settings-text-min-width: 200px;
   --settings-field-width: 180px;
   --settings-field-min-width: 140px;
@@ -92,6 +94,15 @@
   --board-breakpoint: 1120px;
   --shell-stack-breakpoint: 900px;
   --phone-breakpoint: 720px;
+  /* admin keeps its sidebar down to its own breakpoint (Main 06:06) */
+  --admin-compact-breakpoint: 768px;
+  /* compact phone chrome */
+  --topbar-height: 56px;
+  --tabbar-height: 64px;
+  --drawer-width: 320px;
+
+  /* scrim behind the phone drawer */
+  --color-scrim: rgb(28 25 23 / 0.45);
 
   /* motion */
   --duration-fast: 120ms;

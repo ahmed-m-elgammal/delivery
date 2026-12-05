@@ -34,6 +34,7 @@ export function RiderForm({
       <div className={styles.formEmail}>
         <TextField
           label={t('admin.riders.create.email')}
+          name="rider-email"
           type="email"
           value={email}
           dir="ltr"

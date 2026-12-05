@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ar } from './ar';
+import { arShell } from './ar-shell';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
 import { arGrowth } from './ar-growth';
@@ -20,6 +21,7 @@ import { arAnalyticsPlain } from './ar-analytics-plain';
 import { arVendorPayoutsPlain } from './ar-vendor-payouts-plain';
 import { arVendorMenuPlain } from './ar-vendor-menu-plain';
 import { arVendorBoardPlain } from './ar-vendor-board-plain';
+import { arVendorTopBar } from './ar-vendor-topbar';
 import { arBoardPlain } from './ar-board-plain';
 import { arOrdersPlain } from './ar-orders-plain';
 import { arOrdersDiscount } from './ar-orders-discount';
@@ -34,9 +36,11 @@ import { arOps } from './ar-ops';
 import { arOpsPlain } from './ar-opsplain';
 import { arDispatch } from './ar-dispatch';
 import { arOrderSearch } from './ar-ordersearch';
+import { arFilters } from './ar-filters';
 import { arRefusal } from './ar-refusal';
 import { arSettings } from './ar-settings';
 import { en } from './en';
+import { enShell } from './en-shell';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
 import { enGrowth } from './en-growth';
@@ -47,6 +51,7 @@ import { enAnalyticsPlain } from './en-analytics-plain';
 import { enVendorPayoutsPlain } from './en-vendor-payouts-plain';
 import { enVendorMenuPlain } from './en-vendor-menu-plain';
 import { enVendorBoardPlain } from './en-vendor-board-plain';
+import { enVendorTopBar } from './en-vendor-topbar';
 import { enBoardPlain } from './en-board-plain';
 import { enOrdersPlain } from './en-orders-plain';
 import { enOrdersDiscount } from './en-orders-discount';
@@ -61,6 +66,7 @@ import { enOps } from './en-ops';
 import { enOpsPlain } from './en-opsplain';
 import { enDispatch } from './en-dispatch';
 import { enOrderSearch } from './en-ordersearch';
+import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
 import { enSettings } from './en-settings';
 
@@ -70,6 +76,7 @@ export type Dir = 'rtl' | 'ltr';
 const dictionaries: Record<Locale, Record<string, string>> = {
   ar: {
     ...ar,
+    ...arShell,
     ...arAdmin,
     ...arSettings,
     ...arRefusal,
@@ -87,6 +94,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arVendorPayoutsPlain,
     ...arVendorMenuPlain,
     ...arVendorBoardPlain,
+    ...arVendorTopBar,
     ...arBoardPlain,
     ...arOrdersPlain,
     ...arOrdersDiscount,
@@ -94,11 +102,13 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arCustomersPlain,
     ...arVendorsPlain,
     ...arOrderSearch,
+    ...arFilters,
     ...arAdminOrderSearch,
     ...arMap,
   },
   en: {
     ...en,
+    ...enShell,
     ...enAdmin,
     ...enSettings,
     ...enRefusal,
@@ -116,6 +126,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enVendorPayoutsPlain,
     ...enVendorMenuPlain,
     ...enVendorBoardPlain,
+    ...enVendorTopBar,
     ...enBoardPlain,
     ...enOrdersPlain,
     ...enOrdersDiscount,
@@ -123,6 +134,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enCustomersPlain,
     ...enVendorsPlain,
     ...enOrderSearch,
+    ...enFilters,
     ...enAdminOrderSearch,
     ...enMap,
   },

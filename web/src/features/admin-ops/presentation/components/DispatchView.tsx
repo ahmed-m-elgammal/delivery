@@ -7,8 +7,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourTotals, longestWaiting, peakHour } from '../../domain/ops-insight';
-import { weekOrder } from '../../domain/dispatch';
+import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
+import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -46,12 +46,15 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
   const peak = peakHour(gaps.byHour);
   const waiting = longestWaiting(gaps.unassigned);
-  const points: ChartPoint[] = hourTotals(gaps.byHour).map((row) => ({
+  const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
     secondary: row.unassigned,
+    at: row.hour,
   }));
   const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
+  const supply = ridersSupply(gaps);
+  const supplyNote = ridersNoteKey(gaps);
 
   return (
     <div className={styles.page}>
@@ -87,12 +90,15 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           <InsightTile
             label={t('admin.dispatch.ridersAvailable')}
             value={
-              gaps.ridersAvailable === null ? (
-                <span className={styles.needsData}>{t('admin.ops.needsData')}</span>
+              supply.known ? (
+                formatCount(supply.value, locale)
               ) : (
-                formatCount(gaps.ridersAvailable, locale)
+                <span className={styles.missingFigure} aria-hidden="true">
+                  —
+                </span>
               )
             }
+            hint={supplyNote ? t(supplyNote) : undefined}
           />
         </InsightTiles>
         {points.length > 1 ? (
@@ -104,7 +110,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             unit="hour"
           />
         ) : null}
-        <p className={styles.note}>{t('admin.dispatch.ridersWhy')}</p>
         {gaps.held > 0 ? (
           <p className={styles.note}>{t('admin.dispatch.held', { count: formatCount(gaps.held, locale) })}</p>
         ) : null}

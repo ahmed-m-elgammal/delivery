@@ -7,6 +7,7 @@ import { IconClock, IconPhone } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import { formatClock, formatCount, formatCountdown, formatItemsLabel } from '@/lib/format';
 import { useNow } from '../useNow';
+import { cardActions, countdownTone, type CardAction } from '../../domain/card-view';
 import { nextVendorStep } from '../../domain/order-card';
 import type { VendorOrder, VendorStep } from '../../domain/types';
 import styles from './orders.module.css';
@@ -67,15 +68,34 @@ export function OrderCard({
     order.acceptDeadlineAt !== null
       ? Math.max(0, Math.round((Date.parse(order.acceptDeadlineAt) - now) / 1000))
       : null;
-  const urgent = secondsLeft !== null && secondsLeft <= urgentSeconds;
+  const critical = countdownTone(secondsLeft, urgentSeconds) === 'critical';
   const step = nextVendorStep(order);
+  const actions = cardActions(order, step);
   const chipKey = statusChipKey(order);
   const isPickup = order.fulfilment === 'pickup';
+
+  const actionLabel = (action: CardAction): string => {
+    if (action.kind === 'accept') return 'order.accept';
+    if (action.kind === 'reject') return 'order.reject';
+    if (action.kind === 'markReady') {
+      return isPickup ? 'order.markReadyForPickup' : 'order.markReady';
+    }
+    if (action.kind === 'advance' && action.step) return STEP_LABEL[action.step];
+    return 'order.callRider';
+  };
+
+  const run = (action: CardAction) => {
+    if (action.kind === 'accept') onAccept(order.partId);
+    else if (action.kind === 'reject') onReject(order.partId);
+    else if (action.kind === 'markReady') onMarkReady(order.partId);
+    else if (action.kind === 'advance' && action.step) onAdvance(order.partId, action.step);
+    else if (action.kind === 'callRider') onCallRider(order.partId);
+  };
 
   return (
     <article
       id={`order-${order.partId}`}
-      className={`${styles.card} ${urgent ? styles.cardAlert : ''}`}
+      className={styles.card}
       aria-label={t('order.number', { order: order.number })}
       tabIndex={-1}
     >
@@ -119,74 +139,59 @@ export function OrderCard({
 
       {secondsLeft !== null ? (
         <div className={styles.countdownBlock}>
-          <span className={`${styles.countdown} ${urgent ? styles.countdownCritical : ''}`}>
+          <span className={critical ? styles.countdownCritical : styles.countdown}>
             {formatCountdown(secondsLeft, locale)}
           </span>
           <span className={styles.countdownCaption}>{t('order.leftToAccept')}</span>
-        </div>
-      ) : null}
-
-      {order.status === 'new' ? (
-        <div className={styles.actions}>
-          <Button variant="primary" disabled={pending} onClick={() => onAccept(order.partId)}>
-            {t('order.accept')}
-          </Button>
-          <Button variant="secondary" disabled={pending} onClick={() => onReject(order.partId)}>
-            {t('order.reject')}
-          </Button>
-        </div>
-      ) : null}
-
-      {order.status === 'preparing' ? (
-        <>
-          {order.acceptedAt ? (
-            <span className={styles.cardMeta}>
-              {t('order.acceptedAt', {
-                time: formatClock(order.acceptedAt, locale),
-                minutes: formatCount(
-                  order.prepMinutes ?? prepDefaultMinutes,
-                  locale,
-                ),
-              })}
+          {critical ? (
+            // the one announcement the board makes: the countdown is the only
+            // escalation, so a screen reader hears it here, once
+            <span className="visually-hidden" role="status">
+              {t('order.runningOut', { order: order.number })}
             </span>
           ) : null}
-          <Button variant="primary" block disabled={pending} onClick={() => onMarkReady(order.partId)}>
-            {t(isPickup ? 'order.markReadyForPickup' : 'order.markReady')}
-          </Button>
-        </>
+        </div>
       ) : null}
 
-      {step !== null ? (
-        <Button
-          variant="primary"
-          block
-          disabled={pending}
-          onClick={() => onAdvance(order.partId, step)}
-        >
-          {t(STEP_LABEL[step])}
-        </Button>
+      {order.status === 'preparing' && order.acceptedAt ? (
+        <span className={styles.cardMeta}>
+          {t('order.acceptedAt', {
+            time: formatClock(order.acceptedAt, locale),
+            minutes: formatCount(order.prepMinutes ?? prepDefaultMinutes, locale),
+          })}
+        </span>
       ) : null}
 
       {order.status === 'ready' && !isPickup && step === null ? (
-        <>
-          <span className={styles.riderLine}>
-            <IconClock size="sm" />
-            {order.rider
-              ? `${t('order.rider', {
-                  name: locale === 'ar' ? order.rider.nameAr : order.rider.nameEn,
-                })} · ${t('order.riderAssigned', {
-                  minutes: formatCount(
-                    Math.max(0, Math.round((now - Date.parse(order.rider.assignedAt)) / 60000)),
-                    locale,
-                  ),
-                })}`
-              : t('order.riderUnassigned')}
-          </span>
-          <Button variant="secondary" block onClick={() => onCallRider(order.partId)}>
-            <IconPhone size="sm" />
-            {t('order.callRider')}
-          </Button>
-        </>
+        <span className={styles.riderLine}>
+          <IconClock size="sm" />
+          {order.rider
+            ? `${t('order.rider', {
+                name: locale === 'ar' ? order.rider.nameAr : order.rider.nameEn,
+              })} · ${t('order.riderAssigned', {
+                minutes: formatCount(
+                  Math.max(0, Math.round((now - Date.parse(order.rider.assignedAt)) / 60000)),
+                  locale,
+                ),
+              })}`
+            : t('order.riderUnassigned')}
+        </span>
+      ) : null}
+
+      {actions.length > 0 ? (
+        <div className={styles.actions}>
+          {actions.map((action) => (
+            <Button
+              key={action.kind}
+              variant={action.variant}
+              disabled={pending}
+              onClick={() => run(action)}
+            >
+              {action.kind === 'callRider' ? <IconPhone size="sm" /> : null}
+              {t(actionLabel(action))}
+            </Button>
+          ))}
+        </div>
       ) : null}
     </article>
   );

@@ -5,6 +5,7 @@ import {
   riderHintKey,
   ridersLead,
   ridersOwing,
+  stoppedRiders,
 } from '../src/features/admin-riders/presentation/plain-riders.ts';
 
 const f = { count: (value: number) => String(value) };
@@ -25,15 +26,14 @@ function rider(id: string, over: Partial<AdminRider> = {}): AdminRider {
   };
 }
 
-test('the lead counts riders, approvals, requests and the stopped', () => {
+test('the lead states how many riders the page holds, and nothing else', () => {
   const lead = ridersLead({ all: 9, requested: 2, approved: 6, rejected: 1, revoked: 0 }, f);
-  assert.equal(lead.key, 'admin.plain.riders.lead');
-  assert.deepEqual(lead.vars, { total: '9', approved: '6', requested: '2', stopped: '1' });
+  assert.equal(lead.key, 'admin.plain.riders.lead.other');
+  assert.deepEqual(lead.vars, { total: '9' });
 });
 
 test('rejected and revoked both count as not riding', () => {
-  const lead = ridersLead({ all: 4, requested: 0, approved: 1, rejected: 1, revoked: 2 }, f);
-  assert.equal(lead.vars.stopped, '3');
+  assert.equal(stoppedRiders({ all: 4, requested: 0, approved: 1, rejected: 1, revoked: 2 }), 3);
 });
 
 test('each status gets a plain line, online and offline told apart', () => {

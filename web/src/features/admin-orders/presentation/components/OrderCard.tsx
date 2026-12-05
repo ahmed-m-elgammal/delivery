@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from '@/components/ui/Avatar';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -81,7 +82,15 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
       <div className={styles.people}>
         <section className={styles.person} aria-label={t('admin.orders.customer')}>
           <span className={styles.label}>{t('admin.orders.customer')}</span>
-          <span className={styles.personName}>{row.customer.name}</span>
+          <span className={styles.personName}>
+            <Avatar
+              size="sm"
+              name={row.customer.name}
+              seed={`${row.customer.name}${row.customer.phone}`}
+              label={row.customer.name}
+            />
+            {row.customer.name}
+          </span>
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}
           </a>
@@ -105,7 +114,15 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           <span className={styles.label}>{t('admin.orders.driver')}</span>
           {row.rider ? (
             <>
-              <span className={styles.personName}>{row.rider.name}</span>
+              <span className={styles.personName}>
+                <Avatar
+                  size="sm"
+                  name={row.rider.name}
+                  seed={`${row.rider.name}${row.rider.phone}`}
+                  label={row.rider.name}
+                />
+                {row.rider.name}
+              </span>
               <a className={styles.phone} href={telHref(row.rider.phone)} dir="ltr">
                 {row.rider.phone}
               </a>

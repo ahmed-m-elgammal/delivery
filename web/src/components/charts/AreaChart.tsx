@@ -20,6 +20,7 @@ import {
   niceMax,
   perPointLimit,
   plotPoints,
+  plotPointsAt,
   seriesSummary,
   summaryKey,
   type SeriesUnit,
@@ -31,6 +32,11 @@ export interface ChartPoint {
   label: string;
   value: number;
   secondary?: number;
+  /** Where the point sits on the axis, in its own units, such as an hour of the
+   *  day. Give every point one and the line is spaced by real distance, so a
+   *  quiet stretch stays wide instead of shrinking to a step. Omit them all and
+   *  the points are spaced evenly. */
+  at?: number;
 }
 
 const WIDTH = 640;
@@ -61,8 +67,15 @@ export function AreaChart({
   const secondaries = ordered.map((point) => point.secondary ?? 0);
   const hasSecondary = ordered.some((point) => typeof point.secondary === 'number');
   const max = niceMax(Math.max(...values, ...(hasSecondary ? secondaries : [0]), 1));
-  const primary = plotPoints(values, max, WIDTH, HEIGHT, INSET);
-  const secondary = hasSecondary ? plotPoints(secondaries, max, WIDTH, HEIGHT, INSET) : [];
+  const positions = axisPositions(ordered);
+  const primary = positions
+    ? plotPointsAt(values, positions, max, WIDTH, HEIGHT, INSET)
+    : plotPoints(values, max, WIDTH, HEIGHT, INSET);
+  const secondary = !hasSecondary
+    ? []
+    : positions
+      ? plotPointsAt(secondaries, positions, max, WIDTH, HEIGHT, INSET)
+      : plotPoints(secondaries, max, WIDTH, HEIGHT, INSET);
   const baseline = HEIGHT - INSET;
   // Four day labels at most, whatever the span: a 30-day series on a phone has
   // no room for more, and a clipped date reads as a different date.
@@ -211,4 +224,17 @@ export function AreaChart({
       </figcaption>
     </figure>
   );
+}
+
+/** Each point's share of the axis, or null when the points carry no position
+ *  and the caller wants even spacing. */
+function axisPositions(points: ChartPoint[]): number[] | null {
+  if (points.length === 0) return null;
+  const ats = points.map((point) => point.at);
+  if (ats.some((at) => typeof at !== 'number')) return null;
+  const known = ats as number[];
+  const first = Math.min(...known);
+  const last = Math.max(...known);
+  const span = last - first;
+  return known.map((at) => (span === 0 ? 0.5 : (at - first) / span));
 }

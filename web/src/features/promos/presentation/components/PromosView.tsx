@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/Button';
 import { Pill, type Tone } from '@/components/ui/Pill';
 import { Toggle } from '@/components/ui/Toggle';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -67,20 +66,30 @@ export function PromosView({ state }: { state: PromosState }) {
         ))}
       </div>
 
-      <span className={styles.countLine}>
-        {formatPlural(state.active, locale, t, {
-          one: 'promo.live.one',
-          two: 'promo.live.two',
-          few: 'promo.live.few',
-          many: 'promo.live.many',
-        })}
-      </span>
+      {state.promos.length === 0 ? null : (
+        <span className={styles.countLine}>
+          {formatPlural(state.active, locale, t, {
+            one: 'promo.live.one',
+            two: 'promo.live.two',
+            few: 'promo.live.few',
+            many: 'promo.live.many',
+          })}
+        </span>
+      )}
 
       {state.visible.length === 0 ? (
         <div className={styles.list}>
           <div className={styles.empty}>
-            <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
-            <span>{t('promo.emptyHint')}</span>
+            {state.promos.length === 0 ? (
+              // Nothing to filter to: a plain statement, no next step to offer.
+              <span className={styles.emptyTitle}>{t('promo.emptyTitle')}</span>
+            ) : (
+              // The promos are there, the filter is hiding them.
+              <>
+                <span className={styles.emptyTitle}>{t('promo.noMatch')}</span>
+                <span>{t('promo.noMatchHint')}</span>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -126,35 +135,30 @@ export function PromosView({ state }: { state: PromosState }) {
 
                 <div className={styles.rowToggle}>
                   <Pill tone={STATUS_TONE[status]}>{t(STATUS_KEY[status])}</Pill>
-                  <Toggle
-                    checked={live}
-                    label={t('promo.switch')}
-                    hint={t(
-                      live
-                        ? 'promo.hintOn'
-                        : status === 'draft'
-                          ? 'promo.hintOff'
-                          : `promo.hint.${status}`,
-                      { code: promo.code },
-                    )}
-                    disabled={!toggleable}
-                    onChange={() => state.toggle(promo.id)}
-                  />
+                  {/* A row the vendor cannot switch carries no switch at all: the
+                      pill already names the state, and a control that can never
+                      move is decoration that looks interactive. */}
+                  {toggleable ? (
+                    <Toggle
+                      checked={live}
+                      label={t('promo.switch')}
+                      hint={t(
+                        live
+                          ? 'promo.hintOn'
+                          : status === 'draft'
+                            ? 'promo.hintOff'
+                            : `promo.hint.${status}`,
+                        { code: promo.code },
+                      )}
+                      onChange={() => state.toggle(promo.id)}
+                    />
+                  ) : null}
                 </div>
               </div>
             );
           })}
         </div>
       )}
-
-      <div className={styles.footer}>
-        <span className={styles.countLine}>{t('promo.createSoon')}</span>
-        <div className={styles.footerActions}>
-          <Button variant="secondary" disabled>
-            {t('promo.create')}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

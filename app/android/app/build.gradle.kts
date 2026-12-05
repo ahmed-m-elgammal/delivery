@@ -29,8 +29,19 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.jaylak.mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Left on the Flutter defaults on purpose, because today they are what
+        // Google Play asks for: Flutter 3.50 defaults to compileSdk 36,
+        // targetSdk 36 and minSdk 24, and from 31 August 2026 Play requires new
+        // apps and updates to target Android 16 (API 36).
+        // (developer.android.com/google/play/requirements/target-sdk)
+        //
+        // minSdk is a different question from targetSdk. Play sets no minimum
+        // minSdk at all; the floor here is the stack's: Flutter 3.50 supports
+        // Android 24 and later (23 and earlier are unsupported), and the
+        // Firebase Android SDK requires API 24. So 24 is as low as this app can
+        // go, and pinning a number here would only go stale against the SDK.
+        // (docs.flutter.dev/reference/supported-platforms,
+        //  firebase.google.com/docs/android/setup)
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -61,6 +72,26 @@ android {
 
     buildTypes {
         release {
+            // Code and resource shrinking, declared here instead of left to the
+            // Flutter plugin's defaults, so the release build type says what it
+            // does. The plugin sets both anyway (FlutterPlugin.kt) and feeds in
+            // proguard-android-optimize.txt and its own flutter_proguard_rules.pro;
+            // proguard-rules.pro is the app's layer on top of those, and holds the
+            // only rules this project adds by hand.
+            //
+            // proguard-android-optimize.txt is the only default file AGP 9 accepts:
+            // proguard-android.txt carries -dontoptimize and is rejected outright.
+            //
+            // Resource shrinking is why res/raw/keep_push_strings.xml exists: the
+            // push strings are looked up by name when a push arrives, so nothing in
+            // the code refers to them.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+
             // Real release keys are a Play-phase task. Until then: the CI
             // keystore when key.properties exists, else the debug keys so
             // `flutter run --release` keeps working.

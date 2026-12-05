@@ -4,6 +4,7 @@ import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LinkButton } from '@/components/ui/LinkButton';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
@@ -41,6 +42,9 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
   const blockedHere = page.rows.filter((row) => row.isBlocked).length;
   const lead = customersLead(page, { count });
   const top = topRefusers(page.rows, (row) => row.name || row.email || row.id);
+  // Nothing on the page means nothing to count: the card carries the sentence
+  // and stops there, rather than printing three zeroes to prove it.
+  const empty = page.rows.length === 0;
   return (
     <div className={styles.page}>
       <p className={styles.note}>
@@ -52,28 +56,32 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
 
       <InsightCard title={t('admin.plain.customers.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.customers.means')} />
-        <InsightTiles>
-          <InsightTile
-            label={t('admin.plain.customers.tileTotal')}
-            value={count(page.total)}
-            hint={t('admin.plain.customers.tileTotalHint')}
-          />
-          <InsightTile
-            label={t('admin.plain.customers.tileFlagged')}
-            value={count(flaggedHere)}
-            hint={t('admin.plain.customers.tileFlaggedHint', {
-              count: count(page.flagAt),
-              days: count(page.windowDays),
-            })}
-          />
-          <InsightTile
-            label={t('admin.plain.customers.tileBlocked')}
-            value={count(blockedHere)}
-            hint={t('admin.plain.customers.tileBlockedHint')}
-          />
-        </InsightTiles>
-        <h3 className={styles.subTitle}>{t('admin.plain.customers.topTitle')}</h3>
-        <BarList items={top} formatValue={count} emptyLabel={t('admin.plain.customers.topEmpty')} />
+        {empty ? null : (
+          <>
+            <InsightTiles>
+              <InsightTile
+                label={t('admin.plain.customers.tileTotal')}
+                value={count(page.total)}
+                hint={t('admin.plain.customers.tileTotalHint')}
+              />
+              <InsightTile
+                label={t('admin.plain.customers.tileFlagged')}
+                value={count(flaggedHere)}
+                hint={t('admin.plain.customers.tileFlaggedHint', {
+                  count: count(page.flagAt),
+                  days: count(page.windowDays),
+                })}
+              />
+              <InsightTile
+                label={t('admin.plain.customers.tileBlocked')}
+                value={count(blockedHere)}
+                hint={t('admin.plain.customers.tileBlockedHint')}
+              />
+            </InsightTiles>
+            <h3 className={styles.subTitle}>{t('admin.plain.customers.topTitle')}</h3>
+            <BarList items={top} formatValue={count} emptyLabel={t('admin.plain.customers.topEmpty')} />
+          </>
+        )}
       </InsightCard>
 
       <form
@@ -107,7 +115,13 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
         filtered ? (
           <EmptyState title={t('admin.customers.noMatch')} hint={t('admin.customers.noMatchHint')} />
         ) : (
-          <EmptyState title={t('admin.customers.empty')} hint={t('admin.customers.emptyHint')} />
+          <EmptyState
+            title={t('admin.customers.empty')}
+            hint={t('admin.customers.emptyHint')}
+            action={
+              <LinkButton href="/admin/orders/">{t('admin.customers.emptyAction')}</LinkButton>
+            }
+          />
         )
       ) : (
         <>

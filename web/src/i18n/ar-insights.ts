@@ -32,6 +32,7 @@ export const arInsights: Record<string, string> = {
   'insights.day.6': 'السبت',
   'insights.empty': 'مفيش طلبات في الفترة دي لسه',
   'insights.emptyHint': 'جرّب فترة أطول، أو ارجع لما الطلبات تيجي.',
+  'insights.emptyAction': 'افتح القائمة',
   'insights.error': 'التحليلات ما اتحمّلتش',
   'insights.errorHint': 'اتأكد من النت وجرّب تاني.',
 };

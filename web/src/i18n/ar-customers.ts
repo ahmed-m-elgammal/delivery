@@ -22,6 +22,7 @@ export const arCustomers: Record<string, string> = {
   'admin.customers.next': 'التالي',
   'admin.customers.empty': 'لا يوجد عملاء بعد',
   'admin.customers.emptyHint': 'يظهر العميل هنا بعد أول طلب.',
+  'admin.customers.emptyAction': 'افتح الطلبات',
   'admin.customers.noMatch': 'لا يوجد عميل مطابق',
   'admin.customers.noMatchHint': 'جرّب اسمًا آخر، أو أوقف خيار المعلَّمون فقط.',
   'admin.customers.error': 'تعذّر تحميل العملاء',

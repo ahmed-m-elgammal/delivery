@@ -11,7 +11,7 @@ Status: plan only, no migrations yet. Source of truth for product behavior is `d
 5. **Snapshots.** Orders copy names, prices, fees, settings and fee formula at order time, so later edits never change old orders.
 6. **Append-only where money or history matters:** `order_events`, `ledger_entries`, `settings_history`, `order_item_price_events`, `audit_log`. Corrections are new rows.
 7. **Languages.** User-facing text columns are jsonb `{"ar": "...", "en": "..."}` [MY PICK]. Adding a third language needs no migration.
-8. **Ids** are uuid. All timestamps are `timestamptz` stored in UTC, shown in Africa/Cairo. "Same day" for scheduled orders is judged in Africa/Cairo.
+8. **Ids** are uuid. All timestamps are `timestamptz` stored in UTC and rendered in the device's timezone: the customer app shows the phone's own clock, so a user travelling sees their local time, and every current user is in Cairo, so it reads Cairo time. "Same day" for scheduled orders is judged in Africa/Cairo.
 9. **Geo** uses PostGIS `geography(Point, 4326)` [MY PICK]. Distance is straight line times the `distance_factor` setting (1.3) [AGREED].
 10. Naming: snake_case, plural table names, `created_at` and `updated_at` on every table unless noted.
 

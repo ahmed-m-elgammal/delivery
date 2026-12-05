@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { formatPlural } from '@/lib/format';
@@ -99,7 +100,13 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
       {state.loading ? (
         <p className={styles.hint}>{t('approvals.loading')}</p>
       ) : state.edits.length === 0 ? (
-        <EmptyState title={t('approvals.empty.title')} hint={t('approvals.empty.hint')} />
+        <EmptyState
+          title={t('approvals.empty.title')}
+          hint={t('approvals.empty.hint')}
+          action={
+            <LinkButton href="/admin/vendors/">{t('approvals.emptyAction')}</LinkButton>
+          }
+        />
       ) : (
         <>
           <div className={styles.chips}>

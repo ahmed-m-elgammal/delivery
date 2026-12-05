@@ -172,6 +172,10 @@
   top: var(--space-2xs);
   white-space: nowrap;
   transform: translateX(-50%);
+  /* A label spills into the empty cells beside it rather than being cut to a
+     stub: with a point per hour most cells carry nothing, and a clipped "0:("
+     names no hour at all. */
+  overflow: visible;
 }
 
 .axisLabel[data-edge='start'] {
@@ -285,6 +289,12 @@
 .deltaBad {
   background: var(--color-error-soft);
   color: var(--color-on-error-soft);
+}
+
+/* What a delta is measured against, when the card can name it. */
+.deltaWindow {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
 }
 
 .deltaFlat {

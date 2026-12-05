@@ -134,4 +134,12 @@ export const enSettings: Record<string, string> = {
   'admin.settings.history.change': '{from} to {to}',
   'admin.settings.history.by': 'By {name}',
   'admin.settings.history.unknownUser': 'a removed account',
+  'admin.settings.tab.flags': 'Feature switches',
+  'admin.settings.tab.delivery': 'Delivery fees',
+  'admin.settings.tab.commission': 'Commission and fees',
+  'admin.settings.tab.orders': 'Order deadlines',
+  'admin.settings.tab.scheduled': 'Scheduled orders',
+  'admin.settings.tab.discovery': 'Arrival estimates',
+  'admin.settings.tab.limits': 'Usage limits',
+  'admin.settings.tab.history': 'Change log',
 };

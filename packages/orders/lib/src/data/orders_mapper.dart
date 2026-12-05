@@ -1,3 +1,5 @@
+import 'package:core/core.dart';
+
 import '../domain/order.dart';
 import '../domain/order_tracking.dart';
 import '../domain/orders_data.dart';
@@ -185,6 +187,9 @@ abstract final class OrdersMapper {
 
   static int _piasters(Object? value) => (value as num?)?.toInt() ?? 0;
 
-  static DateTime? _date(Object? value) =>
-      value is String ? DateTime.tryParse(value) : null;
+  /// A timestamp column as the device's wall clock. The backend sends UTC
+  /// instants (`...Z` or `+00:00`), and every order time the customer sees -
+  /// the timeline steps, the history rows, the cancel window - comes from
+  /// here, so they all agree.
+  static DateTime? _date(Object? value) => AppInstant.parse(value);
 }

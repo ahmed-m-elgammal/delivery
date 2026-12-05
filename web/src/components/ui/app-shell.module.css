@@ -15,6 +15,7 @@
   position: sticky;
   inset-block-start: 0;
   height: 100vh;
+  overflow: hidden;
 }
 
 .brand {
@@ -46,8 +47,36 @@
   color: var(--color-text-secondary);
 }
 
+/* The rail scrolls on its own, so the account footer stays pinned at the
+   bottom instead of riding off below the last screen on a short viewport. */
 .nav {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.navSections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.navGroupTitle {
+  margin: 0;
+  padding-inline: var(--space-sm);
+  padding-block: var(--space-xs);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-secondary);
 }
 
 .navList {
@@ -132,78 +161,185 @@
   flex-direction: column;
 }
 
-/* mirrors --shell-stack-breakpoint (a media query cannot read a token) */
+/* ---- compact phone chrome (Ali 61829908) -------------------------------
+   Below the shell breakpoint the dashboard is a phone product, not a squeezed
+   desktop: a sticky top bar naming the screen, bottom tabs for the four
+   screens the role opens most, and a drawer for everything else plus the
+   account actions. Logical properties keep it mirrored in Arabic, the
+   default language. The two media conditions mirror --shell-stack-breakpoint
+   and --admin-compact-breakpoint in tokens.css. */
+.topbar,
+.tabs,
+.scrim,
+.drawer {
+  display: none;
+}
+
+.topbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+.topbarButton:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+
 @media (max-width: 899px) {
-  .shell {
+  .shell[data-compact-at] {
     grid-template-columns: minmax(0, 1fr);
+    padding-block-end: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
   }
 
-  .sidebar {
-    position: static;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    border-inline-end: none;
-    border-block-end: var(--hairline) solid var(--color-border);
-  }
-
-  .nav {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .navList {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .navItem {
-    width: auto;
-  }
-
-  .navSoon {
+  .shell[data-compact-at] > .sidebar {
     display: none;
   }
 
-  .sidebarFooter {
-    margin-inline-start: auto;
-    border: none;
-    padding: 0;
-    flex-direction: row;
+  .shell[data-compact-at] > .topbar {
+    display: flex;
     align-items: center;
+    gap: var(--space-sm);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    min-height: var(--topbar-height);
+    padding-inline: var(--space-sm);
+    background: var(--color-surface);
+    border-block-end: var(--hairline) solid var(--color-border);
+  }
+
+  /* The brand, not the screen name: every screen already prints its own
+     heading, and a second copy in the bar was pushing the first order down. */
+  .topbarBrand {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-title);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shell[data-compact-at] > .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: none;
+    background: var(--color-scrim);
+  }
+
+  .shell[data-compact-at] > .drawer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--drawer-width);
+    max-width: 86vw;
+    z-index: 40;
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border-inline-end: var(--hairline) solid var(--color-border);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    /* inert while closed keeps it out of the tab order, so focus can move in
+       the moment it opens instead of waiting on a visibility transition */
+    pointer-events: none;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .shell[data-compact-at] > .drawer[data-open='true'] {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  /* Arabic reads right to left, so the drawer slides in from the right. */
+  :global([dir='rtl']) .shell[data-compact-at] > .drawer {
+    transform: translateX(100%);
+  }
+
+  :global([dir='rtl']) .shell[data-compact-at] > .drawer[data-open='true'] {
+    transform: translateX(0);
+  }
+
+  .drawerHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .drawerHead > .brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shell[data-compact-at] > .tabs {
+    display: flex;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 25;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--color-surface);
+    border-block-start: var(--hairline) solid var(--color-border);
+  }
+
+  .tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2xs);
+    min-width: 0;
+    min-height: var(--tap-target);
+    padding-block: var(--space-xs);
+    border: none;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    text-decoration: none;
+  }
+
+  .tabActive {
+    color: var(--color-primary-deep);
+    font-weight: var(--weight-bold);
+  }
+
+  /* Two lines rather than an ellipsis: "Hours and busy" is longer than a tab. */
+  .tabLabel {
+    max-width: 100%;
+    line-height: var(--leading-tight);
+    text-align: center;
+    white-space: normal;
   }
 }
 
-/* mirrors --phone-breakpoint */
-@media (max-width: 719px) {
-  .sidebar {
-    padding: var(--space-md);
-    gap: var(--space-sm);
+/* Admin holds its sidebar down to its own breakpoint, so it only becomes a
+   phone product below 768. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .shell[data-compact-at='768'] {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    padding-block-end: 0;
   }
 
-  /* Every screen stays reachable by tap: the menu becomes a two-column grid
-     instead of a row that scrolls, so nothing is clipped or hidden. */
-  .nav {
-    width: 100%;
-    min-width: 0;
+  .shell[data-compact-at='768'] > .sidebar {
+    display: flex;
   }
 
-  .navList {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm);
-    width: 100%;
-  }
-
-  .navItem {
-    width: 100%;
-    white-space: normal;
-    text-align: start;
-  }
-
-  .navLabel {
-    flex: 1 1 auto;
-    min-width: 0;
+  .shell[data-compact-at='768'] > .topbar,
+  .shell[data-compact-at='768'] > .tabs,
+  .shell[data-compact-at='768'] > .scrim,
+  .shell[data-compact-at='768'] > .drawer {
+    display: none;
   }
 }

@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
-import type { Promo, PromoFilter, PromoState } from '../../domain/promos';
+import { PROMO_FILTERS, type Promo, type PromoState, subtitleKey } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
 import { PromoForm } from './PromoForm';
 import styles from './promos.module.css';
@@ -18,7 +19,6 @@ const STATE_TONE: Record<PromoState, Tone> = {
   ended: 'neutral',
   off: 'error',
 };
-const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 function Discount({ promo }: { promo: Promo }) {
   const { t, locale } = useI18n();
@@ -58,9 +58,27 @@ function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
         <Button variant="secondary" disabled={state.busy} onClick={() => state.edit(promo)}>
           {t('adminPromos.edit')}
         </Button>
-        <Button variant="ghost" disabled={state.busy} onClick={() => void state.toggle(promo)}>
-          {promo.state === 'off' ? t('adminPromos.turnOn') : t('adminPromos.turnOff')}
-        </Button>
+        {promo.state === 'off' ? (
+          <RowAction
+            kind="turnOn"
+            label={t('adminPromos.turnOn')}
+            busy={state.busy}
+            onAct={() => void state.toggle(promo)}
+          />
+        ) : (
+          <RowAction
+            kind="turnOff"
+            label={t('adminPromos.turnOff')}
+            busy={state.busy}
+            confirm={{
+              title: t('adminPromos.confirmTurnOff'),
+              body: t('adminPromos.confirmTurnOffBody'),
+              confirmLabel: t('adminPromos.confirmTurnOffCta'),
+              cancelLabel: t('adminPromos.cancel'),
+            }}
+            onAct={() => void state.toggle(promo)}
+          />
+        )}
       </div>
     </li>
   );
@@ -90,26 +108,41 @@ export function PromosView({ state }: { state: AdminPromosState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>
-        {t('adminPromos.subtitle', { live: formatCount(state.live, locale) })}
+        {t(subtitleKey(state.promos.length), { live: formatCount(state.live, locale) })}
       </p>
       {state.draft ? (
         <PromoForm state={state} />
       ) : (
         <div className={styles.toolbar}>
-          <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
-          {FILTERS.map((filter) => (
-            <Button
-              key={filter}
-              variant={state.filter === filter ? 'primary' : 'secondary'}
-              onClick={() => state.setFilter(filter)}
-            >
-              {t(`adminPromos.filter.${filter}`)}
-            </Button>
-          ))}
+          {/* Empty list: the create action is in the empty state, once. The
+              filters stay, because a filter is what emptied the list. */}
+          {state.visible.length === 0 ? null : (
+            <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
+          )}
+          <div className={styles.filters} role="group" aria-label={t('adminPromos.filterLabel')}>
+            {PROMO_FILTERS.map((filter) => (
+              <Button
+                key={filter}
+                variant="quiet"
+                aria-pressed={state.filter === filter}
+                onClick={() => state.setFilter(filter)}
+              >
+                {t(`adminPromos.filter.${filter}`)}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
       {state.visible.length === 0 ? (
-        <EmptyState title={t('adminPromos.empty')} hint={t('adminPromos.emptyHint')} />
+        <EmptyState
+          title={t('adminPromos.empty')}
+          hint={t('adminPromos.emptyHint')}
+          action={
+            <Button variant="secondary" onClick={state.startNew}>
+              {t('adminPromos.new')}
+            </Button>
+          }
+        />
       ) : (
         <ul className={styles.list}>
           {state.visible.map((promo) => (

@@ -7,6 +7,7 @@ export const enMenu: Record<string, string> = {
   'menu.noItemsTitle': 'No items on your menu yet',
   'menu.noItemsHint': 'Import a spreadsheet or a photo of your menu to add them.',
   'menu.stockFailed': 'That change did not save, so the item is back as it was. Try again.',
+  'menu.importMenu': 'Import',
   'menu.pricePending': 'Price waiting for approval',
   'menu.from': 'from',
   'quick.savedStock': 'Saved. Stock changes are live now.',

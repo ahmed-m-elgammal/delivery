@@ -7,7 +7,13 @@ import { InsightCard, InsightCharts, InsightLead, InsightTile, InsightTiles } fr
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay, formatDecimal, formatMoney } from '@/lib/format';
-import { changeVsEarlier, chronological, leadKind, riderShare } from '../../domain/overview-insight';
+import {
+  changeVsEarlier,
+  chronological,
+  earlierDayCount,
+  leadKind,
+  riderShare,
+} from '../../domain/overview-insight';
 import type { AdminOverview } from '../../domain/overview';
 
 /** The top of the overview: the story of today, its figures and the last days as charts. */
@@ -28,6 +34,11 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
     value: day.incomePiasters,
   }));
   const rider = riderShare(today);
+  const windowDays = earlierDayCount(overview);
+  // a percentage with no window says nothing, so the deltas name what they
+  // are measured against; with a single day shown there is nothing to name
+  const deltaWindow =
+    windowDays >= 2 ? t('admin.overview.deltaWindow', { days: count(windowDays) }) : undefined;
   const kept = [
     { id: 'vendors', label: t('admin.money.split.vendors'), value: today.salesPiasters },
     { id: 'riders', label: t('admin.money.split.riders'), value: rider },
@@ -36,54 +47,70 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
 
   return (
     <>
-      <InsightCard title={t('admin.overview.todayTitle')} meta={t('admin.money.vsEarlier')}>
+      <InsightCard title={t('admin.overview.todayTitle')}>
         <InsightLead
-          lead={
-            leadKind(today) === 'none'
-              ? t('admin.money.lead.none', { placed: count(today.placed) })
-              : t('admin.money.lead.some', {
-                  placed: count(today.placed),
-                  delivered: count(today.delivered),
-                  sales: money(today.salesPiasters),
-                  income: money(today.incomePiasters),
-                })
-          }
-          names={
-            today.feesPiasters > 0
-              ? t('admin.money.names', {
-                  fees: money(today.feesPiasters),
-                  rider: money(rider),
-                  income: money(today.incomePiasters),
-                })
-              : null
-          }
-          means={t('admin.money.means')}
+          lead={t(leadKind(today) === 'none' ? 'admin.money.lead.none' : 'admin.money.lead.some')}
         />
         <InsightTiles>
-          <InsightTile
-            label={t('admin.overview.placed')}
-            value={count(today.placed)}
-            hint={t('admin.overview.placedHint')}
-            delta={<DeltaBadge change={changeVsEarlier(overview, (d) => d.placed)} goodWhen="up" formatChange={percent} />}
-          />
-          <InsightTile label={t('admin.overview.open')} value={count(today.open)} hint={t('admin.overview.openHint')} />
-          <InsightTile label={t('admin.overview.lost')} value={count(today.lost)} hint={t('admin.overview.lostHint')} />
           <InsightTile
             label={t('admin.overview.sales')}
             value={<PriceLabel piasters={today.salesPiasters} />}
             hint={t('admin.overview.salesHint')}
-            delta={<DeltaBadge change={changeVsEarlier(overview, (d) => d.salesPiasters)} goodWhen="up" formatChange={percent} />}
+            tone="lead"
+            delta={
+              <DeltaBadge
+                change={changeVsEarlier(overview, (d) => d.salesPiasters)}
+                goodWhen="up"
+                formatChange={percent}
+                window={deltaWindow}
+              />
+            }
           />
           <InsightTile
             label={t('admin.overview.fees')}
             value={<PriceLabel piasters={today.feesPiasters} />}
             hint={t('admin.overview.feesHint')}
+            tone="lead"
           />
           <InsightTile
             label={t('admin.overview.income')}
             value={<PriceLabel piasters={today.incomePiasters} />}
             hint={t('admin.overview.incomeHint', { pct: count(commissionPct) })}
-            delta={<DeltaBadge change={changeVsEarlier(overview, (d) => d.incomePiasters)} goodWhen="up" formatChange={percent} />}
+            tone="lead"
+            delta={
+              <DeltaBadge
+                change={changeVsEarlier(overview, (d) => d.incomePiasters)}
+                goodWhen="up"
+                formatChange={percent}
+                window={deltaWindow}
+              />
+            }
+          />
+          <InsightTile
+            label={t('admin.overview.placed')}
+            value={count(today.placed)}
+            hint={t('admin.overview.placedHint')}
+            tone="quiet"
+            delta={
+              <DeltaBadge
+                change={changeVsEarlier(overview, (d) => d.placed)}
+                goodWhen="up"
+                formatChange={percent}
+                window={deltaWindow}
+              />
+            }
+          />
+          <InsightTile
+            label={t('admin.overview.open')}
+            value={count(today.open)}
+            hint={t('admin.overview.openHint')}
+            tone="quiet"
+          />
+          <InsightTile
+            label={t('admin.overview.lost')}
+            value={count(today.lost)}
+            hint={t('admin.overview.lostHint')}
+            tone={today.lost > 0 ? 'alert' : 'quiet'}
           />
         </InsightTiles>
       </InsightCard>
