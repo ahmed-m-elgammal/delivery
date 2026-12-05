@@ -10,7 +10,7 @@ name: Android APK
 # actually download instead of one fat APK carrying all three architectures,
 # and its Dart is obfuscated. Obfuscating means every build has to keep its
 # symbol files: they go to the dart-symbols release, which never expires,
-# rather than to the artifact, which does.
+# as well as into the artifact, which does not.
 permissions:
   contents: write
 on:
@@ -123,6 +123,33 @@ jobs:
             cp "$APK" "apk-out/marketak-$abi.apk"
             echo "size_${abi}=$(stat -c %s "$APK")" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: check each split is inside the size budget
+        env:
+          # What a phone downloads is one split, so the budget is per split and not
+          # on the artifact total. 23,000,000 is the largest split on 82f41d5
+          # (x86_64, 21,165,048 bytes) rounded up to the next 100,000 plus 8 percent
+          # for a routine Flutter or AGP upgrade. x86_64 is the emulator split and no
+          # phone downloads it, so this guards the build against bloat rather than
+          # describing what a phone gets; arm64 and armeabi sit below it. One budget
+          # for all three on purpose. docs/mobile-release.md says how to raise it.
+          MAX_SPLIT_BYTES: '23000000'
+        run: |
+          {
+            echo "| split | bytes | budget |"
+            echo "| --- | ---: | ---: |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          over=0
+          for apk in apk-out/marketak-*.apk; do
+            name="$(basename "$apk" .apk)"
+            size="$(stat -c %s "$apk")"
+            echo "| $name | $size | $MAX_SPLIT_BYTES |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$size" -gt "$MAX_SPLIT_BYTES" ]; then
+              echo "::error::$name is $size bytes, which is $((size - MAX_SPLIT_BYTES)) over the $MAX_SPLIT_BYTES-byte budget. docs/mobile-release.md lists the levers, in the order they move the number."
+              over=1
+            fi
+          done
+          exit "$over"
+
       - name: say which kind of build this is
         id: kind
         env:
