@@ -35,6 +35,7 @@ function order(id: string, placedAt: string): AdminOrderRow {
     addressLine: 'Somewhere',
     location: null,
     rider: null,
+    cancelReason: '',
     needsConfirmationCall: false,
   };
 }

@@ -38,6 +38,7 @@ const row = (over: Partial<AdminOrderRow> = {}): AdminOrderRow => ({
   addressLine: 'a',
   location: { lat: 31.1, lon: 33.8 },
   rider: null,
+  cancelReason: '',
   needsConfirmationCall: false,
   ...over,
 });

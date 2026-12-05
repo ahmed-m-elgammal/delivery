@@ -104,8 +104,18 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
       statusCode: (order['derived_status'] as String?) ?? 'delivered',
+      cancelReason: _reason(order['cancel_reason']),
       lines: _reorderLines(parts),
     );
+  }
+
+  /// The admin's cancel reason, or null when none was given. Free text the
+  /// backend stores as typed (`orders.cancel_reason`); a blank string is no
+  /// reason, so the card does not print an empty line.
+  static String? _reason(Object? value) {
+    if (value is! String) return null;
+    final reason = value.trim();
+    return reason.isEmpty ? null : reason;
   }
 
   static List<ReorderLine> _reorderLines(List<Map<String, dynamic>> parts) {
