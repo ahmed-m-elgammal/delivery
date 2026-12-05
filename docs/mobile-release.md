@@ -100,3 +100,19 @@ Each prints a size breakdown and writes a JSON file for the DevTools app size
 tool. For the download size Play will actually serve, read the App size page in
 Play Console after an upload; before that, `bundletool` gives a close estimate.
 <https://docs.flutter.dev/perf/app-size>
+
+## The size budget in CI
+
+The Android APK workflow fails a build when any split goes over 23,000,000
+bytes. The number came from the largest split on 82f41d5, x86_64 at 21,165,048
+bytes, rounded up to the next 100,000 and given 8 percent for a routine Flutter
+or AGP upgrade to land in.
+
+Note which split set it: x86_64 is the emulator split, and no phone downloads
+it. So the budget protects the build from bloat rather than describing what a
+phone gets; arm64 and armeabi sit below it. One budget for all three is
+deliberate, because three numbers fitted to today's build would be raised one at
+a time until none of them meant anything.
+
+Raising the budget is a decision with a reason. A change that needs more room
+says what it added and why, in the PR that raises it.
