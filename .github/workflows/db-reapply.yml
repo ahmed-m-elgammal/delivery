@@ -11,7 +11,10 @@ on:
         default: 'no'
 permissions:
   contents: read
-concurrency: marketak-migrations-reapply
+# serialised with every other job on the test project (see ci.yml)
+concurrency:
+  group: marketak-test
+  cancel-in-progress: false
 jobs:
   reapply:
     runs-on: ubuntu-latest

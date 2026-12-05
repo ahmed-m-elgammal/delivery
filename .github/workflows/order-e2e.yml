@@ -16,7 +16,10 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    concurrency: menu-cycle-test
+    # serialised with every other job on the test project (see ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
     env:
       CYCLE_TEST_OK: yes
       # the demo seed leaves the other cycles' vendors alone in this run: a
