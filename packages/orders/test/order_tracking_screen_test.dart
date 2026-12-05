@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
@@ -71,6 +72,9 @@ Future<void> _pump(
 }
 
 void main() {
+  setUpAll(AppMotion.turnOffForTests);
+  tearDownAll(AppMotion.turnOnForTests);
+
   testWidgets('three vendors fit without overflow at phone width', (t) async {
     final repo = _FixedRepository(
       _detail([
