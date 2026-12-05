@@ -37,6 +37,9 @@ export function useAdminCustomers(): AdminCustomersState {
   const [reloadKey, setReloadKey] = useState(0);
   const [stale, setStale] = useState(false);
   const pageShown = useRef(false);
+  // what the page on screen was actually fetched with: while it is stale the
+  // controls show that, not a filter whose result never arrived
+  const shownQuery = useRef({ search: '', flaggedOnly: false });
   pageShown.current = page !== null;
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export function useAdminCustomers(): AdminCustomersState {
       .then((result) => {
         if (cancelled) return;
         setPage(result);
+        shownQuery.current = { search, flaggedOnly };
         setStatus('ready');
         setStale(false);
       })
@@ -76,8 +80,11 @@ export function useAdminCustomers(): AdminCustomersState {
     stale,
     page,
     draft,
-    search,
-    flaggedOnly,
+    // the banner covers the data, not the controls: a pressed chip is a claim
+    // about the list below it, so while the list is old the chip shows what
+    // that list was filtered by
+    search: stale ? shownQuery.current.search : search,
+    flaggedOnly: stale ? shownQuery.current.flaggedOnly : flaggedOnly,
     setDraft,
     submitSearch,
     setFlaggedOnly,
