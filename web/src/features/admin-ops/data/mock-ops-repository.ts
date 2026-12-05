@@ -153,6 +153,8 @@ function demoFill(): number {
 /** `rows` repeated to `target`, each round's copies given their own code. */
 function repeat<T extends { orderCode: string; partId: string }>(rows: T[], target: number): T[] {
   const out: T[] = [];
+  // nothing to repeat: the screen shows its own empty state rather than a throw
+  if (rows.length === 0) return out;
   for (let index = 0; out.length < target; index += 1) {
     const row = rows[index % rows.length];
     const round = Math.floor(index / rows.length);
@@ -196,7 +198,9 @@ export const adminOpsRepository: OpsRepository = {
     const cost = refusalCost(period, group);
     const trimmed = firstRefusals(cost, demoRows(cost.total.count));
     const fill = demoFill();
-    if (fill <= trimmed.rows.length) return Promise.resolve(trimmed);
+    // demoRows=0 and a fill together leave nothing to repeat, and the screen has
+    // its own empty state for that; filling an empty list would throw
+    if (fill <= trimmed.rows.length || trimmed.rows.length === 0) return Promise.resolve(trimmed);
     const rows = Array.from({ length: fill }, (_, index) => ({
       ...trimmed.rows[index % trimmed.rows.length],
       key: `${trimmed.rows[index % trimmed.rows.length].key}-${Math.floor(index / trimmed.rows.length)}`,
@@ -212,6 +216,8 @@ export const adminOpsRepository: OpsRepository = {
     // repeated; the rows with no ready event stay single, which is what they are
     const aged = trimmed.filter((row) => row.ageMin !== null);
     const unmeasured = trimmed.filter((row) => row.ageMin === null);
+    // the same combination on this branch: no measured rows to repeat
+    if (aged.length === 0) return Promise.resolve({ ...gaps, unassigned: trimmed });
     return Promise.resolve({ ...gaps, unassigned: [...repeat(aged, fill), ...unmeasured] });
   },
   stuckOrders: () => {
@@ -219,7 +225,9 @@ export const adminOpsRepository: OpsRepository = {
     const fill = demoFill();
     // the stuck headline counts distinct orders, so a filled row needs its own
     // code or the count stays at the four orders the fixture names
-    const filled = fill > rows.length
+    // demoRows=0 with a fill: there is no row to copy, and the screen has its own
+    // empty state, so the list stays empty rather than throwing
+    const filled = fill > rows.length && rows.length > 0
       ? Array.from({ length: fill }, (_, index) => ({
           ...rows[index % rows.length],
           orderCode: `${rows[index % rows.length].orderCode}-${index}`,
