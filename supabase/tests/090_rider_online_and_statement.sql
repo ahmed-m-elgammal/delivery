@@ -108,6 +108,12 @@ insert into settlements (account_type, account_id, amount, note)
   values ('rider', 'fb900000-0000-4000-8000-000000000002', 16000, 'hand in');
 insert into ledger_entries (account_type, account_id, entry_type, amount)
   values ('rider', 'fb900000-0000-4000-8000-000000000002', 'settlement', -16000);
+-- the hand-in is visible in the statement: handed_in is the settled amount and
+-- the balance is back to zero
+select t_assert((select (rider_statement() ->> 'handed_in')::bigint) = 16000,
+  'the statement shows what was handed in');
+select t_assert((select (rider_statement() ->> 'balance')::bigint) = 0,
+  'the balance is zero once the cash is handed in');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_act_090($q$select request_my_account_deletion()$q$) = 'rider:active_part',

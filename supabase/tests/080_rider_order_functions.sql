@@ -231,4 +231,37 @@ select t_assert((select count(*) from ledger_entries where order_id = 'fb843000-
   and entry_type = 'platform_fee') = 1, 'the fee is written once');
 select t_assert((select amount from ledger_entries where part_id = 'fb844000-0000-4000-8000-000000000002'
   and entry_type = 'cash_collected') = 5000, 'B''s cash_collected is its items only');
+
+-- earnings: the fee minus the commission, written negative (0013, 0015). The
+-- fee rode with A's part, so A carries the earning and B carries none.
+select t_assert((select amount from ledger_entries where part_id = 'fb844000-0000-4000-8000-000000000001'
+  and entry_type = 'rider_earning') = -2500,
+  'A''s earning is 3125 minus the 20% commission, written as a negative row');
+select t_assert(coalesce((select amount from ledger_entries
+  where part_id = 'fb844000-0000-4000-8000-000000000002' and entry_type = 'rider_earning'), 0) = 0,
+  'a part that carried no fee earns nothing');
+
+-- a hand-in is the only thing that takes the balance back down (0059)
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where account_type = 'rider' and account_id = 'fb840000-0000-4000-8000-000000000002') = 10325,
+  'A owes the cash taken plus the fee, less the earning');
+insert into settlements (account_type, account_id, amount, note)
+  values ('rider', 'fb840000-0000-4000-8000-000000000002', 10325, 'hand in');
+insert into ledger_entries (account_type, account_id, entry_type, amount, settlement_id)
+  select 'rider', 'fb840000-0000-4000-8000-000000000002', 'settlement', -10325, id
+    from settlements where account_type = 'rider'
+     and account_id = 'fb840000-0000-4000-8000-000000000002';
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where account_type = 'rider' and account_id = 'fb840000-0000-4000-8000-000000000002') = 0,
+  'a hand-in for exactly what the rider owes takes the balance to zero');
+
+-- a delivered event on a part with no rider writes no money: the guard is the
+-- rider on the part, not the actor on the event (0060). p5 is unassigned.
+insert into order_events (order_id, part_id, status_code, actor_role, actor_id) values
+  ('fb843000-0000-4000-8000-000000000002', 'fb844000-0000-4000-8000-000000000005', 'picked_up', 'rider', null),
+  ('fb843000-0000-4000-8000-000000000002', 'fb844000-0000-4000-8000-000000000005', 'on_the_way', 'rider', null),
+  ('fb843000-0000-4000-8000-000000000002', 'fb844000-0000-4000-8000-000000000005', 'delivered', 'rider', null);
+select t_assert(not exists (select 1 from ledger_entries
+  where part_id = 'fb844000-0000-4000-8000-000000000005'),
+  'an unassigned part delivered by a hand-made event writes no money');
 rollback;
