@@ -33,9 +33,9 @@
 .vendorName {
   font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* the vendor's own name is never cut with an ellipsis: it wraps instead */
+  max-width: 22ch;
+  overflow-wrap: break-word;
 }
 
 .controls {
@@ -144,9 +144,9 @@
     padding-inline: var(--space-md);
   }
 
-  /* the name stays, because the letter alone said nothing */
+  /* the name stays whole, two lines rather than an ellipsis */
   .vendorName {
-    max-width: 9ch;
+    max-width: 14ch;
   }
 }
 
