@@ -156,9 +156,14 @@ void main() async {
 Map<String, String>? _serviceAreaCity;
 
 /// The order tracking screen, with the one-time push explanation on top.
+/// Its two Help controls open `help_whatsapp_number` through the app's one
+/// external-link launcher, `riderOpenLink` (order-screen review F1).
 Widget _tracking() => PushPromptHost(
   service: _push,
-  child: OrderTrackingScreen(repository: _ordersRepository),
+  child: OrderTrackingScreen(
+    repository: _ordersRepository,
+    onOpenLink: riderOpenLink,
+  ),
 );
 
 /// A tapped order push opens tracking, which shows the customer's live order.
