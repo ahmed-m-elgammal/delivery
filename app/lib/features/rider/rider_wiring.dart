@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
@@ -17,6 +18,22 @@ RiderOrderActions? riderActions;
 /// Opens a phone link. Null until a launcher is approved for the app, which
 /// leaves the rider's call buttons off.
 void Function(Uri link)? riderOpenLink;
+
+/// Opens the phone's dialler for a rider's call buttons.
+///
+/// Null when the device has nothing that takes a `tel:` link, which hides the
+/// buttons instead of leaving two that do nothing when a rider is standing in a
+/// shop trying to reach the customer. The Android manifest declares the DIAL
+/// query, without which package visibility makes this answer false on the
+/// platform the riders use (app/test/android_call_query_test.dart holds it).
+Future<void Function(Uri)?> riderDialer() async {
+  try {
+    if (!await canLaunchUrl(Uri.parse('tel:'))) return null;
+  } on Exception {
+    return null;
+  }
+  return (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
+}
 
 /// Reads the rider role, orders and order steps from the backend, once the
 /// client is up.

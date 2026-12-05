@@ -15,7 +15,6 @@ import 'package:promo/promo.dart';
 import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'features/profile/profile_wiring.dart';
 import 'features/rider/rider_wiring.dart';
@@ -138,7 +137,7 @@ void main() async {
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
       connectRider();
-      riderOpenLink = await _dialer();
+      riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -338,18 +337,4 @@ class MarketakApp extends StatelessWidget {
       home: SplashScreen(destination: _start()),
     );
   }
-}
-
-/// Opens the phone's dialler for a rider's call buttons.
-///
-/// Null when the device has nothing that takes a `tel:` link, which hides the
-/// buttons instead of leaving two that do nothing when a rider is standing in
-/// a shop trying to reach the customer.
-Future<void Function(Uri)?> _dialer() async {
-  try {
-    if (!await canLaunchUrl(Uri.parse('tel:'))) return null;
-  } on Exception {
-    return null;
-  }
-  return (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
 }
