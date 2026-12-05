@@ -119,5 +119,6 @@
   "riderDoneMoreFailed": "معرفناش نحمّل الحركات الأقدم.",
   "riderDoneWhen": "{day} الساعة {time}",
   "riderDoneTagEarning": "بيتحسب لصالحك",
-  "riderDoneNetSupportOwe": "عشان تسلّم اللي معاك، كلّم الدعم"
+  "riderDoneNetSupportOwe": "عشان تسلّم اللي معاك، كلّم الدعم",
+  "riderDoneTagOther": "حركة على حسابك"
 }

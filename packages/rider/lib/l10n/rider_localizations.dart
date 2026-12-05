@@ -704,6 +704,8 @@ abstract class RiderLocalizations {
 
   String get riderDoneTagEarning;
 
+  String get riderDoneTagOther;
+
   String get riderDoneNetSupportOwe;
 
   String riderDoneWhen(String day, String time);

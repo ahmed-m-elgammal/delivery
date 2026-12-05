@@ -126,7 +126,10 @@ void main() {
     expect(find.text('The company paid you'), findsOneWidget);
     expect(find.text('Other entry'), findsOneWidget);
     expect(find.text('Adds to what you owe'), findsOneWidget);
-    expect(find.text('Reduces what you owe'), findsNWidgets(2));
+    expect(find.text('Reduces what you owe'), findsOneWidget);
+    // an entry type the app does not know gets no direction and no arrow: the
+    // word and the arrow would both be a claim the data does not support
+    expect(find.text('A movement on your account'), findsOneWidget);
     // an earning is in his favour whether he owes or is owed, so its tag names
     // no debt: a rider in credit does not owe anything to reduce
     expect(find.text('Counts in your favour'), findsOneWidget);

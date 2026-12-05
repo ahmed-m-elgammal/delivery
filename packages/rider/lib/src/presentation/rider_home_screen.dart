@@ -77,6 +77,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   /// 0 is the open deliveries, 1 is the money.
   int _tab = 0;
 
+  /// Bumped whenever the money tab becomes visible or the app resumes, so the
+  /// Done tab re-reads the statement instead of showing the balance from before
+  /// the last delivery.
+  int _doneToken = 0;
+
   @override
   void initState() {
     super.initState();
@@ -119,6 +124,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       _viewModel.refresh();
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
+      // a delivery or a settlement may have landed while the app was away
+      if (_tab == 1) setState(() => _doneToken++);
     }
   }
 
@@ -186,20 +193,13 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     );
   }
 
-  /// The settle line on the Done tab: only when a support number is configured
-  /// and a dialler is wired, so the screen never offers a tap that does nothing.
-  VoidCallback? _onCallSupport() {
-    final services = widget.services;
-    final dial = widget.onCall;
-    final phone = services?.support.phone;
-    if (services == null || dial == null || phone == null) return null;
-    return () => dial(phone);
-  }
-
   void _selectTab(int tab) {
     if (tab == _tab) return;
     AppHaptic.selection.fire();
-    setState(() => _tab = tab);
+    setState(() {
+      _tab = tab;
+      if (tab == 1) _doneToken++;
+    });
   }
 
   /// The Orders tab: the online pill, the list and the way back to the
@@ -264,7 +264,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
               now: _now(l10n),
               done: RiderDoneView(
                 statements: statements,
-                onCallSupport: _onCallSupport(),
+                services: widget.services,
+                refreshToken: _doneToken,
               ),
             ),
     );

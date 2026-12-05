@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../domain/rider_account.dart';
 import '../domain/rider_statement.dart';
 
 enum RiderDoneStatus { loading, ready, error }
@@ -14,9 +15,17 @@ enum RiderDoneStatus { loading, ready, error }
 /// it stale; a failed first read is an error, because printing a zero balance
 /// would say "square" when the truth is "unknown".
 class RiderDoneViewModel extends ChangeNotifier {
-  RiderDoneViewModel({required this.statements, this.pageSize = 30});
+  RiderDoneViewModel({
+    required this.statements,
+    this.pageSize = 30,
+    this.services,
+  });
 
   final RiderStatementRepository statements;
+
+  /// The account seam, for the support number the settle line dials. Null on a
+  /// build without one, which hides the line rather than offering a dead tap.
+  final RiderAccountServices? services;
 
   /// Rows asked for per page (spec 4: thirty). The server clamps to 1..100.
   final int pageSize;
@@ -36,6 +45,8 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// from a screen that shows 103..99 and then 95..91, and nothing says so.
   int _generation = 0;
 
+  RiderSupport? _support;
+
   RiderDoneStatus get status => _status;
   RiderStatement? get statement => _statement;
   List<RiderLedgerRow> get rows => _rows;
@@ -47,6 +58,20 @@ class RiderDoneViewModel extends ChangeNotifier {
 
   /// The last "see older" failed. The button stays, so a tap tries again.
   bool get moreFailed => _moreFailed;
+
+  /// The support line the profile also reads, once it has been read.
+  RiderSupport get support =>
+      _support ?? services?.support ?? const RiderSupport();
+
+  /// Dials support when a number is configured and a dialler is wired. Null
+  /// hides the settle line, which is the only honest thing to do with a line
+  /// nobody can answer.
+  VoidCallback? get callSupport {
+    final dial = services?.onCall;
+    final number = support.phone;
+    if (dial == null || number == null) return null;
+    return () => dial(number);
+  }
 
   Future<void> load() async {
     final generation = ++_generation;
@@ -61,6 +86,8 @@ class RiderDoneViewModel extends ChangeNotifier {
       // the list was replaced, so any page in flight has nothing to append to
       _loadingMore = false;
       _status = RiderDoneStatus.ready;
+      // best effort, and never able to fail the money read
+      await _loadSupport();
     } on Object {
       if (generation != _generation) return;
       _loadingMore = false;
@@ -71,6 +98,17 @@ class RiderDoneViewModel extends ChangeNotifier {
       }
     }
     _notify();
+  }
+
+  Future<void> _loadSupport() async {
+    final services = this.services;
+    if (services == null) return;
+    try {
+      _support = await services.account.loadSupport();
+      _notify();
+    } on Object {
+      // no contacts: the line stays hidden
+    }
   }
 
   Future<void> retry() {

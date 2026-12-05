@@ -429,4 +429,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDoneNetSupportOwe => 'To hand in what you\'re holding, call support';
+
+  @override
+  String get riderDoneTagOther => 'A movement on your account';
 }

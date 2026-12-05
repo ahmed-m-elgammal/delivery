@@ -561,5 +561,9 @@
   "riderDoneNetSupportOwe": "To hand in what you're holding, call support",
   "@riderDoneNetSupportOwe": {
     "description": "Under a positive net figure when support can be called: how the money he holds goes back"
+  },
+  "riderDoneTagOther": "A movement on your account",
+  "@riderDoneTagOther": {
+    "description": "Row tag on an entry type the app does not know: it states no direction and draws no arrow"
   }
 }

@@ -189,3 +189,24 @@ the reviewer and the tester read it against 2c54feed.
    defines it (negative settlement rows only, with payouts in their own positive
    `paid_out`). The support line therefore says support records the settlement
    and promises nothing; it does not say the system cannot.
+11. An entry type the app does not know (`other`) gets the neutral tag «حركة على
+   حسابك» / "A movement on your account" and no arrow. The direction is not in
+   the data, so neither the word nor the arrow may claim one: a rider in credit
+   does not owe anything to reduce, and the earlier "Reduces what you owe" said
+   he did. The tester's gate still asserts the settlement tags by kind, which
+   are known.
+12. The balance is re-read when the Done tab becomes visible and when the app
+   resumes (Main, 6 Dec 2026). The tab keeps its state across a switch, so a
+   delivery that lands while the rider is on the other tab would otherwise leave
+   the figure from before it on screen, with no stale marker, because nothing
+   had tried to refresh. The reload keeps what is on screen and marks it stale
+   if it fails; it never blanks a figure that was right a minute ago.
+13. `balance` and `rows` are required in `fromJson`. A payload without `balance`
+   throws into the existing error state instead of parsing as zero, because a
+   zero balance prints "You're square" when the truth is "unknown".
+14. The settle line's number is the same `help_whatsapp_number` setting the
+   WhatsApp row reads: `loadSupport` fills `phone` and `whatsapp` from the one
+   value. Reading it into `whatsapp` alone left the line permanently hidden.
+15. The frames' fixtures add up: every frame's header is exactly the sum of the
+   rows under it, in a plausible day's amounts rather than round numbers, with
+   one positive balance carrying a hand-in and one negative carrying a payout.

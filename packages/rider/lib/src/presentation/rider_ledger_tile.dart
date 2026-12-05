@@ -45,7 +45,9 @@ class RiderLedgerTile extends StatelessWidget {
         l10n.riderDoneRowOther,
       ),
     };
-    final (tagIcon, tag) = switch (row.kind) {
+    // Null icon means the row states no direction: the arrow is the same claim
+    // as the word, so a row whose kind the app does not know gets neither.
+    final (IconData? tagIcon, tag) = switch (row.kind) {
       // a payout takes money off what the company owes him, not off what he owes
       RiderLedgerKind.paidOut => (
         Icons.trending_down_rounded,
@@ -57,6 +59,8 @@ class RiderLedgerTile extends StatelessWidget {
         Icons.trending_down_rounded,
         l10n.riderDoneTagEarning,
       ),
+      // an unknown entry type has no known direction to state
+      RiderLedgerKind.other => (null, l10n.riderDoneTagOther),
       _ => row.amountPiasters > 0
           ? (Icons.trending_up_rounded, l10n.riderDoneTagUp)
           : (Icons.trending_down_rounded, l10n.riderDoneTagDown),
@@ -81,8 +85,10 @@ class RiderLedgerTile extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                   Row(
                     children: [
-                      Icon(tagIcon, size: AppIconSize.headerAction),
-                      const SizedBox(width: AppSpacing.xs),
+                      if (tagIcon != null) ...[
+                        Icon(tagIcon, size: AppIconSize.headerAction),
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
                       Expanded(child: Text(tag, style: sub)),
                     ],
                   ),

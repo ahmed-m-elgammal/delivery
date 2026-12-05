@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import '../domain/rider_account.dart';
 import '../domain/rider_statement.dart';
 import 'rider_done_view_model.dart';
 import 'rider_ledger_tile.dart';
@@ -24,11 +25,22 @@ import 'rider_skeleton.dart';
 class RiderDoneView extends StatefulWidget {
   const RiderDoneView({
     required this.statements,
+    this.services,
     this.onCallSupport,
+    this.refreshToken = 0,
     super.key,
   });
 
   final RiderStatementRepository statements;
+
+  /// The account seam, for the support number the settle line dials.
+  final RiderAccountServices? services;
+
+  /// Bumped by the home when this tab becomes visible or the app resumes. The
+  /// balance changes the moment a delivery lands, and the tab keeps its state
+  /// across a switch, so without this a rider would read the figure from before
+  /// the delivery with no stale marker, because nothing had tried to refresh.
+  final int refreshToken;
 
   /// Dial support; null hides the settle line, so the screen never offers a tap
   /// that does nothing.
@@ -41,12 +53,21 @@ class RiderDoneView extends StatefulWidget {
 class _RiderDoneViewState extends State<RiderDoneView> {
   late final RiderDoneViewModel _viewModel = RiderDoneViewModel(
     statements: widget.statements,
+    services: widget.services,
   );
 
   @override
   void initState() {
     super.initState();
     _viewModel.load();
+  }
+
+  @override
+  void didUpdateWidget(covariant RiderDoneView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // a reload keeps what is on screen and marks it stale if it fails, so
+    // coming back to the tab never blanks it
+    if (widget.refreshToken != oldWidget.refreshToken) _viewModel.load();
   }
 
   @override
@@ -105,7 +126,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
             RiderNetHeader(
               balancePiasters: vm.statement!.balancePiasters,
               locale: locale,
-              onCallSupport: widget.onCallSupport,
+              onCallSupport: widget.onCallSupport ?? _viewModel.callSupport,
             ),
             if (vm.rows.isEmpty)
               Padding(

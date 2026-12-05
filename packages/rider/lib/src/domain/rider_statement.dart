@@ -26,14 +26,18 @@ class RiderStatement {
     required this.rows,
   });
 
+  /// Throws when the payload carries no `balance` or no `rows`: a statement
+  /// that did not arrive is a failed read, and the screen's error state says so.
+  /// Defaulting them to zero and to an empty list would print a settled account
+  /// and "no entries yet" for money nobody read.
   factory RiderStatement.fromJson(Map<String, dynamic> json) => RiderStatement(
-    balancePiasters: _int(json['balance']),
+    balancePiasters: _required(json['balance'], 'balance'),
     earnedPiasters: _int(json['earned']),
     collectedPiasters: _int(json['collected']),
     handedInPiasters: _int(json['handed_in']),
     paidOutPiasters: _int(json['paid_out']),
     rows: [
-      for (final row in (json['rows'] as List<Object?>? ?? const []))
+      for (final row in _requiredRows(json['rows']))
         RiderLedgerRow.fromJson((row! as Map<Object?, Object?>).cast()),
     ],
   );
@@ -130,6 +134,18 @@ abstract interface class RiderStatementRepository {
 }
 
 int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+
+/// A figure the screen prints. Missing is not zero.
+int _required(Object? value, String key) {
+  if (value is! num) throw FormatException('rider_statement: no $key');
+  return value.toInt();
+}
+
+/// The page of rows. Missing is not an empty account.
+List<Object?> _requiredRows(Object? value) {
+  if (value is! List) throw const FormatException('rider_statement: no rows');
+  return value.cast<Object?>();
+}
 
 String? _text(Object? value) {
   final text = value is String ? value.trim() : null;
