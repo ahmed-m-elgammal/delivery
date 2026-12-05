@@ -17,6 +17,7 @@ import type { OrderActions } from '../../domain/order-actions';
 import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { orderPlainKey } from '../plain-orders';
+import type { LatePart } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -28,6 +29,8 @@ interface OrderCardProps {
   steps: OrderStatusStep[];
   now: number;
   actions: OrderActions;
+  /** The worst part of this order past its step limit, when the stuck screen has one. */
+  late?: LatePart;
 }
 
 /**
@@ -35,7 +38,7 @@ interface OrderCardProps {
  * has it and who is waiting for it, what it is, and the actions that follow.
  * The list and the live board both render this card.
  */
-export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
+export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
   const { t, locale } = useI18n();
   const card = useOrderCard(row, actions);
   const step = steps.find((candidate) => candidate.code === row.statusCode);
@@ -48,6 +51,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           minutes: formatCount(minutes, locale),
         })
       : t('admin.orders.elapsedMinutes', { minutes: formatCount(minutes, locale) });
+  const plain = orderPlainKey(row, step, late);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
 
@@ -68,7 +72,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
         </div>
       </header>
 
-      <p className={styles.plainLine}>{t(orderPlainKey(row, step))}</p>
+      <p className={styles.plainLine}>{t(plain.key, plain.vars)}</p>
 
       {row.cancelReason ? (
         <p className={styles.cancelReason}>
