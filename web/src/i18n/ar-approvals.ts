@@ -15,7 +15,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.pending.one': 'واحد مستني',
   'approvals.pending.two': 'اتنين مستنيين',
   'approvals.pending.few': '{count} مستنيين',
-  'approvals.pending.many': '{count} مستنيين',
+  'approvals.pending.many': '{count} مستني',
   'approvals.error.notAllowed': 'الحسابات بتاعة الأدمن بس هي اللي تقدر تقرر هنا.',
   'approvals.error.gone': 'الصنف ده اتقرر فيه قبل كده. القايمة اتحدثت.',
   'approvals.error.invalid': 'الصنف ده مينفعش يتوافق عليه زي ما اتبعت. ارفضه واطلب من التاجر يبعته تاني.',
