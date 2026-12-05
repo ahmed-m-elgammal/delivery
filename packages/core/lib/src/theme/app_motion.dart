@@ -25,6 +25,14 @@ abstract final class AppMotion {
   /// One skeleton sweep crossing a loading placeholder.
   static const Duration shimmer = Duration(milliseconds: 1100);
 
+  /// How long a load may run before a skeleton is worth showing. A shorter
+  /// load shows nothing, because a placeholder that flashes reads as a glitch.
+  static const Duration skeletonDelay = Duration(milliseconds: 150);
+
+  /// Once a skeleton is on screen it stays this long, so it settles instead
+  /// of blinking out when the data lands just after it appeared.
+  static const Duration skeletonMinimum = Duration(milliseconds: 400);
+
   /// A bottom tab switch: the incoming tab cross-fades in.
   static const Duration tab = Duration(milliseconds: 180);
 
