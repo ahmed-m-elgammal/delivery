@@ -7,6 +7,7 @@ import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
 import '../domain/promo.dart';
+import '../domain/home_data.dart';
 import 'home_promo_tap.dart';
 import 'home_view_model.dart';
 import 'search_screen.dart';
@@ -95,10 +96,16 @@ class HomeBody extends StatelessWidget {
         onRetry: vm.retry,
       );
     }
-    if (data == null) {
-      // the real layout in placeholder shape (tasks 5.21)
-      return const HomeSkeleton();
-    }
+    // the real layout in placeholder shape (tasks 5.21), held back so a fast
+    // load never flashes it
+    return AppSkeletonGate(
+      loading: data == null,
+      skeleton: const HomeSkeleton(),
+      builder: (context) => _home(context, l10n, data!),
+    );
+  }
+
+  Widget _home(BuildContext context, CatalogLocalizations l10n, HomeData data) {
     final languageCode = Localizations.localeOf(context).languageCode;
     // CustomScrollView + a lazy SliverList for the vendor section:
     // cards build on scroll, not eagerly (perf audit finding 3).

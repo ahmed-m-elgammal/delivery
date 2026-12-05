@@ -5,7 +5,7 @@ export const arOrdersPlain: Record<string, string> = {
   'admin.plain.orders.leadEmpty': 'مفيش طلب مطابق للي بتشوفه.',
   'admin.plain.orders.means':
     'الطلب اللي خلص مابيحتاجش منك حاجة. اللي لسه مفتوح هو اللي تتابعه، والأطول انتظارًا بيجي الأول.',
-  'admin.plain.orders.oldest': 'الأطول انتظارًا: {code} من {vendor}، مفتوح من {minutes} دقيقة.',
+  'admin.plain.orders.oldest': 'الأطول انتظارًا: {code} من {vendor}، مفتوح من {minutes} د.',
   'admin.plain.orders.byStatus': 'الطلبات حسب الحالة في الصفحة دي',
   'admin.plain.orders.line.needsYou': 'محتاج منك حاجة: حد لازم يتصرف في الطلب ده.',
   'admin.plain.orders.line.moving': 'ماشي، ومحدش واقف عنده.',

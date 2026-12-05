@@ -17,6 +17,7 @@ import {
   areaPath,
   gridValues,
   linePath,
+  loneIndexes,
   niceMax,
   peakIndex,
   perPointLimit,
@@ -77,6 +78,11 @@ export function AreaChart({
     : positions
       ? plotPointsAt(secondaries, positions, max, WIDTH, HEIGHT, INSET)
       : plotPoints(secondaries, max, WIDTH, HEIGHT, INSET);
+  // A point with zero on both sides is only touched at one pixel by the line,
+  //  so the chart says nothing about it. Mark it, and one order in a dead hour
+  //  reads as one order instead of a spike.
+  const lone = loneIndexes(values);
+  const loneAlt = hasSecondary ? loneIndexes(secondaries) : [];
   const baseline = HEIGHT - INSET;
   // Four day labels at most, whatever the span: a 30-day series on a phone has
   // no room for more, and a clipped date reads as a different date.
@@ -169,6 +175,27 @@ export function AreaChart({
           {hasSecondary ? (
             <path className={styles.lineAlt} d={linePath(secondary)} vectorEffect="non-scaling-stroke" />
           ) : null}
+          {/* a point with zero on both sides is only touched at one pixel by
+              the line, so the chart says nothing about it: mark it, and one
+              order in a dead hour reads as one order instead of a spike */}
+          {lone.map((index) => (
+            <circle
+              key={`lone-${index}`}
+              className={styles.dot}
+              cx={primary[index]?.x ?? 0}
+              cy={primary[index]?.y ?? 0}
+              r={2.5}
+            />
+          ))}
+          {loneAlt.map((index) => (
+            <circle
+              key={`lone-alt-${index}`}
+              className={`${styles.dot} ${styles.dotAlt}`}
+              cx={secondary[index]?.x ?? 0}
+              cy={secondary[index]?.y ?? 0}
+              r={2.5}
+            />
+          ))}
         </svg>
         {perPoint ? (
         <ul className={styles.points}>

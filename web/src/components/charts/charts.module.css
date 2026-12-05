@@ -39,6 +39,17 @@
   stroke-linejoin: round;
 }
 
+/* A point the line only touches: one value with zero on both sides. */
+.dot {
+  fill: var(--color-primary);
+  stroke: none;
+}
+
+/* The same mark on the second series, in that series' own color. */
+.dotAlt {
+  fill: var(--color-accent);
+}
+
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;

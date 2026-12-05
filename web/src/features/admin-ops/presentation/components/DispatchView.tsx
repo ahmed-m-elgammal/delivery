@@ -115,6 +115,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
         ) : null}
         <InsightDetails>
           <h3 className={styles.subTitle}>{t('admin.dispatch.byHour')}</h3>
+          {supplyNote ? <p className={styles.note}>{t('admin.dispatch.ridersWhyLong')}</p> : null}
           {hours.length === 0 ? (
             <p className={styles.hint}>{t('admin.dispatch.noDemand')}</p>
           ) : (

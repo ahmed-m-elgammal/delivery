@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import { IconClose, IconLogOut, IconMenu, IconMore } from './icons';
 import shell from './app-shell.module.css';
-import { navSections, splitNav } from './nav-model';
+import { navHref, navSections, splitNav } from './nav-model';
 
 export interface NavEntry {
   key: string;
@@ -51,8 +51,20 @@ export function NavShell({
   compactAt: 768 | 899;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The address bar's query string, read after mount so the prerendered HTML
+  // and the first client render agree. Every nav link takes the language out of
+  // it, which is how `?lang=` survives a tab click; the screen's own parameters
+  // stay on the screen. Switching the language rewrites the address in place,
+  // so the links are re-read then, and on a back or forward step.
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    const sync = () => setSearch(window.location.search);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, [locale]);
   const drawerId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   // Whatever opened the drawer gets focus back when it closes.
@@ -140,7 +152,7 @@ export function NavShell({
     return item.href ? (
       <a
         className={classes}
-        href={item.href}
+        href={navHref(item.href, search)}
         aria-current={isActive ? 'page' : undefined}
         onClick={close}
       >
@@ -255,7 +267,7 @@ export function NavShell({
             <a
               key={item.key}
               className={`${shell.tab} ${isActive ? shell.tabActive : ''}`}
-              href={item.href}
+              href={item.href ? navHref(item.href, search) : undefined}
               aria-current={isActive ? 'page' : undefined}
             >
               {item.icon}

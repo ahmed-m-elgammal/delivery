@@ -194,6 +194,20 @@ export function subtitleKey(total: number): 'adminPromos.subtitle' | 'adminPromo
   return total === 0 ? 'adminPromos.subtitleEmpty' : 'adminPromos.subtitle';
 }
 
+/** Which block the list shows: no codes at all, no codes under the filter, or the rows.
+ *  The two empty cases look alike and mean different things, so the choice is made
+ *  once here rather than inline where the two counts are one word apart. */
+export function listState(total: number, visible: number): 'empty' | 'noMatch' | 'rows' {
+  if (total === 0) return 'empty';
+  return visible === 0 ? 'noMatch' : 'rows';
+}
+
+/** The toolbar keeps its create action unless the empty state is already carrying
+ *  it, so clearing a filter never leaves fewer actions than the screen started with. */
+export function toolbarCreate(total: number): boolean {
+  return total > 0;
+}
+
 export function liveCount(promos: Promo[]): number {
   return promos.filter((promo) => promo.state === 'live').length;
 }
