@@ -44,9 +44,14 @@ export function RidersView({ state }: { state: AdminRidersState }) {
 
   const count = (value: number) => formatCount(value, locale);
   const nameOf = (rider: (typeof state.visible)[number]) => rider.name || rider.email || rider.userId;
-  const lead = ridersLead(state.counts, { count });
+  const lead = ridersLead(state.counts, {
+    count,
+    plural: (value) => new Intl.PluralRules(locale).select(value),
+  });
   const owing = ridersOwing(state.visible, nameOf);
   const stopped = state.counts.rejected + state.counts.revoked;
+  // Nothing to count means no tiles and no ranking, only the sentence.
+  const empty = state.counts.all === 0;
 
   return (
     <div className={styles.page}>
@@ -54,29 +59,33 @@ export function RidersView({ state }: { state: AdminRidersState }) {
 
       <InsightCard title={t('admin.plain.riders.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.riders.means')} />
-        <InsightTiles>
-          <InsightTile
-            label={t('admin.plain.riders.tileApproved')}
-            value={count(state.counts.approved)}
-            hint={t('admin.plain.riders.tileApprovedHint')}
-          />
-          <InsightTile
-            label={t('admin.plain.riders.tileRequested')}
-            value={count(state.counts.requested)}
-            hint={t('admin.plain.riders.tileRequestedHint')}
-          />
-          <InsightTile
-            label={t('admin.plain.riders.tileStopped')}
-            value={count(stopped)}
-            hint={t('admin.plain.riders.tileStoppedHint')}
-          />
-        </InsightTiles>
-        <h3 className={styles.subTitle}>{t('admin.plain.riders.oweTitle')}</h3>
-        <BarList
-          items={owing}
-          formatValue={(value) => formatMoney(value, locale, t('common.egp'))}
-          emptyLabel={t('admin.plain.riders.oweEmpty')}
-        />
+        {empty ? null : (
+          <>
+            <InsightTiles>
+              <InsightTile
+                label={t('admin.plain.riders.tileApproved')}
+                value={count(state.counts.approved)}
+                hint={t('admin.plain.riders.tileApprovedHint')}
+              />
+              <InsightTile
+                label={t('admin.plain.riders.tileRequested')}
+                value={count(state.counts.requested)}
+                hint={t('admin.plain.riders.tileRequestedHint')}
+              />
+              <InsightTile
+                label={t('admin.plain.riders.tileStopped')}
+                value={count(stopped)}
+                hint={t('admin.plain.riders.tileStoppedHint')}
+              />
+            </InsightTiles>
+            <h3 className={styles.subTitle}>{t('admin.plain.riders.oweTitle')}</h3>
+            <BarList
+              items={owing}
+              formatValue={(value) => formatMoney(value, locale, t('common.egp'))}
+              emptyLabel={t('admin.plain.riders.oweEmpty')}
+            />
+          </>
+        )}
       </InsightCard>
 
       <RiderForm vendors={state.vendors} busy={state.creating} onCreate={state.create} />

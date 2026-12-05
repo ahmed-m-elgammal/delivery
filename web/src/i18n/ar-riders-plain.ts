@@ -1,9 +1,13 @@
 // Plain-language layer for the riders list (ar).
 export const arRidersPlain: Record<string, string> = {
   'admin.plain.riders.summaryTitle': 'وضعك النهاردة',
+  // Same sentence as the plural form: Arabic agreement here is unchanged, so
+  // this key exists only to satisfy the parity check, not to say anything new.
+  'admin.plain.riders.leadOne':
+    'عندك {total} مندوب: {approved} مقبولين، و{requested} مستنيين ردك، و{stopped} مش بيوصّلوا.',
   'admin.plain.riders.lead':
     'عندك {total} مندوب: {approved} مقبولين، و{requested} مستنيين ردك، و{stopped} مش بيوصّلوا.',
-  'admin.plain.riders.leadNone': 'مفيش مناديب عندك لسه.',
+  'admin.plain.riders.leadNone': 'مفيش مناديب على الصفحة دي دلوقتي.',
   'admin.plain.riders.means':
     'المندوب مايوصّلش غير لما يكون مقبول. الطلب بيستنى لحد ما توافق عليه، والسحب بيرجّع التوصيل منه.',
   'admin.plain.riders.tileApproved': 'مقبولين',

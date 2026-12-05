@@ -32,7 +32,20 @@ test('no riders at all states no counts', () => {
   assert.deepEqual(lead.vars, {});
 });
 
-test('riders keep their sentence once there is one', () => {
+test('riders keep their sentence once there is one, in the singular', () => {
   const lead = ridersLead({ all: 1, requested: 0, approved: 1, rejected: 0, revoked: 0 }, { count });
+  assert.equal(lead.key, 'admin.plain.riders.leadOne');
+});
+
+test('two riders take the plural sentence', () => {
+  const lead = ridersLead({ all: 2, requested: 0, approved: 2, rejected: 0, revoked: 0 }, { count });
   assert.equal(lead.key, 'admin.plain.riders.lead');
+});
+
+test('the English lead is singular at one and plural at two and eleven', () => {
+  const plural = (value: number) => new Intl.PluralRules('en').select(value);
+  const counts = (all: number) => ({ all, requested: 0, approved: all, rejected: 0, revoked: 0 });
+  assert.equal(ridersLead(counts(1), { count, plural }).key, 'admin.plain.riders.leadOne');
+  assert.equal(ridersLead(counts(2), { count, plural }).key, 'admin.plain.riders.lead');
+  assert.equal(ridersLead(counts(11), { count, plural }).key, 'admin.plain.riders.lead');
 });

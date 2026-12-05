@@ -2,9 +2,11 @@
 // in index.tsx.
 export const enRidersPlain: Record<string, string> = {
   'admin.plain.riders.summaryTitle': 'Where you stand today',
+  'admin.plain.riders.leadOne':
+    'You have 1 rider: {approved} approved, {requested} waiting for your answer, {stopped} not riding.',
   'admin.plain.riders.lead':
     'You have {total} riders: {approved} approved, {requested} waiting for your answer, {stopped} not riding.',
-  'admin.plain.riders.leadNone': 'No riders yet.',
+  'admin.plain.riders.leadNone': 'No riders on this page right now.',
   'admin.plain.riders.means':
     'Only an approved rider can take deliveries. A request waits until you approve it, and revoking takes riding away.',
   'admin.plain.riders.tileApproved': 'Approved',

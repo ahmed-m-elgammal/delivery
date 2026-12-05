@@ -5,7 +5,11 @@ import type { AdminRider } from '../domain/riders.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
 
-export type PlainFormat = { count: (value: number) => string };
+export type PlainFormat = {
+  count: (value: number) => string;
+  /** The locale's plural category for a count; English needs it for "1 rider". */
+  plural?: (value: number) => string;
+};
 
 export type RiderCounts = {
   all: number;
@@ -19,8 +23,9 @@ export type RiderCounts = {
 export function ridersLead(counts: RiderCounts, f: PlainFormat): Plain {
   // Nothing to count yet: a sentence of zeroes reads like a shortfall.
   if (counts.all === 0) return { key: 'admin.plain.riders.leadNone', vars: {} };
+  const one = (f.plural?.(counts.all) ?? (counts.all === 1 ? 'one' : 'other')) === 'one';
   return {
-    key: 'admin.plain.riders.lead',
+    key: one ? 'admin.plain.riders.leadOne' : 'admin.plain.riders.lead',
     vars: {
       total: f.count(counts.all),
       approved: f.count(counts.approved),
