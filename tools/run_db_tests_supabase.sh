@@ -16,8 +16,11 @@
 # insert, update, delete on all tables in schema public to authenticated", and
 # inside one session that grant is still in force for every file after it. So
 # each file is followed by tools/sql/db_test_privilege_reset.sql, which returns
-# the authenticated role's grants to the snapshot taken before the first file
-# (tools/sql/db_test_privilege_snapshot.sql).
+# every role's grants on public objects to the snapshot taken before the first
+# file (tools/sql/db_test_privilege_snapshot.sql) - every role, not just
+# authenticated, because "no file grants to anon" is a fact about the files and
+# the next file can change it. The reset ends by checking itself: a difference
+# it could not close stops the suite with the role, object and privilege named.
 #
 # The stripping. Standalone begin;/rollback; lines are deleted from every file
 # before it is piped in (020, 021, 022, 024 and the guard carry them), so no

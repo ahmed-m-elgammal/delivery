@@ -46,6 +46,12 @@ if [ "$RESETS" != "$WALKED" ]; then
   fail "the privilege reset does not follow every file one for one (files $(printf '%s\n' "$WALKED" | wc -l), resets $(printf '%s\n' "$RESETS" | grep -c . || true))"
 fi
 
+# the reset has to check itself: a difference it cannot close must stop the
+# suite, not leak forward
+LEFT="$(lines | grep -c 'privilege reset did not restore' || true)"
+[ "$LEFT" = "$(printf '%s\n' "$RESETS" | grep -c . || true)" ] \
+  || fail "only $LEFT of the resets carry the 'did not restore' check"
+
 # one transaction around the whole suite: a file's own begin;/rollback; must
 # not survive the stripping, or an inner rollback ends the suite early
 [ "$(lines | grep -cx 'begin;')" = 1 ] || fail "expected exactly one begin; in the stream"
