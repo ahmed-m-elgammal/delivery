@@ -167,8 +167,11 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   );
   if (!partId) return;
 
-  // 34. the customer's tracking screen is open, then the vendor accepts
+  // 34. the customer's tracking screen is open, then the vendor accepts. The
+  // vendor's own order_parts channel is opened too, so an update on the part
+  // says whether the table is silent for inserts only or for everything.
   const trackingWatch = watch(ctx.customer, 'order_events', 'order_id', orderId);
+  const partUpdateWatch = watch(ctx.vendor, 'order_parts', 'branch_id', ctx.branchId);
   await Promise.race([trackingWatch.ready, sleep(10000)]);
   const board = createSupabaseOrdersRepository(ctx.vendor);
   const accepted = await board.accept(partId).then((o) => o.status, (e: { code?: string }) => e.code ?? 'error');
@@ -177,7 +180,16 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
     (e) => e.row.order_id === orderId && String(e.row.status_code ?? '').length > 0,
     30000,
   );
+  const partUpdate = await waitFor(partUpdateWatch.events, (e) => e.row.id === partId, 30000);
   trackingWatch.stop();
+  partUpdateWatch.stop();
+  report(
+    '34a the vendor board hears its own status change on order_parts',
+    !!partUpdate,
+    partUpdate
+      ? `event ${partUpdate.type} on order_parts, status now ${String(partUpdate.row.status_code ?? '?')}`
+      : `no update event on the vendor's order_parts channel in 30s (vendor channel ${partUpdateWatch.statuses.join('/') || 'no status'})`,
+  );
   report(
     '34 the customer tracking screen receives the status change over Realtime',
     !!statusEvent,
