@@ -151,12 +151,16 @@ export function settleLead(
   t: T,
   locale: Locale,
   type: 'vendor' | 'rider',
-  counts: { total: string; all: number; waiting: number },
+  counts: { outstanding: number; all: number; waiting: number },
+  money: (piasters: number) => string,
 ): string {
   const allNoun: Noun = type === 'vendor' ? 'vendor' : 'rider';
   const owingNoun: Noun = type === 'vendor' ? 'vendorOwing' : 'riderHolding';
   return t(`admin.money.settle.${type}.lead`, {
-    total: counts.total,
+    // formatted in this call, not by the caller: the count check has to see a
+    // money formatter on the same call that supplies {total}, or a count passed
+    // in here would read as money and pass unseen
+    total: money(counts.outstanding),
     all: countNoun(t, locale, counts.all, allNoun),
     [type === 'vendor' ? 'owing' : 'holding']: countNoun(t, locale, counts.waiting, owingNoun),
   });

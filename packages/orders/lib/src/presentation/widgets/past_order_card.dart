@@ -71,7 +71,7 @@ class PastOrderCard extends StatelessWidget {
           ],
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(
+            AppBidiText(
               note,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,

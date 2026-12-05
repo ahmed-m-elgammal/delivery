@@ -50,7 +50,14 @@ export function OpsView({ state }: { state: AdminOpsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.ops.subtitle')}</p>
+      <div className={styles.headerRow}>
+        <p className={styles.note}>{t('admin.ops.subtitle')}</p>
+        {/* the same secondary Refresh the other screens carry: these numbers are
+            read for decisions, so they need a way to be re-read in place */}
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.refresh')}
+        </Button>
+      </div>
       {state.stale ? <AppStaleBanner /> : null}
       <div className={styles.periodRow}>
         <h2 className={styles.cardTitle}>{t('admin.ops.periodTitle')}</h2>

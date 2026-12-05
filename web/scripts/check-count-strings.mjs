@@ -29,6 +29,8 @@
 // matches a count is printed too, so the list cannot rot.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// the shipped list, unless a test points the check at its own
+const { EXCEPTIONS } = await import(process.argv[3] ?? join(import.meta.dirname, 'count-exceptions.mjs'));
 
 const ROOT = process.argv[2] ?? '.';
 const I18N = join(ROOT, 'src', 'i18n');
@@ -55,32 +57,7 @@ const NUMERAL_CALL = /\b(?:formatCount|countText|formatNumber|numberText)\s*\(|\
  * Counts that need no family, with the reason. "No noun follows" is a reason;
  * "not a count" is not - say what the number is.
  */
-const EXCEPTIONS = new Map([
-  ['admin.audit.count', '«{shown} من {total}»: two bare numbers, no noun to agree.'],
-  ['admin.customers.range', '«{from} إلى {to} من {total}»: a page range, three bare numbers.'],
-  ['admin.orders.moreItems', '«+{count} كمان»: the count has no noun after it.'],
-  ['admin.orders.assign.carrying', '«شايل {count}»: the rider row says what is carried, so no noun follows the count.'],
-  ['admin.stuck.count', '«متعطل دلوقتي: {count}»: a figure on its own; the card title carries the noun.'],
-  ['insights.soldCount', '«اتباع {count}»: the item line carries the noun, so none follows the count.'],
-  ['admin.money.settle.ofAll', '«من {all}»: a position in an of-all pair; the tile label carries the noun.'],
-  ['admin.plain.customers.lead', '«{shown} من {totalCustomers}»: a page position; the noun follows the total, which is routed.'],
-  ['admin.plain.customers.leadNone', '«{shown} من {totalCustomers}»: the same page position.'],
-  ['admin.analytics.cash.atRiskHint', '«{hours} س»: a duration with its unit; «س» does not inflect for count.'],
-  ['admin.analytics.cash.age', '«{hours} س»: the same unit, does not inflect.'],
-  ['admin.orders.elapsedMinutes', '«{minutes} د»: a duration with its unit; «د» does not inflect.'],
-  ['admin.orders.elapsedHours', '«{hours} س و{minutes} د»: two durations with their units.'],
-  ['admin.plain.board.longest', '«{minutes} د»: a duration with its unit.'],
-  ['admin.plain.orders.oldest', '«{minutes} د»: a duration with its unit.'],
-  ['order.acceptedAt', '«{minutes} د»: a duration with its unit.'],
-  ['order.riderAssigned', '«{minutes} د»: a duration with its unit.'],
-  ['admin.orders.itemLine', '«{qty}× {name}»: a quantity against its item name, the multiplication sign carries it.'],
-  ['admin.orders.refusal.count', '«{used} من {max}»: two bare numbers, no noun to agree.'],
-  ['admin.settings.error.range', '«من {min} إلى {max}»: two bare numbers.'],
-  ['menu.showing', '«من {first} لـ {last}»: a page range, no noun after either number; the noun follows the total, which is routed.'],
-  ['hours.splitWarning', '«{days}»: a list of day names, not a count.'],
-  ['admin.money.settle.vendor.lead', '«{total}» is the amount owed, a preformatted string in settleLead; «{all}» and «{owing}» are routed there with countNoun.'],
-  ['admin.money.settle.rider.lead', '«{total}» is the cash held, a preformatted string; «{all}» and «{holding}» are routed in settleLead.'],
-]);
+
 
 const dictionaryFiles = readdirSync(I18N).filter((file) => /^ar(-[a-z0-9-]+)?\.ts$/.test(file));
 if (dictionaryFiles.length === 0) {
@@ -223,6 +200,14 @@ function entriesOf(object) {
   return found;
 }
 
+// Full-line `//` comments go before anything is parsed: an entry reader that
+// takes the comment line as a broken entry drops the `name: value` under it, and
+// the call site then reads as unsupplied. Whole lines only, so a `//` in a string
+// stays text and a trailing comment leaves its code in front of it.
+function withoutLineComments(source) {
+  return source.replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
 /** What a supplied expression is: an agreed phrase, money, or a bare number. */
 function kindOf(expression, bindings, depth = 0) {
   if (FAMILY_CALL.test(expression)) return 'family';
@@ -263,25 +248,33 @@ function sitesOf(source, key) {
     for (let from = 0; ; ) {
       const at = source.indexOf(quote + key + quote, from);
       if (at === -1) break;
-      sites.push(at);
+      // past the closing quote: the arguments object comes after the key, and a
+      // site pointing inside the string would find the quote's own brace first
+      sites.push(at + key.length + 2);
       from = at + 1;
     }
   }
   const segments = key.split('.');
   for (let cut = 1; cut < segments.length; cut += 1) {
     const head = segments.slice(0, cut).join('.');
-    const tail = `.${segments.slice(cut).join('.')}`;
+    // the hole stands for exactly one segment, so the static text after it is
+    // what follows that segment, not the segment itself
+    const tail = `.${segments.slice(cut + 1).join('.')}`;
     const at = source.indexOf(`${head}.${'${'}`);
     if (at === -1) continue;
     const close = source.indexOf('}', at);
     // the static text after the hole has to be the rest of the key
-    if (close !== -1 && source.slice(close + 1, close + 1 + tail.length) === tail) sites.push(at);
+    if (close !== -1 && source.slice(close + 1, close + 1 + tail.length) === tail) {
+      // past the closing backtick, for the same reason as a quoted key
+      const open = source.lastIndexOf('`', at);
+      sites.push(open === -1 ? at : readTemplate(source, open).end);
+    }
   }
   return sites;
 }
 
 for (const file of sourceFiles) {
-  const source = readFileSync(file, 'utf8');
+  const source = withoutLineComments(readFileSync(file, 'utf8'));
   const bindings = bindingsOf(source);
   const short = file.split('/').slice(-1)[0];
   for (const [key, { value }] of entries) {
@@ -333,6 +326,8 @@ for (const [key, supplied] of verdicts) {
   findings.push(`  ${entries.get(key).file}  ${key}  ${shown}  (${where.file}: ${expression})`);
 }
 
+// An exception whose key no longer interpolates a count is a defect, not a note:
+// it is an exemption nothing needs, and the next reader takes it as a reason.
 const stale = [...EXCEPTIONS.keys()].filter((key) => !verdicts.has(key));
 
 if (findings.length > 0) {
@@ -340,11 +335,15 @@ if (findings.length > 0) {
     `count check failed\n${findings.length} Arabic string(s) put a bare count in front of a noun:\n${findings.join('\n')}\n\n` +
       'Build the count with countNoun/formatPlural and pass it as {somethingNoun}, or add the key to EXCEPTIONS with the reason it needs no family.',
   );
-  if (stale.length > 0) console.error(`\n${stale.length} exception(s) name a key that no longer interpolates a count: ${stale.join(', ')}`);
-  process.exit(1);
 }
+if (stale.length > 0) {
+  console.error(
+    `count check failed\n${stale.length} exception(s) name a key that no longer interpolates a count: ${stale.join(', ')}\n\n` +
+      'Delete the exception, or say why the key still needs one.',
+  );
+}
+if (findings.length > 0 || stale.length > 0) process.exit(1);
 
 console.log(
   `counts OK: every Arabic count arrives with its noun, ${EXCEPTIONS.size} exception(s) named with a reason, ${verdicts.size} key(s) with a count`,
 );
-if (stale.length > 0) console.log(`${stale.length} exception(s) no longer match a count: ${stale.join(', ')}`);
