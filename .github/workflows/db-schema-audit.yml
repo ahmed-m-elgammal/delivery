@@ -60,13 +60,17 @@ jobs:
     # bounded lock_timeout, so a blocked audit fails fast and names the wait
     # instead of hanging.
     #
-    # The group is the project-wide `marketak-test` (5 Dec, #444), the same
-    # constant key every other job that writes to or holds open the test
-    # project uses. Until then this key was `marketak-test-${{ github.ref }}`,
-    # which serialised the audit with its own branch's apply and with nothing
-    # else: order-e2e, db-nightly, seed-demo-menus and the cycle workflows
-    # were a different lock, so a cross-branch overlap was still possible, and
-    # #450 was that collision. The audit now waits at the runner, and the
+    # The group is the project-wide `marketak-test` (5 Dec, #468), the same
+    # constant key the jobs that apply, dump or seed the test project use.
+    # This job only reads, and it is in the group anyway: a read is not
+    # lock-free, and #450 was this audit meeting another session's DDL. The
+    # short read-only checks (db-ledger-audit, db-state-check, auth-probe,
+    # supabase-verify) stay out, because they do not hold the project open.
+    # Until this change the key was `marketak-test-${{ github.ref }}`, which
+    # serialised the audit with its own branch's apply and with nothing else:
+    # order-e2e, db-nightly, seed-demo-menus and the cycle workflows were a
+    # different lock, so a cross-branch overlap was still possible, and #450
+    # was that collision. The audit now waits at the runner, and the
     # lock_timeout only has to cover sessions outside the group (a hand-run
     # psql, a dump).
     concurrency:
