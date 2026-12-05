@@ -13,10 +13,11 @@ import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
-/// the define on, so a pixel change fails the build. Fifteen cases: fourteen
+/// the define on, so a pixel change fails the build. Sixteen cases: thirteen
 /// render in both locales at both scales, one (profile_ar_name, an Arabic name
 /// with a Latin surname, and the initials the app derives from it) only in
-/// Arabic, so there are 58 frames. The CI step asserts that number. Locally the
+/// Arabic, and one (order_cancelled_scrolled, what sits below the fold at the
+/// larger text) only at 1.3, so there are 60 frames. The CI step asserts that number. Locally the
 /// group is skipped unless asked for, because it needs the brand fonts. Refresh
 /// the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
@@ -45,6 +46,15 @@ void main() {
     ),
     orders: orders ?? FakeOrders([payload([], hasActivePart: false)]),
     onSignOut: () {},
+  );
+
+  // The order the rider already picked up, cancelled underneath him: the
+  // server refuses the step he taps. Two cases render this state at two scroll
+  // positions, so the fixture lives here once.
+  Widget cancelledOrder() => RiderOrderScreen(
+    order: RiderOrder.fromJson(card(status: 'picked_up')),
+    actions: FakeActions([const WrongStepException()]),
+    onCall: (_) {},
   );
 
   final cases = <String, Future<void> Function(WidgetTester, Locale, double)>{
@@ -209,16 +219,35 @@ void main() {
     'order_cancelled_underneath': (t, l, s) async {
       await pumpRider(
         t,
-        RiderOrderScreen(
-          order: RiderOrder.fromJson(card(status: 'picked_up')),
-          actions: FakeActions([const WrongStepException()]),
-          onCall: (_) {},
-        ),
+        cancelledOrder(),
         locale: l,
         scale: s,
         banner: false,
       );
       await t.tap(find.byType(AppButton).last);
+      await t.pumpAndSettle();
+    },
+    // The same state one scroll down, where the fee lines live. At 1.3 the cash
+    // card is taller than the viewport, so the unscrolled frame stops at the
+    // big figure and the two lines that explain it are below the fold: a
+    // reader of the frame cannot tell whether they are there at all. Scrolling
+    // the list in the test changes nothing on the screen, and it shows what the
+    // rider sees when he scrolls. At 1.0 the card already fits, so the same
+    // case there would be a pixel-for-pixel copy of the frame above; it runs
+    // only where the overflow exists.
+    'order_cancelled_scrolled': (t, l, s) async {
+      await pumpRider(
+        t,
+        cancelledOrder(),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
+      await t.tap(find.byType(AppButton).last);
+      await t.pumpAndSettle();
+      // To the end of the list: the drag clamps there, so the frame does not
+      // depend on how far a finger happened to move.
+      await t.drag(find.byType(ListView), const Offset(0, -600));
       await t.pumpAndSettle();
     },
     // A name in Arabic, and the initials the header derives from it. These are
@@ -248,11 +277,16 @@ void main() {
   // name, so it renders in Arabic at both scales and nowhere else.
   const arabicOnly = {'profile_ar_name'};
 
+  // Cases that only make sense at one scale: order_cancelled_scrolled shows
+  // what is below the fold, and at 1.0 there is nothing below it.
+  const thirteenOnly = {'order_cancelled_scrolled'};
+
   group('rider wave 1 frames', skip: !_frames, () {
     for (final entry in cases.entries) {
       for (final lang in locales.entries) {
         if (arabicOnly.contains(entry.key) && lang.key != 'ar') continue;
         for (final scale in scales.entries) {
+          if (thirteenOnly.contains(entry.key) && scale.key != '1_3') continue;
           final name = 'rider_${entry.key}_${lang.key}_${scale.key}';
           testWidgets(name, (t) async {
             await entry.value(t, lang.value, scale.value);
