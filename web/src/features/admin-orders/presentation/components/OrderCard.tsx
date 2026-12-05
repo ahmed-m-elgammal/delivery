@@ -180,7 +180,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           {row.discountPiasters > 0 ? (
             <span className={styles.discount}>
               <span>{t('admin.orders.discount.saved')}</span>
-              <PriceLabel piasters={row.discountPiasters} />
+              <span className={styles.discountAmount}>
+                <PriceLabel piasters={row.discountPiasters} />
+              </span>
               {row.promoCode ? (
                 <span className={styles.discountCode}>
                   {t('admin.orders.discount.withCode', { code: row.promoCode })}
