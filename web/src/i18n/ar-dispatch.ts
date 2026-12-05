@@ -12,7 +12,6 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.ridersAvailable': 'الطيارون المتصلون',
   'admin.dispatch.ridersWhy': 'التطبيق لسه مش بيسجل الورديات ولا وقت الاتصال، فمش بنكتب صفر.',
   'admin.dispatch.ridersWhyLong': 'الرقم ده محتاج بيانات التطبيق لسه مش بيسجلها: مفيش سجل للورديات ولا لوقت الاتصال. عشان كده الخانة فاضية مش صفر، لأن الصفر هيبان كأنه نقص.',
-  'admin.dispatch.held': 'فيه {count} طلب معلّق، ومش داخلين في الأرقام دي.',
   'admin.dispatch.byHour': 'الطلبات بتيجي إمتى',
   'admin.dispatch.noDemand': 'مفيش طلب جه في الفترة دي.',
   'admin.dispatch.asOf': 'دلوقتي',
