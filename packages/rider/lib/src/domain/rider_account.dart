@@ -1,0 +1,101 @@
+/// The rider's own profile row: what the header shows and whether a deletion
+/// request is already in. There is no photo column on `users`, so the header
+/// shows initials or an icon.
+class RiderProfile {
+  const RiderProfile({this.name, this.phone, this.deletionRequestedAt});
+
+  final String? name;
+  final String? phone;
+
+  /// Set once the rider asked for deletion (`users.deletion_requested_at`).
+  final DateTime? deletionRequestedAt;
+
+  String? get cleanName => _clean(name);
+  String? get cleanPhone => _clean(phone);
+  bool get deletionRequested => deletionRequestedAt != null;
+}
+
+String? _clean(String? value) {
+  final v = value?.trim();
+  return v == null || v.isEmpty ? null : v;
+}
+
+/// The reasons the server refuses a rider's write, as its `rider:<code>`
+/// errors spell them. The screen shows the sentence of whichever code came
+/// back, never the client's own guess at which one matters more: the server
+/// checks the codes in its own order and the two can overlap.
+enum RiderRefusalCode { activePart, cashUnsettled, noRiderRow, notARider }
+
+/// The server said no, with one of [RiderRefusalCode].
+class RiderRefusal implements Exception {
+  const RiderRefusal(this.code);
+
+  final RiderRefusalCode code;
+}
+
+/// Reads and writes the rider's own account: profile, online flag and the
+/// deletion request. Writes go through the server's functions only.
+abstract interface class RiderAccountRepository {
+  Future<RiderProfile> loadProfile();
+
+  /// `riders.is_online`, as the server holds it. Null when this user has no
+  /// riders row at all: that is not "offline", there is nobody to be offline.
+  Future<bool?> isOnline();
+
+  /// `set_rider_online`. Returns the state the server accepted. Throws
+  /// [RiderRefusal] when the server refuses.
+  Future<bool> setOnline({required bool online});
+
+  /// `request_my_account_deletion`. Returns when the request was recorded.
+  /// Throws [RiderRefusal] when the server refuses.
+  Future<DateTime> requestDeletion();
+
+  /// The support contacts the dashboard configures. A missing one is null.
+  /// Only `help_whatsapp_number` exists as a setting today; there is no phone
+  /// setting, so a rider has no number to call.
+  Future<RiderSupport> loadSupport();
+}
+
+/// Where a rider can reach support. Either may be null; a null one hides its
+/// button.
+class RiderSupport {
+  const RiderSupport({this.phone, this.whatsapp});
+
+  final String? phone;
+  final String? whatsapp;
+}
+
+/// Everything the rider's account screens need from outside the module, given
+/// by the composition root. A null seam hides the control that depends on it.
+class RiderAccountServices {
+  const RiderAccountServices({
+    required this.account,
+    required this.onLanguageSelected,
+    this.support = const RiderSupport(),
+    this.onCall,
+    this.onOpenLink,
+    this.canOpenLink,
+    this.versionLabel,
+  });
+
+  final RiderAccountRepository account;
+
+  /// Saves the language and applies it to the running app.
+  final Future<void> Function(String languageCode) onLanguageSelected;
+  final RiderSupport support;
+
+  /// Dials a phone number; null when no dialler is wired.
+  final void Function(String phone)? onCall;
+
+  /// Opens a web link (WhatsApp); null when none is wired.
+  final void Function(Uri link)? onOpenLink;
+
+  /// Asks the phone whether it can open [link] at all. Null means no check is
+  /// needed. A false answer hides the button, so a tap never does nothing.
+  final Future<bool> Function(Uri link)? canOpenLink;
+
+  /// The app version, already formatted ("1.4.0"); null hides the line.
+  final String? versionLabel;
+
+  bool get canCall => support.phone != null && onCall != null;
+}

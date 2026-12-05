@@ -39,7 +39,12 @@ Map<String, dynamic> card({
 Map<String, dynamic> payload(
   List<Map<String, dynamic>> orders, {
   String serverTime = '2026-12-05T10:00:00+00:00',
-}) => {'orders': orders, 'server_time': serverTime};
+  bool? hasActivePart,
+}) => {
+  'orders': orders,
+  'server_time': serverTime,
+  'has_active_part': ?hasActivePart,
+};
 
 /// Answers from a script: each call takes the next step (a payload or an error).
 class FakeOrders implements RiderOrdersRepository {

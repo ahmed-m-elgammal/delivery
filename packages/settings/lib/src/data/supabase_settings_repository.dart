@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -67,18 +69,38 @@ class SupabaseSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setLanguage(String languageCode) async {
+  Future<void> setLanguage(
+    String languageCode, {
+    bool bestEffortProfile = false,
+  }) async {
     final user = _client.auth.currentUser;
-    if (user != null && !user.isAnonymous) {
+    final userId = user == null || user.isAnonymous ? null : user.id;
+    final prefs = await SharedPreferences.getInstance();
+    if (bestEffortProfile) {
+      // the device preference is what launch reads, so it goes first and the
+      // profile's locale is best effort
+      await prefs.setString(languageKey, languageCode);
+      if (userId != null) unawaited(_saveProfileLocale(userId, languageCode));
+      return;
+    }
+    if (userId != null) {
       await _client
           .from('users')
           .update({'locale': languageCode})
-          .eq('id', user.id);
+          .eq('id', userId);
     }
-    await (await SharedPreferences.getInstance()).setString(
-      languageKey,
-      languageCode,
-    );
+    await prefs.setString(languageKey, languageCode);
+  }
+
+  Future<void> _saveProfileLocale(String userId, String languageCode) async {
+    try {
+      await _client
+          .from('users')
+          .update({'locale': languageCode})
+          .eq('id', userId);
+    } on Object {
+      // best effort: the device preference already holds the choice
+    }
   }
 
   @override

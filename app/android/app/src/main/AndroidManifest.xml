@@ -67,5 +67,11 @@
             <action android:name="android.intent.action.DIAL"/>
             <data android:scheme="tel"/>
         </intent>
+        <!-- The rider's WhatsApp button probes canLaunchUrl on an https link
+             for the same package-visibility reason as the dialler above. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>

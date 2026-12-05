@@ -34,11 +34,19 @@ abstract final class AppColors {
   /// Grouped/inset surfaces, banners.
   static const Color surfaceAlt = Color(0xFFFFE4E6);
 
+  /// Resting surface with no signal (docs/design/tokens.json quietSurface):
+  /// warm sand, not pink. The profile avatar placeholder.
+  static const Color quietSurface = Color(0xFFF6E7E0);
+
   /// Decorative dividers and card outlines (not a control boundary).
   static const Color border = Color(0xFFF5E4E1);
 
   /// Focused input border, selected outline (WCAG 1.4.11).
   static const Color controlBorder = Color(0xFFE11D48);
+
+  /// Resting boundary of a card or field (docs/design/tokens.json fieldBorder):
+  /// mid grey, so a card edge reads without the black or the brand pink.
+  static const Color fieldBorder = Color(0xFF8A7F7C);
   static const Color textPrimary = Color(0xFF1C1917);
   static const Color textSecondary = Color(0xFF57534E);
   static const Color textInverse = Color(0xFFFFFFFF);
@@ -100,6 +108,9 @@ abstract final class AppSize {
 
   /// The one primary action on a screen, taller than a row.
   static const double primaryAction = 56;
+
+  /// Profile: side of the avatar circle.
+  static const double profileAvatar = 72;
 
   /// Divider line between list rows.
   static const double hairline = 1;

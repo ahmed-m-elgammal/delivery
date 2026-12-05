@@ -26,14 +26,14 @@ void main() {
     await show(
       t,
       FakeOrders([
-        payload([card()]),
+        payload([card()], hasActivePart: true),
       ]),
       const Locale('en'),
     );
     expect(find.text('Order MK-4821'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Ready for pickup'), findsOneWidget);
-    expect(find.text('Ready 12 min ago'), findsOneWidget);
+    expect(find.text('Ready 12 minutes ago'), findsOneWidget);
     // The number he asks for at the door, so the fee is in it while the fee
     // is still uncollected. The fee's own line belongs to the order screen.
     expect(find.text('216.25 EGP'), findsOneWidget);
@@ -46,7 +46,7 @@ void main() {
     await show(
       t,
       FakeOrders([
-        payload([card()]),
+        payload([card()], hasActivePart: true),
       ]),
       const Locale('ar'),
     );
@@ -64,7 +64,7 @@ void main() {
   testWidgets('a failed first load offers retry', (t) async {
     final repo = FakeOrders([
       Exception('x'),
-      payload([card()]),
+      payload([card()], hasActivePart: true),
     ]);
     await show(t, repo, const Locale('en'));
     await t.tap(find.text('Try again'));
@@ -78,7 +78,7 @@ void main() {
     t,
   ) async {
     final repo = FakeOrders([
-      payload([card()]),
+      payload([card()], hasActivePart: true),
       Exception('offline'),
     ]);
     t.view.physicalSize = const Size(1170, 2532);
@@ -96,7 +96,11 @@ void main() {
   });
 
   testWidgets('not a rider and no orders are different screens', (t) async {
-    await show(t, FakeOrders([payload([])]), const Locale('en'));
+    await show(
+      t,
+      FakeOrders([payload([], hasActivePart: false)]),
+      const Locale('en'),
+    );
     expect(find.byType(RiderNoOrdersState), findsOneWidget);
     expect(find.byType(RiderNotARiderState), findsNothing);
     await t.pumpWidget(const SizedBox());
@@ -110,7 +114,7 @@ void main() {
   testWidgets('a poll and a pull landing together show each card once', (
     t,
   ) async {
-    final repo = GatedOrders(payload([card()]));
+    final repo = GatedOrders(payload([card()], hasActivePart: true));
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -125,7 +129,10 @@ void main() {
 
     repo.pending.single.complete(
       RiderOrdersSnapshot.fromJson(
-        payload([card(), card(id: 'p2', number: 'MK-4822')]),
+        payload(
+          [card(), card(id: 'p2', number: 'MK-4822')],
+          hasActivePart: true,
+        ),
       ),
     );
     await t.pumpAndSettle();
@@ -139,11 +146,15 @@ void main() {
     await show(
       t,
       FakeOrders([
-        payload([card()], serverTime: '2026-12-05T10:30:00+00:00'),
+        payload(
+          [card()],
+          hasActivePart: true,
+          serverTime: '2026-12-05T10:30:00+00:00',
+        ),
       ]),
       const Locale('en'),
     );
-    expect(find.text('Ready 42 min ago'), findsOneWidget);
+    expect(find.text('Ready 42 minutes ago'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -170,7 +181,7 @@ void main() {
     await show(
       t,
       FakeOrders([
-        payload([card(readyAt: null)]),
+        payload([card(readyAt: null)], hasActivePart: true),
       ]),
       const Locale('en'),
     );
@@ -180,7 +191,7 @@ void main() {
 
   testWidgets('a hung read reaches the stale banner and the next poll still '
       'runs', (t) async {
-    final repo = HangingOrders(payload([card()]));
+    final repo = HangingOrders(payload([card()], hasActivePart: true));
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -204,7 +215,10 @@ void main() {
     final many = [
       for (var i = 0; i < 12; i++) card(id: 'p$i', number: 'MK-${5000 + i}'),
     ];
-    final repo = FakeOrders([payload(many), Exception('offline')]);
+    final repo = FakeOrders([
+      payload(many, hasActivePart: true),
+      Exception('offline'),
+    ]);
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -276,8 +290,8 @@ void main() {
 void _reloadOnReturn() {
   Future<(FakeOrders, FakeActions)> open(WidgetTester t) async {
     final orders = FakeOrders([
-      payload([card()]),
-      payload([card(status: 'picked_up')]),
+      payload([card()], hasActivePart: true),
+      payload([card(status: 'picked_up')], hasActivePart: true),
     ]);
     final actions = FakeActions([card(status: 'picked_up')]);
     t.view.physicalSize = const Size(1170, 2532);

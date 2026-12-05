@@ -7,7 +7,7 @@ void main() {
   test('loads the orders', () async {
     final vm = RiderHomeViewModel(
       orders: FakeOrders([
-        payload([card()]),
+        payload([card()], hasActivePart: true),
       ]),
     );
     expect(vm.status, RiderHomeStatus.loading);
@@ -18,7 +18,9 @@ void main() {
   });
 
   test('no orders is ready with an empty list, not an error', () async {
-    final vm = RiderHomeViewModel(orders: FakeOrders([payload([])]));
+    final vm = RiderHomeViewModel(
+      orders: FakeOrders([payload([], hasActivePart: false)]),
+    );
     await vm.refresh();
     expect(vm.status, RiderHomeStatus.ready);
     expect(vm.orders, isEmpty);
@@ -28,7 +30,7 @@ void main() {
     final vm = RiderHomeViewModel(
       orders: FakeOrders([
         Exception('offline'),
-        payload([card()]),
+        payload([card()], hasActivePart: true),
       ]),
     );
     await vm.refresh();
@@ -40,7 +42,7 @@ void main() {
   test('a failed refresh keeps the last list and marks it stale', () async {
     final vm = RiderHomeViewModel(
       orders: FakeOrders([
-        payload([card()]),
+        payload([card()], hasActivePart: true),
         Exception('offline'),
       ]),
     );
@@ -54,7 +56,7 @@ void main() {
   test('a refused account is notARider and shows no orders', () async {
     final vm = RiderHomeViewModel(
       orders: FakeOrders([
-        payload([card()]),
+        payload([card()], hasActivePart: true),
         const NotARiderException(),
       ]),
     );
@@ -65,7 +67,7 @@ void main() {
   });
 
   test('polls on the interval and stops when disposed', () async {
-    final repo = FakeOrders([payload([])]);
+    final repo = FakeOrders([payload([], hasActivePart: false)]);
     final vm = RiderHomeViewModel(
       orders: repo,
       pollEvery: const Duration(milliseconds: 20),

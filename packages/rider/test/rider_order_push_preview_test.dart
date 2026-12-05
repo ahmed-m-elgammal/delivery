@@ -30,7 +30,10 @@ void main() {
         supportedLocales: RiderLocalizations.supportedLocales,
         home: RiderHomeScreen(
           orders: FakeOrders([
-            payload([card(readyAt: '2026-12-05T09:48:00+00:00')]),
+            payload(
+              [card(readyAt: '2026-12-05T09:48:00+00:00')],
+              hasActivePart: true,
+            ),
           ]),
           actions: FakeActions([card(status: 'picked_up')]),
           onCall: (_) {},
@@ -75,7 +78,7 @@ void main() {
                 status: 'on_the_way',
                 readyAt: '2026-12-05T08:30:00+00:00',
               ),
-            ]),
+            ], hasActivePart: true),
           ]),
           actions: FakeActions([card()]),
           onCall: (_) {},

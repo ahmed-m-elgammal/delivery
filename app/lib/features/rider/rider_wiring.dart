@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
+import 'rider_account_wiring.dart';
+
 /// Where the rider role is read, set once at startup (B12 rule). Null on a demo
 /// build, which has no roles: every account then opens the customer home.
 RiderAccessRepository? riderAccess;
@@ -53,11 +55,14 @@ void useRiderAccess(
   RiderOrdersRepository? orders,
   RiderOrderActions? actions,
   void Function(Uri link)? openLink,
+  RiderAccountRepository? account,
 }) {
   riderAccess = access;
   riderOrders = orders;
   riderActions = actions;
   riderOpenLink = openLink;
+  riderAccountOverride = account;
+  resetRiderAccountServices();
 }
 
 /// The home screen builder the customer path uses.
@@ -81,6 +86,7 @@ Widget afterSignIn(
   riderHome: (context) => RiderHomeScreen(
     orders: riderOrders ?? const _NoRiderOrders(),
     actions: riderActions,
+    services: riderAccountServices(settings),
     onCall: riderOpenLink == null
         ? null
         : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
