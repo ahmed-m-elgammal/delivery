@@ -131,21 +131,33 @@ select (select count(*) from pg_tables where schemaname = 'public') as public_ta
 
 \echo
 \echo '== database roles (names and attributes only; pg_* built-ins hidden)'
+-- "standard" = on Supabase's reserved-roles list. That list is a PINNED SNAPSHOT, not live:
+--   source: ReservedRoles in internal/utils/misc.go of github.com/supabase/cli
+--   https://raw.githubusercontent.com/supabase/cli/d745c729d4f8b77d4956b21cedf47c02813de892/internal/utils/misc.go
+--   commit d745c729d4f8b77d4956b21cedf47c02813de892 (committed 2025-04-25), read 2026-12-05, copied by hand.
+--   It may be out of date: a stale list gives a false NON-STANDARD (safe), never a false "standard".
+--   pg_monitor is not listed on purpose: the query already hides every pg_* role.
+-- To re-derive by hand: open the URL above, then search supabase/cli for where ReservedRoles lives now.
+-- Then replace the names and update the commit and dates here. Nothing fetches this at audit time.
+-- NON-STANDARD never fails the audit; it only says "look at this".
+with reserved(rolname) as (
+  values ('anon'), ('authenticated'), ('authenticator'), ('dashboard_user'), ('pgbouncer'), ('postgres'),
+         ('service_role'), ('supabase_admin'), ('supabase_auth_admin'), ('supabase_functions_admin'),
+         ('supabase_read_only_user'), ('supabase_realtime_admin'), ('supabase_replication_admin'),
+         ('supabase_storage_admin'), ('pgsodium_keyholder'), ('pgsodium_keyiduser'), ('pgsodium_keymaker'),
+         ('pgtle_admin')
+), roles as (
+  select r.*, exists (select 1 from reserved x where x.rolname = r.rolname) as is_standard
+  from pg_roles r where r.rolname !~ '^pg_'
+)
 select r.rolname as role,
-       case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
-                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
-                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
-                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor')
-            then 'standard' else 'NON-STANDARD' end as kind,
+       case when r.is_standard then 'standard' else 'NON-STANDARD' end as kind,
        r.rolcanlogin as login, r.rolsuper as super, r.rolcreaterole as createrole, r.rolcreatedb as createdb,
        r.rolbypassrls as bypassrls, r.rolreplication as replication,
        coalesce(to_char(r.rolvaliduntil at time zone 'UTC', 'YYYY-MM-DD'), '-') as valid_until,
        coalesce((select string_agg(g.rolname, ',' order by g.rolname) from pg_auth_members m join pg_roles g on g.oid = m.roleid where m.member = r.oid), '-') as member_of
-from pg_roles r where r.rolname !~ '^pg_'
-order by (case when r.rolname in ('postgres','anon','authenticated','service_role','supabase_admin','pgbouncer','dashboard_user',
-                               'authenticator','supabase_auth_admin','supabase_storage_admin','supabase_functions_admin',
-                               'supabase_replication_admin','supabase_read_only_user','supabase_etl_admin','pgsodium_keyholder',
-                               'pgsodium_keyiduser','pgsodium_keymaker','pgtle_admin','supabase_vault_admin','pg_monitor') then 1 else 0 end), r.rolname;
+from roles r
+order by r.is_standard, r.rolname;
 
 \echo
 \echo '== extensions'
