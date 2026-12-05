@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove]
+        options: [seed, remove, walk]
         default: seed
       ali_email:
         description: Ali's Google address on the test project (leave blank for the current guess)
@@ -38,7 +38,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - run: tools/seed_demo_menus.sh "${{ inputs.action }}"
       - name: seed the real menus, their Cairo branches, Ali's roles and the board orders
-        if: inputs.action == 'seed'
+        if: inputs.action == 'seed' || inputs.action == 'walk'
         env:
           ALI_EMAIL: ${{ inputs.ali_email || 'ahmedmelgammal6@gmail.com' }}
+          WALK_DEMO_PART: ${{ inputs.action == 'walk' && 'yes' || 'no' }}
         run: tools/seed_real_menu_test.sh

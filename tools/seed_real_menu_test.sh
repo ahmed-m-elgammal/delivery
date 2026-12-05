@@ -164,3 +164,10 @@ select 'signed-in accounts (masked, created, provider, roles): ' || coalesce((
 select 'admin roles now on: ' || coalesce((select string_agg(regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
          from user_roles r join users u on u.id = r.user_id where r.role = 'admin'), 'none');
 SQL
+
+# 4. optional: walk the demo vendor's half of Ali's live order, then take the
+#    unstaffed demo vendor out of the orderable set (WALK_DEMO_PART=yes)
+if [ "${WALK_DEMO_PART:-no}" = "yes" ]; then
+  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
+    -f "$SCRIPT_DIR/../supabase/seed/ops_demo_order_walk.sql"
+fi
