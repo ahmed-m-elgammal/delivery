@@ -34,6 +34,14 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 
+case "${1:-seed}" in
+  seed|remove) ;;
+  *)
+    echo "refusing: unknown action '${1}' (expected seed or remove)" >&2
+    exit 2
+    ;;
+esac
+
 if [ "${1:-seed}" = "remove" ]; then
   psql "$CONN" -v ON_ERROR_STOP=1 -q <<'SQL'
 begin;
