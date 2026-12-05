@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
+import { avatarSeed } from '@/components/ui/person-initials';
 import { Pill } from '@/components/ui/Pill';
 import { IconGlobe, IconMore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
 import { PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
@@ -74,7 +75,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   // the bar button and the compact menu row must never name it differently
   const pauseLabel = branch.pausedUntilClock
     ? t('topbar.pauseUntil', { time: branch.pausedUntilClock })
-    : t('topbar.pausedNotice');
+    : t('vendor.pausedNotice');
   const soundLabel = soundEnabled ? t('header.soundOn') : t('header.soundOff');
   const SoundIcon = soundEnabled ? IconVolume : IconVolumeOff;
 
@@ -95,7 +96,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
         <span className={topbar.identity} title={vendorName}>
           {/* the colour comes from the vendor's id, not from the localized
               name, so one vendor keeps one colour in both languages */}
-          <Avatar initial={initial} label={vendorName} seed={vendor?.id ?? vendorName} />
+          <Avatar initial={initial} label={vendorName} seed={avatarSeed(vendor?.id, vendorName)} />
           <span className={topbar.vendorName}>{vendorName}</span>
           <span className={topbar.branchName}>{branchName}</span>
         </span>

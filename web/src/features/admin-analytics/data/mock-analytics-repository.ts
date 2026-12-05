@@ -49,14 +49,56 @@ const BY_DAY: Record<KpiPeriod, { day: string; commission: number; promo: number
   ],
 };
 
-const TOTALS: Record<KpiPeriod, { commission: number; promo: number; earnings: number; fees: number; refusal: number; own: number; held: number }> = {
-  today: { commission: 12_300, promo: -2_000, earnings: 28_700, fees: 41_000, refusal: 1_200, own: 3_400, held: 1 },
-  '7d': { commission: 37_700, promo: -3_500, earnings: 86_100, fees: 123_800, refusal: 4_100, own: 9_800, held: 2 },
-  '30d': { commission: 151_200, promo: -12_400, earnings: 344_600, fees: 495_800, refusal: 15_300, own: 41_200, held: 4 },
+// The rider rows are the truth on this screen: the money card's rider pay and
+// delivery fees are summed from them the way 0068 sums the ledger, so the two
+// cards cannot disagree with each other. Pickup and own-rider orders carry a
+// platform fee but no rider earning, so that part of the fee total is added
+// here and nowhere else.
+const PICKUP_FEE: Record<KpiPeriod, number> = { today: 4_000, '7d': 12_300, '30d': 51_000 };
+
+const PROMO: Record<KpiPeriod, number> = { today: -2_000, '7d': -3_500, '30d': -12_400 };
+
+const RIDER_SETS: Record<KpiPeriod, RiderEconomics['riders']> = {
+  today: [
+    { riderId: 'r1', name: 'Tarek', deliveries: 6, feeOrders: 6, feesCollectedPiasters: 21_600, earningsPiasters: 16_200, commissionPiasters: 5_400, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 41_250 },
+  ],
+  '7d': [
+    { riderId: 'r1', name: 'Tarek', deliveries: 34, feeOrders: 33, feesCollectedPiasters: 118_800, earningsPiasters: 89_100, commissionPiasters: 29_700, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 41_250 },
+    { riderId: 'r2', name: 'Hany', deliveries: 21, feeOrders: 21, feesCollectedPiasters: 75_600, earningsPiasters: 56_700, commissionPiasters: 18_900, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 18_900 },
+    { riderId: 'r3', name: 'Mostafa', deliveries: 9, feeOrders: 9, feesCollectedPiasters: 32_400, earningsPiasters: 24_300, commissionPiasters: 8_100, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 6_300 },
+  ],
+  '30d': [
+    { riderId: 'r1', name: 'Tarek', deliveries: 141, feeOrders: 139, feesCollectedPiasters: 500_400, earningsPiasters: 375_300, commissionPiasters: 125_100, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 41_250 },
+    { riderId: 'r2', name: 'Hany', deliveries: 96, feeOrders: 96, feesCollectedPiasters: 345_600, earningsPiasters: 259_200, commissionPiasters: 86_400, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 18_900 },
+    { riderId: 'r3', name: 'Mostafa', deliveries: 44, feeOrders: 44, feesCollectedPiasters: 158_400, earningsPiasters: 118_800, commissionPiasters: 39_600, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 6_300 },
+  ],
 };
 
+/** What the ledger would total for this period, summed from the rider rows. */
+function sums(period: KpiPeriod) {
+  const rows = RIDER_SETS[period];
+  const earnings = rows.reduce((sum, row) => sum + row.earningsPiasters, 0);
+  const riderFees = rows.reduce((sum, row) => sum + row.commissionPiasters, 0);
+  const commission = riderFees + PICKUP_FEE[period];
+  return { earnings, commission, fees: commission + earnings };
+}
+
+/** The same platform fee total, spread over the period's days by the day weights. */
+function byDayCommission(period: KpiPeriod, commission: number) {
+  const weights = BY_DAY[period];
+  const total = weights.reduce((sum, row) => sum + row.commission, 0) || 1;
+  let left = commission;
+  return weights.map((row, i) => {
+    const value = i === weights.length - 1 ? left : Math.round((commission * row.commission) / total);
+    left -= value;
+    return { day: row.day, commission: value, promo: row.promo };
+  });
+}
+
+
+
 function revenue(period: KpiPeriod): Revenue {
-  const totals = TOTALS[period];
+  const totals = { ...sums(period), promo: PROMO[period], refusal: 4_100, own: 9_800, held: 2 };
   return {
     period,
     fromAt: ago(period === 'today' ? 12 : period === '7d' ? 24 * 7 : 24 * 30),
@@ -69,7 +111,7 @@ function revenue(period: KpiPeriod): Revenue {
     refusalCommissionPiasters: totals.refusal,
     ownRiderFeesUnrecordedPiasters: totals.own,
     held: totals.held,
-    byDay: BY_DAY[period].map((row) => ({
+    byDay: byDayCommission(period, totals.commission).map((row) => ({
       day: row.day,
       commissionPiasters: row.commission,
       promoCostPiasters: row.promo,
@@ -93,14 +135,8 @@ function revenue(period: KpiPeriod): Revenue {
   };
 }
 
-const ECONOMICS: RiderEconomics['riders'] = [
-  { riderId: 'r1', name: 'Tarek', deliveries: 34, feeOrders: 33, feesCollectedPiasters: 118_800, earningsPiasters: 89_100, commissionPiasters: 29_700, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 41_250 },
-  { riderId: 'r2', name: 'Hany', deliveries: 21, feeOrders: 21, feesCollectedPiasters: 75_600, earningsPiasters: 56_700, commissionPiasters: 18_900, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 18_900 },
-  { riderId: 'r3', name: 'Mostafa', deliveries: 9, feeOrders: 9, feesCollectedPiasters: 32_400, earningsPiasters: 24_300, commissionPiasters: 8_100, avgFeePiasters: 3_600, avgEarningPiasters: 2_700, cashHeldPiasters: 6_300 },
-];
-
 export const adminAnalyticsRepository: AnalyticsRepository = {
   cashPosition: () => Promise.resolve(CASH),
   revenue: (period) => Promise.resolve(revenue(period)),
-  riderEconomics: (period) => Promise.resolve({ period, riders: ECONOMICS }),
+  riderEconomics: (period) => Promise.resolve({ period, riders: RIDER_SETS[period] }),
 };

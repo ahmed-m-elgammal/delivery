@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { SectionLead } from '../../../admin-growth/presentation/components/SectionLead';
 import type { RiderEconomics } from '../../domain/analytics';
 import { moneyText, plainFormat } from '../cell-text';
@@ -22,7 +23,9 @@ export function RiderEconomicsCard({ economics }: { economics: RiderEconomics })
       id: rider.riderId,
       label: rider.name,
       value: rider.earningsPiasters,
-      note: t('admin.analytics.riders.deliveriesNote', { count: formatCount(rider.deliveries, locale) }),
+      note: t('admin.analytics.riders.deliveriesNote', {
+        deliveries: countNoun(t, locale, rider.deliveries, 'delivery'),
+      }),
     }));
 
   return (
@@ -36,7 +39,7 @@ export function RiderEconomicsCard({ economics }: { economics: RiderEconomics })
         <EmptyState title={t('admin.analytics.riders.empty')} hint={t('admin.analytics.riders.emptyHint')} />
       ) : (
         <>
-          <SectionLead lead={ridersLead(economics, fmt)} means={t('admin.plain.analytics.riders.means')} />
+          <SectionLead lead={ridersLead(economics, fmt, t, locale)} means={t('admin.plain.analytics.riders.means')} />
           <h3 className={styles.subTitle}>{t('admin.analytics.riders.earnersTitle')}</h3>
           <BarList
             items={earners}

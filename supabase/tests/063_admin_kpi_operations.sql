@@ -87,7 +87,8 @@ insert into orders (id, customer_id, items_total, delivery_fee_total, total_paya
   ('fe633000-0000-4000-8000-000000000010', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, now() - interval '1 minute', false),
   ('fe633000-0000-4000-8000-000000000011', 'fe630000-0000-4000-8000-000000000002', 8000, 2500, 10500, t063_at(2, '13:00'), false),
   ('fe633000-0000-4000-8000-000000000012', 'fe630000-0000-4000-8000-000000000003', 5000, 1500, 6500, t063_at(1, '11:00'), false),
-  ('fe633000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '17:00'), false);
+  ('fe633000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '17:00'), false),
+  ('fe633000-0000-4000-8000-000000000020', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '04:00'), false);
 
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id,
                          commission_pct, prep_time_min, fulfilment, created_at) values
@@ -110,7 +111,8 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_
   ('fe634000-0000-4000-8000-000000000011', 'fe633000-0000-4000-8000-000000000011', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 8000, 'fe630000-0000-4000-8000-000000000004', 20, 10, 'delivery', t063_at(2, '13:00')),
   ('fe634000-0000-4000-8000-000000000012', 'fe633000-0000-4000-8000-000000000011', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 2000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(2, '13:30')),
   ('fe634000-0000-4000-8000-000000000013', 'fe633000-0000-4000-8000-000000000012', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 5000, 'fe630000-0000-4000-8000-000000000004', 20, 10, 'delivery', t063_at(1, '11:00')),
-  ('fe634000-0000-4000-8000-000000000014', 'fe633000-0000-4000-8000-000000000013', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(1, '17:00'));
+  ('fe634000-0000-4000-8000-000000000014', 'fe633000-0000-4000-8000-000000000013', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(1, '17:00')),
+  ('fe634000-0000-4000-8000-000000000015', 'fe633000-0000-4000-8000-000000000020', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, null, 20, 10, 'delivery', t063_at(1, '04:00'));
 
 -- part A: 90 minutes door to door, nothing late. B: slow accept, slow prep,
 -- slow ride. C: clean. D: pickup. E: on a held order, must not count.
@@ -143,12 +145,16 @@ select t063_ev('fe634000-0000-4000-8000-000000000008', 'fe633000-0000-4000-8000-
 -- the live ones: one part per stuck step, one unassigned, one offered at 04:00
 select t063_ev('fe634000-0000-4000-8000-00000000000a', 'fe633000-0000-4000-8000-00000000000a', 'accepted', t063_at(1, '04:01'));
 select t063_ev('fe634000-0000-4000-8000-00000000000d', 'fe633000-0000-4000-8000-00000000000d', 'ready', now() - interval '25 minutes', 'vendor_staff');
+-- the packed clock fixture: created 04:00, packed 04:20, accepted 04:25
+select t063_ev('fe634000-0000-4000-8000-000000000015', 'fe633000-0000-4000-8000-000000000020', 'ready', t063_at(1, '04:20'), 'vendor_staff');
 select t063_ev('fe634000-0000-4000-8000-00000000000e', 'fe633000-0000-4000-8000-00000000000e', 'ready', now() - interval '30 minutes', 'vendor_staff');
 select t063_ev('fe634000-0000-4000-8000-00000000000f', 'fe633000-0000-4000-8000-00000000000f', 'accepted', now() - interval '60 minutes');
 select t063_ev('fe634000-0000-4000-8000-00000000000f', 'fe633000-0000-4000-8000-00000000000f', 'preparing', now() - interval '55 minutes', 'vendor_staff');
 insert into dispatch_offers (part_id, rider_id, offered_at, answer, answered_at) values
   ('fe634000-0000-4000-8000-00000000000a', 'fe630000-0000-4000-8000-000000000004',
-   t063_at(1, '04:05'), 'accepted', t063_at(1, '04:06'));
+   t063_at(1, '04:05'), 'accepted', t063_at(1, '04:06')),
+  ('fe634000-0000-4000-8000-000000000015', 'fe630000-0000-4000-8000-000000000004',
+   t063_at(1, '04:25'), 'accepted', t063_at(1, '04:26'));
 
 insert into items (id, vendor_id, name, needs_preparation) values
   ('fe632000-0000-4000-8000-00000000000a', 'fe631000-0000-4000-8000-00000000000c',
@@ -286,21 +292,33 @@ select t_assert(t063_err($q$select admin_refusal_cost('30d', 'area')$q$) = 'admi
 -- dispatch: the unassigned part, and the hour it took to assign one
 select t_assert(admin_dispatch_gaps('7d')->'riders_available' = 'null'::jsonb,
   'rider supply stays null until the rider app writes shifts');
-select t_assert((select (e->>'age_min')::numeric between 55 and 65 and e->>'status' = 'placed'
+select t_assert((select (e->>'age_min')::numeric between 24 and 26 and e->>'status' = 'ready'
                         and e->'vendor'->>'en' = 'Gamma'
-                        and e->>'order_code' = order_code('fe633000-0000-4000-8000-000000000009')
+                        and e->>'order_code' = order_code('fe633000-0000-4000-8000-00000000000d')
                    from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
-                  where e->>'part_id' = 'fe634000-0000-4000-8000-000000000009'),
-  'the unassigned part is listed with its age, its step and its vendor');
+                  where e->>'part_id' = 'fe634000-0000-4000-8000-00000000000d'),
+  'a packed part with no rider is listed, its wait counted from when it was packed');
+select t_assert(not exists (select 1 from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
+                  where e->>'part_id' in ('fe634000-0000-4000-8000-000000000009',
+                                          'fe634000-0000-4000-8000-00000000000f')),
+  'a part the vendor has not packed yet, and one still cooking, are not waiting for a rider');
 select t_assert(not exists (select 1 from jsonb_array_elements(admin_dispatch_gaps('7d')->'unassigned') e
                   where e->>'part_id' in ('fe634000-0000-4000-8000-000000000002',
                                           'fe634000-0000-4000-8000-00000000000b')),
   'a part with a rider, and a held part, are not waiting for a rider');
-select t_assert((select (e->>'parts')::int > 1 or (e->>'assign_med_min')::numeric = 5.0
+-- >= because the hour belongs to whatever else the project holds, not just this test
+select t_assert((select (e->>'parts')::int >= 2
                    from jsonb_array_elements(admin_dispatch_gaps('7d')->'by_hour') e
                   where (e->>'hour')::int = 4
                     and (e->>'dow')::int = extract(dow from t063_at(1, '04:00') at time zone 'Africa/Cairo')::int),
-  'the 04:00 Cairo hour took five minutes to assign');
+  'the 04:00 Cairo hour holds the two parts this test created in it');
+-- the assertion this migration exists for: 015 was packed 04:20 and accepted
+-- 04:25, so 5.0. From created_at the pair would read 15.0, which is refused.
+select t_assert((select (e->>'assign_med_min')::numeric = 5.0
+                   from jsonb_array_elements(admin_dispatch_gaps('7d')->'by_hour') e
+                  where (e->>'hour')::int = 4
+                    and (e->>'dow')::int = extract(dow from t063_at(1, '04:00') at time zone 'Africa/Cairo')::int),
+  'the median wait is 5 minutes after packing, not 15 from the created_at clock');
 
 -- stuck: one part per step, each past its own allowance
 insert into alerts (kind, part_id, due_at, fired_at) values

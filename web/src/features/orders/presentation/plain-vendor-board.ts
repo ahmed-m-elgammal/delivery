@@ -3,7 +3,15 @@
 // Pure functions, so the wording rules are tested without a browser.
 export type Plain = { key: string; vars: Record<string, string | number> };
 
-export type PlainFormat = { count: (value: number) => string };
+/** The nouns the banner counts, each with four agreeing forms. */
+export type BoardNoun = 'orderToAccept' | 'orderPreparing' | 'orderReady';
+
+export type PlainFormat = {
+  count: (value: number) => string;
+  /** A count with its noun, agreeing at every plural branch. Required: a bare
+   *  count in front of a noun is the bug this formatter exists to prevent. */
+  countNoun: (value: number, noun: BoardNoun) => string;
+};
 
 export type BoardCounts = { toAccept: number; preparing: number; ready: number };
 
@@ -15,9 +23,9 @@ export function vendorBoardLead(counts: BoardCounts, f: PlainFormat): Plain {
   return {
     key: 'vendor.plain.board.lead',
     vars: {
-      toAccept: f.count(counts.toAccept),
-      preparing: f.count(counts.preparing),
-      ready: f.count(counts.ready),
+      toAccept: f.countNoun(counts.toAccept, 'orderToAccept'),
+      preparing: f.countNoun(counts.preparing, 'orderPreparing'),
+      ready: f.countNoun(counts.ready, 'orderReady'),
     },
   };
 }

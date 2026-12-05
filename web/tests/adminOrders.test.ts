@@ -21,6 +21,7 @@ const row = (id: string, placedAt: string, statusCode = 'placed'): AdminOrderRow
   addressLine: 'a',
   location: null,
   rider: null,
+  cancelReason: '',
   needsConfirmationCall: false,
 });
 

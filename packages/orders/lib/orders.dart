@@ -24,4 +24,5 @@ export 'src/presentation/orders_view_model.dart';
 export 'src/presentation/widgets/active_order_card.dart';
 export 'src/presentation/widgets/last_order_card.dart';
 export 'src/presentation/widgets/orders_skeleton.dart';
+export 'src/presentation/widgets/past_order_card.dart';
 export 'src/presentation/widgets/tracking_skeleton.dart';

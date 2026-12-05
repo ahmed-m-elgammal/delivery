@@ -7,8 +7,9 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
+import { hourlySeries, longestWaiting } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
+import { dispatchLead, dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -44,7 +45,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
-  const peak = peakHour(gaps.byHour);
   const waiting = longestWaiting(gaps.unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
@@ -69,18 +69,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           lead={
             totalParts === 0
               ? t('admin.dispatch.noDemand')
-              : t('admin.opsplain.dispatch.lead', {
-                  parts: formatCount(totalParts, locale),
-                  unassigned: formatCount(totalUnassigned, locale),
-                })
-          }
-          names={
-            peak
-              ? t('admin.opsplain.dispatch.peak', {
-                  hour: `${formatCount(peak.hour, locale)}:00`,
-                  count: formatCount(peak.parts, locale),
-                })
-              : null
+              : dispatchLead(t, locale, totalParts, totalUnassigned)
           }
           means={t('admin.opsplain.dispatch.means')}
         />
@@ -107,10 +96,12 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             primaryName={t('admin.opsplain.dispatch.chartOrders')}
             secondaryName={t('admin.opsplain.dispatch.chartWaited')}
             formatValue={(value) => formatCount(value, locale)}
+            unit="hour"
+            peakSentence={(hour, count) => dispatchPeak(t, locale, hour, count)}
           />
         ) : null}
         {gaps.held > 0 ? (
-          <p className={styles.note}>{t('admin.dispatch.held', { count: formatCount(gaps.held, locale) })}</p>
+          <p className={styles.note}>{heldCount(t, locale, gaps.held)}</p>
         ) : null}
         <InsightDetails>
           <h3 className={styles.subTitle}>{t('admin.dispatch.byHour')}</h3>
@@ -152,10 +143,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
         ) : (
           <>
             <InsightLead
-              lead={t('admin.opsplain.dispatch.waiting', {
-                count: formatCount(waiting.length, locale),
-                longest: minutesText(waiting[0]?.ageMin ?? null, t, locale),
-              })}
+              lead={dispatchWaiting(t, locale, waiting.length, minutesText(waiting[0]?.ageMin ?? null, t, locale))}
               means={t('admin.opsplain.dispatch.waitingMeans')}
             />
             <BarList

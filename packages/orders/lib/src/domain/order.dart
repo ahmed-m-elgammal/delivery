@@ -146,6 +146,7 @@ class PastOrderSummary {
     required this.itemCount,
     required this.totalPiasters,
     this.statusCode = 'delivered',
+    this.cancelReason,
     this.noteEn,
     this.noteAr,
     this.lines = const [],
@@ -170,6 +171,11 @@ class PastOrderSummary {
   /// The step code the backend set (usually `delivered`, or `cancelled` /
   /// `rejected`); the pill's label comes from it.
   final String statusCode;
+
+  /// Why the order was cancelled, as the admin typed it (`orders.cancel_reason`,
+  /// written by admin_cancel_order). Free text, not localized, and null when
+  /// nobody gave one: a customer's own cancel sends no reason.
+  final String? cancelReason;
 
   /// Optional backend-rendered note, such as an unavailable-item
   /// refund; arrives localized like promo strings (51996583).

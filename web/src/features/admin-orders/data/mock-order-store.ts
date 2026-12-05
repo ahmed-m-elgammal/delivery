@@ -58,6 +58,7 @@ function order(
     addressLine,
     location: { lat: 31.1265, lon: 33.8021 },
     rider: null,
+    cancelReason: '',
     needsConfirmationCall: false,
     ...extra,
   };

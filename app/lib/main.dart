@@ -17,8 +17,10 @@ import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 
 import 'features/profile/profile_wiring.dart';
+import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
+import 'features/checkout/pending_promo.dart';
 import 'features/checkout/service_area.dart';
 import 'l10n/app_localizations.dart';
 
@@ -44,10 +46,6 @@ CatalogRepository _catalogRepository = const FakeCatalogRepository();
 /// Dish search, same rule: fixtures on a demo build, search_dishes (0078) on a
 /// configured one.
 DishSearchRepository _dishSearch = const FakeDishSearchRepository();
-
-/// A code picked on a home promo (tasks 5.3), held until the cart opens
-/// and applies it.
-final _pendingPromoCode = ValueNotifier<String?>(null);
 
 /// Orders behind one seam, created once at startup (same B12 rule):
 /// fixtures on a demo build, the live orders on a configured one (set once
@@ -138,6 +136,7 @@ void main() async {
       );
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
+      connectRider();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -164,13 +163,6 @@ void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
   AppPageRoute<void>(builder: (_) => _tracking()),
 );
 
-/// The held promo code, handed to the cart once.
-String? _takePendingPromoCode() {
-  final code = _pendingPromoCode.value;
-  _pendingPromoCode.value = null;
-  return code;
-}
-
 /// The customer home, shared by the sign-in path and a restored session.
 Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void signIn() =>
@@ -188,7 +180,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     isGuest: isGuest,
     onSignIn: signIn,
     onTrackOrder: trackOrder,
-    onApplyPromoCode: (code) => _pendingPromoCode.value = code,
+    onApplyPromoCode: (code) => pendingPromoCode.value = code,
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(
         catalog: _catalogRepository,
@@ -254,7 +246,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
             locationService: _orderPlacement == null
                 ? null
                 : const GeolocatorLocationService(),
-            initialPromoCode: _takePendingPromoCode(),
+            initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
             etaLine:
                 _serviceAreaCity?[Localizations.localeOf(homeContext)
@@ -262,9 +254,9 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
                 AppLocalizations.of(homeContext).checkoutEtaLine,
             // replace the cart so Back from tracking lands
             // on home, not on an empty cart
-            onTrackOrder: () => Navigator.of(cartContext).pushReplacement(
-              AppPageRoute<void>(builder: (_) => _tracking()),
-            ),
+            onTrackOrder: () => Navigator.of(
+              cartContext,
+            ).pushReplacement(AppPageRoute<void>(builder: (_) => _tracking())),
           ),
         ),
       );
@@ -274,7 +266,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
   return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
 }
 
-/// Login/signup; both outcomes land on the customer home.
+/// Login/signup; both outcomes go through the role gate.
 Widget _login() {
   return LoginScreen(
     viewModel: LoginViewModel(gateway: _authGateway),
@@ -286,7 +278,7 @@ Widget _login() {
         AppPageRoute<void>(
           // fixture repository until the backend lands (perf audit 6:
           // injected at the composition root, never a hidden default)
-          builder: (homeContext) => _home(homeContext, isGuest: isGuest),
+          builder: (_) => _afterSignIn(isGuest: isGuest, fresh: true),
         ),
       );
     },
@@ -294,12 +286,14 @@ Widget _login() {
 }
 
 /// Home for a stored session, login otherwise.
+/// After sign-in the role gate picks the rider or the customer home.
+Widget _afterSignIn({required bool isGuest, bool fresh = false}) =>
+    afterSignIn(isGuest, fresh, _home, _settingsRepository, _login);
+
 Widget _start() {
   final restored = _restoredSession;
   if (restored == null) return _login();
-  return Builder(
-    builder: (context) => _home(context, isGuest: restored.isGuest),
-  );
+  return _afterSignIn(isGuest: restored.isGuest);
 }
 
 class MarketakApp extends StatelessWidget {
@@ -335,6 +329,7 @@ class MarketakApp extends StatelessWidget {
         ...NotificationsLocalizations.localizationsDelegates,
         ...SettingsLocalizations.localizationsDelegates,
         ...ProfileLocalizations.localizationsDelegates,
+        ...riderLocalizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,

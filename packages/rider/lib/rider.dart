@@ -1,3 +1,12 @@
 /// Public API of the rider module. Other modules import only this file
 /// (AGENTS.md rule 1).
 library;
+
+export 'l10n/rider_localizations.dart';
+export 'src/data/cached_rider_access.dart';
+export 'src/data/prefs_rider_access_store.dart';
+export 'src/data/supabase_rider_access.dart';
+export 'src/domain/rider_access.dart';
+export 'src/presentation/rider_home_screen.dart';
+export 'src/presentation/role_gate.dart';
+export 'src/presentation/role_gate_view_model.dart';

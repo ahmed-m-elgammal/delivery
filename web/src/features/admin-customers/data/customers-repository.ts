@@ -1,5 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseCustomersPage, type CustomersPage, type RawCustomersPage } from '../domain/customers.ts';
+import {
+  parseCustomersPage,
+  type AdminCustomer,
+  type CustomersPage,
+  type RawCustomersPage,
+} from '../domain/customers.ts';
 
 export interface CustomersQuery {
   search: string;
@@ -31,6 +36,17 @@ export function createSupabaseCustomersRepository(client: SupabaseClient): Custo
 /** Demo build, no backend: nobody to list. */
 export const emptyCustomersRepository: CustomersRepository = {
   async list(query) {
-    return { flagAt: 2, windowDays: 90, total: 0, limit: query.limit, offset: 0, rows: [] };
+    return { flagAt: 2, windowDays: 90, total: DEMO_TOTAL, limit: query.limit, offset: 0, rows: DEMO_ROWS };
   },
 };
+
+/** The demo build has no database: a page of customers, two of them flagged. */
+const DEMO_TOTAL = 57;
+const DEMO_ROWS: AdminCustomer[] = [
+  { id: 'c1', name: 'هدى مصطفى', email: 'hoda@example.test', phone: '+201000000021', orders: 14, delivered: 11, lost: 1, open: 1, lastOrderAt: null, refusals: 11, refusalsTotal: 13, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c2', name: 'كريم فتحي', email: 'karim@example.test', phone: '+201000000022', orders: 9, delivered: 7, lost: 0, open: 0, lastOrderAt: null, refusals: 3, refusalsTotal: 3, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c3', name: 'سلمى عادل', email: 'salma@example.test', phone: '+201000000023', orders: 22, delivered: 20, lost: 0, open: 1, lastOrderAt: null, refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c4', name: 'أحمد سمير', email: 'ahmed@example.test', phone: '+201000000024', orders: 6, delivered: 6, lost: 0, open: 0, lastOrderAt: null, refusals: 1, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: true },
+  { id: 'c5', name: 'نورهان حسن', email: 'nour@example.test', phone: '+201000000025', orders: 31, delivered: 28, lost: 1, open: 2, lastOrderAt: null, refusals: 0, refusalsTotal: 2, lastRefusalAt: null, flagged: false, isBlocked: false },
+  { id: 'c6', name: 'مصطفى رمضان', email: 'mostafa@example.test', phone: '+201000000026', orders: 18, delivered: 16, lost: 0, open: 0, lastOrderAt: null, refusals: 1, refusalsTotal: 3, lastRefusalAt: null, flagged: false, isBlocked: false },
+];

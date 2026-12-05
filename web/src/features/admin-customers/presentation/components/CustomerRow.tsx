@@ -4,6 +4,7 @@ import { Pill } from '@/components/ui/Pill';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDate } from '@/lib/format';
 import type { AdminCustomer } from '../../domain/customers';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { customerHintKey } from '../plain-customers';
 import styles from './customers.module.css';
 
@@ -23,7 +24,7 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
       <div className={styles.pills}>
         {customer.flagged ? (
           <Pill tone="error">
-            {t('admin.customers.flagged', { count: formatCount(flagAt, locale) })}
+            {t('admin.customers.flagged', { countOrders: countNoun(t, locale, flagAt, 'refusedOrder') })}
           </Pill>
         ) : null}
         {customer.isBlocked ? <Pill tone="error">{t('admin.customers.blocked')}</Pill> : null}
@@ -55,7 +56,7 @@ export function CustomerRow({ customer, flagAt }: { customer: AdminCustomer; fla
       {customer.refusalsTotal > customer.refusals ? (
         <span className={styles.meta}>
           {t('admin.customers.olderRefusals', {
-            count: formatCount(customer.refusalsTotal - customer.refusals, locale),
+            countOrders: countNoun(t, locale, customer.refusalsTotal - customer.refusals, 'refusedOrder'),
           })}
         </span>
       ) : null}

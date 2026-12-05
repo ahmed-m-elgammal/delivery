@@ -52,7 +52,9 @@ export function AnalyticsView({ state }: { state: AdminAnalyticsState }) {
         <h2 className={styles.cardTitle}>{t('admin.analytics.periodTitle')}</h2>
         <PeriodSwitch period={state.period} onChange={state.setPeriod} />
       </div>
-      {state.revenue ? <RevenueCard revenue={state.revenue} /> : null}
+      {state.revenue ? (
+        <RevenueCard revenue={state.revenue} economics={state.economics ?? undefined} />
+      ) : null}
       {state.economics ? <RiderEconomicsCard economics={state.economics} /> : null}
     </div>
   );

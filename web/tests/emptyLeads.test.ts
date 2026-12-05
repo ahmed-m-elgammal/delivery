@@ -1,29 +1,38 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { customersLead } from '../src/features/admin-customers/presentation/plain-customers.ts';
+import { countNoun as countNounOf } from '../src/features/admin-ops/domain/counts-copy.ts';
+import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
 import { ridersLead } from '../src/features/admin-riders/presentation/plain-riders.ts';
 
 const count = (value: number) => String(value);
+const tEn = (key: string, vars: Record<string, string | number> = {}) =>
+  (enCountsPlural[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+const customerFormat = {
+  count,
+  countNoun: (value: number, noun: 'customer' | 'order' | 'day' | 'flaggedGroup' | 'refusedOrder') =>
+    countNounOf(tEn, 'en', value, noun),
+};
 
 const page = (rows: unknown[], total: number) =>
   ({ rows, total, limit: 20, offset: 0, flagAt: 3, windowDays: 30 }) as never;
 
 test('an empty customers page states no counts', () => {
-  const lead = customersLead(page([], 0), { count });
+  const lead = customersLead(page([], 0), customerFormat);
   assert.equal(lead.key, 'admin.plain.customers.leadEmpty');
   assert.deepEqual(lead.vars, {});
 });
 
 test('a page filtered down to nothing also states no counts', () => {
-  const lead = customersLead(page([], 24), { count });
+  const lead = customersLead(page([], 24), customerFormat);
   assert.equal(lead.key, 'admin.plain.customers.leadEmpty');
 });
 
 test('a page with customers and no flags keeps the shown-of-total sentence', () => {
   const rows = [{ flagged: false }] as never[];
-  const lead = customersLead(page(rows, 1), { count });
+  const lead = customersLead(page(rows, 1), customerFormat);
   assert.equal(lead.key, 'admin.plain.customers.leadNone');
-  assert.deepEqual(lead.vars, { shown: '1', total: '1' });
+  assert.deepEqual(lead.vars, { shown: '1', totalCustomers: '1 customer' });
 });
 
 test('no riders at all states no counts', () => {
