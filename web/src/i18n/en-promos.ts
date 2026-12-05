@@ -2,7 +2,7 @@
 export const enPromos: Record<string, string> = {
   "admin.nav.promos": "Promo codes",
   "adminPromos.title": "Promo codes",
-  "adminPromos.subtitle": "Platform promo codes customers type at checkout. {live} live now. Cash on delivery only. A new code is live at once; turn it off to keep it as a draft.",
+  "adminPromos.subtitle": "The customer types this code at checkout, and payment is cash on delivery only. Live right now: {live}. A code goes live the moment you save it; turn it off to keep it as a draft.",
   "adminPromos.new": "New promo code",
   "adminPromos.edit": "Edit",
   "adminPromos.turnOff": "Turn off",
