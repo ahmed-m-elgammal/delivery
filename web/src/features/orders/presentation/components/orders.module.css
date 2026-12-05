@@ -51,6 +51,28 @@
   color: var(--color-warning);
 }
 
+/* The ring the browser held back: one quiet line, never a second banner */
+.ringPrompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.ringPromptIcon {
+  display: inline-flex;
+  color: var(--color-text-secondary);
+}
+
+.ringPromptText {
+  flex: 1;
+}
+
 /* Board */
 .board {
   display: grid;

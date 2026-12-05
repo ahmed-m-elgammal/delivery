@@ -42,6 +42,9 @@ export const en: Record<string, string> = {
   'header.soundHintOff': 'Browsers need one tap before the alert can ring',
   'header.soundHintOn': 'Rings when a new order arrives',
 
+  'ring.blocked': 'The browser blocks the sound until you tap.',
+  'ring.enable': 'Let it ring',
+
   'stats.new': 'New',
   'stats.preparing': 'Preparing',
   'stats.ready': 'Ready',

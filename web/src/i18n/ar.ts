@@ -42,6 +42,9 @@ export const ar: Record<string, string> = {
   'header.soundHintOff': 'اضغط مرة عشان الصوت يشتغل',
   'header.soundHintOn': 'بيصوّت لما ييجي طلب جديد',
 
+  'ring.blocked': 'المتصفح مانع الصوت لحد ما تدوس.',
+  'ring.enable': 'خلّي الجرس يرن',
+
   'stats.new': 'جديد',
   'stats.preparing': 'بيتجهز',
   'stats.ready': 'جاهز',
