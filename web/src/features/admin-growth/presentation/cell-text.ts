@@ -1,14 +1,14 @@
 // One place the growth tables turn a server number into words: money and
 // shares keep Western digits through the shared formatters, and a null rate
 // reads as "no data", never as zero.
-import { formatAmountFromPiasters, formatDecimal } from '@/lib/format';
+import { formatDecimal, formatMoney } from '@/lib/format';
 import type { PlainFormat } from './plain-text';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 type Locale = 'ar' | 'en';
 
 export function moneyText(piasters: number, t: Translate, locale: Locale): string {
-  return t('admin.growth.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  return formatMoney(piasters, locale, t('common.egp'));
 }
 
 export function rateText(value: number | null, t: Translate, locale: Locale): string {

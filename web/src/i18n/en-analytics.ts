@@ -76,7 +76,6 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.riders.colAvgFee': 'Average fee',
   'admin.analytics.riders.colAvgEarning': 'Average pay',
   'admin.analytics.riders.colCashHeld': 'Cash they hold',
-  'admin.analytics.egp': '{value} EGP',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'Rider pay by rider',
   'admin.analytics.riders.deliveriesNote': '{count} deliveries',

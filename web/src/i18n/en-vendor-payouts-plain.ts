@@ -14,5 +14,4 @@ export const enVendorPayoutsPlain: Record<string, string> = {
     'How your balance is built: what you sold, any corrections, and what you were already paid.',
   'vendor.plain.payouts.section.settlements': 'Payments already sent to you, with the date of each one.',
   'vendor.plain.payouts.section.statement': 'Every order that counts for your money, newest first.',
-  'vendor.plain.payouts.egp': '{value} EGP',
 };

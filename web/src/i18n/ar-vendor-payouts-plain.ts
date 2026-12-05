@@ -11,5 +11,4 @@ export const arVendorPayoutsPlain: Record<string, string> = {
   'vendor.plain.payouts.section.breakdown': 'رصيدك اتبنى إزاي: اللي بعته، وأي تسويات، واللي اتدفع لك.',
   'vendor.plain.payouts.section.settlements': 'الدفعات اللي اتبعتت لك، بتاريخ كل واحدة.',
   'vendor.plain.payouts.section.statement': 'كل طلب داخل في فلوسك، الأحدث الأول.',
-  'vendor.plain.payouts.egp': '{value} جنيه',
 };

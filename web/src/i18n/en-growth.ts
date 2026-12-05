@@ -5,7 +5,6 @@ export const enGrowth: Record<string, string> = {
   'admin.growth.subtitle': 'Whether the promos you paid for brought customers back, what each vendor sells, and whether people order again. Each period is counted in Cairo days, the same as the overview.',
   'admin.growth.periodTitle': 'Over',
   'admin.growth.noValue': 'needs data',
-  'admin.growth.egp': '{value} EGP',
   'admin.growth.percent': '{value}%',
 
   'admin.growth.promo.title': 'Do promos pay off?',

@@ -4,7 +4,7 @@ import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
-import { formatAmountFromPiasters, formatDate, formatPlural } from '@/lib/format';
+import { formatDate, formatMoney, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import type { PayoutsState } from '../usePayouts';
 import { payoutsLead } from '../plain-payouts';
@@ -14,8 +14,7 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
   const { t, locale } = useI18n();
   const { totals } = state;
   const lead = payoutsLead(totals, {
-    money: (piasters) =>
-      t('vendor.plain.payouts.egp', { value: formatAmountFromPiasters(piasters, locale) }),
+    money: (piasters) => formatMoney(piasters, locale, t('common.egp')),
   });
 
   if (state.status === 'loading') {

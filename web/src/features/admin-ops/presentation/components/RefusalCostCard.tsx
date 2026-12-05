@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatAmountFromPiasters, formatCount, formatDate } from '@/lib/format';
+import { formatCount, formatDate, formatMoney } from '@/lib/format';
 import { costliest, refusalOwed } from '../../domain/ops-insight';
 import { REFUSAL_GROUPS, type RefusalCost, type RefusalGroup } from '../../domain/ops';
 import styles from './ops.module.css';
@@ -22,7 +22,7 @@ export function RefusalCostCard({
   onGroup: (group: RefusalGroup) => void;
 }) {
   const { t, locale } = useI18n();
-  const money = (piasters: number) => t('admin.money.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  const money = (piasters: number) => formatMoney(piasters, locale, t('common.egp'));
   const ranked = costliest(refusal.rows);
   const top = ranked[0];
   const owed = refusalOwed(refusal);

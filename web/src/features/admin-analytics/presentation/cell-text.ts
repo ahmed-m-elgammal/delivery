@@ -1,13 +1,13 @@
 // One place the money screen turns a server number into words: money and
 // counts keep Western digits through the shared formatters.
-import { formatAmountFromPiasters, formatCount, formatDecimal } from '@/lib/format';
+import { formatCount, formatDecimal, formatMoney } from '@/lib/format';
 import type { PlainFormat } from './plain-analytics';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 type Locale = 'ar' | 'en';
 
 export function moneyText(piasters: number, t: Translate, locale: Locale): string {
-  return t('admin.analytics.egp', { value: formatAmountFromPiasters(piasters, locale) });
+  return formatMoney(piasters, locale, t('common.egp'));
 }
 
 export function countText(value: number, locale: Locale): string {

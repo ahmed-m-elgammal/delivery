@@ -76,7 +76,6 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.riders.colAvgFee': 'متوسط الرسم',
   'admin.analytics.riders.colAvgEarning': 'متوسط الأجر',
   'admin.analytics.riders.colCashHeld': 'نقد يحمله',
-  'admin.analytics.egp': '{value} جنيه',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'أجر كل طيار',
   'admin.analytics.riders.deliveriesNote': '{count} توصيلة',

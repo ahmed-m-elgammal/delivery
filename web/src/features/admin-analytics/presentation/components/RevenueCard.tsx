@@ -4,7 +4,7 @@ import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatCount, formatDate, formatDay } from '@/lib/format';
+import { formatCount, formatDate, formatDay, formatMoney } from '@/lib/format';
 import { percentChange } from '../../../admin-growth/domain/previous-compare';
 import { SectionLead } from '../../../admin-growth/presentation/components/SectionLead';
 import type { Revenue } from '../../domain/analytics';
@@ -96,7 +96,8 @@ export function RevenueCard({ revenue }: { revenue: Revenue }) {
           points={points}
           primaryName={t('admin.analytics.revenue.net')}
           secondaryName={t('admin.analytics.revenue.commission')}
-          formatValue={(value) => t('admin.analytics.egp', { value: formatCount(value, locale) })}
+          // the points carry piasters: printing them as pounds read 100x too high
+          formatValue={(value) => formatMoney(value, locale, t('common.egp'))}
         />
       ) : null}
 

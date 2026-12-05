@@ -1,6 +1,5 @@
 // Money screens, plain-language copy (en); merged in i18n/index.tsx.
 export const enMoneyInsight: Record<string, string> = {
-  'admin.money.egp': '{value} EGP',
   'admin.money.percent': '{value}%',
   'admin.money.vsEarlier': 'change against the daily average of the earlier days',
   'admin.money.lead.none': 'Today {placed} orders came in and none is delivered yet. Money is only counted once an order is delivered.',

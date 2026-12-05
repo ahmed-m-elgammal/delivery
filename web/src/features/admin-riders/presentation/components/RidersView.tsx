@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatMoney } from '@/lib/format';
 import { RIDER_FILTERS } from '../../domain/riders';
 import { riderHintKey, ridersLead, ridersOwing } from '../plain-riders';
 import type { AdminRidersState } from '../useAdminRiders';
@@ -67,7 +67,7 @@ export function RidersView({ state }: { state: AdminRidersState }) {
         <h3 className={styles.subTitle}>{t('admin.plain.riders.oweTitle')}</h3>
         <BarList
           items={owing}
-          formatValue={(value) => t('admin.money.egp', { value: formatCount(Math.round(value / 100), locale) })}
+          formatValue={(value) => formatMoney(value, locale, t('common.egp'))}
           emptyLabel={t('admin.plain.riders.oweEmpty')}
         />
       </InsightCard>
