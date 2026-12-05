@@ -41,6 +41,17 @@ else
   echo "all three tables the screens subscribe to are published"
 fi
 
+echo "== publication flags"
+q "select 'insert='||pubinsert||' update='||pubupdate||' delete='||pubdelete||' truncate='||pubtruncate
+     from pg_publication where pubname = 'supabase_realtime'"
+
+echo "== replication slots"
+q "select slot_name||' plugin='||coalesce(plugin,'-')||' type='||slot_type
+       ||' active='||active
+       ||' restart='||coalesce(restart_lsn::text,'none')
+       ||' flush='||coalesce(confirmed_flush_lsn::text,'none')
+     from pg_replication_slots order by 1"
+
 q "select c.relname||' replica identity: '||case c.relreplident
        when 'd' then 'default (primary key)'
        when 'f' then 'full'
