@@ -47,6 +47,34 @@ const sourceFiles = [];
   }
 })(SOURCE_ROOT);
 
+/**
+ * Every string written inside the call, quote by quote.
+ *
+ * Paired with a regex this goes wrong on an empty string: `t(a === '' ? 'x.y'
+ * : 'x.z')` makes the empty pair swallow the two quotes around the next
+ * literal, so the keys in both branches stop looking like strings and the call
+ * is counted as unresolvable. Walking the characters keeps the pairing right.
+ */
+function stringLiterals(text) {
+  const found = [];
+  let quote = null;
+  let start = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quote) {
+      if (char === '\\') index += 1;
+      else if (char === quote) {
+        found.push(text.slice(start, index));
+        quote = null;
+      }
+    } else if (char === "'" || char === '"' || char === '`') {
+      quote = char;
+      start = index + 1;
+    }
+  }
+  return found;
+}
+
 /** A key looks like `feature.thing`: a dot, no spaces, no leading uppercase. */
 const keyShaped = (text) => /^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/.test(text);
 
@@ -92,7 +120,7 @@ for (const file of sourceFiles) {
   for (const match of source.matchAll(/\bt\(\s*(?=\S)/g)) {
     const open = source.indexOf('(', match.index);
     const args = callArguments(source, open);
-    const literals = [...args.matchAll(/(['"])([^'"]+)\1/g)].map((m) => m[2]).filter(keyShaped);
+    const literals = stringLiterals(args).filter(keyShaped);
     if (literals.length === 0) {
       // `admin.audit.action.${code}` cannot be resolved, but its namespace can:
       // if the dictionary has nothing under that prefix the call renders the key
