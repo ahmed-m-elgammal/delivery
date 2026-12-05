@@ -73,6 +73,22 @@ export function hourTotals(rows: DispatchHourRow[]): { hour: number; parts: numb
   return [...byHour.entries()].sort((a, b) => a[0] - b[0]).map(([hour, v]) => ({ hour, ...v }));
 }
 
+/** Every hour of the day in order, with the hours that had no orders as zeros.
+ *  The demand chart draws a line across this series, so six dead hours show as
+ *  a floor instead of collapsing into one step between two busy ones. */
+export function hourlySeries(
+  rows: DispatchHourRow[],
+  fromHour = 0,
+  toHour = 23,
+): { hour: number; parts: number; unassigned: number }[] {
+  const totals = new Map(hourTotals(rows).map((row) => [row.hour, row]));
+  const series: { hour: number; parts: number; unassigned: number }[] = [];
+  for (let hour = fromHour; hour <= toHour; hour += 1) {
+    series.push(totals.get(hour) ?? { hour, parts: 0, unassigned: 0 });
+  }
+  return series;
+}
+
 /** The hour with the most orders, or null when none came in. */
 export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number } | null {
   const best = hourTotals(rows).reduce<{ hour: number; parts: number } | null>(
