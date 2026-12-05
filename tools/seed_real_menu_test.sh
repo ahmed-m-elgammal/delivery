@@ -120,18 +120,16 @@ select 'ali login: ' || coalesce((select u.id::text from users u
          where lower(btrim(u.email)) = lower(:'ali')
             or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
                 = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))),
-       'MISSING - sign in with Google once, then run this again');
+       'no users row for that address or phone');
 select 'ali roles: ' || coalesce((select string_agg(r.role || '=' || r.status, ', ')
          from user_roles r join users u on u.id = r.user_id
         where lower(btrim(u.email)) = lower(:'ali')
            or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
                = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))), 'none');
-select 'ali owns the seeded vendors: ' || coalesce((select string_agg(v.slug, ', ' order by v.slug)
+select 'owner of the seeded vendors: ' || coalesce((select string_agg(v.slug, ', ' order by v.slug)
          from vendor_staff s join users u on u.id = s.user_id join vendors v on v.id = s.vendor_id
         where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
-          and (lower(btrim(u.email)) = lower(:'ali')
-               or (:'ali_phone' <> '' and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
-                   = regexp_replace(:'ali_phone', '[^0-9]', '', 'g')))), 'none');
+          and s.staff_role = 'owner'), 'none');
 -- who has signed in at all, without printing anyone's address into a public log
 select 'logins on this project: ' || count(*) from auth.users;
 select 'google sign-ins: ' || count(*) from auth.users u
@@ -140,4 +138,6 @@ select 'address domains seen: ' || coalesce(string_agg(distinct split_part(lower
   from auth.users where email is not null;
 select 'exact match for the guessed address: ' || count(*) from auth.users
  where lower(email) = lower(:'ali');
+select 'admin roles now on: ' || coalesce((select string_agg(regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
+         from user_roles r join users u on u.id = r.user_id where r.role = 'admin'), 'none');
 SQL
