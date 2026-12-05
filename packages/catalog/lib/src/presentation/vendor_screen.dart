@@ -7,6 +7,7 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/product.dart';
+import '../domain/vendor_page_data.dart';
 import 'vendor_view_model.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/menu_item_row.dart';
@@ -115,119 +116,10 @@ class _VendorScreenState extends State<VendorScreen> {
               ),
             );
           }
-          if (data == null) {
-            return const VendorSkeleton();
-          }
-          // One CustomScrollView with slivers: the header adapts in a
-          // SliverToBoxAdapter and the menu rows build lazily in a
-          // SliverList (perf audit finding 1; the v1 grid used
-          // shrinkWrap + NeverScrollable inside a ListView).
-          // AppContentWidth caps the cover and menu column on
-          // tablets (Ali 52780749).
-          return MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: AppContentWidth(
-              child: RefreshIndicator(
-                onRefresh: _vm.refresh,
-                child: CustomScrollView(
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                  SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        ValueListenableBuilder<double>(
-                          valueListenable: _coverScale,
-                          builder: (context, scale, _) => VendorCoverHeader(
-                            cart: _vm.cart,
-                            scale: scale,
-                            onViewCart: widget.onViewCart,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: Transform.translate(
-                            offset: const Offset(0, -AppSpacing.lg),
-                            child: VendorInfoCard(data: data),
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                          ),
-                          child: VendorContactButtons(),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                    ),
-                  ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: VendorChipsHeader(
-                      sections: data.sections,
-                      selectedId: _vm.selectedSectionId,
-                      onSelect: _vm.selectSection,
-                    ),
-                  ),
-                  if (_vm.products.isEmpty)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: AppEmptyState(
-                          title: l10n.emptySectionTitle,
-                          actionLabel: l10n.emptySectionAction,
-                          onAction: () => _vm.selectSection(null),
-                        ),
-                      ),
-                    )
-                  else
-                    // grouping comes from the VM (MVVM audit A2); each
-                    // section is a header adapter + a lazy SliverList
-                    for (final group in _vm.groups) ...[
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
-                            AppSpacing.sm,
-                            AppSpacing.md,
-                            0,
-                          ),
-                          child: MenuSectionHeader(
-                            title: group.section.name(
-                              Localizations.localeOf(context).languageCode,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                        ),
-                        sliver: SliverList.builder(
-                          itemCount: group.products.length,
-                          itemBuilder: (context, index) {
-                            final product = group.products[index];
-                            return _MenuRowWithQuantity(
-                              product: product,
-                              parts: _vm.parts,
-                              quantityOf: _vm.quantityOf,
-                              onAdd: _vm.addToCart,
-                              onQuantity: _vm.setQuantity,
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: AppSpacing.md),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          return AppSkeletonGate(
+            loading: data == null,
+            skeleton: const VendorSkeleton(),
+            builder: (context) => _loaded(context, l10n, data!),
           );
         },
       ),
@@ -241,6 +133,120 @@ class _VendorScreenState extends State<VendorScreen> {
             itemCount: cart.itemCount,
             totalPiasters: cart.totalPiasters,
             onTap: widget.onViewCart,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _loaded(
+    BuildContext context,
+    CatalogLocalizations l10n,
+    VendorPageData data,
+  ) {
+    // One CustomScrollView with slivers: the header adapts in a
+    // SliverToBoxAdapter and the menu rows build lazily in a
+    // SliverList (perf audit finding 1; the v1 grid used
+    // shrinkWrap + NeverScrollable inside a ListView).
+    // AppContentWidth caps the cover and menu column on
+    // tablets (Ali 52780749).
+    return MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: AppContentWidth(
+        child: RefreshIndicator(
+          onRefresh: _vm.refresh,
+          child: CustomScrollView(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    ValueListenableBuilder<double>(
+                      valueListenable: _coverScale,
+                      builder: (context, scale, _) => VendorCoverHeader(
+                        cart: _vm.cart,
+                        scale: scale,
+                        onViewCart: widget.onViewCart,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: Transform.translate(
+                        offset: const Offset(0, -AppSpacing.lg),
+                        child: VendorInfoCard(data: data),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: VendorContactButtons(),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ),
+              ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: VendorChipsHeader(
+                  sections: data.sections,
+                  selectedId: _vm.selectedSectionId,
+                  onSelect: _vm.selectSection,
+                ),
+              ),
+              if (_vm.products.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AppEmptyState(
+                      title: l10n.emptySectionTitle,
+                      actionLabel: l10n.emptySectionAction,
+                      onAction: () => _vm.selectSection(null),
+                    ),
+                  ),
+                )
+              else
+                // grouping comes from the VM (MVVM audit A2); each
+                // section is a header adapter + a lazy SliverList
+                for (final group in _vm.groups) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        0,
+                      ),
+                      child: MenuSectionHeader(
+                        title: group.section.name(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: group.products.length,
+                      itemBuilder: (context, index) {
+                        final product = group.products[index];
+                        return _MenuRowWithQuantity(
+                          product: product,
+                          parts: _vm.parts,
+                          quantityOf: _vm.quantityOf,
+                          onAdd: _vm.addToCart,
+                          onQuantity: _vm.setQuantity,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+            ],
           ),
         ),
       ),
