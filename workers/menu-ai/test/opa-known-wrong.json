@@ -1,5 +1,5 @@
 {
-  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build.",
+  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads one of the values in `reads`: any other reading of that row is a new wrong price and fails. `reads` is one value or a list, and a list is for a row the extractor flips on: when the list also holds the printed value the row is flaky, it is reported as `known flaky` and it is never called stale, because reading it right is one of the two outcomes the entry allows. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build.",
   "known": [
     {
       "page": 1,
@@ -19,15 +19,21 @@
       "page": 1,
       "name": "وجبه اوبا",
       "printed": 200,
-      "reads": 160,
-      "why": "the meals column prints 160, 160, 200, 160, 160, 170 and the model gives the 200 row the 160 of its neighbours; it reads at high confidence so nothing tags it. Evidence: in workers/menu-ai/test/fixtures/real/opa-page1.jpg the 200 sits level with the 'وجبه اوبا' name line (the '2 قطع بانيه كرسبي' line is its description); the rows above and below print 160. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded where the same code read it right, so the extractor is nondeterministic on this row. INFERENCE, NOT A MEASUREMENT (inferred from the photo crops, never tested against the model): on page 1 each price is level with the dish NAME line, on page 2 it is level with the INGREDIENTS line below the name (name first on both pages). A reader that carries the page-1 rule to page 2 maps every page-2 price one row off, which fits both this row and كرسبي فرايد تشيكن."
+      "reads": [
+        160,
+        200
+      ],
+      "why": "the meals column prints 160, 160, 200, 160, 160, 170 and the model gives the 200 row the 160 of its neighbours; it reads at high confidence so nothing tags it. Evidence: in workers/menu-ai/test/fixtures/real/opa-page1.jpg the 200 sits level with the 'وجبه اوبا' name line (the '2 قطع بانيه كرسبي' line is its description); the rows above and below print 160. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded where the same code read it right, so the extractor is nondeterministic on this row. INFERENCE, NOT A MEASUREMENT (inferred from the photo crops, never tested against the model): on page 1 each price is level with the dish NAME line, on page 2 it is level with the INGREDIENTS line below the name (name first on both pages). A reader that carries the page-1 rule to page 2 maps every page-2 price one row off, which fits both this row and كرسبي فرايد تشيكن. FLAKY: the same code reads this row right on some runs (edc0ded) and wrong on others (e8f5f24, and the preview at 08:43Z). Both readings are accepted so a merge is not blocked by which way the flip landed."
     },
     {
       "page": 2,
       "name": "كرسبي فرايد تشيكن",
       "printed": 140,
-      "reads": 120,
-      "why": "the sandwiches column prints 135, 135, 150, 120, 135, 130, 140, 120 down the page and the model gives 'كرسبي فرايد تشيكن' the 120 printed beside the last row (بانيه), one step down; nothing is tagged. Evidence: in workers/menu-ai/test/fixtures/real/opa-page2.jpg the 140 is level with the 'كرسبي فرايد تشيكن' description line and the 120 sits beside 'بانيه'. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded. Page-2 size labels are issue #400. Printed 140 confirmed against the page-2 crop: the price column runs 120/135/130/140/120 for فاهيتا, لهاليبو, راتش تشيكن, كرسبي فرايد تشيكن, بانيه, each level with that entry's ingredients line (the 130 belongs to راتش تشيكن, whose ingredients name صوص رانش). INFERENCE, NOT A MEASUREMENT (inferred from the crops, not tested against the model): see the note on وجبه اوبا about the price tracking the name line on page 1 and the ingredients line on page 2."
+      "reads": [
+        120,
+        140
+      ],
+      "why": "the sandwiches column prints 135, 135, 150, 120, 135, 130, 140, 120 down the page and the model gives 'كرسبي فرايد تشيكن' the 120 printed beside the last row (بانيه), one step down; nothing is tagged. Evidence: in workers/menu-ai/test/fixtures/real/opa-page2.jpg the 140 is level with the 'كرسبي فرايد تشيكن' description line and the 120 sits beside 'بانيه'. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded. Page-2 size labels are issue #400. Printed 140 confirmed against the page-2 crop: the price column runs 120/135/130/140/120 for فاهيتا, لهاليبو, راتش تشيكن, كرسبي فرايد تشيكن, بانيه, each level with that entry's ingredients line (the 130 belongs to راتش تشيكن, whose ingredients name صوص رانش). INFERENCE, NOT A MEASUREMENT (inferred from the crops, not tested against the model): see the note on وجبه اوبا about the price tracking the name line on page 1 and the ingredients line on page 2. FLAKY: right at edc0ded, wrong at e8f5f24. Both readings accepted, for the same reason."
     }
   ]
 }

@@ -74,13 +74,32 @@ export function pairRows(truth, items) {
 }
 
 /**
- * A known-wrong entry excuses one reading, the value it lists in `reads`, and
- * nothing else: the same row reading 5 or 18 instead of 20 is a new wrong price.
- * `reads` is a number or "a/b/c/d" in pounds, "...." for an empty cell.
+ * A known-wrong entry excuses the readings it lists in `reads`, and nothing
+ * else: the same row reading 5 or 18 instead of 20 is a new wrong price.
+ * `reads` is one reading or a list of them, each a number or "a/b/c/d" in
+ * pounds, "...." for an empty cell.
+ *
+ * A list exists for the rows the extractor flips on. وجبه اوبا reads 160 on one
+ * run and 200, the printed value, on the next, and a single reading turns the
+ * gate into a coin flip: pass when the flip lands on the listed value, fail when
+ * it lands elsewhere, and a merge blocked for a reason nobody can reproduce.
  */
 function sameReading(reads, shown) {
-  const want = String(reads ?? '').split('/').map((cell) => (cell.trim() === '....' ? null : Number(cell)));
-  return want.length === shown.length && want.every((price, k) => (price === null ? shown[k] === null : shown[k] === price * 100));
+  const options = Array.isArray(reads) ? reads : [reads];
+  return options.some((option) => {
+    const want = String(option ?? '').split('/').map((cell) => (cell.trim() === '....' ? null : Number(cell)));
+    return want.length === shown.length && want.every((price, k) => (price === null ? shown[k] === null : shown[k] === price * 100));
+  });
+}
+
+/** True when one accepted reading is the printed value: the row is flaky, not fixed. */
+function acceptsPrinted(entry) {
+  const options = Array.isArray(entry.reads) ? entry.reads : [entry.reads];
+  const printed = String(entry.printed ?? '').split('/').map((cell) => (cell.trim() === '....' ? null : Number(cell)));
+  return options.some((option) => {
+    const cells = String(option ?? '').split('/').map((cell) => (cell.trim() === '....' ? null : Number(cell)));
+    return cells.length === printed.length && cells.every((cell, k) => cell === printed[k]);
+  });
 }
 
 /** One page: the verdict for each printed item and what has to fail the build. */
@@ -136,6 +155,10 @@ export function checkKnown(known, results) {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, read ${read === '' ? 'nothing' : read} (${entry.why})`);
     } else if (now.verdict === 'MISSING') {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
+    } else if (acceptsPrinted(entry)) {
+      // Expected, not stale: this entry accepts both the printed value and the
+      // misreading, so reading it right is one of the two outcomes it allows.
+      lines.push(`  known flaky: ${entry.name} printed ${entry.printed}, read the printed value this run; both readings are accepted`);
     } else {
       stale.push(entry);
       lines.push(`  WARNING stale known-wrong entry: ${entry.name} is now ${now.verdict}. If the previous run read it right too, remove it from test/opa-known-wrong.json; if not, leave it.`);

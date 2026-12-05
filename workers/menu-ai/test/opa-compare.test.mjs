@@ -134,6 +134,30 @@ const cases = [
     assert.equal(failures.length, 0);
     assert.equal(results.find((entry) => entry.name === 'وجبه فاهيتا').verdict, 'WRONG-TAGGED');
   }],
+  ['a flaky entry passes whichever way the flip landed', () => {
+    const known = [{ name: 'وجبه اوبا', printed: 200, reads: [160, 200] }];
+    const wrong = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? row('وحيه اوبا', 160) : entry));
+    const right = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? row('وحيه اوبا', 200) : entry));
+    const names = (reading) => compareToTruth(truth['1'], reading, known).failures.map((entry) => entry.name);
+    assert.ok(!names(wrong).includes('وجبه اوبا'));
+    assert.ok(!names(right).includes('وجبه اوبا'));
+    const elsewhere = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? row('وحيه اوبا', 170) : entry));
+    assert.ok(names(elsewhere).includes('وجبه اوبا'));
+  }],
+  ['a flaky entry reading the printed value is reported, not called stale', () => {
+    const known = [{ name: 'وجبه اوبا', printed: 200, reads: [160, 200], why: 'flips' }];
+    const right = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? row('وحيه اوبا', 200) : entry));
+    const { results } = compareToTruth(truth['1'], right, known);
+    const { lines, stale } = checkKnown(known, results);
+    assert.equal(stale.length, 0);
+    assert.match(lines.join('\n'), /known flaky: وجبه اوبا printed 200, read the printed value this run/);
+  }],
+  ['an entry with one reading is still stale when the row reads right', () => {
+    const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'one reading' }];
+    const right = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', 25) : entry));
+    const { results } = compareToTruth(truth['1'], right, known);
+    assert.equal(checkKnown(known, results).stale.length, 1);
+  }],
   ['a name the model garbled is still paired by position, so its price is checked', () => {
     const reading = preview.map((entry) => (entry.name.ar === 'وحيه اوبا' ? { ...entry, name: { ar: 'xx' } } : entry));
     const { failures } = compareToTruth(truth['1'], reading);
