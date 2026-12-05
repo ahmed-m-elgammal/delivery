@@ -150,6 +150,14 @@ select 'vendor-side owner account: ' || coalesce((select string_agg(distinct
          join vendors v on v.id = s.vendor_id
         where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
           and s.staff_role = 'owner'), 'none');
+select 'signed-in accounts (masked, created, provider, roles): ' || coalesce((
+         select string_agg(regexp_replace(u.email, '^(..).*@(.*)$', '\1***@\2')
+                || ' ' || x.created_at::date || ' ' || u.auth_provider
+                || ' [' || coalesce((select string_agg(r.role, ',' order by r.role)
+                                       from user_roles r where r.user_id = u.id), 'none') || ']',
+                ' | ' order by x.created_at)
+         from users u join auth.users x on x.id = u.id
+        where u.auth_provider = 'google' or lower(u.email) like '%@marketak.test'), 'none');
 select 'admin roles now on: ' || coalesce((select string_agg(regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
          from user_roles r join users u on u.id = r.user_id where r.role = 'admin'), 'none');
 SQL

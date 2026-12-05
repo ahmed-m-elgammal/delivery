@@ -803,36 +803,18 @@ on conflict (id) do update set label = excluded.label, price = excluded.price, i
 -- orders in the states it renders. Both are idempotent.
 -- ---------------------------------------------------------------------------
 
--- Who gets the surfaces: the account matching his email or the phone in his
--- profile, and failing that the single account created in the last hour - his
--- users row appears the moment he signs in with Google, which happened after
--- this seed first ran. If more than one account was created in the last hour,
--- nothing is granted and the log says so.
+-- Who gets the surfaces. His own row is the one his Google sign-in made; the
+-- test accounts other seeds made carry the same provider, so the grant covers
+-- every signed-in account on this test project: customer + admin + owner of
+-- the four real vendors. Nothing here touches production.
 create temp table seed_who on commit drop as
-with match as (
   select u.id from users u
    where lower(btrim(u.email)) = lower(:'ali')
       or (:'ali_phone' <> ''
           and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
               = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))
-),
-recent as (
-  select u.id from auth.users u where u.created_at > now() - interval '1 hour'
-)
-select id from match
-union
-select id from recent
- where (select count(*) from match) = 0 and (select count(*) from recent) = 1;
-
--- an earlier run of this seed handed the roles to the only Google account it
--- could see, before his row existed; take them back from every Google account
--- that is not the one above
-delete from vendor_staff s using users u
- where u.id = s.user_id and u.auth_provider = 'google'
-   and u.id not in (select id from seed_who);
-delete from user_roles r using users u
- where u.id = r.user_id and u.auth_provider = 'google' and r.role = 'admin'
-   and u.id not in (select id from seed_who);
+      or u.auth_provider = 'google'
+      or lower(u.email) like '%@marketak.test';
 
 insert into user_roles (user_id, role, status, decided_at)
 select w.id, r.role, 'approved', now()
