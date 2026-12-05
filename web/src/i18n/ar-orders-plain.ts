@@ -11,9 +11,9 @@ export const arOrdersPlain: Record<string, string> = {
   'admin.plain.orders.line.moving': 'ماشي، ومحدش واقف عنده.',
   'admin.plain.orders.line.withRider': 'مع طيار وفي السكة.',
   'admin.plain.orders.line.needsRider': 'جاهز ومستني طيار.',
-  'admin.plain.orders.line.late.vendor': 'عدّى حده بـ {over} د، مستني المحل.',
-  'admin.plain.orders.line.late.rider': 'عدّى حده بـ {over} د، مستني الطيار.',
-  'admin.plain.orders.line.late.customer': 'عدّى حده بـ {over} د، مستني العميل.',
+  'admin.plain.orders.line.late.vendor': 'عدّى حده بـ {over}، مستني المحل.',
+  'admin.plain.orders.line.late.rider': 'عدّى حده بـ {over}، مستني الطيار.',
+  'admin.plain.orders.line.late.customer': 'عدّى حده بـ {over}، مستني العميل.',
   'admin.plain.orders.line.done': 'خلص، مفيش حاجة باقية.',
   'admin.plain.orders.line.stopped': 'اتوقف، ومفيش شغل عليه تاني.',
 };
