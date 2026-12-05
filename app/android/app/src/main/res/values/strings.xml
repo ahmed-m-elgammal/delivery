@@ -2,4 +2,6 @@
 <!-- The launcher name (AGENTS.md: the app name lives in the localization files). Arabic is in values-ar. -->
 <resources>
     <string name="app_name">Marketak</string>
+    <string name="channel_order_updates_name">Order updates</string>
+    <string name="channel_order_updates_description">Updates when the status of your order changes</string>
 </resources>

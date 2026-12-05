@@ -38,6 +38,13 @@ export function dataFor(n: PendingNotification): Record<string, string> {
   };
 }
 
+/**
+ * The Android channel every order push uses. The app creates it (OrderUpdatesChannel.kt) and
+ * names it as the manifest default. Never change the id after release: a new id resets every
+ * customer's notification settings for the old channel.
+ */
+export const CHANNEL_ID = "order_updates";
+
 /** One FCM HTTP v1 message for one device token. */
 export function buildMessage(token: string, n: PendingNotification) {
   const body = bodyKey(n.text_key);
@@ -47,7 +54,11 @@ export function buildMessage(token: string, n: PendingNotification) {
       data: dataFor(n),
       android: {
         priority: "HIGH",
-        notification: { title_loc_key: TITLE_KEY, body_loc_key: body },
+        notification: {
+          title_loc_key: TITLE_KEY,
+          body_loc_key: body,
+          channel_id: CHANNEL_ID,
+        },
       },
       apns: {
         headers: { "apns-priority": "10", "apns-push-type": "alert" },
