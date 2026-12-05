@@ -38,9 +38,24 @@ class QuantityStepper extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Text(
-            valueLabel,
-            style: Theme.of(context).textTheme.titleMedium,
+          // The new number pops in over the old one, so a tap on + or - reads
+          // as the count changing rather than the text being swapped.
+          child: AnimatedSwitcher(
+            duration: AppMotion.resolve(context, AppMotion.valueMorph),
+            switchInCurve: AppMotion.enter,
+            switchOutCurve: AppMotion.exit,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              valueLabel,
+              key: ValueKey<String>(valueLabel),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         AppPressable(

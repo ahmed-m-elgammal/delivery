@@ -28,6 +28,17 @@ abstract final class AppMotion {
   /// A bottom tab switch: the incoming tab cross-fades in.
   static const Duration tab = Duration(milliseconds: 180);
 
+  /// A count going up on a badge: the control bumps once so the change is
+  /// seen even when the eye is on the product, not the corner.
+  static const Duration badgePop = Duration(milliseconds: 260);
+  static const double badgePopScale = 1.12;
+
+  /// The bottom cart bar arriving when the first item is added.
+  static const Duration cartBar = Duration(milliseconds: 240);
+
+  /// A quantity number changing in the stepper: the new number pops in.
+  static const Duration valueMorph = Duration(milliseconds: 180);
+
   /// [enter] for something arriving, [exit] for something leaving.
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
