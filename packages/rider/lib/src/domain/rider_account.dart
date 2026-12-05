@@ -73,6 +73,7 @@ class RiderAccountServices {
     this.support = const RiderSupport(),
     this.onCall,
     this.onOpenLink,
+    this.canOpenLink,
     this.versionLabel,
   });
 
@@ -87,6 +88,10 @@ class RiderAccountServices {
 
   /// Opens a web link (WhatsApp); null when none is wired.
   final void Function(Uri link)? onOpenLink;
+
+  /// Asks the phone whether it can open [link] at all. Null means no check is
+  /// needed. A false answer hides the button, so a tap never does nothing.
+  final Future<bool> Function(Uri link)? canOpenLink;
 
   /// The app version, already formatted ("1.4.0"); null hides the line.
   final String? versionLabel;

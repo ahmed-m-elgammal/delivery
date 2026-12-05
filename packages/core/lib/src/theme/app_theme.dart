@@ -34,6 +34,10 @@ abstract final class AppColors {
   /// Grouped/inset surfaces, banners.
   static const Color surfaceAlt = Color(0xFFFFE4E6);
 
+  /// Resting surface with no signal (docs/design/tokens.json quietSurface):
+  /// warm sand, not pink. The profile avatar placeholder.
+  static const Color quietSurface = Color(0xFFF6E7E0);
+
   /// Decorative dividers and card outlines (not a control boundary).
   static const Color border = Color(0xFFF5E4E1);
 

@@ -140,4 +140,13 @@ void main() {
     expect(find.text('My account'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
   });
+
+  testWidgets('the pill stays when the orders read fails', (t) async {
+    final a = FakeAccount(online: true);
+    await pumpRider(
+      t,
+      riderHome(a, FakeOrders([Exception('offline')])),
+    );
+    expect(find.text('Online'), findsOneWidget);
+  });
 }

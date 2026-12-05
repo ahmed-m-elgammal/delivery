@@ -20,6 +20,7 @@ class RiderProfileViewModel extends ChangeNotifier {
   RiderProfile? _profile;
   bool _stale = false;
   RiderSupport? _support;
+  bool _linkOpens = true;
   bool? _unfinished;
   bool _hidden = false;
   bool _disposed = false;
@@ -31,7 +32,7 @@ class RiderProfileViewModel extends ChangeNotifier {
   RiderSupport get support => _support ?? services.support;
   bool get canCall => support.phone != null && services.onCall != null;
   bool get canWhatsapp =>
-      support.whatsapp != null && services.onOpenLink != null;
+      support.whatsapp != null && services.onOpenLink != null && _linkOpens;
   bool get stale => _stale;
 
   /// Last known answer to "does this rider have an unfinished order".
@@ -61,9 +62,15 @@ class RiderProfileViewModel extends ChangeNotifier {
   Future<void> _loadSupport() async {
     try {
       _support = await services.account.loadSupport();
+      final probe = services.canOpenLink;
+      final number = _support?.whatsapp;
+      if (probe != null && number != null) {
+        _linkOpens = await probe(Uri.https('wa.me', '/$number'));
+      }
     } on Object {
       // no contacts: the buttons stay hidden
     }
+    _notify();
   }
 
   Future<void> retry() {

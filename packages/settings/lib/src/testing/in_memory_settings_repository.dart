@@ -31,7 +31,10 @@ class InMemorySettingsRepository implements SettingsRepository {
   Future<SettingsData> fetchSettings() async => _data;
 
   @override
-  Future<void> setLanguage(String languageCode) async {
+  Future<void> setLanguage(
+    String languageCode, {
+    bool bestEffortProfile = false,
+  }) async {
     _check();
     _data = _data.copyWith(languageCode: languageCode);
   }

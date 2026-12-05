@@ -6,7 +6,13 @@ import 'settings_data.dart';
 abstract interface class SettingsRepository {
   Future<SettingsData> fetchSettings();
 
-  Future<void> setLanguage(String languageCode);
+  /// [bestEffortProfile] writes the device preference first and does not wait
+  /// for, or fail on, the profile's locale. The device preference is what the
+  /// app reads at launch. Off keeps the customer screen's order: profile first.
+  Future<void> setLanguage(
+    String languageCode, {
+    bool bestEffortProfile = false,
+  });
 
   Future<void> setNotificationsEnabled({required bool enabled});
 

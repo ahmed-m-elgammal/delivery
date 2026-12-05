@@ -49,7 +49,10 @@ class RiderPresenceViewModel extends ChangeNotifier {
   bool get needsConfirmToGoOffline =>
       _online == true && _hasUnfinished() != true;
 
+  /// Reads the server's flag. A read during a write is skipped: the write's
+  /// own answer is newer.
   Future<void> load() async {
+    if (_busy) return;
     try {
       _online = await _account.isOnline();
     } on Object {

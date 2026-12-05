@@ -98,7 +98,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _viewModel.refresh();
+    if (state == AppLifecycleState.resumed) {
+      _viewModel.refresh();
+      // ops can clear the flag, so the pill is read again on resume
+      _presence?.load();
+    }
   }
 
   @override
@@ -168,15 +172,19 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       ),
       body: Column(
         children: [
+          // built from the presence read alone: a failed orders read must not
+          // take the control away from a rider who can still go online
           if (presence != null)
             ListenableBuilder(
               listenable: _viewModel,
-              builder: (context, _) => _viewModel.status == RiderHomeStatus.ready
-                  ? RiderOnlineHeader(
-                      viewModel: presence,
-                      canCallSupport: widget.services!.canCall,
-                    )
-                  : const SizedBox.shrink(),
+              builder: (context, _) => switch (_viewModel.status) {
+                RiderHomeStatus.notARider ||
+                RiderHomeStatus.signedOut => const SizedBox.shrink(),
+                _ => RiderOnlineHeader(
+                  viewModel: presence,
+                  canCallSupport: widget.services!.canCall,
+                ),
+              },
             ),
           Expanded(
             child: ListenableBuilder(

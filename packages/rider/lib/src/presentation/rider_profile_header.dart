@@ -24,7 +24,7 @@ class RiderProfileHeader extends StatelessWidget {
           height: AppSize.profileAvatar,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
-            color: AppColors.surfaceAlt,
+            color: AppColors.quietSurface,
             shape: BoxShape.circle,
           ),
           child: name == null

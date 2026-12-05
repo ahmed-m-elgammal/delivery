@@ -68,19 +68,28 @@ class SupabaseSettingsRepository implements SettingsRepository {
     );
   }
 
-  /// The device preference is written first and is what the app reads at
-  /// launch, so it is authoritative. The profile's locale is best effort: a
-  /// failed update must not leave the device and the screen disagreeing.
   @override
-  Future<void> setLanguage(String languageCode) async {
-    await (await SharedPreferences.getInstance()).setString(
-      languageKey,
-      languageCode,
-    );
+  Future<void> setLanguage(
+    String languageCode, {
+    bool bestEffortProfile = false,
+  }) async {
     final user = _client.auth.currentUser;
-    if (user != null && !user.isAnonymous) {
-      unawaited(_saveProfileLocale(user.id, languageCode));
+    final userId = user == null || user.isAnonymous ? null : user.id;
+    final prefs = await SharedPreferences.getInstance();
+    if (bestEffortProfile) {
+      // the device preference is what launch reads, so it goes first and the
+      // profile's locale is best effort
+      await prefs.setString(languageKey, languageCode);
+      if (userId != null) unawaited(_saveProfileLocale(userId, languageCode));
+      return;
     }
+    if (userId != null) {
+      await _client
+          .from('users')
+          .update({'locale': languageCode})
+          .eq('id', userId);
+    }
+    await prefs.setString(languageKey, languageCode);
   }
 
   Future<void> _saveProfileLocale(String userId, String languageCode) async {

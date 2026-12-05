@@ -16,39 +16,42 @@ Future<bool?> showRiderStackedDialog(
   required String body,
   required String primaryLabel,
   required String secondaryLabel,
-}) => AppDialog.show<bool>(
-  context,
-  title: title,
-  body: body,
-  actions: [
-    SizedBox(
-      width: double.maxFinite,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: AppSize.primaryAction,
-            child: AppButton(
-              label: primaryLabel,
-              onPressed: () => Navigator.of(context).pop(true),
+}) => showDialog<bool>(
+  context: context,
+  builder: (dialog) => AlertDialog(
+    title: Text(title),
+    content: Text(body),
+    actions: [
+      SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: AppSize.primaryAction,
+              child: AppButton(
+                label: primaryLabel,
+                onPressed: () => Navigator.of(dialog).pop(true),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: AppSize.primaryAction,
-            child: AppButton(
-              label: secondaryLabel,
-              kind: AppButtonKind.secondary,
-              onPressed: () => Navigator.of(context).pop(false),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: AppSize.primaryAction,
+              child: AppButton(
+                label: secondaryLabel,
+                kind: AppButtonKind.secondary,
+                onPressed: () => Navigator.of(dialog).pop(false),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  ],
+    ],
+  ),
 );
 
-/// A refusal on its own: the warning line and one "OK" button.
+/// A refusal on its own: the warning line and one "OK" button. Pops the
+/// same way as [showRiderStackedDialog]: through the dialog's own context.
 Future<void> showRiderNoticeDialog(
   BuildContext context,
   String message, {
