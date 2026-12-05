@@ -2,6 +2,8 @@
 // which single order is waiting longest, and one plain line per order saying
 // whether it needs the admin at all. Pure functions, so the wording rules are
 // tested without a browser.
+import { formatPlural } from '../../../lib/format.ts';
+import type { Locale } from '../../../i18n/locale-choice.ts';
 import type { AdminOrderRow, OrderStatusStep } from '../domain/orders.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
@@ -40,6 +42,24 @@ export function cardLateLine(late: LatePart, now: number, format: (value: number
 }
 
 export type PlainFormat = { count: (value: number) => string };
+
+/**
+ * The minutes phrase the late line prints. One minute is not "1 minutes", and
+ * the family is the one the branch screens already use, so there is a single
+ * copy of it in each language rather than one per screen.
+ */
+export function lateMinutesPhrase(
+  minutes: number,
+  locale: Locale,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  return formatPlural(Math.round(minutes), locale, t, {
+    one: 'branch.minutes.one',
+    two: 'branch.minutes.two',
+    few: 'branch.minutes.few',
+    many: 'branch.minutes.many',
+  });
+}
 
 /** How many orders on the page sit at each status step, biggest group first. */
 export function statusCounts(

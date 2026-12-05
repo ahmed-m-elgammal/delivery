@@ -8,7 +8,11 @@ import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatCount, formatPlural, minutesSince } from '@/lib/format';
 import { riderSlot, telHref } from '../../../admin-orders/domain/order-actions';
-import { cardLateLine, type LatePart } from '../../../admin-orders/presentation/plain-orders';
+import {
+  cardLateLine,
+  lateMinutesPhrase,
+  type LatePart,
+} from '../../../admin-orders/presentation/plain-orders';
 import { splitElapsed } from '../../../admin-orders/domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../../admin-orders/domain/orders';
 import styles from './board-card.module.css';
@@ -44,14 +48,7 @@ export function BoardCard({ row, steps, now, late, onOpen }: BoardCardProps) {
   // stage alone.
   const lateLine = late ? cardLateLine(late, now, (value) => formatCount(value, locale)) : null;
   // one minute is not "1 minutes": the phrase goes through the plural family
-  const lateOver = late
-    ? formatPlural(Math.round(lateLine!.minutes), locale, t, {
-        one: 'admin.plain.orders.minutes.one',
-        two: 'admin.plain.orders.minutes.two',
-        few: 'admin.plain.orders.minutes.few',
-        many: 'admin.plain.orders.minutes.many',
-      })
-    : '';
+  const lateOver = lateLine ? lateMinutesPhrase(lateLine.minutes, locale, t) : '';
   const items = formatPlural(row.itemCount, locale, t, {
     one: 'admin.orders.items.one',
     two: 'admin.orders.items.two',

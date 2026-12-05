@@ -18,7 +18,7 @@ import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { orderPlainKey } from '../plain-orders';
 import type { LateLine, LatePart } from '../plain-orders';
-import { cardLateLine } from '../plain-orders';
+import { cardLateLine, lateMinutesPhrase } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -58,14 +58,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
     ? cardLateLine(late, now, (value) => formatCount(value, locale))
     : undefined;
   // one minute is not "1 minutes": the phrase goes through the plural family
-  const lateOver = late
-    ? formatPlural(Math.round(lateLine!.minutes), locale, t, {
-        one: 'admin.plain.orders.minutes.one',
-        two: 'admin.plain.orders.minutes.two',
-        few: 'admin.plain.orders.minutes.few',
-        many: 'admin.plain.orders.minutes.many',
-      })
-    : '';
+  const lateOver = lateLine ? lateMinutesPhrase(lateLine.minutes, locale, t) : '';
   const plain = orderPlainKey(row, step, lateLine ? { ...lateLine, over: lateOver } : undefined);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
