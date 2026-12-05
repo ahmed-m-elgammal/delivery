@@ -77,6 +77,8 @@ fi
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# the ledger DDL lives in ledger_ddl.sh so test_ledger_ddl.sh runs the same text
+source "$SCRIPT_DIR/ledger_ddl.sh"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 
 # The lock below is a SESSION advisory lock, so it only holds if every
@@ -152,34 +154,7 @@ lock_wait() {
   # applies below keep the normal ceiling, so a runaway migration still dies.
   printf "begin;\n"
   printf "set local statement_timeout = '%ss';\n" "$((LOCK_WAIT_SECONDS + 50))"
-  printf "create table if not exists public._ci_migrations (\n"
-  printf "  filename text primary key,\n"
-  printf "  applied_at timestamptz not null default now());\n"
-  # every public table carries RLS (test 007); with no policies this denies
-  # all non-owners, and CI connects as the owner, so tracking is unaffected.
-  # Guarded (main, 5 Dec): "alter table ... enable row level security" asks for
-  # ACCESS EXCLUSIVE even when RLS is already on, so on every run after the
-  # first it takes a lock to change nothing - and that is the lock a pg_dump
-  # blocks. Reading relrowsecurity takes ACCESS SHARE on the catalog row, which
-  # nothing blocks, so an ordinary apply no longer requests the exclusive lock
-  # at all and the raised timeout above is needed only on the first run of a
-  # project, when the setting really does change.
-  printf "do \$\$ declare rls_on boolean; begin\n"
-  printf "  select c.relrowsecurity into rls_on from pg_class c where c.oid = 'public._ci_migrations'::regclass;\n"
-  printf "  if rls_on is not true then\n"
-  printf "    alter table public._ci_migrations enable row level security;\n"
-  printf "  end if;\n"
-  printf "end \$\$;\n"
-  # same trap, same guard: "add column if not exists" still takes ACCESS
-  # EXCLUSIVE to discover the column is already there, so it asks for the lock
-  # that a dump blocks on every run. Read pg_attribute instead and only alter
-  # when the column is genuinely missing.
-  printf "do \$\$ declare has_col boolean; begin\n"
-  printf "  select exists (select 1 from pg_attribute a where a.attrelid = 'public._ci_migrations'::regclass and a.attname = 'sha256' and not a.attisdropped) into has_col;\n"
-  printf "  if not has_col then\n"
-  printf "    alter table public._ci_migrations add column sha256 text;\n"
-  printf "  end if;\n"
-  printf "end \$\$;\n"
+  ledger_ddl_sql
   lock_epilogue
   printf "commit;\n"
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"

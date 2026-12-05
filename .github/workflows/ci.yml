@@ -181,6 +181,32 @@ jobs:
             psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres" -v ON_ERROR_STOP=1 -q -f "$f"
           done
 
+  ledger-ddl:
+    # The applier's ledger DDL is guarded: it enables RLS and adds sha256 only
+    # when they are missing. marketak-test already has both, so only the skip
+    # branch ever ran there; production is a brand-new project and runs the
+    # other branch first. This starts from an empty database, asserts the first
+    # run enables RLS and adds the column, and that the second run issues no
+    # ALTER (tools/test_ledger_ddl.sh; the DDL comes from tools/ledger_ddl.sh,
+    # the file the applier itself sources).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: ledger DDL on an empty database
+        run: tools/test_ledger_ddl.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+
   db-changes:
     # The SQL suite only runs against a real Postgres in marketak-test, and the
     # single-session runner there is where cumulative state and temp-table
@@ -210,7 +236,7 @@ jobs:
           if files=$(git diff --name-only HEAD^1 HEAD 2>/dev/null) \
              || files=$(git diff --name-only "origin/${{ github.base_ref }}" HEAD 2>/dev/null); then
             if printf '%s\n' "$files" \
-               | grep -qE '^supabase/|^tools/(apply_migrations_supabase|run_db_tests_supabase|supabase_conn)\.sh$|^\.github/workflows/ci\.yml$'; then
+               | grep -qE '^supabase/|^tools/(apply_migrations_supabase|ledger_ddl|test_ledger_ddl|run_db_tests_supabase|supabase_conn)\.sh$|^\.github/workflows/ci\.yml$'; then
               echo "db=true" >> "$GITHUB_OUTPUT"
             else
               echo "db=false" >> "$GITHUB_OUTPUT"
