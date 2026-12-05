@@ -8,8 +8,11 @@
 # minutes to prepare should not be thrown away for that. Every caller's SQL is
 # one transaction, so a retry starts from a clean state.
 #
-# Usage: psql_retry -f file.sql [psql options] "$CONN"
-#   the SQL comes from a file (-f), so a retry re-runs the whole thing
+# Usage: psql_retry [psql options] "$CONN"
+#   it forwards everything to psql, so -f file.sql and -c 'select ...' both work;
+#   a caller whose SQL is one transaction (-f) gets a clean retry, and a caller
+#   whose statement already committed may do it twice, which is why the seeds
+#   put their writes in one transaction
 psql_retry() {
   local out status=0
   out="$(psql "$@" 2>&1)" || status=$?
