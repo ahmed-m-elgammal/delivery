@@ -284,15 +284,67 @@ jobs:
         if: env.SUPABASE_DB_PASSWORD == ''
         run: "echo 'apply-migrations skipped: no database secret on this run.'"
 
+  flutter-changes:
+    # The Flutter suite is the slowest thing in CI: analyze and test across every
+    # package takes six to nine minutes, and a dashboard-only or docs-only pull
+    # request was paying for it on every push. This job always runs and always
+    # finishes in seconds; it answers whether anything outside web/, docs/ and
+    # markdown changed, and flutter-tests reads its output.
+    #
+    # The condition is an allow-list, not a deny-list: the suite is skipped only
+    # when every changed file sits under web/, under docs/, or ends in .md.
+    # Anything else, including a directory the repo grows later, runs the suite,
+    # so this fails in the direction that costs minutes rather than the one that
+    # silently stops testing.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      flutter: ${{ steps.check.outputs.flutter }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "flutter=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The checkout is the PR merge commit: its first parent is the base
+          # tip, so the PR's own changes are HEAD^1..HEAD. Any failure to list
+          # the files means flutter=true, because a gate that cannot see the
+          # diff has to assume the suite is needed.
+          if files=$(git diff --name-only HEAD^1 HEAD 2>/dev/null) \
+             || files=$(git diff --name-only "origin/${{ github.base_ref }}" HEAD 2>/dev/null); then
+            if printf '%s\n' "$files" | grep -vE '^(web/|docs/)|\.md$' | grep -q .; then
+              echo "flutter=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "flutter=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "::warning::could not list the changed files, running the Flutter suite"
+            echo "flutter=true" >> "$GITHUB_OUTPUT"
+          fi
+
   flutter-tests:
+    # Runs for anything that could touch Dart or Flutter code. A dashboard or
+    # docs change makes flutter-changes say false and this job exits green in
+    # seconds: the job itself always runs, so a required check never reports as
+    # skipped, and only the expensive steps are gated.
+    needs: flutter-changes
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: nothing for the Flutter suite to check
+        if: needs.flutter-changes.outputs.flutter != 'true'
+        run: echo "Every changed file is under web/, under docs/ or is markdown - skipping analyze and test."
       - uses: subosito/flutter-action@v2
+        if: needs.flutter-changes.outputs.flutter == 'true'
         with:
           channel: stable
       - name: analyze and test every package that has tests (app included, Ali 52204346)
+        if: needs.flutter-changes.outputs.flutter == 'true'
         run: |
           for d in packages/*/ app/; do
             if [ -d "$d/test" ]; then
