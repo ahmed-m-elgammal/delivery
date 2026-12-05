@@ -112,6 +112,7 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.empty': 'No orders here',
   'admin.orders.emptyHint': 'Nothing matches this status yet.',
   'admin.orders.emptyAction': 'Open the board',
+  'admin.orders.clearFilters': 'Clear the search and filters',
   'admin.orders.emptyNewHint': 'Your first order will show here.',
   'admin.orders.error': 'Could not load the orders',
   'admin.orders.errorHint': 'Check the connection and try again.',
