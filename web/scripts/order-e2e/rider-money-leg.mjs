@@ -185,9 +185,12 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
         + `rider_id on the part ${part3After?.rider_id ? 'STILL SET (' + String(part3After.rider_id).slice(0, 8) + ')' : 'cleared'}, `
         + `on the rider's list before ${onListBefore} / after ${onListAfter}, `
         + `ledger rows ${l3}, settlements ${s3}, rider balance ${balanceNow}`);
+      // H1's guard, mirrored: without a part id "not on the list" is not evidence
       report('H4 the cancelled order leaves the rider\'s own queue and moves no money',
-        onListAfter === false && balanceNow === 0,
-        `rider queue after the cancel ${onListAfter ? 'STILL HOLDS THE PART' : 'no longer holds it'}, rider balance ${balanceNow}`);
+        Boolean(partId3) && onListAfter === false && balanceNow === 0,
+        `part id ${partId3 ? 'found' : 'MISSING'}, `
+          + `rider queue after the cancel ${onListAfter ? 'STILL HOLDS THE PART' : 'no longer holds it'}, `
+          + `rider balance ${balanceNow}`);
     } else {
       report('H1 a third order is placed and the rider is assigned to it before the cancel', false, `place_order failed: ${errOf(place3)}`);
     }
