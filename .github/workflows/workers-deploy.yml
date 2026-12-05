@@ -215,9 +215,11 @@ jobs:
           exit 1
 
       # Can this change reach the model at all? Everything the worker sends to
-      # the model is decided by files under workers/menu-ai: model ids, prompts,
+      # the model is decided by files under workers/menu-ai (model ids, prompts,
       # limits, the row rules, the price parser, the draft shape, and the images
-      # and truth file the gate reads. The worker imports nothing from outside
+      # the proof sends), by the truth file the gate reads, and by this workflow,
+      # which decides whether and how the model is called at all. The worker
+      # imports nothing from outside
       # that tree (test/gate-wiring.test.ts walks the import graph and fails if
       # that stops being true), so a pull request touching none of it cannot move
       # what the model does, and calling the model to prove it teaches everyone
@@ -231,8 +233,12 @@ jobs:
         run: |
           reach="true"
           if [ "$EVENT" = pull_request ]; then
-            git fetch --no-tags --depth=1 origin "$BASE_SHA"
-            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai web/tests/fixtures/menus | grep -q .; then
+            # If the base commit cannot be read, assume the change can reach the
+            # model. A skipped proof is a claim nobody checked; an extra proof is
+            # only neurons. Fail towards proving.
+            if ! git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+              echo "could not read the base commit, so assuming this change can reach the model"
+            elif git -C ../.. diff --name-only "$BASE_SHA" HEAD -- .github/workflows/workers-deploy.yml workers/menu-ai web/tests/fixtures/menus | grep -q .; then
               reach="true"
             else
               reach="false"
