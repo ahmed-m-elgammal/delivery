@@ -90,9 +90,24 @@ class OrderPartTracking {
   OrderStatusStep _byCode(String code) =>
       flow.firstWhere((s) => s.code == code, orElse: () => flow.first);
 
-  /// The part's current step: the last reached, else the flow's first.
-  OrderStatusStep get currentStep =>
-      events.isEmpty ? flow.first : _byCode(eventsInOrder.last.code);
+  /// The part's current step: the reached step furthest along the flow,
+  /// else the flow's first.
+  ///
+  /// By flow position, never by clock. `order_events.at` defaults to `now()`,
+  /// and a rider's picked_up, on_the_way and delivered are written in one
+  /// transaction (deliver_dash_cycle.sh), so all three carry the same instant:
+  /// a latest-timestamp rule then rests on list order, and Dart's `sort` is
+  /// not stable. The furthest reached step is what the screen means, and it
+  /// answers the same way whatever order the events arrive in.
+  OrderStatusStep get currentStep {
+    if (events.isEmpty) return flow.first;
+    var furthest = _byCode(events.first.code);
+    for (final event in events) {
+      final step = _byCode(event.code);
+      if (step.position > furthest.position) furthest = step;
+    }
+    return furthest;
+  }
 
   /// Position of the current step in the flow.
   int get currentPosition => currentStep.position;
@@ -223,8 +238,15 @@ class OrderTrackingDetail {
 
   /// Every part has reached the last step of its flow and none stopped early,
   /// so the order is delivered: the tracking screen shows the delivered art.
-  bool get allDelivered =>
-      parts.isNotEmpty && parts.every((p) => p.isFinished);
+  bool get allDelivered => parts.isNotEmpty && parts.every((p) => p.isFinished);
+
+  /// Nothing on the order can still move: every part was cancelled, rejected
+  /// or delivered. A part delivered before the rest was cancelled counts too,
+  /// which is why this is not `allStopped || allDelivered`. A finished order
+  /// has nothing left to cancel, so the screen leaves the cancel card out
+  /// rather than explaining a restriction that no longer applies.
+  bool get isOver =>
+      parts.isNotEmpty && parts.every((p) => p.isStopped || p.isFinished);
 
   /// Customer cancel (rules-v1 6.1, 6.4/Q20): whole order only,
   /// within the cancel window, and while at least one vendor has not
