@@ -12,9 +12,9 @@
   "navOrders": "الطلبات",
   "navProfile": "حسابي",
   "comingSoon": "قريبًا",
-  "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "loadError": "حصلت مشكلة في التحميل. جرّب تاني.",
   "offlineError": "مفيش نت. اتأكد من الاتصال.",
-  "retry": "حاول تاني",
+  "retry": "جرّب تاني",
   "call": "اتصل",
   "whatsapp": "واتساب",
   "vendorPageMeta": "{etaRange} دقيقة · توصيل {fee} {currency}",
@@ -112,11 +112,11 @@
   "@searchErrorTitle": {
     "description": "Dish search screen."
   },
-  "searchErrorMessage": "تحقق من الاتصال وحاول مرة أخرى.",
+  "searchErrorMessage": "اتأكد من الاتصال وجرّب تاني.",
   "@searchErrorMessage": {
     "description": "Dish search screen."
   },
-  "searchRetry": "حاول مرة أخرى",
+  "searchRetry": "جرّب تاني",
   "@searchRetry": {
     "description": "Dish search screen."
   }
