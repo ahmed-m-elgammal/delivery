@@ -15,6 +15,8 @@ export interface NavEntry {
   href?: string;
   /** False draws a disabled item with a "coming soon" pill. */
   ready?: boolean;
+  /** A short label for the bottom tab; the drawer keeps `labelKey`. */
+  tabLabelKey?: string;
 }
 
 /**
@@ -205,7 +207,7 @@ export function NavShell({
               aria-current={isActive ? 'page' : undefined}
             >
               {item.icon}
-              <span className={shell.tabLabel}>{t(item.labelKey)}</span>
+              <span className={shell.tabLabel}>{t(item.tabLabelKey ?? item.labelKey)}</span>
             </a>
           );
         })}

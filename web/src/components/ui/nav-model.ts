@@ -9,13 +9,15 @@ export interface NavSpec {
   href?: string;
   /** False draws the item disabled with a "coming soon" pill. */
   ready?: boolean;
+  /** A short label for the bottom tab; the drawer keeps `labelKey`. */
+  tabLabelKey?: string;
 }
 
 /** Vendor destinations, in sidebar order. */
 export const VENDOR_NAV: NavSpec[] = [
   { key: 'orders', labelKey: 'nav.liveOrders', href: '/', ready: true },
   { key: 'menu', labelKey: 'nav.menu', href: '/menu/', ready: true },
-  { key: 'hours', labelKey: 'nav.hoursBusy', href: '/hours/', ready: true },
+  { key: 'hours', labelKey: 'nav.hoursBusy', href: '/hours/', ready: true, tabLabelKey: 'nav.tab.hours' },
   { key: 'promos', labelKey: 'nav.promos', href: '/promos/', ready: true },
   { key: 'history', labelKey: 'nav.history', href: '/history/', ready: true },
   { key: 'branch', labelKey: 'nav.branch', href: '/branch/', ready: true },

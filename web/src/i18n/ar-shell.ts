@@ -5,4 +5,6 @@ export const arShell: Record<string, string> = {
   'nav.closeMenu': 'أغلق القائمة',
   'nav.allScreens': 'كل الشاشات',
   'nav.more': 'المزيد',
+  // التبويب لازم يقعد في سطر واحد جوه تبويب عرضه 78 بكسل عند 390، والقائمة بتفضل الاسم الطويل
+  'nav.tab.hours': 'ساعات العمل',
 };

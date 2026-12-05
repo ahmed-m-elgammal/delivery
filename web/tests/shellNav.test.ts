@@ -98,6 +98,41 @@ function keysIn(language: 'ar' | 'en'): Set<string> {
   return keys;
 }
 
+/** Key to copy, for the languages, so a tab label can be measured. */
+function valuesIn(language: 'ar' | 'en'): Map<string, string> {
+  const values = new Map<string, string>();
+  for (const file of dictFiles.filter((name) => name.startsWith(language))) {
+    const text = readFileSync(new URL(file, i18nDir), 'utf8');
+    for (const match of text.matchAll(/^ {2}['"]([^'"]+)['"]:\s*['"]([^'"]*)['"]/gm)) {
+      values.set(match[1], match[2]);
+    }
+  }
+  return values;
+}
+
+test('every bottom tab fits one line at 390', () => {
+  const languages = { ar: valuesIn('ar'), en: valuesIn('en') };
+  for (const [items, primary] of [
+    [VENDOR_NAV, VENDOR_PRIMARY_KEYS] as const,
+    [ADMIN_NAV, ADMIN_PRIMARY_KEYS] as const,
+  ]) {
+    for (const key of primary) {
+      const item = items.find((entry) => entry.key === key);
+      assert.ok(item, `${key} is not in the menu`);
+      const labelKey = item.tabLabelKey ?? item.labelKey;
+      for (const [language, values] of Object.entries(languages)) {
+        const label = values.get(labelKey);
+        assert.ok(label, `${labelKey} is missing in ${language}`);
+        // five tabs at 390 leave about 78px each; past this the row goes uneven
+        assert.ok(
+          label.length <= 14,
+          `${labelKey} is ${label.length} characters in ${language}, too long for a tab`,
+        );
+      }
+    }
+  }
+});
+
 test('every destination has its label in both dictionaries', () => {
   const arKeys = keysIn('ar');
   const enKeys = keysIn('en');

@@ -5,4 +5,6 @@ export const enShell: Record<string, string> = {
   'nav.closeMenu': 'Close menu',
   'nav.allScreens': 'All screens',
   'nav.more': 'More',
+  // the tab has to fit one line in a 78px tab at 390; the drawer keeps the long name
+  'nav.tab.hours': 'Hours',
 };
