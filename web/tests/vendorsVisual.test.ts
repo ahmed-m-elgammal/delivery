@@ -46,11 +46,11 @@ function vendor(id: string, over: Partial<AdminVendor> = {}): AdminVendor {
 test('the lead agrees with itself at 1, 2, 3 and 11 in Arabic', () => {
   assert.equal(
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, ar, 'ar'),
-    'عندك محل واحد: محل واحد بيستقبل طلبات، و0 محل لسه مسودة، و0 محل موقوف.',
+    'عندك محل واحد: محل واحد بيستقبل طلبات.',
   );
   assert.equal(
     sentence({ all: 2, active: 2, draft: 0, suspended: 0 }, ar, 'ar'),
-    'عندك محلين: محلين بيستقبلوا طلبات، و0 محل لسه مسودة، و0 محل موقوف.',
+    'عندك محلين: محلين بيستقبلوا طلبات.',
   );
   assert.equal(
     sentence({ all: 5, active: 3, draft: 1, suspended: 1 }, ar, 'ar'),
@@ -58,30 +58,35 @@ test('the lead agrees with itself at 1, 2, 3 and 11 in Arabic', () => {
   );
   assert.equal(
     sentence({ all: 11, active: 9, draft: 0, suspended: 2 }, ar, 'ar'),
-    'عندك 11 محل: 9 محلات بيستقبلوا طلبات، و0 محل لسه مسودة، ومحلين موقوفين.',
+    'عندك 11 محل: 9 محلات بيستقبلوا طلبات، ومحلين موقوفين.',
   );
 });
 
-test('a count of one never takes a plural in Arabic', () => {
+test('a count of one never takes a plural, and a zero clause never appears', () => {
   for (let n = 0; n <= 12; n += 1) {
     const text = sentence({ all: n, active: n, draft: n, suspended: n }, ar, 'ar');
+    if (n === 0) continue;
+    assert.ok(!/و0 |، و0|0 محل لسه|0 محل موقوف/.test(text), text);
     if (n === 1) {
       assert.ok(!/1 محلات|1 محل بيستقبلوا|1 موقوفين/.test(text), text);
       assert.ok(text.includes('محل واحد بيستقبل طلبات'), text);
-      assert.ok(text.includes('محل واحد موقوف'), text);
     }
   }
+  // one state at zero in a two-state sentence
+  assert.equal(
+    sentence({ all: 3, active: 3, draft: 0, suspended: 0 }, ar, 'ar'),
+    'عندك 3 محلات: 3 محلات بيستقبلوا طلبات.',
+  );
 });
 
 test('the lead says how many vendors can take orders', () => {
   const lead = vendorsLead({ all: 12, active: 9, draft: 2, suspended: 1 }, en, 'en');
   assert.equal(lead.key, 'admin.plain.vendors.lead');
   assert.equal(lead.vars.total, '12 vendors');
-  assert.equal(lead.vars.active, '9 taking orders');
-  assert.equal(lead.vars.suspended, '1 suspended');
+  assert.equal(lead.vars.list, '9 taking orders, 2 not live yet and 1 suspended');
   assert.equal(
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, en, 'en'),
-    'You have 1 vendor: 1 taking orders, 0 not live yet, 0 suspended.',
+    'You have 1 vendor: 1 taking orders.',
   );
 });
 

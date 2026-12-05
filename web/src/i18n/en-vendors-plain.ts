@@ -2,7 +2,8 @@
 // strings in index.tsx.
 export const enVendorsPlain: Record<string, string> = {
   'admin.plain.vendors.summaryTitle': 'Where you stand today',
-  'admin.plain.vendors.lead': 'You have {total}: {active}, {draft}, {suspended}.',
+  'admin.plain.vendors.lead': 'You have {total}: {list}.',
+  'admin.plain.vendors.leadEmpty': 'You have {total} so far.',
   'admin.plain.vendors.clause.active.one': '{count} taking orders',
   'admin.plain.vendors.clause.active.two': '{count} taking orders',
   'admin.plain.vendors.clause.active.few': '{count} taking orders',

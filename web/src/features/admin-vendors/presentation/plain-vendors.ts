@@ -43,15 +43,24 @@ const CLAUSE = {
  * into it cannot agree in Arabic at 1, 2, 3 and 11 at once.
  */
 export function vendorsLead(counts: VendorCounts, t: T, locale: Locale): Plain {
-  return {
-    key: 'admin.plain.vendors.lead',
-    vars: {
-      total: countNoun(t, locale, counts.all, 'vendor'),
-      active: formatPlural(counts.active, locale, t, CLAUSE.active),
-      draft: formatPlural(counts.draft, locale, t, CLAUSE.draft),
-      suspended: formatPlural(counts.suspended, locale, t, CLAUSE.suspended),
-    },
-  };
+  const total = countNoun(t, locale, counts.all, 'vendor');
+  // a clause whose count is zero says nothing and costs the reader attention,
+  // so the sentence only carries the states that are actually there
+  const clauses = [
+    { count: counts.active, keys: CLAUSE.active },
+    { count: counts.draft, keys: CLAUSE.draft },
+    { count: counts.suspended, keys: CLAUSE.suspended },
+  ]
+    .filter((clause) => clause.count > 0)
+    .map((clause) => formatPlural(clause.count, locale, t, clause.keys));
+  if (clauses.length === 0) return { key: 'admin.plain.vendors.leadEmpty', vars: { total } };
+  const list =
+    clauses.length === 1
+      ? clauses[0]
+      : locale === 'ar'
+        ? clauses.join('، و')
+        : `${clauses.slice(0, -1).join(', ')} and ${clauses[clauses.length - 1]}`;
+  return { key: 'admin.plain.vendors.lead', vars: { total, list } };
 }
 
 /** One plain line under a vendor's name: what its status means for the customer. */
