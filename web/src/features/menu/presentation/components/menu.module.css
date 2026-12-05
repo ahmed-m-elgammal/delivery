@@ -303,3 +303,67 @@
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
 }
+
+/* The plain sentence about the menu travels as one block, so a phone can move
+   it below the items without touching what is inside it. */
+.summary {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Phone: the items come first, the same answer the order board uses. The
+   search and the category chips stay above the list, because they are how a
+   vendor reaches the item they came for; the card that explains the menu and
+   the import routes follow it. Importing a spreadsheet is a once-at-setup job,
+   while the price edit stays in the header where a mid-shift vendor is. */
+@media (max-width: 719px) {
+  /* one row on a desk. On a phone the search and the actions go to different
+     places, so the row stops being a box and its two halves take the page's
+     order directly. */
+  .toolbar {
+    display: contents;
+  }
+
+  .page > .header {
+    order: 1;
+  }
+
+  /* out of the row it was built for, so it stops being a growing flex item:
+     in a column that would take every pixel of height the page has */
+  .search {
+    order: 2;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .page > .notice {
+    order: 3;
+  }
+
+  .page > .categories {
+    order: 4;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .page > .categories > * {
+    flex: 0 0 auto;
+  }
+
+  .page > .list {
+    order: 5;
+  }
+
+  .page > .summary {
+    order: 6;
+  }
+
+  .actions {
+    order: 7;
+  }
+
+  .page > .pager {
+    order: 8;
+  }
+}

@@ -35,9 +35,11 @@ export function MenuView({ state }: { state: MenuState }) {
         <p className={styles.subtitle}>{t('menu.subtitle')}</p>
       </header>
 
-      <InsightCard title={t('vendor.plain.menu.summaryTitle')}>
-        <InsightLead lead={t(lead.key, lead.vars)} means={t('vendor.plain.menu.means')} />
-      </InsightCard>
+      <div className={styles.summary}>
+        <InsightCard title={t('vendor.plain.menu.summaryTitle')}>
+          <InsightLead lead={t(lead.key, lead.vars)} means={t('vendor.plain.menu.means')} />
+        </InsightCard>
+      </div>
 
       <div className={styles.toolbar}>
         <div className={styles.search}>
