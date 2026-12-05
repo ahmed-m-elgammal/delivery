@@ -27,6 +27,8 @@ dependencies:
     path: ../packages/promo
   settings:
     path: ../packages/settings
+  legal:
+    path: ../packages/legal
   profile:
     path: ../packages/profile
   notifications:
