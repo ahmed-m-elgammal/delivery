@@ -160,6 +160,15 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           ) : null}
         </div>
 
+        {/* On a phone the sound control lives in the sheet, so a muted speaker
+            here is the only thing on the bar that says the phone is not
+            listening. It shows only when sound is off: on, it costs nothing. */}
+        {!soundEnabled ? (
+          <span className={topbar.soundOffChip} role="img" aria-label={soundLabel} title={soundLabel}>
+            <IconVolumeOff size="sm" />
+          </span>
+        ) : null}
+
         <button
           type="button"
           className={`${topbar.iconButton} ${topbar.soundButton} ${soundEnabled ? topbar.iconButtonOn : ''}`}
