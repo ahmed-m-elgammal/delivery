@@ -47,7 +47,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
 
   return (
     <>
-      <InsightCard title={t('admin.overview.todayTitle')} meta={t('admin.money.vsEarlier')}>
+      <InsightCard title={t('admin.overview.todayTitle')}>
         <InsightLead
           lead={
             leadKind(today) === 'none'
