@@ -8,6 +8,7 @@ import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
+import { countNoun } from '@/features/admin-ops/domain/counts-copy';
 import { listState, toolbarCreate, PROMO_FILTERS, type Promo, type PromoState, subtitleKey } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
 import { PromoForm } from './PromoForm';
@@ -34,10 +35,10 @@ function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
   const first = cairoDayIso(new Date(promo.startsAt).getTime());
   const last = cairoDayIso(new Date(promo.expiresAt).getTime() - 1);
   const uses = promo.totalLimit === null
-    ? t('adminPromos.uses', { count: formatCount(promo.uses, locale) })
+    ? t('adminPromos.uses', { count: countNoun(t, locale, promo.uses, 'use') })
     : t('adminPromos.usesOf', {
-        count: formatCount(promo.uses, locale),
-        limit: formatCount(promo.totalLimit, locale),
+        count: countNoun(t, locale, promo.uses, 'use'),
+        limit: countNoun(t, locale, promo.totalLimit, 'use'),
       });
   return (
     <li className={styles.row}>

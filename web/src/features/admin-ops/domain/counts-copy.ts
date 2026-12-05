@@ -19,7 +19,7 @@ const keys = (prefix: string): Keys => ({
 });
 
 /** The separator between items in a list, per language. */
-const listComma = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
+export const listComma = (locale: Locale) => (locale === 'ar' ? '، ' : ', ');
 
 export type StuckCounts = { stuck: number; vendor: number; rider: number; customer: number };
 
@@ -100,7 +100,9 @@ export const STEP_CODES = new Set([
   'accepted',
   'preparing',
   'ready',
+  'ready_for_pickup',
   'picked_up',
+  'collected',
   'on_the_way',
   'delivered',
   'cancelled',

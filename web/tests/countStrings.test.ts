@@ -25,11 +25,11 @@ const CALL = (delivered: string, late: string) =>
     '  });',
   ].join('\n');
 
-function tree(call: string) {
+function tree(call: string, dictionary = DICTIONARY) {
   const root = mkdtempSync(join(tmpdir(), 'count-check-'));
   mkdirSync(join(root, 'src', 'i18n'), { recursive: true });
   mkdirSync(join(root, 'src', 'features'), { recursive: true });
-  writeFileSync(join(root, 'src', 'i18n', 'ar-ops.ts'), `export const ar = {\n${DICTIONARY}\n};\n`);
+  writeFileSync(join(root, 'src', 'i18n', 'ar-ops.ts'), `export const ar = {\n${dictionary}\n};\n`);
   writeFileSync(join(root, 'src', 'features', 'TimingCard.tsx'), `${call}\n`);
   return root;
 }
@@ -66,4 +66,27 @@ test('a key no call site supplies is reported, not passed', () => {
 
   assert.equal(result.status, 1, result.output);
   assert.match(result.output, /no call site/);
+});
+
+test('a dictionary written with double quotes is read, not skipped', () => {
+  const doubleQuoted = [
+    '  "admin.ops.timing.lead": "{delivered} طلب اتسلّم، {late} منهم اتأخروا.",',
+    '  "admin.ops.timing.leadNoLate": "{delivered} طلب اتسلّم.",',
+  ].join('\n');
+  const result = run(tree(CALL('formatCount(overall.delivered)', 'formatCount(overall.late)'), doubleQuoted));
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /admin\.ops\.timing\.leadNoLate/);
+});
+
+test('a count under a name nobody listed is still a count', () => {
+  const call = [
+    'export const leadOf = (t: T, overall: Overall) =>',
+    "  t('admin.ops.timing.leadNoLate', { howMany: formatCount(overall.delivered) });",
+  ].join('\n');
+  const dictionary = '  \'admin.ops.timing.leadNoLate\': \'{howMany} طلب اتسلّم.\',';
+  const result = run(tree(call, dictionary));
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /admin\.ops\.timing\.leadNoLate/);
 });

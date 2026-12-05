@@ -62,6 +62,18 @@ const EXCEPTIONS = new Map([
   ['admin.money.settle.ofAll', '«من {all}»: a position in an of-all pair; the tile label carries the noun.'],
   ['admin.plain.customers.lead', '«{shown} من {totalCustomers}»: a page position; the noun follows the total, which is routed.'],
   ['admin.plain.customers.leadNone', '«{shown} من {totalCustomers}»: the same page position.'],
+  ['admin.analytics.cash.atRiskHint', '«{hours} س»: a duration with its unit; «س» does not inflect for count.'],
+  ['admin.analytics.cash.age', '«{hours} س»: the same unit, does not inflect.'],
+  ['admin.orders.elapsedMinutes', '«{minutes} د»: a duration with its unit; «د» does not inflect.'],
+  ['admin.orders.elapsedHours', '«{hours} س و{minutes} د»: two durations with their units.'],
+  ['admin.plain.board.longest', '«{minutes} د»: a duration with its unit.'],
+  ['admin.plain.orders.oldest', '«{minutes} د»: a duration with its unit.'],
+  ['order.acceptedAt', '«{minutes} د»: a duration with its unit.'],
+  ['order.riderAssigned', '«{minutes} د»: a duration with its unit.'],
+  ['admin.orders.itemLine', '«{qty}× {name}»: a quantity against its item name, the multiplication sign carries it.'],
+  ['admin.orders.refusal.count', '«{used} من {max}»: two bare numbers, no noun to agree.'],
+  ['admin.settings.error.range', '«من {min} إلى {max}»: two bare numbers.'],
+  ['menu.showing', '«من {first} لـ {last}»: a page range, no noun after either number; the noun follows the total, which is routed.'],
   ['hours.splitWarning', '«{days}»: a list of day names, not a count.'],
   ['admin.money.settle.vendor.lead', '«{total}» is the amount owed, a preformatted string in settleLead; «{all}» and «{owing}» are routed there with countNoun.'],
   ['admin.money.settle.rider.lead', '«{total}» is the cash held, a preformatted string; «{all}» and «{holding}» are routed in settleLead.'],
@@ -78,8 +90,8 @@ for (const file of dictionaryFiles) {
   const source = readFileSync(join(I18N, file), 'utf8');
   // a key segment can be camelCase: `admin.opsplain.timing.leadNoLate` is a key,
   // and a pattern that only took lower case skipped it without a word
-  for (const match of source.matchAll(/^ {2}['"]([A-Za-z0-9.\-]+)['"]:\s*'((?:[^'\\]|\\.)*)'/gms)) {
-    entries.set(match[1], { value: match[2], file });
+  for (const match of source.matchAll(/^ {2}['"]([A-Za-z0-9.\-]+)['"]:\s*(['"])((?:\\[\s\S]|(?!\2)[^\\])*)\2/gms)) {
+    entries.set(match[1], { value: match[3], file });
   }
 }
 
@@ -143,6 +155,11 @@ function bindingsOf(source) {
     found.set(match[1], source.slice(start, end));
   }
   return found;
+}
+
+/** A share the sentence prints with a percent sign is not a count in front of a noun. */
+function isRate(value, name) {
+  return new RegExp(`\\{${name}\\}\\s*%`).test(value);
 }
 
 /** The object literal that follows a key, which holds the call's arguments. */
@@ -267,16 +284,25 @@ for (const file of sourceFiles) {
   for (const [key, { value }] of entries) {
     const placeholders = [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
     const bare = placeholders.filter((name) => COUNT_PLACEHOLDERS.has(name) && !ROUTED_NAME.test(name));
-    if (bare.length === 0) continue;
+    // a key is read whenever it interpolates anything: the name of a count is
+    // not evidence, only the value the call supplies is
+    if (placeholders.length === 0) continue;
     if (familyMembers.has(key)) continue;
     for (const site of sitesOf(source, key)) {
       const object = objectAfter(source, site);
       if (object === null) continue;
       const supplied = entriesOf(object);
-      for (const name of bare) {
-        const expression = supplied.get(name);
-        if (expression === undefined) continue;
-        record(key, name, { kind: kindOf(expression, bindings), file: short, expression });
+      for (const [name, expression] of supplied) {
+        const kind = kindOf(expression, bindings);
+        // a numeral under any name is the defect: a count called `howMany` is
+        // still a count in front of a noun. A bare value is only read as a count
+        // when the name says so, because most bare values are money or a code.
+        if (kind === 'numeral' && !isRate(value, name)) {
+          record(key, name, { kind, file: short, expression });
+          continue;
+        }
+        if (!bare.includes(name) || expression === undefined) continue;
+        record(key, name, { kind, file: short, expression });
       }
     }
   }
