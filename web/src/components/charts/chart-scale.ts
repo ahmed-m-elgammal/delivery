@@ -76,6 +76,23 @@ export function seriesSummary(values: number[]): SeriesSummary | null {
   return { from, to, days: values.length, change: deltaPercent(to, from) };
 }
 
+/**
+ * Which form of the sentence a span takes. Arabic counts in four: one day, two
+ * days, three to ten, and eleven and up. English shares one wording above two.
+ */
+export type SummaryKey =
+  | 'admin.charts.summaryOne'
+  | 'admin.charts.summaryTwo'
+  | 'admin.charts.summaryFew'
+  | 'admin.charts.summaryMany';
+
+export function summaryKey(days: number): SummaryKey {
+  if (days <= 1) return 'admin.charts.summaryOne';
+  if (days === 2) return 'admin.charts.summaryTwo';
+  if (days <= 10) return 'admin.charts.summaryFew';
+  return 'admin.charts.summaryMany';
+}
+
 /** Change against the value before it. Null when there is nothing to compare with. */
 export function deltaPercent(current: number, previous: number): number | null {
   if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) return null;

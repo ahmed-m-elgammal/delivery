@@ -44,9 +44,9 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.note': 'الأعمار تُحسب لأقدم مال ما زال محتفظًا به، بالداخل أولًا. هذه الأرصدة تطابق شاشات التسوية لأن الاثنين يقرآن نفس مجموع دفتر الحسابات.',
 
   'admin.analytics.revenue.title': 'ما احتفظت به',
-  'admin.analytics.revenue.net': 'ما احتفظت به',
-  'admin.analytics.revenue.netHint': 'رسومك ناقص الخصومات التي دفعتها.',
-  'admin.analytics.revenue.commission': 'رسومك',
+  'admin.analytics.revenue.net': 'بعد الخصومات',
+  'admin.analytics.revenue.netHint': 'حصتك من الرسوم ناقص الخصومات التي دفعتها.',
+  'admin.analytics.revenue.commission': 'حصتك من الرسوم',
   'admin.analytics.revenue.commissionHint': 'حصتك من رسوم التوصيل، وهي كل الدخل هنا.',
   'admin.analytics.revenue.promo': 'خصومات دفعتها',
   'admin.analytics.revenue.promoHint': 'عروض دفعتها المنصة.',

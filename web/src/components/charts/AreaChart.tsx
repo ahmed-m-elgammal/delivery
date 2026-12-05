@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { areaPath, gridValues, linePath, niceMax, plotPoints, seriesSummary } from './chart-scale';
+import { areaPath, gridValues, linePath, niceMax, plotPoints, seriesSummary, summaryKey } from './chart-scale';
 import styles from './charts.module.css';
 
 export interface ChartPoint {
@@ -51,7 +51,12 @@ export function AreaChart({
   const primary = plotPoints(values, max, WIDTH, HEIGHT, INSET);
   const secondary = hasSecondary ? plotPoints(secondaries, max, WIDTH, HEIGHT, INSET) : [];
   const baseline = HEIGHT - INSET;
-  const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
+  // Four day labels at most, whatever the span: a 30-day series on a phone has
+  // no room for more, and a clipped date reads as a different date.
+  const labelEvery = Math.max(1, Math.ceil((ordered.length - 1) / 3));
+  // A dense series hides its dots until one is pointed at, so the line stays
+  // readable; every point keeps its button and its value.
+  const dense = ordered.length > 12;
   const grid = gridValues(max);
   const summary = seriesSummary(values);
   const lastValue = values.length > 0 ? formatValue(values[values.length - 1] as number) : null;
@@ -60,7 +65,7 @@ export function AreaChart({
       ? formatValue(secondaries[secondaries.length - 1] as number)
       : null;
   const sentence = summary
-    ? t(summary.days > 1 ? 'admin.charts.summary' : 'admin.charts.summaryOne', {
+    ? t(summaryKey(summary.days), {
         from: formatValue(summary.from),
         to: formatValue(summary.to),
         days: formatCount(summary.days, locale),
@@ -117,7 +122,7 @@ export function AreaChart({
             <path className={styles.lineAlt} d={linePath(secondary)} vectorEffect="non-scaling-stroke" />
           ) : null}
         </svg>
-        <ul className={styles.points}>
+        <ul className={styles.points} data-dense={dense ? 'true' : undefined}>
           {ordered.map((point, index) => {
             const spot = primary[index];
             if (!spot) return null;
@@ -146,14 +151,29 @@ export function AreaChart({
             );
           })}
         </ul>
+        {/* under the drawing, so each date sits over its own point */}
+        <div className={styles.axis}>
+          {ordered.map((point, index) => {
+            const spot = primary[index];
+            if (!spot) return null;
+            if (index % labelEvery !== 0 && index !== ordered.length - 1) return null;
+            // the points sit inset from the box, so the ends are read off the
+            // share rather than assumed to be 0 and 100
+            const share = xShare(spot.x);
+            const edge = share <= 12 ? 'start' : share >= 88 ? 'end' : 'middle';
+            return (
+              <span
+                key={`${point.label}-${index}`}
+                className={styles.axisLabel}
+                data-edge={edge}
+                style={{ left: `${share}%` }}
+              >
+                {point.label}
+              </span>
+            );
+          })}
         </div>
-      </div>
-      <div className={styles.axis}>
-        {ordered.map((point, index) => (
-          <span key={`${point.label}-${index}`} className={styles.axisLabel}>
-            {index % labelEvery === 0 || index === ordered.length - 1 ? point.label : ''}
-          </span>
-        ))}
+        </div>
       </div>
       <figcaption className={styles.legend}>
         <span className={styles.legendItem}>

@@ -2,7 +2,13 @@
 // are scaled to, and one sentence from the first value to the last.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gridValues, niceMax, plotPoints, seriesSummary } from '../src/components/charts/chart-scale.ts';
+import {
+  gridValues,
+  niceMax,
+  plotPoints,
+  seriesSummary,
+  summaryKey,
+} from '../src/components/charts/chart-scale.ts';
 import { arCharts } from '../src/i18n/ar-charts.ts';
 import { enCharts } from '../src/i18n/en-charts.ts';
 
@@ -33,10 +39,22 @@ test('the sentence reads from the first value to the last over the days', () => 
   assert.equal(seriesSummary([]), null);
 });
 
+test('the sentence takes the plural form the day count asks for', () => {
+  assert.equal(summaryKey(1), 'admin.charts.summaryOne');
+  assert.equal(summaryKey(2), 'admin.charts.summaryTwo');
+  assert.equal(summaryKey(3), 'admin.charts.summaryFew');
+  assert.equal(summaryKey(10), 'admin.charts.summaryFew');
+  // eleven is where Arabic changes form, so the switch sits there and not at three
+  assert.equal(summaryKey(11), 'admin.charts.summaryMany');
+  assert.equal(summaryKey(30), 'admin.charts.summaryMany');
+});
+
 test('the chart copy exists in both languages with its placeholders', () => {
   const keys = [
-    'admin.charts.summary',
     'admin.charts.summaryOne',
+    'admin.charts.summaryTwo',
+    'admin.charts.summaryFew',
+    'admin.charts.summaryMany',
     'admin.charts.pointReadout',
     'admin.charts.seriesLabel',
     'admin.charts.twoSeries',
@@ -46,8 +64,13 @@ test('the chart copy exists in both languages with its placeholders', () => {
     assert.ok(arCharts[key], `missing in ar: ${key}`);
   }
   for (const dict of [enCharts, arCharts]) {
-    assert.match(dict['admin.charts.summary'] ?? '', /\{from\}.*\{to\}.*\{days\}/);
     assert.match(dict['admin.charts.summaryOne'] ?? '', /\{from\}.*\{to\}/);
+    for (const key of ['admin.charts.summaryTwo', 'admin.charts.summaryFew', 'admin.charts.summaryMany']) {
+      assert.match(dict[key] ?? '', /\{from\}.*\{to\}/, key);
+    }
+    for (const key of ['admin.charts.summaryFew', 'admin.charts.summaryMany']) {
+      assert.match(dict[key] ?? '', /\{days\}/, key);
+    }
     assert.match(dict['admin.charts.pointReadout'] ?? '', /\{label\}.*\{value\}/);
     assert.match(dict['admin.charts.seriesLabel'] ?? '', /\{series\}.*\{summary\}/);
   }

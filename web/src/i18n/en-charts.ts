@@ -4,8 +4,11 @@ export const enCharts: Record<string, string> = {
   'admin.charts.noChange': 'no change',
   'admin.charts.details': 'Details',
   'admin.charts.chartNote': 'The charts show the same figures as the table under Details.',
-  'admin.charts.summary': 'From {from} to {to} over {days} days',
   'admin.charts.summaryOne': 'From {from} to {to} on a single day',
+  // English has no separate form above two; Arabic does, so the keys stay in step.
+  'admin.charts.summaryTwo': 'From {from} to {to} over {days} days',
+  'admin.charts.summaryFew': 'From {from} to {to} over {days} days',
+  'admin.charts.summaryMany': 'From {from} to {to} over {days} days',
   'admin.charts.pointReadout': '{label}: {value}',
   'admin.charts.seriesLabel': '{series}: {summary}',
   'admin.charts.twoSeries': '{primary} and {secondary}',
