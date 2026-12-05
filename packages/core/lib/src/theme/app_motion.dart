@@ -51,9 +51,9 @@ abstract final class AppMotion {
   static Duration resolve(BuildContext context, Duration duration) =>
       on(context) ? duration : Duration.zero;
 
-  /// For a route, whose durations are fixed when it is created and cannot
+  /// For a route, whose timings are fixed when it is created and cannot
   /// read a context: only the test switch shortens them. [on] still drops
   /// the transition itself for a reduced-motion user.
-  static Duration routeDuration(Duration duration) =>
-      _offForTests ? Duration.zero : duration;
+  static Duration forRoute(Duration timing) =>
+      _offForTests ? Duration.zero : timing;
 }

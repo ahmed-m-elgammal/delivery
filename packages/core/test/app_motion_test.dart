@@ -32,7 +32,7 @@ void main() {
 
     AppMotion.turnOffForTests();
     expect(AppMotion.offForTests, isTrue);
-    expect(AppMotion.routeDuration(AppMotion.page), Duration.zero);
+    expect(AppMotion.forRoute(AppMotion.page), Duration.zero);
   });
 
   testWidgets('resolve keeps the duration, and drops it when motion is off', (
