@@ -21,7 +21,15 @@
 -- Runs as the authenticated role. Rolls back. Ids use the fa10 prefix.
 reset role;
 begin;
-grant select, insert, update, delete on all tables in schema public to authenticated;
+
+-- No table grants here, and that is deliberate. The suite runs every file in one
+-- session and one transaction (tools/run_db_tests_supabase.sh), so a broad
+-- grant in this file would still be in force for every file after it, and
+-- "0100" sorts before "016": 016's guard that a user cannot change a
+-- notification column would then see the privilege this file handed out. Every
+-- row below is inserted as the owner, before the role switches, and
+-- rider_orders and set_rider_online are security definer with execute already
+-- granted to authenticated (0084, 0090), so this file needs nothing granted.
 
 create or replace function t_act_0100(p_sql text) returns text
 language plpgsql as $f$
@@ -31,7 +39,6 @@ begin
 exception when sqlstate 'P0001' then
   return sqlerrm;
 end $f$;
-grant execute on function t_act_0100(text) to authenticated;
 
 -- 1 customer, 2 rider A (held only), 3 rider B (delivered only), 4 rider C (visible)
 insert into auth.users (id) values
@@ -100,7 +107,6 @@ select t_assert((select p.rider_id = 'fa100000-0000-4000-8000-000000000002'
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa100000-0000-4000-8000-000000000002"}', false);
 create temp table ra_0100 as select rider_orders() as j;
-grant all on ra_0100 to authenticated;
 select t_assert((select j -> 'has_active_part' is not null from ra_0100),
   'the payload carries has_active_part at all');
 select t_assert((select jsonb_array_length(j -> 'orders') from ra_0100) = 0,
@@ -118,7 +124,6 @@ select t_assert(t_act_0100($q$select set_rider_online(false)$q$) = 'rider:active
 -- ===== rider B: the only part is finished, so the answer is false =====
 select set_config('request.jwt.claims', '{"sub":"fa100000-0000-4000-8000-000000000003"}', false);
 create temp table rb_0100 as select rider_orders() as j;
-grant all on rb_0100 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'orders') from rb_0100) = 0,
   'a delivered part is not on the list');
 select t_assert((select (j ->> 'has_active_part')::boolean from rb_0100) = false,
@@ -127,7 +132,6 @@ select t_assert((select (j ->> 'has_active_part')::boolean from rb_0100) = false
 -- ===== rider C: the ordinary case, the field agrees with the list =====
 select set_config('request.jwt.claims', '{"sub":"fa100000-0000-4000-8000-000000000004"}', false);
 create temp table rc_0100 as select rider_orders() as j;
-grant all on rc_0100 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'orders') from rc_0100) = 1,
   'a ready platform part is on the list');
 select t_assert((select (j ->> 'has_active_part')::boolean from rc_0100) = true,
