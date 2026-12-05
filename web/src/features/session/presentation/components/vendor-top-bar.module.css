@@ -106,6 +106,12 @@
   background: var(--color-success-soft);
 }
 
+/* The muted-speaker indicator is a phone-only element: from 768 up the sound
+   control itself is on the bar and says its own state. */
+.soundOffChip {
+  display: none;
+}
+
 .menuRoot {
   position: relative;
 }
@@ -193,6 +199,20 @@
      menu and gives the switch its state word back */
   .soundButton {
     display: none;
+  }
+
+  /* the sheet owns the control, so this is the one thing that says the phone
+     is not listening. Only when sound is off, so it costs no width when on. */
+  .soundOffChip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap-target);
+    min-height: var(--tap-target);
+    border: var(--hairline) solid var(--color-warning);
+    border-radius: var(--radius-pill);
+    background: var(--color-warning-soft);
+    color: var(--color-on-warning-soft);
   }
 
   .menuSoundItem {

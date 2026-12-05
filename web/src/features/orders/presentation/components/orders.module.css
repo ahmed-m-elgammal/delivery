@@ -14,7 +14,48 @@
   margin-block-start: calc(var(--space-sm) * -1);
 }
 
+/* The two numbers a phone cannot do without, on a phone only: today's sales,
+   which no column head gives, and how many orders are standing ready for a
+   rider, whose column head is far below the fold. Hidden above the phone
+   breakpoint, where the tiles carry both. */
+.phoneFacts {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.phoneFact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: var(--text-body);
+}
+
+.phoneFactLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.phoneFactValue {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Stat tiles */
+/* The plain sentence and the four tiles travel together: on a phone they move
+   below the orders as one block. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -253,4 +294,46 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
+}
+
+/* Phone: the orders come first. Above them sits the two numbers a vendor
+   needs before scrolling, today's sales and the count standing ready for a
+   rider; the plain sentence and the tiles follow the board. Order only moves
+   what is painted, and nothing in the moved blocks takes focus. */
+@media (max-width: 719px) {
+  .page > .subtitle {
+    order: 1;
+  }
+
+  .page > .phoneFacts {
+    order: 2;
+    display: flex;
+  }
+
+  .page > .board {
+    order: 3;
+  }
+
+  .page > .summary {
+    order: 4;
+  }
+
+  .page > .cardMeta {
+    order: 5;
+  }
+
+  .page > .errorBar {
+    order: 6;
+  }
+
+  .page > .footerNote {
+    order: 7;
+  }
+
+  /* New, Preparing and Ready are the board's own column heads, and both
+     numbers a phone needs now sit above the board, so the whole tile strip
+     goes on a phone */
+  .stats {
+    display: none;
+  }
 }

@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
+import { PriceLabel } from '@/components/ui/PriceLabel';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
 import type { OrdersBoardState } from '../useOrdersBoard';
@@ -69,30 +70,43 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
 
-      <InsightCard title={t('vendor.plain.board.summaryTitle')}>
-        <InsightLead
-          lead={t(
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).key,
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).vars,
-          )}
-          means={t('vendor.plain.board.means')}
-        />
-      </InsightCard>
+      <div className={styles.phoneFacts}>
+        <p className={styles.phoneFact}>
+          <span className={styles.phoneFactLabel}>{t('stats.todaySales')}</span>
+          <PriceLabel piasters={board.todaySalesPiasters} />
+        </p>
+        <p className={styles.phoneFact}>
+          <span className={styles.phoneFactLabel}>{t('stats.ready')}</span>
+          <span className={styles.phoneFactValue}>{formatCount(byStatus.ready.length, locale)}</span>
+        </p>
+      </div>
 
-      <StatTiles
-        counts={{
-          new: byStatus.new.length,
-          preparing: byStatus.preparing.length,
-          ready: byStatus.ready.length,
-        }}
-        todaySalesPiasters={board.todaySalesPiasters}
-      />
+      <div className={styles.summary}>
+        <InsightCard title={t('vendor.plain.board.summaryTitle')}>
+          <InsightLead
+            lead={t(
+              vendorBoardLead(
+                { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+                { count: (value) => formatCount(value, locale) },
+              ).key,
+              vendorBoardLead(
+                { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+                { count: (value) => formatCount(value, locale) },
+              ).vars,
+            )}
+            means={t('vendor.plain.board.means')}
+          />
+        </InsightCard>
+
+        <StatTiles
+          counts={{
+            new: byStatus.new.length,
+            preparing: byStatus.preparing.length,
+            ready: byStatus.ready.length,
+          }}
+          todaySalesPiasters={board.todaySalesPiasters}
+        />
+      </div>
 
       {state.error ? (
         <div className={styles.errorBar} role="alert">
