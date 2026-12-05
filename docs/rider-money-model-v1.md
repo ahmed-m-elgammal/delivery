@@ -1,10 +1,12 @@
 # Rider money: one balance, settled in both directions
 
 Ali's decision (5 Dec 2026, Telegram 65401299): "ok good then do what is best
-and make it in docs so we can back to it later". Before that he picked the
-model from three options, listed below in the words he was given them. This
-page is the model as built, why it is the one that was picked, and what is
-deliberately not built yet.
+and make it in docs so we can back to it later". That authorises the change and
+asks for this page. He did not name a model: the three options below were ours,
+written in the words he was given them, and "do what is best" delegated the
+pick. So the model on this page is the builder's pick under that authorisation,
+correctable by him, not a model he chose. This page is the model as built, why
+it is the one that was picked, and what is deliberately not built yet.
 
 ## The model
 
