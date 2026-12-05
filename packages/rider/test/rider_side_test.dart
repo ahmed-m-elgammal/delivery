@@ -58,6 +58,34 @@ void main() {
     expect(await store.read('user-2'), isNull);
   });
 
+  test('a second account on the same phone reads its own choice, not the '
+      'first account\'s', () async {
+    SharedPreferences.setMockInitialValues({});
+    String? user = 'user-1';
+    final side = RiderSideChoice(
+      store: PrefsRiderSideStore(),
+      userId: () => user,
+    );
+
+    await side.choose(RiderSide.customer);
+    expect(await side.load(), RiderSide.customer);
+
+    // The first account signs out and a second one signs in on the same phone.
+    // Its own stored choice is what counts, and it has none yet.
+    user = 'user-2';
+    expect(await side.load(), isNull);
+    expect(side.value, isNull);
+
+    await side.choose(RiderSide.rider);
+    expect(await side.load(), RiderSide.rider);
+
+    // Each account keeps its own, and signing out leaves no side to route on.
+    user = 'user-1';
+    expect(await side.load(), RiderSide.customer);
+    user = null;
+    expect(await side.load(), isNull);
+  });
+
   test('an approved rider who chose the customer app opens the customer '
       'home', () async {
     final vm = gate(

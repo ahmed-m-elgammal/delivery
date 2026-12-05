@@ -27,26 +27,39 @@ class RiderSideChoice extends ChangeNotifier
   final String? Function() _userId;
 
   RiderSide? _value;
-  bool _loaded = false;
+
+  /// The account [_value] was read for. One phone can hold a rider's account
+  /// and a family member's, so a cached side belongs to an account, not to the
+  /// session: the next account to sign in reads its own choice instead of
+  /// inheriting the one before it.
+  String? _loadedFor;
 
   /// The side this account chose, or null when it never chose.
   @override
   RiderSide? get value => _value;
 
-  /// Reads the saved choice for the signed-in account. Once per session: the
+  /// Reads the saved choice for the signed-in account. Once per account: the
   /// gate asks at every launch and every resume, and the answer cannot change
   /// without going through [choose]. A failed read leaves the choice unset,
   /// which is the old behaviour, not an error the gate has to handle.
+  ///
+  /// The account is re-checked on every call, and a different account is read
+  /// fresh. Signed out there is nothing to key a choice on, and the answer is
+  /// null.
   Future<RiderSide?> load() async {
-    if (_loaded) return _value;
     final user = _account();
-    if (user == null) return null;
+    if (user == null) {
+      _value = null;
+      _loadedFor = null;
+      return null;
+    }
+    if (_loadedFor == user) return _value;
     try {
       _value = await _store.read(user);
     } on Object {
       _value = null;
     }
-    _loaded = true;
+    _loadedFor = user;
     return _value;
   }
 
@@ -64,10 +77,10 @@ class RiderSideChoice extends ChangeNotifier
   /// still moves this session, and the next launch falls back to the rider
   /// home; losing the tap would be worse than losing its memory.
   Future<void> choose(RiderSide side) async {
-    _value = side;
-    _loaded = true;
-    notifyListeners();
     final user = _account();
+    _value = side;
+    _loadedFor = user;
+    notifyListeners();
     if (user == null) return;
     try {
       await _store.write(user, side);
