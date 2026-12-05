@@ -172,10 +172,11 @@
   }
 }
 
-/* phone: two rows. The title and the branch, then one row of controls. */
-@media (max-width: 767px) {
+/* compact: two rows. The title and the branch, then one row of controls. */
+@media (max-width: 719px) {
   .heading {
     width: 100%;
+    justify-content: space-between;
   }
 
   /* the branch alone: the vendor knows their own name, not which branch */
@@ -220,11 +221,9 @@
     border: 0;
     padding: 0;
   }
-}
 
-@media (max-width: 479px) {
   /* a popover anchored to a button this close to the edge would run off the
-     screen, so on a phone the menu is a sheet at the bottom instead */
+     screen, so on a compact screen the menu is a sheet at the bottom */
   .menu {
     position: fixed;
     inset-inline: var(--space-md);
@@ -238,9 +237,5 @@
     inset: 0;
     z-index: var(--z-sheet);
     background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
-  }
-
-  .heading {
-    justify-content: space-between;
   }
 }
