@@ -34,10 +34,10 @@ insert into orders (id, customer_id, address_line, address_phone, items_total,
    '12 Nile St', '01099999999', 15000, 3125, 0, 18125);
 -- one part for rider A, still in flight
 insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode, status_code,
-                         items_total, discount, rider_id, ready_at, is_held, commission_pct) values
+                         items_total, vendor_discount, promo_discount, rider_id, ready_at, is_held, commission_pct) values
   ('fb904000-0000-4000-8000-000000000001', 'fb903000-0000-4000-8000-000000000001',
    'fb901000-0000-4000-8000-00000000000a', 'fb902000-0000-4000-8000-00000000000a',
-   'delivery_platform', 'platform_riders', 'ready', 18500, 0,
+   'delivery_platform', 'platform_riders', 'ready', 18500, 0, 0,
    'fb900000-0000-4000-8000-000000000002', now(), false, 20);
 
 -- A's money: collected 18500, earned 2500. B has nothing. A customer row that
