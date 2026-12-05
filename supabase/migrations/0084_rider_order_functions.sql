@@ -16,10 +16,15 @@
 -- conditions after the rider filter only narrow it: platform delivery, not
 -- held (0025), caller still an approved rider.
 --
--- cash_piasters is what the rider collects for the part if it is delivered
--- now, the same sum record_delivery_ledger (0028) writes as cash_collected:
--- items minus both discounts, plus the delivery fee when the order's fee is
--- not yet in the ledger. delivery_fee_piasters is that fee on its own.
+-- cash_piasters is what the rider collects for this part's food: items minus
+-- both discounts, the sum record_delivery_ledger (0028) writes as
+-- cash_collected before any fee. It never carries the delivery fee. The fee is
+-- its own field, the order's whole fee after its discount, collected once for
+-- the order and not once per part: the ledger puts it on whichever part is
+-- delivered first (rules-v1 Q5, 0060), and no card can know which, so no card
+-- adds it to its cash. delivery_fee_collected is true once that has happened.
+-- Across one order's cards the cash sums to the items total, and the fee is the
+-- one extra amount, once.
 --
 -- Errors are P0001 with 'rider_order:<code>': not_signed_in, not_a_rider,
 -- not_your_order, invalid_action, wrong_step.
@@ -42,12 +47,10 @@ language sql stable security definer set search_path = public, pg_temp as $$
     'address_line', o.address_line,
     'payment_method', o.payment_method,
     'items_piasters', p.items_total,
-    'delivery_fee_piasters', case when order_fee_ledgered(p.order_id) then 0
-      else o.delivery_fee_total - coalesce(o.delivery_discount, 0) end,
+    'delivery_fee_piasters', o.delivery_fee_total - coalesce(o.delivery_discount, 0),
+    'delivery_fee_collected', order_fee_ledgered(p.order_id),
     'cash_piasters', p.items_total - coalesce(p.vendor_discount, 0)
-      - coalesce(p.promo_discount, 0)
-      + case when order_fee_ledgered(p.order_id) then 0
-        else o.delivery_fee_total - coalesce(o.delivery_discount, 0) end,
+      - coalesce(p.promo_discount, 0),
     'lines', coalesce((
       select jsonb_agg(jsonb_build_object(
                'name_ar', i.item_name ->> 'ar',

@@ -28,13 +28,13 @@ insert into vendor_branches (id, vendor_id, name, address, phones) values
   ('fb842000-0000-4000-8000-00000000000a', 'fb841000-0000-4000-8000-00000000000a',
    'Main', 'Branch St 1', array['0222222222']);
 
--- order 1 (fee 3000, discount 500): p1 for rider A, ready; p2 for rider B, ready
+-- order 1 (two vendors, fee 3125): p1 for rider A, ready; p2 for rider B, ready
 -- order 2: p3 held for rider A; p5 platform, no rider; order 4: p4 own-rider for rider A
 -- order 3: p6 for the revoked rider
 insert into orders (id, customer_id, address_line, address_phone, items_total,
                     delivery_fee_total, delivery_discount, total_payable) values
   ('fb843000-0000-4000-8000-000000000001', 'fb840000-0000-4000-8000-000000000001',
-   '12 Nile St', '01099999999', 15000, 3000, 500, 17500),
+   '12 Nile St', '01099999999', 15000, 3125, 0, 18125),
   ('fb843000-0000-4000-8000-000000000002', 'fb840000-0000-4000-8000-000000000001',
    '99 Secret St', '01088888888', 9000, 1000, 0, 10000),
   ('fb843000-0000-4000-8000-000000000003', 'fb840000-0000-4000-8000-000000000001',
@@ -102,10 +102,13 @@ select t_assert((select j -> 'orders' -> 0 ->> 'branch_address' from ra_list) = 
 select t_assert((select j -> 'orders' -> 0 ->> 'number' from ra_list) = 'MK-FB8430', 'order code');
 select t_assert((select j -> 'orders' -> 0 ->> 'status' from ra_list) = 'ready', 'current step');
 select t_assert((select (j -> 'orders' -> 0 ->> 'ready_at') is not null from ra_list), 'ready_at is there for the timer');
--- cash: 10000 - 200 - 100, plus fee 3000 - 500 not yet in the ledger
-select t_assert((select (j -> 'orders' -> 0 ->> 'cash_piasters')::int from ra_list) = 12200,
-  'cash to collect is items minus both discounts plus the fee after its discount');
-select t_assert((select (j -> 'orders' -> 0 ->> 'delivery_fee_piasters')::int from ra_list) = 2500, 'fee on its own');
+-- cash: 10000 - 200 - 100, and never the fee
+select t_assert((select (j -> 'orders' -> 0 ->> 'cash_piasters')::int from ra_list) = 9700,
+  'cash to collect for the part is items minus both discounts, no fee');
+select t_assert((select (j -> 'orders' -> 0 ->> 'delivery_fee_piasters')::int from ra_list) = 3125,
+  'the order''s whole fee is its own field');
+select t_assert((select (j -> 'orders' -> 0 ->> 'delivery_fee_collected')::boolean from ra_list) = false,
+  'the fee is not collected yet');
 select t_assert((select jsonb_array_length(j -> 'orders' -> 0 -> 'lines') from ra_list) = 1,
   'a cancelled line is not listed');
 select t_assert(not (select j::text from ra_list) like '%01088888888%'
@@ -201,16 +204,31 @@ select t_assert((select status_code from order_parts where id = 'fb844000-0000-4
   'the part status moved through the 0026 trigger');
 select t_assert((select derived_status from orders where id = 'fb843000-0000-4000-8000-000000000001') = 'ready',
   'the order follows its parts: B''s part is still ready');
--- the ledger the card promised: rider cash equals cash_piasters shown before
+-- the ledger: A delivered first, so the fee rides with A's cash entry
 select t_assert((select amount from ledger_entries where part_id = 'fb844000-0000-4000-8000-000000000001'
-  and entry_type = 'cash_collected') = 12200, 'cash_collected equals the cash the card showed');
+  and entry_type = 'cash_collected') = 9700 + 3125, 'A''s cash_collected is the card cash plus the fee');
 select t_assert((select account_id from ledger_entries where part_id = 'fb844000-0000-4000-8000-000000000001'
   and entry_type = 'cash_collected') = 'fb840000-0000-4000-8000-000000000002', 'the cash sits on rider A');
 
--- B's card: the fee is in the ledger now, so it is no longer on B's part
+-- B reads their card after the fee was collected, then delivers
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb840000-0000-4000-8000-000000000003"}', false);
-select t_assert((rider_card_json('fb844000-0000-4000-8000-000000000002') ->> 'cash_piasters')::int = 5000,
-  'after the fee is ledgered, the second part''s cash is its items only');
+create temp table rb_card as select rider_card_json('fb844000-0000-4000-8000-000000000002') as c;
+grant all on rb_card to authenticated;
+select t_assert((select (c ->> 'cash_piasters')::int from rb_card) = 5000, 'B''s card cash is its items only');
+select t_assert((select (c ->> 'delivery_fee_collected')::boolean from rb_card) = true,
+  'B''s card says the fee was already collected');
+select t_assert((select (c ->> 'delivery_fee_piasters')::int from rb_card) = 3125, 'and still names the fee');
+select rider_order_action('fb844000-0000-4000-8000-000000000002', 'picked_up');
+select rider_order_action('fb844000-0000-4000-8000-000000000002', 'on_the_way');
+select rider_order_action('fb844000-0000-4000-8000-000000000002', 'delivered');
 reset role;
+-- the invariant: ledger cash for the order = card cash for both parts + the fee, and the fee once
+select t_assert((select sum(amount) from ledger_entries where order_id = 'fb843000-0000-4000-8000-000000000001'
+  and entry_type = 'cash_collected') = (9700 + 5000) + 3125,
+  'sum of cash_collected = sum of the cards'' cash + the fee');
+select t_assert((select count(*) from ledger_entries where order_id = 'fb843000-0000-4000-8000-000000000001'
+  and entry_type = 'platform_fee') = 1, 'the fee is written once');
+select t_assert((select amount from ledger_entries where part_id = 'fb844000-0000-4000-8000-000000000002'
+  and entry_type = 'cash_collected') = 5000, 'B''s cash_collected is its items only');
 rollback;
