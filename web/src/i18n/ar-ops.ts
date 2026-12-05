@@ -15,7 +15,7 @@ export const arOps: Record<string, string> = {
   'admin.ops.badGroupHint': 'التجميع ده غير معروف للسيرفر. اختار عملاء أو طيارين.',
   'admin.ops.noValue': 'لا بيانات',
   'admin.ops.needsData': 'محتاج بيانات',
-  'admin.ops.minutes': '{value} دقيقة',
+  'admin.ops.minutes': '{value} د',
   'admin.ops.percent': '{value}%',
 
   'admin.ops.timing.title': 'أوقات الطلبات',
