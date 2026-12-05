@@ -15,6 +15,14 @@
 }
 
 /* Stat tiles */
+/* The plain sentence and the four tiles travel together: on a phone they move
+   below the orders as one block. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -253,4 +261,52 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
+}
+
+/* Phone: the orders come first and the summary follows them, so the first
+   order is on screen without scrolling past the insight card and the tiles.
+   Order only moves what is painted; the only focusable piece that changes
+   place is the alert's button, which stays above the board either way. */
+@media (max-width: 719px) {
+  .page > .subtitle {
+    order: 1;
+  }
+
+  .page > .alert {
+    order: 2;
+  }
+
+  .page > .board {
+    order: 3;
+  }
+
+  .page > .summary {
+    order: 4;
+  }
+
+  .page > .cardMeta {
+    order: 5;
+  }
+
+  .page > .errorBar {
+    order: 6;
+  }
+
+  .page > .footerNote {
+    order: 7;
+  }
+
+  /* one tight line: the order and the clock, then the button */
+  .alert {
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .alertTitle {
+    font-size: var(--text-body);
+  }
+
+  .alertSubtitle {
+    display: none;
+  }
 }

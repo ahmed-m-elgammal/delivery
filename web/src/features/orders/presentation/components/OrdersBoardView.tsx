@@ -69,30 +69,32 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
 
-      <InsightCard title={t('vendor.plain.board.summaryTitle')}>
-        <InsightLead
-          lead={t(
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).key,
-            vendorBoardLead(
-              { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
-              { count: (value) => formatCount(value, locale) },
-            ).vars,
-          )}
-          means={t('vendor.plain.board.means')}
-        />
-      </InsightCard>
+      <div className={styles.summary}>
+        <InsightCard title={t('vendor.plain.board.summaryTitle')}>
+          <InsightLead
+            lead={t(
+              vendorBoardLead(
+                { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+                { count: (value) => formatCount(value, locale) },
+              ).key,
+              vendorBoardLead(
+                { toAccept: byStatus.new.length, preparing: byStatus.preparing.length, ready: byStatus.ready.length },
+                { count: (value) => formatCount(value, locale) },
+              ).vars,
+            )}
+            means={t('vendor.plain.board.means')}
+          />
+        </InsightCard>
 
-      <StatTiles
-        counts={{
-          new: byStatus.new.length,
-          preparing: byStatus.preparing.length,
-          ready: byStatus.ready.length,
-        }}
-        todaySalesPiasters={board.todaySalesPiasters}
-      />
+        <StatTiles
+          counts={{
+            new: byStatus.new.length,
+            preparing: byStatus.preparing.length,
+            ready: byStatus.ready.length,
+          }}
+          todaySalesPiasters={board.todaySalesPiasters}
+        />
+      </div>
 
       {state.error ? (
         <div className={styles.errorBar} role="alert">
