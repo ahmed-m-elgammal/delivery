@@ -216,18 +216,31 @@ jobs:
       # A real phone photo of a printed menu, not a rendered one. It prints every
       # row the worker read. A photo nobody can read is a finding, not a broken
       # worker, so reading badly never fails a build. A wrong price that the
-      # review screen did not tag does, on a pull request: that is the one
-      # failure nothing downstream catches (test/opa-compare.mjs). On a push to
-      # main it reports the same thing and does not stop the deploy until a run
-      # there has shown the gate is not flaky; flip STRICT below when it has.
+      # review screen did not tag does, on a pull request that changes the
+      # extractor, its tests or this workflow: that is the one failure nothing
+      # downstream catches (test/opa-compare.mjs). A pull request that only
+      # touches another worker (workers/map-tiles also triggers this workflow)
+      # gets the same report and is not failed by the model having a bad day. On
+      # a push to main it reports and does not stop the deploy until a run there
+      # has shown the gate is not flaky.
       - name: extract the real menu photos
         env:
-          STRICT: ${{ github.event_name == 'pull_request' && '--strict' || '' }}
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          strict=""
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai .github/workflows/workers-deploy.yml web/tests/fixtures/menus | grep -q .; then
+              strict="--strict"
+            else
+              echo "This pull request does not touch the extractor, so the price gate reports and does not fail."
+            fi
+          fi
           node test/photo-report.mjs \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
-            --truth ../../web/tests/fixtures/menus/opa-truth.json $STRICT \
+            --truth ../../web/tests/fixtures/menus/opa-truth.json $strict \
             --image test/fixtures/real/opa-page1.jpg \
             --image test/fixtures/real/opa-page2.jpg
 
