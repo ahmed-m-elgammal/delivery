@@ -187,16 +187,20 @@ class OrderTrackingDetail {
   /// When free cancel ends by the clock (placed + window), or null
   /// when the placed time is unknown.
   DateTime? get cancelDeadline {
-    final p = placedAt;
-    if (p == null) return null;
+    final placed = placedAt;
+    if (placed == null) return null;
+    // The window is minutes on the clock, so it counts from the device's
+    // wall clock: a placed time that arrives as a UTC instant would
+    // otherwise close the window two hours early in Cairo.
+    final local = placed.toLocal();
     // DateTime normalizes minute overflow, so no Duration is needed
     return DateTime(
-      p.year,
-      p.month,
-      p.day,
-      p.hour,
-      p.minute + cancelWindowMin,
-      p.second,
+      local.year,
+      local.month,
+      local.day,
+      local.hour,
+      local.minute + cancelWindowMin,
+      local.second,
     );
   }
 

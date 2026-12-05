@@ -4,6 +4,15 @@ import 'number_format.dart';
 
 /// Localized date rendering: the only place dates become user-visible
 /// text (MVVM audit A10; the date counterpart of AppNumberFormat).
+///
+/// It prints the wall clock of the DateTime it is given and never converts,
+/// on purpose: the backend sends two kinds of time. An instant (order times,
+/// a `timestamptz` column) comes through AppInstant.parse, which puts it on
+/// the device's clock before it gets here. A Cairo wall-clock value with no
+/// offset (the catalog's `next_open_local`, a vendor's opening time) must be
+/// printed exactly as sent, because converting it would move that vendor's
+/// opening time on a phone set to another zone. Converting here would break
+/// the second kind; converting at the parse site fixes the first.
 abstract final class AppDateFormat {
   /// Short day-month, e.g. "28 Nov" / "28 نوفمبر".
   static String dayMonth(DateTime date, String languageCode) =>
