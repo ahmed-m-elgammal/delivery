@@ -13,6 +13,13 @@ import 'package:material_ui/material_ui.dart';
 class AppShimmer extends StatefulWidget {
   const AppShimmer({required this.child, super.key});
 
+  /// Test and preview switch: widget tests and golden captures set it
+  /// false in setUpAll so a pump that waits for the screen to settle
+  /// does not wait on an endless sweep. The app never changes it; the
+  /// system "remove animations" setting is honored separately through
+  /// MediaQuery, and no skeleton is ever the only signal on a screen.
+  static bool motionEnabled = true;
+
   final Widget child;
 
   @override
@@ -26,10 +33,13 @@ class _AppShimmerState extends State<AppShimmer>
     duration: AppDuration.long * 2,
   );
 
+  bool get _animates =>
+      AppShimmer.motionEnabled && !MediaQuery.disableAnimationsOf(context);
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (!_animates) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
       _controller.repeat();
@@ -49,7 +59,7 @@ class _AppShimmerState extends State<AppShimmer>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    if (!_animates) return widget.child;
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _controller,

@@ -17,9 +17,11 @@ enum AppStateArt {
   final String asset;
 }
 
-/// Draws one [AppStateArt] at the state-screen size. With animations
-/// off it holds the first frame, so previews and golden tests stay
-/// stable.
+/// Draws one [AppStateArt] at the state-screen size. It plays once and
+/// rests: the accent should not keep asking for frames on a screen the
+/// customer leaves open, and a looping Lottie would never let a widget
+/// test settle. With animations off it holds the first frame, so
+/// previews and golden tests stay stable.
 class AppStateArtView extends StatelessWidget {
   const AppStateArtView({required this.art, super.key});
 
@@ -37,7 +39,7 @@ class AppStateArtView extends StatelessWidget {
           package: 'shared_ui',
           fit: BoxFit.contain,
           animate: animate,
-          repeat: true,
+          repeat: false,
           errorBuilder: (context, error, stackTrace) => const Icon(
             Icons.info_outline,
             size: AppIconSize.stateScreen,
