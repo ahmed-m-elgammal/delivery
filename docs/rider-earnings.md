@@ -210,7 +210,8 @@ the reviewer and the tester read it against 2c54feed.
    WhatsApp row reads: `loadSupport` fills `phone` and `whatsapp` from the one
    value. Reading it into `whatsapp` alone left the line permanently hidden. It
    is drawn as body text at 18 with a phone icon and a 56px tap target, with no
-   fill, no border and no accent colour (§45), not as a button.
+   fill, no border and no accent colour (§2 "No button on the header", R6), not
+   as a button.
 15. The frames' fixtures add up: every frame's header is exactly the sum of the
    rows under it, in a plausible day's amounts rather than round numbers, with
    one positive balance carrying a hand-in and one negative carrying a payout.

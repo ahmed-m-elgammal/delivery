@@ -117,8 +117,8 @@ class RiderNetHeader extends StatelessWidget {
             l10n.riderDoneNetCaption,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          // Spec 7.45: no button on the header. This line is body text with a
-          // phone icon and a 56px tap target, with no fill, no border and no
+          // Spec 2, "No button on the header": this line is body text (R6:
+          // body 18, targets 56px) with a phone icon, no fill, no border and no
           // accent colour, because crimson on this screen means the one action
           // or an error and this is neither. It still reads as tappable through
           // the icon and the words, and it is announced as a button.
