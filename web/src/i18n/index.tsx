@@ -39,6 +39,7 @@ import { arDispatch } from './ar-dispatch';
 import { arOrderSearch } from './ar-ordersearch';
 import { arFilters } from './ar-filters';
 import { arRefusal } from './ar-refusal';
+import { arBasis } from './ar-basis';
 import { arSettings } from './ar-settings';
 import { en } from './en';
 import { enShell } from './en-shell';
@@ -70,6 +71,7 @@ import { enDispatch } from './en-dispatch';
 import { enOrderSearch } from './en-ordersearch';
 import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
+import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
 
 import {
@@ -90,6 +92,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arAdmin,
     ...arSettings,
     ...arRefusal,
+    ...arBasis,
     ...arAudit,
     ...arPwa,
     ...arAnalytics,
@@ -123,6 +126,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enAdmin,
     ...enSettings,
     ...enRefusal,
+    ...enBasis,
     ...enAudit,
     ...enPwa,
     ...enAnalytics,

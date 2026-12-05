@@ -45,7 +45,7 @@ export const en: Record<string, string> = {
   'stats.new': 'New',
   'stats.preparing': 'Preparing',
   'stats.ready': 'Ready',
-  'stats.todaySales': "Today's sales",
+  'stats.todaySales': 'Booked today',
 
   'board.title': 'Live orders',
   'board.subtitle': 'New orders show up here the second they arrive.',

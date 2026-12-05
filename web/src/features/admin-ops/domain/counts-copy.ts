@@ -61,6 +61,8 @@ export function heldCount(t: T, locale: Locale, count: number): string {
 /** The nouns a count can be attached to, each with four agreeing forms. */
 export const NOUNS = {
   order: 'admin.counts.noun.order',
+  part: 'admin.counts.noun.part',
+  partWaiting: 'admin.counts.noun.partWaiting',
   orderWaiting: 'admin.counts.noun.orderWaiting',
   orderWorking: 'admin.counts.noun.orderWorking',
   customer: 'admin.counts.noun.customer',
@@ -86,10 +88,11 @@ export function countNoun(t: T, locale: Locale, count: number, noun: Noun): stri
   return formatPlural(count, locale, t, keys(NOUNS[noun]));
 }
 
-export function dispatchLead(t: T, locale: Locale, orders: number, waiting: number): string {
+export function dispatchLead(t: T, locale: Locale, parts: number, waiting: number): string {
+  // the figure is by_hour.parts, one row per part, so the sentence says parts
   return t('admin.opsplain.dispatch.lead', {
-    orders: countNoun(t, locale, orders, 'order'),
-    waiting: countNoun(t, locale, waiting, 'orderWaiting'),
+    parts: countNoun(t, locale, parts, 'part'),
+    waiting: countNoun(t, locale, waiting, 'partWaiting'),
   });
 }
 
