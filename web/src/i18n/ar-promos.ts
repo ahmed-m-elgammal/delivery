@@ -69,5 +69,6 @@ export const arPromos: Record<string, string> = {
   "adminPromos.error.promo_reuse_invalid": "اختر عدد مرات استخدام العميل.",
   "adminPromos.error.promo_field_unknown": "في النموذج شيء غير صالح.",
   "adminPromos.error.promo_expired": "الكود انتهى. غيّر آخر يوم أولًا.",
+  "adminPromos.error.no_backend": "المعاينة دي مفيهاش قاعدة بيانات، فمش هينفع نحفظ حاجة هنا.",
   "adminPromos.error.failed": "لم يتم الحفظ. حاول مرة أخرى.",
 };

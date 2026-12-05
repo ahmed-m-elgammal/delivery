@@ -69,5 +69,6 @@ export const enPromos: Record<string, string> = {
   "adminPromos.error.promo_reuse_invalid": "Pick how often a customer can use it.",
   "adminPromos.error.promo_field_unknown": "Something in the form is not valid.",
   "adminPromos.error.promo_expired": "This code has ended. Change its last day first.",
+  "adminPromos.error.no_backend": "This preview has no database behind it, so nothing can be saved here.",
   "adminPromos.error.failed": "That did not save. Try again.",
 };

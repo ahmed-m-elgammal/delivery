@@ -109,3 +109,15 @@ test('an empty screen does not print a zero count', () => {
   assert.equal(subtitleKey(1), 'adminPromos.subtitle');
   assert.equal(subtitleKey(30), 'adminPromos.subtitle');
 });
+
+test('a build with no backend says so instead of blaming the save', async () => {
+  const { emptyPromosRepository } = await import('../src/features/admin-promos/data/promos-repository.ts');
+  await assert.rejects(
+    () => emptyPromosRepository.save({} as never),
+    (error: { code?: string }) => error.code === 'no_backend',
+  );
+  await assert.rejects(
+    () => emptyPromosRepository.setActive('x', false),
+    (error: { code?: string }) => error.code === 'no_backend',
+  );
+});
