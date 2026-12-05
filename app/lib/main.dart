@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
+import 'package:legal/legal.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
@@ -16,6 +17,7 @@ import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 
+import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
@@ -270,6 +272,8 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
 Widget _login() {
   return LoginScreen(
     viewModel: LoginViewModel(gateway: _authGateway),
+    onOpenTerms: (context) => openLegal(context, LegalDocument.terms),
+    onOpenPrivacy: (context) => openLegal(context, LegalDocument.privacy),
     onContinue: (context, outcome) {
       // Ali 52467270: guests browse freely; Orders/Profile show a
       // sign-in prompt and every cart entry routes here first.

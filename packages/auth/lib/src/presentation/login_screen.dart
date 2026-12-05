@@ -17,13 +17,24 @@ import 'widgets/terms_footer.dart';
 /// legal footer over the floating-icon gradient. Built from shared_ui
 /// components; state lives in [LoginViewModel].
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.onContinue, this.viewModel});
+  const LoginScreen({
+    super.key,
+    required this.onContinue,
+    this.viewModel,
+    this.onOpenTerms,
+    this.onOpenPrivacy,
+  });
 
   /// Where to go once the user has continued (google, apple or guest).
   final void Function(BuildContext context, LoginOutcome outcome) onContinue;
 
   /// Test hook; null creates the default view model.
   final LoginViewModel? viewModel;
+
+  /// Open the Terms of Service / Privacy Policy screens. The composition
+  /// root owns them; null leaves the footer links inert.
+  final void Function(BuildContext context)? onOpenTerms;
+  final void Function(BuildContext context)? onOpenPrivacy;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -148,7 +159,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const TermsFooter(),
+                    TermsFooter(
+                      onOpenTerms: widget.onOpenTerms == null
+                          ? null
+                          : () => widget.onOpenTerms!(context),
+                      onOpenPrivacy: widget.onOpenPrivacy == null
+                          ? null
+                          : () => widget.onOpenPrivacy!(context),
+                    ),
                   ],
                 ),
               ),
