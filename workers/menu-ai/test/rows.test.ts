@@ -57,23 +57,14 @@ const cases: Array<[string, () => void]> = [
     },
   ],
   [
-    'a price that disagrees with the ingredient line flags the item, it does not replace it',
+    'the line\'s price is discarded without a flag, because the flag was noise',
     () => {
+      // Five firings across the two real pages, and every one of the five items
+      // had its own price right: the price on an ingredient line is the item's
+      // own read again, or a neighbouring dish's.
       const rows = [
         ['', 'وحيه لاهمو', '', '160'],
         ['', 'صدور الدجاج الحار مشوي - ارز بطاطس - سوس', '', '200'],
-      ];
-      const [item] = items(rows);
-      assert.equal(item.price_text, '160');
-      assert.equal((item.confidence as Record<string, number>).price, 0.3);
-    },
-  ],
-  [
-    'a price that repeats the item\'s own price leaves it unflagged',
-    () => {
-      const rows = [
-        ['', 'وحيه زنجر', '', '160'],
-        ['', '4 قطع زنجر ارز - بطاطس - سوس', '', '160'],
       ];
       const [item] = items(rows);
       assert.equal(item.price_text, '160');
