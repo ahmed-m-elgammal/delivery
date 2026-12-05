@@ -57,18 +57,33 @@ const cases: Array<[string, () => void]> = [
     },
   ],
   [
-    'the line\'s price is discarded without a flag, because the flag was noise',
+    'an ingredient line price that agrees with the item changes nothing',
     () => {
-      // Five firings across the two real pages, and every one of the five items
-      // had its own price right: the price on an ingredient line is the item's
-      // own read again, or a neighbouring dish's.
+      const rows = [
+        ['', 'وحيه لاهمو', '', '160'],
+        ['', 'صدور الدجاج الحار مشوي - ارز بطاطس - سوس', '', '160'],
+      ];
+      const [item] = items(rows);
+      assert.equal(item.price_text, '160');
+      assert.equal((item.confidence as Record<string, number>).price, 0.95);
+      assert.equal(item.review_reason, undefined);
+    },
+  ],
+  [
+    'an ingredient line price that disagrees is thrown away but tags the item above, with a reason',
+    () => {
+      // The flag was dropped once as noise (five firings on the two real pages,
+      // each item "had its own price right"). It is back: that count was made
+      // by matching names, and وجبه اوبا, printed 200, was read at 160 with the
+      // 200 on its ingredient line. It matched nothing, so it was never counted.
       const rows = [
         ['', 'وحيه لاهمو', '', '160'],
         ['', 'صدور الدجاج الحار مشوي - ارز بطاطس - سوس', '', '200'],
       ];
       const [item] = items(rows);
       assert.equal(item.price_text, '160');
-      assert.equal((item.confidence as Record<string, number>).price, 0.95);
+      assert.ok((item.confidence as Record<string, number>).price <= 0.3);
+      assert.match(String(item.review_reason), /200/);
     },
   ],
   [
@@ -140,6 +155,88 @@ const cases: Array<[string, () => void]> = [
       assert.equal((line.confidence as Record<string, number>).name, 0.3);
       assert.equal(dish.description_ar, undefined);
       assert.equal(dish.price_text, '270');
+    },
+  ],
+  [
+    'page 1 meals as the model read them: 170 on the dish above an empty row is emptied, the rest are tagged',
+    () => {
+      // Printed: زنجر 160, لهاليبو 160, اوبا 200, بانيه 160, فاهيتا 160, فوتوتشيني 170.
+      // Read:    160, 160, 160, 160, 170, and nothing on the last row.
+      const rows = [
+        ['##', 'وجبات', ''],
+        ['', 'وحيه زنجر', '', '160'],
+        ['', 'وحيه لاهمو', '', '160'],
+        ['', 'وحيه اوبا', '', '160'],
+        ['', 'وحيه بانيه', '', '160'],
+        ['', 'وحيه فاهيتا', '', '170'],
+        ['', 'مكرونه فوتوتشيني', '', ''],
+      ];
+      const meals = items(rows);
+      const fahita = meals.find((item) => item.name_ar === 'وحيه فاهيتا') as Record<string, unknown>;
+      assert.equal(fahita.price_text, null);
+      assert.equal((fahita.confidence as Record<string, number>).price, 0);
+      assert.match(String(fahita.review_reason), /170/);
+      for (const name of ['وحيه زنجر', 'وحيه لاهمو', 'وحيه اوبا', 'وحيه بانيه']) {
+        const item = meals.find((entry) => entry.name_ar === name) as Record<string, unknown>;
+        assert.ok((item.confidence as Record<string, number>).price <= 0.3, `${name} is tagged`);
+        assert.equal(item.price_text, '160', `${name} keeps what was read`);
+      }
+    },
+  ],
+  [
+    'a section where every row has a price is left alone',
+    () => {
+      const rows = [
+        ['##', 'بطاطس', ''],
+        ['', 'بطاطس ملح', '', '35'],
+        ['', 'بطاطس شيدر', '', '50'],
+      ];
+      for (const item of items(rows)) assert.equal((item.confidence as Record<string, number>).price, 0.95);
+    },
+  ],
+  [
+    'a printed dash is a blank the menu prints, not a missing price',
+    () => {
+      const rows = [
+        ['##', 'سندوتشات', ''],
+        ['', 'كبده', '', '60'],
+        ['', 'سجق', '', '-'],
+        ['', 'ميكسيكانو', '', '95'],
+      ];
+      const meals = items(rows);
+      assert.equal(priceOf(rows, 'كبده'), '60');
+      assert.equal((meals[0].confidence as Record<string, number>).price, 0.95);
+    },
+  ],
+  [
+    'rows with sizes are not touched by the section check',
+    () => {
+      const rows = [
+        ['##', 'برجر', ''],
+        ['~', '270', '210'],
+        ['', 'كلاسيك', '', '270', '210'],
+        ['', 'اوبش', '', ''],
+      ];
+      const [classic] = items(rows);
+      assert.ok(Array.isArray(classic.sizes));
+      assert.equal((classic.confidence as Record<string, number>).price, 0.9);
+    },
+  ],
+  [
+    'a price that is the wrong one but sits in a complete section is not seen (known gap)',
+    () => {
+      // Add-ons printed 25, 25, 20, 20 and read 25, 20, 20, 20: the section has
+      // a price on every row, so no structural test can see it. The OPA gate in
+      // photo-report.mjs is what catches this one, against the printed prices.
+      const rows = [
+        ['##', 'الاضافات', ''],
+        ['', 'موزريلا ستيك', '', '25'],
+        ['', 'بوله شيدر', '', '20'],
+        ['', 'بوله هالبينو', '', '20'],
+        ['', 'بوله خيار مخلل', '', '20'],
+      ];
+      assert.equal(priceOf(rows, 'بوله شيدر'), '20');
+      assert.equal((items(rows)[1].confidence as Record<string, number>).price, 0.95);
     },
   ],
 ];
