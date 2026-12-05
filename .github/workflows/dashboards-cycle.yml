@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: 22
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      # Read only, and before the seed: a table missing from the realtime
+      # publication makes every board subscription silent, and this names it
+      # in one line instead of leaving a mystery in the cycle output.
+      - name: check the realtime publication
+        run: tools/check_realtime_tables.sh
       - name: seed the cycle vendor and logins
         run: tools/seed_dash_cycle.sh
       - name: install web dependencies

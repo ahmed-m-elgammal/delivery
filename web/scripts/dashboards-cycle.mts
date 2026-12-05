@@ -21,7 +21,10 @@ import { parseDelimited } from '../src/features/menu-import/domain/csv.ts';
 import { previewImport } from '../src/features/menu-import/domain/importRows.ts';
 import { createSupabaseMenuImportRepository } from '../src/features/menu-import/data/menu-import-repository.ts';
 import { createSupabaseMenuApprovalsRepository } from '../src/features/menu-approvals/data/menu-approvals-repository.ts';
+import { withBusyRetry } from './dashboards-cycle-busy.mts';
 import { runMoneyLegs } from './dashboards-cycle-money.mts';
+import { runPromoLegs } from './dashboards-cycle-promos.mts';
+import { runLiveLegs } from './dashboards-cycle-live.mts';
 import { createSupabaseOrdersRepository, OrdersError } from '../src/features/orders/data/supabase-orders-repository.ts';
 
 const need = (name: string): string => {
@@ -167,7 +170,9 @@ const variantIds = await customer
   .limit(2);
 const lines = ((variantIds.data ?? []) as { id: string }[]).map((v) => ({ variant_id: v.id, quantity: 1 }));
 const placed = lines.length === 2 && addressId
-  ? await customer.rpc('place_order', { p_address_id: addressId, p_lines: lines })
+  ? await withBusyRetry('place_order', () =>
+      customer.rpc('place_order', { p_address_id: addressId, p_lines: lines }),
+    )
   : { data: null, error: { message: 'no address or no variants' } };
 const orderId = placed.data as string | null;
 report('8a customer places an order through place_order', !!orderId, `order ${!!orderId}, error ${errText(placed.error)}`);
@@ -275,6 +280,22 @@ if (created.error && isMissingFunction(created.error)) {
     `created ${!!newVendorId}, hidden while draft ${!hidden.data}, refused without a login ${refused}, owner linked ${!linked.error}, activated ${!activated.error}, visible ${!!visible.data}`,
   );
 }
+
+// 20-32. promos: the admin creates a code, the customer applies it at
+// checkout, the vendor and the admin see the discount (0044, 0067, 0028)
+await runPromoLegs({
+  admin,
+  vendor,
+  customer,
+  vendorId,
+  branchId,
+  report,
+  later,
+});
+
+// 33-36. the live half: the vendor board and the customer's tracking screen
+// get their Realtime events, and a status change writes the notification row
+await runLiveLegs({ admin, vendor, customer, vendorId, branchId, report, later });
 
 // 14-19. riders, delivery and cash settlement (0059, 0060)
 await runMoneyLegs({
