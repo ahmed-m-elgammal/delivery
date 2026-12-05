@@ -17,6 +17,7 @@ on:
     paths:
       - '.github/workflows/db-backup-selftest.yml'
       - '.github/workflows/db-backup-job.yml'
+      - 'tools/verify_dump_supabase.sh'
 
 permissions:
   contents: read
