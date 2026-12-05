@@ -18,7 +18,7 @@ import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { orderPlainKey } from '../plain-orders';
 import type { LateLine, LatePart } from '../plain-orders';
-import { cardLateLine } from '../plain-orders';
+import { cardLateLine, lateMinutesPhrase } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -57,7 +57,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
   const lateLine: LateLine | undefined = late
     ? cardLateLine(late, now, (value) => formatCount(value, locale))
     : undefined;
-  const plain = orderPlainKey(row, step, lateLine);
+  // one minute is not "1 minutes": the phrase goes through the plural family
+  const lateOver = lateLine ? lateMinutesPhrase(lateLine.minutes, locale, t) : '';
+  const plain = orderPlainKey(row, step, lateLine ? { ...lateLine, over: lateOver } : undefined);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
 
@@ -180,7 +182,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           {row.discountPiasters > 0 ? (
             <span className={styles.discount}>
               <span>{t('admin.orders.discount.saved')}</span>
-              <PriceLabel piasters={row.discountPiasters} />
+              <span className={styles.discountAmount}>
+                <PriceLabel piasters={row.discountPiasters} />
+              </span>
               {row.promoCode ? (
                 <span className={styles.discountCode}>
                   {t('admin.orders.discount.withCode', { code: row.promoCode })}
@@ -191,7 +195,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           <span className={styles.moneyTotal}>
             <span className={styles.total}>
               <PriceLabel piasters={row.totalPiasters} />
-            </span>
+            </span>{' '}
             <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
           </span>
           <span className={styles.muted}>{t('admin.orders.totalBasis')}</span>
