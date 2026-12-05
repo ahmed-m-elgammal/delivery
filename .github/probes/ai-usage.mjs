@@ -11,9 +11,9 @@ async function rest(path) {
 }
 
 for (const [since, before] of [
-  ['2026-12-02T00:00:00Z', '2026-12-03T00:00:00Z'],
-  ['2026-12-03T00:00:00Z', '2026-12-04T00:00:00Z'],
-  ['2026-12-04T00:00:00Z', '2026-12-04T08:00:00Z'],
+  
+  
+  ['2026-12-04T03:00:00Z', '2026-12-04T05:30:00Z'],
 ]) {
   const r = await rest(`/accounts/${acct}/audit_logs?since=${since}&before=${before}&per_page=100`);
   let body = null;
