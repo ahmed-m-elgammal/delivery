@@ -364,6 +364,252 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Food {amount}'**
   String riderFoodLine(Object amount);
+
+  /// Title of the rider's profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get riderProfileTitle;
+
+  /// Orders app bar entry to the profile, next to a person icon
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get riderAccountEntry;
+
+  /// Profile section title for the language choice
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get riderLanguageSection;
+
+  /// Language option, written in its own language
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get riderLanguageArabic;
+
+  /// Language option, written in its own language
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get riderLanguageEnglish;
+
+  /// Profile button that dials support
+  ///
+  /// In en, this message translates to:
+  /// **'Call support'**
+  String get riderCallSupport;
+
+  /// Profile button that opens a WhatsApp chat with support
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get riderWhatsapp;
+
+  /// Profile footer button to log out
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get riderLogOut;
+
+  /// Log out confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get riderLogOutTitle;
+
+  /// Log out confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'You won't get orders'**
+  String get riderLogOutBody;
+
+  /// Log out confirmation: primary button, keeps the rider signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get riderLogOutStay;
+
+  /// Log out confirmation: secondary button, signs out
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get riderLogOutConfirm;
+
+  /// Shown instead of the log out dialog while the rider has an unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You have an order in progress. Finish it first.'**
+  String get riderLogOutBlocked;
+
+  /// Single button that closes a refusal notice
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get riderOk;
+
+  /// Online pill, rider is online
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get riderOnline;
+
+  /// Online pill, rider is offline
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get riderOffline;
+
+  /// Go offline confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Go offline?'**
+  String get riderOfflineTitle;
+
+  /// Go offline confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'You won't get new orders'**
+  String get riderOfflineBody;
+
+  /// Go offline confirmation: primary button, keeps the rider online
+  ///
+  /// In en, this message translates to:
+  /// **'No, stay online'**
+  String get riderStayOnline;
+
+  /// Go offline confirmation: secondary button, goes offline
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, take a break'**
+  String get riderTakeBreak;
+
+  /// Server refused going offline: the rider has an unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You can't go offline while you have an unfinished order.'**
+  String get riderRefusedActivePart;
+
+  /// Server refused: no rider row, with support reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn't set up as a rider yet. Call support.'**
+  String get riderRefusedNoRiderRowSupport;
+
+  /// Server refused: no rider row, no support reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn't set up as a rider yet.'**
+  String get riderRefusedNoRiderRow;
+
+  /// A write did not go through, the screen kept its old state
+  ///
+  /// In en, this message translates to:
+  /// **'Didn't change. Try again.'**
+  String get riderWriteFailed;
+
+  /// Profile footer button to ask for account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Request account deletion'**
+  String get riderDeleteRow;
+
+  /// Profile footer, replaces the deletion button once a request is in
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion request sent'**
+  String get riderDeleteRowSent;
+
+  /// Title of the deletion request screen
+  ///
+  /// In en, this message translates to:
+  /// **'Request account deletion'**
+  String get riderDeleteTitle;
+
+  /// Deletion screen, first point
+  ///
+  /// In en, this message translates to:
+  /// **'Your request goes to the team. Your account keeps working until they confirm'**
+  String get riderDeleteBlockTeam;
+
+  /// Deletion screen, second point
+  ///
+  /// In en, this message translates to:
+  /// **'If you have an order in progress, finish it first'**
+  String get riderDeleteBlockOrder;
+
+  /// Deletion screen, third point
+  ///
+  /// In en, this message translates to:
+  /// **'If you have cash from deliveries, hand it in before we close your account'**
+  String get riderDeleteBlockCash;
+
+  /// Deletion screen primary button
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get riderDeleteSend;
+
+  /// Deletion screen link that goes back
+  ///
+  /// In en, this message translates to:
+  /// **'No, leave it'**
+  String get riderDeleteNo;
+
+  /// Server refused the deletion request: unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You can't ask to delete your account while you have an unfinished order.'**
+  String get riderRefusedDeleteActivePart;
+
+  /// Server refused the deletion request: cash not handed in. Written to fill a gap in the spec
+  ///
+  /// In en, this message translates to:
+  /// **'You have cash from deliveries. Hand it in first.'**
+  String get riderRefusedCashUnsettled;
+
+  /// Deletion request recorded, with the rider's phone
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. We'll call you on {phone}.'**
+  String riderDeleteSentPhone(String phone);
+
+  /// Deletion request recorded, no phone on the profile
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. We'll be in touch.'**
+  String get riderDeleteSentNoPhone;
+
+  /// Profile footer, app version
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String riderVersion(String version);
+
+  /// Profile could not be loaded and there is nothing to show
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn't load your account. Try again'**
+  String get riderAccountLoadError;
+
+  /// Button that retries a failed load
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get riderTryAgain;
+
+  /// Extra line when the server says the rider has an unfinished order that the orders list does not show
+  ///
+  /// In en, this message translates to:
+  /// **'One of your orders isn't in the list. Call support.'**
+  String get riderUnfinishedHidden;
+
+  /// Same line when support cannot be reached from the app
+  ///
+  /// In en, this message translates to:
+  /// **'One of your orders isn't in the list.'**
+  String get riderUnfinishedHiddenNoSupport;
 }
 
 class _RiderLocalizationsDelegate

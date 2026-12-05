@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import 'rider_home_view_model.dart';
+import 'rider_online_pill.dart';
+import 'rider_presence_view_model.dart';
+import 'rider_profile_screen.dart';
 import 'rider_order_card.dart';
 import 'rider_order_screen.dart';
 import 'rider_states.dart';
@@ -18,6 +22,7 @@ class RiderHomeScreen extends StatefulWidget {
     required this.onSignOut,
     this.actions,
     this.onCall,
+    this.services,
     super.key,
   });
 
@@ -31,6 +36,10 @@ class RiderHomeScreen extends StatefulWidget {
   /// Dials a phone number; null hides the call buttons.
   final void Function(String phone)? onCall;
 
+  /// The account screens (profile, online pill). Null on a build without them:
+  /// the app bar then keeps its sign out button and there is no pill.
+  final RiderAccountServices? services;
+
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
 }
@@ -41,9 +50,20 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     orders: widget.orders,
   );
 
+  /// The pill's own state. It is never rebuilt from the polled snapshot, so a
+  /// poll landing around a write cannot flip it back.
+  late final RiderPresenceViewModel? _presence = widget.services == null
+      ? null
+      : RiderPresenceViewModel(
+          account: widget.services!.account,
+          hasUnfinished: () => _viewModel.unfinished,
+          isHidden: () => _viewModel.unfinishedIsHidden,
+        );
+
   @override
   void initState() {
     super.initState();
+    _presence?.load();
     WidgetsBinding.instance.addObserver(this);
     _viewModel.start();
   }
@@ -65,6 +85,17 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     if (changed ?? false) await _viewModel.refresh();
   }
 
+  Future<void> _openAccount(RiderAccountServices services) =>
+      Navigator.of(context).push<void>(
+        AppPageRoute<void>(
+          builder: (_) => RiderProfileScreen(
+            services: services,
+            orders: widget.orders,
+            onSignOut: widget.onSignOut,
+          ),
+        ),
+      );
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _viewModel.refresh();
@@ -74,6 +105,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _viewModel.dispose();
+    _presence?.dispose();
     super.dispose();
   }
 
@@ -106,26 +138,53 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     };
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RiderLocalizations.of(context);
-    return Scaffold(
-      appBar: AppAppBar(
-        title: l10n.riderHomeTitle,
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-            child: AppButton(
+  Widget _accountAction(RiderLocalizations l10n) {
+    final services = widget.services;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: services == null
+          ? AppButton(
               label: l10n.riderSignOut,
               kind: AppButtonKind.text,
               onPressed: widget.onSignOut,
+            )
+          : AppButton(
+              label: l10n.riderAccountEntry,
+              kind: AppButtonKind.text,
+              leading: const Icon(Icons.person_rounded),
+              onPressed: () => _openAccount(services),
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    final presence = _presence;
+    return Scaffold(
+      appBar: AppAppBar(
+        title: l10n.riderHomeTitle,
+        actions: [_accountAction(l10n)],
+      ),
+      body: Column(
+        children: [
+          if (presence != null)
+            ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) => _viewModel.status == RiderHomeStatus.ready
+                  ? RiderOnlineHeader(
+                      viewModel: presence,
+                      canCallSupport: widget.services!.canCall,
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) => _body(l10n),
             ),
           ),
         ],
-      ),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) => _body(l10n),
       ),
     );
   }

@@ -81,7 +81,9 @@ class RiderOrder {
   final String partId;
   final String number;
 
-  /// Flow step code: ready, picked_up, on_the_way.
+  /// Flow step code. `rider_orders` also returns parts still at placed,
+  /// accepted or preparing (a rider can be assigned at any step), so this is
+  /// not limited to ready, picked_up and on_the_way.
   final String status;
   final DateTime? readyAt;
   final String vendorNameAr;
@@ -120,7 +122,11 @@ class RiderOrder {
 /// The rider's open orders plus the server clock they were read at, so
 /// "time since ready" does not depend on the phone's clock.
 class RiderOrdersSnapshot {
-  const RiderOrdersSnapshot({required this.orders, required this.serverTime});
+  const RiderOrdersSnapshot({
+    required this.orders,
+    required this.serverTime,
+    this.hasActivePart,
+  });
 
   factory RiderOrdersSnapshot.fromJson(Map<String, dynamic> json) =>
       RiderOrdersSnapshot(
@@ -128,12 +134,27 @@ class RiderOrdersSnapshot {
           for (final o in (json['orders'] as List? ?? const []))
             RiderOrder.fromJson(o as Map<String, dynamic>),
         ],
+        hasActivePart: json['has_active_part'] as bool?,
         serverTime:
             AppInstant.parse(json['server_time']) ??
             (throw const FormatException('rider_orders sent no server_time')),
       );
 
   final List<RiderOrder> orders;
+
+  /// The server's own answer to "does this rider have an unfinished part"
+  /// (`rider_has_active_part`, the rule `set_rider_online` and
+  /// `request_my_account_deletion` apply). Null means the payload did not
+  /// carry it (an older server): not known, which is never the same as false.
+  final bool? hasActivePart;
+
+  /// The one client definition of "unfinished", shared by the online pill, log
+  /// out and the deletion request. The server's answer when it sent one. With
+  /// none, an open order in the list still proves it (true); an empty list
+  /// proves nothing, because the list is narrower than the server's rule (it
+  /// leaves out held parts and parts switched to a vendor's rider), so null.
+  bool? get unfinished =>
+      hasActivePart ?? (orders.isNotEmpty ? true : null);
 
   /// The backend's clock when the list was read. A read without it is a
   /// failed read: the phone's own clock is never used for "time since ready".

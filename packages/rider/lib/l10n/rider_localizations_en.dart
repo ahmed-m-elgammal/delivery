@@ -163,4 +163,131 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderFoodLine(Object amount) {
     return 'Food $amount';
   }
+
+  @override
+  String get riderProfileTitle => 'My account';
+
+  @override
+  String get riderAccountEntry => 'Account';
+
+  @override
+  String get riderLanguageSection => 'Language';
+
+  @override
+  String get riderLanguageArabic => 'العربية';
+
+  @override
+  String get riderLanguageEnglish => 'English';
+
+  @override
+  String get riderCallSupport => 'Call support';
+
+  @override
+  String get riderWhatsapp => 'WhatsApp';
+
+  @override
+  String get riderLogOut => 'Log out';
+
+  @override
+  String get riderLogOutTitle => 'Log out?';
+
+  @override
+  String get riderLogOutBody => 'You won\'t get orders';
+
+  @override
+  String get riderLogOutStay => 'Stay';
+
+  @override
+  String get riderLogOutConfirm => 'Log out';
+
+  @override
+  String get riderLogOutBlocked => 'You have an order in progress. Finish it first.';
+
+  @override
+  String get riderOk => 'OK';
+
+  @override
+  String get riderOnline => 'Online';
+
+  @override
+  String get riderOffline => 'Offline';
+
+  @override
+  String get riderOfflineTitle => 'Go offline?';
+
+  @override
+  String get riderOfflineBody => 'You won\'t get new orders';
+
+  @override
+  String get riderStayOnline => 'No, stay online';
+
+  @override
+  String get riderTakeBreak => 'Yes, take a break';
+
+  @override
+  String get riderRefusedActivePart => 'You can\'t go offline while you have an unfinished order.';
+
+  @override
+  String get riderRefusedNoRiderRowSupport => 'Your account isn\'t set up as a rider yet. Call support.';
+
+  @override
+  String get riderRefusedNoRiderRow => 'Your account isn\'t set up as a rider yet.';
+
+  @override
+  String get riderWriteFailed => 'Didn\'t change. Try again.';
+
+  @override
+  String get riderDeleteRow => 'Request account deletion';
+
+  @override
+  String get riderDeleteRowSent => 'Deletion request sent';
+
+  @override
+  String get riderDeleteTitle => 'Request account deletion';
+
+  @override
+  String get riderDeleteBlockTeam => 'Your request goes to the team. Your account keeps working until they confirm';
+
+  @override
+  String get riderDeleteBlockOrder => 'If you have an order in progress, finish it first';
+
+  @override
+  String get riderDeleteBlockCash => 'If you have cash from deliveries, hand it in before we close your account';
+
+  @override
+  String get riderDeleteSend => 'Send request';
+
+  @override
+  String get riderDeleteNo => 'No, leave it';
+
+  @override
+  String get riderRefusedDeleteActivePart => 'You can\'t ask to delete your account while you have an unfinished order.';
+
+  @override
+  String get riderRefusedCashUnsettled => 'You have cash from deliveries. Hand it in first.';
+
+  @override
+  String riderDeleteSentPhone(String phone) {
+    return 'Request sent. We\'ll call you on $phone.';
+  }
+
+  @override
+  String get riderDeleteSentNoPhone => 'Request sent. We\'ll be in touch.';
+
+  @override
+  String riderVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get riderAccountLoadError => 'We couldn\'t load your account. Try again';
+
+  @override
+  String get riderTryAgain => 'Try again';
+
+  @override
+  String get riderUnfinishedHidden => 'One of your orders isn\'t in the list. Call support.';
+
+  @override
+  String get riderUnfinishedHiddenNoSupport => 'One of your orders isn\'t in the list.';
 }

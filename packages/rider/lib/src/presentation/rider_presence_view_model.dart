@@ -1,0 +1,97 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/rider_account.dart';
+
+/// The online pill: shows only what the server holds. A write that fails or is
+/// refused leaves the state as it was and says why.
+class RiderPresenceViewModel extends ChangeNotifier {
+  RiderPresenceViewModel({
+    required this._account,
+    required this._hasUnfinished,
+    this._isHidden = _never,
+  });
+
+  static bool _never() => false;
+
+  final RiderAccountRepository _account;
+
+  /// The one "unfinished" answer ([RiderOrdersSnapshot.unfinished]): true,
+  /// false, or null when not known.
+  final bool? Function() _hasUnfinished;
+
+  /// True when the server counts an unfinished order the list does not show.
+  final bool Function() _isHidden;
+
+  bool? _online;
+  bool _busy = false;
+  RiderRefusalCode? _refusal;
+  bool _writeFailed = false;
+  bool _disposed = false;
+
+  /// Null until the server has answered; the pill is hidden until then.
+  bool? get online => _online;
+  bool get busy => _busy;
+
+  /// The refusal is for an unfinished order the list cannot show.
+  bool get refusalIsHidden =>
+      _refusal == RiderRefusalCode.activePart && _isHidden();
+
+  /// The code the server refused with, for the banner. Never chosen by the
+  /// client.
+  RiderRefusalCode? get refusal => _refusal;
+
+  /// A write failed without a refusal (offline): "Didn't change. Try again."
+  bool get writeFailed => _writeFailed;
+
+  /// Going offline asks first unless an unfinished order is known. With one,
+  /// the server is asked straight away and its refusal is shown. Not known
+  /// asks first and lets the server's answer decide.
+  bool get needsConfirmToGoOffline =>
+      _online == true && _hasUnfinished() != true;
+
+  Future<void> load() async {
+    try {
+      _online = await _account.isOnline();
+    } on Object {
+      // the pill stays hidden: it never guesses
+    }
+    _notify();
+  }
+
+  void clearNotice() {
+    _refusal = null;
+    _writeFailed = false;
+    _notify();
+  }
+
+  Future<void> goOnline() => _write(online: true);
+
+  Future<void> goOffline() => _write(online: false);
+
+  Future<void> _write({required bool online}) async {
+    if (_busy) return;
+    _busy = true;
+    _refusal = null;
+    _writeFailed = false;
+    _notify();
+    try {
+      _online = await _account.setOnline(online: online);
+    } on RiderRefusal catch (e) {
+      _refusal = e.code;
+    } on Object {
+      _writeFailed = true;
+    }
+    _busy = false;
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -66,19 +68,30 @@ class SupabaseSettingsRepository implements SettingsRepository {
     );
   }
 
+  /// The device preference is written first and is what the app reads at
+  /// launch, so it is authoritative. The profile's locale is best effort: a
+  /// failed update must not leave the device and the screen disagreeing.
   @override
   Future<void> setLanguage(String languageCode) async {
-    final user = _client.auth.currentUser;
-    if (user != null && !user.isAnonymous) {
-      await _client
-          .from('users')
-          .update({'locale': languageCode})
-          .eq('id', user.id);
-    }
     await (await SharedPreferences.getInstance()).setString(
       languageKey,
       languageCode,
     );
+    final user = _client.auth.currentUser;
+    if (user != null && !user.isAnonymous) {
+      unawaited(_saveProfileLocale(user.id, languageCode));
+    }
+  }
+
+  Future<void> _saveProfileLocale(String userId, String languageCode) async {
+    try {
+      await _client
+          .from('users')
+          .update({'locale': languageCode})
+          .eq('id', userId);
+    } on Object {
+      // best effort: the device preference already holds the choice
+    }
   }
 
   @override

@@ -30,6 +30,14 @@ class RiderHomeViewModel extends ChangeNotifier {
   List<RiderOrder> get orders => _snapshot?.orders ?? const [];
   DateTime? get serverTime => _snapshot?.serverTime;
 
+  /// The one "unfinished" answer from the last read: true, false, or null
+  /// when not known (see [RiderOrdersSnapshot.unfinished]).
+  bool? get unfinished => _snapshot?.unfinished;
+
+  /// The server counts an unfinished order the list does not show.
+  bool get unfinishedIsHidden =>
+      _snapshot?.hasActivePart == true && orders.isEmpty;
+
   /// The last refresh failed; the list shown is older than it should be.
   bool get stale => _stale;
 
