@@ -134,4 +134,12 @@ export const arSettings: Record<string, string> = {
   'admin.settings.history.change': '{from} إلى {to}',
   'admin.settings.history.by': 'بواسطة {name}',
   'admin.settings.history.unknownUser': 'حساب محذوف',
+  'admin.settings.tab.flags': 'مفاتيح',
+  'admin.settings.tab.delivery': 'توصيل',
+  'admin.settings.tab.commission': 'عمولة',
+  'admin.settings.tab.orders': 'طلبات',
+  'admin.settings.tab.scheduled': 'استلام',
+  'admin.settings.tab.discovery': 'تقديرات',
+  'admin.settings.tab.limits': 'حدود',
+  'admin.settings.tab.history': 'السجل',
 };

@@ -29,7 +29,11 @@ const ICONS: Record<SettingsTab, ReactNode> = {
 
 const TABS: ReadonlyArray<SettingsTab> = [...SETTING_GROUPS, 'history'];
 
-/** One icon per group, name as tooltip and accessible label; only one group shows at a time. A dot marks unsaved edits. */
+/**
+ * One icon and a short name per group; only one group shows at a time. The full
+ * title stays the tooltip and the accessible name, because a sighted admin
+ * should not have to hunt through eight bare icons.
+ */
 export function SettingsTabs({ state }: { state: AdminSettingsState }) {
   const { t } = useI18n();
   return (
@@ -38,6 +42,7 @@ export function SettingsTabs({ state }: { state: AdminSettingsState }) {
         const active = state.tab === tab;
         const dirty = tab !== 'history' && state.isDirty(tab);
         const title = tab === 'history' ? t('admin.settings.history.title') : t(`admin.settings.group.${tab}.title`);
+        const label = tab === 'history' ? t('admin.settings.tab.history') : t(`admin.settings.tab.${tab}`);
         return (
           <button
             key={tab}
@@ -52,6 +57,7 @@ export function SettingsTabs({ state }: { state: AdminSettingsState }) {
             onClick={() => state.setTab(tab)}
           >
             {ICONS[tab]}
+            <span className={styles.tabLabel}>{label}</span>
             {dirty ? <span className={styles.tabDot} role="img" aria-label={t('admin.settings.dirtyMark')} /> : null}
           </button>
         );
