@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prove a dump restores, and say what is inside it.
 #
-# Usage: tools/verify_dump_supabase.sh <dump-file>
+# Usage: tools/verify_dump_supabase.sh <dump-file> [<live-row-estimates.csv>]
 #
 # Restores the dump into a scratch database on the server named by
 # PGHOST/PGPORT/PGUSER/PGPASSWORD (the postgis service container in
@@ -9,7 +9,16 @@
 #
 #   1. every public table the archive declares exists afterwards, by name;
 #   2. nothing failed that is not a Supabase-only extension, and every error
-#      that is not on that short list is printed and fails the run.
+#      that is not on that short list is printed and fails the run;
+#   3. when the second argument is given, every table's exact row count after
+#      the restore is at least half the live-row estimate recorded at dump time.
+#
+# Check 3 is a FLOOR, NOT A PROOF. pg_stat_user_tables.n_live_tup is an
+# estimate that drifts, so it cannot be compared exactly, and it is recorded at
+# dump time rather than inside the dump's snapshot. It exists to catch the one
+# failure names cannot see: a table that comes back with a few hundred rows out
+# of fifty thousand. An exact comparison needs counts taken inside the same
+# exported snapshot as pg_dump (--snapshot), which is a separate change.
 #
 # The expected set comes from the archive, never from this script, so the same
 # check works for the test project and for production.
@@ -32,7 +41,8 @@
 # archive of an empty app schema, not a recovery point).
 set -euo pipefail
 
-dump="${1:?usage: verify_dump_supabase.sh <dump-file>}"
+dump="${1:?usage: verify_dump_supabase.sh <dump-file> [<live-row-estimates.csv>]}"
+estimates="${2:-}"
 [ -s "$dump" ] || { echo "verify: $dump is missing or empty" >&2; exit 1; }
 
 work="$(mktemp -d)"
@@ -149,4 +159,24 @@ if [ -s "$work/missing_tables" ]; then
   exit 1
 fi
 
-echo "tables=$tables rows=$rows declared_tables=$declared_n largest_table=$largest largest_rows=$largest_rows"
+# the floor: every table has to come back with at least half the rows the
+# source estimated when the dump was taken. This is the only check that sees a
+# table which restored with some rows but lost most of them.
+floor_note="floor=not-checked"
+if [ -n "$estimates" ] && [ -s "$estimates" ]; then
+  tr -d '\r' < "$estimates" | awk -F',' 'NF >= 2 && $1 != "" {print $1"\t"$2}' | sort > "$work/estimates"
+  join -t$'\t' -j1 "$work/estimates" "$work/restored_rows" > "$work/floor" || true
+  awk -F'\t' '($3 + 0) * 2 < ($2 + 0) {printf "%s\tdump-time estimate %s\trestored %s\n", $1, $2, $3}' "$work/floor" > "$work/below_floor"
+  checked="$(grep -c . "$work/floor" || true)"
+  if [ -s "$work/below_floor" ]; then
+    echo "::error::tables that came back with less than half the rows the dump-time estimate recorded:"
+    sed 's/^/::error::  /' "$work/below_floor"
+    exit 1
+  fi
+  echo "verify: $checked tables hold at least half their dump-time row estimate (a floor, not a proof)"
+  floor_note="floor=ok($checked)"
+else
+  echo "verify: no dump-time row estimates given, so the row floor was not checked"
+fi
+
+echo "tables=$tables rows=$rows declared_tables=$declared_n largest_table=$largest largest_rows=$largest_rows $floor_note"

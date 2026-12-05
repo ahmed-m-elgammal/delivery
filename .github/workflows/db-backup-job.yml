@@ -152,7 +152,15 @@ jobs:
           gzip -9 "/tmp/$NAME"
           echo "KEY=${KEY_PREFIX}${NAME}.gz" >> "$GITHUB_ENV"
           echo "LOCAL=/tmp/${NAME}.gz" >> "$GITHUB_ENV"
-          echo "dumped $NAME, $(stat -c %s "/tmp/${NAME}.gz") bytes gzipped"
+          # the live row estimates, recorded beside the dump. The restore check
+          # uses them as a floor, not as an exact manifest: an exact one needs
+          # the counts taken inside the dump's own snapshot, which is a separate
+          # change (see tools/verify_dump_supabase.sh).
+          psql "$CONN" -tA -F',' \
+            -c "select relname, n_live_tup from pg_stat_user_tables where schemaname = 'public' order by relname" \
+            > /tmp/counts.csv
+          echo "COUNT_LOCAL=/tmp/counts.csv" >> "$GITHUB_ENV"
+          echo "dumped $NAME, $(stat -c %s "/tmp/${NAME}.gz") bytes gzipped, $(grep -c . /tmp/counts.csv) row estimates recorded"
 
       - name: upload it to R2
         run: |
@@ -160,6 +168,10 @@ jobs:
           grep -qiE "already exists|created" /tmp/bucket.log || { echo "::error::could not create or find the R2 bucket. Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare R2 > Edit."; exit 1; }
           npx wrangler@4 r2 object put "$BUCKET/$KEY" --file "$LOCAL" --remote 2>&1 | tee /tmp/put.log
           grep -qiE "upload|success|created" /tmp/put.log || { echo "::error::the upload did not report success"; exit 1; }
+          # the row estimates go beside the archive, so the object and the floor
+          # it is checked against are one pair
+          npx wrangler@4 r2 object put "$BUCKET/${KEY%.gz}.counts.csv" --file "$COUNT_LOCAL" --remote > /tmp/putcounts.log 2>&1 \
+            || { echo "::error::could not upload the row estimates beside the dump"; cat /tmp/putcounts.log; exit 1; }
 
       - name: read it back and compare
         run: |
@@ -181,7 +193,7 @@ jobs:
           # the object read back from R2, not the local file: this is the copy
           # that has to restore, and it is byte-identical to the local one or
           # the step above already failed
-          tools/verify_dump_supabase.sh /tmp/readback.gz | tee /tmp/verify.log
+          tools/verify_dump_supabase.sh /tmp/readback.gz "$COUNT_LOCAL" | tee /tmp/verify.log
           {
             echo "### what the dump holds"
             grep '^verify: ' /tmp/verify.log | sed 's/^verify: /- /'
