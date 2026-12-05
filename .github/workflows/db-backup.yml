@@ -73,10 +73,13 @@ jobs:
 
       - name: install a matching pg_dump
         run: |
-          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo install -d -m 0755 /etc/apt/keyrings
+          # the armored key is used directly: `gpg --dearmor` needs a tty that a
+          # runner does not have ("gpg: cannot open '/dev/tty'") and takes this
+          # step down before pg_dump is ever installed
           curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
-            | sudo gpg --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
-          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/keyrings/apt.postgresql.org.asc > /dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq "postgresql-client-${PG_CLIENT_MAJOR}"
