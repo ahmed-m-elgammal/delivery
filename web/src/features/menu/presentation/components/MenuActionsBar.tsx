@@ -54,6 +54,9 @@ export function MenuActionsBar() {
           <IconMore size="sm" />
         </Button>
         {open ? (
+          <div className={styles.actionScrim} aria-hidden="true" onClick={() => setOpen(false)} />
+        ) : null}
+        {open ? (
           <ul className={styles.actionMenu} role="menu">
             {actions.imports.map((action) => (
               <li key={action.href} role="none">

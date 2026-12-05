@@ -251,6 +251,29 @@
   background: var(--color-surface-alt);
 }
 
+.actionScrim {
+  display: none;
+}
+
+/* the same sheet and scrim the top bar's menu uses on a phone, so the two
+   overlays in one screen behave alike */
+@media (max-width: 479px) {
+  .actionMenu {
+    position: fixed;
+    inset-inline: var(--space-md);
+    inset-block: auto var(--space-md);
+    z-index: calc(var(--z-sheet) + 1);
+  }
+
+  .actionScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet);
+    background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
+  }
+}
+
 .notice {
   padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-md);
