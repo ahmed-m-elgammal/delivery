@@ -6,7 +6,11 @@ import '../../../l10n/cart_localizations.dart';
 
 /// The success state after an order is placed: the order number and the one
 /// action that leaves the screen (tasks 5.24, N3/N4).
-class CartPlacedState extends StatelessWidget {
+///
+/// This is the celebration beat: the success haptic plays once, when the
+/// placed state first appears, and the success art plays once and rests
+/// (AppStateArtView is repeat: false). Rebuilds do not replay either.
+class CartPlacedState extends StatefulWidget {
   const CartPlacedState({
     required this.displayId,
     required this.onTrack,
@@ -20,7 +24,21 @@ class CartPlacedState extends StatelessWidget {
   final VoidCallback onTrack;
 
   @override
+  State<CartPlacedState> createState() => _CartPlacedStateState();
+}
+
+class _CartPlacedStateState extends State<CartPlacedState> {
+  @override
+  void initState() {
+    super.initState();
+    // one beat, at the moment the order is confirmed on screen
+    AppHaptic.success.fire();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final displayId = widget.displayId;
+    final onTrack = widget.onTrack;
     final l10n = CartLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     // live region so screen readers announce the success (N4)
