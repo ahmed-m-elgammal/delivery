@@ -13,6 +13,23 @@ class _NoOrders implements RiderOrdersRepository {
       RiderOrdersSnapshot(orders: const [], serverTime: DateTime.now());
 }
 
+class _Account implements RiderAccountRepository {
+  @override
+  Future<RiderProfile> loadProfile() async => const RiderProfile();
+
+  @override
+  Future<bool?> isOnline() async => false;
+
+  @override
+  Future<bool> setOnline({required bool online}) async => online;
+
+  @override
+  Future<DateTime> requestDeletion() async => DateTime.now();
+
+  @override
+  Future<RiderSupport> loadSupport() async => const RiderSupport();
+}
+
 class _Access implements RiderAccessRepository {
   _Access(this._answer);
 
@@ -79,6 +96,7 @@ void main() {
     useRiderAccess(
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
+      account: _Account(),
     );
     await side(RiderSide.customer);
     await signIn(tester, const Locale('en'));
@@ -93,6 +111,7 @@ void main() {
     useRiderAccess(
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
+      account: _Account(),
     );
     await side(null);
     await signIn(tester, const Locale('en'));
@@ -113,6 +132,7 @@ void main() {
     useRiderAccess(
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
+      account: _Account(),
     );
     await side(RiderSide.customer);
     await signIn(tester, const Locale('en'));
