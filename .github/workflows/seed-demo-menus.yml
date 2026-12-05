@@ -32,7 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - run: tools/seed_demo_menus.sh "${{ inputs.action }}"
+      - if: inputs.action == 'seed' || inputs.action == 'remove'
+        run: tools/seed_demo_menus.sh "${{ inputs.action }}"
       - name: seed the real menus, their Cairo branches, Ali's roles and the board orders
         if: inputs.action == 'walk' || inputs.action == 'diag'
         env:
