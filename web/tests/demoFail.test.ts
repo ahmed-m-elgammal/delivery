@@ -2,7 +2,9 @@
 // through the fixture: `?demoFail=1` makes every read after the first one throw.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { demoReadFailed } from '../src/lib/demo-fail.ts';
+import { demoReadDenied, demoReadFailed } from '../src/lib/demo-fail.ts';
+import { demoSettlementsRepository } from '../src/features/admin-settlements/data/demo-settlements-repository.ts';
+import { MoneyError } from '../src/features/admin-money/domain/money-error.ts';
 
 const fakeWindow = (search: string) => {
   (globalThis as { window?: unknown }).window = { location: { search } };
@@ -57,4 +59,35 @@ test('the first read can be made to fail too, which is the load that never arriv
 
 test('nothing fails where there is no window', () => {
   assert.equal(demoReadFailed('t.server'), false);
+});
+
+test('the refusal is its own mode, and it is not a broken read', () => {
+  fakeWindow('?demoFail=denied');
+  try {
+    assert.equal(demoReadDenied(), true);
+    assert.equal(demoReadFailed('t.denied'), false);
+  } finally {
+    clearWindow();
+  }
+});
+
+test('the settlements demo answers a refused read with a not-allowed failure', async () => {
+  fakeWindow('?demoFail=denied');
+  try {
+    await assert.rejects(
+      demoSettlementsRepository.accounts('rider'),
+      (error) => error instanceof MoneyError && error.failure === 'notAdmin',
+    );
+  } finally {
+    clearWindow();
+  }
+});
+
+test('a plain demo read is not denied', () => {
+  fakeWindow('');
+  try {
+    assert.equal(demoReadDenied(), false);
+  } finally {
+    clearWindow();
+  }
 });

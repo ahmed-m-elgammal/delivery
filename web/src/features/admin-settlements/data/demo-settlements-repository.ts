@@ -3,7 +3,8 @@
 // the same rule the server holds. Nothing leaves the browser.
 import type { AccountStatement, AccountType, SettlementAccount, StatementEntry } from '../domain/settlements.ts';
 import type { SettlementsRepository } from './settlements-repository.ts';
-import { demoReadFailed } from '../../../lib/demo-fail.ts';
+import { MoneyError } from '../../admin-money/domain/money-error.ts';
+import { demoReadDenied, demoReadFailed } from '../../../lib/demo-fail.ts';
 
 const DAY_MS = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
@@ -34,6 +35,9 @@ let nextId = 100;
 
 export const demoSettlementsRepository: SettlementsRepository = {
   async accounts(type) {
+    // a refusal, not a broken read: the screen has its own line for this, and a
+    // state nobody can see is a state that ships with the wrong words in it
+    if (demoReadDenied()) throw new MoneyError('notAdmin');
     if (demoReadFailed('settlements.accounts')) throw new Error('demo read failed');
     return accounts[type].map((row) => ({ ...row }));
   },
