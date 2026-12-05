@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
@@ -11,10 +12,35 @@ RiderAccessRepository? riderAccess;
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
 
-/// Reads the rider role and orders from the backend, once the client is up.
+/// Takes a rider's next step on an order, set with [riderOrders].
+RiderOrderActions? riderActions;
+
+/// Opens a phone link. Null until a launcher is approved for the app, which
+/// leaves the rider's call buttons off.
+void Function(Uri link)? riderOpenLink;
+
+/// Opens the phone's dialler for a rider's call buttons.
+///
+/// Null when the device has nothing that takes a `tel:` link, which hides the
+/// buttons instead of leaving two that do nothing when a rider is standing in a
+/// shop trying to reach the customer. The Android manifest declares the DIAL
+/// query, without which package visibility makes this answer false on the
+/// platform the riders use (app/test/android_call_query_test.dart holds it).
+Future<void Function(Uri)?> riderDialer() async {
+  try {
+    if (!await canLaunchUrl(Uri.parse('tel:'))) return null;
+  } on Exception {
+    return null;
+  }
+  return (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+/// Reads the rider role, orders and order steps from the backend, once the
+/// client is up.
 void connectRider() {
   riderAccess = CachedRiderAccess.initialized();
   riderOrders = SupabaseRiderOrders.initialized();
+  riderActions = SupabaseRiderOrderActions.initialized();
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -25,9 +51,13 @@ const riderLocalizationsDelegates = RiderLocalizations.localizationsDelegates;
 void useRiderAccess(
   RiderAccessRepository? access, {
   RiderOrdersRepository? orders,
+  RiderOrderActions? actions,
+  void Function(Uri link)? openLink,
 }) {
   riderAccess = access;
   riderOrders = orders;
+  riderActions = actions;
+  riderOpenLink = openLink;
 }
 
 /// The home screen builder the customer path uses.
@@ -50,6 +80,10 @@ Widget afterSignIn(
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => RiderHomeScreen(
     orders: riderOrders ?? const _NoRiderOrders(),
+    actions: riderActions,
+    onCall: riderOpenLink == null
+        ? null
+        : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
     onSignOut: () async {
       await settings.signOut();
       if (!context.mounted) return;

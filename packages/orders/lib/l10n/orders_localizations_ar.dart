@@ -44,13 +44,13 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get currencyEgp => 'ج.م';
 
   @override
-  String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
+  String get loadError => 'حصلت مشكلة في التحميل. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'جرّب تاني';
 
   @override
   String get ordersTitle => 'الطلبات';
@@ -230,7 +230,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelConfirmNo => 'خلّي الطلب';
 
   @override
-  String get cancelFailed => 'معرفناش نلغي. حاول تاني.';
+  String get cancelFailed => 'معرفناش نلغي. جرّب تاني.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

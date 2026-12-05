@@ -104,6 +104,13 @@ class RiderOrder {
 
   /// Cash for this bag only: items minus discounts, no delivery fee.
   final int cashPiasters;
+
+  /// What the rider asks for at the door: this bag's cash plus the order's
+  /// delivery fee while that fee is still uncollected, because the first
+  /// delivered bag carries it. One number for the card and the confirmation,
+  /// so they can never name different amounts.
+  int get cashToCollectPiasters =>
+      cashPiasters + (deliveryFeeCollected ? 0 : deliveryFeePiasters);
   final List<RiderOrderLine> lines;
 
   String vendorName(String languageCode) =>

@@ -10,14 +10,14 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get riderHomeTitle => 'My deliveries';
+  String get riderHomeTitle => 'Orders';
 
   @override
-  String get riderHomeEmptyTitle => 'No deliveries assigned';
+  String get riderHomeEmptyTitle => 'No orders assigned';
 
   @override
   String get riderHomeEmptyMessage =>
-      'When Marketak assigns you an order it shows up here.';
+      'When your market assigns you an order, it shows up here.';
 
   @override
   String get riderSignOut => 'Sign out';
@@ -56,29 +56,26 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderCashForBag => 'Cash for this bag';
-
-  @override
   String riderAmountEgp(String amount) {
     return '$amount EGP';
   }
 
   @override
-  String get riderLoadError => 'We couldn\'t load your deliveries.';
+  String get riderLoadError => 'We couldn\'t load your orders.';
 
   @override
   String get riderRetry => 'Try again';
 
   @override
   String get riderStaleNotice =>
-      'Can\'t refresh. The times shown may be out of date.';
+      'Couldn\'t refresh. The times below may be out of date.';
 
   @override
   String get riderNotARiderTitle => 'This account isn\'t a rider';
 
   @override
   String get riderNotARiderMessage =>
-      'Sign out and use a rider account. If you think this is a mistake, contact Marketak support.';
+      'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.';
 
   @override
   String get riderReadyUnknown => 'Ready time unknown';
@@ -90,8 +87,80 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderSignedOutTitle => 'You\'re signed out';
 
   @override
-  String get riderSignedOutMessage => 'Sign in again to see your deliveries.';
+  String get riderSignedOutMessage => 'Sign in again to see your orders.';
 
   @override
   String get riderSignedOutAction => 'Sign in';
+
+  @override
+  String get riderVendorSection => 'Pick up from';
+
+  @override
+  String get riderCustomerSection => 'Deliver to';
+
+  @override
+  String get riderItemsSection => 'Items';
+
+  @override
+  String get riderCallCustomer => 'Call customer';
+
+  @override
+  String get riderCallBranch => 'Call branch';
+
+  @override
+  String riderItemLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get riderCashToCollect => 'Cash to collect';
+
+  @override
+  String riderDeliveryFee(String amount) {
+    return 'Delivery fee $amount';
+  }
+
+  @override
+  String get riderDeliveryFeeNote => 'Charged once for the order.';
+
+  @override
+  String get riderDeliveryFeeCollected => 'Already collected on this order.';
+
+  @override
+  String get riderActionPickedUp => 'Mark as picked up';
+
+  @override
+  String get riderActionOnTheWay => 'Mark as on the way';
+
+  @override
+  String get riderActionDelivered => 'Mark as delivered';
+
+  @override
+  String get riderDeliveredConfirmTitle => 'Delivered?';
+
+  @override
+  String riderDeliveredConfirmBody(String amount) {
+    return 'Only confirm once you handed over the order and took $amount. This can\'t be undone.';
+  }
+
+  @override
+  String get riderConfirm => 'Confirm';
+
+  @override
+  String get riderCancel => 'Cancel';
+
+  @override
+  String get riderStepWrong =>
+      'This order moved on already. Go back and refresh your list.';
+
+  @override
+  String get riderStepNotYours => 'This order isn\'t yours any more.';
+
+  @override
+  String get riderStepFailed => 'Couldn\'t save that step. Try again.';
+
+  @override
+  String riderFoodLine(Object amount) {
+    return 'Food $amount';
+  }
 }
