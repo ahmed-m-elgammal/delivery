@@ -8,8 +8,10 @@ import 'ready_ago.dart';
 
 /// One row of the rider home: order code, vendor, current step, time since
 /// ready and the cash to collect. The number is the one he asks for at the
-/// door, so it carries the delivery fee while that fee is still uncollected;
-/// the fee's own line lives on the order screen, not here.
+/// door. Nothing sends it yet (`cash_to_collect_piasters` has no producer), so
+/// the card shows the food cash and says where the fee goes; when a migration
+/// starts sending the figure the card shows that instead. Nothing here adds the
+/// fee to anything.
 class RiderOrderCard extends StatelessWidget {
   const RiderOrderCard({
     required this.order,
@@ -73,27 +75,48 @@ class RiderOrderCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(order.vendorName(locale), style: text.bodyLarge),
+          AppBidiText(order.vendorName(locale), style: text.bodyLarge),
           const SizedBox(height: AppSpacing.xs),
           Text(
             ago,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.md),
+          // No server sends the total yet, so the headline is the food cash,
+          // which is exact, and the line under it names the fee and the part
+          // that carries it. When a migration starts sending the figure, the
+          // headline becomes the total and this line goes away.
           Text(
-            l10n.riderCashToCollect,
+            order.cashToCollectPiasters == null
+                ? l10n.riderFoodCash
+                : l10n.riderCashToCollect,
             style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           Text(
             l10n.riderAmountEgp(
               AppNumberFormat.egpFromPiasters(
-                order.cashToCollectPiasters,
+                order.cashToCollectPiasters ?? order.cashPiasters,
                 locale,
               ),
             ),
             key: const Key('rider_card_cash'),
             style: text.titleLarge,
           ),
+          if (order.cashToCollectPiasters == null)
+            Text(
+              l10n.riderFeeWithFirst(
+                l10n.riderAmountEgp(
+                  AppNumberFormat.egpFromPiasters(
+                    order.deliveryFeePiasters,
+                    locale,
+                  ),
+                ),
+              ),
+              key: const Key('rider_card_fee_with_first'),
+              style: text.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
         ],
       ),
     );

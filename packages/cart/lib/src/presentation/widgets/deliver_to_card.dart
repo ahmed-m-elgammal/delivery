@@ -46,7 +46,7 @@ class DeliverToCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(addressLine, style: theme.titleMedium),
+                AppBidiText(addressLine, style: theme.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   etaLine,

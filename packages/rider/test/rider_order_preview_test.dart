@@ -14,6 +14,7 @@ void main() {
     Locale locale,
     String name, {
     void Function(String)? onCall,
+    bool totalUnknown = false,
   }) async {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
@@ -37,7 +38,9 @@ void main() {
         ],
         supportedLocales: RiderLocalizations.supportedLocales,
         home: RiderOrderScreen(
-          order: RiderOrder.fromJson(full),
+          order: RiderOrder.fromJson(
+            card(totalUnknown: totalUnknown)..['lines'] = full['lines'],
+          ),
           actions: FakeActions([card()]),
           onCall: onCall,
         ),
@@ -66,5 +69,26 @@ void main() {
   testWidgets(
     'order Arabic without call buttons (no launcher)',
     (t) => frame(t, const Locale('ar'), 'rider_order_nocall_ar'),
+  );
+
+  testWidgets(
+    'order with the fee not yet decided English',
+    (t) => frame(
+      t,
+      const Locale('en'),
+      'rider_order_feeopen_en',
+      onCall: (_) {},
+      totalUnknown: true,
+    ),
+  );
+  testWidgets(
+    'order with the fee not yet decided Arabic',
+    (t) => frame(
+      t,
+      const Locale('ar'),
+      'rider_order_feeopen_ar',
+      onCall: (_) {},
+      totalUnknown: true,
+    ),
   );
 }

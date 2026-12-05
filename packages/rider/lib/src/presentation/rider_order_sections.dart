@@ -57,8 +57,12 @@ class PickupSection extends StatelessWidget {
     return OrderSection(
       title: l10n.riderVendorSection,
       children: [
-        Text(order.vendorName(locale), style: text.titleMedium),
-        if (order.branchName != null) Text(order.branchName!),
+        // One name column, both languages: on an Arabic screen a vendor called
+        // `30 Cafe` otherwise reads as `Cafe 30`, because the leading number is
+        // a run of its own. Same rule the two addresses follow below.
+        AppBidiText(order.vendorName(locale), style: text.titleMedium),
+        // A branch called `9 Maadi` otherwise reads as `Maadi 9`.
+        if (order.branchName != null) AppBidiText(order.branchName!),
         // Free text: a Latin street reads left to right inside an Arabic
         // screen, or `9 Road 233` comes out as `Road 233 9`.
         if (order.branchAddress != null) AppBidiText(order.branchAddress!),
@@ -89,8 +93,10 @@ class CustomerSection extends StatelessWidget {
     return OrderSection(
       title: l10n.riderCustomerSection,
       children: [
+        // The customer's name is one column too, so it brings its own
+        // direction whatever the screen's language is.
         if (order.customerName != null)
-          Text(order.customerName!, style: text.titleMedium),
+          AppBidiText(order.customerName!, style: text.titleMedium),
         if (phone != null) Text(phone, textDirection: TextDirection.ltr),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
         if (phone != null && onCall != null)
@@ -172,10 +178,16 @@ class ItemsSection extends StatelessWidget {
 ///
 /// The food cash is per part (0084: cash_piasters never carries the fee) and
 /// the delivery fee is the order's, collected once, on whichever part is
-/// delivered first (rules-v1 Q5, 0060). So the number he says out loud is the
-/// food plus the fee while the fee is still uncollected on this order, and the
-/// food alone once it has been collected elsewhere on the same order. A single
-/// number is what he asks for; the two lines under it are why.
+/// delivered first (rules-v1 Q5, 0060). The headline is the number he says out
+/// loud. Nothing computes it yet: `cash_to_collect_piasters` has no producer,
+/// so this shows the food cash, which is exact, with a line saying the fee is
+/// collected with the first part delivered. Once a migration computes the
+/// field, the headline becomes the total, the food plus the fee when this is
+/// the only part left and the food alone once the fee was collected, and the
+/// fee line stays for the case where another part could still be delivered
+/// first. That case is the ledger deciding at delivery time; naming the carrier
+/// earlier would need a fee write at cancel time (a money-rules change, not
+/// made here).
 class CashSection extends StatelessWidget {
   const CashSection({required this.order, super.key});
 
@@ -192,25 +204,36 @@ class CashSection extends StatelessWidget {
     return OrderSection(
       // No heading: the first line already says what the cash is.
       children: [
-        Text(l10n.riderCashToCollect),
         Text(
-          egp(order.cashToCollectPiasters),
+          order.cashToCollectPiasters == null
+              ? l10n.riderFoodCash
+              : l10n.riderCashToCollect,
+        ),
+        Text(
+          egp(order.cashToCollectPiasters ?? order.cashPiasters),
           key: const Key('rider_cash_headline'),
           style: text.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.riderFoodLine(egp(order.cashPiasters)),
-          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-        Text(
-          l10n.riderDeliveryFee(egp(order.deliveryFeePiasters)),
-          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        ),
+        // With no total the headline is already the food, and the fee line
+        // below says where the fee goes: no second food line.
+        if (order.cashToCollectPiasters != null) ...[
+          Text(
+            l10n.riderFoodLine(egp(order.cashPiasters)),
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          Text(
+            l10n.riderDeliveryFee(egp(order.deliveryFeePiasters)),
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
         Text(
           order.deliveryFeeCollected
               ? l10n.riderDeliveryFeeCollected
+              : order.cashToCollectPiasters == null
+              ? l10n.riderFeeWithFirst(egp(order.deliveryFeePiasters))
               : l10n.riderDeliveryFeeNote,
+          key: const Key('rider_fee_note'),
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],

@@ -111,7 +111,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}
           </a>
-          <span className={styles.address}>{row.addressLine}</span>
+          <span className={styles.address} dir="auto">
+            {row.addressLine}
+          </span>
           {row.location ? (
             <a
               className={styles.inlineLink}
@@ -178,7 +180,9 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           {row.discountPiasters > 0 ? (
             <span className={styles.discount}>
               <span>{t('admin.orders.discount.saved')}</span>
-              <PriceLabel piasters={row.discountPiasters} />
+              <span className={styles.discountAmount}>
+                <PriceLabel piasters={row.discountPiasters} />
+              </span>
               {row.promoCode ? (
                 <span className={styles.discountCode}>
                   {t('admin.orders.discount.withCode', { code: row.promoCode })}
@@ -189,7 +193,7 @@ export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
           <span className={styles.moneyTotal}>
             <span className={styles.total}>
               <PriceLabel piasters={row.totalPiasters} />
-            </span>
+            </span>{' '}
             <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
           </span>
           <span className={styles.muted}>{t('admin.orders.totalBasis')}</span>

@@ -13,6 +13,11 @@ Map<String, dynamic> card({
   int cash = 18500,
   int fee = 3125,
   bool feeCollected = false,
+
+  /// Another part of the order is still in flight and the fee is not written:
+  /// the server cannot name the total and sends null.
+  bool totalUnknown = false,
+  String branchName = 'Maadi',
 }) => {
   'part_id': id,
   'number': number,
@@ -20,7 +25,7 @@ Map<String, dynamic> card({
   'ready_at': readyAt,
   'vendor_name_ar': vendorAr,
   'vendor_name_en': vendorEn,
-  'branch_name': 'Maadi',
+  'branch_name': branchName,
   'branch_address': '9 Road 233',
   'branch_phones': ['+201000000001'],
   'customer_name': 'Mona',
@@ -31,6 +36,14 @@ Map<String, dynamic> card({
   'delivery_fee_piasters': fee,
   'delivery_fee_collected': feeCollected,
   'cash_piasters': cash,
+  // what a server would send once a migration computes the field: the cash
+  // alone once the fee is written, null while another part could be delivered
+  // first, else cash + fee. Nothing sends it today.
+  'cash_to_collect_piasters': feeCollected
+      ? cash
+      : totalUnknown
+      ? null
+      : cash + fee,
   'lines': [
     {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
   ],

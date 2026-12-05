@@ -143,6 +143,19 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
+  String get riderFoodCash => 'Food cash';
+
+  @override
+  String riderFeeWithFirst(String amount) {
+    return 'Delivery fee $amount, collected with the first part delivered.';
+  }
+
+  @override
+  String riderDeliveredConfirmBodyFeeOpen(String food, String fee) {
+    return 'Only confirm once you handed over the order and took $food for the food. Take the delivery fee $fee too, unless it was already collected on this order. This can\'t be undone.';
+  }
+
+  @override
   String get riderDeliveryFeeNote => 'Charged once for the order.';
 
   @override
@@ -326,5 +339,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
       'One of your orders isn\'t in the list.';
 
   @override
-  String get riderPresenceUnknown => 'Couldn\'t check your status. Tap to try again';
+  String get riderPresenceUnknown =>
+      'Couldn\'t check your status. Tap to try again';
 }
