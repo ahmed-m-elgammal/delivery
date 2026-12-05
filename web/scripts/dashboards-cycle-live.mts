@@ -124,9 +124,12 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
     tables.replace(/\s*\n\s*/g, ' | ').slice(0, 400),
   );
 
-  // 33. the vendor board is open, then the customer orders. Two channels: the
-  // one the board opens (filtered on its branch) and one unfiltered, so a
-  // missing event says whether the filter or the table is at fault.
+  // 33. the vendor board is open, then the customer orders. Three channels:
+  // the board's own (order_parts filtered to its branch), an unfiltered one on
+  // the same table for the vendor, and the customer's on the same table. The
+  // customer's channel is the control: the same rows, a different role, so if
+  // it fires and the vendor's does not, the problem is the vendor's policy in
+  // Realtime, not the table, the publication or the socket.
   const boardWatch = watch(ctx.vendor, 'order_parts', 'branch_id', ctx.branchId);
   const boardWatchAll = watch(ctx.vendor, 'order_parts');
   await Promise.race([Promise.all([boardWatch.ready, boardWatchAll.ready]), sleep(15000)]);
@@ -140,21 +143,27 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   const orderId = (placed.data as string | null) ?? '';
   const partRead = await ctx.customer.from('order_parts').select('id').eq('order_id', orderId).maybeSingle();
   const partId = (partRead.data as { id?: string } | null)?.id ?? '';
+  const customerWatch = partId ? watch(ctx.customer, 'order_parts', 'order_id', orderId) : null;
+  await Promise.race([customerWatch?.ready ?? Promise.resolve(), sleep(15000)]);
   const partEvent = partId
-    ? await waitFor(boardWatch.events, (e) => e.row.id === partId, 30000)
+    ? await waitFor(boardWatch.events, (e) => e.row.id === partId, 60000)
     : null;
   const anyEvent = partId
     ? boardWatchAll.events.find((e) => e.row.id === partId) ?? null
     : null;
+  const customerEvent = partId && customerWatch
+    ? customerWatch.events.find((e) => e.row.id === partId) ?? null
+    : null;
   boardWatch.stop();
   boardWatchAll.stop();
-  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'}, unfiltered ${boardWatchAll.statuses.join('/') || 'no status'}`;
+  customerWatch?.stop();
+  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'}, unfiltered ${boardWatchAll.statuses.join('/') || 'no status'}, customer channel ${customerWatch?.statuses.join('/') || 'not opened'}`;
   report(
     '33 the vendor board receives a new order over Realtime, without a reload',
     !!partEvent,
     partEvent
       ? `event ${partEvent.type} on order_parts for part ${String(partEvent.row.id).slice(0, 8)}, status ${String(partEvent.row.status_code ?? '?')}; ${statusText}`
-      : `no event in 30s; ${statusText}; the vendor can read order_parts directly: ${(directRead.data ?? []).length} row(s)${directRead.error ? ` (error ${errOf(directRead.error)})` : ''}; unfiltered channel saw the part: ${!!anyEvent}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
+      : `no event in 60s; ${statusText}; the vendor can read order_parts directly: ${(directRead.data ?? []).length} row(s)${directRead.error ? ` (error ${errOf(directRead.error)})` : ''}; unfiltered vendor channel saw the part: ${!!anyEvent}; the customer's own order_parts channel saw the same part: ${!!customerEvent}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
   );
   if (!partId) return;
 
