@@ -148,6 +148,19 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String get riderFoodCash => 'كاش الأكل';
+
+  @override
+  String riderFeeWithFirst(String amount) {
+    return 'رسوم التوصيل $amount بتتحصّل مع أول جزء يتسلّم.';
+  }
+
+  @override
+  String riderDeliveredConfirmBodyFeeOpen(String food, String fee) {
+    return 'متأكد إنك سلّمت الطلب وخدت $food تمن الأكل؟ خد كمان رسوم التوصيل $fee، إلا لو اتحصّلت على الطلب ده. مش هينفع ترجع في الخطوة دي.';
+  }
+
+  @override
   String get riderDeliveryFeeNote => 'تتحصّل مرة واحدة للطلب.';
 
   @override
