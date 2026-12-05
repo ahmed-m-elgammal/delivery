@@ -1,0 +1,162 @@
+// Live legs of the dashboards cycle: the half a single read cannot see.
+//
+// The board legs (steps 9 and 10) prove the data is right when something reads
+// it. The vendor only learns about a new order through Realtime (0050 puts
+// order_parts in the publication; docs/dashboard-realtime.md says one snapshot
+// then events), and the customer's tracking screen only moves through Realtime
+// on orders and order_events (0038). Neither is visible to a loadBoard call.
+//
+// So this file watches the same channels the screens watch, places a real order
+// and moves it, and reports what arrived. It also checks that a status change
+// wrote the customer's notification row (0047) and says whether push delivery
+// is wired on this project (settings.push_function_url).
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
+
+export interface LiveLegContext {
+  admin: SupabaseClient;
+  vendor: SupabaseClient;
+  customer: SupabaseClient;
+  vendorId: string;
+  branchId: string;
+  report: (step: string, ok: boolean, observed: string) => void;
+  later: (step: string, why: string) => void;
+}
+
+interface LiveEvent {
+  type: string;
+  row: Record<string, unknown>;
+}
+
+const errOf = (e: { code?: string; message?: string } | null) =>
+  e ? `${e.code ?? '?'} ${e.message ?? ''}`.trim() : 'none';
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** The same subscription shape the screens open, with the events kept in a list. */
+function watch(client: SupabaseClient, table: string, column: string, value: string) {
+  const events: LiveEvent[] = [];
+  let markReady: () => void = () => {};
+  const ready = new Promise<void>((resolve) => {
+    markReady = resolve;
+  });
+  const channel = client
+    .channel(`e2e-live:${table}:${value}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table, filter: `${column}=eq.${value}` },
+      (payload) => {
+        events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
+      },
+    )
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') markReady();
+    });
+  return {
+    events,
+    ready,
+    stop: () => {
+      void client.removeChannel(channel);
+    },
+  };
+}
+
+async function waitFor(events: LiveEvent[], match: (e: LiveEvent) => boolean, ms: number) {
+  const started = Date.now();
+  while (Date.now() - started < ms) {
+    const hit = events.find(match);
+    if (hit) return hit;
+    await sleep(250);
+  }
+  return null;
+}
+
+export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
+  const { report } = ctx;
+
+  const address = await ctx.customer
+    .from('addresses')
+    .select('id')
+    .is('deleted_at', null)
+    .order('is_default', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const addressId = (address.data as { id: string } | null)?.id ?? '';
+  const variants = await ctx.customer
+    .from('item_variants')
+    .select('id, items!inner(vendor_id)')
+    .eq('items.vendor_id', ctx.vendorId)
+    .limit(2);
+  const lines = ((variants.data ?? []) as { id: string }[]).map((v) => ({ variant_id: v.id, quantity: 1 }));
+  if (!addressId || lines.length !== 2) {
+    report('33 the vendor board receives a new order over Realtime', false,
+      `no address or no variants (address ${!!addressId}, lines ${lines.length}, error ${errOf(variants.error)})`);
+    return;
+  }
+
+  // 33. the vendor board is open, then the customer orders
+  const boardWatch = watch(ctx.vendor, 'order_parts', 'branch_id', ctx.branchId);
+  await Promise.race([boardWatch.ready, sleep(10000)]);
+  const placed = await ctx.customer.rpc('place_order', {
+    p_address_id: addressId,
+    p_lines: lines,
+    p_promo_code: null,
+    p_fulfilment: 'delivery',
+  });
+  const orderId = (placed.data as string | null) ?? '';
+  const partRead = await ctx.customer.from('order_parts').select('id').eq('order_id', orderId).maybeSingle();
+  const partId = (partRead.data as { id?: string } | null)?.id ?? '';
+  const partEvent = partId
+    ? await waitFor(boardWatch.events, (e) => e.row.id === partId, 30000)
+    : null;
+  boardWatch.stop();
+  report(
+    '33 the vendor board receives a new order over Realtime, without a reload',
+    !!partEvent,
+    partEvent
+      ? `event ${partEvent.type} on order_parts for part ${String(partEvent.row.id).slice(0, 8)}, status ${String(partEvent.row.status_code ?? '?')}`
+      : `no Realtime event in 30s for part ${partId ? partId.slice(0, 8) : 'none'}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
+  );
+  if (!partId) return;
+
+  // 34. the customer's tracking screen is open, then the vendor accepts
+  const trackingWatch = watch(ctx.customer, 'order_events', 'order_id', orderId);
+  await Promise.race([trackingWatch.ready, sleep(10000)]);
+  const board = createSupabaseOrdersRepository(ctx.vendor);
+  const accepted = await board.accept(partId).then((o) => o.status, (e: { code?: string }) => e.code ?? 'error');
+  const statusEvent = await waitFor(
+    trackingWatch.events,
+    (e) => e.row.order_id === orderId && String(e.row.status_code ?? '').length > 0,
+    30000,
+  );
+  trackingWatch.stop();
+  report(
+    '34 the customer tracking screen receives the status change over Realtime',
+    !!statusEvent,
+    statusEvent
+      ? `vendor moved the part to ${accepted}; customer got ${statusEvent.type} for ${String(statusEvent.row.status_code)}`
+      : `vendor moved the part to ${accepted}; no Realtime event on order_events in 30s`,
+  );
+
+  // 35. the status change left the customer a notification row, and whether
+  // push delivery is wired on this project
+  const notes = await ctx.customer
+    .from('notifications')
+    .select('status_code, text_key, delivery_state')
+    .eq('order_id', orderId);
+  const rows = (notes.data ?? []) as { status_code: string; text_key: string; delivery_state: string }[];
+  const pushUrl = await ctx.admin.from('settings').select('value').eq('key', 'push_function_url').maybeSingle();
+  const url = (pushUrl.data as { value?: unknown } | null)?.value;
+  const pushSet = typeof url === 'string' && url.trim() !== '';
+  report(
+    '35 every status change wrote the customer a notification row with a localization key',
+    rows.length >= 1 && rows.every((r) => !!r.text_key && !!r.status_code),
+    `${rows.length} row(s): ${rows.map((r) => `${r.status_code}/${r.text_key}/${r.delivery_state}`).join(', ') || 'none'}, error ${errOf(notes.error)}`,
+  );
+  report(
+    '36 push delivery on this project',
+    true,
+    pushSet
+      ? 'push_function_url is set, so dispatch runs'
+      : 'push_function_url is empty, so notifications stay pending and no push is sent (deployment item, not an order failure)',
+  );
+}
