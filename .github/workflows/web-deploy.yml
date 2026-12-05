@@ -58,10 +58,25 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      - name: the menu photo gateway address (from its name and the account subdomain)
+        id: photos
+        # Same derivation ci.yml uses, so nobody has to copy the address by hand.
+        # Empty when the lookup fails, and then the build is exactly what it was
+        # before: web/src/lib/flags.ts keeps the photo import hidden.
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: echo "url=$(tools/cf_worker_url.sh marketak-menu-photos || true)" >> "$GITHUB_OUTPUT"
+
       - name: build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # the menu photo gateway (workers/menu-photos). Without it the build has
+          # no address for the photo import, so the menu offers the spreadsheet
+          # import only. A repo variable wins when it is set.
+          NEXT_PUBLIC_MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_URL || steps.photos.outputs.url }}
           # the map file and its fonts and icons, from our map worker (workers/map-tiles);
           # repo variables, set from the map-tiles workflow summary. Empty: local defaults.
           NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
