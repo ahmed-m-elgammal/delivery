@@ -24,6 +24,10 @@ create table public._ci_migrations(filename text primary key, applied_at timesta
 insert into public._ci_migrations values ('$first', now(), '$(sha256sum "supabase/migrations/$first" | cut -d' ' -f1)');
 insert into public._ci_migrations values ('$second', now(), 'deadbeef');
 insert into public._ci_migrations values ('9999_not_on_this_checkout.sql', now(), null);
+-- A role the standard list does not know. The scratch container ships only
+-- postgres, which IS on the list, so without this the NON-STANDARD branch
+-- never runs here and the roles section would be present but unproven.
+create role audit_probe;
 SQL
 before="$(psql "$DB_AUDIT_CONN" -X -tA -c "select count(*), max(applied_at) from public._ci_migrations")"
 out="$("$A" scratch)" || bad "seeded audit failed"
@@ -31,6 +35,11 @@ echo "$out" | grep -q 'LEDGER PRESENT: 3 recorded' || bad "ledger not read"
 echo "$out" | grep -q 'IN LEDGER, NO FILE ON THIS CHECKOUT *| *1 |' || bad "unknown ledger row not reported"
 echo "$out" | grep -q "$second (applied deadbeef" || bad "drift not reported"
 echo "$out" | grep -q 'read-only canary: 3 writes attempted, 3 refused' || bad "canary did not run"
+# Both directions of the role classification: the added role is flagged, and a
+# role on the standard list is not, so the flag cannot be a constant.
+echo "$out" | grep -q 'audit_probe *| *NON-STANDARD' || bad "non-standard role not flagged"
+echo "$out" | grep -q 'postgres *| *standard' || bad "a standard role was not reported as standard"
+ok "non-standard role flagged, standard role not"
 [ "$before" = "$(psql "$DB_AUDIT_CONN" -X -tA -c "select count(*), max(applied_at) from public._ci_migrations")" ] || bad "ledger changed"
 ok "seeded ledger read; pending, unknown and drifted files reported; ledger unchanged"
 

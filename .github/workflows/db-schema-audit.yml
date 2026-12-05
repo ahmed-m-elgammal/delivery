@@ -53,7 +53,17 @@ jobs:
           DB_AUDIT_CONN: host=127.0.0.1 port=5432 dbname=postgres user=postgres password=scratch
 
   test-project:
-    # read-only, so it stays out of the `marketak-test` group in ci.yml
+    # Read-only is not lock-free: the per-table counts take ACCESS SHARE and
+    # wait behind another session's DDL, and that wait is what turned #450's
+    # run of this job into a 2m43s failure (the server's statement cap plus
+    # overhead) while the same audit took 25s in #455. The wrapper now sets a
+    # bounded lock_timeout, so a blocked audit fails fast and names the wait
+    # instead of hanging. It still shares the `marketak-test` group, because
+    # serialising it with the other jobs that talk to that project costs a few
+    # seconds and removes the contention rather than reporting on it.
+    concurrency:
+      group: marketak-test-${{ github.ref }}
+      cancel-in-progress: false
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch' && inputs.target == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 8

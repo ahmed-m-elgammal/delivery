@@ -5,14 +5,25 @@
 #
 # Why it cannot write, and how that is checked rather than assumed:
 #  1. Everything it sends is the static file tools/db_schema_audit.sql plus the
-#     two probes below. Nothing is built from database content or user input;
-#     the only interpolated value is the list of migration file names and
-#     hashes from this checkout, passed as a quoted literal.
+#     two probes below. No user input reaches it, and the only value it takes
+#     from this checkout is the list of migration file names and hashes,
+#     passed as a quoted literal. Two statements in the SQL file do build a
+#     statement out of database content: the per-table counts build one SELECT
+#     per public table out of pg_class and pg_namespace, and the auth section
+#     builds its count out of to_regclass. Both quote every name with %I and
+#     every literal with %L, and both are run by \gexec, which is on the psql
+#     allow list below for exactly that reason. Catalog names are data: they
+#     arrive quoted, so a table called `x; drop table y` is a table name.
 #  2. Lint: the SQL file may not contain a write, DDL, lock, function-call-with-
 #     side-effect or session-setting keyword. This stops a careless edit.
 #  3. Every psql run is one `begin read only` transaction, so the server
 #     itself refuses writes. This does NOT depend on PGOPTIONS or role
-#     privileges, which a connection pooler may drop.
+#     privileges, which a connection pooler may drop. Read-only is not
+#     lock-free, though: the counts take ACCESS SHARE and wait behind another
+#     session's DDL, so each run also sets a bounded lock_timeout. Without it a
+#     blocked audit waits out the server's statement cap and dies two minutes
+#     later looking like a broken audit. The SQL file may not carry a SET (its
+#     lint forbids one), so the bound is set here.
 #  4. Canary: before the audit, the same wrapper is asked to do writes that are
 #     harmless even if they succeeded (temp tables, zero-row DML). Each must be
 #     refused with SQLSTATE 25006. If any is accepted, or fails for another
@@ -45,7 +56,11 @@ else
   export PGPASSWORD="$SUPABASE_DB_PASSWORD"
 fi
 
-# 3. the only way this script talks to the database
+# 3. the only way this script talks to the database.
+# The lock wait is bounded before every transaction, so a blocked audit fails
+# fast and names itself instead of sitting behind DDL until the server kills it.
+LOCK_TIMEOUT="${DB_AUDIT_LOCK_TIMEOUT:-5s}"
+PREAMBLE="set lock_timeout = '$LOCK_TIMEOUT';"
 ro_run() { # $1 = SQL text on stdin of psql, extra psql args after
   psql "$CONN" -X -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate "$@"
 }
@@ -53,7 +68,7 @@ ro_run() { # $1 = SQL text on stdin of psql, extra psql args after
 # 4. canary
 probe() { # $1 = statement that must be refused as read-only
   local out
-  if out="$(printf 'begin read only;\n%s;\ncommit;\n' "$1" | ro_run 2>&1)"; then
+  if out="$(printf '%s\nbegin read only;\n%s;\ncommit;\n' "$PREAMBLE" "$1" | ro_run 2>&1)"; then
     fail "the read-only guarantee does not hold: this was ACCEPTED: $1"
   fi
   printf '%s' "$out" | grep -q '25006' || fail "probe failed for a reason other than read-only (not proof): $(printf '%s' "$out" | head -2 | tr '\n' ' ')"
@@ -71,6 +86,6 @@ done
 echo "=============================================================="
 echo " DATABASE AUDIT: $LABEL    (read only, nothing was changed)"
 echo "=============================================================="
-out="$( { echo 'begin read only;'; cat "$SQL"; echo 'commit;'; } | ro_run -v VERBOSITY=default -v "files=$files" 2>&1)" || { printf '%s\n' "$out"; fail "the audit query failed; output above is partial"; }
+out="$( { printf '%s\n' "$PREAMBLE"; echo 'begin read only;'; cat "$SQL"; echo 'commit;'; } | ro_run -v VERBOSITY=default -v "files=$files" 2>&1)" || { printf '%s\n' "$out"; fail "the audit query failed (a lock_timeout of $LOCK_TIMEOUT means another session held DDL on a table it reads); output above is partial"; }
 printf '%s\n' "$out"
 printf '%s' "$out" | tail -n 3 | grep -q '== audit complete' || fail "no completion sentinel; treat the output as partial"
