@@ -12,7 +12,14 @@ const RING_TONES_HZ = [440, 480];
 /** Two bursts per cycle: the "ring-ring" of a phone, then the pause. */
 const BURST_OFFSETS_S = [0, 0.62];
 const BURST_S = 0.42;
-const PEAK_GAIN = 0.16;
+/**
+ * Per oscillator, and two oscillators sound at once, so the two add: 0.45 each
+ * peaks at 0.9 of full scale (about -0.9 dBFS) where they line up, which is
+ * loud enough to carry across a kitchen and still leaves headroom, because
+ * anything above 0.5 each would clip at the destination and a clipped ring
+ * buzzes instead of ringing.
+ */
+const PEAK_GAIN = 0.45;
 const ATTACK_S = 0.03;
 const RELEASE_S = 0.08;
 const START_PAD_S = 0.02;
