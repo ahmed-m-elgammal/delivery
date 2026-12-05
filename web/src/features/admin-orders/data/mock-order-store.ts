@@ -10,6 +10,7 @@ const MINUTE_MS = 60_000;
 export const STEPS: OrderStatusStep[] = [
   { code: 'placed', labelKey: 'admin.orders.step.placed', tone: 'warning', isFinal: false },
   { code: 'preparing', labelKey: 'admin.orders.step.preparing', tone: 'primary', isFinal: false },
+  { code: 'ready', labelKey: 'admin.orders.step.ready', tone: 'primary', isFinal: false },
   { code: 'on_the_way', labelKey: 'admin.orders.step.onTheWay', tone: 'primary', isFinal: false },
   { code: 'delivered', labelKey: 'admin.orders.step.delivered', tone: 'success', isFinal: true },
   { code: 'cancelled', labelKey: 'admin.orders.step.cancelled', tone: 'error', isFinal: true },
@@ -67,6 +68,11 @@ function order(
 const RIDER_1 = { name: RIDERS[0]?.name ?? '', phone: RIDERS[0]?.phone ?? '' };
 
 const rows: AdminOrderRow[] = [
+  // a packed order nobody has picked up: the one row on this screen that says a
+  // rider is the thing missing, so the plain line can be read and driven
+  order(10, 26, 'ready', [ABU], 19000, { name: 'سلمى فؤاد', phone: '01000000010' },
+    'شارع الجيش، عمارة ٢١، الدور الثاني', 2,
+    [{ nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', quantity: 2 }]),
   order(9, 2, 'placed', [ABU], 27000, { name: 'سارة محمد', phone: '01000000001' },
     'شارع الجمهورية، عمارة ٤، الدور الثالث', 3,
     [{ nameAr: 'فراخ مشوية', nameEn: 'Grilled chicken', quantity: 2 }, { nameAr: 'بطاطس', nameEn: 'Fries', quantity: 1 }]),
