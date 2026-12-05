@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_deletion_screen.dart';
+import 'package:rider/src/presentation/rider_order_screen.dart';
 import 'package:rider/src/presentation/rider_profile_screen.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
@@ -11,10 +13,10 @@ import 'support/fake_orders.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
-/// the define on, so a pixel change fails the build. Fourteen cases: thirteen
+/// the define on, so a pixel change fails the build. Fifteen cases: fourteen
 /// render in both locales at both scales, one (profile_ar_name, an Arabic name
 /// with a Latin surname, and the initials the app derives from it) only in
-/// Arabic, so there are 54 frames. The CI step asserts that number. Locally the
+/// Arabic, so there are 58 frames. The CI step asserts that number. Locally the
 /// group is skipped unless asked for, because it needs the brand fonts. Refresh
 /// the baselines with
 ///   flutter test test/rider_profile_frames_test.dart --update-goldens \
@@ -197,6 +199,27 @@ void main() {
         scale: s,
         banner: false,
       );
+    },
+    // The order this rider already picked up is cancelled underneath him. The
+    // screen holds the order it loaded, so nothing on it changes until he taps
+    // the step; the server refuses and this line is the only place the app
+    // tells him. The order e2e proves the part leaves his queue and moves no
+    // money, and this is the half he can see: he still holds the food, and the
+    // cash and the live step are still on the screen under the refusal.
+    'order_cancelled_underneath': (t, l, s) async {
+      await pumpRider(
+        t,
+        RiderOrderScreen(
+          order: RiderOrder.fromJson(card(status: 'picked_up')),
+          actions: FakeActions([const WrongStepException()]),
+          onCall: (_) {},
+        ),
+        locale: l,
+        scale: s,
+        banner: false,
+      );
+      await t.tap(find.byType(AppButton).last);
+      await t.pumpAndSettle();
     },
     // A name in Arabic, and the initials the header derives from it. These are
     // the two places on this screen where the content's script decides the
