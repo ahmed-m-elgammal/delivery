@@ -40,8 +40,28 @@ on:
 permissions:
   contents: read
 
+# Every pull-request run writes the same preview worker: it deploys to
+# marketak-menu-ai-preview and then sets that worker's INTERNAL_SHARED_SECRET. Two
+# runs at once therefore leave the earlier one holding a secret the later one has
+# already replaced, and every authenticated call in it comes back 401 while the
+# worker itself is fine. So pull-request runs queue on one constant group.
+#
+# Grouping by ref is the obvious choice and it is wrong here: per-ref serialises
+# runs of the same branch, and the resource being written is shared by every
+# branch. Pushes keep their per-ref group because they write the production
+# worker, where per-ref is right.
+#
+# cancel-in-progress stays false on purpose. Cancelling the run that is already
+# proving would swap a clobbered secret for a killed measurement, and from the
+# outside those look the same. Queue, never cancel. A pending run can still be
+# replaced by a newer one in the same group, but a run that has started is never
+# cut short.
+#
+# Follow-up, not done here: giving each ref its own preview name removes the
+# shared resource instead of serialising around it. It needs a cleanup job first,
+# or the account fills with preview workers nobody owns.
 concurrency:
-  group: workers-deploy-${{ github.event_name }}-${{ github.ref }}
+  group: workers-deploy-${{ github.event_name == 'pull_request' && 'preview' || github.ref }}
   cancel-in-progress: false
 
 jobs:
