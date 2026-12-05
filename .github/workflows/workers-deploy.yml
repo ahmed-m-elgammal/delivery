@@ -351,6 +351,11 @@ jobs:
             https://api.cloudflare.com/client/v4/graphql)
           echo "neurons: the analytics endpoint answered http $code"
           node test/neurons.mjs /tmp/neurons.json
+          # Temporary: what the dataset actually offers, so the query stops
+          # guessing at field names.
+          jq -n '{query: "{ __type(name: \"aiInferenceAdaptiveGroups\") { name fields { name } } }"}' > /tmp/introspect.json
+          curl -sS -o /tmp/introspect-out.json -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data @/tmp/introspect.json https://api.cloudflare.com/client/v4/graphql
+          head -c 3000 /tmp/introspect-out.json; echo
 
       - name: deploy production, with no public address
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
