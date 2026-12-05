@@ -53,6 +53,13 @@ test('a ready part beside a part that is still cooking still reads as needing a 
   assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
 });
 
+test('the reverse: the ready part has its rider and the cooking part has none', () => {
+  // nothing is waiting: the one part that is ready is already carried, and the
+  // part that is not ready cannot be waiting for a rider yet
+  const assigned = row({ statusCode: 'preparing', waitingForRider: false, rider: { name: 'R', phone: '+201111111111' } });
+  assert.equal(orderPlainKey(assigned, step('preparing')).key, 'admin.plain.orders.line.withRider');
+});
+
 test('a rider on one part does not hide the part that has none', () => {
   const mixed = row({ statusCode: 'preparing', waitingForRider: true, rider: { name: 'R', phone: '+201111111111' } });
   assert.equal(orderPlainKey(mixed, step('preparing')).key, 'admin.plain.orders.line.needsRider');
