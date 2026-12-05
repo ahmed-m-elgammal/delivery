@@ -51,8 +51,8 @@ A push exists only because an order changed state, and that is the whole test st
   change, and no button to press to see one.
 - The phone also has to be allowed to notify. Android 13+ asks nothing until the app does, and the
   app asks in two places only: the sheet on the order tracking screen, and the Profile switch
-  (`packages/settings`). Without that grant no token is registered, the function finds no device
-  and marks the row `failed`, and nothing reaches the phone.
+  (`packages/settings`). Without that grant no token is registered, the function finds no device and
+  marks the row `failed`, and nothing reaches the phone.
 - To exercise it end to end today, a real order of the customer's has to move a status. The row id
   can then also be posted to the function by hand (`{"notification_id": "<uuid>"}`), which is the
   same call the trigger makes through pg_net.
