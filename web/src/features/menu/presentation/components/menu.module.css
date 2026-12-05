@@ -260,7 +260,9 @@
 @media (max-width: 719px) {
   .actionMenu {
     position: fixed;
-    inset-inline: var(--space-md);
+    /* full bleed on a phone: an inset here leaves the tab bar reading through
+       the gutters beside the sheet */
+    inset-inline: 0;
     inset-block: auto 0;
     z-index: calc(var(--z-sheet) + 1);
     padding-block-end: calc(var(--space-md) + env(safe-area-inset-bottom));

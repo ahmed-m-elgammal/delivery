@@ -230,7 +230,9 @@
      screen, so on a compact screen the menu is a sheet at the bottom */
   .menu {
     position: fixed;
-    inset-inline: var(--space-md);
+    /* full bleed on a phone: an inset here leaves the tab bar reading through
+       the gutters beside the sheet */
+    inset-inline: 0;
     inset-block: auto 0;
     z-index: calc(var(--z-sheet) + 1);
     padding-block-end: calc(var(--space-md) + env(safe-area-inset-bottom));
