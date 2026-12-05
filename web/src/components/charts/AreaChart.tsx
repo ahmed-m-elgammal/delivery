@@ -121,12 +121,11 @@ export function AreaChart({
           {ordered.map((point, index) => {
             const spot = primary[index];
             if (!spot) return null;
-            const isLast = index === ordered.length - 1;
             return (
               <li
                 key={`${point.label}-${index}`}
                 className={styles.point}
-                data-active={active === index || isLast ? 'true' : undefined}
+                data-active={active === index ? 'true' : undefined}
                 style={{ left: `${xShare(spot.x)}%`, top: `${yShare(spot.y)}%` }}
               >
                 <button
