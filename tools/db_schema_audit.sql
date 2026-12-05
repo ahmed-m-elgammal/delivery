@@ -144,15 +144,16 @@ select (select count(*) from pg_tables where schemaname = 'public') as public_ta
 -- The set is the UNION of two Supabase sources, because they disagree: the CLI's
 -- ReservedRoles above is narrower than the image's own supautils config, so a
 -- name below that the CLI lacks is here because the image reserves it, not by
--- oversight. supabase_etl_admin is in supautils.reserved_roles and
--- supabase_privileged_role is what supautils.privileged_role names, both at
+-- oversight. supabase_etl_admin and multigres_probe are in supautils.reserved_roles
+-- and supabase_privileged_role is what supautils.privileged_role names, both at
 -- https://github.com/supabase/postgres/blob/eb89ac480ab02553327d1028a82fc95b0abc757b/ansible/files/postgresql_config/supautils.conf.j2
 -- That file ships in the image this audit reads; the CLI's list describes what
 -- the CLI manages. Where they differ, the one describing the thing being
 -- inspected wins, which here means both: the union is the honest set, and either
 -- source alone flags a real Supabase role.
 with reserved(rolname) as (
-  values ('anon'), ('authenticated'), ('authenticator'), ('dashboard_user'), ('pgbouncer'), ('postgres'),
+  values ('anon'), ('authenticated'), ('authenticator'), ('dashboard_user'), ('multigres_probe'),
+         ('pgbouncer'), ('postgres'),
          ('service_role'), ('supabase_admin'), ('supabase_auth_admin'), ('supabase_etl_admin'),
          ('supabase_functions_admin'), ('supabase_privileged_role'), ('supabase_read_only_user'),
          ('supabase_realtime_admin'), ('supabase_replication_admin'), ('supabase_storage_admin'),
