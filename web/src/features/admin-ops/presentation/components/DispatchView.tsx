@@ -182,6 +182,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               </>
             )}
             <InsightDetails>
+              <p className={styles.note}>{t('admin.dispatch.rowsAreParts')}</p>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
