@@ -70,10 +70,16 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
 
-      <p className={styles.phoneSales}>
-        <span className={styles.phoneSalesLabel}>{t('stats.todaySales')}</span>
-        <PriceLabel piasters={board.todaySalesPiasters} />
-      </p>
+      <div className={styles.phoneFacts}>
+        <p className={styles.phoneFact}>
+          <span className={styles.phoneFactLabel}>{t('stats.todaySales')}</span>
+          <PriceLabel piasters={board.todaySalesPiasters} />
+        </p>
+        <p className={styles.phoneFact}>
+          <span className={styles.phoneFactLabel}>{t('stats.ready')}</span>
+          <span className={styles.phoneFactValue}>{formatCount(byStatus.ready.length, locale)}</span>
+        </p>
+      </div>
 
       <div className={styles.summary}>
         <InsightCard title={t('vendor.plain.board.summaryTitle')}>

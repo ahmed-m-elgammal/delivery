@@ -35,12 +35,28 @@ test('the phone board paints the orders before the summary', () => {
   assert.ok(orderOf('.page > .subtitle') < orderOf('.page > .board'), 'the one-line explanation stays on top');
 });
 
-test("today's sales is the one number above the board on a phone", () => {
-  const salesOrder = orderOf('.page > .phoneSales');
-  assert.ok(salesOrder < orderOf('.page > .board'), 'the sales line sits above the board');
-  assert.ok(salesOrder > orderOf('.page > .subtitle'));
-  assert.ok(ruleBody(board, '.page > .phoneSales').includes('display: flex'));
-  assert.ok(ruleBody(board, '.phoneSales').includes('display: none'), 'hidden above the phone breakpoint');
+test('the two numbers a phone needs sit above the board', () => {
+  const factsOrder = orderOf('.page > .phoneFacts');
+  assert.ok(factsOrder < orderOf('.page > .board'), 'the facts sit above the board');
+  assert.ok(factsOrder > orderOf('.page > .subtitle'), 'the one-line explanation stays on top');
+  assert.ok(ruleBody(board, '.page > .phoneFacts').includes('display: flex'));
+  assert.ok(ruleBody(board, '.phoneFacts').includes('display: none'), 'hidden above the phone breakpoint');
+});
+
+test('today\'s sales and the ready count are the two facts it carries', () => {
+  const view = readFileSync(
+    new URL('../src/features/orders/presentation/components/OrdersBoardView.tsx', import.meta.url),
+    'utf8',
+  );
+  const facts = view.slice(view.indexOf('styles.phoneFacts'));
+  const factsBlock = facts.slice(0, facts.indexOf('styles.summary'));
+  assert.ok(factsBlock.includes("t('stats.todaySales')"), 'sales keeps its line');
+  assert.ok(factsBlock.includes("t('stats.ready')"), 'the ready count gets a line of its own');
+  assert.ok(factsBlock.includes('byStatus.ready.length'), 'and it counts the orders standing ready');
+  assert.ok(
+    view.indexOf('styles.phoneFacts') < view.indexOf('styles.board'),
+    'both numbers are painted before the orders',
+  );
 });
 
 test('the three count tiles leave the phone, because the column heads carry them', () => {
