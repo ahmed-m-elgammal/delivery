@@ -139,6 +139,28 @@ function demoRows(fallback: number): number {
   return Number.isFinite(limit) && limit >= 0 ? Math.min(limit, fallback) : fallback;
 }
 
+// `?demoFill=N` repeats the fixtures up to N rows, so the `many` branch (eleven
+// and up) can be read on a real screen. Demo only, the same shape as
+// `?demoRows`: it exists in a build with no backend.
+function demoFill(): number {
+  if (typeof window === 'undefined') return 0;
+  const asked = new URLSearchParams(window.location.search).get('demoFill');
+  if (asked === null) return 0;
+  const target = Number(asked);
+  return Number.isFinite(target) && target > 0 ? Math.min(target, 60) : 0;
+}
+
+/** `rows` repeated to `target`, each round's copies given their own code. */
+function repeat<T extends { orderCode: string; partId: string }>(rows: T[], target: number): T[] {
+  const out: T[] = [];
+  for (let index = 0; out.length < target; index += 1) {
+    const row = rows[index % rows.length];
+    const round = Math.floor(index / rows.length);
+    out.push(round === 0 ? row : { ...row, orderCode: `${row.orderCode}-${round}`, partId: `${row.partId}-${round}` });
+  }
+  return out;
+}
+
 /** The first rows that cover `limit` distinct orders, both parts of one order kept. */
 function firstOrders(rows: StuckOrders['rows'], limit: number): StuckOrders['rows'] {
   const seen = new Set<string>();
@@ -172,11 +194,38 @@ export const adminOpsRepository: OpsRepository = {
   vendorQuality: (period) => Promise.resolve({ ...QUALITY, period }),
   refusalCost: (period, group) => {
     const cost = refusalCost(period, group);
-    return Promise.resolve(firstRefusals(cost, demoRows(cost.total.count)));
+    const trimmed = firstRefusals(cost, demoRows(cost.total.count));
+    const fill = demoFill();
+    if (fill <= trimmed.rows.length) return Promise.resolve(trimmed);
+    const rows = Array.from({ length: fill }, (_, index) => ({
+      ...trimmed.rows[index % trimmed.rows.length],
+      key: `${trimmed.rows[index % trimmed.rows.length].key}-${Math.floor(index / trimmed.rows.length)}`,
+    }));
+    return Promise.resolve({ ...trimmed, total: { ...trimmed.total, count: fill }, rows });
   },
   dispatchGaps: (period) => {
     const gaps = dispatchGaps(period);
-    return Promise.resolve({ ...gaps, unassigned: gaps.unassigned.slice(0, demoRows(gaps.unassigned.length)) });
+    const trimmed = gaps.unassigned.slice(0, demoRows(gaps.unassigned.length));
+    const fill = demoFill();
+    if (fill <= trimmed.length) return Promise.resolve({ ...gaps, unassigned: trimmed });
+    // the waiting count is the rows with a measured wait, so those are what get
+    // repeated; the rows with no ready event stay single, which is what they are
+    const aged = trimmed.filter((row) => row.ageMin !== null);
+    const unmeasured = trimmed.filter((row) => row.ageMin === null);
+    return Promise.resolve({ ...gaps, unassigned: [...repeat(aged, fill), ...unmeasured] });
   },
-  stuckOrders: () => Promise.resolve({ ...STUCK, rows: firstOrders(STUCK.rows, demoRows(4)) }),
+  stuckOrders: () => {
+    const rows = firstOrders(STUCK.rows, demoRows(4));
+    const fill = demoFill();
+    // the stuck headline counts distinct orders, so a filled row needs its own
+    // code or the count stays at the four orders the fixture names
+    const filled = fill > rows.length
+      ? Array.from({ length: fill }, (_, index) => ({
+          ...rows[index % rows.length],
+          orderCode: `${rows[index % rows.length].orderCode}-${index}`,
+          partId: `${rows[index % rows.length].partId}-${index}`,
+        }))
+      : rows;
+    return Promise.resolve({ ...STUCK, rows: filled });
+  },
 };
