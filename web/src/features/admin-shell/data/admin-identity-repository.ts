@@ -9,7 +9,7 @@ export async function readAdminIdentity(client: SupabaseClient): Promise<AdminId
     if (!uid) return null;
     const { data, error } = await client.from('users').select('display_name').eq('id', uid).maybeSingle();
     if (error || !data) return null;
-    return identityFromName((data as { display_name?: string | null }).display_name ?? null);
+    return identityFromName((data as { display_name?: string | null }).display_name ?? null, uid);
   } catch {
     return null;
   }

@@ -7,6 +7,7 @@ import { Pill } from './Pill';
 import { IconClose, IconLogOut, IconMenu, IconMore } from './icons';
 import shell from './app-shell.module.css';
 import { navHref, navSections, splitNav } from './nav-model';
+import { pinPage, type ScrollLock } from './scroll-lock';
 
 export interface NavEntry {
   key: string;
@@ -59,9 +60,15 @@ export function NavShell({
   // stay on the screen. Switching the language rewrites the address in place,
   // so the links are re-read then, and on a back or forward step.
   const [search, setSearch] = useState('');
+  // The links are inert until this flips. Before the first effect flush the
+  // hrefs are the prerendered bare ones, and following one lands the reader in
+  // the default language and stores it, so a click in that moment is answered
+  // with nothing at all rather than with the wrong language.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const sync = () => setSearch(window.location.search);
     sync();
+    setReady(true);
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, [locale]);
@@ -69,6 +76,9 @@ export function NavShell({
   const closeRef = useRef<HTMLButtonElement>(null);
   // Whatever opened the drawer gets focus back when it closes.
   const openerRef = useRef<HTMLElement | null>(null);
+  // The offset the page sat at when the drawer opened, put back on close.
+  const scrollRef = useRef<ScrollLock | null>(null);
+  const wasOpenRef = useRef(false);
   const close = useCallback(() => setDrawerOpen(false), []);
 
   const open = useCallback((event: { currentTarget: HTMLElement }) => {
@@ -78,17 +88,31 @@ export function NavShell({
 
   // The drawer is an overlay: while it is open the page behind it must not
   // scroll, or closing it leaves the vendor somewhere else on the page.
+  // Overflow alone is not enough on iOS Safari, so the body is pinned at the
+  // current offset instead (see scroll-lock.ts), and the offset is put back
+  // when the drawer closes while the shell stays mounted: Escape, the scrim and
+  // the close button all run through close(). A nav link runs close() too, so
+  // the restore may fire just before the next document replaces this one, and
+  // it does not fire at all when the shell unmounts first. Either way the vendor
+  // lands at the top of the next page, which is what navigation wants.
   useEffect(() => {
-    if (!drawerOpen) return;
-    const html = document.documentElement;
-    const body = document.body;
-    const htmlOverflow = html.style.overflow;
-    const bodyOverflow = body.style.overflow;
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
+    if (!drawerOpen) {
+      if (!wasOpenRef.current) return undefined;
+      wasOpenRef.current = false;
+      const lock = scrollRef.current;
+      scrollRef.current = null;
+      lock?.release(true);
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    const lock = pinPage(window, document);
+    scrollRef.current = lock;
+
     return () => {
-      html.style.overflow = htmlOverflow;
-      body.style.overflow = bodyOverflow;
+      // styles back, offset untouched: leaving this page must not drag the next
+      // one to the offset the old one sat at
+      lock.release(false);
     };
   }, [drawerOpen]);
 
@@ -201,7 +225,7 @@ export function NavShell({
     <div className={shell.shell} data-compact-at={compactAt}>
       <aside className={shell.sidebar}>
         {brand}
-        <nav className={shell.nav} aria-label={t('nav.primary')}>
+        <nav className={shell.nav} aria-label={t('nav.primary')} inert={!ready}>
           {sections(items)}
         </nav>
         {account}
@@ -252,7 +276,7 @@ export function NavShell({
             <IconClose />
           </button>
         </div>
-        <nav className={shell.nav} aria-label={t('nav.allScreens')}>
+        <nav className={shell.nav} aria-label={t('nav.allScreens')} inert={!ready}>
           {sections(rest)}
         </nav>
         {account}
@@ -260,7 +284,7 @@ export function NavShell({
 
       <div className={shell.content}>{children}</div>
 
-      <nav className={shell.tabs} aria-label={t('nav.primary')}>
+      <nav className={shell.tabs} aria-label={t('nav.primary')} inert={!ready}>
         {primary.map((item) => {
           const isActive = item.key === activeKey;
           return (

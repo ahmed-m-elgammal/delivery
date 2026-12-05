@@ -192,6 +192,7 @@ select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000002', 'cust
 select t_assert((select derived_status from orders where id = 'e6300000-0000-4000-8000-000000000002') = 'cancelled', 'the order status follows the events');
 select t_assert((select count(*) from order_events where part_id = 'e6400000-0000-4000-8000-000000000002' and status_code = 'cancelled' and actor_role = 'admin' and actor_id = 'e6100000-0000-4000-8000-0000000000a1') = 1, 'the event records the admin');
 select t_assert((select cancel_reason from orders where id = 'e6300000-0000-4000-8000-000000000002') = 'customer called', 'the reason is kept');
+select t_assert(admin_order_row('e6300000-0000-4000-8000-000000000002') ->> 'cancelReason' = 'customer called', 'the card reads the reason back after a reload (0083)');
 select t_assert((select cancelled_at is not null from order_items where part_id = 'e6400000-0000-4000-8000-000000000002'), 'cancelled lines stop reading as active');
 select t_assert((select released_at is not null and release_reason = 'order_cancelled' from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000002'), 'an admin cancel releases the order''s promo use (0040 trigger)');
 select t_assert((select released_at is null from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000003'), 'an order that is still open keeps its promo use');

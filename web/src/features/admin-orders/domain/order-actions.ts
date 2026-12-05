@@ -13,6 +13,9 @@ export interface AdminRider {
   activeOrders: number;
 }
 
+/** The server caps a cancel reason at 200 characters (0036_cancel_order.sql:53, 0053:261). */
+export const CANCEL_REASON_MAX = 200;
+
 export type ActionFailure = 'notAllowed' | 'alreadyFinal' | 'riderUnavailable' | 'unavailable';
 
 export type ActionResult = { ok: true; row: AdminOrderRow } | { ok: false; reason: ActionFailure };
@@ -21,7 +24,8 @@ export type ActionResult = { ok: true; row: AdminOrderRow } | { ok: false; reaso
 export interface OrderActions {
   listRiders: () => Promise<AdminRider[]>;
   assignRider: (orderId: string, riderId: string) => Promise<ActionResult>;
-  cancelOrder: (orderId: string) => Promise<ActionResult>;
+  /** The reason is optional: an empty one cancels just the same and shows no line. */
+  cancelOrder: (orderId: string, reason?: string) => Promise<ActionResult>;
   listParts: (orderId: string) => Promise<OrderPart[]>;
   recordRefusal: (orderId: string, partId: string, reason: string) => Promise<RefusalResult>;
 }

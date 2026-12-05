@@ -68,7 +68,8 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
     },
     assignRider: (orderId, riderId) =>
       write('admin_assign_rider', { p_order_id: orderId, p_rider_id: riderId }),
-    cancelOrder: (orderId) => write('admin_cancel_order', { p_order_id: orderId }),
+    cancelOrder: (orderId, reason) =>
+      write('admin_cancel_order', { p_order_id: orderId, p_reason: reason ?? '' }),
     listParts: (orderId) => refusals.listParts(orderId),
     async recordRefusal(orderId, partId, reason) {
       const result = await refusals.record(partId, reason);

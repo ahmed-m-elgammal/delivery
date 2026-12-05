@@ -38,6 +38,12 @@ export interface AdminOrderRow {
   /** ISO timestamp the order was placed. */
   placedAt: string;
   statusCode: string;
+  /**
+   * Why the order was cancelled, as the admin typed it (orders.cancel_reason).
+   * Free text, not localized; '' when nobody gave a reason, which is the case
+   * for every customer's own cancel.
+   */
+  cancelReason: string;
   vendorNamesAr: string[];
   vendorNamesEn: string[];
   fulfilment: 'delivery' | 'pickup';

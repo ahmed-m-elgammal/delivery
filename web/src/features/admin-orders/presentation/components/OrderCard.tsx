@@ -70,6 +70,13 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
 
       <p className={styles.plainLine}>{t(orderPlainKey(row, step))}</p>
 
+      {row.cancelReason ? (
+        <p className={styles.cancelReason}>
+          <span className={styles.label}>{t('admin.orders.cancelReason')}</span>{' '}
+          <span dir="auto">{row.cancelReason}</span>
+        </p>
+      ) : null}
+
       {row.needsConfirmationCall || row.fulfilment === 'pickup' ? (
         <div className={styles.flags}>
           {row.needsConfirmationCall ? <Pill tone="warning">{t('admin.orders.callNeeded')}</Pill> : null}

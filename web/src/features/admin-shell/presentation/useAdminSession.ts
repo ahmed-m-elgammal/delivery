@@ -12,7 +12,7 @@ export interface AdminSessionState {
 }
 
 /** Placeholder shown for the moment the real name is loading. */
-const LOADING_ADMIN: AdminIdentity = { nameAr: '...', nameEn: '...', initialAr: '-', initialEn: '-' };
+const LOADING_ADMIN: AdminIdentity = { id: '', nameAr: '...', nameEn: '...', initialAr: '-', initialEn: '-' };
 
 /** Admin header state: who is signed in (from the database) and how to leave. */
 export function useAdminSession(): AdminSessionState {

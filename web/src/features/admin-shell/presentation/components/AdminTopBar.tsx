@@ -1,6 +1,7 @@
 'use client';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { adminAvatarProps } from '../../domain/admin-identity';
 import { IconGlobe } from '@/components/ui/icons';
 import { useI18n } from '@/i18n';
 import type { AdminSessionState } from '../useAdminSession';
@@ -23,7 +24,7 @@ export function AdminTopBar({ title, session }: { title: string; session: AdminS
           <IconGlobe size="sm" />
           <span>{t('common.switchLanguage')}</span>
         </button>
-        <Avatar initial={locale === 'ar' ? session.admin.initialAr : session.admin.initialEn} label={name} />
+        <Avatar {...adminAvatarProps(session.admin, locale)} />
       </div>
     </header>
   );

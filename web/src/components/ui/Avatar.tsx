@@ -1,4 +1,4 @@
-import { initialsOf, hueIndex } from './person-initials';
+import { avatarHueIndex, initialsOf } from './person-initials';
 import styles from './ui.module.css';
 
 const HUE_CLASSES = [
@@ -28,7 +28,7 @@ interface AvatarProps {
  */
 export function Avatar({ label, name, initial, seed, size = 'md' }: AvatarProps) {
   const text = initial ?? (name ? initialsOf(name) : '');
-  const hue = HUE_CLASSES[hueIndex(seed ?? name ?? label) % HUE_CLASSES.length];
+  const hue = HUE_CLASSES[avatarHueIndex(seed, name ?? label) % HUE_CLASSES.length];
   return (
     <span
       className={`${styles.avatar} ${hue} ${size === 'sm' ? styles.avatarSm : ''}`}
