@@ -9,6 +9,12 @@ import 'support/fake_orders.dart';
 /// The rider home's way back into the customer app. A rider with no deliveries
 /// at all is the case that must never be trapped, so the row sits outside the
 /// list.
+///
+/// Every payload here carries has_active_part. Without it
+/// RiderOrdersSnapshot.fromJson reads the answer as a failed read, the screen
+/// lands in the error state, and the row still shows: the cases would then be
+/// asserting about a screen that never loaded. Each case therefore also checks
+/// the state it means to be in, so a broken fixture cannot pass.
 void main() {
   Future<void> pump(
     WidgetTester tester,
@@ -33,11 +39,19 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    expect(find.text("We couldn't load your orders."), findsNothing);
   }
 
   testWidgets('the rider home offers the way back to shopping', (tester) async {
     var tapped = 0;
-    await pump(tester, FakeOrders([payload([card()])]), shop: () => tapped++);
+    await pump(
+      tester,
+      FakeOrders([
+        payload([card()], hasActivePart: true),
+      ]),
+      shop: () => tapped++,
+    );
+    expect(find.byType(RiderOrderCard), findsOneWidget);
     expect(find.text('Shop as a customer'), findsOneWidget);
     await tester.tap(find.text('Shop as a customer'));
     expect(tapped, 1);
@@ -46,14 +60,24 @@ void main() {
   testWidgets('a rider with no deliveries at all still has a way out', (
     tester,
   ) async {
-    await pump(tester, FakeOrders([payload(const [])]), shop: () {});
+    await pump(
+      tester,
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    );
+    expect(find.text('No orders assigned'), findsOneWidget);
     expect(find.text('Shop as a customer'), findsOneWidget);
   });
 
   testWidgets('with no deliveries the way out is the primary action', (
     tester,
   ) async {
-    await pump(tester, FakeOrders([payload(const [])]), shop: () {});
+    await pump(
+      tester,
+      FakeOrders([payload([], hasActivePart: false)]),
+      shop: () {},
+    );
+    expect(find.text('No orders assigned'), findsOneWidget);
     expect(
       tester
           .widget<AppButton>(
@@ -65,7 +89,14 @@ void main() {
   });
 
   testWidgets('with deliveries above it, it stays quiet', (tester) async {
-    await pump(tester, FakeOrders([payload([card()])]), shop: () {});
+    await pump(
+      tester,
+      FakeOrders([
+        payload([card()], hasActivePart: true),
+      ]),
+      shop: () {},
+    );
+    expect(find.byType(RiderOrderCard), findsOneWidget);
     expect(
       tester
           .widget<AppButton>(
@@ -79,7 +110,13 @@ void main() {
   testWidgets('and a build with no side choice does not show it', (
     tester,
   ) async {
-    await pump(tester, FakeOrders([payload([card()])]));
+    await pump(
+      tester,
+      FakeOrders([
+        payload([card()], hasActivePart: true),
+      ]),
+    );
+    expect(find.byType(RiderOrderCard), findsOneWidget);
     expect(find.text('Shop as a customer'), findsNothing);
   });
 }
