@@ -4,6 +4,7 @@ import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 import 'package:promo/promo.dart';
 
+import 'cart_quote_reader.dart';
 import 'cart_refresher.dart';
 import 'order_lines.dart';
 import 'checkout_failure_text.dart';
@@ -18,6 +19,7 @@ class CartViewModel extends ChangeNotifier {
     required this._promoRepository,
     required this._ordersRepository,
     CatalogRepository? catalog,
+    CartQuoteSource? quoteSource,
   }) {
     _cartRepository.parts.addListener(_onCartChanged);
     _refresher = CartRefresher(
@@ -26,6 +28,8 @@ class CartViewModel extends ChangeNotifier {
       onChanged: _emit,
       canRefresh: () => !isEmpty && _placedOrder == null,
     );
+    _quoteReader = CartQuoteReader(source: quoteSource, onChanged: _emit);
+    _quoteReader.read(_cartRepository.parts.value, _fulfilment);
   }
 
   final CartRepository _cartRepository;
@@ -34,6 +38,9 @@ class CartViewModel extends ChangeNotifier {
 
   /// The live-menu read behind [refreshParts].
   late final CartRefresher _refresher;
+
+  /// The fee the server will charge (0079).
+  late final CartQuoteReader _quoteReader;
 
   bool _disposed = false;
   bool _refreshAfterFailure = false;
@@ -68,6 +75,7 @@ class CartViewModel extends ChangeNotifier {
     // sending an order the backend will refuse
     if (!pickupAvailable) _fulfilment = Fulfilment.delivery;
     _emit();
+    _quoteReader.read(parts, _fulfilment);
     if (_appliedPromo != null) _repriceApplied();
   }
 
@@ -78,18 +86,19 @@ class CartViewModel extends ChangeNotifier {
   bool get pickup => _fulfilment == Fulfilment.pickup;
 
   /// Pickup collects from one branch (rules-v1 Q37, 0045), and only a vendor
-  /// with an active branch has somewhere to collect from. False means the
-  /// pickup choice is shown disabled rather than letting the backend refuse.
+  /// with an active branch has somewhere to collect from. False disables the
+  /// choice rather than letting the backend refuse.
   bool get pickupAvailable =>
       parts.length <= 1 && (parts.isEmpty || parts.first.vendor.hasBranch);
 
-  /// Delivery or pickup choice callback. A pickup choice that is not available
-  /// is ignored, so the screen cannot set a state the backend would refuse.
+  /// Delivery or pickup choice callback. An unavailable pickup is ignored, so
+  /// the screen cannot set a state the backend would refuse.
   void setFulfilment(Fulfilment value) {
     if (value == _fulfilment) return;
     if (value == Fulfilment.pickup && !pickupAvailable) return;
     _fulfilment = value;
     _emit();
+    _quoteReader.read(parts, _fulfilment);
     // the fee the backend prices a code against changed with the choice
     if (_appliedPromo != null) _repriceApplied();
   }
@@ -108,9 +117,13 @@ class CartViewModel extends ChangeNotifier {
 
   /// Sum of each part's vendor delivery fee in integer piasters. A pickup order
   /// is collected, so it has no delivery fee (0045).
-  int get deliveryPiasters => pickup
-      ? 0
-      : parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters);
+  int get deliveryPiasters =>
+      _quoteReader.feePiasters ??
+      (pickup
+          ? 0
+          : parts.fold(0, (sum, part) => sum + part.vendor.deliveryFeePiasters));
+
+  bool get quoteReading => _quoteReader.reading;
 
   /// Discount from the applied promo in integer piasters (0 when no
   /// promo applies). The backend's number, never computed here.
@@ -228,12 +241,10 @@ class CartViewModel extends ChangeNotifier {
   /// order button loading.
   bool get placing => _placing;
 
-  /// True while the cart is re-reading the live menu; Place order waits, so the
-  /// customer never accepts a price the server has already moved.
+  /// True while the cart re-reads the menu; Place order waits for it.
   bool get refreshing => _refresher.refreshing;
 
-  /// True when the last refresh changed what the cart holds (a price moved, a
-  /// line dropped); the screen says so above the totals.
+  /// True when the last refresh changed what the cart holds.
   bool get linesChanged => _refresher.linesChanged;
 
   /// Re-reads the live menu for every part: once when the cart opens, and again
@@ -267,16 +278,18 @@ class CartViewModel extends ChangeNotifier {
       _placementFailureCode == OrderFailure.missingProfile ||
       (!pickup && _placementFailureCode == OrderFailure.noAddress);
 
-  /// Place order button callback. Guards an empty cart, a second tap
-  /// while placing, and placing twice. On success the cart clears and
-  /// the promo/note reset, so a reopened cart starts clean (rules-v1
-  /// section 4; payment is cash on delivery, the only v1 method). A
-  /// failure resets the spinner and surfaces placementFailed instead
-  /// of leaving the button stuck (B23).
+  /// Place order button callback. Guards an empty cart, a second tap, a cart
+  /// whose fee is still being priced, and placing twice. On success the cart
+  /// clears and the promo and note reset (rules-v1 section 4; cash on delivery
+  /// is the only v1 method). A failure surfaces placementFailed (B23).
   Future<void> placeOrder() async {
     // the menu is being re-read: the price on screen may not be the price the
     // server charges, so nothing is sent until the cart settles
-    if (_placing || _refresher.refreshing || isEmpty || _placedOrder != null) {
+    if (_placing ||
+        _refresher.refreshing ||
+        _quoteReader.reading ||
+        isEmpty ||
+        _placedOrder != null) {
       return;
     }
     _placing = true;

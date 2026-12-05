@@ -33,6 +33,7 @@ class CartScreen extends StatefulWidget {
     required this.promoRepository,
     required this.ordersRepository,
     this.catalog,
+    this.quoteSource,
     this.orderPlacement,
     this.locationService,
     this.initialPromoCode,
@@ -62,6 +63,9 @@ class CartScreen extends StatefulWidget {
   /// delivery fee on screen are the ones the server will charge. Null on a
   /// build without a backend.
   final CatalogRepository? catalog;
+
+  /// Who prices the fee the cart shows (0079); null on a build without one.
+  final CartQuoteSource? quoteSource;
 
   /// How an address is saved, when the customer has none. Null on a build
   /// without a backend: the cart then shows the plain error line.
@@ -113,6 +117,7 @@ class _CartScreenState extends State<CartScreen> {
           promoRepository: widget.promoRepository,
           ordersRepository: widget.ordersRepository,
           catalog: widget.catalog,
+          quoteSource: widget.quoteSource,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -289,7 +294,7 @@ class _CartScreenState extends State<CartScreen> {
                 CheckoutActions(
                   totalPiasters: _viewModel.totalPiasters,
                   placing: _viewModel.placing,
-                  refreshing: _viewModel.refreshing,
+                  refreshing: _viewModel.refreshing || _viewModel.quoteReading,
                   linesChanged: _viewModel.linesChanged,
                   failed: _viewModel.placementFailed,
                   failureCode: _viewModel.placementFailureCode,

@@ -4,6 +4,18 @@ import 'package:orders/orders.dart';
 /// Records what the placement asked the backend for.
 class _Gateway implements OrdersGateway {
   @override
+  Future<Map<String, dynamic>> quoteCart({
+    required List<Map<String, dynamic>> lines,
+    required String fulfilment,
+  }) async => {
+    'items_total': 19000,
+    'delivery_fee': 2500,
+    'total': 21500,
+    'mode': 'flat',
+    'out_of_range': false,
+  };
+
+  @override
   Future<Map<String, dynamic>> profileStatus() async => {
     'name': true,
     'phone': true,

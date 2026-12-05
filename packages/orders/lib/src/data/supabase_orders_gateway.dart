@@ -75,6 +75,22 @@ class SupabaseOrdersGateway implements OrdersGateway {
   }
 
   @override
+  Future<Map<String, dynamic>> quoteCart({
+    required List<Map<String, dynamic>> lines,
+    required String fulfilment,
+  }) async {
+    final result = await _client.rpc(
+      'quote_cart',
+      params: {
+        'p_address_id': null,
+        'p_lines': lines,
+        'p_fulfilment': fulfilment,
+      },
+    );
+    return (result as Map).cast<String, dynamic>();
+  }
+
+  @override
   Future<String> placeOrder({
     required String? addressId,
     required List<Map<String, dynamic>> lines,
