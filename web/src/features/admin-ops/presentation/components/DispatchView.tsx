@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
 import { hourTotals, longestWaiting, peakHour } from '../../domain/ops-insight';
-import { weekOrder } from '../../domain/dispatch';
+import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -52,6 +52,8 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
     secondary: row.unassigned,
   }));
   const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
+  const supply = ridersSupply(gaps);
+  const supplyNote = ridersNoteKey(gaps);
 
   return (
     <div className={styles.page}>
@@ -87,14 +89,17 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           <InsightTile
             label={t('admin.dispatch.ridersAvailable')}
             value={
-              gaps.ridersAvailable === null ? (
-                <span className={styles.needsData}>{t('admin.ops.needsData')}</span>
+              supply.known ? (
+                formatCount(supply.value, locale)
               ) : (
-                formatCount(gaps.ridersAvailable, locale)
+                <span className={styles.missingFigure} aria-hidden="true">
+                  —
+                </span>
               )
             }
           />
         </InsightTiles>
+        {supplyNote ? <p className={styles.note}>{t(supplyNote)}</p> : null}
         {points.length > 1 ? (
           <AreaChart
             points={points}
@@ -103,7 +108,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             formatValue={(value) => formatCount(value, locale)}
           />
         ) : null}
-        <p className={styles.note}>{t('admin.dispatch.ridersWhy')}</p>
         {gaps.held > 0 ? (
           <p className={styles.note}>{t('admin.dispatch.held', { count: formatCount(gaps.held, locale) })}</p>
         ) : null}

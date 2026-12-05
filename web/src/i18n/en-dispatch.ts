@@ -10,7 +10,7 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.parts': 'Orders',
   'admin.dispatch.unassignedInWindow': 'Unassigned',
   'admin.dispatch.ridersAvailable': 'Riders online',
-  'admin.dispatch.ridersWhy': 'Riders online needs data the app does not record yet: rider shifts and online time have no history. This stays empty rather than showing a zero that would look like a shortage.',
+  'admin.dispatch.ridersWhy': 'Riders online needs data the app does not record yet: rider shifts and online time have no history. The dash says we do not know, rather than a zero that would read as a shortage.',
   'admin.dispatch.held': 'Held orders: {count}. They are left out of these figures.',
   'admin.dispatch.byHour': 'When orders come in',
   'admin.dispatch.noDemand': 'No order came in during this window.',
