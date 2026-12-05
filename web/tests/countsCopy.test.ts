@@ -31,7 +31,7 @@ const BOUNDARIES = [0, 1, 2, 3, 11];
 
 test('the stuck sentence reads right at every plural boundary in Arabic', () => {
   const expected: Record<number, string> = {
-    0: '0 طلب واقف. ولا واحد مستني المحل، ولا واحد مستني الطيار، ولا واحد مستني العميل.',
+    0: '0 طلبات واقفة. ولا واحد مستني المحل، ولا واحد مستني الطيار، ولا واحد مستني العميل.',
     1: 'طلب واحد واقف. واحد مستني المحل، واحد مستني الطيار، واحد مستني العميل.',
     2: 'طلبين واقفين. اتنين مستنيين المحل، اتنين مستنيين الطيار، اتنين مستنيين العميل.',
     3: '3 طلبات واقفة. 3 مستنيين المحل، 3 مستنيين الطيار، 3 مستنيين العميل.',
@@ -45,7 +45,7 @@ test('the stuck sentence reads right at every plural boundary in Arabic', () => 
 
 test('the stuck sentence reads right at every plural boundary in English', () => {
   const expected: Record<number, string> = {
-    0: '0 orders are stuck. none are waiting on the vendor, none are waiting on the rider, none are waiting on the customer.',
+    0: '0 orders are stuck. None are waiting on the vendor, none are waiting on the rider, none are waiting on the customer.',
     1: '1 order is stuck. 1 is waiting on the vendor, 1 is waiting on the rider, 1 is waiting on the customer.',
     2: '2 orders are stuck. 2 are waiting on the vendor, 2 are waiting on the rider, 2 are waiting on the customer.',
     3: '3 orders are stuck. 3 are waiting on the vendor, 3 are waiting on the rider, 3 are waiting on the customer.',

@@ -34,7 +34,13 @@ export function stuckLead(t: T, locale: Locale, counts: StuckCounts): string {
       ? t(`admin.opsplain.stuck.clause.${who}.zero`)
       : formatPlural(counts[who], locale, t, keys(`admin.opsplain.stuck.clause.${who}`));
   const parts = [clause('vendor'), clause('rider'), clause('customer')].join(listComma(locale));
-  return `${formatPlural(counts.stuck, locale, t, keys('admin.opsplain.stuck.lead'))} ${parts}.`;
+  // zero takes the plural genitive, the same family as three to ten, so the
+  // singular the `many` branch prints would be the same defect one boundary
+  // over: «0 طلبات واقفة», not «0 طلب واقف»
+  const lead = counts.stuck === 0
+    ? t('admin.opsplain.stuck.lead.zero', { count: 0 })
+    : formatPlural(counts.stuck, locale, t, keys('admin.opsplain.stuck.lead'));
+  return `${lead} ${parts}.`;
 }
 
 export function dispatchWaiting(t: T, locale: Locale, count: number, longest: string): string {
