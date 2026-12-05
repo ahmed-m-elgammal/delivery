@@ -105,3 +105,27 @@ export function describe(entry) {
   if (entry.verdict === 'MISSING') return `  MISSING        ${entry.name} | printed ${printed}`;
   return `  ${entry.verdict.padEnd(14)} ${entry.name} | printed ${printed} | shows ${show((entry.shown ?? []).map((p) => (p === null ? null : p / 100)))} on "${entry.row}"${entry.tagged ? ' | tagged' : ''}`;
 }
+
+/**
+ * The known-wrong list rots if nothing reads it. Every run prints each entry
+ * with what was printed and what was read, and an entry the worker no longer
+ * reads wrong is stale: the gate fails until it is removed. A row that was not
+ * paired this run (MISSING) says nothing either way.
+ */
+export function checkKnown(known, results) {
+  const lines = [];
+  const stale = [];
+  for (const entry of known) {
+    const now = results.find((result) => result.name === entry.name);
+    if (now === undefined) continue;
+    if (now.verdict === 'KNOWN-WRONG') {
+      lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, read ${now.shown?.[0] === null || now.shown?.[0] === undefined ? 'nothing' : now.shown[0] / 100} (${entry.why})`);
+    } else if (now.verdict === 'MISSING') {
+      lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
+    } else {
+      stale.push(entry);
+      lines.push(`  STALE known-wrong entry: ${entry.name} is now ${now.verdict}; remove it from test/opa-known-wrong.json`);
+    }
+  }
+  return { lines, stale };
+}
