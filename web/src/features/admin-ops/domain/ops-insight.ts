@@ -100,6 +100,12 @@ export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number
 }
 
 /** Waiting parts, longest wait first. */
+/** A wait we can measure and a wait we cannot are two different populations. */
+export function splitWaiting(rows: UnassignedPart[]): { known: UnassignedPart[]; unmeasured: number } {
+  const known = longestWaiting(rows.filter((row) => row.ageMin !== null));
+  return { known, unmeasured: rows.length - known.length };
+}
+
 export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
   // unknown waits sort last: they are not the longest, they are the ones we
   // cannot compare, and putting them first would claim they are the worst

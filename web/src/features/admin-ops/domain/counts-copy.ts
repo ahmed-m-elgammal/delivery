@@ -34,6 +34,11 @@ export function dispatchWaiting(t: T, locale: Locale, count: number, longest: st
   return formatPlural(count, locale, t, keys('admin.opsplain.dispatch.waiting'), { longest });
 }
 
+/** A waiting part whose start nobody recorded is counted in words, never as minutes. */
+export function dispatchUnmeasured(t: T, locale: Locale, count: number): string {
+  return formatPlural(count, locale, t, keys('admin.opsplain.dispatch.unmeasured'));
+}
+
 export function dispatchPeak(t: T, locale: Locale, hour: string, count: number): string {
   return formatPlural(count, locale, t, keys('admin.opsplain.dispatch.peak'), { hour });
 }
