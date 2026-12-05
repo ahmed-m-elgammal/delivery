@@ -71,7 +71,7 @@ insert into orders (id, customer_id, items_total, delivery_fee_total, total_paya
   ('fe013000-0000-4000-8000-000000000002', 'fe010000-0000-4000-8000-000000000002', 3000, 1000, 4000);
 insert into order_parts (id, order_id, vendor_id, delivery_mode, flow_code, items_total, commission_pct) values
   ('fe014000-0000-4000-8000-00000000000c', 'fe013000-0000-4000-8000-000000000002',
-   'fe011000-0000-4000-8000-00000000000a', 'own_riders', 'delivery_platform', 3000, 20);
+   'fe011000-0000-4000-8000-00000000000a', 'own_riders', 'delivery_own_rider', 3000, 20);
 update order_parts set status_code = 'ready' where id = 'fe014000-0000-4000-8000-00000000000c';
 insert into order_events (order_id, part_id, status_code, actor_id, actor_role, at) values
   ('fe013000-0000-4000-8000-000000000002', 'fe014000-0000-4000-8000-00000000000c', 'ready',
@@ -79,7 +79,8 @@ insert into order_events (order_id, part_id, status_code, actor_id, actor_role, 
 
 select t_assert((select round((r ->> 'stuck_over_min')::numeric)
                    from jsonb_array_elements(admin_stuck_orders() -> 'rows') r
-                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000c') = 5,
+                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000c')
+             = 20 - coalesce(setting_num('stuck_ready_min'), 15),
   'a ready part the vendor carries, with nobody assigned, is late after 15 minutes as before');
 -- and the class the shared definition does cover, through the same call site
 insert into order_parts (id, order_id, vendor_id, delivery_mode, flow_code, items_total, commission_pct) values
@@ -92,7 +93,8 @@ insert into order_events (order_id, part_id, status_code, actor_id, actor_role, 
 
 select t_assert((select round((r ->> 'stuck_over_min')::numeric)
                    from jsonb_array_elements(admin_stuck_orders() -> 'rows') r
-                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000d') = 5,
+                  where r ->> 'part_id' = 'fe014000-0000-4000-8000-00000000000d')
+             = 20 - coalesce(setting_num('stuck_ready_min'), 15),
   'a ready platform part with nobody assigned is late after 15 minutes too');
 
 rollback;
