@@ -107,20 +107,38 @@ class MenuItemRow extends StatelessWidget {
                       ),
                       currency: l10n.currencyEgp,
                     ),
-                    if (showStepper) ...[
-                      const Spacer(),
-                      // min 0: the last tap removes the line instead of
-                      // leaving a one-item row the customer cannot clear
-                      QuantityStepper(
-                        value: quantity,
-                        valueLabel: AppNumberFormat.integer(
-                          quantity,
-                          languageCode,
-                        ),
-                        min: 0,
-                        onChanged: onQuantityChanged,
+                    const Spacer(),
+                    // The stepper grows in from the row's end while the add
+                    // button on the photo shrinks away, so an add reads as
+                    // one control turning into the other rather than two
+                    // widgets swapping places.
+                    AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.addMorph),
+                      switchInCurve: AppMotion.enter,
+                      switchOutCurve: AppMotion.exit,
+                      // grows in from the row's end, which is the right in
+                      // English and the left in Arabic
+                      transitionBuilder: (child, animation) => SizeTransition(
+                        sizeFactor: animation,
+                        axis: Axis.horizontal,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FadeTransition(opacity: animation, child: child),
                       ),
-                    ],
+                      child: showStepper
+                          // min 0: the last tap removes the line instead of
+                          // leaving a one-item row the customer cannot clear
+                          ? QuantityStepper(
+                              key: const ValueKey('stepper'),
+                              value: quantity,
+                              valueLabel: AppNumberFormat.integer(
+                                quantity,
+                                languageCode,
+                              ),
+                              min: 0,
+                              onChanged: onQuantityChanged,
+                            )
+                          : const SizedBox.shrink(key: ValueKey('add')),
+                    ),
                   ],
                 ),
               ],
@@ -168,21 +186,35 @@ class _MenuPhoto extends StatelessWidget {
                 ),
               ),
             )
-          else if (showAdd)
+          else
             // AppIconButton keeps a 48px hit area while the visible
-            // circle stays AppSize.addButton (MVVM audit A3)
+            // circle stays AppSize.addButton (MVVM audit A3). The button
+            // leaves the tree once the row shows its stepper, so there is
+            // never a second, invisible way to add the same product.
             Align(
               alignment: AlignmentDirectional.bottomStart,
               child: Transform.translate(
                 offset: const Offset(0, AppSpacing.xs),
-                child: AppIconButton(
-                  icon: Icons.add_rounded,
-                  onTap: onAdd,
-                  haptic: AppHaptic.selection,
-                  diameter: AppSize.addButton,
-                  iconSize: AppIconSize.meta,
-                  background: AppColors.primary,
-                  foreground: AppColors.onPrimary,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.resolve(context, AppMotion.addMorph),
+                  switchInCurve: AppMotion.enter,
+                  switchOutCurve: AppMotion.exit,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
+                  ),
+                  child: showAdd
+                      ? AppIconButton(
+                          key: const ValueKey('add'),
+                          icon: Icons.add_rounded,
+                          onTap: onAdd,
+                          haptic: AppHaptic.selection,
+                          diameter: AppSize.addButton,
+                          iconSize: AppIconSize.meta,
+                          background: AppColors.primary,
+                          foreground: AppColors.onPrimary,
+                        )
+                      : const SizedBox.shrink(key: ValueKey('added')),
                 ),
               ),
             ),

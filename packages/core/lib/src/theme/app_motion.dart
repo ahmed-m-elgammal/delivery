@@ -39,6 +39,10 @@ abstract final class AppMotion {
   /// A quantity number changing in the stepper: the new number pops in.
   static const Duration valueMorph = Duration(milliseconds: 180);
 
+  /// The row's add button handing over to the quantity stepper: the button
+  /// shrinks away while the stepper grows in from the row's end.
+  static const Duration addMorph = Duration(milliseconds: 200);
+
   /// [enter] for something arriving, [exit] for something leaving.
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;

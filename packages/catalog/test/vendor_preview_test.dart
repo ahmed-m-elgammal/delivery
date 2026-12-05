@@ -103,6 +103,11 @@ void main() {
       vm.selectSection('sweets');
       await tester.pump();
       await tester.pump();
+      // the section pill is placed from the chips' measured rects, one
+      // frame after the selection: pump it into place so the still does
+      // not depend on how many frames the run above happened to draw
+      await tester.pump();
+      await tester.pump();
     });
     await tester.pump();
     await expectLater(
