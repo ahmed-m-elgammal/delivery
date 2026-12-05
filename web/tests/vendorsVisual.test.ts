@@ -44,13 +44,14 @@ function vendor(id: string, over: Partial<AdminVendor> = {}): AdminVendor {
 }
 
 test('the lead agrees with itself at 1, 2, 3 and 11 in Arabic', () => {
+  // one state: the count is said once, in the clause that already carries it
   assert.equal(
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, ar, 'ar'),
-    'عندك محل واحد: محل واحد بيستقبل طلبات.',
+    'عندك محل واحد بيستقبل طلبات.',
   );
   assert.equal(
     sentence({ all: 2, active: 2, draft: 0, suspended: 0 }, ar, 'ar'),
-    'عندك محلين: محلين بيستقبلوا طلبات.',
+    'عندك محلين بيستقبلوا طلبات.',
   );
   assert.equal(
     sentence({ all: 5, active: 3, draft: 1, suspended: 1 }, ar, 'ar'),
@@ -75,7 +76,7 @@ test('a count of one never takes a plural, and a zero clause never appears', () 
   // one state at zero in a two-state sentence
   assert.equal(
     sentence({ all: 3, active: 3, draft: 0, suspended: 0 }, ar, 'ar'),
-    'عندك 3 محلات: 3 محلات بيستقبلوا طلبات.',
+    'عندك 3 محلات بيستقبلوا طلبات.',
   );
 });
 
@@ -83,11 +84,15 @@ test('the lead says how many vendors can take orders', () => {
   const lead = vendorsLead({ all: 12, active: 9, draft: 2, suspended: 1 }, en, 'en');
   assert.equal(lead.key, 'admin.plain.vendors.lead');
   assert.equal(lead.vars.total, '12 vendors');
-  assert.equal(lead.vars.list, '9 taking orders, 2 not live yet and 1 suspended');
+  assert.equal(lead.vars.list, '9 vendors taking orders, 2 vendors not live yet and 1 vendor suspended');
   assert.equal(
     sentence({ all: 1, active: 1, draft: 0, suspended: 0 }, en, 'en'),
-    'You have 1 vendor: 1 taking orders.',
+    'You have 1 vendor taking orders.',
   );
+  // the one-state sentence has its own key, so the stutter cannot come back
+  // through a template that still prints the total in front of the clause
+  assert.equal(vendorsLead({ all: 1, active: 1, draft: 0, suspended: 0 }, ar, 'ar').key, 'admin.plain.vendors.leadSolo');
+  assert.equal(vendorsLead({ all: 3, active: 2, draft: 1, suspended: 0 }, ar, 'ar').key, 'admin.plain.vendors.lead');
 });
 
 test('each status gets its own plain line, and busy is called out', () => {
