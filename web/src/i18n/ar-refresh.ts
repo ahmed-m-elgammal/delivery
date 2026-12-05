@@ -1,6 +1,6 @@
 // The failed-refresh sentence (ar).
 export const arRefresh: Record<string, string> = {
-  'common.stale': 'تعذّر التحديث. اللي تحت ممكن يكون قديم.',
+  'common.stale': 'معرفناش نحدّث. اللي تحت ممكن يكون قديم.',
   'admin.orders.loadMoreFailed': 'الباقي ماجاتش.',
   'common.refresh': 'تحديث',
 };

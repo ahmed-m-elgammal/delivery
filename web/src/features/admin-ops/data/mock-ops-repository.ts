@@ -9,6 +9,7 @@ import type {
   VendorQuality,
 } from '../domain/ops.ts';
 import type { OpsRepository } from './ops-repository.ts';
+import { demoReadFailed } from '../../../lib/demo-fail.ts';
 
 const ROW: TimingRow = {
   delivered: 46,
@@ -125,7 +126,8 @@ const STUCK: StuckOrders = {
 };
 
 export const adminOpsRepository: OpsRepository = {
-  timing: (period) => Promise.resolve(timing(period)),
+  timing: (period) =>
+    demoReadFailed('ops.timing') ? Promise.reject(new Error('demo read failed')) : Promise.resolve(timing(period)),
   vendorQuality: (period) => Promise.resolve({ ...QUALITY, period }),
   refusalCost: (period, group) => Promise.resolve(refusalCost(period, group)),
   dispatchGaps: (period) => Promise.resolve(dispatchGaps(period)),
