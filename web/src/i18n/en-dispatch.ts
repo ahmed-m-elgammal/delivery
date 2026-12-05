@@ -7,7 +7,7 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.subtitle': 'When orders come in, which parts still wait for a rider, and what supply the app cannot see yet. Days are Cairo days, the same as the overview.',
   'admin.dispatch.periodTitle': 'Window',
   'admin.dispatch.demandTitle': 'Demand by hour',
-  'admin.dispatch.parts': 'Orders',
+  'admin.dispatch.parts': 'Parts',
   'admin.dispatch.unassignedInWindow': 'No rider yet',
   'admin.dispatch.ridersAvailable': 'Riders online',
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',

@@ -7,7 +7,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.subtitle': 'الطلبات بتيجي إمتى، وأنهي أجزاء لسه مستنية طيار، وإيه اللي التطبيق لسه مش شايفه. التوقيت بتوقيت القاهرة، زي النظرة العامة.',
   'admin.dispatch.periodTitle': 'الفترة',
   'admin.dispatch.demandTitle': 'الطلب حسب الساعة',
-  'admin.dispatch.parts': 'الطلبات',
+  'admin.dispatch.parts': 'الأجزاء',
   'admin.dispatch.unassignedInWindow': 'لسه من غير طيار',
   'admin.dispatch.ridersAvailable': 'الطيارون المتصلون',
   'admin.dispatch.ridersWhy': 'التطبيق لسه مش بيسجل الورديات ولا وقت الاتصال، فمش بنكتب صفر.',

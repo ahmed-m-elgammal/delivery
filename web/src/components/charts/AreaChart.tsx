@@ -52,6 +52,7 @@ export function AreaChart({
   primaryName,
   secondaryName,
   unit = 'day',
+  showSummary = true,
 }: {
   points: ChartPoint[];
   /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
@@ -67,6 +68,12 @@ export function AreaChart({
   secondaryName?: string;
   /** What one point covers. A chart plots days unless its caller says hours. */
   unit?: SeriesUnit;
+  /**
+   * Whether the sentence above the chart is shown. A card that already says the
+   * same sentence in its lead block turns it off rather than print it twice;
+   * the chart's own label keeps the sentence either way.
+   */
+  showSummary?: boolean;
 }) {
   const { t, locale, dir } = useI18n();
   const [active, setActive] = useState<number | null>(null);
@@ -145,7 +152,7 @@ export function AreaChart({
 
   return (
     <figure className={styles.figure}>
-      {sentence ? <p className={styles.summary}>{sentence}</p> : null}
+      {showSummary && sentence ? <p className={styles.summary}>{sentence}</p> : null}
       <div className={styles.plot}>
         <div
           className={styles.gridValues}

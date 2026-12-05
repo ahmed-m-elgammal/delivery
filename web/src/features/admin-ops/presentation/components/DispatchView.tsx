@@ -114,6 +114,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             formatValue={(value) => formatCount(value, locale)}
             formatSentenceCount={(value) => formatPartsLabel(value, locale, t)}
             unit="hour"
+            showSummary={false}
           />
         ) : null}
         {gaps.held > 0 ? (
