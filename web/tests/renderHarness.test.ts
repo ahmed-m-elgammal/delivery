@@ -18,6 +18,11 @@ const { enRefresh } = await import('../src/i18n/en-refresh.ts');
 const { CustomersView } = await import(
   '../src/features/admin-customers/presentation/components/CustomersView.tsx'
 );
+const { OpsView } = await import('../src/features/admin-ops/presentation/components/OpsView.tsx');
+const { arSettlements } = await import('../src/i18n/ar-settlements.ts');
+const { enSettlements } = await import('../src/i18n/en-settlements.ts');
+const { arMoney } = await import('../src/i18n/ar-money.ts');
+const { enMoney } = await import('../src/i18n/en-money.ts');
 
 /** The settlements screen at rest, ready with two accounts owing cash. */
 function readyState(over: Record<string, unknown> = {}) {
@@ -146,4 +151,67 @@ test('the stale rule and its banner, driven through a store, in both languages',
   const refused = renderScreen(createElement(Screen), 'en');
   assert.doesNotMatch(refused, /refresh/i);
   assert.match(refused, /could not load/);
+});
+
+test('a settlements load that was refused says so, in both languages', () => {
+  // The words that ship, taken from the dictionaries: a copy change must not red
+  // this, but a refusal being reported as a connection problem must.
+  const refused = (locale: 'ar' | 'en') =>
+    renderScreen(
+      createElement(SettlementsView, {
+        state: readyState({ status: 'error', accounts: [], outstanding: 0, loadFailure: 'notAllowed' }) as never,
+      }),
+      locale,
+    );
+
+  const ar = refused('ar');
+  assert.ok(ar.includes(arSettlements['admin.settlements.error.notAllowed']), ar);
+  assert.ok(ar.includes(arSettlements['admin.settlements.error.notAllowedHint']), ar);
+  assert.ok(!ar.includes(arMoney['admin.settlements.error.loadHint']), ar);
+
+  const en = refused('en');
+  assert.ok(en.includes(enSettlements['admin.settlements.error.notAllowed']), en);
+  assert.ok(en.includes(enSettlements['admin.settlements.error.notAllowedHint']), en);
+  assert.ok(!en.includes(enMoney['admin.settlements.error.loadHint']), en);
+});
+
+test('a settlements load that simply failed keeps the neutral hint, not the refusal line', () => {
+  const failed = renderScreen(
+    createElement(SettlementsView, {
+      state: readyState({ status: 'error', accounts: [], outstanding: 0, loadFailure: 'failed' }) as never,
+    }),
+    'en',
+  );
+  assert.ok(failed.includes(enMoney['admin.settlements.error.loadHint']), failed);
+  assert.ok(!failed.includes(enSettlements['admin.settlements.error.notAllowed']), failed);
+});
+
+test('settlements and ops each carry the refresh, and a first-load error does not', () => {
+  const ready = renderScreen(createElement(SettlementsView, { state: readyState() as never }), 'ar');
+  assert.ok(ready.includes(arRefresh['common.refresh']), ready);
+
+  const failed = renderScreen(
+    createElement(SettlementsView, {
+      state: readyState({ status: 'error', accounts: [], outstanding: 0, loadFailure: 'failed' }) as never,
+    }),
+    'ar',
+  );
+  assert.ok(!failed.includes(arRefresh['common.refresh']), failed);
+
+  const opsState = {
+    mainStatus: 'ready',
+    timing: null,
+    quality: null,
+    refusalStatus: 'loading',
+    refusal: null,
+    period: '7d',
+    group: 'customer',
+    failure: null,
+    stale: false,
+    setPeriod: () => {},
+    setGroup: () => {},
+    reload: () => {},
+  };
+  const ops = renderScreen(createElement(OpsView, { state: opsState as never }), 'en');
+  assert.ok(ops.includes(enRefresh['common.refresh']), ops);
 });

@@ -20,7 +20,16 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.settlements.subtitle')}</p>
+      <div className={styles.headerRow}>
+        <p className={styles.note}>{t('admin.settlements.subtitle')}</p>
+        {/* the same secondary Refresh the other money screens carry: without it a
+            stale state on this screen can never be entered or cleared by hand */}
+        {state.status === 'error' ? null : (
+          <Button variant="secondary" onClick={state.reload}>
+            {t('common.refresh')}
+          </Button>
+        )}
+      </div>
       {/* A chip claims a filter, so it only appears when there is data to claim
           it for: a first load that failed is the error state and nothing else. */}
       {state.status === 'error' ? null : (
@@ -42,7 +51,18 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
       {state.status === 'loading' ? <p className={styles.note}>{t('common.loading')}</p> : null}
       {state.status === 'error' ? (
         <>
-          <EmptyState title={t('admin.settlements.error.load')} hint={t('admin.settlements.error.loadHint')} />
+          <EmptyState
+            title={t(
+              state.loadFailure === 'notAllowed'
+                ? 'admin.settlements.error.notAllowed'
+                : 'admin.settlements.error.load',
+            )}
+            hint={t(
+              state.loadFailure === 'notAllowed'
+                ? 'admin.settlements.error.notAllowedHint'
+                : 'admin.settlements.error.loadHint',
+            )}
+          />
           <Button variant="secondary" onClick={state.reload}>
             {t('common.retry')}
           </Button>

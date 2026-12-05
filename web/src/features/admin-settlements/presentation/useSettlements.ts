@@ -32,6 +32,8 @@ export interface SettlementsState {
   amountError: 'invalid' | 'exceeds' | null;
   saving: boolean;
   error: MoneyFailure | null;
+  /** Why the first load failed: a refusal for want of a session is not a connection problem. */
+  loadFailure: 'notAllowed' | 'failed' | null;
   /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
   stale: boolean;
   /** The next page failed: the rows on screen are current, only the rest is missing. */
@@ -59,6 +61,7 @@ export function useSettlements(): SettlementsState {
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<MoneyFailure | null>(null);
+  const [loadFailure, setLoadFailure] = useState<SettlementsState['loadFailure']>(null);
   const [justSettled, setJustSettled] = useState<number | null>(null);
   const [stale, setStale] = useState(false);
   const [loadOlderFailed, setLoadOlderFailed] = useState(false);
@@ -80,13 +83,16 @@ export function useSettlements(): SettlementsState {
         setAccounts(sortAccounts(rows));
         shownType.current = type;
         setStatus('ready');
+        setLoadFailure(null);
         setStale(false);
         setLoadOlderFailed(false);
       })
       .catch((caught: unknown) => {
         if (cancelled) return;
         const failure = failureFromUnknown(caught);
-        const next = afterFailure(listShown.current, isNotAllowedFailure(failure) ? 'notAllowed' : 'failed');
+        const reason = isNotAllowedFailure(failure) ? 'notAllowed' : 'failed';
+        const next = afterFailure(listShown.current, reason);
+        setLoadFailure(reason);
         setStatus(next.status);
         setStale(next.stale);
         // A control must never claim a filter whose result never arrived: the
@@ -183,6 +189,7 @@ export function useSettlements(): SettlementsState {
     amountError,
     saving,
     error,
+    loadFailure,
     stale,
     loadOlderFailed,
     justSettled,

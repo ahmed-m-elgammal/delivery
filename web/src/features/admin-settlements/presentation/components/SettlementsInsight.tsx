@@ -24,11 +24,13 @@ export function SettlementsInsight({ state }: { state: SettlementsState }) {
       <InsightLead
         lead={
           top
-            ? settleLead(t, locale, type, {
-                total: money(state.outstanding),
-                all: state.accounts.length,
-                waiting: waiting.length,
-              })
+            ? settleLead(
+                t,
+                locale,
+                type,
+                { outstanding: state.outstanding, all: state.accounts.length, waiting: waiting.length },
+                money,
+              )
             : t(`admin.money.settle.${type}.leadZero`)
         }
         names={
