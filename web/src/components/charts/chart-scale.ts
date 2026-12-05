@@ -58,6 +58,24 @@ export function plotPointsAt(
   });
 }
 
+/** The plot split wherever the series has no value, so a quiet stretch is a
+ *  break in the line rather than a segment drawn along zero. A run of one point
+ *  is still a fact, so the caller draws it as a dot. */
+export function plotRuns(points: PlotPoint[], gaps: boolean[]): PlotPoint[][] {
+  const out: PlotPoint[][] = [];
+  let current: PlotPoint[] = [];
+  points.forEach((point, index) => {
+    if (gaps[index]) {
+      if (current.length > 0) out.push(current);
+      current = [];
+      return;
+    }
+    current.push(point);
+  });
+  if (current.length > 0) out.push(current);
+  return out;
+}
+
 /** SVG path through the points, or an empty string when there is nothing to draw. */
 export function linePath(points: PlotPoint[]): string {
   if (points.length === 0) return '';

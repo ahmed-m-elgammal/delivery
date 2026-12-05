@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hourlySeries, stuckByWaiting, worstStuck } from '../src/features/admin-ops/domain/ops-insight.ts';
+import { hourlySeries, isQuietHour, stuckByWaiting, worstStuck } from '../src/features/admin-ops/domain/ops-insight.ts';
 import type { StuckOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 
 const row = (code: string, over: number, waitingOn: 'vendor' | 'rider' | 'customer'): StuckOrder =>
@@ -28,4 +28,10 @@ test('the hourly series fills the quiet hours with zeros', () => {
   assert.equal(series[21].parts, 26);
   assert.equal(series[17].parts, 0);
   assert.equal(series[17].unassigned, 0);
+});
+
+test('an hour with nothing in it is quiet, and one waiting part is not', () => {
+  assert.equal(isQuietHour({ parts: 0, unassigned: 0 }), true);
+  assert.equal(isQuietHour({ parts: 3, unassigned: 0 }), false);
+  assert.equal(isQuietHour({ parts: 0, unassigned: 1 }), false);
 });

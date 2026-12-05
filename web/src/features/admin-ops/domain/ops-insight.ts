@@ -76,6 +76,11 @@ export function hourTotals(rows: DispatchHourRow[]): { hour: number; parts: numb
 /** Every hour of the day in order, with the hours that had no orders as zeros.
  *  The demand chart draws a line across this series, so six dead hours show as
  *  a floor instead of collapsing into one step between two busy ones. */
+/** An hour the chart has nothing to say about: no orders came in and none waited. */
+export function isQuietHour(row: { parts: number; unassigned: number }): boolean {
+  return row.parts === 0 && row.unassigned === 0;
+}
+
 export function hourlySeries(
   rows: DispatchHourRow[],
   fromHour = 0,

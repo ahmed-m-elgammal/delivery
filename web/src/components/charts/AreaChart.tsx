@@ -4,7 +4,7 @@
 // no client-side measuring. Two series at most, both scaled to one axis, so a
 // second series is only for a measure that shares the unit.
 import { useI18n } from '@/i18n';
-import { areaPath, linePath, niceMax, plotPoints, plotPointsAt } from './chart-scale';
+import { areaPath, linePath, niceMax, plotPoints, plotPointsAt, plotRuns } from './chart-scale';
 import styles from './charts.module.css';
 
 export interface ChartPoint {
@@ -17,6 +17,9 @@ export interface ChartPoint {
    *  quiet stretch stays wide instead of shrinking to a step. Omit them all and
    *  the points are spaced evenly. */
   at?: number;
+  /** True when there is nothing to plot here. The line breaks instead of running
+   *  along the baseline, so an hour with no orders cannot look like a dip. */
+  gap?: boolean;
 }
 
 const WIDTH = 640;
@@ -52,6 +55,9 @@ export function AreaChart({
     : positions
       ? plotPointsAt(secondaries, positions, max, WIDTH, HEIGHT, INSET)
       : plotPoints(secondaries, max, WIDTH, HEIGHT, INSET);
+  const gaps = ordered.map((point) => point.gap === true);
+  const primaryRuns = plotRuns(primary, gaps);
+  const secondaryRuns = hasSecondary ? plotRuns(secondary, gaps) : [];
   const baseline = HEIGHT - INSET;
   const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
 
@@ -74,9 +80,19 @@ export function AreaChart({
             y2={baseline - share * (HEIGHT - INSET * 2)}
           />
         ))}
-        <path className={styles.area} d={areaPath(primary, baseline)} />
-        <path className={styles.line} d={linePath(primary)} />
-        {hasSecondary ? <path className={styles.lineAlt} d={linePath(secondary)} /> : null}
+        {primaryRuns.map((run, index) =>
+          run.length > 1 ? <path key={`area-${index}`} className={styles.area} d={areaPath(run, baseline)} /> : null,
+        )}
+        {primaryRuns.map((run, index) =>
+          run.length > 1 ? (
+            <path key={`line-${index}`} className={styles.line} d={linePath(run)} />
+          ) : (
+            <circle key={`dot-${index}`} className={styles.dot} cx={run[0]?.x ?? 0} cy={run[0]?.y ?? 0} r={2.5} />
+          ),
+        )}
+        {secondaryRuns.map((run, index) =>
+          run.length > 1 ? <path key={`alt-${index}`} className={styles.lineAlt} d={linePath(run)} /> : null,
+        )}
       </svg>
       {positions ? (
         <div className={`${styles.axisSpread} ${dir === 'rtl' ? styles.axisSpreadRtl : ''}`}>

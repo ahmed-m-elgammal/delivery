@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, longestWaiting, peakHour } from '../../domain/ops-insight';
+import { hourlySeries, isQuietHour, longestWaiting, peakHour } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
@@ -51,6 +51,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
     value: row.parts,
     secondary: row.unassigned,
     at: row.hour,
+    gap: isQuietHour(row),
   }));
   const minuteValue = (value: number) => t('admin.ops.minutes', { value: formatDecimal(value, locale) });
   const supply = ridersSupply(gaps);

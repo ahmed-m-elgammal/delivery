@@ -39,6 +39,10 @@
   stroke-linejoin: round;
 }
 
+.dot {
+  fill: var(--color-primary);
+  stroke: none;
+}
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;
