@@ -172,4 +172,9 @@ export const arAdmin: Record<string, string> = {
   ...arOffers,
   ...arPromos,
   'admin.vendors.cancel': 'إلغاء',
+  'admin.navGroup.today': 'النهارده',
+  'admin.navGroup.orders': 'الطلبات والشركاء',
+  'admin.navGroup.money': 'الفلوس والعروض',
+  'admin.navGroup.ops': 'التحليل والتشغيل',
+  'admin.navGroup.admin': 'الإدارة',
 };

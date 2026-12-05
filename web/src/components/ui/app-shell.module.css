@@ -55,6 +55,30 @@
   overflow-y: auto;
 }
 
+.navSections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.navGroupTitle {
+  margin: 0;
+  padding-inline: var(--space-sm);
+  padding-block: var(--space-xs);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-secondary);
+}
+
 .navList {
   display: flex;
   flex-direction: column;
