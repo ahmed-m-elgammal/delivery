@@ -48,6 +48,38 @@ void main() {
     expect((await repo.fetchSettings()).languageCode, 'ar');
   });
 
+  testWidgets('the checkmark follows the language on screen', (tester) async {
+    // nothing was ever saved, so the app follows the phone: English. The
+    // repository's default (Arabic) must not put the checkmark on a row the
+    // screen is not speaking.
+    final repo = InMemorySettingsRepository(languageCode: 'ar');
+    await tester.pumpWidget(app(repo, locale: const Locale('en')));
+    await tester.pumpAndSettle();
+    final check = tester.getCenter(find.byIcon(Icons.check_rounded));
+    final english = tester.getCenter(find.text('English'));
+    final arabic = tester.getCenter(find.text('العربية'));
+    expect(
+      (check.dy - english.dy).abs() < (check.dy - arabic.dy).abs(),
+      isTrue,
+      reason: 'the check sits on the row the screen is speaking',
+    );
+  });
+
+  testWidgets('a row that already looks selected still applies on tap', (
+    tester,
+  ) async {
+    // the saved value says Arabic and the app is rendering English: tapping
+    // Arabic must switch the app, not return silently because the saved value
+    // already equals it
+    final repo = InMemorySettingsRepository(languageCode: 'ar');
+    String? applied;
+    await tester.pumpWidget(app(repo, onLanguage: (c) => applied = c));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    expect(applied, 'ar');
+  });
+
   testWidgets('the notifications switch persists', (tester) async {
     final repo = InMemorySettingsRepository();
     await tester.pumpWidget(app(repo));

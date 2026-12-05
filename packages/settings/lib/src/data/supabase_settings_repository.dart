@@ -77,27 +77,17 @@ class SupabaseSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setLanguage(
-    String languageCode, {
-    bool bestEffortProfile = false,
-  }) async {
+  Future<void> setLanguage(String languageCode) async {
     final user = _client.auth.currentUser;
     final userId = user == null || user.isAnonymous ? null : user.id;
     final prefs = await SharedPreferences.getInstance();
-    if (bestEffortProfile) {
-      // the device preference is what launch reads, so it goes first and the
-      // profile's locale is best effort
-      await prefs.setString(languageKey, languageCode);
-      if (userId != null) unawaited(_saveProfileLocale(userId, languageCode));
-      return;
-    }
-    if (userId != null) {
-      await _client
-          .from('users')
-          .update({'locale': languageCode})
-          .eq('id', userId);
-    }
+    // The device preference goes first, for every caller: it is what launch
+    // reads, so the choice survives a failed or slow network write. The
+    // profile's locale is best effort behind it. The customer screen used to
+    // await the profile first, so an offline tap saved nothing, applied
+    // nothing and only raised a snackbar.
     await prefs.setString(languageKey, languageCode);
+    if (userId != null) unawaited(_saveProfileLocale(userId, languageCode));
   }
 
   Future<void> _saveProfileLocale(String userId, String languageCode) async {
