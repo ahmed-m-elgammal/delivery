@@ -4,7 +4,12 @@
 
 import type { Env } from './http.ts';
 
-export type Extraction = { ok: true; draft: unknown } | { ok: false; status: number; code: string };
+export type Extraction =
+  | { ok: true; draft: unknown }
+  // `message` is the menu worker's own sentence for a person, when it wrote one
+  // (a spent neuron allowance, say). `code` is what the browser picks its words
+  // from; `message` is what an API caller or an operator has to go on.
+  | { ok: false; status: number; code: string; message?: string };
 
 export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: string): Promise<Extraction> {
   // The service binding is the only way into the menu worker, so the secret is
@@ -29,7 +34,8 @@ export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: strin
     if (response.status === 401 || response.status === 403) {
       return { ok: false, status: 502, code: 'menu_worker_refused_gateway' };
     }
-    return { ok: false, status: response.status >= 500 ? 502 : response.status, code };
+    const message = typeof body?.message === 'string' && body.message !== '' ? body.message : undefined;
+    return { ok: false, status: response.status >= 500 ? 502 : response.status, code, ...(message ? { message } : {}) };
   }
   return { ok: true, draft: body };
 }

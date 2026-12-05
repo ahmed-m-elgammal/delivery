@@ -27,7 +27,10 @@ export async function upload(env: Env, request: Request): Promise<Response> {
   if (!extraction.ok) {
     // the draft failed: keep nothing the vendor cannot see or use again
     await env.MENU_PHOTOS.delete(key);
-    return fail(env, extraction.code, extraction.status);
+    // The reason, in the menu worker's own words, goes out with the code. The
+    // browser picks its sentence from `error` (in the vendor's language) and
+    // this field is the only place the underlying cause survives.
+    return fail(env, extraction.code, extraction.status, extraction.message ? { message: extraction.message } : {});
   }
   return json(env, { photo_key: key, published: false, draft: extraction.draft });
 }
