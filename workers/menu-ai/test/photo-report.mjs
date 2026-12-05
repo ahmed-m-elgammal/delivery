@@ -21,7 +21,7 @@
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { compareToTruth, describe } from './opa-compare.mjs';
+import { checkKnown, compareToTruth, describe } from './opa-compare.mjs';
 
 const args = process.argv.slice(2);
 const values = (name) => args.flatMap((value, index) => (value === `--${name}` ? [args[index + 1]] : [])).filter(Boolean);
@@ -34,6 +34,7 @@ const here = new URL('.', import.meta.url).pathname;
 const KNOWN = TRUTH === '' ? [] : JSON.parse(readFileSync(`${here}opa-known-wrong.json`, 'utf8')).known;
 const truthPages = TRUTH === '' ? null : JSON.parse(readFileSync(TRUTH, 'utf8')).pages;
 let gateFailures = 0;
+let staleEntries = 0;
 let gateRan = 0;
 
 if (WORKER === '' || IMAGES.length === 0) {
@@ -127,17 +128,19 @@ for (const [imageIndex, image] of IMAGES.entries()) {
     console.log(
       `  exact ${count('EXACT')}, empty ${count('EMPTY')}, wrong and tagged ${count('WRONG-TAGGED')}, known wrong ${count('KNOWN-WRONG')}, wrong and NOT tagged ${failures.length}, missing ${count('MISSING')}, rows with no printed item ${unmatchedRows.length}`,
     );
-    for (const entry of pageKnown) {
-      const now = results.find((result) => result.name === entry.name);
-      if (now !== undefined && now.verdict !== 'KNOWN-WRONG') console.log(`  note: ${entry.name} is no longer a known wrong price (${now.verdict}); remove it from test/opa-known-wrong.json`);
-    }
+    const known = checkKnown(pageKnown, results);
+    for (const line of known.lines) console.log(line);
+    staleEntries += known.stale.length;
   }
 }
 
 if (truthPages !== null) {
   if (gateRan === 0) console.log('\nprice gate: did not run, no page was read (see above).');
-  else console.log(`\nprice gate: ${gateFailures === 0 ? 'passed' : `FAILED, ${gateFailures} price(s) wrong and not tagged`} on ${gateRan} of ${IMAGES.length} page(s).`);
-  if (STRICT && gateFailures > 0) process.exit(1);
+  else {
+    const bad = [gateFailures > 0 ? `${gateFailures} price(s) wrong and not tagged` : '', staleEntries > 0 ? `${staleEntries} stale entr${staleEntries === 1 ? 'y' : 'ies'} in test/opa-known-wrong.json` : ''].filter(Boolean);
+    console.log(`\nprice gate: ${bad.length === 0 ? 'passed' : `FAILED, ${bad.join(' and ')}`} on ${gateRan} of ${IMAGES.length} page(s).`);
+  }
+  if (STRICT && (gateFailures > 0 || staleEntries > 0)) process.exit(1);
 }
 
 console.log(STRICT ? '\nstrict: the price gate above decides the exit code.' : '\nreport only: this script never fails a build.');
