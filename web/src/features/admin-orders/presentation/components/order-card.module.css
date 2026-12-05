@@ -146,8 +146,30 @@
 
 .money {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+}
+
+.moneyTotal {
+  display: flex;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.discount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.discountCode {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-medium);
 }
 
 .total {

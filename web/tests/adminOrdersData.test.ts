@@ -21,6 +21,8 @@ const wire = {
   fulfilment: 'delivery',
   deliveryMode: 'platform_riders',
   totalPiasters: 7500,
+  discountPiasters: 2500,
+  promoCode: 'WELCOME10',
   paymentMethod: 'cash',
   itemCount: 2,
   itemPreview: [{ nameAr: 'بيتزا', nameEn: 'Pizza', quantity: 2 }],
@@ -35,6 +37,8 @@ test('a server row reads into the card shape', () => {
   const row = parseOrderRow(wire);
   assert.equal(row?.code, 'MK-E63000');
   assert.equal(row?.totalPiasters, 7500);
+  assert.equal(row?.discountPiasters, 2500);
+  assert.equal(row?.promoCode, 'WELCOME10');
   assert.deepEqual(row?.location, { lat: 30.1, lon: 31.2 });
   assert.equal(row?.rider, null);
   assert.equal(row?.itemPreview[0]?.nameAr, 'بيتزا');
@@ -47,6 +51,12 @@ test('a row without an id or time is dropped, an odd field falls back', () => {
   assert.equal(row?.fulfilment, 'delivery');
   assert.equal(row?.location, null);
   assert.deepEqual(row?.rider, { name: 'R', phone: '1' });
+});
+
+test('an order with no promo reads a zero discount and no code', () => {
+  const row = parseOrderRow({ ...wire, discountPiasters: undefined, promoCode: null });
+  assert.equal(row?.discountPiasters, 0);
+  assert.equal(row?.promoCode, '');
 });
 
 test('riders read with their open order count', () => {

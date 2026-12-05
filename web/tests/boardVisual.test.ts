@@ -26,6 +26,8 @@ function order(id: string, placedAt: string): AdminOrderRow {
     fulfilment: 'delivery',
     deliveryMode: 'platform_riders',
     totalPiasters: 9_000,
+    discountPiasters: 0,
+    promoCode: '',
     paymentMethod: 'cash',
     itemCount: 1,
     itemPreview: [],

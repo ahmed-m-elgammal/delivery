@@ -54,6 +54,8 @@ export function parseOrderRow(value: unknown): AdminOrderRow | null {
     fulfilment: value.fulfilment === 'pickup' ? 'pickup' : 'delivery',
     deliveryMode: value.deliveryMode === 'own_riders' ? 'own_riders' : 'platform_riders',
     totalPiasters: count(value.totalPiasters),
+    discountPiasters: count(value.discountPiasters),
+    promoCode: text(value.promoCode),
     paymentMethod: 'cash',
     itemCount: count(value.itemCount),
     itemPreview: preview(value.itemPreview),

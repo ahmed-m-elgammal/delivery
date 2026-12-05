@@ -25,6 +25,8 @@ function order(id: string, over: Partial<AdminOrderRow> = {}): AdminOrderRow {
     fulfilment: 'delivery',
     deliveryMode: 'platform_riders',
     totalPiasters: 12_000,
+    discountPiasters: 0,
+    promoCode: '',
     paymentMethod: 'cash',
     itemCount: 2,
     itemPreview: [],
