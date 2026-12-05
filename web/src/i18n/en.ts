@@ -61,13 +61,8 @@ export const en: Record<string, string> = {
   'board.emptyHint': 'Give it a minute, or check the store is open.',
   'board.loadError': 'Orders could not be loaded.',
 
-  'alert.subtitle': 'Accept or reject it before the time runs out.',
-  'alert.open': 'Open order',
-  'alert.overdue': 'Order #{order} is past its deadline. Marketak is on the line.',
 
   'header.paused': 'New orders paused',
-  'alert.waiting': 'Order #{order} is still waiting.',
-  'alert.callsIn': 'Marketak calls you in {countdown}.',
   'order.items.one': '1 item',
   'order.items.two': '2 items',
   'order.items.few': '{count} items',
@@ -75,6 +70,7 @@ export const en: Record<string, string> = {
   'order.number': 'Order #{order}',
   'order.gone': 'This order is no longer available.',
   'order.cashOnDelivery': 'Cash on delivery',
+  'order.runningOut': 'Order #{order} is running out of time.',
   'order.leftToAccept': 'left to accept',
   'order.accept': 'Accept order',
   'order.reject': 'Reject',

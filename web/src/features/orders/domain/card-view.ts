@@ -1,0 +1,50 @@
+// What a card shows and how loud it is. Pure and dependency free so a node
+// test can hold the rules the board is judged on: one primary action per
+// card, and one escalation (the countdown), not two.
+import type { VendorOrder, VendorStep } from './types';
+
+export type CardActionKind = 'accept' | 'reject' | 'markReady' | 'advance' | 'callRider';
+
+export interface CardAction {
+  kind: CardActionKind;
+  /** 'primary' is the one crimson button on the card. */
+  variant: 'primary' | 'secondary';
+  /** Set on 'advance': the step the vendor takes next. */
+  step?: VendorStep;
+}
+
+/**
+ * The buttons a card offers, in render order. Exactly one is primary: the
+ * next thing the vendor has to do. Everything else is secondary, so a column
+ * of cards does not read as a stack of crimson bars.
+ */
+export function cardActions(order: VendorOrder, step: VendorStep | null): CardAction[] {
+  if (order.status === 'new') {
+    return [
+      { kind: 'accept', variant: 'primary' },
+      { kind: 'reject', variant: 'secondary' },
+    ];
+  }
+  if (order.status === 'preparing') {
+    return [{ kind: 'markReady', variant: 'primary' }];
+  }
+  if (step !== null) {
+    return [{ kind: 'advance', variant: 'primary', step }];
+  }
+  // the next move is someone else's: a rider to call, or the customer
+  if (order.status === 'ready' && order.fulfilment !== 'pickup') {
+    return [{ kind: 'callRider', variant: 'secondary' }];
+  }
+  return [];
+}
+
+export type CountdownTone = 'neutral' | 'critical';
+
+/**
+ * The countdown starts neutral and only turns critical inside the alert
+ * window's urgent point, so a card that has just arrived is not shouting.
+ */
+export function countdownTone(secondsLeft: number | null, urgentSeconds: number): CountdownTone {
+  if (secondsLeft === null) return 'neutral';
+  return secondsLeft <= urgentSeconds ? 'critical' : 'neutral';
+}

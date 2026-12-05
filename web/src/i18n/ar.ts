@@ -61,13 +61,8 @@ export const ar: Record<string, string> = {
   'board.emptyHint': 'استنى شوية، أو اتأكد إن المحل مفتوح.',
   'board.loadError': 'ماقدرناش نجيب الطلبات.',
 
-  'alert.subtitle': 'اقبل الطلب أو ارفضه قبل ما الوقت يخلص.',
-  'alert.open': 'افتح الطلب',
-  'alert.overdue': 'وقت طلب #{order} خلص. ماركتك على الخط.',
 
   'header.paused': 'الطلبات الجديدة موقوفة',
-  'alert.waiting': 'طلب #{order} لسه مستني.',
-  'alert.callsIn': 'ماركتك هتتصل بيك خلال {countdown}.',
   'order.items.one': 'صنف واحد',
   'order.items.two': 'صنفان',
   'order.items.few': '{count} أصناف',
@@ -75,6 +70,7 @@ export const ar: Record<string, string> = {
   'order.number': 'طلب #{order}',
   'order.gone': 'طلب مش متاح تاني.',
   'order.cashOnDelivery': 'كاش عند الاستلام',
+  'order.runningOut': 'طلب #{order} قرب وقته يخلص.',
   'order.leftToAccept': 'باقي للقبول',
   'order.accept': 'اقبل الطلب',
   'order.reject': 'رفض',
