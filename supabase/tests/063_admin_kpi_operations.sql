@@ -87,7 +87,7 @@ insert into orders (id, customer_id, items_total, delivery_fee_total, total_paya
   ('fe633000-0000-4000-8000-000000000010', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, now() - interval '1 minute', false),
   ('fe633000-0000-4000-8000-000000000011', 'fe630000-0000-4000-8000-000000000002', 8000, 2500, 10500, t063_at(2, '13:00'), false),
   ('fe633000-0000-4000-8000-000000000012', 'fe630000-0000-4000-8000-000000000003', 5000, 1500, 6500, t063_at(1, '11:00'), false),
-  ('fe633000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '17:00'), false,
+  ('fe633000-0000-4000-8000-000000000013', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '17:00'), false),
   ('fe633000-0000-4000-8000-000000000020', 'fe630000-0000-4000-8000-000000000002', 3000, 1000, 4000, t063_at(1, '04:00'), false);
 
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id,
@@ -111,7 +111,7 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_
   ('fe634000-0000-4000-8000-000000000011', 'fe633000-0000-4000-8000-000000000011', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 8000, 'fe630000-0000-4000-8000-000000000004', 20, 10, 'delivery', t063_at(2, '13:00')),
   ('fe634000-0000-4000-8000-000000000012', 'fe633000-0000-4000-8000-000000000011', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 2000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(2, '13:30')),
   ('fe634000-0000-4000-8000-000000000013', 'fe633000-0000-4000-8000-000000000012', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 5000, 'fe630000-0000-4000-8000-000000000004', 20, 10, 'delivery', t063_at(1, '11:00')),
-  ('fe634000-0000-4000-8000-000000000014', 'fe633000-0000-4000-8000-000000000013', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(1, '17:00'),
+  ('fe634000-0000-4000-8000-000000000014', 'fe633000-0000-4000-8000-000000000013', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, 'fe630000-0000-4000-8000-000000000005', 20, 10, 'delivery', t063_at(1, '17:00')),
   ('fe634000-0000-4000-8000-000000000015', 'fe633000-0000-4000-8000-000000000020', 'fe631000-0000-4000-8000-00000000000c', 'delivery_platform', 3000, null, 20, 10, 'delivery', t063_at(1, '04:00'));
 
 -- part A: 90 minutes door to door, nothing late. B: slow accept, slow prep,
@@ -306,19 +306,14 @@ select t_assert(not exists (select 1 from jsonb_array_elements(admin_dispatch_ga
                   where e->>'part_id' in ('fe634000-0000-4000-8000-000000000002',
                                           'fe634000-0000-4000-8000-00000000000b')),
   'a part with a rider, and a held part, are not waiting for a rider');
--- the row is there at all: two of this fixture's parts were created in that hour,
--- and the assertion is >= because the hour belongs to whatever else the project
--- holds, not to this test alone
+-- >= because the hour belongs to whatever else the project holds, not just this test
 select t_assert((select (e->>'parts')::int >= 2
                    from jsonb_array_elements(admin_dispatch_gaps('7d')->'by_hour') e
                   where (e->>'hour')::int = 4
                     and (e->>'dow')::int = extract(dow from t063_at(1, '04:00') at time zone 'Africa/Cairo')::int),
   'the 04:00 Cairo hour holds the two parts this test created in it');
--- the assertion this migration exists for. Part 0a was created 04:00, offered
--- 04:05, and has no ready event, so it has no packed-to-assigned wait and is not
--- in the median; part 015 was packed at 04:20 and accepted at 04:25, so it reads
--- 5.0. Counting from created_at would put 0a in at 5.0 and 015 in at 25.0 and
--- the median would read 15.0, which is the number this test refuses.
+-- the assertion this migration exists for: 015 was packed 04:20 and accepted
+-- 04:25, so 5.0. From created_at the pair would read 15.0, which is refused.
 select t_assert((select (e->>'assign_med_min')::numeric = 5.0
                    from jsonb_array_elements(admin_dispatch_gaps('7d')->'by_hour') e
                   where (e->>'hour')::int = 4
