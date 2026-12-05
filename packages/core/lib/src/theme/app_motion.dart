@@ -74,6 +74,10 @@ abstract final class AppMotion {
   /// screen of scrolling is done.
   static const double coverZoom = 0.08;
 
+  /// A cart badge count arriving: the number scales up from this
+  /// fraction of its size instead of appearing at full size.
+  static const double countPop = 0.8;
+
   static bool _offForTests = false;
 
   /// True while tests and previews run with motion off.

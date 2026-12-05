@@ -87,6 +87,15 @@ void main() {
     ]);
   });
 
+  testWidgets('cart button goldens', (tester) async {
+    await golden(tester, 'cart_button', [
+      AppCartButton(count: 3, onTap: () {}),
+      const SizedBox(height: 16),
+      // an empty cart shows the bare icon, never a zero over it
+      AppCartButton(count: 0, onTap: () {}),
+    ]);
+  });
+
   testWidgets('states goldens', (tester) async {
     await golden(tester, 'states', const [
       AppCard(

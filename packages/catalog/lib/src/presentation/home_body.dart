@@ -104,76 +104,92 @@ class HomeBody extends StatelessWidget {
     // cards build on scroll, not eagerly (perf audit finding 3).
     // AppContentWidth caps the column on tablets (Ali 52780749).
     return AppContentWidth(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
-                0,
-              ),
-              child: Column(
-                children: [
-                  HomeHeader(
-                    address: data.address(languageCode),
-                    cartItemCount: data.cartItemCount,
-                    onCartTap: onViewCart,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  HomeSearchBar(
-                    onTap: dishSearchRepository == null
-                        ? null
-                        : () => _openSearch(context),
-                  ),
-                  HomeHero(
-                    data: data,
-                    onTrackOrder: onTrackOrder,
-                    promoTap: (promo) => _promoTap(context, promo),
-                  ),
-                  if (data.carouselPromos.isNotEmpty) ...[
+      child: AppRefreshIndicator(
+        onRefresh: () => _refresh(context, l10n),
+        child: CustomScrollView(
+          // a home shorter than the screen must still accept the pull
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Column(
+                  children: [
+                    HomeHeader(
+                      address: data.address(languageCode),
+                      cartItemCount: data.cartItemCount,
+                      cart: cartRepository?.cart,
+                      onCartTap: onViewCart,
+                    ),
                     const SizedBox(height: AppSpacing.md),
-                    PromoCarousel(
-                      promos: data.carouselPromos,
+                    HomeSearchBar(
+                      onTap: dishSearchRepository == null
+                          ? null
+                          : () => _openSearch(context),
+                    ),
+                    HomeHero(
+                      data: data,
+                      onTrackOrder: onTrackOrder,
                       promoTap: (promo) => _promoTap(context, promo),
                     ),
+                    if (data.carouselPromos.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      PromoCarousel(
+                        promos: data.carouselPromos,
+                        promoTap: (promo) => _promoTap(context, promo),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    CategoryTiles(categories: data.categories),
                   ],
-                  const SizedBox(height: AppSpacing.md),
-                  CategoryTiles(categories: data.categories),
-                ],
+                ),
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.md,
-            ),
-            // each section holds at most homeSectionSize cards, so a plain
-            // column is cheap (the old lazy list held every vendor)
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  for (final (title, vendors) in [
-                    (l10n.popularTitle, data.popularVendors),
-                    (l10n.newVendorsTitle, data.newVendors),
-                    (l10n.openNowTitle, data.openNowVendors),
-                  ])
-                    VendorSection(
-                      title: title,
-                      seeAll: l10n.seeAll,
-                      vendors: vendors,
-                      onVendorTap: (vendor) => _openVendor(context, vendor.id),
-                    ),
-                ],
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              // each section holds at most homeSectionSize cards, so a plain
+              // column is cheap (the old lazy list held every vendor)
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    for (final (title, vendors) in [
+                      (l10n.popularTitle, data.popularVendors),
+                      (l10n.newVendorsTitle, data.newVendors),
+                      (l10n.openNowTitle, data.openNowVendors),
+                    ])
+                      VendorSection(
+                        title: title,
+                        seeAll: l10n.seeAll,
+                        vendors: vendors,
+                        onVendorTap: (vendor) =>
+                            _openVendor(context, vendor.id),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  /// Pull to refresh: re-read the home data in place, and say so once when
+  /// the read failed instead of leaving the customer guessing.
+  Future<void> _refresh(BuildContext context, CatalogLocalizations l10n) async {
+    final refreshed = await vm.refresh();
+    if (!refreshed && context.mounted) {
+      AppSnackBar.show(context, l10n.loadError, isError: true);
+    }
   }
 }
