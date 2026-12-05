@@ -177,3 +177,9 @@ if [ "${WALK_DEMO_PART:-no}" = "yes" ]; then
   psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
     -f "$SCRIPT_DIR/../supabase/seed/ops_demo_order_walk.sql"
 fi
+
+# 5. optional: read the order's events, notifications and pg_net answers
+if [ "${DIAG_ORDER:-no}" = "yes" ]; then
+  psql "$CONN" -v ON_ERROR_STOP=0 --no-psqlrc \
+    -f "$SCRIPT_DIR/../supabase/seed/ops_order_diagnose.sql"
+fi
