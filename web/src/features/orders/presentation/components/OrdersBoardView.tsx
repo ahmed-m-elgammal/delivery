@@ -8,8 +8,10 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
 import { BoardColumn } from './BoardColumn';
+import { RingPrompt } from './RingPrompt';
 import { StatTiles } from './StatTiles';
 import { vendorBoardLead } from '../plain-vendor-board';
+import type { OrderRingState } from '../useOrderRing';
 import type { OrdersBoardState } from '../useOrdersBoard';
 import styles from './orders.module.css';
 
@@ -37,9 +39,11 @@ interface OrdersBoardViewProps {
   /** Settings the cards read: the alert window's urgent point and the prep default. */
   urgentSeconds: number;
   prepDefaultMinutes: number;
+  /** The new-order ring: only its blocked state and the tap that unblocks it. */
+  ring: Pick<OrderRingState, 'blocked' | 'enable'>;
 }
 
-export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
+export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes, ring }: OrdersBoardViewProps) {
   const { t, locale } = useI18n();
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, pending } = state;
@@ -68,6 +72,8 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
   return (
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
+
+      {ring.blocked ? <RingPrompt onEnable={ring.enable} /> : null}
 
       <InsightCard title={t('vendor.plain.board.summaryTitle')}>
         <InsightLead

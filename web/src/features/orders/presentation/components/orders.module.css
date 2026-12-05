@@ -51,6 +51,42 @@
   color: var(--color-warning);
 }
 
+/* The ring the browser held back: one quiet line, never a second banner */
+.ringPrompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.ringPromptIcon {
+  display: inline-flex;
+  color: var(--color-text-secondary);
+}
+
+.ringPromptText {
+  flex: 1;
+}
+
+/* On a phone the sentence, its icon and the tap do not fit one line without
+   drifting apart, so the row stacks: the sentence with its icon, then the tap
+   across the row. The same stack in both directions, so nothing looks mirrored
+   one way on a phone and the other way on a desk. */
+@media (max-width: 719px) {
+  .ringPrompt {
+    flex-wrap: wrap;
+  }
+
+  .ringPrompt button {
+    width: 100%;
+  }
+}
+
 /* Board */
 .board {
   display: grid;

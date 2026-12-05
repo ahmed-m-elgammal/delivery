@@ -5,7 +5,13 @@
 export interface VendorSettings {
   /** Minutes before the backstop alert to Marketak (vendor_alert_min, 2). */
   vendorAlertMinutes: number;
-  /** Minutes between repeats of the alert (vendor_alert_repeat_min, 2). */
+  /**
+   * Minutes between repeats of the alert (vendor_alert_repeat_min, 2). The
+   * board's ring no longer reads it: the ring runs the whole accept window
+   * (vendorAlertMinutes) the way a phone rings. The key stays because the
+   * server sweeper (0056) still repeats the push alert on it and the admin
+   * settings screen still edits it.
+   */
   vendorAlertRepeatMinutes: number;
   /** Fallback preparation time when a branch has none (minutes). */
   defaultPrepMinutes: number;
