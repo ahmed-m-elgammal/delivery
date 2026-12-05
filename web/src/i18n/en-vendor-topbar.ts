@@ -1,7 +1,7 @@
 // Vendor top bar: the two pause states told apart, and the secondary controls
 // folded into one menu (en).
 export const enVendorTopBar: Record<string, string> = {
-  'topbar.pausedNotice': 'Orders paused',
+  'vendor.pausedNotice': 'Orders paused',
 
 
   'topbar.statusByHours': 'By opening hours',

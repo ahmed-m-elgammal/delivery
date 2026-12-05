@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { IconAlert, IconRefresh } from '@/components/ui/icons';
+import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import type { OrderStatus } from '../../domain/types';
@@ -41,6 +42,7 @@ interface OrdersBoardViewProps {
 
 export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: OrdersBoardViewProps) {
   const { t, locale } = useI18n();
+  const { paused } = useBranchStatus();
   const [notice, setNotice] = useState<string | null>(null);
   const { board, byStatus, pending } = state;
 
@@ -70,6 +72,14 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
 
       <InsightCard title={t('vendor.plain.board.summaryTitle')}>
+        {/* the pause is the most important fact about this queue, so it opens
+            the block that is read first, before the counts it explains */}
+        {paused ? (
+          <p className={styles.pausedHead} role="status">
+            <IconAlert size="sm" />
+            <span>{t('vendor.pausedNotice')}</span>
+          </p>
+        ) : null}
         <InsightLead
           lead={t(
             vendorBoardLead(
