@@ -58,9 +58,17 @@ jobs:
     # run of this job into a 2m43s failure (the server's statement cap plus
     # overhead) while the same audit took 25s in #455. The wrapper now sets a
     # bounded lock_timeout, so a blocked audit fails fast and names the wait
-    # instead of hanging. It still shares the `marketak-test` group, because
-    # serialising it with the other jobs that talk to that project costs a few
-    # seconds and removes the contention rather than reporting on it.
+    # instead of hanging.
+    #
+    # This key is marketak-test-${{ github.ref }}, the same per-branch key ci.yml
+    # uses for the SQL suite and the migration apply, so the audit serialises
+    # with its own branch's apply-migrations - the collision that killed #450.
+    # It does NOT serialise with the cross-branch runs that also hold that
+    # project: order-e2e, db-nightly, seed-demo-menus and the cycle workflows
+    # use a plain `marketak-test` group, which is a different lock. A
+    # cross-branch overlap is therefore still possible, and the 5s lock_timeout
+    # is what covers it: a fast failure that names the wait is a better trade
+    # than queueing the audit behind every nightly.
     concurrency:
       group: marketak-test-${{ github.ref }}
       cancel-in-progress: false
