@@ -18,6 +18,7 @@ import {
   gridValues,
   linePath,
   niceMax,
+  peakIndex,
   perPointLimit,
   plotPoints,
   plotPointsAt,
@@ -88,20 +89,36 @@ export function AreaChart({
   // and the day values are in the table under Details.
   const perPoint = ordered.length <= perPointLimit;
   const grid = gridValues(max);
-  const summary = seriesSummary(values, unit);
-  const lastValue = values.length > 0 ? formatValue(values[values.length - 1] as number) : null;
-  const lastSecondary =
+  const summary = seriesSummary(values);
+  // A day of demand is a profile, not a trend: the first and last hours are
+  // quiet by construction, so "from X to Y" would read zero on a busy day.
+  // An hourly series says its busiest hour instead, and its legend carries the
+  // total rather than the last point. A daily series keeps the trend reading.
+  const peak = unit === 'hour' ? peakIndex(values) : -1;
+  const total = (list: number[]) => list.reduce((sum, value) => sum + value, 0);
+  const legendValue =
+    values.length === 0
+      ? null
+      : formatValue(unit === 'hour' ? total(values) : (values[values.length - 1] as number));
+  const legendSecondary =
     hasSecondary && secondaries.length > 0
-      ? formatValue(secondaries[secondaries.length - 1] as number)
+      ? formatValue(unit === 'hour' ? total(secondaries) : (secondaries[secondaries.length - 1] as number))
       : null;
-  const sentence = summary
-    ? t(summaryKey(summary.count, summary.unit), {
-        from: formatValue(summary.from),
-        to: formatValue(summary.to),
-        days: formatCount(summary.count, locale),
-        hours: formatCount(summary.count, locale),
-      })
-    : null;
+  const sentence =
+    unit === 'hour'
+      ? peak >= 0
+        ? t('admin.opsplain.dispatch.peak', {
+            hour: ordered[peak]?.label ?? '',
+            count: formatValue(values[peak] as number),
+          })
+        : null
+      : summary
+        ? t(summaryKey(summary.count), {
+            from: formatValue(summary.from),
+            to: formatValue(summary.to),
+            days: formatCount(summary.count, locale),
+          })
+        : null;
   const seriesName = secondaryName
     ? t('admin.charts.twoSeries', { primary: primaryName, secondary: secondaryName })
     : primaryName;
@@ -212,13 +229,13 @@ export function AreaChart({
         <span className={styles.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />
           {primaryName}
-          {lastValue ? <span className={styles.legendValue}>{lastValue}</span> : null}
+          {legendValue ? <span className={styles.legendValue}>{legendValue}</span> : null}
         </span>
         {hasSecondary && secondaryName ? (
           <span className={styles.legendItem}>
             <span className={`${styles.swatch} ${styles.swatchAlt}`} aria-hidden="true" />
             {secondaryName}
-            {lastSecondary ? <span className={styles.legendValue}>{lastSecondary}</span> : null}
+            {legendSecondary ? <span className={styles.legendValue}>{legendSecondary}</span> : null}
           </span>
         ) : null}
       </figcaption>

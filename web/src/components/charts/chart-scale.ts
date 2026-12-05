@@ -95,20 +95,32 @@ export interface SeriesSummary {
   from: number;
   /** Last value in the series. */
   to: number;
-  /** How many points the series has. Not days: the span is [unit] per point. */
+  /** How many points the series has, which is how many days the chart covers. */
   count: number;
-  /** What one point covers, so the sentence never calls an hour a day. */
-  unit: SeriesUnit;
   /** Percent change from the first value to the last, or null when there is nothing to compare. */
   change: number | null;
 }
 
 /** What the series says in words: where it started, where it ended, over how long. */
-export function seriesSummary(values: number[], unit: SeriesUnit = 'day'): SeriesSummary | null {
+export function seriesSummary(values: number[]): SeriesSummary | null {
   if (values.length === 0) return null;
   const from = values[0] as number;
   const to = values[values.length - 1] as number;
-  return { from, to, count: values.length, unit, change: deltaPercent(to, from) };
+  return { from, to, count: values.length, change: deltaPercent(to, from) };
+}
+
+/**
+ * Where the busiest point sits. A day of demand is a profile, not a trend: its
+ * ends are quiet by construction, so the peak is what the shape is about. Ties
+ * go to the first, and an empty series has no peak.
+ */
+export function peakIndex(values: number[]): number {
+  if (values.length === 0) return -1;
+  let best = 0;
+  for (let index = 1; index < values.length; index += 1) {
+    if ((values[index] as number) > (values[best] as number)) best = index;
+  }
+  return best;
 }
 
 /**
@@ -120,19 +132,9 @@ export type SummaryKey =
   | 'admin.charts.summaryOne'
   | 'admin.charts.summaryTwo'
   | 'admin.charts.summaryFew'
-  | 'admin.charts.summaryMany'
-  | 'admin.charts.summaryOneHour'
-  | 'admin.charts.summaryTwoHours'
-  | 'admin.charts.summaryFewHours'
-  | 'admin.charts.summaryManyHours';
+  | 'admin.charts.summaryMany';
 
-export function summaryKey(count: number, unit: SeriesUnit = 'day'): SummaryKey {
-  if (unit === 'hour') {
-    if (count <= 1) return 'admin.charts.summaryOneHour';
-    if (count === 2) return 'admin.charts.summaryTwoHours';
-    if (count <= 10) return 'admin.charts.summaryFewHours';
-    return 'admin.charts.summaryManyHours';
-  }
+export function summaryKey(count: number): SummaryKey {
   if (count <= 1) return 'admin.charts.summaryOne';
   if (count === 2) return 'admin.charts.summaryTwo';
   if (count <= 10) return 'admin.charts.summaryFew';
