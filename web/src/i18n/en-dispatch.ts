@@ -13,7 +13,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
   'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
   // the two series count different moments, so the chart says which is which
-  'admin.dispatch.chartBases': 'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready.',
+  'admin.dispatch.chartBases':
+    'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready. A part that never went ready is listed below but not charted, because nobody can say when its wait started.',
   'admin.dispatch.byHour': 'When orders come in',
   'admin.dispatch.noDemand': 'No part came in during this window.',
   'admin.dispatch.asOf': 'Live now',
@@ -25,6 +26,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.colStatus': 'Status',
   'admin.dispatch.colVendor': 'Vendor',
   'admin.dispatch.colAge': 'Waiting',
+  // a part that never went ready: the row is real, the number is not
+  'admin.dispatch.waitUnknown': 'Not known yet',
   'admin.dispatch.dow.0': 'Sunday',
   'admin.dispatch.dow.1': 'Monday',
   'admin.dispatch.dow.2': 'Tuesday',

@@ -20,7 +20,8 @@ export interface UnassignedPart {
   vendorAr: string;
   vendorEn: string;
   rider: string | null;
-  ageMin: number;
+  /** Null when the part never went ready: nobody can say how long it has waited. */
+  ageMin: number | null;
 }
 
 export interface DispatchGaps {
@@ -123,7 +124,7 @@ export function parseDispatchGaps(json: unknown): DispatchGaps {
         vendorAr: vendor.ar,
         vendorEn: vendor.en,
         rider: maybeText(row.rider),
-        ageMin: num(row.age_min),
+        ageMin: row.age_min === null || row.age_min === undefined ? null : num(row.age_min),
       };
     }),
   };

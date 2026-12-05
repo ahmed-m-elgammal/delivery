@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseDispatchGaps, parseStuckOrders, ridersNoteKey, ridersSupply, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
+import { splitWaiting } from '../src/features/admin-ops/domain/ops-insight.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
 import { adminOpsRepository } from '../src/features/admin-ops/data/mock-ops-repository.ts';
 import { hourlySeries } from '../src/features/admin-ops/domain/ops-insight.ts';
@@ -121,11 +122,17 @@ test('riders online is a dash with its reason, and a real zero is still a number
 
 test('the demo cannot show a lead and a list that count different parts', async () => {
   const gaps = await adminOpsRepository.dispatchGaps('7d');
-  // the chart's waiting series and the list under it are one population
+  // The chart's waiting series and the list under it are one population, minus
+  // the parts whose wait nobody measured (0095): a part that never went ready is
+  // in the list with no figure and is not a bucket in the chart.
   assert.equal(
     gaps.byHour.reduce((sum, row) => sum + row.unassigned, 0),
-    gaps.unassigned.length,
-    'by_hour.unassigned adds up to the rows in the waiting list',
+    gaps.unassigned.filter((row) => row.ageMin !== null).length,
+    'by_hour.unassigned adds up to the rows in the waiting list whose wait is known',
+  );
+  assert.ok(
+    gaps.unassigned.some((row) => row.ageMin === null),
+    'the demo shows a part whose wait is unknown, or the unknown state is unreachable on screen',
   );
   // 0087 lists only packed parts: a placed part is not waiting for a rider
   assert.deepEqual(
@@ -143,4 +150,22 @@ test('the chart draws every part the tile counts', () => {
   const waitingTile = gaps.byHour.reduce((sum, row) => sum + row.unassigned, 0);
   const waitingDrawn = hourlySeries(gaps.byHour).reduce((sum, row) => sum + row.unassigned, 0);
   assert.equal(waitingDrawn, waitingTile, 'the waiting series adds up to the waiting tile');
+});
+
+test('a waiting part with no measured wait is counted in words, not drawn as a bar', () => {
+  const rows = [
+    { orderCode: 'MK-1', partId: 'p1', status: 'ready' as const, vendorEn: 'a', vendorAr: 'أ', rider: null, ageMin: 41 },
+    { orderCode: 'MK-2', partId: 'p2', status: 'ready' as const, vendorEn: 'b', vendorAr: 'ب', rider: null, ageMin: 12 },
+    { orderCode: 'MK-3', partId: 'p3', status: 'ready' as const, vendorEn: 'c', vendorAr: 'ج', rider: null, ageMin: null },
+  ];
+  const split = splitWaiting(rows);
+  // the bar list and the lead read the same two rows, so they cannot disagree
+  assert.equal(split.known.length, 2);
+  assert.deepEqual(split.known.map((row) => row.orderCode), ['MK-1', 'MK-2']);
+  // the third row is still a part someone has to assign, so it is said out loud
+  assert.equal(split.unmeasured, 1);
+
+  const noneKnown = splitWaiting(rows.filter((row) => row.ageMin === null));
+  assert.equal(noneKnown.known.length, 0);
+  assert.equal(noneKnown.unmeasured, 1);
 });

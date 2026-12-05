@@ -9,9 +9,9 @@ import { useI18n } from '@/i18n';
 import { useNow } from '@/features/orders/presentation/useNow';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatCount, formatDecimal } from '@/lib/format';
-import { hourlySeries, liveMinutes, longestWaiting } from '../../domain/ops-insight';
+import { hourlySeries, liveMinutes, splitWaiting } from '../../domain/ops-insight';
 import { ridersNoteKey, ridersSupply, weekOrder } from '../../domain/dispatch';
-import { dispatchLead, dispatchPeak, dispatchWaiting, heldCount } from '../../domain/counts-copy';
+import { dispatchLead, dispatchPeak, dispatchUnmeasured, dispatchWaiting, heldCount } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
@@ -54,7 +54,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const totalUnassigned = hours.reduce((sum, row) => sum + row.unassigned, 0);
-  const waiting = longestWaiting(unassigned);
+  const waiting = splitWaiting(unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
@@ -150,19 +150,37 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
       </InsightCard>
 
       <InsightCard title={t('admin.dispatch.waitingTitle')} meta={t('admin.dispatch.asOf')}>
-        {waiting.length === 0 ? (
+        {waiting.known.length === 0 && waiting.unmeasured === 0 ? (
           <EmptyState title={t('admin.dispatch.waitingEmpty')} hint={t('admin.dispatch.waitingEmptyHint')} />
         ) : (
           <>
-            <InsightLead
-              lead={dispatchWaiting(t, locale, waiting.length, minutesText(waiting[0]?.ageMin ?? null, t, locale))}
-              means={t('admin.opsplain.dispatch.waitingMeans')}
-            />
-            <BarList
-              items={waiting.slice(0, 8).map((row) => ({ id: row.partId, label: row.orderCode, value: row.ageMin }))}
-              formatValue={minuteValue}
-              emptyLabel={t('admin.dispatch.waitingEmpty')}
-            />
+            {waiting.known.length === 0 ? (
+              // every part here is waiting on a clock nobody started: say so
+              // instead of drawing an empty chart under a count of zero
+              <p className={styles.note}>{dispatchUnmeasured(t, locale, waiting.unmeasured)}</p>
+            ) : (
+              <>
+                <InsightLead
+                  lead={dispatchWaiting(
+                    t,
+                    locale,
+                    waiting.known.length,
+                    minutesText(waiting.known[0]?.ageMin ?? null, t, locale),
+                  )}
+                  means={t('admin.opsplain.dispatch.waitingMeans')}
+                />
+                <BarList
+                  items={waiting.known
+                    .slice(0, 8)
+                    .map((row) => ({ id: row.partId, label: row.orderCode, value: row.ageMin as number }))}
+                  formatValue={minuteValue}
+                  emptyLabel={t('admin.dispatch.waitingEmpty')}
+                />
+                {waiting.unmeasured > 0 ? (
+                  <p className={styles.note}>{dispatchUnmeasured(t, locale, waiting.unmeasured)}</p>
+                ) : null}
+              </>
+            )}
             <InsightDetails>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -180,7 +198,11 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
                     <th scope="row">{row.orderCode}</th>
                     <td>{t(stepLabelKey(row.status))}</td>
                     <td>{locale === 'ar' ? row.vendorAr : row.vendorEn}</td>
-                    <td>{minutesText(row.ageMin, t, locale)}</td>
+                    <td>
+                      {row.ageMin === null
+                        ? t('admin.dispatch.waitUnknown')
+                        : minutesText(row.ageMin, t, locale)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
