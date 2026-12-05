@@ -1,7 +1,14 @@
 // order-e2e: the customer ordering path end to end on the Supabase TEST
 // project, replaying exactly what the Flutter app does (same RPC names, same
 // params, same column lists, publishable key only for the customer leg), then
-// the vendor board, the status change back to the customer, and the admin view.
+// the vendor board, the status change back to the customer, the admin view, the
+// rider's pickup / on-the-way / delivered walk with the money rows it writes,
+// and an admin cancel after a rider is assigned.
+//
+// This file is the entry point the workflow calls: legs A to F live here, and
+// the rider money legs come from rider-money-leg.mjs. The HTTP helpers are in
+// http.mjs, the PASS/FAIL line and its counter in report.mjs, the environment
+// and the test-project guard in config.mjs.
 //
 // Run in CI after tools/seed_order_e2e.sh. Every step prints PASS or FAIL and
 // the exit code is 1 if anything failed. Secrets stay in the environment.
@@ -9,59 +16,17 @@
 // Env:
 //   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_PROJECT_REF   (repo secrets)
 //   E2E_CUSTOMER_EMAIL / _PASSWORD, E2E_VENDOR_EMAIL / _PASSWORD,
-//   E2E_ADMIN_EMAIL / _PASSWORD                                     (from the seed)
+//   E2E_ADMIN_EMAIL / _PASSWORD, E2E_RIDER_EMAIL / _PASSWORD        (from the seed)
 //   E2E_VENDOR_SLUG   default demo-marketak-kitchen
 //   E2E_PROMO_CODE    default E2E10
 //   CYCLE_TEST_OK=yes (refuses to run without it, like the other cycle scripts)
 
-const need = (name) => {
-  const v = process.env[name];
-  if (!v) throw new Error(`missing ${name}`);
-  return v;
-};
-const URL = need('SUPABASE_URL').replace(/\/$/, '');
-const KEY = need('SUPABASE_PUBLISHABLE_KEY');
-const REF = need('SUPABASE_PROJECT_REF');
-const SLUG = process.env.E2E_VENDOR_SLUG || 'demo-marketak-kitchen';
-const PROMO = process.env.E2E_PROMO_CODE || 'E2E10';
+import { PROMO, SLUG, assertTestProject, need } from './order-e2e/config.mjs';
+import { errOf, rpc, signIn, table } from './order-e2e/http.mjs';
+import { failureCount, report } from './order-e2e/report.mjs';
+import { runRiderMoneyLegs } from './order-e2e/rider-money-leg.mjs';
 
-// guards: this script writes orders, so it must be the test project, out loud
-const host = URL.replace(/^https?:\/\//, '').split('/')[0];
-if (process.env.CYCLE_TEST_OK !== 'yes') throw new Error('refusing: set CYCLE_TEST_OK=yes for the test project only');
-if (/prod/i.test(host)) throw new Error('refusing: the URL looks like production');
-if (host !== `${REF}.supabase.co` && host !== `${REF}.supabase.in`) throw new Error('refusing: the URL host does not belong to SUPABASE_PROJECT_REF');
-
-let failures = 0;
-function report(step, ok, observed) {
-  if (!ok) failures++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} | ${step} | ${observed}`);
-}
-const errOf = (r) => (r.data && (r.data.message || r.data.error_description || r.data.msg)) || JSON.stringify(r.data).slice(0, 240);
-
-async function req(path, { method = 'GET', body, token, prefer } = {}) {
-  const res = await fetch(`${URL}${path}`, {
-    method,
-    headers: {
-      apikey: KEY,
-      Authorization: `Bearer ${token || KEY}`,
-      'Content-Type': 'application/json',
-      ...(prefer ? { Prefer: prefer } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await res.text();
-  let data; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  return { status: res.status, data };
-}
-const rpc = (name, params, token) => req(`/rest/v1/rpc/${name}`, { method: 'POST', body: params ?? {}, token });
-const table = (name, query, token) => req(`/rest/v1/${name}?${query}`, { token });
-
-async function signIn(email, password) {
-  const r = await req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
-  const token = r.data?.access_token;
-  if (!token) throw new Error(`sign-in failed for ${email}: ${r.status} ${errOf(r)}`);
-  return token;
-}
+assertTestProject();
 
 const ORDER_COLS = 'id,derived_status,placed_at,items_total,delivery_fee_total,total_payable,payment_method,cancelled_at,'
   + 'order_parts(id,vendor_id,branch_id,flow_code,status_code,items_total,prep_time_min,accepted_at,cancellable_until,vendors(name),'
@@ -256,7 +221,15 @@ if (orderId) {
   report('F1 a pickup order carries no delivery fee and runs the pickup flow',
     !!pickRow && Number(pickRow.delivery_fee_total) === 0 && pickRow.order_parts?.[0]?.flow_code === 'pickup',
     pickRow ? JSON.stringify(pickRow) : `refused: ${errOf(pick)}`);
+
+  await runRiderMoneyLegs({
+    orderId,
+    adminToken,
+    customerToken: customer,
+    addressId: address?.id ?? null,
+    variantId: variants[0].variantId,
+  });
 }
 
-console.log(`\n${failures === 0 ? 'ALL PASS' : failures + ' FAILURE(S)'}`);
-process.exit(failures ? 1 : 0);
+console.log(`\n${failureCount() === 0 ? 'ALL PASS' : failureCount() + ' FAILURE(S)'}`);
+process.exit(failureCount() ? 1 : 0);
