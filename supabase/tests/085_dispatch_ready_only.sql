@@ -86,6 +86,19 @@ begin
        from jsonb_array_elements(v_waiting) e
       where (e ->> 'part_id')::uuid = v_ready_part),
     'the wait is counted from the moment the part was packed, not from when the order was placed');
+
+  -- the third part is ready too, but it was created eight days ago: the figure
+  -- sits under a 7-day window and must not count it
+  update order_parts set created_at = now() - interval '8 days' where order_id = v_placed;
+  update order_parts set status_code = 'ready' where order_id = v_placed;
+  perform t_assert(
+    (select count(*) from jsonb_array_elements(admin_dispatch_gaps('7d') -> 'unassigned') e
+      where (e ->> 'part_id')::uuid = (select id from order_parts where order_id = v_placed)) = 0,
+    'a ready part created before the window is not counted inside it');
+  perform t_assert(
+    (select count(*) from jsonb_array_elements(admin_dispatch_gaps('30d') -> 'unassigned') e
+      where (e ->> 'part_id')::uuid = (select id from order_parts where order_id = v_placed)) = 1,
+    'the same part is counted once the window reaches back to it');
 end $$;
 
 rollback;
