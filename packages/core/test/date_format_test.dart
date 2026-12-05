@@ -15,4 +15,15 @@ void main() {
     final at = DateTime(2025, 11, 28);
     expect(AppDateFormat.dayMonth(at, 'en'), '28 Nov');
   });
+
+  test('the formatter never converts: a UTC value prints its own clock', () {
+    // Order times arrive on the device clock via AppInstant.parse, and
+    // next_open_local is a Cairo wall clock with no offset. Adding toLocal()
+    // here would move a vendor's opening time, so the formatter stays dumb.
+    final utc = DateTime.utc(2026, 12, 5, 5, 24);
+    expect(
+      AppDateFormat.time(utc, 'en'),
+      AppDateFormat.time(DateTime(2026, 12, 5, 5, 24), 'en'),
+    );
+  });
 }

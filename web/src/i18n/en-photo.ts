@@ -27,6 +27,8 @@ export const enPhoto: Record<string, string> = {
   'photo.sending': 'Sending...',
   'photo.another': 'Import another photo',
   'photo.backToMenu': 'Back to the menu',
+  'photo.notReadyTitle': 'Photo import is not ready yet',
+  'photo.notReadyHint': 'It will appear here once it works. For now, add items by hand or import a spreadsheet.',
   'photo.sentHint': 'Your items are waiting for approval. They join your live menu once approved. Your live menu has not changed yet.',
   'photo.error.notConnected': 'Photo import is not switched on yet.',
   'photo.error.noSession': 'You are signed out. Sign in again and retry.',

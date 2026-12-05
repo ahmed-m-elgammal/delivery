@@ -16,7 +16,7 @@ export const enMoneyInsight: Record<string, string> = {
   'admin.money.chart.income': 'Marketak income, last days',
   'admin.money.chart.incomeName': 'Income by day',
   'admin.money.settle.rider.title': 'Cash with riders',
-  'admin.money.settle.rider.lead': 'Riders are holding {total} of cash that is Marketak money. {waiting} of {all} riders still have cash to hand over.',
+  'admin.money.settle.rider.lead': 'Riders are holding {total} of cash that is Marketak\'s money. {waiting} of {all} riders still have cash to hand over.',
   'admin.money.settle.rider.leadZero': 'No rider is holding cash right now. Everything is handed over.',
   'admin.money.settle.rider.names': 'Most to hand over: {name} ({amount}).',
   'admin.money.settle.rider.means': 'cash the riders took from customers and have not given you yet. Every handover you record brings it down.',

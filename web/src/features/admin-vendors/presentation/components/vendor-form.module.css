@@ -1,5 +1,6 @@
 /* Add-vendor form and per-row actions. Tokens only. */
 .form {
+  max-width: var(--form-panel-max-width);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -14,7 +15,9 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--form-max-width), 1fr));
+  /* min() keeps the track from forcing the panel wider than the phone it sits
+     in: a minimum wider than the column pushed the whole page sideways. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--form-max-width)), 1fr));
   gap: var(--space-md);
 }
 .select {

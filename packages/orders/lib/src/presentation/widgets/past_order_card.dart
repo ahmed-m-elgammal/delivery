@@ -68,16 +68,37 @@ class PastOrderCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppButton(
-              label: l10n.orderAgain,
-              onPressed: onOrderAgain == null || order.lines.isEmpty
-                  ? null
-                  : () => onOrderAgain!(order),
+          // Ali 61983027: the action and the reason it cannot be used sit
+          // in the same place. A greyed button with nothing beside it reads
+          // as a broken feature, not as a rule, and a phone has no tooltip.
+          // With no handler the action can never work, so it is not drawn.
+          if (onOrderAgain != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AppButton(
+                    label: l10n.orderAgain,
+                    onPressed: order.lines.isEmpty
+                        ? null
+                        : () => onOrderAgain!(order),
+                  ),
+                  if (order.lines.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.orderAgainUnavailable,
+                      textAlign: TextAlign.end,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

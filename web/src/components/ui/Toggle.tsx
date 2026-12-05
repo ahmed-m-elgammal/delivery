@@ -8,11 +8,21 @@ interface ToggleProps {
   hint?: string;
   /** Full accessible name when the visible label is only a state word such as On. */
   ariaLabel?: string;
+  /** Extra class on the label span, for screens that hide the word and keep the switch. */
+  labelClassName?: string;
   onChange: () => void;
   disabled?: boolean;
 }
 
-export function Toggle({ checked, label, hint, ariaLabel, onChange, disabled = false }: ToggleProps) {
+export function Toggle({
+  checked,
+  label,
+  hint,
+  ariaLabel,
+  labelClassName,
+  onChange,
+  disabled = false,
+}: ToggleProps) {
   return (
     <button
       type="button"
@@ -27,7 +37,7 @@ export function Toggle({ checked, label, hint, ariaLabel, onChange, disabled = f
       <span className={`${styles.toggleTrack} ${checked ? styles.toggleTrackOn : ''}`}>
         <span className={styles.toggleKnob} />
       </span>
-      <span>{label}</span>
+      <span className={labelClassName}>{label}</span>
     </button>
   );
 }

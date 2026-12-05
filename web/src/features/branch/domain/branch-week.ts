@@ -41,9 +41,6 @@ export const PAUSE_CHOICES: PauseChoice[] = [
   { key: 'today', minutes: 0, labelKey: 'hours.pauseToday' },
 ];
 
-/** The busy switch in the top bar pauses for this long. */
-export const BUSY_PAUSE_CHOICE = PAUSE_CHOICES[1];
-
 /**
  * Branch hours are Cairo hours, whatever clock the device happens to run on.
  * The dashboard must not print a time an hour off because the phone is set to

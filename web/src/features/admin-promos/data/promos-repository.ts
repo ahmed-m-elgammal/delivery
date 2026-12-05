@@ -87,10 +87,12 @@ export const emptyPromosRepository: PromosRepository = {
   async list() {
     return [];
   },
+  // A build with no Supabase config has nowhere to write. "That did not save"
+  // would blame a save that never happened, so the write names its own reason.
   async save() {
-    throw new PromosError('failed');
+    throw new PromosError('no_backend');
   },
   async setActive() {
-    throw new PromosError('failed');
+    throw new PromosError('no_backend');
   },
 };

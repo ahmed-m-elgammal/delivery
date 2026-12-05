@@ -4,6 +4,7 @@ import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LinkButton } from '@/components/ui/LinkButton';
 import { useI18n } from '@/i18n';
 import { formatCount, minutesSince } from '@/lib/format';
 import { useNow } from '@/features/orders/presentation/useNow';
@@ -38,11 +39,23 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
     .join(locale === 'ar' ? '، ' : ', ');
   const bars = counts.map((row) => ({ id: row.code, label: t(row.labelKey), value: row.count }));
   const oldest = oldestOpen(state.rows, state.steps);
+  /** Nothing filtered and nothing found means the account has no orders yet,
+   *  which is not the admin's filter to fix. */
+  const noOrdersYet = !state.searching && state.statusCode === null;
+  /** A search or a status filter that found nothing: the way out is to clear it. */
+  const filteredEmpty = !noOrdersYet;
+  const clearFilters = () => {
+    state.clearSearch();
+    state.selectStatus(null);
+  };
+  /** The empty state offers the way out of a filter, so the bar does not repeat it. */
+  const emptyStateShown = state.status === 'ready' && !state.reversed && state.rows.length === 0;
 
   return (
     <div className={styles.page}>
       <p className={styles.note}>{t('admin.orders.subtitle')}</p>
 
+      {emptyStateShown ? null : (
       <InsightCard title={t('admin.plain.orders.summaryTitle')}>
         <InsightLead
           lead={t(parts ? 'admin.plain.orders.lead' : 'admin.plain.orders.leadEmpty', { parts })}
@@ -57,15 +70,20 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
           }
           means={t('admin.plain.orders.means')}
         />
-        <h3 className={styles.subTitle}>{t('admin.plain.orders.byStatus')}</h3>
-        <BarList
-          items={bars}
-          formatValue={(value) => formatCount(value, locale)}
-          emptyLabel={t('admin.plain.orders.leadEmpty')}
-        />
+        {state.rows.length === 0 ? null : (
+          <>
+            <h3 className={styles.subTitle}>{t('admin.plain.orders.byStatus')}</h3>
+            <BarList
+              items={bars}
+              formatValue={(value) => formatCount(value, locale)}
+              emptyLabel={t('admin.plain.orders.leadEmpty')}
+            />
+          </>
+        )}
       </InsightCard>
+      )}
 
-      <OrdersFilterBar state={state} />
+      <OrdersFilterBar state={state} hideClear={emptyStateShown} />
 
       {state.reversed ? (
         <p className={styles.note} role="alert">
@@ -76,7 +94,22 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
       ) : state.rows.length === 0 ? (
         <EmptyState
           title={state.searching ? t('admin.ordersearch.noMatch') : t('admin.orders.empty')}
-          hint={state.searching ? t('admin.ordersearch.noMatchHint') : t('admin.orders.emptyHint')}
+          hint={
+            state.searching
+              ? t('admin.ordersearch.noMatchHint')
+              : noOrdersYet
+                ? t('admin.orders.emptyNewHint')
+                : t('admin.orders.emptyHint')
+          }
+          action={
+            filteredEmpty ? (
+              <Button variant="secondary" onClick={clearFilters}>
+                {t('admin.orders.clearFilters')}
+              </Button>
+            ) : (
+              <LinkButton href="/admin/board/">{t('admin.orders.emptyAction')}</LinkButton>
+            )
+          }
         />
       ) : (
         <>

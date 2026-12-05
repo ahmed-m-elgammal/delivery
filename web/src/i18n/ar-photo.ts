@@ -27,6 +27,8 @@ export const arPhoto: Record<string, string> = {
   'photo.sending': 'بنبعت...',
   'photo.another': 'استورد صورة تانية',
   'photo.backToMenu': 'رجوع للمنيو',
+  'photo.notReadyTitle': 'استيراد صور المنيو مش جاهز لسه',
+  'photo.notReadyHint': 'هيظهر هنا لما يشتغل. دلوقتي تقدر تضيف الأصناف بإيدك أو تستورد شيت.',
   'photo.sentHint': 'أصنافك مستنية الموافقة. هتظهر في المنيو بعد ما تتوافق. المنيو الحالي لسه ما اتغيرش.',
   'photo.error.notConnected': 'استيراد الصور لسه مش شغال.',
   'photo.error.noSession': 'إنت خارج من الحساب. ادخل تاني وجرّب.',

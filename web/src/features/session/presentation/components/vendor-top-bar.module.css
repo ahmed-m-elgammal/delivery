@@ -9,10 +9,42 @@
   background: var(--color-surface);
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
 .title {
   font-size: var(--text-title);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
+}
+
+/* the identity the letter circle never said out loud */
+.identity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.vendorName {
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  /* the vendor's own name is never cut with an ellipsis: it wraps instead */
+  max-width: 22ch;
+  overflow-wrap: break-word;
+}
+
+.branchName {
+  /* the half of the identity a phone shows: which branch this is */
+  display: none;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  max-width: 18ch;
+  overflow-wrap: break-word;
 }
 
 .controls {
@@ -22,10 +54,31 @@
   flex-wrap: wrap;
 }
 
-.vendorName {
-  font-weight: var(--weight-medium);
+/* the branch's own state: read-only, with the reason under it */
+.stateGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.menuSoundItem {
+  /* the sound button is on the bar from 720 up */
+  display: none;
+}
+
+/* the pause chip is a button: it carries the state and opens the durations,
+   so it must not look like a plain label */
+.pauseButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: var(--text-caption);
   color: var(--color-text-secondary);
-  margin-inline-end: var(--space-xs);
 }
 
 .iconButton {
@@ -53,13 +106,118 @@
   background: var(--color-success-soft);
 }
 
+.menuRoot {
+  position: relative;
+}
+
+/* the same scrim #317's drawer uses, so two overlays in one app behave alike */
+.scrim {
+  display: none;
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2xs));
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: var(--menu-min-width);
+  margin: 0;
+  padding: var(--space-2xs);
+  list-style: none;
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  text-align: start;
+}
+
+.menuItem:hover {
+  background: var(--color-surface-alt);
+}
+
 /* mirrors --shell-stack-breakpoint */
 @media (max-width: 899px) {
   .topbar {
     padding-inline: var(--space-md);
   }
+}
 
+/* compact: two rows. The title and the branch, then one row of controls. */
+@media (max-width: 719px) {
+  .heading {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* the branch alone: the vendor knows their own name, not which branch */
   .vendorName {
     display: none;
+  }
+
+  .branchName {
+    display: inline;
+  }
+
+  /* an open branch prints nothing: the switch and the orders say it */
+  .stateGroupQuiet {
+    display: none;
+  }
+
+  /* the pause switch, the sound toggle and the overflow share one row */
+  .controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+  }
+
+  /* the action's name goes on a compact bar */
+  .iconButtonText {
+    display: none;
+  }
+
+  /* sound is a set-once preference, so on a compact bar it moves into the
+     menu and gives the switch its state word back */
+  .soundButton {
+    display: none;
+  }
+
+  .menuSoundItem {
+    display: block;
+  }
+
+  /* a popover anchored to a button this close to the edge would run off the
+     screen, so on a compact screen the menu is a sheet at the bottom */
+  .menu {
+    position: fixed;
+    /* full bleed on a phone: an inset here leaves the tab bar reading through
+       the gutters beside the sheet */
+    inset-inline: 0;
+    inset-block: auto 0;
+    z-index: calc(var(--z-sheet) + 1);
+    padding-block-end: calc(var(--space-md) + env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet);
+    background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
   }
 }

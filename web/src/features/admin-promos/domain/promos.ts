@@ -15,6 +15,7 @@ export type PromoFilter = 'all' | 'live' | 'off';
 export const DISCOUNT_TYPES: DiscountType[] = ['percent', 'fixed', 'free_delivery'];
 export const APPLIES_TO: AppliesTo[] = ['products', 'delivery_fee', 'both'];
 export const REUSE_MODES: ReuseMode[] = ['single_use', 'reusable_until_expiry'];
+export const PROMO_FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -62,6 +63,9 @@ export const FAILURE_CODES = [
   'not_admin',
   'promo_not_found',
   'promo_not_platform',
+  // client-side only: the field was empty, so nothing was sent. The server's
+  // promo_code_invalid stays the answer for a value that is there but wrong.
+  'promo_code_required',
   'promo_code_invalid',
   'promo_code_taken',
   'promo_applies_invalid',
@@ -73,6 +77,8 @@ export const FAILURE_CODES = [
   'promo_reuse_invalid',
   'promo_field_unknown',
   'promo_expired',
+  /** Nothing to save to: this build has no database behind it. */
+  'no_backend',
   'failed',
 ] as const;
 export type PromoFailure = (typeof FAILURE_CODES)[number];
@@ -125,6 +131,7 @@ export function promoToDraft(promo: Promo): PromoDraft {
 
 /** The first problem with the form, or null when it can be sent. */
 export function validateDraft(draft: PromoDraft): PromoFailure | null {
+  if (draft.code.trim() === '') return 'promo_code_required';
   if (!CODE_PATTERN.test(draft.code.trim())) return 'promo_code_invalid';
   const value = draft.value.trim();
   if (draft.discountType === 'percent') {
@@ -178,6 +185,27 @@ export function filterPromos(promos: Promo[], filter: PromoFilter): Promo[] {
   if (filter === 'live') return promos.filter((promo) => promo.state === 'live');
   if (filter === 'off') return promos.filter((promo) => promo.state === 'off');
   return promos;
+}
+
+/** Which subtitle the screen prints. With no codes at all there is no count to
+ *  report, and a zero on an empty page reads as a fact about the codes rather
+ *  than about the page. */
+export function subtitleKey(total: number): 'adminPromos.subtitle' | 'adminPromos.subtitleEmpty' {
+  return total === 0 ? 'adminPromos.subtitleEmpty' : 'adminPromos.subtitle';
+}
+
+/** Which block the list shows: no codes at all, no codes under the filter, or the rows.
+ *  The two empty cases look alike and mean different things, so the choice is made
+ *  once here rather than inline where the two counts are one word apart. */
+export function listState(total: number, visible: number): 'empty' | 'noMatch' | 'rows' {
+  if (total === 0) return 'empty';
+  return visible === 0 ? 'noMatch' : 'rows';
+}
+
+/** The toolbar keeps its create action unless the empty state is already carrying
+ *  it, so clearing a filter never leaves fewer actions than the screen started with. */
+export function toolbarCreate(total: number): boolean {
+  return total > 0;
 }
 
 export function liveCount(promos: Promo[]): number {

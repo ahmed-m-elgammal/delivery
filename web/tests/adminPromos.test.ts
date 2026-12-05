@@ -10,8 +10,11 @@ import {
   filterPromos,
   poundsToPiasters,
   promoToDraft,
+  subtitleKey,
   validateDraft,
   type Promo,
+  listState,
+  toolbarCreate,
 } from '../src/features/admin-promos/domain/promos.ts';
 import { parsePromo } from '../src/features/admin-promos/data/promos-repository.ts';
 
@@ -93,4 +96,43 @@ test('every failure has copy in both languages', () => {
     assert.ok(enPromos[`adminPromos.error.${code}`], `en ${code}`);
   }
   assert.deepEqual(Object.keys(arPromos).sort(), Object.keys(enPromos).sort());
+});
+
+test('an empty code asks for a code, a malformed one states the format', () => {
+  const base = { ...emptyDraft('2026-12-10'), code: 'WELCOME10', value: '10' };
+  assert.equal(validateDraft({ ...base, code: '' }), 'promo_code_required');
+  assert.equal(validateDraft({ ...base, code: '   ' }), 'promo_code_required');
+  assert.equal(validateDraft({ ...base, code: 'x' }), 'promo_code_invalid');
+  assert.equal(validateDraft(base), null);
+});
+
+test('an empty screen does not print a zero count', () => {
+  assert.equal(subtitleKey(0), 'adminPromos.subtitleEmpty');
+  assert.equal(subtitleKey(1), 'adminPromos.subtitle');
+  assert.equal(subtitleKey(30), 'adminPromos.subtitle');
+});
+
+test('a build with no backend says so instead of blaming the save', async () => {
+  const { emptyPromosRepository } = await import('../src/features/admin-promos/data/promos-repository.ts');
+  await assert.rejects(
+    () => emptyPromosRepository.save({} as never),
+    (error: { code?: string }) => error.code === 'no_backend',
+  );
+  await assert.rejects(
+    () => emptyPromosRepository.setActive('x', false),
+    (error: { code?: string }) => error.code === 'no_backend',
+  );
+});
+
+test('a filter that matches nothing is not an empty screen', () => {
+  assert.equal(listState(0, 0), 'empty');
+  assert.equal(listState(1, 0), 'noMatch');
+  assert.equal(listState(1, 1), 'rows');
+  assert.equal(listState(30, 0), 'noMatch');
+});
+
+test('the toolbar keeps its create action unless the empty state carries it', () => {
+  assert.equal(toolbarCreate(0), false);
+  assert.equal(toolbarCreate(1), true);
+  assert.equal(toolbarCreate(30), true);
 });

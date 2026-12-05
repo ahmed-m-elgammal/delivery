@@ -14,7 +14,14 @@ const KINDS = [null, 'delivery', 'pickup'] as const;
  * stay in view; the day range and the delivery kind wait behind "more
  * filters", which counts what is on while it is folded away.
  */
-export function OrdersFilterBar({ state }: { state: AdminOrdersState }) {
+export function OrdersFilterBar({
+  state,
+  hideClear = false,
+}: {
+  state: AdminOrdersState;
+  /** The empty state already offers to clear the filters, so this bar keeps quiet. */
+  hideClear?: boolean;
+}) {
   const { t } = useI18n();
   const { search } = state;
   const statuses = [{ code: null, labelKey: 'admin.orders.allStatuses' }, ...state.steps];
@@ -63,7 +70,7 @@ export function OrdersFilterBar({ state }: { state: AdminOrdersState }) {
       }
       extraFolded={dayRange}
       trailing={
-        state.searching ? (
+        state.searching && !hideClear ? (
           <Button variant="ghost" onClick={state.clearSearch}>
             {t('admin.ordersearch.clear')}
           </Button>

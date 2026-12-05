@@ -32,6 +32,7 @@ export const enInsights: Record<string, string> = {
   'insights.day.6': 'Saturday',
   'insights.empty': 'No orders in this period yet',
   'insights.emptyHint': 'Pick a longer period, or check back once orders come in.',
+  'insights.emptyAction': 'Open the menu',
   'insights.error': 'The insights did not load',
   'insights.errorHint': 'Check the connection and try again.',
 };

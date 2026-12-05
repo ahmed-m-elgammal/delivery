@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import {
   IconBell,
+  IconChart,
   IconCheck,
   IconClock,
   IconFlag,
@@ -14,6 +15,7 @@ import {
   IconReceipt,
   IconSliders,
   IconStore,
+  IconTag,
   IconTruck,
   IconUser,
   IconWallet,
@@ -23,19 +25,19 @@ import { ADMIN_COMPACT_AT, ADMIN_NAV, ADMIN_PRIMARY_KEYS } from './nav-model';
 
 /** One icon per admin destination, keyed like ADMIN_NAV. */
 const ADMIN_ICONS: Record<string, ReactNode> = {
-  overview: <IconWallet />,
+  overview: <IconGauge />,
   board: <IconBell />,
   vendors: <IconStore />,
   orders: <IconReceipt />,
   customers: <IconUser />,
-  riders: <IconUser />,
+  riders: <IconTruck />,
   settlements: <IconWallet />,
   approvals: <IconCheck />,
   offers: <IconPercent />,
-  promos: <IconGauge />,
-  analytics: <IconFlag />,
+  promos: <IconTag />,
+  analytics: <IconChart />,
   ops: <IconClock />,
-  dispatch: <IconTruck />,
+  dispatch: <IconFlag />,
   stuck: <IconPin />,
   growth: <IconGlobe />,
   audit: <IconHistory />,

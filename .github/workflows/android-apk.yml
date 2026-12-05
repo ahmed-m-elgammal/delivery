@@ -1,8 +1,18 @@
 name: Android APK
-# Builds the customer app in release mode, signs it with a keystore made in
-# this job, checks the signature, installs and opens it in an emulator, and
-# uploads the APK. Signed this way, builds cannot upgrade over each other
-# (a new key every run): install-and-look only, not for testers who keep data.
+# Builds the customer app in release mode, signs it with the persistent upload
+# keystore, checks the signature, installs and opens it in an emulator, and
+# uploads the APK. The upload key is the one the Google Cloud Android OAuth
+# client is registered against, so native Google sign-in works and builds
+# install over each other. A pull request from a fork cannot see secrets, so it
+# falls back to a throwaway key and is install-and-look only.
+#
+# The build is split per ABI, so each artifact is the APK one phone would
+# actually download instead of one fat APK carrying all three architectures,
+# and its Dart is obfuscated. Obfuscating means every build has to keep its
+# symbol files: they go to the dart-symbols release, which never expires,
+# as well as into the artifact, which does not.
+permissions:
+  contents: write
 on:
   workflow_dispatch:
   pull_request:
@@ -32,21 +42,54 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: make an ephemeral signing keystore
+      - name: sign with the persistent upload keystore (PR checks may use a throwaway one)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          PW="$(openssl rand -hex 16)"
-          echo "::add-mask::$PW"
           KS="$RUNNER_TEMP/ci-release.jks"
-          keytool -genkeypair -v -keystore "$KS" -storetype JKS -alias marketak-ci \
-            -keyalg RSA -keysize 2048 -validity 30 \
-            -dname "CN=Marketak CI ephemeral, O=Marketak" \
-            -storepass "$PW" -keypass "$PW" > /dev/null
-          {
-            echo "storeFile=$KS"
-            echo "storePassword=$PW"
-            echo "keyAlias=marketak-ci"
-            echo "keyPassword=$PW"
-          } > app/android/key.properties
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            # Stable certificate: the SHA-1 registered on the Google Cloud
+            # Android OAuth client matches every build, so native Google
+            # sign-in works and builds install over each other.
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+            echo "SIGNING=persistent" >> "$GITHUB_ENV"
+            {
+              echo "storeFile=$KS"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > app/android/key.properties
+          elif [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            # A build someone will install must not be signed with a key
+            # nobody registered. Fail instead of falling back quietly.
+            echo "::error::ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD must all be set (docs/ota-updates.md). Without them this APK would be signed with a throwaway key and Google sign-in would fail."
+            exit 1
+          else
+            # Pull requests only (forks get no secrets): throwaway key, a
+            # build check, never handed to anyone.
+            PW="$(openssl rand -hex 16)"
+            echo "::add-mask::$PW"
+            keytool -genkeypair -v -keystore "$KS" -storetype JKS -alias marketak-ci \
+              -keyalg RSA -keysize 2048 -validity 30 \
+              -dname "CN=Marketak CI ephemeral, O=Marketak" \
+              -storepass "$PW" -keypass "$PW" > /dev/null
+            echo "SIGNING=ephemeral" >> "$GITHUB_ENV"
+            {
+              echo "storeFile=$KS"
+              echo "storePassword=$PW"
+              echo "keyAlias=marketak-ci"
+              echo "keyPassword=$PW"
+            } > app/android/key.properties
+          fi
+      - name: say whether Google sign-in is native in this build
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then M="native (needs the Android OAuth client SHA-1 to match the signing key)"; else M="browser (Supabase redirect)"; fi
+          echo "Google sign-in: $M. Signing: $SIGNING" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: build release APK
         working-directory: app
         # Public client values (URL + publishable key), the same secrets the
@@ -60,20 +103,53 @@ jobs:
         run: |
           flutter pub get
           flutter build apk --release \
+            --split-per-abi \
+            --obfuscate --split-debug-info=build/symbols \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL"
-      - name: check the APK exists and is signed with the CI key
+      - name: check each split APK exists and is signed with the CI key
         run: |
-          APK=app/build/app/outputs/flutter-apk/app-release.apk
-          ls -l "$APK"
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
-          grep -q "CN=Marketak CI ephemeral" apk-signature.txt
-          if grep -qi "Android Debug" apk-signature.txt; then echo "FAIL: debug-signed"; exit 1; fi
-          cp "$APK" marketak-release.apk
-          echo "size_bytes=$(stat -c %s "$APK")" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p apk-out
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            APK=app/build/app/outputs/flutter-apk/app-$abi-release.apk
+            ls -l "$APK"
+            "$APKSIGNER" verify --verbose --print-certs "$APK" > "apk-out/apk-signature-$abi.txt"
+            # A persistent key has its own CN; only the throwaway PR key is named here.
+            if [ "$SIGNING" = ephemeral ]; then grep -q "CN=Marketak CI ephemeral" "apk-out/apk-signature-$abi.txt"; fi
+            if grep -qi "Android Debug" "apk-out/apk-signature-$abi.txt"; then echo "FAIL: debug-signed ($abi)"; exit 1; fi
+            cp "$APK" "apk-out/marketak-$abi.apk"
+            echo "size_${abi}=$(stat -c %s "$APK")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: check each split is inside the size budget
+        env:
+          # What a phone downloads is one split, so the budget is per split and not
+          # on the artifact total. 23,000,000 is the largest split on 82f41d5
+          # (x86_64, 21,165,048 bytes) rounded up to the next 100,000 plus 8 percent
+          # for a routine Flutter or AGP upgrade. x86_64 is the emulator split and no
+          # phone downloads it, so this guards the build against bloat rather than
+          # describing what a phone gets; arm64 and armeabi sit below it. One budget
+          # for all three on purpose. docs/mobile-release.md says how to raise it.
+          MAX_SPLIT_BYTES: '23000000'
+        run: |
+          {
+            echo "| split | bytes | budget |"
+            echo "| --- | ---: | ---: |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          over=0
+          for apk in apk-out/marketak-*.apk; do
+            name="$(basename "$apk" .apk)"
+            size="$(stat -c %s "$apk")"
+            echo "| $name | $size | $MAX_SPLIT_BYTES |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$size" -gt "$MAX_SPLIT_BYTES" ]; then
+              echo "::error::$name is $size bytes, which is $((size - MAX_SPLIT_BYTES)) over the $MAX_SPLIT_BYTES-byte budget. docs/mobile-release.md lists the levers, in the order they move the number."
+              over=1
+            fi
+          done
+          exit "$over"
+
       - name: say which kind of build this is
         id: kind
         env:
@@ -83,16 +159,41 @@ jobs:
           # (secrets empty, or the app does not read the defines yet).
           KIND=demo
           HOST="${SUPABASE_URL#https://}"
-          if [ -n "$HOST" ] && unzip -p marketak-release.apk 'lib/*/libapp.so' | grep -aq "$HOST"; then KIND=configured; fi
+          if [ -n "$HOST" ] && unzip -p apk-out/marketak-x86_64.apk 'lib/*/libapp.so' | grep -aq "$HOST"; then KIND=configured; fi
           echo "build kind: $KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "artifact=marketak-$KIND-apk-${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - name: keep this build's Dart symbols
+        run: |
+          # Obfuscated Dart cannot be read without these files, and they are needed
+          # for every build, not only the ones that look risky.
+          # Written inside apk-out with the APKs on purpose: upload-artifact roots
+          # the artifact at the least common ancestor of everything it is given, so
+          # one root-level file would nest every APK under apk-out/ for whoever
+          # downloads the artifact later.
+          ( cd app/build/symbols && zip -q -r "$GITHUB_WORKSPACE/apk-out/dart-symbols-${{ github.sha }}.zip" . )
+          ls -l "apk-out/dart-symbols-${{ github.sha }}.zip"
+
+      - name: publish the symbols where they do not expire
+        # A fork PR gets a read-only token, so this only runs where it can work.
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=dart-symbols
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" \
+            --title "Dart symbols for obfuscated builds" \
+            --prerelease \
+            --notes "One zip per build, named dart-symbols-<commit>.zip. Unzip it, then: flutter symbolize -i crash.txt -d <unzipped dir>. Nothing here expires; docs/dart-symbols.md says how to use it."
+          gh release upload "$TAG" "apk-out/dart-symbols-${{ github.sha }}.zip" --clobber
+
       - name: upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.kind.outputs.artifact }}
           path: |
-            marketak-release.apk
-            apk-signature.txt
+            apk-out/*.apk
+            apk-out/apk-signature-*.txt
+            apk-out/dart-symbols-*.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -107,6 +208,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ${{ needs.apk.outputs.artifact }}
+      - name: show what the artifact contains
+        run: ls -l
       - name: enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -119,7 +222,8 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: tools/ci_apk_smoke.sh marketak-release.apk smoke-out
+          # The emulator is x86_64, so it installs that split.
+          script: tools/ci_apk_smoke.sh marketak-x86_64.apk smoke-out
       - name: upload emulator proof
         if: always()
         uses: actions/upload-artifact@v4

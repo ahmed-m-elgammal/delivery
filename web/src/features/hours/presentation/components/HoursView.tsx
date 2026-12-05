@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
-import { Pill } from '@/components/ui/Pill';
 import { formatHour, PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
 import { useI18n } from '@/i18n';
 import { statusFor } from '../../domain/hours-status';
@@ -30,7 +29,9 @@ export function HoursView() {
     closedByClosure: branch.closedByClosure,
     paused: branch.isOpen && paused,
   });
-  const showPaused = branch.isOpen && paused;
+  // A pause outlives the hours saying closed: it is the vendor's own switch
+  // and it keeps running, so the pause card has to show it either way.
+  const showPaused = paused;
 
   return (
     <div className={styles.page}>
@@ -65,7 +66,6 @@ export function HoursView() {
                 : t(status.textKey)}
             </span>
           </div>
-          <Pill tone={status.tone}>{t(status.pillKey)}</Pill>
         </div>
 
         <div className={styles.statusActions}>
@@ -92,11 +92,6 @@ export function HoursView() {
 
         {showPaused ? (
           <div className={styles.pauseNotice}>
-            <span>
-              {t('hours.pausedUntil', {
-                time: formatHour(branch.pausedUntilClock ?? '00:00', locale),
-              })}
-            </span>
             <Button variant="secondary" disabled={branch.busySaving} onClick={branch.resume}>
               {t('hours.resume')}
             </Button>

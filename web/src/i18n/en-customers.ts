@@ -22,6 +22,7 @@ export const enCustomers: Record<string, string> = {
   'admin.customers.next': 'Next',
   'admin.customers.empty': 'No customers yet',
   'admin.customers.emptyHint': 'Customers show here after their first order.',
+  'admin.customers.emptyAction': 'Open orders',
   'admin.customers.noMatch': 'No customer matches',
   'admin.customers.noMatchHint': 'Try another name, or turn off Flagged only.',
   'admin.customers.error': 'Could not load the customers',

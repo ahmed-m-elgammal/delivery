@@ -203,6 +203,11 @@
   font-weight: var(--weight-medium);
 }
 
+/* a figure the app cannot know yet: a dash, explained by the line under it */
+.missingFigure {
+  color: var(--color-text-secondary);
+}
+
 /* mirrors --board-breakpoint */
 @media (max-width: 1119px) {
   .tiles {
