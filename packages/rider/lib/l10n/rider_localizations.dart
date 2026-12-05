@@ -104,13 +104,13 @@ abstract class RiderLocalizations {
   /// Rider home when nothing is assigned
   ///
   /// In en, this message translates to:
-  /// **'No deliveries assigned'**
+  /// **'No orders assigned'**
   String get riderHomeEmptyTitle;
 
   /// Rider home empty state hint
   ///
   /// In en, this message translates to:
-  /// **'When Marketak assigns you an order it shows up here.'**
+  /// **'When your market assigns you an order, it shows up here.'**
   String get riderHomeEmptyMessage;
 
   /// Rider home sign out action
@@ -182,7 +182,7 @@ abstract class RiderLocalizations {
   /// Rider home error
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t load your deliveries.'**
+  /// **'We couldn\'t load your orders.'**
   String get riderLoadError;
 
   /// Retry button
@@ -230,7 +230,7 @@ abstract class RiderLocalizations {
   /// Hint when signed out
   ///
   /// In en, this message translates to:
-  /// **'Sign in again to see your deliveries.'**
+  /// **'Sign in again to see your orders.'**
   String get riderSignedOutMessage;
 
   /// Button when signed out

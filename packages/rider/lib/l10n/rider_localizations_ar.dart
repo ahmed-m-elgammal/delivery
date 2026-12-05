@@ -13,10 +13,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHomeTitle => 'الطلبات';
 
   @override
-  String get riderHomeEmptyTitle => 'لا توجد توصيلات مسندة إليك';
+  String get riderHomeEmptyTitle => 'مفيش طلبات عليك';
 
   @override
-  String get riderHomeEmptyMessage => 'عندما تسند إليك ماركتك طلبًا سيظهر هنا.';
+  String get riderHomeEmptyMessage => 'لما ماركتك تسندلك طلب، هيظهر هنا.';
 
   @override
   String get riderSignOut => 'تسجيل الخروج';
@@ -60,7 +60,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderLoadError => 'تعذّر تحميل توصيلاتك.';
+  String get riderLoadError => 'معرفناش نحمّل طلباتك.';
 
   @override
   String get riderRetry => 'حاول مرة أخرى';
@@ -86,7 +86,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderSignedOutTitle => 'لقد سجّلت الخروج';
 
   @override
-  String get riderSignedOutMessage => 'سجّل الدخول مرة أخرى لعرض توصيلاتك.';
+  String get riderSignedOutMessage => 'سجّل الدخول تاني عشان تشوف طلباتك.';
 
   @override
   String get riderSignedOutAction => 'تسجيل الدخول';

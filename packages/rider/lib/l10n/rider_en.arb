@@ -3,11 +3,11 @@
   "@riderHomeTitle": {
     "description": "Rider home app bar title"
   },
-  "riderHomeEmptyTitle": "No deliveries assigned",
+  "riderHomeEmptyTitle": "No orders assigned",
   "@riderHomeEmptyTitle": {
     "description": "Rider home when nothing is assigned"
   },
-  "riderHomeEmptyMessage": "When Marketak assigns you an order it shows up here.",
+  "riderHomeEmptyMessage": "When your market assigns you an order, it shows up here.",
   "@riderHomeEmptyMessage": {
     "description": "Rider home empty state hint"
   },
@@ -78,7 +78,7 @@
       }
     }
   },
-  "riderLoadError": "We couldn't load your deliveries.",
+  "riderLoadError": "We couldn't load your orders.",
   "@riderLoadError": {
     "description": "Rider home error"
   },
@@ -110,7 +110,7 @@
   "@riderSignedOutTitle": {
     "description": "Rider home when there is no session"
   },
-  "riderSignedOutMessage": "Sign in again to see your deliveries.",
+  "riderSignedOutMessage": "Sign in again to see your orders.",
   "@riderSignedOutMessage": {
     "description": "Hint when signed out"
   },

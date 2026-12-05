@@ -13,11 +13,11 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderHomeTitle => 'Orders';
 
   @override
-  String get riderHomeEmptyTitle => 'No deliveries assigned';
+  String get riderHomeEmptyTitle => 'No orders assigned';
 
   @override
   String get riderHomeEmptyMessage =>
-      'When Marketak assigns you an order it shows up here.';
+      'When your market assigns you an order, it shows up here.';
 
   @override
   String get riderSignOut => 'Sign out';
@@ -61,7 +61,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderLoadError => 'We couldn\'t load your deliveries.';
+  String get riderLoadError => 'We couldn\'t load your orders.';
 
   @override
   String get riderRetry => 'Try again';
@@ -87,7 +87,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderSignedOutTitle => 'You\'re signed out';
 
   @override
-  String get riderSignedOutMessage => 'Sign in again to see your deliveries.';
+  String get riderSignedOutMessage => 'Sign in again to see your orders.';
 
   @override
   String get riderSignedOutAction => 'Sign in';
