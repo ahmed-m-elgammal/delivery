@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -12,6 +13,33 @@ import styles from './photo.module.css';
 
 export function PhotoImportView({ state }: { state: PhotoImportState }) {
   const { t, locale } = useI18n();
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [photoZoomed, setPhotoZoomed] = useState(false);
+  const photoTrigger = useRef<HTMLButtonElement>(null);
+  const photoClose = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!photoOpen) return;
+    photoClose.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPhotoOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const buttons = Array.from(document.querySelectorAll<HTMLElement>('[data-photo-dialog] button'));
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [photoOpen]);
   const plural = (base: string, value: number) =>
     formatPlural(value, locale, t, { one: `${base}.one`, two: `${base}.two`, few: `${base}.few`, many: `${base}.many` });
 
@@ -45,6 +73,10 @@ export function PhotoImportView({ state }: { state: PhotoImportState }) {
     return (
       <div className={styles.page}>
         <p className={styles.hint}>{t('photo.reviewHint')}</p>
+        <button ref={photoTrigger} type="button" className={styles.photoPreview} onClick={() => { setPhotoZoomed(false); setPhotoOpen(true); }} aria-label={t('photo.openSource')}>
+          <img src={state.previewUrl} alt="" />
+          <span>{t('photo.openSource')}</span>
+        </button>
         <div className={styles.summary}>
           <Pill tone="success">{plural('photo.ready', ready)}</Pill>
           {state.blockedCount > 0 ? <Pill tone="error">{plural('photo.blocked', state.blockedCount)}</Pill> : null}
@@ -54,6 +86,20 @@ export function PhotoImportView({ state }: { state: PhotoImportState }) {
         {state.rows.map((row) => (
           <ReviewRowItem key={row.id} row={row} state={state} />
         ))}
+        {photoOpen ? (
+          <div className={styles.photoModal} role="dialog" aria-modal="true" aria-label={t('photo.sourceTitle')} data-photo-dialog onClick={(event) => { if (event.target === event.currentTarget) { setPhotoOpen(false); photoTrigger.current?.focus(); } }}>
+            <div className={styles.photoModalContent}>
+              <div className={styles.photoModalHead}>
+                <strong>{t('photo.sourceTitle')}</strong>
+                <div className={styles.photoModalActions}>
+                  <Button variant="secondary" onClick={() => setPhotoZoomed((current) => !current)}>{t(photoZoomed ? 'photo.zoomOut' : 'photo.zoomIn')}</Button>
+                  <Button ref={photoClose} variant="secondary" onClick={() => { setPhotoOpen(false); photoTrigger.current?.focus(); }}>{t('photo.closeSource')}</Button>
+                </div>
+              </div>
+              <div className={styles.photoModalScroll}><img className={photoZoomed ? styles.photoZoomed : undefined} src={state.previewUrl} alt={t('photo.sourceTitle')} /></div>
+            </div>
+          </div>
+        ) : null}
         {state.error ? (
           <p className={styles.errorText} role="alert">
             {t(`photo.error.${state.error}`)}

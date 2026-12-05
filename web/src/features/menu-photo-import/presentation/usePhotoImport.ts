@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { menuImportRepository } from '../../menu-import/data';
 import { ImportWriteError, type ImportWriteFailure } from '../../menu-import/data/menu-import-repository';
 import { GatewayError, type GatewayFailure } from '../data/photo-gateway';
@@ -16,6 +16,8 @@ export interface PhotoImportState {
   step: PhotoStep;
   connected: boolean;
   rows: ReviewRow[];
+  /** Local resized source photo kept visible during review. */
+  previewUrl: string;
   unreadable: number;
   sentCount: number;
   alreadyThereCount: number;
@@ -41,11 +43,16 @@ export function usePhotoImport(): PhotoImportState {
   const [step, setStep] = useState<PhotoStep>('pick');
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [photoKey, setPhotoKey] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
   const [unreadable, setUnreadable] = useState(0);
   const [sentCount, setSentCount] = useState(0);
   const [alreadyThereCount, setAlreadyThereCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<PhotoError | null>(null);
+
+  useEffect(() => () => {
+    if (previewUrl !== '') URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const choosePhoto = useCallback(async (file: File) => {
     if (!photoGateway) {
@@ -55,7 +62,9 @@ export function usePhotoImport(): PhotoImportState {
     setError(null);
     setStep('working');
     try {
-      const uploaded = await photoGateway.upload(await shrinkPhoto(file));
+      const resized = await shrinkPhoto(file);
+      const uploaded = await photoGateway.upload(resized);
+      setPreviewUrl(URL.createObjectURL(resized));
       const draft = rowsFromDraft(uploaded.draft);
       setPhotoKey(uploaded.photoKey);
       setRows(draft.rows);
@@ -104,6 +113,7 @@ export function usePhotoImport(): PhotoImportState {
   const startOver = useCallback(() => {
     setRows([]);
     setPhotoKey('');
+    setPreviewUrl('');
     setError(null);
     setStep('pick');
   }, []);
@@ -114,6 +124,7 @@ export function usePhotoImport(): PhotoImportState {
       step,
       connected: photoGateway !== null,
       rows,
+      previewUrl,
       unreadable,
       sentCount,
       alreadyThereCount,
@@ -127,6 +138,6 @@ export function usePhotoImport(): PhotoImportState {
       confirm,
       startOver,
     }),
-    [step, rows, unreadable, sentCount, alreadyThereCount, blockedCount, submitting, error, choosePhoto, setText, setSize, removeRow, confirm, startOver],
+    [step, rows, previewUrl, unreadable, sentCount, alreadyThereCount, blockedCount, submitting, error, choosePhoto, setText, setSize, removeRow, confirm, startOver],
   );
 }

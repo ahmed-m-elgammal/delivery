@@ -92,3 +92,84 @@
   gap: var(--space-md);
   flex-wrap: wrap;
 }
+
+.photoPreview {
+  position: sticky;
+  top: var(--space-sm);
+  z-index: 2;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+
+.photoPreview img {
+  display: block;
+  width: 3rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.photoModal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: rgb(0 0 0 / 78%);
+}
+
+.photoModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: min(100%, 64rem);
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.photoModalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.photoModalActions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.photoModalScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100vh - 8rem);
+}
+
+.photoModalScroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photoModalScroll img.photoZoomed {
+  width: 300%;
+  max-width: none;
+}
