@@ -60,10 +60,13 @@ delete from public.order_items where part_id in (select id from e2e_part);
 delete from public.order_parts where id in (select id from e2e_part);
 delete from public.orders where id in (select id from e2e_order);
 delete from public.promos where upper(code) = 'E2E10';
--- put back the fee settings the seed pinned (empty means it never got that far)
-update public.settings set value = :'pm'::jsonb
+-- put back the fee settings the seed pinned (empty means it never got that far).
+-- nullif first: an empty psql variable is a constant, so Postgres folds
+-- ''::jsonb at plan time and errors before the guard can exclude the row, which
+-- is what killed the cleanup after the seed failed in run 47528765429.
+update public.settings set value = nullif(:'pm','')::jsonb
  where key = 'delivery_fee_mode' and :'pm' <> '';
-update public.settings set value = :'bf'::jsonb
+update public.settings set value = nullif(:'bf','')::jsonb
  where key = 'base_delivery_fee' and :'bf' <> '';
 commit;
 SQL

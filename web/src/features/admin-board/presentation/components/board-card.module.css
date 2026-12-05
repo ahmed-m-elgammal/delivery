@@ -95,6 +95,12 @@
   font-weight: var(--weight-bold);
 }
 
+.late {
+  font-size: var(--text-caption);
+  color: var(--color-on-warning-soft);
+  font-weight: var(--weight-bold);
+}
+
 .foot {
   display: flex;
   align-items: center;

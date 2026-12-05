@@ -63,3 +63,12 @@ test('a live change moves the order; a final status removes it; new ids are adde
   assert.equal(applyUpsert(moved, row('b', 'placed'), steps).length, 2);
 });
 
+test('lateness never moves a card: a column stays in age order', () => {
+  const layout = layoutBoard(steps, [
+    row('oldest', 'placed', '2026-12-04T08:00:00'),
+    row('late', 'placed', '2026-12-04T11:00:00'),
+    row('fresh', 'placed', '2026-12-04T12:00:00'),
+  ]);
+  // the position follows the number printed on the card, so a late card keeps its place
+  assert.deepEqual(layout.columns[0]!.rows.map((r) => r.id), ['oldest', 'late', 'fresh']);
+});
