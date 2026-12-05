@@ -804,10 +804,11 @@ on conflict (id) do update set label = excluded.label, price = excluded.price, i
 -- ---------------------------------------------------------------------------
 
 -- Who gets the surfaces: the account matching his email or the phone in his
--- profile. Until he has signed in with Google there is no such row, so when
--- the test project holds exactly one Google account, that account is the one
--- the app signs in with and it gets the roles. The log says which address got
--- them, masked.
+-- profile, and failing that the single account created in the last hour - his
+-- users row appears the moment he signs in with Google, which happened after
+-- this seed first ran. If more than one account was created in the last hour,
+-- nothing is granted and the log says so.
+create temp table seed_who on commit drop as
 with match as (
   select u.id from users u
    where lower(btrim(u.email)) = lower(:'ali')
@@ -815,43 +816,34 @@ with match as (
           and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
               = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))
 ),
-g as (
-  select u.id from auth.users u
-   where to_jsonb(u) -> 'raw_app_meta_data' ->> 'provider' = 'google'
-),
-who as (
-  select id from match
-  union
-  select id from g
-   where (select count(*) from match) = 0 and (select count(*) from g) = 1
+recent as (
+  select u.id from auth.users u where u.created_at > now() - interval '1 hour'
 )
+select id from match
+union
+select id from recent
+ where (select count(*) from match) = 0 and (select count(*) from recent) = 1;
+
+-- an earlier run of this seed handed the roles to the only Google account it
+-- could see, before his row existed; take them back from every Google account
+-- that is not the one above
+delete from vendor_staff s using users u
+ where u.id = s.user_id and u.auth_provider = 'google'
+   and u.id not in (select id from seed_who);
+delete from user_roles r using users u
+ where u.id = r.user_id and u.auth_provider = 'google' and r.role = 'admin'
+   and u.id not in (select id from seed_who);
+
 insert into user_roles (user_id, role, status, decided_at)
 select w.id, r.role, 'approved', now()
-  from who w cross join (values ('customer'), ('admin')) as r(role)
+  from seed_who w cross join (values ('customer'), ('admin')) as r(role)
 on conflict (user_id, role) do update set status = 'approved', decided_at = now();
 
 -- owner of every vendor this seed puts on the test project, so the vendor
 -- board opens each real menu for editing
-with match as (
-  select u.id from users u
-   where lower(btrim(u.email)) = lower(:'ali')
-      or (:'ali_phone' <> ''
-          and regexp_replace(coalesce(u.phone, ''), '[^0-9]', '', 'g')
-              = regexp_replace(:'ali_phone', '[^0-9]', '', 'g'))
-),
-g as (
-  select u.id from auth.users u
-   where to_jsonb(u) -> 'raw_app_meta_data' ->> 'provider' = 'google'
-),
-who as (
-  select id from match
-  union
-  select id from g
-   where (select count(*) from match) = 0 and (select count(*) from g) = 1
-)
 insert into vendor_staff (vendor_id, user_id, staff_role)
 select v.id, w.id, 'owner'
-  from who w cross join vendors v
+  from seed_who w cross join vendors v
  where v.slug in ('rokna-cafe', 'pizza-corner', 'crepe-corner', 'teby')
 on conflict (vendor_id, user_id) do update set staff_role = 'owner';
 
