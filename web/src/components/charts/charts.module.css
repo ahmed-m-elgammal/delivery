@@ -150,16 +150,6 @@
   opacity: 1;
 }
 
-.points[data-dense='true'] .pointDot {
-  opacity: 0;
-}
-
-.points[data-dense='true'] .point[data-active='true'] .pointDot,
-.points[data-dense='true'] .pointButton:hover .pointDot,
-.points[data-dense='true'] .pointButton:focus-visible .pointDot {
-  opacity: 1;
-}
-
 .pointButton:focus-visible {
   outline: var(--focus-outline) solid var(--color-primary);
   outline-offset: var(--focus-outline-offset);

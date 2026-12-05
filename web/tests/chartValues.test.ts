@@ -34,8 +34,8 @@ test('the top gridline is the maximum the points were scaled to', () => {
 });
 
 test('the sentence reads from the first value to the last over the days', () => {
-  assert.deepEqual(seriesSummary([1000, 1500, 2400]), { from: 1000, to: 2400, days: 3, change: 140 });
-  assert.deepEqual(seriesSummary([5]), { from: 5, to: 5, days: 1, change: 0 });
+  assert.deepEqual(seriesSummary([1000, 1500, 2400]), { from: 1000, to: 2400, count: 3, unit: 'day', change: 140 });
+  assert.deepEqual(seriesSummary([5]), { from: 5, to: 5, count: 1, unit: 'day', change: 0 });
   assert.equal(seriesSummary([]), null);
 });
 
@@ -49,12 +49,31 @@ test('the sentence takes the plural form the day count asks for', () => {
   assert.equal(summaryKey(30), 'admin.charts.summaryMany');
 });
 
+test('an hourly series counts hours, so the sentence never calls an hour a day', () => {
+  assert.deepEqual(seriesSummary([4, 6, 9, 7], 'hour'), {
+    from: 4,
+    to: 7,
+    count: 4,
+    unit: 'hour',
+    change: 75,
+  });
+  assert.equal(summaryKey(1, 'hour'), 'admin.charts.summaryOneHour');
+  assert.equal(summaryKey(2, 'hour'), 'admin.charts.summaryTwoHours');
+  assert.equal(summaryKey(4, 'hour'), 'admin.charts.summaryFewHours');
+  assert.equal(summaryKey(4, 'day'), 'admin.charts.summaryFew');
+  assert.equal(summaryKey(24, 'hour'), 'admin.charts.summaryManyHours');
+});
+
 test('the chart copy exists in both languages with its placeholders', () => {
   const keys = [
     'admin.charts.summaryOne',
     'admin.charts.summaryTwo',
     'admin.charts.summaryFew',
     'admin.charts.summaryMany',
+    'admin.charts.summaryOneHour',
+    'admin.charts.summaryTwoHours',
+    'admin.charts.summaryFewHours',
+    'admin.charts.summaryManyHours',
     'admin.charts.pointReadout',
     'admin.charts.seriesLabel',
     'admin.charts.twoSeries',
@@ -67,6 +86,9 @@ test('the chart copy exists in both languages with its placeholders', () => {
     assert.match(dict['admin.charts.summaryOne'] ?? '', /\{from\}.*\{to\}/);
     for (const key of ['admin.charts.summaryTwo', 'admin.charts.summaryFew', 'admin.charts.summaryMany']) {
       assert.match(dict[key] ?? '', /\{from\}.*\{to\}/, key);
+    }
+    for (const key of ['admin.charts.summaryFewHours', 'admin.charts.summaryManyHours']) {
+      assert.match(dict[key] ?? '', /\{hours\}/, key);
     }
     for (const key of ['admin.charts.summaryFew', 'admin.charts.summaryMany']) {
       assert.match(dict[key] ?? '', /\{days\}/, key);

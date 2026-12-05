@@ -13,7 +13,16 @@
 import { useState } from 'react';
 import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
-import { areaPath, gridValues, linePath, niceMax, plotPoints, seriesSummary, summaryKey } from './chart-scale';
+import {
+  areaPath,
+  gridValues,
+  linePath,
+  niceMax,
+  plotPoints,
+  seriesSummary,
+  summaryKey,
+  type SeriesUnit,
+} from './chart-scale';
 import styles from './charts.module.css';
 
 export interface ChartPoint {
@@ -32,12 +41,15 @@ export function AreaChart({
   formatValue,
   primaryName,
   secondaryName,
+  unit = 'day',
 }: {
   points: ChartPoint[];
   /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
   formatValue: (value: number) => string;
   primaryName: string;
   secondaryName?: string;
+  /** What one point covers. A chart plots days unless its caller says hours. */
+  unit?: SeriesUnit;
 }) {
   const { t, locale, dir } = useI18n();
   const [active, setActive] = useState<number | null>(null);
@@ -54,21 +66,26 @@ export function AreaChart({
   // Four day labels at most, whatever the span: a 30-day series on a phone has
   // no room for more, and a clipped date reads as a different date.
   const labelEvery = Math.max(1, Math.ceil((ordered.length - 1) / 3));
-  // A dense series hides its dots until one is pointed at, so the line stays
-  // readable; every point keeps its button and its value.
-  const dense = ordered.length > 12;
+  // A series this dense has no room for a tap target per point: at 390 a
+  // 30-day chart spaces them about 9px apart, so a tap lands on the neighbour
+  // and reads out the wrong day. Dense series drop the per-point buttons
+  // rather than offer a control that cannot be hit; the sentence, the
+  // gridlines and the last value in the legend still say what the line says,
+  // and the day values are in the table under Details.
+  const perPoint = ordered.length <= 12;
   const grid = gridValues(max);
-  const summary = seriesSummary(values);
+  const summary = seriesSummary(values, unit);
   const lastValue = values.length > 0 ? formatValue(values[values.length - 1] as number) : null;
   const lastSecondary =
     hasSecondary && secondaries.length > 0
       ? formatValue(secondaries[secondaries.length - 1] as number)
       : null;
   const sentence = summary
-    ? t(summaryKey(summary.days), {
+    ? t(summaryKey(summary.count, summary.unit), {
         from: formatValue(summary.from),
         to: formatValue(summary.to),
-        days: formatCount(summary.days, locale),
+        days: formatCount(summary.count, locale),
+        hours: formatCount(summary.count, locale),
       })
     : null;
   const seriesName = secondaryName
@@ -122,7 +139,8 @@ export function AreaChart({
             <path className={styles.lineAlt} d={linePath(secondary)} vectorEffect="non-scaling-stroke" />
           ) : null}
         </svg>
-        <ul className={styles.points} data-dense={dense ? 'true' : undefined}>
+        {perPoint ? (
+        <ul className={styles.points}>
           {ordered.map((point, index) => {
             const spot = primary[index];
             if (!spot) return null;
@@ -151,6 +169,7 @@ export function AreaChart({
             );
           })}
         </ul>
+        ) : null}
         {/* under the drawing, so each date sits over its own point */}
         <div className={styles.axis}>
           {ordered.map((point, index) => {

@@ -57,39 +57,55 @@ export function gridValues(max: number): number[] {
   return [0, safe / 2, safe];
 }
 
+/** What one point covers. A chart plots days unless its caller says hours. */
+export type SeriesUnit = 'day' | 'hour';
+
 export interface SeriesSummary {
   /** First value in the series. */
   from: number;
   /** Last value in the series. */
   to: number;
-  /** How many points, which is how many days the chart covers. */
-  days: number;
+  /** How many points the series has. Not days: the span is [unit] per point. */
+  count: number;
+  /** What one point covers, so the sentence never calls an hour a day. */
+  unit: SeriesUnit;
   /** Percent change from the first value to the last, or null when there is nothing to compare. */
   change: number | null;
 }
 
 /** What the series says in words: where it started, where it ended, over how long. */
-export function seriesSummary(values: number[]): SeriesSummary | null {
+export function seriesSummary(values: number[], unit: SeriesUnit = 'day'): SeriesSummary | null {
   if (values.length === 0) return null;
   const from = values[0] as number;
   const to = values[values.length - 1] as number;
-  return { from, to, days: values.length, change: deltaPercent(to, from) };
+  return { from, to, count: values.length, unit, change: deltaPercent(to, from) };
 }
 
 /**
- * Which form of the sentence a span takes. Arabic counts in four: one day, two
- * days, three to ten, and eleven and up. English shares one wording above two.
+ * Which form of the sentence a span takes. Arabic counts in four: one, two,
+ * three to ten, and eleven and up, for days and for hours alike. English
+ * shares one wording above two.
  */
 export type SummaryKey =
   | 'admin.charts.summaryOne'
   | 'admin.charts.summaryTwo'
   | 'admin.charts.summaryFew'
-  | 'admin.charts.summaryMany';
+  | 'admin.charts.summaryMany'
+  | 'admin.charts.summaryOneHour'
+  | 'admin.charts.summaryTwoHours'
+  | 'admin.charts.summaryFewHours'
+  | 'admin.charts.summaryManyHours';
 
-export function summaryKey(days: number): SummaryKey {
-  if (days <= 1) return 'admin.charts.summaryOne';
-  if (days === 2) return 'admin.charts.summaryTwo';
-  if (days <= 10) return 'admin.charts.summaryFew';
+export function summaryKey(count: number, unit: SeriesUnit = 'day'): SummaryKey {
+  if (unit === 'hour') {
+    if (count <= 1) return 'admin.charts.summaryOneHour';
+    if (count === 2) return 'admin.charts.summaryTwoHours';
+    if (count <= 10) return 'admin.charts.summaryFewHours';
+    return 'admin.charts.summaryManyHours';
+  }
+  if (count <= 1) return 'admin.charts.summaryOne';
+  if (count === 2) return 'admin.charts.summaryTwo';
+  if (count <= 10) return 'admin.charts.summaryFew';
   return 'admin.charts.summaryMany';
 }
 
