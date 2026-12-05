@@ -84,7 +84,7 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     const promoDisc = Number(prePart?.promo_discount ?? 0);
     const pctSetting = await table('settings', 'select=key,value&key=eq.commission_pct', adminToken);
     const pct = Number(prePart?.commission_pct ?? pctSetting.data?.[0]?.value ?? 25);
-    const commission = Math.round((fee * pct) / 100);
+    const commission = Math.round((Math.round(fee) * pct) / 100);
     const expected = [
       { type: 'vendor_food_due', account: 'vendor', amount: itemsAmt - vendorDisc },
       { type: 'cash_collected', account: 'rider', amount: itemsAmt - vendorDisc - promoDisc + fee - delDisc },
@@ -96,7 +96,7 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     if (promoDisc + delDisc > 0) expected.push({ type: 'promo_cost', account: 'platform', amount: -(promoDisc + delDisc) });
     console.log(`   fee rules: items ${itemsAmt} - vendor_discount ${vendorDisc} = ${itemsAmt - vendorDisc}; `
       + `cash ${itemsAmt - vendorDisc - promoDisc} + fee ${fee} - delivery_discount ${delDisc}; `
-      + `commission = round(${fee} x ${pct}%) = ${commission}`);
+      + `commission = round(round(${fee}) x ${pct}%) = ${commission}`);
     for (const e of expected) {
       const hits = rows.filter((r) => r.entry_type === e.type);
       const ok = hits.length === 1 && Number(hits[0].amount) === e.amount && hits[0].account_type === e.account;
@@ -134,6 +134,10 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     if (order3) {
       const p3 = await table('order_parts', `select=id,status_code,rider_id,fulfilment,delivery_mode&order_id=eq.${order3}`, adminToken);
       const part3 = Array.isArray(p3.data) ? p3.data[0] : null;
+      // hoisted so H1 and H4 read the same id, and so neither can pass on a
+      // part that is not there: String.includes('') is true, which would let a
+      // missing part count as "on the rider's list"
+      const partId3 = part3?.id ?? null;
       // the vendor readies it first, so the rider is picking up food that exists
       const v3 = await signIn(need('E2E_VENDOR_EMAIL'), need('E2E_VENDOR_PASSWORD'));
       await rpc('vendor_order_action', { p_part_id: part3?.id, p_action: 'accept', p_prep_min: 10 }, v3);
@@ -142,14 +146,14 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
       // the worst case for the question: the rider has the food in hand
       const pickup3 = await rpc('rider_order_action', { p_part_id: part3?.id, p_action: 'picked_up' }, riderToken);
       const riderListBefore = await rpc('rider_orders', {}, riderToken);
-      const onListBefore = JSON.stringify(riderListBefore.data || {}).includes(part3?.id || '');
+      const onListBefore = Boolean(partId3) && JSON.stringify(riderListBefore.data || {}).includes(partId3);
       const ledgerBefore = await table('ledger_entries', `select=id&order_id=eq.${order3}`, adminToken);
       const settleBefore2 = await table('settlements', `select=id&account_id=eq.${riderId}`, adminToken);
       report('H1 a third order is readied, assigned to the rider, and picked up before the cancel',
         a3.status === 200 && pickup3.status >= 200 && pickup3.status < 300 && onListBefore,
         `assign http ${a3.status}${a3.status !== 200 ? ' ' + errOf(a3) : ''}, `
           + `pickup http ${pickup3.status}${pickup3.status >= 300 ? ' ' + errOf(pickup3) : ''}, `
-          + `on the rider's own list: ${onListBefore}`);
+          + `on the rider's own list: ${onListBefore} (part ${partId3 ? 'found' : 'MISSING'})`);
 
       const cancel3 = await rpc('admin_cancel_order', { p_order_id: order3, p_reason: 'e2e: cancel after rider assignment' }, adminToken);
       const after3 = await table('orders', `select=derived_status,cancelled_at,cancel_reason,order_parts(id,status_code,rider_id)&id=eq.${order3}`, adminToken);
@@ -174,7 +178,7 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
       // drops every part whose step is terminal (0084), so a cancelled part
       // leaves his queue even though the column keeps his id for the audit trail
       const riderListAfter = await rpc('rider_orders', {}, riderToken);
-      const onListAfter = JSON.stringify(riderListAfter.data || {}).includes(part3?.id || '');
+      const onListAfter = Boolean(partId3) && JSON.stringify(riderListAfter.data || {}).includes(partId3);
       const heldNow = (await table('ledger_entries', `select=amount&account_type=eq.rider&account_id=eq.${riderId}`, adminToken)).data || [];
       const balanceNow = heldNow.reduce((n, r) => n + Number(r.amount), 0);
       console.log(`   cancel-after-assignment (rider had the food): part ${part3After?.status_code}, `
