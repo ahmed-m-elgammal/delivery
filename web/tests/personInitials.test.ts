@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import { AVATAR_HUES, hueIndex, initialsOf } from '../src/components/ui/person-initials.ts';
 
 test('two words give two initials, Arabic and Latin alike', () => {
-  assert.equal(initialsOf('يوسف ابراهيم'), 'يا');
-  assert.equal(initialsOf('Mona Ali'), 'MA');
+  assert.equal(initialsOf('يوسف ابراهيم'), 'ي·ا');
+  assert.equal(initialsOf('Mona Ali'), 'M·A');
 });
 
 test('one word gives one initial, and stray spaces change nothing', () => {
   assert.equal(initialsOf('هدى'), 'ه');
   assert.equal(initialsOf('  Mona  '), 'M');
-  assert.equal(initialsOf('Mona   Ali Hassan'), 'MA');
+  assert.equal(initialsOf('Mona   Ali Hassan'), 'M·A');
   assert.equal(initialsOf('   '), '');
 });
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseDispatchGaps, parseStuckOrders, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
+import { parseDispatchGaps, parseStuckOrders, ridersNoteKey, ridersSupply, weekOrder } from '../src/features/admin-ops/domain/dispatch.ts';
 import { stepLabelKey } from '../src/lib/step-label.ts';
 
 const GAPS = {
@@ -102,4 +102,17 @@ test('a status code reads the step label the order screens already use', () => {
   assert.equal(stepLabelKey('placed'), 'admin.orders.step.placed');
   assert.equal(stepLabelKey('on_the_way'), 'admin.orders.step.onTheWay');
   assert.equal(stepLabelKey('ready_for_pickup'), 'admin.orders.step.readyForPickup');
+});
+
+test('riders online is a dash with its reason, and a real zero is still a number', () => {
+  const unknown = parseDispatchGaps(GAPS);
+  assert.deepEqual(ridersSupply(unknown), { known: false });
+  assert.equal(ridersNoteKey(unknown), 'admin.dispatch.ridersWhy');
+  const known = parseDispatchGaps({ ...GAPS, riders_available: 4 });
+  assert.deepEqual(ridersSupply(known), { known: true, value: 4 });
+  assert.equal(ridersNoteKey(known), null);
+  // no riders online is a fact, not missing data: it keeps its zero and loses the note
+  const none = parseDispatchGaps({ ...GAPS, riders_available: 0 });
+  assert.deepEqual(ridersSupply(none), { known: true, value: 0 });
+  assert.equal(ridersNoteKey(none), null);
 });

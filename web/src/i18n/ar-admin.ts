@@ -81,6 +81,8 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.assignOwner': 'ربط المالك',
   'admin.vendors.activate': 'تفعيل',
   'admin.vendors.suspend': 'إيقاف',
+  'admin.vendors.fieldRequired': 'مطلوب',
+  'admin.vendors.fieldSlug': 'حروف إنجليزي وأرقام وشرطات بس',
   'admin.vendors.failure.notAllowed': 'الأدمن بس يقدر يعمل ده.',
   'admin.vendors.failure.slugTaken': 'الاسم القصير ده مستخدم.',
   'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وحاول تاني.',
@@ -110,6 +112,7 @@ export const arAdmin: Record<string, string> = {
   'admin.orders.empty': 'مفيش طلبات هنا',
   'admin.orders.emptyHint': 'مفيش حاجة بالحالة دي لسه.',
   'admin.orders.emptyAction': 'افتح لوحة الطلبات',
+  'admin.orders.clearFilters': 'امسح البحث والفلاتر',
   'admin.orders.emptyNewHint': 'أول طلب هيظهر هنا.',
   'admin.orders.error': 'مقدرناش نحمّل الطلبات',
   'admin.orders.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
@@ -168,4 +171,5 @@ export const arAdmin: Record<string, string> = {
   'admin.board.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   ...arOffers,
   ...arPromos,
+  'admin.vendors.cancel': 'إلغاء',
 };

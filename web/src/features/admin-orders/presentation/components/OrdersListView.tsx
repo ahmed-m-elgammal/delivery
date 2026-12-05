@@ -42,6 +42,12 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
   /** Nothing filtered and nothing found means the account has no orders yet,
    *  which is not the admin's filter to fix. */
   const noOrdersYet = !state.searching && state.statusCode === null;
+  /** A search or a status filter that found nothing: the way out is to clear it. */
+  const filteredEmpty = !noOrdersYet;
+  const clearFilters = () => {
+    state.clearSearch();
+    state.selectStatus(null);
+  };
 
   return (
     <div className={styles.page}>
@@ -90,7 +96,13 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
                 : t('admin.orders.emptyHint')
           }
           action={
-            <LinkButton href="/admin/board/">{t('admin.orders.emptyAction')}</LinkButton>
+            filteredEmpty ? (
+              <Button variant="secondary" onClick={clearFilters}>
+                {t('admin.orders.clearFilters')}
+              </Button>
+            ) : (
+              <LinkButton href="/admin/board/">{t('admin.orders.emptyAction')}</LinkButton>
+            )
           }
         />
       ) : (
