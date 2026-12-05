@@ -78,13 +78,29 @@ export function AreaChart({
         <path className={styles.line} d={linePath(primary)} />
         {hasSecondary ? <path className={styles.lineAlt} d={linePath(secondary)} /> : null}
       </svg>
-      <div className={styles.axis}>
-        {ordered.map((point, index) => (
-          <span key={`${point.label}-${index}`} className={styles.axisLabel}>
-            {index % labelEvery === 0 || index === ordered.length - 1 ? point.label : ''}
-          </span>
-        ))}
-      </div>
+      {positions ? (
+        <div className={`${styles.axisSpread} ${dir === 'rtl' ? styles.axisSpreadRtl : ''}`}>
+          {ordered.map((point, index) =>
+            index % labelEvery === 0 || index === ordered.length - 1 ? (
+              <span
+                key={`${point.label}-${index}`}
+                className={styles.axisSpreadLabel}
+                style={{ insetInlineStart: `${positions[index] * 100}%` }}
+              >
+                {point.label}
+              </span>
+            ) : null,
+          )}
+        </div>
+      ) : (
+        <div className={styles.axis}>
+          {ordered.map((point, index) => (
+            <span key={`${point.label}-${index}`} className={styles.axisLabel}>
+              {index % labelEvery === 0 || index === ordered.length - 1 ? point.label : ''}
+            </span>
+          ))}
+        </div>
+      )}
       <figcaption className={styles.legend}>
         <span className={styles.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />
