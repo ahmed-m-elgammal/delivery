@@ -1,0 +1,14 @@
+/* A failed refresh over rows that stay on screen. The tokens are the ones the
+   design system names for an error container, not the error fill: onErrorSoft
+   measures 8.99:1 on errorSoft against 5.86:1 for onError. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-error-soft);
+  color: var(--color-on-error-soft);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body);
+}

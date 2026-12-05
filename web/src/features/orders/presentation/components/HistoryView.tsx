@@ -1,5 +1,6 @@
 'use client';
 
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill, type Tone } from '@/components/ui/Pill';
@@ -69,6 +70,8 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('history.subtitle')}</p>
 
+      {state.stale ? <AppStaleBanner /> : null}
+
       <div className={styles.dayBar}>
         <Button variant="secondary" onClick={() => state.step(-1)}>
           {t('history.previousDay')}
@@ -88,7 +91,9 @@ export function HistoryView({ state }: { state: OrderHistoryState }) {
 
       <HistoryFilters state={state} />
 
-      {error ? (
+      {/* a failure with no day on screen is the error state; with a day on
+          screen the banner above says the day may be old */}
+      {error && !data ? (
         <div className={styles.errorBar} role="alert">
           <span>{t('history.loadError')}</span>
           <Button variant="ghost" onClick={state.reload}>

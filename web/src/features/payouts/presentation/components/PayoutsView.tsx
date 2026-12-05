@@ -1,6 +1,7 @@
 'use client';
 
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -40,6 +41,8 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
       <header className={styles.header}>
         <p className={styles.subtitle}>{t('payouts.subtitle')}</p>
       </header>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('vendor.plain.payouts.summaryTitle')}>
         <InsightLead
@@ -158,7 +161,15 @@ export function PayoutsView({ state }: { state: PayoutsState }) {
               many: 'payouts.rows.many',
             })}
           </span>
-          {state.hasMore ? (
+          {state.moreFailed ? (
+            // the rows above are current; only the next page is missing
+            <p className={styles.detail}>
+              {t('admin.orders.loadMoreFailed')}{' '}
+              <Button variant="ghost" onClick={state.loadMore}>
+                {t('common.retry')}
+              </Button>
+            </p>
+          ) : state.hasMore ? (
             <Button variant="secondary" disabled={state.loadingMore} onClick={state.loadMore}>
               {state.loadingMore ? t('common.working') : t('payouts.loadMore')}
             </Button>

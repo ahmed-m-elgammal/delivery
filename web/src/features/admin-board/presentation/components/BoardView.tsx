@@ -2,6 +2,7 @@
 
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
@@ -66,6 +67,8 @@ export function BoardView({ state }: { state: AdminBoardState }) {
         <p className={styles.note}>{t('admin.board.subtitle')}</p>
         <Pill tone={state.connection === 'live' ? 'success' : 'warning'}>{t(connectionKey)}</Pill>
       </div>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.plain.board.summaryTitle')}>
         <InsightLead

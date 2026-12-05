@@ -1,17 +1,22 @@
 'use client';
 
 import { BarList } from '@/components/charts/BarList';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
+import { useNow } from '@/features/orders/presentation/useNow';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatClock, formatCount, formatDecimal } from '@/lib/format';
-import { stuckByWaiting, stuckOrdersByOrder, worstStuck } from '../../domain/ops-insight';
+import { liveMinutes, stuckByWaiting, stuckOrdersByOrder, worstStuck } from '../../domain/ops-insight';
 import { stuckLead } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminStuckState } from '../useAdminStuck';
 import styles from './ops.module.css';
+
+/** The elapsed minute count only needs a tick every few seconds. */
+const CLOCK_TICK_MS = 15_000;
 
 /** Q11: what is stuck right now, how far past its limit, and who it waits on. */
 export function StuckView({ state }: { state: AdminStuckState }) {
@@ -38,7 +43,15 @@ export function StuckView({ state }: { state: AdminStuckState }) {
     );
   }
 
-  const { rows, asOf } = state.stuck;
+  const { asOf } = state.stuck;
+  const now = useNow(CLOCK_TICK_MS);
+  // every duration here counts from the same live clock as the rest of the
+  // screen, never from the asOf the payload was measured at
+  const rows = state.stuck.rows.map((row) => ({
+    ...row,
+    ageMin: liveMinutes(row.ageMin, asOf, now),
+    stuckOverMin: liveMinutes(row.stuckOverMin, asOf, now),
+  }));
   // Orders, not parts: the headline and the tiles count stuck orders, and the
   // table below still lists every part so two problems in one order both show.
   const byOrder = stuckOrdersByOrder(rows);
@@ -59,6 +72,8 @@ export function StuckView({ state }: { state: AdminStuckState }) {
         </div>
       </div>
 
+      {state.stale ? <AppStaleBanner /> : null}
+
       {rows.length === 0 ? (
         <EmptyState title={t('admin.stuck.empty')} hint={t('admin.stuck.emptyHint')} />
       ) : (
@@ -75,7 +90,7 @@ export function StuckView({ state }: { state: AdminStuckState }) {
                 ? t('admin.opsplain.stuck.worst', {
                     code: worst.orderCode,
                     over: minutesText(worst.stuckOverMin, t, locale),
-                    who: t(`admin.stuck.waiting.${worst.waitingOn}`),
+                    who: t(`admin.stuck.waitingMid.${worst.waitingOn}`),
                   })
                 : null
             }

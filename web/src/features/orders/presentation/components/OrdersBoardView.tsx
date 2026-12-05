@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { IconAlert, IconRefresh } from '@/components/ui/icons';
 import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
@@ -79,6 +80,8 @@ export function OrdersBoardView({ state, urgentSeconds, prepDefaultMinutes }: Or
   return (
     <div className={styles.page}>
       <p className={styles.subtitle}>{t('board.subtitle')}</p>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('vendor.plain.board.summaryTitle')}>
         {/* the pause is the most important fact about this queue, so it opens

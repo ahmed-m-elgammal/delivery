@@ -31,6 +31,11 @@ export function lateMinutesNow(late: LatePart, now: number): number {
   return late.overMin + elapsed;
 }
 
+/** The late line exactly as the card prints it, from the card's own clock. */
+export function cardLateLine(late: LatePart, now: number, format: (value: number) => string): LateLine {
+  return { over: format(lateMinutesNow(late, now)), waitingOn: late.waitingOn };
+}
+
 export type PlainFormat = { count: (value: number) => string };
 
 /** How many orders on the page sit at each status step, biggest group first. */
