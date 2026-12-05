@@ -1,7 +1,7 @@
 // Read-only probe: what is spending Workers AI neurons on this account?
-// Prints account scripts, Pages projects, AI gateways, and the Workers AI /
-// Workers analytics breakdown by model and by script, per hour.
-// The token is only ever used in an Authorization header. It is never printed.
+// Prints the Workers AI inference breakdown by model and by script, per hour,
+// over the last four days. The token is only used in an Authorization header
+// and is never printed.
 
 const acct = process.env.CLOUDFLARE_ACCOUNT_ID;
 const tok = process.env.CLOUDFLARE_API_TOKEN;
@@ -18,11 +18,6 @@ const LEQ = iso(NOW);
 const say = (...a) => console.log(...a);
 say(`window ${GEQ} .. ${LEQ} (UTC)`);
 
-async function rest(path) {
-  const r = await fetch(API + path, { headers: { Authorization: `Bearer ${tok}` } });
-  return { status: r.status, text: await r.text() };
-}
-
 async function gqlRaw(query) {
   const r = await fetch(API + '/graphql', {
     method: 'POST',
@@ -32,97 +27,60 @@ async function gqlRaw(query) {
   return { status: r.status, text: await r.text() };
 }
 
-async function introspect(typeName) {
-  const q = `{ __type(name: "${typeName}") { name fields { name type { kind name ofType { kind name ofType { kind name } } } } } }`;
+function typeName(t) {
+  let cur = t;
+  while (cur) {
+    if (cur.name) return cur.name;
+    cur = cur.ofType;
+  }
+  return 'unknown';
+}
+
+async function introspect(name) {
+  const q = `{ __type(name: "${name}") { name fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } }`;
   const r = await gqlRaw(q);
   try {
     const j = JSON.parse(r.text);
-    if (j.errors) {
-      say(`introspect ${typeName}: ${JSON.stringify(j.errors).slice(0, 300)}`);
-      return null;
-    }
+    if (j.errors) return null;
     return j.data.__type;
   } catch {
-    say(`introspect ${typeName}: unparsable ${r.text.slice(0, 300)}`);
     return null;
   }
 }
 
-function fieldMap(type) {
-  const m = {};
-  for (const f of type?.fields || []) {
-    const t = f.type;
-    m[f.name] = t.name || t.ofType?.name || t.ofType?.ofType?.name || t.kind;
-  }
-  return m;
-}
-
-// ---- 1. every worker script on the account --------------------------------
-{
-  const r = await rest(`/accounts/${acct}/workers/scripts`);
-  say(`\n### workers/scripts http ${r.status}`);
-  try {
-    const j = JSON.parse(r.text);
-    for (const s of j.result || []) {
-      say(`script ${s.id} | modified ${s.modified_on} | created ${s.created_on} | usage ${s.usage_model}`);
-    }
-  } catch {
-    say(r.text.slice(0, 2000));
-  }
-}
-
-// ---- 2. pages projects ----------------------------------------------------
-{
-  const r = await rest(`/accounts/${acct}/pages/projects`);
-  say(`\n### pages/projects http ${r.status}`);
-  try {
-    const j = JSON.parse(r.text);
-    for (const p of j.result || []) say(`pages ${p.name} | created ${p.created_on} | ${p.subdomain}`);
-  } catch {
-    say(r.text.slice(0, 1500));
-  }
-}
-
-// ---- 3. ai gateways -------------------------------------------------------
-{
-  const r = await rest(`/accounts/${acct}/ai-gateway/gateways`);
-  say(`\n### ai-gateway/gateways http ${r.status}`);
-  say(r.text.slice(0, 1500));
-}
-
-// ---- 4. datasets on the account type -------------------------------------
 const root = (await introspect('account')) || (await introspect('Account'));
-const datasets = (root?.fields || []).map((f) => f.name);
-say(`\n### datasets (${datasets.length}): ${datasets.join(', ')}`);
-const aiSets = datasets.filter((n) => /ai|infer|neuron/i.test(n));
-say(`ai-ish datasets: ${aiSets.join(', ') || 'none'}`);
+const rootFields = new Map((root?.fields || []).map((f) => [f.name, typeName(f.type)]));
+say(`\n### account datasets ${rootFields.size}`);
 
-// ---- 5. a groups dataset, broken down by time and one dimension ----------
-async function groupReport(dataset, dimPattern, extraFilter) {
-  const t = await introspect(dataset);
-  if (!t) return;
-  const fm = fieldMap(t);
-  say(`\n### ${dataset} fields: ${JSON.stringify(fm)}`);
+// ---- report one groups dataset -------------------------------------------
+async function report(dataset, dimPattern) {
+  const objType = rootFields.get(dataset) || dataset;
+  const obj = await introspect(objType);
+  if (!obj) {
+    say(`\n### ${dataset}: no schema at type ${objType}`);
+    return;
+  }
+  const fields = new Map((obj.fields || []).map((f) => [f.name, typeName(f.type)]));
+  say(`\n### ${dataset} type=${objType} fields=${JSON.stringify([...fields.keys()])}`);
   let dims = [];
-  if (fm.dimensions) {
-    const dm = fieldMap(await introspect(fm.dimensions));
-    say(`### ${dataset}.dimensions: ${JSON.stringify(dm)}`);
-    dims = Object.keys(dm);
+  if (fields.get('dimensions')) {
+    const dt = await introspect(fields.get('dimensions'));
+    dims = (dt?.fields || []).map((f) => f.name);
+    say(`### ${dataset}.dimensions = ${JSON.stringify(dims)}`);
   }
   let sums = [];
-  if (fm.sum) {
-    const sm = fieldMap(await introspect(fm.sum));
-    say(`### ${dataset}.sum: ${JSON.stringify(sm)}`);
-    sums = Object.keys(sm);
+  if (fields.get('sum')) {
+    const st = await introspect(fields.get('sum'));
+    sums = (st?.fields || []).map((f) => f.name);
+    say(`### ${dataset}.sum = ${JSON.stringify(sums)}`);
   }
   const timeDim = dims.find((d) => /datetimeHour/i.test(d)) || dims.find((d) => /^datetime/i.test(d)) || dims.find((d) => /^date/i.test(d));
   const other = dims.find((d) => dimPattern.test(d));
   const chosen = [timeDim, other].filter(Boolean);
-  const filter = `{${timeDim ? `datetime_geq: "${GEQ}", datetime_leq: "${LEQ}"` : ''}${extraFilter ? `, ${extraFilter}` : ''}}`;
-  const build = (withOrder) => `{
+  const q = `{
   viewer {
     accounts(filter: {accountTag: "${acct}"}) {
-      ${dataset}(limit: 2000, filter: ${filter}${withOrder && timeDim ? `, orderBy: [${timeDim}_ASC]` : ''}) {
+      ${dataset}(limit: 2000, filter: {${timeDim ? `datetime_geq: "${GEQ}", datetime_leq: "${LEQ}"` : 'x: 1'}}${timeDim ? `, orderBy: [${timeDim}_ASC]` : ''}) {
         count
         ${chosen.length ? `dimensions { ${chosen.join(' ')} }` : ''}
         ${sums.length ? `sum { ${sums.join(' ')} }` : ''}
@@ -130,33 +88,22 @@ async function groupReport(dataset, dimPattern, extraFilter) {
     }
   }
 }`;
-  for (const withOrder of [true, false]) {
-    const r = await gqlRaw(build(withOrder));
-    let j = null;
-    try {
-      j = JSON.parse(r.text);
-    } catch {
-      /* keep raw */
-    }
-    if (j?.errors) {
-      say(`### ${dataset} query (orderBy=${withOrder}) errors: ${JSON.stringify(j.errors).slice(0, 600)}`);
-      continue;
-    }
-    const rows = j?.data?.viewer?.accounts?.[0]?.[dataset] || [];
-    say(`### ${dataset} rows: ${rows.length} (orderBy=${withOrder})`);
-    for (const row of rows.slice(0, 400)) {
-      say(`ROW ${JSON.stringify({ ...row.dimensions, count: row.count, ...row.sum })}`);
-    }
+  const r = await gqlRaw(q);
+  let j = null;
+  try {
+    j = JSON.parse(r.text);
+  } catch {
+    /* raw below */
+  }
+  if (j?.errors) {
+    say(`### ${dataset} query errors: ${JSON.stringify(j.errors).slice(0, 900)}`);
     return;
   }
+  const rows = j?.data?.viewer?.accounts?.[0]?.[dataset] || [];
+  say(`### ${dataset} rows=${rows.length}`);
+  for (const row of rows.slice(0, 500)) say(`ROW ${JSON.stringify({ ...row.dimensions, count: row.count, ...row.sum })}`);
 }
 
-for (const ds of aiSets.filter((n) => /Groups$/.test(n))) {
-  await groupReport(ds, /model|script/i);
-}
-if (datasets.includes('workersInvocationsAdaptiveGroups')) {
-  await groupReport('workersInvocationsAdaptiveGroups', /scriptName/i);
-}
-if (datasets.includes('workersOverviewRequestsAdaptiveGroups')) {
-  await groupReport('workersOverviewRequestsAdaptiveGroups', /scriptName/i);
-}
+await report('aiInferenceAdaptiveGroups', /model/i);
+await report('workersInvocationsAdaptive', /scriptName/i);
+await report('workersInvocationsByOwnerAndScriptGroups', /script/i);
