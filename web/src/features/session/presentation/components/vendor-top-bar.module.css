@@ -61,32 +61,19 @@
   gap: var(--space-xs);
 }
 
-/* the vendor's manual pause: its own group, so it cannot be mistaken for
-   the opening-hours state next to it */
-.pauseGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding-inline: var(--space-sm);
-  padding-block: var(--space-2xs);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-pill);
-}
-
 .menuSoundItem {
   /* the sound button is on the bar from 720 up */
   display: none;
 }
 
-.pauseNotice {
-  /* desktop keeps the group label and the state word, which say it in words */
-  display: none;
-}
-
-.groupLabel {
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-  color: var(--color-text-secondary);
+/* the pause chip is a button: it carries the state and opens the durations,
+   so it must not look like a plain label */
+.pauseButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .hint {
@@ -197,10 +184,7 @@
     gap: var(--space-xs);
   }
 
-  /* the action's name goes; the state word stays, because the state is what
-     the vendor opened the screen to read and a state word that contradicts
-     the switch is worse than no word at all */
-  .groupLabel,
+  /* the action's name goes on a compact bar */
   .iconButtonText {
     display: none;
   }
@@ -213,17 +197,6 @@
 
   .menuSoundItem {
     display: block;
-  }
-
-  /* the branch pill is gone when the hours say open, so the pause states
-     itself in words instead of leaving it to a switch and a name */
-  .pauseNotice {
-    display: inline-flex;
-  }
-
-  .pauseGroup {
-    border: 0;
-    padding: 0;
   }
 
   /* a popover anchored to a button this close to the edge would run off the

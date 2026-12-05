@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  BUSY_PAUSE_CHOICE,
   branchClock,
   pauseEndAt,
   type DayHours,
@@ -22,8 +21,6 @@ import { closureCovers, isOpenAt, type ClosureRow, type HoursFailure } from '../
 import { busyRepository } from '../data';
 import { BusyError, type BusyState } from '../data/busy-repository';
 import { useHoursEditor, type ClosureDraft } from './useHoursEditor';
-
-export { BUSY_PAUSE_CHOICE };
 
 export interface BranchStatusValue {
   /**

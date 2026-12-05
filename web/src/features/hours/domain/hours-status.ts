@@ -45,7 +45,9 @@ export function statusFor({ isOpen, closedByClosure, paused }: StatusInput): Sta
   }
   if (paused) {
     return {
-      textKey: 'hours.pausedUntil',
+      // the pause's end time is printed once, in the top bar, which every
+      // screen carries; the card says the state and leaves the clock alone
+      textKey: 'hours.pausedNow',
       hintKey: 'hours.closeHint',
       pillKey: 'header.paused',
       tone: 'warning',
