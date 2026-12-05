@@ -33,26 +33,34 @@ const errOf = (e: { code?: string; message?: string } | null) =>
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** The same subscription shape the screens open, with the events kept in a list. */
-function watch(client: SupabaseClient, table: string, column: string, value: string) {
+function watch(client: SupabaseClient, table: string, column?: string, value?: string) {
   const events: LiveEvent[] = [];
+  const statuses: string[] = [];
   let markReady: () => void = () => {};
   const ready = new Promise<void>((resolve) => {
     markReady = resolve;
   });
   const channel = client
-    .channel(`e2e-live:${table}:${value}`)
+    .channel(`e2e-live:${table}:${value ?? 'all'}`)
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table, filter: `${column}=eq.${value}` },
+      {
+        event: '*',
+        schema: 'public',
+        table,
+        ...(column && value ? { filter: `${column}=eq.${value}` } : {}),
+      },
       (payload) => {
         events.push({ type: payload.eventType, row: (payload.new ?? {}) as Record<string, unknown> });
       },
     )
     .subscribe((status) => {
+      statuses.push(status);
       if (status === 'SUBSCRIBED') markReady();
     });
   return {
     events,
+    statuses,
     ready,
     stop: () => {
       void client.removeChannel(channel);
@@ -93,9 +101,13 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
     return;
   }
 
-  // 33. the vendor board is open, then the customer orders
+  // 33. the vendor board is open, then the customer orders. Two channels: the
+  // one the board opens (filtered on its branch) and one unfiltered, so a
+  // missing event says whether the filter or the table is at fault.
   const boardWatch = watch(ctx.vendor, 'order_parts', 'branch_id', ctx.branchId);
-  await Promise.race([boardWatch.ready, sleep(10000)]);
+  const boardWatchAll = watch(ctx.vendor, 'order_parts');
+  await Promise.race([Promise.all([boardWatch.ready, boardWatchAll.ready]), sleep(15000)]);
+  const directRead = await ctx.vendor.from('order_parts').select('id').limit(3);
   const placed = await ctx.customer.rpc('place_order', {
     p_address_id: addressId,
     p_lines: lines,
@@ -108,13 +120,18 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
   const partEvent = partId
     ? await waitFor(boardWatch.events, (e) => e.row.id === partId, 30000)
     : null;
+  const anyEvent = partId
+    ? boardWatchAll.events.find((e) => e.row.id === partId) ?? null
+    : null;
   boardWatch.stop();
+  boardWatchAll.stop();
+  const statusText = `filtered channel ${boardWatch.statuses.join('/') || 'no status'}, unfiltered ${boardWatchAll.statuses.join('/') || 'no status'}`;
   report(
     '33 the vendor board receives a new order over Realtime, without a reload',
     !!partEvent,
     partEvent
-      ? `event ${partEvent.type} on order_parts for part ${String(partEvent.row.id).slice(0, 8)}, status ${String(partEvent.row.status_code ?? '?')}`
-      : `no Realtime event in 30s for part ${partId ? partId.slice(0, 8) : 'none'}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
+      ? `event ${partEvent.type} on order_parts for part ${String(partEvent.row.id).slice(0, 8)}, status ${String(partEvent.row.status_code ?? '?')}; ${statusText}`
+      : `no event in 30s; ${statusText}; the vendor can read order_parts directly: ${(directRead.data ?? []).length} row(s)${directRead.error ? ` (error ${errOf(directRead.error)})` : ''}; unfiltered channel saw the part: ${!!anyEvent}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
   );
   if (!partId) return;
 
