@@ -14,13 +14,15 @@ import 'support/fake_orders.dart';
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
 /// the define on, so a pixel change fails the build.
 ///
-/// Sixteen cases, 60 frames. Fourteen of them render in both locales at both
-/// scales, 14 x 2 x 2 = 56: the thirteen older cases plus
+/// Seventeen cases, 61 frames. Fourteen of them render in both locales at
+/// both scales, 14 x 2 x 2 = 56: the thirteen older cases plus
 /// order_cancelled_underneath. profile_ar_name (an Arabic name with a Latin
 /// surname, and the initials the app derives from it) renders only in Arabic,
 /// at both scales, 2 more. order_cancelled_scrolled (what sits below the fold
 /// at the larger text) renders in both locales but only at 1.3, 2 more.
-/// 56 + 2 + 2 = 60, and the CI step asserts that number.
+/// order_server_total (a server total that disagrees with cash plus fee)
+/// renders once, English at 1.0. 56 + 2 + 2 + 1 = 61, and the CI step asserts
+/// that number.
 ///
 /// Locally the group is skipped unless asked for, because it needs the brand
 /// fonts. Refresh the baselines with
@@ -254,6 +256,23 @@ void main() {
       await t.drag(find.byType(ListView), const Offset(0, -600));
       await t.pumpAndSettle();
     },
+    // The server's total, when it disagrees with cash plus fee: 200 EGP for a
+    // 185 order with a 31.25 fee. The headline is the server's number and the
+    // two lines under it are still the parts, so the frame shows a total this
+    // app could not have computed. One frame, English at 1.0: the state is
+    // about which number is printed, not about direction or text scale, and
+    // the same render path is framed eighteen other times.
+    'order_server_total': (t, l, s) async => pumpRider(
+      t,
+      RiderOrderScreen(
+        order: RiderOrder.fromJson(card(totalPiasters: 20000)),
+        actions: FakeActions([card()]),
+        onCall: (_) {},
+      ),
+      locale: l,
+      scale: s,
+      banner: false,
+    ),
     // A name in Arabic, and the initials the header derives from it. These are
     // the two places on this screen where the content's script decides the
     // rendering, and every other case here uses a Latin fixture, so without
@@ -285,12 +304,18 @@ void main() {
   // what is below the fold, and at 1.0 there is nothing below it.
   const thirteenOnly = {'order_cancelled_scrolled'};
 
+  // Cases that render exactly once: order_server_total is about which number
+  // is printed, which direction and scale do not change.
+  const singleFrame = {'order_server_total'};
+
   group('rider wave 1 frames', skip: !_frames, () {
     for (final entry in cases.entries) {
       for (final lang in locales.entries) {
         if (arabicOnly.contains(entry.key) && lang.key != 'ar') continue;
+        if (singleFrame.contains(entry.key) && lang.key != 'en') continue;
         for (final scale in scales.entries) {
           if (thirteenOnly.contains(entry.key) && scale.key != '1_3') continue;
+          if (singleFrame.contains(entry.key) && scale.key != '1_0') continue;
           final name = 'rider_${entry.key}_${lang.key}_${scale.key}';
           testWidgets(name, (t) async {
             await entry.value(t, lang.value, scale.value);

@@ -17,6 +17,13 @@ Map<String, dynamic> card({
   /// Another part of the order is still in flight and the fee is not written:
   /// the server cannot name the total and sends null.
   bool totalUnknown = false,
+
+  /// The server's own total, when it disagrees with cash plus fee (a discount,
+  /// a different fee, a rounding). Pass it to pin a screen to the number the
+  /// server sent: a client that summed cash and fee would print a different
+  /// figure, which is the whole point of the case that uses it. It wins over
+  /// [feeCollected] and [totalUnknown].
+  int? totalPiasters,
   String branchName = 'Maadi',
 }) => {
   'part_id': id,
@@ -39,11 +46,13 @@ Map<String, dynamic> card({
   // what a server would send once a migration computes the field: the cash
   // alone once the fee is written, null while another part could be delivered
   // first, else cash + fee. Nothing sends it today.
-  'cash_to_collect_piasters': feeCollected
-      ? cash
-      : totalUnknown
-      ? null
-      : cash + fee,
+  'cash_to_collect_piasters':
+      totalPiasters ??
+      (feeCollected
+          ? cash
+          : totalUnknown
+          ? null
+          : cash + fee),
   'lines': [
     {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
   ],
