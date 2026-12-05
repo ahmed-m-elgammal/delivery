@@ -1,14 +1,14 @@
 // Plain-language layer for the riders list (ar).
 export const arRidersPlain: Record<string, string> = {
   'admin.plain.riders.summaryTitle': 'وضعك النهاردة',
-  'admin.plain.riders.lead.one': 'عندك مندوب واحد على الصفحة دي.',
-  'admin.plain.riders.lead.two': 'عندك مندوبين على الصفحة دي.',
-  'admin.plain.riders.lead.few': 'عندك {total} مناديب على الصفحة دي.',
-  'admin.plain.riders.lead.many': 'عندك {total} مندوب على الصفحة دي.',
-  'admin.plain.riders.lead.other': 'عندك {total} مندوب على الصفحة دي.',
-  'admin.plain.riders.leadNone': 'مفيش مناديب على الصفحة دي دلوقتي.',
+  'admin.plain.riders.lead.one': 'عندك طيار واحد على الصفحة دي.',
+  'admin.plain.riders.lead.two': 'عندك طيارين على الصفحة دي.',
+  'admin.plain.riders.lead.few': 'عندك {total} طيارين على الصفحة دي.',
+  'admin.plain.riders.lead.many': 'عندك {total} طيار على الصفحة دي.',
+  'admin.plain.riders.lead.other': 'عندك {total} طيار على الصفحة دي.',
+  'admin.plain.riders.leadNone': 'مفيش طيارين على الصفحة دي دلوقتي.',
   'admin.plain.riders.means':
-    'المندوب مايوصّلش غير لما يكون مقبول. الطلب بيستنى لحد ما توافق عليه، والسحب بيرجّع التوصيل منه.',
+    'الطيار مايوصّلش غير لما يكون مقبول. الطلب بيستنى لحد ما توافق عليه، والسحب بيرجّع التوصيل منه.',
   'admin.plain.riders.tileApproved': 'مقبولين',
   'admin.plain.riders.tileApprovedHint': 'يقدروا يوصّلوا',
   'admin.plain.riders.tileRequested': 'مستنيين ردك',
