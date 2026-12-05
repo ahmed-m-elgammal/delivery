@@ -47,6 +47,9 @@ class RiderDoneViewModel extends ChangeNotifier {
 
   RiderSupport? _support;
 
+  /// The one support read this view model ever makes.
+  Future<void>? _supportRead;
+
   RiderDoneStatus get status => _status;
   RiderStatement? get statement => _statement;
   List<RiderLedgerRow> get rows => _rows;
@@ -86,8 +89,6 @@ class RiderDoneViewModel extends ChangeNotifier {
       // the list was replaced, so any page in flight has nothing to append to
       _loadingMore = false;
       _status = RiderDoneStatus.ready;
-      // best effort, and never able to fail the money read
-      await _loadSupport();
     } on Object {
       if (generation != _generation) return;
       _loadingMore = false;
@@ -97,18 +98,28 @@ class RiderDoneViewModel extends ChangeNotifier {
         _stale = true;
       }
     }
+    // The figure is in hand: paint it now. The support number is a separate
+    // read and must never hold up the number this screen exists to show.
     _notify();
+    _loadSupport();
   }
 
-  Future<void> _loadSupport() async {
+  /// Read once per view model, best effort, and never in the way of the money
+  /// read. Its own notify paints the settle line when it lands, so the first
+  /// paint costs one round trip and not two.
+  void _loadSupport() {
     final services = this.services;
     if (services == null) return;
-    try {
-      _support = await services.account.loadSupport();
-      _notify();
-    } on Object {
-      // no contacts: the line stays hidden
-    }
+    _supportRead ??= () async {
+      try {
+        final support = await services.account.loadSupport();
+        if (_disposed) return;
+        _support = support;
+        _notify();
+      } on Object {
+        // no contacts: the line stays hidden
+      }
+    }();
   }
 
   Future<void> retry() {

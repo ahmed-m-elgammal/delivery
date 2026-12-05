@@ -200,13 +200,17 @@ the reviewer and the tester read it against 2c54feed.
    delivery that lands while the rider is on the other tab would otherwise leave
    the figure from before it on screen, with no stale marker, because nothing
    had tried to refresh. The reload keeps what is on screen and marks it stale
-   if it fails; it never blanks a figure that was right a minute ago.
+   if it fails; it never blanks a figure that was right a minute ago. It paints
+   the figure the moment it lands: the support number is a separate read, made
+   once per view model, and never holds up the number this screen exists to show.
 13. `balance` and `rows` are required in `fromJson`. A payload without `balance`
    throws into the existing error state instead of parsing as zero, because a
    zero balance prints "You're square" when the truth is "unknown".
 14. The settle line's number is the same `help_whatsapp_number` setting the
    WhatsApp row reads: `loadSupport` fills `phone` and `whatsapp` from the one
-   value. Reading it into `whatsapp` alone left the line permanently hidden.
+   value. Reading it into `whatsapp` alone left the line permanently hidden. It
+   is drawn as body text at 18 with a phone icon and a 56px tap target, with no
+   fill, no border and no accent colour (§45), not as a button.
 15. The frames' fixtures add up: every frame's header is exactly the sum of the
    rows under it, in a plausible day's amounts rather than round numbers, with
    one positive balance carrying a hand-in and one negative carrying a payout.

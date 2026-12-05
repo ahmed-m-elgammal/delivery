@@ -19,16 +19,33 @@ void main() {
     RiderStatementRepository statements, {
     Locale locale = const Locale('en'),
     VoidCallback? onCallSupport,
+    int refreshToken = 0,
   }) => pumpRider(
     t,
     Scaffold(
       body: RiderDoneView(
         statements: statements,
         onCallSupport: onCallSupport,
+        refreshToken: refreshToken,
       ),
     ),
     locale: locale,
   );
+
+  testWidgets('a bumped refresh token re-reads the statement', (t) async {
+    // The tab keeps its state across a switch, so coming back to it is the
+    // moment the balance can be out of date: the home bumps this token when the
+    // tab becomes visible and when the app resumes, and the view must re-read.
+    final repo = FakeStatement(first: statement(balance: 1000));
+    await pump(t, repo);
+    expect(repo.calls, [null]);
+
+    await pump(t, repo, refreshToken: 1);
+    expect(repo.calls, [null, null], reason: 'the tab was shown again');
+
+    await pump(t, repo, refreshToken: 1);
+    expect(repo.calls, [null, null], reason: 'the same token is not a new show');
+  });
 
   testWidgets('a zero balance is a figure and a square sentence, in Arabic', (
     t,

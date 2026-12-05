@@ -1,7 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rider/src/domain/rider_statement.dart';
 import 'package:rider/src/presentation/rider_done_view_model.dart';
 
 import 'support/fake_statement.dart';
+
+/// Answers the opening read at once and holds every page until the test lets it
+/// go, so a refresh can land while a page is still in flight.
+class _HeldPage implements RiderStatementRepository {
+  _HeldPage(this.first);
+
+  final RiderStatement first;
+  final pages = <Completer<RiderStatement>>[];
+
+  @override
+  Future<RiderStatement> load({int limit = 20, int? before}) {
+    if (before == null) return Future.value(first);
+    final page = Completer<RiderStatement>();
+    pages.add(page);
+    return page.future;
+  }
+}
 
 void main() {
   test('the opening call is one page with no cursor', () async {
@@ -78,6 +98,32 @@ void main() {
     expect(vm.moreFailed, isTrue);
     expect(vm.rows, hasLength(30));
     expect(vm.hasMore, isTrue);
+    vm.dispose();
+  });
+
+  test('a page a refresh voided leaves nothing spinning', () async {
+    // The reviewer's case: "see older" is in flight when a refresh lands. The
+    // refresh replaces the list, so the late page has nothing to append to. If
+    // its loadingMore flag were left set, the button would spin for good on a
+    // list that is complete and current.
+    final repo = _HeldPage(statement(rows: ledgerRows(30)));
+    final vm = RiderDoneViewModel(statements: repo, pageSize: 30);
+    await vm.load();
+    expect(vm.hasMore, isTrue);
+
+    final more = vm.loadMore();
+    expect(vm.loadingMore, isTrue);
+    expect(repo.pages, hasLength(1));
+
+    await vm.load();
+    expect(vm.loadingMore, isFalse, reason: 'the refresh replaced the list');
+    expect(vm.rows, hasLength(30));
+
+    repo.pages.single.complete(statement(rows: ledgerRows(30, topId: 70)));
+    await more;
+    expect(vm.loadingMore, isFalse, reason: 'the late page changed nothing');
+    expect(vm.rows, hasLength(30));
+    expect(vm.rows.first.id, 100, reason: 'the refreshed page, not the late one');
     vm.dispose();
   });
 

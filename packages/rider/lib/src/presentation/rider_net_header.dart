@@ -117,16 +117,48 @@ class RiderNetHeader extends StatelessWidget {
             l10n.riderDoneNetCaption,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
+          // Spec 7.45: no button on the header. This line is body text with a
+          // phone icon and a 56px tap target, with no fill, no border and no
+          // accent colour, because crimson on this screen means the one action
+          // or an error and this is neither. It still reads as tappable through
+          // the icon and the words, and it is announced as a button.
           if (balance != 0 && onCallSupport != null)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: AppButton(
-                label: balance < 0
-                    ? l10n.riderDoneNetSupport
-                    : l10n.riderDoneNetSupportOwe,
-                kind: AppButtonKind.text,
-                leading: const Icon(Icons.call_rounded),
-                onPressed: onCallSupport,
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Semantics(
+                button: true,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    onTap: onCallSupport,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: AppSize.primaryAction,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.call_rounded,
+                            size: AppIconSize.headerAction,
+                            color: AppColors.textPrimary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              balance < 0
+                                  ? l10n.riderDoneNetSupport
+                                  : l10n.riderDoneNetSupportOwe,
+                              style: text.bodyLarge?.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],
