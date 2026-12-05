@@ -68,6 +68,11 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       ? t('topbar.pauseUntil', { time: branch.pausedUntilClock })
       : t('header.busyHint');
 
+  // one label and one icon for the sound control, wherever it is rendered:
+  // the bar button and the compact menu row must never name it differently
+  const soundLabel = soundEnabled ? t('header.soundOn') : t('header.soundOff');
+  const SoundIcon = soundEnabled ? IconVolume : IconVolumeOff;
+
   const pick = (run: () => void) => () => {
     setMenuOpen(false);
     run();
@@ -119,12 +124,10 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           onClick={onToggleSound}
           title={soundEnabled ? t('header.soundHintOn') : t('header.soundHintOff')}
           aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? t('header.soundOn') : t('header.soundOff')}
+          aria-label={soundLabel}
         >
-          {soundEnabled ? <IconVolume size="sm" /> : <IconVolumeOff size="sm" />}
-          <span className={topbar.iconButtonText}>
-            {soundEnabled ? t('header.soundOn') : t('header.soundOff')}
-          </span>
+          <SoundIcon size="sm" />
+          <span className={topbar.iconButtonText}>{soundLabel}</span>
         </button>
 
         <div className={topbar.menuRoot} ref={menuRoot}>
@@ -151,8 +154,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
                   className={topbar.menuItem}
                   onClick={pick(onToggleSound)}
                 >
-                  {soundEnabled ? <IconVolume size="sm" /> : <IconVolumeOff size="sm" />}
-                  <span>{soundEnabled ? t('header.soundOff') : t('header.soundOn')}</span>
+                  <SoundIcon size="sm" />
+                  <span>{soundLabel}</span>
                 </button>
               </li>
               <li role="none">
