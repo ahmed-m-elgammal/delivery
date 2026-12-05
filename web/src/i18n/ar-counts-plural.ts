@@ -4,6 +4,9 @@ export const arCountsPlural: Record<string, string> = {
   'admin.opsplain.stuck.lead.two': 'طلبين واقفين.',
   'admin.opsplain.stuck.lead.few': '{count} طلبات واقفة.',
   'admin.opsplain.stuck.lead.many': '{count} طلب واقف.',
+  // Deliberately the same string as `.few`: zero takes the plural genitive the
+  // same way three to ten do, and it needs a key of its own only because
+  // formatPlural sends 0 to `.many`. Reword `.few` and this has to follow.
   'admin.opsplain.stuck.lead.zero': '{count} طلبات واقفة.',
   'admin.opsplain.stuck.clause.vendor.zero': 'ولا واحد مستني المحل',
   'admin.opsplain.stuck.clause.vendor.one': 'واحد مستني المحل',
