@@ -9,11 +9,16 @@ test('an open branch says open, and where that comes from', () => {
   assert.equal(status.reasonKey, 'topbar.statusByHours');
 });
 
+test('an open branch is quiet, so a phone prints nothing for it', () => {
+  assert.equal(topbarStatus({ isOpen: true, closedByClosure: false, paused: false }).quiet, true);
+});
+
 test('a branch closed by its hours says so, without blaming a closure', () => {
   const status = topbarStatus({ isOpen: false, closedByClosure: false, paused: false });
   assert.equal(status.statusKey, 'header.vendorStatusClosed');
   assert.equal(status.statusTone, 'neutral');
   assert.equal(status.reasonKey, 'topbar.statusByHours');
+  assert.equal(status.quiet, false);
 });
 
 test('a branch closed by a closure names the closure', () => {

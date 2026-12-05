@@ -10,6 +10,8 @@ export interface TopbarStatusInput {
 }
 
 export interface TopbarStatusCopy {
+  /** True when the hours say open: on a phone nothing is shown for it. */
+  quiet: boolean;
   statusKey: string;
   statusTone: 'success' | 'neutral';
   /** The line under the pill, saying where the state comes from. */
@@ -19,12 +21,14 @@ export interface TopbarStatusCopy {
 export function topbarStatus({ isOpen, closedByClosure }: TopbarStatusInput): TopbarStatusCopy {
   if (isOpen) {
     return {
+      quiet: true,
       statusKey: 'header.vendorStatusOpen',
       statusTone: 'success',
       reasonKey: 'topbar.statusByHours',
     };
   }
   return {
+    quiet: false,
     statusKey: 'header.vendorStatusClosed',
     statusTone: 'neutral',
     reasonKey: closedByClosure ? 'topbar.statusClosure' : 'topbar.statusByHours',

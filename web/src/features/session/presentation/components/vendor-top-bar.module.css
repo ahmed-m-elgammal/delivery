@@ -38,6 +38,15 @@
   overflow-wrap: break-word;
 }
 
+.branchName {
+  /* the half of the identity a phone shows: which branch this is */
+  display: none;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  max-width: 18ch;
+  overflow-wrap: break-word;
+}
+
 .controls {
   display: flex;
   align-items: center;
@@ -104,6 +113,11 @@
   position: relative;
 }
 
+/* the same scrim #317's drawer uses, so two overlays in one app behave alike */
+.scrim {
+  display: none;
+}
+
 .menu {
   position: absolute;
   inset-block-start: calc(100% + var(--space-2xs));
@@ -143,10 +157,45 @@
   .topbar {
     padding-inline: var(--space-md);
   }
+}
 
-  /* the name stays whole, two lines rather than an ellipsis */
+/* phone: two rows. The title and the branch, then one row of controls. */
+@media (max-width: 767px) {
+  .heading {
+    width: 100%;
+  }
+
+  /* the branch alone: the vendor knows their own name, not which branch */
   .vendorName {
-    max-width: 14ch;
+    display: none;
+  }
+
+  .branchName {
+    display: inline;
+  }
+
+  /* an open branch prints nothing: the switch and the orders say it */
+  .stateGroupQuiet {
+    display: none;
+  }
+
+  /* the pause switch, the sound toggle and the overflow share one row */
+  .controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+  }
+
+  /* the words go, the switch and its accessible name stay */
+  .groupLabel,
+  .pauseLabel,
+  .iconButtonText {
+    display: none;
+  }
+
+  .pauseGroup {
+    border: 0;
+    padding: 0;
   }
 }
 
@@ -157,15 +206,18 @@
     position: fixed;
     inset-inline: var(--space-md);
     inset-block: auto var(--space-md);
-    z-index: 30;
+    z-index: calc(var(--z-sheet) + 1);
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet);
+    background: color-mix(in srgb, var(--color-text-primary) 40%, transparent);
   }
 
   .heading {
-    width: 100%;
     justify-content: space-between;
-  }
-
-  .controls {
-    width: 100%;
   }
 }

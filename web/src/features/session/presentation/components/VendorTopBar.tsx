@@ -49,6 +49,11 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   }, [menuOpen]);
 
   const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
+  // On a phone the bar shows the branch, which is the half of the identity the
+  // vendor cannot infer; the full "owner - branch" comes back from 768 up.
+  const branchName = vendor
+    ? (locale === 'ar' ? vendor.branchAr : vendor.branchEn) || vendorName
+    : t('session.adminName');
   const initial = vendor ? (locale === 'ar' ? vendor.initialAr : vendor.initialEn) : t('session.adminInitial');
   const paused = branch.paused;
   // The pill is the branch's own state, never the manual pause: that has its
@@ -75,11 +80,14 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
         <span className={topbar.identity} title={vendorName}>
           <Avatar initial={initial} label={vendorName} />
           <span className={topbar.vendorName}>{vendorName}</span>
+          <span className={topbar.branchName}>{branchName}</span>
         </span>
       </div>
 
       <div className={topbar.controls}>
-        <div className={topbar.stateGroup}>
+        {/* an open branch prints nothing on a phone: the pill that says
+            "normal" costs a row and teaches the vendor to ignore it */}
+        <div className={`${topbar.stateGroup} ${status.quiet ? topbar.stateGroupQuiet : ''}`}>
           <Pill tone={status.statusTone}>{t(status.statusKey)}</Pill>
           <span className={topbar.hint}>{t(status.reasonKey)}</span>
         </div>
@@ -89,6 +97,8 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <Toggle
             checked={paused}
             label={paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}
+            labelClassName={topbar.pauseLabel}
+            ariaLabel={`${t('topbar.pauseTitle')}: ${paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}`}
             hint={pauseHint}
             disabled={branch.busySaving}
             onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
@@ -101,9 +111,12 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           onClick={onToggleSound}
           title={soundEnabled ? t('header.soundHintOn') : t('header.soundHintOff')}
           aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? t('header.soundOn') : t('header.soundOff')}
         >
           {soundEnabled ? <IconVolume size="sm" /> : <IconVolumeOff size="sm" />}
-          <span>{soundEnabled ? t('header.soundOn') : t('header.soundOff')}</span>
+          <span className={topbar.iconButtonText}>
+            {soundEnabled ? t('header.soundOn') : t('header.soundOff')}
+          </span>
         </button>
 
         <div className={topbar.menuRoot} ref={menuRoot}>
@@ -118,6 +131,9 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           >
             <IconMore size="sm" />
           </button>
+          {menuOpen ? (
+            <div className={topbar.scrim} aria-hidden="true" onClick={() => setMenuOpen(false)} />
+          ) : null}
           {menuOpen ? (
             <ul className={topbar.menu} role="menu">
               <li role="none">
