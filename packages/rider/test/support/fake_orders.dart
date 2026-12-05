@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:rider/rider.dart';
+
+/// A rider card as rider_card_json returns it.
+Map<String, dynamic> card({
+  String id = 'p1',
+  String number = 'MK-4821',
+  String status = 'ready',
+  String? readyAt = '2026-12-05T09:48:00+00:00',
+  String vendorAr = 'مطعم النيل',
+  String vendorEn = 'Nile Grill',
+  int cash = 18500,
+  int fee = 3125,
+  bool feeCollected = false,
+}) => {
+  'part_id': id,
+  'number': number,
+  'status': status,
+  'ready_at': readyAt,
+  'vendor_name_ar': vendorAr,
+  'vendor_name_en': vendorEn,
+  'branch_name': 'Maadi',
+  'branch_address': '9 Road 233',
+  'branch_phones': ['+201000000001'],
+  'customer_name': 'Mona',
+  'customer_phone': '+201000000002',
+  'address_line': '12 Street 9',
+  'payment_method': 'cash',
+  'items_piasters': cash + 1000,
+  'delivery_fee_piasters': fee,
+  'delivery_fee_collected': feeCollected,
+  'cash_piasters': cash,
+  'lines': [
+    {'name_ar': 'كفتة', 'name_en': 'Kofta', 'quantity': 2},
+  ],
+};
+
+Map<String, dynamic> payload(
+  List<Map<String, dynamic>> orders, {
+  String serverTime = '2026-12-05T10:00:00+00:00',
+}) => {'orders': orders, 'server_time': serverTime};
+
+/// Answers from a script: each call takes the next step (a payload or an error).
+class FakeOrders implements RiderOrdersRepository {
+  FakeOrders(this._steps);
+
+  final List<Object> _steps;
+  int calls = 0;
+
+  @override
+  Future<RiderOrdersSnapshot> load() async {
+    final step = _steps[calls < _steps.length ? calls : _steps.length - 1];
+    calls++;
+    if (step is Map<String, dynamic>) return RiderOrdersSnapshot.fromJson(step);
+    throw step;
+  }
+}
+
+/// Answers the first call at once, then holds every later call until the test
+/// completes it, so two refresh paths can be in flight together.
+class GatedOrders implements RiderOrdersRepository {
+  GatedOrders(this._first);
+
+  final Map<String, dynamic> _first;
+  final pending = <Completer<RiderOrdersSnapshot>>[];
+  int calls = 0;
+
+  @override
+  Future<RiderOrdersSnapshot> load() {
+    calls++;
+    if (calls == 1) return Future.value(RiderOrdersSnapshot.fromJson(_first));
+    final c = Completer<RiderOrdersSnapshot>();
+    pending.add(c);
+    return c.future;
+  }
+}
+
+/// Answers the first call, then never answers again (a socket that hangs).
+class HangingOrders implements RiderOrdersRepository {
+  HangingOrders(this._first);
+
+  final Map<String, dynamic> _first;
+  int calls = 0;
+
+  @override
+  Future<RiderOrdersSnapshot> load() {
+    calls++;
+    if (calls == 1) return Future.value(RiderOrdersSnapshot.fromJson(_first));
+    return Completer<RiderOrdersSnapshot>().future;
+  }
+}

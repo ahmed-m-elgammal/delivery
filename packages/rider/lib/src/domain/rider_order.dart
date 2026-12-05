@@ -1,0 +1,151 @@
+import 'package:core/core.dart';
+
+/// One item line on a rider card.
+class RiderOrderLine {
+  const RiderOrderLine({
+    required this.nameAr,
+    required this.nameEn,
+    required this.quantity,
+    this.variantAr,
+    this.variantEn,
+    this.note,
+  });
+
+  factory RiderOrderLine.fromJson(Map<String, dynamic> json) => RiderOrderLine(
+    nameAr: (json['name_ar'] ?? '') as String,
+    nameEn: (json['name_en'] ?? json['name_ar'] ?? '') as String,
+    variantAr: json['variant_ar'] as String?,
+    variantEn: json['variant_en'] as String?,
+    note: json['note'] as String?,
+    quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+  );
+
+  final String nameAr;
+  final String nameEn;
+  final String? variantAr;
+  final String? variantEn;
+  final String? note;
+  final int quantity;
+}
+
+/// A rider's delivery card: one vendor's bag of an order, as the backend's
+/// rider_card_json returns it. Money is integer piasters.
+class RiderOrder {
+  const RiderOrder({
+    required this.partId,
+    required this.number,
+    required this.status,
+    required this.vendorNameAr,
+    required this.vendorNameEn,
+    required this.cashPiasters,
+    required this.deliveryFeePiasters,
+    required this.deliveryFeeCollected,
+    required this.itemsPiasters,
+    required this.lines,
+    this.readyAt,
+    this.branchName,
+    this.branchAddress,
+    this.branchPhones = const [],
+    this.customerName,
+    this.customerPhone,
+    this.addressLine,
+  });
+
+  factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
+    partId: json['part_id'] as String,
+    number: (json['number'] ?? '') as String,
+    status: (json['status'] ?? '') as String,
+    readyAt: AppInstant.parse(json['ready_at']),
+    vendorNameAr: (json['vendor_name_ar'] ?? '') as String,
+    vendorNameEn:
+        (json['vendor_name_en'] ?? json['vendor_name_ar'] ?? '') as String,
+    branchName: json['branch_name'] as String?,
+    branchAddress: json['branch_address'] as String?,
+    branchPhones: [
+      for (final p in (json['branch_phones'] as List? ?? const []))
+        if (p is String) p,
+    ],
+    customerName: json['customer_name'] as String?,
+    customerPhone: json['customer_phone'] as String?,
+    addressLine: json['address_line'] as String?,
+    itemsPiasters: (json['items_piasters'] as num?)?.toInt() ?? 0,
+    deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
+    deliveryFeeCollected: json['delivery_fee_collected'] == true,
+    cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
+    lines: [
+      for (final l in (json['lines'] as List? ?? const []))
+        RiderOrderLine.fromJson(l as Map<String, dynamic>),
+    ],
+  );
+
+  final String partId;
+  final String number;
+
+  /// Flow step code: ready, picked_up, on_the_way.
+  final String status;
+  final DateTime? readyAt;
+  final String vendorNameAr;
+  final String vendorNameEn;
+  final String? branchName;
+  final String? branchAddress;
+  final List<String> branchPhones;
+  final String? customerName;
+  final String? customerPhone;
+  final String? addressLine;
+  final int itemsPiasters;
+
+  /// The order's delivery fee, after discounts. Collected once for the whole
+  /// order, not per bag: it is never part of [cashPiasters].
+  final int deliveryFeePiasters;
+
+  /// True once the fee was recorded against this order (another bag of the
+  /// same order already carried it).
+  final bool deliveryFeeCollected;
+
+  /// Cash for this bag only: items minus discounts, no delivery fee.
+  final int cashPiasters;
+  final List<RiderOrderLine> lines;
+
+  String vendorName(String languageCode) =>
+      languageCode == 'ar' ? vendorNameAr : vendorNameEn;
+}
+
+/// The rider's open orders plus the server clock they were read at, so
+/// "time since ready" does not depend on the phone's clock.
+class RiderOrdersSnapshot {
+  const RiderOrdersSnapshot({required this.orders, required this.serverTime});
+
+  factory RiderOrdersSnapshot.fromJson(Map<String, dynamic> json) =>
+      RiderOrdersSnapshot(
+        orders: [
+          for (final o in (json['orders'] as List? ?? const []))
+            RiderOrder.fromJson(o as Map<String, dynamic>),
+        ],
+        serverTime:
+            AppInstant.parse(json['server_time']) ??
+            (throw const FormatException('rider_orders sent no server_time')),
+      );
+
+  final List<RiderOrder> orders;
+
+  /// The backend's clock when the list was read. A read without it is a
+  /// failed read: the phone's own clock is never used for "time since ready".
+  final DateTime serverTime;
+}
+
+/// The backend saw no signed-in session (rider_order:not_signed_in).
+class NotSignedInException implements Exception {
+  const NotSignedInException();
+}
+
+/// The backend refused the call because the account is not an approved rider.
+class NotARiderException implements Exception {
+  const NotARiderException();
+}
+
+/// Where a rider's orders come from.
+abstract interface class RiderOrdersRepository {
+  /// Throws [NotARiderException] for an account that is not an approved rider
+  /// and [NotSignedInException] when there is no session.
+  Future<RiderOrdersSnapshot> load();
+}

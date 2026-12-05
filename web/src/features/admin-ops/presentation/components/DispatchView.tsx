@@ -100,6 +100,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             peakSentence={(hour, count) => dispatchPeak(t, locale, hour, count)}
           />
         ) : null}
+        {points.length > 1 ? <p className={styles.note}>{t('admin.dispatch.chartBases')}</p> : null}
         {gaps.held > 0 ? (
           <p className={styles.note}>{heldCount(t, locale, gaps.held)}</p>
         ) : null}

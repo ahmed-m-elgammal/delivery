@@ -1,0 +1,66 @@
+// The orders list's plain line for one order. A ready delivery part on Marketak
+// riders with nobody carrying it is the one case dispatch exists for, so it must
+// not read as "moving, nobody is stuck on it".
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { orderPlainKey } from '../src/features/admin-orders/presentation/plain-orders.ts';
+import type { AdminOrderRow, OrderStatusStep } from '../src/features/admin-orders/domain/orders.ts';
+
+const steps: OrderStatusStep[] = [
+  { code: 'placed', labelKey: 's.placed', tone: 'neutral', isFinal: false },
+  { code: 'ready', labelKey: 's.ready', tone: 'neutral', isFinal: false },
+  { code: 'delivered', labelKey: 's.delivered', tone: 'success', isFinal: true },
+];
+
+function row(over: Partial<AdminOrderRow>): AdminOrderRow {
+  return {
+    id: 'o1',
+    code: 'MK-AF1070',
+    placedAt: '2026-12-05T09:00:00Z',
+    statusCode: 'ready',
+    cancelReason: '',
+    vendorNamesAr: ['متجر'],
+    vendorNamesEn: ['Shop'],
+    fulfilment: 'delivery',
+    deliveryMode: 'platform_riders',
+    totalPiasters: 10000,
+    discountPiasters: 0,
+    promoCode: '',
+    paymentMethod: 'cash',
+    itemCount: 2,
+    itemPreview: [],
+    customer: { name: 'C', phone: '+201000000000' },
+    addressLine: 'Cairo',
+    location: { lat: 30, lon: 31 },
+    rider: null,
+    needsConfirmationCall: false,
+    ...over,
+  };
+}
+
+const step = (code: string) => steps.find((s) => s.code === code);
+
+test('ready delivery part on platform riders with no rider reads as needing a rider', () => {
+  assert.equal(orderPlainKey(row({}), step('ready')), 'admin.plain.orders.line.needsRider');
+});
+
+test('the same part with a rider reads as with the rider', () => {
+  const withRider = row({ rider: { name: 'R', phone: '+201111111111' } });
+  assert.equal(orderPlainKey(withRider, step('ready')), 'admin.plain.orders.line.withRider');
+});
+
+test('a ready part the vendor carries itself is not waiting on us for a rider', () => {
+  assert.equal(orderPlainKey(row({ deliveryMode: 'own_riders' }), step('ready')), 'admin.plain.orders.line.moving');
+});
+
+test('a ready pickup part is not waiting for a rider', () => {
+  assert.equal(orderPlainKey(row({ fulfilment: 'pickup', location: null }), step('ready')), 'admin.plain.orders.line.moving');
+});
+
+test('a placed part is not yet ready, so it stays moving', () => {
+  assert.equal(orderPlainKey(row({ statusCode: 'placed' }), step('placed')), 'admin.plain.orders.line.moving');
+});
+
+test('a finished part needs nothing', () => {
+  assert.equal(orderPlainKey(row({ statusCode: 'delivered' }), step('delivered')), 'admin.plain.orders.line.done');
+});

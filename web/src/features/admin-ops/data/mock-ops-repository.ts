@@ -96,14 +96,16 @@ function dispatchGaps(period: KpiPeriod): DispatchGaps {
     held: 1,
     ridersAvailable: null,
     byHour: [
-      { dow: 4, hour: 13, parts: 14, unassigned: 1, assignMedMin: 2.4 },
-      { dow: 4, hour: 20, parts: 22, unassigned: 4, assignMedMin: 6.8 },
-      { dow: 5, hour: 14, parts: 18, unassigned: 2, assignMedMin: 3.1 },
-      { dow: 5, hour: 21, parts: 26, unassigned: 6, assignMedMin: 9.2 },
+      // unassigned adds up to the two rows in the waiting list below: the chart
+      // series and the list are one population, the parts waiting for a rider now
+      { dow: 4, hour: 13, parts: 14, unassigned: 0, assignMedMin: 2.4 },
+      { dow: 4, hour: 20, parts: 22, unassigned: 1, assignMedMin: 6.8 },
+      { dow: 5, hour: 14, parts: 18, unassigned: 0, assignMedMin: 3.1 },
+      { dow: 5, hour: 21, parts: 26, unassigned: 1, assignMedMin: 9.2 },
     ],
     unassigned: [
       { orderCode: 'MK-1188', partId: 'p-3f2a', status: 'ready', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: null, ageMin: 12.4 },
-      { orderCode: 'MK-1191', partId: 'p-77b1', status: 'placed', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, ageMin: 3.8 },
+      { orderCode: 'MK-1191', partId: 'p-77b1', status: 'ready', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, ageMin: 3.8 },
     ],
   };
 }
