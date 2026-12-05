@@ -7,6 +7,12 @@ import 'package:mobile/main.dart';
 import 'package:rider/rider.dart';
 import 'package:test_harness/test_harness.dart';
 
+class _NoOrders implements RiderOrdersRepository {
+  @override
+  Future<RiderOrdersSnapshot> load() async =>
+      RiderOrdersSnapshot(orders: const [], serverTime: DateTime.now());
+}
+
 class _Access implements RiderAccessRepository {
   _Access(this._answer);
 
@@ -37,10 +43,19 @@ void main() {
   tearDown(() => useRiderAccess(null));
 
   testWidgets('an approved rider signs in to the rider home', (tester) async {
-    useRiderAccess(_Access(() async => RiderAccess.approved));
+    // motion off: the empty-state accent holds its first frame. The 2 s pump
+    // below would otherwise capture the Lottie mid-play, and mid-play it is
+    // sometimes not on screen at all.
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+    );
     await _signIn(tester, const Locale('en'));
     expect(find.byType(RiderHomeScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/gate_rider_en.png'),
@@ -48,9 +63,18 @@ void main() {
   });
 
   testWidgets('the rider home in Arabic', (tester) async {
-    useRiderAccess(_Access(() async => RiderAccess.approved));
+    // motion off: the empty-state accent holds its first frame. The 2 s pump
+    // below would otherwise capture the Lottie mid-play, and mid-play it is
+    // sometimes not on screen at all.
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+    );
     await _signIn(tester, const Locale('ar'));
     expect(find.byType(RiderHomeScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/gate_rider_ar.png'),

@@ -45,7 +45,7 @@ export const ar: Record<string, string> = {
   'stats.new': 'جديد',
   'stats.preparing': 'بيتجهز',
   'stats.ready': 'جاهز',
-  'stats.todaySales': 'مبيعات النهارده',
+  'stats.todaySales': 'محجوز النهارده',
 
   'board.title': 'الطلبات الحية',
   'board.subtitle': 'الطلبات الجديدة بتوصل هنا أول ما تيجي.',

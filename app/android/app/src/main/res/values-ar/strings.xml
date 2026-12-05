@@ -2,4 +2,6 @@
 <!-- The launcher name in Arabic. English is in values. -->
 <resources>
     <string name="app_name">ماركتك</string>
+    <string name="channel_order_updates_name">تحديثات الطلب</string>
+    <string name="channel_order_updates_description">إشعارات لما حالة طلبك تتغير</string>
 </resources>
