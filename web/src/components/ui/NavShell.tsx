@@ -6,11 +6,13 @@ import { useI18n } from '@/i18n';
 import { Pill } from './Pill';
 import { IconClose, IconLogOut, IconMenu, IconMore } from './icons';
 import shell from './app-shell.module.css';
-import { splitNav } from './nav-model';
+import { navHref, navSections, splitNav } from './nav-model';
 
 export interface NavEntry {
   key: string;
   labelKey: string;
+  /** A quiet heading this row sits under; rows without one share a section. */
+  group?: string;
   icon: ReactNode;
   href?: string;
   /** False draws a disabled item with a "coming soon" pill. */
@@ -49,8 +51,20 @@ export function NavShell({
   compactAt: 768 | 899;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The address bar's query string, read after mount so the prerendered HTML
+  // and the first client render agree. Every nav link takes the language out of
+  // it, which is how `?lang=` survives a tab click; the screen's own parameters
+  // stay on the screen. Switching the language rewrites the address in place,
+  // so the links are re-read then, and on a back or forward step.
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    const sync = () => setSearch(window.location.search);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, [locale]);
   const drawerId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   // Whatever opened the drawer gets focus back when it closes.
@@ -103,6 +117,24 @@ export function NavShell({
 
   const { primary, rest } = splitNav(items, primaryKeys);
 
+  /** The rows with their group headings, used by the rail and the drawer alike. */
+  const sections = (entries: NavEntry[]) => (
+    <ul className={shell.navSections}>
+      {navSections(entries).map((section) => (
+        <li key={section.group || 'plain'} className={shell.navSection}>
+          {section.labelKey ? (
+            <h2 className={shell.navGroupTitle}>{t(section.labelKey)}</h2>
+          ) : null}
+          <ul className={shell.navList}>
+            {section.items.map((item) => (
+              <li key={item.key}>{navLink(item as NavEntry, shell.navItem)}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+
   const navLink = (item: NavEntry, className: string) => {
     const isActive = item.key === activeKey;
     const content = (
@@ -120,7 +152,7 @@ export function NavShell({
     return item.href ? (
       <a
         className={classes}
-        href={item.href}
+        href={navHref(item.href, search)}
         aria-current={isActive ? 'page' : undefined}
         onClick={close}
       >
@@ -170,11 +202,7 @@ export function NavShell({
       <aside className={shell.sidebar}>
         {brand}
         <nav className={shell.nav} aria-label={t('nav.primary')}>
-          <ul className={shell.navList}>
-            {items.map((item) => (
-              <li key={item.key}>{navLink(item, shell.navItem)}</li>
-            ))}
-          </ul>
+          {sections(items)}
         </nav>
         {account}
       </aside>
@@ -225,11 +253,7 @@ export function NavShell({
           </button>
         </div>
         <nav className={shell.nav} aria-label={t('nav.allScreens')}>
-          <ul className={shell.navList}>
-            {rest.map((item) => (
-              <li key={item.key}>{navLink(item, shell.navItem)}</li>
-            ))}
-          </ul>
+          {sections(rest)}
         </nav>
         {account}
       </div>
@@ -243,7 +267,7 @@ export function NavShell({
             <a
               key={item.key}
               className={`${shell.tab} ${isActive ? shell.tabActive : ''}`}
-              href={item.href}
+              href={item.href ? navHref(item.href, search) : undefined}
               aria-current={isActive ? 'page' : undefined}
             >
               {item.icon}

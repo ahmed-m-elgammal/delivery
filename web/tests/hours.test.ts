@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { WEEK_DAYS } from '../src/features/branch/domain/branch-week.ts';
 import { formatHour } from '../src/features/branch/domain/branch-status.ts';
 import { statusFor } from '../src/features/hours/domain/hours-status.ts';
@@ -177,4 +178,24 @@ test('one week and one closure give one answer, whatever the language', () => {
   assert.equal(shut.textKey, 'hours.closedNow');
   assert.equal(open.action, 'close');
   assert.equal(shut.action, 'reopen');
+});
+
+test('the pause is one state with one clock, not a line per screen', () => {
+  const open = statusFor({ isOpen: true, closedByClosure: false, paused: false });
+  const paused = statusFor({ isOpen: true, closedByClosure: false, paused: true });
+  // the card names the state; the top bar is the one place that prints when
+  // the pause ends, so the card's line carries no time to disagree with it
+  assert.notEqual(paused.textKey, open.textKey);
+  assert.ok(!enHours[paused.textKey].includes('{time}'));
+  assert.ok(!arHours[paused.textKey].includes('{time}'));
+});
+
+test('nothing on the bar pauses for a length the vendor did not pick', () => {
+  // the bar used to hold a switch that paused for BUSY_PAUSE_CHOICE (one hour)
+  // without saying so; the durations belong to the card, and the bar's menu
+  // offers the same three, so this reads the component rather than a copy
+  const bar = readFileSync('src/features/session/presentation/components/VendorTopBar.tsx', 'utf8');
+  assert.ok(bar.includes('PAUSE_CHOICES'), 'the bar offers the shared durations');
+  assert.ok(!bar.includes('BUSY_PAUSE_CHOICE'), 'no control may pick a duration by itself');
+  assert.ok(!bar.includes('<Toggle'), 'the pause is not a switch any more');
 });

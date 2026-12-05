@@ -6,9 +6,7 @@ export const arVendorTopBar: Record<string, string> = {
 
   'topbar.statusByHours': 'حسب ساعات العمل',
   'topbar.statusClosure': 'إغلاق مؤقت',
-  'topbar.pauseTitle': 'إيقاف الطلبات مؤقتًا',
-  'topbar.pauseOn': 'الطلبات موقوفة',
-  'topbar.pauseOff': 'مش موقوفة',
-  'topbar.pauseUntil': 'لحد {time}',
+  'topbar.pauseUntil': 'الطلبات موقوفة لحد {time}',
+  'topbar.pauseAction': 'وقّف الطلبات',
   'topbar.more': 'خيارات أكتر',
 };

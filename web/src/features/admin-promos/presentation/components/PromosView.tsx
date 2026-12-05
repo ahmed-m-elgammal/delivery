@@ -8,7 +8,7 @@ import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
-import type { Promo, PromoFilter, PromoState } from '../../domain/promos';
+import { listState, toolbarCreate, PROMO_FILTERS, type Promo, type PromoState, subtitleKey } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
 import { PromoForm } from './PromoForm';
 import styles from './promos.module.css';
@@ -19,7 +19,6 @@ const STATE_TONE: Record<PromoState, Tone> = {
   ended: 'neutral',
   off: 'error',
 };
-const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
 
 function Discount({ promo }: { promo: Promo }) {
   const { t, locale } = useI18n();
@@ -109,37 +108,54 @@ export function PromosView({ state }: { state: AdminPromosState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>
-        {t('adminPromos.subtitle', { live: formatCount(state.live, locale) })}
+        {t(subtitleKey(state.promos.length), { live: formatCount(state.live, locale) })}
       </p>
       {state.draft ? (
         <PromoForm state={state} />
       ) : (
         <div className={styles.toolbar}>
-          {/* Empty list: the create action is in the empty state, once. */}
-          {state.visible.length === 0 ? null : (
+          {/* Only a true-empty list hides the create button, because the empty
+              state carries it. A filter that matches nothing keeps it: the
+              filters stay, and the way out of a filter is not the only action. */}
+          {toolbarCreate(state.promos.length) ? (
             <Button onClick={state.startNew}>{t('adminPromos.new')}</Button>
-          )}
-          {FILTERS.map((filter) => (
-            <Button
-              key={filter}
-              variant={state.filter === filter ? 'primary' : 'secondary'}
-              onClick={() => state.setFilter(filter)}
-            >
-              {t(`adminPromos.filter.${filter}`)}
-            </Button>
-          ))}
+          ) : null}
+          <div className={styles.filters} role="group" aria-label={t('adminPromos.filterLabel')}>
+            {PROMO_FILTERS.map((filter) => (
+              <Button
+                key={filter}
+                variant="quiet"
+                aria-pressed={state.filter === filter}
+                onClick={() => state.setFilter(filter)}
+              >
+                {t(`adminPromos.filter.${filter}`)}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
-      {state.visible.length === 0 ? (
-        <EmptyState
-          title={t('adminPromos.empty')}
-          hint={t('adminPromos.emptyHint')}
-          action={
-            <Button variant="secondary" onClick={state.startNew}>
-              {t('adminPromos.new')}
-            </Button>
-          }
-        />
+      {listState(state.promos.length, state.visible.length) !== 'rows' ? (
+        listState(state.promos.length, state.visible.length) === 'empty' ? (
+          <EmptyState
+            title={t('adminPromos.empty')}
+            hint={t('adminPromos.emptyHint')}
+            action={
+              <Button variant="secondary" onClick={state.startNew}>
+                {t('adminPromos.new')}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title={t('adminPromos.noMatchTitle')}
+            hint={t('adminPromos.noMatchHint')}
+            action={
+              <Button variant="secondary" onClick={() => state.setFilter('all')}>
+                {t('adminPromos.clearFilter')}
+              </Button>
+            }
+          />
+        )
       ) : (
         <ul className={styles.list}>
           {state.visible.map((promo) => (

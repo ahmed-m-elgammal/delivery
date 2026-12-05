@@ -35,6 +35,29 @@ export function plotPoints(
   }));
 }
 
+/** Values placed by their own position in a domain, 0 at the start edge and 1
+ *  at the end, so a stretch with no data stays as wide as it really is. */
+export function plotPointsAt(
+  values: number[],
+  positions: number[],
+  max: number,
+  width: number,
+  height: number,
+  inset: number,
+): PlotPoint[] {
+  if (values.length === 0) return [];
+  const safeMax = max > 0 ? max : 1;
+  const span = Math.max(0, width - inset * 2);
+  const usable = Math.max(0, height - inset * 2);
+  return values.map((value, index) => {
+    const at = Math.min(1, Math.max(0, positions[index] ?? 0));
+    return {
+      x: inset + at * span,
+      y: inset + usable - (Math.max(0, value) / safeMax) * usable,
+    };
+  });
+}
+
 /** SVG path through the points, or an empty string when there is nothing to draw. */
 export function linePath(points: PlotPoint[]): string {
   if (points.length === 0) return '';
@@ -66,4 +89,17 @@ export function barPercent(value: number, max: number): number {
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+/** Indexes of points that stand alone: a value with a zero on both sides, so
+ *  the line only touches them at a point. The chart draws a dot there, and one
+ *  order in an otherwise empty hour reads as "one, here" instead of a spike. */
+export function loneIndexes(values: number[]): number[] {
+  return values.reduce<number[]>((found, value, index) => {
+    if (value === 0) return found;
+    const before = values[index - 1] ?? 0;
+    const after = values[index + 1] ?? 0;
+    if (before === 0 && after === 0) found.push(index);
+    return found;
+  }, []);
 }

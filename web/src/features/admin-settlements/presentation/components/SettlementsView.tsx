@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/format';
 import { ACCOUNT_TYPES } from '../../domain/settlements';
 import type { SettlementsState } from '../useSettlements';
 import { SettlementsInsight } from './SettlementsInsight';
+import { rowActionLabelKey, rowActionVariant, rowShowsAction } from '../row-action';
 import { AccountStatementList } from './AccountStatementList';
 import { SettleForm } from './SettleForm';
 import styles from './settlements.module.css';
@@ -23,7 +24,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
         {ACCOUNT_TYPES.map((type) => (
           <Button
             key={type}
-            variant={state.type === type ? 'primary' : 'secondary'}
+            variant="quiet"
             aria-pressed={state.type === type}
             onClick={() => state.setType(type)}
           >
@@ -64,13 +65,14 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
                   <span className={styles.balance}>
                     <PriceLabel piasters={account.balancePiasters} />
                   </span>
-                  <Button
-                    variant={active ? 'primary' : 'secondary'}
-                    aria-pressed={active}
-                    onClick={() => state.select(active ? null : account.accountId)}
-                  >
-                    {t(active ? 'admin.settlements.close' : 'admin.settlements.open')}
-                  </Button>
+                  {rowShowsAction(account.balancePiasters, active) ? (
+                    <Button
+                      variant={rowActionVariant(active)}
+                      onClick={() => state.select(active ? null : account.accountId)}
+                    >
+                      {t(rowActionLabelKey(active))}
+                    </Button>
+                  ) : null}
                   {active ? (
                     <div className={styles.detail}>
                       <SettleForm state={state} />

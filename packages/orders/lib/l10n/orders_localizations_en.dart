@@ -81,6 +81,10 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get orderAgain => 'Order again';
 
   @override
+  String get orderAgainUnavailable =>
+      'We don\'t have what was in this order any more, so it can\'t be reordered.';
+
+  @override
   String get emptyOrdersTitle => 'No orders yet';
 
   @override

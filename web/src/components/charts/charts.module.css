@@ -39,6 +39,17 @@
   stroke-linejoin: round;
 }
 
+/* A point the line only touches: one value with zero on both sides. */
+.dot {
+  fill: var(--color-primary);
+  stroke: none;
+}
+
+/* The same mark on the second series, in that series' own color. */
+.dotAlt {
+  fill: var(--color-accent);
+}
+
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;
@@ -58,7 +69,34 @@
   flex: 1;
   text-align: center;
   white-space: nowrap;
-  overflow: hidden;
+  /* A label spills into the empty cells beside it rather than being cut to a
+     stub: with a point per hour most cells carry nothing, and a clipped "0:("
+     names no hour at all. */
+  overflow: visible;
+}
+
+.axisSpread {
+  position: relative;
+  min-height: var(--space-lg);
+  /* the plot's own inset: 26 of 640 units in the viewBox, so a label and the
+     point it names share one span instead of agreeing only at the ends */
+  margin-inline: 4.0625%;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.axisSpreadLabel {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* The label hangs from the inline start edge, which is the right one in Arabic,
+   so the centring shift runs the other way there. */
+.axisSpreadRtl .axisSpreadLabel {
+  transform: translateX(50%);
 }
 
 .legend {

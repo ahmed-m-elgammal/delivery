@@ -12,6 +12,9 @@ export type PlainFormat = { count: (value: number) => string };
 export function customersLead(page: CustomersPage, f: PlainFormat): Plain {
   const shown = page.rows.length;
   const flagged = page.rows.filter((row) => row.flagged).length;
+  // An empty page has nothing to count, and "0 of 0" reads as a broken
+  // counter rather than as a quiet page, so it states no counts at all.
+  if (shown === 0) return { key: 'admin.plain.customers.leadEmpty', vars: {} };
   if (flagged === 0) {
     return {
       key: 'admin.plain.customers.leadNone',

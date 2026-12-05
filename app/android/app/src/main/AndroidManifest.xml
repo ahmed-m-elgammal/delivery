@@ -6,7 +6,7 @@
     <!-- Android 13 and later ask before showing a push; the customer is asked at order tracking -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="mobile"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -3,6 +3,7 @@ library;
 
 export 'src/theme/app_theme.dart';
 export 'src/theme/app_motion.dart';
+export 'src/format/app_instant.dart';
 export 'src/format/date_format.dart';
 export 'src/errors/offline_failure.dart';
 export 'src/format/number_format.dart';

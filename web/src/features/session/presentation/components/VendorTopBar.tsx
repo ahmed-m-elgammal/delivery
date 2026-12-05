@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Pill } from '@/components/ui/Pill';
-import { Toggle } from '@/components/ui/Toggle';
 import { IconGlobe, IconMore, IconVolume, IconVolumeOff } from '@/components/ui/icons';
-import { BUSY_PAUSE_CHOICE, useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
+import { PAUSE_CHOICES } from '@/features/branch/domain/branch-status';
+import { useBranchStatus } from '@/features/hours/presentation/BranchStatusProvider';
 import { useInstallPrompt } from '@/features/pwa/presentation/useInstallPrompt';
 import { useI18n } from '@/i18n';
 import { topbarStatus } from '../../domain/topbar-status';
@@ -30,15 +30,21 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   const branch = useBranchStatus();
   const installer = useInstallPrompt();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
   const menuRoot = useRef<HTMLDivElement>(null);
+  const pauseRoot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen && !pauseOpen) return undefined;
     const onPointer = (event: PointerEvent) => {
-      if (!menuRoot.current?.contains(event.target as Node)) setMenuOpen(false);
+      const target = event.target as Node;
+      if (!menuRoot.current?.contains(target)) setMenuOpen(false);
+      if (!pauseRoot.current?.contains(target)) setPauseOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      setPauseOpen(false);
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -46,7 +52,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [menuOpen]);
+  }, [menuOpen, pauseOpen]);
 
   const vendorName = vendor ? (locale === 'ar' ? vendor.nameAr : vendor.nameEn) : t('session.adminName');
   // On a phone the bar shows the branch, which is the half of the identity the
@@ -63,13 +69,12 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
     closedByClosure: branch.closedByClosure,
     paused,
   });
-  const pauseHint =
-    paused && branch.pausedUntilClock
-      ? t('topbar.pauseUntil', { time: branch.pausedUntilClock })
-      : t('header.busyHint');
 
   // one label and one icon for the sound control, wherever it is rendered:
   // the bar button and the compact menu row must never name it differently
+  const pauseLabel = branch.pausedUntilClock
+    ? t('topbar.pauseUntil', { time: branch.pausedUntilClock })
+    : t('topbar.pausedNotice');
   const soundLabel = soundEnabled ? t('header.soundOn') : t('header.soundOff');
   const SoundIcon = soundEnabled ? IconVolume : IconVolumeOff;
 
@@ -78,12 +83,19 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
     run();
   };
 
+  const pickPause = (run: () => void) => () => {
+    setPauseOpen(false);
+    run();
+  };
+
   return (
     <header className={topbar.topbar}>
       <div className={topbar.heading}>
         <h1 className={topbar.title}>{title}</h1>
         <span className={topbar.identity} title={vendorName}>
-          <Avatar initial={initial} label={vendorName} />
+          {/* the colour comes from the vendor's id, not from the localized
+              name, so one vendor keeps one colour in both languages */}
+          <Avatar initial={initial} label={vendorName} seed={vendor?.id ?? vendorName} />
           <span className={topbar.vendorName}>{vendorName}</span>
           <span className={topbar.branchName}>{branchName}</span>
         </span>
@@ -97,16 +109,57 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           <span className={topbar.hint}>{t(status.reasonKey)}</span>
         </div>
 
-        <div className={topbar.pauseGroup}>
-          <span className={topbar.groupLabel}>{t('topbar.pauseTitle')}</span>
-          <Toggle
-            checked={paused}
-            label={paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}
-            ariaLabel={`${t('topbar.pauseTitle')}: ${paused ? t('topbar.pauseOn') : t('topbar.pauseOff')}`}
-            hint={pauseHint}
-            disabled={branch.busySaving}
-            onChange={() => (paused ? branch.resume() : branch.pause(BUSY_PAUSE_CHOICE))}
-          />
+        {/* The pause is reported here and set from here: the chip carries the
+            state, and tapping it offers the same three durations the hours
+            card offers, so a vendor at rush hour stops orders from the screen
+            they are standing on. It never picks a length on their behalf. */}
+        <div className={topbar.menuRoot} ref={pauseRoot}>
+          <button
+            type="button"
+            className={topbar.pauseButton}
+            aria-haspopup="menu"
+            aria-expanded={pauseOpen}
+            aria-label={paused ? pauseLabel : t('topbar.pauseAction')}
+            onClick={() => setPauseOpen((value) => !value)}
+          >
+            <Pill tone={paused ? 'warning' : 'neutral'}>
+              {paused ? pauseLabel : t('topbar.pauseAction')}
+            </Pill>
+          </button>
+          {pauseOpen ? (
+            <div className={topbar.scrim} aria-hidden="true" onClick={() => setPauseOpen(false)} />
+          ) : null}
+          {pauseOpen ? (
+            <ul className={topbar.menu} role="menu">
+              {paused ? (
+                <li role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={topbar.menuItem}
+                    disabled={branch.busySaving}
+                    onClick={pickPause(branch.resume)}
+                  >
+                    {t('hours.resume')}
+                  </button>
+                </li>
+              ) : (
+                PAUSE_CHOICES.map((choice) => (
+                  <li key={choice.key} role="none">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={topbar.menuItem}
+                      disabled={branch.busySaving}
+                      onClick={pickPause(() => branch.pause(choice))}
+                    >
+                      {t(choice.labelKey)}
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          ) : null}
         </div>
 
         <button
