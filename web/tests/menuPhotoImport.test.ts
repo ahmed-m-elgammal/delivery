@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GatewayError, createPhotoGateway } from '../src/features/menu-photo-import/data/photo-gateway.ts';
+import { GatewayError, createPhotoGateway, type GatewayFailure } from '../src/features/menu-photo-import/data/photo-gateway.ts';
+import { enPhoto } from '../src/i18n/en-photo.ts';
+import { arPhoto } from '../src/i18n/ar-photo.ts';
 import {
   piastersFrom,
   checked,
@@ -90,6 +92,7 @@ test('the gateway call sends the vendor token and the photo, and maps refusals t
     ['many_vendors', 403, 'manyVendors'],
     ['no_vendor', 403, 'noVendor'],
     ['image_too_large', 413, 'tooLarge'],
+    ['quota', 502, 'quota'],
     ['boom', 502, 'failed'],
   ] as const) {
     reply = () => Response.json({ error }, { status });
@@ -97,6 +100,57 @@ test('the gateway call sends the vendor token and the photo, and maps refusals t
   }
   const signedOut = createPhotoGateway('https://g.test', async () => null, send);
   await assert.rejects(signedOut.upload(photo), (e: unknown) => e instanceof GatewayError && e.code === 'noSession');
+});
+
+// Every code the gateway can hand the screen. Typed as a full record so adding
+// a member to GatewayFailure does not compile until it is named here, and every
+// name here is then checked against both languages below.
+const SCREEN_CODES: Record<GatewayFailure, true> = {
+  notConnected: true,
+  noSession: true,
+  noVendor: true,
+  manyVendors: true,
+  tooLarge: true,
+  badType: true,
+  unreadable: true,
+  quota: true,
+  failed: true,
+};
+
+test('a spent allowance reaches the vendor as its own sentence, in both languages', async () => {
+  // What the gateway returns when the menu worker says the day's neurons are gone.
+  const send = (async () =>
+    Response.json(
+      { error: 'quota', message: "The menu reader can't take photos right now. Add the items manually, or try this photo again later." },
+      { status: 502 },
+    )) as unknown as typeof fetch;
+  const gateway = createPhotoGateway('https://g.test', async () => 'tok', send);
+  const code = await gateway.upload(new Blob([new Uint8Array([1])], { type: 'image/jpeg' })).then(
+    () => 'no error',
+    (e: unknown) => (e instanceof GatewayError ? e.code : 'other'),
+  );
+
+  // PhotoImportView renders `photo.error.${state.error}`, so these two are the
+  // exact sentences a vendor reads. Asserting on the worker's message instead is
+  // what let this go wrong: the sentence existed and never reached the screen.
+  assert.equal(code, 'quota');
+  assert.equal(
+    enPhoto[`photo.error.${code}`],
+    "The menu reader can't take photos right now. Add the items manually, or try this photo again later.",
+  );
+  assert.equal(
+    arPhoto[`photo.error.${code}`],
+    'قارئ المنيو مش قادر يستقبل صور دلوقتي. ضيف الأصناف بنفسك، أو جرّب الصورة تاني بعدين.',
+  );
+  assert.notEqual(enPhoto[`photo.error.${code}`], enPhoto['photo.error.failed']);
+  assert.notEqual(arPhoto[`photo.error.${code}`], arPhoto['photo.error.failed']);
+});
+
+test('every code the gateway can hand the screen has a sentence in both languages', () => {
+  for (const code of Object.keys(SCREEN_CODES)) {
+    assert.equal(typeof enPhoto[`photo.error.${code}`], 'string', `missing en sentence for ${code}`);
+    assert.equal(typeof arPhoto[`photo.error.${code}`], 'string', `missing ar sentence for ${code}`);
+  }
 });
 
 test('an admin or owner downloads the stored photo with the token; a failure is a code', async () => {

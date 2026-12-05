@@ -42,6 +42,7 @@ export const enPhoto: Record<string, string> = {
   'photo.error.tooLarge': 'This photo is too big. Try a smaller one.',
   'photo.error.badType': 'Use a JPG, PNG or WebP photo.',
   'photo.error.unreadable': 'We could not read this photo. Try a clearer one.',
+  'photo.error.quota': "The menu reader can't take photos right now. Add the items manually, or try this photo again later.",
   'photo.error.failed': 'Something went wrong. Nothing was sent, so you can try again.',
   'photo.ready.one': '1 ready',
   'photo.ready.two': '2 ready',

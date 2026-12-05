@@ -143,6 +143,17 @@ test('a failed extraction keeps no photo behind and passes the reason on', async
   assert.equal(stored.size, 0);
 });
 
+test('a spent neuron allowance keeps the menu worker sentence, and keeps no photo', async () => {
+  const said = "The menu reader can't take photos right now. Add the items manually, or try this photo again later.";
+  aiReply = () => Response.json({ error: 'quota', detail: '4006: you have used up your daily free allocation', message: said }, { status: 503 });
+  const response = await post('good', new Uint8Array([1, 2, 3]));
+  assert.equal(response.status, 502);
+  const body = (await response.json()) as { error: string; message?: string };
+  assert.equal(body.error, 'quota');
+  assert.equal(body.message, said);
+  assert.equal(stored.size, 0);
+});
+
 test('the menu worker refusing the gateway is a 502 that says so, not a 401 for the vendor', async () => {
   aiReply = () => Response.json({ error: 'unauthorized' }, { status: 401 });
   const response = await post('good', new Uint8Array([1, 2, 3]));
