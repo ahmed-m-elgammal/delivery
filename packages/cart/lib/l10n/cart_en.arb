@@ -130,6 +130,10 @@
   "@orderErrorMixedDeliveryModes": {
     "description": "Checkout refusal place_order:mixed_delivery_modes: vendor fleet and Marketak fleet cannot share one order."
   },
+  "orderErrorNotSignedIn": "You're signed out, so the order wasn't placed. Sign in and try again.",
+  "@orderErrorNotSignedIn": {
+    "description": "Checkout refusal place_order:not_signed_in: there is no session, so nothing was placed."
+  },
   "promoErrorAlreadyUsed": "This code was already used, so the order wasn't placed. Your cart is still here, without the discount.",
   "@promoErrorAlreadyUsed": {
     "description": "Checkout refusal place_order:promo_already_used: place_order rolls the order back and the cart drops the discount."
@@ -146,9 +150,13 @@
   "@promoErrorNotInPeriod": {
     "description": "Checkout refusal place_order:promo_not_in_period: the code expired or has not started."
   },
+  "promoErrorAlreadyApplied": "That code is already on this order, so it wasn't placed again. Your cart is still here, without the discount.",
+  "@promoErrorAlreadyApplied": {
+    "description": "Checkout refusal place_order:promo_already_applied: the code was already applied to this order."
+  },
   "promoErrorInvalid": "We couldn't use that code, so the order wasn't placed. Your cart is still here, without the discount.",
   "@promoErrorInvalid": {
-    "description": "Checkout refusal for any other place_order:promo_* code (invalid, already applied)."
+    "description": "Checkout refusal for any other place_order:promo_* code the map has no line for (for example invalid)."
   },
   "cartCheckingAvailability": "Checking prices and availability...",
   "@cartCheckingAvailability": {

@@ -116,6 +116,10 @@ class CartLocalizationsEn extends CartLocalizations {
       'Your cart mixes vendors that deliver differently. Order from one vendor at a time.';
 
   @override
+  String get orderErrorNotSignedIn =>
+      'You\'re signed out, so the order wasn\'t placed. Sign in and try again.';
+
+  @override
   String get promoErrorAlreadyUsed =>
       'This code was already used, so the order wasn\'t placed. Your cart is still here, without the discount.';
 
@@ -130,6 +134,10 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get promoErrorNotInPeriod =>
       'That code isn\'t valid right now, so the order wasn\'t placed. Your cart is still here, without the discount.';
+
+  @override
+  String get promoErrorAlreadyApplied =>
+      'That code is already on this order, so it wasn\'t placed again. Your cart is still here, without the discount.';
 
   @override
   String get promoErrorInvalid =>
