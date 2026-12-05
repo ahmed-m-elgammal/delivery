@@ -222,4 +222,93 @@ void main() {
     expect(find.text('No live order'), findsOneWidget);
     expect(find.text('Back'), findsOneWidget);
   });
+
+  testWidgets('a finished order carries no cancel card', (t) async {
+    const finished = [
+      [
+        'placed',
+        'accepted',
+        'preparing',
+        'ready',
+        'picked_up',
+        'on_the_way',
+        'delivered',
+      ],
+      ['placed', 'cancelled'],
+      ['placed', 'rejected'],
+    ];
+    for (final codes in finished) {
+      await _pump(t, _FixedRepository(_detail([_part('V', codes)])));
+      expect(
+        find.textContaining('Not available'),
+        findsNothing,
+        reason: 'on a ${codes.last} order',
+      );
+      expect(find.text('Cancel order'), findsNothing, reason: codes.last);
+    }
+  });
+
+  testWidgets('an order still moving keeps the cancel line', (t) async {
+    await _pump(
+      t,
+      _FixedRepository(
+        _detail([
+          _part('V', ['placed', 'accepted']),
+        ]),
+      ),
+    );
+    expect(find.textContaining('Not available'), findsOneWidget);
+  });
+
+  testWidgets('Help is not usable without a launcher, and opens it with one', (
+    t,
+  ) async {
+    const number = '+201000000000';
+    const help = 'Help';
+    const whatsapp = 'Need help? WhatsApp us';
+
+    // a configured number but no launcher: nothing to call, so neither
+    // control may present itself as usable
+    await _pump(
+      t,
+      _FixedRepository(
+        _detail([
+          _part('V', ['placed']),
+        ], number: number),
+      ),
+    );
+    expect(
+      t
+          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, help))
+          .onPressed,
+      isNull,
+    );
+    expect(
+      t
+          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, whatsapp))
+          .onPressed,
+      isNull,
+    );
+
+    // with the app's launcher both controls reach it with the order number
+    final opened = <Uri>[];
+    await _pump(
+      t,
+      _FixedRepository(
+        _detail([
+          _part('V', ['placed']),
+        ], number: number),
+      ),
+      onOpenLink: opened.add,
+    );
+    await t.tap(find.widgetWithText(OutlinedButton, help));
+    await t.tap(find.widgetWithText(OutlinedButton, whatsapp));
+
+    expect(opened, hasLength(2));
+    for (final link in opened) {
+      expect(link.host, 'wa.me');
+      expect(link.path, '/201000000000');
+      expect(link.queryParameters['text'], contains('1042'));
+    }
+  });
 }
