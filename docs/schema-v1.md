@@ -94,7 +94,7 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 ## 7. Cash ledger (tasks 0.21, 2.9, 2.10, 3.8, 4.9)
 
 **ledger_entries** (append only): `id`, `account_type` (rider, vendor, customer), `account_id`, `order_id`, `part_id`, `entry_type` (cash_collected, rider_earning, vendor_food_due, platform_fee, refusal_fee, refusal_food_due, settlement, adjustment), `amount` bigint (signed), `settlement_id` null, `reverses_entry_id` null, `note`, `created_by`, `created_at`. Balance = sum of entries. Corrections are reversing entries.
-**settlements**: `id`, `account_type`, `account_id`, `amount`, `settled_by`, `settled_at`, `note`. Admin settle-up screen [AGREED].
+**settlements**: `id`, `account_type`, `account_id`, `amount` (signed: positive is money in, negative is a payout, 0103), `method` (cash or wallet, 0103), `settled_by`, `settled_at`, `note`. Admin settle-up screen [AGREED]. One balance per account, settled whichever way it points (Ali 65401299, docs/rider-money-model-v1.md).
 Written by a server function on delivery and on refusal:
 - Platform-rider delivery: rider owes the cash collected (final totals) minus earnings; vendor is owed the food total [AGREED].
 - Own-rider vendor parts: no ledger entries at all [AGREED].

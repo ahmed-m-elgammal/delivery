@@ -101,6 +101,12 @@
   gap: var(--space-sm);
 }
 
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 .done {
   margin: 0;
   color: var(--color-success);

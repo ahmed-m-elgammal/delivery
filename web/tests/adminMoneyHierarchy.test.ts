@@ -16,8 +16,9 @@ const enDict: Record<string, string> = { ...en, ...enMoney, ...enPromos };
 test('the settle row carries the action while closed and steps back once the form opens', () => {
   assert.equal(rowActionVariant(false), 'tonal');
   assert.equal(rowActionVariant(true), 'ghost');
-  assert.equal(rowActionLabelKey(false), 'admin.settlements.open');
-  assert.equal(rowActionLabelKey(true), 'admin.settlements.close');
+  assert.equal(rowActionLabelKey(false, 'in'), 'admin.settlements.open');
+  assert.equal(rowActionLabelKey(false, 'out'), 'admin.settlements.pay');
+  assert.equal(rowActionLabelKey(true, null), 'admin.settlements.close');
 });
 
 test('neither the settle row nor the account tabs ask for the filled primary', () => {  // the form's submit is the one filled action on the settlements screen
@@ -41,10 +42,14 @@ test('every account tab and promo filter has copy in both languages', () => {
   assert.ok(enDict['adminPromos.filterLabel']);
 });
 
-test('a row with nothing to hand over offers no action, but an open form keeps its Close', () => {
-  assert.equal(rowShowsAction(48500, false), true);
-  assert.equal(rowShowsAction(0, false), false);
-  assert.equal(rowShowsAction(-200, false), false);
+test('a row with nothing an admin can record offers no action, but an open form keeps its Close', () => {
+  assert.equal(rowShowsAction('rider', 48500, false), true);
+  assert.equal(rowShowsAction('rider', 0, false), false);
+  // 0103: a rider the company owes is the case the payout direction exists for
+  assert.equal(rowShowsAction('rider', -200, false), true);
+  // a vendor balance below zero is an overpayment, and no admin action can take
+  // money back from a vendor
+  assert.equal(rowShowsAction('vendor', -200, false), false);
   // a row that was just settled down to zero keeps the button until it is closed
-  assert.equal(rowShowsAction(0, true), true);
+  assert.equal(rowShowsAction('rider', 0, true), true);
 });

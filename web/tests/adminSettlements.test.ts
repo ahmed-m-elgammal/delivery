@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseSettlementsRepository } from '../src/features/admin-settlements/data/settlements-repository.ts';
 import { MoneyError } from '../src/features/admin-money/domain/money-error.ts';
-import { amountProblem, parseAccount, parseEntry, sortAccounts, totalOutstanding } from '../src/features/admin-settlements/domain/settlements.ts';
+import { amountProblem, parseAccount, parseEntry, settleDirectionFor, sortAccounts, totalOutstanding } from '../src/features/admin-settlements/domain/settlements.ts';
 
 const account = (id: string, en: string, balance: number) =>
   parseAccount({ account_id: id, name: { en, ar: en }, balance, last_settled_at: null });
@@ -23,6 +23,19 @@ test('an amount can be neither invalid nor above the balance', () => {
   assert.equal(amountProblem(null, 100), 'invalid');
   assert.equal(amountProblem(101, 100), 'exceeds');
   assert.equal(amountProblem(100, 100), null);
+  // the balance's sign says which way it settles, so its size is the ceiling
+  // in both directions: a payout can never be more than what is owed
+  assert.equal(amountProblem(2001, -2000), 'exceeds');
+  assert.equal(amountProblem(2000, -2000), null);
+});
+
+test('the sign of the balance picks the direction, and a vendor below zero has none', () => {
+  assert.equal(settleDirectionFor('rider', 5000), 'in');
+  assert.equal(settleDirectionFor('rider', -2000), 'out');
+  assert.equal(settleDirectionFor('rider', 0), null);
+  assert.equal(settleDirectionFor('vendor', 5000), 'in');
+  // an overpaid vendor is not something an admin action can take back
+  assert.equal(settleDirectionFor('vendor', -2000), null);
 });
 
 test('settle sends integer piasters and a typed failure comes back', async () => {
@@ -42,4 +55,27 @@ test('settle sends integer piasters and a typed failure comes back', async () =>
   assert.deepEqual(calls[1]?.[1], { p_type: 'vendor', p_account: 'v1', p_limit: 20, p_before: 99 });
   error = { message: 'admin_money:exceeds_balance' };
   await assert.rejects(repo.settle('rider', 'r1', 9999999, ''), (e) => e instanceof MoneyError && e.failure === 'exceedsBalance');
+});
+
+test('a payout sends the account, the amount and the method, and its two refusals are typed', async () => {
+  const calls: [string, Record<string, unknown>][] = [];
+  let error: { message: string } | null = null;
+  const client = {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      calls.push([name, args]);
+      return { data: [], error };
+    },
+  } as unknown as SupabaseClient;
+  const repo = createSupabaseSettlementsRepository(client);
+  await repo.payout('r1', 2000, 'wallet', '');
+  assert.deepEqual(calls[0], ['admin_payout', { p_account: 'r1', p_amount: 2000, p_method: 'wallet', p_note: null }]);
+  // the two refusals this button exists to explain get their own lines, not the
+  // generic failed one
+  for (const [code, failure] of [
+    ['nothing_owed', 'nothingOwed'],
+    ['invalid_method', 'invalidMethod'],
+  ] as const) {
+    error = { message: `admin_money:${code}` };
+    await assert.rejects(repo.payout('r1', 2000, 'cash', ''), (e) => e instanceof MoneyError && e.failure === failure);
+  }
 });
