@@ -75,7 +75,7 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
   // the bar button and the compact menu row must never name it differently
   const pauseLabel = branch.pausedUntilClock
     ? t('topbar.pauseUntil', { time: branch.pausedUntilClock })
-    : t('topbar.pausedNotice');
+    : t('vendor.pausedNotice');
   const soundLabel = soundEnabled ? t('header.soundOn') : t('header.soundOff');
   const SoundIcon = soundEnabled ? IconVolume : IconVolumeOff;
 

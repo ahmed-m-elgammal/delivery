@@ -26,17 +26,77 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONN="$(source "$SCRIPT_DIR/supabase_conn.sh")"
 
+# The lock below is a SESSION advisory lock, so it only holds if every
+# statement of a psql session stays on one backend. Say where we actually
+# connected (CONN carries no password) and refuse a transaction-mode pooler
+# up front: it hands the connection back to the pool at every commit, so a
+# session lock there is dropped between statements and the serialisation
+# would be a lie rather than a failure. Supabase's shared pooler is 5432 for
+# session mode and 6543 for transaction mode (docs, checked 5 Dec 2026).
+echo "connected to $(printf '%s' "$CONN" | sed -e 's/ password=[^ ]*//')"
+case "$CONN" in
+  *port=6543*)
+    echo "refusing to run: that is a transaction-mode pooler (port 6543), and this script serialises on a session advisory lock, which transaction pooling does not keep. Pin SUPABASE_DB_HOST to the direct host, or use the shared pooler's session port 5432." >&2
+    exit 1
+    ;;
+esac
+
+# a session lock is only real while the same backend serves the session, so
+# record the backend that took it and check it again before unlocking
+lock_prologue() {
+  printf "select 'ledger lock held by backend ' || pg_backend_pid();\n"
+  printf "select set_config('ci.apply_backend', pg_backend_pid()::text, false);\n"
+}
+lock_epilogue() {
+  printf "do \$\$ begin if coalesce(current_setting('ci.apply_backend', true), '') <> pg_backend_pid()::text then raise exception 'migrations: this session moved to another backend while holding the lock, so the session advisory lock was not held; nothing was applied'; end if; end \$\$;\n"
+}
+
 LOCK_WAIT_SECONDS="${MIGRATIONS_LOCK_WAIT_SECONDS:-600}"
 
-psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
-  "create table if not exists public._ci_migrations (
-     filename text primary key,
-     applied_at timestamptz not null default now());"
+# The wait is one DO block, which is one statement, so the connection's
+# statement_timeout (120s) would cap the whole wait, not each sleep: any wait
+# past two minutes died as a raw "canceling statement due to statement
+# timeout" and the bound below was unreachable (main run 47497112849). So the
+# wait runs under its own timeout, LOCK_WAIT_SECONDS plus a 50s margin so the
+# script's own message always fires first. It is SET LOCAL inside a
+# transaction, so the setting reverts at COMMIT and, on any error, with the
+# aborted transaction: it cannot outlive the wait and reach a pooled backend's
+# next client. The lock itself is a session lock, so it survives the COMMIT.
+# The applies and the ledger DDL keep the normal 120s ceiling.
+lock_wait() {
+  printf "begin;\n"
+  printf "set local statement_timeout = '%ss';\n" "$((LOCK_WAIT_SECONDS + 50))"
+  printf "do \$\$ declare i int := 0; begin\n"
+  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
+  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
+  printf "    perform pg_sleep(1); i := i + 1;\n"
+  printf "  end loop;\n"
+  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
+  printf "end \$\$;\n"
+  printf "commit;\n"
+}
 
-# every public table carries RLS (test 007); with no policies this denies
-# all non-owners, and CI connects as the owner, so tracking is unaffected
-psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
-  "alter table public._ci_migrations enable row level security;"
+# The ledger's own DDL runs under the same advisory lock as the applies
+# (5 Dec, #386): create and alter on the ledger are real DDL, and two runs
+# doing it at once fight over that table's catalog row. On 5 Dec the
+# unprotected "enable row level security" waited out the default 120s
+# statement_timeout on a pg_class tuple held by the other run's identical
+# statement and died there, 50 lines before this script reaches its lock,
+# so the "another apply still holds the lock" message never printed.
+# Nothing below touches the ledger outside a locked session.
+{
+  lock_wait
+  lock_prologue
+  printf "create table if not exists public._ci_migrations (\n"
+  printf "  filename text primary key,\n"
+  printf "  applied_at timestamptz not null default now());\n"
+  # every public table carries RLS (test 007); with no policies this denies
+  # all non-owners, and CI connects as the owner, so tracking is unaffected
+  printf "alter table public._ci_migrations enable row level security;\n"
+  printf "alter table public._ci_migrations add column if not exists sha256 text;\n"
+  lock_epilogue
+  printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
+} | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
 
 # Drift guard (4 Dec): the ledger records a sha256 of each file when it applies
 # it. A recorded file that changed afterwards was never re-applied, so the
@@ -45,8 +105,6 @@ psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
 # hash (applied before the guard) are not checked; backfill them once, after a
 # repair, with MIGRATIONS_BACKFILL_HASHES=yes. A recorded name with no file in
 # this checkout (another open PR's migration) is left alone.
-psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
-  "alter table public._ci_migrations add column if not exists sha256 text;"
 if [ "${MIGRATIONS_BACKFILL_HASHES:-no}" = "yes" ]; then
   while IFS= read -r name; do
     [ -f "supabase/migrations/$name" ] || continue
@@ -83,13 +141,8 @@ psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_appl
   # bounded wait for the lock: try once a second, then fail loudly. A DO block
   # keeps it in the same session, so the lock is still held when the applies
   # below run.
-  printf "do \$\$ declare i int := 0; begin\n"
-  printf "  while i < %s loop\n" "$LOCK_WAIT_SECONDS"
-  printf "    if pg_try_advisory_lock(hashtext('marketak_migrations')) then return; end if;\n"
-  printf "    perform pg_sleep(1); i := i + 1;\n"
-  printf "  end loop;\n"
-  printf "  raise exception 'migrations: another apply still holds the lock after %ss, nothing was applied';\n" "$LOCK_WAIT_SECONDS"
-  printf "end \$\$;\n"
+  lock_wait
+  lock_prologue
   for f in supabase/migrations/*.sql; do
     name="$(basename "$f")"
     if grep -qxF "$name" /tmp/_ci_applied.txt; then
@@ -104,6 +157,7 @@ psql "$CONN" -tA -c "select filename from public._ci_migrations" > /tmp/_ci_appl
     printf "insert into public._ci_migrations (filename, sha256) values ('%s', '%s');\n" "$name" "$(sha256sum "$f" | cut -d' ' -f1)"
     printf "commit;\n"
   done
+  lock_epilogue
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
 

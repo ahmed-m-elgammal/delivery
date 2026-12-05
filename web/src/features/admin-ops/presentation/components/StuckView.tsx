@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { InsightCard, InsightDetails, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { formatClock, formatCount, formatDecimal } from '@/lib/format';
 import { stuckByWaiting, worstStuck } from '../../domain/ops-insight';
+import { stuckLead } from '../../domain/counts-copy';
 import { stepLabelKey } from '@/lib/step-label';
 import { minutesText } from '../cell-text';
 import type { AdminStuckState } from '../useAdminStuck';
@@ -60,11 +61,11 @@ export function StuckView({ state }: { state: AdminStuckState }) {
       ) : (
         <InsightCard title={t('admin.stuck.title')} meta={t('admin.stuck.count', { count: rows.length })}>
           <InsightLead
-            lead={t('admin.opsplain.stuck.lead', {
-              count: formatCount(rows.length, locale),
-              vendor: formatCount(counts.vendor, locale),
-              rider: formatCount(counts.rider, locale),
-              customer: formatCount(counts.customer, locale),
+            lead={stuckLead(t, locale, {
+              stuck: rows.length,
+              vendor: counts.vendor,
+              rider: counts.rider,
+              customer: counts.customer,
             })}
             names={
               worst

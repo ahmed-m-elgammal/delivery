@@ -76,6 +76,14 @@ jobs:
       - name: translation keys match
         working-directory: web
         run: node scripts/check-i18n.mjs
+      # the step above compares the two dictionaries with each other. This one
+      # treats every key-shaped string in src/ as a reference - in a t() call, in
+      # a ternary, in a map of statuses, on a record, as a plural base - so a key
+      # that exists in neither dictionary fails here instead of rendering as the
+      # key on screen (#342). The calls it cannot read are counted and printed.
+      - name: translation keys referenced in code exist
+        working-directory: web
+        run: node scripts/check-i18n-keys.mjs
       - name: typecheck
         working-directory: web
         run: npm run typecheck
@@ -220,18 +228,21 @@ jobs:
     # in apply-migrations below; the SQL suite gets its coverage from the PR
     # that changed the database and from the nightly against main.
     #
-    # One shared group for every job that touches the test project, so two runs
-    # wait for each other instead of working on it at once. On 5 Dec a PR's run
-    # died twice with another run on the project at the same time: a statement
-    # timeout while applying migrations (a catalog lock) and then a deadlock
-    # inside the SQL suite. The advisory lock in
-    # tools/apply_migrations_supabase.sh only covers the apply, not the suite.
-    # cancel-in-progress is false on purpose: a queued run has to run, not be
-    # replaced. GitHub keeps one running and one pending per group, so a third
-    # run queued while two are waiting replaces the pending one; a job reported
-    # cancelled that way is re-run by hand.
+    # Serialised on the database, not on a GitHub group. Both scripts already
+    # hold the same advisory lock on the test project (the apply takes it for
+    # the whole run, the suite takes it transaction-scoped), so two jobs queue
+    # inside Postgres instead of in the runner queue.
+    #
+    # The group used to be the constant `marketak-test`, shared by every branch
+    # and every workflow that touches the project. GitHub keeps one running and
+    # one pending job per group and cancels the pending one when a third
+    # arrives, so on 5 Dec a PR's database job was reported cancelled without
+    # ever running, while the rest of its run finished green (#366 at 06b595a:
+    # job cancelled 29s after it started, run conclusion cancelled). Keying on
+    # the ref means one branch's queue can no longer cancel another's; the
+    # advisory lock still stops two of them touching the project at once.
     concurrency:
-      group: marketak-test
+      group: marketak-test-${{ github.ref }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     needs: db-changes
@@ -263,9 +274,10 @@ jobs:
     # main every night. Applying here is what keeps main's schema ahead of the
     # next PR.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # serialised with every other job on the test project (see ci.yml)
+    # serialised with every other job on the test project (see ci.yml): the
+    # advisory lock, not a shared group keyed across branches
     concurrency:
-      group: marketak-test
+      group: marketak-test-${{ github.ref }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -292,6 +304,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
       - name: analyze and test every package that has tests (app included, Ali 52204346)
         run: |
           for d in packages/*/ app/; do

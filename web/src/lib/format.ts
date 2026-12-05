@@ -121,15 +121,17 @@ export function formatPlural(
   locale: Locale,
   t: (key: string, vars?: Record<string, string | number>) => string,
   keys: { one: string; two: string; few: string; many: string },
+  extra: Record<string, string | number> = {},
 ): string {
   const digits = formatCount(count, locale);
+  const vars = { ...extra, count: digits };
   if (locale === 'ar') {
-    if (count === 1) return t(keys.one);
-    if (count === 2) return t(keys.two);
-    if (count >= 3 && count <= 10) return t(keys.few, { count: digits });
-    return t(keys.many, { count: digits });
+    if (count === 1) return t(keys.one, vars);
+    if (count === 2) return t(keys.two, vars);
+    if (count >= 3 && count <= 10) return t(keys.few, vars);
+    return t(keys.many, vars);
   }
-  return t(count === 1 ? keys.one : keys.many, { count: digits });
+  return t(count === 1 ? keys.one : keys.many, vars);
 }
 
 /** A calendar day from 'YYYY-MM-DD', e.g. 7 Jan / 7 يناير (Western digits in both). */
