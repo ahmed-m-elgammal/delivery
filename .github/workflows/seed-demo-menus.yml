@@ -9,7 +9,7 @@ on:
       action:
         description: seed or remove
         type: choice
-        options: [seed, remove, walk, diag, phone]
+        options: [seed, remove, walk, diag, phone, db48]
         default: seed
 
 permissions:
