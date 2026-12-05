@@ -325,5 +325,5 @@ class RiderLocalizationsAr extends RiderLocalizations {
       'في طلب عليك مش ظاهر في القايمة.';
 
   @override
-  String get riderPresenceUnknown => 'معرفناش نعرف حالتك. دوس عشان تحاول تاني';
+  String get riderPresenceUnknown => 'معرفناش نعرف حالتك. دوس عشان تجرّب تاني';
 }
