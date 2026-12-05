@@ -16,6 +16,12 @@
 # same rows instead of duplicating the menu. The orders are only inserted when
 # they are missing.
 #
+# Reading the counts this prints: "no users row for that address or phone" means
+# the seed ran before the account existed, not that the account is not his.
+# create_user_shell only makes the users row on the first sign-in, so a seed
+# that runs first sees nothing. Pass his user id (ALI_USER_ID) once it is known
+# and the grant matches on the id instead of guessing.
+#
 # TEST PROJECT ONLY, like tools/seed_cycle_test.sh: it creates a login, so it
 # refuses unless the caller says out loud that this is the test project and the
 # URL belongs to the project ref it was given.
