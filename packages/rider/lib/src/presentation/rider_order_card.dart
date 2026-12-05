@@ -9,10 +9,20 @@ import 'ready_ago.dart';
 /// One row of the rider home: order code, vendor, current step, time since
 /// ready and the cash for this bag. The delivery fee is not shown here.
 class RiderOrderCard extends StatelessWidget {
-  const RiderOrderCard({required this.order, required this.now, super.key});
+  const RiderOrderCard({
+    required this.order,
+    required this.now,
+    this.onTap,
+    super.key,
+  });
 
   final RiderOrder order;
   final DateTime now;
+
+  /// Opens the order. Null leaves the card a card; a card that navigates
+  /// carries a chevron, so it does not look like a box that happens to be
+  /// tappable.
+  final VoidCallback? onTap;
 
   (String, AppStatusTone) _step(RiderLocalizations l10n) =>
       switch (order.status) {
@@ -31,7 +41,9 @@ class RiderOrderCard extends StatelessWidget {
     final (label, tone) = _step(l10n);
     final ago =
         readyAgo(l10n, locale, order.readyAt, now) ?? l10n.riderReadyUnknown;
+    final onTap = this.onTap;
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,6 +56,18 @@ class RiderOrderCard extends StatelessWidget {
                 ),
               ),
               AppStatusPill(label: label, tone: tone),
+              if (onTap != null) ...[
+                const SizedBox(width: AppSpacing.xs),
+                // chevron_right does not mirror on its own, and in an Arabic
+                // list it would point back at the text it came from.
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: AppIconSize.headerAction,
+                  color: AppColors.textSecondary,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -55,7 +79,7 @@ class RiderOrderCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            l10n.riderCashForBag,
+            l10n.riderCashToCollect,
             style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           Text(

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/fake_orders.dart';
@@ -41,15 +42,42 @@ void main() {
     await show(t, FakeActions([card()]));
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Mona'), findsOneWidget);
-    expect(find.text('2 x Kofta'), findsOneWidget);
-    expect(find.text('185 EGP'), findsOneWidget);
+    expect(find.text('2 × Kofta'), findsOneWidget);
+    // What he asks for at the door: the food plus the fee while the fee is
+    // still uncollected on this order (0084, 0028: the rider's cash entry
+    // carries the fee on the first delivered part).
+    expect(find.text('216.25 EGP'), findsOneWidget);
+    expect(find.text('Food 185 EGP'), findsOneWidget);
     expect(find.text('Delivery fee 31.25 EGP'), findsOneWidget);
-    expect(
-      find.text('Collected once for the order, not per bag.'),
-      findsOneWidget,
-    );
+    expect(find.text('Charged once for the order.'), findsOneWidget);
     expect(find.text('Already collected on this order.'), findsNothing);
     expect(find.text('Mark as picked up'), findsOneWidget);
+  });
+
+  testWidgets('the last cash line scrolls clear of the pinned button', (
+    t,
+  ) async {
+    await show(t, FakeActions([card()]));
+    final line = find.text('Charged once for the order.');
+    await t.scrollUntilVisible(line, 120);
+    await t.pumpAndSettle();
+    // The button is pinned, so the line has to end above it rather than under
+    // it: a line he can only read behind a button is a line he will not read.
+    final lineBottom = t.getRect(line).bottom;
+    final buttonTop = t.getRect(find.byType(AppButton).first).top;
+    expect(lineBottom, lessThanOrEqualTo(buttonTop));
+  });
+
+  testWidgets('a fee already collected leaves the food as the number', (
+    t,
+  ) async {
+    await show(t, FakeActions([card()]), feeCollected: true);
+    // The fee rides with the first delivered part of the order; on a later
+    // part he asks for the food only.
+    expect(find.text('185 EGP'), findsOneWidget);
+    expect(find.text('216.25 EGP'), findsNothing);
+    expect(find.text('Already collected on this order.'), findsOneWidget);
+    expect(find.text('Charged once for the order.'), findsNothing);
   });
 
   testWidgets('in Arabic a Latin address keeps its own order', (t) async {

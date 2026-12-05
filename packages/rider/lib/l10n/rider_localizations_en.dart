@@ -10,7 +10,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get riderHomeTitle => 'My deliveries';
+  String get riderHomeTitle => 'Orders';
 
   @override
   String get riderHomeEmptyTitle => 'No deliveries assigned';
@@ -56,9 +56,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderCashForBag => 'Cash for this bag';
-
-  @override
   String riderAmountEgp(String amount) {
     return '$amount EGP';
   }
@@ -94,4 +91,76 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderSignedOutAction => 'Sign in';
+
+  @override
+  String get riderVendorSection => 'Pick up from';
+
+  @override
+  String get riderCustomerSection => 'Deliver to';
+
+  @override
+  String get riderItemsSection => 'Items';
+
+  @override
+  String get riderCallCustomer => 'Call customer';
+
+  @override
+  String get riderCallBranch => 'Call branch';
+
+  @override
+  String riderItemLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get riderCashToCollect => 'Cash to collect';
+
+  @override
+  String riderDeliveryFee(String amount) {
+    return 'Delivery fee $amount';
+  }
+
+  @override
+  String get riderDeliveryFeeNote => 'Charged once for the order.';
+
+  @override
+  String get riderDeliveryFeeCollected => 'Already collected on this order.';
+
+  @override
+  String get riderActionPickedUp => 'Mark as picked up';
+
+  @override
+  String get riderActionOnTheWay => 'Mark as on the way';
+
+  @override
+  String get riderActionDelivered => 'Mark as delivered';
+
+  @override
+  String get riderDeliveredConfirmTitle => 'Delivered?';
+
+  @override
+  String riderDeliveredConfirmBody(String amount) {
+    return 'Confirm only after you handed over the order and collected $amount for this bag. This can\'t be undone.';
+  }
+
+  @override
+  String get riderConfirm => 'Confirm';
+
+  @override
+  String get riderCancel => 'Cancel';
+
+  @override
+  String get riderStepWrong =>
+      'This order was already moved on. Go back to refresh your list.';
+
+  @override
+  String get riderStepNotYours => 'This order is no longer assigned to you.';
+
+  @override
+  String get riderStepFailed => 'Couldn\'t save that step. Try again.';
+
+  @override
+  String riderFoodLine(Object amount) {
+    return 'Food $amount';
+  }
 }

@@ -98,6 +98,9 @@ abstract final class AppLayout {
 abstract final class AppSize {
   static const double tapTarget = 48;
 
+  /// The one primary action on a screen, taller than a row.
+  static const double primaryAction = 56;
+
   /// Divider line between list rows.
   static const double hairline = 1;
   static const double spinner = 24;

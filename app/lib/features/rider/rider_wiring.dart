@@ -11,10 +11,19 @@ RiderAccessRepository? riderAccess;
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
 
-/// Reads the rider role and orders from the backend, once the client is up.
+/// Takes a rider's next step on an order, set with [riderOrders].
+RiderOrderActions? riderActions;
+
+/// Opens a phone link. Null until a launcher is approved for the app, which
+/// leaves the rider's call buttons off.
+void Function(Uri link)? riderOpenLink;
+
+/// Reads the rider role, orders and order steps from the backend, once the
+/// client is up.
 void connectRider() {
   riderAccess = CachedRiderAccess.initialized();
   riderOrders = SupabaseRiderOrders.initialized();
+  riderActions = SupabaseRiderOrderActions.initialized();
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -25,9 +34,13 @@ const riderLocalizationsDelegates = RiderLocalizations.localizationsDelegates;
 void useRiderAccess(
   RiderAccessRepository? access, {
   RiderOrdersRepository? orders,
+  RiderOrderActions? actions,
+  void Function(Uri link)? openLink,
 }) {
   riderAccess = access;
   riderOrders = orders;
+  riderActions = actions;
+  riderOpenLink = openLink;
 }
 
 /// The home screen builder the customer path uses.
@@ -50,6 +63,10 @@ Widget afterSignIn(
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => RiderHomeScreen(
     orders: riderOrders ?? const _NoRiderOrders(),
+    actions: riderActions,
+    onCall: riderOpenLink == null
+        ? null
+        : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
     onSignOut: () async {
       await settings.signOut();
       if (!context.mounted) return;

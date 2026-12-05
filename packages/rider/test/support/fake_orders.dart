@@ -90,3 +90,19 @@ class HangingOrders implements RiderOrdersRepository {
     return Completer<RiderOrdersSnapshot>().future;
   }
 }
+
+class FakeActions implements RiderOrderActions {
+  FakeActions(this._steps);
+
+  final List<Object> _steps;
+  final taken = <String>[];
+
+  @override
+  Future<RiderOrder> advance(String partId, String action) async {
+    final step =
+        _steps[taken.length < _steps.length ? taken.length : _steps.length - 1];
+    taken.add('$partId:$action');
+    if (step is Map<String, dynamic>) return RiderOrder.fromJson(step);
+    throw step;
+  }
+}

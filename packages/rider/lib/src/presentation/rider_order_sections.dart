@@ -7,24 +7,27 @@ import '../domain/rider_order.dart';
 
 /// A titled block of the order screen.
 class OrderSection extends StatelessWidget {
-  const OrderSection({required this.title, required this.children, super.key});
+  const OrderSection({this.title, required this.children, super.key});
 
-  final String title;
+  /// Null where the section's own first line already names it: a label over a
+  /// line that says the same word is a stutter, not a heading.
+  final String? title;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: text.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (title != null)
+              Text(
+                title!,
+                style: text.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -145,9 +148,14 @@ class ItemsSection extends StatelessWidget {
                   ),
                 ),
                 if ((ar ? line.variantAr : line.variantEn) != null)
-                  Text(
-                    ar ? line.variantAr! : line.variantEn!,
-                    style: text.bodySmall,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: AppSpacing.md,
+                    ),
+                    child: Text(
+                      ar ? line.variantAr! : line.variantEn!,
+                      style: text.bodySmall,
+                    ),
                   ),
                 // The customer's own words: same free text as an address.
                 if (line.note != null)
@@ -160,7 +168,14 @@ class ItemsSection extends StatelessWidget {
   }
 }
 
-/// Cash for this bag, and the delivery fee as its own line.
+/// What the rider asks for at the door, with the breakdown under it.
+///
+/// The food cash is per part (0084: cash_piasters never carries the fee) and
+/// the delivery fee is the order's, collected once, on whichever part is
+/// delivered first (rules-v1 Q5, 0060). So the number he says out loud is the
+/// food plus the fee while the fee is still uncollected on this order, and the
+/// food alone once it has been collected elsewhere on the same order. A single
+/// number is what he asks for; the two lines under it are why.
 class CashSection extends StatelessWidget {
   const CashSection({required this.order, super.key});
 
@@ -174,25 +189,27 @@ class CashSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     String egp(int p) =>
         l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(p, locale));
+    final feeDue = order.deliveryFeeCollected ? 0 : order.deliveryFeePiasters;
     return OrderSection(
-      title: l10n.riderCashSection,
+      // No heading: the first line already says what the cash is.
       children: [
         Text(l10n.riderCashToCollect),
-        Text(egp(order.cashPiasters), style: text.headlineSmall),
-        const SizedBox(height: AppSpacing.md),
+        Text(egp(order.cashPiasters + feeDue), style: text.headlineSmall),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.riderFoodLine(egp(order.cashPiasters)),
+          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        ),
         Text(
           l10n.riderDeliveryFee(egp(order.deliveryFeePiasters)),
-          style: text.titleSmall,
+          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
         Text(
-          l10n.riderDeliveryFeeNote,
+          order.deliveryFeeCollected
+              ? l10n.riderDeliveryFeeCollected
+              : l10n.riderDeliveryFeeNote,
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        if (order.deliveryFeeCollected)
-          Text(
-            l10n.riderDeliveryFeeCollected,
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
       ],
     );
   }

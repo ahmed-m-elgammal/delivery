@@ -10,7 +10,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   RiderLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get riderHomeTitle => 'توصيلاتي';
+  String get riderHomeTitle => 'الطلبات';
 
   @override
   String get riderHomeEmptyTitle => 'لا توجد توصيلات مسندة إليك';
@@ -55,9 +55,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderCashForBag => 'المبلغ النقدي لهذه الحقيبة';
-
-  @override
   String riderAmountEgp(String amount) {
     return '$amount ج.م';
   }
@@ -93,4 +90,76 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderSignedOutAction => 'تسجيل الدخول';
+
+  @override
+  String get riderVendorSection => 'استلم من';
+
+  @override
+  String get riderCustomerSection => 'سلّم لـ';
+
+  @override
+  String get riderItemsSection => 'الأصناف';
+
+  @override
+  String get riderCallCustomer => 'اتصل بالعميل';
+
+  @override
+  String get riderCallBranch => 'اتصل بالفرع';
+
+  @override
+  String riderItemLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get riderCashToCollect => 'الكاش اللي هتحصله';
+
+  @override
+  String riderDeliveryFee(String amount) {
+    return 'رسوم التوصيل $amount';
+  }
+
+  @override
+  String get riderDeliveryFeeNote => 'تتحصّل مرة واحدة للطلب.';
+
+  @override
+  String get riderDeliveryFeeCollected => 'اتحصّلت خلاص على الطلب ده.';
+
+  @override
+  String get riderActionPickedUp => 'استلمت من الفرع';
+
+  @override
+  String get riderActionOnTheWay => 'أنا في الطريق';
+
+  @override
+  String get riderActionDelivered => 'تم التسليم';
+
+  @override
+  String get riderDeliveredConfirmTitle => 'تم التسليم؟';
+
+  @override
+  String riderDeliveredConfirmBody(String amount) {
+    return 'أكّد فقط بعد تسليم الطلب وتحصيل $amount عن هذه الحقيبة. لا يمكن التراجع عن هذه الخطوة.';
+  }
+
+  @override
+  String get riderConfirm => 'تأكيد';
+
+  @override
+  String get riderCancel => 'إلغاء';
+
+  @override
+  String get riderStepWrong =>
+      'تم تحديث هذا الطلب بالفعل. ارجع لتحديث القائمة.';
+
+  @override
+  String get riderStepNotYours => 'لم يعد هذا الطلب مسندًا إليك.';
+
+  @override
+  String get riderStepFailed => 'تعذّر حفظ هذه الخطوة. حاول مرة أخرى.';
+
+  @override
+  String riderFoodLine(Object amount) {
+    return 'الأكل $amount';
+  }
 }

@@ -98,7 +98,7 @@ abstract class RiderLocalizations {
   /// Rider home app bar title
   ///
   /// In en, this message translates to:
-  /// **'My deliveries'**
+  /// **'Orders'**
   String get riderHomeTitle;
 
   /// Rider home when nothing is assigned
@@ -173,12 +173,6 @@ abstract class RiderLocalizations {
   /// **'Ready {hours} h {minutes} min ago'**
   String riderReadyHours(String hours, String minutes);
 
-  /// Label above the cash amount for one vendor's bag, delivery fee not included
-  ///
-  /// In en, this message translates to:
-  /// **'Cash for this bag'**
-  String get riderCashForBag;
-
   /// Money amount with currency
   ///
   /// In en, this message translates to:
@@ -244,6 +238,132 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get riderSignedOutAction;
+
+  /// Section: vendor and branch
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get riderVendorSection;
+
+  /// Section: customer
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get riderCustomerSection;
+
+  /// Section: items in this bag
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get riderItemsSection;
+
+  /// Button: call the customer
+  ///
+  /// In en, this message translates to:
+  /// **'Call customer'**
+  String get riderCallCustomer;
+
+  /// Button: call the vendor branch
+  ///
+  /// In en, this message translates to:
+  /// **'Call branch'**
+  String get riderCallBranch;
+
+  /// One item line: quantity and name
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {name}'**
+  String riderItemLine(String quantity, String name);
+
+  /// Label above the cash amount the rider collects
+  ///
+  /// In en, this message translates to:
+  /// **'Cash to collect'**
+  String get riderCashToCollect;
+
+  /// Delivery fee line, amount already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee {amount}'**
+  String riderDeliveryFee(String amount);
+
+  /// Explains the delivery fee is not repeated on each bag
+  ///
+  /// In en, this message translates to:
+  /// **'Charged once for the order.'**
+  String get riderDeliveryFeeNote;
+
+  /// The order's delivery fee was already recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Already collected on this order.'**
+  String get riderDeliveryFeeCollected;
+
+  /// Next-step button when the bag is ready
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as picked up'**
+  String get riderActionPickedUp;
+
+  /// Next-step button after pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as on the way'**
+  String get riderActionOnTheWay;
+
+  /// Next-step button when on the way
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as delivered'**
+  String get riderActionDelivered;
+
+  /// Confirm dialog title for the delivered step
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered?'**
+  String get riderDeliveredConfirmTitle;
+
+  /// Confirm dialog body for the delivered step, with the bag's cash amount
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm only after you handed over the order and collected {amount} for this bag. This can\'t be undone.'**
+  String riderDeliveredConfirmBody(String amount);
+
+  /// Confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get riderConfirm;
+
+  /// Cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get riderCancel;
+
+  /// The step on screen was out of date
+  ///
+  /// In en, this message translates to:
+  /// **'This order was already moved on. Go back to refresh your list.'**
+  String get riderStepWrong;
+
+  /// The order was taken off this rider
+  ///
+  /// In en, this message translates to:
+  /// **'This order is no longer assigned to you.'**
+  String get riderStepNotYours;
+
+  /// A step call failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that step. Try again.'**
+  String get riderStepFailed;
+
+  /// No description provided for @riderFoodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Food {amount}'**
+  String riderFoodLine(Object amount);
 }
 
 class _RiderLocalizationsDelegate

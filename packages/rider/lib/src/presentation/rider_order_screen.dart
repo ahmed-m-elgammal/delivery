@@ -104,7 +104,14 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
           child: Scaffold(
             appBar: AppAppBar(title: l10n.riderOrderNumber(order.number)),
             body: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              // Extra room at the bottom so the last line can be scrolled
+              // clear of the pinned action instead of ending under it.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.xl,
+              ),
               children: [
                 PickupSection(order: order, onCall: widget.onCall),
                 CustomerSection(order: order, onCall: widget.onCall),
@@ -132,12 +139,18 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                                 ),
                               ),
                             ),
-                          AppButton(
-                            label: _label(l10n, action),
-                            loading: _viewModel.busy,
-                            onPressed: _viewModel.busy
-                                ? null
-                                : () => _advance(l10n, action),
+                          // The one action on the screen, pinned above the
+                          // safe area at the primary height: a rider standing
+                          // in a shop never scrolls to find it.
+                          SizedBox(
+                            height: AppSize.primaryAction,
+                            child: AppButton(
+                              label: _label(l10n, action),
+                              loading: _viewModel.busy,
+                              onPressed: _viewModel.busy
+                                  ? null
+                                  : () => _advance(l10n, action),
+                            ),
                           ),
                         ],
                       ),

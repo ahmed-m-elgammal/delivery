@@ -4,8 +4,10 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
+import '../domain/rider_order_actions.dart';
 import 'rider_home_view_model.dart';
 import 'rider_order_card.dart';
+import 'rider_order_screen.dart';
 import 'rider_states.dart';
 
 /// The rider's home: the open deliveries assigned to this rider, oldest ready
@@ -14,11 +16,20 @@ class RiderHomeScreen extends StatefulWidget {
   const RiderHomeScreen({
     required this.orders,
     required this.onSignOut,
+    this.actions,
+    this.onCall,
     super.key,
   });
 
   final RiderOrdersRepository orders;
   final VoidCallback onSignOut;
+
+  /// Takes the next step on an order. Null leaves the cards unopened, which is
+  /// what a build without a backend gets.
+  final RiderOrderActions? actions;
+
+  /// Dials a phone number; null hides the call buttons.
+  final void Function(String phone)? onCall;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -35,6 +46,23 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _viewModel.start();
+  }
+
+  /// Opens one order over the bar. There is no nested Navigator in the rider
+  /// tree, so `Navigator.of(context)` here is the root navigator and the bar
+  /// goes with it: the back arrow means back to the list. A change made inside
+  /// pops with true and the list reloads on the way back.
+  Future<void> _open(RiderOrder order, RiderOrderActions actions) async {
+    final changed = await Navigator.of(context).push<bool>(
+      AppPageRoute<bool>(
+        builder: (_) => RiderOrderScreen(
+          order: order,
+          actions: actions,
+          onCall: widget.onCall,
+        ),
+      ),
+    );
+    if (changed ?? false) await _viewModel.refresh();
   }
 
   @override
@@ -68,7 +96,12 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
         skeleton: const _Skeleton(),
         builder: (context) => vm.orders.isEmpty
             ? const RiderNoOrdersState()
-            : _List(viewModel: vm, onRefresh: vm.refresh),
+            : _List(
+                viewModel: vm,
+                onRefresh: vm.refresh,
+                actions: widget.actions,
+                onOpen: _open,
+              ),
       ),
     };
   }
@@ -99,10 +132,18 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
 }
 
 class _List extends StatelessWidget {
-  const _List({required this.viewModel, required this.onRefresh});
+  const _List({
+    required this.viewModel,
+    required this.onRefresh,
+    required this.onOpen,
+    this.actions,
+  });
 
   final RiderHomeViewModel viewModel;
   final Future<void> Function() onRefresh;
+  final Future<void> Function(RiderOrder order, RiderOrderActions actions)
+  onOpen;
+  final RiderOrderActions? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +161,13 @@ class _List extends StatelessWidget {
                 for (final order in viewModel.orders)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: RiderOrderCard(order: order, now: now),
+                    child: RiderOrderCard(
+                      order: order,
+                      now: now,
+                      onTap: actions == null
+                          ? null
+                          : () => onOpen(order, actions!),
+                    ),
                   ),
               ],
             ),
