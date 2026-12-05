@@ -138,7 +138,7 @@ export function MenuView({ state }: { state: MenuState }) {
                     {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
                     <Toggle
                       checked={item.available}
-                      label={t('menu.available')}
+                      label={t(item.available ? 'menu.available' : 'menu.out')}
                       hint={t(item.available ? 'menu.hintOn' : 'menu.hintOff', { item: name })}
                       onChange={() => state.toggleItem(item.id)}
                     />
