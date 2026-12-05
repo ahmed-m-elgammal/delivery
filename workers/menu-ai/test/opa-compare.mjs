@@ -119,7 +119,8 @@ export function checkKnown(known, results) {
     const now = results.find((result) => result.name === entry.name);
     if (now === undefined) continue;
     if (now.verdict === 'KNOWN-WRONG') {
-      lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, read ${now.shown?.[0] === null || now.shown?.[0] === undefined ? 'nothing' : now.shown[0] / 100} (${entry.why})`);
+      const read = (now.shown ?? []).map((price) => (price === null || price === undefined ? '....' : price / 100)).join('/');
+      lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, read ${read === '' ? 'nothing' : read} (${entry.why})`);
     } else if (now.verdict === 'MISSING') {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
     } else {
