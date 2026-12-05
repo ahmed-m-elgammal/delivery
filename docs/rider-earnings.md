@@ -41,6 +41,7 @@ Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (
 - Caption, always (14, grey): «اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة» / "What you collected, minus what you handed in and what was credited to you, plus what the company paid you." This tells the rider it is a net and not what is in his hand, and it accounts for a payout so the number cannot move with nothing on screen explaining it.
   - **The direction is the part to get right, and it is counter-intuitive.** A payout is a positive ledger entry and `balance` is `sum(amount)`, so **a payout moves the number up** — it clears what the company owed him, it does not add money to him. That is why the caption's last term is "plus" and why the payout row's tag reads «بيقلّل اللي الشركة عليها ليك». Confirmed by reading 0103 at `2c54feed`, not derived.
 - Negative case, one extra line, only when Call support is configured: «لو عايز تسوّي حسابك كلّم الدعم» / "To settle your account, call support", with a call action. Do not say or imply that it will be paid, and do not say the app will do it: the route is support because support records the settlement, and the screen never triggers a payment. A rider who is owed can now be paid (since 0103 `admin_payout` writes the settlement as a positive row), so this is no longer a "the system can't" caveat. It is "support records it", and the screen still promises nothing.
+  - **Both directions get a line, each worded to match the way the money goes** (Main, 6 Dec 2026): the copy above when the company owes him, and «عشان تسلّم اللي معاك، كلّم الدعم» / "To hand in what you're holding, call support" when he is holding company money. Both are gated on the same configured support number, and neither promises anything.
 - No button on the header. Colour: neutral for all three states. Green only for the zero tick. No red/crimson (accent is for errors).
 
 ## 3. Rows (the list under the header)
@@ -54,7 +55,7 @@ Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (
     - Read the amount from `paid_out`, which the statement returns as its own positive figure. Do not derive a payout from a `balance` delta.
     - A payout is refused unless the rider is in credit and the amount does not exceed what is owed (0103), so a payout row always clears a debt. Never word or style it as a bonus, a reward or a top-up.
     - The two must never share a row style: a payout rendered as a hand-in is a false statement about money. Use a different icon from the hand-in row, not only a different word. Test both signs.
-  - `rider_earning`: 🧾 «اتحسب ليك» / "Credited to you". Tag: ⬇ «بيقلّل اللي عليك». No word "earned", no "paid", no implication of payment.
+  - `rider_earning`: 🧾 «اتحسب ليك» / "Credited to you". Tag: ⬇ «بيتحسب لصالحك» / "Counts in your favour" — direction-neutral, because a rider in credit owes nothing to reduce (Main, 6 Dec 2026). No word "earned", no "paid", no implication of payment.
     - **No payment subline on this row, and the reason matters:** statement rows carry no `settlement_id` and no payment method, so a per-row "not paid" would be a claim the data cannot support in either direction. A row can say what was credited; it cannot say whether that credit has been paid out. «مش معناها اتدفع» belongs to the aggregate `earned` figure (which does not ship), never to a row.
   - Any other entry type (adjustment, refusal correction, anything new): neutral «حركة تانية» / "Other entry" with the amount and the tag for its sign. Never hidden and never labelled as one of the three above. A new type must not silently show as the wrong sentence. Add a test with an unknown type.
 - Row second line (14): time, and the order code (LTR-isolated) when the row has a part reference. If the row has no part reference, omit the code.
@@ -116,6 +117,8 @@ One thing is still missing before a windowed figure is possible: `rider_statemen
 | Row: other | حركة تانية | Other entry | `rider_done_row_other` |
 | Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
 | Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
+| Tag: earning | بيتحسب لصالحك | Counts in your favour | `rider_done_tag_earning` |
+| Settle line, he owes | عشان تسلّم اللي معاك، كلّم الدعم | To hand in what you're holding, call support | `rider_done_net_support_owe` |
 | Tag: down, payout | بيقلّل اللي الشركة عليها ليك | Reduces what the company owes you | `rider_done_tag_down_company` |
 | Paging | شوف أقدم | See older | `rider_done_older` |
 | Empty | لسه مفيش حركات | No entries yet | `rider_done_empty` |
@@ -168,7 +171,20 @@ the reviewer and the tester read it against 2c54feed.
    Cairo wall clock is raised as a separate item for whoever owns the server**,
    not solved here: the fix belongs beside `created_at` in `rider_statement`,
    the way a vendor's opening time already travels as a Cairo wall clock.
-7. Section 2 and §10.3 as they now read: the payout gap is closed by 0103, so a
+7. The earning row's tag is direction-neutral, «بيتحسب لصالحك» / "Counts in your
+   favour", because a rider in credit owes nothing to reduce (Main, 6 Dec 2026).
+   The settlement tags keep theirs: each of those names a debt that exists at
+   the moment it is written.
+8. The settle line appears in both directions and says which way the money goes:
+   the hand-in line for a rider holding company money, the settle line for a
+   rider the company owes. The same configured support number gates both.
+9. Paging holds a generation counter. A page in flight belongs to the load that
+   asked for it, and a refresh that lands first voids it rather than letting the
+   late page append onto a list it was not computed against: three entries
+   arriving during "see older" would otherwise leave rows 98, 97 and 96 missing
+   from a screen that looks complete. `test/rider_done_gate_test.dart` is that
+   gate.
+10. Section 2 and §10.3 as they now read: the payout gap is closed by 0103, so a
    rider the company owes can be paid, and `handed_in` is correct as 0103
    defines it (negative settlement rows only, with payouts in their own positive
    `paid_out`). The support line therefore says support records the settlement

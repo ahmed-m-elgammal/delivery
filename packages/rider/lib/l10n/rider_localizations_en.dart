@@ -423,4 +423,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day at $time';
   }
+
+  @override
+  String get riderDoneTagEarning => 'Counts in your favour';
+
+  @override
+  String get riderDoneNetSupportOwe => 'To hand in what you\'re holding, call support';
 }

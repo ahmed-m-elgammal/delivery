@@ -25,7 +25,10 @@ class RiderNetHeader extends StatelessWidget {
   final String locale;
 
   /// Dial support; null when no number is configured or no dialler is wired,
-  /// which hides the line rather than offering a tap that does nothing.
+  /// which hides the line rather than offering a tap that does nothing. The
+  /// line appears in both directions and says which way the money has to go:
+  /// a rider who is owed asks how he gets paid, a rider holding company money
+  /// asks how he hands it in.
   final VoidCallback? onCallSupport;
 
   @override
@@ -114,11 +117,13 @@ class RiderNetHeader extends StatelessWidget {
             l10n.riderDoneNetCaption,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          if (balance < 0 && onCallSupport != null)
+          if (balance != 0 && onCallSupport != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: AppButton(
-                label: l10n.riderDoneNetSupport,
+                label: balance < 0
+                    ? l10n.riderDoneNetSupport
+                    : l10n.riderDoneNetSupportOwe,
                 kind: AppButtonKind.text,
                 leading: const Icon(Icons.call_rounded),
                 onPressed: onCallSupport,

@@ -553,5 +553,13 @@
         "type": "String"
       }
     }
+  },
+  "riderDoneTagEarning": "Counts in your favour",
+  "@riderDoneTagEarning": {
+    "description": "Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt"
+  },
+  "riderDoneNetSupportOwe": "To hand in what you're holding, call support",
+  "@riderDoneNetSupportOwe": {
+    "description": "Under a positive net figure when support can be called: how the money he holds goes back"
   }
 }

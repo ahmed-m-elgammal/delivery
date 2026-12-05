@@ -71,6 +71,32 @@ void main() {
     expect(find.text('To settle your account, call support'), findsOneWidget);
   });
 
+  testWidgets('a rider holding company money is told how to hand it in', (
+    t,
+  ) async {
+    await pump(
+      t,
+      FakeStatement(first: statement(balance: 20000)),
+      onCallSupport: () {},
+    );
+    expect(
+      find.text("To hand in what you're holding, call support"),
+      findsOneWidget,
+    );
+    expect(
+      find.text('To settle your account, call support'),
+      findsNothing,
+      reason: 'he owes nothing, so he is not told how to get paid',
+    );
+  });
+
+  testWidgets('no settle line at all when support cannot be called', (
+    t,
+  ) async {
+    await pump(t, FakeStatement(first: statement(balance: 20000)));
+    expect(find.textContaining('call support'), findsNothing);
+  });
+
   testWidgets('each entry type has its own sentence, tag and magnitude', (
     t,
   ) async {
@@ -100,7 +126,10 @@ void main() {
     expect(find.text('The company paid you'), findsOneWidget);
     expect(find.text('Other entry'), findsOneWidget);
     expect(find.text('Adds to what you owe'), findsOneWidget);
-    expect(find.text('Reduces what you owe'), findsNWidgets(3));
+    expect(find.text('Reduces what you owe'), findsNWidgets(2));
+    // an earning is in his favour whether he owes or is owed, so its tag names
+    // no debt: a rider in credit does not owe anything to reduce
+    expect(find.text('Counts in your favour'), findsOneWidget);
     expect(find.text('Reduces what the company owes you'), findsOneWidget);
     expect(find.text('100 EGP'), findsOneWidget);
     expect(find.text('24 EGP'), findsOneWidget);

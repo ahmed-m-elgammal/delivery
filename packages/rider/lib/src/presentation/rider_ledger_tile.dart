@@ -51,6 +51,12 @@ class RiderLedgerTile extends StatelessWidget {
         Icons.trending_down_rounded,
         l10n.riderDoneTagCompanyDown,
       ),
+      // an earning is in his favour whether he owes the company or it owes him,
+      // so this tag names no debt at all
+      RiderLedgerKind.earning => (
+        Icons.trending_down_rounded,
+        l10n.riderDoneTagEarning,
+      ),
       _ => row.amountPiasters > 0
           ? (Icons.trending_up_rounded, l10n.riderDoneTagUp)
           : (Icons.trending_down_rounded, l10n.riderDoneTagDown),

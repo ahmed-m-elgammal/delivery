@@ -421,4 +421,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day الساعة $time';
   }
+
+  @override
+  String get riderDoneTagEarning => 'بيتحسب لصالحك';
+
+  @override
+  String get riderDoneNetSupportOwe => 'عشان تسلّم اللي معاك، كلّم الدعم';
 }

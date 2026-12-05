@@ -117,5 +117,7 @@
   "riderDoneError": "مقدرناش نحمّل. حاول تاني",
   "riderDoneRetry": "حاول تاني",
   "riderDoneMoreFailed": "معرفناش نحمّل الحركات الأقدم.",
-  "riderDoneWhen": "{day} الساعة {time}"
+  "riderDoneWhen": "{day} الساعة {time}",
+  "riderDoneTagEarning": "بيتحسب لصالحك",
+  "riderDoneNetSupportOwe": "عشان تسلّم اللي معاك، كلّم الدعم"
 }

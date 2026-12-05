@@ -30,6 +30,12 @@ class RiderDoneViewModel extends ChangeNotifier {
   bool _moreFailed = false;
   bool _disposed = false;
 
+  /// Bumped by every [load]. A page in flight belongs to the generation that
+  /// asked for it, so a refresh that lands first voids it. Without this, three
+  /// entries arriving while "see older" is open leave 98, 97 and 96 missing
+  /// from a screen that shows 103..99 and then 95..91, and nothing says so.
+  int _generation = 0;
+
   RiderDoneStatus get status => _status;
   RiderStatement? get statement => _statement;
   List<RiderLedgerRow> get rows => _rows;
@@ -43,15 +49,21 @@ class RiderDoneViewModel extends ChangeNotifier {
   bool get moreFailed => _moreFailed;
 
   Future<void> load() async {
+    final generation = ++_generation;
     try {
       final page = await statements.load(limit: pageSize);
+      if (generation != _generation) return;
       _statement = page;
       _rows = page.rows;
       _hasMore = page.rows.length >= pageSize;
       _moreFailed = false;
       _stale = false;
+      // the list was replaced, so any page in flight has nothing to append to
+      _loadingMore = false;
       _status = RiderDoneStatus.ready;
     } on Object {
+      if (generation != _generation) return;
+      _loadingMore = false;
       if (_statement == null) {
         _status = RiderDoneStatus.error;
       } else {
@@ -72,15 +84,21 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// and a page never touches it.
   Future<void> loadMore() async {
     if (_loadingMore || !_hasMore || _rows.isEmpty) return;
+    final generation = _generation;
+    final cursor = _rows.last.id;
     _loadingMore = true;
     _moreFailed = false;
     _notify();
     try {
-      final page = await statements.load(limit: pageSize, before: _rows.last.id);
+      final page = await statements.load(limit: pageSize, before: cursor);
+      // a refresh replaced the list while this page was in flight: appending
+      // it now would write rows into a list they were not computed against
+      if (generation != _generation) return;
       _rows = [..._rows, ...page.rows];
       // a page shorter than asked for is the last one
       _hasMore = page.rows.length >= pageSize;
     } on Object {
+      if (generation != _generation) return;
       _moreFailed = true;
     }
     _loadingMore = false;
