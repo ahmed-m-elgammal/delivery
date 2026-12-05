@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -64,6 +65,24 @@ void main() {
       expect(find.text('content'), findsOneWidget);
     },
   );
+
+  testWidgets('with motion off it is a pass-through: no wait, no timers', (
+    tester,
+  ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    final loading = ValueNotifier<bool>(true);
+    addTearDown(loading.dispose);
+    await tester.pumpWidget(wrapForTest(_gate(loading)));
+
+    // the skeleton is simply the loading state, on the first frame
+    expect(find.text('skeleton'), findsOneWidget);
+
+    loading.value = false;
+    await tester.pump();
+    expect(find.text('content'), findsOneWidget);
+    expect(find.text('skeleton'), findsNothing);
+  });
 
   testWidgets('a refresh while the skeleton is up does not blink it away', (
     tester,

@@ -166,6 +166,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         onAction: () => Navigator.of(context).maybePop(),
       );
     }
+    // Deliberately not behind AppSkeletonGate, unlike the other skeletons:
+    // this screen shows a live window rather than a fetch, so holding the
+    // placeholder would misrepresent how fresh the data is.
     if (detail == null) return const TrackingSkeleton();
     final languageCode = Localizations.localeOf(context).languageCode;
     final textTheme = Theme.of(context).textTheme;

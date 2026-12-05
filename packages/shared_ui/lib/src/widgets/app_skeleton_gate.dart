@@ -11,6 +11,14 @@ import 'package:material_ui/material_ui.dart';
 /// nothing at all, and a load slow enough to show a skeleton keeps it long
 /// enough to settle rather than blinking out when the data lands.
 ///
+/// Both timings go through [AppMotion.resolve], so with motion off (a
+/// reduced-motion user, previews and tests) they are zero and the gate is a
+/// pass-through: the skeleton shows exactly while loading and the content
+/// appears the moment it is ready, which is what every screen did before this
+/// existed. Nothing here moves, so a reduced-motion user loses no placeholder;
+/// what they lose is the wait, which only exists to smooth a transition they
+/// asked not to see.
+///
 /// The content is built through [builder] only when it is the thing on screen,
 /// so a screen whose data is still null never has to build against a null.
 class AppSkeletonGate extends StatefulWidget {
@@ -46,12 +54,17 @@ class _AppSkeletonGateState extends State<AppSkeletonGate> {
   bool _showing = false;
   bool _minimumElapsed = false;
   bool _hidePending = false;
+  bool _armed = false;
   Timer? _delay;
   Timer? _minimum;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // the timings are read through the context, so the first arm waits until
+    // there is one
+    if (_armed) return;
+    _armed = true;
     if (widget.loading) _startDelay();
   }
 
@@ -83,21 +96,38 @@ class _AppSkeletonGateState extends State<AppSkeletonGate> {
 
   void _startDelay() {
     _cancel(_delay);
-    _delay = Timer(widget.delay, () {
-      _delay = null;
-      if (!mounted) return;
-      setState(() {
-        _showing = true;
-        _minimumElapsed = false;
-      });
-      _startMinimum();
+    _delay = null;
+    final delay = AppMotion.resolve(context, widget.delay);
+    if (delay == Duration.zero) {
+      // motion off: no wait to smooth, so the skeleton is simply the loading
+      // state, as it was before this gate existed
+      _show();
+      return;
+    }
+    _delay = Timer(delay, _show);
+  }
+
+  void _show() {
+    _delay = null;
+    if (!mounted || _showing) return;
+    setState(() {
+      _showing = true;
+      _minimumElapsed = false;
     });
+    _startMinimum();
   }
 
   void _startMinimum() {
     _cancel(_minimum);
+    _minimum = null;
+    final minimum = AppMotion.resolve(context, widget.minimum);
+    if (minimum == Duration.zero) {
+      _minimumElapsed = true;
+      if (_hidePending) _hide();
+      return;
+    }
     _minimumElapsed = false;
-    _minimum = Timer(widget.minimum, () {
+    _minimum = Timer(minimum, () {
       _minimum = null;
       _minimumElapsed = true;
       if (_hidePending) _hide();
