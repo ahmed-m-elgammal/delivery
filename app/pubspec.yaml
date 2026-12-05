@@ -14,6 +14,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   lottie: ^3.3.2
+  url_launcher: ^6.3.0
   auth:
     path: ../packages/auth
   catalog:

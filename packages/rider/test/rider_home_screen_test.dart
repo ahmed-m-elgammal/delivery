@@ -20,7 +20,7 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   }
 
-  testWidgets('a card shows code, vendor, step, age and the bag cash only', (
+  testWidgets('a card shows code, vendor, step, age and the cash to collect', (
     t,
   ) async {
     await show(
@@ -34,7 +34,10 @@ void main() {
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Ready for pickup'), findsOneWidget);
     expect(find.text('Ready 12 min ago'), findsOneWidget);
-    expect(find.text('185 EGP'), findsOneWidget);
+    // The number he asks for at the door, so the fee is in it while the fee
+    // is still uncollected. The fee's own line belongs to the order screen.
+    expect(find.text('216.25 EGP'), findsOneWidget);
+    expect(find.text('185 EGP'), findsNothing);
     expect(find.textContaining('31.25'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
@@ -263,6 +266,61 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     await t.tap(find.text('Sign out').last);
     expect(signedOut, 1);
+    await t.pumpWidget(const SizedBox());
+  });
+  group('reload on return', () => _reloadOnReturn());
+}
+
+/// A change made in the detail reloads the list on the way back; a look with
+/// no change does not.
+void _reloadOnReturn() {
+  Future<(FakeOrders, FakeActions)> open(WidgetTester t) async {
+    final orders = FakeOrders([
+      payload([card()]),
+      payload([card(status: 'picked_up')]),
+    ]);
+    final actions = FakeActions([card(status: 'picked_up')]);
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: brandTestTheme(),
+        localizationsDelegates: RiderLocalizations.localizationsDelegates,
+        supportedLocales: RiderLocalizations.supportedLocales,
+        home: RiderHomeScreen(
+          orders: orders,
+          actions: actions,
+          onSignOut: () {},
+        ),
+      ),
+    );
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.byType(RiderOrderCard).first);
+    await t.pumpAndSettle();
+    return (orders, actions);
+  }
+
+  testWidgets('a detail that changed reloads the list on the way back', (
+    t,
+  ) async {
+    final (orders, _) = await open(t);
+    final before = orders.calls;
+    t.state<NavigatorState>(find.byType(Navigator)).pop(true);
+    await t.pumpAndSettle();
+    expect(orders.calls, before + 1);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a detail opened and closed unchanged does not reload', (
+    t,
+  ) async {
+    final (orders, _) = await open(t);
+    final before = orders.calls;
+    t.state<NavigatorState>(find.byType(Navigator)).pop(false);
+    await t.pumpAndSettle();
+    expect(orders.calls, before);
     await t.pumpWidget(const SizedBox());
   });
 }

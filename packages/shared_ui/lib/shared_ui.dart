@@ -5,6 +5,7 @@ library;
 export 'src/image/app_image_cache.dart';
 export 'src/widgets/app_app_bar.dart';
 export 'src/widgets/app_badge.dart';
+export 'src/widgets/app_bidi_text.dart';
 export 'src/widgets/app_cart_button.dart';
 export 'src/widgets/app_bottom_sheet.dart';
 export 'src/widgets/app_button.dart';

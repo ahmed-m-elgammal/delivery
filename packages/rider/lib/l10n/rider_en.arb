@@ -1,13 +1,13 @@
 {
-  "riderHomeTitle": "My deliveries",
+  "riderHomeTitle": "Orders",
   "@riderHomeTitle": {
     "description": "Rider home app bar title"
   },
-  "riderHomeEmptyTitle": "No deliveries assigned",
+  "riderHomeEmptyTitle": "No orders assigned",
   "@riderHomeEmptyTitle": {
     "description": "Rider home when nothing is assigned"
   },
-  "riderHomeEmptyMessage": "When Marketak assigns you an order it shows up here.",
+  "riderHomeEmptyMessage": "When your market assigns you an order, it shows up here.",
   "@riderHomeEmptyMessage": {
     "description": "Rider home empty state hint"
   },
@@ -69,10 +69,6 @@
       }
     }
   },
-  "riderCashForBag": "Cash for this bag",
-  "@riderCashForBag": {
-    "description": "Label above the cash amount for one vendor's bag, delivery fee not included"
-  },
   "riderAmountEgp": "{amount} EGP",
   "@riderAmountEgp": {
     "description": "Money amount with currency",
@@ -82,7 +78,7 @@
       }
     }
   },
-  "riderLoadError": "We couldn't load your deliveries.",
+  "riderLoadError": "We couldn't load your orders.",
   "@riderLoadError": {
     "description": "Rider home error"
   },
@@ -90,7 +86,7 @@
   "@riderRetry": {
     "description": "Retry button"
   },
-  "riderStaleNotice": "Can't refresh. The times shown may be out of date.",
+  "riderStaleNotice": "Couldn't refresh. The times below may be out of date.",
   "@riderStaleNotice": {
     "description": "Banner above the list when a refresh failed"
   },
@@ -98,7 +94,7 @@
   "@riderNotARiderTitle": {
     "description": "Shown to a non-rider that reaches the rider home"
   },
-  "riderNotARiderMessage": "Sign out and use a rider account. If you think this is a mistake, contact Marketak support.",
+  "riderNotARiderMessage": "Sign out and sign in with a rider account. If that's wrong, contact Marketak support.",
   "@riderNotARiderMessage": {
     "description": "Hint for a non-rider"
   },
@@ -114,12 +110,111 @@
   "@riderSignedOutTitle": {
     "description": "Rider home when there is no session"
   },
-  "riderSignedOutMessage": "Sign in again to see your deliveries.",
+  "riderSignedOutMessage": "Sign in again to see your orders.",
   "@riderSignedOutMessage": {
     "description": "Hint when signed out"
   },
   "riderSignedOutAction": "Sign in",
   "@riderSignedOutAction": {
     "description": "Button when signed out"
-  }
+  },
+  "riderVendorSection": "Pick up from",
+  "@riderVendorSection": {
+    "description": "Section: vendor and branch"
+  },
+  "riderCustomerSection": "Deliver to",
+  "@riderCustomerSection": {
+    "description": "Section: customer"
+  },
+  "riderItemsSection": "Items",
+  "@riderItemsSection": {
+    "description": "Section: items in this order"
+  },
+  "riderCallCustomer": "Call customer",
+  "@riderCallCustomer": {
+    "description": "Button: call the customer"
+  },
+  "riderCallBranch": "Call branch",
+  "@riderCallBranch": {
+    "description": "Button: call the vendor branch"
+  },
+  "riderItemLine": "{quantity} × {name}",
+  "@riderItemLine": {
+    "description": "One item line: quantity and name",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderCashToCollect": "Cash to collect",
+  "@riderCashToCollect": {
+    "description": "Label above the cash amount the rider collects"
+  },
+  "riderDeliveryFee": "Delivery fee {amount}",
+  "@riderDeliveryFee": {
+    "description": "Delivery fee line, amount already formatted",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "riderDeliveryFeeNote": "Charged once for the order.",
+  "@riderDeliveryFeeNote": {
+    "description": "Explains the delivery fee is not repeated on each bag"
+  },
+  "riderDeliveryFeeCollected": "Already collected on this order.",
+  "@riderDeliveryFeeCollected": {
+    "description": "The order's delivery fee was already recorded"
+  },
+  "riderActionPickedUp": "Mark as picked up",
+  "@riderActionPickedUp": {
+    "description": "Next-step button when the bag is ready"
+  },
+  "riderActionOnTheWay": "Mark as on the way",
+  "@riderActionOnTheWay": {
+    "description": "Next-step button after pickup"
+  },
+  "riderActionDelivered": "Mark as delivered",
+  "@riderActionDelivered": {
+    "description": "Next-step button when on the way"
+  },
+  "riderDeliveredConfirmTitle": "Delivered?",
+  "@riderDeliveredConfirmTitle": {
+    "description": "Confirm dialog title for the delivered step"
+  },
+  "riderDeliveredConfirmBody": "Only confirm once you handed over the order and took {amount}. This can't be undone.",
+  "@riderDeliveredConfirmBody": {
+    "description": "Confirm dialog body for the delivered step, with the amount to collect",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "riderConfirm": "Confirm",
+  "@riderConfirm": {
+    "description": "Confirm button"
+  },
+  "riderCancel": "Cancel",
+  "@riderCancel": {
+    "description": "Cancel button"
+  },
+  "riderStepWrong": "This order moved on already. Go back and refresh your list.",
+  "@riderStepWrong": {
+    "description": "The step on screen was out of date"
+  },
+  "riderStepNotYours": "This order isn't yours any more.",
+  "@riderStepNotYours": {
+    "description": "The order was taken off this rider"
+  },
+  "riderStepFailed": "Couldn't save that step. Try again.",
+  "@riderStepFailed": {
+    "description": "A step call failed"
+  },
+  "riderFoodLine": "Food {amount}"
 }

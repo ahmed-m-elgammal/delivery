@@ -4,7 +4,7 @@ export const enCustomersPlain: Record<string, string> = {
   'admin.plain.customers.summaryTitle': 'Where you stand today',
   'admin.plain.customers.leadEmpty': 'No customers on this page right now.',
   'admin.plain.customers.means':
-    'A customer is flagged after too many refusals inside the window, and blocking stops them ordering again.',
+    'A customer is flagged after refusing too many orders inside the window, and blocking stops them ordering again.',
   'admin.plain.customers.tileTotal': 'Customers',
   'admin.plain.customers.tileTotalHint': 'Matching your search or filter',
   'admin.plain.customers.tileFlagged': 'Flagged here',
@@ -15,5 +15,5 @@ export const enCustomersPlain: Record<string, string> = {
   'admin.plain.customers.topEmpty': 'No refusals on this page.',
   'admin.plain.customers.hint.blocked': 'Blocked, cannot order again.',
   'admin.plain.customers.hint.flagged': 'Refused too many orders lately, so it is flagged.',
-  'admin.plain.customers.hint.ok': 'No refusals lately.',
+  'admin.plain.customers.hint.ok': 'No refused orders lately.',
 };

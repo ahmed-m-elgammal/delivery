@@ -10,19 +10,19 @@ class RiderLocalizationsAr extends RiderLocalizations {
   RiderLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get riderHomeTitle => 'توصيلاتي';
+  String get riderHomeTitle => 'الطلبات';
 
   @override
-  String get riderHomeEmptyTitle => 'لا توجد توصيلات مسندة إليك';
+  String get riderHomeEmptyTitle => 'مفيش طلبات عليك';
 
   @override
-  String get riderHomeEmptyMessage => 'عندما تسند إليك ماركتك طلبًا سيظهر هنا.';
+  String get riderHomeEmptyMessage => 'لما ماركتك تسندلك طلب، هيظهر هنا.';
 
   @override
   String get riderSignOut => 'تسجيل الخروج';
 
   @override
-  String get riderCheckingAccount => 'جارٍ التحقق من حسابك';
+  String get riderCheckingAccount => 'بنتأكد من حسابك…';
 
   @override
   String riderOrderNumber(String number) {
@@ -55,42 +55,110 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderCashForBag => 'المبلغ النقدي لهذه الحقيبة';
-
-  @override
   String riderAmountEgp(String amount) {
     return '$amount ج.م';
   }
 
   @override
-  String get riderLoadError => 'تعذّر تحميل توصيلاتك.';
+  String get riderLoadError => 'معرفناش نحمّل طلباتك.';
 
   @override
-  String get riderRetry => 'حاول مرة أخرى';
+  String get riderRetry => 'جرّب تاني';
 
   @override
   String get riderStaleNotice =>
-      'تعذّر التحديث. قد تكون الأوقات المعروضة قديمة.';
+      'معرفناش نحدّث. الأوقات اللي تحت ممكن تكون قديمة.';
 
   @override
-  String get riderNotARiderTitle => 'هذا الحساب ليس حساب مندوب';
+  String get riderNotARiderTitle => 'الحساب ده مش حساب مندوب';
 
   @override
   String get riderNotARiderMessage =>
-      'سجّل الخروج واستخدم حساب مندوب. إذا كنت ترى أن هذا خطأ فتواصل مع دعم ماركتك.';
+      'سجّل الخروج وادخل بحساب مندوب. لو ده غلط، كلّم دعم ماركتك.';
 
   @override
-  String get riderReadyUnknown => 'وقت الجاهزية غير معروف';
+  String get riderReadyUnknown => 'مش عارفين وقت الجاهزية';
 
   @override
   String get riderNotARiderAction => 'تسجيل الخروج';
 
   @override
-  String get riderSignedOutTitle => 'لقد سجّلت الخروج';
+  String get riderSignedOutTitle => 'إنت مسجّل خروج';
 
   @override
-  String get riderSignedOutMessage => 'سجّل الدخول مرة أخرى لعرض توصيلاتك.';
+  String get riderSignedOutMessage => 'سجّل الدخول تاني عشان تشوف طلباتك.';
 
   @override
   String get riderSignedOutAction => 'تسجيل الدخول';
+
+  @override
+  String get riderVendorSection => 'استلم من';
+
+  @override
+  String get riderCustomerSection => 'سلّم لـ';
+
+  @override
+  String get riderItemsSection => 'الأصناف';
+
+  @override
+  String get riderCallCustomer => 'اتصل بالعميل';
+
+  @override
+  String get riderCallBranch => 'اتصل بالفرع';
+
+  @override
+  String riderItemLine(String quantity, String name) {
+    return '$quantity × $name';
+  }
+
+  @override
+  String get riderCashToCollect => 'الكاش اللي هتحصله';
+
+  @override
+  String riderDeliveryFee(String amount) {
+    return 'رسوم التوصيل $amount';
+  }
+
+  @override
+  String get riderDeliveryFeeNote => 'تتحصّل مرة واحدة للطلب.';
+
+  @override
+  String get riderDeliveryFeeCollected => 'اتحصّلت خلاص على الطلب ده.';
+
+  @override
+  String get riderActionPickedUp => 'استلمت من الفرع';
+
+  @override
+  String get riderActionOnTheWay => 'أنا في الطريق';
+
+  @override
+  String get riderActionDelivered => 'سلّمت الطلب';
+
+  @override
+  String get riderDeliveredConfirmTitle => 'سلّمت الطلب؟';
+
+  @override
+  String riderDeliveredConfirmBody(String amount) {
+    return 'متأكد إنك سلّمت الطلب وخدت $amount؟ مش هينفع ترجع في الخطوة دي.';
+  }
+
+  @override
+  String get riderConfirm => 'تأكيد';
+
+  @override
+  String get riderCancel => 'إلغاء';
+
+  @override
+  String get riderStepWrong => 'الطلب ده اتغيّر خلاص. ارجع حدّث القائمة.';
+
+  @override
+  String get riderStepNotYours => 'الطلب ده مش عليك خلاص.';
+
+  @override
+  String get riderStepFailed => 'معرفناش نحفظ الخطوة دي. جرّب تاني.';
+
+  @override
+  String riderFoodLine(Object amount) {
+    return 'الأكل $amount';
+  }
 }

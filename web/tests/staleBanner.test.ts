@@ -28,7 +28,7 @@ test('a clock behind the payload never runs a duration backwards', () => {
 
 test('the banner says one approved sentence in each language', () => {
   assert.equal(enRefresh['common.stale'], "Can't refresh. What's below may be out of date.");
-  assert.equal(arRefresh['common.stale'], 'تعذّر التحديث. اللي تحت ممكن يكون قديم.');
+  assert.equal(arRefresh['common.stale'], 'معرفناش نحدّث. اللي تحت ممكن يكون قديم.');
 });
 
 test('a not-allowed answer is the error state, never the banner', () => {

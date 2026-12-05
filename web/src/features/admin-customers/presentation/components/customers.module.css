@@ -73,8 +73,15 @@
   gap: var(--space-xs);
 }
 
+/* The badge states the whole rule, so it may take two lines rather than clip:
+   a badge reading "in the last 90" without its unit is the bug this fixes. */
+.pills span {
+  white-space: normal;
+}
+
 .facts {
   display: flex;
+  flex: 1 1 100%;
   flex-wrap: wrap;
   gap: var(--space-lg);
   margin: 0;
@@ -90,6 +97,7 @@
 .fact dt {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
+  white-space: normal;
 }
 
 .fact dd {

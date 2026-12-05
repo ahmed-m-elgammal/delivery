@@ -133,7 +133,12 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
         <>
           <ul className={styles.list} aria-busy={state.status === 'loading'}>
             {page.rows.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} flagAt={page.flagAt} />
+              <CustomerRow
+                key={customer.id}
+                customer={customer}
+                flagAt={page.flagAt}
+                windowDays={page.windowDays}
+              />
             ))}
           </ul>
           <div className={styles.pager}>

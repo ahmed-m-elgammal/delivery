@@ -98,19 +98,19 @@ abstract class RiderLocalizations {
   /// Rider home app bar title
   ///
   /// In en, this message translates to:
-  /// **'My deliveries'**
+  /// **'Orders'**
   String get riderHomeTitle;
 
   /// Rider home when nothing is assigned
   ///
   /// In en, this message translates to:
-  /// **'No deliveries assigned'**
+  /// **'No orders assigned'**
   String get riderHomeEmptyTitle;
 
   /// Rider home empty state hint
   ///
   /// In en, this message translates to:
-  /// **'When Marketak assigns you an order it shows up here.'**
+  /// **'When your market assigns you an order, it shows up here.'**
   String get riderHomeEmptyMessage;
 
   /// Rider home sign out action
@@ -173,12 +173,6 @@ abstract class RiderLocalizations {
   /// **'Ready {hours} h {minutes} min ago'**
   String riderReadyHours(String hours, String minutes);
 
-  /// Label above the cash amount for one vendor's bag, delivery fee not included
-  ///
-  /// In en, this message translates to:
-  /// **'Cash for this bag'**
-  String get riderCashForBag;
-
   /// Money amount with currency
   ///
   /// In en, this message translates to:
@@ -188,7 +182,7 @@ abstract class RiderLocalizations {
   /// Rider home error
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t load your deliveries.'**
+  /// **'We couldn\'t load your orders.'**
   String get riderLoadError;
 
   /// Retry button
@@ -200,7 +194,7 @@ abstract class RiderLocalizations {
   /// Banner above the list when a refresh failed
   ///
   /// In en, this message translates to:
-  /// **'Can\'t refresh. The times shown may be out of date.'**
+  /// **'Couldn\'t refresh. The times below may be out of date.'**
   String get riderStaleNotice;
 
   /// Shown to a non-rider that reaches the rider home
@@ -212,7 +206,7 @@ abstract class RiderLocalizations {
   /// Hint for a non-rider
   ///
   /// In en, this message translates to:
-  /// **'Sign out and use a rider account. If you think this is a mistake, contact Marketak support.'**
+  /// **'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.'**
   String get riderNotARiderMessage;
 
   /// Card line when the backend has no ready time
@@ -236,7 +230,7 @@ abstract class RiderLocalizations {
   /// Hint when signed out
   ///
   /// In en, this message translates to:
-  /// **'Sign in again to see your deliveries.'**
+  /// **'Sign in again to see your orders.'**
   String get riderSignedOutMessage;
 
   /// Button when signed out
@@ -244,6 +238,132 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get riderSignedOutAction;
+
+  /// Section: vendor and branch
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get riderVendorSection;
+
+  /// Section: customer
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get riderCustomerSection;
+
+  /// Section: items in this order
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get riderItemsSection;
+
+  /// Button: call the customer
+  ///
+  /// In en, this message translates to:
+  /// **'Call customer'**
+  String get riderCallCustomer;
+
+  /// Button: call the vendor branch
+  ///
+  /// In en, this message translates to:
+  /// **'Call branch'**
+  String get riderCallBranch;
+
+  /// One item line: quantity and name
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {name}'**
+  String riderItemLine(String quantity, String name);
+
+  /// Label above the cash amount the rider collects
+  ///
+  /// In en, this message translates to:
+  /// **'Cash to collect'**
+  String get riderCashToCollect;
+
+  /// Delivery fee line, amount already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee {amount}'**
+  String riderDeliveryFee(String amount);
+
+  /// Explains the delivery fee is not repeated on each bag
+  ///
+  /// In en, this message translates to:
+  /// **'Charged once for the order.'**
+  String get riderDeliveryFeeNote;
+
+  /// The order's delivery fee was already recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Already collected on this order.'**
+  String get riderDeliveryFeeCollected;
+
+  /// Next-step button when the bag is ready
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as picked up'**
+  String get riderActionPickedUp;
+
+  /// Next-step button after pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as on the way'**
+  String get riderActionOnTheWay;
+
+  /// Next-step button when on the way
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as delivered'**
+  String get riderActionDelivered;
+
+  /// Confirm dialog title for the delivered step
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered?'**
+  String get riderDeliveredConfirmTitle;
+
+  /// Confirm dialog body for the delivered step, with the amount to collect
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirm once you handed over the order and took {amount}. This can\'t be undone.'**
+  String riderDeliveredConfirmBody(String amount);
+
+  /// Confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get riderConfirm;
+
+  /// Cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get riderCancel;
+
+  /// The step on screen was out of date
+  ///
+  /// In en, this message translates to:
+  /// **'This order moved on already. Go back and refresh your list.'**
+  String get riderStepWrong;
+
+  /// The order was taken off this rider
+  ///
+  /// In en, this message translates to:
+  /// **'This order isn\'t yours any more.'**
+  String get riderStepNotYours;
+
+  /// A step call failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that step. Try again.'**
+  String get riderStepFailed;
+
+  /// No description provided for @riderFoodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Food {amount}'**
+  String riderFoodLine(Object amount);
 }
 
 class _RiderLocalizationsDelegate

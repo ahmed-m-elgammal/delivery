@@ -36,7 +36,16 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
           </li>
         ))}
       </ul>
-      {state.hasMoreRows ? (
+      {state.loadOlderFailed ? (
+        // the rows above are current; only the next page is missing, so the
+        // retry sits at the foot of the list and nothing above it changes
+        <div className={styles.note} role="status">
+          <span>{t('admin.orders.loadMoreFailed')}</span>{' '}
+          <Button variant="secondary" onClick={() => void state.loadOlder()}>
+            {t('common.retry')}
+          </Button>
+        </div>
+      ) : state.hasMoreRows ? (
         <Button variant="secondary" onClick={() => void state.loadOlder()}>
           {t('admin.settlements.loadOlder')}
         </Button>

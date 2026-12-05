@@ -15,6 +15,15 @@ void main() {
     expect(o.itemsPiasters, 19500);
   });
 
+  test('the door figure carries the fee until it is collected', () {
+    final due = RiderOrder.fromJson(card(cash: 18500, fee: 3125));
+    expect(due.cashToCollectPiasters, 21625);
+    final paid = RiderOrder.fromJson(
+      card(cash: 18500, fee: 3125, feeCollected: true),
+    );
+    expect(paid.cashToCollectPiasters, 18500);
+  });
+
   test('a card keeps its vendor, branch, customer and lines', () {
     final o = RiderOrder.fromJson(card());
     expect(o.vendorName('en'), 'Nile Grill');

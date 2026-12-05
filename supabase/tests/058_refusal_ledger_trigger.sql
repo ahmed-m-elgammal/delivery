@@ -93,9 +93,12 @@ insert into refusals (part_id, customer_id, reason) values
 select t_assert(not exists (select 1 from ledger_entries
   where order_id = 'fe643000-0000-4000-8000-000000000002'),
   'a pickup no-show writes no ledger entry');
+-- 0092 counts refused orders, not refusal rows: the two refusals of order 1
+-- (part a twice, then part b) are one order, and this pickup refusal is a
+-- second. Four rows, two refused orders.
 select t_assert((select refusal_count from users
-  where id = 'fe640000-0000-4000-8000-000000000001') = 4,
-  'the refusal still counts for the flag');
+  where id = 'fe640000-0000-4000-8000-000000000001') = 2,
+  'the refusal still counts for the flag, once per refused order');
 
 -- order 3: an own-rider part writes nothing either
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values

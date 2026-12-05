@@ -15,3 +15,8 @@ export 'src/domain/rider_order.dart';
 export 'src/presentation/rider_home_view_model.dart';
 export 'src/presentation/rider_states.dart';
 export 'src/presentation/rider_order_card.dart';
+export 'src/data/supabase_rider_order_actions.dart';
+export 'src/domain/rider_order_actions.dart';
+export 'src/presentation/rider_order_screen.dart';
+export 'src/presentation/rider_order_sections.dart';
+export 'src/presentation/rider_order_view_model.dart';
