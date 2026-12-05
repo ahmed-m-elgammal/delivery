@@ -1,0 +1,26 @@
+name: ai usage probe
+
+# Read-only: asks the Cloudflare analytics API what is spending Workers AI
+# neurons on this account, broken down by model and by script, per hour.
+# Dispatched by hand from a scratch branch; nothing here deploys anything.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: probe the account
+        run: node .github/probes/ai-usage.mjs
