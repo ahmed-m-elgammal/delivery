@@ -58,7 +58,8 @@ export function PromoForm({ state }: { state: AdminPromosState }) {
         error={fieldError('code')}
         onChange={(event) => state.change({ code: event.target.value })}
       />
-      <p className={styles.hint}>{t('adminPromos.form.codeHint')}</p>
+      {/* the field's own error already states the rule, so the hint steps aside */}
+      {fieldError('code') ? null : <p className={styles.hint}>{t('adminPromos.form.codeHint')}</p>}
       <div className={styles.pair}>
         <Pick id="promo-type" label={t('adminPromos.form.type')}>
           <select
