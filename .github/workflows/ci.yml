@@ -88,6 +88,9 @@ jobs:
       - name: count strings agree with their number
         working-directory: web
         run: node scripts/check-count-strings.mjs
+      - name: every Arabic count has a plural family behind it
+        working-directory: web
+        run: node scripts/check-count-families.mjs
       - name: typecheck
         working-directory: web
         run: npm run typecheck
