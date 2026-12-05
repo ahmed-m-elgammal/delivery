@@ -25,7 +25,7 @@
 -- Arabic-Indic digits are listed by hand because [[:digit:]] is ASCII 0-9 in
 -- every locale, so '٢٥' would otherwise survive the strip and pass.
 --
--- What it does not catch: a line made only of symbols ('★★★') is not a letter
+-- What it does not catch: a line made only of symbols ('©©©') is not a letter
 -- and not stripped either, so it passes the table check. The app's own rule
 -- (packages/cart, address_line.dart) is stricter and refuses it, and the two
 -- are allowed to differ in that direction only: the client may keep the save

@@ -14,7 +14,7 @@ void main() {
     // have to be refused by name or this line saves and an order goes out on it
     expect(looksLikeAnAddress('٢٥'), isFalse);
     expect(looksLikeAnAddress('۲۵'), isFalse);
-    expect(looksLikeAnAddress('★★★'), isFalse);
+    expect(looksLikeAnAddress('©©©'), isFalse);
   });
 
   test('short real addresses are kept, which is why the rule counts letters', () {
