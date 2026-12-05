@@ -114,7 +114,9 @@ const STUCK: StuckOrders = {
   asOf: NOW,
   rows: [
     { orderCode: 'MK-1180', partId: 'p-51aa', status: 'ready', ageMin: 47.2, stuckOverMin: 32.2, waitingOn: 'rider', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: null, alertFiredAt: null },
-    { orderCode: 'MK-1183', partId: 'p-9c11', status: 'placed', ageMin: 9.6, stuckOverMin: 7.6, waitingOn: 'vendor', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, alertFiredAt: new Date(Date.now() - 6 * 60_000).toISOString() },
+    // the demo order MK-1067 (preparing, no rider) so the stuck screen and the
+    // orders list show the same order as late, which is what the two now agree on
+    { orderCode: 'MK-1067', partId: 'p-9c11', status: 'preparing', ageMin: 22, stuckOverMin: 12.4, waitingOn: 'vendor', vendorAr: 'ماركت السلام', vendorEn: 'El Salam Market', rider: null, alertFiredAt: new Date(Date.now() - 6 * 60_000).toISOString() },
     { orderCode: 'MK-1177', partId: 'p-2d4f', status: 'on_the_way', ageMin: 63.1, stuckOverMin: 21.1, waitingOn: 'rider', vendorAr: 'أبو طارق', vendorEn: 'Abu Tarek', rider: 'Tarek', alertFiredAt: null },
   ],
 };

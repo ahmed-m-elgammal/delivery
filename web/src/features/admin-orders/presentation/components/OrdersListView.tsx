@@ -116,7 +116,13 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
           <ul className={styles.list}>
             {state.rows.map((row) => (
               <li key={row.id}>
-                <OrderCard row={row} steps={state.steps} now={now} actions={state.actions} />
+                <OrderCard
+                  row={row}
+                  steps={state.steps}
+                  now={now}
+                  actions={state.actions}
+                  late={state.lateByCode.get(row.code)}
+                />
               </li>
             ))}
           </ul>

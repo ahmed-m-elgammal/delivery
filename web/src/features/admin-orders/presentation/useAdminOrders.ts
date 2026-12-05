@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { adminOpsRepository } from '@/features/admin-ops/data';
 import { adminOrdersRepository } from '../data';
 import type { OrderActions } from '../domain/order-actions';
 import { NO_SEARCH, isSearching, periodReversed, type OrdersSearch } from '../domain/orders-search';
 import { ORDERS_PAGE_SIZE, type AdminOrderRow, type OrderStatusStep } from '../domain/orders';
+import { lateByCode, type LatePart } from './plain-orders';
 import { useOrderActions } from './useOrderActions';
 
 export interface AdminOrdersState {
@@ -20,6 +22,8 @@ export interface AdminOrdersState {
   setSearch: (patch: Partial<OrdersSearch>) => void;
   clearSearch: () => void;
   rows: AdminOrderRow[];
+  /** The worst part past its step limit, by order code, from the stuck screen's rows. */
+  lateByCode: Map<string, LatePart>;
   hasMore: boolean;
   loadingMore: boolean;
   selectStatus: (code: string | null) => void;
@@ -42,6 +46,7 @@ export function useAdminOrders(): AdminOrdersState {
   const [search, setSearchState] = useState<OrdersSearch>(NO_SEARCH);
   const [sentQuery, setSentQuery] = useState('');
   const [rows, setRows] = useState<AdminOrderRow[]>([]);
+  const [late, setLate] = useState<Map<string, LatePart>>(() => new Map());
   const [cursor, setCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminOrdersState['status']>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
@@ -93,11 +98,19 @@ export function useAdminOrders(): AdminOrdersState {
     Promise.all([
       adminOrdersRepository.statuses(),
       adminOrdersRepository.page({ statusCode, cursor: null, size: ORDERS_PAGE_SIZE, search: sent }),
+      // The stuck rows are the same rule the stuck screen reads: an order the
+      // stuck screen lists may not read here as "nobody is stuck on it". A
+      // failure costs the extra sentence, never the list.
+      adminOpsRepository
+        .stuckOrders()
+        .then((stuck) => lateByCode(stuck.rows))
+        .catch(() => new Map<string, LatePart>()),
     ])
-      .then(([loadedSteps, page]) => {
+      .then(([loadedSteps, page, lateRows]) => {
         if (generation.current !== mine) return;
         setSteps(loadedSteps);
         setRows(page.rows);
+        setLate(lateRows);
         setCursor(page.nextCursor);
         setStatus('ready');
       })
@@ -133,6 +146,7 @@ export function useAdminOrders(): AdminOrdersState {
     setSearch,
     clearSearch,
     rows,
+    lateByCode: late,
     hasMore: cursor !== null,
     loadingMore,
     selectStatus: setStatusCode,

@@ -41,26 +41,26 @@ function row(over: Partial<AdminOrderRow>): AdminOrderRow {
 const step = (code: string) => steps.find((s) => s.code === code);
 
 test('ready delivery part on platform riders with no rider reads as needing a rider', () => {
-  assert.equal(orderPlainKey(row({}), step('ready')), 'admin.plain.orders.line.needsRider');
+  assert.equal(orderPlainKey(row({}), step('ready')).key, 'admin.plain.orders.line.needsRider');
 });
 
 test('the same part with a rider reads as with the rider', () => {
   const withRider = row({ rider: { name: 'R', phone: '+201111111111' } });
-  assert.equal(orderPlainKey(withRider, step('ready')), 'admin.plain.orders.line.withRider');
+  assert.equal(orderPlainKey(withRider, step('ready')).key, 'admin.plain.orders.line.withRider');
 });
 
 test('a ready part the vendor carries itself is not waiting on us for a rider', () => {
-  assert.equal(orderPlainKey(row({ deliveryMode: 'own_riders' }), step('ready')), 'admin.plain.orders.line.moving');
+  assert.equal(orderPlainKey(row({ deliveryMode: 'own_riders' }), step('ready')).key, 'admin.plain.orders.line.moving');
 });
 
 test('a ready pickup part is not waiting for a rider', () => {
-  assert.equal(orderPlainKey(row({ fulfilment: 'pickup', location: null }), step('ready')), 'admin.plain.orders.line.moving');
+  assert.equal(orderPlainKey(row({ fulfilment: 'pickup', location: null }), step('ready')).key, 'admin.plain.orders.line.moving');
 });
 
 test('a placed part is not yet ready, so it stays moving', () => {
-  assert.equal(orderPlainKey(row({ statusCode: 'placed' }), step('placed')), 'admin.plain.orders.line.moving');
+  assert.equal(orderPlainKey(row({ statusCode: 'placed' }), step('placed')).key, 'admin.plain.orders.line.moving');
 });
 
 test('a finished part needs nothing', () => {
-  assert.equal(orderPlainKey(row({ statusCode: 'delivered' }), step('delivered')), 'admin.plain.orders.line.done');
+  assert.equal(orderPlainKey(row({ statusCode: 'delivered' }), step('delivered')).key, 'admin.plain.orders.line.done');
 });

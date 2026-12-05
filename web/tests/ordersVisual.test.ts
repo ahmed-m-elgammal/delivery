@@ -65,15 +65,15 @@ test('a page with only finished orders has nobody waiting', () => {
 
 test('a call the customer needs is called out before anything else', () => {
   assert.equal(
-    orderPlainKey(order('a', { needsConfirmationCall: true, statusCode: 'delivered' }), steps[2]),
+    orderPlainKey(order('a', { needsConfirmationCall: true, statusCode: 'delivered' }), steps[2]).key,
     'admin.plain.orders.line.needsYou',
   );
 });
 
 test('finished orders read as done or stopped, open ones as moving or with a rider', () => {
-  assert.equal(orderPlainKey(order('a'), steps[2]), 'admin.plain.orders.line.done');
-  assert.equal(orderPlainKey(order('b'), steps[3]), 'admin.plain.orders.line.stopped');
-  assert.equal(orderPlainKey(order('c', { rider: null }), steps[1]), 'admin.plain.orders.line.moving');
-  assert.equal(orderPlainKey(order('d'), steps[1]), 'admin.plain.orders.line.withRider');
-  assert.equal(orderPlainKey(order('e'), steps[0]), 'admin.plain.orders.line.needsYou');
+  assert.equal(orderPlainKey(order('a'), steps[2]).key, 'admin.plain.orders.line.done');
+  assert.equal(orderPlainKey(order('b'), steps[3]).key, 'admin.plain.orders.line.stopped');
+  assert.equal(orderPlainKey(order('c', { rider: null }), steps[1]).key, 'admin.plain.orders.line.moving');
+  assert.equal(orderPlainKey(order('d'), steps[1]).key, 'admin.plain.orders.line.withRider');
+  assert.equal(orderPlainKey(order('e'), steps[0]).key, 'admin.plain.orders.line.needsYou');
 });

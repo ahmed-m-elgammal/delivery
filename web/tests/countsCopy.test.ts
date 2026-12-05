@@ -57,11 +57,11 @@ test('the stuck sentence reads right at every plural boundary in English', () =>
 
 test('the dispatch waiting sentence reads right at every plural boundary in Arabic', () => {
   const expected: Record<number, string> = {
-    0: '0 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    1: 'جزء واحد مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    2: 'جزئين مستنيين طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    3: '3 أجزاء مستنية طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    11: '11 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    0: '0 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    1: 'جزء واحد مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    2: 'جزئين مستنيين طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    3: '3 أجزاء مستنية طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
+    11: '11 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة من وقت ما بقى جاهز.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchWaiting(ar, 'ar', count, '12.4 دقيقة'), expected[count], `waiting at ${count}`);
@@ -70,11 +70,11 @@ test('the dispatch waiting sentence reads right at every plural boundary in Arab
 
 test('the dispatch waiting sentence reads right at every plural boundary in English', () => {
   const expected: Record<number, string> = {
-    0: '0 parts are waiting for a rider right now. The longest has waited 12.4 min.',
-    1: '1 part is waiting for a rider right now. The longest has waited 12.4 min.',
-    2: '2 parts are waiting for a rider right now. The longest has waited 12.4 min.',
-    3: '3 parts are waiting for a rider right now. The longest has waited 12.4 min.',
-    11: '11 parts are waiting for a rider right now. The longest has waited 12.4 min.',
+    0: '0 parts are waiting for a rider right now. The longest has waited 12.4 min since it was ready.',
+    1: '1 part is waiting for a rider right now. The longest has waited 12.4 min since it was ready.',
+    2: '2 parts are waiting for a rider right now. The longest has waited 12.4 min since it was ready.',
+    3: '3 parts are waiting for a rider right now. The longest has waited 12.4 min since it was ready.',
+    11: '11 parts are waiting for a rider right now. The longest has waited 12.4 min since it was ready.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchWaiting(en, 'en', count, '12.4 min'), expected[count], `waiting at ${count}`);
