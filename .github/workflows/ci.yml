@@ -91,6 +91,34 @@ jobs:
           NEXT_PUBLIC_MENU_PHOTOS_URL: ${{ vars.MENU_PHOTOS_URL || steps.photos.outputs.url }}
         run: npm run build
 
+  realtime:
+    # The realtime publication cannot be read from source: a table missing from
+    # supabase_realtime makes every dashboard subscription on it stay silent,
+    # with no client-side error to explain it. This is the only check that looks
+    # at the live test project, so it needs the same secrets the dashboards cycle
+    # uses, and it prints table names only, never rows.
+    #
+    # The web job has no path filter of its own, so this job rides the workflow's
+    # paths-ignore: it runs wherever the web job runs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # optional host:port shortcut (repo variable); empty means probe
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: the realtime publication carries every subscribed table
+        if: env.SUPABASE_DB_PASSWORD != ''
+        run: tools/check_realtime_tables.sh
+      - name: say so when the secrets are not available
+        if: env.SUPABASE_DB_PASSWORD == ''
+        run: "echo 'realtime check skipped: no database secret on this run (fork PR).'"
+
   functions:
     # Supabase edge functions (supabase/functions): format, lint, type-check and
     # unit tests, no network and no secrets.
