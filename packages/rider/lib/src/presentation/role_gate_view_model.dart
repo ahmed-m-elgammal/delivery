@@ -77,11 +77,15 @@ class RoleGateViewModel extends ChangeNotifier {
   }
 
   /// Asks the backend again (at launch behind a remembered answer, and when
-  /// the app comes back to the foreground). The answer decides whether the
-  /// rider side is offered at all; it never moves the account to the rider
-  /// home, which is reached only through the side row. A rider whose role was
-  /// revoked is not moved away mid-shift either: that only shows as an empty
-  /// home, and the server refuses every call. A failed read changes nothing.
+  /// the app comes back to the foreground), so an account approved since the
+  /// device last looked can be offered the rider side. It never moves the
+  /// account to the rider home, which is reached only through the side row.
+  ///
+  /// The role is read again only while the account is not a confirmed rider: for
+  /// one that is, the answer cannot change anything on this screen, so it is not
+  /// asked for. That is why a rider is not moved away when the role is revoked
+  /// mid-shift: it only shows as an empty home and the server refuses every
+  /// call, and no answer arrives here to act on. A failed read changes nothing.
   Future<void> recheck() async {
     final access = _access;
     if (_isGuest || access == null || _approved) return;
@@ -112,6 +116,11 @@ class RoleGateViewModel extends ChangeNotifier {
       return;
     }
     final chosen = await _side?.load();
+    // Erased on purpose, not tidied away: the model is that a rider account
+    // signs in as a customer every time and reaches the rider side only through
+    // the row, so the remembered side cannot outlive the sign-in it belonged
+    // to. Leaving it would let a relaunch behind this sign-in open the rider
+    // home without the row ever being tapped.
     if (chosen == RiderSide.rider && _fresh) {
       await _side?.choose(RiderSide.customer);
     }
