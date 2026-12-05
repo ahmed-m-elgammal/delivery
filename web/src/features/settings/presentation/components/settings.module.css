@@ -22,10 +22,15 @@
   gap: var(--space-md);
 }
 
+.tabsFrame {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
 .tabs {
   display: flex;
   flex-direction: row;
-  align-self: flex-start;
   max-width: 100%;
   overflow-x: auto;
   gap: var(--space-xs);
@@ -34,6 +39,45 @@
   border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+/* A quiet fade on whichever side still has tabs behind it, so a label that
+   stops at the edge reads as "there is more that way" rather than as a cut.
+   Mirrored by the [dir='rtl'] rules below, since the strip starts on the
+   right in Arabic. */
+.tabsFade {
+  position: absolute;
+  inset-block: var(--hairline);
+  width: var(--space-lg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.tabsFade[data-on='true'] {
+  opacity: 1;
+}
+
+.tabsFadeStart {
+  inset-inline-start: var(--hairline);
+  border-start-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-lg);
+  background-image: linear-gradient(to right, var(--color-surface), transparent);
+}
+
+.tabsFadeEnd {
+  inset-inline-end: var(--hairline);
+  border-start-end-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+  background-image: linear-gradient(to left, var(--color-surface), transparent);
+}
+
+[dir='rtl'] .tabsFadeStart {
+  background-image: linear-gradient(to left, var(--color-surface), transparent);
+}
+
+[dir='rtl'] .tabsFadeEnd {
+  background-image: linear-gradient(to right, var(--color-surface), transparent);
 }
 
 .tab {
