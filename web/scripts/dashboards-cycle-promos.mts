@@ -18,6 +18,7 @@ import {
 import { validateDraft, type PromoDraft } from '../src/features/admin-promos/domain/promos.ts';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
 import { addDays, cairoDayIso } from '../src/features/hours/domain/hours.ts';
+import { withBusyRetry } from './dashboards-cycle-busy.mts';
 
 export interface PromoLegContext {
   admin: SupabaseClient;
@@ -112,12 +113,14 @@ export async function runPromoLegs(ctx: PromoLegContext): Promise<void> {
       p_delivery_fee: deliveryFee,
     });
   const placeWith = async (code: string) =>
-    ctx.customer.rpc('place_order', {
-      p_address_id: addressId,
-      p_lines: lines,
-      p_promo_code: code,
-      p_fulfilment: 'delivery',
-    });
+    withBusyRetry('place_order with a promo code', () =>
+      ctx.customer.rpc('place_order', {
+        p_address_id: addressId,
+        p_lines: lines,
+        p_promo_code: code,
+        p_fulfilment: 'delivery',
+      }),
+    );
   const moneyOf = async (orderId: string) => {
     const order = await ctx.customer
       .from('orders')

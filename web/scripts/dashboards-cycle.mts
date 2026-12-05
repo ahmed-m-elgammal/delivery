@@ -21,6 +21,7 @@ import { parseDelimited } from '../src/features/menu-import/domain/csv.ts';
 import { previewImport } from '../src/features/menu-import/domain/importRows.ts';
 import { createSupabaseMenuImportRepository } from '../src/features/menu-import/data/menu-import-repository.ts';
 import { createSupabaseMenuApprovalsRepository } from '../src/features/menu-approvals/data/menu-approvals-repository.ts';
+import { withBusyRetry } from './dashboards-cycle-busy.mts';
 import { runMoneyLegs } from './dashboards-cycle-money.mts';
 import { runPromoLegs } from './dashboards-cycle-promos.mts';
 import { runLiveLegs } from './dashboards-cycle-live.mts';
@@ -169,7 +170,9 @@ const variantIds = await customer
   .limit(2);
 const lines = ((variantIds.data ?? []) as { id: string }[]).map((v) => ({ variant_id: v.id, quantity: 1 }));
 const placed = lines.length === 2 && addressId
-  ? await customer.rpc('place_order', { p_address_id: addressId, p_lines: lines })
+  ? await withBusyRetry('place_order', () =>
+      customer.rpc('place_order', { p_address_id: addressId, p_lines: lines }),
+    )
   : { data: null, error: { message: 'no address or no variants' } };
 const orderId = placed.data as string | null;
 report('8a customer places an order through place_order', !!orderId, `order ${!!orderId}, error ${errText(placed.error)}`);

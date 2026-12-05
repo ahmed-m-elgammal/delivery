@@ -7,13 +7,16 @@
 // on orders and order_events (0038). Neither is visible to a loadBoard call.
 //
 // So this file watches the same channels the screens watch, places a real order
-// and moves it, and reports what arrived. It also checks that a status change
-// wrote the customer's notification row (0047) and says whether push delivery
-// is wired on this project (settings.push_function_url).
+// and moves it, and reports what arrived. One extra channel subscribes the same
+// table as the service role, which Realtime does not check against RLS: without
+// it a table that never streams and a row a policy drops look identical. It also
+// checks that a status change wrote the customer's notification row (0047) and
+// says whether push delivery is wired on this project (settings.push_function_url).
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseOrdersRepository } from '../src/features/orders/data/supabase-orders-repository.ts';
+import { withBusyRetry } from './dashboards-cycle-busy.mts';
 
 export interface LiveLegContext {
   admin: SupabaseClient;
@@ -44,6 +47,35 @@ function realtimeTables(): string {
   } catch (e) {
     const failed = e as { stderr?: string; message: string };
     return `check failed: ${(failed.stderr ?? '').trim() || failed.message}`;
+  }
+}
+
+// A client whose subscription Realtime does not check against RLS. It is the
+// only way to tell a table that does not stream at all from a row the
+// subscriber's policy drops: Realtime silently withholds both. The key comes
+// from the environment when it is set, otherwise from the management api with
+// the access token the workflow already has. It is never printed.
+async function serviceClient(): Promise<{ client: SupabaseClient | null; why: string }> {
+  const url = process.env.SUPABASE_URL ?? '';
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  const direct = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  if (direct) return { client: createClient(url, direct, options), why: 'from SUPABASE_SERVICE_ROLE_KEY' };
+  const token = process.env.SUPABASE_ACCESS_TOKEN ?? '';
+  const ref = process.env.SUPABASE_PROJECT_REF ?? '';
+  if (!token || !ref) {
+    return { client: null, why: 'no service key in the environment and no access token to read one' };
+  }
+  try {
+    const response = await fetch(`https://api.supabase.com/v1/projects/${ref}/api-keys?reveal=true`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return { client: null, why: `the management api answered ${response.status}` };
+    const keys = (await response.json()) as { name?: string; api_key?: string }[];
+    const key = keys.find((k) => k.name === 'service_role')?.api_key ?? '';
+    if (!key) return { client: null, why: 'the project has no service_role key' };
+    return { client: createClient(url, key, options), why: 'from the management api' };
+  } catch (e) {
+    return { client: null, why: `could not read the service key (${(e as Error).message})` };
   }
 }
 
@@ -124,22 +156,35 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
     tables.replace(/\s*\n\s*/g, ' | ').slice(0, 400),
   );
 
-  // 33. the vendor board is open, then the customer orders. Three channels:
-  // the board's own (order_parts filtered to its branch), an unfiltered one on
-  // the same table for the vendor, and the customer's on the same table. The
-  // customer's channel is the control: the same rows, a different role, so if
-  // it fires and the vendor's does not, the problem is the vendor's policy in
-  // Realtime, not the table, the publication or the socket.
+  // 33. the vendor board is open, then the customer orders. Three channels on
+  // the vendor's own role: the board's own (order_parts filtered to its
+  // branch), an unfiltered one on the same table, and the customer's on the
+  // same table. The customer's channel is the control: the same rows, a
+  // different role, so if it fires and the vendor's does not, the problem is
+  // the vendor's policy in Realtime, not the table, the publication or the
+  // socket. A fourth channel subscribes the same table as the service role
+  // (33b), which Realtime does not check against RLS at all.
+  const service = await serviceClient();
   const boardWatch = watch(ctx.vendor, 'order_parts', 'branch_id', ctx.branchId);
   const boardWatchAll = watch(ctx.vendor, 'order_parts');
-  await Promise.race([Promise.all([boardWatch.ready, boardWatchAll.ready]), sleep(15000)]);
+  // The control the vendor's own role cannot give: the same table with RLS
+  // bypassed. It hears the row and the authenticated channels do not means the
+  // policy drops it inside Realtime; neither hears it means the table is not
+  // streaming at all.
+  const serviceWatch = service.client ? watch(service.client, 'order_parts') : null;
+  await Promise.race([
+    Promise.all([boardWatch.ready, boardWatchAll.ready, serviceWatch?.ready ?? Promise.resolve()]),
+    sleep(15000),
+  ]);
   const directRead = await ctx.vendor.from('order_parts').select('id').limit(3);
-  const placed = await ctx.customer.rpc('place_order', {
-    p_address_id: addressId,
-    p_lines: lines,
-    p_promo_code: null,
-    p_fulfilment: 'delivery',
-  });
+  const placed = await withBusyRetry('place_order on the vendor board leg', () =>
+    ctx.customer.rpc('place_order', {
+      p_address_id: addressId,
+      p_lines: lines,
+      p_promo_code: null,
+      p_fulfilment: 'delivery',
+    }),
+  );
   const orderId = (placed.data as string | null) ?? '';
   const partRead = await ctx.customer.from('order_parts').select('id').eq('order_id', orderId).maybeSingle();
   const partId = (partRead.data as { id?: string } | null)?.id ?? '';
@@ -165,6 +210,29 @@ export async function runLiveLegs(ctx: LiveLegContext): Promise<void> {
       ? `event ${partEvent.type} on order_parts for part ${String(partEvent.row.id).slice(0, 8)}, status ${String(partEvent.row.status_code ?? '?')}; ${statusText}`
       : `no event in 60s; ${statusText}; the vendor can read order_parts directly: ${(directRead.data ?? []).length} row(s)${directRead.error ? ` (error ${errOf(directRead.error)})` : ''}; unfiltered vendor channel saw the part: ${!!anyEvent}; the customer's own order_parts channel saw the same part: ${!!customerEvent}; order ${orderId ? 'placed' : `not placed (${errOf(placed.error)})`}`,
   );
+  // 33b. the same table, subscribed by the service role, so Realtime skips the
+  // policy check. This separates the two remaining causes: a table that does
+  // not stream at all, and a row the subscriber's policy drops. Neither shows
+  // up on the authenticated channels, so only this leg can tell them apart.
+  const serviceEvent =
+    partId && serviceWatch ? (serviceWatch.events.find((e) => e.row.id === partId) ?? null) : null;
+  serviceWatch?.stop();
+  if (!partId) {
+    ctx.later(
+      '33b the service role hears order_parts with RLS bypassed',
+      `no order was placed, so nothing was written to watch${service.client ? '' : ` (${service.why})`}`,
+    );
+  } else if (!serviceWatch) {
+    report('33b the service role hears order_parts with RLS bypassed', false, `no service client: ${service.why}`);
+  } else {
+    report(
+      '33b the service role hears order_parts with RLS bypassed',
+      !!serviceEvent,
+      serviceEvent
+        ? `event ${serviceEvent.type} for part ${String(serviceEvent.row.id).slice(0, 8)} (${service.why}): the table streams, so a silent authenticated channel is the policy, not the publication`
+        : `no event in 60s with the service role (${service.why}): the table is not streaming at all, so the next move is a Realtime restart on the project`,
+    );
+  }
   if (!partId) return;
 
   // 34. the customer's tracking screen is open, then the vendor accepts. The
