@@ -1,0 +1,12 @@
+{
+  "riderHomeTitle": "My deliveries",
+  "@riderHomeTitle": {"description": "Rider home app bar title"},
+  "riderHomeEmptyTitle": "No deliveries assigned",
+  "@riderHomeEmptyTitle": {"description": "Rider home when nothing is assigned"},
+  "riderHomeEmptyMessage": "When Marketak assigns you an order it shows up here.",
+  "@riderHomeEmptyMessage": {"description": "Rider home empty state hint"},
+  "riderSignOut": "Sign out",
+  "@riderSignOut": {"description": "Rider home sign out action"},
+  "riderCheckingAccount": "Checking your account",
+  "@riderCheckingAccount": {"description": "Shown while the app checks the rider role after sign-in"}
+}
