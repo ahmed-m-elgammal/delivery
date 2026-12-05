@@ -14,7 +14,7 @@ export const enOffers: Record<string, string> = {
   'offers.confirmTurnOffBody': 'It stops showing to customers right away. You can turn it back on any time.',
   'offers.confirmTurnOffCta': 'Turn it off',
   'offers.confirmDelete': 'Delete this offer?',
-  'offers.confirmDeleteBody': 'This cannot be undone. The offer is gone for good.',
+  'offers.confirmDeleteBody': 'This cannot be undone.',
   'offers.confirmDeleteCta': 'Delete it',
   'offers.range': '{from} to {to}',
   'offers.state.live': 'Showing now',
