@@ -57,8 +57,12 @@ class PickupSection extends StatelessWidget {
     return OrderSection(
       title: l10n.riderVendorSection,
       children: [
-        Text(order.vendorName(locale), style: text.titleMedium),
-        if (order.branchName != null) Text(order.branchName!),
+        // One name column, both languages: on an Arabic screen a vendor called
+        // `30 Cafe` otherwise reads as `Cafe 30`, because the leading number is
+        // a run of its own. Same rule the two addresses follow below.
+        AppBidiText(order.vendorName(locale), style: text.titleMedium),
+        // A branch called `9 Maadi` otherwise reads as `Maadi 9`.
+        if (order.branchName != null) AppBidiText(order.branchName!),
         // Free text: a Latin street reads left to right inside an Arabic
         // screen, or `9 Road 233` comes out as `Road 233 9`.
         if (order.branchAddress != null) AppBidiText(order.branchAddress!),
@@ -89,8 +93,10 @@ class CustomerSection extends StatelessWidget {
     return OrderSection(
       title: l10n.riderCustomerSection,
       children: [
+        // The customer's name is one column too, so it brings its own
+        // direction whatever the screen's language is.
         if (order.customerName != null)
-          Text(order.customerName!, style: text.titleMedium),
+          AppBidiText(order.customerName!, style: text.titleMedium),
         if (phone != null) Text(phone, textDirection: TextDirection.ltr),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
         if (phone != null && onCall != null)
