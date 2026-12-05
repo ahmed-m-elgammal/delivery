@@ -18,3 +18,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - run: tools/db_state_check.sh
+      - run: tools/check_realtime_tables.sh
