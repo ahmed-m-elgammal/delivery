@@ -5,10 +5,13 @@
 -- rider account. rider_cash_held sums the three types that move cash in a
 -- rider's hand. Today those are the same rows: the only writers of a rider
 -- entry are cash_collected and rider_earning (0015, 0020, 0024, 0028), and
--- settlement is written by admin_settle itself (0059:196). adjustment is only
--- ever written on a vendor account.
+-- settlement is written by admin_settle itself (0059:196). adjustment has no
+-- writer at all in the migrations (0097:17), and the refusal types and
+-- platform_fee/promo_cost land on the customer and platform accounts.
 --
--- That is a fact about today's writers, not about the schema, so this pins it.
+-- So the equality holds because no writer exists, not because the writers are
+-- constrained: a fact about today's code rather than about the schema. That is
+-- exactly why it is pinned here.
 -- If anyone ever writes a new entry type to a rider account, the cap silently
 -- changes what "owed" means and one of these assertions fails instead.
 --
@@ -34,15 +37,6 @@ insert into riders (user_id) values
   ('fe590000-0000-4000-8000-000000000003');
 insert into vendors (id, type_code, slug, name, status) values
   ('fe591000-0000-4000-8000-00000000000a', 'restaurant', 'ch93-a', '{"ar": "أ", "en": "A"}', 'active');
-
-create or replace function t_ms(p_sql text) returns text
-language plpgsql as $f$
-begin
-  execute p_sql;
-  return 'ok';
-exception when sqlstate 'P0001' then
-  return sqlerrm;
-end $f$;
 
 -- one delivered order: 22500 collected at the door, his cut 2000
 insert into ledger_entries (account_type, account_id, entry_type, amount, created_by) values
@@ -99,10 +93,10 @@ select t_assert(t_ms($q$select admin_settle('rider', 'fe590000-0000-4000-8000-00
 reset role;
 
 -- NEGATIVE CONTROL, and the reason this guard is real: the equality above
--- holds because of which entry types are written to a rider account, not
+-- holds because no code writes a fourth entry type to a rider account, not
 -- because the two functions are defined to agree. Give the rider one entry of a
--- type no current code writes to a rider (adjustment is written only to vendors,
--- 0059:236) and the two figures must part company. If this assertion ever stops
+-- type nothing writes today (adjustment has no writer at all, 0097:17) and the
+-- two figures must part company. If this assertion ever stops
 -- holding, one of the two functions is not computing what its name says, and the
 -- guard above is testing nothing.
 insert into ledger_entries (account_type, account_id, entry_type, amount, created_by) values
