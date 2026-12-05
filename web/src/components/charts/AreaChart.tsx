@@ -56,6 +56,7 @@ export function AreaChart({
   //  so the chart says nothing about it. Mark it, and one order in a dead hour
   //  reads as one order instead of a spike.
   const lone = loneIndexes(values);
+  const loneAlt = hasSecondary ? loneIndexes(secondaries) : [];
   const baseline = HEIGHT - INSET;
   const labelEvery = Math.max(1, Math.ceil(ordered.length / 6));
 
@@ -87,6 +88,15 @@ export function AreaChart({
             className={styles.dot}
             cx={primary[index].x}
             cy={primary[index].y}
+            r={2.5}
+          />
+        ))}
+        {loneAlt.map((index) => (
+          <circle
+            key={`lone-alt-${index}`}
+            className={`${styles.dot} ${styles.dotAlt}`}
+            cx={secondary[index].x}
+            cy={secondary[index].y}
             r={2.5}
           />
         ))}

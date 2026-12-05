@@ -45,6 +45,11 @@
   stroke: none;
 }
 
+/* The same mark on the second series, in that series' own color. */
+.dotAlt {
+  fill: var(--color-accent);
+}
+
 .area {
   fill: var(--color-primary);
   fill-opacity: 0.12;
