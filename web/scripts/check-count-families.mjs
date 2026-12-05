@@ -42,9 +42,13 @@ const COUNT_PLACEHOLDERS = new Set([
 ]);
 
 /** Names that carry a sum of money rather than a count of things. A money total
- *  is not a count, so these are out of scope by name instead of by exception: the
- *  cost is that a genuine «{total} طلب» is not checked, and there is no instance
- *  of that in the tree. */
+ *  is not a count, so these are out of scope by name instead of by exception.
+ *  The cost is exact, not hypothetical: admin.plain.riders.lead.few, .many and
+ *  .other in ar-riders-plain.ts do put a count behind {total} («{total} طيارين»,
+ *  «{total} طيار»), and they are read today only because they are family members
+ *  and the family test runs before this one. If one of them loses its family,
+ *  this check will not see it. The two settlement leads, «{total} تمن أكل» and
+ *  «{total} كاش», are the money cases and are the reason for the exclusion. */
 const SUMS = new Set(['total', 'all']);
 
 /** A placeholder that already carries its noun, built upstream by a family call. */
