@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
@@ -27,7 +28,12 @@ PlacedOrder orderOf(int count) => PlacedOrder(
 );
 
 void main() {
-  setUpAll(loadBrandFonts);
+  setUpAll(() async {
+    await loadBrandFonts();
+    // still frames: the pulse and the connector are captured at rest
+    AppMotion.turnOffForTests();
+  });
+  tearDownAll(AppMotion.turnOnForTests);
 
   Future<void> preview(
     WidgetTester tester,
@@ -72,7 +78,13 @@ void main() {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 1)),
     );
-    await tester.pumpAndSettle();
+    // explicit pumps, not pumpAndSettle: the current step pulses forever
+    // while motion is on, and the view model arms its cancel-window timer,
+    // so settling is not a thing this screen does. Advance past the timer,
+    // then take the frame.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),

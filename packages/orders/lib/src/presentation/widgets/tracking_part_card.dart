@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/orders_localizations.dart';
 import '../../domain/order_tracking.dart';
 import '../order_labels.dart';
+import 'pulsing_step_dot.dart';
 
 /// One vendor part on the tracking screen (wireframe 4-tracking):
 /// vendor name, items · total, and the part's status pill.
@@ -56,7 +57,10 @@ class TrackingPartCard extends StatelessWidget {
               ],
             ),
           ),
-          AppStatusPill(label: trackingStepLabel(l10n, step), tone: tone),
+          PulsingStepDot(
+            active: tone == AppStatusTone.inProgress,
+            child: AppStatusPill(label: trackingStepLabel(l10n, step), tone: tone),
+          ),
         ],
       ),
     );
