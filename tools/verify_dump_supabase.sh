@@ -86,13 +86,24 @@ echo "verify: pg_restore exited $restore_rc with $errors errors"
 # objects that depend on them are not the app's. Everything else has to be
 # clean: a restore that loads every row and then fails on every index,
 # constraint, trigger and policy is not a recovery point.
-allowed='extension "(pg_cron|pg_net|supabase_vault)" (is not available|does not exist)'
+#
+# The allowlist is names, not a count: the three extensions Supabase manages
+# (pg_cron, pg_net, supabase_vault) and the schemas they own (cron, net,
+# vault). Missing an extension makes pg_restore fail again one level down, on
+# the objects inside its schema -- the setval() calls on pg_cron's sequences,
+# the comment on vault.secrets, the grant on schema cron -- so an error naming
+# anything inside those three schemas is the same absence, not a second
+# problem. Everything outside them is printed and fails the run. A new failure
+# here means the archive lost something the app owns, which is exactly what
+# this check exists to catch, so widen the list only when the error names one
+# of those three schemas.
+allowed='extension "(pg_cron|pg_net|supabase_vault)" (is not available|does not exist)|(cron|net|vault)\..* does not exist|schema "(cron|net|vault)" does not exist'
 if [ "${errors:-0}" != "0" ]; then
   grep '^pg_restore: error:' "$work/restore.log" | grep -Ev "$allowed" > "$work/unexpected" || true
   unexpected="$(grep -c . "$work/unexpected" || true)"
-  echo "verify: $((errors - unexpected)) of those are Supabase-only extensions (pg_cron, pg_net, supabase_vault)"
+  echo "verify: $((errors - unexpected)) of those are the Supabase-only extensions and the schemas they own (pg_cron, pg_net, supabase_vault: cron, net, vault)"
   if [ "${unexpected:-0}" != "0" ]; then
-    echo "::error::the restore reported $unexpected error(s) that are not Supabase-only extensions:"
+    echo "::error::the restore reported $unexpected error(s) that are not the Supabase-only extensions or the schemas they own:"
     sed 's/^pg_restore: error: /::error::  /' "$work/unexpected" | sort -u | head -20
     exit 1
   fi
