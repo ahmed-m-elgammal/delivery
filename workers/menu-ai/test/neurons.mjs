@@ -47,3 +47,27 @@ console.log(`NEURONS today total=${total} rows=${groups.length} of 10000 free`);
 for (const [model, neurons] of [...byModel].sort((a, b) => b[1] - a[1])) {
   console.log(`  ${model}: ${neurons}`);
 }
+
+// Did production serve anything today? The neurons figure above is account-wide,
+// so attributing it to CI rests on this being zero, and that is worth printing
+// rather than assuming.
+const invocationsPath = process.argv[3];
+if (invocationsPath) {
+  let invocations;
+  try {
+    invocations = JSON.parse(readFileSync(invocationsPath, 'utf8'));
+  } catch {
+    console.log('INVOCATIONS unreadable: no response file');
+    process.exit(0);
+  }
+  if (invocations.errors) {
+    console.log(`INVOCATIONS query error: ${JSON.stringify(invocations.errors).slice(0, 800)}`);
+    process.exit(0);
+  }
+  const rows = invocations?.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive ?? [];
+  if (rows.length === 0) console.log('INVOCATIONS today: none recorded for this account');
+  for (const row of rows) {
+    const name = row?.dimensions?.scriptName ?? 'unknown';
+    console.log(`  ${name}: requests=${row?.sum?.requests ?? 0} errors=${row?.sum?.errors ?? 0}`);
+  }
+}
