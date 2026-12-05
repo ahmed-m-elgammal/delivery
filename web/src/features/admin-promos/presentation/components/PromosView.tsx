@@ -8,7 +8,7 @@ import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
 import { cairoDayIso } from '@/features/hours/domain/hours';
-import { PROMO_FILTERS, type Promo, type PromoState } from '../../domain/promos';
+import { PROMO_FILTERS, type Promo, type PromoState, subtitleKey } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
 import { PromoForm } from './PromoForm';
 import styles from './promos.module.css';
@@ -108,7 +108,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
   return (
     <div className={styles.page}>
       <p className={styles.note}>
-        {t('adminPromos.subtitle', { live: formatCount(state.live, locale) })}
+        {t(subtitleKey(state.promos.length), { live: formatCount(state.live, locale) })}
       </p>
       {state.draft ? (
         <PromoForm state={state} />

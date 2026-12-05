@@ -3,6 +3,7 @@ export const arPromos: Record<string, string> = {
   "admin.nav.promos": "أكواد الخصم",
   "adminPromos.title": "أكواد الخصم",
   "adminPromos.subtitle": "العميل بيكتب الكود ده عند الدفع، والدفع كاش عند الاستلام بس. دلوقتي فيه {live} كود شغّال. أول ما تعمل الكود بيشتغل على طول، ولو عايزه مسودة اقفله.",
+  "adminPromos.subtitleEmpty": "العميل بيكتب الكود ده عند الدفع، والدفع كاش عند الاستلام بس. أول ما تعمل الكود بيشتغل على طول، ولو عايزه مسودة اقفله.",
   "adminPromos.new": "كود خصم جديد",
   "adminPromos.edit": "تعديل",
   "adminPromos.turnOff": "إيقاف",
