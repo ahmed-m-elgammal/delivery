@@ -85,7 +85,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
           on ss2.flow_code = p2.flow_code and ss2.code = p2.status_code
        where p2.order_id = p.order_id
          and p2.id <> p.id
-         and p2.fulfilment = 'delivery'
          and p2.delivery_mode = 'platform_riders'
          and ss2.kind = 'normal'
          and not ss2.is_terminal),
@@ -101,8 +100,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
               on ss2.flow_code = p2.flow_code and ss2.code = p2.status_code
            where p2.order_id = p.order_id
              and p2.id <> p.id
-             and p2.fulfilment = 'delivery'
-             and p2.delivery_mode = 'platform_riders'
+                 and p2.delivery_mode = 'platform_riders'
              and ss2.kind = 'normal'
              and not ss2.is_terminal) then null
         else
