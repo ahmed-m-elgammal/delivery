@@ -14,7 +14,7 @@ export const arDispatch: Record<string, string> = {
   'admin.dispatch.ridersWhyLong': 'الرقم ده محتاج بيانات التطبيق لسه مش بيسجلها: مفيش سجل للورديات ولا لوقت الاتصال. عشان كده الخانة فاضية مش صفر، لأن الصفر هيبان كأنه نقص.',
   'admin.dispatch.chartBases': 'الأجزاء بتتحسب بالساعة اللي جات فيها، والاستنى بالساعة اللي الجزء بقى جاهز فيها.',
   'admin.dispatch.byHour': 'الطلبات بتيجي إمتى',
-  'admin.dispatch.noDemand': 'مفيش طلب جه في الفترة دي.',
+  'admin.dispatch.noDemand': 'مفيش جزء جه في الفترة دي.',
   'admin.dispatch.asOf': 'دلوقتي',
   'admin.dispatch.colDay': 'اليوم',
   'admin.dispatch.colHour': 'الساعة',

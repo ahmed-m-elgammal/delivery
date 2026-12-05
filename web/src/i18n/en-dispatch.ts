@@ -15,7 +15,7 @@ export const enDispatch: Record<string, string> = {
   // the two series count different moments, so the chart says which is which
   'admin.dispatch.chartBases': 'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready.',
   'admin.dispatch.byHour': 'When orders come in',
-  'admin.dispatch.noDemand': 'No order came in during this window.',
+  'admin.dispatch.noDemand': 'No part came in during this window.',
   'admin.dispatch.asOf': 'Live now',
   'admin.dispatch.colDay': 'Day',
   'admin.dispatch.colHour': 'Hour',

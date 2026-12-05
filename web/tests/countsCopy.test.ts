@@ -57,11 +57,11 @@ test('the stuck sentence reads right at every plural boundary in English', () =>
 
 test('the dispatch waiting sentence reads right at every plural boundary in Arabic', () => {
   const expected: Record<number, string> = {
-    0: '0 طلب مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    1: 'طلب واحد مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    2: 'طلبين مستنيين طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    3: '3 طلبات مستنية طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
-    11: '11 طلب مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    0: '0 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    1: 'جزء واحد مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    2: 'جزئين مستنيين طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    3: '3 أجزاء مستنية طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
+    11: '11 جزءًا مستني طيار دلوقتي. أطولهم مستني 12.4 دقيقة.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchWaiting(ar, 'ar', count, '12.4 دقيقة'), expected[count], `waiting at ${count}`);
@@ -70,11 +70,11 @@ test('the dispatch waiting sentence reads right at every plural boundary in Arab
 
 test('the dispatch waiting sentence reads right at every plural boundary in English', () => {
   const expected: Record<number, string> = {
-    0: '0 orders are waiting for a rider right now. The longest has waited 12.4 min.',
-    1: '1 order is waiting for a rider right now. The longest has waited 12.4 min.',
-    2: '2 orders are waiting for a rider right now. The longest has waited 12.4 min.',
-    3: '3 orders are waiting for a rider right now. The longest has waited 12.4 min.',
-    11: '11 orders are waiting for a rider right now. The longest has waited 12.4 min.',
+    0: '0 parts are waiting for a rider right now. The longest has waited 12.4 min.',
+    1: '1 part is waiting for a rider right now. The longest has waited 12.4 min.',
+    2: '2 parts are waiting for a rider right now. The longest has waited 12.4 min.',
+    3: '3 parts are waiting for a rider right now. The longest has waited 12.4 min.',
+    11: '11 parts are waiting for a rider right now. The longest has waited 12.4 min.',
   };
   for (const count of BOUNDARIES) {
     assert.equal(dispatchWaiting(en, 'en', count, '12.4 min'), expected[count], `waiting at ${count}`);
@@ -184,8 +184,8 @@ test('every plural key a count uses exists in both languages', () => {
 test('the dispatch lead counts both numbers correctly in both languages', () => {
   const expectedAr: Record<number, string> = {
     0: 'وصل 0 جزءًا، و0 لسه من غير طيار.',
-    1: 'وصل جزء واحد، و1 لسه من غير طيار.',
-    2: 'وصل جزئين، و2 لسه من غير طيار.',
+    1: 'وصل جزء واحد، وواحد لسه من غير طيار.',
+    2: 'وصل جزئين، واتنين لسه من غير طيار.',
     3: 'وصل 3 أجزاء، و3 لسه من غير طيار.',
     11: 'وصل 11 جزءًا، و11 لسه من غير طيار.',
   };
