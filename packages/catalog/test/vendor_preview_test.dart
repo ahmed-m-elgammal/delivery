@@ -1,4 +1,5 @@
 import 'package:catalog/catalog.dart';
+import 'package:core/core.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:orders/orders.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,10 @@ void main() {
   }) async {
     // taller than a phone so cover, info card, grid and cart bar all
     // fit one capture
+    // a still cannot wait for an entrance animation: motion off, so the
+    // cart bar is captured at its final size (AppMotion.turnOffForTests)
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -69,6 +74,8 @@ void main() {
     Locale locale,
     String name,
   ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
