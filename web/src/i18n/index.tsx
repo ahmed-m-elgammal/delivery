@@ -22,6 +22,7 @@ import { arVendorMenuPlain } from './ar-vendor-menu-plain';
 import { arVendorBoardPlain } from './ar-vendor-board-plain';
 import { arBoardPlain } from './ar-board-plain';
 import { arOrdersPlain } from './ar-orders-plain';
+import { arOrdersDiscount } from './ar-orders-discount';
 import { arRidersPlain } from './ar-riders-plain';
 import { arCustomersPlain } from './ar-customers-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
@@ -48,6 +49,7 @@ import { enVendorMenuPlain } from './en-vendor-menu-plain';
 import { enVendorBoardPlain } from './en-vendor-board-plain';
 import { enBoardPlain } from './en-board-plain';
 import { enOrdersPlain } from './en-orders-plain';
+import { enOrdersDiscount } from './en-orders-discount';
 import { enRidersPlain } from './en-riders-plain';
 import { enCustomersPlain } from './en-customers-plain';
 import { enVendorsPlain } from './en-vendors-plain';
@@ -87,6 +89,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arVendorBoardPlain,
     ...arBoardPlain,
     ...arOrdersPlain,
+    ...arOrdersDiscount,
     ...arRidersPlain,
     ...arCustomersPlain,
     ...arVendorsPlain,
@@ -115,6 +118,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enVendorBoardPlain,
     ...enBoardPlain,
     ...enOrdersPlain,
+    ...enOrdersDiscount,
     ...enRidersPlain,
     ...enCustomersPlain,
     ...enVendorsPlain,

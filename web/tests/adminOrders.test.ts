@@ -12,6 +12,8 @@ const row = (id: string, placedAt: string, statusCode = 'placed'): AdminOrderRow
   fulfilment: 'delivery',
   deliveryMode: 'platform_riders',
   totalPiasters: 1000,
+  discountPiasters: 0,
+  promoCode: '',
   paymentMethod: 'cash',
   itemCount: 1,
   itemPreview: [],

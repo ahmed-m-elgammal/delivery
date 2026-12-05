@@ -21,6 +21,8 @@ const row = (id: string, statusCode: string, placedAt = '2026-12-04T10:00:00'): 
   fulfilment: 'delivery',
   deliveryMode: 'platform_riders',
   totalPiasters: 0,
+  discountPiasters: 0,
+  promoCode: '',
   paymentMethod: 'cash',
   itemCount: 1,
   itemPreview: [],

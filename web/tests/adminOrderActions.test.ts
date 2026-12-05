@@ -29,6 +29,8 @@ const row = (over: Partial<AdminOrderRow> = {}): AdminOrderRow => ({
   fulfilment: 'delivery',
   deliveryMode: 'platform_riders',
   totalPiasters: 0,
+  discountPiasters: 0,
+  promoCode: '',
   paymentMethod: 'cash',
   itemCount: 3,
   itemPreview: [{ nameAr: 'أ', nameEn: 'A', quantity: 2 }],

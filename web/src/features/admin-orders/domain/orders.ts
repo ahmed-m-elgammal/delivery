@@ -43,8 +43,12 @@ export interface AdminOrderRow {
   fulfilment: 'delivery' | 'pickup';
   /** Who carries it: Marketak's riders, or the vendor's own (rules-v1, own-rider vendors). */
   deliveryMode: 'platform_riders' | 'own_riders';
-  /** What the customer pays, in integer piasters. */
+  /** What the customer pays, in integer piasters. The total after any discount. */
   totalPiasters: number;
+  /** What the order took off, in integer piasters; 0 when nothing did. */
+  discountPiasters: number;
+  /** The promo code the customer used, '' when the order used none. */
+  promoCode: string;
   /** Cash on delivery is the only payment method in v1 (AGENTS.md rule 6). */
   paymentMethod: 'cash';
   /** Total quantity of items, and the first lines for the card. */

@@ -141,10 +141,23 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           </span>
         </div>
         <div className={styles.money}>
-          <span className={styles.total}>
-            <PriceLabel piasters={row.totalPiasters} />
+          {row.discountPiasters > 0 ? (
+            <span className={styles.discount}>
+              <span>{t('admin.orders.discount.saved')}</span>
+              <PriceLabel piasters={row.discountPiasters} />
+              {row.promoCode ? (
+                <span className={styles.discountCode}>
+                  {t('admin.orders.discount.withCode', { code: row.promoCode })}
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+          <span className={styles.moneyTotal}>
+            <span className={styles.total}>
+              <PriceLabel piasters={row.totalPiasters} />
+            </span>
+            <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
           </span>
-          <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
         </div>
       </div>
 
