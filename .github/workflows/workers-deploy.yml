@@ -76,6 +76,13 @@ jobs:
       - name: test the draft status contract
         run: npm run test:status
 
+      # Which printed lines are items and which are ingredient lists is a
+      # decision, not a prompt: on the two real photos the model wrote 23
+      # ingredient lines as rows out of 65, and a stronger prompt rule changed
+      # which ones, not how many. Tested here with no model and no network.
+      - name: test the row rules
+        run: npm run test:rows
+
       # The production worker is reachable only through the gateway's MENU_AI
       # service binding, so the binding is the gate and a shared secret there can
       # only lock the gateway out. Both invariants are asserted here, before the
