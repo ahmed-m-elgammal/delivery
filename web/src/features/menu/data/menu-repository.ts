@@ -7,6 +7,8 @@ import {
   type MenuItem,
   type MenuRow,
   type PriceEdit,
+  type ItemEdit,
+  itemEditProposal,
 } from '../domain/menu.ts';
 
 export type MenuFailure = 'noSession' | 'notAllowed' | 'alreadyPending' | 'failed';
@@ -38,6 +40,8 @@ export interface MenuRepository {
   setAvailability(itemId: string, available: boolean): Promise<void>;
   /** Queues price changes for admin approval, one pending row per item, all or nothing. */
   submitPriceEdits(vendorId: string, edits: PriceEdit[]): Promise<void>;
+  /** Queues a rename, category move or removal for admin approval. Removal is an archive. */
+  submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
 }
 
 interface CategoryRow {
@@ -117,6 +121,20 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
       }));
       // one bulk insert is one statement: it lands whole or not at all
       const { error } = await client.from('item_edits').insert(rows);
+      if (error) throw failureFor(error);
+    },
+
+    async submitItemEdit(vendorId, edit) {
+      const { data: sessionData } = await client.auth.getSession();
+      const userId = sessionData.session?.user.id;
+      if (!userId) throw new MenuError('noSession');
+      const { error } = await client.from('item_edits').insert({
+        vendor_id: vendorId,
+        item_id: edit.itemId,
+        proposed: itemEditProposal(edit),
+        status: 'pending',
+        submitted_by: userId,
+      });
       if (error) throw failureFor(error);
     },
   };

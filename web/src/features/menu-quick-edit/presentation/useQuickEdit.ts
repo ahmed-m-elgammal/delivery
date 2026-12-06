@@ -5,6 +5,7 @@ import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import { MenuError, menuRepository } from '@/features/menu/data';
 import type { MenuItem, MenuPage } from '@/features/menu/domain/menu';
 import { useMenuPages, type MenuStatus } from '@/features/menu/presentation/useMenuPages';
+import { useItemDetails, type ItemDetailsState } from './useItemDetails';
 import {
   NO_EDITS,
   checkPrice,
@@ -28,6 +29,8 @@ export interface QuickEditState {
   drafts: Record<string, string>;
   changes: PendingChanges;
   saving: boolean;
+  /** Rename, category move and removal of one item; all go to approval. */
+  details: ItemDetailsState;
   /** Result of the last Save, until the next edit. */
   outcome: SaveOutcome | null;
   setQuery: (query: string) => void;
@@ -56,6 +59,7 @@ export function useQuickEdit(vendorId: string | null): QuickEditState {
   const [saving, setSaving] = useState(false);
   const [outcome, setOutcome] = useState<SaveOutcome | null>(null);
   const { reload } = pages;
+  const details = useItemDetails(vendorId, reload);
 
   // every row the vendor has seen, so changes on an earlier page still count
   useEffect(() => {
@@ -176,6 +180,7 @@ export function useQuickEdit(vendorId: string | null): QuickEditState {
     drafts,
     changes,
     saving,
+    details,
     outcome,
     setQuery: pages.setQuery,
     nextPage: pages.nextPage,

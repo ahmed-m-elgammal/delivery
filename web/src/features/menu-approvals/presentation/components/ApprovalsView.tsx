@@ -28,8 +28,19 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
         </span>
       ) : (
-        <Pill tone="primary">{t('approvals.changeKind')}</Pill>
+        <Pill tone="primary">{t(edit.archive ? 'approvals.archiveKind' : 'approvals.changeKind')}</Pill>
       )}
+      {edit.renameTo ? (
+        <span className={styles.meta}>
+          {t('approvals.renameTo')}: <bdi>{pick(edit.renameTo, locale)}</bdi>
+        </span>
+      ) : null}
+      {edit.moveToCategory ? (
+        <span className={styles.meta}>
+          {t('approvals.categoryTo')}: <bdi>{pick(edit.moveToCategory, locale)}</bdi>
+        </span>
+      ) : null}
+      {edit.archive ? <span className={styles.meta}>{t('approvals.archiveNote')}</span> : null}
       <div className={styles.chips}>
         {edit.changes.map((change, index) => (
           <span key={index} className={styles.chip}>
