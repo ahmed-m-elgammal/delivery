@@ -353,7 +353,7 @@ jobs:
             --image test/fixtures/real/opa-page1.jpg
 
       - name: the model proof was skipped
-        if: github.event_name == 'push' || steps.reach.outputs.reach != 'true' || steps.secret.outputs.stable != 'true'
+        if: github.event_name == 'push' || steps.reach.outputs.reach != 'true' || steps.secret.outputs.stable != 'true' || steps.measure.outputs.kind != ''
         run: |
           echo "No model call was made on this run:"
           echo "  push to main: the pull request that produced this tree already proved it"
