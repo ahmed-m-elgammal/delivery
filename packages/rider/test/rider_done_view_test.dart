@@ -20,6 +20,7 @@ void main() {
     Locale locale = const Locale('en'),
     VoidCallback? onCallSupport,
     int refreshToken = 0,
+    Duration freshFor = const Duration(minutes: 1),
   }) => pumpRider(
     t,
     Scaffold(
@@ -27,30 +28,60 @@ void main() {
         statements: statements,
         onCallSupport: onCallSupport,
         refreshToken: refreshToken,
+        freshFor: freshFor,
       ),
     ),
     locale: locale,
   );
 
-  testWidgets('a bumped refresh token re-reads the statement', (t) async {
+  testWidgets('a bumped refresh token re-reads a stale statement', (t) async {
     // The tab keeps its state across a switch, so coming back to it is the
     // moment the balance can be out of date: the home bumps this token when the
-    // tab becomes visible and when the app resumes, and the view must re-read.
+    // tab becomes visible and when the app resumes. A figure older than the
+    // freshness window is read again; the reuse inside the window is pinned in
+    // rider_home_cost_test, where the window is the real one.
+    //
+    // The host rebuilds the same RiderDoneView in the same slot, so its state
+    // survives: re-pumping a new tree would only prove that initState runs.
     final repo = FakeStatement(first: statement(balance: 1000));
-    await pump(t, repo);
+    final token = ValueNotifier<int>(0);
+    await pumpRider(
+      t,
+      Scaffold(
+        body: ValueListenableBuilder<int>(
+          valueListenable: token,
+          builder: (_, value, _) => RiderDoneView(
+            statements: repo,
+            refreshToken: value,
+            freshFor: Duration.zero,
+          ),
+        ),
+      ),
+    );
     expect(repo.calls, [null]);
 
-    await pump(t, repo, refreshToken: 1);
+    token.value = 1;
+    await t.pump();
+    await t.pump();
     expect(repo.calls, [null, null], reason: 'the tab was shown again');
 
-    await pump(t, repo, refreshToken: 1);
-    expect(repo.calls, [null, null], reason: 'the same token is not a new show');
+    token.value = 1;
+    await t.pump();
+    expect(repo.calls, [
+      null,
+      null,
+    ], reason: 'the same token is not a new show');
+    token.dispose();
   });
 
   testWidgets('a zero balance is a figure and a square sentence, in Arabic', (
     t,
   ) async {
-    await pump(t, FakeStatement(first: statement()), locale: const Locale('ar'));
+    await pump(
+      t,
+      FakeStatement(first: statement()),
+      locale: const Locale('ar'),
+    );
     // the figure and the currency are two widgets beside each other, as the
     // spec draws them, so the Arabic zero reads «0 جنيه» on screen without
     // being built by string concatenation
@@ -73,7 +104,11 @@ void main() {
     await pump(t, FakeStatement(first: statement(balance: -25000)));
     expect(find.text('The company owes you'), findsOneWidget);
     expect(find.text('250'), findsOneWidget);
-    expect(find.text('-250'), findsNothing, reason: 'the sentence carries the sign');
+    expect(
+      find.text('-250'),
+      findsNothing,
+      reason: 'the sentence carries the sign',
+    );
     expect(find.text('To settle your account, call support'), findsNothing);
   });
 
@@ -117,9 +152,7 @@ void main() {
     expect(find.text('عشان تسلّم اللي حصّلته، كلّم الدعم'), findsOneWidget);
   });
 
-  testWidgets('no settle line at all when support cannot be called', (
-    t,
-  ) async {
+  testWidgets('no settle line at all when support cannot be called', (t) async {
     await pump(t, FakeStatement(first: statement(balance: 20000)));
     expect(find.textContaining('call support'), findsNothing);
   });
@@ -198,13 +231,14 @@ void main() {
     expect(find.text('4 Dec'), findsOneWidget);
   });
 
-  testWidgets('an empty ledger keeps the header and says there is nothing yet', (
-    t,
-  ) async {
-    await pump(t, FakeStatement(first: statement()));
-    expect(find.text('No entries yet'), findsOneWidget);
-    expect(find.byKey(const Key('rider_done_balance')), findsOneWidget);
-  });
+  testWidgets(
+    'an empty ledger keeps the header and says there is nothing yet',
+    (t) async {
+      await pump(t, FakeStatement(first: statement()));
+      expect(find.text('No entries yet'), findsOneWidget);
+      expect(find.byKey(const Key('rider_done_balance')), findsOneWidget);
+    },
+  );
 
   testWidgets('a failed read is an error and prints no figure at all', (
     t,
@@ -245,19 +279,25 @@ void main() {
     // §7 says a second use fails; §9's copy table requires that second use. The
     // copy table wins and the exception is written down here.
     const allowed = {'riderDoneRowPayout', 'riderDoneNetCaption'};
-    final en =
-        jsonDecode(File('lib/l10n/rider_en.arb').readAsStringSync())
-            as Map<String, dynamic>;
-    final ar =
-        jsonDecode(File('lib/l10n/rider_ar.arb').readAsStringSync())
-            as Map<String, dynamic>;
+    final en = jsonDecode(
+      File('lib/l10n/rider_en.arb').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final ar = jsonDecode(
+      File('lib/l10n/rider_ar.arb').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final keys = en.keys.where(
       (k) => k.startsWith('riderDone') && !k.startsWith('@'),
     );
     for (final key in keys) {
       if (allowed.contains(key)) continue;
       final text = (en[key] as String).toLowerCase();
-      for (final word in ['cash', 'holding', 'in your hand', 'earned', 'paid']) {
+      for (final word in [
+        'cash',
+        'holding',
+        'in your hand',
+        'earned',
+        'paid',
+      ]) {
         expect(text.contains(word), isFalse, reason: '$key says "$word"');
       }
       expect((ar[key] as String).contains('كاش'), isFalse, reason: key);

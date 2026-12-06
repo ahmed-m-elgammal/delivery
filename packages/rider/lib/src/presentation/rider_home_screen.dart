@@ -8,12 +8,12 @@ import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import '../domain/rider_statement.dart';
 import 'rider_done_view.dart';
+import 'rider_home_list.dart';
 import 'rider_home_tabs.dart';
 import 'rider_home_view_model.dart';
 import 'rider_online_pill.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
-import 'rider_order_card.dart';
 import 'rider_order_screen.dart';
 import 'rider_skeleton.dart';
 import 'rider_states.dart';
@@ -29,6 +29,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.services,
     this.onShopAsCustomer,
     this.statements,
+    this.statementFreshFor = AppDuration.moneyFresh,
     super.key,
   });
 
@@ -45,6 +46,7 @@ class RiderHomeScreen extends StatefulWidget {
   /// The account screens (profile, online pill). Null on a build without them:
   /// the app bar then keeps its sign out button and there is no pill.
   final RiderAccountServices? services;
+
   /// Opens the customer app. Null (a build with no side choice) hides the row,
   /// and the rider home stays the only screen a rider can reach.
   final VoidCallback? onShopAsCustomer;
@@ -53,6 +55,9 @@ class RiderHomeScreen extends StatefulWidget {
   /// home then keeps the single list it had and shows no Done tab, because a
   /// tab that cannot load its figures is a tab that leads nowhere.
   final RiderStatementRepository? statements;
+
+  /// Cache window passed to the money view; not used for a forced reload.
+  final Duration statementFreshFor;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -79,8 +84,13 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
 
   /// Bumped whenever the money tab becomes visible or the app resumes, so the
   /// Done tab re-reads the statement instead of showing the balance from before
-  /// the last delivery.
+  /// the last delivery. The view model reuses a read younger than its freshness
+  /// window, so flicking between the tabs is one call, not one per tap.
   int _doneToken = 0;
+
+  /// Bumped when something actually moved the money (a delivery finished), so
+  /// the statement is re-read whatever its age.
+  int _doneReload = 0;
 
   @override
   void initState() {
@@ -104,7 +114,12 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
         ),
       ),
     );
-    if (changed ?? false) await _viewModel.refresh();
+    if (changed ?? false) {
+      await _viewModel.refresh();
+      // a finished delivery is the one thing that moves the balance while the
+      // rider is on the other tab
+      if (mounted) setState(() => _doneReload++);
+    }
   }
 
   Future<void> _openAccount(RiderAccountServices services) =>
@@ -121,11 +136,18 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _viewModel.refresh();
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
-      // a delivery or a settlement may have landed while the app was away
-      if (_tab == 1) setState(() => _doneToken++);
+      if (_tab == 1) {
+        // the money screen does not poll: read it once, now
+        setState(() => _doneToken++);
+      } else {
+        // back to the list: the poll restarts with a read of its own
+        _viewModel.resume();
+      }
+    } else {
+      // backgrounded or covered: nothing to poll for
+      _viewModel.pause();
     }
   }
 
@@ -164,7 +186,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
         skeleton: const RiderSkeleton(),
         builder: (context) => vm.orders.isEmpty
             ? const RiderNoOrdersState()
-            : _List(
+            : RiderHomeList(
                 viewModel: vm,
                 onRefresh: vm.refresh,
                 actions: widget.actions,
@@ -198,7 +220,14 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     AppHaptic.selection.fire();
     setState(() {
       _tab = tab;
-      if (tab == 1) _doneToken++;
+      if (tab == 1) {
+        // the order poll cannot change anything on the money screen, and the
+        // statement is read on entry (reused if it is still fresh)
+        _viewModel.pause();
+        _doneToken++;
+      } else {
+        _viewModel.resume();
+      }
     });
   }
 
@@ -207,44 +236,44 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   Widget _now(RiderLocalizations l10n) {
     final presence = _presence;
     return Column(
-        children: [
-          // built from the presence read alone: a failed orders read must not
-          // take the control away from a rider who can still go online
-          if (presence != null)
-            ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, _) => switch (_viewModel.status) {
-                RiderHomeStatus.notARider ||
-                RiderHomeStatus.signedOut => const SizedBox.shrink(),
-                _ => RiderOnlineHeader(
-                  viewModel: presence,
-                  canCallSupport: widget.services!.canCall,
-                ),
-              },
-            ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, _) => _body(l10n),
-            ),
+      children: [
+        // built from the presence read alone: a failed orders read must not
+        // take the control away from a rider who can still go online
+        if (presence != null)
+          ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => switch (_viewModel.status) {
+              RiderHomeStatus.notARider ||
+              RiderHomeStatus.signedOut => const SizedBox.shrink(),
+              _ => RiderOnlineHeader(
+                viewModel: presence,
+                canCallSupport: widget.services!.canCall,
+              ),
+            },
           ),
-          // the way back to the customer side: outside the list and below it, so
-          // it is on screen in the empty and error states too and a rider scrolled
-          // into a long list never has to hunt for the only exit from this screen
-          if (widget.onShopAsCustomer != null)
-            ListenableBuilder(
-              listenable: _viewModel,
-              builder: (context, _) => switch (_viewModel.status) {
-                RiderHomeStatus.notARider ||
-                RiderHomeStatus.signedOut => const SizedBox.shrink(),
-                _ => _ShopAsCustomerRow(
-                  onTap: widget.onShopAsCustomer!,
-                  primary: _nothingToDo,
-                ),
-              },
-            ),
-        ],
-      );
+        Expanded(
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => _body(l10n),
+          ),
+        ),
+        // the way back to the customer side: outside the list and below it, so
+        // it is on screen in the empty and error states too and a rider scrolled
+        // into a long list never has to hunt for the only exit from this screen
+        if (widget.onShopAsCustomer != null)
+          ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => switch (_viewModel.status) {
+              RiderHomeStatus.notARider ||
+              RiderHomeStatus.signedOut => const SizedBox.shrink(),
+              _ => _ShopAsCustomerRow(
+                onTap: widget.onShopAsCustomer!,
+                primary: _nothingToDo,
+              ),
+            },
+          ),
+      ],
+    );
   }
 
   @override
@@ -266,6 +295,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
                 statements: statements,
                 services: widget.services,
                 refreshToken: _doneToken,
+                reloadToken: _doneReload,
+                freshFor: widget.statementFreshFor,
               ),
             ),
     );
@@ -297,53 +328,6 @@ class _ShopAsCustomerRow extends StatelessWidget {
         kind: primary ? AppButtonKind.primary : AppButtonKind.secondary,
         onPressed: onTap,
       ),
-    );
-  }
-}
-
-class _List extends StatelessWidget {
-  const _List({
-    required this.viewModel,
-    required this.onRefresh,
-    required this.onOpen,
-    this.actions,
-  });
-
-  final RiderHomeViewModel viewModel;
-  final Future<void> Function() onRefresh;
-  final Future<void> Function(RiderOrder order, RiderOrderActions actions)
-  onOpen;
-  final RiderOrderActions? actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final now = viewModel.serverTime!;
-    return Column(
-      children: [
-        // pinned above the list: a rider looking at the third card still sees it
-        if (viewModel.stale) const RiderStaleBanner(),
-        Expanded(
-          child: AppRefreshIndicator(
-            onRefresh: onRefresh,
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                for (final order in viewModel.orders)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: RiderOrderCard(
-                      order: order,
-                      now: now,
-                      onTap: actions == null
-                          ? null
-                          : () => onOpen(order, actions!),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

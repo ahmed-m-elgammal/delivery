@@ -22,7 +22,7 @@ import 'support/fake_statement.dart';
 /// ci.yml passes only RIDER_FRAMES, so the normal gate skips it.
 const _frames = bool.fromEnvironment('RIDER_EARNINGS_FRAMES');
 
-/// Bumps the refresh token once, after the first read, so a frame can show
+/// Forces a reload once, after the first read, so a frame can show
 /// what a failed refresh over data looks like.
 class _RefreshOnce extends StatefulWidget {
   const _RefreshOnce({required this.statements});
@@ -45,10 +45,8 @@ class _RefreshOnceState extends State<_RefreshOnce> {
   }
 
   @override
-  Widget build(BuildContext context) => RiderDoneView(
-    statements: widget.statements,
-    refreshToken: _token,
-  );
+  Widget build(BuildContext context) =>
+      RiderDoneView(statements: widget.statements, reloadToken: _token);
 }
 
 void main() {
@@ -301,9 +299,7 @@ void main() {
   for (final entry in cases.entries) {
     for (final locale in locales.entries) {
       for (final scale in scales.entries) {
-        testWidgets('done ${entry.key} ${locale.key} ${scale.key}', (
-          t,
-        ) async {
+        testWidgets('done ${entry.key} ${locale.key} ${scale.key}', (t) async {
           await pumpRider(
             t,
             entry.value(),

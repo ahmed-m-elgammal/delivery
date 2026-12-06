@@ -28,6 +28,8 @@ class RiderDoneView extends StatefulWidget {
     this.services,
     this.onCallSupport,
     this.refreshToken = 0,
+    this.reloadToken = 0,
+    this.freshFor = AppDuration.moneyFresh,
     super.key,
   });
 
@@ -42,6 +44,14 @@ class RiderDoneView extends StatefulWidget {
   /// the delivery with no stale marker, because nothing had tried to refresh.
   final int refreshToken;
 
+  /// Bumped when something could have moved the balance: a delivery finished,
+  /// a hand-in recorded. Always re-reads, where [refreshToken] may reuse a read
+  /// younger than [freshFor].
+  final int reloadToken;
+
+  /// How old the figures may be before entering the tab reads them again.
+  final Duration freshFor;
+
   /// Dial support; null hides the settle line, so the screen never offers a tap
   /// that does nothing.
   final VoidCallback? onCallSupport;
@@ -54,6 +64,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
   late final RiderDoneViewModel _viewModel = RiderDoneViewModel(
     statements: widget.statements,
     services: widget.services,
+    freshFor: widget.freshFor,
   );
 
   @override
@@ -67,7 +78,12 @@ class _RiderDoneViewState extends State<RiderDoneView> {
     super.didUpdateWidget(oldWidget);
     // a reload keeps what is on screen and marks it stale if it fails, so
     // coming back to the tab never blanks it
-    if (widget.refreshToken != oldWidget.refreshToken) _viewModel.load();
+    // shown again: reuse what is on screen if it is still fresh
+    if (widget.refreshToken != oldWidget.refreshToken) {
+      _viewModel.loadIfStale();
+    }
+    // something moved the money: read it, whatever its age
+    if (widget.reloadToken != oldWidget.reloadToken) _viewModel.load();
   }
 
   @override
@@ -76,84 +92,126 @@ class _RiderDoneViewState extends State<RiderDoneView> {
     super.dispose();
   }
 
-  /// The rows, newest first, with a date line whenever the day changes. No
-  /// per-day total and no delivery count: neither is a number the server sends.
-  List<Widget> _days(String locale) {
+  /// One row of the ledger, with the day it belongs to above it when the day
+  /// changes. The date line travels with the row instead of being a list item
+  /// of its own, so the list needs no index map and nothing here is computed
+  /// over the whole history: the cost of a rebuild is the rows on screen.
+  Widget _entry(int index, String locale) {
+    final rows = _viewModel.rows;
+    final row = rows[index];
+    final at = row.createdAt;
+    final day = at == null ? null : DateTime(at.year, at.month, at.day);
+    final previous = index == 0 ? null : rows[index - 1].createdAt;
+    final previousDay = previous == null
+        ? null
+        : DateTime(previous.year, previous.month, previous.day);
+    final startsDay = day != null && day != previousDay;
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final children = <Widget>[];
-    DateTime? day;
-    for (final row in _viewModel.rows) {
-      final at = row.createdAt;
-      final rowDay = at == null ? null : DateTime(at.year, at.month, at.day);
-      if (rowDay != null && rowDay != day) {
-        day = rowDay;
-        children.add(
+    return Column(
+      key: ValueKey(row.id),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (startsDay)
           Padding(
             padding: const EdgeInsets.only(
               top: AppSpacing.md,
               bottom: AppSpacing.xs,
             ),
             child: Text(
-              AppDateFormat.dayMonth(rowDay, locale),
+              AppDateFormat.dayMonth(day, locale),
               style: text.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-        );
-      }
-      children.add(RiderLedgerTile(row: row, locale: locale));
-    }
-    return children;
+        RiderLedgerTile(row: row, locale: locale),
+      ],
+    );
   }
 
   Widget _ready(RiderLocalizations l10n, String locale) {
     final vm = _viewModel;
     final text = Theme.of(context).textTheme;
+    final hasFooter = vm.rows.isNotEmpty && (vm.hasMore || vm.moreFailed);
     return AppRefreshIndicator(
+      // a pull is a request for the current figures, never a cached answer
       onRefresh: vm.load,
       semanticsLabel: l10n.riderDoneTabDone,
       child: AppContentWidth(
-        child: ListView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            if (vm.stale) ...[
-              AppStaleBanner(message: l10n.riderStaleNotice),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            RiderNetHeader(
-              balancePiasters: vm.statement!.balancePiasters,
-              locale: locale,
-              onCallSupport: widget.onCallSupport ?? _viewModel.callSupport,
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    if (vm.stale) ...[
+                      AppStaleBanner(message: l10n.riderStaleNotice),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    RiderNetHeader(
+                      balancePiasters: vm.statement!.balancePiasters,
+                      locale: locale,
+                      onCallSupport:
+                          widget.onCallSupport ?? _viewModel.callSupport,
+                    ),
+                    if (vm.rows.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.lg),
+                        child: AppEmptyState(title: l10n.riderDoneEmpty),
+                      ),
+                  ],
+                ),
+              ),
             ),
-            if (vm.rows.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.lg),
-                child: AppEmptyState(title: l10n.riderDoneEmpty),
-              )
-            else ...[
-              ..._days(locale),
-              if (vm.hasMore)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: AppButton(
-                    label: l10n.riderDoneOlder,
-                    kind: AppButtonKind.secondary,
-                    loading: vm.loadingMore,
-                    onPressed: vm.loadMore,
+            // the rows are built as they are scrolled to, so a rider with a
+            // year of history pays for the screenful he is looking at
+            if (vm.rows.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                sliver: SliverList.builder(
+                  itemCount: vm.rows.length,
+                  itemBuilder: (context, index) => _entry(index, locale),
+                ),
+              ),
+            if (hasFooter)
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      if (vm.hasMore)
+                        AppButton(
+                          label: l10n.riderDoneOlder,
+                          kind: AppButtonKind.secondary,
+                          loading: vm.loadingMore,
+                          onPressed: vm.loadMore,
+                        ),
+                      if (vm.moreFailed)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(
+                            l10n.riderDoneMoreFailed,
+                            style: text.bodyMedium?.copyWith(
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              if (vm.moreFailed)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    l10n.riderDoneMoreFailed,
-                    style: text.bodyMedium?.copyWith(color: AppColors.error),
-                  ),
-                ),
-            ],
+              ),
           ],
         ),
       ),

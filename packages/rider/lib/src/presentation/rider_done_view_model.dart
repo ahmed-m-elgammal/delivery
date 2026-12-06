@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_account.dart';
@@ -19,7 +20,9 @@ class RiderDoneViewModel extends ChangeNotifier {
     required this.statements,
     this.pageSize = 30,
     this.services,
-  });
+    this.freshFor = AppDuration.moneyFresh,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final RiderStatementRepository statements;
 
@@ -29,6 +32,12 @@ class RiderDoneViewModel extends ChangeNotifier {
 
   /// Rows asked for per page (spec 4: thirty). The server clamps to 1..100.
   final int pageSize;
+
+  /// How old the figures may be before entering the tab reads them again.
+  final Duration freshFor;
+
+  final DateTime Function() _clock;
+  DateTime? _loadedAt;
 
   RiderDoneStatus _status = RiderDoneStatus.loading;
   RiderStatement? _statement;
@@ -76,6 +85,8 @@ class RiderDoneViewModel extends ChangeNotifier {
     return () => dial(number);
   }
 
+  /// Re-reads the statement now, whatever is on screen. A pull to refresh, a
+  /// retry and anything that could have moved the balance come through here.
   Future<void> load() async {
     final generation = ++_generation;
     try {
@@ -86,6 +97,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       _hasMore = page.rows.length >= pageSize;
       _moreFailed = false;
       _stale = false;
+      _loadedAt = _clock();
       // the list was replaced, so any page in flight has nothing to append to
       _loadingMore = false;
       _status = RiderDoneStatus.ready;
@@ -125,6 +137,19 @@ class RiderDoneViewModel extends ChangeNotifier {
   Future<void> retry() {
     _status = RiderDoneStatus.loading;
     _notify();
+    return load();
+  }
+
+  /// The tab was shown again. Reads only if the figures on screen are older
+  /// than [freshFor]: flicking between Now and Done is then one read, while a
+  /// figure that could have moved is read the moment the tab opens.
+  Future<void> loadIfStale() async {
+    final loadedAt = _loadedAt;
+    if (_statement != null &&
+        loadedAt != null &&
+        _clock().difference(loadedAt) < freshFor) {
+      return;
+    }
     return load();
   }
 

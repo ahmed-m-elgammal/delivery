@@ -247,6 +247,12 @@ abstract final class AppDuration {
   /// deliveries): how soon a new assignment shows up.
   static const Duration listRefresh = Duration(seconds: 30);
 
+  /// How long a rider's statement stays fresh enough to show again without a
+  /// new read. Entering the money tab re-reads only past this window, so
+  /// flicking between the two tabs is not a round trip per tap, while a figure
+  /// that could have moved refreshes the moment the tab is opened.
+  static const Duration moneyFresh = Duration(seconds: 60);
+
   /// How long one read of such a list may take before it counts as failed.
   /// Shorter than [listRefresh], so a hung connection reaches the stale path
   /// before the next poll.

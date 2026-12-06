@@ -54,22 +54,31 @@ void main() {
     final vm = RiderDoneViewModel(statements: repo);
     await vm.load();
     expect(vm.status, RiderDoneStatus.error);
-    expect(vm.statement, isNull, reason: 'no figures at all, so nothing can print as square');
+    expect(
+      vm.statement,
+      isNull,
+      reason: 'no figures at all, so nothing can print as square',
+    );
     vm.dispose();
   });
 
-  test('a failed refresh over data keeps the figures and marks them stale', () async {
-    final repo = FakeStatement(first: statement(balance: 15000, rows: ledgerRows(2)));
-    final vm = RiderDoneViewModel(statements: repo);
-    await vm.load();
-    repo.failFirst = true;
-    await vm.load();
-    expect(vm.status, RiderDoneStatus.ready);
-    expect(vm.stale, isTrue);
-    expect(vm.statement!.balancePiasters, 15000);
-    expect(vm.rows, hasLength(2));
-    vm.dispose();
-  });
+  test(
+    'a failed refresh over data keeps the figures and marks them stale',
+    () async {
+      final repo = FakeStatement(
+        first: statement(balance: 15000, rows: ledgerRows(2)),
+      );
+      final vm = RiderDoneViewModel(statements: repo);
+      await vm.load();
+      repo.failFirst = true;
+      await vm.load();
+      expect(vm.status, RiderDoneStatus.ready);
+      expect(vm.stale, isTrue);
+      expect(vm.statement!.balancePiasters, 15000);
+      expect(vm.rows, hasLength(2));
+      vm.dispose();
+    },
+  );
 
   test('see older asks with the last id and appends', () async {
     final repo = FakeStatement(
@@ -82,7 +91,11 @@ void main() {
     expect(repo.calls, [null, 71]);
     expect(vm.rows, hasLength(35));
     expect(vm.hasMore, isFalse);
-    expect(vm.statement!.balancePiasters, 9000, reason: 'a page never changes the header figure');
+    expect(
+      vm.statement!.balancePiasters,
+      9000,
+      reason: 'a page never changes the header figure',
+    );
     vm.dispose();
   });
 
@@ -123,7 +136,11 @@ void main() {
     await more;
     expect(vm.loadingMore, isFalse, reason: 'the late page changed nothing');
     expect(vm.rows, hasLength(30));
-    expect(vm.rows.first.id, 100, reason: 'the refreshed page, not the late one');
+    expect(
+      vm.rows.first.id,
+      100,
+      reason: 'the refreshed page, not the late one',
+    );
     vm.dispose();
   });
 
@@ -135,4 +152,23 @@ void main() {
     expect(repo.calls, [null]);
     vm.dispose();
   });
+
+  test(
+    'tab reads expire at sixty seconds; forced reads never use cache',
+    () async {
+      var now = DateTime(2026, 12, 6, 10);
+      final repo = FakeStatement(first: statement());
+      final vm = RiderDoneViewModel(statements: repo, clock: () => now);
+      await vm.load();
+      now = now.add(const Duration(seconds: 59));
+      await vm.loadIfStale();
+      expect(repo.calls.length, 1);
+      now = now.add(const Duration(seconds: 1));
+      await vm.loadIfStale();
+      expect(repo.calls.length, 2);
+      await vm.load();
+      expect(repo.calls.length, 3);
+      vm.dispose();
+    },
+  );
 }

@@ -46,6 +46,22 @@ class RiderHomeViewModel extends ChangeNotifier {
     await refresh();
   }
 
+  /// Stops the poll. Called while the rider is looking at a screen the poll
+  /// cannot change (his money) and while the app is in the background: a timer
+  /// that keeps reading is data on a metered phone, not only battery.
+  void pause() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  /// Starts the poll again and reads once, so the list is current the moment
+  /// it is back on screen.
+  Future<void> resume() async {
+    if (_disposed) return;
+    _timer ??= Timer.periodic(pollEvery, (_) => refresh());
+    await refresh();
+  }
+
   /// Re-reads the list. A call made while a read is in flight (the timer and a
   /// pull landing together) joins it, so one answer lands once.
   Future<void> refresh() {
