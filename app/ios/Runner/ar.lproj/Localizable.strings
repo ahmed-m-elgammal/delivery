@@ -9,6 +9,6 @@
 "push_status_delivered" = "اتسلم";
 "push_status_cancelled" = "اتلغى";
 "push_status_rejected" = "المحل رفضه";
-"push_status_ready_for_pickup" = "جاهز للاستلام";
-"push_status_collected" = "تم استلامه";
+"push_status_ready_for_pickup" = "جاهز تستلمه";
+"push_status_collected" = "اتسلّم";
 "push_status_updated" = "فيه جديد";
