@@ -128,6 +128,10 @@ assert.match(step('test the name allowance'), /npm run test:names/, 'the workflo
 const wiringPackage = JSON.parse(readFileSync(join(REPO, 'workers/menu-ai/package.json'), 'utf8')) as { scripts: Record<string, string> };
 assert.equal(wiringPackage.scripts['test:names'], 'node test/name-match.test.mjs', 'test:names no longer runs the name allowance test');
 
+// The token-count test is what keeps a vendor's ledger honest, so the workflow
+// must run it.
+assert.match(step('test the token counts'), /npm run test:usage/, 'the workflow no longer runs the token count test');
+
 // The measurement shares the queue with every deploy, so it must have a budget of
 // its own. The query abort is a preventative bound, not a diagnosis of an
 // earlier run: its timestamps did not establish a hung meter query.
@@ -171,4 +175,4 @@ for (const file of sourceFiles(workerRoot)) {
 assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
 assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
 
-console.log(`gate wiring: 36 checks passed, ${imports} imports walked, 0 outside the worker`);
+console.log(`gate wiring: 37 checks passed, ${imports} imports walked, 0 outside the worker`);

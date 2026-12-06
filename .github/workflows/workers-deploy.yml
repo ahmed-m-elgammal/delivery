@@ -117,6 +117,12 @@ jobs:
       - name: test the name allowance
         run: npm run test:names
 
+      # The token counts a vendor's allowance is charged against come from the
+      # provider. This pins both shapes it uses, and that neither route drops
+      # the count: a dropped count makes every vendor's ledger a guess. No model.
+      - name: test the token counts
+        run: npm run test:usage
+
       # Reads .github/workflows/workers-deploy.yml and fails if the price gate's
       # invocation is weakened: no model, no network, no account.
       - name: test the gate's own wiring
