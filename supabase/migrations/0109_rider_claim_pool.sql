@@ -69,8 +69,15 @@ language sql stable security definer set search_path = public, pg_temp as $$
     'item_count', coalesce((select sum(i.quantity) from order_items i
                              join w on w.id = i.part_id
                             where i.cancelled_at is null), 0),
+    -- The cash the rider takes at the door: every waiting bag, plus the order's
+    -- one delivery fee unless a part was already delivered and the ledger has
+    -- written it (0024). One order goes to one rider, so no other part can carry
+    -- it first. This is the same guard rider_card_json (0101) uses, so the pool
+    -- figure and the figure after the claim agree.
     'cash_piasters', coalesce((select sum(w.items_total - coalesce(w.vendor_discount, 0)
-                                           - coalesce(w.promo_discount, 0)) from w), 0),
+                                           - coalesce(w.promo_discount, 0)) from w), 0)
+      + case when order_fee_ledgered(o.id) then 0
+             else o.delivery_fee_total - coalesce(o.delivery_discount, 0) end,
     'delivery_fee_piasters', o.delivery_fee_total - coalesce(o.delivery_discount, 0),
     'delivery_fee_collected', order_fee_ledgered(o.id),
     'distance_m', (select round(min(w.distance_m))::bigint from w
