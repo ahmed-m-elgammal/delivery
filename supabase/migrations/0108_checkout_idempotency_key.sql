@@ -94,7 +94,9 @@ begin
     v_order := gen_random_uuid();
     insert into order_requests (customer_id, idempotency_key, order_id)
     values (v_uid, v_key, v_order)
-    on conflict (customer_id, idempotency_key) do nothing;
+    -- RED PROOF ONLY: a retry overwrites the claim instead of being handed the
+    -- order it already placed, so it falls through and places a second one
+    on conflict (customer_id, idempotency_key) do update set order_id = excluded.order_id;
     if not found then
       select order_id into v_order from order_requests
        where customer_id = v_uid and idempotency_key = v_key;
