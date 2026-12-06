@@ -441,4 +441,57 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDoneTagOther => 'A movement on your account';
+
+  @override
+  String get riderPoolTitle => 'Open orders';
+
+  @override
+  String riderPoolOpen(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get riderPoolEmpty =>
+      'No orders waiting right now. New ones appear here.';
+
+  @override
+  String get riderPoolClaim => 'Take this order';
+
+  @override
+  String get riderPoolClaiming => 'Taking it...';
+
+  @override
+  String get riderPoolAtCap =>
+      'Finish your current delivery first. You can take another when it is done.';
+
+  @override
+  String get riderPoolTaken => 'Another rider took this order.';
+
+  @override
+  String get riderPoolOffline => 'Go online to see open orders.';
+
+  @override
+  String get riderPoolVendorRider =>
+      'Your vendor\'s orders come through your vendor, not this list.';
+
+  @override
+  String get riderPoolFailed => 'Couldn\'t take the order. Try again.';
+
+  @override
+  String riderPoolDistance(int metres) {
+    return '$metres m away';
+  }
+
+  @override
+  String riderPoolDistanceKm(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String riderPoolItems(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get riderPoolCash => 'You collect';
 }
