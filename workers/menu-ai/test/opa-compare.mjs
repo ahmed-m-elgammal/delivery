@@ -117,13 +117,14 @@ export function describe(entry) {
 }
 
 /**
- * The known-wrong list rots if nothing reads it. Every run prints each entry
- * with what was printed and what was read. An entry the worker no longer reads
- * wrong is stale and is printed as a loud warning on every run, never as a
- * failure: it means the model got better, and failing the build for that makes
- * deleting the entry the easy fix. It comes out after two consecutive runs read
- * it at the printed value, by a person who has looked. A row that was not paired
- * this run (MISSING) says nothing either way.
+ * The known-wrong list rots if nothing reads it, and a warning is not a reader.
+ * Every run prints each entry with what was printed and what was read. An entry
+ * the worker no longer reads wrong is stale, and a stale entry fails the gate:
+ * the list is a claim that this row reads wrong, the run says it does not, and a
+ * claim nothing checks is the same shape as a test that cannot fail. It comes out
+ * after two consecutive runs read it at the printed value, by a person who has
+ * looked at what changed. A row that was not paired this run (MISSING) says
+ * nothing either way.
  */
 export function checkKnown(known, results) {
   const lines = [];
@@ -138,8 +139,26 @@ export function checkKnown(known, results) {
       lines.push(`  known wrong: ${entry.name} printed ${entry.printed}, not paired with a row this run, so not checked`);
     } else {
       stale.push(entry);
-      lines.push(`  WARNING stale known-wrong entry: ${entry.name} is now ${now.verdict}. If the previous run read it right too, remove it from test/opa-known-wrong.json; if not, leave it.`);
+      lines.push(`  STALE          ${entry.name} is now ${now.verdict}, and the list still says it reads wrong: remove it from test/opa-known-wrong.json.`);
     }
   }
   return { lines, stale };
+}
+
+/**
+ * What the gate decides, from what it saw. A stale known-wrong entry fails the
+ * build exactly as a wrong untagged price does: the list is a claim that a row
+ * reads wrong, the run says it now reads right, and a claim nothing checks is a
+ * warning nobody reads. A page that was not read is neither a pass nor a
+ * failure of the reading: it is a gate that did not run, and it says so.
+ */
+export function gateOutcome({ failures, stale, gateRan, pagesWanted }) {
+  const ranAll = gateRan === pagesWanted;
+  const result = failures > 0 || stale > 0 ? 'fail' : ranAll ? 'pass' : gateRan === 0 ? 'not-run' : 'incomplete';
+  const detail = [
+    failures > 0 ? `${failures} price(s) wrong and not tagged` : '',
+    stale > 0 ? `${stale} stale known-wrong entr${stale === 1 ? 'y' : 'ies'}: the row now reads right, so the list is out of date` : '',
+    !ranAll ? `read and compared ${gateRan} of ${pagesWanted} page(s), the rest were not read (refused, unreachable or unreadable, see above)` : '',
+  ].filter(Boolean);
+  return { result, ranAll, detail };
 }

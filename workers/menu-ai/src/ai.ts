@@ -14,7 +14,7 @@
 //     a cut reply still gives up the items it finished.
 
 import { EXTRACT_INPUT, EXTRACT_MODEL, EXTRACT_PROMPT, LIMITS, PROVIDER, TRANSLATE_MODEL, continuationPrompt, translatePrompt } from './config.ts';
-import { modelJson, modelText, salvageObjects, type Env } from './http.ts';
+import { modelJson, modelText, modelUsage, salvageObjects, type Env } from './http.ts';
 import { mergeChunks, nameKey, printedPrice, rowCount, rowsToItems, salvageRows } from './rows.ts';
 
 export interface ChunkReport {
@@ -37,6 +37,10 @@ export interface AiReply {
   json?: Record<string, unknown>;
   /** How many model calls it took, retries included. */
   attempts: number;
+  /** Tokens the provider reported for this call, summed over passes; null if it
+   * reported none. The gateway charges a vendor's allowance against this, so a
+   * missing count is reported as missing, never as a guess. */
+  usage: { input: number; output: number } | null;
   /** True when part of the page could not be read in any pass. */
   partial?: boolean;
   /** What each pass over the photo produced. */
@@ -136,6 +140,7 @@ function toBytes(bytes: Uint8Array): number[] {
 }
 
 export async function translateText(text: string, target: 'ar' | 'en', env: Env): Promise<AiReply> {
+  let usage: { input: number; output: number } | null = null;
   const { value, attempts } = await ask('translate', async () => {
     let result: unknown;
     try {
@@ -148,6 +153,7 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
     } catch (error) {
       throw failure(error);
     }
+    usage = modelUsage(result);
     const translation = modelText(result)
       .replace(/^\s*```[a-z]*|```\s*$/g, '')
       .replace(/^["'«»]+|["'«»]+$/g, '')
@@ -157,7 +163,7 @@ export async function translateText(text: string, target: 'ar' | 'en', env: Env)
     }
     return translation;
   });
-  return { provider: PROVIDER, model: TRANSLATE_MODEL, text: value, attempts };
+  return { provider: PROVIDER, model: TRANSLATE_MODEL, text: value, attempts, usage };
 }
 
 /** One pass over the photo: the items that pass finished, and whether it was cut. */
@@ -168,10 +174,11 @@ async function readChunk(
 ): Promise<{
   value: { items: Record<string, unknown>[]; partial: boolean; unreadable: Record<string, unknown>[]; raw: string };
   attempts: number;
+  usage: { input: number; output: number } | null;
 }> {
   // One try per pass, not two: the next pass over the same photo is the retry,
   // and asking twice inside a pass is what turned a slow page into 444 seconds.
-  return ask('extractMenu', async () => {
+  const read = await ask('extractMenu', async () => {
     let result: unknown;
     try {
       result = await env.AI.run(EXTRACT_MODEL, extractPayload(imageBytes, prompt));
@@ -180,6 +187,7 @@ async function readChunk(
     }
     const raw = modelText(result);
     const json = modelJson(result);
+    const usage = modelUsage(result);
     if (json !== null) {
       // A pass that answers with hundreds of rows is not reading a printed page:
       // it is writing one. Rejecting it is honest; merging it buries the page.
@@ -190,7 +198,7 @@ async function readChunk(
       const unreadable = Array.isArray(json.unreadable)
         ? json.unreadable.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
         : [];
-      return { items: rowsToItems(json), partial: false, unreadable, raw };
+      return { items: rowsToItems(json), partial: false, unreadable, raw, usage };
     }
 
     // A reply that stops mid-object means this pass had too much to say. The
@@ -202,18 +210,19 @@ async function readChunk(
       // closing bracket.
       const rows = salvageRows(raw);
       if (rows.length > 0) {
-        return { items: rowsToItems({ rows }), partial: true, unreadable: [], raw };
+        return { items: rowsToItems({ rows }), partial: true, unreadable: [], raw, usage };
       }
     }
     const salvaged = cut
       ? salvageObjects(raw).filter((entry) => 'name_ar' in entry || 'name_en' in entry || 'price_text' in entry)
       : [];
-    if (salvaged.length > 0) return { items: salvaged, partial: true, unreadable: [], raw };
+    if (salvaged.length > 0) return { items: salvaged, partial: true, unreadable: [], raw, usage };
     throw new AiFailure(
       cut ? 'truncated' : 'bad_output',
       cut ? 'this pass stopped before one whole item was finished' : raw.slice(0, 200),
     );
   }, 1);
+  return { value: read.value, attempts: read.attempts, usage: read.value.usage };
 }
 
 export async function extractMenu(input: ExtractInput, env: Env): Promise<AiReply> {
@@ -232,6 +241,10 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
   let attempts = 0;
   let lastRaw = '';
   let lastFailure: AiFailure | null = null;
+  // Summed over passes: a page read in three strips was three calls and the
+  // vendor is charged for all three.
+  const usage = { input: 0, output: 0 };
+  let usageSeen = false;
 
   for (let index = 0; index < total; index += 1) {
     // The first pass reads the page. A later pass is only asked for when the
@@ -240,8 +253,13 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     const prompt =
       index === 0 ? EXTRACT_PROMPT : continuationPrompt(collected.map((item) => ({ name_ar: nameKey(item), price_text: printedPrice(item) })));
     try {
-      const { value, attempts: used } = await readChunk(imageBytes, prompt, env);
+      const { value, attempts: used, usage: passUsage } = await readChunk(imageBytes, prompt, env);
       attempts += used;
+      if (passUsage !== null) {
+        usageSeen = true;
+        usage.input += passUsage.input;
+        usage.output += passUsage.output;
+      }
       lastRaw = value.raw;
       parts.push(value.items);
       collected.push(...value.items);
@@ -276,5 +294,6 @@ export async function extractMenu(input: ExtractInput, env: Env): Promise<AiRepl
     attempts,
     partial,
     chunks,
+    usage: usageSeen ? usage : null,
   };
 }
