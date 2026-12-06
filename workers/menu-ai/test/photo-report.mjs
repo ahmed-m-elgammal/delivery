@@ -21,7 +21,7 @@
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { checkKnown, compareToTruth, describe } from './opa-compare.mjs';
+import { checkKnown, compareToTruth, describe, gateOutcome } from './opa-compare.mjs';
 
 const args = process.argv.slice(2);
 const values = (name) => args.flatMap((value, index) => (value === `--${name}` ? [args[index + 1]] : [])).filter(Boolean);
@@ -144,15 +144,9 @@ for (const [imageIndex, image] of IMAGES.entries()) {
 if (truthPages !== null) {
   // A gate that read no page must not look like a gate that passed. Under
   // --strict every page has to have been read and compared, or the build fails.
+  // A stale known-wrong entry fails it too: see gateOutcome in opa-compare.mjs.
   const pagesWanted = IMAGES.length;
-  const ranAll = gateRan === pagesWanted;
-  const failed = gateFailures > 0;
-  const result = failed ? 'fail' : ranAll ? 'pass' : gateRan === 0 ? 'not-run' : 'incomplete';
-  const detail = [
-    failed ? `${gateFailures} price(s) wrong and not tagged` : '',
-    !ranAll ? `read and compared ${gateRan} of ${pagesWanted} page(s), the rest were not read (refused, unreachable or unreadable, see above)` : '',
-    staleEntries > 0 ? `${staleEntries} stale known-wrong entr${staleEntries === 1 ? 'y' : 'ies'} (a warning, not a failure)` : '',
-  ].filter(Boolean);
+  const { result, detail } = gateOutcome({ failures: gateFailures, stale: staleEntries, gateRan, pagesWanted });
   console.log(`\nprice gate: ${result.toUpperCase()}${detail.length ? `: ${detail.join('; ')}` : ''}`);
   // one greppable line, always the same shape, so a run that did not run is findable
   console.log(`PRICE_GATE result=${result} strict=${STRICT ? 'yes' : 'no'} pages_compared=${gateRan}/${pagesWanted} untagged_wrong=${gateFailures} stale_known=${staleEntries}`);

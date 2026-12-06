@@ -1,5 +1,5 @@
 {
-  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build. `stale_observed` below is a record, not an input: the gate reads `known` only.",
+  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. An entry the worker now reads right is stale, and a stale entry FAILS the gate: the list is a claim that this row reads wrong, and a claim nothing checks is a warning nobody reads. Look at what the entry read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. `stale_observed` below is a record, not an input: the gate reads `known` only.",
   "known": [
     {
       "page": 1,
@@ -21,13 +21,6 @@
       "printed": 200,
       "reads": 160,
       "why": "the meals column prints 160, 160, 200, 160, 160, 170 and the model gives the 200 row the 160 of its neighbours; it reads at high confidence so nothing tags it. Evidence: in workers/menu-ai/test/fixtures/real/opa-page1.jpg the 200 sits level with the 'وجبه اوبا' name line (the '2 قطع بانيه كرسبي' line is its description); the rows above and below print 160. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded where the same code read it right, so the extractor is nondeterministic on this row. INFERENCE, NOT A MEASUREMENT (inferred from the photo crops, never tested against the model): on page 1 each price is level with the dish NAME line, on page 2 it is level with the INGREDIENTS line below the name (name first on both pages). A reader that carries the page-1 rule to page 2 maps every page-2 price one row off, which fits both this row and كرسبي فرايد تشيكن."
-    },
-    {
-      "page": 2,
-      "name": "كرسبي فرايد تشيكن",
-      "printed": 140,
-      "reads": 120,
-      "why": "the sandwiches column prints 135, 135, 150, 120, 135, 130, 140, 120 down the page and the model gives 'كرسبي فرايد تشيكن' the 120 printed beside the last row (بانيه), one step down; nothing is tagged. Evidence: in workers/menu-ai/test/fixtures/real/opa-page2.jpg the 140 is level with the 'كرسبي فرايد تشيكن' description line and the 120 sits beside 'بانيه'. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded. Page-2 size labels are issue #400. Printed 140 confirmed against the page-2 crop: the price column runs 120/135/130/140/120 for فاهيتا, لهاليبو, راتش تشيكن, كرسبي فرايد تشيكن, بانيه, each level with that entry's ingredients line (the 130 belongs to راتش تشيكن, whose ingredients name صوص رانش). INFERENCE, NOT A MEASUREMENT (inferred from the crops, not tested against the model): see the note on وجبه اوبا about the price tracking the name line on page 1 and the ingredients line on page 2."
     }
   ],
   "stale_observed": [
@@ -39,7 +32,8 @@
       "now_reads": 140,
       "first_seen_stale": "2026-12-06, run 47624655251 (PR #445 strict proof), stale again in run 47624927880",
       "remove_after": "two consecutive runs reading the printed 140; then delete the entry from `known`",
-      "why_recorded": "a warning nobody writes down becomes noise, and then it gets muted"
+      "why_recorded": "a warning nobody writes down becomes noise, and then it gets muted",
+      "removed": "2026-12-06, deleted from `known` after five gate runs read the printed 140: 47624655251 and 47624927880 (recorded above) and the three runs on PR #445's rebased head, 47649883261, 47654157236 and 47654849357, whose logs each print it EXACT. Removed the same day the gate began failing on a stale entry, because an entry the worker now reads right would otherwise fail every run for the model improving. If it reads 120 again that is a wrong price with no tag and the gate fails on it, which is the correct answer now that nothing excuses it."
     }
   ]
 }

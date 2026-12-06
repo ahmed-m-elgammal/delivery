@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { checkKnown, compareToTruth } from './opa-compare.mjs';
+import { checkKnown, compareToTruth, gateOutcome } from './opa-compare.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const truth = JSON.parse(readFileSync(join(here, '../../../web/tests/fixtures/menus/opa-truth.json'), 'utf8')).pages;
@@ -54,13 +54,29 @@ const cases = [
     assert.equal(out.stale.length, 0);
     assert.match(out.lines.join('\n'), /بول شيدر printed 25, read 20/);
   }],
-  ['a known-wrong entry the worker now reads right is stale, and the gate says so', () => {
+  ['a known-wrong entry the worker now reads right is stale, and the gate fails on it', () => {
     const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
     const fixed = preview.map((entry) => (entry.name.ar === 'بوله شيدر' ? row('بوله شيدر', 25) : entry));
     const { results } = compareToTruth(truth['1'], fixed, known);
     const out = checkKnown(known, results);
     assert.equal(out.stale.length, 1);
-    assert.match(out.lines.join('\n'), /WARNING stale known-wrong/);
+    assert.match(out.lines.join('\n'), /STALE\s+بول شيدر is now EXACT/);
+    const outcome = gateOutcome({ failures: 0, stale: out.stale.length, gateRan: 1, pagesWanted: 1 });
+    assert.equal(outcome.result, 'fail', 'a stale entry must fail the gate, not warn');
+    assert.match(outcome.detail.join('; '), /1 stale known-wrong entry/);
+  }],
+  ['no failures, no stale entries and every page read is a pass', () => {
+    assert.equal(gateOutcome({ failures: 0, stale: 0, gateRan: 2, pagesWanted: 2 }).result, 'pass');
+  }],
+  ['a wrong untagged price and a stale entry both fail, and the line names both', () => {
+    const outcome = gateOutcome({ failures: 1, stale: 1, gateRan: 2, pagesWanted: 2 });
+    assert.equal(outcome.result, 'fail');
+    assert.match(outcome.detail.join('; '), /1 price\(s\) wrong and not tagged/);
+    assert.match(outcome.detail.join('; '), /1 stale known-wrong entry/);
+  }],
+  ['a page that was not read is not a pass, stale or not', () => {
+    assert.equal(gateOutcome({ failures: 0, stale: 0, gateRan: 1, pagesWanted: 2 }).result, 'incomplete');
+    assert.equal(gateOutcome({ failures: 0, stale: 0, gateRan: 0, pagesWanted: 2 }).result, 'not-run');
   }],
   ['an entry whose row was not paired this run is neither stale nor checked', () => {
     const known = [{ name: 'بول شيدر', printed: 25, reads: 20, why: 'x' }];
