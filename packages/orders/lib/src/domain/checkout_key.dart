@@ -19,3 +19,19 @@ String newCheckoutKey() {
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
       '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
+
+/// The key for the checkout attempt in progress (0108).
+///
+/// Made when an attempt starts and kept for every retry of that attempt, so a
+/// checkout whose reply was lost is answered with the order it already placed
+/// instead of a second one. A cart that changed, or an attempt that finished,
+/// starts a new key.
+class CheckoutKey {
+  String? _key;
+
+  /// The key for this attempt; the first read makes it.
+  String get current => _key ??= newCheckoutKey();
+
+  /// The next attempt is a new checkout.
+  void reset() => _key = null;
+}
