@@ -1,8 +1,9 @@
--- RED PROOF ONLY, temporary, variant A: apply_promo_to_order redefined so a
--- platform-funded promo lands in vendor_discount instead of promo_discount.
--- It exists to show supabase/tests/017_discount_split.sql fails when the split
--- is wrong. A new migration number is needed because the applier refuses to
--- re-apply an edited recorded file. Not for merging.
+-- RED PROOF ONLY, temporary, variant B: apply_promo_to_order redefined so the
+-- whole product discount lands on the first part instead of being spread pro
+-- rata over the eligible parts. It exists to show
+-- supabase/tests/017_discount_split.sql fails when the split is wrong. A new
+-- migration number is needed because the applier refuses to re-apply an edited
+-- recorded file. Not for merging.
 create or replace function apply_promo_to_order(
   p_order_id uuid,
   p_code text,
@@ -97,16 +98,12 @@ begin
          order by p.created_at, p.id
       loop
         v_i := v_i + 1;
-        if v_i = v_count then
-          v_share := v_products - v_assigned;
-        else
-          v_share := round_half_up(v_products * v_part.base / v_base);
-          v_assigned := v_assigned + v_share;
-        end if;
-        -- RED PROOF ONLY (variant A): a platform-funded promo is written into
-        -- the vendor-funded column, so the platform's share shortens the vendor
+        -- RED PROOF ONLY (variant B): the whole product discount goes to the
+        -- first part instead of being spread pro rata on each part's base
+        v_share := case when v_i = 1 then v_products else 0 end;
+        v_assigned := v_assigned + v_share;
         if v_promo.funded_by = 'platform' then
-          update order_parts set vendor_discount = vendor_discount + v_share
+          update order_parts set promo_discount = promo_discount + v_share
            where id = v_part.id;
         else
           update order_parts set vendor_discount = vendor_discount + v_share
