@@ -180,6 +180,9 @@ void main() {
     'owe': () => done(owes),
     'owed': () => done(owed),
     'owed_support': () => done(owed, call: () {}),
+    // the positive balance with support configured: the only case that
+    // draws the hand-in line
+    'owe_support': () => done(owes, call: () {}),
     // nothing outstanding, and the two entries that got him there
     'zero': () => done(
       statement(
