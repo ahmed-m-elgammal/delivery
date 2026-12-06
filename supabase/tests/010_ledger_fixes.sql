@@ -15,8 +15,8 @@ insert into vendors (id, type_code, slug, name, status) values
 
 -- mixed order: two platform parts with different riders, one own-rider,
 -- one pickup (review item 2 and 13)
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f000006-0000-4000-8000-000000000000',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f000006-0000-4000-8000-000000000000',
    '8f000001-0000-4000-8000-000000000000', 21000, 3000, 24000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8f000007-0000-4000-8000-000000000000',
@@ -27,8 +27,8 @@ insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_
    '8f000006-0000-4000-8000-000000000000',
    '8f000005-0000-4000-8000-000000000000', 'delivery_platform', 5000,
    '8f000003-0000-4000-8000-000000000000', 20);
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f000015-0000-4000-8000-000000000000',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f000015-0000-4000-8000-000000000000',
    '8f000001-0000-4000-8000-000000000000', 4000, 0, 4000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delivery_mode) values
   ('8f000009-0000-4000-8000-000000000000',
@@ -80,8 +80,8 @@ select t_assert((select count(*) from ledger_entries
   'delivery ledger is fully idempotent');
 
 -- L4: a delivered platform part without a rider raises
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f000011-0000-4000-8000-000000000000',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f000011-0000-4000-8000-000000000000',
    '8f000001-0000-4000-8000-000000000000', 7000, 2000, 9000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total) values
   ('8f000012-0000-4000-8000-000000000000',
@@ -109,8 +109,8 @@ select t_assert((select count(*) from ledger_entries
   'assigned part: cash, earning, vendor due, commission, all once');
 
 -- refusal: fee once per order across two refused parts (review item 3)
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f000013-0000-4000-8000-000000000000',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f000013-0000-4000-8000-000000000000',
    '8f000001-0000-4000-8000-000000000000', 11000, 1500, 12500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8f000014-0000-4000-8000-000000000000',
