@@ -14,5 +14,5 @@ export const arCustomersPlain: Record<string, string> = {
   'admin.plain.customers.topEmpty': 'مفيش رفض في الصفحة دي.',
   'admin.plain.customers.hint.blocked': 'محجوب، مش هيقدر يطلب تاني.',
   'admin.plain.customers.hint.flagged': 'رفض طلبات كتير مؤخرًا، فمتعلم عليه.',
-  'admin.plain.customers.hint.ok': 'مفيش طلبات مرفوضة مؤخرًا.',
+  'admin.plain.customers.hint.ok': 'مفيش طلبات مرفوضة في الفترة الأخيرة.',
 };

@@ -57,7 +57,7 @@ export const arDispatch: Record<string, string> = {
   'admin.stuck.waiting.vendor': 'المتجر',
   'admin.stuck.waiting.rider': 'الطيار',
   'admin.stuck.waiting.customer': 'العميل',
-  'admin.stuck.waitingMid.vendor': 'المتجر',
+  'admin.stuck.waitingMid.vendor': 'المحل',
   'admin.stuck.waitingMid.rider': 'الطيار',
   'admin.stuck.waitingMid.customer': 'العميل',
   'admin.stuck.noRider': 'بدون طيار',
