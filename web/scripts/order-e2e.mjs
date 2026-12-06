@@ -25,6 +25,7 @@ import { PROMO, SLUG, assertTestProject, need } from './order-e2e/config.mjs';
 import { errOf, rpc, signIn, table } from './order-e2e/http.mjs';
 import { failureCount, report } from './order-e2e/report.mjs';
 import { runRiderMoneyLegs } from './order-e2e/rider-money-leg.mjs';
+import { runBusinessModelJourney } from './order-e2e/business-model.mjs';
 
 assertTestProject();
 
@@ -224,6 +225,14 @@ if (orderId) {
 
   await runRiderMoneyLegs({
     orderId,
+    adminToken,
+    customerToken: customer,
+    addressId: address?.id ?? null,
+    variantId: variants[0].variantId,
+  });
+  // one order from checkout to settlement, every figure read back and the
+  // money reconciled: the business model, not the screens
+  await runBusinessModelJourney({
     adminToken,
     customerToken: customer,
     addressId: address?.id ?? null,
