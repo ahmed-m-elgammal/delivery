@@ -12,6 +12,12 @@ echo "== migration bookkeeping tables"
 q "select table_schema||'.'||table_name from information_schema.tables where table_name ilike '%migration%' order by 1"
 echo "== migrations recorded by CI (count, last)"
 q "select count(*)||' last='||coalesce(max(filename),'none') from public._ci_migrations"
+# One line that changes if ANY row changes: added, removed, re-dated or given a
+# hash. Two readings around a job are how "this run did not touch the shared
+# project" is shown rather than assumed, and it is what the pull-request job
+# stopped being able to do on 6 Dec when its applies were landing here.
+echo "== ledger fingerprint (count, md5 over filename|applied_at|sha256)"
+q "select count(*)||' md5='||coalesce(md5(string_agg(filename||'|'||applied_at::text||'|'||coalesce(sha256,''), chr(10) order by filename)),'empty') from public._ci_migrations"
 echo "== public tables (count)"
 q "select count(*) from information_schema.tables where table_schema='public'"
 echo "== catalog and edit tables present"
