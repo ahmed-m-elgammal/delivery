@@ -438,4 +438,57 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderDoneTagOther => 'حركة على حسابك';
+
+  @override
+  String get riderPoolTitle => 'الطلبات المتاحة';
+
+  @override
+  String riderPoolOpen(int count) {
+    return '$count متاح';
+  }
+
+  @override
+  String get riderPoolEmpty =>
+      'لا توجد طلبات متاحة الآن. الطلبات الجديدة تظهر هنا.';
+
+  @override
+  String get riderPoolClaim => 'خد الطلب ده';
+
+  @override
+  String get riderPoolClaiming => 'جاري الأخذ...';
+
+  @override
+  String get riderPoolAtCap =>
+      'خلّص التوصيل الحالي الأول. تقدر تاخد طلب تاني بعده.';
+
+  @override
+  String get riderPoolTaken => 'مندوب تاني خد الطلب ده.';
+
+  @override
+  String get riderPoolOffline => 'خلّيك متاح عشان تشوف الطلبات المتاحة.';
+
+  @override
+  String get riderPoolVendorRider =>
+      'طلبات المطعم بتاعتك بتيجي عن طريق المطعم، مش من القائمة دي.';
+
+  @override
+  String get riderPoolFailed => 'مقدرناش ناخد الطلب. جرّب تاني.';
+
+  @override
+  String riderPoolDistance(int metres) {
+    return 'على بعد $metres متر';
+  }
+
+  @override
+  String riderPoolDistanceKm(String km) {
+    return 'على بعد $km كم';
+  }
+
+  @override
+  String riderPoolItems(int count) {
+    return '$count صنف';
+  }
+
+  @override
+  String get riderPoolCash => 'هتستلم';
 }

@@ -6,6 +6,7 @@ import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
+import '../domain/rider_pool.dart';
 import '../domain/rider_statement.dart';
 import 'rider_done_view.dart';
 import 'rider_home_list.dart';
@@ -16,6 +17,7 @@ import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
 import 'rider_order_screen.dart';
 import 'rider_skeleton.dart';
+import 'rider_pool_section.dart';
 import 'rider_states.dart';
 
 /// The rider's home: the open deliveries assigned to this rider, oldest ready
@@ -30,6 +32,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.onShopAsCustomer,
     this.statements,
     this.statementFreshFor = AppDuration.moneyFresh,
+    this.pool,
     super.key,
   });
 
@@ -58,6 +61,9 @@ class RiderHomeScreen extends StatefulWidget {
 
   /// Cache window passed to the money view; not used for a forced reload.
   final Duration statementFreshFor;
+
+  /// The open pool a rider claims from (0109). Null: assigned deliveries only.
+  final RiderPoolRepository? pool;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -185,13 +191,16 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       _ => AppSkeletonGate(
         loading: vm.status == RiderHomeStatus.loading,
         skeleton: const RiderSkeleton(),
-        builder: (context) => vm.orders.isEmpty
+        builder: (context) => vm.orders.isEmpty && widget.pool == null
             ? const RiderNoOrdersState()
             : RiderHomeList(
                 viewModel: vm,
                 onRefresh: vm.refresh,
                 actions: widget.actions,
                 onOpen: _open,
+                header: widget.pool == null
+                    ? null
+                    : RiderPoolSection(pool: widget.pool!, onClaimed: vm.refresh),
               ),
       ),
     };

@@ -31,6 +31,9 @@ final riderApproved = ValueNotifier<bool>(false);
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
 
+/// The open pool a rider claims from (0109). Null: assigned deliveries only.
+RiderPoolRepository? riderPool;
+
 /// Takes a rider's next step on an order, set with [riderOrders].
 RiderOrderActions? riderActions;
 
@@ -66,6 +69,7 @@ void connectRider() {
   riderOrders = SupabaseRiderOrders.initialized();
   riderActions = SupabaseRiderOrderActions.initialized();
   riderStatement = SupabaseRiderStatement.initialized();
+  riderPool = SupabaseRiderPool.initialized();
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -80,11 +84,13 @@ void useRiderAccess(
   void Function(Uri link)? openLink,
   RiderAccountRepository? account,
   RiderStatementRepository? statement,
+  RiderPoolRepository? pool,
 }) {
   riderAccess = access;
   riderOrders = orders;
   riderActions = actions;
   riderStatement = statement;
+  riderPool = pool;
   riderOpenLink = openLink;
   riderAccountOverride = account;
   resetRiderAccountServices();
@@ -115,6 +121,7 @@ Widget afterSignIn(
     actions: riderActions,
     services: riderAccountServices(settings),
     statements: riderStatement,
+    pool: riderPool,
     onCall: riderOpenLink == null
         ? null
         : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
