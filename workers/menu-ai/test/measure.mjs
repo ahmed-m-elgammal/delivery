@@ -29,6 +29,8 @@ const KIND = value('kind');
 const WORKER = (value('url') || process.env.WORKER_URL || '').replace(/\/+$/, '');
 const SECRET = value('secret') || process.env.INTERNAL_SHARED_SECRET || '';
 const IMAGE = value('image');
+const POLL_SECONDS = Number(value('poll-seconds') || 30);
+const BUDGET_SECONDS = Number(value('wait-seconds') || 900);
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN ?? '';
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID ?? '';
 const TIMEOUT_MS = 600_000;
@@ -100,6 +102,7 @@ function post(path, headers, body) {
 
 const before = await reading('A');
 const started = Date.now();
+const waitStarted = Date.now();
 const secretHeader = SECRET === '' ? {} : { 'x-internal-secret': SECRET };
 const response = KIND === 'extract'
   ? await post('/extract', { 'content-type': 'image/jpeg', ...secretHeader }, readFileSync(IMAGE))
@@ -107,7 +110,25 @@ const response = KIND === 'extract'
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 console.log(`call: kind=${KIND} http=${response.status} in ${seconds}s, ${response.text.length} bytes back`);
 if (response.status !== 200) console.log(`  refused: ${response.text.slice(0, 300)}`);
-const after = await reading('B');
+// The meter is not live. A real 200 call moved nothing in the two readings taken
+// twelve seconds apart on the first measurement run, so wait for the counters to
+// move rather than reading them immediately and calling the silence a zero.
+let after = await reading('B');
+let polls = 0;
+while (
+  after.neurons === before.neurons
+  && after.totalRequests === before.totalRequests
+  && (Date.now() - waitStarted) / 1000 < BUDGET_SECONDS
+) {
+  polls += 1;
+  await new Promise((resolve) => setTimeout(resolve, POLL_SECONDS * 1000));
+  after = await reading(`poll ${polls} at +${Math.round((Date.now() - waitStarted) / 1000)}s`);
+}
+if (after.neurons === before.neurons && after.totalRequests === before.totalRequests) {
+  console.log(`the meter did not move within ${BUDGET_SECONDS}s of the call, so this is not a measurement yet`);
+  console.log('::warning::the meter has not caught up; nothing here is a reading of the call');
+  process.exit(1);
+}
 
 const delta = {
   neurons: after.neurons - before.neurons,
