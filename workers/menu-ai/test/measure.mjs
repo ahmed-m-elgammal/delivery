@@ -42,7 +42,7 @@ if (!['extract', 'translate'].includes(KIND) || WORKER === '' || TOKEN === '' ||
 
 // A meter query that never answers must fail the run, not hang it: fetch has no
 // timeout of its own, and a hung measurement holds the queue that every deploy
-// waits in (run 47624169645 sat in this step for two hours).
+// waits in. This is a preventative bound, not evidence a prior query hung.
 const METER_TIMEOUT_MS = 30_000;
 
 async function graphql(query) {

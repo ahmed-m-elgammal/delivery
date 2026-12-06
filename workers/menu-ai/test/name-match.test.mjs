@@ -46,9 +46,20 @@ for (const pair of NAME_ALLOWANCE) {
   assert.match(pair.seen ?? '', /run \d{8,}/, `the allowance pair ${pair.read} does not say which run returned that reading`);
 }
 
+// Both spellings must have real fixture provenance: printed CSV above, observed
+// response rows below. A run id in prose is not enough to establish membership.
+const observed = JSON.parse(readFileSync(join(REPO, 'workers/menu-ai/test/fixtures/water-observed.json'), 'utf8'));
+assert.equal(observed.source_run, 47624927880);
+for (const allowed of NAME_ALLOWANCE) {
+  const rows = observed.rows.filter((row) => row.name === allowed.read);
+  assert.equal(rows.length, 1, 'the read side must occur once in the saved response fixture');
+  const source = printedRows.find((row) => row.name === allowed.printed);
+  assert.equal(rows[0].price, Number(source.price) * 100, 'observed price differs from the printed fixture price');
+}
+
 // 3. It matches the row, and the price on that row is still judged on its merits.
 const printed = withPiasters(printedRows);
-const pair = NAME_ALLOWANCE[0];
+for (const pair of NAME_ALLOWANCE) {
 const right = matchRows([{ name: pair.read, price: printedRows[printedNames.indexOf(squash(pair.printed))].price === '' ? null : Number(printedRows[printedNames.indexOf(squash(pair.printed))].price) * 100 }], printed);
 assert.equal(right.pairs.filter((p) => p.row !== null).length, 1, 'the allowance no longer pairs the reading with the printed row');
 assert.equal(right.wrongPrice.length, 0, 'the allowance changed how the price on its own row is judged');
@@ -67,6 +78,8 @@ assert.equal(twice.rightPrice.length, 1, 'the row was counted more than once amo
 const wrong = matchRows([{ name: pair.read, price: (printedPrice ?? 0) + 100 }], printed);
 assert.equal(wrong.wrongPrice.length, 1, 'the allowance hid a wrong price on the row it allows');
 
+}
+
 // 6. The allowance is applied in the name match only. No other file may import it.
 const files = readdirSync(join(REPO, 'workers/menu-ai/test')).filter((name) => name.endsWith('.mjs') || name.endsWith('.ts'));
 const importers = files.filter((name) => {
@@ -75,4 +88,4 @@ const importers = files.filter((name) => {
 });
 assert.deepEqual(importers, ['name-match.mjs'], `the allowance is imported by ${importers.join(', ')}, and it belongs to the name match alone`);
 
-console.log(`name allowance: ${NAME_ALLOWANCE.length} documented pair(s), ${printedRows.length} printed rows checked, prices and counts unaffected`);
+console.log(`name allowance: ${NAME_ALLOWANCE.length} documented pair(s), ${printedRows.length} printed rows checked, wrong prices remain wrong; each printed row matched at most once`);

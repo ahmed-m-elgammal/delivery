@@ -1,7 +1,8 @@
 // Matching a returned menu row to the row printed on the menu, by name.
 //
 // Exact name first, then the hand-written allowance in name-allowance.mjs, then
-// a prefix, then one letter apart. One printed row can be claimed by one
+// the pre-existing prefix/two-edit fallback. Whitespace removal and that fuzzy
+// fallback predate the allowance; they are not new allowance rules. One row can be claimed by one
 // returned row only, so a row can never be counted twice.
 
 import { NAME_ALLOWANCE } from './name-allowance.mjs';
@@ -32,7 +33,7 @@ export function oneEditApart(a, b) {
 
 /** An allowance pair that names exactly this printed row and this reading. */
 function allowedSameRow(printedName, readName, allowance) {
-  return allowance.some((pair) => squash(pair.printed) === printedName && squash(pair.read) === readName);
+  return allowance.some((pair) => pair.printed === printedName && pair.read === readName);
 }
 
 /**
@@ -46,7 +47,7 @@ export function matchRows(entries, printed, allowance = NAME_ALLOWANCE) {
     const name = squash(entry.name);
     if (name === '') continue;
     const exact = printed.findIndex((row, index) => !used.has(index) && squash(row.name) === name);
-    const allowed = exact >= 0 ? -1 : printed.findIndex((row, index) => !used.has(index) && allowedSameRow(squash(row.name), name, allowance));
+    const allowed = exact >= 0 ? -1 : printed.findIndex((row, index) => !used.has(index) && allowedSameRow(row.name, String(entry.name ?? ''), allowance));
     const near = exact >= 0 ? exact : allowed >= 0 ? allowed : printed.findIndex((row, index) => {
       if (used.has(index)) return false;
       const rowName = squash(row.name);
