@@ -45,6 +45,13 @@ on:
       - 'workers/**'
       - '.github/workflows/workers-deploy.yml'
   workflow_dispatch:
+    inputs:
+      measure:
+        description: 'Measurement only: extract or translate. Leave empty for a normal run.'
+        required: false
+        default: ''
+        type: choice
+        options: ['', extract, translate]
 
 permissions:
   contents: read
@@ -214,6 +221,21 @@ jobs:
           echo "preview never answered /health, last http $code"
           exit 1
 
+      # A measurement run exists to price one model call. It reads the account's
+      # meter, makes exactly one call, and reads the meter again, so the proofs
+      # have to stay out of it: seven calls would swamp the one being measured.
+      - name: decide whether this run is a measurement
+        id: measure
+        env:
+          KIND: ${{ github.event.inputs.measure }}
+        run: |
+          case "$KIND" in
+            extract|translate|'') ;;
+            *) echo "::error::measure must be extract, translate or empty, not \"$KIND\""; exit 1 ;;
+          esac
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+          echo "this run is a measurement: ${KIND:-no}"
+
       # Can this change reach the model at all? Everything the worker sends to
       # the model is decided by files under workers/menu-ai (model ids, prompts,
       # limits, the row rules, the price parser, the draft shape, and the images
@@ -258,7 +280,7 @@ jobs:
       # difference between CI competing with vendors for the daily allowance and
       # CI not touching it. A manual dispatch still proves before it deploys.
       - name: prove both routes on a menu image
-        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true'
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
         run: |
           node test/prove.mjs \
             --url "${{ steps.preview.outputs.url }}" \
@@ -276,7 +298,7 @@ jobs:
       # a push to main it reports and does not stop the deploy until a run there
       # has shown the gate is not flaky.
       - name: extract the real menu photos
-        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true'
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -308,12 +330,27 @@ jobs:
 
       # The quality gate, and it only runs against the real secret.
       - name: gate on extraction quality
-        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push' && steps.reach.outputs.reach == 'true'
+        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
         run: |
           node test/prove.mjs --strict \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
+
+      # One call, one reading either side. This is a measurement, not a proof: it
+      # answers what a translation and a photo reading each cost in neurons, which
+      # the per-model rows cannot, because both routes use the same model.
+      - name: measure one model call
+        if: steps.measure.outputs.kind != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node test/measure.mjs \
+            --kind "${{ steps.measure.outputs.kind }}" \
+            --url "${{ steps.preview.outputs.url }}" \
+            --secret "${{ steps.secret.outputs.secret }}" \
+            --image test/fixtures/real/opa-page1.jpg
 
       - name: the model proof was skipped
         if: github.event_name == 'push' || steps.reach.outputs.reach != 'true' || steps.secret.outputs.stable != 'true'

@@ -95,6 +95,17 @@ assert.match(qualityGate, /steps\.reach\.outputs\.reach == 'true'/, 'the quality
 // An unreadable base commit must fall towards proving, not towards skipping.
 assert.match(reachStep, /assuming this change can reach the model/, 'an unreadable base commit now skips the proof instead of running it');
 
+// A measurement run prices one call, so the proofs must not run in it: seven
+// calls would swamp the one being measured.
+const measureDecision = step('decide whether this run is a measurement');
+assert.match(measureDecision, /github\.event\.inputs\.measure/, 'the measurement decision no longer reads the dispatch input');
+const measureStep = step('measure one model call');
+assert.match(measureStep, /if: steps\.measure\.outputs\.kind != ''/, 'the measurement step no longer runs only on a measurement');
+assert.match(measureStep, /node test\/measure\.mjs/, 'the measurement step no longer runs the measurement script');
+for (const [name, block] of [['route proof', proveStep], ['real-photo gate', photoReport], ['quality gate', qualityGate]] as const) {
+  assert.match(block, /steps\.measure\.outputs\.kind == ''/, `the ${name} runs during a measurement, which would swamp the reading`);
+}
+
 const reachAt = WORKFLOW.indexOf('- name: decide whether this change can reach the model');
 assert.ok(reachAt > 0 && reachAt < WORKFLOW.indexOf('- name: prove both routes on a menu image'), 'the reach decision runs after the step that reads it');
 
@@ -130,4 +141,4 @@ for (const file of sourceFiles(workerRoot)) {
 assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
 assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
 
-console.log(`gate wiring: 22 checks passed, ${imports} imports walked, 0 outside the worker`);
+console.log(`gate wiring: 27 checks passed, ${imports} imports walked, 0 outside the worker`);
