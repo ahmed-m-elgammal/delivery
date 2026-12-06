@@ -179,3 +179,9 @@
   color: var(--color-text-primary);
   font-size: var(--text-body);
 }
+
+.detailsSlot {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-primary-soft);
+  border-block-start: var(--hairline) solid var(--color-border);
+}

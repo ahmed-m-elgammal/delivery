@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useRef, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
@@ -68,7 +68,6 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
         />
       </div>
 
-      <ItemDetailsPanel details={state.details} />
       {state.details.outcome ? (
         <p className={styles.hint} role="status">
           {t(`details.${state.details.outcome}`)}
@@ -96,8 +95,8 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
         {page.items.map((item) => {
           const name = itemName(item, locale);
           return (
+            <Fragment key={item.id}>
             <div
-              key={item.id}
               className={`${styles.row} ${changed.has(item.id) ? styles.rowChanged : ''}`}
             >
               <div className={styles.itemText}>
@@ -143,6 +142,12 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
                 />
               </div>
             </div>
+            {state.details.editing?.id === item.id ? (
+              <div className={styles.detailsSlot}>
+                <ItemDetailsPanel details={state.details} />
+              </div>
+            ) : null}
+            </Fragment>
           );
         })}
       </div>
