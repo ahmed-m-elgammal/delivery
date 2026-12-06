@@ -416,3 +416,19 @@ jobs:
           echo "done frames that ran: $ran"
           test "$ran" -eq 44
 
+      # Order times are drawn on the device clock, so the only test that can
+      # tell "7:24 AM" from "5:24 AM" needs a Cairo clock: on a UTC machine the
+      # correct code prints 5:24 AM as well, and a test that compares the drawn
+      # value against another DateTime passes either way. Run it with TZ set,
+      # and fail if the clock never reached the test process: a skipped run
+      # exits 0, which is how the UTC bug survived the fix that first went in.
+      - name: "order times: a Cairo phone draws Cairo time"
+        run: |
+          set -o pipefail
+          cd packages/orders
+          TZ=Africa/Cairo flutter test test/order_display_time_cairo_test.dart | tee /tmp/order-times.log
+          test "${PIPESTATUS[0]}" -eq 0
+          if grep -qE 'All tests skipped\.|[0-9]+ skipped\.' /tmp/order-times.log; then
+            echo "the Cairo clock did not reach the test process"
+            exit 1
+          fi
