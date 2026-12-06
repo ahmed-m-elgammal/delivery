@@ -65,17 +65,13 @@ class RiderPoolCard extends StatelessWidget {
           for (final v in order.vendors) ...[
             const SizedBox(height: AppSpacing.xs),
             AppBidiText(v.name(locale), style: text.bodyLarge),
-            if ([v.branchName, v.branchAddress].whereType<String>().isNotEmpty)
-              AppBidiText(
-                [v.branchName, v.branchAddress]
-                    .whereType<String>()
-                    .where((s) => s.isNotEmpty)
-                    .join(' · '),
-                style: muted,
-              ),
+            if (v.branchName != null) AppBidiText(v.branchName!, style: muted),
+            if (v.branchAddress != null)
+              AppBidiText(v.branchAddress!, style: muted),
           ],
           const SizedBox(height: AppSpacing.xs),
-          Text('${l10n.riderPoolItems(order.itemCount)} · $ago', style: muted),
+          Text(l10n.riderPoolItems(order.itemCount), style: muted),
+          Text(ago, style: muted),
           const SizedBox(height: AppSpacing.md),
           Text(
             l10n.riderPoolCash,
