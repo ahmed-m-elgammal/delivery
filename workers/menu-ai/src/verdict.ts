@@ -34,7 +34,7 @@ export function draftVerdict(counts: { items: number }, partial: boolean): Draft
  */
 export function failureMessage(kind: string): string {
   if (kind === 'quota') {
-    return 'The menu reader is out of capacity right now. Add the items manually, or try this photo again later.';
+    return "The menu reader can't take photos right now. Add the items manually, or try this photo again later.";
   }
   if (kind === 'rate_limit') return 'The menu reader is busy. Wait a moment and try the same photo again.';
   if (kind === 'not_enabled') return 'Photo reading is switched off on this environment. Add the items manually.';
