@@ -11,7 +11,7 @@
     <string name="push_status_delivered">اتسلم</string>
     <string name="push_status_cancelled">اتلغى</string>
     <string name="push_status_rejected">المحل رفضه</string>
-    <string name="push_status_ready_for_pickup">جاهز للاستلام</string>
-    <string name="push_status_collected">تم استلامه</string>
+    <string name="push_status_ready_for_pickup">جاهز تستلمه</string>
+    <string name="push_status_collected">اتسلّم</string>
     <string name="push_status_updated">فيه جديد</string>
 </resources>
