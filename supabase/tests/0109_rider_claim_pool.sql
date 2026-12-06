@@ -126,8 +126,8 @@ select t_assert((select not exists (select 1 from pool_a, jsonb_array_elements(j
                                      where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000a')),
   'an order with a bag already held by another rider is not in the pool');
 select t_assert((select j -> 'orders' -> 0 ->> 'item_count' from pool_a) = '2'
-            and (select j -> 'orders' -> 0 ->> 'cash_piasters' from pool_a) = '10000',
-  'the card counts the items and carries the food cash');
+            and (select j -> 'orders' -> 0 ->> 'cash_piasters' from pool_a) = '13125',
+  'the card counts the items and carries the cash to collect: the bags plus the fee');
 select t_assert((select j::text from pool_a) not like '%Pool Customer%'
             and (select j::text from pool_a) not like '%01099999999%'
             and (select j::text from pool_a) not like '%12 Nile St%',
@@ -203,9 +203,9 @@ select t_assert((select jsonb_array_length(j -> 'orders') from pool_e) = 1
 select t_assert((select (j -> 'orders' -> 0 ->> 'part_count')::int from pool_e) = 2
             and (select jsonb_array_length(j -> 'orders' -> 0 -> 'vendors') from pool_e) = 2,
   'it names both bags and both vendors');
-select t_assert((select (j -> 'orders' -> 0 ->> 'cash_piasters')::int from pool_e) = 7000
+select t_assert((select (j -> 'orders' -> 0 ->> 'cash_piasters')::int from pool_e) = 10125
             and (select (j -> 'orders' -> 0 ->> 'delivery_fee_piasters')::int from pool_e) = 3125,
-  'cash is both bags, and the fee is the order''s one fee');
+  'cash is both bags plus the order''s one fee, and the fee is named once');
 select t_assert((select j -> 'orders' -> 0 ->> 'distance_m' from pool_e) is null,
   'E has no location, so no distance');
 create temp table claim_e as select rider_claim('fc103000-0000-4000-8000-000000000009') as j;
