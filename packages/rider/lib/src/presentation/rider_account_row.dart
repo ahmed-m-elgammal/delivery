@@ -1,0 +1,62 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// One row inside a section: an icon, a word, and at most one mark at the end.
+/// The row is the tap target (56 px, R6), not the card it sits in, so a thumb
+/// anywhere on the line lands on the action. A null [onTap] renders the line
+/// as plain text: no ink, no ripple, nothing that looks pressable.
+class RiderAccountRow extends StatelessWidget {
+  const RiderAccountRow({
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.trailing,
+    this.destructive = false,
+    super.key,
+  });
+
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  /// A tick for the chosen language, a chevron for a row that opens something.
+  final Widget? trailing;
+
+  /// The deletion request: the word in the error colour, never the colour
+  /// alone, because the row also carries its own icon and its own verb.
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colour = destructive ? AppColors.error : AppColors.textPrimary;
+    final mark = trailing;
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSize.primaryAction),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: colour),
+              const SizedBox(width: AppSpacing.md),
+            ],
+            Expanded(
+              child: Text(
+                label,
+                style: text.bodyLarge?.copyWith(color: colour),
+              ),
+            ),
+            if (mark != null) ...[const SizedBox(width: AppSpacing.sm), mark],
+          ],
+        ),
+      ),
+    );
+    final tap = onTap;
+    if (tap == null) return content;
+    return Semantics(
+      button: true,
+      child: InkWell(onTap: tap, child: content),
+    );
+  }
+}

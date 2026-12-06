@@ -6,15 +6,19 @@ import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
 import 'rider_deletion_screen.dart';
-import 'rider_profile_footer.dart';
-import 'rider_profile_header.dart';
+import 'rider_profile_body.dart';
 import 'rider_profile_view_model.dart';
 import 'rider_skeleton.dart';
 import 'rider_stacked_dialog.dart';
-import 'rider_support_row.dart';
 
-/// The rider's account: who he is, language, support, log out and the
-/// deletion request. A pushed screen with a back arrow, read once on open.
+/// The rider's account: who he is, the language the app speaks, the way to
+/// support, and the two things that end a session. A pushed screen with a back
+/// arrow, read once on open.
+///
+/// The page is a stack of titled sections rather than a row of boxes: the
+/// person first, then the settings that belong to the person, then the session.
+/// A rider opening it has one question, "is this me, and how do I reach
+/// someone", and both answers are in the first screenful in either language.
 class RiderProfileScreen extends StatefulWidget {
   const RiderProfileScreen({
     required this.services,
@@ -106,50 +110,22 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
   }
 
   Widget _ready(RiderLocalizations l10n, RiderProfile profile) {
+    final vm = _viewModel;
     final services = widget.services;
-    final locale = Localizations.localeOf(context).languageCode;
-    return AppContentWidth(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          if (_viewModel.stale) ...[
-            AppStaleBanner(message: l10n.riderStaleNotice),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          RiderProfileHeader(profile: profile),
-          const SizedBox(height: AppSpacing.lg),
-          AppLanguageControl(
-            title: l10n.riderLanguageSection,
-            selectedCode: locale,
-            onSelected: _pickLanguage,
-            options: [
-              AppLanguageOption(code: 'ar', label: l10n.riderLanguageArabic),
-              AppLanguageOption(code: 'en', label: l10n.riderLanguageEnglish),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (_viewModel.canCall)
-            RiderSupportRow(
-              icon: Icons.call_rounded,
-              label: l10n.riderCallSupport,
-              onTap: () => services.onCall!(_viewModel.support.phone!),
-            ),
-          if (_viewModel.canWhatsapp)
-            RiderSupportRow(
-              icon: Icons.chat_rounded,
-              label: l10n.riderWhatsapp,
-              onTap: () => services.onOpenLink!(
-                Uri.https('wa.me', '/${_viewModel.support.whatsapp!}'),
-              ),
-            ),
-          RiderProfileFooter(
-            onLogOut: _logOut,
-            onDelete: _delete,
-            deletionRequested: profile.deletionRequested,
-            versionLabel: services.versionLabel,
-          ),
-        ],
-      ),
+    return RiderProfileBody(
+      profile: profile,
+      locale: Localizations.localeOf(context).languageCode,
+      stale: vm.stale,
+      support: vm.support,
+      canCall: vm.canCall,
+      canWhatsapp: vm.canWhatsapp,
+      versionLabel: services.versionLabel,
+      onPickLanguage: _pickLanguage,
+      onCall: () => services.onCall!(vm.support.phone!),
+      onWhatsApp: () =>
+          services.onOpenLink!(Uri.https('wa.me', '/${vm.support.whatsapp!}')),
+      onLogOut: _logOut,
+      onDelete: _delete,
     );
   }
 
