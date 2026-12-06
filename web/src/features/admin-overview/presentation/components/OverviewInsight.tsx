@@ -39,7 +39,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
   // a percentage with no window says nothing, so the deltas name what they
   // are measured against; with a single day shown there is nothing to name
   const deltaWindow =
-    windowDays >= 2 ? t('admin.overview.deltaWindow', { days: countNoun(t, locale, windowDays, 'day') }) : undefined;
+    windowDays >= 2 ? t('admin.overview.deltaWindow', { days: countNoun(t, locale, windowDays, 'lastDays') }) : undefined;
   const kept = [
     { id: 'vendors', label: t('admin.money.split.vendors'), value: today.salesPiasters },
     { id: 'riders', label: t('admin.money.split.riders'), value: rider },

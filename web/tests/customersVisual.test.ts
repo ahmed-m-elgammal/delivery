@@ -56,7 +56,7 @@ test('the lead counts the page and the flagged customers on it', () => {
   assert.equal(lead.vars.totalCustomers, '57 customers');
   assert.equal(lead.vars.flagged, '1 of them');
   assert.equal(lead.vars.countOrders, '3 orders');
-  assert.equal(lead.vars.days, '30 days');
+  assert.equal(lead.vars.days, 'the last 30 days');
 });
 
 test('a page with no flagged customer says so', () => {

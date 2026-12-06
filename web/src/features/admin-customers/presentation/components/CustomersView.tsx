@@ -54,7 +54,7 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
       <p className={styles.note}>
         {t('admin.customers.subtitle', {
           countOrders: countNoun(page.flagAt, 'refusedOrder'),
-          days: countNoun(page.windowDays, 'day'),
+          days: countNoun(page.windowDays, 'lastDays'),
         })}
       </p>
 
@@ -75,7 +75,7 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
                 value={count(flaggedHere)}
                 hint={t('admin.plain.customers.tileFlaggedHint', {
                   countOrders: countNoun(page.flagAt, 'order'),
-                  days: countNoun(page.windowDays, 'day'),
+                  days: countNoun(page.windowDays, 'lastDays'),
                 })}
               />
               <InsightTile
