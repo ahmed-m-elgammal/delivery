@@ -426,7 +426,7 @@ jobs:
         run: |
           set -o pipefail
           cd packages/orders
-          TZ=Africa/Cairo flutter test test/order_display_time_cairo_test.dart | tee /tmp/order-times.log
+          flutter test test/order_display_time_cairo_test.dart | tee /tmp/order-times.log
           test "${PIPESTATUS[0]}" -eq 0
           if grep -qE 'All tests skipped\.|[0-9]+ skipped\.' /tmp/order-times.log; then
             echo "the Cairo clock did not reach the test process"
