@@ -134,7 +134,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 
 Applies to platform-rider delivery parts. Pickup parts and own-rider vendor parts do not use it.
 
-1. The system assigns by distance to a free, nearby rider [AGREED]. Ali's riders can carry orders from several vendors [AGREED].
+1. The system does NOT assign by distance to a free, nearby rider: that was [AGREED] and is SUPERSEDED 3 Dec (Ali 51973730). Item 2 below is the dispatch rule: the order sits in a list every online rider can see, and the first rider to take it gets it. Ali's riders can carry orders from several vendors [AGREED].
 2. Riders have no countdown and no offer timer. Every online rider sees every order in the list, sorted nearest first, and takes orders when they want [AGREED, Ali 51973730 and Ali 51969145]. The nearest-rider chain and the 3 km radius are removed. Once one rider takes an order it leaves the list for the others; admin can reassign [SPEC PICK, delegated by Ali 51996583, Q52].
 3. After a rider accepts, they see the customer and vendor details and can call or WhatsApp both [AGREED].
 4. No alert to Ali when no rider takes an order: he watches the live board [AGREED, Ali 51973730]. Manual rider assignment from the admin dashboard stays available [AGREED, spec].

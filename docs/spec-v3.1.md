@@ -67,7 +67,7 @@ Anything unspecified is under Open items, not filled in.
 
 - **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
 - **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
-- **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
+- **Auto-assign**: SUPERSEDED 3 Dec (Ali 51973730). The system does not assign by distance. Every online rider sees every order in the list, sorted nearest first, and takes the one he wants; an admin can also assign from the live board. Authority for dispatch: `docs/rules-v1.md` section 5 item 2. Old text: The system assigns by distance to a free, nearby rider.
 - **Dispatch steps** [SUPERSEDED 3 Dec, Ali 51973730: every online rider sees every order, nearest first; no chain, no radius]. Old text: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
 - **Dispatch defaults**: removed (no radius, no offer count, no offer time), Ali 51969145 and 51973730.
 - **No rider takes it**: SUPERSEDED 3 Dec (Ali 51973730): no alert to Ali, he watches the live board. Manual rider assignment from admin stays.
@@ -180,7 +180,7 @@ Open details (3 Dec 2026), asked of Ali, nothing assumed:
 - Scheduled orders, closed vendor: block the closed times, or offer the next open time. Ali's answer was cut off, so this stays open.
 
 1. Launch date: Ali did not answer. Not needed to start the build.
-2. Rider share [MY PICK, Ali said "see what fits", 3 Dec 2026]: the rider earns the delivery fee minus Ali's commission percent, driven by the same commission setting (Ali's cut is a percent of the delivery fee [AGREED]). Riders linked to a vendor earn nothing from the platform. Confirm later; the rule is a setting, not code.
+2. Rider share [MY PICK, Ali said "see what fits", 3 Dec 2026]: the rider earns the delivery fee minus Ali's commission percent, driven by the same commission setting (Ali's cut is a percent of the delivery fee [AGREED]). Riders linked to a vendor earn nothing from the platform. Ali confirmed on 6 Dec 2026 (Telegram 66951754): the global settings rate, snapshotted on the order, sets this split for delivery and refusal. Vendor overrides never affect it; they are reserved and unused for money. Vendors still receive food minus vendor-funded discounts, with no food commission. See `rider-money-model-v1.md` for examples and the migration boundary.
 3. Promo funding and types: marked DEFAULT above. Ali said he did not understand the funding question. Needs a plainer question or a decision.
 4. Rider toggle details: closed. Anyone requests driver mode and Ali approves it; sign-in is Google or Apple like everyone (Ali, 3 Dec 2026). Only the exact request screen text is left to design.
 5. Legal and tax checks (registration, tax on fees, data storage rules): Ali said he will handle them.

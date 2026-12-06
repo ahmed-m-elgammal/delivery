@@ -28,9 +28,9 @@ insert into vendors (id, type_code, slug, name, status) values
   ('fe681000-0000-4000-8000-00000000000a', 'restaurant', 'kpi68-a', '{"ar": "أ", "en": "A"}', 'active');
 
 -- order 1: delivered by rider 11, 20 percent commission. order 2: same with a promo cost row.
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe683000-0000-4000-8000-000000000001', 'fe680000-0000-4000-8000-000000000002', 8000, 2500, 10500),
-  ('fe683000-0000-4000-8000-000000000002', 'fe680000-0000-4000-8000-000000000002', 5000, 1000, 6000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000001', 'fe680000-0000-4000-8000-000000000002', 8000, 2500, 10500),
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000002', 'fe680000-0000-4000-8000-000000000002', 5000, 1000, 6000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delivery_fee_step, rider_id, commission_pct) values
   ('fe684000-0000-4000-8000-000000000001', 'fe683000-0000-4000-8000-000000000001',
    'fe681000-0000-4000-8000-00000000000a', 'delivery_platform', 8000, 2500, 'fe680000-0000-4000-8000-000000000011', 20),
@@ -44,9 +44,9 @@ insert into ledger_entries (account_type, account_id, order_id, entry_type, amou
   ('platform', platform_account_id(), 'fe683000-0000-4000-8000-000000000002', 'promo_cost', -300, 'test');
 
 -- order 3: pickup, delivered, no fee. order 4: own rider, delivered, fee 1500 booked nowhere.
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe683000-0000-4000-8000-000000000003', 'fe680000-0000-4000-8000-000000000002', 2000, 0, 2000),
-  ('fe683000-0000-4000-8000-000000000004', 'fe680000-0000-4000-8000-000000000002', 4000, 1500, 5500);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000003', 'fe680000-0000-4000-8000-000000000002', 2000, 0, 2000),
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000004', 'fe680000-0000-4000-8000-000000000002', 4000, 1500, 5500);
 insert into order_parts (id, order_id, vendor_id, fulfilment, delivery_mode, flow_code, items_total) values
   ('fe684000-0000-4000-8000-000000000003', 'fe683000-0000-4000-8000-000000000003',
    'fe681000-0000-4000-8000-00000000000a', 'pickup', 'platform_riders', 'pickup', 2000),
@@ -57,15 +57,15 @@ update order_parts set status_code = 'delivered' where id = 'fe684000-0000-4000-
 update orders set derived_status = 'delivered' where id = 'fe683000-0000-4000-8000-000000000004';
 
 -- order 5 is on hold: a fee is booked, and no figure may count it
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable,
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable,
                     needs_confirmation_call) values
-  ('fe683000-0000-4000-8000-000000000005', 'fe680000-0000-4000-8000-000000000002', 1000, 999, 1999, true);
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000005', 'fe680000-0000-4000-8000-000000000002', 1000, 999, 1999, true);
 insert into ledger_entries (account_type, account_id, order_id, entry_type, amount) values
   ('platform', platform_account_id(), 'fe683000-0000-4000-8000-000000000005', 'platform_fee', 999);
 
 -- order 6: refused at the door, rider 12 carried it
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe683000-0000-4000-8000-000000000006', 'fe680000-0000-4000-8000-000000000002', 3000, 2000, 5000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":25}', 'fe683000-0000-4000-8000-000000000006', 'fe680000-0000-4000-8000-000000000002', 3000, 2000, 5000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delivery_fee_step, rider_id, commission_pct) values
   ('fe684000-0000-4000-8000-000000000006', 'fe683000-0000-4000-8000-000000000006',
    'fe681000-0000-4000-8000-00000000000a', 'delivery_platform', 3000, 2000, 'fe680000-0000-4000-8000-000000000012', 25);
@@ -74,8 +74,8 @@ insert into refusals (part_id, customer_id, reason) values
   ('fe684000-0000-4000-8000-000000000006', 'fe680000-0000-4000-8000-000000000002', 'x');
 
 -- order 7: a fee booked at 00:30 Cairo yesterday. That is the day before in UTC.
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe683000-0000-4000-8000-000000000007', 'fe680000-0000-4000-8000-000000000002', 1000, 100, 1100);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe683000-0000-4000-8000-000000000007', 'fe680000-0000-4000-8000-000000000002', 1000, 100, 1100);
 insert into ledger_entries (account_type, account_id, order_id, entry_type, amount, created_at) values
   ('platform', platform_account_id(), 'fe683000-0000-4000-8000-000000000007', 'platform_fee', 77,
    (((now() at time zone 'Africa/Cairo')::date - 1)::timestamp + interval '30 minutes') at time zone 'Africa/Cairo');
