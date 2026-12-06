@@ -4,7 +4,6 @@ import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_done_view.dart';
 import 'package:rider/src/presentation/rider_home_list.dart';
 import 'package:rider/src/presentation/rider_ledger_tile.dart';
-import 'package:rider/src/presentation/rider_order_card.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
