@@ -56,8 +56,13 @@ on:
 permissions:
   contents: read
 
+# Every run deploys the same preview worker, so every run shares one queue. A
+# group keyed by event or ref lets two runs deploy it at once, and the second one
+# replaces the secret the first is using: run 47624167283 got the worker's own
+# {"error":"unauthorized"} mid-proof for exactly that reason, because a dispatch
+# and a pull request landed in different groups.
 concurrency:
-  group: workers-deploy-${{ github.event_name }}-${{ github.ref }}
+  group: workers-deploy-preview
   cancel-in-progress: false
 
 jobs:
@@ -179,25 +184,35 @@ jobs:
         id: secret
         env:
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          DERIVATION_SOURCE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -n "$FROM_REPO" ]; then
             value="$FROM_REPO"
+            echo "from_repo=true" >> "$GITHUB_OUTPUT"
             echo "using WORKER_INTERNAL_SECRET from the repo secrets"
-            echo "stable=true" >> "$GITHUB_OUTPUT"
           else
-            # The preview still gets a real secret: it exists to prove the gate.
-            # It is made up for this run, which is why the quality gate below is
-            # skipped: those numbers would describe a secret the backend cannot
-            # use. The proof itself still runs and still prints its numbers.
-            value="$(openssl rand -hex 32)"
-            echo "stable=false" >> "$GITHUB_OUTPUT"
+            # Never invent this per run. Two runs share one preview worker, and a
+            # secret made up per run means the second run replaces the one the
+            # first is still using: run 47624167283 proved with it at 07:42:55 and
+            # got the worker's own unauthorized error four tenths of a second
+            # later, because another run had just replaced it.
+            #
+            # So derive a value every run agrees on from a secret they all already
+            # hold. It is not as clean as WORKER_INTERNAL_SECRET in the repo
+            # settings, which is the real fix and needs someone with settings
+            # access; this makes the invariant true today.
+            value="$(printf '%s' "$DERIVATION_SOURCE" | sha256sum | cut -d' ' -f1)"
+            echo "from_repo=false" >> "$GITHUB_OUTPUT"
             {
-              echo "### preview secret: made up for this run"
-              echo "\`WORKER_INTERNAL_SECRET\` is not set in this repo, so the preview worker holds a secret invented for this run."
-              echo "The proof runs and prints its numbers; the quality gate is skipped because it would gate on a secret nobody can use."
-              echo "Not a failure of the code."
+              echo "### preview secret: derived, not invented"
+              echo "WORKER_INTERNAL_SECRET is not set in this repo, so the preview secret is derived from the repo's Cloudflare token. Every run derives the same value, so two runs cannot invalidate each other."
+              echo "Setting WORKER_INTERNAL_SECRET in the repo secrets is the cleaner fix and takes precedence when present."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+          # Stable either way now: from the repo secret when it exists, derived
+          # when it does not, but the same value on every run, so the quality gate
+          # can run without gating on a secret nobody else can use.
+          echo "stable=true" >> "$GITHUB_OUTPUT"
           printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PREVIEW_NAME"
           echo "::add-mask::$value"
           echo "secret=$value" >> "$GITHUB_OUTPUT"
@@ -432,7 +447,10 @@ jobs:
       # No secret in production when the repo has none: with no public address
       # the binding is the gate, and the worker reports secret_gate: "off".
       - name: set the production secret, when the repo has one
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.secret.outputs.stable == 'true'
+        # Still gated on the repo secret existing, exactly as before. A value
+        # derived for the preview worker is fine there and must never be pushed
+        # to production, where the service binding is the gate.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.secret.outputs.from_repo == 'true'
         env:
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: printf '%s' "$FROM_REPO" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PRODUCTION_NAME"

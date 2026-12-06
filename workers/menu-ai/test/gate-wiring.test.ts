@@ -106,6 +106,22 @@ for (const [name, block] of [['route proof', proveStep], ['real-photo gate', pho
   assert.match(block, /steps\.measure\.outputs\.kind == ''/, `the ${name} runs during a measurement, which would swamp the reading`);
 }
 
+// Every run deploys the same preview worker, so every run shares one queue. A
+// group keyed by event or ref let a dispatch and a pull request deploy it at once,
+// and the second one replaced the secret the first was proving with.
+const groupLine = WORKFLOW.split('\n').find((line) => line.trimStart().startsWith('group:'));
+assert.ok(groupLine, 'the concurrency group is gone');
+assert.match(groupLine!, /group: workers-deploy-preview/, 'the concurrency group is keyed per event or ref again, so two runs can share the preview worker at once');
+assert.doesNotMatch(groupLine!, /github\.(ref|event_name)/, 'the concurrency group depends on the event or ref again');
+
+// And the secret itself must be the same on every run: a per-run value replaces
+// the one another run is still using.
+const secretStep = step("set the preview worker's secret");
+assert.doesNotMatch(secretStep, /openssl rand/, 'the preview secret is invented per run again, which makes two runs invalidate each other');
+assert.match(secretStep, /sha256sum/, 'the fallback secret is no longer derived from a value every run holds');
+assert.match(secretStep, /echo "stable=true"/, 'the secret is no longer reported as stable, so the quality gate would never run');
+assert.match(step('set the production secret, when the repo has one'), /steps\.secret\.outputs\.from_repo == 'true'/, 'a derived preview secret can be pushed to production');
+
 const reachAt = WORKFLOW.indexOf('- name: decide whether this change can reach the model');
 assert.ok(reachAt > 0 && reachAt < WORKFLOW.indexOf('- name: prove both routes on a menu image'), 'the reach decision runs after the step that reads it');
 
@@ -141,4 +157,4 @@ for (const file of sourceFiles(workerRoot)) {
 assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
 assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
 
-console.log(`gate wiring: 27 checks passed, ${imports} imports walked, 0 outside the worker`);
+console.log(`gate wiring: 32 checks passed, ${imports} imports walked, 0 outside the worker`);
