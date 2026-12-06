@@ -183,10 +183,10 @@ select t_assert((select rider_id from order_parts where id = 'fc104000-0000-4000
 reset role;
 update settings set value = '2'::jsonb where key = 'rider_max_active_claims';
 set role authenticated;
-select t_assert(t_ms($q$select rider_claim('fc103000-0000-4000-8000-000000000002')$q$) = 'rider_order:' || 'x'
-                or (select rider_id from order_parts where id = 'fc104000-0000-4000-8000-000000000002')
-                   = 'fc100000-0000-4000-8000-000000000002',
+select t_assert(t_act_0109($q$select rider_claim('fc103000-0000-4000-8000-000000000002')$q$) = 'ok',
   'with the cap raised to 2 in settings the same claim succeeds, no migration');
+select t_assert((select rider_id from order_parts where id = 'fc104000-0000-4000-8000-000000000002')
+  = 'fc100000-0000-4000-8000-000000000002', 'and the second order is A''s');
 select t_assert((select (rider_pool() ->> 'active_claims')::int) = 2, 'the count follows the two orders');
 reset role;
 update settings set value = '1'::jsonb where key = 'rider_max_active_claims';

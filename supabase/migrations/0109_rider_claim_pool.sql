@@ -183,7 +183,10 @@ begin
     select 1 from order_parts p
      where p.order_id = p_order_id
        and part_waiting_for_rider(p.fulfilment, p.delivery_mode, p.status_code,
-                                  p.rider_id, p.is_held)) then
+                                  p.rider_id, p.is_held)
+       and not exists (select 1 from order_parts q
+                        where q.order_id = p.order_id and q.rider_id is not null
+                          and q.rider_id <> v_uid)) then
     raise exception 'rider_order:already_taken' using errcode = 'P0001';
   end if;
   if rider_active_claim_count(v_uid) >= v_cap then
