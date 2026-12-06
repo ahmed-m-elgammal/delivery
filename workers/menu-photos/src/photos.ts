@@ -2,6 +2,7 @@
 // stored photo back for the vendor who owns it or an admin.
 
 import { identify, isAdmin, bearer } from './auth.ts';
+import { neuronsFor, refine, reservePhoto } from './budget.ts';
 import { IMAGE_TYPES, KEY_PATTERN, LIMITS } from './config.ts';
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
@@ -20,16 +21,35 @@ export async function upload(env: Env, request: Request): Promise<Response> {
     return fail(env, 'image_too_large', 413, { limit_bytes: LIMITS.image_bytes, bytes: bytes.byteLength });
   }
 
+  // The allowance is reserved before the model is called, never after: a gate
+  // that refuses once the neurons are already spent is not a gate. Anything but
+  // a clear yes is not a yes, so an unreadable ledger fails closed.
+  const reservation = await reservePhoto(env, caller.token, caller.vendorId);
+  if (reservation.kind === 'unavailable') return fail(env, 'budget_unavailable', 502);
+  if (reservation.kind === 'refused') {
+    return fail(env, 'quota', 429, {
+      used_neurons: Math.round(reservation.used * 1000) / 1000,
+      ceiling_neurons: reservation.ceiling,
+    });
+  }
+
   const key = `menus/${caller.vendorId}/${crypto.randomUUID()}.${extension}`;
   await env.MENU_PHOTOS.put(key, bytes, { httpMetadata: { contentType: type } });
 
   const extraction = await extractDraft(env, bytes, type);
   if (!extraction.ok) {
-    // the draft failed: keep nothing the vendor cannot see or use again
+    // the draft failed: keep nothing the vendor cannot see or use again. The
+    // reservation is left standing, because a failed pass may still have spent
+    // neurons and over-counting costs a vendor one page.
     await env.MENU_PHOTOS.delete(key);
     return fail(env, extraction.code, extraction.status);
   }
-  return json(env, { photo_key: key, published: false, draft: extraction.draft });
+  // Replace the worst case with what the call actually cost. A draft that
+  // reported no token counts leaves the reservation standing: a missing count is
+  // not a free call.
+  const cost = neuronsFor(extraction.usage);
+  if (cost !== null) await refine(env, caller.token, caller.vendorId, reservation.day, reservation.neurons, cost);
+  return json(env, { photo_key: key, published: false, usage_neurons: cost, draft: extraction.draft });
 }
 
 export async function read(env: Env, request: Request, key: string): Promise<Response> {
