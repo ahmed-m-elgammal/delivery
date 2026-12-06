@@ -4,7 +4,11 @@
 
 import type { Env } from './http.ts';
 
-export type Extraction = { ok: true; draft: unknown } | { ok: false; status: number; code: string };
+export type Usage = { input: number; output: number } | null;
+
+export type Extraction =
+  | { ok: true; draft: unknown; usage: Usage }
+  | { ok: false; status: number; code: string };
 
 export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: string): Promise<Extraction> {
   // The service binding is the only way into the menu worker, so the secret is
@@ -31,5 +35,14 @@ export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: strin
     }
     return { ok: false, status: response.status >= 500 ? 502 : response.status, code };
   }
-  return { ok: true, draft: body };
+  // The token counts the model itself reported, if the draft carries them. A
+  // draft without them leaves the reservation standing rather than billing zero.
+  const usage = body?.usage;
+  const counted =
+    typeof usage === 'object' && usage !== null &&
+    typeof (usage as Record<string, unknown>).input === 'number' &&
+    typeof (usage as Record<string, unknown>).output === 'number'
+      ? { input: (usage as { input: number }).input, output: (usage as { output: number }).output }
+      : null;
+  return { ok: true, draft: body, usage: counted };
 }

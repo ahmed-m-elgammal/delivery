@@ -17,6 +17,10 @@ export interface Env {
   ALLOWED_ORIGIN: string;
   /** Worker secret, `wrangler secret put INTERNAL_SHARED_SECRET`. Never in the repo. */
   INTERNAL_SHARED_SECRET?: string;
+  /** Neurons a vendor account may reserve per UTC day. wrangler.toml vars. */
+  DAILY_NEURON_BUDGET?: string;
+  /** The largest single operation, above the worst dense page. wrangler.toml vars. */
+  OPERATION_NEURON_CEILING?: string;
 }
 
 /**
