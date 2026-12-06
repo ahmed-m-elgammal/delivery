@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Scratch database only, with migrations and tests/000_helpers.sql applied.
+# Scratch database only. Prerequisites: all migrations applied and
+# supabase/tests/000_assert_helper.sql applied, which defines t_assert.
 # Restore the old writers, settle an override order, apply 0105, and compare
 # every historical ledger/settlement field byte for byte. Everything rolls back.
 set -euo pipefail
