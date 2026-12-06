@@ -86,6 +86,7 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 
 - Dart: null safety, `flutter analyze` clean, formatted with `dart format`. TypeScript: strict mode, lint clean.
 - Every ViewModel and use case has unit tests. Fee math, dispatch order, ledger and promo rules are tested heavily with the spec's examples (for example 25 base, 25% extra, 3 vendors: additive 37.5, compounding 39.06).
+- A database test file passes on its own: it creates every row it needs and never leans on rows an earlier file left behind. Both database jobs are gates, so a file that only passes inside the cumulative suite is red.
 - Handle loading, empty, error and offline states on every screen using the shared widgets.
 - Handle errors with typed results and user-friendly localized messages. Never show raw exceptions.
 - No dead code, no commented-out code, no TODO without a `tasks.md` item.
