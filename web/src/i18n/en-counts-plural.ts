@@ -45,7 +45,7 @@ export const enCountsPlural: Record<string, string> = {
   'admin.opsplain.refusal.top.rider.two': 'Biggest rider: {name}, {value} over {count} orders.',
   'admin.opsplain.refusal.top.rider.few': 'Biggest rider: {name}, {value} over {count} orders.',
   'admin.opsplain.refusal.top.rider.many': 'Biggest rider: {name}, {value} over {count} orders.',
-  'admin.dispatch.held.one': 'Held orders: {count}. They are left out of these figures.',
+  'admin.dispatch.held.one': 'Held order: {count}. It is left out of these figures.',
   'admin.dispatch.held.two': 'Held orders: {count}. They are left out of these figures.',
   'admin.dispatch.held.few': 'Held orders: {count}. They are left out of these figures.',
   'admin.dispatch.held.many': 'Held orders: {count}. They are left out of these figures.',
