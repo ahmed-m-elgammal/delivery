@@ -47,16 +47,16 @@ class RiderAccountRow extends StatelessWidget {
                 style: text.bodyLarge?.copyWith(color: colour),
               ),
             ),
-            if (mark != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              mark,
-            ],
+            if (mark != null) ...[const SizedBox(width: AppSpacing.sm), mark],
           ],
         ),
       ),
     );
     final tap = onTap;
     if (tap == null) return content;
-    return Semantics(button: true, child: InkWell(onTap: tap, child: content));
+    return Semantics(
+      button: true,
+      child: InkWell(onTap: tap, child: content),
+    );
   }
 }

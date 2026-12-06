@@ -48,19 +48,22 @@ void main() {
     expect(v.canWhatsapp, isFalse);
   });
 
-  test('identity is ready inside the budget when the contacts never arrive', () async {
-    final a = _SilentContacts();
-    final v = RiderProfileViewModel(
-      services: servicesFor(a),
-      orders: FakeOrders([payload([], hasActivePart: false)]),
-      supportBudget: const Duration(milliseconds: 5),
-    );
-    await v.load();
-    expect(v.status, RiderProfileStatus.ready);
-    expect(v.profile?.cleanName, 'Mona Ali');
-    expect(v.support.whatsapp, isNull);
-    v.dispose();
-  });
+  test(
+    'identity is ready inside the budget when the contacts never arrive',
+    () async {
+      final a = _SilentContacts();
+      final v = RiderProfileViewModel(
+        services: servicesFor(a),
+        orders: FakeOrders([payload([], hasActivePart: false)]),
+        supportBudget: const Duration(milliseconds: 5),
+      );
+      await v.load();
+      expect(v.status, RiderProfileStatus.ready);
+      expect(v.profile?.cleanName, 'Mona Ali');
+      expect(v.support.whatsapp, isNull);
+      v.dispose();
+    },
+  );
 
   test('contacts that miss the budget are not inserted later', () async {
     final a = _SilentContacts();
@@ -79,11 +82,9 @@ void main() {
     // the read lands after the screen is up: it must be dropped, not painted
     a.contactsGate.complete(const RiderSupport(whatsapp: '201000000001'));
     await Future<void>.delayed(Duration.zero);
-    expect(
-      readyFrames,
-      [null],
-      reason: 'a contact that missed the budget is the pop-in the review saw',
-    );
+    expect(readyFrames, [
+      null,
+    ], reason: 'a contact that missed the budget is the pop-in the review saw');
     expect(v.support.whatsapp, isNull);
     v.dispose();
   });

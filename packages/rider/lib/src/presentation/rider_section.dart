@@ -38,7 +38,11 @@ class RiderSection extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, size: AppIconSize.meta, color: AppColors.textSecondary),
+              Icon(
+                icon,
+                size: AppIconSize.meta,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 title,

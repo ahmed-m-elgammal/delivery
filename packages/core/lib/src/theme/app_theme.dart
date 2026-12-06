@@ -230,6 +230,12 @@ abstract final class AppDuration {
   /// How long the splash screen holds before navigating on.
   static const Duration splash = Duration(milliseconds: 2200);
 
+  /// How long a screen waits for optional metadata before it paints what it
+  /// already has. Bounded on purpose: a screen's main content never sits
+  /// behind a request it can live without, and the optional part either makes
+  /// this window or is dropped rather than inserted under a reader.
+  static const Duration optionalRead = Duration(milliseconds: 400);
+
   /// How long a sign-in waits for the browser round trip.
   static const Duration signInWait = Duration(minutes: 2);
 

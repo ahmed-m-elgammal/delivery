@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_account.dart';
@@ -11,7 +12,7 @@ class RiderProfileViewModel extends ChangeNotifier {
   RiderProfileViewModel({
     required this.services,
     required this._orders,
-    this.supportBudget = const Duration(milliseconds: 400),
+    this.supportBudget = AppDuration.optionalRead,
   });
 
   final RiderAccountServices services;

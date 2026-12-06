@@ -122,9 +122,8 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
       versionLabel: services.versionLabel,
       onPickLanguage: _pickLanguage,
       onCall: () => services.onCall!(vm.support.phone!),
-      onWhatsApp: () => services.onOpenLink!(
-        Uri.https('wa.me', '/${vm.support.whatsapp!}'),
-      ),
+      onWhatsApp: () =>
+          services.onOpenLink!(Uri.https('wa.me', '/${vm.support.whatsapp!}')),
       onLogOut: _logOut,
       onDelete: _delete,
     );
