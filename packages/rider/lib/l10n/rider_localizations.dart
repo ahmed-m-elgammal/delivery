@@ -838,6 +838,96 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'A movement on your account'**
   String get riderDoneTagOther;
+
+  /// The pool of orders waiting for a rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get riderPoolTitle;
+
+  /// How many orders wait in the pool.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String riderPoolOpen(int count);
+
+  /// The pool with nothing in it.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders waiting right now. New ones appear here.'**
+  String get riderPoolEmpty;
+
+  /// Button on a pool card; takes every bag in the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this order'**
+  String get riderPoolClaim;
+
+  /// The claim is in flight.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking it...'**
+  String get riderPoolClaiming;
+
+  /// The rider holds as many open orders as rider_max_active_claims allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your current delivery first. You can take another when it is done.'**
+  String get riderPoolAtCap;
+
+  /// Someone else claimed it first.
+  ///
+  /// In en, this message translates to:
+  /// **'Another rider took this order.'**
+  String get riderPoolTaken;
+
+  /// The pool is closed while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to see open orders.'**
+  String get riderPoolOffline;
+
+  /// A vendor-linked rider is not on the platform pool.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vendor\'s orders come through your vendor, not this list.'**
+  String get riderPoolVendorRider;
+
+  /// A claim failed for an unnamed reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t take the order. Try again.'**
+  String get riderPoolFailed;
+
+  /// Distance under a kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{metres} m away'**
+  String riderPoolDistance(int metres);
+
+  /// Distance past a kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String riderPoolDistanceKm(String km);
+
+  /// Items in the bag(s).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String riderPoolItems(int count);
+
+  /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
+  ///
+  /// In en, this message translates to:
+  /// **'You collect'**
+  String get riderPoolCash;
+
+  /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery fee {amount}, included in that total.'**
+  String riderPoolFeeIncluded(String amount);
 }
 
 class _RiderLocalizationsDelegate

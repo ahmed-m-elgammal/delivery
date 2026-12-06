@@ -1,0 +1,136 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
+
+import '../domain/rider_order.dart';
+import '../domain/rider_pool.dart';
+
+enum RiderPoolStatus {
+  loading,
+  ready,
+  error,
+  notARider,
+  signedOut,
+  vendorRider,
+}
+
+/// Why a claim did not go through. Every one came back from the server as a
+/// refusal; none was decided on the phone.
+enum PoolClaimFailure { taken, capReached, offline, vendorRider, failed }
+
+/// The open pool: what is waiting for a rider, re-read on its own timer (the
+/// same [AppDuration.listRefresh] as the home list, but a separate timer), and
+/// the claim that takes one order. A claim re-reads the pool, and the home list
+/// via the section's onClaimed.
+///
+/// The cap is enforced in the database in the claim's transaction (0109);
+/// [atCap] only lets the screen say so before the tap.
+class RiderPoolViewModel extends ChangeNotifier {
+  RiderPoolViewModel({
+    required this.pool,
+    this.pollEvery = AppDuration.listRefresh,
+  });
+
+  final RiderPoolRepository pool;
+  final Duration pollEvery;
+
+  RiderPoolStatus _status = RiderPoolStatus.loading;
+  RiderPoolSnapshot? _snapshot;
+  bool _stale = false;
+  bool _disposed = false;
+  Future<void>? _inflight;
+  Timer? _timer;
+  final Set<String> _claiming = {};
+  PoolClaimFailure? _claimFailure;
+
+  RiderPoolStatus get status => _status;
+  List<RiderPoolOrder> get orders => _snapshot?.orders ?? const [];
+  bool get online => _snapshot?.online ?? false;
+  bool get atCap => _snapshot?.atCap ?? false;
+  DateTime? get serverTime => _snapshot?.serverTime;
+  bool get stale => _stale;
+  PoolClaimFailure? get claimFailure => _claimFailure;
+
+  bool isClaiming(String orderId) => _claiming.contains(orderId);
+
+  Future<void> start() async {
+    _timer ??= Timer.periodic(pollEvery, (_) => refresh());
+    await refresh();
+  }
+
+  Future<void> refresh() {
+    if (_disposed) return Future.value();
+    return _inflight ??= _read().whenComplete(() => _inflight = null);
+  }
+
+  Future<void> _read() async {
+    try {
+      _snapshot = await pool.load().timeout(AppDuration.listReadTimeout);
+      _stale = false;
+      _status = RiderPoolStatus.ready;
+    } on NotSignedInException {
+      _snapshot = null;
+      _status = RiderPoolStatus.signedOut;
+    } on NotARiderException {
+      _snapshot = null;
+      _status = RiderPoolStatus.notARider;
+    } on PoolVendorRiderException {
+      _snapshot = null;
+      _status = RiderPoolStatus.vendorRider;
+    } catch (_) {
+      if (_snapshot == null) {
+        _status = RiderPoolStatus.error;
+      } else {
+        _stale = true;
+      }
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> retry() {
+    _status = RiderPoolStatus.loading;
+    notifyListeners();
+    return refresh();
+  }
+
+  /// Takes one order. True when it is this rider's now. The pool is re-read
+  /// either way: a refusal means someone else's claim landed.
+  Future<bool> claim(String orderId) async {
+    if (_disposed || _claiming.contains(orderId)) return false;
+    _claiming.add(orderId);
+    _claimFailure = null;
+    notifyListeners();
+    var taken = false;
+    try {
+      await pool.claim(orderId).timeout(AppDuration.listReadTimeout);
+      taken = true;
+    } on PoolTakenException {
+      _claimFailure = PoolClaimFailure.taken;
+    } on PoolCapException {
+      _claimFailure = PoolClaimFailure.capReached;
+    } on PoolOfflineException {
+      _claimFailure = PoolClaimFailure.offline;
+    } on PoolVendorRiderException {
+      _claimFailure = PoolClaimFailure.vendorRider;
+    } on NotSignedInException {
+      _status = RiderPoolStatus.signedOut;
+    } on NotARiderException {
+      _status = RiderPoolStatus.notARider;
+    } catch (_) {
+      _claimFailure = PoolClaimFailure.failed;
+    } finally {
+      _claiming.remove(orderId);
+    }
+    await refresh();
+    if (!_disposed) notifyListeners();
+    return taken;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _timer?.cancel();
+    super.dispose();
+  }
+}

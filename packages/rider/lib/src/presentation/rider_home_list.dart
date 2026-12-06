@@ -20,6 +20,7 @@ class RiderHomeList extends StatelessWidget {
     required this.onRefresh,
     required this.onOpen,
     this.actions,
+    this.header,
     super.key,
   });
 
@@ -29,9 +30,15 @@ class RiderHomeList extends StatelessWidget {
   onOpen;
   final RiderOrderActions? actions;
 
+  /// Drawn above the open deliveries and scrolling with them: the pool a rider
+  /// claims from. Null leaves the list as the deliveries alone, and the builder
+  /// then has exactly one item per order.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final now = viewModel.serverTime!;
+    final head = header;
     return Column(
       children: [
         // pinned above the list: a rider looking at the third card still sees it
@@ -41,9 +48,15 @@ class RiderHomeList extends StatelessWidget {
             onRefresh: onRefresh,
             child: ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.md),
-              itemCount: viewModel.orders.length,
+              itemCount: viewModel.orders.length + (head == null ? 0 : 1),
               itemBuilder: (context, index) {
-                final order = viewModel.orders[index];
+                if (head != null && index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: head,
+                  );
+                }
+                final order = viewModel.orders[head == null ? index : index - 1];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: RiderOrderCard(
