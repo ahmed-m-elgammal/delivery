@@ -425,6 +425,18 @@ abstract class RiderLocalizations {
   /// **'English'**
   String get riderLanguageEnglish;
 
+  /// Profile section title over the ways to reach support
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get riderSectionSupport;
+
+  /// Profile section title over log out and the deletion request
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get riderSectionAccount;
+
   /// Profile button that dials support
   ///
   /// In en, this message translates to:
