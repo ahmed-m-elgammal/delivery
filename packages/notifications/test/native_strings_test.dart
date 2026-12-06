@@ -52,6 +52,21 @@ void main() {
     });
   }
 
+  test('a push body says the event, never the title again', () {
+    for (final lang in ['en', 'ar']) {
+      final strings = _arb(lang);
+      final title = strings['push_title_order']!.toLowerCase();
+      for (final entry in strings.entries) {
+        if (!entry.key.startsWith('push_status_')) continue;
+        expect(
+          entry.value.toLowerCase().contains(title),
+          isFalse,
+          reason: '${entry.key} ($lang) repeats the title "$title"',
+        );
+      }
+    }
+  });
+
   test('every status the server can name has a line', () {
     final names = _arb('en').keys;
     for (final code in [

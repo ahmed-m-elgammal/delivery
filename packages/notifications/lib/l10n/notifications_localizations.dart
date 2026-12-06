@@ -110,73 +110,73 @@ abstract class NotificationsLocalizations {
   /// Push body when the order is placed.
   ///
   /// In en, this message translates to:
-  /// **'We got your order'**
+  /// **'Received'**
   String get pushStatusPlaced;
 
   /// Push body when a vendor accepts.
   ///
   /// In en, this message translates to:
-  /// **'Your order was accepted'**
+  /// **'Accepted'**
   String get pushStatusAccepted;
 
   /// Push body while the vendor prepares it.
   ///
   /// In en, this message translates to:
-  /// **'Your order is being prepared'**
+  /// **'Being prepared'**
   String get pushStatusPreparing;
 
   /// Push body when the order is ready.
   ///
   /// In en, this message translates to:
-  /// **'Your order is ready'**
+  /// **'Ready'**
   String get pushStatusReady;
 
   /// Push body when the rider has the order.
   ///
   /// In en, this message translates to:
-  /// **'The rider picked up your order'**
+  /// **'Picked up'**
   String get pushStatusPickedUp;
 
   /// Push body when the order is on its way.
   ///
   /// In en, this message translates to:
-  /// **'Your order is on the way'**
+  /// **'On the way'**
   String get pushStatusOnTheWay;
 
   /// Push body when the order is delivered.
   ///
   /// In en, this message translates to:
-  /// **'Your order was delivered'**
+  /// **'Delivered'**
   String get pushStatusDelivered;
 
   /// Push body when the order is cancelled.
   ///
   /// In en, this message translates to:
-  /// **'Your order was cancelled'**
+  /// **'Cancelled'**
   String get pushStatusCancelled;
 
   /// Push body when a vendor rejects.
   ///
   /// In en, this message translates to:
-  /// **'The vendor could not take your order'**
+  /// **'Declined'**
   String get pushStatusRejected;
 
   /// Push body for a pickup order that is ready.
   ///
   /// In en, this message translates to:
-  /// **'Your order is ready for pickup'**
+  /// **'Ready for pickup'**
   String get pushStatusReadyForPickup;
 
   /// Push body when a pickup order is collected.
   ///
   /// In en, this message translates to:
-  /// **'You collected your order'**
+  /// **'Collected'**
   String get pushStatusCollected;
 
   /// Push body for a status with no specific line.
   ///
   /// In en, this message translates to:
-  /// **'Your order has a new update'**
+  /// **'New update'**
   String get pushStatusUpdated;
 
   /// No description provided for @pushPromptTitle.
