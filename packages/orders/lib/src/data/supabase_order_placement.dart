@@ -81,6 +81,7 @@ class SupabaseOrderPlacement implements OrderPlacement, CartQuoteSource {
       lines: [for (final line in request.lines) line.toJson()],
       promoCode: request.promoCode,
       fulfilment: request.fulfilment,
+      idempotencyKey: request.idempotencyKey,
     );
   }
 

@@ -16,6 +16,7 @@ class PlacedOrder {
     this.promoCode,
     this.note = '',
     this.fulfilment = Fulfilment.delivery,
+    this.idempotencyKey,
   });
 
   /// One part per vendor (schema-v1).
@@ -45,6 +46,11 @@ class PlacedOrder {
   /// Delivered or collected (0045). Placement sends it, so the order the
   /// customer just made is the one the backend created.
   final Fulfilment fulfilment;
+
+  /// One key per checkout attempt (0108). The same key on a retry is answered
+  /// with the order it already placed instead of a second order and a second
+  /// charge; null when the caller has none, which behaves as it did before.
+  final String? idempotencyKey;
 }
 
 /// One vendor's slice of a placed order.

@@ -12,6 +12,7 @@ export 'src/data/supabase_orders_gateway.dart';
 export 'src/data/supabase_orders_repository.dart';
 export 'src/domain/order.dart';
 export 'src/domain/cart_quote.dart';
+export 'src/domain/checkout_key.dart';
 export 'src/domain/order_placement.dart';
 export 'src/domain/orders_data.dart';
 export 'src/domain/order_live_updates.dart';

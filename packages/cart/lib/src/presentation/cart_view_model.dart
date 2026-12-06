@@ -51,6 +51,12 @@ class CartViewModel extends ChangeNotifier {
   bool _promoInvalid = false;
   bool _placing = false;
   bool _placementFailed = false;
+
+  /// One key per checkout attempt (0108). Made when the attempt starts and
+  /// kept across retries, so a checkout whose reply was lost is answered with
+  /// the order it already placed instead of a second one. A cart that changed
+  /// is a new attempt and gets a new key.
+  String? _checkoutKey;
   String? _placementFailureCode;
   ActiveOrderSummary? _placedOrder;
   Fulfilment _fulfilment = Fulfilment.delivery;
@@ -70,6 +76,9 @@ class CartViewModel extends ChangeNotifier {
   /// A cart change moves the totals, so an applied code has to be priced
   /// again by the backend: the customer must see what they will pay.
   void _onCartChanged() {
+    // what is being bought changed, so this is a different checkout: a retry
+    // must not be answered with an order for the cart as it was before
+    _checkoutKey = null;
     // pickup collects from one branch: a cart that grew a second vendor can no
     // longer be collected, so the screen falls back to delivery instead of
     // sending an order the backend will refuse
@@ -295,6 +304,8 @@ class CartViewModel extends ChangeNotifier {
     _placing = true;
     _placementFailed = false;
     _placementFailureCode = null;
+    // one key for this attempt, reused by every retry of it (0108)
+    final checkoutKey = _checkoutKey ??= newCheckoutKey();
     _emit();
     try {
       final placed = await _ordersRepository.placeOrder(
@@ -315,9 +326,11 @@ class CartViewModel extends ChangeNotifier {
           promoCode: _appliedPromo?.code,
           fulfilment: _fulfilment,
           lines: orderLinesFor(parts, _note),
+          idempotencyKey: checkoutKey,
         ),
       );
       _placedOrder = placed;
+      _checkoutKey = null;
       // a re-price still in flight must not resurrect the used code
       _promoToken++;
       _appliedPromo = null;
