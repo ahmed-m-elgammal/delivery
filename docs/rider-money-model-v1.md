@@ -80,9 +80,10 @@ not a competing model.
   record is in the ledger rather than in a message thread.
 - **The two directions stay apart in the data.** `rider_statement` carries
   `handed_in` and `paid_out` as two positive figures, so a payout never reads as
-  a negative hand-in. No rider screen reads that function yet: the app has no
-  statement screen, and `settlements.method` is stored but shown nowhere. Both
-  are in the list below.
+  a negative hand-in. The rider's Done screen reads that function and shows a
+  payout as its own row, "The company paid you", never as a negative hand-in
+  (`docs/rider-earnings.md`). The one thing still invisible is the method:
+  `settlements.method` is on the row and on no screen.
 
 ## Deferred until card is live
 
@@ -102,12 +103,18 @@ Deliberately not built now, and not to be half-built by accident:
   balance, says **Pay** on a rider Marketak owes, asks how the money went (cash
   or wallet) and records it through `admin_payout`. A vendor balance below zero
   offers nothing, because no admin action can take money back from a vendor.
+- **The rider's own account on the Done screen.** `packages/rider/` reads
+  `rider_statement()` and shows the net balance over his ledger rows, paged
+  back; a payout is one row among them. It was built after this page, against
+  `docs/rider-earnings.md`, and changes nothing here: same function, same
+  signed balance, two directions.
 
 ## Not built yet
 
 - **Showing the method after the fact.** `settlements.method` is on the row and
-  on no screen: the account history lists the amount and the entry type, not how
-  the money moved. A rider's own statement screen does not exist yet either.
+  on no screen. The admin's account history lists the amount and the entry type,
+  not how the money moved, and `rider_statement` returns no method, so the
+  rider's Done screen shows the payout without saying cash or wallet.
 
 ## When card goes live
 
@@ -132,6 +139,8 @@ Deliberately not built now, and not to be half-built by accident:
   `admin_settle`, which 0097 wrote when it was the only settlement writer.
 - `web/src/features/admin-settlements/` - the screen: the Pay direction, the
   method choice, and the two new refusal lines.
+- `packages/rider/` - the rider's side of the same statement: `rider_statement()`
+  read and shown as the Done screen, built against `docs/rider-earnings.md`.
 - `supabase/tests/053_admin_riders_settlements.sql`,
   `090_rider_online_and_statement.sql`, `093_cash_held_agrees.sql`,
   `0103_rider_payout.sql`.
