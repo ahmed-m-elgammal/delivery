@@ -114,7 +114,7 @@ test('the held orders note reads right at every plural boundary in both language
   };
   const expectedEn: Record<number, string> = {
     0: 'Held orders: 0. They are left out of these figures.',
-    1: 'Held orders: 1. They are left out of these figures.',
+    1: 'Held order: 1. It is left out of these figures.',
     2: 'Held orders: 2. They are left out of these figures.',
     3: 'Held orders: 3. They are left out of these figures.',
     11: 'Held orders: 11. They are left out of these figures.',
