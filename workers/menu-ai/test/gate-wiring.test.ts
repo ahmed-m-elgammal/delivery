@@ -122,6 +122,12 @@ assert.match(secretStep, /sha256sum/, 'the fallback secret is no longer derived 
 assert.match(secretStep, /echo "stable=true"/, 'the secret is no longer reported as stable, so the quality gate would never run');
 assert.match(step('set the production secret, when the repo has one'), /steps\.secret\.outputs\.from_repo == 'true'/, 'a derived preview secret can be pushed to production');
 
+// The name allowance is a gate of its own: if the workflow stops running its
+// test, the list becomes editable without anyone checking it.
+assert.match(step('test the name allowance'), /npm run test:names/, 'the workflow no longer runs the name allowance test');
+const wiringPackage = JSON.parse(readFileSync(join(REPO, 'workers/menu-ai/package.json'), 'utf8')) as { scripts: Record<string, string> };
+assert.equal(wiringPackage.scripts['test:names'], 'node test/name-match.test.mjs', 'test:names no longer runs the name allowance test');
+
 // The measurement shares the queue with every deploy, so it must have a budget of
 // its own: run 47624169645 sat in the measure step for two hours because the
 // meter query had no timeout.
@@ -165,4 +171,4 @@ for (const file of sourceFiles(workerRoot)) {
 assert.deepEqual(outside, [], `the worker now imports from outside workers/menu-ai, so the reach condition is incomplete:\n  ${outside.join('\n  ')}`);
 assert.ok(imports > 5, `the import walk found only ${imports} imports; it is not reading the sources`);
 
-console.log(`gate wiring: 34 checks passed, ${imports} imports walked, 0 outside the worker`);
+console.log(`gate wiring: 36 checks passed, ${imports} imports walked, 0 outside the worker`);
