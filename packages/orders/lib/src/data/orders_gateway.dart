@@ -40,6 +40,7 @@ abstract interface class OrdersGateway {
     required List<Map<String, dynamic>> lines,
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
+    String? idempotencyKey,
   });
 
   /// `cancel_order` (0036): the server re-checks the window and acceptance.

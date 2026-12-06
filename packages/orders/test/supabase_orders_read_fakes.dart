@@ -140,6 +140,7 @@ class _Gateway implements OrdersGateway {
     required List<Map<String, dynamic>> lines,
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
+    String? idempotencyKey,
   }) async {
     sentLines.add(lines);
     return 'f8000000-0000-4000-8000-000000000001';
@@ -196,6 +197,7 @@ class _Placement implements OrderPlacement {
       addressId: 'a1',
       lines: [for (final line in request.lines) line.toJson()],
       promoCode: request.promoCode,
+      idempotencyKey: request.idempotencyKey,
     );
   }
 

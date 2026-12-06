@@ -96,6 +96,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
     required List<Map<String, dynamic>> lines,
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
+    String? idempotencyKey,
   }) async {
     try {
       final id = await _client.rpc(
@@ -105,6 +106,9 @@ class SupabaseOrdersGateway implements OrdersGateway {
           'p_lines': lines,
           'p_promo_code': (promoCode ?? '').trim().isEmpty ? null : promoCode,
           'p_fulfilment': fulfilment.wire,
+          // one key per checkout attempt (0108): the server answers a retry
+          // with the order it already placed
+          'p_idempotency_key': idempotencyKey,
         },
       );
       return id as String;
