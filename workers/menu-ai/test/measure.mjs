@@ -119,8 +119,12 @@ const delta = {
 console.log(`\nDELTA kind=${KIND} neurons=${delta.neurons.toFixed(3)} input_tokens=${delta.inputTokens} output_tokens=${delta.outputTokens} pixels=${delta.pixels} requests=${delta.requests}`);
 
 if (response.status !== 200) {
-  console.log('not a measurement: the call was refused, so the delta is whatever else moved the account');
-  process.exit(0);
+  // Red on purpose. A refused call is not a measurement, and a green run here
+  // once read as "the quota cleared" when it meant the opposite: nothing was
+  // measured at all. The run page should say that in its colour, not only in a
+  // line someone has to read.
+  console.log('::error::not a measurement: the call was refused, so the delta is whatever else moved the account');
+  process.exit(1);
 }
 if (delta.requests !== 1) {
   console.log(`contaminated: ${delta.requests} requests landed between the readings, not one. Report this as a range, not a point.`);
