@@ -13,12 +13,7 @@
 // in this worker.
 
 import { supabaseUrl } from './auth.ts';
-import {
-  DEFAULT_DAILY_NEURON_BUDGET,
-  DEFAULT_OPERATION_CEILING,
-  NEURONS,
-  WORST_PHOTO_NEURONS,
-} from './config.ts';
+import { DEFAULT_DAILY_NEURON_BUDGET, DEFAULT_OPERATION_CEILING, NEURONS } from './config.ts';
 import type { Env } from './http.ts';
 
 export type Usage = { input: number; output: number } | null;
@@ -35,6 +30,17 @@ const numberOr = (value: string | undefined, fallback: number): number => {
 
 /** The UTC day, because the allowance is a UTC day. */
 export const utcDay = (): string => new Date().toISOString().slice(0, 10);
+
+/** The token counts a reply carries, or null. Null is a missing count, not a
+ * free call: the reservation stands rather than billing zero. */
+export function countedUsage(value: unknown): Usage {
+  if (typeof value !== 'object' || value === null) return null;
+  const usage = value as Record<string, unknown>;
+  if (typeof usage.input !== 'number' || typeof usage.output !== 'number') return null;
+  if (!Number.isFinite(usage.input) || !Number.isFinite(usage.output)) return null;
+  if (usage.input < 0 || usage.output < 0) return null;
+  return { input: usage.input, output: usage.output };
+}
 
 /** What a call cost, from the provider's own token counts. Null when it reported
  * none: that is a missing count, not a free call, and the reservation stands. */
@@ -59,12 +65,12 @@ async function rpc(env: Env, token: string, name: string, body: Record<string, u
   return { ok: response.ok, status: response.status, data };
 }
 
-/** Reserve the worst case for one photo. Anything but a clear yes is not a yes. */
-export async function reservePhoto(env: Env, token: string, accountId: string): Promise<Reservation> {
+/** Reserve the worst case for one operation. Anything but a clear yes is not a yes. */
+export async function reserve(env: Env, token: string, accountId: string, worstCase: number): Promise<Reservation> {
   const day = utcDay();
   const ceiling = numberOr(env.DAILY_NEURON_BUDGET, DEFAULT_DAILY_NEURON_BUDGET);
   const perOperation = numberOr(env.OPERATION_NEURON_CEILING, DEFAULT_OPERATION_CEILING);
-  const worst = Math.min(WORST_PHOTO_NEURONS, perOperation);
+  const worst = Math.min(worstCase, perOperation);
 
   const answer = await rpc(env, token, 'menu_ai_reserve', {
     p_account: accountId,

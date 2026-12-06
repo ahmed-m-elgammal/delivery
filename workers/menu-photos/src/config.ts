@@ -3,6 +3,9 @@
 export const LIMITS = {
   /** Matches the menu worker's own cap, so a photo that passes here is never refused there. */
   image_bytes: 2 * 1024 * 1024,
+  /** Matches the menu worker's own cap on one translation, so text that passes
+   * here is never refused there. */
+  translate_chars: 600,
 } as const;
 
 export const IMAGE_TYPES: Record<string, string> = {
@@ -34,3 +37,11 @@ export const WORST_PHOTO_NEURONS = 360;
  * real bill arrives. These are only the fallbacks if a var is missing. */
 export const DEFAULT_DAILY_NEURON_BUDGET = 4000;
 export const DEFAULT_OPERATION_CEILING = 500;
+
+/**
+ * One translation, worst case, from the measured numbers: the prompt plus a
+ * 600 character menu line is about 198 input tokens, and the worker caps a reply
+ * at 400 tokens. 198 x 31,876/M + 400 x 50,488/M = 26.5 neurons, so 27. A real
+ * line costs about 6.5; the difference is the headroom a reservation needs.
+ */
+export const WORST_TRANSLATE_NEURONS = 27;
