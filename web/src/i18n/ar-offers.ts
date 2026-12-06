@@ -24,7 +24,7 @@ export const arOffers: Record<string, string> = {
   'offers.empty': 'مفيش عروض لسه',
   'offers.emptyHint': 'ضيف عرض والعملاء هيشوفوه أول ما يفتحوا التطبيق.',
   'offers.loadError': 'العروض ما اتحمّلتش',
-  'offers.loadErrorHint': 'اتأكد من الاتصال وحاول تاني.',
+  'offers.loadErrorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'offers.form.newTitle': 'عرض جديد',
   'offers.form.editTitle': 'تعديل العرض',
   'offers.form.titleAr': 'العنوان (عربي)',
@@ -48,5 +48,5 @@ export const arOffers: Record<string, string> = {
   'offers.error.code_invalid': 'استخدم من 3 إلى 32 حرف أو رقم أو شرطة، من غير مسافات.',
   'offers.error.dates_invalid': 'آخر يوم لازم يكون بعد أول يوم أو في نفس اليوم.',
   'offers.error.not_allowed': 'التعديل على العروض للأدمن بس.',
-  'offers.error.failed': 'ما اتحفظش. حاول تاني.',
+  'offers.error.failed': 'ما اتحفظش. جرّب تاني.',
 };
