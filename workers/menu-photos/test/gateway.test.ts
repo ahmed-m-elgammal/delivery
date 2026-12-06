@@ -28,6 +28,7 @@ function env(withSecret = true): Env {
     ALLOWED_ORIGIN: 'https://dash.test',
     DAILY_NEURON_BUDGET: '4000',
     OPERATION_NEURON_CEILING: '500',
+    TRANSLATE_ROUTE: 'on',
     INTERNAL_SHARED_SECRET: withSecret ? SECRET : undefined,
     MENU_PHOTOS: {
       async put(key, value, options) {
@@ -300,4 +301,20 @@ test('text that is too long, an empty text, or no sign-in is refused before anyt
   assert.equal((await postTranslate(null, { text: 'بانية' })).status, 401);
   assert.deepEqual(rpcCalls, [], 'a refused request still reserved the day');
   assert.deepEqual(aiPaths, []);
+});
+
+test('the translate route is dark until it is switched on, and reserves nothing while it is', async () => {
+  const off = { ...env(), TRANSLATE_ROUTE: 'off' };
+  const response = await worker.fetch(
+    new Request('https://w.test/translate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer good' },
+      body: JSON.stringify({ text: 'بانية' }),
+    }),
+    off,
+  );
+  assert.equal(response.status, 501);
+  assert.equal(((await response.json()) as { error: string }).error, 'translate_not_enabled');
+  assert.deepEqual(rpcCalls, [], 'a dark route still reserved the day');
+  assert.deepEqual(aiPaths, [], 'a dark route still called the model');
 });

@@ -21,6 +21,9 @@ ALLOWED_ORIGIN = "https://marketak-dashboard.pages.dev"
 # real bill arrives.
 DAILY_NEURON_BUDGET = "4000"
 OPERATION_NEURON_CEILING = "500"
+# Off until Ali has read the Arabic refusal on this route. The route is built,
+# tested and gated; the hold is the sentence, not the code.
+TRANSLATE_ROUTE = "off"
 
 [[r2_buckets]]
 binding = "MENU_PHOTOS"
