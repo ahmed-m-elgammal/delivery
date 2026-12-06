@@ -40,12 +40,23 @@ if (!['extract', 'translate'].includes(KIND) || WORKER === '' || TOKEN === '' ||
   process.exit(2);
 }
 
+// A meter query that never answers must fail the run, not hang it: fetch has no
+// timeout of its own, and a hung measurement holds the queue that every deploy
+// waits in (run 47624169645 sat in this step for two hours).
+const METER_TIMEOUT_MS = 30_000;
+
 async function graphql(query) {
-  const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ query }),
-  });
+  let response;
+  try {
+    response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(METER_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new Error(`the meter did not answer in ${METER_TIMEOUT_MS / 1000}s: ${String(error)}`);
+  }
   const body = await response.json();
   if (body.errors) throw new Error(JSON.stringify(body.errors).slice(0, 400));
   return body.data.viewer.accounts[0];

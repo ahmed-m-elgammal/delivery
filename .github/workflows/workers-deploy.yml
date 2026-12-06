@@ -357,6 +357,10 @@ jobs:
       # the per-model rows cannot, because both routes use the same model.
       - name: measure one model call
         if: steps.measure.outputs.kind != ''
+        # A 600s call plus a 900s wait for the meter, and then no more. The step's
+        # own budget is what stops a stuck meter query from holding this queue,
+        # which every deploy now shares.
+        timeout-minutes: 30
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
