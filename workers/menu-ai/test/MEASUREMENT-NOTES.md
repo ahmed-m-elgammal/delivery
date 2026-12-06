@@ -66,3 +66,29 @@ What this means, and what it does not:
 - Not measured: whether a second pass over the same page, compared with the first,
   would catch this. It would separate drift from a real change, at one more model
   call per page.
+
+## The gate reads each page twice, 2026-12-06
+
+A single read cannot tell a wrong reader from a moved sample (section above), so
+`photo-report.mjs` sends each real page to `/extract` twice with the same call and
+compares the two reads row by row. Not averaged, not best-of, neither read dropped.
+
+- agreed and right: both reads showed the printed price (or a blank, or a price
+  the review screen tagged).
+- agreed and wrong: both reads showed the same wrong price with nothing tagged in
+  at least one. This fails the build, and the output prints
+  `WRONG IN BOTH <row> | printed N | both reads wrong: read 1 showed X, read 2 showed Y`.
+- disagreed: the reads showed different prices, or only one paired the row. It is
+  printed with both readings and counted on the `PRICE_GATE` line, never failed.
+  This count is the drift measurement.
+- unread: neither read paired the row.
+
+The `PRICE_GATE` line is now
+`result=... pages_compared=N/N agreed_right=a agreed_wrong=b disagreed=c unread=d stale_known=s`.
+
+What it costs: one extra model read per page per run, so four reads for the two
+pages. What it does not do: a row both reads get wrong by chance, and a row the
+reader gets wrong the same way every time and the photo hides from both, still
+pass as far as the second read can tell; the first is a coin landing twice, the
+second is what `opa-known-wrong.json` is for. A stale known-wrong entry needs
+every read of its row to be right, so one wrong read keeps the entry.
