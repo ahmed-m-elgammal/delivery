@@ -2,8 +2,8 @@
 // stored photo back for the vendor who owns it or an admin.
 
 import { identify, isAdmin, bearer } from './auth.ts';
-import { neuronsFor, refine, reservePhoto } from './budget.ts';
-import { IMAGE_TYPES, KEY_PATTERN, LIMITS } from './config.ts';
+import { neuronsFor, refine, reserve } from './budget.ts';
+import { IMAGE_TYPES, KEY_PATTERN, LIMITS, WORST_PHOTO_NEURONS } from './config.ts';
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
 
@@ -24,7 +24,7 @@ export async function upload(env: Env, request: Request): Promise<Response> {
   // The allowance is reserved before the model is called, never after: a gate
   // that refuses once the neurons are already spent is not a gate. Anything but
   // a clear yes is not a yes, so an unreadable ledger fails closed.
-  const reservation = await reservePhoto(env, caller.token, caller.vendorId);
+  const reservation = await reserve(env, caller.token, caller.vendorId, WORST_PHOTO_NEURONS);
   if (reservation.kind === 'unavailable') return fail(env, 'budget_unavailable', 502);
   if (reservation.kind === 'refused') {
     return fail(env, 'quota', 429, {

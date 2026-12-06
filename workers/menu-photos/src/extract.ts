@@ -2,9 +2,8 @@
 // and the shared secret header) for a draft. The draft is returned as is; this
 // worker adds nothing to it and publishes nothing.
 
+import { countedUsage, type Usage } from './budget.ts';
 import type { Env } from './http.ts';
-
-export type Usage = { input: number; output: number } | null;
 
 export type Extraction =
   | { ok: true; draft: unknown; usage: Usage }
@@ -37,12 +36,5 @@ export async function extractDraft(env: Env, bytes: ArrayBuffer, mimeType: strin
   }
   // The token counts the model itself reported, if the draft carries them. A
   // draft without them leaves the reservation standing rather than billing zero.
-  const usage = body?.usage;
-  const counted =
-    typeof usage === 'object' && usage !== null &&
-    typeof (usage as Record<string, unknown>).input === 'number' &&
-    typeof (usage as Record<string, unknown>).output === 'number'
-      ? { input: (usage as { input: number }).input, output: (usage as { output: number }).output }
-      : null;
-  return { ok: true, draft: body, usage: counted };
+  return { ok: true, draft: body, usage: countedUsage(body?.usage) };
 }

@@ -17,6 +17,7 @@ let staff: string[];
 let admin: boolean;
 let realFetch: typeof fetch;
 let rpcCalls: Array<{ name: string; body: Record<string, unknown> }>;
+let aiPaths: string[];
 let reserveReply: () => Response;
 let refineReply: () => Response;
 
@@ -43,6 +44,7 @@ function env(withSecret = true): Env {
     },
     MENU_AI: {
       async fetch(request) {
+        aiPaths.push(new URL(request.url).pathname);
         aiCalls.push({
           secret: request.headers.get('x-internal-secret'),
           type: request.headers.get('content-type'),
@@ -61,6 +63,7 @@ beforeEach(() => {
   admin = false;
   aiReply = () => Response.json({ status: 'draft', published: false, items: [{ name: { ar: 'شاورما' } }] });
   rpcCalls = [];
+  aiPaths = [];
   reserveReply = () => Response.json([{ allowed: true, reserved: 360 }]);
   refineReply = () => Response.json(null);
   realFetch = globalThis.fetch;
@@ -237,4 +240,64 @@ test('a failed refinement does not fail an upload that already produced a draft'
   const response = await post('good', new Uint8Array([1, 2, 3]));
   assert.equal(response.status, 200);
   assert.equal(stored.size, 1);
+});
+
+const postTranslate = (token: string | null, body: unknown) =>
+  worker.fetch(
+    new Request('https://w.test/translate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    }),
+    env(),
+  );
+
+test('a translation reserves before the call and bills the tokens the model reported', async () => {
+  aiReply = () => Response.json({ from: 'ar', to: 'en', translation: 'Pania', usage: { input: 198, output: 4 } });
+  const response = await postTranslate('good', { text: 'بانية' });
+  assert.equal(response.status, 200);
+  assert.deepEqual(aiPaths, ['/translate'], 'the gateway did not forward to the menu worker translate route');
+  const reserveCall = rpcCalls.find((call) => call.name === 'menu_ai_reserve');
+  assert.ok(reserveCall, 'nothing was reserved before the translation');
+  assert.equal(reserveCall!.body.p_worst_neurons, 27, 'the reservation is not the worst case for one translation');
+  assert.equal(rpcCalls.find((call) => call.name === 'menu_ai_refine')!.body.p_actual_neurons, 6.513);
+  const body = (await response.json()) as { translation: string; usage_neurons: number };
+  assert.equal(body.translation, 'Pania');
+  assert.equal(body.usage_neurons, 6.513);
+});
+
+test('a spent day refuses a translation before the model is called, in words a vendor can act on', async () => {
+  reserveReply = () => Response.json([{ allowed: false, reserved: 4000 }]);
+  const response = await postTranslate('good', { text: 'بانية' });
+  assert.equal(response.status, 429);
+  const body = (await response.json()) as { error: string; message: string };
+  assert.equal(body.error, 'quota');
+  assert.match(body.message, /translated as much as it can today/);
+  assert.match(body.message, /Type the rest in by hand/);
+  assert.deepEqual(aiPaths, [], 'the model was called after the day was already spent');
+});
+
+test('an unreadable ledger fails a translation closed, with no model call', async () => {
+  reserveReply = () => new Response('down', { status: 500 });
+  const response = await postTranslate('good', { text: 'بانية' });
+  assert.equal(response.status, 502);
+  assert.equal(((await response.json()) as { error: string }).error, 'budget_unavailable');
+  assert.deepEqual(aiPaths, []);
+});
+
+test('a translation that reports no token counts leaves its reservation standing', async () => {
+  aiReply = () => Response.json({ from: 'ar', to: 'en', translation: 'Pania' });
+  const response = await postTranslate('good', { text: 'بانية' });
+  assert.equal(response.status, 200);
+  assert.equal(rpcCalls.some((call) => call.name === 'menu_ai_refine'), false, 'a missing count was billed as zero');
+  assert.equal(((await response.json()) as { usage_neurons: unknown }).usage_neurons, null);
+});
+
+test('text that is too long, an empty text, or no sign-in is refused before anything is reserved', async () => {
+  assert.equal((await postTranslate('good', { text: 'x'.repeat(601) })).status, 413);
+  assert.equal((await postTranslate('good', { text: '   ' })).status, 400);
+  assert.equal((await postTranslate('good', { to: 'fr', text: 'بانية' })).status, 400);
+  assert.equal((await postTranslate(null, { text: 'بانية' })).status, 401);
+  assert.deepEqual(rpcCalls, [], 'a refused request still reserved the day');
+  assert.deepEqual(aiPaths, []);
 });
