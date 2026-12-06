@@ -32,12 +32,14 @@ insert into items (id, vendor_id, category_id, name, sort_order) values
   ('f116a000-0000-4000-8000-000000000001', 'f116aaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'f116ca00-0000-4000-8000-000000000001', '{"ar": "كباب", "en": "Kebab"}', 1),
   ('f116a000-0000-4000-8000-000000000002', 'f116aaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'f116ca00-0000-4000-8000-000000000001', '{"en": "Kofta"}', 2),
   ('f116a000-0000-4000-8000-000000000003', 'f116aaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'f116ca00-0000-4000-8000-000000000001', '{"en": "Keep"}', 3),
-  ('f116b000-0000-4000-8000-000000000001', 'f116bbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'f116cb00-0000-4000-8000-000000000001', '{"en": "Other"}', 1);
+  ('f116b000-0000-4000-8000-000000000001', 'f116bbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'f116cb00-0000-4000-8000-000000000001', '{"en": "Other"}', 1),
+  ('f116b000-0000-4000-8000-000000000002', 'f116bbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'f116cb00-0000-4000-8000-000000000001', '{"en": "Kofta plate"}', 2);
 insert into item_variants (id, item_id, label, price, sort_order) values
   ('f116c000-0000-4000-8000-000000000001', 'f116a000-0000-4000-8000-000000000001', '{}', 14000, 1),
   ('f116c000-0000-4000-8000-000000000002', 'f116a000-0000-4000-8000-000000000002', '{}', 9000, 1),
   ('f116c000-0000-4000-8000-000000000003', 'f116a000-0000-4000-8000-000000000003', '{}', 5000, 1),
-  ('f116c000-0000-4000-8000-000000000004', 'f116b000-0000-4000-8000-000000000001', '{}', 1000, 1);
+  ('f116c000-0000-4000-8000-000000000004', 'f116b000-0000-4000-8000-000000000001', '{}', 1000, 1),
+  ('f116c000-0000-4000-8000-000000000005', 'f116b000-0000-4000-8000-000000000002', '{}', 6000, 1);
 -- a past order for the kebab: the line carries its own name snapshot
 insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
   ('{"commission_pct":20}', 'f116e000-0000-4000-8000-000000000001',
@@ -103,7 +105,10 @@ select t_assert(not exists (select 1 from vendor_menu_page('f116aaaa-aaaa-4aaa-8
 select set_config('request.jwt.claims', '{"sub":"f1164444-4444-4444-8444-444444444444"}', false);
 select t_assert((select count(*) from items where id = 'f116a000-0000-4000-8000-000000000002') = 0, 'a customer cannot read the archived item');
 select t_assert((select count(*) from items where id = 'f116a000-0000-4000-8000-000000000003') = 1, 'a customer still reads a live item');
-select t_assert(not exists (select 1 from search_dishes('kofta', false, 30)), 'the archived item is not in dish search');
+select t_assert(not exists (select 1 from search_dishes('kofta', false, 50) where item_id = 'f116a000-0000-4000-8000-000000000002'),
+  'the archived item is not in dish search');
+select t_assert(exists (select 1 from search_dishes('kofta', false, 50) where item_id = 'f116b000-0000-4000-8000-000000000002'),
+  'another vendor live item with the same word still is: the search works, the archive is what hides it');
 reset role;
 select t_assert((select not available from place_order_lines('[{"variant_id":"f116c000-0000-4000-8000-000000000002","quantity":1}]'::jsonb)),
   'an archived item cannot be ordered');
