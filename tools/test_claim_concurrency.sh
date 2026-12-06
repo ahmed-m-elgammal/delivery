@@ -81,7 +81,6 @@ w=$(count r1_ ok); t=$(count r1_ rider_order:already_taken)
 echo "race 1 ($N riders, one two-vendor order): $w won, $t refused already_taken, $((N - w - t)) other"
 held=$(q -c "select count(distinct rider_id) from order_parts where order_id = '$(pad 201)'")
 bags=$(q -c "select count(*) from order_parts where order_id = '$(pad 201)' and rider_id is not null")
-offers=$(q -c "select count(*) from dispatch_offers where part_id::text like '9d000000-0000-4000-8000-%3__1' or part_id::text like '9d000000-0000-4000-8000-%3__2' and answer = 'accepted'")
 echo "  riders holding the order: $held, bags held: $bags"
 [ "$w" = 1 ] || fail "$w winners on one order"
 [ "$t" = "$((N - 1))" ] || fail "$t clean refusals, expected $((N - 1))"
