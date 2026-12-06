@@ -40,10 +40,10 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusRejected => 'المحل رفضه';
 
   @override
-  String get pushStatusReadyForPickup => 'جاهز للاستلام';
+  String get pushStatusReadyForPickup => 'جاهز تستلمه';
 
   @override
-  String get pushStatusCollected => 'تم استلامه';
+  String get pushStatusCollected => 'اتسلّم';
 
   @override
   String get pushStatusUpdated => 'فيه جديد';

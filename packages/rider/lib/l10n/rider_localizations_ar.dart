@@ -30,23 +30,23 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderStatusReady => 'جاهز للاستلام';
+  String get riderStatusReady => 'جاهز تستلمه';
 
   @override
-  String get riderStatusPickedUp => 'تم الاستلام';
+  String get riderStatusPickedUp => 'اتسلّم';
 
   @override
   String get riderStatusOnTheWay => 'في الطريق';
 
   @override
-  String get riderStatusOther => 'قيد التنفيذ';
+  String get riderStatusOther => 'شغّال';
 
   @override
-  String get riderReadyJustNow => 'جاهز الآن';
+  String get riderReadyJustNow => 'جاهز دلوقتي';
 
   @override
   String riderReadyAgo(String duration) {
-    return 'جاهز منذ $duration';
+    return 'جاهز بقاله $duration';
   }
 
   @override
@@ -108,7 +108,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderReadyUnknown => 'مش عارفين وقت الجاهزية';
 
   @override
-  String get riderNotARiderAction => 'تسجيل الخروج';
+  String get riderNotARiderAction => 'اخرج من الحساب';
 
   @override
   String get riderSignedOutTitle => 'إنت مسجّل خروج';
@@ -117,7 +117,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderSignedOutMessage => 'سجّل الدخول تاني عشان تشوف طلباتك.';
 
   @override
-  String get riderSignedOutAction => 'تسجيل الدخول';
+  String get riderSignedOutAction => 'ادخل بحسابك';
 
   @override
   String get riderVendorSection => 'استلم من';
@@ -129,10 +129,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderItemsSection => 'الأصناف';
 
   @override
-  String get riderCallCustomer => 'اتصل بالعميل';
+  String get riderCallCustomer => 'كلّم العميل';
 
   @override
-  String get riderCallBranch => 'اتصل بالفرع';
+  String get riderCallBranch => 'كلّم الفرع';
 
   @override
   String riderItemLine(String quantity, String name) {
@@ -231,10 +231,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderWhatsapp => 'واتساب';
 
   @override
-  String get riderLogOut => 'تسجيل الخروج';
+  String get riderLogOut => 'اخرج من الحساب';
 
   @override
-  String get riderLogOutTitle => 'تسجيل الخروج؟';
+  String get riderLogOutTitle => 'تخرج من الحساب؟';
 
   @override
   String get riderLogOutBody => 'مش هتستلم طلبات';
@@ -387,7 +387,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';
 
   @override
-  String get riderDoneRowCollected => 'اتحصّل من الزبون';
+  String get riderDoneRowCollected => 'اتحصّل من العميل';
 
   @override
   String get riderDoneRowSettlement => 'سلّمت';
@@ -417,10 +417,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneEmpty => 'لسه مفيش حركات';
 
   @override
-  String get riderDoneError => 'مقدرناش نحمّل. حاول تاني';
+  String get riderDoneError => 'مقدرناش نحمّل. جرّب تاني';
 
   @override
-  String get riderDoneRetry => 'حاول تاني';
+  String get riderDoneRetry => 'جرّب تاني';
 
   @override
   String get riderDoneMoreFailed => 'معرفناش نحمّل الحركات الأقدم.';
@@ -431,7 +431,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderDoneTagEarning => 'بيتحسب لصالحك';
+  String get riderDoneTagEarning => 'بيتحسب ليك';
 
   @override
   String get riderDoneNetSupportOwe => 'عشان تسلّم اللي حصّلته، كلّم الدعم';
@@ -449,13 +449,13 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderPoolEmpty =>
-      'لا توجد طلبات متاحة الآن. الطلبات الجديدة تظهر هنا.';
+      'مفيش طلبات متاحة دلوقتي. الطلبات الجديدة هتظهر هنا.';
 
   @override
   String get riderPoolClaim => 'خد الطلب ده';
 
   @override
-  String get riderPoolClaiming => 'جاري الأخذ...';
+  String get riderPoolClaiming => 'بيتاخد الطلب...';
 
   @override
   String get riderPoolAtCap =>

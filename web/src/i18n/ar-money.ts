@@ -37,7 +37,7 @@ export const arMoney: Record<string, string> = {
   'admin.riders.error': 'مقدرناش نحمّل الطيارين',
   'admin.riders.errorHint': 'اتأكد من النت وجرّب تاني.',
   'admin.settlements.title': 'تسوية الكاش',
-  'admin.settlements.subtitle': 'كاش بس. الطيار بيسلّم الكاش اللي حصّله بعد خصم أجره، وماركتك بتدفع للطيار اللي عليها. ماركتك بتدفع للمتاجر فلوس الأكل. سجّل كل حركة هنا.',
+  'admin.settlements.subtitle': 'كاش بس. الطيار بيسلّم الكاش اللي حصّله بعد خصم أجره، وماركتك بتدفع للطيار اللي عليها. ماركتك بتدفع للمحلات فلوس الأكل. سجّل كل حركة هنا.',
   'admin.settlements.typeLabel': 'نوع الحساب',
   'admin.settlements.tab.rider': 'الطيارين',
   'admin.settlements.tab.vendor': 'المتاجر',

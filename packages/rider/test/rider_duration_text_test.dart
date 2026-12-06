@@ -50,13 +50,13 @@ void main() {
     String? at(int minutesAgo) =>
         readyAgo(ar, now.subtract(Duration(minutes: minutesAgo)), now);
     expect(at(0), ar.riderReadyJustNow);
-    expect(at(1), 'جاهز منذ دقيقة');
-    expect(at(2), 'جاهز منذ دقيقتين');
-    expect(at(12), 'جاهز منذ 12 دقيقة');
-    expect(at(60), 'جاهز منذ ساعة');
-    expect(at(90), 'جاهز منذ ساعة و30 دقيقة');
-    expect(at(150), 'جاهز منذ ساعتين و30 دقيقة');
-    expect(at(121), 'جاهز منذ ساعتين ودقيقة');
+    expect(at(1), 'جاهز بقاله دقيقة');
+    expect(at(2), 'جاهز بقاله دقيقتين');
+    expect(at(12), 'جاهز بقاله 12 دقيقة');
+    expect(at(60), 'جاهز بقاله ساعة');
+    expect(at(90), 'جاهز بقاله ساعة و30 دقيقة');
+    expect(at(150), 'جاهز بقاله ساعتين و30 دقيقة');
+    expect(at(121), 'جاهز بقاله ساعتين ودقيقة');
   });
 
   test('ready-ago sentences, English', () {
