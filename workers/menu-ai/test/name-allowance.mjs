@@ -4,7 +4,7 @@
 //
 // What a pair may and may not do, and what holds it to that:
 //   - it applies to the name match only. It cannot move a price, add a row, or
-//     change a row count: test/name-match.test.mjs runs the matcher and checks
+//     change the printed denominator or double-count a row: test/name-match.test.mjs runs the matcher and checks
 //     the prices and the counts with the allowance in place.
 //   - it names one printed row and one reading that was actually returned, with
 //     the run it came from. A pair with no observed reading is not allowed.

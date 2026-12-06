@@ -364,7 +364,7 @@ jobs:
       # the per-model rows cannot, because both routes use the same model.
       - name: measure one model call
         if: steps.measure.outputs.kind != ''
-        # A 600s call plus a 900s wait for the meter, and then no more. The step's
+        # A 600s call plus meter polling within 900s of call start, and no more. The step's
         # own budget is what stops a stuck meter query from holding this queue,
         # which every deploy now shares.
         timeout-minutes: 30

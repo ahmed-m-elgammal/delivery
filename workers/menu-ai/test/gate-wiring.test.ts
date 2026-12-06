@@ -129,8 +129,8 @@ const wiringPackage = JSON.parse(readFileSync(join(REPO, 'workers/menu-ai/packag
 assert.equal(wiringPackage.scripts['test:names'], 'node test/name-match.test.mjs', 'test:names no longer runs the name allowance test');
 
 // The measurement shares the queue with every deploy, so it must have a budget of
-// its own: run 47624169645 sat in the measure step for two hours because the
-// meter query had no timeout.
+// its own. The query abort is a preventative bound, not a diagnosis of an
+// earlier run: its timestamps did not establish a hung meter query.
 const measureMinutes = Number(/timeout-minutes:\s*(\d+)/.exec(measureStep)?.[1] ?? 0);
 assert.ok(measureMinutes > 0 && measureMinutes <= 40, `the measure step has no usable timeout (${measureMinutes} minutes)`);
 const meterSource = readFileSync(join(REPO, 'workers/menu-ai/test/measure.mjs'), 'utf8');
