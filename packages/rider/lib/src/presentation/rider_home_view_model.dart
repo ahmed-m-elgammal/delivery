@@ -42,13 +42,17 @@ class RiderHomeViewModel extends ChangeNotifier {
   bool get stale => _stale;
 
   Future<void> start() async {
+    // The poll deliberately keeps running on the money tab: a rider parked
+    // there can still take a live order, so stopping it on that tab was
+    // considered and rejected. Only the background stops it.
     _timer ??= Timer.periodic(pollEvery, (_) => refresh());
     await refresh();
   }
 
-  /// Stops the poll. Called while the rider is looking at a screen the poll
-  /// cannot change (his money) and while the app is in the background: a timer
-  /// that keeps reading is data on a metered phone, not only battery.
+  /// Stops the poll. Called while the app is in the background: a timer that
+  /// keeps reading is data on a metered phone, not only battery. It is not
+  /// stopped per tab - a rider on the money screen still has to see a delivery
+  /// the moment it is assigned.
   void pause() {
     _timer?.cancel();
     _timer = null;
