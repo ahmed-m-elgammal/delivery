@@ -18,6 +18,7 @@
 //         to make them fail too, which is how a quality run is judged.
 
 import { appendFileSync, readFileSync } from 'node:fs';
+import { matchRows } from './name-match.mjs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { dirname, join, resolve } from 'node:path';
@@ -56,28 +57,6 @@ function printedMenu() {
       const [name, , category, , price] = line.split(',');
       return { name: name ?? '', category: category ?? '', price: price ?? '' };
     });
-}
-
-/** True when the two names differ by at most two inserted, dropped or swapped letters. */
-function oneEditApart(a, b) {
-  if (a === b) return true;
-  const long = a.length >= b.length ? a : b;
-  const short = a.length >= b.length ? b : a;
-  let i = 0;
-  let j = 0;
-  let edits = 0;
-  while (i < long.length && j < short.length) {
-    if (long[i] === short[j]) {
-      i += 1;
-      j += 1;
-      continue;
-    }
-    edits += 1;
-    if (edits > 2) return false;
-    i += 1;
-    if (long.length === short.length) j += 1;
-  }
-  return edits + (long.length - i) <= 2;
 }
 
 /** Same rule as src/prices.ts: pounds as printed to integer piasters. */
@@ -253,29 +232,10 @@ async function main() {
   // are matched by the printed name, not by position: a missing row must show up
   // as a missing row, not as every row after it looking shifted.
   const printed = menu.map((row) => ({ ...row, piasters: piasters(row.price) }));
-  const matchedRows = (entries) => {
-    const used = new Set();
-    const pairs = [];
-    for (const entry of entries) {
-      const name = String(entry.name ?? '').replace(/\s+/g, '');
-      if (name === '') continue;
-      const exact = printed.findIndex((row, index) => !used.has(index) && row.name.replace(/\s+/g, '') === name);
-      const near = exact >= 0 ? exact : printed.findIndex((row, index) => {
-        if (used.has(index)) return false;
-        const rowName = row.name.replace(/\s+/g, '');
-        if (rowName.startsWith(name) || name.startsWith(rowName)) return true;
-        // a small vision model drops or swaps a letter: كريسبي read as كريسي is
-        // the same printed row, and calling it a different row would hide it
-        return Math.abs(rowName.length - name.length) <= 2 && oneEditApart(rowName, name);
-      });
-      if (near < 0) { pairs.push({ entry, row: null }); continue; }
-      used.add(near);
-      pairs.push({ entry, row: printed[near] });
-    }
-    const rightPrice = pairs.filter((pair) => pair.row !== null && pair.row.piasters !== null && pair.entry.price === pair.row.piasters);
-    const wrongPrice = pairs.filter((pair) => pair.row !== null && pair.row.piasters !== null && pair.entry.price !== null && pair.entry.price !== pair.row.piasters);
-    return { pairs, rightPrice, wrongPrice };
-  };
+  // Names are paired by name-match.mjs, including the hand-written allowance for
+  // a row the worker spells differently than the menu prints it. Prices are
+  // compared here, on the row it paired, and nothing in the allowance touches them.
+  const matchedRows = (entries) => matchRows(entries, printed);
 
   const merged = items.map((item) => ({ name: item.name?.ar ?? item.name?.en ?? '', price: item.variants?.[0]?.price ?? null }));
   const mergedMatch = matchedRows(merged);

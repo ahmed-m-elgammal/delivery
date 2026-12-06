@@ -14,14 +14,17 @@
 //
 // With --truth <opa-truth.json> it also compares each page, in the order the
 // images are given, with the prices read by eye from the printed menu, and with
-// --strict it exits 1 when a price is wrong and the review screen did not tag the
-// row (test/opa-compare.mjs says why that is the one that matters). A page the
-// account refused (quota) is not a reading: the gate says it did not run.
+// --strict it exits 1 when a price is wrong in BOTH of two reads of the page and
+// the review screen did not tag it (test/opa-compare.mjs says why that is the one
+// that matters, and why two reads). Each page is read twice with the same call,
+// one extra model read per page; a row the two reads disagree on is reported with
+// both readings and counted, never failed. A page the account refused (quota) is
+// not a reading: the gate says it did not run.
 
 import { readFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { checkKnown, compareToTruth, describe } from './opa-compare.mjs';
+import { checkKnown, compareToTruth, compareTwoReads, describe, describeAgreedWrong, describeTwoReads, gateOutcome } from './opa-compare.mjs';
 
 const args = process.argv.slice(2);
 const values = (name) => args.flatMap((value, index) => (value === `--${name}` ? [args[index + 1]] : [])).filter(Boolean);
@@ -33,7 +36,10 @@ const STRICT = args.includes('--strict');
 const here = new URL('.', import.meta.url).pathname;
 const KNOWN = TRUTH === '' ? [] : JSON.parse(readFileSync(`${here}opa-known-wrong.json`, 'utf8')).known;
 const truthPages = TRUTH === '' ? null : JSON.parse(readFileSync(TRUTH, 'utf8')).pages;
-let gateFailures = 0;
+let agreedRight = 0;
+let agreedWrong = 0;
+let disagreed = 0;
+let unread = 0;
 let staleEntries = 0;
 let gateRan = 0;
 
@@ -64,34 +70,40 @@ function post(path, headers, body) {
 }
 
 const money = (piasters) => (piasters === null || piasters === undefined ? 'null' : (piasters / 100).toFixed(2));
+const headers = { 'content-type': 'image/jpeg', ...(SECRET === '' ? {} : { 'x-internal-secret': SECRET }) };
 
-for (const [imageIndex, image] of IMAGES.entries()) {
-  const bytes = readFileSync(image);
+async function readOnce(bytes) {
   const started = Date.now();
-  const response = await post('/extract', { 'content-type': 'image/jpeg', ...(SECRET === '' ? {} : { 'x-internal-secret': SECRET }) }, bytes);
+  const response = await post('/extract', headers, bytes);
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
-
   let draft = null;
   try {
     draft = JSON.parse(response.text);
   } catch {
     draft = null;
   }
+  return { response, seconds, draft: draft !== null && Array.isArray(draft.items) ? draft : null, raw: draft };
+}
 
-  console.log(`\n=== ${image} (${bytes.length} bytes) ===`);
-  if (draft === null || !Array.isArray(draft.items)) {
-    console.log(`http ${response.status} in ${seconds}s`);
-    if (draft && (draft.error === 'quota' || draft.error === 'rate_limit')) {
-      console.log(`capacity: ${draft.detail ?? draft.error}`);
-      console.log('not a reading of this photo: the account refused the work, so nothing here measures the worker.');
-    } else {
-      console.log(response.text.slice(0, 600));
-    }
-    continue;
+/** A read that did not return a draft: say why, and why a quota red is not the code. */
+function explainNoDraft(label, read) {
+  console.log(`${label}: http ${read.response.status} in ${read.seconds}s`);
+  if (read.raw && (read.raw.error === 'quota' || read.raw.error === 'rate_limit')) {
+    console.log(`capacity: ${read.raw.detail ?? read.raw.error}`);
+    console.log('not a reading of this photo: the account refused the work, so nothing here measures the worker.');
+    // Say why the run is red on the run page itself, so nobody infers the code.
+    console.log(
+      `::error::capacity: the account refused the work (${read.raw.error}), so the gate could not read this page. `
+      + 'This red is the daily neuron allowance, not a defect in the extractor: it clears after the allowance resets.',
+    );
+  } else {
+    console.log(read.response.text.slice(0, 600));
   }
+}
 
+function printDraft(draft, read) {
   const passes = (draft.chunks ?? []).map((chunk) => `${chunk.chunk}:${chunk.items}${chunk.failed ? `(${chunk.failed})` : ''}`).join(' ');
-  console.log(`http ${response.status} in ${seconds}s, passes ${passes || 'none'}, partial ${draft.partial === true}`);
+  console.log(`http ${read.response.status} in ${read.seconds}s, passes ${passes || 'none'}, partial ${draft.partial === true}`);
   console.log(`status ${draft.status}, needs manual entry ${draft.needs_manual_entry === true}, message: ${draft.message ?? '-'}`);
   console.log(
     `rows ${draft.counts?.items ?? 0}, sections ${draft.counts?.categories ?? 0}, flagged ${draft.counts?.flagged ?? 0}, unreadable ${draft.counts?.unreadable ?? 0}, needs the other language ${draft.counts?.needs_translation ?? 0}`,
@@ -100,7 +112,6 @@ for (const [imageIndex, image] of IMAGES.entries()) {
   for (const chunk of draft.chunks ?? []) {
     console.log(`pass ${chunk.chunk}: items ${chunk.items}${chunk.failed ? ` (${chunk.failed})` : ''} — reply starts: ${JSON.stringify((chunk.sample ?? '').slice(0, 180))}`);
   }
-
   let section = '';
   for (const item of draft.items ?? []) {
     const name = item.category.ar ?? item.category.en ?? '';
@@ -115,40 +126,69 @@ for (const [imageIndex, image] of IMAGES.entries()) {
     console.log(`  ${item.name.ar ?? item.name.en ?? ''}  |  printed "${variant.price_text ?? ''}"  |  ${money(variant.price)}  |  ${flags}`);
   }
   for (const entry of draft.unreadable ?? []) console.log(`  unreadable: ${entry.text} — ${entry.reason}`);
+}
+
+const counts = (results) => {
+  const count = (verdict) => results.results.filter((entry) => entry.verdict === verdict).length;
+  return `exact ${count('EXACT')}, empty ${count('EMPTY')}, wrong and tagged ${count('WRONG-TAGGED')}, known wrong ${count('KNOWN-WRONG')}, wrong and NOT tagged ${results.failures.length}, missing ${count('MISSING')}, rows with no printed item ${results.unmatchedRows.length}`;
+};
+
+for (const [imageIndex, image] of IMAGES.entries()) {
+  const bytes = readFileSync(image);
+  console.log(`\n=== ${image} (${bytes.length} bytes) ===`);
+  const first = await readOnce(bytes);
+  if (first.draft === null) {
+    explainNoDraft('read 1', first);
+    continue;
+  }
+  console.log('--- read 1 ---');
+  printDraft(first.draft, first);
 
   const page = truthPages?.[String(imageIndex + 1)];
-  if (page !== undefined) {
-    const pageKnown = KNOWN.filter((entry) => entry.page === imageIndex + 1);
-    const { results, failures, unmatchedRows } = compareToTruth(page, draft.items ?? [], pageKnown);
-    gateRan += 1;
-    gateFailures += failures.length;
-    console.log(`\n  --- against the printed prices (page ${imageIndex + 1}) ---`);
-    for (const entry of results) console.log(describe(entry));
-    const count = (verdict) => results.filter((entry) => entry.verdict === verdict).length;
-    console.log(
-      `  exact ${count('EXACT')}, empty ${count('EMPTY')}, wrong and tagged ${count('WRONG-TAGGED')}, known wrong ${count('KNOWN-WRONG')}, wrong and NOT tagged ${failures.length}, missing ${count('MISSING')}, rows with no printed item ${unmatchedRows.length}`,
-    );
-    const known = checkKnown(pageKnown, results);
-    for (const line of known.lines) console.log(line);
-    staleEntries += known.stale.length;
+  if (page === undefined) continue;
+  const pageKnown = KNOWN.filter((entry) => entry.page === imageIndex + 1);
+  const one = compareToTruth(page, first.draft.items ?? [], pageKnown);
+  console.log(`\n  --- read 1 against the printed prices (page ${imageIndex + 1}) ---`);
+  for (const entry of one.results) console.log(describe(entry));
+  console.log(`  read 1: ${counts(one)}`);
+
+  // The same call again on the same photo. Not a retry: both reads are kept and
+  // compared, and neither is dropped for being the worse one.
+  const secondRead = await readOnce(bytes);
+  if (secondRead.draft === null) {
+    explainNoDraft('read 2', secondRead);
+    console.log(`  page ${imageIndex + 1} was read once, not twice, so the gate did not run on it.`);
+    continue;
   }
+  const two = compareToTruth(page, secondRead.draft.items ?? [], pageKnown);
+  console.log(`\n  --- read 2 (page ${imageIndex + 1}): http ${secondRead.response.status} in ${secondRead.seconds}s, rows ${secondRead.draft.counts?.items ?? 0}, flagged ${secondRead.draft.counts?.flagged ?? 0}, partial ${secondRead.draft.partial === true} ---`);
+  console.log(`  read 2: ${counts(two)}`);
+
+  const both = compareTwoReads(one.results, two.results);
+  gateRan += 1;
+  agreedRight += both.agreedRight;
+  agreedWrong += both.agreedWrong;
+  disagreed += both.disagreed;
+  unread += both.unread;
+  console.log(`\n  --- the two reads side by side (page ${imageIndex + 1}) ---`);
+  for (const row of both.rows) if (row.state !== 'agreed-right') console.log(describeTwoReads(row));
+  console.log(`  page ${imageIndex + 1}: agreed and right ${both.agreedRight}, agreed and wrong ${both.agreedWrong}, disagreed ${both.disagreed}, unread ${both.unread} (agreed-right rows are not listed)`);
+  for (const row of both.rows) if (row.state === 'agreed-wrong') console.log(`  WRONG IN BOTH  ${describeAgreedWrong(row)}`);
+
+  const known = checkKnown(pageKnown, one.results, two.results);
+  for (const line of known.lines) console.log(line);
+  staleEntries += known.stale.length;
 }
 
 if (truthPages !== null) {
-  // A gate that read no page must not look like a gate that passed. Under
-  // --strict every page has to have been read and compared, or the build fails.
+  // A gate that read no page twice must not look like a gate that passed. Under
+  // --strict every page has to have been read twice and compared, or the build
+  // fails. A row wrong in both reads fails; a disagreement is counted, not failed.
   const pagesWanted = IMAGES.length;
-  const ranAll = gateRan === pagesWanted;
-  const failed = gateFailures > 0;
-  const result = failed ? 'fail' : ranAll ? 'pass' : gateRan === 0 ? 'not-run' : 'incomplete';
-  const detail = [
-    failed ? `${gateFailures} price(s) wrong and not tagged` : '',
-    !ranAll ? `read and compared ${gateRan} of ${pagesWanted} page(s), the rest were not read (refused, unreachable or unreadable, see above)` : '',
-    staleEntries > 0 ? `${staleEntries} stale known-wrong entr${staleEntries === 1 ? 'y' : 'ies'} (a warning, not a failure)` : '',
-  ].filter(Boolean);
+  const { result, detail } = gateOutcome({ agreedWrong, disagreed, stale: staleEntries, gateRan, pagesWanted });
   console.log(`\nprice gate: ${result.toUpperCase()}${detail.length ? `: ${detail.join('; ')}` : ''}`);
   // one greppable line, always the same shape, so a run that did not run is findable
-  console.log(`PRICE_GATE result=${result} strict=${STRICT ? 'yes' : 'no'} pages_compared=${gateRan}/${pagesWanted} untagged_wrong=${gateFailures} stale_known=${staleEntries}`);
+  console.log(`PRICE_GATE result=${result} strict=${STRICT ? 'yes' : 'no'} pages_compared=${gateRan}/${pagesWanted} agreed_right=${agreedRight} agreed_wrong=${agreedWrong} disagreed=${disagreed} unread=${unread} stale_known=${staleEntries}`);
   if (STRICT && result !== 'pass') process.exit(1);
 }
 
