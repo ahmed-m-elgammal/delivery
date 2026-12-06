@@ -88,7 +88,7 @@ void main() {
     expect(find.text('To settle your account, call support'), findsOneWidget);
   });
 
-  testWidgets('a rider holding company money is told how to hand it in', (
+  testWidgets('a rider with company money is told how to hand it in', (
     t,
   ) async {
     await pump(
@@ -97,7 +97,7 @@ void main() {
       onCallSupport: () {},
     );
     expect(
-      find.text("To hand in what you're holding, call support"),
+      find.text('To hand in what you collected, call support'),
       findsOneWidget,
     );
     expect(
@@ -105,6 +105,16 @@ void main() {
       findsNothing,
       reason: 'he owes nothing, so he is not told how to get paid',
     );
+  });
+
+  testWidgets('the hand-in line says the same thing in Arabic', (t) async {
+    await pump(
+      t,
+      FakeStatement(first: statement(balance: 20000)),
+      locale: const Locale('ar'),
+      onCallSupport: () {},
+    );
+    expect(find.text('عشان تسلّم اللي حصّلته، كلّم الدعم'), findsOneWidget);
   });
 
   testWidgets('no settle line at all when support cannot be called', (
