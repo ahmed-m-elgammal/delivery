@@ -349,4 +349,87 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderShopAsCustomer => 'Shop as a customer';
+
+  @override
+  String get riderDoneTabNow => 'Now';
+
+  @override
+  String get riderDoneTabDone => 'Done';
+
+  @override
+  String get riderDoneNetLabel => 'Your account with the company';
+
+  @override
+  String get riderDoneCurrency => 'EGP';
+
+  @override
+  String get riderDoneSignOwe => 'You owe the company';
+
+  @override
+  String get riderDoneSignOwed => 'The company owes you';
+
+  @override
+  String get riderDoneSignZero => 'You\'re square';
+
+  @override
+  String get riderDoneSignZeroSub => 'Nothing owed either way';
+
+  @override
+  String get riderDoneNetCaption => 'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
+
+  @override
+  String get riderDoneNetSupport => 'To settle your account, call support';
+
+  @override
+  String get riderDoneRowCollected => 'Collected from the customer';
+
+  @override
+  String get riderDoneRowSettlement => 'You handed in';
+
+  @override
+  String get riderDoneRowPayout => 'The company paid you';
+
+  @override
+  String get riderDoneRowEarning => 'Credited to you';
+
+  @override
+  String get riderDoneRowOther => 'Other entry';
+
+  @override
+  String get riderDoneTagUp => 'Adds to what you owe';
+
+  @override
+  String get riderDoneTagDown => 'Reduces what you owe';
+
+  @override
+  String get riderDoneTagCompanyDown => 'Reduces what the company owes you';
+
+  @override
+  String get riderDoneOlder => 'See older';
+
+  @override
+  String get riderDoneEmpty => 'No entries yet';
+
+  @override
+  String get riderDoneError => 'Couldn\'t load. Try again';
+
+  @override
+  String get riderDoneRetry => 'Try again';
+
+  @override
+  String get riderDoneMoreFailed => 'Couldn\'t load older entries.';
+
+  @override
+  String riderDoneWhen(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get riderDoneTagEarning => 'Counts in your favour';
+
+  @override
+  String get riderDoneNetSupportOwe => 'To hand in what you collected, call support';
+
+  @override
+  String get riderDoneTagOther => 'A movement on your account';
 }

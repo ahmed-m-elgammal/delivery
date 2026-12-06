@@ -75,15 +75,18 @@ class SupabaseRiderAccount implements RiderAccountRepository {
         .from('settings')
         .select('key, value')
         .inFilter('key', ['help_whatsapp_number']);
-    String? whatsapp;
+    // One configured number, two ways to reach it: the WhatsApp row opens a
+    // chat and the settle line on the Done tab dials it. Leaving `phone` empty
+    // made the settle line impossible to reach, in either direction.
+    String? number;
     for (final row in (rows as List).cast<Map<String, dynamic>>()) {
       final v = row['value'];
       if (row['key'] == 'help_whatsapp_number' && v is String) {
         final digits = v.replaceAll(RegExp(r'[^0-9]'), '');
-        if (digits.isNotEmpty) whatsapp = digits;
+        if (digits.isNotEmpty) number = digits;
       }
     }
-    return RiderSupport(whatsapp: whatsapp);
+    return RiderSupport(phone: number, whatsapp: number);
   }
 }
 

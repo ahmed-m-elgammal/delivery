@@ -1,0 +1,217 @@
+# Rider earnings (Wave 2, approved)
+
+Status: **approved, build against this.** This is the earnings section of the rider plan, written down as its own file so it can be found by that name. The content is the spec Main accepted on Dec 5; it is not a new proposal. It circulated earlier as `rider-wave2-done-spec.md` (sent to Main 12:37:57) and that file is the same spec. The screen is called **"Done"** in the app because that is where a rider lands to look at his money; the earnings content lives here.
+
+## 0. What the plan says a rider's earnings should show
+
+- **One screen, one tap from the Orders screen.** The Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (the existing list) and «اللي خلّصتها» / "Done" (this screen). There is no separate Earnings screen, no Earnings tab, and no bottom bar. Main's decision, 12:35: "Earnings on the Done screen's header instead of its own screen. One tap deep, no extra entry point."
+- **Data:** `rider_statement(p_limit, p_before)` — already on main, in `0090_rider_online_and_statement.sql`, extended by 0103. No backend work for this screen.
+- **What it returns** (0103 at `2c54feed`): `balance`, `earned`, `collected`, `handed_in`, `paid_out`, and the paged `rows`. `handed_in` sums only negative settlement rows and `paid_out` sums only positive ones, so the two directions never mix. This screen uses `balance` and `rows`.
+- **What it shows:** the net position (`balance`) as a header, and the ledger rows under it, paged. Nothing else.
+- **What it does not show, and why** (see §8 and §10): no earnings total, no weekly figure, no daily totals, no cash-in-hand figure, no chips, no "what you're owed".
+
+## Rules R1–R8 (from the Wave 1 spec, apply to every rider screen)
+
+- R1 one primary action per screen, 56px+, filled.
+- R2 icon + word on every row, button, chip, state.
+- R3 numbers loudest (32px+ bold, label 14px under).
+- R4 short spoken Egyptian, no jargon.
+- R5 one tap deep.
+- R6 body 18, row title 18 bold, label 14 min, targets 56px, design at text scale 1.3.
+- R7 colour never alone (icon + word in every coloured state; check greyscale).
+- R8 one accent, two weights, flat cards with a mid-grey 1px border (not black), 16px side padding.
+- Colour rule: the accent (crimson) is for the one action and for errors only. ON states use green + the word.
+
+No cash total, no earnings total, no weekly figure, no filter chips. Only `balance` and `rows` are shown. Nothing here reads `cashPiasters`. The words "cash", "holding", "in your hand" and "earned" never appear on this screen. "Paid" does not appear either, with one exception: the payout row's own label, "The company paid you" (§3). §7 says why that exception exists and how the test allows it.
+
+---
+
+## 1. Entry
+
+Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (existing list) and «اللي خلّصتها» / "Done" (this screen). One tap.
+
+## 2. Header: net position (`balance`)
+
+- Label (14): «حسابك مع الشركة» / "Your account with the company", with a scale/ledger icon.
+- The number: 40 bold with «جنيه» / "EGP" small beside it. Latin digits, LTR-isolated, amount formatted with `egpFromPiasters` / `AppNumberFormat` (builder confirms the ledger unit is piasters).
+- A sentence under the number states the sign in words (colour never alone, each with icon):
+  - Positive: ⬆ «عليك للشركة» / "You owe the company".
+  - Negative: ⬇ «الشركة عليها ليك» / "The company owes you". Show the absolute value, never a bare minus.
+  - Zero: ✔ «حسابك متساوي» / "You're square", with «مفيش عليك ولا ليك حاجة» / "Nothing owed either way".
+- Caption, always (14, grey): «اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة» / "What you collected, minus what you handed in and what was credited to you, plus what the company paid you." This tells the rider it is a net and not what is in his hand, and it accounts for a payout so the number cannot move with nothing on screen explaining it.
+  - **The direction is the part to get right, and it is counter-intuitive.** A payout is a positive ledger entry and `balance` is `sum(amount)`, so **a payout moves the number up** — it clears what the company owed him, it does not add money to him. That is why the caption's last term is "plus" and why the payout row's tag reads «بيقلّل اللي الشركة عليها ليك». Confirmed by reading 0103 at `2c54feed`, not derived.
+- Negative case, one extra line, only when Call support is configured: «لو عايز تسوّي حسابك كلّم الدعم» / "To settle your account, call support", with a call action. Do not say or imply that it will be paid, and do not say the app will do it: the route is support because support records the settlement, and the screen never triggers a payment. A rider who is owed can now be paid (since 0103 `admin_payout` writes the settlement as a positive row), so this is no longer a "the system can't" caveat. It is "support records it", and the screen still promises nothing.
+  - **Both directions get a line, each worded to match the way the money goes** (Main, 6 Dec 2026): the copy above when the company owes him, and «عشان تسلّم اللي حصّلته، كلّم الدعم» / "To hand in what you collected, call support" when he is holding company money. The English avoids the word "holding", which §7 forbids on this screen. Both are gated on the same configured support number, and neither promises anything.
+- No button on the header. Colour: neutral for all three states. Green only for the zero tick. No red/crimson (accent is for errors).
+
+## 3. Rows (the list under the header)
+
+- Grouped by day: a day header with the date only. No per-day totals, no delivery counts (no sums are available).
+- Each row (64px+, icon + sentence + amount + time):
+  - `cash_collected`: 💵 «اتحصّل من الزبون» / "Collected from the customer". Amount shown as a plain number. Tag: ⬆ «بيزوّد اللي عليك» / "Adds to what you owe".
+  - `settlement`, **split on the sign of `rows.amount`** (since 0103 a settlement row has two directions and they are opposite facts about money):
+    - **Negative** — ✔ «سلّمت» / "You handed in". Tag: ⬇ «بيقلّل اللي عليك» / "Reduces what you owe".
+    - **Positive** — 💰 «استلمت من الشركة» / "The company paid you". Tag: ⬇ «بيقلّل اللي الشركة عليها ليك» / "Reduces what the company owes you".
+    - Read the amount from `paid_out`, which the statement returns as its own positive figure. Do not derive a payout from a `balance` delta.
+    - A payout is refused unless the rider is in credit and the amount does not exceed what is owed (0103), so a payout row always clears a debt. Never word or style it as a bonus, a reward or a top-up.
+    - The two must never share a row style: a payout rendered as a hand-in is a false statement about money. Use a different icon from the hand-in row, not only a different word. Test both signs.
+  - `rider_earning`: 🧾 «اتحسب ليك» / "Credited to you". Tag: ⬇ «بيتحسب لصالحك» / "Counts in your favour" — direction-neutral, because a rider in credit owes nothing to reduce (Main, 6 Dec 2026). No word "earned", no "paid", no implication of payment.
+    - **No payment subline on this row, and the reason matters:** statement rows carry no `settlement_id` and no payment method, so a per-row "not paid" would be a claim the data cannot support in either direction. A row can say what was credited; it cannot say whether that credit has been paid out. «مش معناها اتدفع» belongs to the aggregate `earned` figure (which does not ship), never to a row.
+  - Any other entry type (adjustment, refusal correction, anything new): neutral «حركة تانية» / "Other entry" with the amount and the tag for its sign. Never hidden and never labelled as one of the three above. A new type must not silently show as the wrong sentence. Add a test with an unknown type.
+- Row second line (14): time, and the order code (LTR-isolated) when the row has a part reference. If the row has no part reference, omit the code.
+- Amount shown as an absolute number; the tag carries the direction, so the rider never reads a minus sign. The tag has icon + words.
+- Not tappable, no chevron. (The read-only order screen from PR 3 can make rows with a part reference tappable later. Not in this wave.)
+
+## 4. Paging
+
+Load 30 rows with `p_limit`; "Load older" at the bottom as a full-width outlined button «شوف أقدم» / "See older", calling with `p_before` from the last row's key. Never fetch all rows. The header (`balance`) always shows the all-time figure and does not change as pages load.
+
+## 5. States
+
+- Loading: skeleton for header and rows.
+- Empty (no rows): header at zero, plus 🛵 «لسه مفيش حركات» / "No entries yet".
+- Failed refresh over existing data: the stale banner the list already uses.
+- Error with no data: 📡 «مقدرناش نحمّل. حاول تاني» / "Couldn't load. Try again", one 56px primary button «حاول تاني».
+- Header failure with rows loaded, or the reverse: each part fails on its own with its own retry, never a blank screen.
+
+## 6. RTL and layout
+
+Amount, order code, phone and dates isolated LTR where mixed with Arabic. Large number must shrink, not clip, for 6-digit amounts at text scale 1.3. Targets 56px. One accent colour. Mid-grey 1px borders.
+
+## 7. Acceptance
+
+Frames EN and AR at 1.0 and 1.3: header positive, negative, zero; negative with and without the support line; rows of every type including "other" and both settlement directions (hand-in and payout); day headers; empty; stale banner; error; See older. Greyscale pass of the three header states and the tag icons.
+
+Tests: header number equals `balance`; sign words match sign; a negative `settlement` row reads as a hand-in and a positive one reads as a payout, both directions asserted from `rows.amount`; the caption's terms and their signs match `balance`'s expression, with the payout as the one term that adds; the forbidden-word grep test passes over the screen's strings, **with one named exception** (below); unknown entry type renders neutral; paging uses the keyset and never refetches page 1; amounts format from piasters (confirm unit); no control without icon + word.
+
+**The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, "The company paid you" / «استلمت من الشركة». The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any second use of "paid" anywhere else on the screen fails the test.
+
+**The principle behind the exemption** (Main, 6 Dec 2026): it covers a string that names a payment the company actually made, and nothing else. Both exempt strings do that, and they are the same fact said once to the row and once to the total. A third use would be describing something that is not a payout, which is exactly what the ban exists to catch.
+
+## 8. Do not ship
+
+No cash figure, no "what you're owed", no weekly or daily totals, no chips, no limit bar, no promise of payment.
+
+One thing is still missing before a windowed figure is possible: `rider_statement` returns all-time figures and only `rows` is paged, so "today" or "this week" has nothing to read. When a period argument lands, a weekly figure is a separate decision.
+
+---
+
+## 9. Copy, both languages
+
+| Where | Arabic | English | Suggested key |
+| --- | --- | --- | --- |
+| Tab 1 | طلبات دلوقتي | Now | `rider_done_tab_now` |
+| Tab 2 | اللي خلّصتها | Done | `rider_done_tab_done` |
+| Header label | حسابك مع الشركة | Your account with the company | `rider_done_net_label` |
+| Unit | جنيه | EGP | `rider_done_currency` |
+| Sign, positive | عليك للشركة | You owe the company | `rider_done_sign_owe` |
+| Sign, negative | الشركة عليها ليك | The company owes you | `rider_done_sign_owed` |
+| Sign, zero | حسابك متساوي | You're square | `rider_done_sign_zero` |
+| Zero subline | مفيش عليك ولا ليك حاجة | Nothing owed either way | `rider_done_sign_zero_sub` |
+| Header caption | اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة | What you collected, minus what you handed in and what was credited to you, plus what the company paid you | `rider_done_net_caption` |
+| Negative + support | لو عايز تسوّي حسابك كلّم الدعم | To settle your account, call support | `rider_done_net_support` |
+| Row: collected | اتحصّل من الزبون | Collected from the customer | `rider_done_row_collected` |
+| Row: handed in | سلّمت | You handed in | `rider_done_row_settlement` |
+| Row: payout | استلمت من الشركة | The company paid you | `rider_done_row_payout` |
+| Row: credited | اتحسب ليك | Credited to you | `rider_done_row_earning` |
+| Row: other | حركة تانية | Other entry | `rider_done_row_other` |
+| Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
+| Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
+| Tag: earning | بيتحسب لصالحك | Counts in your favour | `rider_done_tag_earning` |
+| Settle line, he owes | عشان تسلّم اللي حصّلته، كلّم الدعم | To hand in what you collected, call support | `rider_done_net_support_owe` |
+| Tag: down, payout | بيقلّل اللي الشركة عليها ليك | Reduces what the company owes you | `rider_done_tag_down_company` |
+| Paging | شوف أقدم | See older | `rider_done_older` |
+| Empty | لسه مفيش حركات | No entries yet | `rider_done_empty` |
+| Error | مقدرناش نحمّل. حاول تاني | Couldn't load. Try again | `rider_done_error` |
+| Retry | حاول تاني | Try again | `rider_done_retry` |
+
+Strings go in `rider_ar.arb` with the English counterpart and the generated files in the same commit.
+
+## 10. Decisions behind this screen (so nobody rebuilds a cut version)
+
+The figures on this screen changed twice in one hour on Dec 5. Both earlier versions were cut. Build only what is above.
+
+1. **12:35** — plan proposed two header figures: cash in hand and this week's earnings. Main approved earnings living on the Done header. Cut.
+2. **12:36:02** — Main cut it to one figure, `collected − handed_in`, labelled as that subtraction. Cut.
+3. **12:37:13** — no derived cash total ships. `admin_settle` guards `p_amount > v_bal` against the signed net including earnings, so a rider who collected 200 and earned 150 can have a handover of at most 50 recorded; `handed_in` becomes 50 while he handed over 200 and `collected − handed_in` then reads 150 while he is holding nothing. Also: all four statement figures are all-time with no window (only `rows` is paged), and `cash_collected` is only ever written positive at delivery, so a part delivered then refused leaves its cash in the sum while the correction lands in an entry type `collected` does not read. The guard was filed as its own bug and is fixed: 0103 added `admin_payout`, so a rider who is owed can be paid and a payout lands as a positive settlement row. That does not revive the cash figure; see §8. 0103 also replaced 0090's unfiltered negation — `handed_in` now sums only negative settlement rows and payouts are a separate positive `paid_out` — so a payout does not contaminate `handed_in`.
+4. **12:36:59** — the `earned` aggregate does not ship as a figure: "leave it out." `rider_earning` still appears as a ledger row, because the statement returns it as a row. The "not paid" subline Main discussed with that figure stays with the figure, not the row: rows return no `settlement_id` and no method, so a row-level payment claim would be unsupported either way. Do not move it down onto the row.
+
+The result is the header plus rows above: the only figure on the screen is `balance`, and it is called a net position, never cash.
+
+## 11. Build notes (6 Dec 2026)
+
+The build follows this file with the rulings below, all from Main on 6 Dec after
+the reviewer and the tester read it against 2c54feed.
+
+1. Section 3's settlement row splits on the sign of `rows.amount` and the two
+   directions take a different icon, not only a different word: a check for the
+   hand-in, a wallet for the payout. Before the split a payout of 150 read as a
+   hand-in of 150, which is a false statement about money.
+2. "paid" appears in two strings and the forbidden-word test allows exactly
+   those two: the payout row's label (§3) and the header caption, whose own copy
+   in §9 ends "plus what the company paid you". Section 7 says a second use
+   fails and §9's copy table requires that second use; the copy table wins, and
+   `test/rider_done_view_test.dart` names the exception rather than dropping a
+   string the spec asks for. The Arabic payout string carries no payment word.
+3. Section 3's "read the amount from `paid_out`": the row's amount comes from
+   `rows.amount`, the ledger's own signed entry, and never from a `balance`
+   delta. `paid_out` is the aggregate of exactly those positive settlement rows;
+   this screen does not print it, and does not need it to know a row's direction.
+4. Section 3's "when the row has a part reference" cannot be tested: `rows`
+   carries no `part_id`. The only test available is `order_code != null`, which
+   is exactly when `order_id` is not null (0103:145-152).
+5. Section 5's two independent error states cannot happen: `balance` and `rows`
+   come from one call. There is one first-load error and one stale-over-data
+   banner.
+6. Day grouping uses the phone's calendar day. The app carries no time zone
+   database and the tech stack allows no new package without Ali, so pinning
+   Africa/Cairo by hand would be a fixed offset that is an hour wrong through
+   Egypt's daylight saving, at exactly the hour a delivery lands. A rider in
+   Egypt on an Egyptian phone gets the Cairo day from the OS. **The server-side
+   Cairo wall clock is raised as a separate item for whoever owns the server**,
+   not solved here: the fix belongs beside `created_at` in `rider_statement`,
+   the way a vendor's opening time already travels as a Cairo wall clock.
+7. The earning row's tag is direction-neutral, «بيتحسب لصالحك» / "Counts in your
+   favour", because a rider in credit owes nothing to reduce (Main, 6 Dec 2026).
+   The settlement tags keep theirs: each of those names a debt that exists at
+   the moment it is written.
+8. The settle line appears in both directions and says which way the money goes:
+   the hand-in line for a rider holding company money, the settle line for a
+   rider the company owes. The same configured support number gates both.
+9. Paging holds a generation counter. A page in flight belongs to the load that
+   asked for it, and a refresh that lands first voids it rather than letting the
+   late page append onto a list it was not computed against: three entries
+   arriving during "see older" would otherwise leave rows 98, 97 and 96 missing
+   from a screen that looks complete. `test/rider_done_gate_test.dart` is that
+   gate.
+10. Section 2 and §10.3 as they now read: the payout gap is closed by 0103, so a
+   rider the company owes can be paid, and `handed_in` is correct as 0103
+   defines it (negative settlement rows only, with payouts in their own positive
+   `paid_out`). The support line therefore says support records the settlement
+   and promises nothing; it does not say the system cannot.
+11. An entry type the app does not know (`other`) gets the neutral tag «حركة على
+   حسابك» / "A movement on your account" and no arrow. The direction is not in
+   the data, so neither the word nor the arrow may claim one: a rider in credit
+   does not owe anything to reduce, and the earlier "Reduces what you owe" said
+   he did. The tester's gate still asserts the settlement tags by kind, which
+   are known.
+12. The balance is re-read when the Done tab becomes visible and when the app
+   resumes (Main, 6 Dec 2026). The tab keeps its state across a switch, so a
+   delivery that lands while the rider is on the other tab would otherwise leave
+   the figure from before it on screen, with no stale marker, because nothing
+   had tried to refresh. The reload keeps what is on screen and marks it stale
+   if it fails; it never blanks a figure that was right a minute ago. It paints
+   the figure the moment it lands: the support number is a separate read, made
+   once per view model, and never holds up the number this screen exists to show.
+13. `balance` and `rows` are required in `fromJson`. A payload without `balance`
+   throws into the existing error state instead of parsing as zero, because a
+   zero balance prints "You're square" when the truth is "unknown".
+14. The settle line's number is the same `help_whatsapp_number` setting the
+   WhatsApp row reads: `loadSupport` fills `phone` and `whatsapp` from the one
+   value. Reading it into `whatsapp` alone left the line permanently hidden. It
+   is drawn as body text at 18 with a phone icon and a 56px tap target, with no
+   fill, no border and no accent colour (§2 "No button on the header", R6), not
+   as a button.
+15. The frames' fixtures add up: every frame's header is exactly the sum of the
+   rows under it, in a plausible day's amounts rather than round numbers, with
+   one positive balance carrying a hand-in and one negative carrying a payout.

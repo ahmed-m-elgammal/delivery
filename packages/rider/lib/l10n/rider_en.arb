@@ -449,5 +449,121 @@
   "riderShopAsCustomer": "Shop as a customer",
   "@riderShopAsCustomer": {
     "description": "Row on the rider home: open the customer app"
+  },
+  "riderDoneTabNow": "Now",
+  "@riderDoneTabNow": {
+    "description": "Orders screen, first tab: the open deliveries"
+  },
+  "riderDoneTabDone": "Done",
+  "@riderDoneTabDone": {
+    "description": "Orders screen, second tab: the rider's account with the company"
+  },
+  "riderDoneNetLabel": "Your account with the company",
+  "@riderDoneNetLabel": {
+    "description": "Done tab header label above the net figure"
+  },
+  "riderDoneCurrency": "EGP",
+  "@riderDoneCurrency": {
+    "description": "Currency printed small beside the net figure"
+  },
+  "riderDoneSignOwe": "You owe the company",
+  "@riderDoneSignOwe": {
+    "description": "Net figure is positive: the rider owes the company"
+  },
+  "riderDoneSignOwed": "The company owes you",
+  "@riderDoneSignOwed": {
+    "description": "Net figure is negative: the company owes the rider"
+  },
+  "riderDoneSignZero": "You're square",
+  "@riderDoneSignZero": {
+    "description": "Net figure is zero"
+  },
+  "riderDoneSignZeroSub": "Nothing owed either way",
+  "@riderDoneSignZeroSub": {
+    "description": "Second line under a zero net figure"
+  },
+  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you, plus what the company paid you.",
+  "@riderDoneNetCaption": {
+    "description": "Always under the net figure: says the number is a net, not cash in hand"
+  },
+  "riderDoneNetSupport": "To settle your account, call support",
+  "@riderDoneNetSupport": {
+    "description": "Under a negative net figure when support can be called"
+  },
+  "riderDoneRowCollected": "Collected from the customer",
+  "@riderDoneRowCollected": {
+    "description": "Ledger row: cash_collected"
+  },
+  "riderDoneRowSettlement": "You handed in",
+  "@riderDoneRowSettlement": {
+    "description": "Ledger row: settlement with a negative amount"
+  },
+  "riderDoneRowPayout": "The company paid you",
+  "@riderDoneRowPayout": {
+    "description": "Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed"
+  },
+  "riderDoneRowEarning": "Credited to you",
+  "@riderDoneRowEarning": {
+    "description": "Ledger row: rider_earning. Never says earned or paid"
+  },
+  "riderDoneRowOther": "Other entry",
+  "@riderDoneRowOther": {
+    "description": "Ledger row: an entry type the app does not know"
+  },
+  "riderDoneTagUp": "Adds to what you owe",
+  "@riderDoneTagUp": {
+    "description": "Row tag: the entry raises what the rider owes"
+  },
+  "riderDoneTagDown": "Reduces what you owe",
+  "@riderDoneTagDown": {
+    "description": "Row tag: the entry lowers what the rider owes"
+  },
+  "riderDoneTagCompanyDown": "Reduces what the company owes you",
+  "@riderDoneTagCompanyDown": {
+    "description": "Row tag on a payout: it lowers what the company owes the rider"
+  },
+  "riderDoneOlder": "See older",
+  "@riderDoneOlder": {
+    "description": "Button that loads the next page of ledger rows"
+  },
+  "riderDoneEmpty": "No entries yet",
+  "@riderDoneEmpty": {
+    "description": "Done tab with no ledger rows"
+  },
+  "riderDoneError": "Couldn't load. Try again",
+  "@riderDoneError": {
+    "description": "Done tab could not read the statement"
+  },
+  "riderDoneRetry": "Try again",
+  "@riderDoneRetry": {
+    "description": "Retry button on the Done tab error state"
+  },
+  "riderDoneMoreFailed": "Couldn't load older entries.",
+  "@riderDoneMoreFailed": {
+    "description": "The see older page failed; the button stays"
+  },
+  "riderDoneWhen": "{day} at {time}",
+  "@riderDoneWhen": {
+    "description": "Row second line: the day and the clock time of the entry",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "riderDoneTagEarning": "Counts in your favour",
+  "@riderDoneTagEarning": {
+    "description": "Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt"
+  },
+  "riderDoneNetSupportOwe": "To hand in what you collected, call support",
+  "@riderDoneNetSupportOwe": {
+    "description": "Under a positive net figure when support can be called: how the money he holds goes back"
+  },
+  "riderDoneTagOther": "A movement on your account",
+  "@riderDoneTagOther": {
+    "description": "Row tag on an entry type the app does not know: it states no direction and draws no arrow"
   }
 }

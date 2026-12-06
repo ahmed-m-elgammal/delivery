@@ -6,6 +6,9 @@ import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
+import '../domain/rider_statement.dart';
+import 'rider_done_view.dart';
+import 'rider_home_tabs.dart';
 import 'rider_home_view_model.dart';
 import 'rider_online_pill.dart';
 import 'rider_presence_view_model.dart';
@@ -25,6 +28,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.onCall,
     this.services,
     this.onShopAsCustomer,
+    this.statements,
     super.key,
   });
 
@@ -45,6 +49,11 @@ class RiderHomeScreen extends StatefulWidget {
   /// and the rider home stays the only screen a rider can reach.
   final VoidCallback? onShopAsCustomer;
 
+  /// The rider's own money. Null on a build without the statement reader: the
+  /// home then keeps the single list it had and shows no Done tab, because a
+  /// tab that cannot load its figures is a tab that leads nowhere.
+  final RiderStatementRepository? statements;
+
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
 }
@@ -64,6 +73,14 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
           hasUnfinished: () => _viewModel.unfinished,
           isHidden: () => _viewModel.unfinishedIsHidden,
         );
+
+  /// 0 is the open deliveries, 1 is the money.
+  int _tab = 0;
+
+  /// Bumped whenever the money tab becomes visible or the app resumes, so the
+  /// Done tab re-reads the statement instead of showing the balance from before
+  /// the last delivery.
+  int _doneToken = 0;
 
   @override
   void initState() {
@@ -107,6 +124,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       _viewModel.refresh();
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
+      // a delivery or a settlement may have landed while the app was away
+      if (_tab == 1) setState(() => _doneToken++);
     }
   }
 
@@ -174,16 +193,20 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RiderLocalizations.of(context);
+  void _selectTab(int tab) {
+    if (tab == _tab) return;
+    AppHaptic.selection.fire();
+    setState(() {
+      _tab = tab;
+      if (tab == 1) _doneToken++;
+    });
+  }
+
+  /// The Orders tab: the online pill, the list and the way back to the
+  /// customer app, exactly as the home was before the Done tab existed.
+  Widget _now(RiderLocalizations l10n) {
     final presence = _presence;
-    return Scaffold(
-      appBar: AppAppBar(
-        title: l10n.riderHomeTitle,
-        actions: [_accountAction(l10n)],
-      ),
-      body: Column(
+    return Column(
         children: [
           // built from the presence read alone: a failed orders read must not
           // take the control away from a rider who can still go online
@@ -221,7 +244,30 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
               },
             ),
         ],
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    final statements = widget.statements;
+    return Scaffold(
+      appBar: AppAppBar(
+        title: l10n.riderHomeTitle,
+        actions: [_accountAction(l10n)],
       ),
+      body: statements == null
+          ? _now(l10n)
+          : RiderHomeTabs(
+              index: _tab,
+              onSelected: _selectTab,
+              now: _now(l10n),
+              done: RiderDoneView(
+                statements: statements,
+                services: widget.services,
+                refreshToken: _doneToken,
+              ),
+            ),
     );
   }
 }
