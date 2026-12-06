@@ -150,5 +150,7 @@
   "riderPoolItems": "{count} صنف",
   "@riderPoolItems": {"description": "DRAFT Arabic, pending Ali's review before production", "placeholders": {"count": {"type": "int"}}},
   "riderPoolCash": "هتستلم",
-  "@riderPoolCash": {"description": "DRAFT Arabic, pending Ali's review before production"}
+  "@riderPoolCash": {"description": "DRAFT Arabic, pending Ali's review before production"},
+  "riderPoolFeeIncluded": "رسوم التوصيل {amount} جوّه المبلغ ده.",
+  "@riderPoolFeeIncluded": {"description": "DRAFT Arabic, pending Ali's review before production"}
 }

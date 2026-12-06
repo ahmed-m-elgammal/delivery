@@ -491,4 +491,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderPoolCash => 'هتستلم';
+
+  @override
+  String riderPoolFeeIncluded(String amount) {
+    return 'رسوم التوصيل $amount جوّه المبلغ ده.';
+  }
 }

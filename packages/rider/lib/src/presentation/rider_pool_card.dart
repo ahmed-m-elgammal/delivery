@@ -86,7 +86,7 @@ class RiderPoolCard extends StatelessWidget {
           ),
           if (!order.deliveryFeeCollected)
             Text(
-              l10n.riderFeeWithFirst(
+              l10n.riderPoolFeeIncluded(
                 l10n.riderAmountEgp(
                   AppNumberFormat.egpFromPiasters(
                     order.deliveryFeePiasters,

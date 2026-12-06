@@ -601,5 +601,14 @@
   "riderPoolItems": "{count} items",
   "@riderPoolItems": {"description": "Items in the bag(s).", "placeholders": {"count": {"type": "int"}}},
   "riderPoolCash": "You collect",
-  "@riderPoolCash": {"description": "Food cash collected at the door."}
+  "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
+  "riderPoolFeeIncluded": "Delivery fee {amount}, included in that total.",
+  "@riderPoolFeeIncluded": {
+    "description": "The pool card's collect figure already contains the order's delivery fee, so the rider must not add it",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
