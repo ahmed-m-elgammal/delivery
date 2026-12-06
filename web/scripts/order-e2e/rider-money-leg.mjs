@@ -4,6 +4,7 @@
 
 import { PROMO, need } from './config.mjs';
 import { errOf, req, rpc, signIn, table } from './http.mjs';
+import { checkRiderScreens } from './rider-screen-reads.mjs';
 import { report } from './report.mjs';
 
 // ctx: { orderId, adminToken, customerToken, addressId, variantId }
@@ -25,6 +26,8 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     `http ${riderMe.status}, id ${riderId ? riderId : 'missing'}`);
 
   if (riderId) {
+    const screenContext = { riderToken, riderId, adminToken, customerToken: customer };
+    await checkRiderScreens({ ...screenContext, phase: 'before delivery' });
     // G2 proves the precondition the fee rules depend on before any amount is
     // asserted: a platform-rider delivery part, and a promo the platform funds.
     const pre = await table('orders', 'select=delivery_fee_total,delivery_discount,promo_id,'
@@ -109,6 +112,7 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     report('G8 nothing outside the fee rules was written to the ledger', extra.length === 0,
       extra.length ? extra.map((r) => `${r.entry_type}=${r.amount}`).join(', ') : `${rows.length} rows, all accounted for`);
 
+    await checkRiderScreens({ ...screenContext, phase: 'delivered before hand-in' });
     // the cash the rider holds, from the rows: cash_collected + rider_earning
     const riderRows = rows.filter((r) => r.account_type === 'rider' && r.account_id === riderId);
     const held = riderRows.reduce((n, r) => n + Number(r.amount), 0);
@@ -126,6 +130,7 @@ export async function runRiderMoneyLegs({ orderId, adminToken, customerToken: cu
     const heldAfter = (ledgerAfter.data || []).reduce((n, r) => n + Number(r.amount), 0);
     report('G11 the settlement leaves the rider holding nothing', heldAfter === 0, `cash held now ${heldAfter}`);
 
+    await checkRiderScreens({ ...screenContext, phase: 'after hand-in' });
     // ====================================================== H. cancel after assignment
     // The question this leg answers: with a rider already assigned, does an admin
     // cancel release the rider, leave the money rows consistent, and strand a fee?
