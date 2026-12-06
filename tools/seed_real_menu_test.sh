@@ -107,24 +107,59 @@ real_menu_vendor_crepe_corner_part2.sql
 real_menu_vendor_teby.sql
 real_menu_roles.sql
 "
-for f in $SEED_FILES; do
-  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
-    -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" -v ali_user_id="$ALI_USER_ID" \
-    -f "$SCRIPT_DIR/../supabase/seed/$f"
-done
+#
+# The whole seed is ONE transaction, and it opens with the migrations lock, so
+# the run queues in the database and not only in the runner. The files carry
+# their own begin;/commit; because they were split to stay under the 350-line
+# cap (AGENTS.md rule 4), and the split is what added those pairs; the stream
+# strips them again, the same way run_db_tests_supabase.sh strips them from the
+# test files. A failure halfway now leaves nothing behind instead of a
+# half-seeded project, and every file is idempotent, so the next run picks up
+# where this one stopped.
+#
+# The lock: one seed at a time on the shared project, the database's own queue,
+# deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+# serialises the jobs we control, but GitHub keeps one pending run per group and
+# drops the older pending one, which then needs a hand re-run having run no step
+# at all. This is the same key apply_migrations_supabase.sh and
+# run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+# and they wait for it. Transaction-scoped: the commit below releases it, and so
+# does a dropped connection. Waiting is allowed to be long (the job's own
+# timeout still ends it), so the statement timeout is raised around the lock and
+# put back before the seed's own work runs.
+{
+  echo "begin;"
+  echo "set local statement_timeout = '25min';"
+  echo "select pg_advisory_xact_lock(hashtext('marketak_migrations'));"
+  echo "set local statement_timeout to default;"
+  for f in $SEED_FILES; do
+    printf '\\echo == seed %s\n' "$f"
+    sed '/^begin;$/d; /^commit;$/d' "$SCRIPT_DIR/../supabase/seed/$f"
+  done
+  # 2. the orders, once, when there is a customer to own them
+  if [ -n "$cust" ]; then
+    printf '\\echo == seed %s\n' real_menu_orders.sql
+    sed '/^begin;$/d; /^commit;$/d' "$SCRIPT_DIR/../supabase/seed/real_menu_orders.sql"
+  fi
+  # 2b. the demo rows the older seed leaves behind, so the list is the real menus
+  printf '\\echo == seed %s\n' demo_rows_cleanup.sql
+  sed '/^begin;$/d; /^commit;$/d' "$SCRIPT_DIR/../supabase/seed/demo_rows_cleanup.sql"
+  # 4. optional: walk the demo vendor's half of Ali's live order, then take the
+  #    unstaffed demo vendor out of the orderable set (WALK_DEMO_PART=yes)
+  if [ "${WALK_DEMO_PART:-no}" = "yes" ]; then
+    printf '\\echo == seed %s\n' ops_demo_order_walk.sql
+    cat "$SCRIPT_DIR/../supabase/seed/ops_demo_order_walk.sql"
+  fi
+  echo "commit;"
+} | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
+      -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" -v ali_user_id="$ALI_USER_ID" \
+      -v cust="$cust"
 
-# 2. the orders, once, when there is a customer to own them
 if [ -n "$cust" ]; then
-  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc -v cust="$cust" \
-    -f "$SCRIPT_DIR/../supabase/seed/real_menu_orders.sql"
   echo "orders seeded for customer $CUSTOMER_EMAIL"
 else
   echo "orders not seeded: no customer login"
 fi
-
-# 2b. the demo rows the older seed leaves behind, so the list is the real menus
-psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
-  -f "$SCRIPT_DIR/../supabase/seed/demo_rows_cleanup.sql"
 
 # 3. what is there now, so the run says what it did
 psql "$CONN" -tA --no-psqlrc -v ali="$ALI_EMAIL" -v ali_phone="$ALI_PHONE" <<'SQL'
@@ -194,13 +229,6 @@ select 'signed-in accounts (masked, created, provider, roles): ' || coalesce((
 select 'admin roles now on: ' || coalesce((select string_agg(regexp_replace(u.email, '^(.).*@(.*)$', '\1***@\2'), ', ')
          from user_roles r join users u on u.id = r.user_id where r.role = 'admin'), 'none');
 SQL
-
-# 4. optional: walk the demo vendor's half of Ali's live order, then take the
-#    unstaffed demo vendor out of the orderable set (WALK_DEMO_PART=yes)
-if [ "${WALK_DEMO_PART:-no}" = "yes" ]; then
-  psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc \
-    -f "$SCRIPT_DIR/../supabase/seed/ops_demo_order_walk.sql"
-fi
 
 # 5. optional: read the order's events, notifications and pg_net answers
 if [ "${DIAG_ORDER:-no}" = "yes" ]; then

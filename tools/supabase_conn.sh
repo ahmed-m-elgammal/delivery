@@ -13,6 +13,15 @@
 # diagnostics contain host names and psql error text only.
 # Usage: CONN="$(source tools/supabase_conn.sh)"
 
+# A caller that already has a connection string - a scratch database, a local
+# cluster, the seed queue test - passes it in SUPABASE_DB_URL and nothing is
+# probed. It is handed to psql as it is, so the caller carries the password in
+# it (or in PGPASSWORD) rather than here.
+if [ -n "${SUPABASE_DB_URL:-}" ]; then
+  printf '%s' "$SUPABASE_DB_URL"
+  return 0 2>/dev/null || exit 0
+fi
+
 : "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF env var required}"
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
 export PGPASSWORD="$SUPABASE_DB_PASSWORD"
