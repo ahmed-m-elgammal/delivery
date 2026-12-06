@@ -8,15 +8,15 @@
 -- second timer.
 --
 -- Each check names the migration that made it pass:
---   0105  orders_placed_idx / orders_status_placed_idx   admin list, board
---   0107  admin_list_riders counts in one pass           rider picker
---   0108  rider_statement reads the ledger once          statement
---   0106  rider_orders builds cards only for open parts  rider list
+--   0110  orders_placed_idx / orders_status_placed_idx   admin list, board
+--   0112  admin_list_riders counts in one pass           rider picker
+--   0113  rider_statement reads the ledger once          statement
+--   0111  rider_orders builds cards only for open parts  rider list
 --
 -- The plan checks walk the EXPLAIN JSON the way 001 does and fail on a
 -- sequential scan of a table with more than 1000 rows. The rider list is a
 -- time budget instead, because its cost was a per-row function call and not a
--- scan: on this seed 40 polls take about 0.4 s with 0106 and about 3 s without
+-- scan: on this seed 40 polls take about 0.4 s with 0111 and about 3 s without
 -- it, so the budget sits an order of magnitude away from both.
 --
 -- The two rewritten functions are also compared against the queries they
@@ -116,18 +116,18 @@ begin
   end loop;
 end $$;
 
--- admin_orders_page, unfiltered: the keyset cursor is (placed_at, id) (0105)
+-- admin_orders_page, unfiltered: the keyset cursor is (placed_at, id) (0110)
 select pg_temp.check_no_seqscan('admin list page', $q$
   select o.id from orders o
    where (o.placed_at, o.id) < (now(), 'd9300000-0000-0000-0000-000000000999'::uuid)
    order by o.placed_at desc, o.id desc limit 20$q$);
 
--- admin_orders_page, one status tab: filter and order both from the index (0105)
+-- admin_orders_page, one status tab: filter and order both from the index (0110)
 select pg_temp.check_no_seqscan('admin list page by status', $q$
   select o.id from orders o where o.derived_status = 'delivered'
    order by o.placed_at desc, o.id desc limit 20$q$);
 
--- admin_open_orders: the oldest open orders, read per status code (0109)
+-- admin_open_orders: the oldest open orders, read per status code (0114)
 select pg_temp.check_no_seqscan('admin board snapshot', $q$
   with open_codes as (select distinct ss.code from status_steps ss where not ss.is_terminal)
   select o.id from open_codes c
@@ -136,13 +136,13 @@ select pg_temp.check_no_seqscan('admin board snapshot', $q$
                          order by o.placed_at, o.id limit 200) o
    order by o.placed_at, o.id limit 200$q$);
 
--- admin_list_riders (0107) has no plan check here: the picker still reads
+-- admin_list_riders (0112) has no plan check here: the picker still reads
 -- every part once to count the open ones, which is a sequential scan by design
--- at this size, and what 0107 removed was the per-part status_steps probe
+-- at this size, and what 0112 removed was the per-part status_steps probe
 -- (195 ms before, 48 ms after on this seed). The check below locks its output
 -- instead, and a timing assert on a full scan would be flaky on CI.
 
--- rider_statement: one read of the ledger for all five totals (0108)
+-- rider_statement: one read of the ledger for all five totals (0113)
 do $$
 declare
   v_plan json;
@@ -194,9 +194,9 @@ begin
   end if;
 end $$;
 
--- rider_orders: the card is built for open parts only (0106). 40 polls of a
+-- rider_orders: the card is built for open parts only (0111). 40 polls of a
 -- rider with 600 finished parts and a handful open must stay inside the
--- budget; without 0106 this seed takes about 3 s, with it about 0.4 s.
+-- budget; without 0111 this seed takes about 3 s, with it about 0.4 s.
 do $$
 declare
   v_start timestamptz;

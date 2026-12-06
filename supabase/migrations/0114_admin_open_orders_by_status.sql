@@ -1,4 +1,4 @@
--- 0109: admin_open_orders finds the open orders through the status index
+-- 0114: admin_open_orders finds the open orders through the status index
 -- instead of walking every order.
 --
 -- 0053 asks for the oldest open orders with
@@ -13,7 +13,7 @@
 --
 -- The same rows, asked for per status. Each non-terminal code from
 -- status_steps reads its own slice of orders_status_placed_idx in placed_at
--- order (0105), the null-status rows are added as before, and the oldest
+-- order (0110), the null-status rows are added as before, and the oldest
 -- p_limit of the union is returned. Taking the oldest p_limit of each status
 -- is enough to find the oldest p_limit overall, so the answer is identical.
 --

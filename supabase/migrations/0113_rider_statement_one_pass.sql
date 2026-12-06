@@ -1,4 +1,4 @@
--- 0108: rider_statement reads the rider's ledger once, not six times.
+-- 0113: rider_statement reads the rider's ledger once, not six times.
 --
 -- 0103 answers balance, earned, collected, handed_in and paid_out with five
 -- separate aggregate scans over the same rows, plus the page of rows itself.

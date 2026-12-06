@@ -1,4 +1,4 @@
--- 0107: admin_list_riders counts every rider's open parts in one pass.
+-- 0112: admin_list_riders counts every rider's open parts in one pass.
 --
 -- 0053 asks for each rider's active order count with a correlated subquery that
 -- joins status_steps row by row. On 500 riders with 600 parts each that is 500

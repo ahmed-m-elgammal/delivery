@@ -1,4 +1,4 @@
--- 0105: the admin order list pages on (placed_at, id), and nothing indexed it.
+-- 0110: the admin order list pages on (placed_at, id), and nothing indexed it.
 --
 -- admin_orders_page (0053) walks orders newest-first with a keyset cursor
 -- 'placed_at|id', and admin_open_orders walks the same table oldest-first.
