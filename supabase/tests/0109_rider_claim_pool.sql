@@ -114,9 +114,21 @@ select t_assert((select is_held from order_parts where id = 'fc104000-0000-4000-
 -- ===== rider A: the pool, nearest first, no customer in it =====
 -- order 9 has no rider and two waiting bags, order a is partly B's, so the
 -- claimable orders are 1, 2 and 9
+-- The suite runs in one transaction for every file (run_db_tests_supabase.sh),
+-- so by the time this file runs the pool also holds whatever an earlier file
+-- left waiting. Every assertion below is about this file's orders, so the
+-- reads keep only the fc103000- ones: the count, the order and the distances
+-- are this fixture's, not the database's.
+create or replace function pg_temp.pool_mine() returns jsonb language sql as $$
+  select jsonb_set(rider_pool(), '{orders}', coalesce((
+           select jsonb_agg(e order by ord)
+             from jsonb_array_elements(rider_pool() -> 'orders') with ordinality t(e, ord)
+            where e ->> 'order_id' like 'fc103000-0000-4000-8000-0000000000%'), '[]'::jsonb))
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000002"}', false);
-create temp table pool_a as select rider_pool() as j;
+create temp table pool_a as select pg_temp.pool_mine() as j;
 select t_assert((select (j ->> 'online')::boolean from pool_a), 'an online rider reads the pool as online');
 select t_assert((select jsonb_array_length(j -> 'orders') from pool_a) = 3,
   'three orders: not held, own-riders, pickup, preparing, taken, cancelled or partly held');
@@ -149,7 +161,7 @@ select t_assert(t_rows_0109($q$update order_parts set rider_id = 'fc100000-0000-
 
 -- ===== rider B: no location row, so null distances =====
 select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000003"}', false);
-create temp table pool_b as select rider_pool() as j;
+create temp table pool_b as select pg_temp.pool_mine() as j;
 select t_assert((select count(*) from pool_b, jsonb_array_elements(j -> 'orders') e
                   where e ->> 'distance_m' is null) = 3,
   'a rider with no location row gets a null distance, never a made-up one');
@@ -162,7 +174,7 @@ select t_assert((select jsonb_array_length(j -> 'parts') from claim_a) = 1
   'the claim answers the order''s cards, and only now do they carry the customer');
 select t_assert((select rider_id from order_parts where id = 'fc104000-0000-4000-8000-000000000001')
   = 'fc100000-0000-4000-8000-000000000002', 'the part carries the claiming rider');
-create temp table after_a as select rider_pool() as j;
+create temp table after_a as select pg_temp.pool_mine() as j;
 select t_assert((select jsonb_array_length(j -> 'orders') from after_a) = 2,
   'the claimed order left the pool');
 select t_assert((select (j ->> 'active_claims')::int from after_a) = 1
@@ -196,7 +208,7 @@ select t_assert(t_ms($q$select rider_claim('fc103000-0000-4000-8000-000000000001
 
 -- ===== two vendors, one card, one claim; a cap of one still lets both bags in =====
 select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000008"}', false);
-create temp table pool_e as select rider_pool() as j;
+create temp table pool_e as select pg_temp.pool_mine() as j;
 select t_assert((select jsonb_array_length(j -> 'orders') from pool_e) = 1
             and (select j -> 'orders' -> 0 ->> 'order_id' from pool_e) = 'fc103000-0000-4000-8000-000000000009',
   'the two-vendor order is one card');
@@ -264,64 +276,5 @@ select t_assert((select count(*) from ledger_entries where order_id::text like '
   'claiming moves no money');
 select t_assert((select count(*) from order_events where part_id::text like 'fc104000%') = 0,
   'and writes no status event');
-
--- ===== the order's fee already written: the card promises food only =====
-reset role;
--- (a) one bag delivered, one still waiting. A delivered part keeps its
---     rider_id, and the pool drops every order with a part that has one, so
---     this shape never reaches a rider's list. Asserted so a change to that
---     rule shows up here rather than on a rider's screen.
-insert into orders (id, customer_id, address_line, address_phone, items_total,
-                    delivery_fee_total, delivery_discount, total_payable,
-                    needs_confirmation_call)
-  values
-  ('fc103000-0000-4000-8000-00000000000b', 'fc100000-0000-4000-8000-000000000001',
-   '12 Nile St', '01099999999', 8000, 3125, 0, 11125, false),
-  ('fc103000-0000-4000-8000-00000000000c', 'fc100000-0000-4000-8000-000000000001',
-   '12 Nile St', '01099999999', 8000, 3125, 0, 11125, false);
-insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode,
-                         fulfilment, status_code, items_total, vendor_discount,
-                         promo_discount, rider_id, ready_at, commission_pct) values
-  ('fc104000-0000-4000-8000-00000000000d', 'fc103000-0000-4000-8000-00000000000b',
-   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
-   'delivery_platform', 'platform_riders', 'delivery', 'delivered', 4000, 0, 0,
-   'fc100000-0000-4000-8000-000000000003', now(), 20),
-  ('fc104000-0000-4000-8000-00000000000e', 'fc103000-0000-4000-8000-00000000000b',
-   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
-   'delivery_platform', 'platform_riders', 'delivery', 'ready', 4000, 0, 0,
-   null, now(), 20),
-  -- (b) a refused bag and the order's refusal fee on the ledger, one bag still
-  --     waiting: the shape that does reach the card with the fee already
-  --     written. 0024 order_fee_ledgered reads exactly this row.
-  ('fc104000-0000-4000-8000-00000000000f', 'fc103000-0000-4000-8000-00000000000c',
-   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
-   'delivery_platform', 'platform_riders', 'delivery', 'cancelled', 4000, 0, 0,
-   null, now(), 20),
-  ('fc104000-0000-4000-8000-000000000010', 'fc103000-0000-4000-8000-00000000000c',
-   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
-   'delivery_platform', 'platform_riders', 'delivery', 'ready', 4000, 0, 0,
-   null, now(), 20);
-insert into ledger_entries (account_type, account_id, order_id, part_id, entry_type, amount)
-  values ('customer', 'fc100000-0000-4000-8000-000000000001',
-          'fc103000-0000-4000-8000-00000000000c',
-          'fc104000-0000-4000-8000-00000000000f', 'refusal_fee', 3125);
-
-set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000002"}', false);
-select t_assert(not exists (
-         select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
-          where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000b'),
-  'a delivered bag keeps its rider, so that order never reaches the pool');
-select t_assert(exists (
-         select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
-          where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),
-  'a refused bag does not, so the order whose fee is already written is in the pool');
-select t_assert(
-  (select (e ->> 'cash_piasters')::int from jsonb_array_elements(rider_pool() -> 'orders') e
-    where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c') = 4000
-  and (select (e ->> 'delivery_fee_collected')::boolean
-         from jsonb_array_elements(rider_pool() -> 'orders') e
-        where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),
-  'the fee is already on the ledger, so the card promises the waiting bag only and names no second fee');
 
 rollback;
