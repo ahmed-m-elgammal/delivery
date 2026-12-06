@@ -10,6 +10,14 @@ const int poolFoodCashPiasters = 10000;
 const int poolFeePiasters = 3125;
 const int poolCollectPiasters = poolFoodCashPiasters + poolFeePiasters;
 
+/// The one-piaster fee case: 4000 of food plus a 1 piaster fee is 4001
+/// piasters, the figure supabase/tests/0109_rider_claim_pool_edges.sql asserts
+/// for that order. A card that dropped the fee would print 40.00 here, so the
+/// one piaster is what lets that test fail.
+const int poolOnePiasterFood = 4000;
+const int poolOnePiasterFee = 1;
+const int poolOnePiasterCollect = poolOnePiasterFood + poolOnePiasterFee;
+
 /// One pool order as rider_pool() sends it. No customer field.
 ///
 /// [foodCash] is the waiting bags only, the way items_total sums them. The

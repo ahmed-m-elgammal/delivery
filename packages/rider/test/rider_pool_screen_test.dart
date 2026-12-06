@@ -44,6 +44,29 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the fee is inside the cash figure, to the piaster', (t) async {
+    await show(
+      t,
+      FakePool([
+        poolPayload(orders: [
+          poolCard(
+            id: 'o2',
+            foodCash: poolOnePiasterFood,
+            fee: poolOnePiasterFee,
+          ),
+        ]),
+      ]),
+      const Locale('en'),
+    );
+    // 40.01 EGP is poolOnePiasterCollect, the same 4001 piasters
+    // supabase/tests/0109_rider_claim_pool_edges.sql asserts for that order.
+    // A card that dropped the fee would print 40.00, which is why the fee here
+    // is a single piaster rather than a round one.
+    expect(find.text('40.01 EGP'), findsOneWidget);
+    expect(find.text('40.00 EGP'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a two-vendor order is one card naming both vendors', (t) async {
     await show(
       t,

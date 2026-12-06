@@ -108,6 +108,36 @@ select t_assert(
         where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),
   'the fee is already on the ledger, so the card promises the waiting bag only and names no second fee');
 
+-- ===== the fee is inside the collect figure, to the piaster =====
+-- The card's cash is the waiting bags plus the order's one delivery fee. This
+-- order's fee is a single piaster, so a card that dropped the fee would read
+-- 4000 and the card that adds it reads 4001. The two answers are one apart,
+-- which is the whole point: a test whose fee is large can pass on a rounded or
+-- recomputed figure, and this one cannot.
+reset role;
+insert into orders (id, customer_id, address_line, address_phone, items_total,
+                    delivery_fee_total, delivery_discount, total_payable,
+                    needs_confirmation_call)
+  values ('fc103000-0000-4000-8000-00000000000e', 'fc100000-0000-4000-8000-00000000000b',
+          '12 Nile St', '01099999999', 4000, 1, 0, 4001, false);
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode,
+                         fulfilment, status_code, items_total, vendor_discount,
+                         promo_discount, rider_id, ready_at, commission_pct) values
+  ('fc104000-0000-4000-8000-000000000013', 'fc103000-0000-4000-8000-00000000000e',
+   'fc101000-0000-4000-8000-00000000000b', 'fc102000-0000-4000-8000-00000000000c',
+   'delivery_platform', 'platform_riders', 'delivery', 'ready', 4000, 0, 0,
+   null, now(), 20);
+
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-00000000000c"}', false);
+select t_assert(
+  (select (e ->> 'cash_piasters')::int from jsonb_array_elements(rider_pool() -> 'orders') e
+    where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000e') = 4001
+  and not (select (e ->> 'delivery_fee_collected')::boolean
+             from jsonb_array_elements(rider_pool() -> 'orders') e
+            where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000e'),
+  'the fee is inside the collect figure: 4000 of food plus a 1 piaster fee is 4001, and a card that dropped the fee would say 4000');
+
 -- ===== the claim takes the waiting bags and no others =====
 -- The pre-checks and the expected count alone do not prove the claim's UPDATE
 -- filters. Drop part_waiting_for_rider from that UPDATE and a claim on this
