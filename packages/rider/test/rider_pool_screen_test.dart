@@ -34,7 +34,9 @@ void main() {
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('1.3 km away'), findsOneWidget);
     expect(find.textContaining('2 items'), findsOneWidget);
-    expect(find.text('100 EGP'), findsOneWidget);
+    // 131.25 EGP is poolCollectPiasters, the same 13125 piasters
+    // supabase/tests/0109_rider_claim_pool.sql asserts for this order.
+    expect(find.text('131.25 EGP'), findsOneWidget);
     expect(find.text('Take this order'), findsOneWidget);
     expect(find.textContaining('Mona'), findsNothing);
     expect(find.textContaining('+201000000002'), findsNothing);

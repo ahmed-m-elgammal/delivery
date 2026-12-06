@@ -40,15 +40,15 @@ void main() {
           vendors: [longVendor, poolVendor(en: 'Cairo Sweets', ar: 'حلويات القاهرة')],
           distance: 2400,
           items: 5,
-          cash: 24500,
+          foodCash: 24500,
         ),
-        poolCard(id: 'o3', number: 'MK-4823', distance: null, cash: 7500),
+        poolCard(id: 'o3', number: 'MK-4823', distance: null, foodCash: 7500),
       ]),
     ])),
     'empty': () => section(FakePool([poolPayload(orders: [])])),
     'at_cap': () => section(FakePool([
       poolPayload(active: 1, max: 1, orders: [
-        poolCard(vendors: [longVendor], distance: 11800, items: 6, cash: 46300),
+        poolCard(vendors: [longVendor], distance: 11800, items: 6, foodCash: 46300),
       ]),
     ])),
   };
