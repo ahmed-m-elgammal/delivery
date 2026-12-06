@@ -82,7 +82,9 @@ emit_suite() {
   printf '\\echo == test %s\n' "$GUARD"
   sed '/^begin;$/d; /^rollback;$/d' "supabase/tests/$GUARD"
   echo "rollback;"
-  echo "select 'ALL DB TESTS PASSED ON MARKETAK-TEST' as result;"
+  # the stream runs in two places now - the project (db-nightly) and the
+  # pull request's own container (ci.yml) - so the line names neither
+  echo "select 'ALL DB TESTS PASSED' as result;"
 }
 
 if [ "${1:-}" = "--print" ]; then

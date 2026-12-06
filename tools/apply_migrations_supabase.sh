@@ -71,6 +71,14 @@ if [ "${MIGRATIONS_CHECK_NUMBERS_ONLY:-no}" = "yes" ]; then
   exit 0
 fi
 
+# Immutability (6 Dec): every migration must still be the file that landed.
+# This is the half the ledger cannot do for rows it has no hash for, and it is
+# what the backfill below trusts: a hash taken from the working tree would bless
+# an edit, so the backfill takes it from the landed blob instead, and this check
+# is what says the two are the same file. Needs git history, so the workflows
+# that run this script check out with fetch-depth: 0.
+tools/check_migration_immutability.sh || exit 1
+
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD env var required}"
 # the conn resolver is sourced inside command substitution, so its export
 # of PGPASSWORD dies with that subshell; the psql calls below run here
@@ -185,39 +193,78 @@ lock_wait() {
   printf "select pg_advisory_unlock(hashtext('marketak_migrations'));\n"
 } | psql "$CONN" -v ON_ERROR_STOP=1 -q --no-psqlrc
 
-# Drift guard (4 Dec): the ledger records a sha256 of each file when it applies
-# it. A recorded file that changed afterwards was never re-applied, so the
-# database holds an older schema than the file says and every test after it is
-# meaningless. That fails here, loudly, before anything is applied. Rows with no
-# hash (applied before the guard) are not checked; backfill them once, after a
-# repair, with MIGRATIONS_BACKFILL_HASHES=yes. A recorded name with no file in
-# this checkout (another open PR's migration) is left alone.
-if [ "${MIGRATIONS_BACKFILL_HASHES:-no}" = "yes" ]; then
-  while IFS= read -r name; do
-    [ -f "supabase/migrations/$name" ] || continue
-    psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
-      "update public._ci_migrations set sha256 = '$(sha256sum "supabase/migrations/$name" | cut -d' ' -f1)' where filename = '$name' and sha256 is null"
-  done < <(psql "$CONN" -tA -c "select filename from public._ci_migrations where sha256 is null")
-  echo "backfilled missing hashes from the files in this checkout"
-fi
+# Drift guard (4 Dec, complete 6 Dec): the ledger records a sha256 of each file
+# when it applies it. A recorded file that changed afterwards was never
+# re-applied, so the database holds an older schema than the file says and every
+# test after it is meaningless. That fails here, loudly, before anything is
+# applied.
+#
+# Every recorded row is checked, including the ones applied before this guard
+# existed. Those carried no hash and the guard could only print a note about
+# them - 56 of them on 6 Dec 2026 - which is a hole, not a note: a migration
+# edited after it landed was invisible to the one check meant to catch it. Two
+# changes close it:
+#   - a row's hash is taken from the file AS IT LANDED (the blob at the commit
+#     that first brought it into main's first-parent history, printed by
+#     tools/check_migration_immutability.sh), never from the working tree, so
+#     the backfill cannot bless an edit;
+#   - a row that still has no hash after the backfill fails the run instead of
+#     being skipped.
+# The backfill only touches rows whose sha256 is null, so on a complete ledger
+# it is one query and no writes.
+#
+# A recorded name with no file in this checkout is named, never silently
+# skipped. Until 6 Dec that was "another open PR's migration", which was the
+# poisoning itself: a pull request's apply recorded 0109 and 0116 here and those
+# branches never landed. Now the only writer is a push to main or the nightly,
+# so a recorded name with no file is residue from before this change, or a file
+# renamed after it was recorded. It is reported, not failed: removing the row is
+# a write to the shared project, and that is a decision for Ali, not a side
+# effect of an apply.
+declare -A LANDED=()
+while read -r name hash; do
+  if [ -n "$name" ]; then LANDED["$name"]="$hash"; fi
+done < <(tools/check_migration_immutability.sh --print-hashes)
+while IFS= read -r name; do
+  [ -n "$name" ] || continue
+  hash="${LANDED[$name]:-}"
+  if [ -z "$hash" ]; then continue; fi
+  psql "$CONN" -v ON_ERROR_STOP=1 -q -c \
+    "update public._ci_migrations set sha256 = '$hash' where filename = '$name' and sha256 is null"
+done < <(psql "$CONN" -tA -c "select filename from public._ci_migrations where sha256 is null order by filename")
 drift=""
-nohash=0
+nohash=()
+nofile=()
 while IFS='|' read -r name recorded; do
   [ -n "$name" ] || continue
-  if [ -z "$recorded" ]; then nohash=$((nohash + 1)); continue; fi
-  [ -f "supabase/migrations/$name" ] || continue
+  if [ ! -f "supabase/migrations/$name" ]; then
+    nofile+=("$name")
+    if [ -z "$recorded" ]; then nohash+=("$name"); fi
+    continue
+  fi
+  if [ -z "$recorded" ]; then nohash+=("$name"); continue; fi
   now="$(sha256sum "supabase/migrations/$name" | cut -d' ' -f1)"
   if [ "$now" != "$recorded" ]; then
     drift="${drift}  ${name}: applied ${recorded:0:12}, file now ${now:0:12}"$'\n'
   fi
 done < <(psql "$CONN" -tA -c "select filename || '|' || coalesce(sha256, '') from public._ci_migrations order by filename")
+if [ "${#nofile[@]}" -gt 0 ]; then
+  echo "note: recorded on marketak-test but with no file in this checkout:"
+  printf '  %s\n' "${nofile[@]}"
+  echo "  (residue from a pull-request apply before 6 Dec, or a file renamed after it was recorded; the schema they left is still in the project)"
+fi
 if [ -n "$drift" ]; then
   echo "MIGRATION DRIFT: these files changed after marketak-test recorded them, and the ledger never re-applies a recorded file:"
   printf '%s' "$drift"
   echo "Nothing was applied. Put the change in a NEW migration number, or ask for a one-off re-apply of the final file (see tools/db_reapply.sh)."
   exit 1
 fi
-[ "$nohash" -eq 0 ] || echo "note: $nohash recorded migrations have no hash yet and are not drift-checked"
+if [ "${#nohash[@]}" -gt 0 ]; then
+  echo "MIGRATION LEDGER INCOMPLETE: these recorded migrations still have no hash after the backfill, so nothing can tell whether the database matches them:"
+  printf '  %s\n' "${nohash[@]}"
+  echo "Nothing was applied. Each needs a file in the checkout (or a hash recorded by hand) before this can run."
+  exit 1
+fi
 
 # the pending set is read before the lock is taken, then re-checked per file
 # inside the locked session: a file another run applied while we waited is

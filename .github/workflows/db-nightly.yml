@@ -1,14 +1,18 @@
 name: DB nightly
 
 # The SQL suite against the marketak-test Supabase project, once a night
-# (main, 4 Dec). Pull requests that change the database run the same suite in
-# ci.yml; this is what proves main's schema still passes it on its own, after
-# merges that never ran the suite there, and it catches drift on the project
-# itself (a hand edit, a setting changed in the dashboard).
+# (main, 4 Dec). This is now the only place the suite runs against the real
+# project, and the only place besides a push to main that applies migrations to
+# it: pull requests run the same suite in their own Postgres container
+# (ci.yml, job marketak-test) and cannot reach this project at all (6 Dec).
+# What is left for this job is the part a container cannot answer - whether the
+# project itself still matches main, after a hand edit, a setting changed in the
+# dashboard, or a migration applied by an earlier run - and it is the reason the
+# project is still worth having.
 #
 # It applies through the same script as ci.yml, which holds a Postgres advisory
 # lock for the whole run, so a nightly apply can never interleave with an apply
-# from a pull request.
+# from a push to main.
 
 on:
   schedule:
@@ -16,7 +20,9 @@ on:
   workflow_dispatch:
 
 # The same shared group as every other job on the test project (see ci.yml),
-# so a nightly run waits for a PR run instead of colliding with it.
+# so a nightly run queues behind a push to main's apply instead of colliding
+# with it. A pull request is no longer in that queue: it writes to its own
+# container.
 
 jobs:
   marketak-test:
@@ -32,6 +38,10 @@ jobs:
       SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the drift guard reads each migration as it landed, and the backfill
+          # takes hashes from that, so the history has to be here
+          fetch-depth: 0
       - name: install psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: apply pending migrations to marketak-test
