@@ -20,8 +20,8 @@ insert into vendors (id, type_code, slug, name, status) values
   ('fe651000-0000-4000-8000-00000000000a', 'restaurant', 'rf65-a', '{"ar": "أ", "en": "A"}', 'active');
 
 -- order 1: a platform part on its way, with food that cannot be returned
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe653000-0000-4000-8000-000000000001', 'fe650000-0000-4000-8000-000000000002', 8000, 2500, 10500);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000001', 'fe650000-0000-4000-8000-000000000002', 8000, 2500, 10500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe654000-0000-4000-8000-00000000000a', 'fe653000-0000-4000-8000-000000000001',
    'fe651000-0000-4000-8000-00000000000a', 'delivery_platform', 8000,
@@ -35,9 +35,9 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
    'fe652000-0000-4000-8000-00000000000a', '{"en": "Platter"}', 1, 8000, 8000);
 
 -- a part that already ended, and a pickup no-show
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe653000-0000-4000-8000-000000000002', 'fe650000-0000-4000-8000-000000000002', 5000, 1000, 6000),
-  ('fe653000-0000-4000-8000-000000000003', 'fe650000-0000-4000-8000-000000000002', 2000, 0, 2000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000002', 'fe650000-0000-4000-8000-000000000002', 5000, 1000, 6000),
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000003', 'fe650000-0000-4000-8000-000000000002', 2000, 0, 2000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id) values
   ('fe654000-0000-4000-8000-00000000000b', 'fe653000-0000-4000-8000-000000000002',
    'fe651000-0000-4000-8000-00000000000a', 'delivery_platform', 5000,
@@ -58,8 +58,8 @@ insert into items (id, vendor_id, name, needs_preparation) values
   ('fe652000-0000-4000-8000-00000000000b', 'fe651000-0000-4000-8000-00000000000b', '{"en": "Kebab"}', true);
 
 -- order 4: two vendors, part d refused, part e still on its way
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe653000-0000-4000-8000-000000000004', 'fe650000-0000-4000-8000-000000000002', 6000, 2000, 8000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000004', 'fe650000-0000-4000-8000-000000000002', 6000, 2000, 8000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe654000-0000-4000-8000-00000000000d', 'fe653000-0000-4000-8000-000000000004',
    'fe651000-0000-4000-8000-00000000000a', 'delivery_platform', 3000,
@@ -76,8 +76,8 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
    'fe652000-0000-4000-8000-00000000000b', '{"en": "Kebab"}', 1, 3000, 3000);
 
 -- order 5: one vendor, refused in full
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe653000-0000-4000-8000-000000000005', 'fe650000-0000-4000-8000-000000000002', 2000, 1000, 3000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000005', 'fe650000-0000-4000-8000-000000000002', 2000, 1000, 3000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe654000-0000-4000-8000-00000000000f', 'fe653000-0000-4000-8000-000000000005',
    'fe651000-0000-4000-8000-00000000000b', 'delivery_platform', 2000,
@@ -91,8 +91,8 @@ insert into order_items (id, part_id, item_id, item_name, quantity, unit_price, 
 -- order 6: one part delivered, one refused. derive_order_status calls a mixed
 -- all-terminal order delivered (0026:31), so the order is not a cancel and the
 -- refused lines can only be carried by their own part
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe653000-0000-4000-8000-000000000006', 'fe650000-0000-4000-8000-000000000002', 4000, 1000, 5000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe653000-0000-4000-8000-000000000006', 'fe650000-0000-4000-8000-000000000002', 4000, 1000, 5000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe654000-0000-4000-8000-000000000010', 'fe653000-0000-4000-8000-000000000006',
    'fe651000-0000-4000-8000-00000000000a', 'delivery_platform', 2000,

@@ -31,15 +31,15 @@ insert into vendor_branches (id, vendor_id, name, address, phones) values
 -- order 1 (two vendors, fee 3125): p1 for rider A, ready; p2 for rider B, ready
 -- order 2: p3 held for rider A; p5 platform, no rider; order 4: p4 own-rider for rider A
 -- order 3: p6 for the revoked rider
-insert into orders (id, customer_id, address_line, address_phone, items_total,
+insert into orders (settings_snapshot, id, customer_id, address_line, address_phone, items_total,
                     delivery_fee_total, delivery_discount, total_payable) values
-  ('fb843000-0000-4000-8000-000000000001', 'fb840000-0000-4000-8000-000000000001',
+  ('{"commission_pct":20}', 'fb843000-0000-4000-8000-000000000001', 'fb840000-0000-4000-8000-000000000001',
    '12 Nile St', '01099999999', 15000, 3125, 0, 18125),
-  ('fb843000-0000-4000-8000-000000000002', 'fb840000-0000-4000-8000-000000000001',
+  ('{"commission_pct":20}', 'fb843000-0000-4000-8000-000000000002', 'fb840000-0000-4000-8000-000000000001',
    '99 Secret St', '01088888888', 9000, 1000, 0, 10000),
-  ('fb843000-0000-4000-8000-000000000003', 'fb840000-0000-4000-8000-000000000001',
+  ('{"commission_pct":20}', 'fb843000-0000-4000-8000-000000000003', 'fb840000-0000-4000-8000-000000000001',
    '7 Third St', null, 1000, 0, 0, 1000),
-  ('fb843000-0000-4000-8000-000000000004', 'fb840000-0000-4000-8000-000000000001',
+  ('{"commission_pct":20}', 'fb843000-0000-4000-8000-000000000004', 'fb840000-0000-4000-8000-000000000001',
    '5 Own St', null, 3000, 0, 0, 3000);
 insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode, status_code,
                          items_total, vendor_discount, promo_discount, rider_id, ready_at, is_held,

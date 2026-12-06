@@ -43,6 +43,80 @@ rider whose cut on an order is larger than the cash he collected reads negative
 (that is the last case in `supabase/tests/093_cash_held_agrees.sql`). Before
 0103 there was no way to pay him.
 
+## The delivery split comes from settings, never from a vendor deal
+
+Ali's decision on 6 Dec 2026 (Telegram 66951754): "rider only care for his
+delivery fee just it". The delivery split is settings-driven. This is separate
+from the one-balance decision above.
+
+- Marketak keeps `commission_pct` percent of the original delivery fee. The
+  rider earns the rest. The rate comes from the global settings snapshot on
+  the order, captured at checkout, not a vendor setting. Changing settings
+  later affects newly placed orders, not orders with an existing snapshot.
+- Vendors receive their food total minus vendor-funded discounts. A platform
+  promo does not reduce what the vendor receives. There is **no food
+  commission**. Platform income is its delivery commission, with platform
+  promo costs recorded separately.
+- `vendors.commission_pct_override` is not used for money. It is reserved for
+  a possible future commission on food orders, not an implemented food charge.
+  The column is still stored, copied to `order_parts.commission_pct` at
+  checkout and returned by `admin_vendors_list`. An admin can still set it
+  through `admin_update_vendor(..., p_commission_pct => ...)`, but it is not
+  exposed in any current admin form. Stored does not mean financially active.
+
+### Worked example: a 25.00 delivery and a vendor's 15% override
+
+The order's global settings snapshot says 25%. On a 25.00 EGP delivery fee
+(2500 piasters), Marketak keeps 6.25 (625) and the rider earns 18.75 (1875).
+A vendor override of 15%, 0% or 100% changes neither figure. If the food total
+is 100.00 with no discounts, the vendor is still owed 100.00. The customer
+pays 125.00 and the rider's cash collection remains 125.00, not his earning.
+
+Before migration 0105, one column did two jobs: checkout copied the vendor's
+override (or global setting) into `order_parts.commission_pct`, then both the
+delivery and refusal ledgers used that part rate to split the order's fee.
+A 15% vendor deal therefore gave Marketak 3.75 and the rider 21.25 on the same
+25.00 delivery. That unintended 2.50 shift is removed on both paths.
+
+### Delivery, refusal and the migration boundary
+
+Both `record_delivery_ledger` and `record_refusal_ledger` now use
+`orders.settings_snapshot.commission_pct`, falling back to today's global
+`settings.commission_pct` only when that snapshot rate is absent. Neither
+reads `order_parts.commission_pct` for money. The admin overview already uses
+this same snapshot/fallback rule.
+
+This applies to **all entries written after 0105**, including an order placed
+before the migration that is still in flight. If its part says 15% and its
+global snapshot says 25%, its first delivery or refusal uses 25%. It earns
+18.75 on a 25.00 fee, not the old bug's 21.25. The current rider card and order
+detail show delivery fee and cash to collect, not a projected rider earning,
+so this does not replace an earning quote shown at acceptance. The Done
+screen shows the actual ledger credit after delivery/refusal.
+
+Already ledgered or settled orders are not recalculated. Migration 0105 only
+replaces the two writer functions; it edits no orders, parts, ledger entries
+or settlements. Retrying a writer keeps the original entries. A reproducible
+scratch-database proof (`tools/test_rider_split_migration.sh`) settles a 15%
+override order using the old writer, applies 0105 and retries, then compares
+every ledger and settlement field byte for byte.
+
+The fee, platform share and rider earning are still written once per order,
+not per vendor part, by whichever delivery/refusal path writes first. Money
+stays integer piasters: calculate the platform share with numeric arithmetic,
+round half up once, then give the rider the exact remainder. The rider card's
+`cash_to_collect_piasters` contract is unchanged, including its unknown value
+when another part could carry the fee first. Historical statements,
+settlements and reports keep their existing ledger rows; new rows follow the
+corrected rate.
+
+### Deferred: a flat rider payment per delivery
+
+A separate flat per-delivery rider fee in settings, independent of the
+customer's delivery fee, is the better long-run model discussed on 6 Dec.
+It was deferred. It is not built here: rider pay remains a percentage-based
+remainder of the order's delivery fee.
+
 ## The three options he was given
 
 1. **One balance, settled both directions.** Every delivery credits his
@@ -135,6 +209,8 @@ Deliberately not built now, and not to be half-built by accident:
   move cash in a rider's hand.
 - `supabase/migrations/0103_rider_payout.sql` - `admin_payout`,
   `settlements.method`, and the split of `handed_in` / `paid_out`.
+- `supabase/migrations/0105_rider_split_from_settings.sql` - the global
+  settings snapshot is the delivery/refusal split, never the vendor part rate.
 - `supabase/migrations/0104_admin_settle_comment.sql` - the comment on
   `admin_settle`, which 0097 wrote when it was the only settlement writer.
 - `web/src/features/admin-settlements/` - the screen: the Pay direction, the

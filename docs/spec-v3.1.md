@@ -180,7 +180,7 @@ Open details (3 Dec 2026), asked of Ali, nothing assumed:
 - Scheduled orders, closed vendor: block the closed times, or offer the next open time. Ali's answer was cut off, so this stays open.
 
 1. Launch date: Ali did not answer. Not needed to start the build.
-2. Rider share [MY PICK, Ali said "see what fits", 3 Dec 2026]: the rider earns the delivery fee minus Ali's commission percent, driven by the same commission setting (Ali's cut is a percent of the delivery fee [AGREED]). Riders linked to a vendor earn nothing from the platform. Confirm later; the rule is a setting, not code.
+2. Rider share [MY PICK, Ali said "see what fits", 3 Dec 2026]: the rider earns the delivery fee minus Ali's commission percent, driven by the same commission setting (Ali's cut is a percent of the delivery fee [AGREED]). Riders linked to a vendor earn nothing from the platform. Ali confirmed on 6 Dec 2026 (Telegram 66951754): the global settings rate, snapshotted on the order, sets this split for delivery and refusal. Vendor overrides never affect it; they are reserved and unused for money. Vendors still receive food minus vendor-funded discounts, with no food commission. See `rider-money-model-v1.md` for examples and the migration boundary.
 3. Promo funding and types: marked DEFAULT above. Ali said he did not understand the funding question. Needs a plainer question or a decision.
 4. Rider toggle details: closed. Anyone requests driver mode and Ali approves it; sign-in is Google or Apple like everyone (Ali, 3 Dec 2026). Only the exact request screen text is left to design.
 5. Legal and tax checks (registration, tax on fees, data storage rules): Ali said he will handle them.

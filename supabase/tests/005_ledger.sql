@@ -8,8 +8,8 @@ insert into users (id, auth_provider, display_name) values
 insert into vendors (id, type_code, slug, name, status) values
   ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'restaurant', 'test-resto-2',
    '{"ar": "مطعم", "en": "Resto 2"}', 'active');
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
    '33333333-3333-3333-3333-333333333333', 20000, 2500, 22500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('ffffffff-ffff-ffff-ffff-ffffffffffff',
@@ -39,8 +39,8 @@ select t_assert((select count(*) from ledger_entries where order_id = 'eeeeeeee-
   'delivery ledger is written once per order');
 
 -- pickup orders write no ledger entries
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('12121212-1212-1212-1212-121212121212',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '12121212-1212-1212-1212-121212121212',
    '33333333-3333-3333-3333-333333333333', 5000, 0, 5000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, fulfilment) values
   ('13131313-1313-1313-1313-131313131313',
@@ -51,8 +51,8 @@ select t_assert(not exists (select 1 from ledger_entries where order_id = '12121
   'pickup order writes no ledger entries');
 
 -- refusal: returnable items -> customer owes the fee only
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('16161616-1616-1616-1616-161616161616',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '16161616-1616-1616-1616-161616161616',
    '33333333-3333-3333-3333-333333333333', 2000, 2500, 4500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('17171717-1717-1717-1717-171717171717',
