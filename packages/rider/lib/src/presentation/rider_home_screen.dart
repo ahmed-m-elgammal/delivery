@@ -138,12 +138,13 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     if (state == AppLifecycleState.resumed) {
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
+      // the poll was stopped in the background: it restarts here on whichever
+      // tab is showing, so a delivery assigned while the app was away is not
+      // hidden behind the money screen
+      _viewModel.resume();
       if (_tab == 1) {
         // the money screen does not poll: read it once, now
         setState(() => _doneToken++);
-      } else {
-        // back to the list: the poll restarts with a read of its own
-        _viewModel.resume();
       }
     } else {
       // backgrounded or covered: nothing to poll for
@@ -221,11 +222,13 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     setState(() {
       _tab = tab;
       if (tab == 1) {
-        // the order poll cannot change anything on the money screen, and the
-        // statement is read on entry (reused if it is still fresh)
-        _viewModel.pause();
+        // the statement is read on entry (reused if it is still fresh). The
+        // order poll keeps running: riders see every live order and take any
+        // of them, so a rider parked on his money still has to see a delivery
+        // the moment it is assigned. This tab is not a place the poll stops.
         _doneToken++;
       } else {
+        // back on the list: read once now rather than wait for the next tick
         _viewModel.resume();
       }
     });

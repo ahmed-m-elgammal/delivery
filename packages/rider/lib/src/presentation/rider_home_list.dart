@@ -10,6 +10,10 @@ import 'rider_states.dart';
 
 /// The open deliveries, oldest ready first, under a banner that says when the
 /// figures on them are from before the last poll.
+///
+/// Built as it is scrolled, not from a list of children: the poll lands every
+/// 30 s and rebuilds this, so a rider carrying a long tail of open parts must
+/// pay for the screenful rather than for everything the server sent.
 class RiderHomeList extends StatelessWidget {
   const RiderHomeList({
     required this.viewModel,
@@ -35,21 +39,22 @@ class RiderHomeList extends StatelessWidget {
         Expanded(
           child: AppRefreshIndicator(
             onRefresh: onRefresh,
-            child: ListView(
+            child: ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                for (final order in viewModel.orders)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: RiderOrderCard(
-                      order: order,
-                      now: now,
-                      onTap: actions == null
-                          ? null
-                          : () => onOpen(order, actions!),
-                    ),
+              itemCount: viewModel.orders.length,
+              itemBuilder: (context, index) {
+                final order = viewModel.orders[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: RiderOrderCard(
+                    order: order,
+                    now: now,
+                    onTap: actions == null
+                        ? null
+                        : () => onOpen(order, actions!),
                   ),
-              ],
+                );
+              },
             ),
           ),
         ),

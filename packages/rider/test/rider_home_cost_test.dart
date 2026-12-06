@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_done_view.dart';
+import 'package:rider/src/presentation/rider_home_list.dart';
 import 'package:rider/src/presentation/rider_ledger_tile.dart';
+import 'package:rider/src/presentation/rider_order_card.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
@@ -11,8 +13,8 @@ import 'support/fake_statement.dart';
 
 /// What the two rider screens cost, stated as behaviour: a rebuild builds the
 /// screenful rather than the history, entering the money tab is not a round
-/// trip per tap, and the order poll does not run on a screen it cannot change
-/// or while the app is in the background.
+/// trip per tap, the order poll does not run while the app is in the
+/// background, and it does keep running on the money tab.
 void main() {
   setUpAll(loadBrandFonts);
 
@@ -41,6 +43,18 @@ void main() {
       reason:
           '3,000 rows loaded; a rebuild must cost the viewport, not the list',
     );
+    // Counting what is mounted is not enough on its own: a ListView(children:)
+    // mounts the viewport too, while allocating a widget for every row. The
+    // delegate is what tells the two apart, so it is asserted directly.
+    final sliver = t.widget<SliverList>(find.byType(SliverList));
+    expect(
+      sliver.delegate,
+      isA<SliverChildBuilderDelegate>(),
+      reason:
+          'a children list allocates a tile for every loaded row; 3,000 rows '
+          'must be an index range, built as they are scrolled to',
+    );
+    expect((sliver.delegate as SliverChildBuilderDelegate).childCount, 3000);
   });
 
   testWidgets('a failed page keeps the rows and rebuilds only what is shown', (
@@ -66,6 +80,44 @@ void main() {
     );
   });
 
+  testWidgets('the open list builds the screenful, not the history', (t) async {
+    final o = FakeOrders([
+      payload([
+        for (var i = 0; i < 300; i++) card(id: 'p$i', number: 'MK-$i'),
+      ], hasActivePart: false),
+    ]);
+    await pumpRider(t, home(o, FakeStatement(first: statement(rows: []))));
+    expect(
+      t.widgetList(find.byType(RiderOrderCard)).length,
+      lessThan(60),
+      reason: '300 open parts loaded; a build must cost the viewport',
+    );
+    // A ListView(children:) mounts the viewport as well, so the mounted count
+    // alone would pass on the eager version. The delegate is the difference.
+    final list = t.widget<ListView>(
+      find.descendant(
+        of: find.byType(RiderHomeList),
+        matching: find.byType(ListView),
+      ),
+    );
+    expect(
+      list.childrenDelegate,
+      isA<SliverChildBuilderDelegate>(),
+      reason:
+          'a children list allocates a card for every open part on every 30 s '
+          'poll; 300 parts must be an index range, built as they are scrolled',
+    );
+    expect((list.childrenDelegate as SliverChildBuilderDelegate).childCount, 300);
+    // the poll lands every 30 s and rebuilds the list: the cost stays flat
+    await t.pump(const Duration(seconds: 31));
+    await t.pump();
+    expect(
+      t.widgetList(find.byType(RiderOrderCard)).length,
+      lessThan(60),
+      reason: 'a poll landing must not build every open order again',
+    );
+  });
+
   testWidgets('flicking between the tabs reads the statement once', (t) async {
     final statements = FakeStatement(first: statement(rows: ledgerRows(5)));
     await pumpRider(t, home(orders(), statements));
@@ -81,9 +133,7 @@ void main() {
     );
   });
 
-  testWidgets('the order poll stops on the money tab and resumes on the list', (
-    t,
-  ) async {
+  testWidgets('the order poll keeps running on the money tab', (t) async {
     final o = orders();
     final statements = FakeStatement(first: statement(rows: ledgerRows(3)));
     await pumpRider(t, home(o, statements));
@@ -94,8 +144,10 @@ void main() {
     await t.pump(const Duration(seconds: 95));
     expect(
       o.calls,
-      atDone,
-      reason: 'the money screen cannot be changed by a delivery poll',
+      greaterThan(atDone),
+      reason:
+          'riders see every live order and take any of them, so a rider parked '
+          'on his money still has to be shown a new delivery',
     );
 
     await tap(t, 'Now');
@@ -103,7 +155,7 @@ void main() {
     expect(
       o.calls,
       greaterThan(atDone),
-      reason: 'back on the list the poll runs again',
+      reason: 'back on the list the poll is still running',
     );
   });
 
