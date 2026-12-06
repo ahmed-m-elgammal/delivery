@@ -106,6 +106,19 @@ seed_sql="$(mktemp)"
 trap 'rm -f "$seed_sql"' EXIT
 cat > "$seed_sql" <<'SQL'
 begin;
+-- One seed at a time on the shared project: this is the database's own queue,
+-- deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+-- serialises the jobs we control, but GitHub keeps one pending run per group
+-- and drops the older pending one, which then needs a hand re-run having run no
+-- step at all. This is the same lock key apply_migrations_supabase.sh and
+-- run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+-- and they wait for it. Transaction-scoped: the commit below releases it, and
+-- so does a dropped connection. Waiting is allowed to be long (the job's own
+-- timeout still ends it), so the statement timeout is raised around the lock
+-- and put back before the seed's own work runs.
+set local statement_timeout = '25min';
+select pg_advisory_xact_lock(hashtext('marketak_migrations'));
+set local statement_timeout to default;
 do $check$
 begin
   if not exists (select 1 from public.vendors where slug = 'demo-marketak-kitchen') then

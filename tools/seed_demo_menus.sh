@@ -46,6 +46,19 @@ esac
 if [ "${1:-seed}" = "remove" ]; then
   psql "$CONN" -v ON_ERROR_STOP=1 -q <<'SQL'
 begin;
+-- One seed at a time on the shared project: this is the database's own queue,
+-- deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+-- serialises the jobs we control, but GitHub keeps one pending run per group
+-- and drops the older pending one, which then needs a hand re-run having run no
+-- step at all. This is the same lock key apply_migrations_supabase.sh and
+-- run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+-- and they wait for it. Transaction-scoped: the commit below releases it, and
+-- so does a dropped connection. Waiting is allowed to be long (the job's own
+-- timeout still ends it), so the statement timeout is raised around the lock
+-- and put back before the seed's own work runs.
+set local statement_timeout = '25min';
+select pg_advisory_xact_lock(hashtext('marketak_migrations'));
+set local statement_timeout to default;
 delete from item_variants where item_id in (select id from items where attributes @> '{"demo": true}');
 delete from items where attributes @> '{"demo": true}';
 delete from categories where id in (select id from categories where name @> '{"demo": true}');
@@ -59,6 +72,19 @@ fi
 
 psql "$CONN" -v ON_ERROR_STOP=1 -q -v suspend="${DEMO_SUSPEND_CYCLE_VENDORS:-yes}" <<'SQL'
 begin;
+-- One seed at a time on the shared project: this is the database's own queue,
+-- deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+-- serialises the jobs we control, but GitHub keeps one pending run per group
+-- and drops the older pending one, which then needs a hand re-run having run no
+-- step at all. This is the same lock key apply_migrations_supabase.sh and
+-- run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+-- and they wait for it. Transaction-scoped: the commit below releases it, and
+-- so does a dropped connection. Waiting is allowed to be long (the job's own
+-- timeout still ends it), so the statement timeout is raised around the lock
+-- and put back before the seed's own work runs.
+set local statement_timeout = '25min';
+select pg_advisory_xact_lock(hashtext('marketak_migrations'));
+set local statement_timeout to default;
 -- the switch below is read inside the do block, where psql does not
 -- substitute variables, so it is set on the connection first
 select set_config('demo.suspend_cycle_vendors', :'suspend', true);

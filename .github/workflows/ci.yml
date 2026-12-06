@@ -190,6 +190,12 @@ jobs:
           for f in supabase/tests_perf/*.sql; do
             psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres" -v ON_ERROR_STOP=1 -q -f "$f"
           done
+      # The seeds take the same advisory lock as the migrations and the suite,
+      # so a seed waits in the database when the runner queue drops it. This is
+      # the proof: a seed is shown waiting behind a session that holds the lock,
+      # and the same seed with the lock line removed is shown not to wait.
+      - name: seeds queue in Postgres, not only in the runner
+        run: tools/test_seed_db_queue.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
 
   db-changes:
     # Does this pull request touch the database at all? A Dart-only or web-only
