@@ -11,10 +11,18 @@ class RiderProfileViewModel extends ChangeNotifier {
   RiderProfileViewModel({
     required this.services,
     required this._orders,
+    this.supportBudget = const Duration(milliseconds: 400),
   });
 
   final RiderAccountServices services;
   final RiderOrdersRepository _orders;
+
+  /// How long the screen waits for the optional contact read before it paints
+  /// what it has. Bounded on purpose: the identity is not made to wait on a
+  /// request the screen can live without, and a contact that arrives after the
+  /// budget is dropped rather than inserted under a rider who has started
+  /// reading.
+  final Duration supportBudget;
 
   RiderProfileStatus _status = RiderProfileStatus.loading;
   RiderProfile? _profile;
@@ -43,12 +51,24 @@ class RiderProfileViewModel extends ChangeNotifier {
   bool get unfinishedIsHidden => _hidden;
 
   Future<void> load() async {
+    // both reads start together. Sequential reads made the screen wait for the
+    // identity and then, on top of it, for the contacts: the sum of two round
+    // trips for one screen.
+    final profileRead = services.account.loadProfile();
+    final contactsRead = _readContacts();
     try {
-      _profile = await services.account.loadProfile();
+      _profile = await profileRead;
       _stale = false;
-      // the contacts and the link probe come in before the screen is called
-      // ready, so the support rows never pop in under a profile already read
-      await _loadSupport();
+      // The identity is in hand. Give the contacts the budget, then paint
+      // without them: a support row is worth a short wait, never a longer one.
+      final contacts = await contactsRead.timeout(
+        supportBudget,
+        onTimeout: () => null,
+      );
+      if (contacts != null) {
+        _support = contacts.support;
+        _linkOpens = contacts.linkOpens;
+      }
       _status = RiderProfileStatus.ready;
     } on Object {
       if (_profile == null) {
@@ -60,18 +80,21 @@ class RiderProfileViewModel extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> _loadSupport() async {
+  /// The contacts and the one probe that decides whether the WhatsApp row can
+  /// open anything. Never throws: a failed read is "no contacts", which hides
+  /// the rows instead of failing the screen.
+  Future<({RiderSupport support, bool linkOpens})?> _readContacts() async {
     try {
-      _support = await services.account.loadSupport();
+      final support = await services.account.loadSupport();
       final probe = services.canOpenLink;
-      final number = _support?.whatsapp;
-      if (probe != null && number != null) {
-        _linkOpens = await probe(Uri.https('wa.me', '/$number'));
-      }
+      final number = support.whatsapp;
+      final opens = probe == null || number == null
+          ? true
+          : await probe(Uri.https('wa.me', '/$number'));
+      return (support: support, linkOpens: opens);
     } on Object {
-      // no contacts: the buttons stay hidden
+      return null;
     }
-    _notify();
   }
 
   Future<void> retry() {

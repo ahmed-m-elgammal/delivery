@@ -425,6 +425,18 @@ abstract class RiderLocalizations {
   /// **'English'**
   String get riderLanguageEnglish;
 
+  /// Profile section title over the ways to reach support
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get riderSectionSupport;
+
+  /// Profile section title over log out and the deletion request
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get riderSectionAccount;
+
   /// Profile button that dials support
   ///
   /// In en, this message translates to:
@@ -647,68 +659,185 @@ abstract class RiderLocalizations {
   /// **'Couldn\'t check your status. Tap to try again'**
   String get riderPresenceUnknown;
 
-  /// In AppLocalizations of the rider app: the settings row that opens the rider side.
+  /// Row label: the switch that opens the rider app
+  ///
+  /// In en, this message translates to:
+  /// **'Rider mode'**
   String get riderModeLabel;
 
-  /// The hint under [riderModeLabel].
+  /// Row hint: what the switch does
+  ///
+  /// In en, this message translates to:
+  /// **'Open your rider app'**
   String get riderModeHint;
 
-  /// The row on the rider home that opens the customer app.
+  /// Row on the rider home: open the customer app
+  ///
+  /// In en, this message translates to:
+  /// **'Shop as a customer'**
   String get riderShopAsCustomer;
 
+  /// Orders screen, first tab: the open deliveries
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
   String get riderDoneTabNow;
 
+  /// Orders screen, second tab: the rider's account with the company
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
   String get riderDoneTabDone;
 
+  /// Done tab header label above the net figure
+  ///
+  /// In en, this message translates to:
+  /// **'Your account with the company'**
   String get riderDoneNetLabel;
 
+  /// Currency printed small beside the net figure
+  ///
+  /// In en, this message translates to:
+  /// **'EGP'**
   String get riderDoneCurrency;
 
+  /// Net figure is positive: the rider owes the company
+  ///
+  /// In en, this message translates to:
+  /// **'You owe the company'**
   String get riderDoneSignOwe;
 
+  /// Net figure is negative: the company owes the rider
+  ///
+  /// In en, this message translates to:
+  /// **'The company owes you'**
   String get riderDoneSignOwed;
 
+  /// Net figure is zero
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re square'**
   String get riderDoneSignZero;
 
+  /// Second line under a zero net figure
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed either way'**
   String get riderDoneSignZeroSub;
 
+  /// Always under the net figure: says the number is a net, not cash in hand
+  ///
+  /// In en, this message translates to:
+  /// **'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.'**
   String get riderDoneNetCaption;
 
+  /// Under a negative net figure when support can be called
+  ///
+  /// In en, this message translates to:
+  /// **'To settle your account, call support'**
   String get riderDoneNetSupport;
 
+  /// Ledger row: cash_collected
+  ///
+  /// In en, this message translates to:
+  /// **'Collected from the customer'**
   String get riderDoneRowCollected;
 
+  /// Ledger row: settlement with a negative amount
+  ///
+  /// In en, this message translates to:
+  /// **'You handed in'**
   String get riderDoneRowSettlement;
 
+  /// Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed
+  ///
+  /// In en, this message translates to:
+  /// **'The company paid you'**
   String get riderDoneRowPayout;
 
+  /// Ledger row: rider_earning. Never says earned or paid
+  ///
+  /// In en, this message translates to:
+  /// **'Credited to you'**
   String get riderDoneRowEarning;
 
+  /// Ledger row: an entry type the app does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Other entry'**
   String get riderDoneRowOther;
 
+  /// Row tag: the entry raises what the rider owes
+  ///
+  /// In en, this message translates to:
+  /// **'Adds to what you owe'**
   String get riderDoneTagUp;
 
+  /// Row tag: the entry lowers what the rider owes
+  ///
+  /// In en, this message translates to:
+  /// **'Reduces what you owe'**
   String get riderDoneTagDown;
 
+  /// Row tag on a payout: it lowers what the company owes the rider
+  ///
+  /// In en, this message translates to:
+  /// **'Reduces what the company owes you'**
   String get riderDoneTagCompanyDown;
 
+  /// Button that loads the next page of ledger rows
+  ///
+  /// In en, this message translates to:
+  /// **'See older'**
   String get riderDoneOlder;
 
+  /// Done tab with no ledger rows
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
   String get riderDoneEmpty;
 
+  /// Done tab could not read the statement
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Try again'**
   String get riderDoneError;
 
+  /// Retry button on the Done tab error state
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
   String get riderDoneRetry;
 
+  /// The see older page failed; the button stays
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older entries.'**
   String get riderDoneMoreFailed;
 
+  /// Row second line: the day and the clock time of the entry
+  ///
+  /// In en, this message translates to:
+  /// **'{day} at {time}'**
+  String riderDoneWhen(String day, String time);
+
+  /// Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt
+  ///
+  /// In en, this message translates to:
+  /// **'Counts in your favour'**
   String get riderDoneTagEarning;
 
-  String get riderDoneTagOther;
-
+  /// Under a positive net figure when support can be called: how the money he holds goes back
+  ///
+  /// In en, this message translates to:
+  /// **'To hand in what you collected, call support'**
   String get riderDoneNetSupportOwe;
 
-  String riderDoneWhen(String day, String time);
+  /// Row tag on an entry type the app does not know: it states no direction and draws no arrow
+  ///
+  /// In en, this message translates to:
+  /// **'A movement on your account'**
+  String get riderDoneTagOther;
 }
 
 class _RiderLocalizationsDelegate

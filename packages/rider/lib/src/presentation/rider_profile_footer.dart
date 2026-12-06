@@ -1,75 +1,50 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import 'rider_account_row.dart';
+import 'rider_section.dart';
 
-/// Plain text buttons with an icon: log out, the deletion request (or the line
-/// saying one is in) and the version. No boxes, so they do not compete with
-/// the rows above.
+/// The end of the account screen: the two things that change the session.
+///
+/// Log out is a plain row with its own icon; the deletion request keeps the
+/// error colour and its own word, so it is never mistaken for the row above it.
+/// A deletion already asked for replaces the request with a line that says so,
+/// rather than leaving a control that would send a second one.
 class RiderProfileFooter extends StatelessWidget {
   const RiderProfileFooter({
     required this.onLogOut,
     required this.onDelete,
     required this.deletionRequested,
-    this.versionLabel,
     super.key,
   });
 
   final VoidCallback onLogOut;
   final VoidCallback onDelete;
   final bool deletionRequested;
-  final String? versionLabel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
-    final theme = Theme.of(context);
-    final version = versionLabel;
-    return Column(
-      children: [
-        const SizedBox(height: AppSpacing.lg),
-        AppButton(
+    return RiderSection(
+      title: l10n.riderSectionAccount,
+      icon: Icons.person_outline_rounded,
+      rows: [
+        RiderAccountRow(
+          icon: Icons.logout_rounded,
           label: l10n.riderLogOut,
-          kind: AppButtonKind.text,
-          leading: const Icon(Icons.logout_rounded),
-          onPressed: onLogOut,
+          onTap: onLogOut,
         ),
         if (deletionRequested)
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.check_circle_outline),
-                const SizedBox(width: AppSpacing.sm),
-                Text(l10n.riderDeleteRowSent, style: theme.textTheme.bodyMedium),
-              ],
-            ),
+          RiderAccountRow(
+            icon: Icons.check_circle_outline_rounded,
+            label: l10n.riderDeleteRowSent,
           )
         else
-          Theme(
-            data: theme.copyWith(
-              textButtonTheme: TextButtonThemeData(
-                style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              ),
-            ),
-            child: AppButton(
-              label: l10n.riderDeleteRow,
-              kind: AppButtonKind.text,
-              leading: const Icon(Icons.delete_outline_rounded),
-              onPressed: onDelete,
-            ),
-          ),
-        if (version != null)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(
-              l10n.riderVersion(version),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
+          RiderAccountRow(
+            icon: Icons.delete_outline_rounded,
+            label: l10n.riderDeleteRow,
+            destructive: true,
+            onTap: onDelete,
           ),
       ],
     );

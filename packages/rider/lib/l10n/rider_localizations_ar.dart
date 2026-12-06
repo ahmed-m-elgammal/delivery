@@ -219,6 +219,12 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderLanguageEnglish => 'English';
 
   @override
+  String get riderSectionSupport => 'الدعم';
+
+  @override
+  String get riderSectionAccount => 'الحساب';
+
+  @override
   String get riderCallSupport => 'كلّم الدعم';
 
   @override
@@ -339,6 +345,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderPresenceUnknown => 'معرفناش نعرف حالتك. دوس عشان تجرّب تاني';
+
   @override
   String get riderModeLabel => 'وضع المندوب';
 
@@ -373,7 +380,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneSignZeroSub => 'مفيش عليك ولا ليك حاجة';
 
   @override
-  String get riderDoneNetCaption => 'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
+  String get riderDoneNetCaption =>
+      'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
 
   @override
   String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';

@@ -215,6 +215,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderLanguageEnglish => 'English';
 
   @override
+  String get riderSectionSupport => 'Support';
+
+  @override
+  String get riderSectionAccount => 'Account';
+
+  @override
   String get riderCallSupport => 'Call support';
 
   @override
@@ -341,6 +347,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   @override
   String get riderPresenceUnknown =>
       'Couldn\'t check your status. Tap to try again';
+
   @override
   String get riderModeLabel => 'Rider mode';
 
@@ -375,7 +382,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneSignZeroSub => 'Nothing owed either way';
 
   @override
-  String get riderDoneNetCaption => 'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
+  String get riderDoneNetCaption =>
+      'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
 
   @override
   String get riderDoneNetSupport => 'To settle your account, call support';
@@ -428,7 +436,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneTagEarning => 'Counts in your favour';
 
   @override
-  String get riderDoneNetSupportOwe => 'To hand in what you collected, call support';
+  String get riderDoneNetSupportOwe =>
+      'To hand in what you collected, call support';
 
   @override
   String get riderDoneTagOther => 'A movement on your account';

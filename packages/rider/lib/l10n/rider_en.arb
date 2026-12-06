@@ -277,6 +277,14 @@
     "description": "Language option, written in its own language"
   },
   "riderLanguageEnglish": "English",
+  "riderSectionSupport": "Support",
+  "@riderSectionSupport": {
+    "description": "Profile section title over the ways to reach support"
+  },
+  "riderSectionAccount": "Account",
+  "@riderSectionAccount": {
+    "description": "Profile section title over log out and the deletion request"
+  },
   "@riderLanguageEnglish": {
     "description": "Language option, written in its own language"
   },
