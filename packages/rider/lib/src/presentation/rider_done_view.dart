@@ -117,7 +117,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
       child: AppContentWidth(
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.md + 1),
           children: [
             if (vm.stale) ...[
               AppStaleBanner(message: l10n.riderStaleNotice),
