@@ -110,6 +110,13 @@ jobs:
       - name: test the price gate
         run: npm run test:gate
 
+      # The name allowance is a hand-written list of rows the worker spells
+      # differently than the menu prints. This fails if it grows without the pin
+      # being updated, if a pair names a row the fixtures do not contain, or if
+      # it touches a price or a row count. No model, no network.
+      - name: test the name allowance
+        run: npm run test:names
+
       # Reads .github/workflows/workers-deploy.yml and fails if the price gate's
       # invocation is weakened: no model, no network, no account.
       - name: test the gate's own wiring
