@@ -415,3 +415,29 @@ jobs:
           ran=$(grep -cE '^✅ done [a-z0-9_]+ (en|ar) [0-9_]+$' /tmp/done-frames.log || true)
           echo "done frames that ran: $ran"
           test "$ran" -eq 44
+
+  tmp-done-goldens:
+    # TEMPORARY, removed before this lands. There is no Flutter outside CI, so
+    # the four owe_support goldens have to be written on the CI image to be
+    # byte-identical to the other forty.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: render the four frames
+        run: |
+          set -o pipefail
+          cd packages/rider
+          flutter pub get
+          flutter test test/rider_done_frames_test.dart --update-goldens \
+            --dart-define=RIDER_EARNINGS_FRAMES=true | tee /tmp/gen.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -cE '^✅ done owe_support ' /tmp/gen.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: done-goldens
+          path: packages/rider/test/goldens/rider_done_owe_support_*.png
