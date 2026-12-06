@@ -2,7 +2,21 @@ import 'package:rider/rider.dart';
 
 import 'fake_orders.dart';
 
+/// The order the SQL test uses: 100.00 of food plus the order's one 31.25 fee.
+/// supabase/tests/0109_rider_claim_pool.sql asserts cash_piasters = 13125 for
+/// it, so the card has to print 131.25 EGP. Change the server figure and these
+/// three constants move with it; the screen test prints the same literal.
+const int poolFoodCashPiasters = 10000;
+const int poolFeePiasters = 3125;
+const int poolCollectPiasters = poolFoodCashPiasters + poolFeePiasters;
+
 /// One pool order as rider_pool() sends it. No customer field.
+///
+/// [foodCash] is the waiting bags only, the way items_total sums them. The
+/// payload's 'cash_piasters' is what the rider collects at the door: 0109 adds
+/// the order's one delivery fee unless the ledger already wrote it, so the fake
+/// adds it the same way. A fixture that sent food-only cash is the shape that
+/// made the card's words disagree with its number.
 Map<String, dynamic> poolCard({
   String id = 'o1',
   String number = 'MK-4821',
@@ -10,8 +24,8 @@ Map<String, dynamic> poolCard({
   List<Map<String, dynamic>>? vendors,
   int? distance = 1250,
   int items = 2,
-  int cash = 10000,
-  int fee = 3125,
+  int foodCash = poolFoodCashPiasters,
+  int fee = poolFeePiasters,
   bool feeCollected = false,
 }) => {
   'order_id': id,
@@ -19,7 +33,7 @@ Map<String, dynamic> poolCard({
   'ready_at': readyAt,
   'part_count': (vendors ?? [poolVendor()]).length,
   'item_count': items,
-  'cash_piasters': cash,
+  'cash_piasters': feeCollected ? foodCash : foodCash + fee,
   'delivery_fee_piasters': fee,
   'delivery_fee_collected': feeCollected,
   'distance_m': distance,
