@@ -67,7 +67,7 @@ Anything unspecified is under Open items, not filled in.
 
 - **Accounts** [AGREED]: Any user can request driver mode. Ali approves it in the admin dashboard, and may link a rider to a vendor there. No separate rider login system (Ali, 3 Dec 2026).
 - **Online and shifts** [AGREED]: Riders go online or offline and start or end a shift. The cash ledger needs this.
-- **Auto-assign** [AGREED]: The system assigns by distance to a free, nearby rider.
+- **Auto-assign**: SUPERSEDED 3 Dec (Ali 51973730). The system does not assign by distance. Every online rider sees every order in the list, sorted nearest first, and takes the one he wants; an admin can also assign from the live board. Authority for dispatch: `docs/rules-v1.md` section 5 item 2. Old text: The system assigns by distance to a free, nearby rider.
 - **Dispatch steps** [SUPERSEDED 3 Dec, Ali 51973730: every online rider sees every order, nearest first; no chain, no radius]. Old text: Offer to the nearest free rider with a time limit. If declined or timed out, offer to the next nearest, up to 3 riders, then to the open list for all riders. CONFLICT 3 Dec (Ali 51969145): riders have no countdown, orders sit in the list. Open, see rules-v1 Q51.
 - **Dispatch defaults**: removed (no radius, no offer count, no offer time), Ali 51969145 and 51973730.
 - **No rider takes it**: SUPERSEDED 3 Dec (Ali 51973730): no alert to Ali, he watches the live board. Manual rider assignment from admin stays.
