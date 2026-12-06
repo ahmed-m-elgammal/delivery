@@ -1,5 +1,5 @@
 {
-  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build.",
+  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. When the gate warns that an entry is stale, the model read it better than before; look at what it read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. A stale warning never fails the build. `stale_observed` below is a record, not an input: the gate reads `known` only.",
   "known": [
     {
       "page": 1,
@@ -28,6 +28,18 @@
       "printed": 140,
       "reads": 120,
       "why": "the sandwiches column prints 135, 135, 150, 120, 135, 130, 140, 120 down the page and the model gives 'كرسبي فرايد تشيكن' the 120 printed beside the last row (بانيه), one step down; nothing is tagged. Evidence: in workers/menu-ai/test/fixtures/real/opa-page2.jpg the 140 is level with the 'كرسبي فرايد تشيكن' description line and the 120 sits beside 'بانيه'. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded. Page-2 size labels are issue #400. Printed 140 confirmed against the page-2 crop: the price column runs 120/135/130/140/120 for فاهيتا, لهاليبو, راتش تشيكن, كرسبي فرايد تشيكن, بانيه, each level with that entry's ingredients line (the 130 belongs to راتش تشيكن, whose ingredients name صوص رانش). INFERENCE, NOT A MEASUREMENT (inferred from the crops, not tested against the model): see the note on وجبه اوبا about the price tracking the name line on page 1 and the ingredients line on page 2."
+    }
+  ],
+  "stale_observed": [
+    {
+      "name": "كرسبي فرايد تشيكن",
+      "page": 2,
+      "printed": 140,
+      "was_read": 120,
+      "now_reads": 140,
+      "first_seen_stale": "2026-12-06, run 47624655251 (PR #445 strict proof), stale again in run 47624927880",
+      "remove_after": "two consecutive runs reading the printed 140; then delete the entry from `known`",
+      "why_recorded": "a warning nobody writes down becomes noise, and then it gets muted"
     }
   ]
 }
