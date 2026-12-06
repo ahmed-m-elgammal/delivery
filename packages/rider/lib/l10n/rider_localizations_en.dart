@@ -494,4 +494,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderPoolCash => 'You collect';
+
+  @override
+  String riderPoolFeeIncluded(String amount) {
+    return 'Delivery fee $amount, included in that total.';
+  }
 }
