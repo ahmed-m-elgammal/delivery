@@ -1,16 +1,14 @@
 name: DB backup
 
-# Nightly dump of the production database to Cloudflare R2. Supabase Free has
+# Nightly dump of the PRODUCTION database to Cloudflare R2. Supabase Free has
 # no automatic backups, the app holds the cash ledger, and AGENTS.md requires a
 # nightly backup to R2 from day one.
 #
-# What lands in the bucket: db/marketak-<UTC date and time>.dump.gz, a custom
-# format dump (pg_restore reads it) with --no-owner and --no-privileges so it
-# restores into a fresh project without the Supabase system roles.
+# The steps live in db-backup-job.yml, which db-backup-selftest.yml calls too,
+# so the code proved against the test project is the code that runs here. This
+# file only decides the target, the bucket and the schedule.
 #
-# The dump is proved before the run is called green: the file has to be bigger
-# than a floor, and after the upload the object is read back and its sha256
-# compared with the local file.
+# What lands in the bucket: db/marketak-<UTC date and time>.dump.gz.
 #
 # Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD,
 # CLOUDFLARE_API_TOKEN (needs Account, Cloudflare R2, Edit), CLOUDFLARE_ACCOUNT_ID.
@@ -31,115 +29,9 @@ concurrency:
 
 jobs:
   dump:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # A scratch Postgres to restore the dump into, so the run proves the file
-    # pg_restore reads and not just that the bytes matched. postgis is in the
-    # image because public carries geometry columns and the go-live doc's
-    # restore path is a project with PostGIS; the tag's major tracks
-    # PG_CLIENT_MAJOR, and the image has to move with it.
-    services:
-      verify:
-        image: postgis/postgis:17-3.7
-        env:
-          POSTGRES_PASSWORD: verify
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-    env:
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
-      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      BUCKET: marketak-backups
-      # pg_dump must be at least the server's major version, or it refuses to
-      # run. Bump this one number when the project moves to a newer Postgres.
-      PG_CLIENT_MAJOR: '17'
-      # a dump smaller than this is a broken dump, not a small database
-      MIN_BYTES: '10240'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: say so when the production secrets are missing
-        if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
-        run: |
-          echo "::error::nothing backed up: set SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD first (docs/production-go-live.md part 3)."
-          exit 1
-
-      - name: install a matching pg_dump
-        run: |
-          sudo install -d -m 0755 /etc/apt/keyrings
-          # the armored key is used directly: `gpg --dearmor` needs a tty that a
-          # runner does not have ("gpg: cannot open '/dev/tty'") and takes this
-          # step down before pg_dump is ever installed
-          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
-            | sudo tee /etc/apt/keyrings/apt.postgresql.org.asc > /dev/null
-          echo "deb [signed-by=/etc/apt/keyrings/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
-            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq "postgresql-client-${PG_CLIENT_MAJOR}"
-          pg_dump --version
-
-      - name: dump the database
-        run: |
-          export PGPASSWORD="$SUPABASE_DB_PASSWORD"
-          CONN="$(source tools/supabase_conn.sh)"
-          STAMP="$(date -u +%Y-%m-%dT%H%M)"
-          NAME="marketak-${STAMP}.dump"
-          pg_dump "$CONN" --format=custom --no-owner --no-privileges --file "/tmp/$NAME"
-          bytes="$(stat -c %s "/tmp/$NAME")"
-          echo "dump is $bytes bytes"
-          if [ "$bytes" -lt "$MIN_BYTES" ]; then
-            echo "::error::the dump is only $bytes bytes, below the $MIN_BYTES floor: nothing uploaded."
-            exit 1
-          fi
-          gzip -9 "/tmp/$NAME"
-          echo "KEY=db/${NAME}.gz" >> "$GITHUB_ENV"
-          echo "LOCAL=/tmp/${NAME}.gz" >> "$GITHUB_ENV"
-          echo "dumped $NAME, $(stat -c %s "/tmp/${NAME}.gz") bytes gzipped"
-
-      - name: upload it to R2
-        run: |
-          npx wrangler@4 r2 bucket create "$BUCKET" 2>&1 | tee /tmp/bucket.log || true
-          grep -qiE "already exists|created" /tmp/bucket.log || { echo "::error::could not create or find the R2 bucket. Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare R2 > Edit."; exit 1; }
-          npx wrangler@4 r2 object put "$BUCKET/$KEY" --file "$LOCAL" --remote 2>&1 | tee /tmp/put.log
-          grep -qiE "upload|success|created" /tmp/put.log || { echo "::error::the upload did not report success"; exit 1; }
-
-      - name: read it back and compare
-        run: |
-          npx wrangler@4 r2 object get "$BUCKET/$KEY" --remote --file /tmp/readback.gz > /dev/null 2>&1
-          want="$(sha256sum "$LOCAL" | cut -d' ' -f1)"
-          got="$(sha256sum /tmp/readback.gz | cut -d' ' -f1)"
-          echo "local  $want"
-          echo "in R2  $got"
-          [ "$want" = "$got" ] || { echo "::error::the object in R2 does not match the dump"; exit 1; }
-
-      - name: restore it and count what came back
-        env:
-          PGHOST: 127.0.0.1
-          PGPORT: '5432'
-          PGUSER: postgres
-          PGPASSWORD: verify
-        run: |
-          set -o pipefail
-          # the object read back from R2, not the local file: this is the copy
-          # that has to restore, and it is byte-identical to the local one or
-          # the step above already failed
-          tools/verify_dump_supabase.sh /tmp/readback.gz | tee /tmp/verify.log
-          {
-            echo "### what the dump holds"
-            grep '^verify: ' /tmp/verify.log | sed 's/^verify: /- /'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: record it
-        run: |
-          {
-            echo "### nightly backup"
-            echo "bucket $BUCKET, key $KEY, $(stat -c %s "$LOCAL") bytes gzipped, read back and matched"
-            echo "restore: create a project with the same extensions, then pg_restore --no-owner --no-privileges"
-          } >> "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/db-backup-job.yml
+    with:
+      target: production
+      bucket: marketak-backups
+      key_prefix: db/
+    secrets: inherit
