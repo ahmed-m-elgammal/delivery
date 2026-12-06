@@ -1,0 +1,33 @@
+name: tmp gen done goldens
+
+# TEMPORARY, deleted in the next commit. Renders the four owe_support frames on
+# the CI image so they are byte-identical to the other forty, and uploads them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: render the four frames
+        run: |
+          set -o pipefail
+          cd packages/rider
+          flutter pub get
+          flutter test test/rider_done_frames_test.dart --update-goldens \
+            --dart-define=RIDER_EARNINGS_FRAMES=true | tee /tmp/gen.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -cE '^✅ done owe_support ' /tmp/gen.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: done-goldens
+          path: packages/rider/test/goldens/rider_done_owe_support_*.png
