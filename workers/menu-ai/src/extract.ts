@@ -72,6 +72,8 @@ export async function extract(request: Request, env: Env): Promise<Response> {
       provider: reply.provider,
       model: reply.model,
       attempts: reply.attempts,
+      // What the model itself said this page cost, for the gateway's ledger.
+      usage: reply.usage,
       chunks: reply.chunks,
       currency: 'EGP',
       source,

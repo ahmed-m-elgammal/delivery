@@ -131,6 +131,31 @@ export function salvageObjects(text: string): Record<string, unknown>[] {
   return found;
 }
 
+/**
+ * The token counts the provider itself reported, or null when it reported none.
+ *
+ * The gateway bills against these, so they are read and never estimated here: a
+ * number invented in this file would be a number a vendor's allowance is charged
+ * for. Workers AI answers with `usage.prompt_tokens` / `completion_tokens`; the
+ * chat shape nests the same fields, and an OpenAI-shaped reply uses input/output.
+ */
+export function modelUsage(result: unknown): { input: number; output: number } | null {
+  if (!isRecord(result)) return null;
+  const raw = isRecord(result.usage) ? result.usage : null;
+  if (raw === null) return null;
+  const pick = (...keys: string[]): number | null => {
+    for (const key of keys) {
+      const value = raw[key];
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value;
+    }
+    return null;
+  };
+  const input = pick('prompt_tokens', 'input_tokens');
+  const output = pick('completion_tokens', 'output_tokens');
+  if (input === null || output === null) return null;
+  return { input, output };
+}
+
 export function modelJson(result: unknown): Record<string, unknown> | null {
   if (isRecord(result) && isRecord(result.response)) return result.response;
   return jsonObjectFrom(modelText(result));
