@@ -265,4 +265,63 @@ select t_assert((select count(*) from ledger_entries where order_id::text like '
 select t_assert((select count(*) from order_events where part_id::text like 'fc104000%') = 0,
   'and writes no status event');
 
+-- ===== the order's fee already written: the card promises food only =====
+reset role;
+-- (a) one bag delivered, one still waiting. A delivered part keeps its
+--     rider_id, and the pool drops every order with a part that has one, so
+--     this shape never reaches a rider's list. Asserted so a change to that
+--     rule shows up here rather than on a rider's screen.
+insert into orders (id, customer_id, address_line, address_phone, items_total,
+                    delivery_fee_total, delivery_discount, total_payable,
+                    needs_confirmation_call)
+  values
+  ('fc103000-0000-4000-8000-00000000000b', 'fc100000-0000-4000-8000-000000000001',
+   '12 Nile St', '01099999999', 8000, 3125, 0, 11125, false),
+  ('fc103000-0000-4000-8000-00000000000c', 'fc100000-0000-4000-8000-000000000001',
+   '12 Nile St', '01099999999', 8000, 3125, 0, 11125, false);
+insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery_mode,
+                         fulfilment, status_code, items_total, vendor_discount,
+                         promo_discount, rider_id, ready_at, commission_pct) values
+  ('fc104000-0000-4000-8000-00000000000d', 'fc103000-0000-4000-8000-00000000000b',
+   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
+   'delivery_platform', 'platform_riders', 'delivery', 'delivered', 4000, 0, 0,
+   'fc100000-0000-4000-8000-000000000003', now(), 20),
+  ('fc104000-0000-4000-8000-00000000000e', 'fc103000-0000-4000-8000-00000000000b',
+   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
+   'delivery_platform', 'platform_riders', 'delivery', 'ready', 4000, 0, 0,
+   null, now(), 20),
+  -- (b) a refused bag and the order's refusal fee on the ledger, one bag still
+  --     waiting: the shape that does reach the card with the fee already
+  --     written. 0024 order_fee_ledgered reads exactly this row.
+  ('fc104000-0000-4000-8000-00000000000f', 'fc103000-0000-4000-8000-00000000000c',
+   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
+   'delivery_platform', 'platform_riders', 'delivery', 'cancelled', 4000, 0, 0,
+   null, now(), 20),
+  ('fc104000-0000-4000-8000-000000000010', 'fc103000-0000-4000-8000-00000000000c',
+   'fc101000-0000-4000-8000-00000000000a', 'fc102000-0000-4000-8000-00000000000b',
+   'delivery_platform', 'platform_riders', 'delivery', 'ready', 4000, 0, 0,
+   null, now(), 20);
+insert into ledger_entries (account_type, account_id, order_id, part_id, entry_type, amount)
+  values ('customer', 'fc100000-0000-4000-8000-000000000001',
+          'fc103000-0000-4000-8000-00000000000c',
+          'fc104000-0000-4000-8000-00000000000f', 'refusal_fee', 3125);
+
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000002"}', false);
+select t_assert(not exists (
+         select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
+          where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000b'),
+  'a delivered bag keeps its rider, so that order never reaches the pool');
+select t_assert(exists (
+         select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
+          where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),
+  'a refused bag does not, so the order whose fee is already written is in the pool');
+select t_assert(
+  (select (e ->> 'cash_piasters')::int from jsonb_array_elements(rider_pool() -> 'orders') e
+    where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c') = 4000
+  and (select (e ->> 'delivery_fee_collected')::boolean
+         from jsonb_array_elements(rider_pool() -> 'orders') e
+        where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),
+  'the fee is already on the ledger, so the card promises the waiting bag only and names no second fee');
+
 rollback;
