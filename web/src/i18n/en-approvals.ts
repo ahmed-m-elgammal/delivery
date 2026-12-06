@@ -28,4 +28,8 @@ export const enApprovals: Record<string, string> = {
   'approvals.changeKind': 'Price change',
   'approvals.to': 'to',
   'approvals.backInStock': 'Back in stock',
+  'approvals.renameTo': 'Rename to',
+  'approvals.categoryTo': 'Move to category',
+  'approvals.archiveKind': 'Remove from menu',
+  'approvals.archiveNote': 'Archived, not deleted: past orders keep the item.',
 };

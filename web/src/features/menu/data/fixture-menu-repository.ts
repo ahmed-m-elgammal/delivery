@@ -5,6 +5,7 @@ import {
   MENU_PAGE_SIZE,
   type MenuCategory,
   type MenuItem,
+  type ItemEdit,
 } from '../domain/menu';
 import { MenuError, type MenuRepository } from './menu-repository';
 
@@ -61,6 +62,12 @@ export function createFixtureMenuRepository(): MenuRepository {
       const ids = new Set(edits.map((edit) => edit.itemId));
       if (items.some((item) => ids.has(item.id) && item.pendingEdit)) throw new MenuError('alreadyPending');
       items = items.map((item) => (ids.has(item.id) ? { ...item, pendingEdit: true } : item));
+    },
+    async submitItemEdit(_vendorId, edit: ItemEdit) {
+      if (items.some((item) => item.id === edit.itemId && item.pendingEdit)) {
+        throw new MenuError('alreadyPending');
+      }
+      items = items.map((item) => (item.id === edit.itemId ? { ...item, pendingEdit: true } : item));
     },
   };
 }

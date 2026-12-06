@@ -28,4 +28,8 @@ export const arApprovals: Record<string, string> = {
   'approvals.changeKind': 'تعديل سعر',
   'approvals.to': 'إلى',
   'approvals.backInStock': 'رجع متاح',
+  'approvals.renameTo': 'تغيير الاسم إلى',
+  'approvals.categoryTo': 'نقل إلى قسم',
+  'approvals.archiveKind': 'شيل من المنيو',
+  'approvals.archiveNote': 'بيتخزن مش بيتمسح: الطلبات القديمة بتحتفظ بالصنف.',
 };

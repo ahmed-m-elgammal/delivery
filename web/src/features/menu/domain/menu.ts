@@ -107,6 +107,29 @@ export interface PriceEdit {
   variants: Array<{ id: string; price: number }>;
 }
 
+/**
+ * A change to a live item that is not a price: a new name, a new category, or
+ * removal from the menu. Like a price, it is queued for admin approval and
+ * changes nothing until an admin approves it (migration 0116).
+ */
+export type ItemEdit =
+  | { kind: 'details'; itemId: string; nameAr: string; nameEn: string; categoryId: string | null }
+  | { kind: 'archive'; itemId: string };
+
+/** The proposed jsonb for an item edit; names are trimmed and a blank language is left out. */
+export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
+  if (edit.kind === 'archive') return { archive: true };
+  const name: Record<string, string> = {};
+  if (edit.nameAr.trim() !== '') name.ar = edit.nameAr.trim();
+  if (edit.nameEn.trim() !== '') name.en = edit.nameEn.trim();
+  return { name, ...(edit.categoryId ? { category_id: edit.categoryId } : {}) };
+}
+
+/** Whether a details edit can be sent: a name in at least one language. */
+export function detailsReady(nameAr: string, nameEn: string): boolean {
+  return nameAr.trim() !== '' || nameEn.trim() !== '';
+}
+
 export function parseMenuRow(row: MenuRow): MenuItem {
   return {
     id: row.id,

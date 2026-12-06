@@ -150,3 +150,38 @@
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  max-width: var(--form-max-width);
+}
+
+.selectLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.select {
+  min-height: var(--tap-target);
+  padding-inline: var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+}
+
+.detailsSlot {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-primary-soft);
+  border-block-start: var(--hairline) solid var(--color-border);
+}

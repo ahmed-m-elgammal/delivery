@@ -26,6 +26,12 @@ export interface PendingEdit {
   /** new: an item the vendor wants added. change: an edit of a live item (0052). */
   kind: 'new' | 'change';
   changes: LiveChange[];
+  /** New name proposed for a live item, or null. */
+  renameTo: LocalizedText | null;
+  /** Name of the category a live item is proposed to move to, or null. */
+  moveToCategory: LocalizedText | null;
+  /** The vendor asks to remove the item from the menu (an archive, never a delete). */
+  archive: boolean;
   vendorName: LocalizedText;
   name: LocalizedText;
   category: LocalizedText;
@@ -74,7 +80,20 @@ export interface PendingEditRow {
   vendors?: { name?: unknown } | { name?: unknown }[] | null;
 }
 
-export function parseEdit(row: PendingEditRow): PendingEdit {
+/** Category names by id, for the move-to line. */
+export type CategoryNames = ReadonlyMap<string, LocalizedText>;
+
+/** Category ids that pending live edits ask to move an item to. */
+export function proposedCategoryIds(rows: PendingEditRow[]): string[] {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const proposed = row.proposed as { category_id?: unknown } | null;
+    if (typeof proposed?.category_id === 'string') ids.add(proposed.category_id);
+  }
+  return [...ids];
+}
+
+export function parseEdit(row: PendingEditRow, categories: CategoryNames = new Map()): PendingEdit {
   const proposed = (typeof row.proposed === 'object' && row.proposed !== null ? row.proposed : {}) as Record<string, unknown>;
   const rawVariants = Array.isArray(proposed.variants) ? proposed.variants : [];
   const vendor = Array.isArray(row.vendors) ? row.vendors[0] : row.vendors;
@@ -84,6 +103,12 @@ export function parseEdit(row: PendingEditRow): PendingEdit {
     id: row.id,
     kind: isChange ? 'change' : 'new',
     changes: isChange ? liveChanges(proposed, live) : [],
+    renameTo: isChange && proposed.name !== undefined ? text(proposed.name) : null,
+    moveToCategory:
+      isChange && typeof proposed.category_id === 'string'
+        ? (categories.get(proposed.category_id) ?? {})
+        : null,
+    archive: isChange && proposed.archive === true,
     vendorName: text(vendor?.name),
     name: text(isChange ? live?.name : proposed.name),
     category: text(proposed.category),

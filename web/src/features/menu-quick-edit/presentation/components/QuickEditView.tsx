@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useRef, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pill } from '@/components/ui/Pill';
@@ -12,6 +12,7 @@ import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { MENU_PAGE_SIZE, hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import { checkPrice, priceInputText } from '../../domain/quickEdit';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
+import { ItemDetailsPanel } from './ItemDetailsPanel';
 import type { QuickEditState, SaveOutcome } from '../useQuickEdit';
 import styles from './quick-edit.module.css';
 
@@ -67,6 +68,12 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
         />
       </div>
 
+      {state.details.outcome ? (
+        <p className={styles.hint} role="status">
+          {t(`details.${state.details.outcome}`)}
+        </p>
+      ) : null}
+
       <div className={styles.list} ref={listRef}>
         {state.status === 'error' ? (
           <>
@@ -88,12 +95,15 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
         {page.items.map((item) => {
           const name = itemName(item, locale);
           return (
+            <Fragment key={item.id}>
             <div
-              key={item.id}
               className={`${styles.row} ${changed.has(item.id) ? styles.rowChanged : ''}`}
             >
               <div className={styles.itemText}>
                 <span className={styles.itemName}>{name}</span>
+                <Button variant="secondary" onClick={() => state.details.open(item)} disabled={item.pendingEdit}>
+                  {t('details.edit')}
+                </Button>
                 {item.available && !item.pendingEdit ? null : (
                   <span className={styles.badges}>
                     {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
@@ -132,6 +142,12 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
                 />
               </div>
             </div>
+            {state.details.editing?.id === item.id ? (
+              <div className={styles.detailsSlot}>
+                <ItemDetailsPanel details={state.details} />
+              </div>
+            ) : null}
+            </Fragment>
           );
         })}
       </div>
