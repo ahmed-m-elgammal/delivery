@@ -428,7 +428,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneTagEarning => 'Counts in your favour';
 
   @override
-  String get riderDoneNetSupportOwe => 'To hand in what you\'re holding, call support';
+  String get riderDoneNetSupportOwe => 'To hand in what you collected, call support';
 
   @override
   String get riderDoneTagOther => 'A movement on your account';

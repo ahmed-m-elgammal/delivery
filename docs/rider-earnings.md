@@ -41,7 +41,7 @@ Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (
 - Caption, always (14, grey): «اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة» / "What you collected, minus what you handed in and what was credited to you, plus what the company paid you." This tells the rider it is a net and not what is in his hand, and it accounts for a payout so the number cannot move with nothing on screen explaining it.
   - **The direction is the part to get right, and it is counter-intuitive.** A payout is a positive ledger entry and `balance` is `sum(amount)`, so **a payout moves the number up** — it clears what the company owed him, it does not add money to him. That is why the caption's last term is "plus" and why the payout row's tag reads «بيقلّل اللي الشركة عليها ليك». Confirmed by reading 0103 at `2c54feed`, not derived.
 - Negative case, one extra line, only when Call support is configured: «لو عايز تسوّي حسابك كلّم الدعم» / "To settle your account, call support", with a call action. Do not say or imply that it will be paid, and do not say the app will do it: the route is support because support records the settlement, and the screen never triggers a payment. A rider who is owed can now be paid (since 0103 `admin_payout` writes the settlement as a positive row), so this is no longer a "the system can't" caveat. It is "support records it", and the screen still promises nothing.
-  - **Both directions get a line, each worded to match the way the money goes** (Main, 6 Dec 2026): the copy above when the company owes him, and «عشان تسلّم اللي معاك، كلّم الدعم» / "To hand in what you're holding, call support" when he is holding company money. Both are gated on the same configured support number, and neither promises anything.
+  - **Both directions get a line, each worded to match the way the money goes** (Main, 6 Dec 2026): the copy above when the company owes him, and «عشان تسلّم اللي حصّلته، كلّم الدعم» / "To hand in what you collected, call support" when he is holding company money. The English avoids the word "holding", which §7 forbids on this screen. Both are gated on the same configured support number, and neither promises anything.
 - No button on the header. Colour: neutral for all three states. Green only for the zero tick. No red/crimson (accent is for errors).
 
 ## 3. Rows (the list under the header)
@@ -118,7 +118,7 @@ One thing is still missing before a windowed figure is possible: `rider_statemen
 | Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
 | Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
 | Tag: earning | بيتحسب لصالحك | Counts in your favour | `rider_done_tag_earning` |
-| Settle line, he owes | عشان تسلّم اللي معاك، كلّم الدعم | To hand in what you're holding, call support | `rider_done_net_support_owe` |
+| Settle line, he owes | عشان تسلّم اللي حصّلته، كلّم الدعم | To hand in what you collected, call support | `rider_done_net_support_owe` |
 | Tag: down, payout | بيقلّل اللي الشركة عليها ليك | Reduces what the company owes you | `rider_done_tag_down_company` |
 | Paging | شوف أقدم | See older | `rider_done_older` |
 | Empty | لسه مفيش حركات | No entries yet | `rider_done_empty` |

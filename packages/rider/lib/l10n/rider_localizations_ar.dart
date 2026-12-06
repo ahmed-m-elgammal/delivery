@@ -426,7 +426,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneTagEarning => 'بيتحسب لصالحك';
 
   @override
-  String get riderDoneNetSupportOwe => 'عشان تسلّم اللي معاك، كلّم الدعم';
+  String get riderDoneNetSupportOwe => 'عشان تسلّم اللي حصّلته، كلّم الدعم';
 
   @override
   String get riderDoneTagOther => 'حركة على حسابك';

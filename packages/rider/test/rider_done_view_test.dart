@@ -137,6 +137,14 @@ void main() {
         ),
       ),
     );
+    // A ListView builds only what is near the viewport, and five rows plus the
+    // header are taller than a phone screen, so the last rows would not exist to
+    // be found. This test is about each row's copy, not about where the fold
+    // falls; the frames cover the fold.
+    t.view.physicalSize = const Size(1170, 5200);
+    t.view.devicePixelRatio = 3.0;
+    await t.pumpAndSettle();
+
     expect(find.text('Collected from the customer'), findsOneWidget);
     expect(find.text('Credited to you'), findsOneWidget);
     expect(find.text('You handed in'), findsOneWidget);
@@ -207,6 +215,9 @@ void main() {
       more: statement(rows: ledgerRows(2, topId: 70)),
     );
     await pump(t, repo);
+    // the button sits under thirty rows, and a ListView builds only what is near
+    // the viewport, so it has to be scrolled to before it can be found
+    await t.scrollUntilVisible(find.text('See older'), 400);
     expect(find.text('See older'), findsOneWidget);
     await t.tap(find.text('See older'));
     await t.pump();
