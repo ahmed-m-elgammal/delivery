@@ -36,7 +36,7 @@ export interface DispatchGaps {
   byHour: DispatchHourRow[];
   unassigned: UnassignedPart[];
   /** Parts waiting in the window, or null when the server did not say. */
-  unassignedTotal: number | null;
+  unassignedTotal?: number | null;
 }
 
 export type WaitingOn = 'vendor' | 'rider' | 'customer';

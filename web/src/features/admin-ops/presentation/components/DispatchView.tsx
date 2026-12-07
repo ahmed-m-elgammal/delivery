@@ -56,6 +56,8 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const waiting = splitWaiting(unassigned);
+  // how many parts wait in the window, when the server said; older answers did not
+  const waitingTotalCount = gaps.unassignedTotal ?? null;
   // parts waiting on a rider, not waits we managed to measure: the tile, the
   // lead and the list below are one number
   const waitingTotal = waitingParts(gaps.byHour, unassigned);
@@ -219,11 +221,11 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             {/* the tile above counts every waiting part in the window; this list
                 is sliced by the server, so it says how much of it is on screen */}
             {unassigned.length > 0 &&
-            (gaps.unassignedTotal === null || gaps.unassignedTotal > unassigned.length) ? (
+            (waitingTotalCount === null || waitingTotalCount > unassigned.length) ? (
               <p className={styles.note}>
-                {gaps.unassignedTotal === null
+                {waitingTotalCount === null
                   ? t('list.capped.oldest', { shown: unassigned.length })
-                  : t('list.capped.of', { shown: unassigned.length, total: gaps.unassignedTotal })}
+                  : t('list.capped.of', { shown: unassigned.length, total: waitingTotalCount })}
               </p>
             ) : null}
           </>

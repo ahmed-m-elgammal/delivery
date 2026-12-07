@@ -202,8 +202,9 @@ test('the rows behind a delivered link are exactly the delivered orders counted'
 const dispatchState = (gaps: DispatchGaps) =>
   ({ status: 'ready', gaps, period: '7d', failure: null, stale: false, setPeriod: () => {}, reload: () => {} }) as never;
 
-function waiting(count: number): DispatchGaps {
+function waiting(count: number, total: number | null = count): DispatchGaps {
   return {
+    unassignedTotal: total,
     period: '7d',
     fromAt: '2026-11-26T00:00:00+02:00',
     toAt: '2026-12-02T00:00:00+02:00',
@@ -254,19 +255,20 @@ test('an order code that two orders share opens both, until the code is unique',
 });
 
 test('a dispatch list the server capped says so, in both languages, and the tile stays a total', () => {
-  const gaps = waiting(200);
+  const gaps = waiting(200, 340);
   const en = markup(createElement(DispatchView as never, { state: dispatchState(gaps) }));
-  assert.match(en, /shows the oldest 200/i, 'English list does not say it is capped');
+  assert.match(en, /200 of 340/i, 'English list does not say how many of how many it shows');
   assert.match(en, /500/, 'the tile no longer reads the window total');
 
   const ar = markup(createElement(DispatchView as never, { state: dispatchState(gaps) }), 'ar');
-  assert.match(ar, /أقدم 200/, 'Arabic list does not say it is capped');
+  assert.match(ar, /200 من 340/, 'Arabic list does not say how many of how many it shows');
 });
 
 test('a dispatch window with exactly 200 waiting parts does not claim there is more', () => {
-  const html = markup(createElement(DispatchView as never, { state: dispatchState(waiting(200)) }));
+  // the server sent all 200 it counted, so there is nothing to warn about
+  const html = markup(createElement(DispatchView as never, { state: dispatchState(waiting(200, 200)) }));
   assert.doesNotMatch(html, /more than 200|and there are more|200 or more/i);
-  assert.match(html, /shows the oldest 200/i);
+  assert.doesNotMatch(html, /oldest 200|200 of/i, 'a complete list still claims it was cut');
 });
 
 test('a day link lands on a list that says how many of how many it is showing', () => {
