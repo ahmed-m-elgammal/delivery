@@ -13,8 +13,8 @@ a{color:var(--crimson);text-decoration-thickness:1px;text-underline-offset:2px}
 a:hover{color:var(--crimson-deep)}
 :focus-visible{outline:3px solid var(--crimson-deep);outline-offset:3px;border-radius:6px}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-9999px}
-.skip:focus{left:12px;top:12px;background:#fff;padding:10px 14px;border-radius:10px;z-index:10}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;inset-inline-start:12px;top:12px;width:auto;height:auto;clip:auto;clip-path:none;overflow:visible;background:#fff;padding:10px 14px;border-radius:10px;z-index:10}
 
 header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.2) blur(8px)}
 header.site .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
