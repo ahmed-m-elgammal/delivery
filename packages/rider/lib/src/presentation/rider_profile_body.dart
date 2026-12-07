@@ -4,7 +4,9 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
+import '../domain/rider_notifications.dart';
 import 'rider_account_row.dart';
+import 'rider_notifications_row.dart';
 import 'rider_profile_footer.dart';
 import 'rider_profile_identity.dart';
 import 'rider_section.dart';
@@ -21,6 +23,7 @@ class RiderProfileBody extends StatelessWidget {
     required this.canCall,
     required this.canWhatsapp,
     required this.versionLabel,
+    this.notifications,
     required this.onPickLanguage,
     required this.onCall,
     required this.onWhatsApp,
@@ -36,6 +39,9 @@ class RiderProfileBody extends StatelessWidget {
   final bool canCall;
   final bool canWhatsapp;
   final String? versionLabel;
+
+  /// The phone's notifications; null (a build with no push) hides the switch.
+  final RiderNotifications? notifications;
   final ValueChanged<String> onPickLanguage;
   final VoidCallback onCall;
   final VoidCallback onWhatsApp;
@@ -88,11 +94,24 @@ class RiderProfileBody extends StatelessWidget {
     ],
   );
 
+  /// Order notifications, when there is something to switch: the switch is the
+  /// ask a rider who never opened the customer side never got.
+  Widget? _notifications(RiderLocalizations l10n) {
+    final seam = notifications;
+    if (seam == null) return null;
+    return RiderSection(
+      title: l10n.riderNotificationsSection,
+      icon: Icons.notifications_rounded,
+      rows: [RiderNotificationsRow(notifications: seam)],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final supportSection = _support(l10n);
+    final notificationsSection = _notifications(l10n);
     final version = versionLabel;
     return AppContentWidth(
       child: ListView(
@@ -105,6 +124,10 @@ class RiderProfileBody extends StatelessWidget {
           RiderProfileIdentity(profile: profile),
           const SizedBox(height: AppSpacing.lg),
           _languages(l10n),
+          if (notificationsSection != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            notificationsSection,
+          ],
           if (supportSection != null) ...[
             const SizedBox(height: AppSpacing.lg),
             supportSection,

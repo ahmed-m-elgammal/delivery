@@ -503,4 +503,18 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderPoolFeeIncluded(String amount) {
     return 'Delivery fee $amount, included in that total.';
   }
+
+  @override
+  String get riderNotificationsSection => 'Notifications';
+
+  @override
+  String get riderNotificationsLabel => 'Order notifications';
+
+  @override
+  String get riderNotificationsHint =>
+      'We will tell you when something new happens on an order you carry';
+
+  @override
+  String get riderNotificationsBlockedHint =>
+      'Notifications are off in the phone\'s settings';
 }

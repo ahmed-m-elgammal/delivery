@@ -1,3 +1,5 @@
+import 'rider_notifications.dart';
+
 /// The rider's own profile row: what the header shows and whether a deletion
 /// request is already in. There is no photo column on `users`, so the header
 /// shows initials or an icon.
@@ -76,6 +78,7 @@ class RiderAccountServices {
     this.onOpenLink,
     this.canOpenLink,
     this.versionLabel,
+    this.notifications,
   });
 
   final RiderAccountRepository account;
@@ -96,6 +99,9 @@ class RiderAccountServices {
 
   /// The app version, already formatted ("1.4.0"); null hides the line.
   final String? versionLabel;
+
+  /// The phone's order notifications; null hides the switch that turns them on.
+  final RiderNotifications? notifications;
 
   bool get canCall => support.phone != null && onCall != null;
 }

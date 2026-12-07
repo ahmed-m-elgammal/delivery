@@ -609,6 +609,14 @@
   "riderPoolCash": "You collect",
   "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
   "riderPoolFeeIncluded": "Delivery fee {amount}, included in that total.",
+  "riderNotificationsSection": "Notifications",
+  "@riderNotificationsSection": {"description": "Heading over the rider's notification switch."},
+  "riderNotificationsLabel": "Order notifications",
+  "@riderNotificationsLabel": {"description": "The switch that asks the phone for permission and turns pushes off again."},
+  "riderNotificationsHint": "We will tell you when something new happens on an order you carry",
+  "@riderNotificationsHint": {"description": "Under the switch, while it is on."},
+  "riderNotificationsBlockedHint": "Notifications are off in the phone's settings",
+  "@riderNotificationsBlockedHint": {"description": "Under the switch after the phone refused the permission."},
   "@riderPoolFeeIncluded": {
     "description": "The pool card's collect figure already contains the order's delivery fee, so the rider must not add it",
     "placeholders": {

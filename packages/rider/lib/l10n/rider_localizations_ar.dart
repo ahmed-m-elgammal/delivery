@@ -500,4 +500,16 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String riderPoolFeeIncluded(String amount) {
     return 'رسوم التوصيل $amount جوّه المبلغ ده.';
   }
+
+  @override
+  String get riderNotificationsSection => 'الإشعارات';
+
+  @override
+  String get riderNotificationsLabel => 'إشعارات الطلبات';
+
+  @override
+  String get riderNotificationsHint => 'هنقولك لما يحصل جديد في طلب معاك';
+
+  @override
+  String get riderNotificationsBlockedHint => 'الإشعارات مقفولة من إعدادات الموبايل';
 }

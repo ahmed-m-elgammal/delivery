@@ -936,6 +936,30 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Delivery fee {amount}, included in that total.'**
   String riderPoolFeeIncluded(String amount);
+
+  /// Heading over the rider's notification switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get riderNotificationsSection;
+
+  /// The switch that asks the phone for permission and turns pushes off again.
+  ///
+  /// In en, this message translates to:
+  /// **'Order notifications'**
+  String get riderNotificationsLabel;
+
+  /// Under the switch, while it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'We will tell you when something new happens on an order you carry'**
+  String get riderNotificationsHint;
+
+  /// Under the switch after the phone refused the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in the phone\'s settings'**
+  String get riderNotificationsBlockedHint;
 }
 
 class _RiderLocalizationsDelegate

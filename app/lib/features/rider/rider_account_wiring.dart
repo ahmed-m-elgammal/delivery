@@ -31,11 +31,38 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
         return false;
       }
     },
+    notifications: _SettingsRiderNotifications(settings),
     // no version source is wired (no package_info_plus), so the line is hidden
   );
   _cached = services;
   _cachedFor = settings;
   return services;
+}
+
+/// The rider's notification switch, on the same setting the customer's switch
+/// writes: one answer on this phone, and the ask is the same system prompt.
+class _SettingsRiderNotifications implements RiderNotifications {
+  const _SettingsRiderNotifications(this._settings);
+
+  final SettingsRepository _settings;
+
+  @override
+  Future<bool> enabled() async {
+    try {
+      return (await _settings.fetchSettings()).notificationsEnabled;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> setEnabled({required bool enabled}) async {
+    try {
+      return await _settings.setNotificationsEnabled(enabled: enabled);
+    } on Object {
+      return false;
+    }
+  }
 }
 
 /// The rider's language choice: the device preference first, the profile best

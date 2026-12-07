@@ -186,6 +186,18 @@ abstract class NotificationsLocalizations {
   /// **'Another bag is ready on the same order'**
   String get pushStatusRiderSecondBag;
 
+  /// Sheet title when the rider side asks for the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on top of the orders you carry'**
+  String get riderPushPromptTitle;
+
+  /// Sheet body for the rider side.
+  ///
+  /// In en, this message translates to:
+  /// **'We will tell you when a second bag lands on an order you are carrying.'**
+  String get riderPushPromptBody;
+
   /// No description provided for @pushPromptTitle.
   ///
   /// In en, this message translates to:

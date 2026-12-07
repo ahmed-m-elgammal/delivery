@@ -155,5 +155,13 @@
   "riderPoolCash": "هتستلم",
   "@riderPoolCash": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolFeeIncluded": "رسوم التوصيل {amount} جوّه المبلغ ده.",
-  "@riderPoolFeeIncluded": {"description": "DRAFT Arabic, pending Ali's review before production"}
+  "@riderPoolFeeIncluded": {"description": "DRAFT Arabic, pending Ali's review before production"},
+  "riderNotificationsSection": "الإشعارات",
+  "@riderNotificationsSection": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderNotificationsLabel": "إشعارات الطلبات",
+  "@riderNotificationsLabel": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderNotificationsHint": "هنقولك لما يحصل جديد في طلب معاك",
+  "@riderNotificationsHint": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderNotificationsBlockedHint": "الإشعارات مقفولة من إعدادات الموبايل",
+  "@riderNotificationsBlockedHint": {"description": "Arabic: Egyptian, the rider is spoken to."}
 }
