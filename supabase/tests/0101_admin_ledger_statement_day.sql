@@ -1,4 +1,4 @@
--- 0140: the settlement statement reads one Cairo day without the balance
+-- 0139: the settlement statement reads one Cairo day without the balance
 -- changing meaning.
 --
 -- Four invariants:

@@ -1,4 +1,4 @@
--- 0140: the settlement statement can be read for one Cairo day, or a range of
+-- 0139: the settlement statement can be read for one Cairo day, or a range of
 -- them, without the balance losing its meaning.
 --
 -- The balance stays the account's all-time balance: it is what the operator

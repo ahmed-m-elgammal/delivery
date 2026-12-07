@@ -15,10 +15,52 @@ const KNOWN = new Set([
 /** The selected account's ledger, newest first. */
 export function AccountStatementList({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
-  if (!state.statement) return <p className={styles.note}>{t('common.loading')}</p>;
-  if (state.statement.rows.length === 0) return <p className={styles.note}>{t('admin.settlements.statementEmpty')}</p>;
+  // the day control stays on screen whatever the read returned, or an empty day
+  // would leave no way back to the whole history
+  const dayControl = (
+    <div className={styles.note}>
+      <label>
+        {t('admin.settlements.dayLabel')}{' '}
+        <input type="date" value={state.day} onChange={(event) => state.setDay(event.target.value)} />
+      </label>
+      {state.day !== '' ? (
+        <>
+          {' '}
+          <Button variant="ghost" onClick={() => state.setDay('')}>
+            {t('admin.settlements.dayAll')}
+          </Button>
+        </>
+      ) : null}
+    </div>
+  );
+  if (!state.statement) {
+    return (
+      <>
+        {dayControl}
+        <p className={styles.note}>{t('common.loading')}</p>
+      </>
+    );
+  }
+  if (state.statement.rows.length === 0) {
+    return (
+      <>
+        {dayControl}
+        <p className={styles.note}>
+          {state.day === '' ? t('admin.settlements.statementEmpty') : t('admin.settlements.noEntriesThatDay')}
+        </p>
+      </>
+    );
+  }
   return (
     <>
+      {dayControl}
+      {/* the balance above is all-time; this says what the chosen day did to it */}
+      {state.day !== '' && state.statement.movementPiasters !== null ? (
+        <p className={styles.note}>
+          {t('admin.settlements.movementTitle')}:{' '}
+          <PriceLabel piasters={state.statement.movementPiasters} />
+        </p>
+      ) : null}
       <ul className={styles.statement}>
         {state.statement.rows.map((row) => (
           <li key={row.id} className={styles.entry}>

@@ -29,6 +29,8 @@ export interface SettlementsState {
   selected: SettlementAccount | null;
   statement: AccountStatement | null;
   hasMoreRows: boolean;
+  /** One Cairo day (YYYY-MM-DD) the statement is read for, or '' for all of it. */
+  day: string;
   amount: string;
   note: string;
   /** How a payout went out. Ignored in the money-in direction, which is cash. */
@@ -49,6 +51,7 @@ export interface SettlementsState {
   setAmount: (amount: string) => void;
   setNote: (note: string) => void;
   setMethod: (method: PayoutMethod) => void;
+  setDay: (day: string) => void;
   settle: () => Promise<void>;
   loadOlder: () => Promise<void>;
   reload: () => void;
@@ -62,6 +65,7 @@ export function useSettlements(): SettlementsState {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [statement, setStatement] = useState<AccountStatement | null>(null);
   const [hasMoreRows, setHasMoreRows] = useState(false);
+  const [day, setDayState] = useState('');
   const [amount, setAmountState] = useState('');
   const [note, setNote] = useState('');
   const [method, setMethodState] = useState<PayoutMethod>('cash');
@@ -116,12 +120,20 @@ export function useSettlements(): SettlementsState {
     [accounts, selectedId],
   );
 
+  // a single Cairo day is the whole window; '' means the account's whole history
+  const window = useMemo(
+    () => (day === '' ? { from: null, to: null } : { from: day, to: day }),
+    [day],
+  );
+
   const readFirstPage = useCallback(async (accountId: string) => {
-    const page = await settlementsRepository.statement(type, accountId, STATEMENT_PAGE_SIZE, null);
+    const page = await settlementsRepository.statement(
+      type, accountId, STATEMENT_PAGE_SIZE, null, window.from, window.to,
+    );
     setStatement(page);
     // the server says whether another page exists; a full page is not proof
     setHasMoreRows(page.hasMore);
-  }, [type]);
+  }, [type, window]);
 
   const select = useCallback(
     (accountId: string | null) => {
@@ -181,20 +193,34 @@ export function useSettlements(): SettlementsState {
     const last = statement?.rows[statement.rows.length - 1];
     if (!selected || !statement || !last) return;
     try {
-      const page = await settlementsRepository.statement(type, selected.accountId, STATEMENT_PAGE_SIZE, last.id);
+      const page = await settlementsRepository.statement(
+        type, selected.accountId, STATEMENT_PAGE_SIZE, last.id, window.from, window.to,
+      );
       setStatement({ ...statement, rows: [...statement.rows, ...page.rows] });
-      setHasMoreRows(page.rows.length === STATEMENT_PAGE_SIZE);
+      setHasMoreRows(page.hasMore);
       setLoadOlderFailed(false);
     } catch {
       // the rows already on screen are current; only the next page is missing,
       // so this gets a retry at the foot of the list and not a stale banner
       setLoadOlderFailed(true);
     }
-  }, [selected, statement, type]);
+  }, [selected, statement, type, window]);
+
+  const setDay = useCallback(
+    (next: string) => {
+      setDayState(next);
+      // the day is part of the read, so the statement is fetched again from its
+      // first page rather than filtered on screen: the server holds the window
+      if (selected) void readFirstPage(selected.accountId);
+    },
+    [selected, readFirstPage],
+  );
 
   return {
     status,
     type,
+    day,
+    setDay,
     accounts,
     outstanding: totalOutstanding(accounts),
     selected,
