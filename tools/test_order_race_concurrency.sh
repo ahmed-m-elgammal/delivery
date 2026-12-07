@@ -32,6 +32,10 @@ DB="${1:?database URL required}"
 W="${TMPDIR:-/tmp}/order_race_conc_$$"
 mkdir -p "$W"
 q() { psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "$1"; }
+# a pin that fits the column: geography on PostGIS (CI), point on the local shim
+PT="point(34.8, 31.1)"
+[ "$(q "select data_type from information_schema.columns where table_name='addresses' and column_name='location'")" = USER-DEFINED ] \
+  && PT="ST_SetSRID(ST_MakePoint(34.8, 31.1), 4326)::geography"
 must() {
   local out
   if ! out=$(psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "$1" 2>&1); then
@@ -64,7 +68,7 @@ must "insert into user_roles (user_id, role, status) values
       ('$ADM','admin','approved'), ('$R1','rider','approved'), ('$R2','rider','approved')"
 must "insert into riders (user_id, vendor_id, is_online) values ('$R1',null,true),('$R2',null,true)"
 must "insert into addresses (id, user_id, line, phone, location) values
-      ('$ADR','$CUS','Race St 1','01000009601', point(34.8, 31.1))"
+      ('$ADR','$CUS','Race St 1','01000009601', $PT)"
 must "insert into vendors (id, type_code, slug, name, status, delivery_mode) values
       ('$VEN','restaurant','order-race-$BASE','{\"ar\":\"ر\",\"en\":\"Race\"}','active','platform_riders')"
 must "insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min) values
