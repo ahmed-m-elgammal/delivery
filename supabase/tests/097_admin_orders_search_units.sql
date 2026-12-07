@@ -109,9 +109,15 @@ select t_assert(
 
 -- ===== 3. p_rider_open reads status_steps, not a code list =====
 -- the rider holds both bags of the two-vendor order
+-- order_parts carries no update policy, so as `authenticated` these fixture
+-- writes would touch no rows and the section would fail on its own setup.
+-- Written as the owner instead, then back to the admin for the assertions.
+reset role;
 update order_parts set rider_id = 'fd970000-0000-4000-8000-000000000002',
                        status_code = 'ready', ready_at = now()
  where order_id = (select id from o97 where label = 'both');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fd970000-0000-4000-8000-000000000003"}', false);
 select t_assert(
   (admin_orders_search(p_rider => 'fd970000-0000-4000-8000-000000000002',
                        p_rider_open => true) ->> 'total')::int = 1,
@@ -121,8 +127,11 @@ select t_assert(
   'and one order in the all-time list');
 
 -- the same order, delivered: still his, no longer open
+reset role;
 update order_parts set status_code = 'delivered'
  where order_id = (select id from o97 where label = 'both');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fd970000-0000-4000-8000-000000000003"}', false);
 select t_assert(
   (admin_orders_search(p_rider => 'fd970000-0000-4000-8000-000000000002',
                        p_rider_open => true) ->> 'total')::int = 0,
