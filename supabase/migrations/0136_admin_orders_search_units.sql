@@ -193,3 +193,9 @@ begin
     'total', v_total);
 end;
 $$;
+
+-- A new signature gets the default privileges, which let anon execute it: the
+-- revoke in 0071 named the seven-argument form. Without this the guard still
+-- refuses the call, but the function should not be reachable by anon at all.
+revoke execute on function admin_orders_search(text, date, date, text, text, text, int, uuid, uuid, uuid, boolean) from public, anon;
+grant execute on function admin_orders_search(text, date, date, text, text, text, int, uuid, uuid, uuid, boolean) to authenticated;
