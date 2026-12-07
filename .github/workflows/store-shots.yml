@@ -1,0 +1,52 @@
+name: Store screenshots
+
+# Renders the Play store screenshots from the real screens at 1080x1920,
+# English and Arabic. Manual only: these images go to Ali for review, they
+# are not a CI gate, and golden pixels differ between machines.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['store/harness*']
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: render the screenshots
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test test/store_preview_test.dart \
+            --update-goldens \
+            --dart-define=STORE_SHOTS=true
+
+      - name: prove every image is exactly 1080x1920
+        working-directory: app/test/goldens/store
+        run: |
+          set -o pipefail
+          ls -l
+          FAIL=0
+          for f in *.png; do
+            DIMS="$(file -b "$f" | sed -n 's/.*PNG image data, \([0-9]* x [0-9]*\).*/\1/p')"
+            printf '%-24s %s\n' "$f" "$DIMS"
+            [ "$DIMS" = "1080 x 1920" ] || { echo "::error::$f is $DIMS, not 1080 x 1920"; FAIL=1; }
+          done
+          [ "$FAIL" -eq 0 ]
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketak-store-screenshots
+          path: app/test/goldens/store/*.png
+          if-no-files-found: error
+          retention-days: 30
