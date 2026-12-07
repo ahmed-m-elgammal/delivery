@@ -97,6 +97,7 @@ test('flows merge into one ordered list of steps', () => {
 
 test('server error codes map to the card failures, never to server text', () => {
   assert.equal(failureOf({ message: 'admin_orders:rider_unavailable' }), 'riderUnavailable');
+  assert.equal(failureOf({ message: 'admin_orders:already_picked_up' }), 'alreadyPickedUp');
   assert.equal(failureOf({ message: 'admin_orders:already_final' }), 'alreadyFinal');
   assert.equal(failureOf({ message: 'admin_orders:not_admin' }), 'notAllowed');
   assert.equal(failureOf({ message: 'admin_orders:not_assignable' }), 'notAllowed');

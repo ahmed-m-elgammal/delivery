@@ -16,7 +16,12 @@ export interface AdminRider {
 /** The server caps a cancel reason at 200 characters (0036_cancel_order.sql:53, 0053:261). */
 export const CANCEL_REASON_MAX = 200;
 
-export type ActionFailure = 'notAllowed' | 'alreadyFinal' | 'riderUnavailable' | 'unavailable';
+export type ActionFailure =
+  | 'notAllowed'
+  | 'alreadyFinal'
+  | 'alreadyPickedUp'
+  | 'riderUnavailable'
+  | 'unavailable';
 
 export type ActionResult = { ok: true; row: AdminOrderRow } | { ok: false; reason: ActionFailure };
 
@@ -33,10 +38,20 @@ export interface OrderActions {
 const isFinal = (row: AdminOrderRow, steps: OrderStatusStep[]) =>
   steps.some((step) => step.code === row.statusCode && step.isFinal);
 
-/** Only open delivery orders carried by Marketak riders take a rider from the admin. */
+/**
+ * The order's status is the earliest step among its open bags, so picked_up or
+ * on_the_way means every open bag is already with its rider. The server skips
+ * those bags (0137) and refuses with already_picked_up when none is left.
+ */
+const WITH_RIDER = new Set(['picked_up', 'on_the_way']);
+
+/** Only open delivery orders carried by Marketak riders, not yet picked up, take a rider from the admin. */
 export function canAssign(row: AdminOrderRow, steps: OrderStatusStep[]): boolean {
   return (
-    row.fulfilment === 'delivery' && row.deliveryMode === 'platform_riders' && !isFinal(row, steps)
+    row.fulfilment === 'delivery' &&
+    row.deliveryMode === 'platform_riders' &&
+    !isFinal(row, steps) &&
+    !WITH_RIDER.has(row.statusCode)
   );
 }
 

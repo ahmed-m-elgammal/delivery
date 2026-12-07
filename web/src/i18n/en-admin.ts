@@ -153,6 +153,7 @@ export const enAdmin: Record<string, string> = {
   'admin.orders.cancel.reasonPlaceholder': 'Why? Optional, the customer sees it',
   'admin.orders.failure.notAllowed': 'This order cannot take a rider from here.',
   'admin.orders.failure.alreadyFinal': 'This order is already closed.',
+  'admin.orders.failure.alreadyPickedUp': 'The rider already picked this order up. It cannot move to another rider from here.',
   'admin.orders.failure.riderUnavailable': 'That rider is not available. Pick another one.',
   'admin.orders.failure.unavailable': 'That did not go through. Try again.',
 

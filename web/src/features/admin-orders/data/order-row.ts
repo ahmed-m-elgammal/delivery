@@ -137,6 +137,7 @@ const FAILURES: Record<string, ActionFailure> = {
   not_signed_in: 'notAllowed',
   not_assignable: 'notAllowed',
   already_final: 'alreadyFinal',
+  already_picked_up: 'alreadyPickedUp',
   rider_unavailable: 'riderUnavailable',
 };
 
