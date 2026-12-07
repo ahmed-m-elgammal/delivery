@@ -52,7 +52,10 @@ test('settle sends integer piasters and a typed failure comes back', async () =>
   assert.deepEqual(calls[0], ['admin_settle', { p_type: 'rider', p_account: 'r1', p_amount: 5000, p_note: null }]);
   const page = await repo.statement('vendor', 'v1', 20, 99);
   assert.equal(page.balancePiasters, 3500);
-  assert.deepEqual(calls[1]?.[1], { p_type: 'vendor', p_account: 'v1', p_limit: 20, p_before: 99 });
+  // 0140: the statement call carries the window, null when none is set
+  assert.deepEqual(calls[1]?.[1], {
+    p_type: 'vendor', p_account: 'v1', p_limit: 20, p_before: 99, p_from: null, p_to: null,
+  });
   error = { message: 'admin_money:exceeds_balance' };
   await assert.rejects(repo.settle('rider', 'r1', 9999999, ''), (e) => e instanceof MoneyError && e.failure === 'exceedsBalance');
 });

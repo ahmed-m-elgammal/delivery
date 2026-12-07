@@ -3,4 +3,9 @@
 export const arSettlements: Record<string, string> = {
   'admin.settlements.error.notAllowed': 'التسويات للأدمن بس',
   'admin.settlements.error.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفها.',
+  'admin.settlements.dayLabel': 'اليوم',
+  'admin.settlements.dayAll': 'كل الأيام',
+  'admin.settlements.noEntriesThatDay': 'مفيش حركة في اليوم ده.',
+  'admin.settlements.movementTitle': 'إجمالي اليوم (كل الحركات)',
+  'admin.settlements.statementFailed': 'مقدرناش نقرا اليوم ده.',
 };

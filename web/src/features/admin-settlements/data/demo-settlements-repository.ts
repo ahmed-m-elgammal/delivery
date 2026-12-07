@@ -5,6 +5,7 @@ import type { AccountStatement, AccountType, SettlementAccount, StatementEntry }
 import type { SettlementsRepository } from './settlements-repository.ts';
 import { MoneyError } from '../../admin-money/domain/money-error.ts';
 import { demoReadDenied, demoReadFailed } from '../../../lib/demo-fail.ts';
+import { cairoToday } from '../../orders/domain/history.ts';
 
 const DAY_MS = 86_400_000;
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
@@ -35,6 +36,28 @@ const accounts: Record<AccountType, SettlementAccount[]> = {
 const entries = new Map<string, StatementEntry[]>();
 let nextId = 100;
 
+/**
+ * A short history so the statement is not empty on a fresh demo. Two entries on
+ * yesterday's Cairo day and one today, so the day control has something to
+ * choose between and the movement line has a real sum to show.
+ */
+const seeded = new Map<string, StatementEntry[]>();
+function seededHistory(accountId: string): StatementEntry[] {
+  if (!seeded.has(accountId)) {
+    seeded.set(accountId, [
+      { id: 3, entryType: 'rider_earning', amountPiasters: 1800, note: '', at: new Date(Date.now() - 3_600_000).toISOString(), orderCode: 'MK-1042' },
+      { id: 2, entryType: 'cash_collected', amountPiasters: 12000, note: '', at: ago(1), orderCode: 'MK-1041' },
+      { id: 1, entryType: 'settlement', amountPiasters: -5000, note: '', at: ago(1.1), orderCode: null },
+    ]);
+  }
+  return seeded.get(accountId) ?? [];
+}
+
+/** The account's whole history, newest first, seeded rows and live ones together. */
+function historyOf(accountId: string): StatementEntry[] {
+  return [...seededHistory(accountId), ...(entries.get(accountId) ?? [])].sort((a, b) => b.id - a.id);
+}
+
 export const demoSettlementsRepository: SettlementsRepository = {
   async accounts(type) {
     // a refusal, not a broken read: the screen has its own line for this, and a
@@ -43,9 +66,25 @@ export const demoSettlementsRepository: SettlementsRepository = {
     if (demoReadFailed('settlements.accounts')) throw new Error('demo read failed');
     return accounts[type].map((row) => ({ ...row }));
   },
-  async statement(type, accountId): Promise<AccountStatement> {
+  // The demo holds the same shape the server answers with: a window narrows the
+  // rows and adds the window's own movement, while the balance stays all-time.
+  async statement(type, accountId, limit, before, from = null, to = null): Promise<AccountStatement> {
     const row = accounts[type].find((candidate) => candidate.accountId === accountId);
-    return { balancePiasters: row?.balancePiasters ?? 0, rows: entries.get(accountId) ?? [] };
+    const all = historyOf(accountId);
+    const inWindow = all.filter((entry) => {
+      const day = cairoToday(Date.parse(entry.at));
+      return (from === null || day >= from) && (to === null || day <= to);
+    });
+    const after = before === null ? inWindow : inWindow.filter((entry) => entry.id < before);
+    const rows = after.slice(0, limit);
+    const movementPiasters =
+      from === null && to === null ? null : inWindow.reduce((sum, entry) => sum + entry.amountPiasters, 0);
+    return {
+      balancePiasters: row?.balancePiasters ?? 0,
+      movementPiasters,
+      hasMore: after.length > rows.length,
+      rows,
+    };
   },
   async settle(type, accountId, piasters, note) {
     const row = accounts[type].find((candidate) => candidate.accountId === accountId);

@@ -15,18 +15,78 @@ const KNOWN = new Set([
 /** The selected account's ledger, newest first. */
 export function AccountStatementList({ state }: { state: SettlementsState }) {
   const { t, locale } = useI18n();
-  if (!state.statement) return <p className={styles.note}>{t('common.loading')}</p>;
-  if (state.statement.rows.length === 0) return <p className={styles.note}>{t('admin.settlements.statementEmpty')}</p>;
+  // the day control stays on screen whatever the read returned, or an empty day
+  // would leave no way back to the whole history
+  const dayControl = (
+    <div className={styles.note}>
+      <label>
+        {t('admin.settlements.dayLabel')}{' '}
+        <input type="date" value={state.day} onChange={(event) => state.setDay(event.target.value)} />
+      </label>
+      {state.day !== '' ? (
+        <>
+          {' '}
+          <Button variant="ghost" onClick={() => state.setDay('')}>
+            {t('admin.settlements.dayAll')}
+          </Button>
+        </>
+      ) : null}
+    </div>
+  );
+  if (!state.statement) {
+    return (
+      <>
+        {dayControl}
+        {/* a day whose read failed says so here: the control stays, so the way
+            back to the whole history is on screen next to the failure */}
+        {state.error ? (
+          <div className={styles.note} role="status">
+            <span>{t('admin.settlements.statementFailed')}</span>{' '}
+            <Button variant="secondary" onClick={() => state.setDay(state.day)}>
+              {t('common.retry')}
+            </Button>
+          </div>
+        ) : (
+          <p className={styles.note}>{t('common.loading')}</p>
+        )}
+      </>
+    );
+  }
+  if (state.statement.rows.length === 0) {
+    return (
+      <>
+        {dayControl}
+        <p className={styles.note}>
+          {state.day === '' ? t('admin.settlements.statementEmpty') : t('admin.settlements.noEntriesThatDay')}
+        </p>
+      </>
+    );
+  }
   return (
     <>
+      {dayControl}
+      {/* the balance above is all-time; this says what the chosen day did to it */}
+      {state.day !== '' && state.statement.movementPiasters !== null ? (
+        <p className={styles.note}>
+          {t('admin.settlements.movementTitle')}:{' '}
+          <PriceLabel piasters={state.statement.movementPiasters} />
+        </p>
+      ) : null}
       <ul className={styles.statement}>
         {state.statement.rows.map((row) => (
           <li key={row.id} className={styles.entry}>
             <span className={styles.entryHead}>
               <span>{t(KNOWN.has(row.entryType) ? `admin.settlements.entry.${row.entryType}` : 'admin.settlements.entry.other')}</span>
               <span className={styles.meta}>
-                {row.orderCode ? <span dir="ltr">{row.orderCode} · </span> : null}
-                {formatDate(row.at.slice(0, 10), locale)}
+                {/* the code and the day are Latin runs: in an Arabic line the
+                    bidi algorithm otherwise reorders them into each other */}
+                {row.orderCode ? (
+                  <>
+                    <span dir="ltr">{row.orderCode}</span>
+                    {' · '}
+                  </>
+                ) : null}
+                <span dir="ltr">{formatDate(row.at.slice(0, 10), locale)}</span>
                 {row.note ? ` · ${row.note}` : ''}
               </span>
             </span>
