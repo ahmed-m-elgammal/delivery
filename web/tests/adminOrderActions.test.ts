@@ -53,6 +53,14 @@ test('own-rider and pickup orders take no rider from the admin', () => {
   assert.equal(canAssign(row({ fulfilment: 'pickup' }), steps), false);
 });
 
+test('an order every bag of which is with its rider offers no assign, but still cancel', () => {
+  for (const statusCode of ['picked_up', 'on_the_way']) {
+    assert.equal(canAssign(row({ statusCode }), steps), false);
+    assert.equal(canCancel(row({ statusCode }), steps), true);
+  }
+  assert.equal(canAssign(row({ statusCode: 'ready' }), steps), true);
+});
+
 test('a closed order offers neither action', () => {
   assert.equal(canAssign(row({ statusCode: 'delivered' }), steps), false);
   assert.equal(canCancel(row({ statusCode: 'delivered' }), steps), false);
