@@ -18,6 +18,24 @@ It goes to the import screen, the vendor fixes it, it is queued as pending
 `item_edits` rows (migration 0031) and an admin approves it (0032). Only then
 does it reach the live menu. If the draft fails, the stored photo is deleted.
 
+## The spend ledger is keyed on the signed-in user
+
+Workers AI spend is reserved before the model is called in `menu_ai_usage`
+(`supabase/migrations/0117_menu_ai_usage.sql`), and that table's account is
+`auth.uid()`: the signed-in user, not the restaurant. `menu_ai_reserve` and
+`menu_ai_refine` refuse any `p_account` that is not the caller's own id with
+`42501`, and this gateway answers that refusal `502 budget_unavailable`.
+
+So both routes send `caller.userId`, never `caller.vendorId`. The restaurant id
+is the right key for where the photo lives (`menus/<vendor id>/...`) and for the
+ownership check on `GET /photos/<photo_key>`; it is the wrong key for the ledger.
+Sending it is how every upload on the test project answered `502` while each
+unit test stayed green: the test's stub answered the RPC without looking at the
+account. `test/gateway.test.ts` now asserts that the user id is what goes on the
+wire and that the restaurant id is not, and
+`supabase/tests/0117_menu_ai_usage.sql` asserts the refusal from the database's
+side.
+
 ## Names
 
 | Thing | Name |

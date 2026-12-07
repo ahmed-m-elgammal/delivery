@@ -24,7 +24,11 @@ export async function upload(env: Env, request: Request): Promise<Response> {
   // The allowance is reserved before the model is called, never after: a gate
   // that refuses once the neurons are already spent is not a gate. Anything but
   // a clear yes is not a yes, so an unreadable ledger fails closed.
-  const reservation = await reserve(env, caller.token, caller.vendorId, WORST_PHOTO_NEURONS);
+  // The ledger is keyed on auth.uid() (0117_menu_ai_usage.sql): the account is
+  // the signed-in user, not the restaurant. Sending the restaurant id here is
+  // refused by the function's guard with 42501, which answers 502 to every
+  // upload and reads like a broken ledger. caller.userId is that user.
+  const reservation = await reserve(env, caller.token, caller.userId, WORST_PHOTO_NEURONS);
   if (reservation.kind === 'unavailable') return fail(env, 'budget_unavailable', 502);
   if (reservation.kind === 'refused') {
     return fail(env, 'quota', 429, {
@@ -48,7 +52,7 @@ export async function upload(env: Env, request: Request): Promise<Response> {
   // reported no token counts leaves the reservation standing: a missing count is
   // not a free call.
   const cost = neuronsFor(extraction.usage);
-  if (cost !== null) await refine(env, caller.token, caller.vendorId, reservation.day, reservation.neurons, cost);
+  if (cost !== null) await refine(env, caller.token, caller.userId, reservation.day, reservation.neurons, cost);
   return json(env, { photo_key: key, published: false, usage_neurons: cost, draft: extraction.draft });
 }
 
