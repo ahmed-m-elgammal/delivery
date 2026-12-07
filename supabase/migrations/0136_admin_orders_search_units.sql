@@ -22,6 +22,13 @@
 -- This replaces 0134's function, which carries the order_no branch; that branch
 -- and the legacy second pass are unchanged here.
 
+-- Adding parameters makes a new overload rather than replacing the function, and
+-- every existing caller (p_query => ..., and the no-argument calls) then matches
+-- two signatures: "function admin_orders_search(p_query => text) is not unique".
+-- The old seven-argument form goes first; the new one answers all of them
+-- through its defaults.
+drop function if exists admin_orders_search(text, date, date, text, text, text, int);
+
 create index if not exists order_parts_vendor_order_idx on order_parts (vendor_id, order_id);
 create index if not exists order_parts_rider_order_idx on order_parts (rider_id, order_id);
 

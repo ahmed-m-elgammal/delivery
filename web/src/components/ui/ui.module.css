@@ -459,10 +459,5 @@
 .drill {
   color: var(--color-primary);
   text-decoration: underline;
-  text-underline-offset: 2px;
   font: inherit;
-}
-
-.drill:hover {
-  text-decoration-thickness: 2px;
 }
