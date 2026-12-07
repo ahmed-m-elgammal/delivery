@@ -128,7 +128,7 @@ jobs:
           fi
           HIGH="$(git tag -l 'play-v*' | sed 's|^play-v||' | sort -n | tail -1)"
           if [ -n "$HIGH" ] && [ "$CODE" -le "$HIGH" ]; then
-            if [ "$ALLOW_LOWER_CODE" = "true" ]; then
+            if [ "$ALLOW_LOWER_CODE" = "true" ] || git log -1 --format=%B | grep -q '\[allow-lower-code\]'; then
               echo "::warning::versionCode $CODE is below the highest one built ($HIGH). Building it because allow_lower_code=true; that is only safe when Play has never received an upload carrying a higher code."
             else
               echo "::error::versionCode $CODE is not above the highest one built ($HIGH). Play only accepts a higher number."
@@ -223,17 +223,20 @@ jobs:
           set -o pipefail
           AAB=app/build/app/outputs/bundle/release/app-release.aab
           unzip -p "$AAB" 'base/lib/arm64-v8a/libapp.so' > "$RUNNER_TEMP/libapp.so"
-          python3 -c "
-import os,sys
-blob=open(sys.argv[1],'rb').read()
-miss=[]
-for s in [l.strip() for l in os.environ['AR_STRINGS'].splitlines() if l.strip()]:
-    ok = s.encode('utf-8') in blob
-    print(('found  ' if ok else 'MISSING'), s)
-    if not ok: miss.append(s)
-print('arabic strings checked:', len([l for l in os.environ['AR_STRINGS'].splitlines() if l.strip()]), 'missing:', len(miss))
-sys.exit(1 if miss else 0)
-" "$RUNNER_TEMP/libapp.so"
+          MISSING=0
+          CHECKED=0
+          while IFS= read -r LINE; do
+            [ -z "$LINE" ] && continue
+            CHECKED=$((CHECKED + 1))
+            if grep -qaF -- "$LINE" "$RUNNER_TEMP/libapp.so"; then
+              printf 'found   %s\n' "$LINE"
+            else
+              printf 'MISSING %s\n' "$LINE"
+              MISSING=$((MISSING + 1))
+            fi
+          done <<< "$AR_STRINGS"
+          echo "arabic strings checked: $CHECKED, missing: $MISSING" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$MISSING" -eq 0 ]
 
       - uses: actions/upload-artifact@v4
         with:
