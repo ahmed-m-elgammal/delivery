@@ -112,6 +112,14 @@ select t_assert(not exists (
   select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
    where e ->> 'order_id' = (select id::text from o96 where label = 'sealed')),
   'and it leaves the pool');
+
+-- F1: and he can carry it away without the vendor tapping ready (0123)
+select rider_order_action((select id from order_parts
+                            where order_id = (select id from o96 where label = 'sealed')),
+                          'picked_up');
+select t_assert((select status_code from order_parts
+                  where order_id = (select id from o96 where label = 'sealed')) = 'picked_up',
+  'a part with nothing to prepare is collected straight from accepted');
 reset role;
 
 -- ===== a ready part still reaches the pool, and a taken one is not claimable =====

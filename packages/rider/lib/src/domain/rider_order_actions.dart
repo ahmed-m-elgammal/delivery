@@ -2,7 +2,10 @@ import 'rider_order.dart';
 
 /// The step a rider can take next on a bag, or null when there is none.
 /// ready -> picked_up -> on_the_way -> delivered (the order flow, 0005).
+/// A part with nothing to prepare is accepted at placement (0123), so it can be
+/// collected from 'accepted' without the vendor tapping ready.
 String? nextRiderAction(String status) => switch (status) {
+  'accepted' => 'picked_up',
   'ready' => 'picked_up',
   'picked_up' => 'on_the_way',
   'on_the_way' => 'delivered',

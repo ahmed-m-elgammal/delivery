@@ -135,6 +135,7 @@ abstract class RiderLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ready for pickup'**
+  String get riderStatusAccepted;
   String get riderStatusReady;
 
   /// Order step: the rider has the bag

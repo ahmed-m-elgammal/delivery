@@ -6,9 +6,8 @@
 -- waiting; this restates the function so the board says so at the same moment
 -- the pool does. Only that one call changes.
 --
--- admin_stuck_orders keeps the five-argument form on purpose: it is about a
--- vendor that has not moved an order on, and an order the system accepted has
--- nothing for a vendor to do.
+-- admin_stuck_orders asks the same wider question since 0124: an accepted part
+-- with nothing to prepare is waiting on dispatch, not on a vendor.
 
 create or replace function admin_order_json(p_order_id uuid) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
