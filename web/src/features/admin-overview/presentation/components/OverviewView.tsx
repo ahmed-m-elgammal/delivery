@@ -1,6 +1,8 @@
 'use client';
 
+import { ordersHref } from '@/components/ui/admin-links';
 import { Button } from '@/components/ui/Button';
+import { DrillLink } from '@/components/ui/DrillLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { InsightCard, InsightDetails, InsightTable } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -65,9 +67,22 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
               {recentDays.map((day) => (
                 <tr key={day.day}>
                   <th scope="row">{formatDate(day.day, locale)}</th>
-                  <td>{formatCount(day.placed, locale)}</td>
-                  <td>{formatCount(day.delivered, locale)}</td>
                   <td>
+                    <DrillLink href={ordersHref({ from: day.day, to: day.day })}>
+                      {formatCount(day.placed, locale)}
+                    </DrillLink>
+                  </td>
+                  <td>
+                    {/* delivered is orders.derived_status = 'delivered' (0063), the same
+                        rows the orders list shows for that status */}
+                    <DrillLink href={ordersHref({ from: day.day, to: day.day, status: 'delivered' })}>
+                      {formatCount(day.delivered, locale)}
+                    </DrillLink>
+                  </td>
+                  <td>
+                    {/* sales is items_total before discount and fees, while the cards
+                        show total_payable: a link that cannot reconcile is worse than
+                        none, so this number stays plain */}
                     <PriceLabel piasters={day.salesPiasters} />
                   </td>
                   <td>

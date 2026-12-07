@@ -68,6 +68,28 @@ export function pick(value: LocalizedText | null, locale: 'ar' | 'en'): string {
   return (locale === 'ar' ? value.ar || value.en : value.en || value.ar) ?? '';
 }
 
+/**
+ * True when the text is found in the item, the store, or a category the edit
+ * names, in either language: the queue is read to answer "what is waiting from
+ * this store" or "where is this dish".
+ */
+export function matchesApprovalQuery(edit: PendingEdit, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (needle === '') return true;
+  const texts = [edit.name, edit.vendorName, edit.category, edit.renameTo, edit.moveToCategory]
+    .flatMap((value) => (value === null ? [] : [value.en ?? '', value.ar ?? '']));
+  // a size name is how an admin finds a menu line ("large", "family"), and its
+  // price is worth matching when the phone says the number
+  for (const variant of edit.variants) {
+    texts.push(variant.label?.en ?? '', variant.label?.ar ?? '', String(variant.pricePiasters / 100));
+  }
+  for (const change of edit.changes) {
+    texts.push(change.label?.en ?? '', change.label?.ar ?? '');
+    if (change.newPricePiasters !== null) texts.push(String(change.newPricePiasters / 100));
+  }
+  return texts.some((text) => text.toLowerCase().includes(needle));
+}
+
 export interface LiveItemRow {
   name?: unknown;
   item_variants?: Array<{ id: string; label?: unknown; price?: unknown }> | null;

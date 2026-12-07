@@ -47,7 +47,7 @@ language sql immutable as $f$
 $f$;
 grant execute on function t_srch_ids(jsonb) to authenticated;
 
-select t_assert(not has_function_privilege('anon', 'admin_orders_search(text, date, date, text, text, text, int)', 'execute'),
+select t_assert(not has_function_privilege('anon', 'admin_orders_search(text, date, date, text, text, text, int, uuid, uuid, uuid, boolean)', 'execute'),
   'anon cannot search orders');
 -- order_code is not executable by a client (0134): read the code as the owner
 create temp table t_srch_code as

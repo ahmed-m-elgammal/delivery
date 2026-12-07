@@ -2,7 +2,9 @@
 
 import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { BarList } from '@/components/charts/BarList';
+import { ordersHref } from '@/components/ui/admin-links';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
+import { DrillLink } from '@/components/ui/DrillLink';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
@@ -20,6 +22,13 @@ import styles from './ops.module.css';
 
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
+// A copy of the cap in supabase/migrations/0095, which is `limit 200` on the
+// waiting list. The two must move together: change one and change the other.
+// A payload from before 0135 carries no total, so the only honest reading of a
+// full 200-row list is that it may be cut, and a three-row list from that
+// payload is not evidence of a cut. If 0095's cap rises and this stays, the
+// screen goes quiet on a cut list during a web-before-database deploy.
+const WAITING_LIST_CAP = 200;
 
 /** Q10: when orders come in, where they wait for a rider, and what supply we cannot see. */
 export function DispatchView({ state }: { state: AdminDispatchState }) {
@@ -54,9 +63,12 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const hours = weekOrder(gaps.byHour);
   const totalParts = hours.reduce((sum, row) => sum + row.parts, 0);
   const waiting = splitWaiting(unassigned);
-  // parts waiting on a rider, not waits we managed to measure: the tile, the
-  // lead and the list below are one number
-  const waitingTotal = waitingParts(gaps.byHour, unassigned);
+  // how many parts wait in the window, when the server said; older answers did not
+  const waitingTotalCount = gaps.unassignedTotal ?? null;
+  // the server's count is the number, so the tile, the lead and the line under
+  // the list cannot disagree. The old arithmetic (parts waiting on a rider in
+  // the measured slice) only runs on a payload from before 0135.
+  const waitingTotal = gaps.unassignedTotal ?? waitingParts(gaps.byHour, unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
@@ -198,7 +210,9 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               <tbody>
                 {unassigned.map((row) => (
                   <tr key={row.partId}>
-                    <th scope="row">{row.orderCode}</th>
+                    <th scope="row">
+                      <DrillLink href={ordersHref({ q: row.orderCode })}>{row.orderCode}</DrillLink>
+                    </th>
                     <td>{t(stepLabelKey(row.status))}</td>
                     <td>{locale === 'ar' ? row.vendorAr : row.vendorEn}</td>
                     <td>
@@ -212,6 +226,16 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             </table>
           </div>
             </InsightDetails>
+            {/* the tile above counts every waiting part in the window; this list
+                is sliced by the server, so it says how much of it is on screen */}
+            {(waitingTotalCount === null && unassigned.length >= WAITING_LIST_CAP) ||
+            (waitingTotalCount !== null && waitingTotalCount > unassigned.length) ? (
+              <p className={styles.note}>
+                {waitingTotalCount === null
+                  ? t('list.capped.maybeMore')
+                  : t('list.capped.of', { shown: unassigned.length, total: waitingTotalCount })}
+              </p>
+            ) : null}
           </>
         )}
       </InsightCard>

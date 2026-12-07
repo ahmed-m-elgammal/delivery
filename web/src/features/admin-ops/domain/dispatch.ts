@@ -35,6 +35,8 @@ export interface DispatchGaps {
   ridersAvailable: number | null;
   byHour: DispatchHourRow[];
   unassigned: UnassignedPart[];
+  /** Parts waiting in the window, or null when the server did not say. */
+  unassignedTotal?: number | null;
 }
 
 export type WaitingOn = 'vendor' | 'rider' | 'customer';
@@ -107,6 +109,10 @@ export function parseDispatchGaps(json: unknown): DispatchGaps {
     days: num(root.days),
     asOf: text(root.as_of),
     held: num(root.held),
+    unassignedTotal:
+      root.unassigned_total === undefined || root.unassigned_total === null
+        ? null
+        : num(root.unassigned_total),
     ridersAvailable: maybeNum(root.riders_available),
     byHour: list(root.by_hour).map((row) => ({
       dow: num(row.dow),
