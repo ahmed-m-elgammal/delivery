@@ -43,7 +43,7 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusReadyForPickup => 'جاهز تستلمه';
 
   @override
-  String get pushStatusCollected => 'اتسلّم';
+  String get pushStatusCollected => 'اتسلّم من المحل';
 
   @override
   String get pushStatusUpdated => 'فيه جديد';
@@ -55,7 +55,8 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get riderPushPromptTitle => 'خليك عارف الشغل اللي معاك';
 
   @override
-  String get riderPushPromptBody => 'هنقولك لما تيجي لك شنطة تانية على نفس الطلب.';
+  String get riderPushPromptBody =>
+      'هنقولك لما تيجي لك شنطة تانية على نفس الطلب.';
 
   @override
   String get pushPromptTitle => 'خليك عارف حالة طلبك';

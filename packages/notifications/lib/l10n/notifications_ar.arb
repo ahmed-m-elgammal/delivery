@@ -10,7 +10,7 @@
   "pushStatusCancelled": "اتلغى",
   "pushStatusRejected": "المحل رفضه",
   "pushStatusReadyForPickup": "جاهز تستلمه",
-  "pushStatusCollected": "اتسلّم",
+  "pushStatusCollected": "اتسلّم من المحل",
   "pushStatusUpdated": "فيه جديد",
   "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
   "riderPushPromptTitle": "خليك عارف الشغل اللي معاك",

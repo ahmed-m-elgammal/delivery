@@ -146,7 +146,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get stepReadyForPickup => 'جاهز للاستلام';
 
   @override
-  String get stepCollected => 'تم الاستلام';
+  String get stepCollected => 'اتسلّم من المحل';
 
   @override
   String get stepPickedUp => 'الطيار استلمه';
@@ -186,7 +186,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       other: '$countText متجر',
       many: '$countText متجرًا',
       few: '$countText متاجر',
-      two: 'متجران',
+      two: 'متجرين',
       one: 'متجر واحد',
     );
     return '$_temp0';
@@ -200,7 +200,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       other: '$countText منتج',
       many: '$countText منتجًا',
       few: '$countText منتجات',
-      two: 'منتجان',
+      two: 'منتجين',
       one: 'منتج واحد',
     );
     return '$_temp0';

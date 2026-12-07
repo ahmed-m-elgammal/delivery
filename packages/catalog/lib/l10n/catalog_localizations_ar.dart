@@ -121,7 +121,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
       other: '$countText منتج',
       many: '$countText منتج',
       few: '$countText منتجات',
-      two: '$countText منتجين',
+      two: 'منتجين',
       one: 'منتج واحد',
     );
     return '$_temp0 · $total $currency';
