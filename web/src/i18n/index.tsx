@@ -75,6 +75,8 @@ import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
 import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
+import { enLists } from './en-lists';
+import { arLists } from './ar-lists';
 
 import {
   DEFAULT_LOCALE,
@@ -122,6 +124,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arMap,
     ...arCountsPlural,
     ...arRefresh,
+    ...arLists,
   },
   en: {
     ...en,
@@ -157,6 +160,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enMap,
     ...enCountsPlural,
     ...enRefresh,
+    ...enLists,
   },
 };
 interface I18nValue {

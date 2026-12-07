@@ -7,6 +7,7 @@ import { failureOf } from '../data/order-row';
 import { adminOrdersRepository } from '../data';
 import type { OrderActions } from '../domain/order-actions';
 import { NO_SEARCH, isSearching, periodReversed, type OrdersSearch } from '../domain/orders-search';
+import { ordersFromUrl, urlNarrowsOrders } from './orders-url';
 import { ORDERS_PAGE_SIZE, type AdminOrderRow, type OrderStatusStep } from '../domain/orders';
 import { lateByCode, type LatePart } from './plain-orders';
 import { useOrderActions } from './useOrderActions';
@@ -63,6 +64,20 @@ export function useAdminOrders(): AdminOrdersState {
   const [reloadKey, setReloadKey] = useState(0);
   // A filter change or reload makes older answers stale; they are dropped.
   const generation = useRef(0);
+  // A link from another screen (a day on the overview, an order on dispatch)
+  // arrives as filters in the address bar. They are read once, before the
+  // first read, so the list opens already narrowed instead of asking twice.
+  const [urlRead, setUrlRead] = useState(false);
+
+  useEffect(() => {
+    const read = ordersFromUrl(window.location.search);
+    if (urlNarrowsOrders(read)) {
+      setSearchState(read.search);
+      setSentQuery(read.search.query);
+      setStatusCode(read.statusCode);
+    }
+    setUrlRead(true);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSentQuery(search.query), QUERY_DEBOUNCE_MS);
@@ -96,6 +111,7 @@ export function useAdminOrders(): AdminOrdersState {
   const actions = useOrderActions(applyChanged);
 
   useEffect(() => {
+    if (!urlRead) return;
     generation.current += 1;
     const mine = generation.current;
     if (periodReversed(sent)) {
@@ -132,7 +148,14 @@ export function useAdminOrders(): AdminOrdersState {
         setStatus(next.status);
         setStale(next.stale);
       });
-  }, [statusCode, sent, reloadKey]);
+  }, [statusCode, sent, reloadKey, urlRead]);
+
+  // A status code that status_steps does not know is a stale or mistyped link:
+  // show every status rather than an empty list that reads as "no orders".
+  useEffect(() => {
+    if (steps.length === 0 || statusCode === null) return;
+    if (!steps.some((step) => step.code === statusCode)) setStatusCode(null);
+  }, [steps, statusCode]);
 
   const loadMore = useCallback(() => {
     if (cursor === null || loadingMore) return;

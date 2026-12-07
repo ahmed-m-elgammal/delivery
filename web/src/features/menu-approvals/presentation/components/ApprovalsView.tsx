@@ -1,13 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { TextField } from '@/components/ui/TextField';
 import { formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { pick, type PendingEdit } from '../../domain/approvals';
+import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
 import type { MenuApprovalsState } from '../useMenuApprovals';
 import { MenuPhoto } from './MenuPhoto';
 import styles from './approvals.module.css';
@@ -97,6 +99,9 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
+  const [query, setQuery] = useState('');
+  const shown = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
+  const searching = query.trim() !== '';
   const pending = (value: number) =>
     formatPlural(value, locale, t, {
       one: 'approvals.pending.one',
@@ -125,14 +130,32 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         />
       ) : (
         <>
+          <TextField
+            label={t('approvals.searchLabel')}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <div className={styles.chips}>
-            <Pill tone="primary">{pending(state.edits.length)}</Pill>
+            <Pill tone="primary">{pending(shown.length)}</Pill>
           </div>
-          <section className={styles.list} aria-label={t('approvals.title')}>
-            {state.edits.map((edit) => (
-              <EditCard key={edit.id} edit={edit} state={state} />
-            ))}
-          </section>
+          {shown.length === 0 ? (
+            <EmptyState
+              title={t('approvals.noMatch.title')}
+              hint={t('approvals.noMatch.hint')}
+              action={
+                <Button variant="secondary" onClick={() => setQuery('')}>
+                  {t('approvals.noMatch.clear')}
+                </Button>
+              }
+            />
+          ) : (
+            <section className={styles.list} aria-label={t('approvals.title')}>
+              {shown.map((edit) => (
+                <EditCard key={edit.id} edit={edit} state={state} />
+              ))}
+            </section>
+          )}
         </>
       )}
     </div>

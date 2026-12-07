@@ -1,6 +1,8 @@
 'use client';
 
+import { ordersHref } from '@/components/ui/admin-links';
 import { Button } from '@/components/ui/Button';
+import { DrillLink } from '@/components/ui/DrillLink';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { InsightCard, InsightDetails, InsightTable } from '@/components/insight/Insight';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -65,10 +67,23 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
               {recentDays.map((day) => (
                 <tr key={day.day}>
                   <th scope="row">{formatDate(day.day, locale)}</th>
-                  <td>{formatCount(day.placed, locale)}</td>
-                  <td>{formatCount(day.delivered, locale)}</td>
                   <td>
-                    <PriceLabel piasters={day.salesPiasters} />
+                    <DrillLink href={ordersHref({ from: day.day, to: day.day })}>
+                      {formatCount(day.placed, locale)}
+                    </DrillLink>
+                  </td>
+                  <td>
+                    {/* delivered is orders.derived_status = 'delivered' (0063), the same
+                        rows the orders list shows for that status */}
+                    <DrillLink href={ordersHref({ from: day.day, to: day.day, status: 'delivered' })}>
+                      {formatCount(day.delivered, locale)}
+                    </DrillLink>
+                  </td>
+                  <td>
+                    {/* sales sums the delivered orders of the day (0063): the same rows again */}
+                    <DrillLink href={ordersHref({ from: day.day, to: day.day, status: 'delivered' })}>
+                      <PriceLabel piasters={day.salesPiasters} />
+                    </DrillLink>
                   </td>
                   <td>
                     <PriceLabel piasters={day.incomePiasters} />

@@ -2,7 +2,9 @@
 
 import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { BarList } from '@/components/charts/BarList';
+import { ordersHref } from '@/components/ui/admin-links';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
+import { DrillLink } from '@/components/ui/DrillLink';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
@@ -17,6 +19,9 @@ import { minutesText } from '../cell-text';
 import type { AdminDispatchState } from '../useAdminDispatch';
 import { OpsPeriodSwitch } from './OpsPeriodSwitch';
 import styles from './ops.module.css';
+
+/** admin_dispatch_gaps returns at most this many waiting parts, oldest first (0095). */
+const LIST_CAP = 200;
 
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
@@ -198,7 +203,9 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
               <tbody>
                 {unassigned.map((row) => (
                   <tr key={row.partId}>
-                    <th scope="row">{row.orderCode}</th>
+                    <th scope="row">
+                      <DrillLink href={ordersHref({ q: row.orderCode })}>{row.orderCode}</DrillLink>
+                    </th>
                     <td>{t(stepLabelKey(row.status))}</td>
                     <td>{locale === 'ar' ? row.vendorAr : row.vendorEn}</td>
                     <td>
@@ -212,6 +219,9 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             </table>
           </div>
             </InsightDetails>
+            {unassigned.length >= LIST_CAP ? (
+              <p className={styles.note}>{t('list.capped.oldest', { count: LIST_CAP })}</p>
+            ) : null}
           </>
         )}
       </InsightCard>
