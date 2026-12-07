@@ -2,7 +2,7 @@
   "riderHomeTitle": "الطلبات",
   "riderHomeEmptyTitle": "مفيش طلبات عليك",
   "riderHomeEmptyMessage": "لما ماركتك تسندلك طلب، هيظهر هنا.",
-  "riderSignOut": "تسجيل الخروج",
+  "riderSignOut": "اخرج من الحساب",
   "riderCheckingAccount": "بنتأكد من حسابك…",
   "riderOrderNumber": "الطلب {number}",
   "riderStatusReady": "جاهز تستلمه",

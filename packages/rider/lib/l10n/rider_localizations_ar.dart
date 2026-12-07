@@ -19,7 +19,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHomeEmptyMessage => 'لما ماركتك تسندلك طلب، هيظهر هنا.';
 
   @override
-  String get riderSignOut => 'تسجيل الخروج';
+  String get riderSignOut => 'اخرج من الحساب';
 
   @override
   String get riderCheckingAccount => 'بنتأكد من حسابك…';

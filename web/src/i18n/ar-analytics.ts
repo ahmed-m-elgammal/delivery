@@ -8,10 +8,10 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.period.today': 'النهاردة',
   'admin.analytics.period.7d': '7 أيام',
   'admin.analytics.period.30d': '30 يوم',
-  'admin.analytics.notAllowed': 'الأرقام دي للأدمن فقط',
+  'admin.analytics.notAllowed': 'الأرقام دي للأدمن بس',
   'admin.analytics.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفها.',
   'admin.analytics.error': 'الأرقام لم تتحمل',
-  'admin.analytics.errorHint': 'اتأكد من الاتصال وحاول تاني.',
+  'admin.analytics.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'admin.analytics.badPeriodHint': 'المدة دي غير معروفة للسيرفر. اختار النهاردة أو 7 أيام أو 30 يوم.',
 
   'admin.analytics.cash.title': 'أين النقد',
