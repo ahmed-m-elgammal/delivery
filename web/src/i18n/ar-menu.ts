@@ -2,7 +2,7 @@
 export const arMenu: Record<string, string> = {
   'menu.loading': 'جاري تحميل المنيو',
   'menu.loadFailedTitle': 'المنيو ماتحملتش',
-  'menu.loadFailedHint': 'اتأكد من الاتصال وجرب تاني.',
+  'menu.loadFailedHint': 'اتأكد من الاتصال وجرّب تاني.',
   'menu.retry': 'جرب تاني',
   'menu.noItemsTitle': 'مفيش أصناف في المنيو لسه',
   'menu.noItemsHint': 'استورد ملف إكسل أو صورة المنيو عشان تضيفها.',

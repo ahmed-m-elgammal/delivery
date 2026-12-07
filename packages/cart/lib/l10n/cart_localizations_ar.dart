@@ -40,7 +40,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get applyPromo => 'طبّق';
 
   @override
-  String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرب تاني.';
+  String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرّب تاني.';
 
   @override
   String get removePromo => 'شيل';
