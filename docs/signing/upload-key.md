@@ -101,8 +101,11 @@ with a signing-key mismatch.
 
 On 7 Dec 2026 Ali requested an upload key reset to `9D:CC` and Play approved it,
 then Ali cancelled the request the same day. So `8B:66` stays the registered
-upload key, the four secrets now hold that keystore, and the bundle for the
-closed test is signed with it.
+upload key and the four secrets hold that keystore.
+
+0.1.0+3 was then rebuilt from the same code with `8B:66` and recorded as tag
+`play-v0.1.0-3-8b66`, so the ledger says which key made which bundle: the
+rejected 7 Dec attempt was tagged `play-v0.1.0-3` and was signed with `9D:CC`.
 
 ## The 9D:CC key is a spare
 
