@@ -22,9 +22,12 @@ import styles from './ops.module.css';
 
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
-// 0095 caps the waiting list at 200 rows. A payload from before 0135 carries
-// no total, so the only honest reading of a 200-row list is that it may be
-// cut; a three-row list from that payload is not evidence of a cut.
+// A copy of the cap in supabase/migrations/0095, which is `limit 200` on the
+// waiting list. The two must move together: change one and change the other.
+// A payload from before 0135 carries no total, so the only honest reading of a
+// full 200-row list is that it may be cut, and a three-row list from that
+// payload is not evidence of a cut. If 0095's cap rises and this stays, the
+// screen goes quiet on a cut list during a web-before-database deploy.
 const WAITING_LIST_CAP = 200;
 
 /** Q10: when orders come in, where they wait for a rider, and what supply we cannot see. */
