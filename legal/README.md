@@ -1,23 +1,36 @@
-# Legal pages
+# The Marketak site
 
-Five standalone pages, published to Cloudflare Pages project `marketak-legal` by
-`.github/workflows/legal-pages.yml` on any push that touches `legal/`. Live at
-https://marketak-legal.pages.dev, with `index.html` as the landing page.
+Static site published to Cloudflare Pages project `marketakapp` by
+`.github/workflows/legal-pages.yml` on any push that touches `legal/`.
+Live at https://marketakapp.pages.dev.
 
-No build step, no JavaScript, no functions: each file answers on its own.
+No build step, no JavaScript, no functions: every page answers cold on its own.
 
-| File | Language | Use |
-| --- | --- | --- |
-| `privacy-en.html` | English | Privacy policy URL |
-| `privacy-ar.html` | Arabic | Privacy policy URL, Arabic listing |
-| `account-deletion-en.html` | English | Account deletion URL |
-| `account-deletion-ar.html` | Arabic | Account deletion URL |
+| Path | What it is |
+| --- | --- |
+| `index.html` | landing page, English |
+| `ar/index.html` | landing page, Arabic, `dir="rtl"` |
+| `privacy-en.html`, `privacy-ar.html` | privacy policy |
+| `terms-en.html`, `terms-ar.html` | terms of use |
+| `account-deletion-en.html`, `account-deletion-ar.html` | how to delete an account and data |
+| `contact-en.html`, `contact-ar.html` | contact |
+| `site.css` | the only stylesheet |
+| `img/` | icon and app screenshots used on the landing pages |
 
-Each page is self-contained: no fonts, scripts or styles are loaded from anywhere else, so any static host works (GitHub Pages, Netlify, Cloudflare Pages, an S3 bucket).
+Pages serves extensionless URLs and 308-redirects `*.html`, so cite
+`/privacy-en`, not `/privacy-en.html`.
 
-Two things to change before they go up:
+## The contact address is a placeholder
 
-1. `privacy@marketak.com` appears in both languages. It must be an address that receives mail.
-2. The "last updated" date is 7 December 2026. Update it if the pages change.
+`hello@marketak.invalid` stands in for a real mailbox and `.invalid` cannot
+receive mail. It appears in `privacy-en.html`, `privacy-ar.html`,
+`account-deletion-en.html`, `account-deletion-ar.html`, `contact-en.html` and
+`contact-ar.html`. Replace it in those six files before the address goes into
+the Play listing.
 
-Play requires the deletion page to be reachable without signing in, and to name the app or developer. Both are already true.
+## What the site claims
+
+Only what the app does: cash on delivery, no wallet or card data, Google
+sign-in, rider accounts created by staff, cancellation free before the shop
+accepts an order, complaints within 24 hours. The terms name Egyptian law and
+the courts of North Sinai. No numbers, ratings, user counts or testimonials.

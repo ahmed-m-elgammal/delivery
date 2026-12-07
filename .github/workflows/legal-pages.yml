@@ -1,12 +1,12 @@
-name: site deploy (marketak-legal)
+name: site deploy (marketakapp)
 
-# Publishes legal/ to Cloudflare Pages project marketak-legal: the Marketak site
+# Publishes legal/ to Cloudflare Pages project marketakapp: the Marketak site
 # (landing page, privacy policy, terms, account deletion, contact) in English and Arabic.
 #
 # These are plain static HTML files: no build step, no JavaScript, no functions,
 # so a reviewer or a user hits them cold and they answer.
 #
-# - push to main touching legal/       -> production (marketak-legal.pages.dev)
+# - push to main touching legal/       -> production (marketakapp.pages.dev)
 # - push to the play branch touching legal/ -> same, so the branch can prove it
 # - workflow_dispatch                  -> same as a push
 #
@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PAGES_PROJECT: marketak-legal
+      PAGES_PROJECT: marketakapp
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
