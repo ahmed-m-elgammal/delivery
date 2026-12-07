@@ -105,3 +105,7 @@ footer.site a:hover{color:var(--crimson)}
 @media (prefers-reduced-motion:no-preference){
   .btn{transition:background .15s ease,border-color .15s ease}
 }
+
+.ph{background:#FEF3C7;border-bottom:1px dashed #B45309;padding:0 .3em;border-radius:4px;color:#7C2D12;white-space:nowrap}
+.ph::after{content:" (placeholder)";font-size:.78em;font-weight:700;color:#B45309}
+[lang="ar"] .ph::after{content:" (عنوان مؤقت)"}
