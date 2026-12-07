@@ -15,7 +15,7 @@ begin
 exception when others then
   return sqlstate = p_state;
 end $f$;
-grant execute on function t_fails_0117(text, text) to authenticated;
+grant execute on function t_fails_0117(text, text) to authenticated, anon;
 
 -- The signed-in user and the restaurant they work for are two ids. The user id
 -- is what auth.uid() answers; the restaurant id is what the gateway used to send.
@@ -54,11 +54,16 @@ select t_assert((select reserved_neurons from menu_ai_usage where account_id = '
   'the refused reservation left the exposure where it was');
 reset role;
 
--- anon holds the table grant (007z) but no execute, so the ledger cannot be
--- reached without a signed-in user at all.
-select t_assert(not has_function_privilege('anon', 'public.menu_ai_reserve(uuid, date, numeric, numeric)', 'execute'),
+-- With no signed-in user at all the guard refuses on auth.uid() being null, and
+-- 007z's grant to anon is what makes that guard the only thing standing there.
+reset role;
+reset request.jwt.claims;
+reset request.jwt.claim.sub;
+set role anon;
+select t_assert(t_fails_0117($q$select * from menu_ai_reserve('11711111-1111-4111-8111-111111111111'::uuid, '2026-12-07'::date, 360, 4000)$q$, '42501'),
   'anon cannot reserve');
-select t_assert(not has_function_privilege('anon', 'public.menu_ai_refine(uuid, date, numeric, numeric)', 'execute'),
+select t_assert(t_fails_0117($q$select menu_ai_refine('11711111-1111-4111-8111-111111111111'::uuid, '2026-12-07'::date, 360, 6.513)$q$, '42501'),
   'anon cannot refine');
+reset role;
 
 rollback;
