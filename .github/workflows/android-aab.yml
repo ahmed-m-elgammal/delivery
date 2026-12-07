@@ -182,7 +182,17 @@ jobs:
             echo "| ABIs in the bundle | $(unzip -l "$AAB" | grep -o 'base/lib/[a-z0-9_-]*' | sort -u | sed 's|base/lib/||' | tr '\n' ' ') |"
             echo "| app_env | $APP_ENV |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          $BT get-size total --bundle="$AAB" --dimensions=ABI 2>&1 | tee "aab-out/size.txt"
+          # get-size needs a generated .apks, not a bundle, so the split sizes
+          # come straight out of the archive. Play prints the real download size
+          # per device on the App size page after the upload.
+          {
+            echo "| split | libapp.so bytes |"
+            echo "| --- | ---: |"
+            for abi in arm64-v8a armeabi-v7a x86_64; do
+              echo "| $abi | $(unzip -l "$AAB" "base/lib/$abi/libapp.so" | grep libapp.so | awk '{print $1}') |"
+            done
+            echo "| whole bundle | $(stat -c %s "$AAB") |"
+          } | tee "aab-out/size.txt" >> "$GITHUB_STEP_SUMMARY"
 
           # 4. the Dart symbols, which an obfuscated build cannot be read without
           ( cd app/build/symbols && zip -q -r "$GITHUB_WORKSPACE/aab-out/dart-symbols-$VERSION_CODE.zip" . )
