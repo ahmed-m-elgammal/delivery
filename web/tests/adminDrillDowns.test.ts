@@ -271,6 +271,14 @@ test('a dispatch window with exactly 200 waiting parts does not claim there is m
   assert.doesNotMatch(html, /oldest 200|200 of/i, 'a complete list still claims it was cut');
 });
 
+test('a server that does not say how many are waiting still says the list was cut', () => {
+  // An older answer carries no total. The screen must fall back to naming what
+  // it shows, and must not read as a complete list.
+  const html = markup(createElement(DispatchView as never, { state: dispatchState(waiting(200, null)) }));
+  assert.match(html, /shows the oldest 200/i, 'no total and no warning: the list reads as complete');
+  assert.doesNotMatch(html, /200 of/i);
+});
+
 test('a day link lands on a list that says how many of how many it is showing', () => {
   // The destination has to answer "is this all of them": a page of 5 rows with
   // no count reads as a complete list.
