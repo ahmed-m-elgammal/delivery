@@ -119,7 +119,8 @@ export function useSettlements(): SettlementsState {
   const readFirstPage = useCallback(async (accountId: string) => {
     const page = await settlementsRepository.statement(type, accountId, STATEMENT_PAGE_SIZE, null);
     setStatement(page);
-    setHasMoreRows(page.rows.length === STATEMENT_PAGE_SIZE);
+    // the server says whether another page exists; a full page is not proof
+    setHasMoreRows(page.hasMore);
   }, [type]);
 
   const select = useCallback(

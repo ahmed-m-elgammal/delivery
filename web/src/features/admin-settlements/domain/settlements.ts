@@ -41,7 +41,12 @@ export interface StatementEntry {
 }
 
 export interface AccountStatement {
+  /** All-time balance: what the operator settles against, never the window's. */
   balancePiasters: number;
+  /** The day's or range's own sum, or null when no window was asked for. */
+  movementPiasters: number | null;
+  /** The server's answer to "is there another page", not a guess from the size. */
+  hasMore: boolean;
   rows: StatementEntry[];
 }
 

@@ -13,7 +13,14 @@ import {
 
 export interface SettlementsRepository {
   accounts(type: AccountType): Promise<SettlementAccount[]>;
-  statement(type: AccountType, accountId: string, limit: number, before: number | null): Promise<AccountStatement>;
+  statement(
+    type: AccountType,
+    accountId: string,
+    limit: number,
+    before: number | null,
+    from?: string | null,
+    to?: string | null,
+  ): Promise<AccountStatement>;
   settle(type: AccountType, accountId: string, piasters: number, note: string): Promise<void>;
   payout(accountId: string, piasters: number, method: PayoutMethod, note: string): Promise<void>;
 }
@@ -26,16 +33,29 @@ export function createSupabaseSettlementsRepository(client: SupabaseClient): Set
       if (error) fail(error);
       return ((data ?? []) as AccountRow[]).map(parseAccount);
     },
-    async statement(type, accountId, limit, before) {
+    async statement(type, accountId, limit, before, from = null, to = null) {
       const { data, error } = await client.rpc('admin_ledger_statement', {
         p_type: type,
         p_account: accountId,
         p_limit: limit,
         p_before: before,
+        // 0140: a Cairo day or range. The balance it answers with stays all-time.
+        p_from: from,
+        p_to: to,
       });
       if (error) fail(error);
-      const body = (data ?? {}) as { balance?: number | string; rows?: EntryRow[] };
-      return { balancePiasters: Number(body.balance ?? 0), rows: (body.rows ?? []).map(parseEntry) };
+      const body = (data ?? {}) as {
+        balance?: number | string;
+        movement?: number | string | null;
+        has_more?: boolean;
+        rows?: EntryRow[];
+      };
+      return {
+        balancePiasters: Number(body.balance ?? 0),
+        movementPiasters: body.movement === null || body.movement === undefined ? null : Number(body.movement),
+        hasMore: body.has_more === true,
+        rows: (body.rows ?? []).map(parseEntry),
+      };
     },
     async settle(type, accountId, piasters, note) {
       const { error } = await client.rpc('admin_settle', {

@@ -44,8 +44,15 @@ export const demoSettlementsRepository: SettlementsRepository = {
     return accounts[type].map((row) => ({ ...row }));
   },
   async statement(type, accountId): Promise<AccountStatement> {
+    // the demo holds one flat history: no window, so no movement and no second
+    // page, and the balance it shows is the all-time one the screen settles on
     const row = accounts[type].find((candidate) => candidate.accountId === accountId);
-    return { balancePiasters: row?.balancePiasters ?? 0, rows: entries.get(accountId) ?? [] };
+    return {
+      balancePiasters: row?.balancePiasters ?? 0,
+      movementPiasters: null,
+      hasMore: false,
+      rows: entries.get(accountId) ?? [],
+    };
   },
   async settle(type, accountId, piasters, note) {
     const row = accounts[type].find((candidate) => candidate.accountId === accountId);
