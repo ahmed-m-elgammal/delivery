@@ -1,7 +1,7 @@
-name: legal pages deploy
+name: site deploy (marketak-legal)
 
-# Publishes legal/ (privacy policy and account deletion, English and Arabic) to
-# Cloudflare Pages project marketak-legal.
+# Publishes legal/ to Cloudflare Pages project marketak-legal: the Marketak site
+# (landing page, privacy policy, terms, account deletion, contact) in English and Arabic.
 #
 # These are plain static HTML files: no build step, no JavaScript, no functions,
 # so a reviewer or a user hits them cold and they answer.
@@ -45,12 +45,15 @@ jobs:
 
       - name: the pages are self-contained
         run: |
-          for f in legal/privacy-en.html legal/privacy-ar.html \
+          for f in legal/index.html legal/ar/index.html legal/site.css \
+                   legal/privacy-en.html legal/privacy-ar.html \
+                   legal/terms-en.html legal/terms-ar.html \
                    legal/account-deletion-en.html legal/account-deletion-ar.html \
-                   legal/index.html; do
+                   legal/contact-en.html legal/contact-ar.html \
+                   legal/img/icon-512.png; do
             test -s "$f" || { echo "::error::$f is missing or empty"; exit 1; }
           done
-          if grep -l "<script" legal/*.html; then
+          if grep -l "<script" legal/*.html legal/ar/*.html; then
             echo "::error::a legal page loads JavaScript; these must answer without it"
             exit 1
           fi
@@ -85,7 +88,8 @@ jobs:
           # minutes while its certificate is issued, so retry for up to 5 minutes.
           # Cloudflare Pages redirects /page.html to /page, so the canonical
           # addresses are the extensionless ones; those are what the listing uses.
-          for p in "" privacy-en privacy-ar account-deletion-en account-deletion-ar; do
+          for p in "" ar/ privacy-en privacy-ar terms-en terms-ar \
+                   account-deletion-en account-deletion-ar contact-en contact-ar; do
             code=000
             for i in $(seq 1 30); do
               code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$url/$p" || echo 000)
@@ -98,7 +102,8 @@ jobs:
           done
           # the deletion page has to name the app, say what is deleted, and give a route
           # every internal link on every page has to answer, not just the entry points
-          for f in index privacy-en privacy-ar account-deletion-en account-deletion-ar; do
+          for f in index ar/ privacy-en privacy-ar terms-en terms-ar \
+                   account-deletion-en account-deletion-ar contact-en contact-ar; do
             curl -s "$url/$f" > /tmp/page.html
             for href in $(grep -oE 'href="/[a-z0-9-]+"' /tmp/page.html | sed 's/href="//; s/"$//' | sort -u); do
               code=$(curl -s -o /dev/null -w '%{http_code}' "$url$href" || echo 000)
