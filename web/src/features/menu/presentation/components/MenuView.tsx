@@ -123,6 +123,11 @@ export function MenuView({ state }: { state: MenuState }) {
                     <span className={styles.itemName}>{name}</span>
                     <span className={styles.itemMeta}>{categoryName}</span>
                     <span className={styles.itemPlain}>{t(itemPlainKey(item.available))}</span>
+                    {item.needsPreparation ? null : (
+                      <span className={styles.badges}>
+                        <Pill tone="neutral">{t('menu.noPrep')}</Pill>
+                      </span>
+                    )}
                     {item.pendingEdit ? (
                       <span className={styles.badges}>
                         <Pill tone="neutral">{t('menu.pricePending')}</Pill>

@@ -32,4 +32,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.categoryTo': 'انقل لقسم',
   'approvals.archiveKind': 'شيل من المنيو',
   'approvals.archiveNote': 'بيتخزن مش بيتمسح: الطلبات القديمة بتحتفظ بالصنف.',
+  'approvals.preparation': 'محتاج تحضير',
+  'approvals.preparationOn': 'آه',
+  'approvals.preparationOff': 'لأ',
 };

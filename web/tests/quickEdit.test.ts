@@ -17,6 +17,7 @@ const item = (id: string, prices: number[], available = true, pendingEdit = fals
   nameAr: id,
   nameEn: id,
   available,
+  needsPreparation: true,
   pendingEdit,
   sortOrder: 1,
   variants: prices.map((pricePiasters, index) => ({

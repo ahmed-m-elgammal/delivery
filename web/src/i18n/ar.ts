@@ -343,4 +343,5 @@ export const ar: Record<string, string> = {
   ...arCustomers,
   ...arInsights,
   ...arSettlements,
+  'menu.noPrep': 'من غير تحضير',
 };

@@ -13,6 +13,8 @@ export interface ItemDetailsState {
   nameAr: string;
   nameEn: string;
   categoryId: string | null;
+  /** The preparation switch for the open item, as it would be after approval. */
+  needsPreparation: boolean;
   /** Archive confirmation is showing for the open item. */
   confirmingRemove: boolean;
   busy: boolean;
@@ -23,6 +25,7 @@ export interface ItemDetailsState {
   setNameAr: (value: string) => void;
   setNameEn: (value: string) => void;
   setCategoryId: (value: string | null) => void;
+  togglePreparation: () => void;
   send: () => void;
   askRemove: () => void;
   cancelRemove: () => void;
@@ -30,9 +33,10 @@ export interface ItemDetailsState {
 }
 
 /**
- * Rename, move to another category, or remove one existing item. Each is
- * queued for admin approval exactly like a price change; nothing here writes
- * a live row. Removal is an archive on the server: past orders keep the item.
+ * Rename, move to another category, switch preparation off or on, or remove one
+ * existing item. Each is queued for admin approval exactly like a price change;
+ * nothing here writes a live row. Removal is an archive on the server: past
+ * orders keep the item.
  */
 export function useItemDetails(vendorId: string | null, onQueued: () => void): ItemDetailsState {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
@@ -40,6 +44,7 @@ export function useItemDetails(vendorId: string | null, onQueued: () => void): I
   const [nameAr, setNameAr] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [needsPreparation, setNeedsPreparation] = useState(true);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<DetailsOutcome | null>(null);
@@ -61,6 +66,7 @@ export function useItemDetails(vendorId: string | null, onQueued: () => void): I
     setNameAr(item.nameAr);
     setNameEn(item.nameEn);
     setCategoryId(item.categoryId);
+    setNeedsPreparation(item.needsPreparation);
     setConfirmingRemove(false);
     setOutcome(null);
   }, []);
@@ -93,13 +99,24 @@ export function useItemDetails(vendorId: string | null, onQueued: () => void): I
 
   const changed =
     editing !== null &&
-    (nameAr.trim() !== editing.nameAr || nameEn.trim() !== editing.nameEn || categoryId !== editing.categoryId);
+    (nameAr.trim() !== editing.nameAr ||
+      nameEn.trim() !== editing.nameEn ||
+      categoryId !== editing.categoryId ||
+      needsPreparation !== editing.needsPreparation);
   const canSend = editing !== null && changed && detailsReady(nameAr, nameEn) && !busy;
 
   const send = useCallback(() => {
     if (!editing || !canSend) return;
-    submit({ kind: 'details', itemId: editing.id, nameAr, nameEn, categoryId });
-  }, [editing, canSend, submit, nameAr, nameEn, categoryId]);
+    submit({
+      kind: 'details',
+      itemId: editing.id,
+      nameAr,
+      nameEn,
+      categoryId,
+      // only the switch the vendor actually moved is part of the proposal
+      needsPreparation: needsPreparation === editing.needsPreparation ? null : needsPreparation,
+    });
+  }, [editing, canSend, submit, nameAr, nameEn, categoryId, needsPreparation]);
 
   const confirmRemove = useCallback(() => {
     if (editing) submit({ kind: 'archive', itemId: editing.id });
@@ -111,6 +128,7 @@ export function useItemDetails(vendorId: string | null, onQueued: () => void): I
     nameAr,
     nameEn,
     categoryId,
+    needsPreparation,
     confirmingRemove,
     busy,
     outcome,
@@ -120,6 +138,7 @@ export function useItemDetails(vendorId: string | null, onQueued: () => void): I
     setNameAr,
     setNameEn,
     setCategoryId,
+    togglePreparation: () => setNeedsPreparation((value) => !value),
     send,
     askRemove: () => setConfirmingRemove(true),
     cancelRemove: () => setConfirmingRemove(false),

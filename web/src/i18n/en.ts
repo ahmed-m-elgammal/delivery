@@ -343,4 +343,5 @@ export const en: Record<string, string> = {
   ...enCustomers,
   ...enInsights,
   ...enSettlements,
+  'menu.noPrep': 'No prep',
 };

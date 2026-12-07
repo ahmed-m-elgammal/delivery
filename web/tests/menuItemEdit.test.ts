@@ -7,12 +7,24 @@ import { parseEdit, proposedCategoryIds } from '../src/features/menu-approvals/d
 
 test('a rename and move proposal trims names and leaves a blank language out', () => {
   assert.deepEqual(
-    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: '  ', nameEn: ' Grilled kebab ', categoryId: 'c1' }),
+    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: '  ', nameEn: ' Grilled kebab ', categoryId: 'c1', needsPreparation: null }),
     { name: { en: 'Grilled kebab' }, category_id: 'c1' },
   );
-  assert.deepEqual(itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'كباب', nameEn: '', categoryId: null }), {
-    name: { ar: 'كباب' },
-  });
+  assert.deepEqual(
+    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'كباب', nameEn: '', categoryId: null, needsPreparation: null }),
+    { name: { ar: 'كباب' } },
+  );
+});
+
+test('the preparation switch rides the same proposal, and only when the vendor moved it', () => {
+  assert.deepEqual(
+    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'مياه', nameEn: 'Water', categoryId: null, needsPreparation: false }),
+    { name: { ar: 'مياه', en: 'Water' }, needs_preparation: false },
+  );
+  assert.deepEqual(
+    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'مياه', nameEn: 'Water', categoryId: null, needsPreparation: null }),
+    { name: { ar: 'مياه', en: 'Water' } },
+  );
 });
 
 test('removal is an archive proposal that stands alone, never a delete', () => {
@@ -75,4 +87,12 @@ test('the admin sees the new name, the category it moves to, and an archive', ()
   assert.equal(rename?.archive, false);
   assert.equal(archive?.archive, true);
   assert.equal(archive?.renameTo, null);
+  assert.equal(rename?.preparation, null);
+});
+
+test('the admin sees the preparation switch a proposal turns off', () => {
+  const [row] = [
+    { id: 'e3', item_id: 'i3', submitted_at: 'x', proposed: { needs_preparation: false }, items: { name: { en: 'Water' } } },
+  ].map((entry) => parseEdit(entry));
+  assert.equal(row?.preparation, false);
 });

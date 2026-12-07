@@ -41,6 +41,11 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
         </span>
       ) : null}
       {edit.archive ? <span className={styles.meta}>{t('approvals.archiveNote')}</span> : null}
+      {edit.preparation === null ? null : (
+        <span className={styles.meta}>
+          {t('approvals.preparation')}: {t(edit.preparation ? 'approvals.preparationOn' : 'approvals.preparationOff')}
+        </span>
+      )}
       <div className={styles.chips}>
         {edit.changes.map((change, index) => (
           <span key={index} className={styles.chip}>

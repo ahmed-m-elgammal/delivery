@@ -32,6 +32,8 @@ export interface PendingEdit {
   moveToCategory: LocalizedText | null;
   /** The vendor asks to remove the item from the menu (an archive, never a delete). */
   archive: boolean;
+  /** The preparation switch the vendor proposes, or null when the edit does not touch it. */
+  preparation: boolean | null;
   vendorName: LocalizedText;
   name: LocalizedText;
   category: LocalizedText;
@@ -109,6 +111,8 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
         ? (categories.get(proposed.category_id) ?? {})
         : null,
     archive: isChange && proposed.archive === true,
+    preparation:
+      isChange && typeof proposed.needs_preparation === 'boolean' ? proposed.needs_preparation : null,
     vendorName: text(vendor?.name),
     name: text(isChange ? live?.name : proposed.name),
     category: text(proposed.category),

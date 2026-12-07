@@ -31,4 +31,7 @@ export const enMenu: Record<string, string> = {
   'details.sent': 'Sent for approval. The change goes live after an admin approves it.',
   'details.alreadyPending': 'A change is already waiting for this item. Wait for the decision first.',
   'details.failed': 'That did not send. Try again.',
+  'details.prep': 'Needs preparation',
+  'details.prepHintOn': 'The kitchen makes it, so an order with this item waits for the store to accept.',
+  'details.prepHintOff': 'Nothing to make, so an order of this item goes to a rider the moment it is placed.',
 };
