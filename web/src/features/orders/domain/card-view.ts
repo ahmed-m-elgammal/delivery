@@ -14,6 +14,33 @@ export interface CardAction {
 }
 
 /**
+ * A part the system accepted at placement because nothing in it needs
+ * preparing (0119), on its way with a platform rider: the kitchen has nothing
+ * to mark, and the bag may already be with the rider, so markReady would be a
+ * step that cannot be taken, and the card should say what it is waiting for
+ * instead.
+ *
+ * Only for a platform-rider delivery. 0119 auto-accepts by product, not by
+ * fulfilment, so a no-prep pickup part also lands at accepted, and its only
+ * way forward is the vendor's ready, ready_for_pickup, collected; an
+ * own-rider part likewise needs ready before picked_up (0106), and the rider
+ * app that could take it early is platform riders only. On those two shapes a
+ * platform rider is never coming, so the label would sit next to a live step
+ * and promise someone who is not there.
+ *
+ * One predicate for both the button and the label: the label is the sentence
+ * that explains why there is no button, so the two must never disagree.
+ */
+export function waitsForRider(order: VendorOrder): boolean {
+  return (
+    order.statusCode === 'accepted' &&
+    order.needsPreparation === false &&
+    order.fulfilment === 'delivery' &&
+    order.deliveryMode === 'platform_riders'
+  );
+}
+
+/**
  * The buttons a card offers, in render order. Exactly one is primary: the
  * next thing the vendor has to do. Everything else is secondary, so a column
  * of cards does not read as a stack of crimson bars.
@@ -24,6 +51,12 @@ export function cardActions(order: VendorOrder, step: VendorStep | null): CardAc
       { kind: 'accept', variant: 'primary' },
       { kind: 'reject', variant: 'secondary' },
     ];
+  }
+  // nothing to press on a part that is only waiting for its rider (see
+  // waitsForRider); on a pickup or own-rider part the vendor's ready is still
+  // the only way forward, and removing it would strand the order at accepted
+  if (waitsForRider(order)) {
+    return [];
   }
   if (order.status === 'preparing') {
     return [{ kind: 'markReady', variant: 'primary' }];
@@ -57,11 +90,19 @@ export function countdownTone(secondsLeft: number | null, urgentSeconds: number)
  * and falls back to the branch's default prep time.
  */
 export function prepOverdueMinutes(
-  order: { status: string; acceptedAt: string | null; prepMinutes: number | null },
+  order: {
+    status: string;
+    acceptedAt: string | null;
+    prepMinutes: number | null;
+    needsPreparation?: boolean;
+  },
   nowMs: number,
   prepDefaultMinutes: number,
 ): number | null {
   if (order.status !== 'preparing') return null;
+  // nothing to prepare means nothing can be overdue: the clock would run
+  // against a vendor who was never asked to cook anything
+  if (order.needsPreparation === false) return null;
   const acceptedMs = order.acceptedAt ? Date.parse(order.acceptedAt) : Number.NaN;
   if (Number.isNaN(acceptedMs)) return null;
   const minutes = order.prepMinutes ?? prepDefaultMinutes;

@@ -23,6 +23,7 @@ export interface RawCard {
   accept_deadline_at: string | null;
   accepted_at: string | null;
   prep_minutes: number | null;
+  needs_preparation?: boolean | null;
   area: string | null;
   customer_name: string | null;
   customer_phone: string | null;
@@ -111,6 +112,7 @@ export function parseCard(raw: RawCard): VendorOrder {
     acceptDeadlineAt: raw.accept_deadline_at,
     acceptedAt: raw.accepted_at,
     prepMinutes: raw.prep_minutes,
+    needsPreparation: raw.needs_preparation !== false,
     rider: raw.rider
       ? { nameAr: riderName, nameEn: riderName, assignedAt: raw.rider.assigned_at, phone: text(raw.rider.phone) || null }
       : null,

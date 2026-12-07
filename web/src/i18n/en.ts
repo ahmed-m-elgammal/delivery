@@ -75,6 +75,7 @@ export const en: Record<string, string> = {
   'order.accept': 'Accept order',
   'order.reject': 'Reject',
   'order.markReady': 'Order is ready',
+  'order.noPrep': 'Nothing to prepare, waiting for a rider',
   'order.markReadyForPickup': 'Ready for pickup',
   'order.markCollected': 'Customer collected',
   'order.markPickedUp': 'Handed to our rider',
