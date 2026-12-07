@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDayInWords } from '@/lib/format';
 import type { SettlementsState } from '../useSettlements';
 import styles from './settlements.module.css';
 
@@ -41,7 +41,13 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
             back to the whole history is on screen next to the failure */}
         {state.error ? (
           <div className={styles.note} role="status">
-            <span>{t('admin.settlements.statementFailed')}</span>{' '}
+            <span>
+              {t(
+                state.day === ''
+                  ? 'admin.settlements.statementFailed'
+                  : 'admin.settlements.statementFailedDay',
+              )}
+            </span>{' '}
             <Button variant="secondary" onClick={() => state.setDay(state.day)}>
               {t('common.retry')}
             </Button>
@@ -57,7 +63,9 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
       <>
         {dayControl}
         <p className={styles.note}>
-          {state.day === '' ? t('admin.settlements.statementEmpty') : t('admin.settlements.noEntriesThatDay')}
+          {state.day === ''
+            ? t('admin.settlements.statementEmpty')
+            : t('admin.settlements.noEntriesOnDay', { day: formatDayInWords(state.day, locale) })}
         </p>
       </>
     );
@@ -69,7 +77,10 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
       {state.day !== '' && state.statement.movementPiasters !== null ? (
         <p className={styles.note}>
           {t('admin.settlements.movementTitle')}:{' '}
-          <PriceLabel piasters={state.statement.movementPiasters} />
+          <PriceLabel piasters={state.statement.movementPiasters} />{' · '}
+          {/* the day in words beside the total: the date field above prints
+              whatever the browser's locale says, 12/07 or 07/12 */}
+          <span dir="ltr">{formatDayInWords(state.day, locale)}</span>
         </p>
       ) : null}
       <ul className={styles.statement}>
