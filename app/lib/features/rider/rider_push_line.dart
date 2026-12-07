@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 /// Says why the app opened when a push brought the rider here.
 ///
