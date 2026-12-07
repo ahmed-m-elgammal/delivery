@@ -78,8 +78,15 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
             <span className={styles.entryHead}>
               <span>{t(KNOWN.has(row.entryType) ? `admin.settlements.entry.${row.entryType}` : 'admin.settlements.entry.other')}</span>
               <span className={styles.meta}>
-                {row.orderCode ? <span dir="ltr">{row.orderCode} · </span> : null}
-                {formatDate(row.at.slice(0, 10), locale)}
+                {/* the code and the day are Latin runs: in an Arabic line the
+                    bidi algorithm otherwise reorders them into each other */}
+                {row.orderCode ? (
+                  <>
+                    <span dir="ltr">{row.orderCode}</span>
+                    {' · '}
+                  </>
+                ) : null}
+                <span dir="ltr">{formatDate(row.at.slice(0, 10), locale)}</span>
                 {row.note ? ` · ${row.note}` : ''}
               </span>
             </span>
