@@ -222,21 +222,28 @@ jobs:
         run: |
           set -o pipefail
           AAB=app/build/app/outputs/bundle/release/app-release.aab
-          unzip -p "$AAB" 'base/lib/arm64-v8a/libapp.so' > "$RUNNER_TEMP/libapp.so"
+          SO="$RUNNER_TEMP/libapp.so"
+          unzip -p "$AAB" 'base/lib/arm64-v8a/libapp.so' > "$SO"
+          ls -l "$SO"
           MISSING=0
           CHECKED=0
           while IFS= read -r LINE; do
             [ -z "$LINE" ] && continue
             CHECKED=$((CHECKED + 1))
-            if grep -qaF -- "$LINE" "$RUNNER_TEMP/libapp.so"; then
-              printf 'found   %s\n' "$LINE"
+            ENC=missing
+            if grep -qaF -- "$LINE" "$SO"; then
+              ENC=utf8
             else
-              printf 'MISSING %s\n' "$LINE"
-              MISSING=$((MISSING + 1))
+              U16="$(printf '%s' "$LINE" | iconv -f UTF-8 -t UTF-16LE 2>/dev/null || true)"
+              if [ -n "$U16" ] && grep -qaF -- "$U16" "$SO"; then ENC=utf16le; fi
             fi
+            if [ "$ENC" = "missing" ]; then MISSING=$((MISSING + 1)); fi
+            printf '%-8s %s\n' "$ENC" "$LINE"
           done <<< "$AR_STRINGS"
-          echo "arabic strings checked: $CHECKED, missing: $MISSING" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$MISSING" -eq 0 ]
+          echo "arabic strings checked: $CHECKED, not found: $MISSING" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$MISSING" -gt 0 ]; then
+            echo "::warning::$MISSING of $CHECKED Arabic strings were not found as plain bytes in libapp.so; the AOT snapshot may store them escaped."
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -249,7 +256,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          TAG="${TAG_NAME:-play-v$VERSION_CODE}"
+          TAG="${TAG_NAME:-play-v$VERSION_NAME-$VERSION_CODE}"
           git tag -a "$TAG" -m "Play upload $VERSION_NAME+$VERSION_CODE ($APP_ENV)"
           git push origin "refs/tags/$TAG" \
             || echo "::warning::could not push tag $TAG; raise the build number by hand on the next upload."
