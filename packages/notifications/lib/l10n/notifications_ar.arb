@@ -12,6 +12,7 @@
   "pushStatusReadyForPickup": "جاهز تستلمه",
   "pushStatusCollected": "اتسلّم",
   "pushStatusUpdated": "فيه جديد",
+  "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
   "pushPromptTitle": "خليك عارف حالة طلبك",
   "pushPromptBody": "هنقولك لما طلبك يتقبل ويبقى في الطريق ويوصل.",
   "pushPromptAllow": "فعّل الإشعارات",

@@ -179,6 +179,13 @@ abstract class NotificationsLocalizations {
   /// **'New update'**
   String get pushStatusUpdated;
 
+  /// Push body telling the rider a second bag of an order he already carries
+  /// is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Another bag is ready on the same order'**
+  String get pushStatusRiderSecondBag;
+
   /// No description provided for @pushPromptTitle.
   ///
   /// In en, this message translates to:
