@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:notifications/notifications.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,11 +32,48 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
         return false;
       }
     },
+    notifications: _SettingsRiderNotifications(settings, riderPush),
     // no version source is wired (no package_info_plus), so the line is hidden
   );
   _cached = services;
   _cachedFor = settings;
   return services;
+}
+
+/// The rider's notification switch, on the same setting the customer's switch
+/// writes: one answer on this phone, and the ask is the same system prompt.
+class _SettingsRiderNotifications implements RiderNotifications {
+  const _SettingsRiderNotifications(this._settings, this._push);
+
+  final SettingsRepository _settings;
+  final PushService? _push;
+
+  @override
+  Future<bool> enabled() async {
+    try {
+      return (await _settings.fetchSettings()).notificationsEnabled;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> setEnabled({required bool enabled}) async {
+    try {
+      return await _settings.setNotificationsEnabled(enabled: enabled);
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> blocked() async {
+    try {
+      return await _push?.permission() == PushPermission.denied;
+    } on Object {
+      return false;
+    }
+  }
 }
 
 /// The rider's language choice: the device preference first, the profile best

@@ -11,6 +11,7 @@ class RiderAccountRow extends StatelessWidget {
     this.icon,
     this.onTap,
     this.trailing,
+    this.hint,
     this.destructive = false,
     super.key,
   });
@@ -21,6 +22,10 @@ class RiderAccountRow extends StatelessWidget {
 
   /// A tick for the chosen language, a chevron for a row that opens something.
   final Widget? trailing;
+
+  /// A second, smaller line under the label: what the row does, or why it is
+  /// off. Null keeps the row a single line.
+  final String? hint;
 
   /// The deletion request: the word in the error colour, never the colour
   /// alone, because the row also carries its own icon and its own verb.
@@ -42,9 +47,19 @@ class RiderAccountRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
             ],
             Expanded(
-              child: Text(
-                label,
-                style: text.bodyLarge?.copyWith(color: colour),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: text.bodyLarge?.copyWith(color: colour)),
+                  if (hint != null)
+                    Text(
+                      hint!,
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
               ),
             ),
             if (mark != null) ...[const SizedBox(width: AppSpacing.sm), mark],

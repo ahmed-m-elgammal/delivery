@@ -120,6 +120,7 @@ class _RiderProfileScreenState extends State<RiderProfileScreen> {
       canCall: vm.canCall,
       canWhatsapp: vm.canWhatsapp,
       versionLabel: services.versionLabel,
+      notifications: services.notifications,
       onPickLanguage: _pickLanguage,
       onCall: () => services.onCall!(vm.support.phone!),
       onWhatsApp: () =>

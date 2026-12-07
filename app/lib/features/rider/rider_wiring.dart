@@ -6,6 +6,7 @@ import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
 import 'rider_account_wiring.dart';
+import 'rider_push_line.dart';
 
 /// Where the rider role is read, set once at startup (B12 rule). Null on a demo
 /// build, which has no roles: every account then opens the customer home.
@@ -40,6 +41,17 @@ RiderOrdersRepository? riderOrders;
 /// too: a rider mid-delivery is the one with the app open, and the second bag
 /// of a mixed cart (0130, 0133) reaches him only through this.
 PushService? riderPush;
+
+/// The push that opened the app, handed to the rider home so it can say why it
+/// is on screen. The home clears it once it has said it.
+final riderPushedOnOpen = ValueNotifier<PushMessage?>(null);
+
+/// The last message said this session, as `type:order:step`. A gateway that
+/// answers takeInitialMessage twice, or a rider home that remounts, must not
+/// say the same line again; a different bag still says its own, and so does the
+/// next step of an order the rider is also a customer on.
+String? _saidPush;
+
 
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
@@ -128,30 +140,43 @@ Widget afterSignIn(
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => PushHost(
     service: riderPush,
-    // a second bag has no screen of its own: the rider home lists the order it
-    // landed on, so a tap lands there. Opening that one order needs a focus
-    // input the home does not have (recorded in the decisions log)
-    onOpenOrder: (_) {},
-    child: RiderHomeScreen(
-      orders: riderOrders ?? const _NoRiderOrders(),
-      actions: riderActions,
-      services: riderAccountServices(settings),
-      statements: riderStatement,
-      pool: riderPool,
-      onCall: riderOpenLink == null
-          ? null
-          : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
-      // the gate is listening: choosing the customer side puts the customer
-      // home in place of this one, with no relaunch and nothing to pop
-      onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
-      onSignOut: () async {
-        await settings.signOut();
-        if (!context.mounted) return;
-        await Navigator.of(context).pushAndRemoveUntil(
-          AppPageRoute<void>(builder: (_) => login()),
-          (_) => false,
-        );
-      },
+    onOpenOrder: (message) {
+      final key =
+          '${message.type}:${message.orderId ?? ''}:${message.statusCode ?? ''}';
+      if (key == _saidPush) return;
+      _saidPush = key;
+      riderPushedOnOpen.value = message;
+    },
+    child: PushPromptHost(
+      service: riderPush,
+      // the rider side asks for the permission in its own words: a rider who
+      // only ever opened this side was never asked, so no token was ever
+      // registered and a second bag on his order could not reach him
+      audience: PushAudience.rider,
+      child: RiderPushLine(
+        pushed: riderPushedOnOpen,
+        child: RiderHomeScreen(
+          orders: riderOrders ?? const _NoRiderOrders(),
+          actions: riderActions,
+          services: riderAccountServices(settings),
+          statements: riderStatement,
+          pool: riderPool,
+          onCall: riderOpenLink == null
+              ? null
+              : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+          // the gate is listening: choosing the customer side puts the customer
+          // home in place of this one, with no relaunch and nothing to pop
+          onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
+          onSignOut: () async {
+            await settings.signOut();
+            if (!context.mounted) return;
+            await Navigator.of(context).pushAndRemoveUntil(
+              AppPageRoute<void>(builder: (_) => login()),
+              (_) => false,
+            );
+          },
+        ),
+      ),
     ),
   ),
 );

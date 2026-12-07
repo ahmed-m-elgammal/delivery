@@ -55,6 +55,14 @@
   "@pushStatusRiderSecondBag": {
     "description": "Push body telling the rider a second bag of an order he already carries is ready."
   },
+  "riderPushPromptTitle": "Stay on top of the orders you carry",
+  "@riderPushPromptTitle": {
+    "description": "Sheet title when the rider side asks for the permission."
+  },
+  "riderPushPromptBody": "We will tell you when a second bag lands on an order you are carrying.",
+  "@riderPushPromptBody": {
+    "description": "Sheet body for the rider side."
+  },
   "pushPromptTitle": "Get order updates",
   "pushPromptBody": "We will tell you when your order is accepted, on the way and delivered.",
   "pushPromptAllow": "Turn on notifications",

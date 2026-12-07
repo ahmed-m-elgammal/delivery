@@ -13,6 +13,8 @@
   "pushStatusCollected": "اتسلّم",
   "pushStatusUpdated": "فيه جديد",
   "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
+  "riderPushPromptTitle": "خليك عارف الشغل اللي معاك",
+  "riderPushPromptBody": "هنقولك لما تيجي لك شنطة تانية على نفس الطلب.",
   "pushPromptTitle": "خليك عارف حالة طلبك",
   "pushPromptBody": "هنقولك لما طلبك يتقبل ويبقى في الطريق ويوصل.",
   "pushPromptAllow": "فعّل الإشعارات",

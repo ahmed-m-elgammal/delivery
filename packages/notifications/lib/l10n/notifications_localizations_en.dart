@@ -53,6 +53,13 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
       'Another bag is ready on the same order';
 
   @override
+  String get riderPushPromptTitle => 'Stay on top of the orders you carry';
+
+  @override
+  String get riderPushPromptBody =>
+      'We will tell you when a second bag lands on an order you are carrying.';
+
+  @override
   String get pushPromptTitle => 'Get order updates';
 
   @override

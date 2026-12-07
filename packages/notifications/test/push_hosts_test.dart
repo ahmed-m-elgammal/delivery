@@ -50,6 +50,22 @@ void main() {
     expect(find.text('Get order updates'), findsNothing);
   });
 
+  testWidgets('the rider side asks in the rider\'s words', (tester) async {
+    final gateway = FakePushGateway();
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(gateway, FakeDeviceTokenRegistry()),
+        audience: PushAudience.rider,
+        child: const Text('rider home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stay on top of the orders you carry'), findsOneWidget);
+    expect(find.text('Get order updates'), findsNothing);
+  });
+
   testWidgets('Not now asks nothing and registers nothing', (tester) async {
     final gateway = FakePushGateway();
     final registry = FakeDeviceTokenRegistry();
