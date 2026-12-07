@@ -37,7 +37,18 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
     return (
       <>
         {dayControl}
-        <p className={styles.note}>{t('common.loading')}</p>
+        {/* a day whose read failed says so here: the control stays, so the way
+            back to the whole history is on screen next to the failure */}
+        {state.error ? (
+          <div className={styles.note} role="status">
+            <span>{t('admin.settlements.statementFailed')}</span>{' '}
+            <Button variant="secondary" onClick={() => state.setDay(state.day)}>
+              {t('common.retry')}
+            </Button>
+          </div>
+        ) : (
+          <p className={styles.note}>{t('common.loading')}</p>
+        )}
       </>
     );
   }

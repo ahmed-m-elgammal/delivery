@@ -5,5 +5,6 @@ export const enSettlements: Record<string, string> = {
   'admin.settlements.dayLabel': 'Day',
   'admin.settlements.dayAll': 'All days',
   'admin.settlements.noEntriesThatDay': 'No entries that day.',
-  'admin.settlements.movementTitle': 'Moved that day',
+  'admin.settlements.movementTitle': 'Day total (all entries)',
+  'admin.settlements.statementFailed': 'Could not read that day.',
 };

@@ -7,7 +7,9 @@
 --   2. movement is the window's own sum, over every entry inside it;
 --   3. rows hold only the window, and has_more comes from the page read itself;
 --   4. a day with nothing in it says nothing moved, rather than an error or a
---      zero balance.
+--      zero balance;
+--   5. the order the read asks for has an index (0140), so one page does not
+--      cost a sort of the account's whole history.
 --
 -- Self-contained: the account is created here on ids no other file uses (fda6),
 -- and the file rolls back.
@@ -91,5 +93,16 @@ exception when sqlstate 'P0001' then null;
 end $$;
 
 reset role;
+
+-- 0140: the read's order is indexed, so the newest page does not sort the
+-- account's whole history
+do $$
+begin
+  if not exists (select 1 from pg_indexes
+                  where schemaname = 'public'
+                    and indexname = 'ledger_entries_account_id_idx') then
+    raise exception 'TEST FAILED: the statement order has no index';
+  end if;
+end $$;
 
 rollback;
