@@ -112,6 +112,20 @@ select t_assert(
     where e ->> 'id' = 'fda5b000-0000-4000-8000-00000000000b') = 1,
   'and the other vendor still has its own order');
 
+-- an order placed one minute before Cairo midnight yesterday, its bags created a
+-- moment ago: orders_today reads the order's own day, so this is not one of
+-- today's orders. Counting the part's created_at would still count it.
+reset role;
+update orders
+   set placed_at = (date_trunc('day', now() at time zone 'Africa/Cairo') at time zone 'Africa/Cairo')
+                   - interval '1 minute'
+ where id = (select id from o98 where label = 'one');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fda50000-0000-4000-8000-000000000003"}', false);
+select t_assert(
+  (select (e ->> 'orders_today')::int from jsonb_array_elements(admin_vendors_list()) e
+    where e ->> 'id' = 'fda5b000-0000-4000-8000-00000000000a') = 1,
+  'an order placed at 23:59 yesterday is not one of today''s orders');
 reset role;
 
 rollback;

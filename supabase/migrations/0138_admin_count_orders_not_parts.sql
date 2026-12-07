@@ -6,6 +6,10 @@
 --   admin_list_riders().[].activeOrders          the riders list's own column
 --   admin_vendors_list().[].orders_today         the vendors list's "Orders today"
 --
+-- The JSON names do not change: `open_parts` and `activeOrders` keep their keys
+-- and now hold a count of orders. Renaming a key breaks the screens that read
+-- it, and the label was already "orders".
+--
 -- A rider carrying both bags of one order counted twice, and so did a vendor
 -- whose order had two bags from it. Each is now count(distinct <order>), and
 -- orders_today reads the order's own Cairo placed day rather than the part's
@@ -120,18 +124,22 @@ begin
     raise exception 'admin only' using errcode = '42501';
   end if;
   return coalesce((
+    with today_orders as (
+      -- one pass over today's orders, grouped by vendor, instead of a count
+      -- subquery run once per vendor row
+      select op.vendor_id, count(distinct o.id) as n
+        from orders o join order_parts op on op.order_id = o.id
+       where o.placed_at >= (date_trunc('day', now() at time zone 'Africa/Cairo') at time zone 'Africa/Cairo')
+       group by op.vendor_id)
     select jsonb_agg(jsonb_build_object(
       'id', v.id, 'slug', v.slug, 'type_code', v.type_code, 'name', v.name,
       'status', v.status, 'delivery_mode', v.delivery_mode,
       'supports_pickup', v.supports_pickup, 'is_busy', v.is_busy,
-      'orders_today', (select count(distinct o.id)
-        from orders o join order_parts op on op.order_id = o.id
-       where op.vendor_id = v.id
-         and o.placed_at >= (date_trunc('day', now() at time zone 'Africa/Cairo') at time zone 'Africa/Cairo')),
+      'orders_today', coalesce(t.n, 0),
       'commission_pct_override', v.commission_pct_override,
       'branch_count', (select count(*) from vendor_branches b where b.vendor_id = v.id),
       'staff_count', (select count(*) from vendor_staff s where s.vendor_id = v.id),
       'pending_edits', (select count(*) from item_edits e where e.vendor_id = v.id and e.status = 'pending'),
       'created_at', v.created_at) order by v.created_at desc)
-    from vendors v), '[]'::jsonb);
+    from vendors v left join today_orders t on t.vendor_id = v.id), '[]'::jsonb);
 end $$;
