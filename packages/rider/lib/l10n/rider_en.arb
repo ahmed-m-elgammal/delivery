@@ -586,6 +586,8 @@
   "@riderPoolEmpty": {"description": "The pool with nothing in it."},
   "riderPoolClaim": "Take this order",
   "@riderPoolClaim": {"description": "Button on a pool card; takes every bag in the order."},
+  "riderPoolNoPrep": "Nothing to prepare, collect it now",
+  "@riderPoolNoPrep": {"description": "Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now."},
   "riderPoolClaiming": "Taking it...",
   "@riderPoolClaiming": {"description": "The claim is in flight."},
   "riderPoolAtCap": "Finish your current delivery first. You can take another when it is done.",

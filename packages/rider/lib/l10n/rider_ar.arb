@@ -132,6 +132,8 @@
   "@riderPoolEmpty": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolClaim": "خد الطلب ده",
   "@riderPoolClaim": {"description": "DRAFT Arabic, pending Ali's review before production"},
+  "riderPoolNoPrep": "مفيش حاجة تتحضّر، استلم على طول",
+  "@riderPoolNoPrep": {"description": "Pool card line for a bag with nothing to prepare."},
   "riderPoolClaiming": "بيتاخد الطلب...",
   "@riderPoolClaiming": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolAtCap": "خلّص التوصيل الحالي الأول. تقدر تاخد طلب تاني بعده.",

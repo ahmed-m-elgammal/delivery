@@ -40,7 +40,12 @@ class RiderPoolCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final muted = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
-    final ago = readyAgo(l10n, order.readyAt, now) ?? l10n.riderReadyUnknown;
+    // A bag with nothing to prepare has no ready time by design, so "ready time
+    // unknown" read as a fault on the screen where a rider decides whether to
+    // take it (0131). The payload says which case this is.
+    final ago = order.needsPreparation
+        ? readyAgo(l10n, order.readyAt, now) ?? l10n.riderReadyUnknown
+        : l10n.riderPoolNoPrep;
     final distance = order.distanceM;
     return AppCard(
       key: Key('rider_pool_card_${order.orderId}'),

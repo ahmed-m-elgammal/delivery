@@ -53,12 +53,15 @@ class RiderPoolOrder {
     required this.deliveryFeeCollected,
     this.readyAt,
     this.distanceM,
+    this.needsPreparation = true,
   });
 
   factory RiderPoolOrder.fromJson(Map<String, dynamic> json) => RiderPoolOrder(
     orderId: json['order_id'] as String,
     number: (json['number'] ?? '') as String,
     readyAt: AppInstant.parse(json['ready_at']),
+    // absent from an older server, and then the card keeps its old wording
+    needsPreparation: json['needs_preparation'] != false,
     distanceM: (json['distance_m'] as num?)?.round(),
     itemCount: (json['item_count'] as num?)?.toInt() ?? 0,
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
@@ -77,6 +80,13 @@ class RiderPoolOrder {
 
   /// Nearest branch of the order, or null when no distance is known.
   final int? distanceM;
+
+  /// Whether any bag still waiting in this order has to be cooked. False means
+  /// every waiting bag can be collected now, so there is no ready time to show
+  /// and nothing to wait for (0131). A bag with nothing to prepare is in the
+  /// pool from placement, where `readyAt` is null by design.
+  final bool needsPreparation;
+
   final int itemCount;
 
   /// Food cash for every waiting bag, no delivery fee.

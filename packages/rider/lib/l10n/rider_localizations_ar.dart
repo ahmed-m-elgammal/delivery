@@ -456,6 +456,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderPoolClaim => 'خد الطلب ده';
 
   @override
+  String get riderPoolNoPrep => 'مفيش حاجة تتحضّر، استلم على طول';
+
+  @override
   String get riderPoolClaiming => 'بيتاخد الطلب...';
 
   @override

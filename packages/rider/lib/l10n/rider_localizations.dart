@@ -864,6 +864,13 @@ abstract class RiderLocalizations {
   /// **'Take this order'**
   String get riderPoolClaim;
 
+  /// Pool card line for a bag with nothing to prepare: it has no ready time, so
+  /// the card says it can be collected now.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to prepare, collect it now'**
+  String get riderPoolNoPrep;
+
   /// The claim is in flight.
   ///
   /// In en, this message translates to:
