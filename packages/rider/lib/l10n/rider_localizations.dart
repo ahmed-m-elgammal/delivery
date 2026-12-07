@@ -131,16 +131,11 @@ abstract class RiderLocalizations {
   /// **'Order {number}'**
   String riderOrderNumber(String number);
 
-  /// Order step: the system accepted a part with nothing to prepare, so the rider can collect it now
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to collect'**
-  String get riderStatusAccepted;
-
   /// Order step: the bag is ready at the vendor
   ///
   /// In en, this message translates to:
   /// **'Ready for pickup'**
+  String get riderStatusAccepted;
   String get riderStatusReady;
 
   /// Order step: the rider has the bag
@@ -869,7 +864,8 @@ abstract class RiderLocalizations {
   /// **'Take this order'**
   String get riderPoolClaim;
 
-  /// Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now.
+  /// Pool card line for a bag with nothing to prepare: it has no ready time, so
+  /// the card says it can be collected now.
   ///
   /// In en, this message translates to:
   /// **'Nothing to prepare, collect it now'**

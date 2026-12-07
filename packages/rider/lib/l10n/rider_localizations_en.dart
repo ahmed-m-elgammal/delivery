@@ -32,8 +32,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'Ready to collect';
-
-  @override
   String get riderStatusReady => 'Ready for pickup';
 
   @override
