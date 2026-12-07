@@ -51,6 +51,10 @@
   "@pushStatusUpdated": {
     "description": "Push body for a status with no specific line."
   },
+  "pushStatusRiderSecondBag": "Another bag is ready on the same order",
+  "@pushStatusRiderSecondBag": {
+    "description": "Push body telling the rider a second bag of an order he already carries is ready."
+  },
   "pushPromptTitle": "Get order updates",
   "pushPromptBody": "We will tell you when your order is accepted, on the way and delivered.",
   "pushPromptAllow": "Turn on notifications",

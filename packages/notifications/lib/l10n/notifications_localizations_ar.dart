@@ -49,6 +49,9 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusUpdated => 'فيه جديد';
 
   @override
+  String get pushStatusRiderSecondBag => 'شنطة تانية جاهزة في نفس الطلب';
+
+  @override
   String get pushPromptTitle => 'خليك عارف حالة طلبك';
 
   @override

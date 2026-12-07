@@ -51,7 +51,7 @@ class _PushHostState extends State<PushHost> {
   void _showBanner(PushMessage message) {
     if (!mounted) return;
     final l10n = NotificationsLocalizations.of(context);
-    AppSnackBar.show(context, pushStatusLine(l10n, message.statusCode));
+    AppSnackBar.show(context, pushLine(l10n, message));
   }
 
   @override

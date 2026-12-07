@@ -12,3 +12,4 @@
 "push_status_ready_for_pickup" = "Ready for pickup";
 "push_status_collected" = "Collected";
 "push_status_updated" = "New update";
+"push_status_rider_second_bag" = "Another bag is ready on the same order";

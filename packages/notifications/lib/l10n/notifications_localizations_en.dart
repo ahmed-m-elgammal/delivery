@@ -49,6 +49,10 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushStatusUpdated => 'New update';
 
   @override
+  String get pushStatusRiderSecondBag =>
+      'Another bag is ready on the same order';
+
+  @override
   String get pushPromptTitle => 'Get order updates';
 
   @override

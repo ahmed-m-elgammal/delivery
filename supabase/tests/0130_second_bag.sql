@@ -86,6 +86,15 @@ select t_assert(exists (select 1 from audit_log
   'and the ledger records it under its own action, not as a rider claim');
 select t_assert(rider_active_claim_count('fd980000-0000-4000-8000-000000000002') = 1,
   'still one claim: the second bag is the same order');
+select t_assert((select count(*) from notifications
+                  where user_id = 'fd980000-0000-4000-8000-000000000002'
+                    and part_id = 'fd984000-0000-4000-8000-000000000002'
+                    and type = 'rider_second_bag'
+                    and text_key = 'status.rider_second_bag') = 1,
+  'and the rider is told once, in a row the push sender can carry');
+select t_assert((select count(*) from notifications
+                  where user_id = 'fd980000-0000-4000-8000-000000000002') = 1,
+  'one row for the rider, not one per bag and not one per step');
 
 -- nobody else can be handed it, and it is not back in anyone's pool
 set role authenticated;
@@ -115,6 +124,9 @@ select t_assert((select rider_id from order_parts where id = 'fd984000-0000-4000
 select t_assert(not exists (select 1 from dispatch_offers
                              where part_id = 'fd984000-0000-4000-8000-000000000003'),
   'and writes no offer row');
+select t_assert(not exists (select 1 from notifications
+                             where part_id = 'fd984000-0000-4000-8000-000000000003'),
+  'and tells no rider about a bag nobody was handed');
 -- the rider who already delivered is not the rider on the order any more
 insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
   ('fd983000-0000-4000-8000-000000000003', 'fd980000-0000-4000-8000-000000000001', 6000, 2500, 8500);
@@ -138,4 +150,7 @@ select t_assert((select rider_id from order_parts where id = 'fd984000-0000-4000
 select t_assert(not exists (select 1 from dispatch_offers
                              where part_id = 'fd984000-0000-4000-8000-000000000005'),
   'and writes no offer row either');
+select t_assert(not exists (select 1 from notifications
+                             where part_id = 'fd984000-0000-4000-8000-000000000005'),
+  'and tells nobody: the rider who finished is not on this order');
 rollback;

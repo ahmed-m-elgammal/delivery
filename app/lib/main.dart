@@ -129,7 +129,8 @@ void main() async {
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
       );
-      _push = PushService(
+      // the rider home is hosted in the same PushHost (0130, 0133)
+      _push = riderPush = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
         platform: defaultTargetPlatform == TargetPlatform.iOS
