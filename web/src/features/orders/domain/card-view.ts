@@ -25,6 +25,24 @@ export function cardActions(order: VendorOrder, step: VendorStep | null): CardAc
       { kind: 'reject', variant: 'secondary' },
     ];
   }
+  // A part the system accepted at placement because nothing in it needs
+  // preparing (0119): the kitchen has nothing to mark, and the bag may already
+  // be with a rider, so markReady would be a step that cannot be taken.
+  //
+  // Only for a platform-rider delivery. 0119 auto-accepts by product, not by
+  // fulfilment, so a no-prep pickup part also lands at accepted, and its only
+  // way forward is the vendor's ready, ready_for_pickup, collected; an
+  // own-rider part likewise needs ready before picked_up (0106), and the rider
+  // app that could take it early is platform riders only. Removing the button
+  // there would strand the order at accepted for good.
+  if (
+    order.statusCode === 'accepted' &&
+    order.needsPreparation === false &&
+    order.fulfilment === 'delivery' &&
+    order.deliveryMode === 'platform_riders'
+  ) {
+    return [];
+  }
   if (order.status === 'preparing') {
     return [{ kind: 'markReady', variant: 'primary' }];
   }
@@ -57,11 +75,19 @@ export function countdownTone(secondsLeft: number | null, urgentSeconds: number)
  * and falls back to the branch's default prep time.
  */
 export function prepOverdueMinutes(
-  order: { status: string; acceptedAt: string | null; prepMinutes: number | null },
+  order: {
+    status: string;
+    acceptedAt: string | null;
+    prepMinutes: number | null;
+    needsPreparation?: boolean;
+  },
   nowMs: number,
   prepDefaultMinutes: number,
 ): number | null {
   if (order.status !== 'preparing') return null;
+  // nothing to prepare means nothing can be overdue: the clock would run
+  // against a vendor who was never asked to cook anything
+  if (order.needsPreparation === false) return null;
   const acceptedMs = order.acceptedAt ? Date.parse(order.acceptedAt) : Number.NaN;
   if (Number.isNaN(acceptedMs)) return null;
   const minutes = order.prepMinutes ?? prepDefaultMinutes;

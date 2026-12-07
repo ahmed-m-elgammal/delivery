@@ -31,3 +31,12 @@ test('only cooking counts: a new order has its own countdown, and a ready one is
 test('a prep time of zero or less cannot make an order late', () => {
   assert.equal(prepOverdueMinutes({ status: 'preparing', acceptedAt, prepMinutes: 0 }, at(140), 15), null);
 });
+
+test('a part with nothing to prepare never goes overdue', () => {
+  // 0119 accepted it at placement: there was nothing for the vendor to cook, so
+  // the chip would accuse them of missing a clock that was never theirs.
+  const order = { status: 'preparing', acceptedAt, prepMinutes: 20, needsPreparation: false };
+  assert.equal(prepOverdueMinutes(order, at(140), 15), null);
+  // and a part that does need preparing still shouts
+  assert.equal(prepOverdueMinutes({ ...order, needsPreparation: true }, at(140), 15), 120);
+});

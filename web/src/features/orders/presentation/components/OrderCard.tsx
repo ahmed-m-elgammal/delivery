@@ -159,7 +159,11 @@ export function OrderCard({
         </div>
       ) : null}
 
-      {order.status === 'preparing' && order.acceptedAt ? (
+      {order.statusCode === 'accepted' && order.needsPreparation === false ? (
+        <span className={styles.cardMeta}>{t('order.noPrep')}</span>
+      ) : null}
+
+      {order.status === 'preparing' && order.acceptedAt && order.needsPreparation !== false ? (
         <span className={styles.cardMeta}>
           {t('order.acceptedAt', {
             time: formatClock(order.acceptedAt, locale),

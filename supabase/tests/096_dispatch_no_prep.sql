@@ -67,6 +67,16 @@ insert into item_variants (id, item_id, label, price) values
   ('fd96e000-0000-4000-8000-000000000001', 'fd96d000-0000-4000-8000-000000000001', '{}', 5000),
   ('fd96e000-0000-4000-8000-000000000002', 'fd96d000-0000-4000-8000-000000000002', '{}', 500);
 
+create or replace function t_fails_096(p_sql text) returns text
+language plpgsql as $f$
+begin
+  execute p_sql;
+  return 'ok';
+exception when sqlstate 'P0001' then
+  return sqlerrm;
+end $f$;
+grant execute on function t_fails_096(text) to authenticated;
+
 create temp table o96 (label text primary key, id uuid);
 grant all on o96 to authenticated;
 
@@ -131,5 +141,19 @@ select t_assert(exists (
   select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
    where e ->> 'order_id' = (select id::text from o96 where label = 'cooked')),
   'a part that needed preparation appears when the vendor marks it ready');
+reset role;
+
+-- F1, the other side: a part that needs preparation is refused the same move.
+-- The rider is on the bag and the part sits at accepted, which is where a vendor
+-- accept leaves it, so the refusal is the rule and not a missing assignment.
+update order_parts set status_code = 'accepted',
+                       rider_id = 'fd960000-0000-4000-8000-000000000002'
+ where order_id = (select id from o96 where label = 'cooked');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fd960000-0000-4000-8000-000000000002"}', false);
+select t_assert(t_fails_096($q$select rider_order_action((select id from order_parts
+                                                          where order_id = (select id from o96 where label = 'cooked')),
+                                                        'picked_up')$q$) = 'rider_order:wrong_step',
+  'a part that needs preparation cannot be collected from accepted');
 reset role;
 rollback;

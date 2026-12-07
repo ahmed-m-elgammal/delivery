@@ -114,3 +114,46 @@ test('the countdown is neutral until the urgent point, then critical', () => {
 test('a card with no deadline has no countdown tone to shout with', () => {
   assert.equal(countdownTone(null, 60), 'neutral');
 });
+
+test('a part with nothing to prepare offers no step, even at accepted', () => {
+  // 0119 accepts it at placement and 0123 lets the rider collect it: markReady
+  // would be a step with nothing to mark, and may already be too late.
+  const accepted = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(accepted), []);
+  // the same card for a part that does need preparing keeps its button
+  assert.deepEqual(actionsFor({ ...accepted, needsPreparation: true }), [
+    { kind: 'markReady', variant: 'primary' },
+  ]);
+});
+
+test('a no-prep pickup or own-rider part keeps the vendor step it still needs', () => {
+  // 0119 auto-accepts by product, not by fulfilment, so these two shapes also
+  // land at accepted with nothing to prepare. Their only way forward is the
+  // vendor's ready, so the no-prep guard must not take that button away.
+  const pickup = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    fulfilment: 'pickup',
+    deliveryMode: null,
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(pickup), [{ kind: 'markReady', variant: 'primary' }]);
+
+  const ownRider = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    deliveryMode: 'own_riders',
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(ownRider), [{ kind: 'markReady', variant: 'primary' }]);
+});

@@ -75,6 +75,7 @@ export const ar: Record<string, string> = {
   'order.accept': 'اقبل الطلب',
   'order.reject': 'رفض',
   'order.markReady': 'الطلب جاهز',
+  'order.noPrep': 'مفيش حاجة تتحضّر، مستني مندوب',
   'order.markReadyForPickup': 'جاهز للاستلام',
   'order.markCollected': 'العميل استلم',
   'order.markPickedUp': 'اتسلم لطيار المحل',
