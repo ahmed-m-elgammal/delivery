@@ -32,6 +32,10 @@ const { createRoot } = await import('react-dom/client');
 const { LocaleProvider } = await import('../src/i18n/index.tsx');
 const { useSettlements } = await import('../src/features/admin-settlements/presentation/useSettlements.ts');
 const { settlementsRepository } = await import('../src/features/admin-settlements/data/index.ts');
+const { AccountStatementList } = await import(
+  '../src/features/admin-settlements/presentation/components/AccountStatementList.tsx'
+);
+const { renderScreen } = await import('./harness/render.ts');
 type State = ReturnType<typeof useSettlements>;
 type StatementArgs = Parameters<typeof settlementsRepository.statement>;
 
@@ -102,4 +106,103 @@ test('moving to another account drops the day instead of carrying it over', asyn
   await settle();
   assert.equal(state().day, '', 'the new account starts on all days');
   assert.deepEqual([reads[0][4], reads[0][5]], [null, null], 'and is read without a window');
+});
+
+test('a slow read that a newer pick replaced never lands on the screen', async () => {
+  // the first read answers late; the pick that replaced it answers at once, so
+  // without the generation guard the older answer overwrites the newer one
+  const real = settlementsRepository.statement.bind(settlementsRepository);
+  let seen = 0;
+  (settlementsRepository as { statement: unknown }).statement = async (...args: StatementArgs) => {
+    seen += 1;
+    const slow = seen === 1;
+    const page = await real(...args);
+    if (slow) await new Promise((resolve) => setTimeout(resolve, 300));
+    return page;
+  };
+  try {
+    await act(async () => state().setDay(''));
+    await settle();
+    reads.length = 0;
+    await act(async () => state().select('r3'));
+    await act(async () => state().setDay('2026-12-07'));
+    await settle(700);
+    assert.equal(state().day, '2026-12-07');
+    assert.equal(state().statement?.rows.length, 1, 'the day the operator last picked is what is on screen');
+  } finally {
+    (settlementsRepository as { statement: unknown }).statement = (...args: StatementArgs) => {
+      reads.push(args);
+      return real(...args);
+    };
+  }
+});
+
+/** The statement list with whatever state a case needs, rendered as a reader sees it. */
+function stubState(over: Record<string, unknown>): State {
+  return {
+    day: '',
+    statement: null,
+    hasMoreRows: false,
+    error: null,
+    loadOlderFailed: false,
+    setDay: () => {},
+    loadOlder: async () => {},
+    ...over,
+  } as unknown as State;
+}
+
+const row = {
+  id: 1,
+  entryType: 'rider_earning',
+  amountPiasters: 1800,
+  note: '',
+  at: '2026-12-05T09:00:00.000Z',
+  orderCode: 'MK-1042',
+};
+
+test('a failed read says which of the two it was', () => {
+  const whole = renderScreen(
+    createElement(AccountStatementList as never, {
+      state: stubState({ day: '', error: { kind: 'unknown' } }),
+    }),
+    'en',
+  );
+  assert.match(whole, /Could not read the account history/);
+  const oneDay = renderScreen(
+    createElement(AccountStatementList as never, {
+      state: stubState({ day: '2026-12-05', error: { kind: 'unknown' } }),
+    }),
+    'en',
+  );
+  assert.match(oneDay, /Could not read that day/);
+  assert.doesNotMatch(oneDay, /account history/);
+});
+
+test('the picked day is named in words beside the total, in both languages', () => {
+  const statement = { balancePiasters: 48500, movementPiasters: 1800, hasMore: false, rows: [row] };
+  const en = renderScreen(
+    createElement(AccountStatementList as never, { state: stubState({ day: '2026-12-05', statement }) }),
+    'en',
+  );
+  assert.match(en, /Day total \(all entries\)/);
+  assert.match(en, /5 Dec 2026/);
+  const ar = renderScreen(
+    createElement(AccountStatementList as never, { state: stubState({ day: '2026-12-05', statement }) }),
+    'ar',
+  );
+  assert.match(ar, /5 \u062f\u064a\u0633\u0645\u0628\u0631 2026/);
+});
+
+test('an empty day names the day it is empty of', () => {
+  const statement = { balancePiasters: 48500, movementPiasters: 0, hasMore: false, rows: [] };
+  const en = renderScreen(
+    createElement(AccountStatementList as never, { state: stubState({ day: '2026-12-05', statement }) }),
+    'en',
+  );
+  assert.match(en, /No entries on 5 Dec 2026\./);
+  const ar = renderScreen(
+    createElement(AccountStatementList as never, { state: stubState({ day: '2026-12-05', statement }) }),
+    'ar',
+  );
+  assert.match(ar, /\u0645\u0641\u064a\u0634 \u062d\u0631\u0643\u0629 \u064a\u0648\u0645 5 \u062f\u064a\u0633\u0645\u0628\u0631 2026/);
 });

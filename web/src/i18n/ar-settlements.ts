@@ -5,7 +5,9 @@ export const arSettlements: Record<string, string> = {
   'admin.settlements.error.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفها.',
   'admin.settlements.dayLabel': 'اليوم',
   'admin.settlements.dayAll': 'كل الأيام',
-  'admin.settlements.noEntriesThatDay': 'مفيش حركة في اليوم ده.',
+  'admin.settlements.noEntriesOnDay': 'مفيش حركة يوم {day}.',
   'admin.settlements.movementTitle': 'إجمالي اليوم (كل الحركات)',
-  'admin.settlements.statementFailed': 'مقدرناش نقرا اليوم ده.',
+  'admin.settlements.lastSettledLabel': 'آخر تسوية',
+  'admin.settlements.statementFailed': 'مقدرناش نقرا كشف الحساب.',
+  'admin.settlements.statementFailedDay': 'مقدرناش نقرا اليوم ده.',
 };

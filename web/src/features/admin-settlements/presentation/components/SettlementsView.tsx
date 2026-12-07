@@ -84,9 +84,16 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
                   <div className={styles.identity}>
                     <span className={styles.name}>{name(account)}</span>
                     <span className={styles.meta}>
-                      {account.lastSettledAt
-                        ? t('admin.settlements.lastSettled', { date: formatDate(account.lastSettledAt.slice(0, 10), locale) })
-                        : t('admin.settlements.neverSettled')}
+                      {account.lastSettledAt ? (
+                        <>
+                          {t('admin.settlements.lastSettledLabel')}{' '}
+                          {/* the day is a Latin run of its own, or an Arabic
+                              sentence reverses it into 2026-12-05 */}
+                          <span dir="ltr">{formatDate(account.lastSettledAt.slice(0, 10), locale)}</span>
+                        </>
+                      ) : (
+                        t('admin.settlements.neverSettled')
+                      )}
                     </span>
                   </div>
                   <span className={styles.balance}>

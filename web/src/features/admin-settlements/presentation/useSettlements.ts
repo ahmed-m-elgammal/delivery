@@ -92,6 +92,8 @@ export function useSettlements(): SettlementsState {
   /** The tab the rows on screen were fetched with, so a failed switch cannot leave the tabs claiming another. */
   const shownType = useRef<AccountType>(type);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+  /** Which statement read is the current one; an older answer is dropped. */
+  const readGeneration = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -136,14 +138,24 @@ export function useSettlements(): SettlementsState {
   // The window is passed in, not read from this hook's own state: setDay changes
   // the day and reads in the same tick, and a callback that closed over `day`
   // answered with the previous day, so every change landed one step behind.
+  // Each read carries a generation too: two quick picks can answer out of order,
+  // and the older answer must not land under the newer day's label.
   const readFirstPage = useCallback(
     async (accountId: string, win: StatementWindow) => {
-      const page = await settlementsRepository.statement(
-        type, accountId, STATEMENT_PAGE_SIZE, null, win.from, win.to,
-      );
-      setStatement(page);
-      // the server says whether another page exists; a full page is not proof
-      setHasMoreRows(page.hasMore);
+      const generation = (readGeneration.current += 1);
+      try {
+        const page = await settlementsRepository.statement(
+          type, accountId, STATEMENT_PAGE_SIZE, null, win.from, win.to,
+        );
+        if (generation !== readGeneration.current) return;
+        setStatement(page);
+        // the server says whether another page exists; a full page is not proof
+        setHasMoreRows(page.hasMore);
+      } catch (caught) {
+        // a read a newer pick has already replaced is not this screen's news
+        if (generation !== readGeneration.current) return;
+        setError(failureFromUnknown(caught));
+      }
     },
     [type],
   );
@@ -161,15 +173,16 @@ export function useSettlements(): SettlementsState {
       // a day belongs to the account it was picked on: moving from one rider to
       // the next should not carry a stale window onto the next ledger
       setDayState('');
-      if (accountId) {
-        readFirstPage(accountId, windowFor('')).catch((caught) => setError(failureFromUnknown(caught)));
-      }
+      // closing or switching drops whatever read was in flight
+      readGeneration.current += 1;
+      if (accountId) void readFirstPage(accountId, windowFor(''));
     },
     [readFirstPage],
   );
 
   const setType = useCallback((next: AccountType) => {
     setTypeState(next);
+    readGeneration.current += 1;
     setSelectedId(null);
     setStatement(null);
     setError(null);
@@ -210,10 +223,14 @@ export function useSettlements(): SettlementsState {
   const loadOlder = useCallback(async () => {
     const last = statement?.rows[statement.rows.length - 1];
     if (!selected || !statement || !last) return;
+    const generation = readGeneration.current;
     try {
       const page = await settlementsRepository.statement(
         type, selected.accountId, STATEMENT_PAGE_SIZE, last.id, window.from, window.to,
       );
+      // the day or the account moved while this page was in flight: it belongs
+      // to a list that is no longer on screen
+      if (generation !== readGeneration.current) return;
       setStatement({ ...statement, rows: [...statement.rows, ...page.rows] });
       setHasMoreRows(page.hasMore);
       setLoadOlderFailed(false);
@@ -235,9 +252,7 @@ export function useSettlements(): SettlementsState {
       setStatement(null);
       setHasMoreRows(false);
       setError(null);
-      readFirstPage(selected.accountId, windowFor(next)).catch((caught) =>
-        setError(failureFromUnknown(caught)),
-      );
+      void readFirstPage(selected.accountId, windowFor(next));
     },
     [selected, readFirstPage],
   );

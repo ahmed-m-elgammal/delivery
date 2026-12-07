@@ -98,6 +98,27 @@ const EN_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
+const AR_MONTHS = [
+  'يناير', 'فبراير', 'مارس',
+  'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر',
+  'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/**
+ * A day written in words in both languages: "7 Dec 2026", "7 ديسمبر 2026".
+ * A picked day shown this way cannot be read as 12 July when it means 7 Dec,
+ * whatever the browser's own date field decides to print.
+ */
+export function formatDayInWords(isoDay: string, locale: Locale): string {
+  const [year, month, day] = isoDay.split('-');
+  if (!year || !month || !day) return isoDay;
+  const names = locale === 'ar' ? AR_MONTHS : EN_MONTHS;
+  const monthName = names[Number(month) - 1];
+  if (!monthName) return isoDay;
+  return toLocaleDigits(`${Number(day)} ${monthName} ${year}`, locale);
+}
+
 /**
  * A localized date from an ISO day. Arabic reads 31-01-2027; English carries a
  * month name, 31 Jan 2027, so a day-first number cannot be read two ways.
