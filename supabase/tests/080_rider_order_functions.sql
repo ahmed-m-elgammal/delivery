@@ -99,7 +99,9 @@ select t_assert((select j -> 'orders' -> 0 ->> 'customer_phone' from ra_list) = 
 select t_assert((select j -> 'orders' -> 0 ->> 'address_line' from ra_list) = '12 Nile St', 'address line');
 select t_assert((select j -> 'orders' -> 0 ->> 'vendor_name_en' from ra_list) = 'Vendor A', 'vendor');
 select t_assert((select j -> 'orders' -> 0 ->> 'branch_address' from ra_list) = 'Branch St 1', 'branch');
-select t_assert((select j -> 'orders' -> 0 ->> 'number' from ra_list) = 'MK-FB8430', 'order code');
+-- the number behind the code is asserted in 0134's test: a rider cannot read orders
+select t_assert((select j -> 'orders' -> 0 ->> 'number' from ra_list) ~ '^MK-[0-9]{6,}$',
+  'order code is MK- and the order number');
 select t_assert((select j -> 'orders' -> 0 ->> 'status' from ra_list) = 'ready', 'current step');
 select t_assert((select (j -> 'orders' -> 0 ->> 'ready_at') is not null from ra_list), 'ready_at is there for the timer');
 -- cash: 10000 - 200 - 100, and never the fee
