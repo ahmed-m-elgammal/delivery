@@ -299,3 +299,42 @@ test('the approvals search finds the queue by store and by category, in either l
     await act(async () => root.unmount());
   }
 });
+
+test('the count survives the next page, which the server sends without one', async () => {
+  // admin_orders_search answers the first page with a total and later pages
+  // without one, so the list must keep the number it already has rather than
+  // losing "5 of 42" the moment somebody loads more.
+  const rows = (from: number) =>
+    Array.from({ length: 5 }, (_, i) => ({ id: `o${from + i}`, code: `MK-${from + i}` })) as never[];
+  const real = adminOrdersRepository.page.bind(adminOrdersRepository);
+  (adminOrdersRepository as { page: typeof adminOrdersRepository.page }).page = (async (query: Query) =>
+    query.cursor === null
+      ? { rows: rows(0), nextCursor: 'c1', total: 42 }
+      : { rows: rows(5), nextCursor: null, total: null }) as typeof adminOrdersRepository.page;
+  function MoreProbe() {
+    const state = useAdminOrders();
+    return createElement(
+      'div',
+      null,
+      createElement('pre', { 'data-probe': 'true' }, JSON.stringify({ rows: state.rows.length, total: state.total })),
+      createElement('button', { onClick: state.loadMore, type: 'button' }, 'more'),
+    );
+  }
+  goTo('');
+  const { root, host } = await mount(createElement(MoreProbe));
+  try {
+    await settle();
+    const before = JSON.parse(host.querySelector('[data-probe]')!.textContent ?? '{}');
+    assert.deepEqual(before, { rows: 5, total: 42 }, 'the first page did not carry its count');
+    const button = host.querySelector('button') as HTMLButtonElement;
+    await act(async () => {
+      button.click();
+    });
+    await settle();
+    const after = JSON.parse(host.querySelector('[data-probe]')!.textContent ?? '{}');
+    assert.deepEqual(after, { rows: 10, total: 42 }, 'loading more lost the count');
+  } finally {
+    (adminOrdersRepository as { page: typeof adminOrdersRepository.page }).page = real;
+    await act(async () => root.unmount());
+  }
+});

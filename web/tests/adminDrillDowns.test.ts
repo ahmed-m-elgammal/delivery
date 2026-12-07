@@ -309,7 +309,44 @@ test('a day link lands on a list that says how many of how many it is showing', 
     }),
   );
   const text = textOf(html);
-  assert.match(text, /\bof\s+\d+/i, `the list does not say how many of how many: ${text.slice(0, 200)}`);
+  assert.match(text, /\b5 of 42\b/, `the list does not say how many of how many: ${text.slice(0, 200)}`);
+});
+
+/** The orders list state, with only the count varying. */
+function ordersListState(total: number | null) {
+  return {
+    status: 'ready',
+    steps: STEPS,
+    statusCode: null,
+    search: { from: '2026-12-01', to: '2026-12-01', fulfilment: null, query: '' },
+    reversed: false,
+    searching: true,
+    setSearch: () => {},
+    clearSearch: () => {},
+    rows: ROWS.slice(0, 5),
+    total,
+    lateByCode: new Map(),
+    stale: false,
+    moreFailed: false,
+    hasMore: true,
+    loadingMore: false,
+    selectStatus: () => {},
+    loadMore: () => {},
+    reload: () => {},
+    actions: {},
+  };
+}
+
+test('the orders list stays quiet when the count is the rows it already shows', () => {
+  // five of five says nothing new, and a cap line there reads as a warning.
+  const html = markup(createElement(OrdersListView as never, { state: ordersListState(5) }));
+  assert.doesNotMatch(textOf(html), /\bof\s+5\b/, 'a count equal to the rows shown still prints a cap line');
+});
+
+test('the orders list does not invent a count when the server sent none', () => {
+  // the unfiltered read (admin_orders_page) carries no total, so the field is null.
+  const html = markup(createElement(OrdersListView as never, { state: ordersListState(null) }));
+  assert.doesNotMatch(textOf(html), /\bof\s+\d+/i, 'a missing count turned into a made-up total');
 });
 
 test('the orders list prints the dropped-filter note when the hook reports one', () => {
