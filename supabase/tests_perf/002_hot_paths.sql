@@ -168,7 +168,8 @@ begin
   end if;
 end $$;
 
--- the two rewritten functions still answer what 0053 and 0100 answered
+-- the two rewritten functions still answer what 0053 and 0100 answered, with
+-- 0138's counts: a rider holding two bags of one order counts as one order
 do $$
 declare
   v_old jsonb;
@@ -178,7 +179,7 @@ begin
   select coalesce((select jsonb_agg(jsonb_build_object(
            'id', r.user_id, 'name', coalesce(u.display_name, ''),
            'phone', coalesce(u.phone, ''), 'online', r.is_online,
-           'activeOrders', (select count(*) from order_parts p
+           'activeOrders', (select count(distinct p.order_id) from order_parts p
                               join status_steps ss on ss.flow_code = p.flow_code
                                                   and ss.code = p.status_code
                              where p.rider_id = r.user_id and not ss.is_terminal))
