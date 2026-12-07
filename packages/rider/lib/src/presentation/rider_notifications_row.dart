@@ -34,13 +34,20 @@ class _RiderNotificationsRowState extends State<RiderNotificationsRow> {
 
   Future<void> _load() async {
     var allowed = false;
+    var refused = false;
     try {
       allowed = await widget.notifications.enabled();
+      refused = await widget.notifications.blocked();
     } on Object {
       allowed = false;
+      refused = false;
     }
     if (!mounted) return;
-    setState(() => _enabled = allowed);
+    setState(() {
+      _enabled = allowed;
+      // refused in an earlier session: the row explains itself on sight
+      _blocked = refused && !allowed;
+    });
   }
 
   Future<void> _set(bool enabled) async {

@@ -46,6 +46,12 @@ PushService? riderPush;
 /// is on screen. The home clears it once it has said it.
 final riderPushedOnOpen = ValueNotifier<PushMessage?>(null);
 
+/// The last message said this session, as `type:order`. A gateway that answers
+/// takeInitialMessage twice, or a rider home that remounts, must not say the
+/// same line again; a different bag still says its own.
+String? _saidPush;
+
+
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
 
@@ -133,7 +139,12 @@ Widget afterSignIn(
   customerHome: (context) => home(context, isGuest: isGuest),
   riderHome: (context) => PushHost(
     service: riderPush,
-    onOpenOrder: (message) => riderPushedOnOpen.value = message,
+    onOpenOrder: (message) {
+      final key = '${message.type}:${message.orderId ?? ''}';
+      if (key == _saidPush) return;
+      _saidPush = key;
+      riderPushedOnOpen.value = message;
+    },
     child: PushPromptHost(
       service: riderPush,
       // the rider side asks for the permission in its own words: a rider who

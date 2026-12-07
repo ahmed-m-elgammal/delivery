@@ -10,4 +10,9 @@ abstract class RiderNotifications {
   /// Asks the phone when it can still be asked, or turns them off, and answers
   /// with what the phone allows now. A refusal answers false.
   Future<bool> setEnabled({required bool enabled});
+
+  /// True when the phone has refused for good, or they were switched off in
+  /// system settings: the switch cannot turn them on from here, so the row says
+  /// where to allow them instead of looking like a preference never set.
+  Future<bool> blocked();
 }

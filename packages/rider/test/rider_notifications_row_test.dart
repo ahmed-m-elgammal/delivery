@@ -8,14 +8,20 @@ import 'support/account_harness.dart';
 /// The phone's answer, scripted: [allowed] is what it allows now, [grants] is
 /// what it answers when asked.
 class _Phone implements RiderNotifications {
-  _Phone({this.allowed = false, this.grants = true});
+  _Phone({this.allowed = false, this.grants = true, this.refused = false});
 
   bool allowed;
   bool grants;
+
+  /// True when the phone refused in an earlier session.
+  bool refused;
   int asked = 0;
 
   @override
   Future<bool> enabled() async => allowed;
+
+  @override
+  Future<bool> blocked() async => refused;
 
   @override
   Future<bool> setEnabled({required bool enabled}) async {
@@ -68,6 +74,23 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(
+      find.text('Notifications are off in the phone\'s settings'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refusal from an earlier session shows on sight', (
+    tester,
+  ) async {
+    final phone = _Phone(refused: true);
+    await pumpRider(
+      tester,
+      Scaffold(body: RiderNotificationsRow(notifications: phone)),
+    );
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(phone.asked, 0, reason: 'nothing is asked again');
     expect(
       find.text('Notifications are off in the phone\'s settings'),
       findsOneWidget,
