@@ -33,7 +33,9 @@ repository is the public certificate, which is safe to publish.
 
 ## Where the private key lives
 
-The only copy this project has is the GitHub secret `ANDROID_KEYSTORE_BASE64`
+There are two copies, and only one of them can be read back.
+
+The GitHub secrets are the copy every build uses: `ANDROID_KEYSTORE_BASE64`
 (the keystore, `base64 -w0`), with three companion secrets that unlock it:
 
 | Secret | What it is |
@@ -51,11 +53,35 @@ These four sign every build. The workflows that read them:
 - `.github/workflows/signing-fingerprint.yml`, which only prints the SHA-1
 
 Secrets are write-only: nobody, including whoever set them up, can read the
-keystore back out of them. That is the risk in one sentence. **If that keystore
-file exists nowhere else, then losing the secret loses the upload key**, and the
-only recovery is another upload key reset in the Play Console. Keep an offline
-copy somewhere that is not a CI secret. The public certificate here cannot
-restore it; it can only identify it.
+keystore back out of them.
+
+The recoverable copy is in Ali's Instinct vault, as the login item
+`Jaylak Android upload keystore`. It is a login because that is the shape the
+vault has, so the fields are not what their names suggest:
+
+| Vault field | What it holds |
+| --- | --- |
+| username | the whole keystore, `base64 -w0` (3,512 characters) |
+| password | the store password that opens it |
+
+Checked on 7 Dec 2026: decoded, it is a 2,632-byte PKCS12 keystore with alias
+`upload`, and `keytool -list -v` prints exactly the subject and SHA-1 in the
+table above. It is the private key behind that certificate, not a copy of the
+public half.
+
+To rebuild `ANDROID_KEYSTORE_BASE64` from it, an agent with sandbox access to
+that vault item runs
+`vault write-file --key username --name "Jaylak Android upload keystore"`, which
+copies the base64 into a private file; that value goes into the secret
+unchanged, and the item's password field is the value for
+`ANDROID_KEYSTORE_PASSWORD`. The alias is `upload`. Then run
+`.github/workflows/signing-fingerprint.yml` and confirm it prints the SHA-1
+above before any release build runs.
+
+One copy is still one account. Keep a third copy offline, wherever Ali keeps
+passwords, so that losing access to Instinct does not cost another upload key
+reset. The public certificate here cannot restore the key; it can only identify
+it.
 
 ## History, briefly
 
