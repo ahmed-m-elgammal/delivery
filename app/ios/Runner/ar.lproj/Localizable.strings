@@ -10,6 +10,6 @@
 "push_status_cancelled" = "اتلغى";
 "push_status_rejected" = "المحل رفضه";
 "push_status_ready_for_pickup" = "جاهز تستلمه";
-"push_status_collected" = "اتسلّم";
+"push_status_collected" = "اتسلّم من المحل";
 "push_status_updated" = "فيه جديد";
 "push_status_rider_second_bag" = "شنطة تانية جاهزة في نفس الطلب";

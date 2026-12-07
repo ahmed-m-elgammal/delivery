@@ -34,10 +34,10 @@ export const arAudit: Record<string, string> = {
   'admin.audit.emptyHint': 'كل عملية أدمن تظهر هنا أول ما تحصل.',
   'admin.audit.noMatch': 'لا شيء يطابق هذه الفلاتر',
   'admin.audit.noMatchHint': 'جرب مدة أوسع أو أدمن آخر.',
-  'admin.audit.error': 'سجل العمليات لم يتحمل',
+  'admin.audit.error': 'مقدرناش نحمّل سجل العمليات',
   'admin.audit.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'admin.audit.notAllowed': 'سجل العمليات للأدمن بس',
   'admin.audit.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفه.',
   'admin.audit.failure.notAllowed': 'سجل العمليات للأدمن بس.',
-  'admin.audit.failure.failed': 'لم يتحمل. جرّب تاني.',
+  'admin.audit.failure.failed': 'مقدرناش نحمّله. جرّب تاني.',
 };
