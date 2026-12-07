@@ -22,6 +22,10 @@ import styles from './ops.module.css';
 
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
+// 0095 caps the waiting list at 200 rows. A payload from before 0135 carries
+// no total, so the only honest reading of a 200-row list is that it may be
+// cut; a three-row list from that payload is not evidence of a cut.
+const WAITING_LIST_CAP = 200;
 
 /** Q10: when orders come in, where they wait for a rider, and what supply we cannot see. */
 export function DispatchView({ state }: { state: AdminDispatchState }) {
@@ -221,8 +225,8 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             </InsightDetails>
             {/* the tile above counts every waiting part in the window; this list
                 is sliced by the server, so it says how much of it is on screen */}
-            {unassigned.length > 0 &&
-            (waitingTotalCount === null || waitingTotalCount > unassigned.length) ? (
+            {(waitingTotalCount === null && unassigned.length >= WAITING_LIST_CAP) ||
+            (waitingTotalCount !== null && waitingTotalCount > unassigned.length) ? (
               <p className={styles.note}>
                 {waitingTotalCount === null
                   ? t('list.capped.maybeMore')
