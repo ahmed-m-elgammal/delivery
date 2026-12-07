@@ -95,6 +95,24 @@ Because Play ties the app to the certificate of its first upload, the 0.1.0+3
 upload was rejected with a signing-key mismatch, and a reset of the upload key
 to the certificate in this directory was requested on 7 Dec 2026.
 
+Play approved that reset. The registered upload certificate becomes the one in
+the table above on 9 Dec 2026 at 11:05, so until that moment the app is still
+pinned to `8B:66` and the bundle that exists today waits rather than being
+rebuilt.
+
+## The old 8B:66 key is a spare, not a signer
+
+Ali keeps the keystore behind the old certificate in a backup zip: alias
+`4ed57f8d431bad0d3f76f4bfbb75fd4d`, empty subject, valid 6 Jul 2026 to
+21 Nov 2053, SHA-256
+`96:A1:7D:4F:03:F4:82:FE:B3:1A:1F:70:71:CC:EE:0E:82:ED:A1:B1:57:09:4E:13:3F:DF:11:BA:54:AD:4A:B6`.
+
+It signs nothing after 9 Dec 2026 at 11:05. From that moment the registered
+upload certificate is the `9D:CC` one above, and a bundle signed with `8B:66`
+is rejected the same way the 7 Dec upload was. Keep it as the record of what
+the first upload was signed with; it is not a fallback, and the four secrets
+must not point at it.
+
 ## Checking a build's signer
 
 Before anything is uploaded:
