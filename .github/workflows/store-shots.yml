@@ -28,7 +28,6 @@ jobs:
         run: |
           flutter pub get
           flutter test test/store_preview_test.dart \
-            --update-goldens \
             --dart-define=STORE_SHOTS=true
 
       - name: prove every image is exactly 1080x1920

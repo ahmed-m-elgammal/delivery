@@ -1,7 +1,12 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:cart/cart.dart';
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
@@ -20,10 +25,10 @@ import 'package:test_harness/test_harness.dart';
 /// sides: the view is 1080 px wide at 1080/390 device pixel ratio, and only
 /// the bottom of a tall screen runs past the frame.
 ///
-/// Gated behind a define so the normal `flutter test` run skips it: goldens
-/// rendered on one machine are not a gate on another. Render them with
-/// `flutter test test/store_preview_test.dart --update-goldens
-/// --dart-define=STORE_SHOTS=true`.
+/// Gated behind a define so the normal `flutter test` run skips it, and it
+/// writes PNGs rather than comparing goldens: the images are for review, not
+/// a pixel gate that would differ between machines. Render them with
+/// `flutter test test/store_preview_test.dart --dart-define=STORE_SHOTS=true`.
 const bool _enabled = bool.fromEnvironment('STORE_SHOTS');
 
 /// 1080 / 390: Play's 1080 px width on the app's own 390 logical width.
@@ -211,8 +216,11 @@ void main() {
     tester.view.physicalSize = _phone;
     tester.view.devicePixelRatio = _dpr;
     addTearDown(tester.view.reset);
+    final boundary = GlobalKey();
     await tester.pumpWidget(
-      MaterialApp(
+      RepaintBoundary(
+        key: boundary,
+        child: MaterialApp(
         locale: locale,
         theme: brandTestTheme(),
         localizationsDelegates: [
@@ -222,8 +230,9 @@ void main() {
           ...OrdersLocalizations.localizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        supportedLocales: const [_en, _ar],
-        home: home,
+          supportedLocales: const [_en, _ar],
+          home: home,
+        ),
       ),
     );
     await tester.runAsync(
@@ -232,10 +241,23 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await expectLater(
-      find.byType(Scaffold).first,
-      matchesGoldenFile('goldens/store/$name.png'),
+    // Capture the rendered tree at Play's pixel size. matchesGoldenFile
+    // writes at the logical size, which is 390 wide, so the image is taken
+    // from the repaint boundary at the device pixel ratio instead: 390
+    // logical by 1080/390 gives exactly 1080 px, nothing cropped.
+    final image = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(boundary),
     );
+    await tester.runAsync(() async {
+      final ui.Image png = await image.toImage(pixelRatio: _dpr);
+      final ByteData? bytes = await png.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      Directory('test/goldens/store').createSync(recursive: true);
+      File(
+        'test/goldens/store/$name.png',
+      ).writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
   }
 
   group('store screenshots', () {
