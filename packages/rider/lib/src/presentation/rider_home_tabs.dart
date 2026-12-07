@@ -31,28 +31,40 @@ class RiderHomeTabs extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xs,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: AppChip(
-                  label: l10n.riderDoneTabNow,
-                  selected: index == 0,
-                  onSelected: (_) => onSelected(0),
+          // One control, not two buttons side by side: the two choices sit
+          // inside a single quiet track, so the selected one reads as the
+          // current tab rather than as the screen's primary action.
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: AppColors.quietSurface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppChip(
+                    label: l10n.riderDoneTabNow,
+                    selected: index == 0,
+                    onSelected: (_) => onSelected(0),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppChip(
-                  label: l10n.riderDoneTabDone,
-                  selected: index == 1,
-                  onSelected: (_) => onSelected(1),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: AppChip(
+                    label: l10n.riderDoneTabDone,
+                    selected: index == 1,
+                    onSelected: (_) => onSelected(1),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         // every tab stays mounted, so a switch back to the list does not

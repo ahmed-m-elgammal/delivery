@@ -332,6 +332,9 @@
   "@riderOnline": {
     "description": "Online pill, rider is online"
   },
+
+  "riderGoOffline": "Go offline",
+  "@riderGoOffline": {"description": "Online pill, the quiet action at the end of the row: stop taking orders"},
   "riderOffline": "Offline",
   "@riderOffline": {
     "description": "Online pill, rider is offline"
@@ -494,7 +497,7 @@
   "@riderDoneSignZeroSub": {
     "description": "Second line under a zero net figure"
   },
-  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you, plus what the company paid you.",
+  "riderDoneNetCaption": "Collected minus handed in, plus credits and payouts.",
   "@riderDoneNetCaption": {
     "description": "Always under the net figure: says the number is a net, not cash in hand"
   },
@@ -502,19 +505,19 @@
   "@riderDoneNetSupport": {
     "description": "Under a negative net figure when support can be called"
   },
-  "riderDoneRowCollected": "Collected from the customer",
+  "riderDoneRowCollected": "Collected",
   "@riderDoneRowCollected": {
     "description": "Ledger row: cash_collected"
   },
-  "riderDoneRowSettlement": "You handed in",
+  "riderDoneRowSettlement": "Handed in",
   "@riderDoneRowSettlement": {
     "description": "Ledger row: settlement with a negative amount"
   },
-  "riderDoneRowPayout": "The company paid you",
+  "riderDoneRowPayout": "Paid out",
   "@riderDoneRowPayout": {
     "description": "Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed"
   },
-  "riderDoneRowEarning": "Credited to you",
+  "riderDoneRowEarning": "Credited",
   "@riderDoneRowEarning": {
     "description": "Ledger row: rider_earning. Never says earned or paid"
   },
@@ -608,7 +611,7 @@
   "@riderPoolItems": {"description": "Items in the bag(s).", "placeholders": {"count": {"type": "int"}}},
   "riderPoolCash": "You collect",
   "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
-  "riderPoolFeeIncluded": "Delivery fee {amount}, included in that total.",
+  "riderPoolFeeIncluded": "Includes {amount} delivery fee",
   "riderNotificationsSection": "Notifications",
   "@riderNotificationsSection": {"description": "Heading over the rider's notification switch."},
   "riderNotificationsLabel": "Order notifications",

@@ -31,6 +31,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'اتقبل، تقدر تستلمه';
+
+  @override
   String get riderStatusReady => 'جاهز تستلمه';
 
   @override
@@ -256,6 +258,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderOnline => 'شغّال';
 
   @override
+  String get riderGoOffline => 'اقفل الشغل';
+
+  @override
   String get riderOffline => 'مش شغّال';
 
   @override
@@ -382,13 +387,13 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderDoneNetCaption =>
-      'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
+      'اللي حصّلته ناقص اللي سلّمته، وزايد اللي اتحسب ليك واستلمته';
 
   @override
   String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';
 
   @override
-  String get riderDoneRowCollected => 'اتحصّل من العميل';
+  String get riderDoneRowCollected => 'اتحصّل';
 
   @override
   String get riderDoneRowSettlement => 'سلّمت';
@@ -498,7 +503,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'رسوم التوصيل $amount جوّه المبلغ ده.';
+    return 'منها $amount توصيل';
   }
 
   @override
@@ -511,5 +516,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderNotificationsHint => 'هنقولك لما يحصل جديد في طلب معاك';
 
   @override
-  String get riderNotificationsBlockedHint => 'الإشعارات مقفولة من إعدادات الموبايل';
+  String get riderNotificationsBlockedHint =>
+      'الإشعارات مقفولة من إعدادات الموبايل';
 }

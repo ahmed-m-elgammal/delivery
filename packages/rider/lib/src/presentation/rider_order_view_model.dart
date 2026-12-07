@@ -27,6 +27,17 @@ class RiderOrderViewModel extends ChangeNotifier {
   /// The step the button takes, or null when the bag has none.
   String? get nextAction => nextRiderAction(_order.status);
 
+  /// How far through the delivery this bag is, 0 to 1, for the strip under the
+  /// status word. It is a reading of the step the server sent, never a clock or
+  /// a distance: a part still at placed or preparing is a third of the way,
+  /// ready is a half, picked up is most of the way, on the way is the end.
+  double get progress => switch (_order.status) {
+    'placed' || 'accepted' || 'preparing' => 0.2,
+    'ready' => 0.5,
+    'picked_up' => 0.8,
+    _ => 1,
+  };
+
   /// Takes the next step. True when the bag moved.
   Future<bool> advance() async {
     final action = nextAction;

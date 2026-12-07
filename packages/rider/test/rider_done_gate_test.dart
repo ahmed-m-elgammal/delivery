@@ -138,7 +138,7 @@ void main() {
     );
 
     for (final (locale, square, paid, tag) in [
-      (const Locale('en'), "You're square", 'The company paid you',
+      (const Locale('en'), "You're square", 'Paid out',
           'Reduces what the company owes you'),
       (const Locale('ar'), 'حسابك متساوي', 'استلمت من الشركة',
           'بيقلل اللي الشركة عليها ليك'),
@@ -177,8 +177,8 @@ void main() {
         ),
       );
       final all = texts(t);
-      expect(all.where((s) => s == 'The company paid you'), hasLength(1));
-      expect(all.where((s) => s == 'You handed in'), hasLength(1));
+      expect(all.where((s) => s == 'Paid out'), hasLength(1));
+      expect(all.where((s) => s == 'Handed in'), hasLength(1));
       expect(all.where((s) => s == 'Reduces what the company owes you'),
           hasLength(1));
       expect(all.where((s) => s == 'Reduces what you owe'), hasLength(1));
@@ -202,11 +202,11 @@ void main() {
       );
       final order = [
         for (final s in texts(t))
-          if (s == 'The company paid you' || s == 'You handed in') s,
+          if (s == 'Paid out' || s == 'Handed in') s,
       ];
-      expect(order, ['You handed in', 'The company paid you'],
+      expect(order, ['Handed in', 'Paid out'],
           reason: 'row order follows the kinds, so a swap is visible');
-      expect(order, isNot(['The company paid you', 'You handed in']));
+      expect(order, isNot(['Paid out', 'Handed in']));
     });
   });
 

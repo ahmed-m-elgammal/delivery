@@ -39,6 +39,66 @@ class OrderSection extends StatelessWidget {
   }
 }
 
+/// One block inside a shared card: a small heading and its lines, with no
+/// border of its own. Three bordered boxes stacked down a 320-wide screen read
+/// as three unrelated things; one card with hairlines reads as one order.
+class OrderBlock extends StatelessWidget {
+  const OrderBlock({required this.title, required this.children, super.key});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: text.labelMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ...children,
+      ],
+    );
+  }
+}
+
+/// The card that holds the blocks of one order, a hairline between them.
+class OrderGroup extends StatelessWidget {
+  const OrderGroup({required this.blocks, super.key});
+
+  final List<Widget> blocks;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = 0; i < blocks.length; i++) {
+      if (i > 0) {
+        children.add(const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Divider(height: AppSize.hairline),
+        ));
+      }
+      children.add(blocks[i]);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      // stretch, not centre: each block then starts at the screen's own start
+      // edge in both languages instead of floating in the middle of the card
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
 /// Vendor, branch and the call button for the branch.
 class PickupSection extends StatelessWidget {
   const PickupSection({required this.order, required this.onCall, super.key});
@@ -54,7 +114,7 @@ class PickupSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final text = Theme.of(context).textTheme;
     final phone = order.branchPhones.isEmpty ? null : order.branchPhones.first;
-    return OrderSection(
+    return OrderBlock(
       title: l10n.riderVendorSection,
       children: [
         // One name column, both languages: on an Arabic screen a vendor called
@@ -90,7 +150,7 @@ class CustomerSection extends StatelessWidget {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final phone = order.customerPhone;
-    return OrderSection(
+    return OrderBlock(
       title: l10n.riderCustomerSection,
       children: [
         // The customer's name is one column too, so it brings its own
@@ -117,11 +177,21 @@ class CallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.sm),
-    child: AppButton(
-      label: label,
-      kind: AppButtonKind.secondary,
-      onPressed: onPressed,
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    // A quiet call affordance under the name it dials: an outlined pill here
+    // was as loud as the screen's one action, and two of them sat on the same
+    // screen. The icon plus the words plus a 48px target keep it findable.
+    // Start-aligned, not centred: a button that floats in the middle of a
+    // 320-wide block reads as decoration, and in Arabic it has to sit on the
+    // right edge with the name it dials.
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AppButton(
+        label: label,
+        kind: AppButtonKind.text,
+        leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
+        onPressed: onPressed,
+      ),
     ),
   );
 }
@@ -138,7 +208,7 @@ class ItemsSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final ar = locale == 'ar';
     final text = Theme.of(context).textTheme;
-    return OrderSection(
+    return OrderBlock(
       title: l10n.riderItemsSection,
       children: [
         for (final line in order.lines)

@@ -188,10 +188,10 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     await t.pumpAndSettle();
 
-    expect(find.text('Collected from the customer'), findsOneWidget);
-    expect(find.text('Credited to you'), findsOneWidget);
-    expect(find.text('You handed in'), findsOneWidget);
-    expect(find.text('The company paid you'), findsOneWidget);
+    expect(find.text('Collected'), findsOneWidget);
+    expect(find.text('Credited'), findsOneWidget);
+    expect(find.text('Handed in'), findsOneWidget);
+    expect(find.text('Paid out'), findsOneWidget);
     expect(find.text('Other entry'), findsOneWidget);
     expect(find.text('Adds to what you owe'), findsOneWidget);
     expect(find.text('Reduces what you owe'), findsOneWidget);
@@ -226,7 +226,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Order MK-1001'), findsOneWidget);
+    // the code and the time now share one quiet line under the row, so the
+    // code is found inside that line rather than as its own Text
+    expect(find.textContaining('Order MK-1001'), findsOneWidget);
     expect(find.text('5 Dec'), findsOneWidget);
     expect(find.text('4 Dec'), findsOneWidget);
   });

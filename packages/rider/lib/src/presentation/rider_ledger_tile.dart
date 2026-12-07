@@ -67,7 +67,11 @@ class RiderLedgerTile extends StatelessWidget {
     };
     final when = row.createdAt;
     final code = row.orderCode;
-    final sub = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    final sub = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    // Two lines per entry: what it was and what it did to the balance, then
+    // one quiet line saying which way and when. The old tile gave the tag its
+    // own line and the order code another, so a single entry stood four lines
+    // tall on a 320 screen and the date wrapped into the order number.
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSize.primaryAction),
       child: Padding(
@@ -75,55 +79,77 @@ class RiderLedgerTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: AppIconSize.headerAction),
-            const SizedBox(width: AppSpacing.md),
+            Icon(icon, size: AppIconSize.meta, color: scheme.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: text.bodyLarge),
-                  const SizedBox(height: AppSpacing.xs),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (tagIcon != null) ...[
-                        Icon(tagIcon, size: AppIconSize.headerAction),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                      Expanded(child: Text(tag, style: sub)),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodyLarge,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        l10n.riderAmountEgp(
+                          AppNumberFormat.egpFromPiasters(
+                            row.amountPiasters.abs(),
+                            locale,
+                          ),
+                        ),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: AppFontWeights.emphasis,
+                        ),
+                      ),
                     ],
                   ),
-                  if (code != null || when != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Row(
-                        children: [
-                          if (code != null) ...[
-                            Text(l10n.riderOrderNumber(code), style: sub),
-                            const SizedBox(width: AppSpacing.sm),
-                          ],
-                          if (when != null)
-                            Flexible(
-                              child: Text(
-                                l10n.riderDoneWhen(
-                                  AppDateFormat.dayMonth(when, locale),
-                                  AppDateFormat.time(when, locale),
-                                ),
-                                style: sub,
-                              ),
-                            ),
+                  if (tagIcon != null || when != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        if (tagIcon != null) ...[
+                          Icon(
+                            tagIcon,
+                            size: AppIconSize.meta,
+                            color: sub?.color,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
                         ],
-                      ),
+                        Expanded(
+                          child: Text(
+                            tag,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: sub,
+                          ),
+                        ),
+                      ],
                     ),
+                  ],
+                  if (code != null || when != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      [
+                        if (code != null) l10n.riderOrderNumber(code),
+                        if (when != null)
+                          l10n.riderDoneWhen(
+                            AppDateFormat.dayMonth(when, locale),
+                            AppDateFormat.time(when, locale),
+                          ),
+                      ].join('  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: sub,
+                    ),
+                  ],
                 ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.riderAmountEgp(
-                AppNumberFormat.egpFromPiasters(row.amountPiasters.abs(), locale),
-              ),
-              style: text.titleMedium?.copyWith(
-                fontWeight: AppFontWeights.emphasis,
               ),
             ),
           ],

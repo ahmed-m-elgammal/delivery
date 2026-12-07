@@ -124,41 +124,56 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
-    final fill = online ? AppColors.success : AppColors.surface;
-    final ink = online ? AppColors.onSuccess : AppColors.textPrimary;
+    final text = Theme.of(context).textTheme;
+    final ink = online ? AppColors.success : AppColors.textPrimary;
     return Semantics(
       button: true,
       child: Material(
-        color: fill,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: online ? AppColors.success : AppColors.fieldBorder,
-          ),
-        ),
+        color: AppColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: AppColors.fieldBorder)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: busy ? null : onTap,
-          child: SizedBox(
-            height: AppSize.primaryAction,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (busy)
-                  const AppSpinner()
-                else
-                  Icon(
-                    online ? Icons.check_circle : Icons.pause_circle_outline,
-                    color: ink,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  if (busy)
+                    const AppSpinner()
+                  else
+                    Icon(
+                      online
+                          ? Icons.check_circle
+                          : Icons.pause_circle_outline,
+                      color: ink,
+                    ),
+                  const SizedBox(width: AppSpacing.sm),
+                  // The state is the word on the line, not a banner: a
+                  // full-width green slab said "online" as loudly as the
+                  // primary action and pushed the orders below the fold.
+                  Expanded(
+                    child: Text(
+                      online ? l10n.riderOnline : l10n.riderOffline,
+                      style: text.titleMedium?.copyWith(
+                        color: ink,
+                        fontWeight: AppFontWeights.emphasis,
+                      ),
+                    ),
                   ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  online ? l10n.riderOnline : l10n.riderOffline,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: ink,
-                    fontWeight: AppFontWeights.emphasis,
-                  ),
-                ),
-              ],
+                  if (online)
+                    Text(
+                      l10n.riderGoOffline,
+                      style: text.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

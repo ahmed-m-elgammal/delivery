@@ -47,25 +47,13 @@ class RiderNetHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.account_balance_rounded,
-                size: AppIconSize.headerAction,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.riderDoneNetLabel,
-                  style: text.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+          // The label alone: the bank icon beside it said "money" a second
+          // time and cost a row of height on the smallest screen.
+          Text(
+            l10n.riderDoneNetLabel,
+            style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           // The amount shrinks instead of clipping at 1.3 text scale and six
           // digits; the currency sits beside it, small, as the spec draws it.
           Row(
@@ -87,10 +75,10 @@ class RiderNetHeader extends StatelessWidget {
               Text(l10n.riderDoneCurrency, style: text.titleMedium),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              Icon(icon, size: AppIconSize.headerAction),
+              Icon(icon, size: AppIconSize.meta),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
@@ -112,10 +100,10 @@ class RiderNetHeader extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.riderDoneNetCaption,
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           // Spec 2, "No button on the header": this line is body text (R6:
           // body 18, targets 56px) with a phone icon, no fill, no border and no

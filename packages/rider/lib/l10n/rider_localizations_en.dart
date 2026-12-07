@@ -32,6 +32,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'Ready to collect';
+
+  @override
   String get riderStatusReady => 'Ready for pickup';
 
   @override
@@ -253,6 +255,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderOnline => 'Online';
 
   @override
+  String get riderGoOffline => 'Go offline';
+
+  @override
   String get riderOffline => 'Offline';
 
   @override
@@ -384,22 +389,22 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDoneNetCaption =>
-      'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
+      'Collected minus handed in, plus credits and payouts.';
 
   @override
   String get riderDoneNetSupport => 'To settle your account, call support';
 
   @override
-  String get riderDoneRowCollected => 'Collected from the customer';
+  String get riderDoneRowCollected => 'Collected';
 
   @override
-  String get riderDoneRowSettlement => 'You handed in';
+  String get riderDoneRowSettlement => 'Handed in';
 
   @override
-  String get riderDoneRowPayout => 'The company paid you';
+  String get riderDoneRowPayout => 'Paid out';
 
   @override
-  String get riderDoneRowEarning => 'Credited to you';
+  String get riderDoneRowEarning => 'Credited';
 
   @override
   String get riderDoneRowOther => 'Other entry';
@@ -501,7 +506,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'Delivery fee $amount, included in that total.';
+    return 'Includes $amount delivery fee';
   }
 
   @override

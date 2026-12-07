@@ -12,8 +12,12 @@ Future<void> pumpRider(
   Locale locale = const Locale('en'),
   double scale = 1.0,
   bool banner = true,
+  double width = 390,
+  double height = 844,
 }) async {
-  t.view.physicalSize = const Size(1170, 2532);
+  // Logical size, so a frame can be pinned to a narrow phone (320) without
+  // changing the pixels-per-point of the goldens.
+  t.view.physicalSize = Size(width * 3, height * 3);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
