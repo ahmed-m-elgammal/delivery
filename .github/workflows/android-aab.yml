@@ -1,0 +1,252 @@
+name: Android App Bundle (Play)
+# Builds the signed .aab Google Play accepts, for one backend at a time.
+#
+# The single switch between a test build and a production one is the app_env
+# input: it decides which pair of Supabase secrets is compiled in. The app's
+# code is the same either way (docs/play-release.md, "Test and production").
+#
+# Not on push to main: a Play upload is a deliberate act, and the versionCode
+# guard below refuses to build a number that was already used. Run it from
+# Actions, or push to a scratch branch named play/aab-* while the workflow
+# itself is still being reviewed.
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: 'Backend this build talks to'
+        type: choice
+        options: [test, prod]
+        default: test
+      flutter_version:
+        description: 'Flutter version to build with'
+        default: '3.50.2'
+      allow_lower_code:
+        description: 'Build a versionCode below the highest one already built. Only safe when Play has never received a higher upload.'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
+      tag_name:
+        description: 'Tag to record this build under (default play-v<versionCode>)'
+        default: ''
+  push:
+    branches: ['play/aab-*']
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_ENV: ${{ inputs.app_env || 'test' }}
+      ALLOW_LOWER_CODE: ${{ inputs.allow_lower_code || 'false' }}
+      TAG_NAME: ${{ inputs.tag_name || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # tags are the versionCode ledger, so the whole history comes down
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ inputs.flutter_version || '3.50.2' }}
+
+      - name: pick the backend this build talks to
+        env:
+          TEST_URL: ${{ secrets.SUPABASE_URL }}
+          TEST_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_PUBLISHABLE_KEY }}
+        run: |
+          case "$APP_ENV" in
+            prod) URL="$PROD_URL"; KEY="$PROD_KEY"
+                  NAMES="SUPABASE_PROD_URL, SUPABASE_PROD_PUBLISHABLE_KEY" ;;
+            test) URL="$TEST_URL"; KEY="$TEST_KEY"
+                  NAMES="SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY" ;;
+            *) echo "::error::app_env must be test or prod, not '$APP_ENV'"; exit 1 ;;
+          esac
+          # No fallback across environments on purpose: a production build that
+          # quietly used the test project would look right and be wrong.
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::app_env=$APP_ENV but $NAMES is empty. Add the secrets, or pick the other environment."
+            exit 1
+          fi
+          HOST="${URL#https://}"
+          echo "backend: $APP_ENV -> $HOST" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "BACKEND_URL=$URL"
+            echo "BACKEND_KEY=$KEY"
+            echo "BACKEND_HOST=$HOST"
+          } >> "$GITHUB_ENV"
+
+      - name: sign with the kept upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          MISSING=''
+          [ -n "$KEYSTORE_BASE64" ] || MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::these repository secrets are empty:$MISSING. A Play upload must be signed with the kept upload key (docs/ota-updates.md)."
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          if ! keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2> "$RUNNER_TEMP/keytool.err"; then
+            echo "::error::the upload keystore has no alias in ANDROID_KEY_ALIAS under the password in ANDROID_KEYSTORE_PASSWORD. keytool said:"
+            cat "$RUNNER_TEMP/keytool.err"
+            exit 1
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
+
+      - name: read the versionCode, and refuse one that was already built
+        run: |
+          V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
+          case "$V" in
+            *+*) NAME="${V%%+*}"; CODE="${V##*+}" ;;
+            *) echo "::error::app/pubspec.yaml must carry a build number, like 0.0.1+2001 (it is '$V'). Play rejects a second upload with a versionCode it already has."; exit 1 ;;
+          esac
+          case "$CODE" in
+            ''|*[!0-9]*) echo "::error::the build number in app/pubspec.yaml ('$CODE') is not a whole number."; exit 1 ;;
+          esac
+          if git rev-parse -q --verify "refs/tags/play-v$CODE" > /dev/null; then
+            echo "::error::versionCode $CODE was already built and tagged play-v$CODE. Raise the build number in app/pubspec.yaml (a Play upload needs a number it has never seen)."
+            exit 1
+          fi
+          HIGH="$(git tag -l 'play-v*' | sed 's|^play-v||' | sort -n | tail -1)"
+          if [ -n "$HIGH" ] && [ "$CODE" -le "$HIGH" ]; then
+            if [ "$ALLOW_LOWER_CODE" = "true" ]; then
+              echo "::warning::versionCode $CODE is below the highest one built ($HIGH). Building it because allow_lower_code=true; that is only safe when Play has never received an upload carrying a higher code."
+            else
+              echo "::error::versionCode $CODE is not above the highest one built ($HIGH). Play only accepts a higher number."
+              exit 1
+            fi
+          fi
+          echo "version: $NAME+$CODE" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "VERSION_NAME=$NAME"
+            echo "VERSION_CODE=$CODE"
+          } >> "$GITHUB_ENV"
+
+      - name: build the bundle
+        working-directory: app
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+        run: |
+          flutter pub get
+          # No --split-per-abi here: Play splits the bundle per device itself,
+          # and an aab has to carry every ABI in one file.
+          flutter build appbundle --release \
+            --obfuscate --split-debug-info=build/symbols \
+            -PrequireUploadKey=true \
+            --dart-define=SUPABASE_URL="$BACKEND_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$BACKEND_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL"
+
+      - name: prove what Play will receive
+        env:
+          BUNDLETOOL_URL: https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+        run: |
+          set -o pipefail
+          AAB=app/build/app/outputs/bundle/release/app-release.aab
+          mkdir -p aab-out
+          ls -l "$AAB"
+          cp "$AAB" "aab-out/marketak-$VERSION_NAME-$VERSION_CODE-$APP_ENV.aab"
+
+          # 1. signed with the upload key, not the debug key
+          jarsigner -verify -verbose -certs "$AAB" > "aab-out/aab-signature.txt" 2>&1
+          grep -q "jar verified" "aab-out/aab-signature.txt" || { echo "::error::the bundle is not signed"; exit 1; }
+          if grep -qi "Android Debug" "aab-out/aab-signature.txt"; then echo "::error::debug-signed bundle"; exit 1; fi
+
+          # 2. the backend this run asked for is the one inside the code
+          if unzip -p "$AAB" 'base/lib/arm64-v8a/libapp.so' | grep -aq "$BACKEND_HOST"; then
+            echo "backend in the bundle: $BACKEND_HOST (app_env=$APP_ENV)"
+          else
+            echo "::error::$BACKEND_HOST is not in the bundle. The defines did not reach the build."
+            exit 1
+          fi
+
+          # 3. bundletool's own verdict, and the numbers Play reads
+          curl -sSL -o "$RUNNER_TEMP/bundletool.jar" "$BUNDLETOOL_URL"
+          BT="java -jar $RUNNER_TEMP/bundletool.jar"
+          $BT validate --bundle="$AAB" 2>&1 | tee "aab-out/bundletool-validate.txt"
+          {
+            echo "| field | value |"
+            echo "| --- | --- |"
+            echo "| package | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/@package) |"
+            echo "| versionName | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/@android:versionName) |"
+            echo "| versionCode | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/@android:versionCode) |"
+            echo "| minSdkVersion | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/uses-sdk/@android:minSdkVersion) |"
+            echo "| targetSdkVersion | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/uses-sdk/@android:targetSdkVersion) |"
+            echo "| ABIs in the bundle | $(unzip -l "$AAB" | grep -o 'base/lib/[a-z0-9_-]*' | sort -u | sed 's|base/lib/||' | tr '\n' ' ') |"
+            echo "| app_env | $APP_ENV |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # get-size needs a generated .apks, not a bundle, so the split sizes
+          # come straight out of the archive. Play prints the real download size
+          # per device on the App size page after the upload.
+          {
+            echo "| split | libapp.so bytes |"
+            echo "| --- | ---: |"
+            for abi in arm64-v8a armeabi-v7a x86_64; do
+              echo "| $abi | $(unzip -l "$AAB" "base/lib/$abi/libapp.so" | grep libapp.so | awk '{print $1}') |"
+            done
+            echo "| whole bundle | $(stat -c %s "$AAB") |"
+          } | tee "aab-out/size.txt" >> "$GITHUB_STEP_SUMMARY"
+
+          # 4. the Dart symbols, which an obfuscated build cannot be read without
+          ( cd app/build/symbols && zip -q -r "$GITHUB_WORKSPACE/aab-out/dart-symbols-$VERSION_CODE.zip" . )
+
+      - name: prove the Arabic strings from #520 and #522 are inside
+        env:
+          AR_STRINGS: |
+            الكود ده مش شغال. اتأكد منه وجرّب تاني.
+            اتأكد من الاتصال وجرّب تاني.
+            الإيقاف ما اتحفظش. اتأكد من النت وجرّب تاني.
+            الإغلاق مينفعش يعدي سنة.
+            اتسلّم من المحل + طيارين المحل، بعد ما الطلب يخلص.
+        run: |
+          set -o pipefail
+          AAB=app/build/app/outputs/bundle/release/app-release.aab
+          unzip -p "$AAB" 'base/lib/arm64-v8a/libapp.so' > "$RUNNER_TEMP/libapp.so"
+          python3 -c "
+import os,sys
+blob=open(sys.argv[1],'rb').read()
+miss=[]
+for s in [l.strip() for l in os.environ['AR_STRINGS'].splitlines() if l.strip()]:
+    ok = s.encode('utf-8') in blob
+    print(('found  ' if ok else 'MISSING'), s)
+    if not ok: miss.append(s)
+print('arabic strings checked:', len([l for l in os.environ['AR_STRINGS'].splitlines() if l.strip()]), 'missing:', len(miss))
+sys.exit(1 if miss else 0)
+" "$RUNNER_TEMP/libapp.so"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketak-aab-${{ env.VERSION_CODE }}-${{ env.APP_ENV }}
+          path: aab-out/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: record the versionCode so it can never be reused
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TAG="${TAG_NAME:-play-v$VERSION_CODE}"
+          git tag -a "$TAG" -m "Play upload $VERSION_NAME+$VERSION_CODE ($APP_ENV)"
+          git push origin "refs/tags/$TAG" \
+            || echo "::warning::could not push tag $TAG; raise the build number by hand on the next upload."
