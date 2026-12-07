@@ -81,6 +81,7 @@ function ordersState(host: HTMLElement) {
     search: { from: string; to: string; fulfilment: string | null; query: string };
     rows: number;
     reversed: boolean;
+    droppedStatus: boolean;
   };
 }
 
@@ -95,6 +96,7 @@ function OrdersProbe() {
       search: state.search,
       rows: state.rows.length,
       reversed: state.reversed,
+      droppedStatus: state.droppedStatus,
     }),
   );
 }
@@ -149,16 +151,21 @@ test('a day that is not a date is dropped rather than emptying the list', async 
   }
 });
 
-test('a link with a part the screen could not read says so instead of silently showing everything', async () => {
+test('a link with a part the screen could not read is reported, not swallowed', async () => {
   // The rule from the wave plan: a stale link narrows honestly, never by
   // quietly dropping a filter and showing the whole table as if it matched.
   const { stop, host } = await readOrdersAt('?from=1%2F12%2F2026');
   try {
-    const text = (host.textContent ?? '').toLowerCase();
-    assert.ok(
-      /not understood|ignored|could not read|unknown filter/.test(text),
-      'the screen dropped an unreadable filter and said nothing',
-    );
+    assert.equal(ordersState(host).droppedStatus, true, 'the unreadable day was dropped without a word');
+  } finally {
+    stop();
+  }
+});
+
+test('an unknown delivery kind is reported too', async () => {
+  const { stop, host } = await readOrdersAt('?fulfilment=drone');
+  try {
+    assert.equal(ordersState(host).droppedStatus, true, 'the unknown kind was dropped without a word');
   } finally {
     stop();
   }
@@ -268,15 +275,11 @@ test('the approvals count stays the queue total while a search is on', async () 
   }
 });
 
-test('a status code the system no longer has says the filter was dropped', async () => {
+test('a status code the system no longer has is reported as dropped', async () => {
   const { stop, host } = await readOrdersAt('?status=ghost');
   try {
     await settle();
-    const text = (host.textContent ?? '').toLowerCase();
-    assert.ok(
-      /status .*(dropped|ignored|no longer|not a status)|dropped.*status/.test(text),
-      'the unknown status was dropped without telling the admin',
-    );
+    assert.equal(ordersState(host).droppedStatus, true, 'the unknown status was dropped without a word');
   } finally {
     stop();
   }

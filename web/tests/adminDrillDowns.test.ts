@@ -127,7 +127,7 @@ test('every day on the overview opens the orders of that Cairo day', () => {
   }
 });
 
-test('the delivered figure and the sales figure both open that day\'s delivered orders', () => {
+test('the delivered figure opens that day\'s delivered orders', () => {
   const html = markup(createElement(OverviewView as never, { state: overviewState }));
   const links = ordersLinks(html);
   for (const day of overview.recentDays) {
@@ -135,15 +135,16 @@ test('the delivered figure and the sales figure both open that day\'s delivered 
     const delivered = links.filter(
       (a) => a.params.get('from') === day.day && a.params.get('to') === day.day && a.params.get('status') === 'delivered',
     );
-    assert.ok(delivered.length >= 2, `${day.day}: delivered and sales should both open the delivered orders, got ${delivered.length}`);
+    assert.equal(delivered.length, 1, `${day.day}: expected one delivered link, got ${delivered.length}`);
   }
 });
 
-test('the money Marketak keeps is not a link, because no filter can be exact for it', () => {
+test('the two money figures are not links, because no filter can be exact for them', () => {
   const html = markup(createElement(OverviewView as never, { state: overviewState }));
   const links = ordersLinks(html);
-  // placed, delivered and sales per row, every row; the income cell stays plain
-  assert.equal(links.length, overview.recentDays.length * 3, `${links.length} order links over ${overview.recentDays.length} rows`);
+  // placed and delivered per row; sales sums items the cards do not print, and
+  // income has no delivery-mode filter, so neither may open a list
+  assert.equal(links.length, overview.recentDays.length * 2, `${links.length} order links over ${overview.recentDays.length} rows`);
 });
 
 test('the links are the same in Arabic', () => {
@@ -297,6 +298,38 @@ test('a day link lands on a list that says how many of how many it is showing', 
   );
   const text = textOf(html);
   assert.match(text, /\bof\s+\d+/i, `the list does not say how many of how many: ${text.slice(0, 200)}`);
+});
+
+test('the orders list prints the dropped-filter note when the hook reports one', () => {
+  const base = {
+    status: 'ready',
+    steps: STEPS,
+    statusCode: null,
+    search: { from: '', to: '', fulfilment: null, query: '' },
+    reversed: false,
+    searching: false,
+    setSearch: () => {},
+    clearSearch: () => {},
+    rows: ROWS.slice(0, 2),
+    lateByCode: new Map(),
+    stale: false,
+    moreFailed: false,
+    hasMore: false,
+    loadingMore: false,
+    selectStatus: () => {},
+    loadMore: () => {},
+    reload: () => {},
+    actions: {},
+  };
+  const withNote = textOf(markup(createElement(OrdersListView as never, { state: { ...base, droppedStatus: true } })));
+  assert.match(withNote, /dropped/i, 'the dropped-filter note is not on the screen');
+  const without = textOf(markup(createElement(OrdersListView as never, { state: { ...base, droppedStatus: false } })));
+  assert.doesNotMatch(without, /dropped/i, 'the note shows when nothing was dropped');
+
+  const ar = textOf(
+    markup(createElement(OrdersListView as never, { state: { ...base, droppedStatus: true } }), 'ar'),
+  );
+  assert.match(ar, /اتشال|مسقط|مش موجود/, `the Arabic note is missing: ${ar.slice(0, 160)}`);
 });
 
 test('a dispatch list under the cap says nothing about a cap', () => {
