@@ -39,7 +39,7 @@ export function createSupabaseSettlementsRepository(client: SupabaseClient): Set
         p_account: accountId,
         p_limit: limit,
         p_before: before,
-        // 0140: a Cairo day or range. The balance it answers with stays all-time.
+        // 0139: a Cairo day or range. The balance it answers with stays all-time.
         p_from: from,
         p_to: to,
       });
