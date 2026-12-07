@@ -92,7 +92,19 @@ for after in 010_ledger_fixes.sql 016_low_hardening.sql 091_delete_my_account_ri
   fi
 done
 
+# 3. fixture primary-key IDs must not be claimed by different test files.
+# The checker reads the exact SQL stream this runner validates, not a second
+# approximation of test contents.
+STREAM_FILE="$(mktemp)"
+trap 'rm -f "$STREAM_FILE"' EXIT
+lines > "$STREAM_FILE"
+if python3 "$ROOT/tools/check_fixture_ids.py" --stream "$STREAM_FILE"; then
+  :
+else
+  FAILED=1
+fi
+
 if [ "$FAILED" = 1 ]; then
   exit 1
 fi
-echo "OK: $(printf '%s\n' "$ALL_TESTS" | wc -l) files in version order, a privilege reset after every one, guard last"
+echo "OK: $(printf '%s\n' "$ALL_TESTS" | wc -l) files in version order, a privilege reset after every file, guard last, fixture IDs unique across files"
