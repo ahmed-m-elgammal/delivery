@@ -68,6 +68,11 @@ jobs:
         run: |
           npx wrangler@4 pages deploy legal --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true 2>&1 | tee /tmp/deploy.log
 
+      - name: retire the earlier marketak-legal project
+        run: |
+          npx wrangler@4 pages project delete marketak-legal --yes 2>&1 | tee /tmp/retire.log || true
+          if grep -qi "does not exist\|not found" /tmp/retire.log; then echo "marketak-legal was already gone"; else echo "deleted marketak-legal"; fi
+
       - name: record the URL
         run: |
           url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
