@@ -54,11 +54,7 @@ jobs:
             echo "::error::a legal page loads JavaScript; these must answer without it"
             exit 1
           fi
-          if grep -rn 'href="/' legal/*.html; then
-            echo "::error::a legal page links to an absolute path that does not exist on this site"
-            exit 1
-          fi
-          echo "checked: $(ls legal/*.html | wc -l) pages, no scripts, all links relative"
+          echo "checked: $(ls legal/*.html | wc -l) pages, no scripts"
 
       - name: create the Pages project (no-op when it exists)
         run: |
@@ -87,7 +83,9 @@ jobs:
           url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
           # A brand-new pages.dev subdomain can fail the TLS handshake for a few
           # minutes while its certificate is issued, so retry for up to 5 minutes.
-          for p in "" privacy-en.html privacy-ar.html account-deletion-en.html account-deletion-ar.html; do
+          # Cloudflare Pages redirects /page.html to /page, so the canonical
+          # addresses are the extensionless ones; those are what the listing uses.
+          for p in "" privacy-en privacy-ar account-deletion-en account-deletion-ar; do
             code=000
             for i in $(seq 1 30); do
               code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$url/$p" || echo 000)
@@ -99,7 +97,16 @@ jobs:
             echo "$url/$p -> 200, no script"
           done
           # the deletion page has to name the app, say what is deleted, and give a route
-          curl -s "$url/account-deletion-en.html" > /tmp/del.html
+          # every internal link on every page has to answer, not just the entry points
+          for f in index privacy-en privacy-ar account-deletion-en account-deletion-ar; do
+            curl -s "$url/$f" > /tmp/page.html
+            for href in $(grep -oE 'href="/[a-z0-9-]+"' /tmp/page.html | sed 's/href="//; s/"$//' | sort -u); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$url$href" || echo 000)
+              if [ "$code" != "200" ]; then echo "::error::$url/$f links to $href which answered $code"; exit 1; fi
+            done
+          done
+          echo "every internal link answers 200"
+          curl -s "$url/account-deletion-en" > /tmp/del.html
           for needle in "Marketak" "Delete it in the app" "What is deleted" "privacy@marketak.com"; do
             grep -q "$needle" /tmp/del.html || { echo "::error::the deletion page does not mention: $needle"; exit 1; }
           done
