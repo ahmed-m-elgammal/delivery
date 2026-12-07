@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:notifications/notifications.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
@@ -30,6 +31,15 @@ final riderApproved = ValueNotifier<bool>(false);
 /// Where the rider's orders are read, set with [riderAccess]. The home only
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
+
+/// This phone's push, set with [riderAccess]. Null on a demo build, which has
+/// no backend to send one.
+///
+/// The rider home is hosted in the same PushHost the customer home is, so a
+/// push that arrives while the app is open says its line on the rider's screen
+/// too: a rider mid-delivery is the one with the app open, and the second bag
+/// of a mixed cart (0130, 0133) reaches him only through this.
+PushService? riderPush;
 
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
@@ -116,26 +126,33 @@ Widget afterSignIn(
   side: riderSide,
   onResolved: (approved) => riderApproved.value = approved,
   customerHome: (context) => home(context, isGuest: isGuest),
-  riderHome: (context) => RiderHomeScreen(
-    orders: riderOrders ?? const _NoRiderOrders(),
-    actions: riderActions,
-    services: riderAccountServices(settings),
-    statements: riderStatement,
-    pool: riderPool,
-    onCall: riderOpenLink == null
-        ? null
-        : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
-    // the gate is listening: choosing the customer side puts the customer home
-    // in place of this one, with no relaunch and nothing to pop
-    onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
-    onSignOut: () async {
-      await settings.signOut();
-      if (!context.mounted) return;
-      await Navigator.of(context).pushAndRemoveUntil(
-        AppPageRoute<void>(builder: (_) => login()),
-        (_) => false,
-      );
-    },
+  riderHome: (context) => PushHost(
+    service: riderPush,
+    // a second bag has no screen of its own: the rider home lists the order it
+    // landed on, so a tap lands there. Opening that one order needs a focus
+    // input the home does not have (recorded in the decisions log)
+    onOpenOrder: (_) {},
+    child: RiderHomeScreen(
+      orders: riderOrders ?? const _NoRiderOrders(),
+      actions: riderActions,
+      services: riderAccountServices(settings),
+      statements: riderStatement,
+      pool: riderPool,
+      onCall: riderOpenLink == null
+          ? null
+          : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+      // the gate is listening: choosing the customer side puts the customer
+      // home in place of this one, with no relaunch and nothing to pop
+      onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
+      onSignOut: () async {
+        await settings.signOut();
+        if (!context.mounted) return;
+        await Navigator.of(context).pushAndRemoveUntil(
+          AppPageRoute<void>(builder: (_) => login()),
+          (_) => false,
+        );
+      },
+    ),
   ),
 );
 

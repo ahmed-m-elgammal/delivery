@@ -95,7 +95,29 @@ void main() {
     expect(gateway.deletes, 1);
   });
 
-  test('only order status pushes are read', () {
+  test('a second bag is read, with the order it belongs to', () {
+    final bag = PushMessage.fromData({
+      'type': 'rider_second_bag',
+      'status_code': '',
+      'order_id': 'abc',
+    });
+    expect(bag, isNotNull);
+    expect(bag!.isRiderSecondBag, isTrue);
+    expect(bag.statusCode, isNull, reason: 'nothing about the status changed');
+    expect(bag.orderId, 'abc');
+    expect(
+      PushMessage.fromData({'type': 'rider_second_bag', 'order_id': ''}),
+      isNull,
+      reason: 'a tap has nowhere to go without the order',
+    );
+    expect(
+      PushMessage.fromData({'type': 'promo', 'order_id': 'abc'}),
+      isNull,
+      reason: 'an unknown type is still dropped',
+    );
+  });
+
+  test('an order status push is read, and one with no step is not', () {
     expect(PushMessage.fromData({'type': 'promo', 'status_code': 'x'}), isNull);
     expect(PushMessage.fromData({'type': 'order_status'}), isNull);
     final message = PushMessage.fromData({

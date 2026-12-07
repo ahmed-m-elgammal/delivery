@@ -144,6 +144,37 @@ void main() {
     );
   }
 
+  for (final (locale, line) in [
+    (const Locale('ar'), 'شنطة تانية جاهزة في نفس الطلب'),
+    (const Locale('en'), 'Another bag is ready on the same order'),
+  ]) {
+    testWidgets(
+      'a second bag says so on the open app in ${locale.languageCode}',
+      (tester) async {
+        final gateway = FakePushGateway(current: PushPermission.granted);
+        await _pump(
+          tester,
+          PushHost(
+            service: _service(gateway, FakeDeviceTokenRegistry()),
+            onOpenOrder: (_) {},
+            child: const Text('home'),
+          ),
+          locale: locale,
+        );
+        await tester.pump();
+        gateway.foreground.add(
+          const PushMessage(type: 'rider_second_bag', orderId: 'abc'),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text(line), findsOneWidget);
+        expect(find.text('New update'), findsNothing);
+        expect(find.text('فيه جديد'), findsNothing);
+      },
+    );
+  }
+
   testWidgets('a tapped push, warm or cold, opens the order once', (
     tester,
   ) async {
@@ -163,6 +194,10 @@ void main() {
     await tester.pump();
     gateway.opened.add(const PushMessage(statusCode: 'ready', orderId: 'warm'));
     await tester.pump();
-    expect(opened, ['cold', 'warm']);
+    gateway.opened.add(
+      const PushMessage(type: 'rider_second_bag', orderId: 'bag'),
+    );
+    await tester.pump();
+    expect(opened, ['cold', 'warm', 'bag']);
   });
 }
