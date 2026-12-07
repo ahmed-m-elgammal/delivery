@@ -18,7 +18,7 @@ void main() {
     'preparing': ('Preparing', 'بيتحضّر'),
     'ready': ('Ready', 'جاهز'),
     'ready_for_pickup': ('Ready for pickup', 'جاهز للاستلام'),
-    'collected': ('Collected', 'تم الاستلام'),
+    'collected': ('Collected', 'اتسلّم من المحل'),
     'picked_up': ('Picked up', 'الطيار استلمه'),
     'on_the_way': ('On the way', 'في الطريق'),
     'delivered': ('Delivered', 'اتسلم'),

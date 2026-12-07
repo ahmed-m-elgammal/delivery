@@ -71,7 +71,7 @@
   "@stepReadyForPickup": {
     "description": "Tracking step label for a pickup order that is ready at the branch."
   },
-  "stepCollected": "تم الاستلام",
+  "stepCollected": "اتسلّم من المحل",
   "@stepCollected": {
     "description": "Tracking step label for a pickup order the customer has collected."
   },
@@ -84,8 +84,8 @@
   "cancelUnavailable": "مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص",
   "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
   "partMeta": "{items} · {total}",
-  "vendorCountLabel": "{count, plural, =1{متجر واحد} =2{متجران} few{{countText} متاجر} many{{countText} متجرًا} other{{countText} متجر}}",
-  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجان} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
+  "vendorCountLabel": "{count, plural, =1{متجر واحد} =2{متجرين} few{{countText} متاجر} many{{countText} متجرًا} other{{countText} متجر}}",
+  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
   "stepCancelled": "اتلغى",
   "stepRejected": "اترفض",
   "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
