@@ -95,6 +95,11 @@ export interface OrdersPage {
   rows: AdminOrderRow[];
   /** Null when this was the last page. */
   nextCursor: string | null;
+  /**
+   * How many rows the filter matched, on the first page only, or null when the
+   * server did not say (the unfiltered page read has no count).
+   */
+  total: number | null;
 }
 
 export const ORDERS_PAGE_SIZE = 5;
@@ -122,7 +127,7 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   let rest = sorted;
   if (query.cursor !== null) {
     const split = query.cursor.indexOf('|');
-    if (split < 0) return { rows: [], nextCursor: null };
+    if (split < 0) return { rows: [], nextCursor: null, total: null };
     const at = query.cursor.slice(0, split);
     const id = query.cursor.slice(split + 1);
     rest = sorted.filter((row) => row.placedAt < at || (row.placedAt === at && row.id < id));
@@ -130,7 +135,7 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   const page = rest.slice(0, query.size);
   const last = page[page.length - 1];
   const hasMore = last !== undefined && rest.length > query.size;
-  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null };
+  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null, total: sorted.length };
 }
 
 /** Vendor names for a row, joined by the locale's separator. */

@@ -56,7 +56,7 @@ test('a cursor row that has since gone does not restart the list or repeat a pag
 
 test('a cursor that cannot be read gives an empty page', () => {
   const page = pageOf(rows, { statusCode: null, cursor: 'garbage', size: 2 });
-  assert.deepEqual(page, { rows: [], nextCursor: null });
+  assert.deepEqual(page, { rows: [], nextCursor: null, total: null });
 });
 
 test('a page that ends exactly on the last row has no next cursor', () => {

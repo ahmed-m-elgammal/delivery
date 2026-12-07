@@ -133,6 +133,13 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
               </li>
             ))}
           </ul>
+          {/* the page is five rows: say how many the filter matched, or the list
+              reads as everything there is */}
+          {state.total !== null && state.total > state.rows.length ? (
+            <p className={styles.note}>
+              {t('list.capped.of', { shown: state.rows.length, total: state.total })}
+            </p>
+          ) : null}
           {state.moreFailed ? (
             // the rows above are still current; only the next page is missing,
             // so the way out sits here rather than a banner over the whole list

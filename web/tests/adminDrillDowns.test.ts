@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import type { AdminOrderRow } from '../src/features/admin-orders/domain/orders.ts';
+import type { OrdersSearch } from '../src/features/admin-orders/domain/orders-search.ts';
 import type { DispatchGaps } from '../src/features/admin-ops/domain/dispatch.ts';
 import type { OverviewOrder } from '../src/features/admin-overview/domain/overview.ts';
 import './harness/register.mjs';
@@ -91,7 +92,7 @@ const overviewState = { status: 'ready', overview, reload: () => {} } as never;
 function rowsBehind(href: string): AdminOrderRow[] {
   const query = new URLSearchParams(href.slice(href.indexOf('?') + 1));
   const fulfilment = query.get('fulfilment');
-  const search = {
+  const search: OrdersSearch = {
     from: query.get('from') ?? '',
     to: query.get('to') ?? '',
     fulfilment: fulfilment === 'delivery' || fulfilment === 'pickup' ? fulfilment : null,
@@ -294,6 +295,7 @@ test('a day link lands on a list that says how many of how many it is showing', 
         setSearch: () => {},
         clearSearch: () => {},
         rows: ROWS.slice(0, 5),
+        total: 42,
         lateByCode: new Map(),
         stale: false,
         moreFailed: false,

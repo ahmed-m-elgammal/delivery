@@ -55,10 +55,11 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
               p_size: query.size,
             });
       if (error) throw new Error(error.message);
-      const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown };
+      const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown; total?: unknown };
       return {
         rows: parseOrderRows(body.rows),
         nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+        total: typeof body.total === 'number' ? body.total : null,
       };
     },
     async listRiders() {

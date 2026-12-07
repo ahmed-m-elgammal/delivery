@@ -28,6 +28,8 @@ export interface AdminOrdersState {
   setSearch: (patch: Partial<OrdersSearch>) => void;
   clearSearch: () => void;
   rows: AdminOrderRow[];
+  /** Rows the filter matched, when the server said; the list says "5 of 42". */
+  total: number | null;
   /** The worst part past its step limit, by order code, from the stuck screen's rows. */
   lateByCode: Map<string, LatePart>;
   /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
@@ -56,6 +58,7 @@ export function useAdminOrders(): AdminOrdersState {
   const [search, setSearchState] = useState<OrdersSearch>(NO_SEARCH);
   const [sentQuery, setSentQuery] = useState('');
   const [rows, setRows] = useState<AdminOrderRow[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
   const [stale, setStale] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const rowsShown = useRef(0);
@@ -144,6 +147,7 @@ export function useAdminOrders(): AdminOrdersState {
         if (generation.current !== mine) return;
         setSteps(loadedSteps);
         setRows(page.rows);
+        setTotal(page.total);
         setLate(lateRows);
         setCursor(page.nextCursor);
         setStatus('ready');
@@ -200,6 +204,7 @@ export function useAdminOrders(): AdminOrdersState {
     setSearch,
     clearSearch,
     rows,
+    total,
     lateByCode: late,
     stale,
     moreFailed,
