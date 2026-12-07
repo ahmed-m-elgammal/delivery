@@ -384,7 +384,11 @@ jobs:
             : > "$log"
             run_check "$name pub get" "$log" bash -c 'cd "$1" && flutter pub get' _ "$d"
             run_check "$name analyze" "$log" bash -c 'cd "$1" && flutter analyze' _ "$d"
-            run_check "$name test" "$log" bash -c 'cd "$1" && flutter test' _ "$d"
+            if [ -d "$d/test" ]; then
+              run_check "$name test" "$log" bash -c 'cd "$1" && flutter test' _ "$d"
+            else
+              echo "===== $name test: skipped, no test/ directory =====" | tee -a "$log"
+            fi
           done
 
           run_check 'packages/rider profile frame goldens' "$log_dir/packages_rider.log" bash -c '
