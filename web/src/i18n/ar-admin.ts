@@ -85,10 +85,10 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.fieldSlug': 'حروف إنجليزي وأرقام وشرطات بس',
   'admin.vendors.failure.notAllowed': 'الأدمن بس يقدر يعمل ده.',
   'admin.vendors.failure.slugTaken': 'الاسم القصير ده مستخدم.',
-  'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وحاول تاني.',
+  'admin.vendors.failure.invalid': 'راجع الأسماء والاسم القصير وجرّب تاني.',
   'admin.vendors.failure.needsStaff': 'اربط حساب مالك قبل التفعيل.',
   'admin.vendors.failure.noUser': 'مفيش حساب بالإيميل ده.',
-  'admin.vendors.failure.failed': 'حصلت مشكلة. حاول تاني.',
+  'admin.vendors.failure.failed': 'حصلت مشكلة. جرّب تاني.',
 
   'admin.orders.title': 'الطلبات',
   'admin.orders.subtitle': 'كل طلب بالعميل والطيار واللي المفروض يتعمل بعدين. الأحدث الأول.',

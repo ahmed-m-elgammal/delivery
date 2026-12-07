@@ -48,14 +48,14 @@ Orders screen has two big tabs at the top: «طلبات دلوقتي» / "Now" (
 
 - Grouped by day: a day header with the date only. No per-day totals, no delivery counts (no sums are available).
 - Each row (64px+, icon + sentence + amount + time):
-  - `cash_collected`: 💵 «اتحصّل من الزبون» / "Collected from the customer". Amount shown as a plain number. Tag: ⬆ «بيزوّد اللي عليك» / "Adds to what you owe".
+  - `cash_collected`: 💵 «اتحصّل من العميل» / "Collected from the customer". Amount shown as a plain number. Tag: ⬆ «بيزوّد اللي عليك» / "Adds to what you owe".
   - `settlement`, **split on the sign of `rows.amount`** (since 0103 a settlement row has two directions and they are opposite facts about money):
     - **Negative** — ✔ «سلّمت» / "You handed in". Tag: ⬇ «بيقلّل اللي عليك» / "Reduces what you owe".
     - **Positive** — 💰 «استلمت من الشركة» / "The company paid you". Tag: ⬇ «بيقلّل اللي الشركة عليها ليك» / "Reduces what the company owes you".
     - Read the amount from `paid_out`, which the statement returns as its own positive figure. Do not derive a payout from a `balance` delta.
     - A payout is refused unless the rider is in credit and the amount does not exceed what is owed (0103), so a payout row always clears a debt. Never word or style it as a bonus, a reward or a top-up.
     - The two must never share a row style: a payout rendered as a hand-in is a false statement about money. Use a different icon from the hand-in row, not only a different word. Test both signs.
-  - `rider_earning`: 🧾 «اتحسب ليك» / "Credited to you". Tag: ⬇ «بيتحسب لصالحك» / "Counts in your favour" — direction-neutral, because a rider in credit owes nothing to reduce (Main, 6 Dec 2026). No word "earned", no "paid", no implication of payment.
+  - `rider_earning`: 🧾 «اتحسب ليك» / "Credited to you". Tag: ⬇ «بيتحسب ليك» / "Counts in your favour" — direction-neutral, because a rider in credit owes nothing to reduce (Main, 6 Dec 2026). No word "earned", no "paid", no implication of payment.
     - **No payment subline on this row, and the reason matters:** statement rows carry no `settlement_id` and no payment method, so a per-row "not paid" would be a claim the data cannot support in either direction. A row can say what was credited; it cannot say whether that credit has been paid out. «مش معناها اتدفع» belongs to the aggregate `earned` figure (which does not ship), never to a row.
   - Any other entry type (adjustment, refusal correction, anything new): neutral «حركة تانية» / "Other entry" with the amount and the tag for its sign. Never hidden and never labelled as one of the three above. A new type must not silently show as the wrong sentence. Add a test with an unknown type.
 - Row second line (14): time, and the order code (LTR-isolated) when the row has a part reference. If the row has no part reference, omit the code.
@@ -71,7 +71,7 @@ Load 30 rows with `p_limit`; "Load older" at the bottom as a full-width outlined
 - Loading: skeleton for header and rows.
 - Empty (no rows): header at zero, plus 🛵 «لسه مفيش حركات» / "No entries yet".
 - Failed refresh over existing data: the stale banner the list already uses.
-- Error with no data: 📡 «مقدرناش نحمّل. حاول تاني» / "Couldn't load. Try again", one 56px primary button «حاول تاني».
+- Error with no data: 📡 «مقدرناش نحمّل. جرّب تاني» / "Couldn't load. Try again", one 56px primary button «جرّب تاني».
 - Header failure with rows loaded, or the reverse: each part fails on its own with its own retry, never a blank screen.
 
 ## 6. RTL and layout
@@ -110,20 +110,20 @@ One thing is still missing before a windowed figure is possible: `rider_statemen
 | Zero subline | مفيش عليك ولا ليك حاجة | Nothing owed either way | `rider_done_sign_zero_sub` |
 | Header caption | اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة | What you collected, minus what you handed in and what was credited to you, plus what the company paid you | `rider_done_net_caption` |
 | Negative + support | لو عايز تسوّي حسابك كلّم الدعم | To settle your account, call support | `rider_done_net_support` |
-| Row: collected | اتحصّل من الزبون | Collected from the customer | `rider_done_row_collected` |
+| Row: collected | اتحصّل من العميل | Collected from the customer | `rider_done_row_collected` |
 | Row: handed in | سلّمت | You handed in | `rider_done_row_settlement` |
 | Row: payout | استلمت من الشركة | The company paid you | `rider_done_row_payout` |
 | Row: credited | اتحسب ليك | Credited to you | `rider_done_row_earning` |
 | Row: other | حركة تانية | Other entry | `rider_done_row_other` |
 | Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
 | Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
-| Tag: earning | بيتحسب لصالحك | Counts in your favour | `rider_done_tag_earning` |
+| Tag: earning | بيتحسب ليك | Counts in your favour | `rider_done_tag_earning` |
 | Settle line, he owes | عشان تسلّم اللي حصّلته، كلّم الدعم | To hand in what you collected, call support | `rider_done_net_support_owe` |
 | Tag: down, payout | بيقلّل اللي الشركة عليها ليك | Reduces what the company owes you | `rider_done_tag_down_company` |
 | Paging | شوف أقدم | See older | `rider_done_older` |
 | Empty | لسه مفيش حركات | No entries yet | `rider_done_empty` |
-| Error | مقدرناش نحمّل. حاول تاني | Couldn't load. Try again | `rider_done_error` |
-| Retry | حاول تاني | Try again | `rider_done_retry` |
+| Error | مقدرناش نحمّل. جرّب تاني | Couldn't load. Try again | `rider_done_error` |
+| Retry | جرّب تاني | Try again | `rider_done_retry` |
 
 Strings go in `rider_ar.arb` with the English counterpart and the generated files in the same commit.
 
@@ -171,7 +171,7 @@ the reviewer and the tester read it against 2c54feed.
    Cairo wall clock is raised as a separate item for whoever owns the server**,
    not solved here: the fix belongs beside `created_at` in `rider_statement`,
    the way a vendor's opening time already travels as a Cairo wall clock.
-7. The earning row's tag is direction-neutral, «بيتحسب لصالحك» / "Counts in your
+7. The earning row's tag is direction-neutral, «بيتحسب ليك» / "Counts in your
    favour", because a rider in credit owes nothing to reduce (Main, 6 Dec 2026).
    The settlement tags keep theirs: each of those names a debt that exists at
    the moment it is written.

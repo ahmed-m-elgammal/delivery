@@ -35,9 +35,9 @@ export const arAudit: Record<string, string> = {
   'admin.audit.noMatch': 'لا شيء يطابق هذه الفلاتر',
   'admin.audit.noMatchHint': 'جرب مدة أوسع أو أدمن آخر.',
   'admin.audit.error': 'سجل العمليات لم يتحمل',
-  'admin.audit.errorHint': 'اتأكد من الاتصال وحاول تاني.',
-  'admin.audit.notAllowed': 'سجل العمليات للأدمن فقط',
+  'admin.audit.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
+  'admin.audit.notAllowed': 'سجل العمليات للأدمن بس',
   'admin.audit.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفه.',
-  'admin.audit.failure.notAllowed': 'سجل العمليات للأدمن فقط.',
-  'admin.audit.failure.failed': 'لم يتحمل. حاول تاني.',
+  'admin.audit.failure.notAllowed': 'سجل العمليات للأدمن بس.',
+  'admin.audit.failure.failed': 'لم يتحمل. جرّب تاني.',
 };

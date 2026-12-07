@@ -40,11 +40,11 @@
   "@guestAccount": {
     "description": "Account name when signed in as a guest"
   },
-  "signOutLabel": "تسجيل الخروج",
+  "signOutLabel": "اخرج من الحساب",
   "@signOutLabel": {
     "description": "Sign out row"
   },
-  "signOutConfirmTitle": "تسجيل الخروج؟",
+  "signOutConfirmTitle": "تخرج من الحساب؟",
   "@signOutConfirmTitle": {
     "description": "Sign out dialog title"
   },
@@ -80,7 +80,7 @@
   "@loadError": {
     "description": "Error state message"
   },
-  "signInLabel": "تسجيل الدخول",
+  "signInLabel": "ادخل بحسابك",
   "@signInLabel": {
     "description": "Guest account row action, opens sign-in"
   },

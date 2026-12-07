@@ -3,7 +3,7 @@ export const arBoardPlain: Record<string, string> = {
   'admin.plain.board.summaryTitle': 'شغّال دلوقتي',
   'admin.plain.board.means':
     'كل عمود مرحلة من مراحل الطلب. الكارت اللي فوق في العمود هو اللي مستني أطول. اللي عدّى وقته مكتوب على الكارت، فده اللي تتابعه الأول.',
-  'admin.plain.board.longest': 'الأطول انتظارًا: {code} من {vendor}، مفتوح من {minutes} د.',
+  'admin.plain.board.longest': 'أطول واحد مستني: {code} من {vendor}، مفتوح بقاله {minutes} د.',
   'admin.plain.board.byStage': 'الشغل واقف فين',
   'admin.plain.board.late.one': 'طلب واحد فوق الحد.',
   'admin.plain.board.late.two': 'طلبين فوق الحد.',
