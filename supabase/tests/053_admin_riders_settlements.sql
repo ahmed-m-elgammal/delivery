@@ -120,6 +120,11 @@ select t_assert((select sum(amount) from ledger_entries where account_id = 'fe58
 select t_assert((select count(*) from ledger_entries where settlement_id is not null and account_id = 'fe580000-0000-4000-8000-000000000002') = 2,
   'each entry points at its settlement');
 
+-- order_code is not executable by a client (0134): read the code as the owner
+create temp table t_payout_code as
+  select order_code('fe583000-0000-4000-8000-000000000001') as c;
+grant select on t_payout_code to authenticated;
+
 -- statement paging: newest first, keyed by id
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
@@ -138,7 +143,7 @@ select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'foo
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'adjustments')::bigint = -500, 'adjustments');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'settled')::bigint = 2000, 'settled is positive');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'balance')::bigint = 5500, 'food + adjustments - settled');
-select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 2 ->> 'order_code') = order_code('fe583000-0000-4000-8000-000000000001'),
+select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 2 ->> 'order_code') = (select c from t_payout_code),
   'rows carry the order code');
 select t_assert(t_ms($q$select vendor_payouts('fe581000-0000-4000-8000-00000000000b')$q$) = 'admin_money:not_your_vendor', 'another vendor refused');
 select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-00000000000a', 1)$q$) = 'admin_money:not_admin', 'staff cannot settle');
