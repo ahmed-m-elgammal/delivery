@@ -96,6 +96,7 @@ function dispatchGaps(period: KpiPeriod): DispatchGaps {
     asOf: NOW,
     held: 1,
     ridersAvailable: null,
+    unassignedTotal: 3,
     byHour: [
       // unassigned adds up to the two rows in the waiting list below: the chart
       // series and the list are one population, the parts waiting for a rider now

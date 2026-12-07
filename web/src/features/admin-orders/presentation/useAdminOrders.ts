@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminOpsRepository } from '@/features/admin-ops/data';
+import { ordersHref } from '@/components/ui/admin-links';
 import { afterFailure } from '@/components/ui/stale-state';
 import { failureOf } from '../data/order-row';
 import { adminOrdersRepository } from '../data';
@@ -101,7 +102,7 @@ export function useAdminOrders(): AdminOrdersState {
     setSentQuery('');
     // the filters came from the address bar: drop them there too, or a reload,
     // a back button or a copied URL puts back a filter the screen no longer shows
-    window.history.replaceState(null, '', '/admin/orders/');
+    window.history.replaceState(null, '', ordersHref({}));
   }, []);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);

@@ -20,9 +20,6 @@ import type { AdminDispatchState } from '../useAdminDispatch';
 import { OpsPeriodSwitch } from './OpsPeriodSwitch';
 import styles from './ops.module.css';
 
-/** admin_dispatch_gaps returns at most this many waiting parts, oldest first (0095). */
-const LIST_CAP = 200;
-
 /** The elapsed minute count only needs a tick every few seconds. */
 const CLOCK_TICK_MS = 15_000;
 
@@ -219,8 +216,15 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             </table>
           </div>
             </InsightDetails>
-            {unassigned.length >= LIST_CAP ? (
-              <p className={styles.note}>{t('list.capped.oldest', { shown: LIST_CAP })}</p>
+            {/* the tile above counts every waiting part in the window; this list
+                is sliced by the server, so it says how much of it is on screen */}
+            {unassigned.length > 0 &&
+            (gaps.unassignedTotal === null || gaps.unassignedTotal > unassigned.length) ? (
+              <p className={styles.note}>
+                {gaps.unassignedTotal === null
+                  ? t('list.capped.oldest', { shown: unassigned.length })
+                  : t('list.capped.of', { shown: unassigned.length, total: gaps.unassignedTotal })}
+              </p>
             ) : null}
           </>
         )}
