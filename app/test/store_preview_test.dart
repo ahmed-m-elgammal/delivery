@@ -221,15 +221,17 @@ void main() {
       RepaintBoundary(
         key: boundary,
         child: MaterialApp(
-        locale: locale,
-        theme: brandTestTheme(),
-        localizationsDelegates: [
-          ...delegates,
-          // the home screen embeds the orders body, so its strings are
-          // needed for every capture, not just the tracking one
-          ...OrdersLocalizations.localizationsDelegates,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+          // no DEBUG ribbon in a screenshot that could reach a store
+          debugShowCheckedModeBanner: false,
+          locale: locale,
+          theme: brandTestTheme(),
+          localizationsDelegates: [
+            ...delegates,
+            // the home screen embeds the orders body, so its strings are
+            // needed for every capture, not just the tracking one
+            ...OrdersLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: const [_en, _ar],
           home: home,
         ),
