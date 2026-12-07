@@ -112,7 +112,7 @@ jobs:
           done
           echo "every internal link answers 200"
           curl -s "$url/account-deletion-en" > /tmp/del.html
-          for needle in "Marketak" "Delete it in the app" "What is deleted" "privacy@marketak.com"; do
+          for needle in "Marketak" "Delete it in the app" "What is deleted" "/contact-en"; do
             grep -q "$needle" /tmp/del.html || { echo "::error::the deletion page does not mention: $needle"; exit 1; }
           done
           echo "the deletion page names the app, the in-app route and the email route"
