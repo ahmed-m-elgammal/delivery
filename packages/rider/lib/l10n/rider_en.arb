@@ -28,6 +28,10 @@
       }
     }
   },
+  "riderStatusAccepted": "Ready to collect",
+  "@riderStatusAccepted": {
+    "description": "Order step: the system accepted a part with nothing to prepare, so the rider can collect it now"
+  },
   "riderStatusReady": "Ready for pickup",
   "@riderStatusReady": {
     "description": "Order step: the bag is ready at the vendor"

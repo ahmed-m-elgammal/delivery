@@ -11,6 +11,7 @@ RiderOrderViewModel vm(String status, FakeActions actions) =>
 
 void main() {
   test('the next step follows the flow and ends after delivered', () {
+    expect(nextRiderAction('accepted'), 'picked_up');
     expect(nextRiderAction('ready'), 'picked_up');
     expect(nextRiderAction('picked_up'), 'on_the_way');
     expect(nextRiderAction('on_the_way'), 'delivered');

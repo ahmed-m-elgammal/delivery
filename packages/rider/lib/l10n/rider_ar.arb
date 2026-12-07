@@ -5,6 +5,7 @@
   "riderSignOut": "اخرج من الحساب",
   "riderCheckingAccount": "بنتأكد من حسابك…",
   "riderOrderNumber": "الطلب {number}",
+  "riderStatusAccepted": "اتقبل، تقدر تستلمه",
   "riderStatusReady": "جاهز تستلمه",
   "riderStatusPickedUp": "اتسلّم",
   "riderStatusOnTheWay": "في الطريق",

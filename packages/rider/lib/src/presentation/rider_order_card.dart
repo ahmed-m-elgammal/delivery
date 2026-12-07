@@ -30,6 +30,7 @@ class RiderOrderCard extends StatelessWidget {
 
   (String, AppStatusTone) _step(RiderLocalizations l10n) =>
       switch (order.status) {
+        'accepted' => (l10n.riderStatusAccepted, AppStatusTone.warning),
         'ready' => (l10n.riderStatusReady, AppStatusTone.warning),
         'picked_up' => (l10n.riderStatusPickedUp, AppStatusTone.inProgress),
         'on_the_way' => (l10n.riderStatusOnTheWay, AppStatusTone.inProgress),
@@ -43,8 +44,11 @@ class RiderOrderCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final (label, tone) = _step(l10n);
-    final ago =
-        readyAgo(l10n, order.readyAt, now) ?? l10n.riderReadyUnknown;
+    // A part with nothing to prepare has no ready time, and "ready unknown"
+    // would read as a fault: the pill already says he can collect it.
+    final ago = order.status == 'accepted'
+        ? null
+        : readyAgo(l10n, order.readyAt, now) ?? l10n.riderReadyUnknown;
     final onTap = this.onTap;
     return AppCard(
       onTap: onTap,
@@ -78,10 +82,11 @@ class RiderOrderCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           AppBidiText(order.vendorName(locale), style: text.bodyLarge),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            ago,
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
+          if (ago != null)
+            Text(
+              ago,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           const SizedBox(height: AppSpacing.md),
           // No server sends the total yet, so the headline is the food cash,
           // which is exact, and the line under it names the fee and the part

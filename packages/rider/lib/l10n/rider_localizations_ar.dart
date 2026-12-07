@@ -30,6 +30,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String get riderStatusAccepted => 'اتقبل، تقدر تستلمه';
   String get riderStatusReady => 'جاهز تستلمه';
 
   @override
