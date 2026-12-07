@@ -199,10 +199,17 @@ test('a photo reserves the worst case before the model is called, then bills wha
   assert.ok(reserve, 'nothing was reserved before the call');
   assert.equal(reserve!.body.p_worst_neurons, 360, 'the reservation is not the worst dense page');
   assert.equal(reserve!.body.p_ceiling_neurons, 4000, 'the ceiling did not come from the worker vars');
-  assert.equal(reserve!.body.p_account, VENDOR);
+  // The ledger is keyed on auth.uid() (0117): the account is the signed-in user.
+  // Sending the restaurant id instead is refused by the function with 42501, and
+  // that is what answered 502 budget_unavailable to every upload on the test
+  // project, so this line is the contract, not a detail.
+  assert.equal(reserve!.body.p_account, USER, 'the reservation is charged to the restaurant, not the signed-in user');
+  assert.notEqual(reserve!.body.p_account, VENDOR, 'the vendor id went on the wire where the ledger checks the user id');
   assert.equal(rpcCalls.findIndex((call) => call.name === 'menu_ai_reserve') < rpcCalls.findIndex((call) => call.name === 'menu_ai_refine'), true);
   // 2000 input tokens at 31,876/M plus 1200 output at 50,488/M, to the milli-neuron
-  assert.equal(rpcCalls.find((call) => call.name === 'menu_ai_refine')!.body.p_actual_neurons, 124.338);
+  const refineCall = rpcCalls.find((call) => call.name === 'menu_ai_refine')!;
+  assert.equal(refineCall.body.p_actual_neurons, 124.338);
+  assert.equal(refineCall.body.p_account, USER, 'the refinement is charged to the restaurant, not the signed-in user');
   const body = (await response.json()) as { usage_neurons: number };
   assert.equal(body.usage_neurons, 124.338);
 });
@@ -261,6 +268,8 @@ test('a translation reserves before the call and bills the tokens the model repo
   const reserveCall = rpcCalls.find((call) => call.name === 'menu_ai_reserve');
   assert.ok(reserveCall, 'nothing was reserved before the translation');
   assert.equal(reserveCall!.body.p_worst_neurons, 27, 'the reservation is not the worst case for one translation');
+  assert.equal(reserveCall!.body.p_account, USER, 'the translation is charged to the restaurant, not the signed-in user');
+  assert.notEqual(reserveCall!.body.p_account, VENDOR, 'the vendor id went on the wire where the ledger checks the user id');
   assert.equal(rpcCalls.find((call) => call.name === 'menu_ai_refine')!.body.p_actual_neurons, 6.513);
   const body = (await response.json()) as { translation: string; usage_neurons: number };
   assert.equal(body.translation, 'Pania');
@@ -275,6 +284,10 @@ test('a spent day refuses a translation before the model is called, in words a v
   assert.equal(body.error, 'quota');
   assert.match(body.message, /translated as much as it can today/);
   assert.match(body.message, /Type the rest in by hand/);
+  // The sentence Ali read and approved: "try again later". The day is a UTC day
+  // and ends at 2am in Cairo, so "tomorrow" promised a wait that is not real.
+  assert.match(body.message, /try again later\.$/);
+  assert.doesNotMatch(body.message, /tomorrow/);
   assert.deepEqual(aiPaths, [], 'the model was called after the day was already spent');
 });
 

@@ -21,7 +21,7 @@ import { fail, json, type Env } from './http.ts';
  * language alone.
  */
 export const QUOTA_MESSAGE =
-  'The menu reader has translated as much as it can today. Type the rest in by hand, or try again tomorrow.';
+  'The menu reader has translated as much as it can today. Type the rest in by hand, or try again later.';
 
 const forwardHeaders = (env: Env): Record<string, string> => {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
@@ -45,7 +45,9 @@ export async function translate(env: Env, request: Request): Promise<Response> {
   const to = body?.to;
   if (to !== undefined && to !== 'ar' && to !== 'en') return fail(env, 'to_must_be_ar_or_en', 400);
 
-  const reservation = await reserve(env, caller.token, caller.vendorId, WORST_TRANSLATE_NEURONS);
+  // Same account as a photo: the ledger checks auth.uid(), so this is the
+  // signed-in user and not the restaurant (see the note in photos.ts).
+  const reservation = await reserve(env, caller.token, caller.userId, WORST_TRANSLATE_NEURONS);
   if (reservation.kind === 'unavailable') return fail(env, 'budget_unavailable', 502);
   if (reservation.kind === 'refused') {
     return fail(env, 'quota', 429, {
@@ -74,6 +76,6 @@ export async function translate(env: Env, request: Request): Promise<Response> {
   }
 
   const cost = neuronsFor(countedUsage(reply?.usage));
-  if (cost !== null) await refine(env, caller.token, caller.vendorId, reservation.day, reservation.neurons, cost);
+  if (cost !== null) await refine(env, caller.token, caller.userId, reservation.day, reservation.neurons, cost);
   return json(env, { ...(reply ?? {}), usage_neurons: cost });
 }
