@@ -1,0 +1,106 @@
+name: legal pages deploy
+
+# Publishes legal/ (privacy policy and account deletion, English and Arabic) to
+# Cloudflare Pages project marketak-legal.
+#
+# These are plain static HTML files: no build step, no JavaScript, no functions,
+# so a reviewer or a user hits them cold and they answer.
+#
+# - push to main touching legal/       -> production (marketak-legal.pages.dev)
+# - push to the play branch touching legal/ -> same, so the branch can prove it
+# - workflow_dispatch                  -> same as a push
+#
+# Secrets: CLOUDFLARE_API_TOKEN (needs Account > Cloudflare Pages > Edit) and
+# CLOUDFLARE_ACCOUNT_ID, the same pair web-deploy.yml uses.
+
+on:
+  push:
+    branches: [main, 'legal/pages']
+    paths:
+      - 'legal/**'
+      - '.github/workflows/legal-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legal-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PAGES_PROJECT: marketak-legal
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: the pages are self-contained
+        run: |
+          for f in legal/privacy-en.html legal/privacy-ar.html \
+                   legal/account-deletion-en.html legal/account-deletion-ar.html \
+                   legal/index.html; do
+            test -s "$f" || { echo "::error::$f is missing or empty"; exit 1; }
+          done
+          if grep -l "<script" legal/*.html; then
+            echo "::error::a legal page loads JavaScript; these must answer without it"
+            exit 1
+          fi
+          if grep -rn 'href="/' legal/*.html; then
+            echo "::error::a legal page links to an absolute path that does not exist on this site"
+            exit 1
+          fi
+          echo "checked: $(ls legal/*.html | wc -l) pages, no scripts, all links relative"
+
+      - name: create the Pages project (no-op when it exists)
+        run: |
+          npx wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | tee /tmp/create.log || true
+          grep -qiE "already exists|Successfully created|created" /tmp/create.log || { echo "::error::could not create or find the Pages project. Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare Pages > Edit."; exit 1; }
+
+      - name: deploy
+        run: |
+          npx wrangler@4 pages deploy legal --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true 2>&1 | tee /tmp/deploy.log
+
+      - name: record the URL
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          if [ -z "$url" ]; then echo "no pages.dev URL in the deploy output"; exit 1; fi
+          {
+            echo "### $PAGES_PROJECT"
+            echo "privacy policy (en): $url/privacy-en.html"
+            echo "privacy policy (ar): $url/privacy-ar.html"
+            echo "account deletion (en): $url/account-deletion-en.html"
+            echo "account deletion (ar): $url/account-deletion-ar.html"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "deployed $url"
+
+      - name: prove the pages answer cold
+        run: |
+          url=$(grep -oE "https://[a-z0-9.-]+\.pages\.dev" /tmp/deploy.log | tail -1)
+          # A brand-new pages.dev subdomain can fail the TLS handshake for a few
+          # minutes while its certificate is issued, so retry for up to 5 minutes.
+          for p in "" privacy-en.html privacy-ar.html account-deletion-en.html account-deletion-ar.html; do
+            code=000
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$url/$p" || echo 000)
+              [ "$code" = "200" ] && break
+              sleep 10
+            done
+            if [ "$code" != "200" ]; then echo "::error::$url/$p answered $code"; exit 1; fi
+            if grep -qi "<script" /tmp/page.html; then echo "::error::$url/$p served JavaScript"; exit 1; fi
+            echo "$url/$p -> 200, no script"
+          done
+          # the deletion page has to name the app, say what is deleted, and give a route
+          curl -s "$url/account-deletion-en.html" > /tmp/del.html
+          for needle in "Marketak" "Delete it in the app" "What is deleted" "privacy@marketak.com"; do
+            grep -q "$needle" /tmp/del.html || { echo "::error::the deletion page does not mention: $needle"; exit 1; }
+          done
+          echo "the deletion page names the app, the in-app route and the email route"

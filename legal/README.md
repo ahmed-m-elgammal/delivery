@@ -1,6 +1,10 @@
 # Legal pages
 
-Four standalone pages, ready to host at a public URL and link from Play Console.
+Five standalone pages, published to Cloudflare Pages project `marketak-legal` by
+`.github/workflows/legal-pages.yml` on any push that touches `legal/`. Live at
+https://marketak-legal.pages.dev, with `index.html` as the landing page.
+
+No build step, no JavaScript, no functions: each file answers on its own.
 
 | File | Language | Use |
 | --- | --- | --- |
