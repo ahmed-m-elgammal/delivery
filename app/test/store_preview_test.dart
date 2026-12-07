@@ -21,9 +21,9 @@ import 'package:test_harness/test_harness.dart';
 /// Two rules shaped this file. The data is plainly generic on purpose
 /// ("Shop A", "Item 1", no promo code, no real vendor name), because these
 /// images are public and Play reviews them. And the capture is the full
-/// 390 logical width of the app, never a crop, so nothing is clipped at the
-/// sides: the view is 1080 px wide at 1080/390 device pixel ratio, and only
-/// the bottom of a tall screen runs past the frame.
+/// logical width of the phone, never a crop, so nothing is clipped at the
+/// sides: 432 x 768 logical points at 2.5x, the frame of a real 1080 x 1920
+/// handset, so each screen is composed to end inside the image.
 ///
 /// Gated behind a define so the normal `flutter test` run skips it, and it
 /// writes PNGs rather than comparing goldens: the images are for review, not
@@ -31,8 +31,9 @@ import 'package:test_harness/test_harness.dart';
 /// `flutter test test/store_preview_test.dart --dart-define=STORE_SHOTS=true`.
 const bool _enabled = bool.fromEnvironment('STORE_SHOTS');
 
-/// 1080 / 390: Play's 1080 px width on the app's own 390 logical width.
-const double _dpr = 1080 / 390;
+/// 2.5x: 432 x 768 logical points, the frame of a 1080 x 1920 phone. Play
+/// takes the image at exactly 1080 x 1920, so nothing is cropped or scaled.
+const double _dpr = 2.5;
 
 const Size _phone = Size(1080, 1920);
 
@@ -112,6 +113,12 @@ const MenuSection _basics = MenuSection(
   nameAr: 'أساسيات',
 );
 
+const MenuSection _drinks = MenuSection(
+  id: 'drinks',
+  nameEn: 'Drinks',
+  nameAr: 'مشروبات',
+);
+
 Product _item(int n, int pricePiasters, String section, {bool soldOut = false}) =>
     Product(
       id: 'item-$n',
@@ -127,10 +134,10 @@ Product _item(int n, int pricePiasters, String section, {bool soldOut = false}) 
 final List<Product> _products = [
   _item(1, 2500, 'popular'),
   _item(2, 1500, 'popular'),
-  _item(3, 3200, 'popular'),
+  _item(3, 3200, 'basics'),
   _item(4, 900, 'basics'),
-  _item(5, 4500, 'basics'),
-  _item(6, 1200, 'basics', soldOut: true),
+  _item(5, 1200, 'drinks'),
+  _item(6, 1800, 'drinks'),
 ];
 
 const HomeData _home = HomeData(
@@ -153,7 +160,7 @@ final VendorPageData _vendorPage = VendorPageData(
   addressEn: 'Street 12',
   addressAr: 'شارع ١٢',
   phone: '0100 000 0000',
-  sections: [_popular, _basics],
+  sections: [_popular, _basics, _drinks],
   products: _products,
 );
 
@@ -211,8 +218,9 @@ void main() {
     Widget home,
     Locale locale,
     String name,
-    List<LocalizationsDelegate<dynamic>> delegates,
-  ) async {
+    List<LocalizationsDelegate<dynamic>> delegates, {
+    double scrollPixels = 0,
+  }) async {
     tester.view.physicalSize = _phone;
     tester.view.devicePixelRatio = _dpr;
     addTearDown(tester.view.reset);
@@ -243,10 +251,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
+    if (scrollPixels > 0) {
+      // A long screen is shown from a real reading position instead of
+      // being squeezed: the vendor page scrolls to its menu so the list
+      // reads as a list, with the section chips pinned at the top.
+      await tester.drag(
+        find.byType(Scrollable).first,
+        Offset(0, -scrollPixels),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+    }
     // Capture the rendered tree at Play's pixel size. matchesGoldenFile
-    // writes at the logical size, which is 390 wide, so the image is taken
-    // from the repaint boundary at the device pixel ratio instead: 390
-    // logical by 1080/390 gives exactly 1080 px, nothing cropped.
+    // writes at the logical size, which is 432 wide, so the image is taken
+    // from the repaint boundary at the device pixel ratio instead: 432
+    // logical by 2.5 gives exactly 1080 x 1920, nothing cropped.
     final image = tester.renderObject<RenderRepaintBoundary>(
       find.byKey(boundary),
     );
@@ -300,6 +319,7 @@ void main() {
         _en,
         'store_menu_en',
         CatalogLocalizations.localizationsDelegates,
+        scrollPixels: 530,
       );
       await capture(
         tester,
@@ -312,6 +332,7 @@ void main() {
         _ar,
         'store_menu_ar',
         CatalogLocalizations.localizationsDelegates,
+        scrollPixels: 530,
       );
     });
 
@@ -333,6 +354,7 @@ void main() {
         _en,
         'store_cart_en',
         CartLocalizations.localizationsDelegates,
+        scrollPixels: 620,
       );
       await capture(
         tester,
@@ -351,6 +373,7 @@ void main() {
         _ar,
         'store_cart_ar',
         CartLocalizations.localizationsDelegates,
+        scrollPixels: 620,
       );
     });
 

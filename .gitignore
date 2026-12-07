@@ -35,3 +35,7 @@ __pycache__/
 # local map extract for development (tools/map/extract.sh)
 /web/public/map/*.pmtiles
 /web/public/map/maplibre-gl-worker.mjs
+
+# store screenshot renders: written by test/store_preview_test.dart and the
+# Store screenshots workflow, never committed
+/app/test/goldens/store/
