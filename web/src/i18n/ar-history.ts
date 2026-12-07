@@ -12,7 +12,7 @@ export const arHistory: Record<string, string> = {
   'history.orders': 'طلبات',
   'history.sold': 'مبيعات',
   'history.cashAtBranch': 'كاش اتقبض',
-  'history.cashHint': 'الاستلام من المحل + طيارين المحل، بعد ما الطلب يخلص.',
+  'history.cashHint': 'اتسلّم من المحل + طيارين المحل، بعد ما الطلب يخلص.',
   'history.open': 'لسه شغال',
   'history.lost': 'ملغي أو مرفوض',
   'history.column.order': 'الطلب',
