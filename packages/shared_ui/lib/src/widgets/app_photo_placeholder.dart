@@ -1,8 +1,15 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Soft-crimson photo placeholder tile (MVVM audit A8: one place
-/// instead of five hand-built copies) until real imagery lands.
+/// Soft-crimson placeholder tile for a picture that has not arrived yet
+/// (MVVM audit A8: one place instead of five hand-built copies).
+///
+/// The glyph is a shop, not a picture frame: a broken-image icon reads as
+/// something that failed to load, and these tiles are the first thing a
+/// customer sees on the home screen and the menu. Every tile that has no
+/// photo - vendor logo, vendor cover, menu row, cart row - draws this same
+/// shop on the same soft crimson, so an empty photo slot looks designed
+/// rather than missing.
 class AppPhotoPlaceholder extends StatelessWidget {
   const AppPhotoPlaceholder({
     this.width,
@@ -35,7 +42,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          Icons.photo_rounded,
+          Icons.storefront_rounded,
           size: iconSize,
           color: muted ? AppColors.textSecondary : AppColors.primary,
         ),
