@@ -18,7 +18,8 @@ const CATEGORIES: MenuCategory[] = [
 ];
 
 
-const ITEMS: MenuItem[] = [
+// needsPreparation is added below, so the demo rows do not repeat it
+const ITEMS: Array<Omit<MenuItem, 'needsPreparation'>> = [
   { id: 'sh-1', categoryId: 'sandwiches', nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', available: true, pendingEdit: false, sortOrder: 1, variants: [{ id: 'sh-1-v', labelAr: '', labelEn: '', pricePiasters: 4500 }] },
   { id: 'sh-2', categoryId: 'sandwiches', nameAr: 'شاورما لحمة', nameEn: 'Beef shawarma', available: true, pendingEdit: false, sortOrder: 2, variants: [{ id: 'sh-2-s', labelAr: 'وسط', labelEn: 'Medium', pricePiasters: 5500 }, { id: 'sh-2-l', labelAr: 'كبير', labelEn: 'Large', pricePiasters: 7500 }] },
   { id: 'sh-3', categoryId: 'sandwiches', nameAr: 'فاهيتا فراخ', nameEn: 'Chicken fajita', available: false, pendingEdit: false, sortOrder: 3, variants: [{ id: 'sh-3-v', labelAr: '', labelEn: '', pricePiasters: 6000 }] },
@@ -40,7 +41,7 @@ function fold(text: string): string {
 }
 
 export function createFixtureMenuRepository(): MenuRepository {
-  let items = ITEMS.map((item) => ({ ...item }));
+  let items: MenuItem[] = ITEMS.map((item) => ({ ...item, needsPreparation: true }));
   return {
     async categories() {
       return CATEGORIES;

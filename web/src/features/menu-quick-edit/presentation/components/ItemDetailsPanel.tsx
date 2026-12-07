@@ -3,12 +3,13 @@
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { TextField } from '@/components/ui/TextField';
+import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import { localName, itemName } from '@/features/menu/domain/menu';
 import type { ItemDetailsState } from '../useItemDetails';
 import styles from './quick-edit.module.css';
 
-/** Rename, change the category, or remove the open item. Everything here goes to approval. */
+/** Rename, change the category, switch preparation off or on, or remove the open item. Everything here goes to approval. */
 export function ItemDetailsPanel({ details }: { details: ItemDetailsState }) {
   const { t, locale } = useI18n();
   const item = details.editing;
@@ -43,6 +44,14 @@ export function ItemDetailsPanel({ details }: { details: ItemDetailsState }) {
           ))}
         </select>
       </label>
+      <div className={styles.switchRow}>
+        <Toggle
+          checked={details.needsPreparation}
+          label={t('details.prep')}
+          hint={t(details.needsPreparation ? 'details.prepHintOn' : 'details.prepHintOff')}
+          onChange={details.togglePreparation}
+        />
+      </div>
       <div className={styles.actions}>
         <Button onClick={details.send} disabled={!details.canSend}>
           {t('details.send')}

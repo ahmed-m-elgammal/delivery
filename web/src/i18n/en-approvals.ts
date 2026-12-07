@@ -32,4 +32,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.categoryTo': 'Move to category',
   'approvals.archiveKind': 'Remove from menu',
   'approvals.archiveNote': 'Archived, not deleted: past orders keep the item.',
+  'approvals.preparation': 'Needs preparation',
+  'approvals.preparationOn': 'yes',
+  'approvals.preparationOff': 'no',
 };

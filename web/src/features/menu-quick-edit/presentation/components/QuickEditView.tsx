@@ -104,6 +104,11 @@ export function QuickEditView({ state }: { state: QuickEditState }) {
                 <Button variant="secondary" onClick={() => state.details.open(item)} disabled={item.pendingEdit}>
                   {t('details.edit')}
                 </Button>
+                {item.needsPreparation ? null : (
+                  <span className={styles.badges}>
+                    <Pill tone="neutral">{t('menu.noPrep')}</Pill>
+                  </span>
+                )}
                 {item.available && !item.pendingEdit ? null : (
                   <span className={styles.badges}>
                     {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
