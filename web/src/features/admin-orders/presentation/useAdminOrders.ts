@@ -21,6 +21,8 @@ export interface AdminOrdersState {
   search: OrdersSearch;
   /** The period reads backwards: nothing is asked of the server. */
   reversed: boolean;
+  /** A status code in the link was not one of the steps, so it was dropped. */
+  droppedStatus: boolean;
   searching: boolean;
   setSearch: (patch: Partial<OrdersSearch>) => void;
   clearSearch: () => void;
@@ -68,6 +70,7 @@ export function useAdminOrders(): AdminOrdersState {
   // arrives as filters in the address bar. They are read once, before the
   // first read, so the list opens already narrowed instead of asking twice.
   const [urlRead, setUrlRead] = useState(false);
+  const [droppedStatus, setDroppedStatus] = useState(false);
 
   useEffect(() => {
     const read = ordersFromUrl(window.location.search);
@@ -95,6 +98,9 @@ export function useAdminOrders(): AdminOrdersState {
   const clearSearch = useCallback(() => {
     setSearchState(NO_SEARCH);
     setSentQuery('');
+    // the filters came from the address bar: drop them there too, or a reload,
+    // a back button or a copied URL puts back a filter the screen no longer shows
+    window.history.replaceState(null, '', '/admin/orders/');
   }, []);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -154,7 +160,10 @@ export function useAdminOrders(): AdminOrdersState {
   // show every status rather than an empty list that reads as "no orders".
   useEffect(() => {
     if (steps.length === 0 || statusCode === null) return;
-    if (!steps.some((step) => step.code === statusCode)) setStatusCode(null);
+    if (!steps.some((step) => step.code === statusCode)) {
+      setStatusCode(null);
+      setDroppedStatus(true);
+    }
   }, [steps, statusCode]);
 
   const loadMore = useCallback(() => {
@@ -184,6 +193,7 @@ export function useAdminOrders(): AdminOrdersState {
     statusCode,
     search,
     reversed,
+    droppedStatus,
     searching: isSearching(search),
     setSearch,
     clearSearch,

@@ -80,10 +80,10 @@ export function OverviewView({ state }: { state: AdminOverviewState }) {
                     </DrillLink>
                   </td>
                   <td>
-                    {/* sales sums the delivered orders of the day (0063): the same rows again */}
-                    <DrillLink href={ordersHref({ from: day.day, to: day.day, status: 'delivered' })}>
-                      <PriceLabel piasters={day.salesPiasters} />
-                    </DrillLink>
+                    {/* sales is items_total before discount and fees, while the cards
+                        show total_payable: a link that cannot reconcile is worse than
+                        none, so this number stays plain */}
+                    <PriceLabel piasters={day.salesPiasters} />
                   </td>
                   <td>
                     <PriceLabel piasters={day.incomePiasters} />

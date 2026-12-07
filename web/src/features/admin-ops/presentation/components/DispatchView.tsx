@@ -220,7 +220,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
           </div>
             </InsightDetails>
             {unassigned.length >= LIST_CAP ? (
-              <p className={styles.note}>{t('list.capped.oldest', { count: LIST_CAP })}</p>
+              <p className={styles.note}>{t('list.capped.oldest', { shown: LIST_CAP })}</p>
             ) : null}
           </>
         )}

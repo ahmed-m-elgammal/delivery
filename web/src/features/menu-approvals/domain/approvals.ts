@@ -78,6 +78,15 @@ export function matchesApprovalQuery(edit: PendingEdit, query: string): boolean 
   if (needle === '') return true;
   const texts = [edit.name, edit.vendorName, edit.category, edit.renameTo, edit.moveToCategory]
     .flatMap((value) => (value === null ? [] : [value.en ?? '', value.ar ?? '']));
+  // a size name is how an admin finds a menu line ("large", "family"), and its
+  // price is worth matching when the phone says the number
+  for (const variant of edit.variants) {
+    texts.push(variant.label?.en ?? '', variant.label?.ar ?? '', String(variant.pricePiasters / 100));
+  }
+  for (const change of edit.changes) {
+    texts.push(change.label?.en ?? '', change.label?.ar ?? '');
+    if (change.newPricePiasters !== null) texts.push(String(change.newPricePiasters / 100));
+  }
   return texts.some((text) => text.toLowerCase().includes(needle));
 }
 

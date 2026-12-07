@@ -11,5 +11,7 @@ export const enAdminOrderSearch: Record<string, string> = {
   'admin.ordersearch.clear': 'Clear search',
   'admin.ordersearch.noMatch': 'No orders match',
   'admin.ordersearch.noMatchHint': 'Change or clear the search and filters.',
+  'admin.ordersearch.droppedStatus':
+    'The status in this link is not one this screen knows, so it was dropped and every status is shown.',
   'admin.ordersearch.reversed': 'The first day is after the last day.',
 };

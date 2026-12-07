@@ -87,6 +87,11 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
 
       <OrdersFilterBar state={state} hideClear={emptyStateShown} />
 
+      {state.droppedStatus ? (
+        <p className={styles.note} role="alert">
+          {t('admin.ordersearch.droppedStatus')}
+        </p>
+      ) : null}
       {state.reversed ? (
         <p className={styles.note} role="alert">
           {t('admin.ordersearch.reversed')}

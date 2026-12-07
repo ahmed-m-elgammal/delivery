@@ -20,6 +20,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.error.gone': 'الصنف ده اتقرر فيه قبل كده. القايمة اتحدثت.',
   'approvals.error.invalid': 'الصنف ده مينفعش يتوافق عليه زي ما اتبعت. ارفضه واطلب من التاجر يبعته تاني.',
   'approvals.error.failed': 'حصلت مشكلة. مفيش حاجة اتغيرت، فتقدر تجرّب تاني.',
+  'approvals.matching': '{shown} من {total} ظاهر',
   'approvals.searchLabel': 'دوّر على صنف أو محل',
   'approvals.noMatch.title': 'مفيش حاجة مطابقة',
   'approvals.noMatch.hint': 'الطلبات اللي بتدوّر عليها لسه في القائمة. امسح البحث عشان تشوفها كلها.',

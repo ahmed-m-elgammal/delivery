@@ -137,7 +137,11 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
             onChange={(event) => setQuery(event.target.value)}
           />
           <div className={styles.chips}>
-            <Pill tone="primary">{pending(shown.length)}</Pill>
+            {/* the total is the queue, never the filter: a search does not shrink it */}
+            <Pill tone="primary">{pending(state.edits.length)}</Pill>
+            {searching ? (
+              <Pill tone="neutral">{t('approvals.matching', { shown: shown.length, total: state.edits.length })}</Pill>
+            ) : null}
           </div>
           {shown.length === 0 ? (
             <EmptyState
