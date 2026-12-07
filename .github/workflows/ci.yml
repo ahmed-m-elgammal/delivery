@@ -186,6 +186,11 @@ jobs:
         run: tools/test_promo_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: menu AI budget concurrency (skips until menu_ai_reserve exists)
         run: tools/test_menu_budget_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+      - name: order and money race concurrency
+        run: |
+          tools/test_order_race_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+          tools/test_money_race_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+          tools/test_edge_race_concurrency.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
       - name: performance EXPLAIN checks (no seq scans on big tables)
 
         run: |
