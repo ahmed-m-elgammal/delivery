@@ -16,6 +16,18 @@ if (keyPropsFile.exists()) {
     keyPropsFile.inputStream().use { keyProps.load(it) }
 }
 
+// A build that goes to Play must be signed with the kept upload key. The
+// fallback to the debug keys below exists for `flutter run --release` only, so
+// the bundle workflow passes -PrequireUploadKey=true and a missing keystore
+// then fails here instead of producing a debug-signed bundle Play rejects
+// (docs/play-release.md).
+if (project.hasProperty("requireUploadKey") && !keyPropsFile.exists()) {
+    throw GradleException(
+        "requireUploadKey is set but app/android/key.properties is missing. " +
+            "A Play upload must be signed with the upload key, not the debug keys."
+    )
+}
+
 android {
     namespace = "com.jaylak.mobile"
     compileSdk = flutter.compileSdkVersion
