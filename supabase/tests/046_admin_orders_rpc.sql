@@ -124,13 +124,19 @@ reset role;
 select t_assert((select count(*) from order_parts where id::text like 'e6400000%' and rider_id is not null) = 0, 'refused callers changed nothing');
 select t_assert((select count(*) from order_events where status_code = 'cancelled' and order_id::text like 'e6300000%') = 0, 'refused callers cancelled nothing');
 
+-- order_code is not executable by a client (0134): read the code as the owner
+create temp table t_ao046_code as
+  select order_code('e6300000-0000-4000-8000-000000000001') as c;
+grant select on t_ao046_code to authenticated;
+
 -- the admin reads
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"e6100000-0000-4000-8000-0000000000a1"}', false);
 select t_assert((select count(*) from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' like 'e6300000%') = 5, 'the board holds the five open fixture orders');
 select t_assert((select r ->> 'id' from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' like 'e6300000%' limit 1) = 'e6300000-0000-4000-8000-000000000002', 'the board lists the oldest open order first');
 select t_assert((select r ->> 'statusCode' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000002'))) r) = 'preparing', 'a preparing part gives a preparing order');
-select t_assert((select r ->> 'code' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 'MK-E63000', 'the order code is MK- plus six hex characters');
+select t_assert((select r ->> 'code' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) ~ '^MK-[0-9]{6,}$', 'the order code is MK- and the order number');
+select t_assert((select r ->> 'code' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = (select c from t_ao046_code), 'the card carries the code of its own order');
 select t_assert((select (r ->> 'itemCount')::int from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 2, 'item count is the total quantity');
 select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000001'))) r) = 'بيتزا', 'the preview carries the Arabic name');
 select t_assert((select r -> 'itemPreview' -> 0 ->> 'nameAr' from jsonb_array_elements(jsonb_build_array(admin_order_row('e6300000-0000-4000-8000-000000000002'))) r) = 'Burger', 'an English-only name fills the Arabic slot');
