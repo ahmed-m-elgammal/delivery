@@ -111,7 +111,14 @@ export function waiting(count: number, total: number | null = count): DispatchGa
     asOf: new Date().toISOString(),
     held: 0,
     ridersAvailable: null,
-    byHour: [{ dow: 1, hour: 20, parts: 900, unassigned: 500, assignMedMin: 4.5 }],
+    // the chart only draws waits that started, so the measured column is the
+    // part of the total whose wait was measured. When the server counted more
+    // than the slice holds, the extra ones are the null-since rows that sort
+    // last and fall off the end of the slice: a server can send this payload,
+    // and the old sum-the-chart arithmetic reads it wrong.
+    byHour: [
+      { dow: 1, hour: 20, parts: 900, unassigned: Math.min(count, total ?? count), assignMedMin: 4.5 },
+    ],
     unassigned: Array.from({ length: count }, (_, index) => ({
       orderCode: ROWS[index % ROWS.length]!.code,
       partId: `p-${index}`,

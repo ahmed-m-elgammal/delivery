@@ -44,7 +44,14 @@ test('a dispatch list the server capped says so, in both languages, and the tile
   const gaps = waiting(200, 340);
   const en = markup(createElement(DispatchView as never, { state: dispatchState(gaps) }));
   assert.match(en, /200 of 340/i, 'English list does not say how many of how many it shows');
-  assert.match(en, /500/, 'the tile no longer reads the window total');
+  // the tile by its own words: 340 is the server's count of waiting parts, and
+  // the measured column in this payload adds up to 200, so a tile built from
+  // the chart says 200 here and this assertion is what catches that
+  assert.match(
+    en,
+    /Parts waiting for a rider<\/span><span class="tileValue">340</,
+    'the tile does not read the server count of waiting parts',
+  );
 
   const ar = markup(createElement(DispatchView as never, { state: dispatchState(gaps) }), 'ar');
   assert.match(ar, /200 من 340/, 'Arabic list does not say how many of how many it shows');

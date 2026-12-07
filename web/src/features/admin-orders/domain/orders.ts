@@ -6,7 +6,7 @@
 // Status is data, not code (AGENTS.md rule 6): the steps, their order and the
 // customer text key come from the status config table, so the list asks the
 // repository for them instead of keeping its own list of codes.
-import { NO_SEARCH, matchesSearch, type OrdersSearch } from './orders-search.ts';
+import { NO_SEARCH, isSearching, matchesSearch, type OrdersSearch } from './orders-search.ts';
 
 export type StatusTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
@@ -135,7 +135,12 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   const page = rest.slice(0, query.size);
   const last = page[page.length - 1];
   const hasMore = last !== undefined && rest.length > query.size;
-  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null, total: sorted.length };
+  // the server sends a total only on a narrowed first page (0136): the default
+  // visit takes no count, so the demo must not show one either, or the screen
+  // Ali looks at in the demo is not the one that ships
+  const narrowed = query.statusCode !== null || isSearching(query.search ?? NO_SEARCH);
+  const total = narrowed && query.cursor === null ? sorted.length : null;
+  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null, total };
 }
 
 /** Vendor names for a row, joined by the locale's separator. */
