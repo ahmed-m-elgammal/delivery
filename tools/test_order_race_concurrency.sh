@@ -21,7 +21,7 @@
 #   7  rider delivers vs admin cancels       never both delivered and cancelled
 #   8  two bags delivered at once            the delivery fee is ledgered once
 #   9  admin assigns another rider while the rider picks the bag up
-#                                            the rider holding the bag keeps it
+#                                            the rider holding the bag keeps it (0137)
 #  10  customer cancels twice                one cancelled event
 #  11  claim vs the second bag going ready   one rider on the order
 #
@@ -200,7 +200,7 @@ st=$(q "select status_code || '/' || coalesce(rider_id::text,'null') from order_
 echo "    part: $st"
 [ "$(q "select (rider_id = '$R1')::text from order_parts where id = '$(id 219)'")" = true ] \
   && pass "the rider holding the bag keeps it" \
-  || { if [ "${RACE_CASE9_ENFORCE:-0}" = 1 ]; then fail "a bag the rider had already taken was moved to another rider"; else echo "OPEN (business rule, needs a decision): a picked-up bag was moved to another rider; set RACE_CASE9_ENFORCE=1 to enforce"; fi; }
+  || { if [ "${RACE_CASE9_ENFORCE:-1}" = 1 ]; then fail "a bag the rider had already taken was moved to another rider"; else echo "OPEN (business rule, needs a decision): a picked-up bag was moved to another rider; RACE_CASE9_ENFORCE=0 is the only way to get here"; fi; }
 
 echo "== 10. the customer cancels twice"
 mkorder "$(id 110)" "$(id 220)" placed null "now() + interval '5 min'"
