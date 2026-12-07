@@ -31,8 +31,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'اتقبل، تقدر تستلمه';
-
-  @override
   String get riderStatusReady => 'جاهز تستلمه';
 
   @override
@@ -513,6 +511,5 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderNotificationsHint => 'هنقولك لما يحصل جديد في طلب معاك';
 
   @override
-  String get riderNotificationsBlockedHint =>
-      'الإشعارات مقفولة من إعدادات الموبايل';
+  String get riderNotificationsBlockedHint => 'الإشعارات مقفولة من إعدادات الموبايل';
 }
