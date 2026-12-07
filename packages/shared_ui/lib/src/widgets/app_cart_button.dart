@@ -47,33 +47,55 @@ class AppCartButton extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final label = count > _maxCount ? '$_maxCount+' : '$count';
     final duration = AppMotion.resolve(context, AppMotion.tab);
-    return Badge(
-      isLabelVisible: count > 0,
-      label: AnimatedSwitcher(
-        duration: duration,
-        switchInCurve: AppMotion.enter,
-        switchOutCurve: AppMotion.exit,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(
-              begin: AppMotion.countPop,
-              end: 1,
-            ).animate(animation),
-            child: child,
+    // The badge is placed against the button's own box instead of being
+    // left to Badge's corner alignment. That alignment works off the 48px
+    // hit area, so the label sat a finger-width above and beside the 24px
+    // glyph, and its offset mirrored with the text direction: past the right
+    // edge of the header in English, out on the far left in Arabic. Every
+    // screen that carries the cart showed it.
+    return SizedBox(
+      width: AppSize.tapTarget,
+      height: AppSize.tapTarget,
+      child: Stack(
+        // the label may sit on the box's edge; never clip it away
+        clipBehavior: Clip.none,
+        children: [
+          AppIconButton(
+            icon: Icons.shopping_cart_rounded,
+            onTap: onTap,
+            background: background,
+            foreground: foreground,
+            iconSize: iconSize,
           ),
-        ),
-        child: Text(
-          AppNumberFormat.digitsOf(label, languageCode),
-          key: ValueKey<int>(count),
-        ),
-      ),
-      child: AppIconButton(
-        icon: Icons.shopping_cart_rounded,
-        onTap: onTap,
-        background: background,
-        foreground: foreground,
-        iconSize: iconSize,
+          if (count > 0)
+            PositionedDirectional(
+              // over the glyph's top corner and inside the hit area, on the
+              // trailing side of the reading direction
+              top: AppSpacing.xs,
+              end: AppSpacing.xs,
+              child: Badge(
+                label: AnimatedSwitcher(
+                  duration: duration,
+                  switchInCurve: AppMotion.enter,
+                  switchOutCurve: AppMotion.exit,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(
+                        begin: AppMotion.countPop,
+                        end: 1,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    AppNumberFormat.digitsOf(label, languageCode),
+                    key: ValueKey<int>(count),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
