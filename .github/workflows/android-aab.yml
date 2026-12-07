@@ -29,7 +29,10 @@ on:
         options: ['false', 'true']
         default: 'false'
       tag_name:
-        description: 'Tag to record this build under (default play-v<versionCode>)'
+        description: 'Tag to record this build under (default play-v<versionName>-<versionCode>)'
+        default: ''
+      expected_signer_sha1:
+        description: 'Refuse to build unless the upload keystore prints this SHA-1 (colon-separated). Empty skips the check.'
         default: ''
   push:
     branches: ['play/aab-*']
@@ -42,6 +45,7 @@ jobs:
       APP_ENV: ${{ inputs.app_env || 'test' }}
       ALLOW_LOWER_CODE: ${{ inputs.allow_lower_code || 'false' }}
       TAG_NAME: ${{ inputs.tag_name || '' }}
+      EXPECTED_SIGNER_SHA1: ${{ inputs.expected_signer_sha1 || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,6 +115,28 @@ jobs:
           fi
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KS" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > app/android/key.properties
+
+      - name: print the upload keystore fingerprint, and refuse a signer nobody asked for
+        run: |
+          set -o pipefail
+          KS="$(sed -n 's/^storeFile=//p' app/android/key.properties)"
+          ALIAS="$(sed -n 's/^keyAlias=//p' app/android/key.properties)"
+          PASS="$(sed -n 's/^storePassword=//p' app/android/key.properties)"
+          FP="$(keytool -list -v -keystore "$KS" -storepass "$PASS" -alias "$ALIAS" \
+            | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -1 | tr -d '[:space:]')"
+          if [ -z "$FP" ]; then
+            echo "::error::keytool printed no SHA1 for alias '$ALIAS'. The keystore opened, so this is the alias."
+            exit 1
+          fi
+          echo "upload keystore SHA-1: $FP" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$EXPECTED_SIGNER_SHA1" ]; then
+            WANT="$(printf '%s' "$EXPECTED_SIGNER_SHA1" | tr 'a-f' 'A-F' | tr -d '[:space:]')"
+            if [ "$FP" != "$WANT" ]; then
+              echo "::error::this run asked for signer $WANT but the upload keystore is $FP. Nothing was built."
+              exit 1
+            fi
+            echo "matches the signer this run asked for: $WANT" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: read the versionCode, and refuse one that was already built
         run: |
@@ -195,6 +221,8 @@ jobs:
             echo "| targetSdkVersion | $($BT dump manifest --bundle="$AAB" --xpath=/manifest/uses-sdk/@android:targetSdkVersion) |"
             echo "| ABIs in the bundle | $(unzip -l "$AAB" | grep -o 'base/lib/[a-z0-9_-]*' | sort -u | sed 's|base/lib/||' | tr '\n' ' ') |"
             echo "| app_env | $APP_ENV |"
+            echo "| signer SHA-1 | $(keytool -printcert -jarfile "$AAB" 2>/dev/null | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p' | head -1 | tr -d '[:space:]') |"
+            echo "| signer subject | $(keytool -printcert -jarfile "$AAB" 2>/dev/null | sed -n 's/^Owner:[[:space:]]*//p' | head -1) |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           # get-size needs a generated .apks, not a bundle, so the split sizes
           # come straight out of the archive. Play prints the real download size
