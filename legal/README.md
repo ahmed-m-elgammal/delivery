@@ -34,3 +34,11 @@ Only what the app does: cash on delivery, no wallet or card data, Google
 sign-in, rider accounts created by staff, cancellation free before the shop
 accepts an order, complaints within 24 hours. The terms name Egyptian law and
 the courts of North Sinai. No numbers, ratings, user counts or testimonials.
+
+## The screenshots are cropped fixture captures
+
+The app screenshots in `img/` come from the fixture-seeded test build. The promo
+card ("20% off delivery, code JAYLAK20") and the fixture vendor names (Abu Tarek
+Restaurant, Zaghloul Market) are cropped out, not redrawn, so no false offer or
+invented shop appears on the site. Retake them from a device build with real
+data when one exists.
