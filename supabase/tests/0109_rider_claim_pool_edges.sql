@@ -2,10 +2,11 @@
 -- file so neither grows past the 350-line cap.
 --
 -- Holds down: the order whose delivery fee is already on the ledger promises
--- the waiting bag only and names no second fee, and the shape that cannot
--- reach the pool at all (a delivered bag keeps its rider, and the pool drops
--- any order with a part that has one); and the claim takes the waiting bags
--- and leaves the ones that are not waiting where they are.
+-- the waiting bag only and names no second fee; a bag a rider has already
+-- delivered does not hold the order against anyone, so the bag still waiting in
+-- it does reach the pool (0132, which reversed what this file used to pin); and
+-- the claim takes the waiting bags and leaves the ones that are not waiting
+-- where they are.
 --
 -- Self-contained on purpose. tools/run_db_tests.sh gives every test file its
 -- own psql session, so the rows 0109's file inserts are gone by the time this
@@ -51,10 +52,11 @@ insert into riders (user_id, is_online, vendor_id) values
   ('fc100000-0000-4000-8000-00000000000d', true, null);
 
 -- ===== the order's fee already written: the card promises food only =====
--- (a) one bag delivered, one still waiting. A delivered part keeps its
---     rider_id, and the pool drops every order with a part that has one, so
---     this shape never reaches a rider's list. Asserted so a change to that
---     rule shows up here rather than on a rider's screen.
+-- (a) one bag delivered, one still waiting. The delivered bag is terminal, so
+--     its rider is not on the order any more and the order reaches a rider's
+--     list for the bag left in it (0132). The fee went on the ledger when that
+--     first bag was delivered, through the function production uses, so the
+--     card for this order must promise the waiting bag only.
 insert into orders (id, customer_id, address_line, address_phone, items_total,
                     delivery_fee_total, delivery_discount, total_payable,
                     needs_confirmation_call)
@@ -89,13 +91,20 @@ insert into ledger_entries (account_type, account_id, order_id, part_id, entry_t
   values ('customer', 'fc100000-0000-4000-8000-00000000000b',
           'fc103000-0000-4000-8000-00000000000c',
           'fc104000-0000-4000-8000-00000000000f', 'refusal_fee', 3125);
+-- order b's delivery, ledgered the way a real one is: the rider's cash, the
+-- food each vendor is owed and the platform's fee, written by the same function
+-- the delivered transition calls. A fixture that skipped it left a delivered
+-- platform part with no fee on the ledger, which production cannot produce.
+select record_delivery_ledger('fc103000-0000-4000-8000-00000000000b');
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-00000000000c"}', false);
-select t_assert(not exists (
+-- 0132 changed this one: a delivered bag is terminal, so its rider is not on
+-- the order any more and the bag still waiting in it reaches the pool
+select t_assert(exists (
          select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
           where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000b'),
-  'a delivered bag keeps its rider, so that order never reaches the pool');
+  'a delivered bag does not hold the order: the bag left in it reaches the pool');
 select t_assert(exists (
          select 1 from jsonb_array_elements(rider_pool() -> 'orders') e
           where e ->> 'order_id' = 'fc103000-0000-4000-8000-00000000000c'),

@@ -459,6 +459,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderPoolClaim => 'Take this order';
 
   @override
+  String get riderPoolNoPrep => 'Nothing to prepare, collect it now';
+
+  @override
   String get riderPoolClaiming => 'Taking it...';
 
   @override
