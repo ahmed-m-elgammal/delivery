@@ -12,6 +12,6 @@ export const arAdminOrderSearch: Record<string, string> = {
   'admin.ordersearch.noMatch': 'لا توجد طلبات مطابقة',
   'admin.ordersearch.noMatchHint': 'غيّر البحث والفلاتر أو امسحها.',
   'admin.ordersearch.droppedStatus':
-    'حالة الطلب اللي في اللينك مش معروفة في الشاشة دي، فاتشالت وبيتعرض كل الحالات.',
+    'جزء من اللينك مش مقروء، فالفلتر ده اتشال. القائمة بتعرض اللي باقي اللينك طلبه.',
   'admin.ordersearch.reversed': 'أول يوم بعد آخر يوم.',
 };

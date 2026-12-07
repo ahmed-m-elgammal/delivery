@@ -79,6 +79,7 @@ export function useAdminOrders(): AdminOrdersState {
       setSentQuery(read.search.query);
       setStatusCode(read.statusCode);
     }
+    if (read.dropped) setDroppedStatus(true);
     setUrlRead(true);
   }, []);
 

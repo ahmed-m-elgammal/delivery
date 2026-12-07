@@ -10,6 +10,7 @@ test('a day link writes both ends of the day and the orders screen reads them ba
   assert.deepEqual(read, {
     search: { from: '2026-12-01', to: '2026-12-01', fulfilment: null, query: '' },
     statusCode: null,
+    dropped: false,
   });
 });
 
@@ -26,8 +27,9 @@ test('a status link keeps the code, and no link means every status', () => {
   assert.equal(ordersFromUrl('?status=').statusCode, null);
 });
 
-test('nothing that is not a filter gets through', () => {
+test('nothing that is not a filter gets through, and the screen is told it was dropped', () => {
   const read = ordersFromUrl('?from=1%2F12%2F2026&to=yesterday&fulfilment=drone&q=%20%20');
+  assert.equal(read.dropped, true);
   assert.equal(read.search.from, '');
   assert.equal(read.search.to, '');
   assert.equal(read.search.fulfilment, null);

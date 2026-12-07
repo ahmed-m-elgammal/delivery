@@ -11,6 +11,8 @@ export interface OrdersFromUrl {
   search: OrdersSearch;
   /** A status code from status_steps, or null for every status. */
   statusCode: string | null;
+  /** The link carried a filter this screen could not read, so it was dropped. */
+  dropped: boolean;
 }
 
 export function ordersFromUrl(locationSearch: string): OrdersFromUrl {
@@ -21,6 +23,11 @@ export function ordersFromUrl(locationSearch: string): OrdersFromUrl {
   };
   const fulfilment = params.get('fulfilment');
   const status = (params.get('status') ?? '').trim();
+  const given = (name: string): boolean => (params.get(name) ?? '').trim() !== '';
+  const dropped =
+    (given('from') && day('from') === '') ||
+    (given('to') && day('to') === '') ||
+    (given('fulfilment') && fulfilment !== 'delivery' && fulfilment !== 'pickup');
   return {
     search: {
       from: day('from'),
@@ -29,6 +36,7 @@ export function ordersFromUrl(locationSearch: string): OrdersFromUrl {
       query: (params.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     },
     statusCode: status === '' ? null : status,
+    dropped,
   };
 }
 
