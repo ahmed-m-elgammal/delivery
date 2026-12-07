@@ -26,7 +26,6 @@ export const EXCEPTIONS = new Map([
   ['admin.settings.error.range', '«من {min} إلى {max}»: two bare numbers.'],
   ['menu.showing', '«من {first} لـ {last}»: a page range, no noun after either number; the noun follows the total, which is routed.'],
   ['hours.splitWarning', '«{days}»: a list of day names, not a count.'],
-  ['list.capped.oldest', '«أقدم {shown}»: the list line says what it shows, and no noun follows the number.'],
   ['list.capped.of', '«{shown} من {total}»: a page position, two bare numbers.'],
   ['approvals.matching', '«{shown} من {total}»: the same page position over the approvals queue.'],
 ]);
