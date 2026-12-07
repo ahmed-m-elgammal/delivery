@@ -45,6 +45,9 @@ jobs:
           [ "$FAIL" -eq 0 ]
 
       - uses: actions/upload-artifact@v4
+        # even when one screen fails, the ones that rendered are worth
+        # looking at while the failure is fixed
+        if: always()
         with:
           name: marketak-store-screenshots
           path: app/test/goldens/store/*.png

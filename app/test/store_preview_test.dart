@@ -217,6 +217,9 @@ void main() {
         theme: brandTestTheme(),
         localizationsDelegates: [
           ...delegates,
+          // the home screen embeds the orders body, so its strings are
+          // needed for every capture, not just the tracking one
+          ...OrdersLocalizations.localizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: const [_en, _ar],
