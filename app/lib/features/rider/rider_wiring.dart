@@ -46,9 +46,10 @@ PushService? riderPush;
 /// is on screen. The home clears it once it has said it.
 final riderPushedOnOpen = ValueNotifier<PushMessage?>(null);
 
-/// The last message said this session, as `type:order`. A gateway that answers
-/// takeInitialMessage twice, or a rider home that remounts, must not say the
-/// same line again; a different bag still says its own.
+/// The last message said this session, as `type:order:step`. A gateway that
+/// answers takeInitialMessage twice, or a rider home that remounts, must not
+/// say the same line again; a different bag still says its own, and so does the
+/// next step of an order the rider is also a customer on.
 String? _saidPush;
 
 
@@ -140,7 +141,8 @@ Widget afterSignIn(
   riderHome: (context) => PushHost(
     service: riderPush,
     onOpenOrder: (message) {
-      final key = '${message.type}:${message.orderId ?? ''}';
+      final key =
+          '${message.type}:${message.orderId ?? ''}:${message.statusCode ?? ''}';
       if (key == _saidPush) return;
       _saidPush = key;
       riderPushedOnOpen.value = message;
