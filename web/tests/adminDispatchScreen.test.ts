@@ -84,7 +84,9 @@ test('when no waiting part has a measured wait, the card says so and the tile st
   const gaps = await demo();
   const unmeasured = gaps.unassigned.filter((row) => row.ageMin === null).slice(0, 1);
   assert.equal(unmeasured.length, 1, 'the demo has a part with no measured wait');
-  const only: DispatchGaps = { ...gaps, byHour: [], unassigned: unmeasured };
+  // the tile reads the server's count of waiting parts (0135), so the payload
+  // that holds one part says one, whatever the measured slice adds up to
+  const only: DispatchGaps = { ...gaps, byHour: [], unassigned: unmeasured, unassignedTotal: 1 };
   const en = render(only, 'en');
   assert.ok(en.includes('1 of the waiting parts has no measured wait yet'), 'English says the wait is unmeasured');
   assert.ok(en.includes('Parts waiting for a rider 1'), 'English tile counts it');

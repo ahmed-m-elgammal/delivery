@@ -58,9 +58,10 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
   const waiting = splitWaiting(unassigned);
   // how many parts wait in the window, when the server said; older answers did not
   const waitingTotalCount = gaps.unassignedTotal ?? null;
-  // parts waiting on a rider, not waits we managed to measure: the tile, the
-  // lead and the list below are one number
-  const waitingTotal = waitingParts(gaps.byHour, unassigned);
+  // the server's count is the number, so the tile, the lead and the line under
+  // the list cannot disagree. The old arithmetic (parts waiting on a rider in
+  // the measured slice) only runs on a payload from before 0135.
+  const waitingTotal = gaps.unassignedTotal ?? waitingParts(gaps.byHour, unassigned);
   const points: ChartPoint[] = hourlySeries(gaps.byHour).map((row) => ({
     label: `${formatCount(row.hour, locale)}:00`,
     value: row.parts,
@@ -224,7 +225,7 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
             (waitingTotalCount === null || waitingTotalCount > unassigned.length) ? (
               <p className={styles.note}>
                 {waitingTotalCount === null
-                  ? t('list.capped.oldest', { shown: unassigned.length })
+                  ? t('list.capped.maybeMore')
                   : t('list.capped.of', { shown: unassigned.length, total: waitingTotalCount })}
               </p>
             ) : null}

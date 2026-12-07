@@ -122,6 +122,12 @@ begin
   -- unique index. The select is written out twice on purpose: the planner has to
   -- see one shape per pass, and an OR across both puts the scan back on the path
   -- that has an index.
+  --
+  -- Paging past this first page is deliberately not handled. Reaching it needs
+  -- an all-digit query that matches no order_no and more than a page of orders
+  -- whose pre-0134 code starts with those digits, and a link from another
+  -- screen opens the first page only. The rows after the first page of such a
+  -- search would come from the first pass, which found nothing.
   if cardinality(v_ids) = 0 and v_no is not null and p_cursor is null then
     select array_agg(q.id order by q.placed_at desc, q.id desc) into v_ids
       from (select o.id, o.placed_at
@@ -153,7 +159,16 @@ begin
   -- The first page says how many orders the filter matched, from the same WHERE
   -- as the page. Later pages leave it out: they already said it once, and a
   -- count on every page is a second scan each time.
-  if p_cursor is null then
+  --
+  -- An unfiltered call is the default visit, /admin/orders with nothing set,
+  -- and it is the one that would pay a count over the whole table on top of the
+  -- page. It gets no total: the page already says whether there is more, and
+  -- the line that reads the total only draws when rows are hidden. Every drill
+  -- link sets at least one filter, so every link still gets its number.
+  if p_cursor is null
+     and (p_status is not null or v_from is not null or v_to is not null
+          or p_fulfilment is not null or p_customer is not null
+          or p_vendor is not null or p_rider is not null or v_pat is not null) then
     if v_legacy then
       v_total := cardinality(v_ids);
     else

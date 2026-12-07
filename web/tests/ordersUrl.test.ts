@@ -37,9 +37,12 @@ test('nothing that is not a filter gets through, and the screen is told it was d
   assert.equal(urlNarrowsOrders(read), false);
 });
 
-test('the search text is cut where the server cuts it', () => {
+test('the search text is cut where the server cuts it, and the screen is told', () => {
   const long = 'x'.repeat(200);
-  assert.equal(ordersFromUrl(`?q=${long}`).search.query.length, 64);
+  const read = ordersFromUrl(`?q=${long}`);
+  assert.equal(read.search.query.length, 64);
+  assert.equal(read.dropped, true, 'a cut search was sent without saying it was changed');
+  assert.equal(ordersFromUrl('?q=short').dropped, false, 'a search that fits was reported as changed');
 });
 
 test('a plain orders link carries no query string', () => {

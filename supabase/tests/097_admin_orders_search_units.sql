@@ -139,6 +139,16 @@ select t_assert(
 select t_assert(
   (admin_orders_search(p_rider => 'fda20000-0000-4000-8000-000000000002') ->> 'total')::int = 1,
   'while the rider''s all-time list still holds the order');
+
+-- ===== 4. the count is paid for only when the list is narrowed =====
+-- the default visit is the whole table: it takes no count, and the page itself
+-- says whether there is more
+select t_assert(
+  admin_orders_search() -> 'total' = 'null'::jsonb,
+  'an unfiltered page carries no total');
+select t_assert(
+  (admin_orders_search(p_customer => 'fda20000-0000-4000-8000-000000000001') ->> 'total')::int = 2,
+  'a filtered page still says how many it matched');
 reset role;
 
 rollback;

@@ -23,17 +23,22 @@ export function ordersFromUrl(locationSearch: string): OrdersFromUrl {
   };
   const fulfilment = params.get('fulfilment');
   const status = (params.get('status') ?? '').trim();
+  const query = (params.get('q') ?? '').trim();
   const given = (name: string): boolean => (params.get(name) ?? '').trim() !== '';
   const dropped =
     (given('from') && day('from') === '') ||
     (given('to') && day('to') === '') ||
-    (given('fulfilment') && fulfilment !== 'delivery' && fulfilment !== 'pickup');
+    (given('fulfilment') && fulfilment !== 'delivery' && fulfilment !== 'pickup') ||
+    // the server refuses more than this, so the link's own text is cut here and
+    // the screen says the search was changed rather than searching something
+    // the link never asked for
+    query.length > MAX_QUERY_LENGTH;
   return {
     search: {
       from: day('from'),
       to: day('to'),
       fulfilment: fulfilment === 'delivery' || fulfilment === 'pickup' ? fulfilment : null,
-      query: (params.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
+      query: query.slice(0, MAX_QUERY_LENGTH),
     },
     statusCode: status === '' ? null : status,
     dropped,

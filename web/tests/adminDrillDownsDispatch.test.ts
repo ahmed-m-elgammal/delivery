@@ -57,12 +57,14 @@ test('a dispatch window with exactly 200 waiting parts does not claim there is m
   assert.doesNotMatch(html, /oldest 200|200 of/i, 'a complete list still claims it was cut');
 });
 
-test('a server that does not say how many are waiting still says the list was cut', () => {
-  // An older answer carries no total. The screen must fall back to naming what
-  // it shows, and must not read as a complete list.
+test('a server that does not say how many are waiting still says the list may be incomplete', () => {
+  // An older answer carries no total. The screen cannot know how much was cut,
+  // so it says the list may be incomplete rather than naming a cut it cannot
+  // prove, and it must not read as a complete list.
   const html = markup(createElement(DispatchView as never, { state: dispatchState(waiting(200, null)) }));
-  assert.match(html, /shows the oldest 200/i, 'no total and no warning: the list reads as complete');
+  assert.match(html, /list may be incomplete/i, 'no total and no warning: the list reads as complete');
   assert.doesNotMatch(html, /200 of/i);
+  assert.doesNotMatch(html, /shows the oldest 200/i, 'an unknown cut is still claimed as exact');
 });
 
 test('a dispatch list under the cap says nothing about a cap', () => {
