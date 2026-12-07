@@ -1,0 +1,29 @@
+name: retire the marketak-legal project
+
+# One-off: the site lives on marketakapp now, so the earlier marketak-legal
+# project would otherwise keep serving a stale second copy of it.
+# Manual only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: delete the project
+        run: |
+          npx wrangler@4 pages project delete marketak-legal --yes 2>&1 | tee /tmp/del.log || true
+          npx wrangler@4 pages project list 2>&1 | tee /tmp/list.log
+          if grep -q "marketak-legal" /tmp/list.log; then echo "::error::marketak-legal is still listed"; exit 1; fi
+          echo "marketak-legal is gone"
