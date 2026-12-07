@@ -21,18 +21,10 @@ class LastOrderCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          Container(
+          const AppPhotoPlaceholder(
             width: AppSize.vendorTile,
             height: AppSize.vendorTile,
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: const Icon(
-              Icons.photo_rounded,
-              size: AppIconSize.vendorTile,
-              color: AppColors.primary,
-            ),
+            iconSize: AppIconSize.vendorTile,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
