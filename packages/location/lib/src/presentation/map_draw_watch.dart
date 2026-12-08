@@ -60,22 +60,26 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   /// colour falls below this.
   ///
   /// What the number means: the share of the band still showing the placeholder
-  /// colour, falling from about 0.90 on a blank map to about 0.53 on a fully
-  /// drawn one. The indicator clears at 0.85, so it goes as soon as the map is
-  /// visibly arriving rather than when it is half painted.
+  /// colour, falling from about 0.90 on a blank map to about 0.53 on a drawn one
+  /// over the sea. It clears as soon as anything that is not land paints, which
+  /// is why it is not the only release: drawn land is the placeholder colour
+  /// itself, so on a view with no water or roads this number never moves.
   ///
-  /// Where the ends come from, measured on this emulator, band x 20-80 and
-  /// y 25-75, read at pixelRatio 1.0:
-  /// - blank map: 90.3 per cent #e0e0e0 placeholder and 9.1 per cent #bababa
-  ///   grid lines, so 0.903.
-  /// - drawn map: 53.2 per cent #e0e0e0 land, 29.3 per cent water, 3.4 per
-  ///   cent white roads and labels, so 0.532.
-  /// The 0.053 between the blank reading and this threshold is half the grid's
-  /// own 0.091 share, and the grid is the only thing between a blank band and
-  /// 1.0, so the grid alone can never cross it. The test beside
-  /// map_band_reader.dart paints a blank, a half-drawn and a drawn band and
-  /// asserts this number is between the blank and the drawn reading.
-  static const _drawnBelow = 0.85;
+  /// Measured on this emulator, band x 20-80 / y 25-75, at pixelRatio 1.0:
+  /// blank 0.903 (90.3 per cent #e0e0e0 plus 9.1 per cent #bababa grid), drawn
+  /// over the sea at El Arish 0.532. The 0.05 between the blank reading and this
+  /// threshold is half the grid's own 0.091 share, so the grid alone can never
+  /// cross it.
+  static const _placeholderBelow = 0.85;
+
+  /// The release that works on a view with nothing but land in it.
+  ///
+  /// A drawn tile paints over the placeholder grid whatever it draws, so the
+  /// grid share falls from about 0.091 on a blank band to 0.000 on a drawn one,
+  /// land included. It falls later than the placeholder share - the grid is only
+  /// gone where tiles have arrived - so this is the slow, sure release and the
+  /// placeholder is the fast one.
+  static const _gridBelow = 0.03;
 
   /// Read at the screen's own ratio: at 0.15 the readback blended the grid
   /// lines into the land and produced colours the screen never shows. Fewer
@@ -116,8 +120,12 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   Future<void> _sample() async {
     if (_drawn || _reading || !mounted) return;
     if (_samples >= _maxSamples) {
+      // The cap releases too. A map that never draws leaves the probe with
+      // nothing to say, and the worst case has to be a late clear rather than a
+      // spinner that stays for the session.
       _timer?.cancel();
       _timer = null;
+      _release();
       return;
     }
     _samples++;
@@ -137,7 +145,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
       final height = image.height;
       image.dispose();
       if (data == null || width == 0 || height == 0) return;
-      final share = blankShareOf(
+      final shares = bandSharesOf(
         data.buffer.asUint8List(),
         width: width,
         height: height,
@@ -146,16 +154,28 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
         stride: _stride,
       );
       watch.stop();
-      MapTileLog.bandRead?.call(share, watch.elapsedMilliseconds);
-      if (share >= _drawnBelow) return;
-      _drawn = true;
+      MapTileLog.bandRead?.call(
+        shares.placeholder,
+        shares.grid,
+        watch.elapsedMilliseconds,
+      );
+      if (shares.placeholder >= _placeholderBelow &&
+          shares.grid >= _gridBelow) {
+        return;
+      }
       _timer?.cancel();
-      widget.onDrawn();
+      _release();
     } on Object {
       // A readback that failed says nothing about the map: try again next tick.
     } finally {
       _reading = false;
     }
+  }
+
+  void _release() {
+    if (_drawn) return;
+    _drawn = true;
+    widget.onDrawn();
   }
 
   @override

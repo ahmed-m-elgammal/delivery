@@ -79,11 +79,13 @@ void main() {
   // share, then what the readback cost: against a 26 to 40 ms raster on this
   // emulator, the probe either is a rounding error or it is a tax on the frame
   // budget, and the line has to say which.
-  // The share printed is the share of the band still at the placeholder
-  // colour, so it starts near 1.00 on a blank map and falls as tiles draw.
-  MapTileLog.bandRead = (blankShare, probeMs) => log(
+  // Both shares, because neither one is the whole story: the placeholder share
+  // moves as soon as anything but land paints, and the grid share falls as tiles
+  // cover the grid whatever they draw.
+  MapTileLog.bandRead = (placeholder, grid, probeMs) => log(
       'MAPBENCH_DRAWPROBE ${bench.clock.elapsedMilliseconds} '
-      '${blankShare.toStringAsFixed(3)} $probeMs');
+      'placeholder=${placeholder.toStringAsFixed(3)} '
+      'grid=${grid.toStringAsFixed(3)} $probeMs');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();

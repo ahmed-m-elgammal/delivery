@@ -47,7 +47,7 @@ abstract final class MapTileLog {
   /// that clears the indicator can be checked against both ends of a run rather
   /// than believed, and the probe's own tax on the frame budget is visible next
   /// to the frames it runs among. Null in production.
-  static void Function(double blankShare, int probeMs)? bandRead;
+  static void Function(double placeholder, double grid, int probeMs)? bandRead;
 
   /// Whether the draw watch reads the map's pixels at all.
   ///

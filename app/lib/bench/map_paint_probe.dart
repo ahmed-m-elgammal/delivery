@@ -20,10 +20,11 @@ typedef PaintReading = ({
 
 /// Whether the map has painted anything, from the app's own pixels.
 ///
-/// It looks at the middle band of the screen, which is the map: the app bar and
-/// the confirm bar are outside it. A blank map is a flat colour plus the pin and
-/// the credit; a drawn one has roads, labels and land in it. Both numbers are
-/// returned, so the call can be checked rather than believed.
+/// It looks at the middle band of the screen, which is the map: the app bar, the
+/// confirm bar and the credit at the bottom edge are outside it, and the pin
+/// sits at the centre, inside it. A blank map is a flat colour plus the grid
+/// lines and the pin; a drawn one has roads, labels, water and land in it. Both
+/// numbers are returned, so the call can be checked rather than believed.
 ///
 /// It lives in its own file because the bench that uses it is already long
 /// enough to hit the repository's file size rule.
