@@ -77,6 +77,10 @@ insert into addresses (id, user_id, line, phone, location) values
 -- ===== the customer places the order: koshari x2 from A, pizza x1 from B =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe080000-0000-4000-8000-000000000001"}', false);
+-- 106 and 107 both hold the order they build in a temp table called o, and a
+-- session that runs the suite back to back keeps it: drop first so the pair
+-- can run in one psql session as well as one file per session.
+drop table if exists o;
 create temp table o (id uuid);
 grant all on o to authenticated;
 insert into o select place_order('fe085000-0000-4000-8000-000000000001',

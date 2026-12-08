@@ -77,6 +77,10 @@ select t_assert((select jsonb_array_length(j -> 'rows') from h_empty) = 0,
 
 -- ===== the customer places a two-vendor order =====
 select set_config('request.jwt.claims', '{"sub":"fe090000-0000-4000-8000-000000000001"}', false);
+-- 106 and 107 both hold the order they build in a temp table called o, and a
+-- session that runs the suite back to back keeps it: drop first so the pair
+-- can run in one psql session as well as one file per session.
+drop table if exists o;
 create temp table o (id uuid);
 grant all on o to authenticated;
 insert into o select place_order('fe095000-0000-4000-8000-000000000001',
