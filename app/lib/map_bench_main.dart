@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 

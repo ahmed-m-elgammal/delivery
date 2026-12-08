@@ -33,6 +33,7 @@ void main() {
     // every run, not just the summary: a first run that is much slower than
     // the rest is a cold allocator, and a spread across all of them means the
     // machine was busy and the number is not worth quoting
+    // ignore: avoid_print
     print(
       'SORT n=$n distance_ms=${distanceOnly.median.toStringAsFixed(3)} '
       'sort_ms=${sorted.median.toStringAsFixed(3)} '

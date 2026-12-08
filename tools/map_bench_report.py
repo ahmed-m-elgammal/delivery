@@ -145,6 +145,12 @@ def one_run(run: Path) -> dict:
     }
 
 
+def first_frame(row: dict) -> str:
+    ms = row.get("first_frame_ms")
+    # style and tiles modes draw no map, so they have no frames at all
+    return f"first frame {ms:.1f} ms" if ms is not None else "no frames"
+
+
 def pss(row: dict) -> str:
     kb = row.get("pss_kb")
     return f"{kb / 1024:.0f} MB" if kb else "not captured"
@@ -174,7 +180,7 @@ def line(row: dict) -> str:
 
     return (
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
-        f"first frame {row['first_frame_ms']:.1f} ms | "
+        f"{first_frame(row)} | "
         f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} | "
         f"{pss(row)} |"
     )

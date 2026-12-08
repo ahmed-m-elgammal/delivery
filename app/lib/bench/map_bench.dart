@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'dart:ui' show FramePhase, FrameTiming, ImageByteFormat;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:location/location.dart';
