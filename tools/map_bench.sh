@@ -185,7 +185,10 @@ fi
 wait_for MAPBENCH_DONE 90
 adb exec-out screencap -p > "$D/last.png" || true
 adb logcat -d > "$D/logcat.txt" || true
-grep -h "MAPBENCH_" "$D/logcat.txt" > "$D/bench.log" || true
+# MAPTILEARRIVED carries no MAPBENCH_ prefix, and without it here the report
+# cannot say when the last tile of the first screen arrived: the hook logged,
+# the grep dropped it, and the run looked like a build without the hook.
+grep -hE "MAPBENCH_|MAPTILEARRIVED " "$D/logcat.txt" > "$D/bench.log" || true
 # Every tile the layer asked the provider for, counted by tile id. A byte range
 # seen six times is either one tile six times or six tiles that share bytes,
 # because PMTiles stores identical tiles once; only the id says which.
