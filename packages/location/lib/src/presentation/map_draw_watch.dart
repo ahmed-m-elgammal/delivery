@@ -71,6 +71,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   Future<void> _sample() async {
     if (_drawn || _reading) return;
     _reading = true;
+    final watch = Stopwatch()..start();
     try {
       final boundary = _key.currentContext?.findRenderObject();
       if (boundary is! RenderRepaintBoundary) return;
@@ -102,7 +103,8 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
       }
       if (sampled == 0) return;
       final share = atBackground / sampled;
-      MapTileLog.drawShare?.call(share);
+      watch.stop();
+      MapTileLog.drawShare?.call(share, watch.elapsedMilliseconds);
       if (share >= _drawnBelow) return;
       _drawn = true;
       _timer?.cancel();

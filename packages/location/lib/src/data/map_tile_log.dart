@@ -43,10 +43,11 @@ abstract final class MapTileLog {
   static void Function(String what)? failure;
 
   /// Called with each reading of how much of the map's band is still the
-  /// style's background colour, so the threshold that clears the indicator can
-  /// be checked against both ends of a run rather than believed. Null in
-  /// production.
-  static void Function(double share)? drawShare;
+  /// style's background colour, and what the readback cost, so the threshold
+  /// that clears the indicator can be checked against both ends of a run rather
+  /// than believed, and the probe's own tax on the frame budget is visible next
+  /// to the frames it runs among. Null in production.
+  static void Function(double share, int probeMs)? drawShare;
 
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not

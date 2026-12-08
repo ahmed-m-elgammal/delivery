@@ -64,9 +64,12 @@ void main() {
   // threshold that clears the indicator is judged from data: a blank band at
   // the start of a cold run, a quick drop on a fast one, and the same drop on a
   // warm start where the provider is never called.
-  MapTileLog.drawShare = (share) => log(
+  // share, then what the readback cost: against a 26 to 40 ms raster on this
+  // emulator, the probe either is a rounding error or it is a tax on the frame
+  // budget, and the line has to say which.
+  MapTileLog.drawShare = (share, probeMs) => log(
       'MAPBENCH_DRAWPROBE ${bench.clock.elapsedMilliseconds} '
-      '${share.toStringAsFixed(3)}');
+      '${share.toStringAsFixed(3)} $probeMs');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();
