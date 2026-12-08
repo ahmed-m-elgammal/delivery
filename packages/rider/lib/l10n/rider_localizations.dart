@@ -95,11 +95,17 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
-  /// Rider home app bar title
+  /// Rider home app bar title, the Now tab
   ///
   /// In en, this message translates to:
   /// **'Orders'**
   String get riderHomeTitle;
+
+  /// Rider home app bar title while the money tab is showing
+  ///
+  /// In en, this message translates to:
+  /// **'My money'**
+  String get riderDoneTitle;
 
   /// Rider home when nothing is assigned
   ///
@@ -131,11 +137,16 @@ abstract class RiderLocalizations {
   /// **'Order {number}'**
   String riderOrderNumber(String number);
 
+  /// Order step: the system accepted a part with nothing to prepare, so the rider can collect it now
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to collect'**
+  String get riderStatusAccepted;
+
   /// Order step: the bag is ready at the vendor
   ///
   /// In en, this message translates to:
   /// **'Ready for pickup'**
-  String get riderStatusAccepted;
   String get riderStatusReady;
 
   /// Order step: the rider has the bag
@@ -155,6 +166,24 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'In progress'**
   String get riderStatusOther;
+
+  /// Terminal status on a history row: the order was delivered
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get riderStatusDelivered;
+
+  /// Terminal status on a history row: the order was cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get riderStatusCancelled;
+
+  /// Terminal status on a history row: the vendor rejected the order
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get riderStatusRejected;
 
   /// Time since the bag was ready, under a minute
   ///
@@ -498,6 +527,12 @@ abstract class RiderLocalizations {
   /// **'Online'**
   String get riderOnline;
 
+  /// Online pill, the quiet action at the end of the row: stop taking orders
+  ///
+  /// In en, this message translates to:
+  /// **'Go offline'**
+  String get riderGoOffline;
+
   /// Online pill, rider is offline
   ///
   /// In en, this message translates to:
@@ -681,20 +716,32 @@ abstract class RiderLocalizations {
   /// Orders screen, first tab: the open deliveries
   ///
   /// In en, this message translates to:
-  /// **'Now'**
+  /// **'Live'**
   String get riderDoneTabNow;
 
   /// Orders screen, second tab: the rider's account with the company
   ///
   /// In en, this message translates to:
-  /// **'Done'**
+  /// **'Money'**
   String get riderDoneTabDone;
 
-  /// Done tab header label above the net figure
+  /// Third tab: the deliveries this rider has finished
   ///
   /// In en, this message translates to:
-  /// **'Your account with the company'**
-  String get riderDoneNetLabel;
+  /// **'History'**
+  String get riderDoneTabHistory;
+
+  /// Bar title over the history tab
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get riderHistoryTitle;
+
+  /// History tab with no finished deliveries
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet'**
+  String get riderHistoryEmpty;
 
   /// Currency printed small beside the net figure
   ///
@@ -720,46 +767,52 @@ abstract class RiderLocalizations {
   /// **'You\'re square'**
   String get riderDoneSignZero;
 
-  /// Second line under a zero net figure
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing owed either way'**
-  String get riderDoneSignZeroSub;
-
-  /// Always under the net figure: says the number is a net, not cash in hand
-  ///
-  /// In en, this message translates to:
-  /// **'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.'**
-  String get riderDoneNetCaption;
-
   /// Under a negative net figure when support can be called
   ///
   /// In en, this message translates to:
-  /// **'To settle your account, call support'**
+  /// **'Call support'**
   String get riderDoneNetSupport;
+
+  /// Column on an order's ledger row: the cash he took on that order
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get riderDoneColCollected;
+
+  /// Column on an order's ledger row: the fee less commission, his cut of that order. Ali asked for this word himself (8 Dec 2026), so it is the one allowed use of earned on this screen
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get riderDoneColEarned;
+
+  /// Column on an order's ledger row: what the order leaves him owing the company, collected less earned
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get riderDoneColOwes;
 
   /// Ledger row: cash_collected
   ///
   /// In en, this message translates to:
-  /// **'Collected from the customer'**
+  /// **'Collected'**
   String get riderDoneRowCollected;
 
   /// Ledger row: settlement with a negative amount
   ///
   /// In en, this message translates to:
-  /// **'You handed in'**
+  /// **'Handed in'**
   String get riderDoneRowSettlement;
 
   /// Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed
   ///
   /// In en, this message translates to:
-  /// **'The company paid you'**
+  /// **'Paid out'**
   String get riderDoneRowPayout;
 
   /// Ledger row: rider_earning. Never says earned or paid
   ///
   /// In en, this message translates to:
-  /// **'Credited to you'**
+  /// **'Credited'**
   String get riderDoneRowEarning;
 
   /// Ledger row: an entry type the app does not know
@@ -767,24 +820,6 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Other entry'**
   String get riderDoneRowOther;
-
-  /// Row tag: the entry raises what the rider owes
-  ///
-  /// In en, this message translates to:
-  /// **'Adds to what you owe'**
-  String get riderDoneTagUp;
-
-  /// Row tag: the entry lowers what the rider owes
-  ///
-  /// In en, this message translates to:
-  /// **'Reduces what you owe'**
-  String get riderDoneTagDown;
-
-  /// Row tag on a payout: it lowers what the company owes the rider
-  ///
-  /// In en, this message translates to:
-  /// **'Reduces what the company owes you'**
-  String get riderDoneTagCompanyDown;
 
   /// Button that loads the next page of ledger rows
   ///
@@ -822,24 +857,6 @@ abstract class RiderLocalizations {
   /// **'{day} at {time}'**
   String riderDoneWhen(String day, String time);
 
-  /// Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt
-  ///
-  /// In en, this message translates to:
-  /// **'Counts in your favour'**
-  String get riderDoneTagEarning;
-
-  /// Under a positive net figure when support can be called: how the money he holds goes back
-  ///
-  /// In en, this message translates to:
-  /// **'To hand in what you collected, call support'**
-  String get riderDoneNetSupportOwe;
-
-  /// Row tag on an entry type the app does not know: it states no direction and draws no arrow
-  ///
-  /// In en, this message translates to:
-  /// **'A movement on your account'**
-  String get riderDoneTagOther;
-
   /// The pool of orders waiting for a rider.
   ///
   /// In en, this message translates to:
@@ -864,8 +881,7 @@ abstract class RiderLocalizations {
   /// **'Take this order'**
   String get riderPoolClaim;
 
-  /// Pool card line for a bag with nothing to prepare: it has no ready time, so
-  /// the card says it can be collected now.
+  /// Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now.
   ///
   /// In en, this message translates to:
   /// **'Nothing to prepare, collect it now'**
@@ -934,7 +950,7 @@ abstract class RiderLocalizations {
   /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
   ///
   /// In en, this message translates to:
-  /// **'Delivery fee {amount}, included in that total.'**
+  /// **'Includes {amount} delivery fee'**
   String riderPoolFeeIncluded(String amount);
 
   /// Heading over the rider's notification switch.

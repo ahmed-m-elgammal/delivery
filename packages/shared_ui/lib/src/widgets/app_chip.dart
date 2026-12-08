@@ -8,6 +8,7 @@ class AppChip extends StatelessWidget {
     this.selected = false,
     this.onSelected,
     this.filled = true,
+    this.dense = false,
     this.labelColor,
     super.key,
   });
@@ -23,6 +24,11 @@ class AppChip extends StatelessWidget {
   /// one never changes the row's widths.
   final bool filled;
 
+  /// Tighter horizontal padding, for a row of chips that has to fit a narrow
+  /// phone: three chips at the default padding cost 90 points of a strip that
+  /// only has 272 to give.
+  final bool dense;
+
   /// Label color override; null keeps the theme's own.
   final Color? labelColor;
 
@@ -34,6 +40,10 @@ class AppChip extends StatelessWidget {
         selected: selected,
         onSelected: onSelected,
         showCheckmark: false,
+        padding: dense
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
+            : null,
+        labelPadding: dense ? EdgeInsets.zero : null,
       );
     }
     final textTheme = Theme.of(context).textTheme;

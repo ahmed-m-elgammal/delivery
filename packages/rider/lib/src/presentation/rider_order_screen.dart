@@ -61,6 +61,17 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
           );
   }
 
+  /// The step word the server's status maps to. A step the app has no label
+  /// for says "In progress" rather than guessing.
+  String _statusLabel(RiderLocalizations l10n, String status) =>
+      switch (status) {
+        'accepted' => l10n.riderStatusAccepted,
+        'ready' => l10n.riderStatusReady,
+        'picked_up' => l10n.riderStatusPickedUp,
+        'on_the_way' => l10n.riderStatusOnTheWay,
+        _ => l10n.riderStatusOther,
+      };
+
   String _label(RiderLocalizations l10n, String action) => switch (action) {
     'picked_up' => l10n.riderActionPickedUp,
     'on_the_way' => l10n.riderActionOnTheWay,
@@ -126,10 +137,25 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 AppSpacing.xl,
               ),
               children: [
-                PickupSection(order: order, onCall: widget.onCall),
-                CustomerSection(order: order, onCall: widget.onCall),
-                ItemsSection(order: order),
+                // The step, at a glance, before any detail: which half of the
+                // job this is and how far it has run.
+                _StepStrip(
+                  label: _statusLabel(l10n, order.status),
+                  progress: _viewModel.progress,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // The money first: it is the one figure a rider has to know
+                // before he leaves the shop and again at the door, and at 320
+                // it used to sit half under the pinned action.
                 CashSection(order: order),
+                const SizedBox(height: AppSpacing.xs),
+                OrderGroup(
+                  blocks: [
+                    PickupSection(order: order, onCall: widget.onCall),
+                    CustomerSection(order: order, onCall: widget.onCall),
+                    ItemsSection(order: order),
+                  ],
+                ),
               ],
             ),
             bottomNavigationBar: action == null
@@ -172,6 +198,40 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// The order's step as one line: the status word, and a bar that shows how far
+/// the delivery has run. Colour is never the only signal, so the word is always
+/// there beside the bar.
+class _StepStrip extends StatelessWidget {
+  const _StepStrip({required this.label, required this.progress});
+
+  final String label;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            AppStatusPill(label: label, tone: AppStatusTone.inProgress),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: AppSpacing.xs,
+            backgroundColor: scheme.surfaceContainerHighest,
+          ),
+        ),
+      ],
     );
   }
 }

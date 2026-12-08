@@ -13,6 +13,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderHomeTitle => 'Orders';
 
   @override
+  String get riderDoneTitle => 'My money';
+
+  @override
   String get riderHomeEmptyTitle => 'No orders assigned';
 
   @override
@@ -32,6 +35,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'Ready to collect';
+
+  @override
   String get riderStatusReady => 'Ready for pickup';
 
   @override
@@ -42,6 +47,15 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderStatusOther => 'In progress';
+
+  @override
+  String get riderStatusDelivered => 'Delivered';
+
+  @override
+  String get riderStatusCancelled => 'Cancelled';
+
+  @override
+  String get riderStatusRejected => 'Rejected';
 
   @override
   String get riderReadyJustNow => 'Ready just now';
@@ -253,6 +267,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderOnline => 'Online';
 
   @override
+  String get riderGoOffline => 'Go offline';
+
+  @override
   String get riderOffline => 'Offline';
 
   @override
@@ -359,13 +376,19 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderShopAsCustomer => 'Shop as a customer';
 
   @override
-  String get riderDoneTabNow => 'Now';
+  String get riderDoneTabNow => 'Live';
 
   @override
-  String get riderDoneTabDone => 'Done';
+  String get riderDoneTabDone => 'Money';
 
   @override
-  String get riderDoneNetLabel => 'Your account with the company';
+  String get riderDoneTabHistory => 'History';
+
+  @override
+  String get riderHistoryTitle => 'History';
+
+  @override
+  String get riderHistoryEmpty => 'Nothing finished yet';
 
   @override
   String get riderDoneCurrency => 'EGP';
@@ -380,38 +403,31 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneSignZero => 'You\'re square';
 
   @override
-  String get riderDoneSignZeroSub => 'Nothing owed either way';
+  String get riderDoneNetSupport => 'Call support';
 
   @override
-  String get riderDoneNetCaption =>
-      'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
+  String get riderDoneColCollected => 'Collected';
 
   @override
-  String get riderDoneNetSupport => 'To settle your account, call support';
+  String get riderDoneColEarned => 'Earned';
 
   @override
-  String get riderDoneRowCollected => 'Collected from the customer';
+  String get riderDoneColOwes => 'Owes';
 
   @override
-  String get riderDoneRowSettlement => 'You handed in';
+  String get riderDoneRowCollected => 'Collected';
 
   @override
-  String get riderDoneRowPayout => 'The company paid you';
+  String get riderDoneRowSettlement => 'Handed in';
 
   @override
-  String get riderDoneRowEarning => 'Credited to you';
+  String get riderDoneRowPayout => 'Paid out';
+
+  @override
+  String get riderDoneRowEarning => 'Credited';
 
   @override
   String get riderDoneRowOther => 'Other entry';
-
-  @override
-  String get riderDoneTagUp => 'Adds to what you owe';
-
-  @override
-  String get riderDoneTagDown => 'Reduces what you owe';
-
-  @override
-  String get riderDoneTagCompanyDown => 'Reduces what the company owes you';
 
   @override
   String get riderDoneOlder => 'See older';
@@ -432,16 +448,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day at $time';
   }
-
-  @override
-  String get riderDoneTagEarning => 'Counts in your favour';
-
-  @override
-  String get riderDoneNetSupportOwe =>
-      'To hand in what you collected, call support';
-
-  @override
-  String get riderDoneTagOther => 'A movement on your account';
 
   @override
   String get riderPoolTitle => 'Open orders';
@@ -501,7 +507,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'Delivery fee $amount, included in that total.';
+    return 'Includes $amount delivery fee';
   }
 
   @override

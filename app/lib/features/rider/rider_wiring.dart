@@ -64,6 +64,11 @@ RiderOrderActions? riderActions;
 /// Done tab, because a tab that cannot read its figures leads nowhere.
 RiderStatementRepository? riderStatement;
 
+/// Where the rider's finished deliveries are read, set with [riderAccess]. Null
+/// on a build without a backend: the home then shows two tabs instead of a
+/// history that cannot load.
+RiderHistoryRepository? riderHistory;
+
 /// Opens a phone link. Null until a launcher is approved for the app, which
 /// leaves the rider's call buttons off.
 void Function(Uri link)? riderOpenLink;
@@ -91,6 +96,7 @@ void connectRider() {
   riderOrders = SupabaseRiderOrders.initialized();
   riderActions = SupabaseRiderOrderActions.initialized();
   riderStatement = SupabaseRiderStatement.initialized();
+  riderHistory = SupabaseRiderHistory.initialized();
   riderPool = SupabaseRiderPool.initialized();
 }
 
@@ -106,12 +112,14 @@ void useRiderAccess(
   void Function(Uri link)? openLink,
   RiderAccountRepository? account,
   RiderStatementRepository? statement,
+  RiderHistoryRepository? history,
   RiderPoolRepository? pool,
 }) {
   riderAccess = access;
   riderOrders = orders;
   riderActions = actions;
   riderStatement = statement;
+  riderHistory = history;
   riderPool = pool;
   riderOpenLink = openLink;
   riderAccountOverride = account;
@@ -160,6 +168,7 @@ Widget afterSignIn(
           actions: riderActions,
           services: riderAccountServices(settings),
           statements: riderStatement,
+          history: riderHistory,
           pool: riderPool,
           onCall: riderOpenLink == null
               ? null

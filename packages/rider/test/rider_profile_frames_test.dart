@@ -340,6 +340,7 @@ void main() {
               find.byType(MaterialApp),
               matchesGoldenFile('goldens/$name.png'),
             );
+            frameRan('rider wave 1 frames $name');
             await t.pumpWidget(const SizedBox());
           });
         }

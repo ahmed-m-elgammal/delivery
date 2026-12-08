@@ -42,6 +42,7 @@ class RiderDoneViewModel extends ChangeNotifier {
   RiderDoneStatus _status = RiderDoneStatus.loading;
   RiderStatement? _statement;
   List<RiderLedgerRow> _rows = const [];
+  List<RiderLedgerRow> _entries = const [];
   bool _stale = false;
   bool _loadingMore = false;
   bool _hasMore = false;
@@ -62,6 +63,18 @@ class RiderDoneViewModel extends ChangeNotifier {
   RiderDoneStatus get status => _status;
   RiderStatement? get statement => _statement;
   List<RiderLedgerRow> get rows => _rows;
+
+  /// The lines the screen draws: one per order, and one per row that belongs to
+  /// no order.
+  ///
+  /// An order writes more than one ledger row - cash per part, and one earning
+  /// on the part delivered first - and the server puts the order's three
+  /// figures on every one of them (0147), so drawing them all would print the
+  /// same order three times with the same numbers. The newest row for an order
+  /// stands for the order: it carries the latest time, and its figures are the
+  /// whole order's whichever row they are read from. Nothing here adds or
+  /// subtracts an amount.
+  List<RiderLedgerRow> get entries => _entries;
   bool get stale => _stale;
   bool get loadingMore => _loadingMore;
 
@@ -94,6 +107,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       if (generation != _generation) return;
       _statement = page;
       _rows = page.rows;
+      _rebuildEntries();
       _hasMore = page.rows.length >= pageSize;
       _moreFailed = false;
       _stale = false;
@@ -169,6 +183,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       // it now would write rows into a list they were not computed against
       if (generation != _generation) return;
       _rows = [..._rows, ...page.rows];
+      _rebuildEntries();
       // a page shorter than asked for is the last one
       _hasMore = page.rows.length >= pageSize;
     } on Object {
@@ -177,6 +192,17 @@ class RiderDoneViewModel extends ChangeNotifier {
     }
     _loadingMore = false;
     _notify();
+  }
+
+  void _rebuildEntries() {
+    // keyed on the order's id, not on its code: the code is what a rider reads
+    // aloud, and two orders sharing one would collapse into a single line with
+    // one of them silently gone.
+    final seen = <Object>{};
+    _entries = [
+      for (final row in _rows)
+        if (row.orderKey == null || seen.add(row.orderKey!)) row,
+    ];
   }
 
   void _notify() {

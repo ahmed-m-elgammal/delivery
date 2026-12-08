@@ -12,8 +12,12 @@ Future<void> pumpRider(
   Locale locale = const Locale('en'),
   double scale = 1.0,
   bool banner = true,
+  double width = 390,
+  double height = 844,
 }) async {
-  t.view.physicalSize = const Size(1170, 2532);
+  // Logical size, so a frame can be pinned to a narrow phone (320) without
+  // changing the pixels-per-point of the goldens.
+  t.view.physicalSize = Size(width * 3, height * 3);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -53,3 +57,12 @@ Widget riderHome(
 
 RiderLocalizations l10nOf(WidgetTester t, Type screen) =>
     RiderLocalizations.of(t.element(find.byType(screen).first));
+
+/// ci.yml counts one of these lines per rendered frame, so a group that skips
+/// (the dart-define not reaching the test process) cannot pass as a green run.
+/// The pixel comparison is still what catches a changed frame: this line only
+/// says the frame was rendered.
+void frameRan(String name) {
+  // ignore: avoid_print
+  print('\u2705 $name');
+}

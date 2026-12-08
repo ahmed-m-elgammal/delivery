@@ -13,6 +13,7 @@ class RiderAccountRow extends StatelessWidget {
     this.trailing,
     this.hint,
     this.destructive = false,
+    this.selected = false,
     super.key,
   });
 
@@ -30,6 +31,11 @@ class RiderAccountRow extends StatelessWidget {
   /// The deletion request: the word in the error colour, never the colour
   /// alone, because the row also carries its own icon and its own verb.
   final bool destructive;
+
+  /// The row is the current choice (the running language). The tint and the
+  /// heavier word say so at a glance, where a lone tick at the far end of a
+  /// 320-wide row said it from too far away to read as a state.
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +57,15 @@ class RiderAccountRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: text.bodyLarge?.copyWith(color: colour)),
+                  Text(
+                    label,
+                    style: text.bodyLarge?.copyWith(
+                      color: colour,
+                      fontWeight: selected
+                          ? AppFontWeights.emphasis
+                          : null,
+                    ),
+                  ),
                   if (hint != null)
                     Text(
                       hint!,
@@ -67,11 +81,15 @@ class RiderAccountRow extends StatelessWidget {
         ),
       ),
     );
+    final tinted = selected
+        ? ColoredBox(color: AppColors.surfaceAlt, child: content)
+        : content;
     final tap = onTap;
-    if (tap == null) return content;
+    if (tap == null) return tinted;
     return Semantics(
       button: true,
-      child: InkWell(onTap: tap, child: content),
+      selected: selected,
+      child: InkWell(onTap: tap, child: tinted),
     );
   }
 }

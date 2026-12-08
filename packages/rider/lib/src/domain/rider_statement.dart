@@ -73,6 +73,11 @@ class RiderLedgerRow {
     this.note,
     this.createdAt,
     this.orderCode,
+    this.collectedPiasters,
+    this.earnedPiasters,
+    this.netPiasters,
+    this.orderId,
+    this.orderEndedAt,
   });
 
   factory RiderLedgerRow.fromJson(Map<String, dynamic> json) {
@@ -84,6 +89,11 @@ class RiderLedgerRow {
       note: _text(json['note']),
       createdAt: AppInstant.parse(json['created_at']),
       orderCode: _text(json['order_code']),
+      collectedPiasters: _intOrNull(json['collected']),
+      earnedPiasters: _intOrNull(json['earned']),
+      netPiasters: _intOrNull(json['net']),
+      orderId: _text(json['order_id']),
+      orderEndedAt: AppInstant.parse(json['ended_at']),
     );
   }
 
@@ -105,6 +115,56 @@ class RiderLedgerRow {
   /// rider who delivers the second bag of a split order earns nothing for it.
   /// Rows carry no part_id, so the screen labels them and never adds them.
   final String? orderCode;
+
+  /// What he collected on this row's order, every part of it, summed by the
+  /// server over the whole order (0147). Null when the row belongs to no order,
+  /// which is every hand-in, credit and payout.
+  final int? collectedPiasters;
+
+  /// What he earned on this row's order: the fee less the commission, positive,
+  /// summed by the server the same way.
+  final int? earnedPiasters;
+
+  /// What this row's order leaves him owing the company: the order's collected
+  /// less its earned, and it is the server's sum of every amount on the order
+  /// that is not a settlement, so a correction on the order is inside it.
+  /// Positive means he owes it. Null when the row belongs to no order.
+  ///
+  /// All three are the server's, never the screen's: [rows] is one page, a
+  /// split order's cash is written per part while its earning is written once,
+  /// and the figures have to agree with [RiderStatement.balancePiasters] above
+  /// them, which sums the whole ledger.
+  final int? netPiasters;
+
+  /// The order this row came from, as the ledger holds it. The screen draws one
+  /// line per order and keys that on this id, not on [orderCode]: the code is
+  /// six characters a human reads, and two orders sharing one would collapse
+  /// into a single line with one of them silently gone.
+  ///
+  /// It is the database's uuid, so it arrives as text and is kept as text. A
+  /// cast to a number threw on every real payload - "type 'String' is not a
+  /// subtype of type 'num?'" - and the money tab showed its error state on every
+  /// device; no fixture caught it because every fixture predated the field.
+  final String? orderId;
+
+  /// When he finished this row's order: the last bag's delivery, as the server
+  /// reads it (0147). Null when the row belongs to no order, and null while the
+  /// order still has a bag with him.
+  ///
+  /// The money tab dates an order's line by this rather than by [createdAt],
+  /// because the ledger writes the earning minutes after the delivery and the
+  /// history tab dates the same order by the delivery (0148). One order, one
+  /// time, on both tabs.
+  final DateTime? orderEndedAt;
+
+  /// What the screen keys a line on: the order's id when the server sent one
+  /// (0147 does, on every row of an order), and the code otherwise, for a
+  /// payload captured before the id was in it.
+  Object? get orderKey => orderId ?? orderCode;
+
+  /// The time this line is dated by: the order's own end when it has one, and
+  /// the moment the row was written when it is not an order.
+  DateTime? get displayAt => orderEndedAt ?? createdAt;
 }
 
 /// The entry types a rider account carries (0097), plus a neutral case for
@@ -134,6 +194,10 @@ abstract interface class RiderStatementRepository {
 }
 
 int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+
+/// A figure that is null when the payload has none: an order's totals are null
+/// on a row that belongs to no order, which is not the same as zero.
+int? _intOrNull(Object? value) => (value as num?)?.toInt();
 
 /// A figure the screen prints. Missing is not zero.
 int _required(Object? value, String key) {

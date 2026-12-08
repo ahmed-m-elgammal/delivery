@@ -1,7 +1,11 @@
 {
   "riderHomeTitle": "Orders",
   "@riderHomeTitle": {
-    "description": "Rider home app bar title"
+    "description": "Rider home app bar title, the Now tab"
+  },
+  "riderDoneTitle": "My money",
+  "@riderDoneTitle": {
+    "description": "Rider home app bar title while the money tab is showing"
   },
   "riderHomeEmptyTitle": "No orders assigned",
   "@riderHomeEmptyTitle": {
@@ -47,6 +51,18 @@
   "riderStatusOther": "In progress",
   "@riderStatusOther": {
     "description": "Order step the app has no label for"
+  },
+  "riderStatusDelivered": "Delivered",
+  "@riderStatusDelivered": {
+    "description": "Terminal status on a history row: the order was delivered"
+  },
+  "riderStatusCancelled": "Cancelled",
+  "@riderStatusCancelled": {
+    "description": "Terminal status on a history row: the order was cancelled"
+  },
+  "riderStatusRejected": "Rejected",
+  "@riderStatusRejected": {
+    "description": "Terminal status on a history row: the vendor rejected the order"
   },
   "riderReadyJustNow": "Ready just now",
   "@riderReadyJustNow": {
@@ -332,6 +348,9 @@
   "@riderOnline": {
     "description": "Online pill, rider is online"
   },
+
+  "riderGoOffline": "Go offline",
+  "@riderGoOffline": {"description": "Online pill, the quiet action at the end of the row: stop taking orders"},
   "riderOffline": "Offline",
   "@riderOffline": {
     "description": "Online pill, rider is offline"
@@ -462,17 +481,25 @@
   "@riderShopAsCustomer": {
     "description": "Row on the rider home: open the customer app"
   },
-  "riderDoneTabNow": "Now",
+  "riderDoneTabNow": "Live",
   "@riderDoneTabNow": {
     "description": "Orders screen, first tab: the open deliveries"
   },
-  "riderDoneTabDone": "Done",
+  "riderDoneTabDone": "Money",
   "@riderDoneTabDone": {
     "description": "Orders screen, second tab: the rider's account with the company"
   },
-  "riderDoneNetLabel": "Your account with the company",
-  "@riderDoneNetLabel": {
-    "description": "Done tab header label above the net figure"
+  "riderDoneTabHistory": "History",
+  "@riderDoneTabHistory": {
+    "description": "Third tab: the deliveries this rider has finished"
+  },
+  "riderHistoryTitle": "History",
+  "@riderHistoryTitle": {
+    "description": "Bar title over the history tab"
+  },
+  "riderHistoryEmpty": "Nothing finished yet",
+  "@riderHistoryEmpty": {
+    "description": "History tab with no finished deliveries"
   },
   "riderDoneCurrency": "EGP",
   "@riderDoneCurrency": {
@@ -490,49 +517,41 @@
   "@riderDoneSignZero": {
     "description": "Net figure is zero"
   },
-  "riderDoneSignZeroSub": "Nothing owed either way",
-  "@riderDoneSignZeroSub": {
-    "description": "Second line under a zero net figure"
-  },
-  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you, plus what the company paid you.",
-  "@riderDoneNetCaption": {
-    "description": "Always under the net figure: says the number is a net, not cash in hand"
-  },
-  "riderDoneNetSupport": "To settle your account, call support",
+  "riderDoneNetSupport": "Call support",
   "@riderDoneNetSupport": {
     "description": "Under a negative net figure when support can be called"
   },
-  "riderDoneRowCollected": "Collected from the customer",
+  "riderDoneColCollected": "Collected",
+  "@riderDoneColCollected": {
+    "description": "Column on an order's ledger row: the cash he took on that order"
+  },
+  "riderDoneColEarned": "Earned",
+  "@riderDoneColEarned": {
+    "description": "Column on an order's ledger row: the fee less commission, his cut of that order. Ali asked for this word himself (8 Dec 2026), so it is the one allowed use of earned on this screen"
+  },
+  "riderDoneColOwes": "Owes",
+  "@riderDoneColOwes": {
+    "description": "Column on an order's ledger row: what the order leaves him owing the company, collected less earned"
+  },
+  "riderDoneRowCollected": "Collected",
   "@riderDoneRowCollected": {
     "description": "Ledger row: cash_collected"
   },
-  "riderDoneRowSettlement": "You handed in",
+  "riderDoneRowSettlement": "Handed in",
   "@riderDoneRowSettlement": {
     "description": "Ledger row: settlement with a negative amount"
   },
-  "riderDoneRowPayout": "The company paid you",
+  "riderDoneRowPayout": "Paid out",
   "@riderDoneRowPayout": {
     "description": "Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed"
   },
-  "riderDoneRowEarning": "Credited to you",
+  "riderDoneRowEarning": "Credited",
   "@riderDoneRowEarning": {
     "description": "Ledger row: rider_earning. Never says earned or paid"
   },
   "riderDoneRowOther": "Other entry",
   "@riderDoneRowOther": {
     "description": "Ledger row: an entry type the app does not know"
-  },
-  "riderDoneTagUp": "Adds to what you owe",
-  "@riderDoneTagUp": {
-    "description": "Row tag: the entry raises what the rider owes"
-  },
-  "riderDoneTagDown": "Reduces what you owe",
-  "@riderDoneTagDown": {
-    "description": "Row tag: the entry lowers what the rider owes"
-  },
-  "riderDoneTagCompanyDown": "Reduces what the company owes you",
-  "@riderDoneTagCompanyDown": {
-    "description": "Row tag on a payout: it lowers what the company owes the rider"
   },
   "riderDoneOlder": "See older",
   "@riderDoneOlder": {
@@ -566,18 +585,6 @@
       }
     }
   },
-  "riderDoneTagEarning": "Counts in your favour",
-  "@riderDoneTagEarning": {
-    "description": "Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt"
-  },
-  "riderDoneNetSupportOwe": "To hand in what you collected, call support",
-  "@riderDoneNetSupportOwe": {
-    "description": "Under a positive net figure when support can be called: how the money he holds goes back"
-  },
-  "riderDoneTagOther": "A movement on your account",
-  "@riderDoneTagOther": {
-    "description": "Row tag on an entry type the app does not know: it states no direction and draws no arrow"
-  },
   "riderPoolTitle": "Open orders",
   "@riderPoolTitle": {"description": "The pool of orders waiting for a rider."},
   "riderPoolOpen": "{count} open",
@@ -608,7 +615,7 @@
   "@riderPoolItems": {"description": "Items in the bag(s).", "placeholders": {"count": {"type": "int"}}},
   "riderPoolCash": "You collect",
   "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
-  "riderPoolFeeIncluded": "Delivery fee {amount}, included in that total.",
+  "riderPoolFeeIncluded": "Includes {amount} delivery fee",
   "riderNotificationsSection": "Notifications",
   "@riderNotificationsSection": {"description": "Heading over the rider's notification switch."},
   "riderNotificationsLabel": "Order notifications",

@@ -13,6 +13,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHomeTitle => 'الطلبات';
 
   @override
+  String get riderDoneTitle => 'الفلوس';
+
+  @override
   String get riderHomeEmptyTitle => 'مفيش طلبات عليك';
 
   @override
@@ -31,6 +34,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderStatusAccepted => 'اتقبل، تقدر تستلمه';
+
+  @override
   String get riderStatusReady => 'جاهز تستلمه';
 
   @override
@@ -41,6 +46,15 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderStatusOther => 'شغّال';
+
+  @override
+  String get riderStatusDelivered => 'اتسلّم';
+
+  @override
+  String get riderStatusCancelled => 'اتلغى';
+
+  @override
+  String get riderStatusRejected => 'مرفوض';
 
   @override
   String get riderReadyJustNow => 'جاهز دلوقتي';
@@ -256,6 +270,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderOnline => 'شغّال';
 
   @override
+  String get riderGoOffline => 'اقفل الشغل';
+
+  @override
   String get riderOffline => 'مش شغّال';
 
   @override
@@ -357,13 +374,19 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderShopAsCustomer => 'اطلب كعميل';
 
   @override
-  String get riderDoneTabNow => 'طلبات دلوقتي';
+  String get riderDoneTabNow => 'الطلبات';
 
   @override
-  String get riderDoneTabDone => 'اللي خلّصتها';
+  String get riderDoneTabDone => 'فلوسي';
 
   @override
-  String get riderDoneNetLabel => 'حسابك مع الشركة';
+  String get riderDoneTabHistory => 'السجل';
+
+  @override
+  String get riderHistoryTitle => 'السجل';
+
+  @override
+  String get riderHistoryEmpty => 'لسه مخلّصتش حاجة';
 
   @override
   String get riderDoneCurrency => 'جنيه';
@@ -378,17 +401,19 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDoneSignZero => 'حسابك متساوي';
 
   @override
-  String get riderDoneSignZeroSub => 'مفيش عليك ولا ليك حاجة';
+  String get riderDoneNetSupport => 'اتصل بالدعم';
 
   @override
-  String get riderDoneNetCaption =>
-      'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
+  String get riderDoneColCollected => 'حصّلت';
 
   @override
-  String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';
+  String get riderDoneColEarned => 'كسبت';
 
   @override
-  String get riderDoneRowCollected => 'اتحصّل من العميل';
+  String get riderDoneColOwes => 'عليك';
+
+  @override
+  String get riderDoneRowCollected => 'اتحصّل';
 
   @override
   String get riderDoneRowSettlement => 'سلّمت';
@@ -401,15 +426,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderDoneRowOther => 'حركة تانية';
-
-  @override
-  String get riderDoneTagUp => 'بيزوّد اللي عليك';
-
-  @override
-  String get riderDoneTagDown => 'بيقلّل اللي عليك';
-
-  @override
-  String get riderDoneTagCompanyDown => 'بيقلل اللي الشركة عليها ليك';
 
   @override
   String get riderDoneOlder => 'شوف أقدم';
@@ -430,15 +446,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day الساعة $time';
   }
-
-  @override
-  String get riderDoneTagEarning => 'بيتحسب ليك';
-
-  @override
-  String get riderDoneNetSupportOwe => 'عشان تسلّم اللي حصّلته، كلّم الدعم';
-
-  @override
-  String get riderDoneTagOther => 'حركة على حسابك';
 
   @override
   String get riderPoolTitle => 'الطلبات المتاحة';
@@ -498,7 +505,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'رسوم التوصيل $amount جوّه المبلغ ده.';
+    return 'منها $amount توصيل';
   }
 
   @override
@@ -511,5 +518,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderNotificationsHint => 'هنقولك لما يحصل جديد في طلب معاك';
 
   @override
-  String get riderNotificationsBlockedHint => 'الإشعارات مقفولة من إعدادات الموبايل';
+  String get riderNotificationsBlockedHint =>
+      'الإشعارات مقفولة من إعدادات الموبايل';
 }

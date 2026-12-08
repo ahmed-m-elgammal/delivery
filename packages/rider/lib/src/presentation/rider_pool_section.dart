@@ -64,7 +64,6 @@ class _RiderPoolSectionState extends State<RiderPoolSection> {
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) {
@@ -84,19 +83,28 @@ class _RiderPoolSectionState extends State<RiderPoolSection> {
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: AppSpacing.xs,
-                bottom: AppSpacing.xs,
+                bottom: AppSpacing.sm,
               ),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.riderPoolTitle, style: text.titleMedium),
-                  ),
-                  if (vm.orders.isNotEmpty)
-                    Text(
-                      l10n.riderPoolOpen(vm.orders.length),
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    child: Text(
+                      l10n.riderPoolTitle,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: AppFontWeights.emphasis,
                       ),
+                    ),
+                  ),
+                  // The count as a mark, not as a second sentence: the heading
+                  // already says what these are, so "{count} open" repeated the
+                  // word and pushed the heading off centre.
+                  if (vm.orders.isNotEmpty)
+                    AppStatusPill(
+                      label: AppNumberFormat.integer(
+                        vm.orders.length,
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      tone: AppStatusTone.neutral,
                     ),
                 ],
               ),

@@ -10,6 +10,11 @@ import 'ready_ago.dart';
 /// two-vendor cart is one card naming both vendors: whoever takes it takes both
 /// bags and the one delivery fee. No customer field exists on the model; the
 /// customer details arrive on the cards the claim returns.
+///
+/// The card reads top to bottom in the order a rider decides: which order, from
+/// where, how long it has waited, what he collects, then the one button. The
+/// vendor is the headline, the money is the second thing, and the distance is a
+/// quiet mark on the first line rather than a fourth voice beside the name.
 class RiderPoolCard extends StatelessWidget {
   const RiderPoolCard({
     required this.order,
@@ -39,7 +44,7 @@ class RiderPoolCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final muted = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     // A bag with nothing to prepare has no ready time by design, so "ready time
     // unknown" read as a fault on the screen where a rider decides whether to
     // take it (0131). The payload says which case this is.
@@ -57,7 +62,9 @@ class RiderPoolCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.riderOrderNumber(order.number),
-                  style: text.titleMedium,
+                  style: text.labelLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               if (distance != null)
@@ -67,17 +74,33 @@ class RiderPoolCard extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: AppSpacing.xs),
+          // The vendor is the headline: it is what the rider recognises on the
+          // street, and the thing he chooses between two open orders by.
           for (final v in order.vendors) ...[
-            const SizedBox(height: AppSpacing.xs),
-            AppBidiText(v.name(locale), style: text.bodyLarge),
+            AppBidiText(
+              v.name(locale),
+              style: text.titleMedium?.copyWith(
+                fontWeight: AppFontWeights.emphasis,
+              ),
+            ),
             if (v.branchName != null) AppBidiText(v.branchName!, style: muted),
             if (v.branchAddress != null)
               AppBidiText(v.branchAddress!, style: muted),
           ],
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.riderPoolItems(order.itemCount), style: muted),
-          Text(ago, style: muted),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
+          // One meta line instead of two stacked ones: what is in the bag and
+          // how long it has waited, read as one fact about the order.
+          Row(
+            children: [
+              Text(l10n.riderPoolItems(order.itemCount), style: muted),
+              _Dot(color: scheme.onSurfaceVariant),
+              Expanded(child: Text(ago, style: muted)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(height: AppSize.hairline),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.riderPoolCash,
             style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
@@ -87,8 +110,13 @@ class RiderPoolCard extends StatelessWidget {
               AppNumberFormat.egpFromPiasters(order.cashPiasters, locale),
             ),
             key: Key('rider_pool_cash_${order.orderId}'),
-            style: text.titleLarge,
+            style: text.titleLarge?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
           ),
+          // The fee is a note on the figure, not a second figure: one quiet
+          // line under the amount, where it cannot be read as another thing to
+          // collect.
           if (!order.deliveryFeeCollected)
             Text(
               l10n.riderPoolFeeIncluded(
@@ -120,4 +148,22 @@ class RiderPoolCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A three-pixel separator between two facts on one line. Not a text dot: a
+/// literal would be a hardcoded glyph, and it must not be read out.
+class _Dot extends StatelessWidget {
+  const _Dot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      // An icon at a spacing token, not a sized box: no magic number and it
+      // scales with the theme like everything else.
+      child: Icon(Icons.circle, size: AppSpacing.xs, color: color),
+    ),
+  );
 }

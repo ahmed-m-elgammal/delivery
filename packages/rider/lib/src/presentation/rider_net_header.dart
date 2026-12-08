@@ -35,37 +35,25 @@ class RiderNetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final balance = balancePiasters;
     final (icon, sign) = balance > 0
         ? (Icons.trending_up_rounded, l10n.riderDoneSignOwe)
         : balance < 0
         ? (Icons.trending_down_rounded, l10n.riderDoneSignOwed)
         : (Icons.check_circle_rounded, l10n.riderDoneSignZero);
+    // Tight on purpose: the figure, the sign in words and the support line, and
+    // nothing else. Every point of air here is a ledger row that does not fit
+    // above the fold at 1.3 text scale.
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.account_balance_rounded,
-                size: AppIconSize.headerAction,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.riderDoneNetLabel,
-                  style: text.labelMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
           // The amount shrinks instead of clipping at 1.3 text scale and six
           // digits; the currency sits beside it, small, as the spec draws it.
           Row(
@@ -87,10 +75,10 @@ class RiderNetHeader extends StatelessWidget {
               Text(l10n.riderDoneCurrency, style: text.titleMedium),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
-              Icon(icon, size: AppIconSize.headerAction),
+              Icon(icon, size: AppIconSize.meta),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
@@ -101,21 +89,6 @@ class RiderNetHeader extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          if (balance == 0)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                l10n.riderDoneSignZeroSub,
-                style: text.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.riderDoneNetCaption,
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           // Spec 2, "No button on the header": this line is body text (R6:
           // body 18, targets 56px) with a phone icon, no fill, no border and no
@@ -146,9 +119,7 @@ class RiderNetHeader extends StatelessWidget {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
-                              balance < 0
-                                  ? l10n.riderDoneNetSupport
-                                  : l10n.riderDoneNetSupportOwe,
+                              l10n.riderDoneNetSupport,
                               style: text.bodyLarge?.copyWith(
                                 color: AppColors.textPrimary,
                               ),

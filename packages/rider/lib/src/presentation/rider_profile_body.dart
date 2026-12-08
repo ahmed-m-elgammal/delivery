@@ -86,6 +86,7 @@ class RiderProfileBody extends StatelessWidget {
       ])
         RiderAccountRow(
           label: label,
+          selected: code == locale,
           onTap: () => onPickLanguage(code),
           trailing: code == locale
               ? const Icon(Icons.check_rounded, color: AppColors.primary)

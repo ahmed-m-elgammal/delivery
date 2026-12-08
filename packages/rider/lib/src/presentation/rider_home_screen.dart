@@ -7,17 +7,20 @@ import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import '../domain/rider_pool.dart';
+import '../domain/rider_history.dart';
 import '../domain/rider_statement.dart';
 import 'rider_done_view.dart';
+import 'rider_history_view.dart';
 import 'rider_home_list.dart';
 import 'rider_home_tabs.dart';
 import 'rider_home_view_model.dart';
-import 'rider_online_pill.dart';
+import 'rider_presence_bar.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
 import 'rider_order_screen.dart';
 import 'rider_skeleton.dart';
 import 'rider_pool_section.dart';
+import 'rider_shop_as_customer_row.dart';
 import 'rider_states.dart';
 
 /// The rider's home: the open deliveries assigned to this rider, oldest ready
@@ -31,6 +34,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.services,
     this.onShopAsCustomer,
     this.statements,
+    this.history,
     this.statementFreshFor = AppDuration.moneyFresh,
     this.pool,
     super.key,
@@ -62,6 +66,10 @@ class RiderHomeScreen extends StatefulWidget {
   /// Cache window passed to the money view; not used for a forced reload.
   final Duration statementFreshFor;
 
+  /// The rider's finished deliveries. Null on a build without the reader: the
+  /// home then shows two tabs instead of a third one that leads nowhere.
+  final RiderHistoryRepository? history;
+
   /// The open pool a rider claims from (0109). Null: assigned deliveries only.
   final RiderPoolRepository? pool;
 
@@ -85,7 +93,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
           isHidden: () => _viewModel.unfinishedIsHidden,
         );
 
-  /// 0 is the open deliveries, 1 is the money.
+  /// 0 is the open deliveries, 1 is the money, 2 is the history.
   int _tab = 0;
 
   /// Bumped whenever the money tab becomes visible or the app resumes, so the
@@ -97,6 +105,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   /// Bumped when something actually moved the money (a delivery finished), so
   /// the statement is re-read whatever its age.
   int _doneReload = 0;
+
+  /// Bumped when the history tab becomes visible: a delivery finished since the
+  /// last look belongs at the top of that list, not only in the money tab.
+  int _historyToken = 0;
 
   @override
   void initState() {
@@ -152,6 +164,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
         // the money screen does not poll: read it once, now
         setState(() => _doneToken++);
       }
+      if (_tab == 2) setState(() => _historyToken++);
     } else {
       // backgrounded or covered: nothing to poll for
       _viewModel.pause();
@@ -230,7 +243,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     AppHaptic.selection.fire();
     setState(() {
       _tab = tab;
-      if (tab == 1) {
+      if (tab == 2) {
+        _historyToken++;
+        // the live poll keeps running: a rider reading his history still has to
+        // see a delivery the moment it is assigned
+      } else if (tab == 1) {
         // the statement is read on entry (reused if it is still fresh). The
         // order poll keeps running: riders see every live order and take any
         // of them, so a rider parked on his money still has to see a delivery
@@ -243,26 +260,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     });
   }
 
-  /// The Orders tab: the online pill, the list and the way back to the
-  /// customer app, exactly as the home was before the Done tab existed.
+  /// The Orders tab: the list and the way back to the customer app, exactly as
+  /// the home was before the Done tab existed.
   Widget _now(RiderLocalizations l10n) {
-    final presence = _presence;
     return Column(
       children: [
-        // built from the presence read alone: a failed orders read must not
-        // take the control away from a rider who can still go online
-        if (presence != null)
-          ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) => switch (_viewModel.status) {
-              RiderHomeStatus.notARider ||
-              RiderHomeStatus.signedOut => const SizedBox.shrink(),
-              _ => RiderOnlineHeader(
-                viewModel: presence,
-                canCallSupport: widget.services!.canCall,
-              ),
-            },
-          ),
         Expanded(
           child: ListenableBuilder(
             listenable: _viewModel,
@@ -278,7 +280,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
             builder: (context, _) => switch (_viewModel.status) {
               RiderHomeStatus.notARider ||
               RiderHomeStatus.signedOut => const SizedBox.shrink(),
-              _ => _ShopAsCustomerRow(
+              _ => RiderShopAsCustomerRow(
                 onTap: widget.onShopAsCustomer!,
                 primary: _nothingToDo,
               ),
@@ -292,53 +294,48 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final statements = widget.statements;
+    // The bar names the section the body is showing. "Orders" over a ledger of
+    // money said nothing above the fold was about money: a rider looking for
+    // his earnings had to read the tab chips to know he was in the right place.
+    // The Now tab keeps the old title; the money tab says what it is.
+    final history = widget.history;
+    final title = switch (_tab) {
+      1 when statements != null => l10n.riderDoneTitle,
+      2 when history != null => l10n.riderHistoryTitle,
+      _ => l10n.riderHomeTitle,
+    };
     return Scaffold(
-      appBar: AppAppBar(
-        title: l10n.riderHomeTitle,
-        actions: [_accountAction(l10n)],
-      ),
-      body: statements == null
-          ? _now(l10n)
-          : RiderHomeTabs(
-              index: _tab,
-              onSelected: _selectTab,
-              now: _now(l10n),
-              done: RiderDoneView(
-                statements: statements,
-                services: widget.services,
-                refreshToken: _doneToken,
-                reloadToken: _doneReload,
-                freshFor: widget.statementFreshFor,
-              ),
-            ),
-    );
-  }
-}
-
-/// The rider's way back into the customer app. Secondary while there are
-/// deliveries to work; primary when there is nothing else on the screen, so the
-/// rider with no deliveries at all gets the loudest version of the one thing
-/// they can do.
-class _ShopAsCustomerRow extends StatelessWidget {
-  const _ShopAsCustomerRow({required this.onTap, required this.primary});
-
-  final VoidCallback onTap;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RiderLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppSpacing.md,
-      ),
-      child: AppButton(
-        label: l10n.riderShopAsCustomer,
-        kind: primary ? AppButtonKind.primary : AppButtonKind.secondary,
-        onPressed: onTap,
+      appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
+      body: Column(
+        children: [
+          RiderPresenceBar(
+            viewModel: _viewModel,
+            presence: _presence,
+            canCallSupport: widget.services?.canCall ?? false,
+          ),
+          Expanded(
+            child: statements == null
+                ? _now(l10n)
+                : RiderHomeTabs(
+                    index: _tab,
+                    onSelected: _selectTab,
+                    now: _now(l10n),
+                    money: RiderDoneView(
+                      statements: statements,
+                      services: widget.services,
+                      refreshToken: _doneToken,
+                      reloadToken: _doneReload,
+                      freshFor: widget.statementFreshFor,
+                    ),
+                    history: history == null
+                        ? null
+                        : RiderHistoryView(
+                            history: history,
+                            refreshToken: _historyToken,
+                          ),
+                  ),
+          ),
+        ],
       ),
     );
   }

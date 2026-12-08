@@ -5,6 +5,7 @@ import 'package:rider/src/presentation/rider_done_view.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
+import 'support/done_day.dart';
 import 'support/fake_statement.dart';
 
 /// The Done tab's frames (spec 7): English and Arabic at text scale 1.0 and
@@ -62,118 +63,6 @@ void main() {
     ),
   );
 
-  // ---- the day the frames show -------------------------------------------
-  // Every balance below is exactly what its rows add up to, and the amounts are
-  // a rider's real day rather than round numbers: Ali reads the header and the
-  // rows together, and a header that is not the sum of the rows under it reads
-  // as a bug in the screen even when the server is the one that is right.
-
-  /// 62.50 + 48.00 + 91.25 collected, 12.75 credited, 100.00 handed in:
-  /// 89.00 EGP owed to the company, with the hand-in direction on screen.
-  final owes = statement(
-    balance: 8900,
-    collected: 20175,
-    earned: 1275,
-    handedIn: 10000,
-    rows: [
-      ledgerRow(
-        id: 5,
-        kind: RiderLedgerKind.handedIn,
-        amount: -10000,
-        at: DateTime(2026, 12, 5, 19, 5),
-      ),
-      ledgerRow(
-        id: 4,
-        amount: 6250,
-        code: 'MK-4471',
-        at: DateTime(2026, 12, 5, 18, 40),
-      ),
-      ledgerRow(
-        id: 3,
-        amount: 4800,
-        code: 'MK-4468',
-        at: DateTime(2026, 12, 5, 17, 15),
-      ),
-      ledgerRow(
-        id: 2,
-        kind: RiderLedgerKind.earning,
-        amount: -1275,
-        at: DateTime(2026, 12, 5, 16, 2),
-      ),
-      ledgerRow(
-        id: 1,
-        amount: 9125,
-        code: 'MK-4462',
-        at: DateTime(2026, 12, 5, 15, 30),
-      ),
-    ],
-  );
-
-  /// 32.50 + 47.80 collected, 317.50 credited, 187.50 paid out:
-  /// 49.70 EGP the company owes him, with the payout on screen.
-  final owed = statement(
-    balance: -4970,
-    collected: 8030,
-    earned: 31750,
-    paidOut: 18750,
-    rows: [
-      ledgerRow(
-        id: 4,
-        kind: RiderLedgerKind.paidOut,
-        amount: 18750,
-        at: DateTime(2026, 12, 5, 18, 20),
-      ),
-      ledgerRow(
-        id: 3,
-        kind: RiderLedgerKind.earning,
-        amount: -31750,
-        at: DateTime(2026, 12, 5, 17, 45),
-      ),
-      ledgerRow(
-        id: 2,
-        amount: 4780,
-        code: 'MK-5003',
-        at: DateTime(2026, 12, 5, 16, 55),
-      ),
-      ledgerRow(
-        id: 1,
-        amount: 3250,
-        code: 'MK-5007',
-        at: DateTime(2026, 12, 5, 16, 10),
-      ),
-    ],
-  );
-
-  /// One page of thirty, so "see older" is on screen: twenty-eight
-  /// collections (520.00), one credit (127.50) and one hand-in (100.00).
-  final page = statement(
-    balance: 29250,
-    collected: 52000,
-    earned: 12750,
-    handedIn: 10000,
-    rows: [
-      ledgerRow(
-        id: 30,
-        kind: RiderLedgerKind.handedIn,
-        amount: -10000,
-        at: DateTime(2026, 12, 5, 19, 30),
-      ),
-      ledgerRow(
-        id: 29,
-        kind: RiderLedgerKind.earning,
-        amount: -12750,
-        at: DateTime(2026, 12, 5, 19, 10),
-      ),
-      for (var i = 0; i < 28; i++)
-        ledgerRow(
-          id: 28 - i,
-          amount: const [1750, 2250, 1500, 2000, 2500, 1250, 1750][i % 7],
-          code: 'MK-${4400 + i}',
-          at: DateTime(2026, 12, 5, 18, 50).subtract(Duration(minutes: 20 * i)),
-        ),
-    ],
-  );
-
   final cases = <String, Widget Function()>{
     'owe': () => done(owes),
     'owed': () => done(owed),
@@ -197,7 +86,11 @@ void main() {
             id: 1,
             amount: 5000,
             code: 'MK-8001',
+            collected: 5000,
+            earned: 0,
+            net: 5000,
             at: DateTime(2026, 12, 5, 17, 0),
+            endedAt: DateTime(2026, 12, 5, 17, 0),
           ),
         ],
       ),
@@ -216,13 +109,22 @@ void main() {
             id: 5,
             amount: 10000,
             code: 'MK-1001',
+            collected: 10000,
+            earned: 2400,
+            net: 7600,
             at: DateTime(2026, 12, 5, 19, 20),
+            endedAt: DateTime(2026, 12, 5, 19, 20),
           ),
           ledgerRow(
             id: 4,
             kind: RiderLedgerKind.earning,
             amount: -2400,
+            code: 'MK-1001',
+            collected: 10000,
+            earned: 2400,
+            net: 7600,
             at: DateTime(2026, 12, 5, 18, 15),
+            endedAt: DateTime(2026, 12, 5, 18, 15),
           ),
           ledgerRow(
             id: 3,
@@ -269,13 +171,21 @@ void main() {
             id: 2,
             amount: 61000,
             code: 'MK-7315',
+            collected: 61000,
+            earned: 0,
+            net: 61000,
             at: DateTime(2026, 12, 5, 17, 25),
+            endedAt: DateTime(2026, 12, 5, 17, 25),
           ),
           ledgerRow(
             id: 1,
             amount: 98456,
             code: 'MK-7314',
+            collected: 98456,
+            earned: 0,
+            net: 98456,
             at: DateTime(2026, 12, 5, 16, 45),
+            endedAt: DateTime(2026, 12, 5, 16, 45),
           ),
         ],
       ),
@@ -296,6 +206,29 @@ void main() {
     ),
   };
 
+  // The one frame on a narrow phone. Every other frame is 390 wide, which is
+  // why nobody saw that the row's code-and-date line ran out of width on a 320
+  // screen at text scale 1.3 in Arabic and dropped the time off the end: the
+  // order code is how a rider names an order when something goes wrong, so the
+  // line wraps to two lines instead of truncating.
+  testWidgets('done rows ar 320_1_3', (t) async {
+    await pumpRider(
+      t,
+      done(owes),
+      locale: const Locale('ar'),
+      scale: 1.3,
+      width: 320,
+      height: 568,
+      banner: false,
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(RiderDoneView),
+      matchesGoldenFile('goldens/rider_done_rows_ar_320_1_3.png'),
+    );
+    frameRan('done rows ar 320_1_3');
+  }, skip: !_frames);
+
   for (final entry in cases.entries) {
     for (final locale in locales.entries) {
       for (final scale in scales.entries) {
@@ -315,6 +248,7 @@ void main() {
               'goldens/rider_done_${entry.key}_${locale.key}_${scale.key}.png',
             ),
           );
+          frameRan('done ${entry.key} ${locale.key} ${scale.key}');
         }, skip: !_frames);
       }
     }
