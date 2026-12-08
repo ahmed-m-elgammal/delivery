@@ -104,7 +104,7 @@ abstract class RiderLocalizations {
   /// Rider home app bar title while the money tab is showing
   ///
   /// In en, this message translates to:
-  /// **'Earnings'**
+  /// **'My money'**
   String get riderDoneTitle;
 
   /// Rider home when nothing is assigned

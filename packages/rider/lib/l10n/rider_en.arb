@@ -3,7 +3,7 @@
   "@riderHomeTitle": {
     "description": "Rider home app bar title, the Now tab"
   },
-  "riderDoneTitle": "Earnings",
+  "riderDoneTitle": "My money",
   "@riderDoneTitle": {
     "description": "Rider home app bar title while the money tab is showing"
   },

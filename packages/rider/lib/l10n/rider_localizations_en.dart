@@ -13,7 +13,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderHomeTitle => 'Orders';
 
   @override
-  String get riderDoneTitle => 'Earnings';
+  String get riderDoneTitle => 'My money';
 
   @override
   String get riderHomeEmptyTitle => 'No orders assigned';

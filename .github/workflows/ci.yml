@@ -423,7 +423,7 @@ jobs:
               else
                 ran=$(grep -cE "^✅ done [a-z0-9_]+ (en|ar) [0-9_]+$" "$output" || true)
                 echo "done frames that ran: $ran"
-                [ "$ran" -eq 44 ] || status=1
+                [ "$ran" -eq 45 ] || status=1
               fi
             fi
             exit "$status"

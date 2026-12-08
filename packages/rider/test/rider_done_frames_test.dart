@@ -296,6 +296,29 @@ void main() {
     ),
   };
 
+  // The one frame on a narrow phone. Every other frame is 390 wide, which is
+  // why nobody saw that the row's code-and-date line ran out of width on a 320
+  // screen at text scale 1.3 in Arabic and dropped the time off the end: the
+  // order code is how a rider names an order when something goes wrong, so the
+  // line wraps to two lines instead of truncating.
+  testWidgets('done rows ar 320_1_3', (t) async {
+    await pumpRider(
+      t,
+      done(owes),
+      locale: const Locale('ar'),
+      scale: 1.3,
+      width: 320,
+      height: 568,
+      banner: false,
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(RiderDoneView),
+      matchesGoldenFile('goldens/rider_done_rows_ar_320_1_3.png'),
+    );
+    print('\u2705 done rows ar 320_1_3');
+  }, skip: !_frames);
+
   for (final entry in cases.entries) {
     for (final locale in locales.entries) {
       for (final scale in scales.entries) {
@@ -315,6 +338,10 @@ void main() {
               'goldens/rider_done_${entry.key}_${locale.key}_${scale.key}.png',
             ),
           );
+          // ci.yml counts these lines and requires one per frame: a group that
+          // silently skips (the define not reaching the test process) would
+          // otherwise pass as "all tests passed" with nothing rendered.
+          print('\u2705 done ${entry.key} ${locale.key} ${scale.key}');
         }, skip: !_frames);
       }
     }

@@ -240,6 +240,11 @@ shorter strings as drift from §9.
    flipped sign fails.
 18. **The app bar follows the tab.** It said "Orders" over a ledger of money,
    so nothing above the fold named the screen a rider was on. It is now "Orders"
-   over the live deliveries and "Earnings" / «أرباحي» over the account. A single
-   title could not be right for both tabs, which is why this is per-tab rather
-   than a rename of the screen.
+   / «الطلبات» over the live deliveries and "My money" / «فلوسي» over the
+   account. A single title could not be right for both tabs, which is why this
+   is per-tab rather than a rename of the screen. The first title tried on that
+   tab was "Earnings" / «أرباحي», and it is rejected: «أرباحي» reads as "my
+   profits" while the figure directly under it is what the rider owes the
+   company, and "earned" is one of the four words §7 bans on this screen. The
+   top-right link in the same bar already says «حسابي» / "Account", so "your
+   account" would have been the same word twice pointing at two places.

@@ -13,7 +13,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHomeTitle => 'الطلبات';
 
   @override
-  String get riderDoneTitle => 'أرباحي';
+  String get riderDoneTitle => 'فلوسي';
 
   @override
   String get riderHomeEmptyTitle => 'مفيش طلبات عليك';

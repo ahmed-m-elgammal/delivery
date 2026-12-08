@@ -151,7 +151,12 @@ class RiderLedgerTile extends StatelessWidget {
                             AppDateFormat.time(when, locale),
                           ),
                       ].join('  '),
-                      maxLines: 1,
+                      // Two lines, not one: Arabic needs about a third more
+                      // width for the same words, and on a 320 screen at text
+                      // scale 1.3 one line dropped the time off the end. The
+                      // order code stays (it is how a rider names an order when
+                      // something goes wrong), so the line wraps instead.
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: sub,
                     ),
