@@ -85,16 +85,16 @@ class _PinMapState extends State<PinMap> {
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
-  /// Requests in flight and whether any tile's bytes have arrived. The spinner
-  /// waits while the first is above zero and the second is false. The count, not
-  /// the first outcome: the first screen is eight requests in one frame, and one
-  /// failure among them must not clear it.
+  // Requests in flight, whether any tile arrived, and whether the user has moved
+  // the map. The spinner waits while the first is above zero, nothing has
+  // arrived, and the map has not moved. The count, not the first outcome: eight
+  // requests go out in one frame, and one failure among them must not clear it.
   int _tileOutstanding = 0;
   bool _tileArrived = false;
+  bool _userMoved = false;
 
-  /// The provider the layer is handed, built once per archive. A fresh one on
-  /// every build would count from zero while the requests in flight belong to
-  /// the one before it.
+  // The provider the layer is handed, built once per archive: a fresh one every
+  // build would count from zero while the requests in flight belong to the old.
   PmTilesVectorTileProvider? _sourceFor;
   VectorTileProvider? _source;
 
@@ -212,6 +212,9 @@ class _PinMapState extends State<PinMap> {
       camera.zoom,
       hasGesture,
     );
+    // A warm open never reaches the provider, so nothing arrives: without this
+    // the first pan flashes the spinner over a drawn map for one round trip.
+    if (hasGesture && !_userMoved) setState(() => _userMoved = true);
     final centre = LocationFix(
       latitude: camera.center.latitude,
       longitude: camera.center.longitude,
@@ -334,6 +337,7 @@ class _PinMapState extends State<PinMap> {
         MapFirstTileWatch(
           outstanding: _tileOutstanding,
           arrived: _tileArrived,
+          userMoved: _userMoved,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.

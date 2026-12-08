@@ -21,7 +21,12 @@ import 'map_tile_loading_indicator.dart';
 /// - a failed fetch only clears it when it was the last request in flight. One
 ///   bad tile among the first screen's eight leaves seven outstanding and the
 ///   spinner up, where settling on the first outcome would have taken it down
-///   over a map with seven tiles still coming.
+///   over a map with seven tiles still coming;
+/// - a map the user has moved never shows it. The spinner is for the initial
+///   load: tiles fetched after a gesture are the pan's own and the package fills
+///   them in, which is what every map does. Without that, a warm open - which
+///   never reaches the provider, so nothing ever arrives - would flash a spinner
+///   over a drawn map on the first pan.
 ///
 /// [giveUpAfter] is the backstop for a request that never comes back at all. It
 /// starts when this widget mounts, which is when the map appears and not when
@@ -41,6 +46,7 @@ class MapFirstTileWatch extends StatefulWidget {
     super.key,
     required this.outstanding,
     required this.arrived,
+    required this.userMoved,
     this.giveUpAfter = AppDuration.mapIndicatorBound,
   });
 
@@ -51,6 +57,10 @@ class MapFirstTileWatch extends StatefulWidget {
   /// Whether any tile's bytes have come back. A fetch that failed is not an
   /// arrival, so this stays false when every request in flight has failed.
   final bool arrived;
+
+  /// Whether the user has moved the map. Once they have, the initial load is
+  /// over and the spinner belongs to nobody.
+  final bool userMoved;
 
   /// The longest the spinner can stay once a fetch is outstanding.
   final Duration giveUpAfter;
@@ -91,7 +101,10 @@ class _MapFirstTileWatchState extends State<MapFirstTileWatch> {
 
   @override
   Widget build(BuildContext context) {
-    final waiting = widget.outstanding > 0 && !widget.arrived && !_gaveUp;
+    final waiting = widget.outstanding > 0 &&
+        !widget.arrived &&
+        !widget.userMoved &&
+        !_gaveUp;
     return waiting
         ? const MapTileLoadingIndicator(overMap: true)
         : const SizedBox.shrink();

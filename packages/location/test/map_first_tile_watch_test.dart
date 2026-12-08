@@ -9,10 +9,15 @@ Widget _wrap(Widget child) => MaterialApp(
       home: Scaffold(body: Stack(children: <Widget>[child])),
     );
 
-Widget _watch({required int outstanding, required bool arrived}) =>
+Widget _watch({
+  required int outstanding,
+  required bool arrived,
+  bool userMoved = false,
+}) =>
     MapFirstTileWatch(
       outstanding: outstanding,
       arrived: arrived,
+      userMoved: userMoved,
       giveUpAfter: _bound,
     );
 
@@ -75,6 +80,23 @@ void main() {
     expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
     await tester.pump(_bound);
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
+  });
+
+  // A warm open never reaches the provider, so nothing ever arrives and the
+  // arrival flag stays false for the session. The spinner is for the initial
+  // load, so the first pan's tiles must not put one over a drawn map.
+  testWidgets('a map the user has moved shows nothing', (tester) async {
+    await tester.pumpWidget(
+      _wrap(_watch(outstanding: 2, arrived: false, userMoved: true)),
+    );
+    expect(find.byType(MapTileLoadingIndicator), findsNothing);
+  });
+
+  testWidgets('a cold open still shows it before any gesture', (tester) async {
+    await tester.pumpWidget(
+      _wrap(_watch(outstanding: 8, arrived: false, userMoved: false)),
+    );
+    expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('a tile that arrives before any request shows nothing',

@@ -273,9 +273,14 @@ the coverage measure matters more than the frame times on that row.
 
 The warm run on that head logs no arrivals because nothing called the provider:
 the tiles came from the package's cache. That is not a guarantee a warm run gives.
-On ddeedb7 the warm run asked for 5 tiles and logged 5 arrivals, because its cache
-covered all but 5 of the first screen, and it showed the over-map spinner for
-176 ms while those were outstanding. A warm start is cheaper, not free.
+On ddeedb7 the warm run asked for 5 tiles and logged 5 arrivals, and showed the
+over-map spinner for 176 ms while they were outstanding. Those five are not a
+cache that missed part of the first screen: they are the bench's own pan. The
+first screen at z12 is rows 1673 to 1676 by columns 2430 to 2434 (cold-fast on
+the same head asks for exactly that rect), and ddeedb7's warm five are
+`12/2430/1679` to `12/2434/1679`, all in one frame, three rows below it. A warm
+open costs nothing through the provider until the user touches the map, and then
+costs whatever the touched tiles cost.
 
 **The requests after the first screen are the bench's own pan.** In frames mode
 `tools/map_bench.sh` runs three `adb shell input swipe` pans and a tap right
@@ -299,9 +304,11 @@ stall in the app. Both were artefacts of this script, and neither is a product
 cost.
 
 The warm run is the contrast that matters: the same 109 position changes and the
-same 19 km glide made 0 requests on ab972ea (5 on 2f527c9), because every tile
-the pan revealed was already in the package's cache. A warm pan costs no network
-at all.
+same 19 km glide made 0 requests on ab972ea, because every tile the pan revealed
+was already in the package's cache. That is not a rule either: the same pan on
+2f527c9 asked for 5, which is what a warm pan costs when the cache does not hold
+what the pan reveals. A warm open is free through the provider; a pan is free
+only where the cache reaches.
 
 **The slow-link row stays unproven.** On the delay rows every one of the 40
 requests reached the provider - 40 `MAPTILES` lines - so they were not cache
@@ -409,11 +416,11 @@ first as a possible regression:
 - The request path is 77 to 641 ms across all thirteen cold runs, and the
   largest of them is inside the spread measured before the indicator work
   started (581 ms on 2f527c9). There is no regression in it.
-- The warm row is not a cold row and must not be read as one. On a warm start
-  the package's cache answers most of the first screen without reaching the
-  provider, so the first logged request is the first tile the cache could not
-  answer: 2601 ms after the map appeared on ddeedb7, against 156 to 641 ms on
-  the cold rows. Its 95 ms to the first arrival is that one late request's own
+- The warm row is not a cold row and must not be read as one. A warm open
+  reaches the provider for nothing at all, so the first logged request is the
+  first tile the bench's pan revealed: 2601 ms after the map appeared on
+  ddeedb7, against 156 to 641 ms on the cold rows, and its ids sit below the
+  first screen's rect. Its 95 ms to the first arrival is that one pan tile's
   round trip, not the first screen's.
 - The one large number is 1c1eb07's cold-fast, 4371 ms to the map appearing,
   while the same head's cold-slow run measured 3182 and every other head's
@@ -446,9 +453,10 @@ a single transient failure while seven tiles were still coming.
 | state | spinner | why |
 | --- | --- | --- |
 | warm start, the cache covers the whole screen | never shown | nothing reaches the provider, so there is no fetch to report and nothing to flash |
-| warm start, the cache misses a few tiles | shown while they are outstanding, cleared on the first arrival | 176 ms for 5 tiles on ddeedb7 |
+| a warm open, then the user pans | never shown | the spinner is for the initial load; tiles a pan fetches are its own, and a warm open never arrives to clear a spinner anyway |
 | cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
 | a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
+| the user moves the map | never shown, from the first gesture on | the wait it reports is the initial load's, and it cannot tell a pan's tiles from it |
 | the first fetch fails, and it was the last one in flight | cleared | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
 | one of the first screen's eight fails, seven still in flight | stays up | one transient failure is not the end of the wait |
 | no usable network, a request that never comes back | shown, then taken down by the backstop at 20 s | otherwise it would stay for the session |
