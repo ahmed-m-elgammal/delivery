@@ -15,6 +15,10 @@
 -- Runs as the authenticated role. Rolls back. Ids use the fe09 prefix.
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
+-- order_code is revoked from public and anon by 0134, so the assertion that the
+-- row names the order has to be allowed to read the expected code. This grant is
+-- inside the test's transaction and rolls back with it.
+grant execute on function order_code(uuid) to authenticated;
 
 update settings set value = '"flat"' where key = 'delivery_fee_mode';
 update settings set value = '2500' where key = 'base_delivery_fee';
