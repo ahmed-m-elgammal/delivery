@@ -32,6 +32,11 @@ frame() {
 }
 
 adb install -r "$APK"
+# Chrome's first-run screen takes the foreground on a fresh emulator and stays
+# there: it once replaced every frame after the first tap, so it is taken out of
+# the way before our app is launched.
+adb shell am force-stop com.android.chrome || true
+adb shell pm disable-user --user 0 com.android.chrome || true
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 30
 frame "map-drawn-$TAG.png"
