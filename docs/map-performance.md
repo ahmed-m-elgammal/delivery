@@ -185,50 +185,46 @@ Nothing here justifies moving the ordering into the database today.
 
 ## Numbers
 
-Workflow run 48078037582, head a3dc4ab, the first run where all seven scenarios
-produced output. Emulator, API 34, x86_64, software GL, 824x1830 at 320, Arabic,
-profile. Rows marked `speed=edge delay=gprs` are throttled to a 500 ms round
-trip and are not comparable with a full-speed row. This table is
-`tools/map_bench_report.py`'s own output over that run's directories, pasted
-unchanged; the app's `MAPBENCH_SUMMARY` is a cross-check on the same frames.
+Workflow run 48083791945, head 9795e0d, the first run with the guest netem
+throttle, the one-probe-at-a-time fix and the per-frame clock. Emulator, API 34,
+x86_64, software GL, 824x1830 at 320, Arabic, profile. Throttled rows are
+`edge` speed with a `gprs` delay enforced by a netem qdisc inside the guest, and
+the run fails if the throttled tile median is not five times the full-speed one.
+This table is `tools/map_bench_report.py`'s own output over that run's
+directories, pasted unchanged.
 
 | run | mode | network | cache | samples | startup raster | interaction raster | PSS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| cold-fast | frames | speed=full delay=none | cold | first frame 1006.8 ms | 11 startup frames (n<20, worst only): 1006.8 ms | 83 frames: 27.4 / 49.3 / 89.5 ms | 140 MB |
-| cold-fast-style | style | speed=full delay=none | cold | style read 6 ms | - | - | 103 MB |
-| cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 88 / 145 / 263 ms | - | 107 MB |
-| cold-slow | frames | speed=edge delay=gprs | cold | first frame 610.5 ms | 5 startup frames (n<20, worst only): 610.5 ms | 76 frames: 25.0 / 51.1 / 83.2 ms | 142 MB |
-| cold-slow-style | style | speed=edge delay=gprs | cold | style read 6 ms | - | - | 101 MB |
-| cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 47 / 86 / 86 ms | - | 102 MB |
-| warm-fast | frames | speed=full delay=none | warm | first frame 760.8 ms | 36 frames: 30.7 / 74.5 / 760.8 ms | 36 frames: 33.1 / 75.7 / 129.5 ms | 127 MB |
+| cold-fast | frames | speed=full delay=none | cold | first frame 761.1 ms | 17 startup frames (n<20, worst only): 761.1 ms | 63 frames: 28.6 / 60.1 / 120.5 ms | 132 MB |
+| cold-fast-style | style | speed=full delay=none | cold | style read 5 ms, same call again 0 ms | - | - | 102 MB |
+| cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 26 / 44 / 52 ms | - | 102 MB |
+| cold-slow | frames | speed=edge delay=gprs | cold | first frame 753.8 ms | 68 frames: 15.8 / 46.0 / 753.8 ms | 98 frames: 19.1 / 31.0 / 91.3 ms | 139 MB |
+| cold-slow-style | style | speed=edge delay=gprs | cold | style read 2 ms, same call again 0 ms | - | - | 101 MB |
+| cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 533 / 1342 / 1422 ms | - | 101 MB |
+| warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames (n<20, worst only): 593.2 ms | 27 frames: 33.1 / 157.4 / 198.2 ms | 126 MB |
 
-Four things in that table are not settled and are not quoted as if they were:
+The throttle is proved by the two tile rows: the same 19 tiles and 141 KiB take
+26 ms at full speed and 533 ms at edge with a 500 ms delay, 20.5 times, which is
+what a 7.4 KB tile at 236 kbit over a 500 ms link has to cost.
 
-- **The throttle never bit.** Both tile rows fetched the same 19 tiles and the
-  same 141 KiB, and the "throttled" one came back twice as fast as the full
-  speed one: 47 / 86 / 86 ms against 88 / 145 / 263 ms. The emulator console's
-  `network speed` and `network delay` are legacy commands that qemu2 images
-  accept and ignore. Every `speed=edge delay=gprs` row above, and the sentence
-  about a 500 ms round trip, is therefore not a slow-network measurement. The
-  throttle is a netem qdisc in the guest now, the script fails when netem is not
-  on the interface, and the workflow fails the run when the throttled tile
-  median is not at least five times the full-speed one.
-- **The startup split may be wrong.** The run predates the fix for the paint
-  probe running concurrently with itself: READY was logged three times, so
-  frames that arrived after the map was first seen painted are labelled startup.
-  The rows above need regenerating on a head that has that fix, and until then
-  only the per-frame raster and span values are worth reading.
-- **The style rows measure the same call twice now.** `MapTheme.load` is not
-  called before the probe in style mode, so 6 ms is the cold read and the
-  memoisation theory is dead. The likelier difference from the tester's 56 to 61
-  ms is the build: this is a profile AOT build. The two-call probe settles it.
-- **The tiles rows are not the first screen.** `benchTiles` fetches 3x3 at z12
-  and 3x3 at z15 plus a repeat, 19 tiles at 2.4 KB each, while the opening
-  screen asks for 35 z12 tiles at 7.4 KB each. The row is a 3x3 grid at two
-  zooms, not the picker's cost, and it is labelled that way from here.
+The paint probe blocks the raster thread for one to two seconds, so the frames
+recorded inside a probe window are not clean measurements of the app. The report
+counts them: 16 frames for `cold-fast`, 11 for `cold-slow`, 16 for `warm-fast`,
+and none of them in the interaction set. The interaction figures above are
+therefore frames that no probe was in flight for.
+
+The style probe now times the same call twice: 5 ms then 0 ms. The first call is
+the cold one, so 5 ms is what `MapTheme.load` costs in this build, and the 56 to
+61 ms measured on the tester's rig is that build and device, not a cache.
 
 PSS is the total from `dumpsys meminfo`, captured per scenario beside the frames
-and parsed into this column; "not captured" means the run predates that commit.
+and parsed into this column.
+
+Two rows still say less than they look like they say. The `tiles` rows are a 3x3
+grid at z12 and z15 plus a repeat, 19 tiles at 2.4 KB, not the picker's first
+screen, which asks for 35 z12 tiles at 7.4 KB. And a startup row with n below 20
+carries its worst frame only, which on a cold start is frame 0.
+
 ## What the open's bill is made of, and what is not ours
 
 A cold open plus one tap, measured on the reference rig (emulator, 300 ms RTT,
