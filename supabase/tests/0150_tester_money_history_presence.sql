@@ -53,8 +53,8 @@ insert into user_roles (user_id, role, status) values
 insert into riders (user_id, is_online) values ('ff080000-0000-4000-8000-000000000002', true);
 
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
-  ('ff081000-0000-4000-8000-00000000000a', 'restaurant', 't8-a', '{"ar": "أ", "en": "A"}', 'active', 'platform_riders'),
-  ('ff081000-0000-4000-8000-00000000000b', 'restaurant', 't8-b', '{"ar": "ب", "en": "B"}', 'active', 'platform_riders');
+  ('ff081000-0000-4000-8000-00000000000a', 'restaurant', 't15-a', '{"ar": "أ", "en": "A"}', 'active', 'platform_riders'),
+  ('ff081000-0000-4000-8000-00000000000b', 'restaurant', 't15-b', '{"ar": "ب", "en": "B"}', 'active', 'platform_riders');
 insert into vendor_branches (id, vendor_id, name, address, phones, prep_time_min) values
   ('ff082000-0000-4000-8000-00000000000a', 'ff081000-0000-4000-8000-00000000000a', 'Main', 'A St', array['0222222222'], 10),
   ('ff082000-0000-4000-8000-00000000000b', 'ff081000-0000-4000-8000-00000000000b', 'Main', 'B St', array['0222222223'], 10);
