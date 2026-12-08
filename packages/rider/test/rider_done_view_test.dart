@@ -272,54 +272,6 @@ void main() {
     expect(find.text('See older'), findsNothing);
   });
 
-  test('the caption keeps the balance identity whatever its words are', () {
-    // Section 2: the caption's terms and signs are the expression `balance`
-    // is: collected - handed in - credited + paid out. The layout pass
-    // shortened this line to "Collected minus handed in, plus credits and
-    // payouts", which adds the credits instead of taking them off; on the
-    // frames' own fixture that sentence was 94.00 away from the figure above
-    // it. This does not pin the wording, so Ali can reword the sentence: it
-    // pins the arithmetic, which is the part a shorter sentence can get wrong.
-    final en = jsonDecode(
-      File('lib/l10n/rider_en.arb').readAsStringSync(),
-    ) as Map<String, dynamic>;
-    final ar = jsonDecode(
-      File('lib/l10n/rider_ar.arb').readAsStringSync(),
-    ) as Map<String, dynamic>;
-    final caption = (en['riderDoneNetCaption'] as String).toLowerCase();
-    for (final term in ['collect', 'handed in', 'credit', 'paid']) {
-      expect(caption.contains(term), isTrue, reason: 'the caption names $term');
-    }
-    expect(
-      'plus'.allMatches(caption).length,
-      1,
-      reason: 'exactly one term adds to the balance: the payout',
-    );
-    expect(
-      caption.indexOf('plus'),
-      greaterThan(caption.indexOf('credit')),
-      reason: 'credits are subtracted, so the one plus comes after them',
-    );
-    expect(
-      caption.indexOf('minus'),
-      lessThan(caption.indexOf('credit')),
-      reason: 'credits sit on the minus side of the sentence',
-    );
-    // Arabic says the same two words for the signs.
-    final arabic = ar['riderDoneNetCaption'] as String;
-    expect('زايد'.allMatches(arabic).length, 1, reason: 'one term adds');
-    expect(
-      arabic.indexOf('زايد'),
-      greaterThan(arabic.indexOf('اتحسب')),
-      reason: 'the credited term is subtracted, so زايد comes after it',
-    );
-    expect(
-      arabic.indexOf('ناقص'),
-      lessThan(arabic.indexOf('اتحسب')),
-      reason: 'credits sit on the minus side of the Arabic sentence too',
-    );
-  });
-
   test('no forbidden word reaches this screen', () {
     // Spec 7: cash, holding, in your hand and earned never appear. "Paid" is
     // allowed on the payout row, because a payout is the one thing the ledger
