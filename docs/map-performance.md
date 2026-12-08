@@ -188,8 +188,10 @@ Nothing here justifies moving the ordering into the database today.
 Workflow run 48083791945, head 9795e0d, the first run with the guest netem
 throttle, the one-probe-at-a-time fix and the per-frame clock. Emulator, API 34,
 x86_64, software GL, 824x1830 at 320, Arabic, profile. Throttled rows are
-`edge` speed with a `gprs` delay enforced by a netem qdisc inside the guest, and
-the run fails if the throttled tile median is not five times the full-speed one.
+`edge` speed with a `gprs` delay enforced by a netem qdisc inside the guest. The
+run fails if that delay is not on the interface; the payload-ratio check prints
+as a warning here, because this guest kernel has no `act_police` and a rate
+ceiling cannot be installed inside it.
 This table is `tools/map_bench_report.py`'s own output over that run's
 directories, pasted unchanged. It predates the coverage and tile-arrival
 instrumentation: the painted column is empty in it, and the time to the last tile
