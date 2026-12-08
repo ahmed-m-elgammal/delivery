@@ -107,16 +107,23 @@ class MapBench {
     // measurement, so it runs rarely and stops for good the first time it sees
     // a paint. How many it took is printed with the result.
     if (now - (_lastProbeMs ?? 0) < 2000) return;
-    _lastProbeMs = now;
-    await _look();
+    // One clock. The moment worth reporting is when the probe started looking,
+    // not when it finished: the probe is a full readback of the boundary and on
+    // software GL it took 0.6 to 1.5 s, so a timestamp taken after it put
+    // READY and PROBE 900 ms apart on runs that differed by less than that. The
+    // cost is printed beside the start so the bench's own share of the window
+    // is visible instead of folded into the app's.
+    final probeStart = now;
+    _lastProbeMs = probeStart;
+    await _look(probeStart);
     // No cap: a map that takes a minute to paint on a bad link is the answer,
     // not a broken run. If it never paints, the script's own wait fails and
     // says so.
     if (!mapPainted) return;
     _ready = true;
-    readyMs = now;
+    readyMs = probeStart;
     startupFrames = rows.length;
-    log('MAPBENCH_READY $now');
+    log('MAPBENCH_READY $probeStart');
   }
 
   /// Whether the map has painted anything, from the app's own pixels.
@@ -125,7 +132,7 @@ class MapBench {
   /// and the confirm bar are outside it. A blank map is a flat colour plus the
   /// pin and the credit; a drawn one has roads, labels and land in it. Both
   /// numbers are printed, so the call can be checked rather than believed.
-  Future<void> _look() async {
+  Future<void> _look(int probeStart) async {
     final boundary = boundaryKey.currentContext?.findRenderObject();
     if (boundary is! RenderRepaintBoundary) return;
     // small on purpose: the probe is not allowed to cost what it measures
@@ -156,8 +163,12 @@ class MapBench {
     mapPainted = distinctColors >= 8 && offModal > 0.03;
     probes++;
     if (mapPainted != was) {
+      // start, cost, colours, off-modal share, painted: the start is the same
+      // clock as MAPBENCH_READY and the frame lines, the cost is the probe's
+      // own, and the last three are what the call was made on.
+      final cost = clock.elapsedMilliseconds - probeStart;
       log(
-        'MAPBENCH_PROBE ${clock.elapsedMilliseconds} $distinctColors '
+        'MAPBENCH_PROBE $probeStart $cost $distinctColors '
         '${offModal.toStringAsFixed(3)} $mapPainted',
       );
     }
