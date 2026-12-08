@@ -6,11 +6,12 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/cart_localizations.dart';
 import 'address_view_model.dart';
+import 'pin_picker_screen.dart';
 
 /// The delivery address screen, reached from checkout when the customer has no
-/// address to deliver to. The device gives the location (no map, no key) and
-/// the backend saves it through `add_address`, which owns the point and which
-/// address is the default.
+/// address to deliver to. The point comes from the device or from the pin
+/// picker (a full-screen map), and the backend saves it through `add_address`,
+/// which owns the point and which address is the default.
 class AddressScreen extends StatefulWidget {
   const AddressScreen({
     required this.placement,
@@ -65,73 +66,96 @@ class _AddressScreenState extends State<AddressScreen> {
     if (saved != null && mounted) Navigator.of(context).pop(saved);
   }
 
+  /// The map, full screen: the customer pans or taps until the pin sits on the
+  /// door, and the point that comes back is the address's own point.
+  Future<void> _chooseOnMap() async {
+    final chosen = await Navigator.of(context).push<LocationFix>(
+      AppPageRoute<LocationFix>(
+        builder: (_) => PinPickerScreen(
+          locationService: widget.locationService,
+          initial: _viewModel.fix,
+        ),
+      ),
+    );
+    if (chosen != null) _viewModel.setPin(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CartLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppAppBar(title: l10n.addressTitle),
-      body: SafeArea(
-        child: AppContentWidth(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              AppTextField(
-                label: l10n.addressLineLabel,
-                controller: _lineController,
-                maxLines: 2,
-                maxLength: 200,
-                onChanged: _viewModel.setLine,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.addressPhoneLabel,
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                maxLength: 20,
-                onChanged: _viewModel.setPhone,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.addressLabelOptional,
-                controller: _labelController,
-                maxLength: 40,
-                onChanged: _viewModel.setLabel,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: l10n.useMyLocation,
-                kind: AppButtonKind.secondary,
-                loading: _viewModel.locating,
-                onPressed: _viewModel.useMyLocation,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              if (_viewModel.fix != null)
-                Text(
-                  l10n.locationFound,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              if (_viewModel.locationMissing)
-                Text(
-                  l10n.locationUnavailable,
-                  style: textTheme.bodySmall?.copyWith(color: AppColors.error),
-                ),
-              const SizedBox(height: AppSpacing.md),
-              if (_viewModel.failureCode != null) ...[
-                Text(
-                  _failureText(l10n, _viewModel.failureCode!),
-                  style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+      body: AnimatedBuilder(
+        animation: _viewModel,
+        builder: (context, _) => SafeArea(
+          child: AppContentWidth(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                AppTextField(
+                  label: l10n.addressLineLabel,
+                  controller: _lineController,
+                  maxLines: 2,
+                  maxLength: 200,
+                  onChanged: _viewModel.setLine,
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.addressPhoneLabel,
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 20,
+                  onChanged: _viewModel.setPhone,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.addressLabelOptional,
+                  controller: _labelController,
+                  maxLength: 40,
+                  onChanged: _viewModel.setLabel,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.chooseOnMap,
+                  kind: AppButtonKind.secondary,
+                  onPressed: _chooseOnMap,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  label: l10n.useMyLocation,
+                  kind: AppButtonKind.secondary,
+                  loading: _viewModel.locating,
+                  onPressed: _viewModel.useMyLocation,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (_viewModel.fix != null)
+                  Text(
+                    l10n.locationFound,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                if (_viewModel.locationMissing)
+                  Text(
+                    l10n.locationUnavailable,
+                    style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                if (_viewModel.failureCode != null) ...[
+                  Text(
+                    _failureText(l10n, _viewModel.failureCode!),
+                    style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                AppButton(
+                  label: l10n.addressSave,
+                  loading: _viewModel.saving,
+                  onPressed: _viewModel.canSave ? _viewModel.save : null,
+                ),
               ],
-              AppButton(
-                label: l10n.addressSave,
-                loading: _viewModel.saving,
-                onPressed: _viewModel.canSave ? _viewModel.save : null,
-              ),
-            ],
+            ),
           ),
         ),
       ),

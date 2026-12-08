@@ -1,0 +1,13 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'location_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class LocationLocalizationsAr extends LocationLocalizations {
+  LocationLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get mapAttribution => '© مساهمو ⁨OpenStreetMap⁩';
+}

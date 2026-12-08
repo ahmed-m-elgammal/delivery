@@ -234,6 +234,18 @@
   "@useMyLocation": {
     "description": "Delivery address screen"
   },
+  "chooseOnMap": "Choose on map",
+  "@chooseOnMap": {
+    "description": "Address screen: opens the full-screen map where the pin is placed."
+  },
+  "pinPickerTitle": "Choose your address on the map",
+  "@pinPickerTitle": {
+    "description": "Title of the full-screen map screen."
+  },
+  "pinConfirm": "Use this point",
+  "@pinConfirm": {
+    "description": "Confirms the point under the pin and hands it back to the address form."
+  },
   "locationFound": "Location found",
   "@locationFound": {
     "description": "Delivery address screen"

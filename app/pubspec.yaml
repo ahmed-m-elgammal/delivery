@@ -53,3 +53,23 @@ flutter:
     # Shorebird reads its app id from this file at runtime, so it ships with
     # the app (docs/ota-updates.md).
     - shorebird.yaml
+  # vector_tile_renderer draws map labels with Flutter text under the theme's
+  # own font family ("Noto Sans Regular"), so the family has to exist in the
+  # app or the map draws no names at all. Noto Sans is OFL (assets/fonts).
+  fonts:
+    - family: Noto Sans Regular
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+    # The Arabic map style asks for this family: Noto Sans Regular above has no
+    # Arabic codepoints, and a family's own font wins before the platform
+    # fallback is consulted, so Arabic labels drew nothing at all. Noto Sans
+    # Arabic carries joining forms (GSUB init/medi/fina/rlig) and Basic Latin
+    # for the names our tiles only have in Latin.
+    - family: Noto Sans Arabic Regular
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+
+# pmtiles (map file reader in packages/location) still asks for archive 3 while lottie needs 4;
+# reading a real tile with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart
+dependency_overrides:
+  archive: ^4.0.0

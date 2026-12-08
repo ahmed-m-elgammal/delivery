@@ -200,6 +200,15 @@ class CartLocalizationsEn extends CartLocalizations {
   String get useMyLocation => 'Use my current location';
 
   @override
+  String get chooseOnMap => 'Choose on map';
+
+  @override
+  String get pinPickerTitle => 'Choose your address on the map';
+
+  @override
+  String get pinConfirm => 'Use this point';
+
+  @override
   String get locationFound => 'Location found';
 
   @override

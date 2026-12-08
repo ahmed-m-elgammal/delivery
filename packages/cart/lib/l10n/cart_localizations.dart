@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'cart_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class CartLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class CartLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -421,6 +418,24 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Use my current location'**
   String get useMyLocation;
+
+  /// Address screen: opens the full-screen map where the pin is placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get chooseOnMap;
+
+  /// Title of the full-screen map screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your address on the map'**
+  String get pinPickerTitle;
+
+  /// Confirms the point under the pin and hands it back to the address form.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this point'**
+  String get pinConfirm;
 
   /// Delivery address screen
   ///

@@ -9,6 +9,7 @@ export 'src/domain/address_line.dart';
 export 'src/domain/reorder_use_case.dart';
 export 'src/presentation/address_screen.dart';
 export 'src/presentation/address_view_model.dart';
+export 'src/presentation/pin_picker_screen.dart';
 export 'src/presentation/profile_gate_screen.dart';
 export 'src/presentation/profile_gate_view_model.dart';
 export 'src/presentation/cart_screen.dart';

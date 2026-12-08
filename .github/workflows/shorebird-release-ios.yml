@@ -107,6 +107,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ inputs.release_version }}
         run: |
           case "$V" in
@@ -120,6 +121,7 @@ jobs:
             --export-options-plist ios/ExportOptions.plist \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             | tee ios-release-out.txt
 
       - name: upload the build to App Store Connect
@@ -144,6 +146,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ inputs.release_version }}
           TRACK: ${{ inputs.track }}
         run: |
@@ -155,6 +158,7 @@ jobs:
             --export-options-plist ios/ExportOptions.plist \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             | tee ios-patch-out.txt
 
       - name: record what happened

@@ -1,0 +1,102 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:location/location.dart';
+
+class _FakeService implements LocationService {
+  _FakeService(this.result, {this.throws = false});
+  LocationFix? result;
+  final bool throws;
+  int calls = 0;
+
+  @override
+  Future<LocationFix?> currentFix() async {
+    calls++;
+    if (throws) throw StateError('no signal');
+    return result;
+  }
+}
+
+const _arish = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
+void main() {
+  test('starts with the given pin only when it is usable', () {
+    expect(
+      PinPickerViewModel(
+        locationService: _FakeService(null),
+        initial: _arish,
+      ).pin,
+      _arish,
+    );
+    const zero = LocationFix(latitude: 0, longitude: 0);
+    expect(
+      PinPickerViewModel(
+        locationService: _FakeService(null),
+        initial: zero,
+      ).pin,
+      isNull,
+    );
+  });
+
+  test(
+    'a tap sets the pin, an unusable point is ignored, clear removes it',
+    () {
+      final vm = PinPickerViewModel(locationService: _FakeService(null));
+      var notified = 0;
+      vm.addListener(() => notified++);
+      vm.setPin(_arish);
+      expect(vm.pin, _arish);
+      vm.setPin(const LocationFix(latitude: 0, longitude: 0));
+      vm.setPin(const LocationFix(latitude: 95, longitude: 10));
+      expect(vm.pin, _arish);
+      expect(notified, 1);
+      vm.clear();
+      expect(vm.pin, isNull);
+    },
+  );
+
+  test('use my location: success sets the pin', () async {
+    final service = _FakeService(_arish);
+    final vm = PinPickerViewModel(locationService: service);
+    final pending = vm.useMyLocation();
+    expect(vm.locating, isTrue);
+    await pending;
+    expect(vm.locating, isFalse);
+    expect(vm.pin, _arish);
+    expect(vm.failure, isNull);
+  });
+
+  test(
+    'use my location: no fix or an error is a failure, not a crash, and keeps the old pin',
+    () async {
+      final vm = PinPickerViewModel(
+        locationService: _FakeService(null),
+        initial: _arish,
+      );
+      await vm.useMyLocation();
+      expect(vm.failure, PinPickerFailure.unavailable);
+      expect(vm.pin, _arish);
+      final broken = PinPickerViewModel(
+        locationService: _FakeService(null, throws: true),
+      );
+      await broken.useMyLocation();
+      expect(broken.failure, PinPickerFailure.unavailable);
+      vm.setPin(const LocationFix(latitude: 31.2, longitude: 33.8));
+      expect(vm.failure, isNull);
+    },
+  );
+
+  test('a second tap while locating does not ask twice', () async {
+    final service = _FakeService(_arish);
+    final vm = PinPickerViewModel(locationService: service);
+    final first = vm.useMyLocation();
+    await vm.useMyLocation();
+    await first;
+    expect(service.calls, 1);
+  });
+
+  test('a fix arriving after dispose does not notify', () async {
+    final vm = PinPickerViewModel(locationService: _FakeService(_arish));
+    final pending = vm.useMyLocation();
+    vm.dispose();
+    await pending;
+  });
+}
