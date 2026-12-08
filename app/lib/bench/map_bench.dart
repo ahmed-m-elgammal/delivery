@@ -64,6 +64,7 @@ class MapBench {
   int? _lastProbeMs;
   int distinctColors = 0;
   double offModal = 0;
+  int probes = 0;
   bool mapPainted = false;
   bool _ready = false;
   bool _dumped = false;
@@ -102,13 +103,16 @@ class MapBench {
       return;
     }
     if (now < 2500 || now - (lastFrameMs ?? now) < 700) return;
-    // a pixel probe every so often while waiting, not on every tick
-    if (now - (_lastProbeMs ?? 0) < 900) return;
+    // A pixel probe is work on the same isolate whose frames are the
+    // measurement, so it runs rarely and stops for good the first time it sees
+    // a paint. How many it took is printed with the result.
+    if (now - (_lastProbeMs ?? 0) < 2000) return;
     _lastProbeMs = now;
     await _look();
-    // 45 s with no painted map is a broken run, not a slow one: say so and stop
-    // waiting rather than holding the script for its whole timeout
-    if (!mapPainted && now < 45000) return;
+    // No cap: a map that takes a minute to paint on a bad link is the answer,
+    // not a broken run. If it never paints, the script's own wait fails and
+    // says so.
+    if (!mapPainted) return;
     _ready = true;
     readyMs = now;
     startupFrames = rows.length;
@@ -124,7 +128,8 @@ class MapBench {
   Future<void> _look() async {
     final boundary = boundaryKey.currentContext?.findRenderObject();
     if (boundary is! RenderRepaintBoundary) return;
-    final image = await boundary.toImage(pixelRatio: 0.25);
+    // small on purpose: the probe is not allowed to cost what it measures
+    final image = await boundary.toImage(pixelRatio: 0.15);
     final data = await image.toByteData(format: ImageByteFormat.rawRgba);
     final width = image.width;
     final height = image.height;
@@ -133,8 +138,8 @@ class MapBench {
     final bytes = data.buffer.asUint8List();
     final counts = <int, int>{};
     var total = 0;
-    for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y++) {
-      for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x++) {
+    for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y += 2) {
+      for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x += 2) {
         final i = (y * width + x) * 4;
         final key =
             (bytes[i] >> 4) << 8 |
@@ -147,7 +152,15 @@ class MapBench {
     if (total == 0) return;
     distinctColors = counts.length;
     offModal = 1 - counts.values.reduce(math.max) / total;
+    final was = mapPainted;
     mapPainted = distinctColors >= 8 && offModal > 0.03;
+    probes++;
+    if (mapPainted != was) {
+      log(
+        'MAPBENCH_PROBE ${clock.elapsedMilliseconds} $distinctColors '
+        '${offModal.toStringAsFixed(3)} $mapPainted',
+      );
+    }
   }
 
   /// The numbers the overlay shows, so a phone with no cable can be read too.

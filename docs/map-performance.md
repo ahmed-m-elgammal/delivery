@@ -34,7 +34,11 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
   pixels in the map's band before it calls the map up, prints what it saw
   (`distinct_colors`, `off_modal`, `map_painted`), and `tools/map_bench.sh` fails
   the run when it never saw a drawn map, so a startup figure cannot come from a
-  window that closed early.
+  window that closed early. The probe is a small capture (15% scale, every other
+  pixel) every two seconds, and it stops for good the first time it sees a
+  paint; it still runs on the isolate whose frames are being measured, so it is
+  disclosed here rather than subtracted from anything. There is no cap: a map
+  that takes a minute to paint on a bad link is the answer, not a failed run.
 - **interaction frames**: the frames after that, while the script pans three
   times and taps once. Reported separately, because a map that is fine at rest
   and janky under a finger is the actual complaint.

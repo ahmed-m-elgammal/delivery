@@ -84,7 +84,9 @@ require_app() {
 }
 
 if [ "$MODE" = "frames" ]; then
-  wait_for MAPBENCH_READY 90
+  # five minutes: on edge plus gprs a map that takes a minute to paint is the
+  # number, not a failure
+  wait_for MAPBENCH_READY 300
   require_app
   SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
   W="${SIZE%x*}"
