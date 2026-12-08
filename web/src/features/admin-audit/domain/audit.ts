@@ -43,7 +43,14 @@ export interface AuditPage {
 }
 
 /** The actions the dashboard writes today. A code outside this list still shows, as its raw code. */
-export const AUDIT_ACTIONS = ['admin_assign_rider', 'admin_cancel_order', 'admin_record_refusal'] as const;
+export const AUDIT_ACTIONS = [
+  'admin_assign_rider',
+  'admin_cancel_order',
+  'admin_record_refusal',
+  'admin_settle',
+  'admin_payout',
+  'settings_changed',
+] as const;
 
 export const AUDIT_PAGE_SIZE = 50;
 

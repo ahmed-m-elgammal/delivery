@@ -111,3 +111,18 @@ test('the feed is filtered and paged the same way the audit table was', async ()
   assert.match(filters, /gte at=/);
   assert.match(filters, /lte at=/);
 });
+
+test('every action the page can show has a label in both languages, so the filter can offer it', async () => {
+  const { AUDIT_ACTIONS } = await import('../src/features/admin-audit/domain/audit.ts');
+  const { enAudit } = await import('../src/i18n/en-audit.ts');
+  const { arAudit } = await import('../src/i18n/ar-audit.ts');
+
+  for (const code of ['admin_settle', 'admin_payout', 'settings_changed']) {
+    assert.ok(AUDIT_ACTIONS.includes(code as never), `${code} must be filterable`);
+  }
+  for (const code of AUDIT_ACTIONS) {
+    const key = `admin.audit.action.${code}`;
+    assert.ok(enAudit[key]?.trim(), `${key} has no English label`);
+    assert.ok(arAudit[key]?.trim(), `${key} has no Arabic label`);
+  }
+});
