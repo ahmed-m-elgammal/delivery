@@ -39,16 +39,41 @@ else
   adb shell pm clear "$PKG" > "$D/clear.txt" 2>&1 || true
 fi
 
+# The emulator console's `network speed` and `network delay` are legacy commands
+# that qemu2 images accept and ignore: the throttled tile run came back faster
+# than the full speed one with the same bytes, which is not a slow network. The
+# throttle is enforced in the guest with netem instead, and the run fails when it
+# did not take, because a slow scenario that is not slow measures nothing.
+GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' | tr -d '\r')"
+[ -n "$GUEST_IF" ] || GUEST_IF="wlan0"
 {
+  echo "tag=$TAG speed=$SPEED delay=$DELAY if=$GUEST_IF"
   if [ "$SPEED" = "full" ]; then
-    adb emu network speed full
-    adb emu network delay none
+    adb shell "tc qdisc del dev $GUEST_IF root" 2>&1 || true
+    echo "throttle=none"
   else
-    adb emu network speed "$SPEED"
-    adb emu network delay "$DELAY"
+    case "$DELAY" in
+      gprs) DELAY_MS=500 ;;
+      *) DELAY_MS=250 ;;
+    esac
+    case "$SPEED" in
+      edge) RATE=236kbit ;;
+      gprs) RATE=48kbit ;;
+      *) RATE=1mbit ;;
+    esac
+    # netem needs root; the google_apis image grants it and adbd restarts when it
+    # does, so the device is waited for before anything else touches it
+    adb root > /dev/null 2>&1 || true
+    adb wait-for-device
+    adb shell "tc qdisc replace dev $GUEST_IF root netem delay ${DELAY_MS}ms rate $RATE" 2>&1 || true
+    adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
   fi
 } > "$D/network.txt" 2>&1
 cat "$D/network.txt"
+if [ "$SPEED" != "full" ] && ! grep -q "netem" "$D/network.txt"; then
+  echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
+  exit 1
+fi
 
 # Chrome's first-run screen takes the foreground on a fresh emulator and stays
 # there. The map check learned this the hard way; here it is worse, because a

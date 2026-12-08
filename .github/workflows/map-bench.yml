@@ -112,6 +112,30 @@ jobs:
             tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
             tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
             tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
+            # A slow scenario that is not slow is worse than no scenario. This
+            # fails the run when the throttle did not bite, instead of shipping
+            # a "throttled" row that came back faster than the unthrottled one.
+            python3 - <<'PY'
+            import json, statistics, sys
+            from pathlib import Path
+
+            def tile_median(tag):
+                log = Path("out") / tag / "bench.log"
+                if not log.exists():
+                    return None
+                values = []
+                for line in log.read_text(errors="replace").splitlines():
+                    at = line.find("MAPBENCH_TILE ")
+                    if at >= 0:
+                        values.append(json.loads(line[at + len("MAPBENCH_TILE "):])["ms"])
+                return statistics.median(values) if values else None
+
+            fast = tile_median("cold-fast-tiles")
+            slow = tile_median("cold-slow-tiles")
+            print(f"tile median: fast={fast} ms, throttled={slow} ms")
+            if fast and slow and slow < fast * 5:
+                sys.exit(f"throttle did not bite: {slow} ms throttled against {fast} ms full speed")
+            PY
             python3 tools/map_bench_report.py out
       - uses: actions/upload-artifact@v4
         if: always()
