@@ -59,6 +59,25 @@ fi
 # one more frame a little later: a slow software emulator needs time to paint
 sleep 25
 frame "pin-dropped-$TAG-late.png"
+# Confirm: the picker must hand a point back, which the check build answers with
+# a flat screen. Two frames taken three seconds apart must be identical (a map
+# still fading is not) and must differ from the map frame before it.
+CONFIRM_Y=$(( ${SIZE#*x} - 55 ))
+adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$CONFIRM_Y"
+sleep 6
+adb exec-out screencap -p > "$OUT/confirmed-$TAG.png"
+sleep 3
+adb exec-out screencap -p > "$OUT/confirmed-$TAG-again.png"
+C1="$(md5sum "$OUT/confirmed-$TAG.png" | cut -d' ' -f1)"
+C2="$(md5sum "$OUT/confirmed-$TAG-again.png" | cut -d' ' -f1)"
+if [ "$C1" != "$C2" ]; then
+  echo "FAIL: the screen after confirm was still changing, so no point was returned"
+  exit 1
+fi
+if [ "$C1" = "$AFTER" ]; then
+  echo "FAIL: confirm did not change the screen, so no point was returned"
+  exit 1
+fi
 adb logcat -d > "$OUT/logcat.txt" || true
 if ! adb shell pidof "$PKG" > /dev/null; then
   echo "FAIL: $PKG is not running"; grep -E "FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat.txt" | head -20 || true; exit 1
