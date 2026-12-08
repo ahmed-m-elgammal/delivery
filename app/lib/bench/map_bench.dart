@@ -74,6 +74,11 @@ class MapBench {
   bool _mapShownLogged = false;
   int? readyMs;
   int? lastFrameMs;
+  /// The newest frame's own build-start stamp, in microseconds. The frame log
+  /// arrives in batches, so this is the identity of the frame that was last
+  /// reported: two tile requests that carry the same value went out with the
+  /// same newest frame, and a rising value is the frame loop moving.
+  int lastFrameUs = 0;
   int? _lastProbeMs;
   int _probeReadMs = 0;
   int distinctColors = 0;
@@ -130,6 +135,7 @@ class MapBench {
       final now = clock.elapsedMilliseconds;
       firstFrameMs ??= now;
       lastFrameMs = now;
+      lastFrameUs = timing.timestampInMicroseconds(FramePhase.buildStart);
       rows.add(
         FrameRow(
           startUs: timing.timestampInMicroseconds(FramePhase.buildStart),

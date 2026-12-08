@@ -37,8 +37,7 @@ void main() {
   // pacing them. `n` counts the frames the bench has been told about, which
   // arrives in batches, so it is the coarse half of the same fact.
   MapTileLog.tap = (z, x, y) => log(
-    'MAPTILES $z/$x/$y t=${SchedulerBinding.instance.currentFrameTimeStamp.inMilliseconds}'
-    ' n=${bench.rows.length}',
+    'MAPTILES $z/$x/$y f=${bench.lastFrameUs} n=${bench.rows.length}',
   );
   // And when each one came back, on the same clock as READY and the frames:
   // the honest number for a bad link is the time from process start to the last
