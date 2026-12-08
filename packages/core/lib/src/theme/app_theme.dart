@@ -265,6 +265,7 @@ abstract final class AppDuration {
   /// four times the slowest. It is also twice the worst last arrival this lane
   /// has recorded on an unthrottled link, 10.3 s, which is the spread the
   /// reviewer sized it against.
+  static const Duration mapIndicatorBound = Duration(seconds: 20);
 
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so

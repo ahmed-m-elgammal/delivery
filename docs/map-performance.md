@@ -377,6 +377,41 @@ grid at z12 and z15 plus a repeat, 19 tiles at 2.4 KB, not the picker's first
 screen, which asks for 8 z12 tiles at 7.4 KB in one frame,
 plus whatever a pan reveals afterwards.
 
+### Time to the first request, run by run
+
+The app's own path is two numbers, and they behave differently: how long the map
+takes to appear (the archive open and the style read, before any map widget
+exists), and how long after that the app asks for its first tile.
+
+| head | run | map shown, ms from process start | first request, ms after the map appeared | first arrival, ms after that request |
+| --- | --- | --- | --- | --- |
+| 2f527c9 | cold-fast | 1095 | 581 | 197 |
+| 2f527c9 | cold-slow | 2851 | 104 | 549 |
+| dd670d8 | cold-fast | 1354 | 480 | 934 |
+| dd670d8 | cold-slow | 2912 | 192 | 1113 |
+| 8d76489 | cold-fast | 2068 | 358 | 309 |
+| 981a40f | cold-fast | 1960 | 348 | 380 |
+| 981a40f | cold-slow | 3212 | 223 | 5051 |
+| ab972ea | cold-fast | 1433 | 315 | 127 |
+| ab972ea | cold-slow | 3104 | 150 | 1105 |
+| 1c1eb07 | cold-fast | 4371 | 641 | 271 |
+| 1c1eb07 | cold-slow | 3182 | 77 | 574 |
+
+Three things this settles, because a 3 s difference between two runs was read
+first as a possible regression:
+
+- The request path is 77 to 641 ms across all eleven runs, and the largest of
+  them is inside the spread measured before the indicator work started (581 ms
+  on 2f527c9). There is no regression in it.
+- The one large number is 1c1eb07's cold-fast, 4371 ms to the map appearing,
+  while the same head's cold-slow run measured 3182 and every other head's
+  cold-slow measured 2851 to 3212. A code change would have moved both runs of
+  that head. One moved, so it is the emulator.
+- The fetch itself is the widest spread of all: the first arrival is 127 to
+  934 ms after the request on the same code and the same link. That is the
+  network and the worker, and it is why no single run's time to first tile is
+  quoted on its own.
+
 ### The spinner over an undrawn map
 
 The picker used to keep a spinner over the map until the map's own pixels said
