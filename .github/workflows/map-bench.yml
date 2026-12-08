@@ -1,0 +1,135 @@
+name: Map bench
+
+# Measures the map's own numbers in the emulator, in profile mode, and keeps the
+# raw output beside every number: one line per frame, one line per tile, the
+# logcat, the gfxinfo dump and two screenshots.
+#
+# What these numbers are: x86_64 API 34 emulator with software GL. They detect
+# regressions and compare runs against each other. They are NOT a phone
+# measurement, and nothing here reports them as one (docs/map-performance.md has
+# the procedure that measures a real phone).
+#
+# Scenarios, each a fresh run of the real picker (app/lib/map_bench_main.dart):
+#   cold-fast        app data cleared, full network speed
+#   cold-fast-style  the style read and parse alone (the app-side half of the
+#                    gap between the archive opening and the first tile request)
+#   cold-fast-tiles  only the tile fetches are timed (no map on screen)
+#   warm-fast        same APK and data as the run before, so caches are warm
+#   cold-slow        app data cleared, emulator throttled to edge + gprs delay
+#   cold-slow-style  the style read and parse at that throttle
+#   cold-slow-tiles  the same tile fetches at that throttle
+#
+# Needs the repo variable MAP_TILES_URL (the same one the map check uses).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - app/lib/map_bench_main.dart
+      - packages/location/**
+      - tools/map_bench.sh
+      - tools/map_bench_report.py
+      - .github/workflows/map-bench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: build the bench APK (profile, x86_64)
+        working-directory: app
+        env:
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+        run: |
+          [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
+          flutter pub get
+          # profile, not debug and not release: release reports no frame
+          # timings at all, and debug is slow enough to measure itself
+          flutter build apk --profile --target-platform android-x64 \
+            -t lib/map_bench_main.dart \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=MAP_BENCH_LOCALE=ar
+          cp build/app/outputs/flutter-apk/app-profile.apk ../map-bench.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-bench-apk
+          path: map-bench.apk
+          retention-days: 3
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-bench-apk
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: measure the map
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            tools/map_bench.sh map-bench.apk out cold-fast frames full none cold
+            tools/map_bench.sh map-bench.apk out cold-fast-style style full none cold
+            tools/map_bench.sh map-bench.apk out cold-fast-tiles tiles full none cold
+            tools/map_bench.sh map-bench.apk out warm-fast frames full none warm
+            tools/map_bench.sh map-bench.apk out cold-slow frames edge gprs cold
+            tools/map_bench.sh map-bench.apk out cold-slow-style style edge gprs cold
+            tools/map_bench.sh map-bench.apk out cold-slow-tiles tiles edge gprs cold
+            python3 tools/map_bench_report.py out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-bench
+          path: out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  sort-bench:
+    # Nearest-first is client side today (packages/location sortNearest). This
+    # says what it costs at scale before anyone moves it into the database.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: how long nearest-first takes at scale
+        working-directory: packages/location
+        run: |
+          flutter pub get
+          # AOT, which is what the app ships, and the same code on the JIT for
+          # the debug figure
+          dart compile exe bench/nearest_first_bench.dart -o /tmp/nearest_bench
+          echo "== AOT ==" | tee ../sort-bench.txt
+          /tmp/nearest_bench | tee -a ../sort-bench.txt
+          echo "== JIT ==" | tee -a ../sort-bench.txt
+          dart run bench/nearest_first_bench.dart | tee -a ../sort-bench.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sort-bench
+          path: packages/sort-bench.txt
+          if-no-files-found: ignore
