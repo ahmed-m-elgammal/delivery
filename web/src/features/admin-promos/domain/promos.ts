@@ -40,6 +40,34 @@ export interface Promo {
   discountGiven: number;
 }
 
+/** One row of admin_vendor_promos (0142): a vendor's own code, for a decision. */
+export type VendorPromoStatus = 'draft' | 'pending' | 'active' | 'rejected' | 'expired';
+
+export interface VendorPromo {
+  id: string;
+  code: string;
+  /** The vendor's name in both languages, as vendors.name holds it. */
+  vendorName: { ar: string; en: string };
+  appliesTo: AppliesTo;
+  discountType: DiscountType;
+  /** Percent, or piasters for a fixed discount. Null for free delivery. */
+  value: number | null;
+  maxDiscount: number | null;
+  totalLimit: number | null;
+  startsAt: string;
+  expiresAt: string;
+  status: VendorPromoStatus;
+  /** Who approved it. Null while nobody has, including after a rejection. */
+  approvedByName: string | null;
+  uses: number;
+  discountGiven: number;
+}
+
+/** Only a submission that is still waiting can be approved or rejected. */
+export function canDecide(promo: VendorPromo): boolean {
+  return promo.status === 'pending';
+}
+
 /** What the form holds. Numbers are strings while typed. `id` is null for a new promo. */
 export interface PromoDraft {
   id: string | null;
@@ -77,6 +105,11 @@ export const FAILURE_CODES = [
   'promo_reuse_invalid',
   'promo_field_unknown',
   'promo_expired',
+  // 0142: a decision on a vendor's submission
+  'promo_not_vendor',
+  'promo_not_pending',
+  // 0142: a vendor code is products-only
+  'promo_products_only',
   /** Nothing to save to: this build has no database behind it. */
   'no_backend',
   'failed',

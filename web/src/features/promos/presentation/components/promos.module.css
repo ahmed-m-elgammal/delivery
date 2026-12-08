@@ -27,6 +27,12 @@
   font-weight: var(--weight-bold);
 }
 
+.failure {
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+}
+
 .filters {
   display: flex;
   gap: var(--space-sm);
