@@ -15,26 +15,33 @@ grant select, insert, update, delete on all tables in schema public to authentic
 insert into auth.users (id) values
   ('fe150000-0000-4000-8000-000000000001'),
   ('fe150000-0000-4000-8000-000000000002'),
-  ('fe150000-0000-4000-8000-000000000003');
+  ('fe150000-0000-4000-8000-000000000003'),
+  ('fe150000-0000-4000-8000-000000000004');
 insert into users (id, auth_provider, profile_complete, display_name, email) values
   ('fe150000-0000-4000-8000-000000000001', 'google', true, 'Admin 15', 'admin15@test.example'),
   ('fe150000-0000-4000-8000-000000000002', 'google', true, 'Owed Rider 15', 'owed15@test.example'),
-  ('fe150000-0000-4000-8000-000000000003', 'google', true, 'Cash Rider 15', 'cash15@test.example');
+  ('fe150000-0000-4000-8000-000000000003', 'google', true, 'Cash Rider 15', 'cash15@test.example'),
+  ('fe150000-0000-4000-8000-000000000004', 'google', true, 'Owed Rider 15b', 'owed15b@test.example');
 insert into user_roles (user_id, role, status) values
   ('fe150000-0000-4000-8000-000000000001', 'admin', 'approved'),
   ('fe150000-0000-4000-8000-000000000002', 'rider', 'approved'),
-  ('fe150000-0000-4000-8000-000000000003', 'rider', 'approved');
+  ('fe150000-0000-4000-8000-000000000003', 'rider', 'approved'),
+  ('fe150000-0000-4000-8000-000000000004', 'rider', 'approved');
 insert into riders (user_id) values
   ('fe150000-0000-4000-8000-000000000002'),
-  ('fe150000-0000-4000-8000-000000000003');
+  ('fe150000-0000-4000-8000-000000000003'),
+  ('fe150000-0000-4000-8000-000000000004');
 
--- one rider is owed 2000, the other holds 8500 of the company's cash
+-- one rider is owed 2000 and is paid out to zero, one holds 8500 of the
+-- company's cash and hands it in, and one stays owed 6000 for the over-payout
 insert into ledger_entries (account_type, account_id, entry_type, amount, created_by) values
   ('rider', 'fe150000-0000-4000-8000-000000000002', 'rider_earning', -2000,
    'fe150000-0000-4000-8000-000000000001'),
   ('rider', 'fe150000-0000-4000-8000-000000000003', 'cash_collected', 10000,
    'fe150000-0000-4000-8000-000000000001'),
   ('rider', 'fe150000-0000-4000-8000-000000000003', 'rider_earning', -1500,
+   'fe150000-0000-4000-8000-000000000001'),
+  ('rider', 'fe150000-0000-4000-8000-000000000004', 'rider_earning', -6000,
    'fe150000-0000-4000-8000-000000000001');
 
 set role authenticated;
@@ -81,16 +88,25 @@ select t_assert((select count(*) from audit_log
     and action in ('admin_settle', 'admin_payout')) = 2,
   'two money actions left exactly two audit rows');
 
--- a refused call moves nothing and writes nothing
+-- a refused call moves nothing and writes nothing. Two refusals, because they
+-- come from two checks: an account settled to zero is owed nothing, and an
+-- account still owed cannot pay out more than it owes. The first version asked
+-- for exceeds_balance on an account it had just settled, which answers
+-- nothing_owed, so it never reached the check it named.
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe150000-0000-4000-8000-000000000001"}', false);
-select t_assert(t_ms($q$select admin_payout('fe150000-0000-4000-8000-000000000002', 5000, 'cash')$q$)
-  = 'admin_money:exceeds_balance', 'a payout past what is owed is still refused');
+select t_assert(t_ms($q$select admin_payout('fe150000-0000-4000-8000-000000000002', 500, 'cash')$q$)
+  = 'admin_money:nothing_owed', 'a payout on an account settled to zero is refused as nothing owed');
+select t_assert(t_ms($q$select admin_payout('fe150000-0000-4000-8000-000000000004', 7000, 'cash')$q$)
+  = 'admin_money:exceeds_balance', 'a payout past what is still owed is refused as exceeding the balance');
 reset role;
 select t_assert((select count(*) from audit_log
   where actor_id = 'fe150000-0000-4000-8000-000000000001'
     and action in ('admin_settle', 'admin_payout')) = 2,
-  'a refused call leaves no audit row behind');
+  'two refused calls leave no audit row behind');
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where account_type = 'rider' and account_id = 'fe150000-0000-4000-8000-000000000004') = -6000,
+  'and move no money: the rider who is still owed holds the same balance');
 
 reset role;
 drop table fe15_settle;
