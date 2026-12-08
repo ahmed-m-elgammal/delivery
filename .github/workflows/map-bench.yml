@@ -14,7 +14,8 @@ name: Map bench
 #   cold-fast-style  the style read and parse alone (the app-side half of the
 #                    gap between the archive opening and the first tile request)
 #   cold-fast-tiles  only the tile fetches are timed (no map on screen)
-#   warm-fast        same APK and data as the run before, so caches are warm
+#   warm-fast        the run straight after cold-fast, data and caches left in
+#                    place, so this is the only warm one
 #   cold-slow        app data cleared, emulator throttled to edge + gprs delay
 #   cold-slow-style  the style read and parse at that throttle
 #   cold-slow-tiles  the same tile fetches at that throttle
@@ -89,10 +90,13 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
+            # warm-fast runs second, straight after cold-fast and before
+            # anything clears app data again: any run in between would leave it
+            # measuring an installed app with empty caches
             tools/map_bench.sh map-bench.apk out cold-fast frames full none cold
+            tools/map_bench.sh map-bench.apk out warm-fast frames full none warm
             tools/map_bench.sh map-bench.apk out cold-fast-style style full none cold
             tools/map_bench.sh map-bench.apk out cold-fast-tiles tiles full none cold
-            tools/map_bench.sh map-bench.apk out warm-fast frames full none warm
             tools/map_bench.sh map-bench.apk out cold-slow frames edge gprs cold
             tools/map_bench.sh map-bench.apk out cold-slow-style style edge gprs cold
             tools/map_bench.sh map-bench.apk out cold-slow-tiles tiles edge gprs cold

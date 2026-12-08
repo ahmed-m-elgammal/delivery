@@ -12,9 +12,9 @@ reproduce them, and which of them are not a phone measurement.
 | run | what it is |
 | --- | --- |
 | `cold-fast` | the real picker, app data cleared, full network speed |
+| `warm-fast` | the run straight after `cold-fast`, app data and caches left in place |
 | `cold-fast-style` | the style read and parse alone, cold |
 | `cold-fast-tiles` | the tiles the first screen needs, timed one by one, no map on screen |
-| `warm-fast` | the picker again with the same app data, so caches are warm |
 | `cold-slow` | the picker, app data cleared, throttled to `edge` speed + `gprs` delay |
 | `cold-slow-style` | the style read and parse at that throttle |
 | `cold-slow-tiles` | the same tiles at that throttle |
@@ -27,8 +27,14 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
 
 ## What the numbers mean
 
-- **startup frames**: every frame from the first one until the screen has been
-  quiet for 700 ms. This is the cold start.
+- **startup frames**: every frame from the first one until the map has painted
+  and the screen has been quiet for 700 ms. Quiet alone is not enough: once the
+  style is in, the map widget paints nothing until a tile lands, so on a slow
+  link the app goes idle with an empty map on screen. The app checks its own
+  pixels in the map's band before it calls the map up, prints what it saw
+  (`distinct_colors`, `off_modal`, `map_painted`), and `tools/map_bench.sh` fails
+  the run when it never saw a drawn map, so a startup figure cannot come from a
+  window that closed early.
 - **interaction frames**: the frames after that, while the script pans three
   times and taps once. Reported separately, because a map that is fine at rest
   and janky under a finger is the actual complaint.
@@ -38,7 +44,10 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
 - **tile time** is measured in its own run with no map on screen, so a warm
   edge cache from the frame run cannot flatter it. It is the whole call: archive
   lookup, range requests, decode.
-- **cold** means the app's data was cleared (`pm clear`). The Cloudflare edge
+- **cold** means the app's data was cleared (`pm clear`) before that run, so
+  nothing it fetched or parsed is in memory. **warm** is the run immediately
+  after `cold-fast`, with nothing clearing data in between; any run in between
+  would leave it measuring an installed app with empty caches. The Cloudflare edge
   cache for the archive is not cleared and cannot be from here, so a "cold" run
   still has a warm edge; that is stated on every table rather than assumed away.
 
@@ -94,6 +103,17 @@ python3 tools/map_bench_report.py <dir with bench.log in a subdirectory>
 
 Without `adb` the corner readout alone is still a real phone number, and it is
 the one to quote.
+
+## What is expected, and what has been ruled out
+
+- The style is not the cost. Measured on its own, three runs: asset read 5 to
+  6 ms, `jsonDecode` 7 ms, `ThemeReader` 44 to 48 ms, so 56 to 61 ms for the
+  whole path. `cold-fast-style` exists to keep that negative result pinned, not
+  to explain a slow start.
+- The tiles repeat probe is at the provider level, which is where the archive's
+  directory lookups live. It says nothing about the map's own tile disk cache:
+  that one is measured separately (a second open in the same process makes 3
+  requests instead of 31).
 
 ## Numbers
 

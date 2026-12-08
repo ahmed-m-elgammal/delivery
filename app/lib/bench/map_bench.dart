@@ -1,0 +1,264 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' show FramePhase, FrameTiming, ImageByteFormat;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:location/location.dart';
+
+/// The language the map is built in. A switch would re-theme the map too, and
+/// no customer's first open is a switch.
+const benchLocale = String.fromEnvironment(
+  'MAP_BENCH_LOCALE',
+  defaultValue: 'ar',
+);
+
+/// `frames` measures the picker on screen. `style` times the style read and
+/// parse alone. `tiles` fetches the same tiles with no map on screen. Each is
+/// its own run, so a warm cache from one cannot flatter another.
+const benchMode = String.fromEnvironment(
+  'MAP_BENCH_MODE',
+  defaultValue: 'frames',
+);
+
+/// How long to keep recording after the map is up, which is where the script's
+/// pans and tap land.
+const benchTailMs = int.fromEnvironment(
+  'MAP_BENCH_TAIL_MS',
+  defaultValue: 8000,
+);
+
+const benchTilesUrl = String.fromEnvironment('MAP_TILES_URL');
+
+/// Collects frame timings and prints them as lines a script can read.
+///
+/// One line per frame rather than an average: an average hides the jank that is
+/// the whole question. `startup` frames are the ones before the map had painted
+/// and the screen went quiet, `interaction` frames are the ones after it, when
+/// the script panned and tapped.
+///
+/// "Quiet" alone is not enough to call the map drawn: once the style is in, the
+/// map widget paints nothing until a tile lands, so on a slow link the app goes
+/// idle with an empty map on screen and a quiet-only rule would close the
+/// startup window early and count the tile frames as interaction. So the app
+/// looks at its own pixels before it says the map is up, and says what it saw.
+class MapBench {
+  MapBench({required this.frames});
+
+  /// Set in `frames` mode: only then does a settle matter.
+  final bool frames;
+
+  /// The whole screen, so the pixel check can look at the map's own band.
+  final GlobalKey boundaryKey = GlobalKey();
+
+  final Stopwatch clock = Stopwatch();
+  final List<FrameRow> rows = <FrameRow>[];
+
+  int startupFrames = 0;
+  int? firstFrameMs;
+  int? readyMs;
+  int? lastFrameMs;
+  int? _lastProbeMs;
+  int distinctColors = 0;
+  double offModal = 0;
+  bool mapPainted = false;
+  bool _ready = false;
+  bool _dumped = false;
+  Timer? _poll;
+
+  void start() {
+    clock.start();
+    _poll = Timer.periodic(const Duration(milliseconds: 150), (_) => _tick());
+  }
+
+  void onTimings(List<FrameTiming> timings) {
+    for (final timing in timings) {
+      final now = clock.elapsedMilliseconds;
+      firstFrameMs ??= now;
+      lastFrameMs = now;
+      rows.add(
+        FrameRow(
+          startUs: timing.timestampInMicroseconds(FramePhase.buildStart),
+          buildUs: timing.buildDuration.inMicroseconds,
+          rasterUs: timing.rasterDuration.inMicroseconds,
+          spanUs: timing.totalSpan.inMicroseconds,
+        ),
+      );
+    }
+  }
+
+  Future<void> _tick() async {
+    if (!frames || _ready || rows.isEmpty) return;
+    final now = clock.elapsedMilliseconds;
+    if (now < 2500 || now - (lastFrameMs ?? now) < 700) return;
+    // a pixel probe every so often while waiting, not on every tick
+    if (now - (_lastProbeMs ?? 0) < 900) return;
+    _lastProbeMs = now;
+    await _look();
+    // 45 s with no painted map is a broken run, not a slow one: say so and stop
+    // waiting rather than holding the script for its whole timeout
+    if (!mapPainted && now < 45000) return;
+    _ready = true;
+    readyMs = now;
+    startupFrames = rows.length;
+    log('MAPBENCH_READY $now');
+    Timer(const Duration(milliseconds: benchTailMs), dump);
+  }
+
+  /// Whether the map has painted anything, from the app's own pixels.
+  ///
+  /// It looks at the middle band of the screen, which is the map: the app bar
+  /// and the confirm bar are outside it. A blank map is a flat colour plus the
+  /// pin and the credit; a drawn one has roads, labels and land in it. Both
+  /// numbers are printed, so the call can be checked rather than believed.
+  Future<void> _look() async {
+    final boundary = boundaryKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return;
+    final image = await boundary.toImage(pixelRatio: 0.25);
+    final data = await image.toByteData(format: ImageByteFormat.rawRgba);
+    final width = image.width;
+    final height = image.height;
+    image.dispose();
+    if (data == null || width == 0 || height == 0) return;
+    final bytes = data.buffer.asUint8List();
+    final counts = <int, int>{};
+    var total = 0;
+    for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y++) {
+      for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x++) {
+        final i = (y * width + x) * 4;
+        final key =
+            (bytes[i] >> 4) << 8 |
+            (bytes[i + 1] >> 4) << 4 |
+            (bytes[i + 2] >> 4);
+        counts[key] = (counts[key] ?? 0) + 1;
+        total++;
+      }
+    }
+    if (total == 0) return;
+    distinctColors = counts.length;
+    offModal = 1 - counts.values.reduce(math.max) / total;
+    mapPainted = distinctColors >= 8 && offModal > 0.03;
+  }
+
+  /// The numbers the overlay shows, so a phone with no cable can be read too.
+  ({int p50, int p95, int worst, int n}) startupRaster() => _percentiles(<int>[
+    for (final row in rows.take(startupFrames)) row.rasterUs,
+  ]);
+
+  ({int p50, int p95, int worst, int n}) startupSpan() => _percentiles(<int>[
+    for (final row in rows.take(startupFrames)) row.spanUs,
+  ]);
+
+  void dump() {
+    if (_dumped) return;
+    _dumped = true;
+    _poll?.cancel();
+    log(
+      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': rows.length, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'map_painted': mapPainted, 'distinct_colors': distinctColors, 'off_modal': double.parse(offModal.toStringAsFixed(3))})}',
+    );
+    for (var i = 0; i < rows.length; i++) {
+      final row = rows[i];
+      final phase = i < startupFrames ? 'startup' : 'interaction';
+      log(
+        'MAPBENCH_FRAME $i ${row.startUs} ${row.buildUs} '
+        '${row.rasterUs} ${row.spanUs} $phase',
+      );
+    }
+    log('MAPBENCH_SUMMARY ${jsonEncode(_summary())}');
+    log('MAPBENCH_DONE');
+  }
+
+  Map<String, Object?> _summary() => <String, Object?>{
+    'startup': <String, Object?>{
+      'build': _statsOf(0, startupFrames, (row) => row.buildUs),
+      'raster': _statsOf(0, startupFrames, (row) => row.rasterUs),
+      'span': _statsOf(0, startupFrames, (row) => row.spanUs),
+    },
+    'interaction': <String, Object?>{
+      'build': _statsOf(startupFrames, rows.length, (row) => row.buildUs),
+      'raster': _statsOf(startupFrames, rows.length, (row) => row.rasterUs),
+      'span': _statsOf(startupFrames, rows.length, (row) => row.spanUs),
+    },
+  };
+
+  Map<String, Object?> _statsOf(
+    int from,
+    int to,
+    int Function(FrameRow) pick,
+  ) => _stats(<int>[
+    for (final row in rows.skip(from).take(to - from)) pick(row),
+  ]);
+
+  /// The style read and parse on their own. It is expected to be small: the
+  /// number is here to rule the style out, not to explain anything.
+  Future<void> probeStyle() async {
+    final watch = Stopwatch()..start();
+    try {
+      await MapTheme.load(benchLocale);
+    } on Object catch (error) {
+      log('MAPBENCH_ERROR $error');
+    }
+    watch.stop();
+    log('MAPBENCH_STYLE {"ms":${watch.elapsedMilliseconds}}');
+    log('MAPBENCH_DONE');
+  }
+
+  /// The tiles the first screen needs, in its own run (see [benchMode]).
+  Future<void> probeTiles() async {
+    if (benchTilesUrl.isEmpty) {
+      log('MAPBENCH_ERROR MAP_TILES_URL is empty');
+      log('MAPBENCH_DONE');
+      return;
+    }
+    try {
+      final run = await benchTiles(tilesUrl: benchTilesUrl, centre: launchCity);
+      log('MAPBENCH_OPEN {"ms":${run.openMs}}');
+      for (final sample in run.tiles) {
+        log('MAPBENCH_TILE ${jsonEncode(sample.toJson())}');
+      }
+    } on Object catch (error) {
+      log('MAPBENCH_ERROR $error');
+    }
+    log('MAPBENCH_DONE');
+  }
+}
+
+class FrameRow {
+  const FrameRow({
+    required this.startUs,
+    required this.buildUs,
+    required this.rasterUs,
+    required this.spanUs,
+  });
+
+  final int startUs;
+  final int buildUs;
+  final int rasterUs;
+  final int spanUs;
+}
+
+({int p50, int p95, int worst, int n}) _percentiles(List<int> values) {
+  if (values.isEmpty) return (p50: 0, p95: 0, worst: 0, n: 0);
+  final sorted = <int>[...values]..sort();
+  int at(double p) => sorted[((sorted.length - 1) * p).round()];
+  return (p50: at(0.5), p95: at(0.95), worst: sorted.last, n: sorted.length);
+}
+
+Map<String, Object?> _stats(List<int> values) {
+  final p = _percentiles(values);
+  return <String, Object?>{
+    'n': p.n,
+    'p50_us': p.p50,
+    'p95_us': p.p95,
+    'worst_us': p.worst,
+  };
+}
+
+/// The one place this build writes a line. Profile builds print to logcat, which
+/// is how tools/map_bench.sh reads a number back.
+void log(String line) {
+  // ignore: avoid_print
+  print(line);
+}

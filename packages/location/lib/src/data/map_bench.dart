@@ -51,13 +51,18 @@ class TileSample {
 /// draws. Keeping it here rather than in the check build is what keeps the tile
 /// number separate from the frame number: they are measured in different runs,
 /// so a warm edge cache from one cannot flatter the other.
-Future<List<TileSample>> benchTiles({
+Future<({int openMs, List<TileSample> tiles})> benchTiles({
   required String tilesUrl,
   required LocationFix centre,
   List<int> zooms = const <int>[12, 15],
   int radius = 1,
 }) async {
+  // The archive open (header and root directory) is its own number: the app's
+  // gap between the header arriving and the first tile being asked for starts
+  // where this ends.
+  final open = Stopwatch()..start();
   final provider = await PmTilesVectorTileProvider.fromSource(tilesUrl);
+  open.stop();
   final out = <TileSample>[];
   try {
     for (final zoom in zooms) {
@@ -134,7 +139,7 @@ Future<List<TileSample>> benchTiles({
   } finally {
     await provider.archive.close();
   }
-  return out;
+  return (openMs: open.elapsedMilliseconds, tiles: out);
 }
 
 /// Slippy-map tile coordinates for a point, the scheme the archive is indexed

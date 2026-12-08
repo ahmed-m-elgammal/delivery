@@ -90,6 +90,15 @@ adb shell dumpsys gfxinfo "$PKG" > "$D/gfxinfo.txt" || true
 } > "$D/meta.txt"
 cat "$D/meta.txt"
 
+# READY only means the screen went quiet, so the app also checks its own pixels
+# before it says the map is up. A run where it never saw a drawn map has a
+# startup window that closed too early: its startup figure is void, and it fails
+# here rather than being noticed later.
+if [ "$MODE" = "frames" ] && grep -q '"map_painted":false' "$D/bench.log"; then
+  echo "FAIL: the map never painted before the run was called ready ($TAG)"
+  grep MAPBENCH_META "$D/bench.log"
+  exit 1
+fi
 if grep -q MAPBENCH_ERROR "$D/bench.log"; then
   echo "FAIL: the bench reported an error ($TAG)"
   grep MAPBENCH_ERROR "$D/bench.log"
