@@ -112,8 +112,8 @@
 }
 
 .factNote {
-  color: var(--muted, #6b6b6b);
-  font-size: 0.85em;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
   white-space: nowrap;
 }
 
