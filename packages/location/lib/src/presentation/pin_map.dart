@@ -79,7 +79,7 @@ class _PinMapState extends State<PinMap> {
   vtr.Theme? _theme;
   /// The style's own background colour: what the map shows before a tile is
   /// drawn, and the reference the draw watch reads its pixels against.
-  int _backgroundRgb = 0;
+  int? _backgroundRgb;
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
@@ -274,7 +274,11 @@ class _PinMapState extends State<PinMap> {
         // the user then sees the grid, the pin and the credit with nothing
         // saying more is coming. This keeps an indicator up until the first
         // tile arrives, and then it is gone for good.
-        if (!_firstTileArrived) const MapTileLoadingIndicator(overMap: true),
+        // Only when the watch has a colour to compare against: with no
+        // readable background the indicator could never clear, and a spinner
+        // that never leaves is worse than the blank grid it was covering.
+        if (!_firstTileArrived && _backgroundRgb != null)
+          const MapTileLoadingIndicator(overMap: true),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
         // A margin inside the map's own edge, so the box is not flush against

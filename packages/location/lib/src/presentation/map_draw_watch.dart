@@ -23,8 +23,10 @@ class MapDrawWatch extends StatefulWidget {
   });
 
   /// The style's own background colour: what the map shows where no tile has
-  /// been drawn.
-  final int backgroundRgb;
+  /// been drawn. Null when the style's background could not be read, in which
+  /// case the watch does not run at all: a probe comparing against a colour the
+  /// map is not painted in would clear the indicator at a meaningless moment.
+  final int? backgroundRgb;
 
   /// Called once, on the first reading where most of the band is something
   /// other than the background.
@@ -70,6 +72,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   @override
   void initState() {
     super.initState();
+    if (widget.backgroundRgb == null) return;
     _timer = Timer.periodic(_every, (_) => _sample());
   }
 
@@ -100,6 +103,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
       if (data == null || width == 0 || height == 0) return;
       final bytes = data.buffer.asUint8List();
       final background = widget.backgroundRgb;
+      if (background == null) return;
       final red = (background >> 16) & 0xff;
       final green = (background >> 8) & 0xff;
       final blue = background & 0xff;

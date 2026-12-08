@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart';
 
+import 'map_tile_log.dart';
+
 /// The map's style, read from our own copy of the Protomaps v4 light layers.
 ///
 /// The package's own `ProtomapsThemes.lightV4()` cannot be used here: every one
@@ -44,7 +46,8 @@ class MapTheme {
       'packages/location/assets/map/style_v4_light_en.json';
 
   /// Parsed once per language, not on every visit to the map.
-  static final Map<bool, Future<({Theme theme, int backgroundRgb})>> _cache = {};
+  static final Map<bool, Future<({Theme theme, int? backgroundRgb})>> _cache =
+      {};
 
   /// The style for [languageCode]: the Arabic labels when the app is Arabic,
   /// the English ones otherwise. A failed read is not cached, so the next visit
@@ -57,7 +60,7 @@ class MapTheme {
   /// The colour comes from the style's own background layer, not from a probe
   /// that learns it from its first blank reading: such a probe is only right if
   /// that first reading really was blank, and on a warm start it is not.
-  static Future<({Theme theme, int backgroundRgb})> loadStyle(
+  static Future<({Theme theme, int? backgroundRgb})> loadStyle(
     String languageCode,
   ) async {
     final arabic = languageCode == 'ar';
@@ -66,9 +69,17 @@ class MapTheme {
     try {
       final raw = await rootBundle.loadString(arabic ? _arabic : _english);
       final json = jsonDecode(raw) as Map<String, dynamic>;
+      final backgroundRgb = _backgroundOf(json);
+      // A style whose background cannot be read is not fatal - the map still
+      // draws - but it leaves the draw watch with nothing to compare against,
+      // so it is reported rather than silently becoming black, which is a
+      // colour a style could legitimately use.
+      if (backgroundRgb == null) {
+        MapTileLog.failure?.call('style background colour not parsed');
+      }
       final style = (
         theme: ThemeReader().read(json),
-        backgroundRgb: _backgroundOf(json),
+        backgroundRgb: backgroundRgb,
       );
       _cache[arabic] = Future.value(style);
       return style;
@@ -78,9 +89,12 @@ class MapTheme {
     }
   }
 
-  static int _backgroundOf(Map<String, dynamic> json) {
+  /// Null when the style has no background layer or a colour this cannot read:
+  /// the caller must not fall back to a number, because zero is black and a
+  /// style may legitimately be black.
+  static int? _backgroundOf(Map<String, dynamic> json) {
     final layers = json['layers'];
-    if (layers is! List) return 0;
+    if (layers is! List) return null;
     for (final layer in layers) {
       if (layer is! Map) continue;
       if (layer['type'] != 'background') continue;
@@ -89,14 +103,21 @@ class MapTheme {
       final colour = paint['background-color'];
       if (colour is String) return _rgbOf(colour);
     }
-    return 0;
+    return null;
   }
 
-  static int _rgbOf(String hex) {
+  /// Plain hex only: #rgb, #rrggbb, #aarrggbb. Anything else - rgb(), hsla(), a
+  /// style expression - is null, and the caller reports it rather than guessing
+  /// a colour the map is not painted in.
+  static int? _rgbOf(String hex) {
     var value = hex.trim();
     if (value.startsWith('#')) value = value.substring(1);
-    // #AARRGGBB is the other shape a style may use; the alpha is not wanted.
-    if (value.length == 8) value = value.substring(2);
-    return int.tryParse(value, radix: 16) ?? 0;
+    if (value.length == 3) {
+      value = value.split('').map((c) => '$c$c').join();
+    } else if (value.length == 8) {
+      value = value.substring(2);
+    }
+    if (value.length != 6) return null;
+    return int.tryParse(value, radix: 16);
   }
 }
