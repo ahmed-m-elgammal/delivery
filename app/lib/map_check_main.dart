@@ -8,11 +8,11 @@ import 'package:material_ui/material_ui.dart';
 /// a tap places the pin, and the ODbL credit stays legible in both languages.
 /// Built with `flutter build apk -t lib/map_check_main.dart`.
 ///
-/// The language comes from the build (`--dart-define=MAP_CHECK_LOCALE=ar`), not
-/// from a switch while the map is live: VectorTileLayer reads its theme when it
-/// is created and has no didUpdateWidget, so flipping the locale in a running
-/// map would leave the tiles of the previous language on screen and prove
-/// nothing either way. One process per language.
+/// The language comes from the build (`--dart-define=MAP_CHECK_LOCALE=ar`) so
+/// each run is a cold start in one language, which is what a customer's first
+/// view actually is. A live switch would re-theme the map too (the composite
+/// layer rebuilds when the theme id differs), but it tests a path nobody takes
+/// on first open.
 const _locale = String.fromEnvironment(
   'MAP_CHECK_LOCALE',
   defaultValue: 'en',

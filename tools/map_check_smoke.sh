@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Runs inside an Android emulator (CI): install the map check build, wait for
-# the map to draw, save a frame, tap the middle of the screen, save a second
-# frame (the pin), then the same again in Arabic (the check build switches
-# language on its own after a minute). Usage: map_check_smoke.sh APK OUT_DIR
+# Runs inside an Android emulator (CI): install the map check build for one
+# language, wait for the map to draw, save a frame, tap the middle of the
+# screen, save a second frame (the pin). One run per language, each a cold
+# start, which is how a customer first sees the map.
+# Usage: map_check_smoke.sh APK OUT_DIR [en|ar]
 #
 # Every frame is taken only after the check build is confirmed to be the
 # focused window. Without that check the run can screenshot whatever else the

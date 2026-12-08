@@ -51,8 +51,8 @@ jobs:
         run: |
           [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
           flutter pub get
-          # one build per language: the check build takes its locale at build
-          # time, because a language switch on a live map cannot re-render tiles
+          # one build per language, so each frame is a cold start in that
+          # language, the way a customer first sees the app
           for lang in en ar; do
             flutter build apk --release -t lib/map_check_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
