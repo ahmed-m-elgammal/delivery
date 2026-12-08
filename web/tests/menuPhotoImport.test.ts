@@ -90,6 +90,7 @@ test('the gateway call sends the vendor token and the photo, and maps refusals t
     ['many_vendors', 403, 'manyVendors'],
     ['no_vendor', 403, 'noVendor'],
     ['image_too_large', 413, 'tooLarge'],
+    ['quota', 429, 'quota'],
     ['boom', 502, 'failed'],
   ] as const) {
     reply = () => Response.json({ error }, { status });
@@ -111,4 +112,21 @@ test('an admin or owner downloads the stored photo with the token; a failure is 
   assert.deepEqual(seen, [{ url: 'https://g.test/photos/menus/v/p.jpg', auth: 'Bearer tok' }]);
   ok = false;
   await assert.rejects(gateway.download('menus/v/p.jpg'), (e: unknown) => e instanceof GatewayError && e.code === 'failed');
+});
+
+test('every failure the gateway can report has its own sentence in both languages', async () => {
+  // A code with no key renders as the raw key path, and `failed` would tell the
+  // vendor to retry something that cannot work. So each code must have its words.
+  const { arPhoto } = await import('../src/i18n/ar-photo.ts');
+  const { enPhoto } = await import('../src/i18n/en-photo.ts');
+  const codes = [
+    'notConnected', 'noSession', 'noVendor', 'manyVendors',
+    'tooLarge', 'badType', 'unreadable', 'quota', 'failed',
+  ];
+  for (const code of codes) {
+    assert.equal(typeof enPhoto[`photo.error.${code}`], 'string', `en-photo is missing photo.error.${code}`);
+    assert.equal(typeof arPhoto[`photo.error.${code}`], 'string', `ar-photo is missing photo.error.${code}`);
+  }
+  assert.notEqual(arPhoto['photo.error.quota'], arPhoto['photo.error.failed']);
+  assert.notEqual(enPhoto['photo.error.quota'], enPhoto['photo.error.failed']);
 });
