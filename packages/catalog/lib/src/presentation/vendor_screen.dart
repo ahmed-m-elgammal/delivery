@@ -30,6 +30,8 @@ class VendorScreen extends StatefulWidget {
     this.viewModel,
     this.cartRepository,
     this.onViewCart,
+    this.onCall,
+    this.onWhatsApp,
     super.key,
   }) : assert(
          (repository != null && cartRepository != null) || viewModel != null,
@@ -52,6 +54,14 @@ class VendorScreen extends StatefulWidget {
   /// guests to sign-in first (Ali 52467270).
   final VoidCallback? onViewCart;
 
+  /// Call action with the branch's number; the composition root opens the
+  /// dialer. Null leaves the button out (no platform call in this package).
+  final ValueChanged<String>? onCall;
+
+  /// WhatsApp action with the branch's number; the composition root opens
+  /// `wa.me`. Null leaves the button out.
+  final ValueChanged<String>? onWhatsApp;
+
   @override
   State<VendorScreen> createState() => _VendorScreenState();
 }
@@ -67,6 +77,11 @@ class _VendorScreenState extends State<VendorScreen> {
 
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
+
+  /// A contact action is live only when there is a number to act on, so a
+  /// branch with no phone shows no dead button.
+  VoidCallback? _contact(ValueChanged<String>? action, String phone) =>
+      action == null || phone.trim().isEmpty ? null : () => action(phone);
 
   final ScrollController _scroll = ScrollController();
 
@@ -180,9 +195,14 @@ class _VendorScreenState extends State<VendorScreen> {
                         child: VendorInfoCard(data: data),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                      child: VendorContactButtons(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: VendorContactButtons(
+                        onCall: _contact(widget.onCall, data.phone),
+                        onWhatsApp: _contact(widget.onWhatsApp, data.phone),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

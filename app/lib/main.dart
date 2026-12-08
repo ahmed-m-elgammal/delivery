@@ -16,6 +16,7 @@ import 'package:promo/promo.dart';
 import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
@@ -172,6 +173,22 @@ void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
   AppPageRoute<void>(builder: (_) => _tracking()),
 );
 
+/// Opens the branch's number in the dialer. The vendor page only offers the
+/// button when the branch has a phone, so the link always has a number.
+Future<void> _callNumber(String phone) async {
+  final uri = telUri(phone);
+  if (uri == null) return;
+  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
+}
+
+/// Opens the branch's number in WhatsApp; the web link opens the app when it
+/// is installed and the browser when it is not.
+Future<void> _messageNumber(String phone) async {
+  final uri = whatsAppUri(phone);
+  if (uri == null) return;
+  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
+}
+
 /// The customer home, shared by the sign-in path and a restored session.
 Widget _home(BuildContext homeContext, {required bool isGuest}) {
   void signIn() =>
@@ -190,6 +207,9 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) {
     onSignIn: signIn,
     onTrackOrder: trackOrder,
     onApplyPromoCode: (code) => pendingPromoCode.value = code,
+    onCall: _callNumber,
+    onWhatsApp: _messageNumber,
+    addressLoader: () => defaultAddressLine(_addressRepository),
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(
         catalog: _catalogRepository,

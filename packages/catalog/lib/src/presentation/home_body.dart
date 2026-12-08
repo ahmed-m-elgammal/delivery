@@ -31,6 +31,8 @@ class HomeBody extends StatelessWidget {
     this.onTrackOrder,
     this.onApplyPromoCode,
     this.dishSearchRepository,
+    this.onCall,
+    this.onWhatsApp,
   });
 
   final HomeViewModel vm;
@@ -53,6 +55,12 @@ class HomeBody extends StatelessWidget {
   /// Code promo tapped; see [HomeScreen.onApplyPromoCode].
   final ValueChanged<String>? onApplyPromoCode;
 
+  /// Call action on the vendor page; see [HomeScreen.onCall].
+  final ValueChanged<String>? onCall;
+
+  /// WhatsApp action on the vendor page; see [HomeScreen.onWhatsApp].
+  final ValueChanged<String>? onWhatsApp;
+
   void _openSearch(BuildContext context) {
     Navigator.of(context).push(
       AppPageRoute<void>(
@@ -72,6 +80,8 @@ class HomeBody extends StatelessWidget {
           repository: repository,
           cartRepository: cartRepository,
           onViewCart: onViewCart,
+          onCall: onCall,
+          onWhatsApp: onWhatsApp,
         ),
       ),
     );
@@ -128,7 +138,9 @@ class HomeBody extends StatelessWidget {
                 child: Column(
                   children: [
                     HomeHeader(
-                      address: data.address(languageCode),
+                      // the saved address when the shell read one, else
+                      // whatever the home data carries
+                      address: vm.addressLine ?? data.address(languageCode),
                       cartItemCount: data.cartItemCount,
                       cart: cartRepository?.cart,
                       onCartTap: onViewCart,
