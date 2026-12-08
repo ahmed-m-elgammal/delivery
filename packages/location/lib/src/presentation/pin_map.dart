@@ -8,6 +8,7 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
+import '../data/map_first_tile_provider.dart';
 import '../data/map_tile_log.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
@@ -15,6 +16,7 @@ import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
 import 'map_credit.dart';
 import 'map_draw_watch.dart';
+import 'map_first_tile_watch.dart';
 import 'map_tile_loading_indicator.dart';
 
 const _sourceName = 'protomaps';
@@ -86,6 +88,7 @@ class _PinMapState extends State<PinMap> {
   /// Whether a tile has been drawn. The spinner above only waits for the
   /// archive and the style, so without this a slow link shows an empty grid.
   bool _firstTileArrived = false;
+  bool _tileRequested = false;
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -218,6 +221,14 @@ class _PinMapState extends State<PinMap> {
     setState(() => _firstTileArrived = true);
   }
 
+  /// The map asked the provider for a tile, so a fetch is under way and the
+  /// spinner has something to wait for. On a warm start this never fires: the
+  /// package answers from its cache without reaching the provider.
+  void _onTileRequested() {
+    if (!mounted || _tileRequested) return;
+    setState(() => _tileRequested = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = _provider;
@@ -236,13 +247,16 @@ class _PinMapState extends State<PinMap> {
           return const MapTileLoadingIndicator();
         }
         MapTileLog.mapShown?.call();
-        // The indicator waits for a draw, not for a fetch: a warm start is
-        // served from the tile cache and never reaches the provider, so only
-        // the map's own pixels can say whether anything is on it yet.
+        // The draw watch is a bench diagnostic now, not the indicator's signal.
+        // It reads the map's own pixels and logs every reading, and it is
+        // mounted only when the bench installed a reader, so the app never
+        // reads its own pixels and never pays the readback.
+        final body = _map(context, tiles);
+        if (!MapTileLog.probeEnabled || MapTileLog.bandRead == null) return body;
         return MapDrawWatch(
           placeholderRgb: _placeholderRgb,
-          onDrawn: _onFirstTile,
-          child: _map(context, tiles),
+          onDrawn: () {},
+          child: body,
         );
       },
     );
@@ -290,7 +304,13 @@ class _PinMapState extends State<PinMap> {
           // first-tile watch is what keeps the loading indicator up until
           // something is actually drawn
           tileProviders: TileProviders({
-            _sourceName: MapTileLog.wrap(tiles),
+            _sourceName: MapTileLog.wrap(
+              FirstTileProvider(
+                tiles,
+                onRequest: _onTileRequested,
+                onArrival: _onFirstTile,
+              ),
+            ),
           }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
@@ -303,8 +323,10 @@ class _PinMapState extends State<PinMap> {
         // Only when the watch has a colour to compare against: with no
         // readable background the indicator could never clear, and a spinner
         // that never leaves is worse than the blank grid it was covering.
-        if (!_firstTileArrived && _placeholderRgb != null && MapTileLog.probeEnabled)
-          const MapTileLoadingIndicator(overMap: true),
+        MapFirstTileWatch(
+          firstTileArrived: _firstTileArrived,
+          anyTileRequested: _tileRequested,
+        ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
         // A margin inside the map's own edge, so the box is not flush against

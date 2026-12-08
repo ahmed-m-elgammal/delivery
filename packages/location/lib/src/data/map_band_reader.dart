@@ -21,10 +21,12 @@ const placeholderRgb = 0xE0E0E0;
 /// grid whatever it draws - land, water, desert - so this is the number that
 /// falls when a tile arrives and the placeholder number cannot move.
 ///
-/// It is a measurement of a colour the package owns, not a style value, so the
-/// test beside this file pins it: if the package changes its grid, the blank
-/// band stops reading a grid share and the test fails rather than the indicator
-/// silently staying up.
+/// It is a measurement of a colour the package owns, not a style value. The
+/// test beside this file pins both ends against screenshots of this emulator
+/// checked into `test/fixtures` - a blank band reads placeholder 0.905 and grid
+/// 0.089, the same map drawn reads 0.459 and 0.000 - which catches a change to
+/// this reader. It cannot catch the package painting a different grid: that
+/// needs a fresh screenshot, and the map-check job is what produces one.
 const placeholderGridRgb = 0xBABABA;
 
 /// What one reading of the band saw.

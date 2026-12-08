@@ -252,6 +252,21 @@ abstract final class AppDuration {
   /// the probe's cost per second, and the probe is capped by sample count).
   static const Duration mapProbe = Duration(milliseconds: 180);
 
+  /// How long the map has to stay quiet before the spinner over it appears. A
+  /// warm start serves its tiles from the package's cache inside this window,
+  /// so the spinner never shows there and never flashes.
+  static const Duration mapIndicatorDelay = Duration(milliseconds: 250);
+
+  /// How long without a single tile request means nothing is being fetched, so
+  /// there is no wait to show. On both measured cold runs the first request
+  /// went out 282 to 317 ms after the map appeared; this is four times that.
+  static const Duration mapIndicatorIdle = Duration(milliseconds: 1200);
+
+  /// The longest the spinner over an undrawn map can stay: a phone with no
+  /// usable network ends with a spinner that went away, not one that stays for
+  /// the session.
+  static const Duration mapIndicatorBound = Duration(seconds: 10);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

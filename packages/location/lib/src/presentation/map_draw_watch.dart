@@ -10,6 +10,14 @@ import '../data/map_tile_log.dart';
 
 /// Watches the map's own pixels until something has been drawn on it.
 ///
+/// A bench diagnostic, not the app's loading signal. The indicator that used to
+/// release on these readings is [MapFirstTileWatch] now: a readback cost 1.4 to
+/// 2.2 seconds of frame time on this emulator and the first reading came back
+/// as an already-drawn map, so the pixels could not see the state they existed
+/// to detect. This stays because the readings are the only record of what the
+/// band looks like during a run, and it is mounted only when the bench installs
+/// a reader ([MapTileLog.bandRead]).
+///
 /// The picker used to learn this from the tile provider, which only works on a
 /// cold start: vector_map_tiles serves a warm start from its disk cache without
 /// ever calling the provider, so the indicator stayed up over a fully drawn map
@@ -40,7 +48,8 @@ class MapDrawWatch extends StatefulWidget {
   final int? placeholderRgb;
 
   /// Called once, on the first reading where the band has stopped being mostly
-  /// the placeholder colour.
+  /// the placeholder colour. The bench passes a no-op: it wants the readings,
+  /// and this only stops the probe reading further.
   final VoidCallback onDrawn;
 
   final Widget child;

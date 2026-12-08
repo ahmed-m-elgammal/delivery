@@ -65,8 +65,27 @@ adb install -r "$APK"
 # the way before our app is launched.
 adb shell am force-stop com.android.chrome || true
 adb shell pm disable-user --user 0 com.android.chrome || true
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 30
+# One monkey call is not enough on a freshly booted emulator: the launch can
+# lose the foreground race and the run then measures the launcher. That is how
+# ab972ea's check failed, with the launcher focused and nothing wrong with the
+# build, so launch again instead of failing on the first attempt.
+launched=0
+for attempt in 1 2 3; do
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
+  for _ in $(seq 1 15); do
+    if focus | grep -q "$PKG"; then launched=1; break; fi
+    sleep 2
+  done
+  if [ "$launched" = 1 ]; then break; fi
+  echo "launch attempt $attempt did not take the foreground"
+  adb shell am force-stop "$PKG" || true
+  sleep 3
+done
+if [ "$launched" != 1 ]; then
+  echo "FAIL: could not bring $PKG to the foreground (saw: $(focus))"
+  exit 1
+fi
+sleep 25
 frame "map-drawn-$TAG.png"
 rawframe "map-drawn-$TAG.raw"
 BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
