@@ -167,9 +167,18 @@ Widget _tracking() => PushPromptHost(
 );
 
 /// A tapped order push opens tracking, which shows the customer's live order.
-void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
-  AppPageRoute<void>(builder: (_) => _tracking()),
-);
+/// A tapped push. A rider push puts the app on the rider side and keeps the
+/// order for the rider home to open, whatever side the app was showing; a
+/// customer push opens the tracking screen, as before.
+void _openFromPush(PushMessage message) {
+  if (message.opensRiderOrder) {
+    takeRiderPush(message);
+    return;
+  }
+  _navigatorKey.currentState?.push(
+    AppPageRoute<void>(builder: (_) => _tracking()),
+  );
+}
 
 /// The customer home, shared by the sign-in path and a restored session.
 Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(

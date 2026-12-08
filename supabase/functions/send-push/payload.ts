@@ -7,6 +7,9 @@ export interface PendingNotification {
   id: string;
   user_id: string;
   order_id: string | null;
+  // the bag the push is about: a rider's card is one part, and two bags of one
+  // order are two cards, so the phone needs the part to open the right one
+  part_id: string | null;
   status_code: string | null;
   text_key: string | null;
   type: string;
@@ -33,6 +36,7 @@ export function dataFor(n: PendingNotification): Record<string, string> {
     type: n.type,
     notification_id: n.id,
     order_id: n.order_id ?? "",
+    part_id: n.part_id ?? "",
     status_code: n.status_code ?? "",
     text_key: n.text_key ?? "",
   };
