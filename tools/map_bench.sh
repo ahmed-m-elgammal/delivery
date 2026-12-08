@@ -151,6 +151,12 @@ wait_for() {
     sleep 1
   done
   echo "FAIL: $marker never appeared ($TAG)"
+  # Dump the log before leaving. A run that fails before the normal dump is a
+  # run with no evidence at all: the app's own log is the only thing that says
+  # whether it threw, hung, or never started, and the artifact then carries an
+  # empty directory and a one-line FAIL.
+  adb logcat -d > "$D/logcat.txt" 2>/dev/null || true
+  grep -hE "MAPBENCH_|MAPTILEARRIVED " "$D/logcat.txt" > "$D/bench.log" 2>/dev/null || true
   return 1
 }
 
@@ -163,6 +169,8 @@ require_app() {
     sleep 2
   done
   echo "FAIL: $PKG is not the focused window (saw: $focus)"
+  adb logcat -d > "$D/logcat.txt" 2>/dev/null || true
+  grep -hE "MAPBENCH_|MAPTILEARRIVED " "$D/logcat.txt" > "$D/bench.log" 2>/dev/null || true
   return 1
 }
 
