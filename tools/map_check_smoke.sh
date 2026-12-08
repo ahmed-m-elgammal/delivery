@@ -19,6 +19,10 @@ sleep 20
 adb exec-out screencap -p > "$OUT/pin-dropped-25s.png"
 sleep 30
 adb exec-out screencap -p > "$OUT/pin-dropped-55s.png"
+# the check build flips to Arabic after a minute: the credit has to be legible
+# in the language whose script runs right to left, so the run ends with that frame
+sleep 20
+adb exec-out screencap -p > "$OUT/pin-dropped-ar.png"
 adb logcat -d > "$OUT/logcat.txt" || true
 if ! adb shell pidof "$PKG" > /dev/null; then
   echo "FAIL: $PKG is not running"; grep -E "FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat.txt" | head -20 || true; exit 1
