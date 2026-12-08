@@ -69,7 +69,7 @@ async def pump(reader, writer, counter: list[int], bucket: Bucket | None) -> Non
             pass
 
 
-async def handle(client_reader, client_writer, args, log) -> None:
+async def handle(client_reader, client_writer, args, bucket, log) -> None:
     up = [0]
     down = [0]
     started = time.time()
@@ -103,7 +103,6 @@ async def handle(client_reader, client_writer, args, log) -> None:
             server_writer.write(request)
             await server_writer.drain()
             up[0] += len(request)
-        bucket = Bucket(args.rate_kbit)
         await asyncio.gather(
             pump(client_reader, server_writer, up, None),
             pump(server_reader, client_writer, down, bucket),
@@ -130,8 +129,13 @@ async def handle(client_reader, client_writer, args, log) -> None:
 
 async def main_async(args) -> None:
     log = open(args.log, "a", encoding="utf-8") if args.log else None
+    # One bucket for the whole relay, not one per connection. Dart opens several
+    # connections at once, so a per-connection bucket would give each of them the
+    # full rate and the link could move several times the labelled number while
+    # every single object stayed under it.
+    bucket = Bucket(args.rate_kbit)
     server = await asyncio.start_server(
-        lambda r, w: handle(r, w, args, log), args.host, args.port
+        lambda r, w: handle(r, w, args, bucket, log), args.host, args.port
     )
     print(f"rate proxy on {args.host}:{args.port} at {args.rate_kbit} kbit", flush=True)
     async with server:

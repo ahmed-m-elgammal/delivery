@@ -90,6 +90,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: map-bench-apk
+      - name: the throttle gate, against the inputs it will really see
+        # Two script-level bugs got past review on this path, so the gate runs
+        # against fixtures with the tag names the shaped boot really writes, a
+        # dead relay and a leaking one, before any boot is spent.
+        run: python3 tools/test_throttle_check.py
       - name: enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -129,31 +134,15 @@ jobs:
             # this script separately, so an inline `python3 - <<'PY'` never
             # receives its body.
             python3 tools/map_bench_throttle_check.py out
-      - name: measure the map (shaped row, through the rate relay)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          # The relay listens on the runner's loopback; the emulator sends the
-          # guest's HTTP and HTTPS through it. The app's URL, scheme and TLS are
-          # unchanged: the relay forwards bytes, it does not rewrite anything.
-          emulator-options: -no-window -no-audio -no-boot-anim -http-proxy http://127.0.0.1:8888
-          script: |
-            # The relay starts in the same shell line as the first scenario, so
-            # it cannot be reaped between lines. If it never comes up the shaped
-            # scenarios fail their own gate and this step fails, which is the
-            # answer we want: a shaped row that is not shaped is not a row.
-            (setsid python3 tools/rate_proxy.py --port 8888 --rate-kbit 128 --log out/proxy.log > out/proxy.out 2>&1 < /dev/null &) ; sleep 2
-            PROXY_RATE=128 tools/map_bench.sh map-bench-frames.apk out shaped-slow frames edge gprs cold
-            PROXY_RATE=128 tools/map_bench.sh map-bench-style.apk out shaped-slow-style style edge gprs cold
-            PROXY_RATE=128 tools/map_bench.sh map-bench-tiles.apk out shaped-slow-tiles tiles edge gprs cold
-            python3 tools/map_bench_complete.py out shaped-slow shaped-slow-style shaped-slow-tiles
-            # The payload ratio is a gate here and only here: a shaper is
-            # actually installed, so a leak is a failure rather than physics.
-            python3 tools/map_bench_throttle_check.py out
-            python3 tools/map_bench_report.py out
+      # The shaped row is NOT run here yet, on purpose. dart:io does not use the
+      # emulator's -http-proxy unless the build sets findProxy (map_bench_main
+      # does now), and nothing has yet shown the relay carrying a byte of tile
+      # traffic. A shaped row that is really delay-only is worse than no shaped
+      # row, so the relay gets proved first: build the bench with
+      # --dart-define=MAP_BENCH_PROXY=10.0.2.2:8888, run the tiles probe with
+      # tools/rate_proxy.py up, and check that proxy.log's downstream bytes are
+      # within a few percent of the tile bytes. Only then does this step come
+      # back, with tools/map_bench_complete.py and the shaped-slow tags.
       - uses: actions/upload-artifact@v4
         if: always()
         with:

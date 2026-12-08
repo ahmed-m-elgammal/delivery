@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
@@ -7,6 +8,10 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bench/map_bench.dart';
+
+/// The rate relay the shaped boot runs behind, as `host:port`. Empty in every
+/// other run, so nothing about the baseline depends on a proxy being up.
+const benchProxy = String.fromEnvironment('MAP_BENCH_PROXY');
 
 /// A check build for the map's performance, never shipped. It opens the real
 /// picker (same screen, same style read, same font, same tile provider) and
@@ -17,6 +22,11 @@ import 'bench/map_bench.dart';
 /// debug build is slow enough to measure itself.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // dart:io's HttpClient does not consult the system proxy on its own: it only
+  // uses `findProxy`, and the emulator's -http-proxy sets the Android system
+  // proxy. Without this the tiles sail straight past the relay and the shaped
+  // row is a delay-only row wearing a rate label. Check build only.
+  if (benchProxy.isNotEmpty) HttpOverrides.global = _BenchProxy(benchProxy);
   final bench = MapBench(frames: benchMode == 'frames');
   // Every tile the map asks for, so a byte range in the worker's log can be
   // tied back to the tile id that asked for it: PMTiles stores identical tiles
@@ -171,4 +181,15 @@ class _NoFix implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => null;
+}
+
+/// Points every dart:io HTTP client in the check build at the rate relay.
+class _BenchProxy extends HttpOverrides {
+  _BenchProxy(this.proxy);
+
+  final String proxy;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)..findProxy = ((Uri url) => 'PROXY $proxy');
 }

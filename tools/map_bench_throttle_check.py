@@ -123,24 +123,40 @@ def z15_objects(root: Path, tag: str) -> list[tuple[int, float, float]]:
     return out
 
 
-def shape_label(root: Path) -> str:
-    for tag in (FAST, SLOW, "shaped-slow-tiles"):
-        meta = root / tag / "meta.txt"
-        if not meta.exists():
-            continue
-        for line in meta.read_text(errors="replace").splitlines():
-            found = re.search(r"shape=([^\s]+)", line)
-            if found and not found.group(1).startswith("none"):
-                return found.group(1)
+def shape_label(root: Path, tag: str) -> str:
+    meta = root / tag / "meta.txt"
+    if not meta.exists():
+        return "none"
+    for line in meta.read_text(errors="replace").splitlines():
+        found = re.search(r"shape=([^\s]+)", line)
+        if found:
+            return found.group(1)
     return "none"
 
 
-def proxy_totals(root: Path) -> dict | None:
-    """What the relay itself saw, so the ceiling is proved from the server side.
+def configured_rate(label: str, fallback: float) -> float:
+    """The ceiling the run's own label claims, in kbit/s."""
+    found = re.search(r"rate-proxy-([0-9.]+)kbit", label)
+    return float(found.group(1)) if found else fallback
 
-    The proxy appends one JSON object per completed connection with the bytes it
-    carried and when. Summing those is a measurement of what left the origin
-    through the relay, not an inference from client timings.
+
+def is_shaped(label: str) -> bool:
+    """Whether the label says a shaper was installed for the run being compared.
+
+    It reads the label of the tag actually compared, not a fixed pair: the
+    shaped boot writes shaped-slow-tiles, so a check that looked only at
+    cold-slow-tiles would answer "not shaped" on the one run it exists to guard
+    and print its ratio as a warning.
+    """
+    return label.startswith("rate-proxy")
+
+
+def proxy_totals(root: Path) -> dict | None:
+    """What the relay itself saw: bytes down, and over what wall time.
+
+    This is the server side of the ceiling. A shaped row whose relay carried no
+    bytes is a delay-only row wearing a rate label, so this is a gate, not a
+    printout.
     """
     log = root / "proxy.log"
     if not log.exists():
@@ -158,151 +174,142 @@ def proxy_totals(root: Path) -> dict | None:
         return None
     down = sum(int(record.get("down", 0)) for record in records)
     starts = [float(record.get("start", 0)) for record in records]
-    ends = [float(record.get("start", 0)) + float(record.get("seconds", 0)) for record in records]
-    span = max(ends) - min(starts) if ends else 0.0
+    ends = [
+        float(record.get("start", 0)) + float(record.get("seconds", 0))
+        for record in records
+    ]
+    span = max(ends) - min(starts)
     return {
         "n": len(records),
         "down": down,
         "span": span,
         "kbit": down * 8 / span / 1000 if span > 0 else 0.0,
-        "label": shape_label(root),
     }
 
 
-def is_shaped(root: Path) -> bool:
-    """Whether a shaper was installed for the throttled runs.
+def shared_objects(root: Path, fast_tag: str, slow_tag: str) -> list[dict]:
+    """Every object fetched in both runs, with its implied rate when shaped.
 
-    The bench writes shape=none-no-act_police when the guest kernel refused the
-    policer, and that is the case this emulator is stuck in: only sch_htb is
-    loaded, with no act_police, no ifb and no act_mirred. On such a run the
-    download is unshaped and a payload-ratio gate is arithmetically impossible
-    (33 ms of payload behind 500 ms of delay against 26 ms unthrottled), so the
-    ratio is printed as a warning and the label carries the difference. When a
-    shaper IS installed - the proxy path - the ratio becomes a gate again.
+    Implied rate is the absolute form: the object's bytes over its payload
+    milliseconds, which is the delay subtracted. The ratio form cannot be
+    reached by a small tile even under a perfect cap - 2.4 KB at 236 kbit is
+    81 ms of payload against about 26 ms unthrottled - and taking the minimum
+    ratio let the smallest shared object decide the verdict.
     """
-    for tag in (FAST, SLOW):
-        meta = root / tag / "meta.txt"
-        if not meta.exists():
+    fast_tiles = per_tile(root, fast_tag)
+    slow_tiles = per_tile(root, slow_tag)
+    out = []
+    for key in sorted(set(fast_tiles) & set(slow_tiles)):
+        bytes_fast, ms_fast = fast_tiles[key]
+        bytes_slow, ms_slow = slow_tiles[key]
+        if bytes_slow != bytes_fast or ms_fast <= 0:
             continue
-        for line in meta.read_text(errors="replace").splitlines():
-            for key, value in re.findall(r"(shape)=([^\s]+)", line):
-                if key == "shape" and not value.startswith("none"):
-                    return True
-    return False
+        payload_ms = ms_slow - DELAY_MS
+        out.append(
+            {
+                "key": key,
+                "bytes": bytes_fast,
+                "ms_fast": ms_fast,
+                "ms_slow": ms_slow,
+                "payload_ms": payload_ms,
+                "kbit": bytes_fast * 8 / payload_ms if payload_ms > 0 else float("inf"),
+            }
+        )
+    return out
 
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else "out")
-    configured = float(argv[2]) if len(argv) > 2 else 236.0
-    shaped = is_shaped(root)
+    fallback_rate = float(argv[2]) if len(argv) > 2 else 236.0
+    slow_tag = (
+        "shaped-slow-tiles" if (root / "shaped-slow-tiles").exists() else SLOW
+    )
+    label = shape_label(root, slow_tag)
+    shaped = is_shaped(label)
+    rate = configured_rate(label, fallback_rate)
+    print(f"comparing {FAST} with {slow_tag}, label {label}")
     print(
-        "shaper: installed, so the payload ratio is a gate"
+        f"shaper: {label}, ceiling {rate:.0f} kbit/s, so the checks below are gates"
         if shaped
         else "shaper: none (delay only). The guest kernel has no act_police, so no "
-        "rate ceiling can be installed inside it; the payload ratio below is a "
-        "warning and the run does not fail on it."
+        "rate ceiling can be installed inside it; the checks below are printed as "
+        "warnings and do not fail the run."
     )
-    # A shaped boot writes its own tags, so both rows can live in one artifact:
-    # the delay-only baseline always runs, and the shaped row exists only when
-    # the proxy came up.
-    slow_tag = (
-        "shaped-slow-tiles"
-        if (root / "shaped-slow-tiles").exists()
-        else SLOW
-    )
-    print(f"comparing {FAST} with {slow_tag}")
-    proxy = proxy_totals(root)
-    if proxy:
-        print(
-            f"proxy (server side): {proxy['n']} connections, "
-            f"{proxy['down'] / 1024:.0f} KiB down in {proxy['span']:.1f} s = "
-            f"{proxy['kbit']:.0f} kbit/s, label {proxy['label']}"
-        )
+    failures = 0
+
     fast = tile_median(root, FAST)
     slow = tile_median(root, slow_tag)
-    print(f"tile median: {FAST}={fast} ms, {SLOW}={slow} ms")
+    print(f"tile median: {FAST}={fast} ms, {slow_tag}={slow} ms")
     if fast is None or slow is None:
         print("one of the tile runs produced nothing, so the throttle cannot be checked")
         return 1
     if fast <= 0:
         print(f"{FAST} median is {fast}, which cannot be compared")
         return 1
-    totals = tile_totals(root, slow_tag)
-    if totals:
-        byte_count, ms_total = totals
-        kbit = byte_count * 8 / ms_total
-        print(f"throttled tiles moved at least {kbit:.0f} kbit/s ({byte_count:.0f} B over {ms_total:.0f} ms of tile time)")
-    # The same object, fetched in both runs, is the only comparison that can
-    # fail: an implied rate over a window the 500 ms delay owns is dominated by
-    # the delay, and no tile under ~14.7 KB can ever exceed a 236 kbit ceiling
-    # measured that way. Payload time is what the shaper controls, so the delay
-    # is subtracted and the two payload times are compared directly.
-    fast_tiles = per_tile(root, FAST)
-    slow_tiles = per_tile(root, slow_tag)
-    shared = sorted(set(fast_tiles) & set(slow_tiles))
-    if shared:
-        worst = None
-        for key in shared:
-            bytes_fast, ms_fast = fast_tiles[key]
-            bytes_slow, ms_slow = slow_tiles[key]
-            if bytes_slow != bytes_fast or ms_fast <= 0:
-                continue
-            payload_slow = ms_slow - DELAY_MS
-            ratio = payload_slow / ms_fast if payload_slow > 0 else 0.0
-            if worst is None or ratio < worst[1]:
-                worst = (key, ratio, bytes_fast, ms_fast, ms_slow, payload_slow)
-        if worst:
-            key, ratio, byte_count, ms_fast, ms_slow, payload_slow = worst
-            print(
-                f"same object {key[0]}/{key[1]}/{key[2]}: {byte_count} B, "
-                f"{ms_fast:.0f} ms unthrottled, {ms_slow:.0f} ms throttled, "
-                f"{payload_slow:.0f} ms of it payload after the {DELAY_MS:.0f} ms delay "
-                f"({ratio:.1f}x the unthrottled time)"
-            )
-            if ratio < MIN_PAYLOAD_RATIO:
-                print(
-                    f"THE CEILING IS NOT HOLDING: the same object took only {ratio:.1f}x "
-                    f"as long throttled, and a shaper should make it at least "
-                    f"{MIN_PAYLOAD_RATIO:.0f}x"
-                    if shaped
-                    else f"delay-only run: the same object took {ratio:.1f}x as long "
-                    f"throttled, which is the delay and an unshaped download, and is "
-                    f"not a failure here"
-                )
-                if shaped:
-                    return 1
-        else:
-            print("no object was fetched in both runs, so the rate cannot be proved")
-            return 1
-    z15 = z15_objects(root, slow_tag)
-    if z15:
-        byte_count, ms, kbit = max(z15, key=lambda item: item[0])
-        print(
-            f"largest z15 tile: {byte_count} B in {ms:.0f} ms = {kbit:.0f} kbit/s "
-            f"(configured ceiling {configured:.0f})"
-        )
-        if kbit > configured * 1.5:
-            print(
-                "THE CEILING IS NOT HOLDING: one object arrived at "
-                f"{kbit:.0f} kbit/s against a {configured:.0f} kbit/s ceiling"
-                if shaped
-                else f"no ceiling to hold: one object arrived at {kbit:.0f} kbit/s, "
-                f"and this run installed no shaper (configured rate "
-                f"{configured:.0f} kbit/s is what a shaper would use)"
-            )
-            if shaped:
-                return 1
-    else:
-        print("no z15 tile in the throttled run, so the rate cannot be proved")
     ratio = slow / fast
-    print(f"throttled / full speed = {ratio:.1f}x (must be at least {MIN_RATIO}x)")
+    print(f"throttled / full speed = {ratio:.1f}x (a working delay is at least {MIN_RATIO}x)")
     if ratio < MIN_RATIO:
         print(
             f"THROTTLE DID NOT BITE: {slow} ms throttled against {fast} ms at full "
             "speed. The slow rows are not slow-network measurements."
         )
         if shaped:
-            return 1
+            failures += 1
+
+    # 1. the relay has to have carried the tiles
+    proxy = proxy_totals(root)
+    if shaped:
+        if proxy is None:
+            print(
+                "THE RELAY CARRIED NOTHING: this run is labelled "
+                f"{label} and there is no proxy traffic in it, so the shaped row "
+                "is a delay-only row wearing a rate label"
+            )
+            failures += 1
+        else:
+            print(
+                f"proxy (server side): {proxy['n']} connections, "
+                f"{proxy['down'] / 1024:.0f} KiB down in {proxy['span']:.1f} s = "
+                f"{proxy['kbit']:.0f} kbit/s against a {rate:.0f} kbit/s ceiling"
+            )
+            if proxy["kbit"] > rate * 1.2:
+                print(
+                    f"THE RELAY LET {proxy['kbit']:.0f} kbit/s THROUGH against a "
+                    f"{rate:.0f} kbit/s ceiling, which is more than the 1.2x tolerance"
+                )
+                failures += 1
+    elif proxy:
+        print(
+            f"proxy (server side): {proxy['n']} connections, "
+            f"{proxy['down'] / 1024:.0f} KiB down in {proxy['span']:.1f} s = "
+            f"{proxy['kbit']:.0f} kbit/s (this run claims no ceiling)"
+        )
+
+    # 2. every object fetched in both runs, by its own implied rate
+    objects = shared_objects(root, FAST, slow_tag)
+    if not objects:
+        print("no object was fetched in both runs, so the rate cannot be proved")
+        return 1
+    worst = max(objects, key=lambda item: item["kbit"])
+    key = worst["key"]
+    print(
+        f"worst shared object {key[0]}/{key[1]}/{key[2]}: {worst['bytes']} B, "
+        f"{worst['ms_fast']:.0f} ms unthrottled, {worst['ms_slow']:.0f} ms throttled, "
+        f"{worst['payload_ms']:.0f} ms of payload after the {DELAY_MS:.0f} ms delay, "
+        f"{worst['kbit']:.0f} kbit/s implied"
+    )
+    if worst["kbit"] > rate * 1.5:
+        print(
+            f"THE CEILING IS NOT HOLDING: one object arrived at {worst['kbit']:.0f} "
+            f"kbit/s against a {rate:.0f} kbit/s ceiling (1.5x tolerance)"
+        )
+        if shaped:
+            failures += 1
+    print(f"{len(objects)} objects were fetched in both runs and compared")
+
+    if failures:
+        print(f"THE SHAPED ROW IS NOT TRUSTWORTHY: {failures} gate(s) failed")
+        return 1
     return 0
 
 

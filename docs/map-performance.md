@@ -226,11 +226,15 @@ directories, pasted unchanged.
 | cold-slow-tiles | tiles | speed=edge delay=gprs, download unshaped (the guest kernel has no act_police, so no rate ceiling is possible) | cold | 19 tiles, 141 KiB | 522 / 539 / 543 ms | 101 MB | - | - |
 | warm-fast | frames | speed=full delay=none | warm | first frame 895.8 ms | 33 startup frames, p50 42.8 ms, p95 138.6 ms (3rd worst of 33), worst 895.8 ms, 28 over 33 ms, 3 over 2x p50 | 34 interaction frames, p50 37.3 ms, p95 54.5 ms (3rd worst of 34), worst 61.0 ms, 23 over 33 ms, 0 over 2x p50 | 131 MB | READY 9c/0.54, end 10c/0.51 |
 
-The painted column is what the slow row was missing. The READY comparison is
-the one that carries the claim, and it is sound because both runs start at the
-same camera with no pin: at first paint the delay-only map is less drawn, 9
-colours and 0.54 off-modal against the fast run's 14 and 0.66. That is the
-sentence the earlier table had to lean on a screenshot for.
+The painted column is what the slow row was missing, but the READY reading
+cannot carry a quantitative claim. READY is defined as the first probe where
+colours reach 8 and off-modal passes 0.03, so 9 colours and 0.54 against 14 and
+0.66 are two threshold-crossing samples from two different fill curves, and how
+far past the threshold each one landed depends on when its probe happened to
+fire. It corroborates the screenshot - the slow map is less drawn at first paint
+- and that is all it does. The number that can carry the claim is the share of
+the viewport still showing the placeholder colour, which the probe now records
+beside the other two and which is published once a run has it.
 
 The end-of-window column is per run and is not compared across runs. On a slow
 link the map lags the gesture, so the two runs end over different ground, and
@@ -238,10 +242,10 @@ link the map lags the gesture, so the two runs end over different ground, and
 maps: `cold-fast` reads 14 colours at READY and 8 at the end, which is a camera
 that ended over plainer ground, not a map that un-painted itself.
 
-Both numbers are also confounded by what is under the camera, which is why the
-next probe adds the direct measure: the fraction of the viewport covered by
-loaded tile pixels against the placeholder grid colour, which says how painted
-the map is without caring what it is showing.
+Colours and off-modal are also confounded by what is under the camera, which is
+why the probe now records the direct measure beside them: the share of the
+viewport still showing the blank map's own colour, which says how painted the
+map is without caring what it is showing.
 
 The tile-arrival times are not in this run. The hook logged them and
 `map_bench.sh`'s `bench.log` grep kept only `MAPBENCH_` lines, so they were
