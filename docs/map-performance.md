@@ -39,21 +39,40 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
   paint; it still runs on the isolate whose frames are being measured, so it is
   disclosed here rather than subtracted from anything. There is no cap: a map
   that takes a minute to paint on a bad link is the answer, not a failed run.
-- **interaction frames**: the frames after that, while the script pans three
-  times and taps once. Reported separately, because a map that is fine at rest
-  and janky under a finger is the actual complaint.
+- **interaction frames**: every frame after the map is up, in an 8 second
+  window the script pans three times and taps once inside. Reported separately
+  from startup, because a map that is fine at rest and janky under a finger is
+  the actual complaint. Read the tail with care: on a throttled run most of
+  those frames are late tiles arriving and relaying out, not gesture frames, and
+  this window cannot tell the two apart. A gesture-only number needs the pan
+  timestamps logged beside the frames, which this build does not do yet.
 - Frame times are `p50 / p95 / worst`, never an average: an average hides the
-  jank that is the question. Each one is a `MAPBENCH_FRAME` line in the raw log,
+  jank that is the question. Every table states its `n`, and a run with `n`
+  below 10 reports its worst frame only: a p95 out of four frames is the second
+  largest of four and means nothing. Each one is a `MAPBENCH_FRAME` line in the raw log,
   with its own build, raster and span time in microseconds.
 - **tile time** is measured in its own run with no map on screen, so a warm
   edge cache from the frame run cannot flatter it. It is the whole call: archive
-  lookup, range requests, decode.
+  lookup and range requests. It does not include the decode: the provider
+  returns raw bytes, and decoding into geometry and label layout happens later
+  on the UI isolate. That decode cost shows up in the frame numbers above, not
+  in the tile number, and nothing here should be read as tile-to-pixels.
 - **cold** means the app's data was cleared (`pm clear`) before that run, so
   nothing it fetched or parsed is in memory. **warm** is the run immediately
   after `cold-fast`, with nothing clearing data in between; any run in between
   would leave it measuring an installed app with empty caches. The Cloudflare edge
   cache for the archive is not cleared and cannot be from here, so a "cold" run
   still has a warm edge; that is stated on every table rather than assumed away.
+
+## Asserts are not a safety net in this build
+
+`vector_map_tiles` guards some of its own settings with `assert`. Asserts are
+compiled out in profile and release, and every number here comes from a profile
+build, so a setting outside the range the package allows runs silently and goes
+green. `memoryTileDataCacheMaxSize` is one: 9.0.0-beta.9 asserts it is `>= 0`
+and `< 100` in `vector_tile_layer.dart`, and a bench at 200 would have measured
+a working map on a build that throws in debug. Check the package source before
+trusting any green run that touches a package setting.
 
 ## What these are not
 

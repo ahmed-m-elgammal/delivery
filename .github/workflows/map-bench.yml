@@ -23,10 +23,16 @@ name: Map bench
 # Needs the repo variable MAP_TILES_URL (the same one the map check uses).
 on:
   workflow_dispatch:
+  # Seven emulator scenarios take most of a 40 minute job, so a change under
+  # packages/location does not trigger it by itself: the lane fixing the map
+  # would queue behind its own bench. Dispatch it when a map change needs
+  # numbers, or touch one of the bench's own files.
   pull_request:
     paths:
       - app/lib/map_bench_main.dart
-      - packages/location/**
+      - app/lib/bench/map_bench.dart
+      - packages/location/lib/src/data/map_bench.dart
+      - packages/location/bench/**
       - tools/map_bench.sh
       - tools/map_bench_report.py
       - .github/workflows/map-bench.yml

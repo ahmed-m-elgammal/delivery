@@ -27,10 +27,14 @@ D="$OUT/$TAG"
 mkdir -p "$D"
 
 adb logcat -c
-adb install -r "$APK" > "$D/install.txt" 2>&1
 if [ "$WARM" = "warm" ]; then
+  adb install -r "$APK" > "$D/install.txt" 2>&1
   adb shell am force-stop "$PKG" || true
 else
+  # one APK per mode, and they are not signed with the same key, so an install
+  # over the previous one is refused (INSTALL_FAILED_UPDATE_INCOMPATIBLE)
+  adb uninstall "$PKG" > "$D/uninstall.txt" 2>&1 || true
+  adb install -r "$APK" > "$D/install.txt" 2>&1
   # no app data, so nothing the last run fetched or parsed is in memory
   adb shell pm clear "$PKG" > "$D/clear.txt" 2>&1 || true
 fi
@@ -104,6 +108,8 @@ adb exec-out screencap -p > "$D/last.png" || true
 adb logcat -d > "$D/logcat.txt" || true
 grep -h "MAPBENCH_" "$D/logcat.txt" > "$D/bench.log" || true
 adb shell dumpsys gfxinfo "$PKG" > "$D/gfxinfo.txt" || true
+# a cache that buys fewer round trips with more resident memory is not free
+adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
 
 {
   echo "tag=$TAG mode=$MODE speed=$SPEED delay=$DELAY cache=$WARM"

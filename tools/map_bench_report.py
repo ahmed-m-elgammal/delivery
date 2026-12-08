@@ -122,11 +122,18 @@ def line(row: dict) -> str:
             f"{t['n']} tiles, {t['bytes'] / 1024:.0f} KiB | "
             f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | - |"
         )
+    def cell(stat: dict, label: str) -> str:
+        # a p95 out of four frames is the second largest of four
+        if stat["n"] < 10:
+            return f"{stat['n']} {label} (n<10, worst only): {stat['worst']:.1f} ms"
+        return (
+            f"{stat['n']} {label}: {stat['p50']:.1f} / {stat['p95']:.1f} / "
+            f"{stat['worst']:.1f} ms"
+        )
+
     return (
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
-        f"{s['n']} startup frames | "
-        f"{s['p50']:.1f} / {s['p95']:.1f} / {s['worst']:.1f} ms | "
-        f"{i['n']} frames: {i['p50']:.1f} / {i['p95']:.1f} / {i['worst']:.1f} ms |"
+        f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} |"
     )
 
 
