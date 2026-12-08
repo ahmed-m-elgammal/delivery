@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:ui' show FramePhase, FrameTiming, ImageByteFormat;
+import 'dart:ui' show FramePhase, FrameTiming;
 
-import 'package:flutter/rendering.dart';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:location/location.dart';
+
+import 'map_bench_frame_row.dart';
+import 'map_paint_probe.dart';
 
 /// The language the map is built in. A switch would re-theme the map too, and
 /// no customer's first open is a switch.
@@ -55,6 +57,8 @@ class MapBench {
 
   /// The whole screen, so the pixel check can look at the map's own band.
   final GlobalKey boundaryKey = GlobalKey();
+
+  late final PaintProbe paintProbe = PaintProbe(boundaryKey);
 
   final Stopwatch clock = Stopwatch();
   final List<FrameRow> rows = <FrameRow>[];
@@ -173,40 +177,12 @@ class MapBench {
     log('MAPBENCH_READY $readyMs probes=$probes');
   }
 
-  /// Whether the map has painted anything, from the app's own pixels.
-  ///
-  /// It looks at the middle band of the screen, which is the map: the app bar
-  /// and the confirm bar are outside it. A blank map is a flat colour plus the
-  /// pin and the credit; a drawn one has roads, labels and land in it. Both
-  /// numbers are printed, so the call can be checked rather than believed.
   Future<void> _look(int probeStart) async {
-    final boundary = boundaryKey.currentContext?.findRenderObject();
-    if (boundary is! RenderRepaintBoundary) return;
-    // small on purpose: the probe is not allowed to cost what it measures
-    final image = await boundary.toImage(pixelRatio: 0.15);
-    final data = await image.toByteData(format: ImageByteFormat.rawRgba);
-    final width = image.width;
-    final height = image.height;
-    image.dispose();
-    if (data == null || width == 0 || height == 0) return;
-    final bytes = data.buffer.asUint8List();
-    final counts = <int, int>{};
-    var total = 0;
-    for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y += 2) {
-      for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x += 2) {
-        final i = (y * width + x) * 4;
-        final key =
-            (bytes[i] >> 4) << 8 |
-            (bytes[i + 1] >> 4) << 4 |
-            (bytes[i + 2] >> 4);
-        counts[key] = (counts[key] ?? 0) + 1;
-        total++;
-      }
-    }
-    if (total == 0) return;
-    distinctColors = counts.length;
-    offModal = 1 - counts.values.reduce(math.max) / total;
-    mapPainted = distinctColors >= 8 && offModal > 0.03;
+    final reading = await paintProbe.read();
+    if (reading == null) return;
+    distinctColors = reading.colors;
+    offModal = reading.offModal;
+    mapPainted = reading.painted;
     probes++;
     _probeReadMs = clock.elapsedMilliseconds - probeStart;
     // Every probe, not only the one that first saw paint: a probe blocks the
@@ -334,27 +310,6 @@ class MapBench {
     }
     log('MAPBENCH_DONE');
   }
-}
-
-class FrameRow {
-  const FrameRow({
-    required this.startUs,
-    required this.buildUs,
-    required this.rasterUs,
-    required this.spanUs,
-    required this.atMs,
-  });
-
-  final int startUs;
-  final int buildUs;
-  final int rasterUs;
-  final int spanUs;
-
-  /// When this frame was recorded, on the bench's clock. A paint probe blocks
-  /// the raster thread for up to two seconds on software GL, so a frame whose
-  /// time falls inside a probe is a frame that waited on the bench and is not a
-  /// clean measurement of the app.
-  final int atMs;
 }
 
 ({int p50, int p95, int worst, int n}) _percentiles(List<int> values) {
