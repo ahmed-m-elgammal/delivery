@@ -252,24 +252,19 @@ abstract final class AppDuration {
   /// the probe's cost per second, and the probe is capped by sample count).
   static const Duration mapProbe = Duration(milliseconds: 180);
 
-  /// How long the map has to stay quiet before the spinner over it appears. A
-  /// warm start serves its tiles from the package's cache inside this window,
-  /// so the spinner never shows there and never flashes.
-  static const Duration mapIndicatorDelay = Duration(milliseconds: 250);
-
-  /// How long without a single tile request means nothing is being fetched, so
-  /// there is no wait to show. On both measured cold runs the first request
-  /// went out 282, 317 and 653 ms after the map appeared across three cold
-  /// runs; this is about twice the slowest of them.
-  /// A device slower than this one to issue its first request loses the spinner
-  /// entirely and sees the blank grid, which is the original defect and the
-  /// safer of the two failures.
-  static const Duration mapIndicatorIdle = Duration(milliseconds: 1200);
-
-  /// The longest the spinner over an undrawn map can stay: a phone with no
-  /// usable network ends with a spinner that went away, not one that stays for
-  /// the session.
-  static const Duration mapIndicatorBound = Duration(seconds: 10);
+  /// The longest the spinner over an undrawn map can stay once a fetch is
+  /// outstanding: a phone with no usable network ends with a spinner that went
+  /// away, not one that stays for the session. The spinner itself appears only
+  /// when a request has gone out and no bytes have come back, which needs no
+  /// timing constant of its own.
+  ///
+  /// Twenty seconds, so that it can only ever be the no-bytes-at-all case and
+  /// never the exit for a map that is still loading. It clears on the FIRST
+  /// arrival, so the number it has to stay clear of is the first arrival, which
+  /// has been 1875 to 5283 ms across the runs that recorded one: this is about
+  /// four times the slowest. It is also twice the worst last arrival this lane
+  /// has recorded on an unthrottled link, 10.3 s, which is the spread the
+  /// reviewer sized it against.
 
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so

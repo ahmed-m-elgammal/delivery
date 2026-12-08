@@ -387,26 +387,37 @@ existed to detect. It failed open three times in this lane - a colour the screen
 never shows, a pixel ratio that blended the grid into the land, and a threshold
 measured on the wrong end - and each time the spinner cleared over a blank map.
 
-What ships is a bounded window with four exits, no pixels, and no colour:
+What ships asks nothing and measures nothing. It shows the spinner when, and
+only when, the map has asked the provider for a tile and no bytes have come
+back, and it reads that state from the two facts `FirstTileProvider` reports on
+every build rather than deciding it once from a timer:
 
-| exit | when | what it covers |
+| state | spinner | why |
 | --- | --- | --- |
-| the delay | shown only if the map is still quiet 250 ms after it appears | a warm start, whose tiles come from cache inside that window, never shows it and never flashes |
-| the first arrival | a tile's bytes came back | the cold start, about 456 ms at full speed |
-| the idle exit | nothing was requested within 1.2 s of the map appearing | a warm start, where the provider is never called at all |
-| the bound | 10 s | a phone with no usable network: the spinner stops rather than staying |
+| warm start, no request ever goes out | never shown | the cache answers before the provider is reached, so there is no fetch to report and nothing to flash |
+| cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
+| a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
+| no usable network, a request that never comes back | shown, then taken down by the backstop at 20 s | otherwise it would stay for the session |
 
-The idle exit is measured, not chosen: the first request went out 282, 317 and
-653 ms after map shown across three cold runs, so 1.2 s is about twice the
-slowest of them. It cannot keep the spinner off a warm map: a warm start paints
-in about a second, and with the probe gone there is no signal for "drawn", so a
-warm run showed the spinner from 2196 to 3185 ms with its map drawn by about
-2700, half a second of spinner over a drawn map. That is the price of having no
-drawn signal, and it is bounded and short where the probe's was neither. It is the one place this design
-can fail the other way, and it is the safer failure: a device slower than this
-emulator to issue its first request shows no spinner at all and gets the blank
-grid, which resolves itself in seconds, where a spinner over a drawn map does
-not.
+The backstop is 20 s so that it can only ever be the no-bytes-at-all case and
+never the exit for a map that is still loading. The spinner clears on the
+*first* arrival, so the number it has to stay clear of is the first arrival,
+which has been 1875 to 5283 ms in the runs that recorded one: 20 s is about four
+times the slowest. It is also twice the worst last arrival this lane has
+recorded on an unthrottled link, 10.3 s.
+
+Two things this section does not have and will not invent. The slow-link
+completion is unproven: the delay rows never carried their delay to the tile
+traffic - all 40 requests reached the provider and their median was still 43 ms
+against a 500 ms delay - so the slow rows are delay-only until the relay is
+shown carrying bytes, and no sentence of the shape "on a slow link the map takes
+X" belongs in this document. And the first-screen spread on the same code and
+the same link runs 5.2 to 10.3 s to the last arrival, which is why the backstop
+is sized against the spread and not against a single run.
+
+The probe before this one is worth the same line as a screenshot taken at the
+wrong moment: a readback cost 1.4 to 2.2 s and its first reading came back as an
+already-drawn map, so the measurement outlived the state it existed to measure.
 
 ## What the open's bill is made of, and what is not ours
 
