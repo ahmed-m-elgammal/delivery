@@ -6,11 +6,12 @@ import '../../../l10n/catalog_localizations.dart';
 
 /// Call and WhatsApp actions under the vendor info card (wireframe 2-vendor).
 ///
-/// The buttons only light up when the composition root gave an action for
-/// them: the catalog package holds no platform call, so the app opens the
-/// `tel:` and `wa.me` links (see `contact_links.dart` for the number
-/// normalization). With no phone on the branch the row is not drawn at all
-/// rather than shown disabled.
+/// Each button is drawn only when the composition root gave an action for it:
+/// the catalog package holds no platform call, so the app opens the `tel:` and
+/// `wa.me` links (see `contact_links.dart` for the number normalization). A
+/// branch with a phone and no WhatsApp gets Call alone, not a Call button and a
+/// dead second one, and a branch with no phone draws no row at all rather than
+/// a disabled pair.
 class VendorContactButtons extends StatelessWidget {
   const VendorContactButtons({this.onCall, this.onWhatsApp, super.key});
 
@@ -26,26 +27,29 @@ class VendorContactButtons extends StatelessWidget {
     final l10n = CatalogLocalizations.of(context);
     return Row(
       children: [
-        Expanded(
-          child: AppButton(
-            label: l10n.call,
-            kind: AppButtonKind.secondary,
-            leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
-            onPressed: onCall,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: AppButton(
-            label: l10n.whatsapp,
-            kind: AppButtonKind.secondary,
-            leading: const Icon(
-              Icons.chat_bubble_rounded,
-              size: AppIconSize.meta,
+        if (onCall != null)
+          Expanded(
+            child: AppButton(
+              label: l10n.call,
+              kind: AppButtonKind.secondary,
+              leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
+              onPressed: onCall,
             ),
-            onPressed: onWhatsApp,
           ),
-        ),
+        if (onCall != null && onWhatsApp != null)
+          const SizedBox(width: AppSpacing.sm),
+        if (onWhatsApp != null)
+          Expanded(
+            child: AppButton(
+              label: l10n.whatsapp,
+              kind: AppButtonKind.secondary,
+              leading: const Icon(
+                Icons.chat_bubble_rounded,
+                size: AppIconSize.meta,
+              ),
+              onPressed: onWhatsApp,
+            ),
+          ),
       ],
     );
   }

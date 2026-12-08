@@ -7,7 +7,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:legal/legal.dart';
-import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
@@ -16,14 +15,13 @@ import 'package:promo/promo.dart';
 import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
-import 'features/checkout/pending_promo.dart';
+import 'features/customer/home_wiring.dart';
 import 'features/checkout/service_area.dart';
 import 'l10n/app_localizations.dart';
 
@@ -173,127 +171,27 @@ void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
   AppPageRoute<void>(builder: (_) => _tracking()),
 );
 
-/// Opens the branch's number in the dialer. The vendor page only offers the
-/// button when the branch has a phone, so the link always has a number.
-Future<void> _callNumber(String phone) async {
-  final uri = telUri(phone);
-  if (uri == null) return;
-  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
-}
-
-/// Opens the branch's number in WhatsApp; the web link opens the app when it
-/// is installed and the browser when it is not.
-Future<void> _messageNumber(String phone) async {
-  final uri = whatsAppUri(phone);
-  if (uri == null) return;
-  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
-}
-
 /// The customer home, shared by the sign-in path and a restored session.
-Widget _home(BuildContext homeContext, {required bool isGuest}) {
-  void signIn() =>
-      Navigator.of(homeContext)
-          .pushReplacement(AppPageRoute<void>(builder: (_) => _login()));
-  void trackOrder() =>
-      Navigator.of(homeContext)
-          .push(AppPageRoute<void>(builder: (_) => _tracking()));
-  HomeScreen? homeRef;
-  final home = HomeScreen(
-    repository: _catalogRepository,
-    dishSearchRepository: _dishSearch,
-    ordersRepository: _ordersRepository,
-    cartRepository: _cartRepository,
-    isGuest: isGuest,
-    onSignIn: signIn,
-    onTrackOrder: trackOrder,
-    onApplyPromoCode: (code) => pendingPromoCode.value = code,
-    onCall: _callNumber,
-    onWhatsApp: _messageNumber,
-    addressLoader: () => defaultAddressLine(_addressRepository),
-    onOrderAgain: (order) async {
-      final result = await ReorderUseCase(
-        catalog: _catalogRepository,
-        cart: _cartRepository,
-      )(order);
-      if (!homeContext.mounted) return;
-      final l10n = CartLocalizations.of(homeContext);
-      if (result.isEmpty) {
-        ScaffoldMessenger.of(homeContext)
-            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
-        return;
-      }
-      if (result.skipped > 0) {
-        ScaffoldMessenger.of(homeContext).showSnackBar(
-          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
-        );
-      }
-      homeRef?.onViewCart?.call();
-    },
+Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
+  homeContext,
+  isGuest: isGuest,
+  w: CustomerHomeWiring(
+    catalog: _catalogRepository,
+    dishSearch: _dishSearch,
+    orders: _ordersRepository,
+    cart: _cartRepository,
+    settings: _settingsRepository,
+    addresses: _addressRepository,
+    login: _login,
+    tracking: _tracking,
+    promo: _promoRepository,
+    onOpenOrder: _openFromPush,
+    push: _push,
     offerPopup: _offerPopup,
-    profileTabBuilder: (openOrders) => profileTab(
-      repository: _settingsRepository,
-      openOrders: openOrders,
-      openAddresses: () => Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (_) => SavedAddressesScreen(repository: _addressRepository),
-        ),
-      ),
-      onSignedOut: () {
-        // the next person to sign in must not find this cart
-        _cartRepository.clear();
-        Navigator.of(homeContext).pushAndRemoveUntil(
-          AppPageRoute<void>(builder: (_) => _login()),
-          (_) => false,
-        );
-      },
-    ),
-    onViewCart: () async {
-      // Ali 52467270: every cart entry routes guests to
-      // sign-in first
-      if (isGuest) {
-        signIn();
-        return;
-      }
-      final l10n = AppLocalizations.of(homeContext);
-      // a configured build shows the address the order goes to
-      final addressLine = _orderPlacement == null
-          ? l10n.checkoutAddressLine
-          : await defaultAddressLine(_addressRepository) ??
-                l10n.checkoutNoAddress;
-      if (!homeContext.mounted) return;
-      Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (cartContext) => CartScreen(
-            cartRepository: _cartRepository,
-            promoRepository: _promoRepository,
-            ordersRepository: _ordersRepository,
-            catalog: _catalogRepository,
-            quoteSource: _orderPlacement is CartQuoteSource
-                ? _orderPlacement as CartQuoteSource
-                : null,
-            orderPlacement: _orderPlacement,
-            locationService: _orderPlacement == null
-                ? null
-                : const GeolocatorLocationService(),
-            initialPromoCode: takePendingPromoCode(),
-            addressLine: addressLine,
-            etaLine:
-                _serviceAreaCity?[Localizations.localeOf(homeContext)
-                    .languageCode] ??
-                AppLocalizations.of(homeContext).checkoutEtaLine,
-            // replace the cart so Back from tracking lands
-            // on home, not on an empty cart
-            onTrackOrder: () => Navigator.of(
-              cartContext,
-            ).pushReplacement(AppPageRoute<void>(builder: (_) => _tracking())),
-          ),
-        ),
-      );
-    },
-  );
-  homeRef = home;
-  return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
-}
+    orderPlacement: _orderPlacement,
+    serviceAreaCity: _serviceAreaCity,
+  ),
+);
 
 /// Login/signup; both outcomes go through the role gate.
 Widget _login() {

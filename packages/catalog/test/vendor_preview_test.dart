@@ -46,6 +46,11 @@ void main() {
             vendorId: 'abu-tarek',
             repository: const FakeCatalogRepository(),
             cartRepository: InMemoryCartRepository.fixture(),
+            // the catalog package holds no platform call, so the app passes
+            // these: without them the still shows a page with no Call button,
+            // which is not a screen a customer can see
+            onCall: (_) {},
+            onWhatsApp: (_) {},
           ),
         ),
       );
@@ -95,7 +100,12 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CatalogLocalizations.supportedLocales,
-          home: VendorScreen(vendorId: 'abu-tarek', viewModel: vm),
+          home: VendorScreen(
+            vendorId: 'abu-tarek',
+            viewModel: vm,
+            onCall: (_) {},
+            onWhatsApp: (_) {},
+          ),
         ),
       );
       await Future<void>.delayed(const Duration(seconds: 1));
