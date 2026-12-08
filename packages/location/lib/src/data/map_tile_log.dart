@@ -35,6 +35,13 @@ abstract final class MapTileLog {
   static void Function(String where)? indicatorShown;
   static void Function(String where)? indicatorGone;
 
+  /// Called once if one of the hooks above throws. Instrumentation must never
+  /// be able to take the map down: a throw in the tap hook once stopped every
+  /// tile request dead, and three bench runs came back green with a blank map
+  /// because nothing said the hook had failed. The bench turns this into a run
+  /// failure. Null in production.
+  static void Function(String what)? failure;
+
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not
   /// called for a fetch that failed: an error is not an arrival.
@@ -52,14 +59,29 @@ class _TappedProvider implements VectorTileProvider {
 
   final VectorTileProvider _inner;
 
+  /// Set by the first hook that throws, so a hook that throws on every tile
+  /// reports itself once instead of once per tile.
+  static bool _hookFailed = false;
+
+  static void _run(void Function() hook, String what) {
+    try {
+      hook();
+    } on Object catch (error) {
+      if (_hookFailed) return;
+      _hookFailed = true;
+      MapTileLog.failure?.call('$what: $error');
+    }
+  }
+
   @override
   Future<Uint8List> provide(TileIdentity tile) {
-    MapTileLog.tap?.call(tile.z, tile.x, tile.y);
+    final tap = MapTileLog.tap;
+    if (tap != null) _run(() => tap(tile.z, tile.x, tile.y), 'tap');
     final arrival = MapTileLog.arrived;
     if (arrival == null) return _inner.provide(tile);
     // then, not whenComplete: a fetch that threw never arrived
     return _inner.provide(tile).then((bytes) {
-      arrival(tile.z, tile.x, tile.y);
+      _run(() => arrival(tile.z, tile.x, tile.y), 'arrived');
       return bytes;
     });
   }

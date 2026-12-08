@@ -258,11 +258,15 @@ fi
 # the disk cache is the case being measured there.
 if [ "$MODE" = "frames" ] && [ "$WARM" != "warm" ]; then
   requests="$(grep -c MAPTILES "$D/logcat.txt" 2>/dev/null || true)"
-  if [ "${requests:-0}" -lt 1 ]; then
-    echo "FAIL: a cold run asked for no tiles at all, so the map drew nothing ($TAG)"
+  # The first screen is about 35 tiles, so a floor of one would pass a map that
+  # asked for a single tile and drew nothing. Twenty is well under the measured
+  # block and well over a token request.
+  if [ "${requests:-0}" -lt 20 ]; then
+    echo "FAIL: a cold run asked for ${requests:-0} tiles, under the 20 a first screen needs, so the map drew nothing ($TAG)"
     grep -c "Null check operator" "$D/logcat.txt" 2>/dev/null || true
     exit 1
   fi
+  echo "tile_requests_ok=$requests" 
 fi
 if [ "$MODE" = "frames" ]; then
   startup="$(grep -o '"startup_frames":[0-9]*' "$D/bench.log" | head -1 | cut -d: -f2)"

@@ -53,6 +53,9 @@ void main() {
       'MAPBENCH_INDICATOR enter $where ${bench.clock.elapsedMilliseconds}');
   MapTileLog.indicatorGone = (where) => log(
       'MAPBENCH_INDICATOR gone $where ${bench.clock.elapsedMilliseconds}');
+  // A hook that threw is a failed run, not a quiet one: the script already
+  // fails on MAPBENCH_ERROR.
+  MapTileLog.failure = (what) => log('MAPBENCH_ERROR hook $what');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();
