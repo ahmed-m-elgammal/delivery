@@ -12,6 +12,7 @@ import '../data/map_endpoints.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
+import '../domain/pin_tap.dart';
 
 const _sourceName = 'protomaps';
 const _defaultZoom = 12.0;
@@ -149,9 +150,22 @@ class _PinMapState extends State<PinMap> {
   }
 
   /// Tapping the map brings that point to the middle, which is where the pin is.
+  ///
+  /// The point is reported here rather than left to [onPositionChanged], because
+  /// a tap that lands on the pin itself resolves to the centre the map is
+  /// already on: the camera does not move, no position change fires, and the
+  /// first tap a customer makes, on the pin, would do nothing at all. A real
+  /// move reports the same point again, which the guard below swallows.
   void _onTap(TapPosition _, LatLng point) {
     if (!_mapReady) return;
-    _moveTo(LocationFix(latitude: point.latitude, longitude: point.longitude));
+    final target = LocationFix(
+      latitude: point.latitude,
+      longitude: point.longitude,
+    );
+    _moveTo(target);
+    if (!tapReportsPoint(target, _reported)) return;
+    _reported = target;
+    widget.onPinChanged(target);
   }
 
   void _onPositionChanged(MapCamera camera, bool hasGesture) {

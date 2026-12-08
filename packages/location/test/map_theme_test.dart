@@ -22,4 +22,15 @@ void main() {
       expect(theme.layers.length, 71);
     });
   }
+
+  test('the two styles carry different ids', () async {
+    final english = await MapTheme.load('en');
+    final arabic = await MapTheme.load('ar');
+    // VectorTileLayerOptions.hasRenderDifferences compares theme.id to decide
+    // whether to rebuild the tile caches, and vector_map_tiles keys a global
+    // theme cache by it too. So the ids are what re-theme the map when the app
+    // language changes, and the same id in both files would leave the previous
+    // language on screen with nothing failing.
+    expect(arabic.id, isNot(english.id));
+  });
 }
