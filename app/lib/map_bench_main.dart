@@ -47,6 +47,13 @@ void main() {
   // spinner, and the first tile being drawn.
   MapTileLog.spinner = bench.markSpinner;
   MapTileLog.mapShown = bench.markMapShown;
+  // The indicator's own life, enter and leave. Without these the only way to
+  // say whether it ever cleared was a screenshot taken at an unknown moment,
+  // and on a warm start nothing else in the log moves at all.
+  MapTileLog.indicatorShown =
+      () => log('MAPBENCH_INDICATOR enter ${bench.clock.elapsedMilliseconds}');
+  MapTileLog.indicatorGone =
+      () => log('MAPBENCH_INDICATOR gone ${bench.clock.elapsedMilliseconds}');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();

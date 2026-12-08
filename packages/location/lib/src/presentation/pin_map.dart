@@ -15,6 +15,7 @@ import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
+import 'map_tile_loading_indicator.dart';
 
 const _sourceName = 'protomaps';
 const _defaultZoom = 12.0;
@@ -215,25 +216,11 @@ class _PinMapState extends State<PinMap> {
         final tiles = snapshot.data;
         if (tiles == null) {
           MapTileLog.spinner?.call();
-          return const Center(
-            child: SizedBox.square(
-              dimension: AppSize.spinner,
-              child: CircularProgressIndicator(
-                strokeWidth: AppSize.spinnerStroke,
-              ),
-            ),
-          );
+          return const MapTileLoadingIndicator();
         }
         if (_theme == null) {
           MapTileLog.spinner?.call();
-          return const Center(
-            child: SizedBox.square(
-              dimension: AppSize.spinner,
-              child: CircularProgressIndicator(
-                strokeWidth: AppSize.spinnerStroke,
-              ),
-            ),
-          );
+          return const MapTileLoadingIndicator();
         }
         MapTileLog.mapShown?.call();
         return _map(context, tiles);
@@ -276,19 +263,7 @@ class _PinMapState extends State<PinMap> {
         // the user then sees the grid, the pin and the credit with nothing
         // saying more is coming. This keeps an indicator up until the first
         // tile arrives, and then it is gone for good.
-        if (!_firstTileArrived)
-          const Align(
-            alignment: AlignmentDirectional.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 48),
-              child: SizedBox.square(
-                dimension: AppSize.spinner,
-                child: CircularProgressIndicator(
-                  strokeWidth: AppSize.spinnerStroke,
-                ),
-              ),
-            ),
-          ),
+        if (!_firstTileArrived) const MapTileLoadingIndicator(overMap: true),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
         // A margin inside the map's own edge, so the box is not flush against

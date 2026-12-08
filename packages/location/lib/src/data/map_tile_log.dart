@@ -21,6 +21,14 @@ abstract final class MapTileLog {
   static void Function()? spinner;
   static void Function()? mapShown;
 
+  /// Called when a loading indicator enters the widget tree and when it leaves
+  /// it. The pair is the only evidence that the indicator over the map ever
+  /// clears: on a warm start the tiles come from the disk cache and the
+  /// provider is never called, so nothing else in the log would say whether the
+  /// spinner is still sitting on a drawn map. Null in production.
+  static void Function()? indicatorShown;
+  static void Function()? indicatorGone;
+
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not
   /// called for a fetch that failed: an error is not an arrival.
