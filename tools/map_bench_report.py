@@ -212,10 +212,10 @@ def line(row: dict) -> str:
         )
     def cell(stat: dict, label: str) -> str:
         # p95 is the max itself until there are enough frames for it to mean
-        # anything: with n frames, p95 is the largest of the top 5%, and below
-        # 20 that is one or two frames
-        if stat["n"] < 20:
-            return f"{stat['n']} {label} (n<20, worst only): {stat['worst']:.1f} ms"
+        # anything: at 27 samples the 95th percentile is the 26th value, one
+        # frame off the maximum, so the threshold is 30
+        if stat["n"] < 30:
+            return f"{stat['n']} {label} (n<30, worst only): {stat['worst']:.1f} ms"
         return (
             f"{stat['n']} {label}: {stat['p50']:.1f} / {stat['p95']:.1f} / "
             f"{stat['worst']:.1f} ms"

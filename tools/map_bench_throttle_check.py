@@ -28,6 +28,34 @@ SLOW = "cold-slow-tiles"
 MIN_RATIO = 5.0
 
 
+def tile_totals(root: Path, tag: str) -> tuple[float, float] | None:
+    """Total tile bytes and total per-tile milliseconds for one run.
+
+    Bytes over summed tile time is a lower bound on the achieved rate: the tiles
+    are fetched concurrently, so the wall clock is shorter than the sum and the
+    real rate is higher than this. It is printed to catch a shaper that is
+    letting several times the configured rate through.
+    """
+    log = root / tag / "bench.log"
+    if not log.exists():
+        return None
+    byte_count = 0
+    ms_total = 0.0
+    for line in log.read_text(errors="replace").splitlines():
+        at = line.find("MAPBENCH_TILE ")
+        if at < 0:
+            continue
+        try:
+            entry = json.loads(line[at + len("MAPBENCH_TILE ") :])
+        except ValueError:
+            continue
+        byte_count += int(entry.get("bytes", 0))
+        ms_total += float(entry.get("ms", 0))
+    if not byte_count or ms_total <= 0:
+        return None
+    return float(byte_count), ms_total
+
+
 def tile_median(root: Path, tag: str) -> float | None:
     log = root / tag / "bench.log"
     if not log.exists():
@@ -55,6 +83,11 @@ def main(argv: list[str]) -> int:
     if fast <= 0:
         print(f"{FAST} median is {fast}, which cannot be compared")
         return 1
+    totals = tile_totals(root, SLOW)
+    if totals:
+        byte_count, ms_total = totals
+        kbit = byte_count * 8 / ms_total
+        print(f"throttled tiles moved at least {kbit:.0f} kbit/s ({byte_count:.0f} B over {ms_total:.0f} ms of tile time)")
     ratio = slow / fast
     print(f"throttled / full speed = {ratio:.1f}x (must be at least {MIN_RATIO}x)")
     if ratio < MIN_RATIO:

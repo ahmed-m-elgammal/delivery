@@ -195,17 +195,32 @@ directories, pasted unchanged.
 
 | run | mode | network | cache | samples | startup raster | interaction raster | PSS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| cold-fast | frames | speed=full delay=none | cold | first frame 761.1 ms | 17 startup frames (n<20, worst only): 761.1 ms | 63 frames: 28.6 / 60.1 / 120.5 ms | 132 MB |
+| cold-fast | frames | speed=full delay=none | cold | first frame 761.1 ms | 17 startup frames (n<30, worst only): 761.1 ms | 63 frames: 28.6 / 60.1 / 120.5 ms | 132 MB |
 | cold-fast-style | style | speed=full delay=none | cold | style read 5 ms, same call again 0 ms | - | - | 102 MB |
 | cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 26 / 44 / 52 ms | - | 102 MB |
 | cold-slow | frames | speed=edge delay=gprs | cold | first frame 753.8 ms | 68 frames: 15.8 / 46.0 / 753.8 ms | 98 frames: 19.1 / 31.0 / 91.3 ms | 139 MB |
 | cold-slow-style | style | speed=edge delay=gprs | cold | style read 2 ms, same call again 0 ms | - | - | 101 MB |
 | cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 533 / 1342 / 1422 ms | - | 101 MB |
-| warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames (n<20, worst only): 593.2 ms | 27 frames: 33.1 / 157.4 / 198.2 ms | 126 MB |
+| warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames (n<30, worst only): 593.2 ms | 27 frames (n<30, worst only): 198.2 ms | 126 MB |
+
+**The interaction rows are not comparable across speeds.** `cold-slow` looks
+faster per interaction frame than `cold-fast`, 19.1 / 31.0 / 91.3 against 28.6 /
+60.1 / 120.5, and that is not a faster map: it is an emptier one. On the slow
+link fewer detailed tiles have arrived when the pans run, so each frame has less
+to rasterise, and the first-paint screenshot of that run shows a small painted
+patch with the tile grid still empty around it. Read the slow-network signal
+from the startup side, 68 frames against 17, and from the tile times, 533 ms
+against 26. The interaction row says what a frame costs on a partly painted map,
+which is a real thing to know but not a comparison with the fast run.
 
 The throttle is proved by the two tile rows: the same 19 tiles and 141 KiB take
 26 ms at full speed and 533 ms at edge with a 500 ms delay, 20.5 times, which is
-what a 7.4 KB tile at 236 kbit over a 500 ms link has to cost.
+what a 7.4 KB tile at 236 kbit over a 500 ms link has to cost. The rate is
+shaped by tbf with netem underneath it for the delay, because netem's own rate
+overshot the configured 236 kbit by more than three times under concurrent tile
+requests. The achieved rate is reported as a lower bound, bytes over summed tile
+time: 97 kbit/s, which is consistent with a 236 kbit shaper once the concurrent
+fetches are accounted for.
 
 The paint probe blocks the raster thread for one to two seconds, so the frames
 recorded inside a probe window are not clean measurements of the app. The report

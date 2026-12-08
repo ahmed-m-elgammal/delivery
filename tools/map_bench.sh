@@ -65,12 +65,18 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     # does, so the device is waited for before anything else touches it
     adb root > /dev/null 2>&1 || true
     adb wait-for-device
-    adb shell "tc qdisc replace dev $GUEST_IF root netem delay ${DELAY_MS}ms rate $RATE" 2>&1 || true
+    # netem's own rate is a coarse token bucket that bursts badly under
+    # concurrent flows, and it overshot the configured rate by more than three
+    # times on the tile run. tbf shapes, netem delays: the rate goes on tbf and
+    # the delay on netem underneath it.
+    adb shell "tc qdisc del dev $GUEST_IF root" 2>&1 || true
+    adb shell "tc qdisc add dev $GUEST_IF root handle 1: tbf rate $RATE burst 16kb limit 128kb" 2>&1 || true
+    adb shell "tc qdisc add dev $GUEST_IF parent 1:1 handle 10: netem delay ${DELAY_MS}ms" 2>&1 || true
     adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
   fi
 } > "$D/network.txt" 2>&1
 cat "$D/network.txt"
-if [ "$SPEED" != "full" ] && ! grep -q "netem" "$D/network.txt"; then
+if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "tbf" "$D/network.txt"; }; then
   echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
   exit 1
 fi
