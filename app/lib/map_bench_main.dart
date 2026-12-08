@@ -46,8 +46,11 @@ class _BenchApp extends StatelessWidget {
               child: Stack(
                 children: [
                   const PinPickerScreen(locationService: _NoFix()),
+                  // Below the app bar, not over it: this readout sits on the
+                  // screen's own title at top 8, and the point of the corner
+                  // is that Ali reads it and quotes it back.
                   PositionedDirectional(
-                    top: 8,
+                    top: MediaQuery.paddingOf(context).top + kToolbarHeight + 8,
                     start: 8,
                     child: _Readout(bench: bench),
                   ),
@@ -97,15 +100,27 @@ class _Readout extends StatefulWidget {
 }
 
 class _ReadoutState extends State<_Readout> {
-  late final Timer _timer = Timer.periodic(const Duration(milliseconds: 400), (
-    _,
-  ) {
-    if (mounted) setState(() {});
-  });
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Started here, not as a `late final` with an initializer: that is only
+    // created on first read, and the only read was the cancel in dispose, so
+    // the timer never existed and the corner showed its first paint forever.
+    //
+    // It rebuilds only once the map is up. Before that, a rebuild every 400 ms
+    // would keep the screen from ever going quiet, quiet is what ends the
+    // startup window, and the bench would never reach READY.
+    _timer = Timer.periodic(const Duration(milliseconds: 400), (_) {
+      if (!mounted || widget.bench.readyMs == null) return;
+      setState(() {});
+    });
+  }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
