@@ -203,6 +203,7 @@ class _PinMapState extends State<PinMap> {
         if (snapshot.hasError) return widget.unavailable;
         final tiles = snapshot.data;
         if (tiles == null) {
+          MapTileLog.spinner?.call();
           return const Center(
             child: SizedBox.square(
               dimension: AppSize.spinner,
@@ -213,6 +214,7 @@ class _PinMapState extends State<PinMap> {
           );
         }
         if (_theme == null) {
+          MapTileLog.spinner?.call();
           return const Center(
             child: SizedBox.square(
               dimension: AppSize.spinner,
@@ -222,6 +224,7 @@ class _PinMapState extends State<PinMap> {
             ),
           );
         }
+        MapTileLog.mapShown?.call();
         return _map(context, tiles);
       },
     );

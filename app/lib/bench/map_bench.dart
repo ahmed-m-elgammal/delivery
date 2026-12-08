@@ -65,6 +65,13 @@ class MapBench {
 
   int startupFrames = 0;
   int? firstFrameMs;
+  /// When the picker replaced its spinner with the map, and when it showed a
+  /// spinner. The window a user on a slow link sees is from the first to the
+  /// first tile, and neither end is the bench's own ready signal.
+  int? mapShownMs;
+  int? spinnerMs;
+  bool _spinnerLogged = false;
+  bool _mapShownLogged = false;
   int? readyMs;
   int? lastFrameMs;
   int? _lastProbeMs;
@@ -94,6 +101,22 @@ class MapBench {
   bool _probing = false;
   bool _dumped = false;
   Timer? _poll;
+
+  /// The picker showed a spinner instead of the map.
+  void markSpinner() {
+    if (!frames || _spinnerLogged) return;
+    _spinnerLogged = true;
+    spinnerMs = clock.elapsedMilliseconds;
+    log('MAPBENCH_SPINNER ${spinnerMs!}');
+  }
+
+  /// The picker replaced its spinner with the map, with or without tiles.
+  void markMapShown() {
+    if (!frames || _mapShownLogged) return;
+    _mapShownLogged = true;
+    mapShownMs = clock.elapsedMilliseconds;
+    log('MAPBENCH_MAPSHOWN ${mapShownMs!}');
+  }
 
   void start() {
     clock.start();
@@ -202,11 +225,11 @@ class MapBench {
   }
 
   /// The numbers the overlay shows, so a phone with no cable can be read too.
-  ({int p50, int p95, int worst, int n}) startupRaster() => _percentiles(<int>[
+  ({int p50, int p95, int worst, int n}) startupRaster() => percentiles(<int>[
     for (final row in rows.take(startupFrames)) row.rasterUs,
   ]);
 
-  ({int p50, int p95, int worst, int n}) startupSpan() => _percentiles(<int>[
+  ({int p50, int p95, int worst, int n}) startupSpan() => percentiles(<int>[
     for (final row in rows.take(startupFrames)) row.spanUs,
   ]);
 
@@ -232,10 +255,10 @@ class MapBench {
       endBlank = blankShare;
     }
     log(
-      'MAPBENCH_COVERAGE ${jsonEncode(<String, Object?>{'ready': <String, Object?>{'colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'probe_ms': readyProbeMs, 'blank_share': _rounded(readyBlank)}, 'end': <String, Object?>{'colors': endColors, 'off_modal': double.parse(endOffModal.toStringAsFixed(3)), 'probe_ms': endProbeMs, 'blank_share': _rounded(endBlank)}, 'end_frames': endFrames, 'probe_at_ms': probeStart})}',
+      'MAPBENCH_COVERAGE ${jsonEncode(<String, Object?>{'ready': <String, Object?>{'colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'probe_ms': readyProbeMs, 'blank_share': rounded(readyBlank)}, 'end': <String, Object?>{'colors': endColors, 'off_modal': double.parse(endOffModal.toStringAsFixed(3)), 'probe_ms': endProbeMs, 'blank_share': rounded(endBlank)}, 'end_frames': endFrames, 'probe_at_ms': probeStart})}',
     );
     log(
-      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': endFrames, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'distinct_colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'end_frames': endFrames})}',
+      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': endFrames, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'map_shown_ms': mapShownMs, 'spinner_ms': spinnerMs, 'distinct_colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'end_frames': endFrames})}',
     );
     for (var i = 0; i < endFrames; i++) {
       final row = rows[i];
@@ -251,22 +274,22 @@ class MapBench {
 
   Map<String, Object?> _summary() => <String, Object?>{
     'startup': <String, Object?>{
-      'build': _statsOf(0, startupFrames, (row) => row.buildUs),
-      'raster': _statsOf(0, startupFrames, (row) => row.rasterUs),
-      'span': _statsOf(0, startupFrames, (row) => row.spanUs),
+      'build': statsOf(0, startupFrames, (row) => row.buildUs),
+      'raster': statsOf(0, startupFrames, (row) => row.rasterUs),
+      'span': statsOf(0, startupFrames, (row) => row.spanUs),
     },
     'interaction': <String, Object?>{
-      'build': _statsOf(startupFrames, endFrames, (row) => row.buildUs),
-      'raster': _statsOf(startupFrames, endFrames, (row) => row.rasterUs),
-      'span': _statsOf(startupFrames, endFrames, (row) => row.spanUs),
+      'build': statsOf(startupFrames, endFrames, (row) => row.buildUs),
+      'raster': statsOf(startupFrames, endFrames, (row) => row.rasterUs),
+      'span': statsOf(startupFrames, endFrames, (row) => row.spanUs),
     },
   };
 
-  Map<String, Object?> _statsOf(
+  Map<String, Object?> statsOf(
     int from,
     int to,
     int Function(FrameRow) pick,
-  ) => _stats(<int>[
+  ) => stats(<int>[
     for (final row in rows.skip(from).take(to - from)) pick(row),
   ]);
 
@@ -316,26 +339,6 @@ class MapBench {
     }
     log('MAPBENCH_DONE');
   }
-}
-
-({int p50, int p95, int worst, int n}) _percentiles(List<int> values) {
-  if (values.isEmpty) return (p50: 0, p95: 0, worst: 0, n: 0);
-  final sorted = <int>[...values]..sort();
-  int at(double p) => sorted[((sorted.length - 1) * p).round()];
-  return (p50: at(0.5), p95: at(0.95), worst: sorted.last, n: sorted.length);
-}
-
-double? _rounded(double? value) =>
-    value == null ? null : double.parse(value.toStringAsFixed(3));
-
-Map<String, Object?> _stats(List<int> values) {
-  final p = _percentiles(values);
-  return <String, Object?>{
-    'n': p.n,
-    'p50_us': p.p50,
-    'p95_us': p.p95,
-    'worst_us': p.worst,
-  };
 }
 
 /// The one place this build writes a line. Profile builds print to logcat, which

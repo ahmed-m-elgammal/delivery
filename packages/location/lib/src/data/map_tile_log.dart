@@ -14,6 +14,13 @@ abstract final class MapTileLog {
   /// Called for every tile the map requests. Null in production.
   static void Function(int z, int x, int y)? tap;
 
+  /// Called when the picker shows a spinner instead of the map, and when it
+  /// replaces that spinner with the map. The bench uses the pair to measure what
+  /// a user on a slow link actually sees: the map on screen with nothing drawn
+  /// on it yet. Null in production.
+  static void Function()? spinner;
+  static void Function()? mapShown;
+
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not
   /// called for a fetch that failed: an error is not an arrival.

@@ -89,6 +89,8 @@ def one_run(run: Path) -> dict:
     tiles: list[dict] = []
     coverage: dict = {}
     arrivals: list[int] = []
+    map_shown_ms: int | None = None
+    spinner_ms: int | None = None
     log = run / "bench.log"
     if log.exists():
         for raw in log.read_text(errors="replace").splitlines():
@@ -130,6 +132,10 @@ def one_run(run: Path) -> dict:
                 style = json.loads(line[len("MAPBENCH_STYLE ") :])
             elif line.startswith("MAPBENCH_META "):
                 meta = json.loads(line[len("MAPBENCH_META ") :])
+            elif line.startswith("MAPBENCH_MAPSHOWN "):
+                map_shown_ms = int(line.split()[1])
+            elif line.startswith("MAPBENCH_SPINNER "):
+                spinner_ms = int(line.split()[1])
             elif line.startswith("MAPBENCH_COVERAGE "):
                 coverage = json.loads(line[len("MAPBENCH_COVERAGE ") :])
             elif line.startswith("MAPBENCH_TILE "):
@@ -164,6 +170,9 @@ def one_run(run: Path) -> dict:
         "meta": meta,
         "coverage": coverage,
         "first_screen": first_screen(arrivals, meta.get("ready_ms")),
+        "map_shown_ms": map_shown_ms,
+        "spinner_ms": spinner_ms,
+        "blank_window": blank_window(map_shown_ms, arrivals),
         "frames": len(frames),
         "startup": {
             "n": len(startup),
@@ -253,6 +262,23 @@ def first_screen(arrivals: list[int], ready_ms: int | None) -> dict:
         "last_ms": max(before) if before else None,
         "ready_ms": ready_ms,
         "after_ready": len(arrivals) - len(before),
+    }
+
+
+def blank_window(map_shown_ms: int | None, arrivals: list[int]) -> dict:
+    """How long the map was on screen with no tile drawn on it.
+
+    Both ends are the app's own: the picker's replacement of its spinner with the
+    map, and the provider handing back the first tile. Neither is the bench's
+    ready signal, which paint-free chrome can satisfy on its own.
+    """
+    if map_shown_ms is None:
+        return {"map_shown_ms": None, "first_tile_ms": None, "window_ms": None}
+    first = min(arrivals) if arrivals else None
+    return {
+        "map_shown_ms": map_shown_ms,
+        "first_tile_ms": first,
+        "window_ms": (first - map_shown_ms) if first is not None else None,
     }
 
 
@@ -464,6 +490,22 @@ def main(argv: list[str]) -> int:
                         else ""
                     )
                 )
+            blank = row.get("blank_window") or {}
+            if row["mode"] == "frames" and blank.get("map_shown_ms") is not None:
+                if blank.get("window_ms") is None:
+                    body.append(
+                        f"- blank grid: the map replaced the spinner at "
+                        f"{blank['map_shown_ms']} ms and no tile was ever fetched "
+                        f"in this run, so there is no window to report"
+                    )
+                else:
+                    body.append(
+                        f"- blank grid: the map replaced the spinner at "
+                        f"{blank['map_shown_ms']} ms and the first tile was drawn at "
+                        f"{blank['first_tile_ms']} ms, so the map was on screen with "
+                        f"nothing drawn on it for {blank['window_ms']} ms. Both ends "
+                        f"are the app's own; neither is the bench's ready signal"
+                    )
             if row["tiles"]["n"]:
                 body.append(
                     f"- tiles: {row['tiles']['n']} fetched, "

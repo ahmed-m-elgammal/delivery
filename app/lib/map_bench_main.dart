@@ -35,6 +35,10 @@ void main() {
   // And when each one came back, on the same clock as READY and the frames:
   // the honest number for a bad link is the time from process start to the last
   // tile of the first screen arriving, and that cannot be read off the paint.
+  // The two ends of what a user on a slow link sees: the map replacing the
+  // spinner, and the first tile being drawn.
+  MapTileLog.spinner = bench.markSpinner;
+  MapTileLog.mapShown = bench.markMapShown;
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();
