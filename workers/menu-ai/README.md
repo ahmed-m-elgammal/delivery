@@ -347,7 +347,16 @@ with glare, folds and a cracked screen, is still the test that counts.
 
 ## Free tier
 
-Workers AI: 10,000 neurons a day, reset at 00:00 UTC, and requests fail once
-they are used. A 30 item menu is one `/extract` call and usually one model call (a second pass
-only when the first stops early); a whole menu translated
-line by line is about 30 `/translate` calls.
+Workers AI: 10,000 neurons a day for the whole Cloudflare account, reset at
+00:00 UTC, and requests fail once they are used
+(https://developers.cloudflare.com/workers-ai/platform/pricing/). A 30 item menu
+is one `/extract` call and usually one model call (a second pass only when the
+first stops early); a whole menu translated line by line is about 30 `/translate`
+calls.
+
+That 10,000 is the platform's allowance for the account, not one vendor's. The
+gateway in `workers/menu-photos` budgets `DAILY_NEURON_BUDGET`, 4,000 neurons a
+UTC day per signed-in account, and reserves 360 before each photo, refining the
+reservation to what the call actually cost once it answers. One vendor's photos
+therefore stop well before the account's allowance is gone, and a spent budget
+answers 429 `quota` rather than a broken photo.
