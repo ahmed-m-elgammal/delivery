@@ -59,17 +59,23 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   /// The band has drawn something once the share of it still at the placeholder
   /// colour falls below this.
   ///
-  /// Both ends are measured, not chosen. On this emulator, band x 20-80 and
+  /// What the number means: the share of the band still showing the placeholder
+  /// colour, falling from about 0.90 on a blank map to about 0.53 on a fully
+  /// drawn one. The indicator clears at 0.85, so it goes as soon as the map is
+  /// visibly arriving rather than when it is half painted.
+  ///
+  /// Where the ends come from, measured on this emulator, band x 20-80 and
   /// y 25-75, read at pixelRatio 1.0:
-  /// - a blank map is 90.3 per cent #e0e0e0 placeholder and 9.1 per cent
-  ///   #bababa grid lines, so the blank share is about 0.90;
-  /// - a drawn map is 53.2 per cent #e0e0e0 land, 29.3 per cent water, 3.4 per
-  ///   cent white roads and labels, so the blank share is about 0.53.
-  /// The threshold sits in that gap, nearer the drawn end so a band that has
-  /// only just started to fill does not clear the indicator. The test beside
-  /// map_band_reader.dart paints a blank, a partly drawn and a drawn band and
-  /// asserts this number is between them.
-  static const _drawnBelow = 0.72;
+  /// - blank map: 90.3 per cent #e0e0e0 placeholder and 9.1 per cent #bababa
+  ///   grid lines, so 0.903.
+  /// - drawn map: 53.2 per cent #e0e0e0 land, 29.3 per cent water, 3.4 per
+  ///   cent white roads and labels, so 0.532.
+  /// The 0.053 between the blank reading and this threshold is half the grid's
+  /// own 0.091 share, and the grid is the only thing between a blank band and
+  /// 1.0, so the grid alone can never cross it. The test beside
+  /// map_band_reader.dart paints a blank, a half-drawn and a drawn band and
+  /// asserts this number is between the blank and the drawn reading.
+  static const _drawnBelow = 0.85;
 
   /// Read at the screen's own ratio: at 0.15 the readback blended the grid
   /// lines into the land and produced colours the screen never shows. Fewer

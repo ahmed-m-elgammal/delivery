@@ -15,7 +15,7 @@ const _water = 0x80DEEA;
 
 /// The threshold MapDrawWatch clears on. It is private there, so it is written
 /// out here: a change to one without the other fails this test.
-const _threshold = 0.72;
+const _threshold = 0.85;
 
 class _BandPainter extends CustomPainter {
   _BandPainter({required this.drawnOf});
@@ -139,7 +139,12 @@ void main() {
     );
   });
 
-  testWidgets('the threshold sits between a blank band and a partly drawn one',
+  // A coarse control, not the map's own curve: these cells are solid water, so
+  // eight of fifteen is 53 per cent of the band, where on the real map a fully
+  // drawn band is only 47 per cent non-placeholder. The printed BANDSHARE line
+  // is the number to quote; this test only pins that the threshold cannot be
+  // crossed by a blank band and is crossed well before the map is finished.
+  testWidgets('the threshold sits between a blank band and a drawn one',
       (tester) async {
     final blank = await _shareOf(tester, 0);
     final half = await _shareOf(tester, 8);
@@ -152,5 +157,6 @@ void main() {
     expect(drawn, lessThan(0.10), reason: 'a drawn band must read drawn');
     expect(blank, greaterThan(_threshold));
     expect(half, lessThan(_threshold));
+    expect(drawn, lessThan(_threshold));
   });
 }
