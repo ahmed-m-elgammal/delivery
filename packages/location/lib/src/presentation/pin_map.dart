@@ -68,6 +68,7 @@ class PinMap extends StatefulWidget {
 
 class _PinMapState extends State<PinMap> {
   final _controller = MapController();
+
   /// Our own copy of the v4 light layers, in the app's language. The package's
   /// lightV4() draws no names at all in this renderer (see [MapTheme]), and it
   /// also puts protomaps.github.io glyph and sprite URLs in the style JSON,
@@ -104,15 +105,20 @@ class _PinMapState extends State<PinMap> {
     // the language is remembered only once its style is in hand: remembering it
     // here would make a failed read look like a finished one, and the map would
     // keep the spinner (or the previous language) for good
-    MapTheme.load(language).then((theme) {
-      if (!mounted) return;
-      setState(() {
-        _theme = theme;
-        _themeLanguage = language;
-      });
-    }, onError: (Object _) {
-      if (mounted) setState(() => _themeLanguage = null);
-    }).ignore();
+    MapTheme.load(language)
+        .then(
+          (theme) {
+            if (!mounted) return;
+            setState(() {
+              _theme = theme;
+              _themeLanguage = language;
+            });
+          },
+          onError: (Object _) {
+            if (mounted) setState(() => _themeLanguage = null);
+          },
+        )
+        .ignore();
   }
 
   @override
@@ -121,7 +127,11 @@ class _PinMapState extends State<PinMap> {
     final pin = widget.pin;
     // a point the caller chose (use my location, or the saved pin the picker
     // opened with) moves the map; a point the map itself reported does not
-    if (_mapReady && pin != null && pin.isUsable && pin != old.pin && pin != _reported) {
+    if (_mapReady &&
+        pin != null &&
+        pin.isUsable &&
+        pin != old.pin &&
+        pin != _reported) {
       _moveTo(pin);
     }
   }
@@ -251,6 +261,13 @@ class _PinMapState extends State<PinMap> {
           tileProviders: TileProviders({_sourceName: tiles}),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
+          // The layer's own parsed-tile cache holds 20 entries by default, and
+          // one screen plus a pan plus the substituted zooms walks past that:
+          // the tile that falls out is fetched again the next time the view
+          // comes back to it, seconds later, at one round trip each. 200 keeps
+          // a whole session's worth of a 412x915 screen without touching what
+          // is drawn or how it is fetched.
+          memoryTileDataCacheMaxSize: 200,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
@@ -303,9 +320,8 @@ class _MapCreditState extends State<MapCredit> {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary);
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: AppColors.textPrimary);
     return Align(
       alignment: Alignment.bottomRight,
       // a margin inside the map's own edge, so the box is not flush against the
