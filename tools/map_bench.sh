@@ -251,6 +251,19 @@ if ! grep -q MAPBENCH_DONE "$D/bench.log"; then
   echo "FAIL: the bench never finished ($TAG)"
   exit 1
 fi
+# A cold run that asked the provider for nothing drew no map from tiles. The
+# gate exists because it happened: a throw on the way to the provider left three
+# runs green with a blank grid, an indicator that never cleared, and no tile
+# line anywhere. Warm runs are exempt on purpose, since serving everything from
+# the disk cache is the case being measured there.
+if [ "$MODE" = "frames" ] && [ "$WARM" != "warm" ]; then
+  requests="$(grep -c MAPTILES "$D/logcat.txt" 2>/dev/null || true)"
+  if [ "${requests:-0}" -lt 1 ]; then
+    echo "FAIL: a cold run asked for no tiles at all, so the map drew nothing ($TAG)"
+    grep -c "Null check operator" "$D/logcat.txt" 2>/dev/null || true
+    exit 1
+  fi
+fi
 if [ "$MODE" = "frames" ]; then
   startup="$(grep -o '"startup_frames":[0-9]*' "$D/bench.log" | head -1 | cut -d: -f2)"
   total="$(grep -c MAPBENCH_FRAME "$D/bench.log" || true)"
