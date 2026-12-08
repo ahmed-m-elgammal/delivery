@@ -179,7 +179,16 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                 </div>
                 <div className={styles.fact}>
                   <dt>{t('admin.vendors.ordersToday')}</dt>
-                  <dd>{formatCount(vendor.ordersToday, locale)}</dd>
+                  <dd>
+                    {formatCount(vendor.ordersToday, locale)}
+                    {vendor.ordersTodayCancelled > 0 ? (
+                      <span className={styles.factNote}>
+                        {' '}
+                        {formatCount(vendor.ordersTodayCancelled, locale)}{' '}
+                        {t('admin.vendors.ordersTodayCancelled')}
+                      </span>
+                    ) : null}
+                  </dd>
                 </div>
               </dl>
               <VendorRowActions vendor={vendor} state={state} />

@@ -39,6 +39,7 @@ function vendor(id: string, over: Partial<AdminVendor> = {}): AdminVendor {
     branchCount: 1,
     staffCount: 1,
     ordersToday: 0,
+    ordersTodayCancelled: 0,
     ...over,
   };
 }

@@ -19,6 +19,8 @@ interface VendorRow {
   branch_count: number;
   staff_count: number;
   orders_today: number;
+  /** 0148: the cancelled ones, counted apart. Absent on an older payload. */
+  orders_today_cancelled?: number;
 }
 
 export function parseVendorRow(row: VendorRow): AdminVendor {
@@ -34,6 +36,7 @@ export function parseVendorRow(row: VendorRow): AdminVendor {
     branchCount: Number(row.branch_count),
     staffCount: Number(row.staff_count),
     ordersToday: Number(row.orders_today),
+    ordersTodayCancelled: Number(row.orders_today_cancelled ?? 0),
   };
 }
 

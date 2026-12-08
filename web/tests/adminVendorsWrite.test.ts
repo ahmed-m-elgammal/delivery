@@ -24,8 +24,11 @@ test('a list row becomes a vendor, counts as numbers', () => {
   const vendor = parseVendorRow({
     id: 'a', slug: 's', type_code: 'market', name: { ar: 'س', en: 'S' }, status: 'draft',
     delivery_mode: 'platform_riders', is_busy: false, branch_count: 1, staff_count: 0, orders_today: 3,
+    orders_today_cancelled: 2,
   });
   assert.equal(vendor.nameEn, 'S');
   assert.equal(vendor.ordersToday, 3);
+  // 0148: the cancelled ones come through on their own field
+  assert.equal(vendor.ordersTodayCancelled, 2);
   assert.equal(vendor.staffCount, 0);
 });

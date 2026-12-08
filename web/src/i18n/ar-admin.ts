@@ -64,6 +64,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.busy': 'مشغول، واقف مؤقتًا',
   'admin.vendors.branches': 'الفروع',
   'admin.vendors.ordersToday': 'طلبات النهاردة',
+  'admin.vendors.ordersTodayCancelled': 'ملغي',
   'admin.vendors.empty': 'مفيش محلات لسه',
   'admin.vendors.emptyHint': 'المحلات هتظهر هنا أول ما تتضاف.',
   'admin.vendors.noMatch': 'مفيش محل مطابق',

@@ -111,6 +111,12 @@
   font-size: var(--text-caption);
 }
 
+.factNote {
+  color: var(--muted, #6b6b6b);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
 .fact dd {
   margin: 0;
   font-weight: var(--weight-bold);

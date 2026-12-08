@@ -64,6 +64,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.busy': 'Busy, paused',
   'admin.vendors.branches': 'Branches',
   'admin.vendors.ordersToday': 'Orders today',
+  'admin.vendors.ordersTodayCancelled': 'cancelled',
   'admin.vendors.empty': 'No vendors yet',
   'admin.vendors.emptyHint': 'Vendors show up here once they are added.',
   'admin.vendors.noMatch': 'No vendor matches',
