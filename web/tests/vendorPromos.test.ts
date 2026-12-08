@@ -11,8 +11,11 @@ import {
 } from '../src/features/promos/data/vendor-promos-repository.ts';
 import {
   isLive,
+  newPromoFields,
   parseVendorPromo,
   switchDirection,
+  validateNewPromo,
+  type NewPromo,
   type Promo,
   type RawVendorPromo,
 } from '../src/features/promos/domain/promos.ts';
@@ -39,8 +42,6 @@ test('a row maps to the screen shape, free delivery carrying no value', () => {
   assert.equal(promo.redemptions, 2);
   assert.equal(promo.approvedBy, 'Marketak admin');
   assert.equal(promo.startsAt, '2026-12-01');
-  // promos has no minimum-order column, so no code carries one
-  assert.equal(promo.minOrderPiasters, 0);
 });
 
 test('an unknown status falls back to draft rather than showing nothing', () => {
@@ -119,4 +120,44 @@ test('a refusal keeps the server code so the screen can name it', async () => {
     () => repository.setActive('p1', true),
     (error: unknown) => error instanceof VendorPromosError && error.code === 'promo_expired',
   );
+});
+
+const draft: NewPromo = {
+  code: 'GRILL10',
+  kind: 'percent',
+  value: '15',
+  startDay: '2026-12-01',
+  endDay: '2026-12-31',
+};
+
+test('a new code is checked before it is sent', () => {
+  assert.equal(validateNewPromo(draft), null);
+  assert.equal(validateNewPromo({ ...draft, code: '' }), 'promo_code_required');
+  assert.equal(validateNewPromo({ ...draft, code: 'ab' }), 'promo_code_invalid');
+  assert.equal(validateNewPromo({ ...draft, value: '0' }), 'promo_value_invalid');
+  assert.equal(validateNewPromo({ ...draft, value: '101' }), 'promo_value_invalid');
+  assert.equal(validateNewPromo({ ...draft, kind: 'fixed', value: '0.5' }), null);
+  assert.equal(validateNewPromo({ ...draft, endDay: '2026-11-30' }), 'promo_dates_invalid');
+  // a vendor code is products-only: delivery is refused before it is sent
+  assert.equal(validateNewPromo({ ...draft, kind: 'delivery', value: '' }), 'promo_products_only');
+});
+
+test('a vendor code always targets the products, and a fixed one is money', () => {
+  assert.equal(newPromoFields(draft).p_applies_to, 'products');
+  assert.equal(newPromoFields({ ...draft, kind: 'fixed', value: '12.5' }).p_applies_to, 'products');
+  assert.equal(newPromoFields({ ...draft, kind: 'fixed', value: '12.5' }).p_value, 1250);
+  assert.equal(newPromoFields(draft).p_discount_type, 'percent');
+});
+
+test('creating a code sends the branch and the fields, and never a status', async () => {
+  const { client, calls } = fakeClient({ data: null });
+  const repository = createSupabaseVendorPromosRepository(client);
+
+  await repository.create('b1', newPromoFields(draft));
+
+  assert.equal(calls[0].name, 'vendor_create_promo');
+  assert.equal(calls[0].params.p_branch_id, 'b1');
+  assert.equal(calls[0].params.p_code, 'GRILL10');
+  assert.equal('status' in calls[0].params, false);
+  assert.equal('p_status' in calls[0].params, false);
 });

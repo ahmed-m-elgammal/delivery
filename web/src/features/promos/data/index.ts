@@ -10,5 +10,5 @@ export const vendorPromosRepository: VendorPromosRepository = supabaseClient
   ? createSupabaseVendorPromosRepository(supabaseClient)
   : new MockVendorPromosRepository();
 
-export { VendorPromosError } from './vendor-promos-repository';
-export type { VendorPromoFailure } from './vendor-promos-repository';
+export { VendorPromosError, type NewPromoArgs } from './vendor-promos-repository';
+export type { VendorPromoFailure } from '../domain/promos';

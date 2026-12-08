@@ -223,6 +223,12 @@ approved (part 8).
    code off puts it back to draft and drops the approval, so it needs a second
    approval to come back. An ended code cannot be submitted at all.
 
+   A vendor makes a code with "New code" on `/promos/`. It is saved as a draft
+   (`vendor_create_promo`, migration 0143), shows up in your promo queue as
+   pending, and only you can approve it. The vendor's own call never writes
+   `active`, and the create call itself refuses a delivery or free-delivery
+   shape.
+
    A vendor code is products-only. One that also takes something off delivery is
    refused at approval and at create: settlement only charges a platform-funded
    promo, so a live vendor delivery code would leave that order short by the
@@ -231,11 +237,6 @@ approved (part 8).
    some other way cannot take another vendor's fee either. Platform codes are
    unchanged. Until we decide how a vendor-funded delivery discount is booked,
    the form and the queue both refuse one with "products only".
-
-   One gap to know about: nothing in the product creates a vendor promo row yet.
-   `admin_create_promo` (0067) writes a platform code, and the vendor screen has
-   no create form, so a vendor's own code is still a hand-written insert. Part
-   12, item I.
 
    Menu photos: `/menu/photo/` reads a photographed menu into the same approval
    queue as a sheet import, once the photo gateway is deployed.
@@ -356,11 +357,11 @@ summary line that says the object was read back and matched.
   sign-in is Google or Apple only. That rule is written for the app; decide
   whether staff email and password is acceptable, and say so in AGENTS.md so
   the next reader is not surprised.
-- **I. A vendor cannot create a promo code.** The vendor's `/promos/` screen
-  reads the vendor's own codes and switches them (submit for approval, or take a
-  live one off), but nothing in the product inserts a vendor promo row:
-  `admin_create_promo` (0067) writes a platform code only. Until a vendor-side
-  create form and its function exist, a vendor code is a hand-written insert.
-  Two smaller decisions ride with it: `promos` has no minimum-order column, so
-  every code reads "No minimum" on the screen, and a code is vendor-wide rather
-  than per branch (0009 has no branch column).
+- ~~I. A vendor cannot create a promo code.~~ Done: "New code" on `/promos/`
+  writes a draft through `vendor_create_promo` (migration 0143), which runs the
+  same checks as the admin function and refuses a status from the client; the
+  admin queue then approves it (0142). A code is vendor-wide rather than per
+  branch (0009 has no branch column), so the branch on the screen only decides
+  which vendor is asking, and a code is products-only (part 8 says why).
+  `promos` has no minimum-order column, so the screen no longer shows a
+  minimum-order line.
