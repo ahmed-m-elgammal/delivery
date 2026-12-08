@@ -1,6 +1,8 @@
-// Admin audit log: a read-only window on audit_log, the append-only trail every
-// admin action writes. The table already carries an admin-only select policy
-// (0017), so this screen reads it directly and needs no RPC of its own.
+// Admin audit log: a read-only window on audit_feed (0146), which is audit_log
+// - the append-only trail every admin action writes - plus settings_history, so
+// a change to the settings that price every order shows up beside the actions.
+// Both tables carry an admin-only select policy (0017) and the view is
+// security_invoker, so this screen still reads nothing a non-admin could not.
 
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
