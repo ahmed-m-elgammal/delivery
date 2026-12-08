@@ -27,25 +27,26 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
 
 ## What the numbers mean
 
-- **startup frames**: every frame from the first one until the map has painted
-  and the screen has been quiet for 700 ms. Quiet alone is not enough: once the
-  style is in, the map widget paints nothing until a tile lands, so on a slow
-  link the app goes idle with an empty map on screen. The app checks its own
-  pixels in the map's band before it calls the map up, prints what it saw
-  (`distinct_colors`, `off_modal`, `map_painted`), and `tools/map_bench.sh` fails
-  the run when it never saw a drawn map, so a startup figure cannot come from a
-  window that closed early. The probe is a small capture (15% scale, every other
-  pixel) every two seconds, and it stops for good the first time it sees a
-  paint; it still runs on the isolate whose frames are being measured, so it is
-  disclosed here rather than subtracted from anything. There is no cap: a map
-  that takes a minute to paint on a bad link is the answer, not a failed run.
+- **startup frames**: every frame from the first one until READY, the bench's
+  own test below. That test is a colour count in the map's band, and a pin, the
+  credit and the grid's own lines can satisfy it with nothing fetched - the
+  arrivals section shows `cold-slow` reaching READY with 0 of 40 tiles arrived
+  and `cold-fast` with 8 of 35. So a startup figure is frames to the first probe
+  that finds those colours, and it is a painted map's frame count only when the
+  tiles are quick. The bench does fail a run whose meta never reports
+  `map_painted`, but that flag comes from the same probe test, so it does not
+  turn the window into a painted map's. What could carry a paint-based window is
+  the placeholder share, which bench builds record; see the probe section.
 - **READY** is the first pixel probe that finds the map painted: the bench
   reads its own frame, and 8 or more distinct colours over more than 3% of the
   map band is the call. It does not wait for the screen to go quiet, because a
   run that keeps drawing is drawing, and the older quiet rule pushed READY later
-  for exactly the runs that were working hardest. The probe line in the log
-  carries its own cost: it is a full readback, 0.6 to 1.5 s on software GL, and
-  that cost is the bench's, not the app's.
+  for exactly the runs that were working hardest. The probe reads the map's band
+  at pixelRatio 1.0 with every other pixel, every 180 ms while the map is coming
+  up, and it is bench-only: it is mounted when the bench installs a reader and it
+  is absent from what ships. The probe line in the log carries its own cost, 1.4
+  to 2.2 s of raster time on software GL, and that cost is the bench's, not the
+  app's.
 - **interaction frames**: every frame after the map is up, in an 8 second
   window the script pans three times and taps once inside. Reported separately
   from startup, because a map that is fine at rest and janky under a finger is
@@ -310,12 +311,38 @@ was already in the package's cache. That is not a rule either: the same pan on
 what the pan reveals. A warm open is free through the provider; a pan is free
 only where the cache reaches.
 
-**The slow-link row stays unproven.** On the delay rows every one of the 40
-requests reached the provider - 40 `MAPTILES` lines - so they were not cache
-hits, and their median round trip was still 43 ms against a 500 ms delay. That
-is the delay not reaching the tile traffic, not a fast fetch. Until a throttle
-actually shapes these requests, no row here is a throttled row, and the cache
-explanation belongs to the warm runs only.
+**The slow-link row is measured.** On the delay rows every request reached the
+provider - 40 `MAPTILES` lines on the 40-tile runs - so they were not cache hits,
+and each one's own request-to-arrival interval has a median of 566 ms against a
+500 ms delay: 567 on 82f5945, 569 on ddeedb7, 562 on 8ff5532, 566 on b27226f.
+Four runs on four heads, one answer, and the pan's tiles sit 550 to 625 ms each.
+The delay is on the tile traffic.
+
+What that costs on the first screen: its eight tiles are requested in one frame
+at 3057 to 3064 ms from process start, the first lands at 4126 and the last at
+6260, so their arrivals spread from 1.1 to 3.2 s after the request, where the
+same screen completes in 456 ms end to end at full speed.
+
+What the spread is not: one delay per tile in request order. The arrivals are
+not in request order, and a pan tile requested at 4542 arrived at 5099, 557 ms
+after its own request, while the first screen's later tiles were still arriving
+2.1 to 2.7 s after theirs. What produced the spread is not established from this
+run, and this document does not name it.
+
+One consequence worth stating rather than leaving to be derived: the spinner
+clears on the first arrival, gone at 4179 against an arrival at 4126, and the
+last of the eight lands at 6260. On a 500 ms link the indicator is up for about 1.1 s and
+the map keeps filling for another 2 s. That is the intended behaviour - the grid
+fills in progressively and the indicator's job is to say a fetch is out, not to
+wait for the screen to be complete - but it does mean the indicator is not a
+measure of how much of the map is drawn.
+
+An earlier reading here said the delay never reached the tiles, because their
+"median round trip" was 43 ms. That was not a round trip: the interval between
+successive request lines in these same runs has a median of 58 to 76 ms, so a gap
+between requests was never a fetch time. The 43 ms reading is withdrawn, and so
+is the sentence that the slow rows were delay-only until a relay was shown
+carrying bytes.
 
 The placeholder-share measure is in the probe but not in this run's numbers: it
 reads `-` on `cold-fast`, where the first probe already saw paint and so never
@@ -364,11 +391,16 @@ fails unless that is at least four times the unthrottled time for that object.
 On a delay-only run that comparison is expected to fail, and it does, which is
 the honest answer: there is a delay on these tiles and no ceiling.
 
-The paint probe blocks the raster thread for one to two seconds, so the frames
-recorded inside a probe window are not clean measurements of the app. The report
-counts them: 16 frames for `cold-fast`, 11 for `cold-slow`, 16 for `warm-fast`,
-and none of them in the interaction set. The interaction figures above are
-therefore frames that no probe was in flight for.
+The paint probe blocks the raster thread for 1.4 to 2.2 s on this emulator, so
+the frames recorded inside a probe window are not clean measurements of the app.
+The report counts them: 16 frames for `cold-fast`, 11 for `cold-slow`, 16 for
+`warm-fast`, and none of them in the interaction set. The interaction figures
+above are therefore frames that no probe was in flight for.
+
+The probe is bench-only. It is a diagnostic mounted when the bench installs a
+reader (`MapTileLog.bandRead`), and nothing that ships reads its own pixels: the
+indicator that used to depend on that reading now runs on the provider's own
+count, as the spinner section describes.
 
 The style probe now times the same call twice: 5 ms then 0 ms. The first call is
 the cold one, so 5 ms is what `MapTheme.load` costs in this build, and the 56 to
@@ -392,6 +424,11 @@ plus whatever a pan reveals afterwards.
 The app's own path is two numbers, and they behave differently: how long the map
 takes to appear (the archive open and the style read, before any map widget
 exists), and how long after that the app asks for its first tile.
+
+The first column is `MAPSHOWN`, the app's own signal: the picker replacing its
+pre-map spinner with the map. It is not READY, which is the bench's probe test
+defined above, and the two are different events - a startup frame count is the
+probe's, and every figure in this table is the app's.
 
 | head | run | map shown, ms from process start | first request, ms after the map appeared | first arrival, ms after that request |
 | --- | --- | --- | --- | --- |
@@ -481,14 +518,12 @@ which has been 1875 to 5283 ms in the runs that recorded one: 20 s is about four
 times the slowest. It is also twice the worst last arrival this lane has
 recorded on an unthrottled link, 10.3 s.
 
-Two things this section does not have and will not invent. The slow-link
-completion is unproven: the delay rows never carried their delay to the tile
-traffic - all 40 requests reached the provider and their median was still 43 ms
-against a 500 ms delay - so the slow rows are delay-only until the relay is
-shown carrying bytes, and no sentence of the shape "on a slow link the map takes
-X" belongs in this document. And the first-screen spread on the same code and
-the same link runs 5.2 to 10.3 s to the last arrival, which is why the backstop
-is sized against the spread and not against a single run.
+One thing this section does not have and will not invent: the first-screen
+spread on the same code and the same link runs 5.2 to 10.3 s to the last arrival,
+which is why the backstop is sized against the spread and not against a single
+run. The slow-link completion used to be on that list and is not any more: the
+delay rows above carry their delay, one tile at a time, at a median of 562 to 569
+ms against a 500 ms delay.
 
 The probe before this one is worth the same line as a screenshot taken at the
 wrong moment: a readback cost 1.4 to 2.2 s and its first reading came back as an
