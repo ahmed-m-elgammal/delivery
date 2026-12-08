@@ -131,7 +131,14 @@ class RiderLedgerTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(value, key: key, style: style),
+              // The figure reads left to right even on an Arabic screen: a
+              // leading minus belongs on the left of the number, and in an RTL
+              // paragraph the bidi algorithm moves it to the right, where the
+              // hand-in printed as "100-" and read as a dash after the amount.
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(value, key: key, style: style),
+              ),
             ),
         ],
       );
