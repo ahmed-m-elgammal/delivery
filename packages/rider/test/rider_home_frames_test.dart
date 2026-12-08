@@ -63,6 +63,7 @@ void main() {
   for (final (name, locale, scale, tab) in [
     ('live_en_320', const Locale('en'), 1.0, 'Live'),
     ('money_en_320', const Locale('en'), 1.0, 'Money'),
+    ('money_en_320_1_3', const Locale('en'), 1.3, 'Money'),
     ('history_en_320', const Locale('en'), 1.0, 'History'),
     ('live_ar_320', const Locale('ar'), 1.0, 'الطلبات'),
     ('money_ar_320', const Locale('ar'), 1.0, 'فلوسي'),
