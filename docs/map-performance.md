@@ -432,10 +432,15 @@ every build rather than deciding it once from a timer:
 | warm start, no request ever goes out | never shown | the cache answers before the provider is reached, so there is no fetch to report and nothing to flash |
 | cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
 | a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
+| the first fetch fails | cleared at once | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
 | no usable network, a request that never comes back | shown, then taken down by the backstop at 20 s | otherwise it would stay for the session |
 
 The backstop is 20 s so that it can only ever be the no-bytes-at-all case and
-never the exit for a map that is still loading. The spinner clears on the
+never the exit for a map that is still loading. It starts when the map appears,
+not when the first request goes out, which means a device slow enough to take
+longer than 20 s to issue its first request never shows the spinner at all: the
+wait is over by the time a request exists. The blank grid is the safe direction
+there. The spinner clears on the
 *first* arrival, so the number it has to stay clear of is the first arrival,
 which has been 1875 to 5283 ms in the runs that recorded one: 20 s is about four
 times the slowest. It is also twice the worst last arrival this lane has

@@ -85,9 +85,10 @@ class _PinMapState extends State<PinMap> {
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
-  /// Whether a tile has been drawn. The spinner above only waits for the
-  /// archive and the style, so without this a slow link shows an empty grid.
-  bool _firstTileArrived = false;
+  /// Whether the first fetch has finished, either way: bytes came back, or it
+  /// failed. The spinner above only waits for the archive and the style, so
+  /// without this a slow link shows an empty grid.
+  bool _tileSettled = false;
   bool _tileRequested = false;
 
   /// A camera that has not been built yet throws when it is asked to move, so a
@@ -215,10 +216,13 @@ class _PinMapState extends State<PinMap> {
     }
   }
 
-  /// The first tile's bytes came back, so the map has something drawn on it.
-  void _onFirstTile() {
-    if (!mounted || _firstTileArrived) return;
-    setState(() => _firstTileArrived = true);
+  /// The first fetch finished: bytes came back, or it failed. Either way there
+  /// is nothing left for the spinner to wait for, and a failed first fetch is
+  /// the one case where waiting would hold a spinner over a map that is
+  /// throwing rather than drawing.
+  void _onFirstTileSettled() {
+    if (!mounted || _tileSettled) return;
+    setState(() => _tileSettled = true);
   }
 
   /// The map asked the provider for a tile, so a fetch is under way and the
@@ -308,7 +312,8 @@ class _PinMapState extends State<PinMap> {
               FirstTileProvider(
                 tiles,
                 onRequest: _onTileRequested,
-                onArrival: _onFirstTile,
+                onArrival: _onFirstTileSettled,
+                onFailure: _onFirstTileSettled,
               ),
             ),
           }),
@@ -320,11 +325,8 @@ class _PinMapState extends State<PinMap> {
         // the user then sees the grid, the pin and the credit with nothing
         // saying more is coming. This keeps an indicator up until the first
         // tile arrives, and then it is gone for good.
-        // Only when the watch has a colour to compare against: with no
-        // readable background the indicator could never clear, and a spinner
-        // that never leaves is worse than the blank grid it was covering.
         MapFirstTileWatch(
-          firstTileArrived: _firstTileArrived,
+          firstTileSettled: _tileSettled,
           anyTileRequested: _tileRequested,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one

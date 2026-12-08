@@ -11,7 +11,12 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 /// package answers from its own cache before the provider is reached, so
 /// "nothing was requested" is the signal that there is no fetch to wait for.
 class FirstTileProvider implements VectorTileProvider {
-  FirstTileProvider(this._inner, {this.onRequest, this.onArrival});
+  FirstTileProvider(
+    this._inner, {
+    this.onRequest,
+    this.onArrival,
+    this.onFailure,
+  });
 
   final VectorTileProvider _inner;
 
@@ -22,8 +27,13 @@ class FirstTileProvider implements VectorTileProvider {
   /// failed: an error is not an arrival.
   final void Function()? onArrival;
 
+  /// Called when the first fetch fails. A separate fact from an arrival,
+  /// because a tile that failed was not drawn - and the loading indicator does
+  /// not care which happened, only that nothing more is coming.
+  final void Function()? onFailure;
+
   bool _requested = false;
-  bool _arrived = false;
+  bool _settled = false;
 
   @override
   Future<Uint8List> provide(TileIdentity tile) {
@@ -31,15 +41,19 @@ class FirstTileProvider implements VectorTileProvider {
       _requested = true;
       onRequest?.call();
     }
-    final arrival = onArrival;
-    if (arrival == null || _arrived) return _inner.provide(tile);
-    return _inner.provide(tile).then((bytes) {
-      if (!_arrived) {
-        _arrived = true;
-        arrival();
-      }
-      return bytes;
-    });
+    if (_settled) return _inner.provide(tile);
+    return _inner.provide(tile).then(
+      (bytes) {
+        _settled = true;
+        onArrival?.call();
+        return bytes;
+      },
+      onError: (Object error, StackTrace stack) {
+        _settled = true;
+        onFailure?.call();
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
   }
 
   @override
