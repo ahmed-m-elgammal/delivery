@@ -79,7 +79,7 @@ class _PinMapState extends State<PinMap> {
   vtr.Theme? _theme;
   /// The style's own background colour: what the map shows before a tile is
   /// drawn, and the reference the draw watch reads its pixels against.
-  int? _backgroundRgb;
+  int? _placeholderRgb;
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
@@ -117,7 +117,7 @@ class _PinMapState extends State<PinMap> {
       if (!mounted) return;
       setState(() {
         _theme = style.theme;
-        _backgroundRgb = style.backgroundRgb;
+        _placeholderRgb = style.placeholderRgb;
         _themeLanguage = language;
       });
     }, onError: (Object _) {
@@ -231,7 +231,7 @@ class _PinMapState extends State<PinMap> {
         // served from the tile cache and never reaches the provider, so only
         // the map's own pixels can say whether anything is on it yet.
         return MapDrawWatch(
-          backgroundRgb: _backgroundRgb,
+          placeholderRgb: _placeholderRgb,
           onDrawn: _onFirstTile,
           child: _map(context, tiles),
         );
@@ -277,7 +277,7 @@ class _PinMapState extends State<PinMap> {
         // Only when the watch has a colour to compare against: with no
         // readable background the indicator could never clear, and a spinner
         // that never leaves is worse than the blank grid it was covering.
-        if (!_firstTileArrived && _backgroundRgb != null)
+        if (!_firstTileArrived && _placeholderRgb != null && MapTileLog.probeEnabled)
           const MapTileLoadingIndicator(overMap: true),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.

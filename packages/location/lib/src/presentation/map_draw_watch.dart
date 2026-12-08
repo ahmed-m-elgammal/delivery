@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/map_band_reader.dart';
 import '../data/map_tile_log.dart';
 
 /// Watches the map's own pixels until something has been drawn on it.
@@ -15,22 +16,31 @@ import '../data/map_tile_log.dart';
 /// for as long as the screen was open, and its spinner kept the frame loop
 /// running the whole time. Pixels cannot be served from a cache that skips the
 /// provider, so this is the signal that survives both launches.
+///
+/// What it compares against matters more than that it compares. The first
+/// version used the style's `background` layer (#cccccc), a colour the screen
+/// never shows at these zooms, and read the band at pixelRatio 0.15, which
+/// blended the grid lines into the land. Both mistakes pushed the reading
+/// towards the middle, and the indicator cleared with zero tiles arrived. The
+/// reference is the `earth` fill now, the readback is at ratio 1.0, and the
+/// threshold is a number measured between a blank band and a drawn one.
 class MapDrawWatch extends StatefulWidget {
   const MapDrawWatch({
     super.key,
-    required this.backgroundRgb,
+    required this.placeholderRgb,
     required this.onDrawn,
     required this.child,
   });
 
-  /// The style's own background colour: what the map shows where no tile has
-  /// been drawn. Null when the style's background could not be read, in which
-  /// case the watch does not run at all: a probe comparing against a colour the
-  /// map is not painted in would clear the indicator at a meaningless moment.
-  final int? backgroundRgb;
+  /// The colour the map paints where no tile has been drawn: the style's
+  /// `earth` fill. Null when it could not be read, in which case the watch does
+  /// not run at all: a probe comparing against a colour the map is not painted
+  /// in clears the indicator at a meaningless moment, which is what the first
+  /// version of this watch did.
+  final int? placeholderRgb;
 
-  /// Called once, on the first reading where most of the band is something
-  /// other than the background.
+  /// Called once, on the first reading where the band has stopped being mostly
+  /// the placeholder colour.
   final VoidCallback onDrawn;
 
   final Widget child;
@@ -46,24 +56,34 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   bool _reading = false;
   int _samples = 0;
 
-  /// Below this share of the sampled band still at the background colour, the
-  /// map has drawn something. A blank band is background plus the grid's own
-  /// lines, which are thin; the pin and the credit are outside the band on
-  /// purpose. The value is provisional until the bench's two-sided check passes
-  /// - cold-slow high then a drop, cold-fast a quick drop - and every reading
-  /// is logged so it can be judged from data rather than from this comment.
-  static const _drawnBelow = 0.5;
+  /// The band has drawn something once the share of it still at the placeholder
+  /// colour falls below this.
+  ///
+  /// Both ends are measured, not chosen. On this emulator, band x 20-80 and
+  /// y 25-75, read at pixelRatio 1.0:
+  /// - a blank map is 90.3 per cent #e0e0e0 placeholder and 9.1 per cent
+  ///   #bababa grid lines, so the blank share is about 0.90;
+  /// - a drawn map is 53.2 per cent #e0e0e0 land, 29.3 per cent water, 3.4 per
+  ///   cent white roads and labels, so the blank share is about 0.53.
+  /// The threshold sits in that gap, nearer the drawn end so a band that has
+  /// only just started to fill does not clear the indicator. The test beside
+  /// map_band_reader.dart paints a blank, a partly drawn and a drawn band and
+  /// asserts this number is between them.
+  static const _drawnBelow = 0.72;
 
-  /// Small on purpose: a probe must not cost what it measures, and this one
-  /// runs a few times a second until the map draws.
-  static const _pixelRatio = 0.15;
+  /// Read at the screen's own ratio: at 0.15 the readback blended the grid
+  /// lines into the land and produced colours the screen never shows. Fewer
+  /// pixels are read by striding over them instead.
+  static const _pixelRatio = 1.0;
+  static const _stride = 2;
+
   static const _every = AppDuration.mapProbe;
   static const _tolerance = 6;
 
   /// The probe stops itself after this many readings, drawn or not.
   ///
-  /// A phone with no usable network never draws, and a timer that keeps taking
-  /// a toImage every 180 ms for as long as the screen is open is a cost paid by
+  /// A phone with no usable network never draws, and a timer that keeps reading
+  /// the map every 180 ms for as long as the screen is open is a cost paid by
   /// exactly the users this indicator exists for. Sixty readings is about
   /// eleven seconds, well past the slowest map this lane has measured; after
   /// that the indicator stays up and the probe is off, so the worst case is a
@@ -73,7 +93,11 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   @override
   void initState() {
     super.initState();
-    if (widget.backgroundRgb == null) return;
+    if (widget.placeholderRgb == null || !MapTileLog.probeEnabled) return;
+    // The first reading is taken as soon as the map has painted a frame, not
+    // one interval later: the band has to be read while it is still blank for
+    // the blank end of the threshold to be measured at all.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sample());
     _timer = Timer.periodic(_every, (_) => _sample());
   }
 
@@ -84,7 +108,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   }
 
   Future<void> _sample() async {
-    if (_drawn || _reading) return;
+    if (_drawn || _reading || !mounted) return;
     if (_samples >= _maxSamples) {
       _timer?.cancel();
       _timer = null;
@@ -96,39 +120,27 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
     try {
       final boundary = _key.currentContext?.findRenderObject();
       if (boundary is! RenderRepaintBoundary) return;
-      final image = await boundary.toImage(pixelRatio: _pixelRatio);
+      final placeholder = widget.placeholderRgb;
+      if (placeholder == null) return;
+      // toImageSync rasterises the current layer tree without waiting on the
+      // raster thread. The awaited toImage cost 409 ms cold and 969 ms warm
+      // against a 26 to 40 ms raster, a visible stall on every open.
+      final image = boundary.toImageSync(pixelRatio: _pixelRatio);
       final data = await image.toByteData(format: ImageByteFormat.rawRgba);
       final width = image.width;
       final height = image.height;
       image.dispose();
       if (data == null || width == 0 || height == 0) return;
-      final bytes = data.buffer.asUint8List();
-      final background = widget.backgroundRgb;
-      if (background == null) return;
-      final red = (background >> 16) & 0xff;
-      final green = (background >> 8) & 0xff;
-      final blue = background & 0xff;
-      var sampled = 0;
-      var atBackground = 0;
-      // The middle band is the map: the app bar and the buttons below it are
-      // outside it, and so is the indicator at the bottom edge. The pin is
-      // inside it, at the centre, which is why the threshold sits well above
-      // the share a pin alone can move.
-      for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y++) {
-        for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x++) {
-          final i = (y * width + x) * 4;
-          sampled++;
-          if ((bytes[i] - red).abs() <= _tolerance &&
-              (bytes[i + 1] - green).abs() <= _tolerance &&
-              (bytes[i + 2] - blue).abs() <= _tolerance) {
-            atBackground++;
-          }
-        }
-      }
-      if (sampled == 0) return;
-      final share = atBackground / sampled;
+      final share = blankShareOf(
+        data.buffer.asUint8List(),
+        width: width,
+        height: height,
+        placeholder: placeholder,
+        tolerance: _tolerance,
+        stride: _stride,
+      );
       watch.stop();
-      MapTileLog.drawShare?.call(share, watch.elapsedMilliseconds);
+      MapTileLog.bandRead?.call(share, watch.elapsedMilliseconds);
       if (share >= _drawnBelow) return;
       _drawn = true;
       _timer?.cancel();

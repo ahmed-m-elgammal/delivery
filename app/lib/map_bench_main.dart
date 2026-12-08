@@ -13,6 +13,10 @@ import 'bench/map_bench.dart';
 /// other run, so nothing about the baseline depends on a proxy being up.
 const benchProxy = String.fromEnvironment('MAP_BENCH_PROXY');
 
+/// 'off' runs the map with the draw watch disabled, for the published frame
+/// numbers. Anything else leaves it on, which is what the app ships.
+const benchProbe = String.fromEnvironment('MAP_BENCH_PROBE', defaultValue: 'on');
+
 /// A check build for the map's performance, never shipped. It opens the real
 /// picker (same screen, same style read, same font, same tile provider) and
 /// prints what it measured to the log, so tools/map_bench.sh can read a number
@@ -27,6 +31,10 @@ void main() {
   // proxy. Without this the tiles sail straight past the relay and the shaped
   // row is a delay-only row wearing a rate label. Check build only.
   if (benchProxy.isNotEmpty) HttpOverrides.global = _BenchProxy(benchProxy);
+  // The frame table that gets published comes from a run with the draw watch
+  // off: the readback lands inside the frame window it measures. The bench
+  // prints which shape it ran so a row can never be quoted without it.
+  MapTileLog.probeEnabled = benchProbe;
   final bench = MapBench(frames: benchMode == 'frames');
   // Every tile the map asks for, so a byte range in the worker's log can be
   // tied back to the tile id that asked for it: PMTiles stores identical tiles
@@ -67,9 +75,11 @@ void main() {
   // share, then what the readback cost: against a 26 to 40 ms raster on this
   // emulator, the probe either is a rounding error or it is a tax on the frame
   // budget, and the line has to say which.
-  MapTileLog.drawShare = (share, probeMs) => log(
+  // The share printed is the share of the band still at the placeholder
+  // colour, so it starts near 1.00 on a blank map and falls as tiles draw.
+  MapTileLog.bandRead = (blankShare, probeMs) => log(
       'MAPBENCH_DRAWPROBE ${bench.clock.elapsedMilliseconds} '
-      '${share.toStringAsFixed(3)} $probeMs');
+      '${blankShare.toStringAsFixed(3)} $probeMs');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();

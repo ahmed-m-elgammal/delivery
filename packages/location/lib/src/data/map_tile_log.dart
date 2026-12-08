@@ -47,7 +47,16 @@ abstract final class MapTileLog {
   /// that clears the indicator can be checked against both ends of a run rather
   /// than believed, and the probe's own tax on the frame budget is visible next
   /// to the frames it runs among. Null in production.
-  static void Function(double share, int probeMs)? drawShare;
+  static void Function(double blankShare, int probeMs)? bandRead;
+
+  /// Whether the draw watch reads the map's pixels at all.
+  ///
+  /// On in the app. The bench turns it off for the run whose frame numbers are
+  /// published: a readback lands inside the frame window it is measuring, so
+  /// the frame table comes from a run with the probe off and the probe's own
+  /// cost is reported separately. With the probe off the over-map indicator is
+  /// not shown either, so the run is not measuring a spinner instead.
+  static bool probeEnabled = true;
 
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not
