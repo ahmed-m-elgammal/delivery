@@ -81,6 +81,7 @@ select set_config('request.jwt.claims', '{"sub":"fe080000-0000-4000-8000-0000000
 -- session that runs the suite back to back keeps it: drop first so the pair
 -- can run in one psql session as well as one file per session.
 drop table if exists o;
+drop table if exists o;
 create temp table o (id uuid);
 grant all on o to authenticated;
 insert into o select place_order('fe085000-0000-4000-8000-000000000001',
@@ -103,10 +104,12 @@ select set_config('request.jwt.claims', '{"sub":"fe080000-0000-4000-8000-0000000
 -- 0109 also builds a temp table called claim, and a session that runs the
 -- suite back to back keeps it: drop first so the pair runs in either shape.
 drop table if exists claim;
+drop table if exists claim;
 create temp table claim as select rider_claim((select id from o)) as j;
 grant all on claim to authenticated;
 
 -- the A bag first: its delivery carries the fee and so the earning
+drop table if exists pa;
 create temp table pa (id uuid);
 grant all on pa to authenticated;
 insert into pa select p.id from order_parts p where p.order_id = (select id from o)
@@ -115,6 +118,7 @@ select rider_order_action((select id from pa), 'picked_up');
 select rider_order_action((select id from pa), 'on_the_way');
 select rider_order_action((select id from pa), 'delivered');
 -- then the B bag: its own items only, no second fee and no second earning
+drop table if exists pb;
 create temp table pb (id uuid);
 grant all on pb to authenticated;
 insert into pb select p.id from order_parts p where p.order_id = (select id from o)
@@ -124,6 +128,7 @@ select rider_order_action((select id from pb), 'on_the_way');
 select rider_order_action((select id from pb), 'delivered');
 
 -- ===== 1. the order's three figures ride on every one of its rows =====
+drop table if exists st;
 create temp table st as select rider_statement() as j;
 grant all on st to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from st) = 3,
@@ -151,6 +156,7 @@ select t_assert((select (j ->> 'earned')::bigint from st) = 2500, 'earned 2500')
 -- The straddle: p_limit 1 returns only the newest row, the B bag's cash of
 -- 5000. If the aggregate were page-scoped this row would read 5000 collected
 -- and 0 earned, which is a different order's worth of money from the header.
+drop table if exists st_one;
 create temp table st_one as select rider_statement(1) as j;
 grant all on st_one to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from st_one) = 1,
@@ -205,6 +211,7 @@ select set_config('request.jwt.claims', '{"sub":"fe080000-0000-4000-8000-0000000
 select t_assert(t_ms($q$select admin_settle('rider', 'fe080000-0000-4000-8000-000000000002', 25625)$q$) = 'ok',
   'the admin records the 25625 he hands over');
 select set_config('request.jwt.claims', '{"sub":"fe080000-0000-4000-8000-000000000002"}', false);
+drop table if exists st_hand;
 create temp table st_hand as select rider_statement() as j;
 grant all on st_hand to authenticated;
 select t_assert((select bool_and(r ->> 'collected' is null

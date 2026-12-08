@@ -76,6 +76,7 @@ insert into addresses (id, user_id, line, phone, location) values
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000001"}', false);
+drop table if exists o_p;
 create temp table o_p (id uuid);
 grant all on o_p to authenticated;
 insert into o_p select place_order('ff085000-0000-4000-8000-000000000001',
@@ -101,13 +102,16 @@ select vendor_order_action((select p.id from order_parts p where p.order_id = (s
 
 -- the rider takes both bags and delivers the A one
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000002"}', false);
+drop table if exists claim_p;
 create temp table claim_p as select rider_claim((select id from o_p)) as j;
 grant all on claim_p to authenticated;
 select t_assert((select jsonb_array_length(j -> 'parts') from claim_p) = 2, 'one claim takes both bags');
+drop table if exists pa;
 create temp table pa (id uuid);
 grant all on pa to authenticated;
 insert into pa select p.id from order_parts p where p.order_id = (select id from o_p)
   and p.vendor_id = 'ff081000-0000-4000-8000-00000000000a';
+drop table if exists pb;
 create temp table pb (id uuid);
 grant all on pb to authenticated;
 insert into pb select p.id from order_parts p where p.order_id = (select id from o_p)
@@ -118,6 +122,7 @@ select rider_order_action((select id from pa), 'delivered');
 select rider_order_action((select id from pb), 'picked_up');
 
 -- ===== 1. one bag delivered, one still with him =====
+drop table if exists st1;
 create temp table st1 as select rider_statement(1) as j;
 grant all on st1 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from st1) = 1,
@@ -130,6 +135,7 @@ select t_assert((select (r ->> 'net')::bigint from st1, jsonb_array_elements(j -
   'and the order net so far: 19125 less 2500');
 
 -- ===== 4. history has no line while a bag is still with him =====
+drop table if exists h1;
 create temp table h1 as select rider_order_history(20) as j;
 grant all on h1 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h1) = 0,
@@ -165,6 +171,7 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000002"}', false);
 
 -- ===== 2. the order's rows, and the page boundary =====
+drop table if exists p1;
 create temp table p1 as select rider_statement(2) as j;
 grant all on p1 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from p1) = 2, 'page one holds two of the three rows');
@@ -173,6 +180,7 @@ select t_assert((select count(distinct (r ->> 'collected')::bigint) from p1, jso
   'both rows carry the order collected 25125: 19125 plus 6000');
 select t_assert((select (r ->> 'net')::bigint from p1, jsonb_array_elements(j -> 'rows') r limit 1) = 22625,
   'and the order net 22625: 25125 less the 2500 earned');
+drop table if exists st2b;
 create temp table st2b as select rider_statement(2, ((select j from p1) -> 'rows' -> -1 ->> 'id')::bigint) as j;
 grant all on st2b to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from st2b) = 1,
@@ -183,6 +191,7 @@ select t_assert((select (r ->> 'collected')::bigint from st2b, jsonb_array_eleme
   'and it carries the same three figures as page one, not its own row amount');
 
 -- ===== 4 and 5. history: one line per order, and the same time as the money tab =====
+drop table if exists h2;
 create temp table h2 as select rider_order_history(20) as j;
 grant all on h2 to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h2) = 1, 'both bags terminal: one line for the order');
@@ -229,6 +238,7 @@ select t_assert(t_ms($q$select admin_payout('ff080000-0000-4000-8000-00000000000
   'the company pays him the 2500 it owes');
 
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000002"}', false);
+drop table if exists st4;
 create temp table st4 as select rider_statement(20) as j;
 grant all on st4 to authenticated;
 select t_assert((select (j ->> 'balance')::bigint from st4) = 0, 'square after the payout');
@@ -277,12 +287,14 @@ select 'PAYLOAD h2 ' || (select j from h2)::text;
 -- behind. Both tabs must date the order by the later event, the moment he
 -- actually finished it, and not by the higher id.
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000001"}', false);
+drop table if exists o_q;
 create temp table o_q (id uuid);
 grant all on o_q to authenticated;
 insert into o_q select place_order('ff085000-0000-4000-8000-000000000001',
   '[{"variant_id": "ff084000-0000-4000-8000-00000000000a", "quantity": 1},
     {"variant_id": "ff084000-0000-4000-8000-00000000000b", "quantity": 1}]'::jsonb);
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000004"}', false);
+drop table if exists pq_a;
 create temp table pq_a (id uuid);
 grant all on pq_a to authenticated;
 insert into pq_a select p.id from order_parts p where p.order_id = (select id from o_q)
@@ -290,6 +302,7 @@ insert into pq_a select p.id from order_parts p where p.order_id = (select id fr
 select vendor_order_action((select id from pq_a), 'accept', 10);
 select vendor_order_action((select id from pq_a), 'ready');
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000005"}', false);
+drop table if exists pq_b;
 create temp table pq_b (id uuid);
 grant all on pq_b to authenticated;
 insert into pq_b select p.id from order_parts p where p.order_id = (select id from o_q)
@@ -304,6 +317,7 @@ select rider_order_action((select id from pq_a), 'delivered');
 select rider_order_action((select id from pq_b), 'picked_up');
 select rider_order_action((select id from pq_b), 'on_the_way');
 select rider_order_action((select id from pq_b), 'delivered');
+drop table if exists q_end;
 create temp table q_end as select ev.at as at from order_events ev
   where ev.part_id = (select id from pq_a) and ev.status_code = 'delivered';
 grant all on q_end to authenticated;
@@ -312,6 +326,7 @@ set session_replication_role = replica;
 update order_events set at = at - interval '1 hour'
  where part_id = (select id from pq_b) and status_code = 'delivered';
 set session_replication_role = origin;
+drop table if exists q_code;
 create temp table q_code as select order_code((select id from o_q)) as code;
 grant all on q_code to authenticated;
 select t_assert(t_ms($q$update order_events set note = 'x' where part_id = (select id from pq_a)$q$)
@@ -323,8 +338,10 @@ select t_assert((select max(id) from order_events where part_id = (select id fro
   'the fixture is the shape it claims: the higher id carries the earlier time');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000002"}', false);
+drop table if exists q_hist;
 create temp table q_hist as select rider_order_history(50) as j;
 grant all on q_hist to authenticated;
+drop table if exists q_money;
 create temp table q_money as select rider_statement(50) as j;
 grant all on q_money to authenticated;
 select t_assert((select (r ->> 'at')::timestamptz from q_hist, jsonb_array_elements(j -> 'rows') r
