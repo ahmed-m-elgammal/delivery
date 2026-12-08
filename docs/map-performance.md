@@ -208,6 +208,39 @@ appear in the next table, from a run that does.
 | cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 533 / 1342 / 1422 ms | 101 MB | - |
 | warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames, p50 34.4 ms, p95 150.0 ms (2nd worst of 17), worst 593.2 ms, 9 over 33 ms, 2 over 2x p50 | 27 interaction frames, p50 33.1 ms, p95 157.4 ms (2nd worst of 27), worst 198.2 ms, 14 over 33 ms, 3 over 2x p50 | 126 MB |
 
+
+### The run that has the coverage numbers
+
+Workflow run 48096027764, head 7632e9a, the first run whose paint probe records
+coverage at both ends of the interaction window. Same emulator and settings, and
+this table is `tools/map_bench_report.py`'s own output over that run's
+directories, pasted unchanged.
+
+| run | mode | network | cache | samples | startup raster | interaction raster | PSS | painted (colours / off-modal) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cold-fast | frames | speed=full delay=none | cold | first frame 712.3 ms | 28 startup frames, p50 27.7 ms, p95 150.4 ms (2nd worst of 28), worst 712.3 ms, 10 over 33 ms, 4 over 2x p50 | 59 interaction frames, p50 32.2 ms, p95 56.5 ms (4th worst of 59), worst 369.5 ms, 28 over 33 ms, 2 over 2x p50 | 121 MB | READY 14c/0.66, end 8c/0.44 |
+| cold-fast-style | style | speed=full delay=none | cold | style read 7 ms, same call again 0 ms | - | - | 98 MB | - |
+| cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 31 / 50 / 59 ms | 101 MB | - | - |
+| cold-slow | frames | speed=edge delay=gprs, download unshaped (the guest kernel has no act_police, so no rate ceiling is possible) | cold | first frame 586.9 ms | 94 startup frames, p50 16.8 ms, p95 29.2 ms (6th worst of 94), worst 586.9 ms, 4 over 33 ms, 4 over 2x p50 | 96 interaction frames, p50 22.0 ms, p95 36.3 ms (6th worst of 96), worst 62.2 ms, 10 over 33 ms, 2 over 2x p50 | 142 MB | READY 9c/0.54, end 19c/0.38 |
+| cold-slow-style | style | speed=edge delay=gprs, download unshaped (the guest kernel has no act_police, so no rate ceiling is possible) | cold | style read 13 ms, same call again 0 ms | - | - | 101 MB | - |
+| cold-slow-tiles | tiles | speed=edge delay=gprs, download unshaped (the guest kernel has no act_police, so no rate ceiling is possible) | cold | 19 tiles, 141 KiB | 522 / 539 / 543 ms | 101 MB | - | - |
+| warm-fast | frames | speed=full delay=none | warm | first frame 895.8 ms | 33 startup frames, p50 42.8 ms, p95 138.6 ms (3rd worst of 33), worst 895.8 ms, 28 over 33 ms, 3 over 2x p50 | 34 interaction frames, p50 37.3 ms, p95 54.5 ms (3rd worst of 34), worst 61.0 ms, 23 over 33 ms, 0 over 2x p50 | 131 MB | READY 9c/0.54, end 10c/0.51 |
+
+The painted column is what the slow row was missing. At READY, which is where
+the interaction window opens, the delay-only run has 9 colours and 0.54
+off-modal against the fast run's 14 and 0.66: the map on the slow link is less
+drawn at the moment the measurement starts, and that is the sentence the earlier
+table had to lean on a screenshot for. By the end of the window it has caught up
+and passed it, 19 colours against 8. The closing reading being lower than the
+READY reading on `cold-fast` and on `warm-fast` is not explained yet, and both
+numbers are left in rather than smoothed: either the pans end over plainer
+ground or the closing probe reads something the READY probe does not.
+
+The tile-arrival times are not in this run. The hook logged them and
+`map_bench.sh`'s `bench.log` grep kept only `MAPBENCH_` lines, so they were
+dropped before the report saw them; the fix is in the next commit and the next
+run publishes them.
+
 **The interaction rows are not comparable across speeds.** `cold-slow` looks
 faster per interaction frame than `cold-fast`, 19.1 / 31.0 / 91.3 against 28.6 /
 60.1 / 120.5, and that is not a faster map: it is an emptier one. On the slow
