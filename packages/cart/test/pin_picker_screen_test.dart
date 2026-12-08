@@ -77,4 +77,18 @@ void main() {
     expect(vm.pin?.latitude, closeTo(31.14, 1e-6));
     expect(vm.pin?.longitude, closeTo(33.81, 1e-6));
   });
+
+  testWidgets('with no point yet, confirm cannot save the launch city', (
+    tester,
+  ) async {
+    final vm = PinPickerViewModel(locationService: _FixedLocation());
+    addTearDown(vm.dispose);
+    await open(tester, vm);
+    // the map opens on the launch city, but the customer has chosen nothing,
+    // so the pin does not exist and confirm must not hand a point back
+    expect(vm.pin, isNull);
+    await tester.tap(find.text('Use this point'));
+    await tester.pumpAndSettle();
+    expect(popped, isNull);
+  });
 }

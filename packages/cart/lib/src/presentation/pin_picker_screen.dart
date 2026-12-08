@@ -23,8 +23,9 @@ class PinPickerScreen extends StatefulWidget {
 
   final LocationService locationService;
 
-  /// The point the picker opens on: the address's own fix so far, or null for
-  /// the launch city.
+  /// The point the address already has, or null. Null does not arm confirm:
+  /// the map opens on the launch city through its camera, and the pin only
+  /// exists once the customer has moved it.
   final LocationFix? initial;
 
   /// Test hook; null creates the real view model.
@@ -46,7 +47,7 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
         widget.viewModel ??
         PinPickerViewModel(
           locationService: widget.locationService,
-          initial: widget.initial ?? launchCity,
+          initial: widget.initial,
         );
   }
 

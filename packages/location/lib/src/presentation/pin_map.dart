@@ -64,7 +64,12 @@ class PinMap extends StatefulWidget {
 
 class _PinMapState extends State<PinMap> {
   final _controller = MapController();
-  // the Protomaps daily build uses the v4 layer names; built once, not per frame
+  // The Protomaps daily build uses the v4 layer names; built once, not per
+  // frame. lightV4() puts protomaps.github.io glyph and sprite URLs into the
+  // style JSON, and vector_tile_renderer's Theme keeps only id, version and
+  // layers, so neither URL is ever fetched: no traffic goes to that host
+  // today. Setting VectorTileLayer.sprites, or moving to a renderer line that
+  // honours them, is what would make it live.
   final _theme = ProtomapsThemes.lightV4();
   Future<PmTilesVectorTileProvider>? _provider;
 
@@ -200,15 +205,20 @@ class _PinMapState extends State<PinMap> {
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
-        SimpleAttributionLayer.singleLink(
-          text: l10n.mapAttribution,
-          onTap: _openCopyright,
-          showFlutterMapPrefix: false,
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          textStyle: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+        // A margin inside the map's own edge, so the box is not flush against
+        // the screen and the last word cannot be clipped by the frame.
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xs),
+          child: SimpleAttributionLayer.singleLink(
+            text: l10n.mapAttribution,
+            onTap: _openCopyright,
+            showFlutterMapPrefix: false,
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
+            textStyle: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+          ),
         ),
       ],
     );
