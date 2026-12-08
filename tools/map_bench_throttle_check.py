@@ -140,6 +140,27 @@ def configured_rate(label: str, fallback: float) -> float:
     return float(found.group(1)) if found else fallback
 
 
+def netem_counters(root: Path, tag: str) -> tuple[int, int] | None:
+    """Bytes and packets the netem qdisc counted for one run, or None.
+
+    Read from the block the bench appends after the run. This is the only check
+    that sees whether the shaper was on the path at all: on efb5f3f the tiles
+    row counted 0 packets and the frames row 6, the tile traffic had gone over a
+    different interface, and the boot passed every other check it had.
+    """
+    net = root / tag / "network.txt"
+    if not net.exists():
+        return None
+    text = net.read_text(errors="replace")
+    at = text.find("qdisc counters after the run")
+    if at < 0:
+        return None
+    found = re.search(r"qdisc netem[^\n]*\n\s*Sent (\d+) bytes (\d+) pkt", text[at:])
+    if not found:
+        return None
+    return int(found.group(1)), int(found.group(2))
+
+
 def is_shaped(label: str) -> bool:
     """Whether the label says a shaper was installed for the run being compared.
 
@@ -253,7 +274,25 @@ def main(argv: list[str]) -> int:
             f"THROTTLE DID NOT BITE: {slow} ms throttled against {fast} ms at full "
             "speed. The slow rows are not slow-network measurements."
         )
-        if shaped:
+        # A gate in both modes. It used to fail only a run carrying a rate
+        # label, which meant the delay-only rows this bench actually produces
+        # could pass with no delay on the path: efb5f3f ran its whole slow half
+        # at full speed, 36 ms against 29 ms, and went green.
+        failures += 1
+
+    # 0. the shaper has to have been on the path, per throttled run
+    for tag in (SLOW, "cold-slow-style", "cold-slow"):
+        counters = netem_counters(root, tag)
+        if counters is None:
+            continue
+        sent_bytes, sent_pkts = counters
+        print(f"netem saw {sent_bytes} bytes in {sent_pkts} pkt for {tag}")
+        if sent_pkts < 5:
+            print(
+                f"THE THROTTLE WAS NOT ON THE PATH: {tag} put {sent_pkts} packets "
+                "through the shaped interface, so this run's traffic used another "
+                "one and the row is not a slow-network measurement"
+            )
             failures += 1
 
     # 1. the relay has to have carried the tiles

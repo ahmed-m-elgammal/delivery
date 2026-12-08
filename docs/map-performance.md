@@ -325,7 +325,11 @@ request-to-arrival interval:
 
 Every one of the 35 is slower under the delay: the median ratio is 9.7, the
 smallest is 4.4 (`12/2434/1677`, 124 to 541 ms) and the largest 18.8
-(`12/2431/1678`, 29 to 546). So the throttle is on the tile traffic. The
+(`12/2431/1678`, 29 to 546). So the throttle is on the tile traffic. That the
+throttle was on the path at all is checked from the same boot's artifact rather
+than assumed: its shaped interface counted 177,262 bytes in 576 packets in
+`cold-slow` and 204,660 bytes in 1,524 in `cold-slow-tiles`, and its tiles row is
+34 ms at full speed against 538 ms throttled. The
 earlier doubt came from comparing the delayed median with the *unthrottled*
 spread of first arrivals, 156 to 641 ms, which overlaps it: two overlapping
 distributions cannot show that one caused the other, and this comparison can,
@@ -344,12 +348,26 @@ while a pan tile pays one. So they were not eight concurrent fetches each paying
 500 ms - they would have landed together at about 3.6 s from process start, and
 the last of them lands at 6.26 s.
 
-What produced that is not established here and this document does not name it.
-The request lines are stamped where the layer asks for a tile, not where the
-socket writes, so a queue inside the client, a connection limit, and the
-emulator's own stack under netem all remain open. What is measured is the shape:
-eight tiles asked for in one frame, one delay for a lone tile, two to five and a
-half delays for each of the eight.
+What produced that is measured for one of the three candidates and open for the
+rest. The eight are not queued behind each other on one connection: at the moment
+they are outstanding the app holds eight established sockets to the tile host, all
+to the same address and port, where it held one before the request
+(`tools/map_conns.py`, read from the guest's own `/proc/net/tcp`). That is one
+connection per concurrent tile request, and the same eight are still open at the
+end of the sampled window. So a single socket with eight requests behind it is
+out, and the pool or HTTP/2 change that would have been the fix for it is not what
+these numbers ask for.
+
+That count was taken on a run whose throttle did not bite, and the run is kept in
+the record because it is why the bench changed. Its shaped interface counted 0
+packets in the tiles scenario, 2 in the style one and 6 in this one, against 95 to
+177 KB on the boots behind the numbers above; its tiles row came out at 36 ms
+against 29 ms at full speed, and its first screen arrived at 1196 to 1447 ms where
+the run quoted above arrives at 4126 to 6260. The delay-only check printed that
+ratio as a warning and the boot passed. So the count says what the client does
+with an undelayed path, not how the delay divides between a connection's setup and
+the request on it. The remaining candidates are that setup cost and the emulator's
+stack under netem, and neither is measured here.
 
 One consequence worth stating rather than leaving to be derived: the spinner
 clears on the first arrival, gone at 4179 against an arrival at 4126, and the
@@ -412,6 +430,21 @@ its z/x/y: the payload time is the throttled time minus the delay, and the run
 fails unless that is at least four times the unthrottled time for that object.
 On a delay-only run that comparison is expected to fail, and it does, which is
 the honest answer: there is a delay on these tiles and no ceiling.
+
+Two of those checks used to be warnings on a delay-only run, on the reasoning
+that a ceiling is what a rate check is for. Both are gates in both modes now,
+because the boot that answered the connection question ran its entire slow half at
+full speed and went green: 36 ms throttled against 29 ms, a ratio of 1.1 where a
+working delay is at least five times, with 0 to 6 packets through the shaped
+interface. So the ratio fails the run in either mode, and a second gate reads the
+qdisc's own counters after it: a throttled scenario whose shaped interface carried
+fewer than five packets did not put its traffic through the throttle, and its row
+is not a slow-network measurement.
+
+The socket count comes from a dispatch of its own, the `sample_sockets` input on
+the workflow dispatch. The sampler costs an adb round trip every 150 ms on the
+host, so the boot that answers the connection question is not the boot whose frames
+are quoted in the tables above.
 
 The paint probe blocks the raster thread for 1.4 to 2.2 s on this emulator, so
 the frames recorded inside a probe window are not clean measurements of the app.

@@ -43,6 +43,20 @@ def write_proxy(root: Path, down: int, span: float) -> None:
     (root / "proxy.log").write_text(json.dumps(record) + "\n")
 
 
+def write_network(root: Path, tag: str, sent_bytes: int, sent_pkts: int) -> None:
+    # the shape the bench writes: the setup snapshot, then the counters read
+    # after the run
+    text = (
+        f"tag={tag} speed=edge delay=gprs if=wlan0\n"
+        "throttle=delay-only police:0\n"
+        "--- qdisc counters after the run\n"
+        "qdisc netem 1: root refcnt 5 limit 1000 delay 500.0ms\n"
+        f" Sent {sent_bytes} bytes {sent_pkts} pkt (dropped 0, overlimits 0 requeues 3) \n"
+        " backlog 0b 0p requeues 3 \n"
+    )
+    (root / tag / "network.txt").write_text(text)
+
+
 def run_check(root: Path) -> tuple[int, str]:
     result = subprocess.run(
         [sys.executable, str(CHECK), str(root)],
@@ -99,12 +113,28 @@ def main() -> int:
         write_run(root, FAST, fast, "none")
         write_run(root, "cold-slow-tiles", [(15, 19461, 13400, 5047, 521.0)], "none-no-act_police")
 
+    def throttle_off_path(root: Path) -> None:
+        # efb5f3f: the whole slow half ran at full speed, 36 ms against 29 ms,
+        # and the shaped interface counted 6 packets. The boot went green.
+        write_run(root, FAST, [(15, 19461, 13400, 5047, 29.0)], "none")
+        write_run(root, "cold-slow-tiles", [(15, 19461, 13400, 5047, 36.0)], "none-no-act_police")
+        write_network(root, "cold-slow-tiles", 2004, 6)
+
+    def counters_empty(root: Path) -> None:
+        # the tiles are slow, but the shaped interface counted nothing: the
+        # traffic went over another interface and the delay was not on it
+        write_run(root, FAST, fast, "none")
+        write_run(root, "cold-slow-tiles", [(15, 19461, 13400, 5047, 521.0)], "none-no-act_police")
+        write_network(root, "cold-slow-tiles", 0, 0)
+
     cases = [
         ("a relay that held the ceiling", 0, good),
         ("a relay that carried nothing", 1, dead_relay),
         ("a relay that leaked", 1, leaking_relay),
         ("a small object under a perfect cap", 0, small_object),
         ("the delay-only baseline", 0, unshaped_delay_only),
+        ("a delay that was not on the path", 1, throttle_off_path),
+        ("a throttle whose interface counted nothing", 1, counters_empty),
     ]
     results = [case(name, expect, build) for name, expect, build in cases]
     print(f"{sum(results)} of {len(results)} cases behaved")

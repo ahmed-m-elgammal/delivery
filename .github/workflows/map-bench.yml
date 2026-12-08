@@ -34,6 +34,15 @@ on:
         # then rejects 'off' as not one of the allowed values.
         options: ["on", "off"]
         default: 'on'
+      sample_sockets:
+        description: >-
+          Sample the guest's sockets during cold-slow, for the connection count.
+          A dispatch of its own: the sampler costs an adb round trip every
+          150 ms, so the boot that answers the socket question is not the boot
+          whose frames get quoted.
+        type: choice
+        options: ["off", "on"]
+        default: 'off'
   # Seven emulator scenarios take most of a 40 minute job, so a change under
   # packages/location does not trigger it by itself: the lane fixing the map
   # would queue behind its own bench. Dispatch it when a map change needs
@@ -127,6 +136,8 @@ jobs:
       # the baseline down with it.
       - name: measure the map (delay-only baseline)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAPBENCH_SAMPLE: ${{ inputs.sample_sockets == 'on' && '1' || '0' }}
         with:
           api-level: 34
           arch: x86_64

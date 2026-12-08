@@ -113,6 +113,12 @@ else
   SHAPE=none-no-act_police
 fi
 cat "$D/network.txt"
+# The interface's own byte counters, before and after the run. The qdisc counters
+# say what the shaper saw; these say whether the traffic went over the interface
+# the shaper is on at all. On efb5f3f the qdisc counted 0 packets in the tiles row
+# and 6 in the frames row, the tile traffic had gone over another interface, and
+# the boot still passed: a slow row that was not slow.
+adb shell 'cat /proc/net/dev' > "$D/netdev_before.txt" 2>&1 || true
 # The gate asks for what this environment can deliver: the netem delay, which
 # does bite, and a label that says which case the run is. It does not ask for a
 # policer, because the guest kernel cannot install one (its module list is in
@@ -154,7 +160,12 @@ adb shell am start -W -n "$PKG/.MainActivity" > "$D/launch.txt" 2>&1
 # a run whose frames are quoted must not carry that. cold-slow is where the eight
 # requests spread, so it is the one that needs the count.
 SAMPLER=""
-if [ "$TAG" = "cold-slow" ]; then
+# A dispatch of its own, never the one whose frames are quoted: the sampler costs
+# an adb round trip every 150 ms on the host, and cold-slow's frames are published
+# in every table on the page. MAPBENCH_SAMPLE=1 is set by the workflow dispatch
+# input of the same name, so the count and the frame row cannot come from the same
+# boot by accident.
+if [ "$TAG" = "cold-slow" ] && [ "${MAPBENCH_SAMPLE:-0}" = "1" ]; then
   (
     while :; do
       printf -- '--- %s\n' "$(date +%s%3N)"
@@ -245,6 +256,7 @@ adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
   adb shell "tc -s qdisc show dev $GUEST_IF" 2>&1 || true
   adb shell "tc -s filter show dev $GUEST_IF parent ffff:" 2>&1 || true
 } >> "$D/network.txt" 2>&1
+adb shell 'cat /proc/net/dev' > "$D/netdev_after.txt" 2>&1 || true
 
 {
   # `shape` is honest about what the slow scenario is: a delay and no ceiling.
