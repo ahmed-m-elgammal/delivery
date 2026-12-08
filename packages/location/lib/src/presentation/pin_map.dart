@@ -8,6 +8,7 @@ import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
+import '../data/first_tile_provider.dart';
 import '../data/map_endpoints.dart';
 import '../data/map_tile_log.dart';
 import '../data/map_theme.dart';
@@ -77,6 +78,10 @@ class _PinMapState extends State<PinMap> {
   vtr.Theme? _theme;
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
+
+  /// Whether a tile has been drawn. The spinner above only waits for the
+  /// archive and the style, so without this a slow link shows an empty grid.
+  bool _firstTileArrived = false;
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -193,6 +198,12 @@ class _PinMapState extends State<PinMap> {
     }
   }
 
+  /// The first tile's bytes came back, so the map has something drawn on it.
+  void _onFirstTile() {
+    if (!mounted || _firstTileArrived) return;
+    setState(() => _firstTileArrived = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = _provider;
@@ -251,11 +262,33 @@ class _PinMapState extends State<PinMap> {
       children: [
         VectorTileLayer(
           theme: _theme!,
-          // the provider itself unless the map bench has installed a tap
-          tileProviders: TileProviders({_sourceName: MapTileLog.wrap(tiles)}),
+          // the provider itself unless the map bench has installed a tap; the
+          // first-tile watch is what keeps the loading indicator up until
+          // something is actually drawn
+          tileProviders: TileProviders({
+            _sourceName: MapTileLog.wrap(FirstTileProvider(tiles, _onFirstTile)),
+          }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
         ),
+        // The spinner above goes the moment the archive and the style are
+        // ready, which on a slow link is before a single tile has been drawn:
+        // the user then sees the grid, the pin and the credit with nothing
+        // saying more is coming. This keeps an indicator up until the first
+        // tile arrives, and then it is gone for good.
+        if (!_firstTileArrived)
+          const Align(
+            alignment: AlignmentDirectional.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 48),
+              child: SizedBox.square(
+                dimension: AppSize.spinner,
+                child: CircularProgressIndicator(
+                  strokeWidth: AppSize.spinnerStroke,
+                ),
+              ),
+            ),
+          ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
         // A margin inside the map's own edge, so the box is not flush against
