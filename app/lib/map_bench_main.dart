@@ -18,6 +18,10 @@ import 'bench/map_bench.dart';
 /// debug build is slow enough to measure itself.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Every tile the map asks for, so a byte range in the worker's log can be
+  // tied back to the tile id that asked for it: PMTiles stores identical tiles
+  // once, so a repeated range alone does not prove a repeated tile.
+  MapTileLog.tap = (z, x, y) => log('MAPTILES $z/$x/$y');
   final bench = MapBench(frames: benchMode == 'frames')..start();
   SchedulerBinding.instance.addTimingsCallback(bench.onTimings);
   runApp(_BenchApp(bench: bench));

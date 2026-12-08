@@ -9,6 +9,7 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
+import '../data/map_tile_log.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
@@ -247,7 +248,8 @@ class _PinMapState extends State<PinMap> {
       children: [
         VectorTileLayer(
           theme: _theme!,
-          tileProviders: TileProviders({_sourceName: tiles}),
+          // the provider itself unless the map bench has installed a tap
+          tileProviders: TileProviders({_sourceName: MapTileLog.wrap(tiles)}),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
         ),

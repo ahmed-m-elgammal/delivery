@@ -107,6 +107,11 @@ wait_for MAPBENCH_DONE 90
 adb exec-out screencap -p > "$D/last.png" || true
 adb logcat -d > "$D/logcat.txt" || true
 grep -h "MAPBENCH_" "$D/logcat.txt" > "$D/bench.log" || true
+# Every tile the layer asked the provider for, counted by tile id. A byte range
+# seen six times is either one tile six times or six tiles that share bytes,
+# because PMTiles stores identical tiles once; only the id says which.
+grep -o "MAPTILES [0-9]*/[0-9]*/[0-9]*" "$D/logcat.txt" \
+  | sort | uniq -c | sort -rn > "$D/tiles.txt" || true
 adb shell dumpsys gfxinfo "$PKG" > "$D/gfxinfo.txt" || true
 # a cache that buys fewer round trips with more resident memory is not free
 adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
@@ -118,6 +123,9 @@ adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
   echo "hardware=$(adb shell getprop ro.hardware | tr -d '\r')"
   grep -E "TotalTime|WaitTime" "$D/launch.txt" || true
   echo "frames=$(grep -c MAPBENCH_FRAME "$D/bench.log" || true)"
+  echo "tile_requests=$(grep -c MAPTILES "$D/logcat.txt" || true)"
+  echo "distinct_tiles=$(grep -o 'MAPTILES [0-9]*/[0-9]*/[0-9]*' "$D/logcat.txt" \
+    | sort -u | wc -l | tr -d ' ' || true)"
   echo "tiles=$(grep -c MAPBENCH_TILE "$D/bench.log" || true)"
 } > "$D/meta.txt"
 cat "$D/meta.txt"
