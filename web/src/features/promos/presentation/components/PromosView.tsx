@@ -9,6 +9,7 @@ import { formatDate, formatCount, formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { isEnded, isLive, type Promo, type PromoFilter, type PromoStatus } from '../../domain/promos';
 import type { PromosState } from '../usePromos';
+import { NewPromoForm } from './NewPromoForm';
 import styles from './promos.module.css';
 
 const FILTERS: PromoFilter[] = ['all', 'live', 'off'];
@@ -73,12 +74,20 @@ export function PromosView({ state }: { state: PromosState }) {
       <header className={styles.header}>
         <p className={styles.subtitle}>{t('promo.subtitle')}</p>
         <p className={styles.detail}>{t('promo.approvalNote')}</p>
-        {state.failure ? (
+        {state.failure && !state.draft ? (
           <p className={styles.failure} role="status">
-            {t('promo.saveFailed')}
+            {t(`promo.error.${state.failure}`)}
           </p>
         ) : null}
       </header>
+
+      {state.draft ? (
+        <NewPromoForm state={state} />
+      ) : (
+        <div>
+          <Button onClick={state.startNew}>{t('promo.new')}</Button>
+        </div>
+      )}
 
       <div className={styles.filters}>
         {FILTERS.map((filter) => (
@@ -131,14 +140,6 @@ export function PromosView({ state }: { state: PromosState }) {
                 <div className={styles.offer}>
                   <span className={styles.code}>{promo.code}</span>
                   <span className={styles.detail}>
-                    {promo.minOrderPiasters > 0 ? (
-                      <>
-                        {t('promo.minOrder')} <PriceLabel piasters={promo.minOrderPiasters} />
-                      </>
-                    ) : (
-                      t('promo.noMinimum')
-                    )}
-                    {'\u00A0· '}
                     {promo.expiresAt === null
                       ? t('promo.noEnd')
                       : t('promo.endsOn', { date: formatDate(promo.expiresAt, locale) })}
