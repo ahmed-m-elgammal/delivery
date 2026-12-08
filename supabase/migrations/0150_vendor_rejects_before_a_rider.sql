@@ -1,4 +1,4 @@
--- 0147: a vendor may reject a part the system accepted, until a rider is
+-- 0150: a vendor may reject a part the system accepted, until a rider is
 -- assigned.
 --
 -- A part whose products all need no preparation is accepted at placement by

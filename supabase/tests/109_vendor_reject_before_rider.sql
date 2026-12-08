@@ -1,4 +1,4 @@
--- 0147: a vendor may reject a part the system accepted, up to the moment a
+-- 0150: a vendor may reject a part the system accepted, up to the moment a
 -- rider is assigned to the order. Runs as the authenticated role. Rolls back,
 -- creates no temp tables. Ids use the fd9b prefix.
 reset role;
@@ -82,7 +82,7 @@ select t_assert((select status_code from order_parts where order_id = (select id
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd9b0000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_po_106($q$select vendor_order_action((select p.id from order_parts p where p.order_id = (select id from o106 where label = 'sealed')), 'reject')$q$) = 'ok',
-  'a vendor may reject a part the system accepted, before a rider is assigned (0147)');
+  'a vendor may reject a part the system accepted, before a rider is assigned (0150)');
 select t_assert((select status_code from order_parts where order_id = (select id from o106 where label = 'sealed')) = 'rejected',
   'the part is rejected');
 -- The customer is the only role with a select policy on orders (0023,

@@ -43,7 +43,7 @@ export function waitsForRider(order: VendorOrder): boolean {
 /**
  * Whether the card offers reject. Ali, 8 Dec 2026: a vendor may reject a part
  * the system accepted for him (0119) up to the moment a rider is assigned to
- * the order. 0147 enforces that boundary on the server; this decides whether
+ * the order. 0150 enforces that boundary on the server; this decides whether
  * the button is drawn, and the two must agree.
  *
  * A part the vendor is already cooking or has packed can still be rejected,
@@ -54,7 +54,7 @@ export function waitsForRider(order: VendorOrder): boolean {
  */
 export function canReject(order: VendorOrder): boolean {
   if (order.rider !== null) return false;
-  // the same four steps 0147 allows, named the same way: past ready the bag is
+  // the same four steps 0150 allows, named the same way: past ready the bag is
   // with somebody, and ready_for_pickup means the customer is at the counter
   return ['placed', 'accepted', 'preparing', 'ready'].includes(order.statusCode);
 }

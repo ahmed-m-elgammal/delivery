@@ -73,7 +73,7 @@ test('a no-prep delivery with a platform rider says it is waiting for one', () =
   const html = markup(acceptedNoPrep());
   assert.match(html, new RegExp(NO_PREP_LINE));
   // nothing to mark ready, because there is nothing to prepare; the one press
-  // left is reject, which 0147 allows while no rider has the order
+  // left is reject, which 0150 allows while no rider has the order
   assert.doesNotMatch(html, new RegExp(MARK_READY));
   assert.deepEqual(kinds(acceptedNoPrep()), ['reject']);
 });

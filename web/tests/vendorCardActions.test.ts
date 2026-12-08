@@ -50,7 +50,7 @@ test('a new order has one primary, and reject is not a second one', () => {
 });
 
 test('a preparing order has one primary, and reject sits beside it', () => {
-  // 0147, Ali 8 Dec: a part the vendor is cooking can still be rejected while
+  // 0150, Ali 8 Dec: a part the vendor is cooking can still be rejected while
   // no rider has it, so the card offers it as the secondary it is.
   const actions = actionsFor(
     order({ status: 'preparing', statusCode: 'preparing', acceptDeadlineAt: null, acceptedAt: '2026-12-04T08:01:00Z' }),
@@ -169,7 +169,7 @@ test('a no-prep pickup or own-rider part keeps the vendor step it still needs', 
 });
 
 test('a rider on the order closes the reject button', () => {
-  // 0147: the rider is the boundary. Once one is assigned the vendor cannot
+  // 0150: the rider is the boundary. Once one is assigned the vendor cannot
   // reject, and the card must not offer what the server refuses.
   const rider = { nameAr: 'سيد', nameEn: 'Sayed', assignedAt: '2026-12-04T08:05:00Z', phone: '01000000003' };
   const preparing = order({
