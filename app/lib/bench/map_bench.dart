@@ -5,6 +5,7 @@ import 'dart:ui' show FramePhase, FrameTiming, ImageByteFormat;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:location/location.dart';
 
@@ -70,7 +71,9 @@ class MapBench {
 
   void start() {
     clock.start();
-    _poll = Timer.periodic(const Duration(milliseconds: 150), (_) => _tick());
+    // the app's own tick token, so the bench keeps to the same durations as
+    // the rest of the app (and the size/duration gate stays meaningful)
+    _poll = Timer.periodic(AppDuration.short, (_) => _tick());
   }
 
   void onTimings(List<FrameTiming> timings) {
@@ -90,8 +93,14 @@ class MapBench {
   }
 
   Future<void> _tick() async {
-    if (!frames || _ready || rows.isEmpty) return;
+    if (!frames || rows.isEmpty) return;
     final now = clock.elapsedMilliseconds;
+    if (_ready) {
+      // the tail is counted in ticks, not in a second timer: one duration in
+      // this file is easier to reason about than two
+      if (!_dumped && now - (readyMs ?? now) >= benchTailMs) dump();
+      return;
+    }
     if (now < 2500 || now - (lastFrameMs ?? now) < 700) return;
     // a pixel probe every so often while waiting, not on every tick
     if (now - (_lastProbeMs ?? 0) < 900) return;
@@ -104,7 +113,6 @@ class MapBench {
     readyMs = now;
     startupFrames = rows.length;
     log('MAPBENCH_READY $now');
-    Timer(const Duration(milliseconds: benchTailMs), dump);
   }
 
   /// Whether the map has painted anything, from the app's own pixels.

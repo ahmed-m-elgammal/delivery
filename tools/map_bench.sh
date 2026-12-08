@@ -46,6 +46,17 @@ fi
 } > "$D/network.txt" 2>&1
 cat "$D/network.txt"
 
+# Chrome's first-run screen takes the foreground on a fresh emulator and stays
+# there. The map check learned this the hard way; here it is worse, because a
+# backgrounded Flutter app stops producing frames, so every number would be
+# measured on an app nobody is looking at.
+adb shell am force-stop com.android.chrome || true
+adb shell pm disable-user --user 0 com.android.chrome || true
+# The tester's reference viewport is 412x915 at dpr 2, so this measures the same
+# tile grid it measured rather than the emulator's default 320x640.
+adb shell wm size 824x1830 > /dev/null
+adb shell wm density 320 > /dev/null
+
 adb shell dumpsys gfxinfo "$PKG" reset > /dev/null 2>&1 || true
 adb shell am start -W -n "$PKG/.MainActivity" > "$D/launch.txt" 2>&1
 cat "$D/launch.txt"
@@ -60,8 +71,21 @@ wait_for() {
   return 1
 }
 
+# the frames only mean something if our window is the one on screen
+require_app() {
+  local focus
+  for _ in $(seq 1 15); do
+    focus="$(adb shell dumpsys window 2>/dev/null | grep -m1 -oE 'mCurrentFocus=[^}]*' || true)"
+    if printf '%s' "$focus" | grep -q "$PKG"; then return 0; fi
+    sleep 2
+  done
+  echo "FAIL: $PKG is not the focused window (saw: $focus)"
+  return 1
+}
+
 if [ "$MODE" = "frames" ]; then
   wait_for MAPBENCH_READY 90
+  require_app
   SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
   W="${SIZE%x*}"
   H="${SIZE#*x}"
@@ -108,8 +132,19 @@ if ! grep -q MAPBENCH_DONE "$D/bench.log"; then
   echo "FAIL: the bench never finished ($TAG)"
   exit 1
 fi
-if [ "$MODE" = "frames" ] && [ "$(grep -c MAPBENCH_FRAME "$D/bench.log")" -lt 10 ]; then
-  echo "FAIL: too few frames to report ($TAG)"
-  exit 1
+if [ "$MODE" = "frames" ]; then
+  startup="$(grep -o '"startup_frames":[0-9]*' "$D/bench.log" | head -1 | cut -d: -f2)"
+  total="$(grep -c MAPBENCH_FRAME "$D/bench.log" || true)"
+  # a painted map is a handful of frames, not sixty: the emulator rasters at
+  # software-GL speed. What has to be true is that there are frames to describe
+  # the startup and frames from the pans, or the gestures never landed.
+  if [ "${startup:-0}" -lt 3 ]; then
+    echo "FAIL: only ${startup:-0} startup frames, nothing to report ($TAG)"
+    exit 1
+  fi
+  if [ "$((total - startup))" -lt 2 ]; then
+    echo "FAIL: no frames from the pans, so the gestures never reached the map ($TAG)"
+    exit 1
+  fi
 fi
 echo "map bench OK ($TAG)"

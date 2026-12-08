@@ -113,10 +113,21 @@ class _ReadoutState extends State<_Readout> {
   Widget build(BuildContext context) {
     final raster = widget.bench.startupRaster();
     final span = widget.bench.startupSpan();
-    final a = '${raster.p50} ${raster.p95} ${raster.worst}';
-    final b = '${span.p50} ${span.p95} ${span.worst}';
-    final c = '${raster.n}';
-    return Text('$a\n$b\n$c');
+    final readout = StringBuffer()
+      ..write(raster.p50)
+      ..write(' ')
+      ..write(raster.p95)
+      ..write(' ')
+      ..write(raster.worst)
+      ..writeCharCode(10)
+      ..write(span.p50)
+      ..write(' ')
+      ..write(span.p95)
+      ..write(' ')
+      ..write(span.worst)
+      ..writeCharCode(10)
+      ..write(raster.n);
+    return Text(readout.toString());
   }
 }
 

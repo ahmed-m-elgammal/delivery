@@ -65,9 +65,9 @@ void main() {
     watch.stop();
     times.add(watch.elapsedMicroseconds / 1000);
   }
-  final runs = List<double>.of(times);
+  final recorded = List<double>.of(times);
   times.sort();
-  return (median: times[times.length ~/ 2], worst: times.last, runs: runs);
+  return (median: times[times.length ~/ 2], worst: times.last, runs: recorded);
 }
 
 /// Vendors scattered over a town-sized area around the launch city, the shape a
