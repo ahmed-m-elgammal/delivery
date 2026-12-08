@@ -92,7 +92,7 @@ class RiderLedgerRow {
       collectedPiasters: _intOrNull(json['collected']),
       earnedPiasters: _intOrNull(json['earned']),
       netPiasters: _intOrNull(json['net']),
-      orderId: _intOrNull(json['order_id']),
+      orderId: _text(json['order_id']),
       orderEndedAt: AppInstant.parse(json['ended_at']),
     );
   }
@@ -140,7 +140,12 @@ class RiderLedgerRow {
   /// line per order and keys that on this id, not on [orderCode]: the code is
   /// six characters a human reads, and two orders sharing one would collapse
   /// into a single line with one of them silently gone.
-  final int? orderId;
+  ///
+  /// It is the database's uuid, so it arrives as text and is kept as text. A
+  /// cast to a number threw on every real payload - "type 'String' is not a
+  /// subtype of type 'num?'" - and the money tab showed its error state on every
+  /// device; no fixture caught it because every fixture predated the field.
+  final String? orderId;
 
   /// When he finished this row's order: the last bag's delivery, as the server
   /// reads it (0147). Null when the row belongs to no order, and null while the

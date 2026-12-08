@@ -66,7 +66,7 @@ RiderLedgerRow ledgerRow({
   RiderLedgerKind kind = RiderLedgerKind.cashCollected,
   int amount = 1000,
   String? code,
-  int? orderId,
+  String? orderId,
   String? note,
   DateTime? at,
   int? collected,
