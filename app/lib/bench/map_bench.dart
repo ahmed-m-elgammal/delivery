@@ -65,7 +65,7 @@ class MapBench {
   int? readyMs;
   int? lastFrameMs;
   int? _lastProbeMs;
-  int _probeCostMs = 0;
+  int _probeReadMs = 0;
   int distinctColors = 0;
   double offModal = 0;
   int probes = 0;
@@ -117,7 +117,7 @@ class MapBench {
     // are the measurement, so it keeps to a small share of the window: it waits
     // twice its own last cost, and never less than the floor. It stops for good
     // the first time it sees a paint, and its cost is printed with the result.
-    final gap = math.max(benchFirstProbeMs, _probeCostMs * 2);
+    final gap = math.max(benchFirstProbeMs, _probeReadMs * 2);
     if (now - (_lastProbeMs ?? 0) < gap) return;
     // One clock. The moment worth reporting is when the probe started looking,
     // not when it finished: the probe is a full readback of the boundary and on
@@ -133,9 +133,14 @@ class MapBench {
     // says so.
     if (!mapPainted) return;
     _ready = true;
-    readyMs = probeStart;
+    // After the await, not before it: the map was confirmed painted when the
+    // probe came back, and the probe is the bench's own work, so a number taken
+    // before it would claim a paint the bench had not seen yet. The probe's
+    // start is in its own line, so both are on the record and neither is
+    // implied by the other.
+    readyMs = clock.elapsedMilliseconds;
     startupFrames = rows.length;
-    log('MAPBENCH_READY $probeStart');
+    log('MAPBENCH_READY $readyMs probes=$probes');
   }
 
   /// Whether the map has painted anything, from the app's own pixels.
@@ -174,13 +179,13 @@ class MapBench {
     final was = mapPainted;
     mapPainted = distinctColors >= 8 && offModal > 0.03;
     probes++;
-    _probeCostMs = clock.elapsedMilliseconds - probeStart;
+    _probeReadMs = clock.elapsedMilliseconds - probeStart;
     if (mapPainted != was) {
       // start, cost, colours, off-modal share, painted: the start is the same
       // clock as MAPBENCH_READY and the frame lines, the cost is the probe's
       // own, and the last three are what the call was made on.
       log(
-        'MAPBENCH_PROBE $probeStart $_probeCostMs $distinctColors '
+        'MAPBENCH_PROBE $probeStart $_probeReadMs $distinctColors '
         '${offModal.toStringAsFixed(3)} $mapPainted',
       );
     }
@@ -200,7 +205,7 @@ class MapBench {
     _dumped = true;
     _poll?.cancel();
     log(
-      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': rows.length, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'map_painted': mapPainted, 'distinct_colors': distinctColors, 'off_modal': double.parse(offModal.toStringAsFixed(3))})}',
+      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': rows.length, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'distinct_colors': distinctColors, 'off_modal': double.parse(offModal.toStringAsFixed(3))})}',
     );
     for (var i = 0; i < rows.length; i++) {
       final row = rows[i];

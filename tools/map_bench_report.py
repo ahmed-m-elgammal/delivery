@@ -78,6 +78,7 @@ def one_run(run: Path) -> dict:
     return {
         "tag": run.name,
         "mode": kv.get("mode", ""),
+        "first_frame_ms": (frames[0]["raster_ms"] if frames else None),
         "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
         "cache": kv.get("cache", ""),
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
@@ -123,9 +124,11 @@ def line(row: dict) -> str:
             f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | - |"
         )
     def cell(stat: dict, label: str) -> str:
-        # a p95 out of four frames is the second largest of four
-        if stat["n"] < 10:
-            return f"{stat['n']} {label} (n<10, worst only): {stat['worst']:.1f} ms"
+        # p95 is the max itself until there are enough frames for it to mean
+        # anything: with n frames, p95 is the largest of the top 5%, and below
+        # 20 that is one or two frames
+        if stat["n"] < 20:
+            return f"{stat['n']} {label} (n<20, worst only): {stat['worst']:.1f} ms"
         return (
             f"{stat['n']} {label}: {stat['p50']:.1f} / {stat['p95']:.1f} / "
             f"{stat['worst']:.1f} ms"
@@ -133,6 +136,7 @@ def line(row: dict) -> str:
 
     return (
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
+        f"first frame {row['first_frame_ms']:.1f} ms | "
         f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} |"
     )
 
