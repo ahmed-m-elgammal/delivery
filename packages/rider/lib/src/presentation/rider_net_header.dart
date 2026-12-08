@@ -35,25 +35,25 @@ class RiderNetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final balance = balancePiasters;
     final (icon, sign) = balance > 0
         ? (Icons.trending_up_rounded, l10n.riderDoneSignOwe)
         : balance < 0
         ? (Icons.trending_down_rounded, l10n.riderDoneSignOwed)
         : (Icons.check_circle_rounded, l10n.riderDoneSignZero);
+    // Tight on purpose: the figure, the sign in words and the support line, and
+    // nothing else. Every point of air here is a ledger row that does not fit
+    // above the fold at 1.3 text scale.
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The label alone: the bank icon beside it said "money" a second
-          // time and cost a row of height on the smallest screen.
-          Text(
-            l10n.riderDoneNetLabel,
-            style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.xs),
           // The amount shrinks instead of clipping at 1.3 text scale and six
           // digits; the currency sits beside it, small, as the spec draws it.
           Row(

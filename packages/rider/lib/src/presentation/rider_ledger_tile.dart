@@ -102,13 +102,7 @@ class RiderLedgerTile extends StatelessWidget {
     final effect = net ?? row.amountPiasters;
     final credit = effect < 0;
     final owes = credit ? '−${money(effect)}' : money(effect);
-    Widget cell(
-      String? heading,
-      String? value, {
-      Key? key,
-      bool strong = false,
-      Color? color,
-    }) {
+    Widget cell(String? value, {Key? key, bool strong = false, Color? color}) {
       final style =
           (strong
                   ? text.titleMedium?.copyWith(
@@ -116,19 +110,14 @@ class RiderLedgerTile extends StatelessWidget {
                     )
                   : text.titleMedium)
               ?.copyWith(color: color);
+      // The three column words are printed once, above the list, so a row is
+      // its numbers and nothing else. A row with no collection leaves those
+      // cells empty rather than drawing a heading and a blank under it.
+      if (value == null) return const SizedBox.shrink();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The heading is always drawn, even where the figure is missing: the
-          // three columns have to sit on one line across the list, and a row
-          // whose label is absent would put its own number on the heading line
-          // instead of under it. A space keeps the height without a word.
-          Text(heading ?? ' ', maxLines: 1, style: sub),
-          const SizedBox(height: AppSpacing.xs),
-          if (value == null)
-            const SizedBox.shrink()
-          else
-            FittedBox(
+          FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               // The figure reads left to right even on an Arabic screen: a
@@ -169,7 +158,6 @@ class RiderLedgerTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: cell(
-                          collected == null ? null : l10n.riderDoneColCollected,
                           collected == null ? null : money(collected),
                           key: Key('rider_ledger_collected_${row.id}'),
                         ),
@@ -177,7 +165,6 @@ class RiderLedgerTile extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: cell(
-                          earned == null ? null : l10n.riderDoneColEarned,
                           earned == null ? null : money(earned),
                           key: Key('rider_ledger_earned_${row.id}'),
                         ),
@@ -185,7 +172,6 @@ class RiderLedgerTile extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: cell(
-                          net == null ? null : l10n.riderDoneColOwes,
                           owes,
                           key: Key('rider_ledger_amount_${row.id}'),
                           strong: !credit,

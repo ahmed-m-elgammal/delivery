@@ -501,10 +501,6 @@
   "@riderHistoryEmpty": {
     "description": "History tab with no finished deliveries"
   },
-  "riderDoneNetLabel": "Your account with the company",
-  "@riderDoneNetLabel": {
-    "description": "Done tab header label above the net figure"
-  },
   "riderDoneCurrency": "EGP",
   "@riderDoneCurrency": {
     "description": "Currency printed small beside the net figure"

@@ -185,10 +185,15 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     await t.pumpAndSettle();
 
-    // Each row says what it was, on the line that also carries its time. The
-    // tag that used to spell the direction out is gone: the row's own word and
-    // its amount carry it, and a sentence per row was the talking Ali cut.
-    expect(find.textContaining('Collected'), findsOneWidget);
+    // The three column words sit once, in a heading row above the list, instead
+    // of in every row. The tag that used to spell the direction out is gone:
+    // the row's own word and its amount carry it, and a sentence per row was
+    // the talking Ali cut.
+    expect(find.text('Collected'), findsOneWidget);
+    expect(find.text('Earned'), findsOneWidget);
+    expect(find.text('Owes'), findsOneWidget);
+    // Each row still says what it was, on the line that also carries its time.
+    expect(find.textContaining(RegExp('Collected\\s+5 Dec')), findsOneWidget);
     expect(find.textContaining('Credited'), findsOneWidget);
     expect(find.textContaining('Handed in'), findsOneWidget);
     expect(find.textContaining('Paid out'), findsOneWidget);
@@ -227,6 +232,39 @@ void main() {
     expect(find.textContaining('MK-1001'), findsOneWidget);
     expect(find.text('5 Dec'), findsOneWidget);
     expect(find.text('4 Dec'), findsOneWidget);
+  });
+
+  testWidgets('the column words stay put while the list scrolls', (t) async {
+    await pump(
+      t,
+      FakeStatement(
+        first: statement(
+          rows: [
+            for (var i = 12; i >= 1; i--)
+              ledgerRow(
+                id: i,
+                kind: RiderLedgerKind.earning,
+                amount: -1200,
+                code: 'MK-100$i',
+                orderId: 1000 + i,
+                at: DateTime(2026, 12, 5, 20, i),
+              ),
+          ],
+        ),
+      ),
+    );
+    final l10n = RiderLocalizations.of(t.element(find.byType(RiderDoneView)));
+    expect(find.text(l10n.riderDoneColCollected), findsOneWidget);
+
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await t.pumpAndSettle();
+
+    // six rows down, the words still say which column is which: the heading row
+    // is pinned, so it does not scroll away with the balance
+    expect(find.text(l10n.riderDoneColCollected), findsOneWidget);
+    expect(find.text(l10n.riderDoneColEarned), findsOneWidget);
+    expect(find.text(l10n.riderDoneColOwes), findsOneWidget);
+    expect(t.getRect(find.text(l10n.riderDoneColCollected)).top, lessThan(200));
   });
 
   testWidgets(

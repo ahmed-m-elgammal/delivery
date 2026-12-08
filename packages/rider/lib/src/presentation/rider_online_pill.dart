@@ -76,7 +76,15 @@ class RiderOnlineHeader extends StatelessWidget {
             ? l10n.riderWriteFailed
             : null;
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          // One line of height above the tab chips, not a card: the money tab
+          // is three numbers and nothing else, and the capsule it used to be
+          // cost a row of them.
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -128,53 +136,49 @@ class _Pill extends StatelessWidget {
     final ink = online ? AppColors.success : AppColors.textPrimary;
     return Semantics(
       button: true,
-      child: Material(
-        color: AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: AppColors.fieldBorder)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: busy ? null : onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  if (busy)
-                    const AppSpinner()
-                  else
-                    Icon(
-                      online
-                          ? Icons.check_circle
-                          : Icons.pause_circle_outline,
-                      color: ink,
-                    ),
-                  const SizedBox(width: AppSpacing.sm),
-                  // The state is the word on the line, not a banner: a
-                  // full-width green slab said "online" as loudly as the
-                  // primary action and pushed the orders below the fold.
-                  Expanded(
-                    child: Text(
-                      online ? l10n.riderOnline : l10n.riderOffline,
-                      style: text.titleMedium?.copyWith(
-                        color: ink,
-                        fontWeight: AppFontWeights.emphasis,
-                      ),
-                    ),
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        child: ConstrainedBox(
+          // One line, and the line itself is the tap target: 48 is the smallest
+          // target the design system allows, and the whole line takes the tap,
+          // so there is no box drawn around it to explain that it is tappable.
+          constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+          child: Row(
+            children: [
+              if (busy)
+                const AppSpinner()
+              else
+                Icon(
+                  online ? Icons.check_circle : Icons.pause_circle_outline,
+                  color: ink,
+                ),
+              const SizedBox(width: AppSpacing.sm),
+              // The state is the word on the line, not a banner: a full-width
+              // green slab said "online" as loudly as the primary action and
+              // pushed the orders below the fold.
+              Expanded(
+                child: Text(
+                  online ? l10n.riderOnline : l10n.riderOffline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(
+                    color: ink,
+                    fontWeight: AppFontWeights.emphasis,
                   ),
-                  if (online)
-                    Text(
-                      l10n.riderGoOffline,
-                      style: text.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
+              if (online) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  l10n.riderGoOffline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),

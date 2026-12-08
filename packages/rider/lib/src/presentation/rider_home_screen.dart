@@ -14,7 +14,7 @@ import 'rider_history_view.dart';
 import 'rider_home_list.dart';
 import 'rider_home_tabs.dart';
 import 'rider_home_view_model.dart';
-import 'rider_online_pill.dart';
+import 'rider_presence_bar.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
 import 'rider_order_screen.dart';
@@ -260,32 +260,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     });
   }
 
-  /// The presence control, on the frame above the tabs rather than inside the
-  /// Live one.
-  ///
-  /// "Am I taking work" is not a fact about a tab. A rider reading his money or
-  /// his history is exactly the rider who has stopped watching the orders list,
-  /// and he still has to see at a glance whether the company can send him a
-  /// delivery. Same widget, same read, same dialog on all three tabs.
-  ///
-  /// Built from the presence read alone: a failed orders read must not take the
-  /// control away from a rider who can still go online.
-  Widget _presenceHeader() {
-    final presence = _presence;
-    if (presence == null) return const SizedBox.shrink();
-    return ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, _) => switch (_viewModel.status) {
-        RiderHomeStatus.notARider ||
-        RiderHomeStatus.signedOut => const SizedBox.shrink(),
-        _ => RiderOnlineHeader(
-          viewModel: presence,
-          canCallSupport: widget.services!.canCall,
-        ),
-      },
-    );
-  }
-
   /// The Orders tab: the list and the way back to the customer app, exactly as
   /// the home was before the Done tab existed.
   Widget _now(RiderLocalizations l10n) {
@@ -334,7 +308,11 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
       body: Column(
         children: [
-          _presenceHeader(),
+          RiderPresenceBar(
+            viewModel: _viewModel,
+            presence: _presence,
+            canCallSupport: widget.services?.canCall ?? false,
+          ),
           Expanded(
             child: statements == null
                 ? _now(l10n)

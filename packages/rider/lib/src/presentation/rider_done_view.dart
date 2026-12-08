@@ -135,6 +135,54 @@ class _RiderDoneViewState extends State<RiderDoneView> {
     );
   }
 
+  /// The three column words, once, above the list.
+  ///
+  /// They used to be repeated inside every row, which cost a line of height per
+  /// row - at Arabic 1.3 only two and a half rows fit a 568-point screen - and
+  /// left a blank heading over a hand-in, which read as a missing cell. The
+  /// words sit over the columns they name: the leading box is the width a row
+  /// spends on its icon, and the three columns are the row's own.
+  Widget _columnHeadings(RiderLocalizations l10n) {
+    final text = Theme.of(context).textTheme;
+    final style = text.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    Widget cell(String word) => Expanded(
+      child: Text(
+        word,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
+    );
+    return Row(
+      children: [
+        const SizedBox(width: AppIconSize.meta + AppSpacing.sm),
+        cell(l10n.riderDoneColCollected),
+        const SizedBox(width: AppSpacing.sm),
+        cell(l10n.riderDoneColEarned),
+        const SizedBox(width: AppSpacing.sm),
+        cell(l10n.riderDoneColOwes),
+      ],
+    );
+  }
+
+  /// One line of [bodySmall] at the phone's own text scale, plus the space
+  /// above and below it. A pinned sliver is given a fixed extent, so the
+  /// heading's height has to be measured here rather than left to the row.
+  double _headingExtent(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'X',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return painter.height + AppSpacing.sm + AppSpacing.xs;
+  }
+
   Widget _ready(RiderLocalizations l10n, String locale) {
     final vm = _viewModel;
     final text = Theme.of(context).textTheme;
@@ -176,6 +224,19 @@ class _RiderDoneViewState extends State<RiderDoneView> {
                 ),
               ),
             ),
+            // one heading row for the three columns, then the rows without a
+            // word in them. It is pinned: the words are the only thing that says
+            // which column is which, so a rider six rows down must not have to
+            // scroll back up to read them.
+            if (vm.rows.isNotEmpty)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _ColumnHeadingBar(
+                  child: _columnHeadings(l10n),
+                  extent: _headingExtent(context),
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                ),
+              ),
             // the rows are built as they are scrolled to, so a rider with a
             // year of history pays for the screenful he is looking at
             if (vm.rows.isNotEmpty)
@@ -245,4 +306,44 @@ class _RiderDoneViewState extends State<RiderDoneView> {
       },
     );
   }
+}
+
+/// The column words, held at the top of the list while it scrolls. It paints the
+/// screen's own background, so a day line or a row passing under it is covered
+/// instead of showing through.
+class _ColumnHeadingBar extends SliverPersistentHeaderDelegate {
+  _ColumnHeadingBar({
+    required this.child,
+    required this.extent,
+    required this.color,
+  });
+
+  final Widget child;
+  final double extent;
+  final Color color;
+
+  @override
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      ColoredBox(
+        color: color,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+          child: child,
+        ),
+      );
+
+  @override
+  bool shouldRebuild(covariant _ColumnHeadingBar old) =>
+      old.extent != extent || old.color != color || old.child != child;
 }

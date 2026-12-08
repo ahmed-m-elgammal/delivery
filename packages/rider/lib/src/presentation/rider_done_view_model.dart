@@ -195,10 +195,13 @@ class RiderDoneViewModel extends ChangeNotifier {
   }
 
   void _rebuildEntries() {
-    final seen = <String>{};
+    // keyed on the order's id, not on its code: the code is what a rider reads
+    // aloud, and two orders sharing one would collapse into a single line with
+    // one of them silently gone.
+    final seen = <Object>{};
     _entries = [
       for (final row in _rows)
-        if (row.orderCode == null || seen.add(row.orderCode!)) row,
+        if (row.orderKey == null || seen.add(row.orderKey!)) row,
     ];
   }
 

@@ -391,9 +391,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderHistoryEmpty => 'Nothing finished yet';
 
   @override
-  String get riderDoneNetLabel => 'Your account with the company';
-
-  @override
   String get riderDoneCurrency => 'EGP';
 
   @override

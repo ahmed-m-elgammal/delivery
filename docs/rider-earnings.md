@@ -310,9 +310,10 @@ relayed from that message; they supersede the rows of §3 and §9 they touch.
    part of it the rider carries is terminal. A two-vendor order was printing
    twice with the same code, and an order with one bag delivered and one still
    on the bike was showing as finished. 107 holds both.
-28. **The three column words are on every row**, and a hairline separates two
-   lines of the same day. The words were always on every row; what failed was
-   grouping, and the next line's words read as the previous line's tail.
+28. ~~**The three column words are on every row**~~, and a hairline separates
+   two lines of the same day. **Reversed by 33**: the words are now printed once,
+   in a pinned heading row above the list. The grouping fix and the hairline
+   stand.
 29. **An order's line carries the order's icon**, not the icon of whichever
    ledger row happened to be newest, which gave two identical order lines two
    different icons. A row that is not an order keeps its own.
@@ -325,3 +326,54 @@ relayed from that message; they supersede the rows of §3 and §9 they touch.
    layout: it teaches a reader to distrust the column. History and money must
    also agree on the same order, so a day cannot show an order cancelled in one
    tab and earning in the other.
+
+32. **The label above the balance is gone, and the balance box is tight.** The
+   five-word line under the figure said what the figure was to a rider who had
+   tapped a tab called "Money"; it cost a line of height on every one of the
+   three tabs. Deleting it and taking the card's vertical padding from 16 to 8
+   is what puts a ledger row above the fold at 1.3, which hoisting the column
+   words alone does not.
+33. **The three column words are printed once, in a heading row above the list,
+   and that row is pinned.** Per-row words cost a line per row and left a blank
+   heading over a hand-in, which read as a missing cell. Pinned, because the
+   words are the only thing that says which column is which: six rows down, an
+   unpinned heading is three unlabelled numbers and a scroll back up. The row
+   paints the screen's own background so a day line passing under it is covered.
+34. **The tab strip sizes each chip to its own word, and draws its labels
+   slightly smaller when they would not fit.** Three chips at the old equal
+   thirds got 88.7 points each, and "History" at 1.3 text scale needs 128, so it
+   was cut at the strip's edge with the selected chip's corner outside the track
+   - in the committed frames. Now each chip is as wide as its word, and on a
+   320-point phone at 1.3 the strip draws its own labels at about 1.05 so all
+   three are whole: 292 points of words in English and 309 in Arabic against the
+   272 the strip has. Only the text is scaled, so every chip keeps its 48-point
+   tap target. A scroll was the other way to keep them whole; it puts the third
+   word off the edge, which is the defect it would be replacing.
+35. **The presence pill is one slim line in the screen's frame above the tabs.**
+   Not a bordered capsule and not a card: one line of height, a 48-point tap
+   target, the state word and "Go offline" when he is on, and the same words,
+   place and dialog on all three tabs. "Am I taking work" is not a fact about a
+   tab.
+36. **A money line is keyed on the order's id, not on its code.** The code is six
+   hex characters a rider reads; two orders can share one, and the list silently
+   collapsed them into a single line. 0147 returns `order_id` and the screen keys
+   on it, falling back to the code only for a payload captured before the id was
+   in it.
+37. **0147's identity comment names the rows that belong to no order.** Written
+   as `sum(net) + sum(settlements) = balance` it is false: a credit or a payout
+   adjustment on no order is in the balance and in neither sum. The identity is
+   `sum(net over every order) + sum(amount where order_id is null) = balance`,
+   and the screen reconciles with a credit row on it only because that row
+   prints its own amount.
+38. **An order's end is the latest event in time, not the highest event id.**
+   `order_events.id` is a bigserial and is not monotonic with time: an event can
+   be written after a later one. Both functions picked the highest id and dated
+   an order an hour early when they did. Both now order by `ev.at desc, ev.id
+   desc`, the id only breaking a tie.
+39. **An order has no end while a bag of it is still with the rider.** 0147
+   returned `ended_at` for an order whose second bag was still on the bike, which
+   dated a live order as finished and moved the date when the second bag landed,
+   across midnight if it landed late. It is null until every part he carries is
+   terminal, the same predicate 0148 uses for history. The money line then shows
+   the code and no time and sits under the day its cash was collected; when the
+   order ends it gains the end time and moves to the day it ended.

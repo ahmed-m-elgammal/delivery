@@ -743,12 +743,6 @@ abstract class RiderLocalizations {
   /// **'Nothing finished yet'**
   String get riderHistoryEmpty;
 
-  /// Done tab header label above the net figure
-  ///
-  /// In en, this message translates to:
-  /// **'Your account with the company'**
-  String get riderDoneNetLabel;
-
   /// Currency printed small beside the net figure
   ///
   /// In en, this message translates to:

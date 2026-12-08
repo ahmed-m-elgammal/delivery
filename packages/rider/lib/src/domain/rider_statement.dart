@@ -76,6 +76,7 @@ class RiderLedgerRow {
     this.collectedPiasters,
     this.earnedPiasters,
     this.netPiasters,
+    this.orderId,
     this.orderEndedAt,
   });
 
@@ -91,6 +92,7 @@ class RiderLedgerRow {
       collectedPiasters: _intOrNull(json['collected']),
       earnedPiasters: _intOrNull(json['earned']),
       netPiasters: _intOrNull(json['net']),
+      orderId: _intOrNull(json['order_id']),
       orderEndedAt: AppInstant.parse(json['ended_at']),
     );
   }
@@ -134,6 +136,12 @@ class RiderLedgerRow {
   /// them, which sums the whole ledger.
   final int? netPiasters;
 
+  /// The order this row came from, as the ledger holds it. The screen draws one
+  /// line per order and keys that on this id, not on [orderCode]: the code is
+  /// six characters a human reads, and two orders sharing one would collapse
+  /// into a single line with one of them silently gone.
+  final int? orderId;
+
   /// When he finished this row's order: the last bag's delivery, as the server
   /// reads it (0147). Null when the row belongs to no order, and null while the
   /// order still has a bag with him.
@@ -143,6 +151,11 @@ class RiderLedgerRow {
   /// history tab dates the same order by the delivery (0148). One order, one
   /// time, on both tabs.
   final DateTime? orderEndedAt;
+
+  /// What the screen keys a line on: the order's id when the server sent one
+  /// (0147 does, on every row of an order), and the code otherwise, for a
+  /// payload captured before the id was in it.
+  Object? get orderKey => orderId ?? orderCode;
 
   /// The time this line is dated by: the order's own end when it has one, and
   /// the moment the row was written when it is not an order.

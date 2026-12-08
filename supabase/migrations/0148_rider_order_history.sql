@@ -25,8 +25,10 @@
 -- parts of the order, which is the same event 0147 dates the money tab's line
 -- by, so one order cannot show two times on two tabs of one phone.
 --
--- The page is keyed on that order_events row, which is a bigserial: stable,
--- monotonic with time, and the same key the cursor uses (p_before). An order
+-- The page is keyed on that order_events row, a bigserial: stable, and the
+-- same key the cursor uses (p_before). It is NOT monotonic with time - an event
+-- can be written after a later one - so the row's time is taken from the latest
+-- `at`, never from the highest id. An order
 -- whose terminal event is missing is left out rather than shown with a null
 -- time, because a record with no time is not a record a rider can place.
 create or replace function rider_order_history(p_limit int default 20, p_before bigint default null)
@@ -67,7 +69,10 @@ begin
                               and ev.status_code = hp.status_code
          where hp.is_terminal
            and hp.order_id in (select d.order_id from done_orders d)
-         order by hp.order_id, ev.id desc)
+         -- the latest event in time, with the id only breaking a tie: an event
+         -- can be inserted after a later one, so the highest id is not the
+         -- latest moment
+         order by hp.order_id, ev.at desc, ev.id desc)
       select jsonb_agg(row_to_json(x)::jsonb order by x.id desc)
         from (
           select f.event_id as id, order_code(f.order_id) as order_code,

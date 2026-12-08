@@ -389,9 +389,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHistoryEmpty => 'لسه مخلّصتش حاجة';
 
   @override
-  String get riderDoneNetLabel => 'حسابك مع الشركة';
-
-  @override
   String get riderDoneCurrency => 'جنيه';
 
   @override
