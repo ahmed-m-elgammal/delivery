@@ -55,8 +55,12 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
   timestamps logged beside the frames, which this build does not do yet.
 - Frame times are `p50 / p95 / worst`, never an average: an average hides the
   jank that is the question. Every table states its `n`, and a run with `n`
-  below 10 reports its worst frame only: a p95 out of four frames is the second
-  largest of four and means nothing. Each one is a `MAPBENCH_FRAME` line in the raw log,
+  below 20 reports its worst frame only: p95 is the max itself until there are
+  enough frames for it to mean anything. On a cold start the p95 and the worst
+  are the same frame, frame 0, the first composite: quote that one as the first
+  frame's raster time and read the p50 for smoothness. No p50 or p95 shows a
+  wait either, so a hole in the startup where the app sat idle on the network is
+  reported separately, from the frame start times. Each one is a `MAPBENCH_FRAME` line in the raw log,
   with its own build, raster and span time in microseconds.
 - **tile time** is measured in its own run with no map on screen, so a warm
   edge cache from the frame run cannot flatter it. It is the whole call: archive
@@ -128,8 +132,11 @@ python3 tools/map_bench_report.py <dir with bench.log in a subdirectory>
    p50/p95/worst in milliseconds, the second is the same for the whole frame,
    and the last number is how many startup frames were counted.
 5. Pull the raw log: `adb logcat -d | grep MAPBENCH_ > bench.log`, and keep it
-   with the number. `adb shell dumpsys gfxinfo com.jaylak.mobile` beside it is a
-   second, independent view of the same frames.
+   with the number. `adb shell dumpsys gfxinfo com.jaylak.mobile` beside it is the platform's own
+   view of the process, and it does not corroborate these frames: on the bench
+   it reports "Total frames rendered: 1, Janky frames: 1" because it counts the
+   platform surface's single first draw, not the Flutter frames the app records.
+   Keep it as a record of that draw, not as a second opinion.
 
 Without `adb` the corner readout alone is still a real phone number, and it is
 the one to quote.
