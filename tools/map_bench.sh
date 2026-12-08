@@ -142,6 +142,28 @@ adb shell wm density 320 > /dev/null
 
 adb shell dumpsys gfxinfo "$PKG" reset > /dev/null 2>&1 || true
 adb shell am start -W -n "$PKG/.MainActivity" > "$D/launch.txt" 2>&1
+# How many sockets the map holds open while the first screen loads. The pmtiles
+# client reads tiles as HTTP range requests, and whether the first screen's eight
+# share one connection or take one each is the difference between a 500 ms delay
+# and a 3.2 s first screen: eight concurrent fetches would land together, and on
+# b27226f they landed between 1.1 and 3.2 s after the request. Sampled on the
+# guest, because the guest is what opens them, and kept raw so the count is read
+# from the run rather than taken on trust. A guest that refuses /proc/net/tcp
+# says so in the same file.
+# Only on the delayed run: the sampler costs an adb round trip every 150 ms, and
+# a run whose frames are quoted must not carry that. cold-slow is where the eight
+# requests spread, so it is the one that needs the count.
+SAMPLER=""
+if [ "$TAG" = "cold-slow" ]; then
+  (
+    while :; do
+      printf -- '--- %s\n' "$(date +%s%3N)"
+      adb shell 'cat /proc/net/tcp /proc/net/tcp6 2>/dev/null' 2>&1
+      sleep 0.1
+    done
+  ) > "$D/conns.txt" 2>&1 &
+  SAMPLER=$!
+fi
 cat "$D/launch.txt"
 
 wait_for() {
@@ -196,6 +218,10 @@ fi
 # app healthy and the map drawn. This only bounds how long the script listens; it
 # changes no measured number, and a run that really hangs still fails.
 wait_for MAPBENCH_DONE 180
+if [ -n "$SAMPLER" ]; then
+  kill "$SAMPLER" 2>/dev/null || true
+  wait "$SAMPLER" 2>/dev/null || true
+fi
 adb exec-out screencap -p > "$D/last.png" || true
 adb logcat -d > "$D/logcat.txt" || true
 # MAPTILEARRIVED carries no MAPBENCH_ prefix, and without it here the report
