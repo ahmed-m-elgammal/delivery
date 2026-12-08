@@ -40,6 +40,7 @@ adb shell pm disable-user --user 0 com.android.chrome || true
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 30
 frame "map-drawn-$TAG.png"
+BEFORE="$(md5sum "$OUT/map-drawn-$TAG.png" | cut -d' ' -f1)"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 # Not the exact centre: the pin is the camera centre, so a tap on it asks the
 # map to move nowhere, onPositionChanged never fires and the button stays
@@ -48,6 +49,13 @@ SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 3 ))"
 sleep 5
 frame "pin-dropped-$TAG.png"
+# A tap that changes nothing is the bug this check exists for: the map used to
+# send every tap to the credit, and a green run still meant no point was placed.
+AFTER="$(md5sum "$OUT/pin-dropped-$TAG.png" | cut -d' ' -f1)"
+if [ "$BEFORE" = "$AFTER" ]; then
+  echo "FAIL: the tap changed nothing on screen, so no point was placed"
+  exit 1
+fi
 # one more frame a little later: a slow software emulator needs time to paint
 sleep 25
 frame "pin-dropped-$TAG-late.png"

@@ -12,6 +12,7 @@ import '../data/map_endpoints.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
+import '../domain/pin_tap.dart';
 
 const _sourceName = 'protomaps';
 const _defaultZoom = 12.0;
@@ -162,7 +163,7 @@ class _PinMapState extends State<PinMap> {
       longitude: point.longitude,
     );
     _moveTo(target);
-    if (target == _reported) return;
+    if (!tapReportsPoint(target, _reported)) return;
     _reported = target;
     widget.onPinChanged(target);
   }
