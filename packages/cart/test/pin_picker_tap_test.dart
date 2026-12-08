@@ -43,6 +43,16 @@ class _Placement implements OrderPlacement {
 }
 
 void main() {
+  // A skip that says nothing is how the credit bug survived a green suite,
+  // so if this file skips the log has to say why. Issue #568 would remove the
+  // variable altogether with a small fixture archive in the repo.
+  if (_tilesUrl.isEmpty) {
+    stdout.writeln(
+      'SKIP pin_picker_tap_test: MAP_TILES_URL is empty, and the map reads '
+      'its archive over HTTP (see issue #568)',
+    );
+  }
+
   // the map reads its archive over HTTP, which flutter_test blocks by default,
   // and it caches tiles through path_provider
   setUp(() {
