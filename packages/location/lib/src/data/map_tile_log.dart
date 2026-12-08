@@ -14,10 +14,16 @@ abstract final class MapTileLog {
   /// Called for every tile the map requests. Null in production.
   static void Function(int z, int x, int y)? tap;
 
-  /// The provider the map should use: [provider] itself unless a tap is set, so
-  /// a build with no tap runs the same code it ran before.
+  /// Called when a requested tile's bytes come back, so a run can time the
+  /// last tile of the first screen instead of guessing it from the paint. Not
+  /// called for a fetch that failed: an error is not an arrival.
+  static void Function(int z, int x, int y)? arrived;
+
+  /// The provider the map should use: [provider] itself unless a tap or an
+  /// arrival hook is set, so a build with neither runs the same code it ran
+  /// before.
   static VectorTileProvider wrap(VectorTileProvider provider) =>
-      tap == null ? provider : _TappedProvider(provider);
+      tap == null && arrived == null ? provider : _TappedProvider(provider);
 }
 
 class _TappedProvider implements VectorTileProvider {
@@ -28,7 +34,13 @@ class _TappedProvider implements VectorTileProvider {
   @override
   Future<Uint8List> provide(TileIdentity tile) {
     MapTileLog.tap?.call(tile.z, tile.x, tile.y);
-    return _inner.provide(tile);
+    final arrival = MapTileLog.arrived;
+    if (arrival == null) return _inner.provide(tile);
+    // then, not whenComplete: a fetch that threw never arrived
+    return _inner.provide(tile).then((bytes) {
+      arrival(tile.z, tile.x, tile.y);
+      return bytes;
+    });
   }
 
   @override

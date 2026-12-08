@@ -68,6 +68,20 @@ class MapBench {
   int distinctColors = 0;
   double offModal = 0;
   int probes = 0;
+  // Coverage at both ends of the interaction window: the probe that confirmed
+  // the paint (which is the moment the window opens) and one taken after the
+  // last recorded frame. On a throttled run the map is emptier than on a fast
+  // one, so a row that quotes frame times without this invites the reading that
+  // the slow link was the faster map.
+  int readyColors = 0;
+  double readyOffModal = 0;
+  int readyProbeMs = 0;
+  int endColors = 0;
+  double endOffModal = 0;
+  int endProbeMs = 0;
+  /// Frames recorded before the closing probe. The probe blocks the raster
+  /// thread, so anything it delays is not a measurement of the app.
+  int endFrames = 0;
   bool mapPainted = false;
   bool _ready = false;
   bool _probing = false;
@@ -104,7 +118,7 @@ class MapBench {
     if (_ready) {
       // the tail is counted in ticks, not in a second timer: one duration in
       // this file is easier to reason about than two
-      if (!_dumped && now - (readyMs ?? now) >= benchTailMs) dump();
+      if (!_dumped && now - (readyMs ?? now) >= benchTailMs) unawaited(dump());
       return;
     }
     // READY means "the map painted", not "the screen stopped moving". The old
@@ -151,6 +165,11 @@ class MapBench {
     // implied by the other.
     readyMs = clock.elapsedMilliseconds;
     startupFrames = rows.length;
+    // the probe that just came back is the coverage the interaction window
+    // opens on
+    readyColors = distinctColors;
+    readyOffModal = offModal;
+    readyProbeMs = _probeReadMs;
     log('MAPBENCH_READY $readyMs probes=$probes');
   }
 
@@ -210,14 +229,33 @@ class MapBench {
     for (final row in rows.take(startupFrames)) row.spanUs,
   ]);
 
-  void dump() {
+  Future<void> dump() async {
     if (_dumped) return;
     _dumped = true;
     _poll?.cancel();
+    // The interaction window is closed before the last probe, not after it: a
+    // probe holds the raster thread for a second or more on software GL, so a
+    // frame it delayed would otherwise be counted as the app's own work.
+    endFrames = rows.length;
+    final probeStart = clock.elapsedMilliseconds;
+    if (frames && !_probing) {
+      _probing = true;
+      try {
+        await _look(probeStart);
+      } finally {
+        _probing = false;
+      }
+      endColors = distinctColors;
+      endOffModal = offModal;
+      endProbeMs = _probeReadMs;
+    }
     log(
-      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': rows.length, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'distinct_colors': distinctColors, 'off_modal': double.parse(offModal.toStringAsFixed(3))})}',
+      'MAPBENCH_COVERAGE ${jsonEncode(<String, Object?>{'ready': <String, Object?>{'colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'probe_ms': readyProbeMs}, 'end': <String, Object?>{'colors': endColors, 'off_modal': double.parse(endOffModal.toStringAsFixed(3)), 'probe_ms': endProbeMs}, 'end_frames': endFrames, 'probe_at_ms': probeStart})}',
     );
-    for (var i = 0; i < rows.length; i++) {
+    log(
+      'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': endFrames, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'distinct_colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'end_frames': endFrames})}',
+    );
+    for (var i = 0; i < endFrames; i++) {
       final row = rows[i];
       final phase = i < startupFrames ? 'startup' : 'interaction';
       log(
@@ -236,9 +274,9 @@ class MapBench {
       'span': _statsOf(0, startupFrames, (row) => row.spanUs),
     },
     'interaction': <String, Object?>{
-      'build': _statsOf(startupFrames, rows.length, (row) => row.buildUs),
-      'raster': _statsOf(startupFrames, rows.length, (row) => row.rasterUs),
-      'span': _statsOf(startupFrames, rows.length, (row) => row.spanUs),
+      'build': _statsOf(startupFrames, endFrames, (row) => row.buildUs),
+      'raster': _statsOf(startupFrames, endFrames, (row) => row.rasterUs),
+      'span': _statsOf(startupFrames, endFrames, (row) => row.spanUs),
     },
   };
 

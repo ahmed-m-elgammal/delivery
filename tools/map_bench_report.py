@@ -87,9 +87,20 @@ def one_run(run: Path) -> dict:
     style: dict = {}
     probes_window: list[tuple[int, int]] = []
     tiles: list[dict] = []
+    coverage: dict = {}
+    arrivals: list[int] = []
     log = run / "bench.log"
     if log.exists():
         for raw in log.read_text(errors="replace").splitlines():
+            # tile arrivals carry their own marker and their own clock
+            if "MAPTILEARRIVED " in raw:
+                parts = raw[raw.find("MAPTILEARRIVED ") + len("MAPTILEARRIVED ") :].split()
+                if parts:
+                    try:
+                        arrivals.append(int(parts[0]))
+                    except ValueError:
+                        pass
+                continue
             # bench.log is a grep of logcat, so every line still carries the
             # logcat prefix (date, pid, "I flutter :"); the marker is what the
             # script reads, and it is not at the start of the line
@@ -119,6 +130,8 @@ def one_run(run: Path) -> dict:
                 style = json.loads(line[len("MAPBENCH_STYLE ") :])
             elif line.startswith("MAPBENCH_META "):
                 meta = json.loads(line[len("MAPBENCH_META ") :])
+            elif line.startswith("MAPBENCH_COVERAGE "):
+                coverage = json.loads(line[len("MAPBENCH_COVERAGE ") :])
             elif line.startswith("MAPBENCH_TILE "):
                 tiles.append(json.loads(line[len("MAPBENCH_TILE ") :]))
     kv = read_kv(run / "meta.txt")
@@ -137,6 +150,8 @@ def one_run(run: Path) -> dict:
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
         "launch": kv.get("TotalTime", ""),
         "meta": meta,
+        "coverage": coverage,
+        "first_screen": first_screen(arrivals, meta.get("ready_ms")),
         "frames": len(frames),
         "startup": {
             "n": len(startup),
@@ -166,6 +181,33 @@ def one_run(run: Path) -> dict:
     }
 
 
+def first_screen(arrivals: list[int], ready_ms: int | None) -> dict:
+    """Time from process start to the last tile of the first screen arriving.
+
+    The first screen is every tile that came back before the paint probe said
+    the map was drawn: after READY the script is panning, and those tiles are a
+    different screen. This is the number that describes a bad connection, so it
+    is reported even when the map painted late: a slow link shows up here long
+    before it shows up in a frame percentile.
+    """
+    if ready_ms is None:
+        return {
+            "logged": len(arrivals),
+            "n": 0,
+            "last_ms": None,
+            "ready_ms": None,
+            "after_ready": len(arrivals),
+        }
+    before = [ms for ms in arrivals if ms <= ready_ms]
+    return {
+        "logged": len(arrivals),
+        "n": len(before),
+        "last_ms": max(before) if before else None,
+        "ready_ms": ready_ms,
+        "after_ready": len(arrivals) - len(before),
+    }
+
+
 def overlaps(frames: list[dict], probes: list[tuple[int, int]]) -> dict:
     """Frames recorded while a paint probe was in flight.
 
@@ -191,6 +233,24 @@ def first_frame(row: dict) -> str:
     return f"first frame {ms:.1f} ms" if ms is not None else "no frames"
 
 
+def painted(row: dict) -> str:
+    """How much of the map was drawn when the frames were measured.
+
+    Same two numbers at both ends of the interaction window. A throttled run
+    paints less of the map, and a row that quotes its frame times without this
+    reads as a faster map rather than a emptier one.
+    """
+    cov = row.get("coverage") or {}
+    ready = cov.get("ready") or {}
+    end = cov.get("end") or {}
+    if not ready:
+        return "-"
+    return (
+        f"READY {ready.get('colors', 0)}c/{ready.get('off_modal', 0):.2f}, "
+        f"end {end.get('colors', 0)}c/{end.get('off_modal', 0):.2f}"
+    )
+
+
 def pss(row: dict) -> str:
     kb = row.get("pss_kb")
     return f"{kb / 1024:.0f} MB" if kb else "not captured"
@@ -208,14 +268,14 @@ def line(row: dict) -> str:
             cell += f", same call again {again} ms"
         return (
             f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
-            f"{cell} | - | - | {pss(row)} |"
+            f"{cell} | - | - | {pss(row)} | {painted(row)} |"
         )
     if row["mode"] == "tiles":
         return (
             f"| {row['tag']} | tiles | {row['network']} | {row['cache']} | "
             f"{t['n']} tiles, {t['bytes'] / 1024:.0f} KiB | "
             f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | "
-            f"{pss(row)} | - |"
+            f"{pss(row)} | - | {painted(row)} |"
         )
     def ordinal(n: int) -> str:
         if n == 1:
@@ -247,7 +307,7 @@ def line(row: dict) -> str:
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
         f"{first_frame(row)} | "
         f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} | "
-        f"{pss(row)} |"
+        f"{pss(row)} | {painted(row)} |"
     )
 
 
@@ -271,8 +331,8 @@ def main(argv: list[str]) -> int:
             "device. Frame times are milliseconds, shown as p50 / p95 / worst.",
             "",
             "| run | mode | network | cache | samples | startup raster | "
-            "interaction raster | PSS |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- |",
+            "interaction raster | PSS | painted (colours / off-modal) |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         body += [line(row) for row in runs]
         body += ["", "## Per run", ""]
@@ -296,6 +356,38 @@ def main(argv: list[str]) -> int:
                 f"{row['interaction']['raster']['p95']} / "
                 f"{row['interaction']['raster']['worst']} ms",
             ]
+            if row.get("mode") == "frames" and not (row.get("first_screen") or {}).get(
+                "logged"
+            ):
+                body.append(
+                    "- first screen: no tile arrivals logged in this run (the "
+                    "arrival hook is newer than this artifact)"
+                )
+            cov = row.get("coverage") or {}
+            if cov.get("ready"):
+                ready = cov["ready"]
+                end = cov["end"]
+                body.append(
+                    f"- painted: {ready['colors']} colours / "
+                    f"{ready['off_modal']:.2f} off-modal at READY (the start of the "
+                    f"interaction window, probe cost {ready['probe_ms']} ms), "
+                    f"{end['colors']} colours / {end['off_modal']:.2f} at the end "
+                    f"(probe cost {end['probe_ms']} ms, taken after the last frame "
+                    f"counted, frame {cov.get('end_frames', '?')})"
+                )
+            fs = row.get("first_screen") or {}
+            if fs.get("ready_ms") is not None and fs.get("logged"):
+                last = fs.get("last_ms")
+                body.append(
+                    f"- first screen: {fs['n']} tiles arrived by READY at "
+                    f"{fs['ready_ms']} ms, last one at "
+                    f"{last if last is not None else 'none'} ms"
+                    + (
+                        f", {fs['after_ready']} more arrived during the interaction"
+                        if fs.get("after_ready")
+                        else ""
+                    )
+                )
             if row["tiles"]["n"]:
                 body.append(
                     f"- tiles: {row['tiles']['n']} fetched, "

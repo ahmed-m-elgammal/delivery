@@ -17,11 +17,17 @@ import 'bench/map_bench.dart';
 /// debug build is slow enough to measure itself.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  final bench = MapBench(frames: benchMode == 'frames');
   // Every tile the map asks for, so a byte range in the worker's log can be
   // tied back to the tile id that asked for it: PMTiles stores identical tiles
   // once, so a repeated range alone does not prove a repeated tile.
   MapTileLog.tap = (z, x, y) => log('MAPTILES $z/$x/$y');
-  final bench = MapBench(frames: benchMode == 'frames')..start();
+  // And when each one came back, on the same clock as READY and the frames:
+  // the honest number for a bad link is the time from process start to the last
+  // tile of the first screen arriving, and that cannot be read off the paint.
+  MapTileLog.arrived = (z, x, y) =>
+      log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
+  bench.start();
   SchedulerBinding.instance.addTimingsCallback(bench.onTimings);
   runApp(_BenchApp(bench: bench));
 }
