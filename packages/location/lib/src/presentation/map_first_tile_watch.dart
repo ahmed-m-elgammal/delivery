@@ -7,9 +7,9 @@ import 'map_tile_loading_indicator.dart';
 
 /// The spinner over a map that has nothing drawn on it yet.
 ///
-/// It appears on one condition and no other: the map has asked the provider for
-/// a tile and that first fetch has not finished. That is a fetch really
-/// outstanding, so the spinner always tells the truth about a wait that exists.
+/// It appears on one condition and no other: at least one tile request is in
+/// flight and no bytes have come back yet. That is a fetch really outstanding,
+/// so the spinner always tells the truth about a wait that exists.
 ///
 /// The condition is read from the two facts [FirstTileProvider] reports, on
 /// every build, not from a timer:
@@ -18,8 +18,10 @@ import 'map_tile_loading_indicator.dart';
 /// - a device whose first request is slow still gets the spinner when that
 ///   request finally goes out, however late that is, instead of being written
 ///   off as idle once and left blank;
-/// - a first fetch that fails counts as finished, so a broken archive does not
-///   hold a spinner over a map that is throwing rather than drawing.
+/// - a failed fetch only clears it when it was the last request in flight. One
+///   bad tile among the first screen's eight leaves seven outstanding and the
+///   spinner up, where settling on the first outcome would have taken it down
+///   over a map with seven tiles still coming.
 ///
 /// [giveUpAfter] is the backstop for a request that never comes back at all. It
 /// starts when this widget mounts, which is when the map appears and not when
@@ -37,18 +39,18 @@ import 'map_tile_loading_indicator.dart';
 class MapFirstTileWatch extends StatefulWidget {
   const MapFirstTileWatch({
     super.key,
-    required this.firstTileSettled,
-    required this.anyTileRequested,
+    required this.outstanding,
+    required this.arrived,
     this.giveUpAfter = AppDuration.mapIndicatorBound,
   });
 
-  /// Whether the first fetch has finished, either way: bytes came back, or it
-  /// failed. Both mean nothing more is coming for that request.
-  final bool firstTileSettled;
+  /// How many tile requests are in flight. Zero on a warm start, where the
+  /// package's cache answers before the provider is reached.
+  final int outstanding;
 
-  /// Whether the map has asked the provider for a tile at all. False on a warm
-  /// start, where the cache answers before the provider is reached.
-  final bool anyTileRequested;
+  /// Whether any tile's bytes have come back. A fetch that failed is not an
+  /// arrival, so this stays false when every request in flight has failed.
+  final bool arrived;
 
   /// The longest the spinner can stay once a fetch is outstanding.
   final Duration giveUpAfter;
@@ -64,7 +66,6 @@ class _MapFirstTileWatchState extends State<MapFirstTileWatch> {
   @override
   void initState() {
     super.initState();
-    if (widget.firstTileSettled) return;
     _bound = Timer(widget.giveUpAfter, () {
       if (!mounted) return;
       setState(() => _gaveUp = true);
@@ -74,9 +75,9 @@ class _MapFirstTileWatchState extends State<MapFirstTileWatch> {
   @override
   void didUpdateWidget(MapFirstTileWatch oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // The backstop exists for a fetch that never comes back. Once the first
-    // one has settled, either way, there is nothing left for it to end.
-    if (widget.firstTileSettled) {
+    // The backstop exists for a fetch that never comes back. Once bytes have
+    // arrived there is nothing left for it to end.
+    if (widget.arrived) {
       _bound?.cancel();
       _bound = null;
     }
@@ -90,8 +91,7 @@ class _MapFirstTileWatchState extends State<MapFirstTileWatch> {
 
   @override
   Widget build(BuildContext context) {
-    final waiting =
-        widget.anyTileRequested && !widget.firstTileSettled && !_gaveUp;
+    final waiting = widget.outstanding > 0 && !widget.arrived && !_gaveUp;
     return waiting
         ? const MapTileLoadingIndicator(overMap: true)
         : const SizedBox.shrink();

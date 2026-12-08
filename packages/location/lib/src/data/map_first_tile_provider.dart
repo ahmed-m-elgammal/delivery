@@ -2,55 +2,77 @@ import 'dart:typed_data';
 
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
-/// A tile provider that reports when the map first asks for a tile, and how
-/// that first fetch ended: bytes came back, or it failed.
+/// A tile provider that reports how many of the map's requests are still in
+/// flight, and whether any bytes have come back.
 ///
 /// The spinner over an undrawn map used to learn this from the map's pixels.
 /// This is the same fact from the side that knows it, and it carries one thing
 /// pixels cannot say cheaply: a warm start never asks at all, because the
 /// package answers from its own cache before the provider is reached, so
 /// "nothing was requested" is the signal that there is no fetch to wait for.
+///
+/// The count, not the first outcome. The first screen goes out as eight requests
+/// in one frame, so settling on whichever finished first would take the spinner
+/// down when one of the eight failed while the other seven were still coming,
+/// which is the blank grid with nothing saying tiles are arriving, reached
+/// through the error path instead of the cache path.
 class FirstTileProvider implements VectorTileProvider {
-  FirstTileProvider(
-    this._inner, {
-    this.onRequest,
-    this.onArrival,
-    this.onFailure,
-  });
+  FirstTileProvider(this._inner, {this.onChanged});
 
   final VectorTileProvider _inner;
 
-  /// Called before the first request is passed on. Null when nothing listens.
-  final void Function()? onRequest;
+  /// Called whenever the count or the arrival flag moves. Null when nothing
+  /// listens.
+  final void Function(int outstanding, bool arrived)? onChanged;
 
-  /// Called when a request's bytes come back. Not called for a fetch that
-  /// failed: an error is not an arrival.
-  final void Function()? onArrival;
+  /// Requests the map has made that have not come back yet, failed or not.
+  int _outstanding = 0;
 
-  /// Called when the first fetch fails. A separate fact from an arrival,
-  /// because a tile that failed was not drawn - and the loading indicator does
-  /// not care which happened, only that nothing more is coming.
-  final void Function()? onFailure;
+  /// Whether any tile's bytes have come back. A fetch that failed is not an
+  /// arrival: nothing was drawn.
+  bool _arrived = false;
 
-  bool _requested = false;
-  bool _settled = false;
+  int get outstanding => _outstanding;
+
+  bool get arrived => _arrived;
+
+  void _notify() {
+    final changed = onChanged;
+    if (changed == null) return;
+    // A listener that throws must not turn a tile fetch into an error, and must
+    // not leave the count wrong for every tile after it.
+    try {
+      changed(_outstanding, _arrived);
+    } on Object {
+      // the map is the caller's job; the count is already correct
+    }
+  }
 
   @override
   Future<Uint8List> provide(TileIdentity tile) {
-    if (!_requested) {
-      _requested = true;
-      onRequest?.call();
+    _outstanding++;
+    _notify();
+    final Future<Uint8List> pending;
+    try {
+      pending = _inner.provide(tile);
+    } on Object catch (error, stack) {
+      // A provider that throws before returning a future has still settled this
+      // request: counting it as outstanding for the session would hold the
+      // spinner until the backstop.
+      _outstanding--;
+      _notify();
+      Error.throwWithStackTrace(error, stack);
     }
-    if (_settled) return _inner.provide(tile);
-    return _inner.provide(tile).then(
+    return pending.then(
       (bytes) {
-        _settled = true;
-        onArrival?.call();
+        _outstanding--;
+        _arrived = true;
+        _notify();
         return bytes;
       },
       onError: (Object error, StackTrace stack) {
-        _settled = true;
-        onFailure?.call();
+        _outstanding--;
+        _notify();
         Error.throwWithStackTrace(error, stack);
       },
     );

@@ -85,11 +85,40 @@ class _PinMapState extends State<PinMap> {
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
-  /// Whether the first fetch has finished, either way: bytes came back, or it
-  /// failed. The spinner above only waits for the archive and the style, so
-  /// without this a slow link shows an empty grid.
-  bool _tileSettled = false;
-  bool _tileRequested = false;
+  /// How many tile requests the map has made that have not come back yet, and
+  /// whether any tile's bytes have arrived. The spinner above waits while the
+  /// first is above zero and the second is false: a fetch really outstanding,
+  /// with nothing drawn yet.
+  ///
+  /// The count, not "the first outcome", because the first screen goes out as
+  /// eight requests in one frame. Settling on whichever of the eight finished
+  /// first would take the spinner down when one of them failed while the other
+  /// seven were still coming.
+  int _tileOutstanding = 0;
+  bool _tileArrived = false;
+
+  /// The provider the layer is handed, built once per archive.
+  ///
+  /// A fresh [FirstTileProvider] on every build would start its count at zero
+  /// while the requests already in flight belong to the previous one, so the
+  /// spinner would be reading a count of some other set of fetches than the
+  /// map's.
+  PmTilesVectorTileProvider? _sourceFor;
+  VectorTileProvider? _source;
+
+  VectorTileProvider _tileSource(PmTilesVectorTileProvider tiles) {
+    if (!identical(tiles, _sourceFor)) {
+      _sourceFor = tiles;
+      // A different archive is a different set of fetches: the old counts say
+      // nothing about it.
+      _tileOutstanding = 0;
+      _tileArrived = false;
+      _source = MapTileLog.wrap(
+        FirstTileProvider(tiles, onChanged: _onTileStateChanged),
+      );
+    }
+    return _source!;
+  }
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -216,21 +245,16 @@ class _PinMapState extends State<PinMap> {
     }
   }
 
-  /// The first fetch finished: bytes came back, or it failed. Either way there
-  /// is nothing left for the spinner to wait for, and a failed first fetch is
-  /// the one case where waiting would hold a spinner over a map that is
-  /// throwing rather than drawing.
-  void _onFirstTileSettled() {
-    if (!mounted || _tileSettled) return;
-    setState(() => _tileSettled = true);
-  }
-
-  /// The map asked the provider for a tile, so a fetch is under way and the
-  /// spinner has something to wait for. On a warm start this never fires: the
-  /// package answers from its cache without reaching the provider.
-  void _onTileRequested() {
-    if (!mounted || _tileRequested) return;
-    setState(() => _tileRequested = true);
+  /// A tile request went out, came back, or failed: the count moved, and that
+  /// is the only thing the spinner waits on. A failed fetch is not an arrival,
+  /// so it moves the count and leaves the arrival flag alone.
+  void _onTileStateChanged(int outstanding, bool arrived) {
+    if (!mounted) return;
+    if (outstanding == _tileOutstanding && arrived == _tileArrived) return;
+    setState(() {
+      _tileOutstanding = outstanding;
+      _tileArrived = arrived;
+    });
   }
 
   @override
@@ -308,14 +332,7 @@ class _PinMapState extends State<PinMap> {
           // first-tile watch is what keeps the loading indicator up until
           // something is actually drawn
           tileProviders: TileProviders({
-            _sourceName: MapTileLog.wrap(
-              FirstTileProvider(
-                tiles,
-                onRequest: _onTileRequested,
-                onArrival: _onFirstTileSettled,
-                onFailure: _onFirstTileSettled,
-              ),
-            ),
+            _sourceName: _tileSource(tiles),
           }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
@@ -326,8 +343,8 @@ class _PinMapState extends State<PinMap> {
         // saying more is coming. This keeps an indicator up until the first
         // tile arrives, and then it is gone for good.
         MapFirstTileWatch(
-          firstTileSettled: _tileSettled,
-          anyTileRequested: _tileRequested,
+          outstanding: _tileOutstanding,
+          arrived: _tileArrived,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.

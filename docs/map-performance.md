@@ -435,9 +435,13 @@ never shows, a pixel ratio that blended the grid into the land, and a threshold
 measured on the wrong end - and each time the spinner cleared over a blank map.
 
 What ships asks nothing and measures nothing. It shows the spinner when, and
-only when, the map has asked the provider for a tile and no bytes have come
-back, and it reads that state from the two facts `FirstTileProvider` reports on
-every build rather than deciding it once from a timer:
+only when, at least one tile request is in flight and no bytes have come back,
+and it reads that state from the two facts `FirstTileProvider` reports on every
+build rather than deciding it once from a timer: how many requests are in
+flight, and whether any tile's bytes have arrived. The count rather than the
+first outcome, because the first screen goes out as eight requests in one frame
+and settling on whichever of them finished first would take the spinner down on
+a single transient failure while seven tiles were still coming.
 
 | state | spinner | why |
 | --- | --- | --- |
@@ -445,8 +449,18 @@ every build rather than deciding it once from a timer:
 | warm start, the cache misses a few tiles | shown while they are outstanding, cleared on the first arrival | 176 ms for 5 tiles on ddeedb7 |
 | cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
 | a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
-| the first fetch fails | cleared at once | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
+| the first fetch fails, and it was the last one in flight | cleared | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
+| one of the first screen's eight fails, seven still in flight | stays up | one transient failure is not the end of the wait |
 | no usable network, a request that never comes back | shown, then taken down by the backstop at 20 s | otherwise it would stay for the session |
+
+How long the spinner is visible is not a fetch time, and it must not sit in the
+same column as one. It leaves on the rebuild that follows the first arrival, so
+its visible time is that arrival plus up to one frame, and a startup frame on
+this emulator is 500 to 700 ms. cold-fast on 82f5945 is the shape of it: 96 ms
+from the request to the first arrival, 640 ms of visible spinner, and the
+difference is the frame the clear landed in. Read the arrival figures for the
+network and the visibility figures for what a person saw; subtracting one from
+the other measures the frame loop, not the link.
 
 The backstop is 20 s so that it can only ever be the no-bytes-at-all case and
 never the exit for a map that is still loading. It starts when the map appears,

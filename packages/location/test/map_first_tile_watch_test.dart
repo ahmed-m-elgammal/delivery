@@ -9,19 +9,19 @@ Widget _wrap(Widget child) => MaterialApp(
       home: Scaffold(body: Stack(children: <Widget>[child])),
     );
 
-Widget _watch({required bool settled, required bool requested}) =>
+Widget _watch({required int outstanding, required bool arrived}) =>
     MapFirstTileWatch(
-      firstTileSettled: settled,
-      anyTileRequested: requested,
+      outstanding: outstanding,
+      arrived: arrived,
       giveUpAfter: _bound,
     );
 
 void main() {
-  // No map, no tiles, no pixels: the state is two booleans and one backstop, so
-  // it is tested as such.
+  // No map, no tiles, no pixels: the state is a count, a flag and one backstop,
+  // so it is tested as such.
   testWidgets('a warm map never shows it, because it never asks for a tile',
       (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: false)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 0, arrived: false)));
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
     await tester.pump(_bound * 2);
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
@@ -29,37 +29,49 @@ void main() {
 
   testWidgets('an outstanding fetch shows it at once and a tile clears it',
       (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 8, arrived: false)));
     expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
-    await tester.pumpWidget(_wrap(_watch(settled: true, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 7, arrived: true)));
     await tester.pump();
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
   });
 
-  // A failed first fetch is not an arrival - nothing was drawn - but it is the
-  // end of the wait, and holding the spinner over a map that is throwing is the
-  // defect this covers.
-  testWidgets('a failed first fetch clears it too', (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: true)));
+  // The reviewer's case, and the reason this is a count: the first screen is
+  // eight requests in one frame, so one transient failure must not take the
+  // spinner down while seven tiles are still on the way.
+  testWidgets('one failure among the first screen keeps it up', (tester) async {
+    await tester.pumpWidget(_wrap(_watch(outstanding: 8, arrived: false)));
     expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
-    await tester.pumpWidget(_wrap(_watch(settled: true, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 7, arrived: false)));
+    await tester.pump();
+    expect(find.byType(MapTileLoadingIndicator), findsOneWidget,
+        reason: 'seven requests are still in flight');
+  });
+
+  // A broken archive: every request fails, so nothing arrives and the count
+  // reaches zero. Holding the spinner over a map that is throwing is the defect
+  // this path exists for.
+  testWidgets('the last request failing clears it', (tester) async {
+    await tester.pumpWidget(_wrap(_watch(outstanding: 1, arrived: false)));
+    expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
+    await tester.pumpWidget(_wrap(_watch(outstanding: 0, arrived: false)));
     await tester.pump();
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
   });
 
   testWidgets('a first request that arrives late still gets the spinner',
       (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: false)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 0, arrived: false)));
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 3, arrived: false)));
     await tester.pump();
     expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('a fetch that never comes back is taken down by the backstop',
       (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: false, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 3, arrived: false)));
     expect(find.byType(MapTileLoadingIndicator), findsOneWidget);
     await tester.pump(_bound);
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
@@ -67,7 +79,7 @@ void main() {
 
   testWidgets('a tile that arrives before any request shows nothing',
       (tester) async {
-    await tester.pumpWidget(_wrap(_watch(settled: true, requested: true)));
+    await tester.pumpWidget(_wrap(_watch(outstanding: 0, arrived: true)));
     expect(find.byType(MapTileLoadingIndicator), findsNothing);
   });
 }
