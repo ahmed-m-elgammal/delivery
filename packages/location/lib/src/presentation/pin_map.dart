@@ -260,21 +260,23 @@ class MapCredit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: SimpleAttributionLayer.singleLink(
-          text: text,
-          onTap: onOpen,
-          showFlutterMapPrefix: false,
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          textStyle: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
-        ),
+    // No wrapper around this. SimpleAttributionLayer returns an Align, which
+    // fills the map, so a GestureDetector here would cover every pixel of it and
+    // swallow every tap: the map would never see a tap-to-place and the credit
+    // would open the licence page from anywhere on the map. singleLink already
+    // puts a tap recognizer on its own span, so only the text is the target,
+    // which is what the attribution guideline asks for too.
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: SimpleAttributionLayer.singleLink(
+        text: text,
+        onTap: onOpen,
+        showFlutterMapPrefix: false,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        textStyle: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
       ),
     );
   }
