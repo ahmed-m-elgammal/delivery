@@ -41,6 +41,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   Timer? _timer;
   bool _drawn = false;
   bool _reading = false;
+  int _samples = 0;
 
   /// Below this share of the sampled band still at the background colour, the
   /// map has drawn something. A blank band is background plus the grid's own
@@ -56,6 +57,16 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   static const _every = Duration(milliseconds: 180);
   static const _tolerance = 6;
 
+  /// The probe stops itself after this many readings, drawn or not.
+  ///
+  /// A phone with no usable network never draws, and a timer that keeps taking
+  /// a toImage every 180 ms for as long as the screen is open is a cost paid by
+  /// exactly the users this indicator exists for. Sixty readings is about
+  /// eleven seconds, well past the slowest map this lane has measured; after
+  /// that the indicator stays up and the probe is off, so the worst case is a
+  /// spinner that is wrong, not a phone that keeps reading its own pixels.
+  static const _maxSamples = 60;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +81,12 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
 
   Future<void> _sample() async {
     if (_drawn || _reading) return;
+    if (_samples >= _maxSamples) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    _samples++;
     _reading = true;
     final watch = Stopwatch()..start();
     try {
@@ -89,7 +106,9 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
       var sampled = 0;
       var atBackground = 0;
       // The middle band is the map: the app bar and the buttons below it are
-      // outside it, and so is the indicator at the bottom edge.
+      // outside it, and so is the indicator at the bottom edge. The pin is
+      // inside it, at the centre, which is why the threshold sits well above
+      // the share a pin alone can move.
       for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y++) {
         for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x++) {
           final i = (y * width + x) * 4;

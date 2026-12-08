@@ -80,9 +80,9 @@ def main(argv):
     print("pin box %s: %d changed pixels" % (box, changed))
     if changed < MIN_CHANGED:
         print(
-            "FAIL: the tap changed nothing in the pin's own box, so no point was "
-            "placed there (an animation elsewhere on the screen cannot make this "
-            "pass)"
+            "FAIL: %d changed pixels in the pin's own box, under the %d a dropped "
+            "pin needs, so no point was placed there (an animation elsewhere on "
+            "the screen cannot make this pass)" % (changed, MIN_CHANGED)
         )
         return 1
     return 0
