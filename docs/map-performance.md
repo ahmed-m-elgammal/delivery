@@ -193,15 +193,15 @@ the run fails if the throttled tile median is not five times the full-speed one.
 This table is `tools/map_bench_report.py`'s own output over that run's
 directories, pasted unchanged.
 
-| run | mode | network | cache | samples | startup raster | interaction raster | PSS |
+| run | mode | network | cache | samples | startup | interaction | PSS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| cold-fast | frames | speed=full delay=none | cold | first frame 761.1 ms | 17 startup frames (n<30, worst only): 761.1 ms | 63 frames: 28.6 / 60.1 / 120.5 ms | 132 MB |
+| cold-fast | frames | speed=full delay=none | cold | first frame 761.1 ms | 17 startup frames, p50 23.3 ms, p95 118.8 ms (2nd worst of 17), worst 761.1 ms, 6 over 33 ms, 4 over 2x p50 | 63 interaction frames, p50 28.6 ms, p95 60.1 ms (4th worst of 63), worst 120.5 ms, 17 over 33 ms, 5 over 2x p50 | 132 MB |
 | cold-fast-style | style | speed=full delay=none | cold | style read 5 ms, same call again 0 ms | - | - | 102 MB |
-| cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 26 / 44 / 52 ms | - | 102 MB |
-| cold-slow | frames | speed=edge delay=gprs | cold | first frame 753.8 ms | 68 frames: 15.8 / 46.0 / 753.8 ms | 98 frames: 19.1 / 31.0 / 91.3 ms | 139 MB |
+| cold-fast-tiles | tiles | speed=full delay=none | cold | 19 tiles, 141 KiB | 26 / 44 / 52 ms | 102 MB | - |
+| cold-slow | frames | speed=edge delay=gprs | cold | first frame 753.8 ms | 68 startup frames, p50 15.8 ms, p95 46.0 ms (4th worst of 68), worst 753.8 ms, 5 over 33 ms, 5 over 2x p50 | 98 interaction frames, p50 19.1 ms, p95 31.0 ms (6th worst of 98), worst 91.3 ms, 3 over 33 ms, 2 over 2x p50 | 139 MB |
 | cold-slow-style | style | speed=edge delay=gprs | cold | style read 2 ms, same call again 0 ms | - | - | 101 MB |
-| cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 533 / 1342 / 1422 ms | - | 101 MB |
-| warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames (n<30, worst only): 593.2 ms | 27 frames (n<30, worst only): 198.2 ms | 126 MB |
+| cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 533 / 1342 / 1422 ms | 101 MB | - |
+| warm-fast | frames | speed=full delay=none | warm | first frame 593.2 ms | 17 startup frames, p50 34.4 ms, p95 150.0 ms (2nd worst of 17), worst 593.2 ms, 9 over 33 ms, 2 over 2x p50 | 27 interaction frames, p50 33.1 ms, p95 157.4 ms (2nd worst of 27), worst 198.2 ms, 14 over 33 ms, 3 over 2x p50 | 126 MB |
 
 **The interaction rows are not comparable across speeds.** `cold-slow` looks
 faster per interaction frame than `cold-fast`, 19.1 / 31.0 / 91.3 against 28.6 /
@@ -241,6 +241,11 @@ the cold one, so 5 ms is what `MapTheme.load` costs in this build, and the 56 to
 
 PSS is the total from `dumpsys meminfo`, captured per scenario beside the frames
 and parsed into this column.
+
+Every percentile in that table carries the rank it came from, because at 27
+frames a p95 is the second worst frame and reads like a percentile when it is
+not; the worst frame is printed for every run, and the jank columns count frames
+over 33 ms and over twice the p50, which survive a small sample.
 
 Two rows still say less than they look like they say. The `tiles` rows are a 3x3
 grid at z12 and z15 plus a repeat, 19 tiles at 2.4 KB, not the picker's first

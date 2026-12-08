@@ -35,12 +35,19 @@ def pct(values: list[float], p: float) -> float:
 def stats(values: list[float]) -> dict[str, float | int]:
     if not values:
         return {"n": 0, "p50": 0.0, "p95": 0.0, "worst": 0.0, "mean": 0.0}
+    p50 = pct(values, 0.5)
+    p95 = pct(values, 0.95)
+    # how many frames are at or above the p95: 1 means it IS the worst frame
+    rank = sum(1 for value in values if value >= p95)
     return {
         "n": len(values),
-        "p50": round(pct(values, 0.5), 1),
-        "p95": round(pct(values, 0.95), 1),
+        "p50": round(p50, 1),
+        "p95": round(p95, 1),
+        "p95_rank": rank,
         "worst": round(max(values), 1),
         "mean": round(statistics.fmean(values), 1),
+        "over_33": sum(1 for value in values if value > 33.0),
+        "over_2x_p50": sum(1 for value in values if value > 2 * p50),
     }
 
 
@@ -210,16 +217,31 @@ def line(row: dict) -> str:
             f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | "
             f"{pss(row)} | - |"
         )
+    def ordinal(n: int) -> str:
+        if n == 1:
+            return "worst"
+        if n == 2:
+            return "2nd worst"
+        if n == 3:
+            return "3rd worst"
+        return f"{n}th worst"
+
     def cell(stat: dict, label: str) -> str:
-        # p95 is the max itself until there are enough frames for it to mean
-        # anything: at 27 samples the 95th percentile is the 26th value, one
-        # frame off the maximum, so the threshold is 30
-        if stat["n"] < 30:
-            return f"{stat['n']} {label} (n<30, worst only): {stat['worst']:.1f} ms"
-        return (
-            f"{stat['n']} {label}: {stat['p50']:.1f} / {stat['p95']:.1f} / "
-            f"{stat['worst']:.1f} ms"
-        )
+        # The worst frame is always printed, and a percentile always carries the
+        # rank it came from: at 27 frames a p95 is the 2nd worst of 27, which
+        # reads as a percentile and is not one. Below n=10 only the p50 is
+        # quoted, and no p95 is quoted below n=32 without its rank.
+        if stat["n"] == 0:
+            return f"{label}: none"
+        parts = [f"{stat['n']} {label}"]
+        parts.append(f"p50 {stat['p50']:.1f} ms")
+        if stat["n"] >= 10:
+            parts.append(
+                f"p95 {stat['p95']:.1f} ms ({ordinal(stat['p95_rank'])} of {stat['n']})"
+            )
+        parts.append(f"worst {stat['worst']:.1f} ms")
+        parts.append(f"{stat['over_33']} over 33 ms, {stat['over_2x_p50']} over 2x p50")
+        return ", ".join(parts)
 
     return (
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
