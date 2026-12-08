@@ -145,7 +145,15 @@ def one_run(run: Path) -> dict:
         "overlap": overlaps(frames, probes_window),
         "style_ms": style.get("ms"),
         "style_second_ms": style.get("second_ms"),
-        "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
+        "network": (
+            f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}"
+            + (
+                ", download unshaped (the guest kernel has no act_police, so no"
+                " rate ceiling is possible)"
+                if kv.get("shape", "").startswith("none-no")
+                else ""
+            )
+        ),
         "cache": kv.get("cache", ""),
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
         "launch": kv.get("TotalTime", ""),

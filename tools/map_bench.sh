@@ -99,9 +99,10 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     echo "kernel modules: $(adb shell 'ls /sys/module' 2>&1 | grep -E '^(act_police|act_mirred|ifb|sch_htb)$' | tr '\n' ' ')"
     adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
     adb shell "tc filter show dev $GUEST_IF parent ffff:" 2>&1 || true
-    echo "throttle=police:$THROTTLE_OK"
+    echo "throttle=delay-only police:$THROTTLE_OK"
   fi
 } > "$D/network.txt" 2>&1
+if [ "$SPEED" = "full" ]; then SHAPE=none; else SHAPE=none-no-act_police; fi
 cat "$D/network.txt"
 if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "throttle=police:1" "$D/network.txt"; }; then
   echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
@@ -175,7 +176,11 @@ adb shell dumpsys gfxinfo "$PKG" > "$D/gfxinfo.txt" || true
 adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
 
 {
-  echo "tag=$TAG mode=$MODE speed=$SPEED delay=$DELAY cache=$WARM"
+  # `shape` is honest about what the slow scenario is: a delay and no ceiling.
+  # This emulator's guest kernel loads only sch_htb, with no act_police and no
+  # ifb, so a rate limit on the download cannot be installed inside the guest;
+  # both policer forms were refused with EINVAL. The delay does bite.
+  echo "tag=$TAG mode=$MODE speed=$SPEED delay=$DELAY shape=${SHAPE:-none} cache=$WARM"
   echo "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
   echo "model=$(adb shell getprop ro.product.model | tr -d '\r')"
   echo "hardware=$(adb shell getprop ro.hardware | tr -d '\r')"
