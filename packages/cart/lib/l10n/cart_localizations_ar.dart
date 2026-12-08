@@ -197,6 +197,15 @@ class CartLocalizationsAr extends CartLocalizations {
   String get useMyLocation => 'استخدم موقعي الحالي';
 
   @override
+  String get chooseOnMap => 'اختار من الخريطة';
+
+  @override
+  String get pinPickerTitle => 'اختار عنوانك على الخريطة';
+
+  @override
+  String get pinConfirm => 'استخدم النقطة دي';
+
+  @override
   String get locationFound => 'تم تحديد موقعك';
 
   @override

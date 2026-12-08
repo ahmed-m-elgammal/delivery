@@ -14,8 +14,12 @@ class GeolocatorLocationService implements LocationService {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        // asked once, here, on the customer's own tap
-        permission = await Geolocator.requestPermission();
+        // asked once, here, on the customer's own tap. The dialog itself can
+        // sit there unanswered (no tap, screen off), and the request never
+        // returns, so the button would spin forever: the whole ask is bounded
+        // and an unanswered one is a "no fix" answer.
+        permission = await Geolocator.requestPermission()
+            .timeout(AppDuration.locationFixWait);
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {

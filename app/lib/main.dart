@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:legal/legal.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
@@ -264,6 +265,7 @@ class MarketakApp extends StatelessWidget {
         ...CatalogLocalizations.localizationsDelegates,
         ...OrdersLocalizations.localizationsDelegates,
         ...CartLocalizations.localizationsDelegates,
+        ...LocationLocalizations.localizationsDelegates,
         ...NotificationsLocalizations.localizationsDelegates,
         ...SettingsLocalizations.localizationsDelegates,
         ...ProfileLocalizations.localizationsDelegates,

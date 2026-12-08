@@ -16,4 +16,19 @@ class LocationFix {
       longitude >= -180 &&
       longitude <= 180 &&
       !(latitude == 0 && longitude == 0);
+
+  /// Two fixes are the same place when they are the same two numbers: the map
+  /// compares the pin it is given with the one it drew, and identity would say
+  /// every rebuild moved it.
+  @override
+  bool operator ==(Object other) =>
+      other is LocationFix &&
+      other.latitude == latitude &&
+      other.longitude == longitude;
+
+  @override
+  int get hashCode => Object.hash(latitude, longitude);
+
+  @override
+  String toString() => 'LocationFix($latitude, $longitude)';
 }

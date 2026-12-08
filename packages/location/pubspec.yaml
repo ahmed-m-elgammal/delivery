@@ -7,12 +7,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   geolocator: ^13.0.1
+  intl: ^0.20.3
   core:
     path: ../core
   flutter_map: ^8.4.0
   material_ui: ^1.12.0
   latlong2: ^0.9.1
+  url_launcher: ^6.3.0
   vector_map_tiles: ^9.0.0-beta.9
   vector_map_tiles_pmtiles: ^1.5.2
 dev_dependencies:
@@ -22,3 +26,6 @@ dev_dependencies:
 
 dependency_overrides:
   archive: ^4.0.0
+
+flutter:
+  generate: true

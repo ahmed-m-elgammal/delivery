@@ -2,12 +2,14 @@
 /// (AGENTS.md rule 1).
 library;
 
+export 'l10n/location_localizations.dart';
 export 'src/data/geolocator_location_service.dart';
 export 'src/domain/location_fix.dart';
 export 'src/domain/location_service.dart';
 export 'src/data/map_endpoints.dart';
 export 'src/domain/distanced.dart';
 export 'src/domain/geo_distance.dart';
+export 'src/domain/launch_city.dart';
 export 'src/domain/nearest_first.dart';
 export 'src/presentation/pin_map.dart';
 export 'src/presentation/pin_picker_view_model.dart';

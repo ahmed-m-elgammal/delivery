@@ -1,11 +1,14 @@
 import 'package:core/core.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
+import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
+import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 
 const _sourceName = 'protomaps';
@@ -17,13 +20,23 @@ const _defaultZoom = 12.0;
 const _maxTileZoom = 15;
 const _pinZoom = 15.0;
 const _maxZoom = 15.0;
-// Arish, the launch city (docs/hosting-free-tiers-v1.1.md).
-const _defaultCenter = LatLng(31.1316, 33.7984);
 
-/// The map: it draws, and reports taps. Where the pin lives, and what the rest
-/// of the screen says, belong to the caller (no text here, so no localization).
-/// Loads the PMTiles file named by [MapEndpoints.tilesUrl] and reads only the
-/// byte ranges it needs.
+/// Where the credit goes: the page that carries the Open Database License, so
+/// the map's own notice is one tap from the licence it names. A link, not
+/// user-visible copy, so it is not in the ARB.
+const _copyrightUrl = 'https://www.openstreetmap.org/copyright';
+
+/// The map a pin is chosen on.
+///
+/// The pin is the middle of the map: panning or tapping moves the camera, the
+/// camera's centre is reported through [onPinChanged], and the caller draws the
+/// pin where it likes (the picker draws it in the middle of the screen). One
+/// source of truth, so the pin can never show a point the map is not on, and no
+/// marker gesture has to fight the map's own pan.
+///
+/// It also carries the credit the Open Database License requires, always
+/// visible in a corner, one tap from the licence. [unavailable] is shown when
+/// no map file is configured or the file cannot be read.
 class PinMap extends StatefulWidget {
   const PinMap({
     super.key,
@@ -33,7 +46,12 @@ class PinMap extends StatefulWidget {
     this.tilesUrl = MapEndpoints.tilesUrl,
   });
 
+  /// Where the pin is. The map opens here, and moves here when the caller
+  /// changes it (the customer tapped "use my location", or the picker opened on
+  /// a saved point).
   final LocationFix? pin;
+
+  /// The point under the middle of the map, as the camera moves.
   final ValueChanged<LocationFix> onPinChanged;
 
   /// Shown when no map is configured or the file cannot be read.
@@ -50,6 +68,14 @@ class _PinMapState extends State<PinMap> {
   final _theme = ProtomapsThemes.lightV4();
   Future<PmTilesVectorTileProvider>? _provider;
 
+  /// A camera that has not been built yet throws when it is asked to move, so a
+  /// pin that arrives first waits for the map instead of crashing on it.
+  bool _mapReady = false;
+
+  /// The centre last handed to the caller, so the map does not report the same
+  /// point twice and does not treat its own move as an outside change.
+  LocationFix? _reported;
+
   @override
   void initState() {
     super.initState();
@@ -62,15 +88,65 @@ class _PinMapState extends State<PinMap> {
   void didUpdateWidget(PinMap old) {
     super.didUpdateWidget(old);
     final pin = widget.pin;
-    if (pin != null && pin.isUsable && pin != old.pin) {
-      _controller.move(LatLng(pin.latitude, pin.longitude), _pinZoom);
+    // a point the caller chose (use my location, or the saved pin the picker
+    // opened with) moves the map; a point the map itself reported does not
+    if (_mapReady && pin != null && pin.isUsable && pin != old.pin && pin != _reported) {
+      _moveTo(pin);
     }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    // The archive behind the provider opened its own HTTP client
+    // (`PmTilesArchive.from` with closeClient: true) and nothing else closes
+    // it: leaving it open leaks the client on every visit to the screen.
+    final provider = _provider;
+    if (provider != null) {
+      provider
+          .then((tiles) => tiles.archive.close(), onError: (Object _) {})
+          .ignore();
+    }
     super.dispose();
+  }
+
+  void _moveTo(LocationFix point) {
+    final zoom = _mapReady ? _controller.camera.zoom : _pinZoom;
+    _controller.move(LatLng(point.latitude, point.longitude), zoom);
+  }
+
+  void _onMapReady() {
+    _mapReady = true;
+  }
+
+  /// Tapping the map brings that point to the middle, which is where the pin is.
+  void _onTap(TapPosition _, LatLng point) {
+    if (!_mapReady) return;
+    _moveTo(LocationFix(latitude: point.latitude, longitude: point.longitude));
+  }
+
+  void _onPositionChanged(MapCamera camera, bool hasGesture) {
+    final centre = LocationFix(
+      latitude: camera.center.latitude,
+      longitude: camera.center.longitude,
+    );
+    if (centre == _reported) return;
+    _reported = centre;
+    widget.onPinChanged(centre);
+  }
+
+  /// The credit is the licence's door: tapping it opens the ODbL page. A phone
+  /// that cannot open a browser keeps the credit on the map, which is the part
+  /// the licence asks for.
+  Future<void> _openCopyright() async {
+    try {
+      await launchUrl(
+        Uri.parse(_copyrightUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } on Object {
+      // no browser, or no platform behind the launcher: nothing to say here
+    }
   }
 
   @override
@@ -92,24 +168,28 @@ class _PinMapState extends State<PinMap> {
             ),
           );
         }
-        return _map(tiles);
+        return _map(context, tiles);
       },
     );
   }
 
-  Widget _map(PmTilesVectorTileProvider tiles) {
+  Widget _map(BuildContext context, PmTilesVectorTileProvider tiles) {
+    final l10n = LocationLocalizations.of(context);
     final pin = widget.pin;
-    final hasPin = pin != null && pin.isUsable;
-    final start = hasPin ? LatLng(pin.latitude, pin.longitude) : _defaultCenter;
+    final start = (pin != null && pin.isUsable) ? pin : launchCity;
     return FlutterMap(
       mapController: _controller,
       options: MapOptions(
-        initialCenter: start,
-        initialZoom: hasPin ? _pinZoom : _defaultZoom,
+        initialCenter: LatLng(start.latitude, start.longitude),
+        initialZoom: pin == null ? _defaultZoom : _pinZoom,
         maxZoom: _maxZoom,
-        onTap: (_, point) => widget.onPinChanged(
-          LocationFix(latitude: point.latitude, longitude: point.longitude),
+        // a pin chosen on a map does not need the map turned under it
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
+        onMapReady: _onMapReady,
+        onTap: _onTap,
+        onPositionChanged: _onPositionChanged,
       ),
       children: [
         VectorTileLayer(
@@ -118,22 +198,18 @@ class _PinMapState extends State<PinMap> {
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
         ),
-        if (hasPin)
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: start,
-                width: AppSize.tapTarget,
-                height: AppSize.tapTarget,
-                alignment: Alignment.topCenter,
-                child: const Icon(
-                  Icons.location_on,
-                  color: AppColors.primary,
-                  size: AppSize.tapTarget,
-                ),
-              ),
-            ],
-          ),
+        // ODbL: the credit is always on the map, small, and the licence is one
+        // tap away. It is not behind a toggle and it does not move off-screen.
+        SimpleAttributionLayer.singleLink(
+          text: l10n.mapAttribution,
+          onTap: _openCopyright,
+          showFlutterMapPrefix: false,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+        ),
       ],
     );
   }

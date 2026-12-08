@@ -76,6 +76,17 @@ class AddressViewModel extends ChangeNotifier {
     _emit();
   }
 
+  /// A point the customer chose on the map. It is the fix the save sends, so
+  /// what the map showed is what the address stores.
+  void setPin(LocationFix point) {
+    if (!point.isUsable) return;
+    _locationMissing = false;
+    _failureCode = null;
+    if (_fix == point) return;
+    _fix = point;
+    _emit();
+  }
+
   /// "Use my current location": asks the device once, on the customer's tap.
   Future<void> useMyLocation() async {
     if (_locating) return;

@@ -53,6 +53,13 @@ flutter:
     # Shorebird reads its app id from this file at runtime, so it ships with
     # the app (docs/ota-updates.md).
     - shorebird.yaml
+  # vector_tile_renderer draws map labels with Flutter text under the theme's
+  # own font family ("Noto Sans Regular"), so the family has to exist in the
+  # app or the map draws no names at all. Noto Sans is OFL (assets/fonts).
+  fonts:
+    - family: Noto Sans Regular
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
 
 # pmtiles (map file reader in packages/location) still asks for archive 3 while lottie needs 4;
 # reading a real tile with archive 4 is covered by packages/location/test/pmtiles_archive_test.dart

@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "mapAttribution": "© OpenStreetMap contributors",
+  "@mapAttribution": {
+    "description": "The Open Database License credit drawn in the map's corner. A licence notice, not UI copy: the © and the OpenStreetMap name stay as they are, in Latin script, in every language."
+  }
+}
