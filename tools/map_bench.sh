@@ -190,7 +190,12 @@ if [ "$MODE" = "frames" ]; then
   adb shell input tap "$((W / 2))" "$((H * 2 / 5))"
 fi
 
-wait_for MAPBENCH_DONE 90
+# 180 s, not 90: a delayed run is slower by design, and on b27226f the cold-slow
+# run was still logging frames at 96 s - the pans and the tail behind a 500 ms
+# delay on a runner that was also running CI - so the 90 s window expired with the
+# app healthy and the map drawn. This only bounds how long the script listens; it
+# changes no measured number, and a run that really hangs still fails.
+wait_for MAPBENCH_DONE 180
 adb exec-out screencap -p > "$D/last.png" || true
 adb logcat -d > "$D/logcat.txt" || true
 # MAPTILEARRIVED carries no MAPBENCH_ prefix, and without it here the report
