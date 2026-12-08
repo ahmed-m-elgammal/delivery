@@ -101,6 +101,9 @@ select vendor_order_action((select p.id from order_parts p where p.order_id = (s
 
 -- the rider claims both bags and starts
 select set_config('request.jwt.claims', '{"sub":"fe090000-0000-4000-8000-000000000002"}', false);
+-- 0109 also builds a temp table called claim, and a session that runs the
+-- suite back to back keeps it: drop first so the pair runs in either shape.
+drop table if exists claim;
 create temp table claim as select rider_claim((select id from o)) as j;
 grant all on claim to authenticated;
 create temp table pa (id uuid);

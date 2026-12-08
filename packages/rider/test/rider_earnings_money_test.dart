@@ -230,11 +230,28 @@ void main() {
     t,
   ) async {
     await _pump(t, _dated);
-    // the earning row is the newest row of the order, written at 4:02 PM for a
-    // delivery that ended at 3:30 PM. The line is the order, so it prints the
-    // delivery, which is the time the history tab prints for the same order.
-    expect(find.textContaining('3:30'), findsOneWidget);
-    expect(find.textContaining('4:02'), findsNothing);
+    // The earning row is the newest row of the order, written after a delivery
+    // that ended earlier. The line is the order, so it prints the delivery,
+    // which is the time the history tab prints for the same order. The two
+    // expected strings are read off the payload rather than written here: the
+    // payload carries an offset, so a literal "3:30" is only right on a phone
+    // set to that zone, and the CI runner is on UTC.
+    final rows = RiderStatement.fromJson(
+      jsonDecode(_dated) as Map<String, dynamic>,
+    ).rows;
+    final ended = rows
+        .map((r) => r.orderEndedAt)
+        .firstWhere((at) => at != null)!;
+    // the earning row is the one written after the delivery, and it is the row
+    // that used to date the line
+    final written = rows
+        .firstWhere((r) => r.kind == RiderLedgerKind.earning)
+        .createdAt!;
+    String printed(DateTime at) =>
+        AppDateFormat.time(at, 'en').replaceAll(' ', '\u00A0');
+    expect(printed(ended), isNot(printed(written)));
+    expect(find.textContaining(printed(ended)), findsOneWidget);
+    expect(find.textContaining(printed(written)), findsNothing);
   });
 
   testWidgets('the same figures in Arabic, in Arabic words', (t) async {
