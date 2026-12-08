@@ -267,6 +267,47 @@ void main() {
     expect(t.getRect(find.text(l10n.riderDoneColCollected)).top, lessThan(200));
   });
 
+  testWidgets('a live order carries its code and no time', (t) async {
+    await pump(
+      t,
+      FakeStatement(
+        first: statement(
+          rows: [
+            ledgerRow(
+              id: 2,
+              amount: 21625,
+              code: 'MK-4480',
+              orderId: 4480,
+              collected: 21625,
+              earned: 0,
+              net: 21625,
+              at: DateTime(2026, 12, 5, 16, 5),
+            ),
+            ledgerRow(
+              id: 1,
+              kind: RiderLedgerKind.earning,
+              amount: -1250,
+              code: 'MK-4471',
+              orderId: 4471,
+              collected: 6250,
+              earned: 1250,
+              net: 5000,
+              at: DateTime(2026, 12, 5, 18, 40),
+              endedAt: DateTime(2026, 12, 5, 18, 40),
+            ),
+          ],
+        ),
+      ),
+    );
+    // the live order has no end, so its line has no time to move when the
+    // second bag lands; it still sits under the day its cash came in
+    expect(find.textContaining('MK-4480'), findsOneWidget);
+    expect(find.textContaining('4:05'), findsNothing);
+    expect(find.text('5 Dec'), findsOneWidget);
+    // the finished order beside it keeps the time it ended at
+    expect(find.textContaining('6:40'), findsOneWidget);
+  });
+
   testWidgets(
     'an empty ledger keeps the header and says there is nothing yet',
     (t) async {

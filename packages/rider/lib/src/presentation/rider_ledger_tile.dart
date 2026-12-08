@@ -62,8 +62,12 @@ class RiderLedgerTile extends StatelessWidget {
     // Dated by the order's own end when it has one: the ledger writes the
     // earning minutes after the delivery, and the history tab dates the same
     // order by the delivery, so the two tabs used to show one order at two
-    // times.
-    final when = row.displayAt;
+    // times. A live order has no end - 0147 sends none until every part he
+    // carries is terminal - so its line carries its code and no time and sits
+    // under the day its cash came in: a time here would move when the second bag
+    // lands, across midnight if it lands late, and a rider would watch one order
+    // change day. A row that belongs to no order is dated when it was written.
+    final when = row.orderEndedAt ?? (code == null ? row.createdAt : null);
     final collected = row.collectedPiasters;
     final earned = row.earnedPiasters;
     final net = row.netPiasters;

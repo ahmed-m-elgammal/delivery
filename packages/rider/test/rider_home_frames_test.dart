@@ -27,7 +27,12 @@ const _frames = bool.fromEnvironment('RIDER_HOME_FRAMES');
 void main() {
   setUpAll(loadBrandFonts);
 
-  Future<void> home(WidgetTester t, Locale locale, double scale) => pumpRider(
+  Future<void> home(
+    WidgetTester t,
+    Locale locale,
+    double scale, {
+    RiderStatementRepository? statements,
+  }) => pumpRider(
     t,
     RiderHomeScreen(
       orders: FakeOrders([
@@ -41,7 +46,7 @@ void main() {
       // header is not built and every frame Ali saw was missing a control that
       // sits on the screen in the app
       services: servicesFor(FakeAccount(online: true)),
-      statements: FakeStatement(first: owes),
+      statements: statements ?? FakeStatement(first: owes),
       history: FakeHistory(
         first: page([
           // the same three orders the money tab lists, at the same times, plus
@@ -64,6 +69,71 @@ void main() {
     height: 568,
     banner: false,
   );
+
+  /// An order whose cash is in and whose second bag is still with him: the
+  /// state a rider is in for most of a working day. 0147 sends no end for it, so
+  /// the line carries its code and no time and sits under the day the cash came
+  /// in, beside a finished order that keeps its own time.
+  RiderStatement liveMoney() => statement(
+    balance: 26625,
+    rows: [
+      ledgerRow(
+        id: 22,
+        amount: 21625,
+        code: 'MK-4480',
+        orderId: 4480,
+        collected: 21625,
+        earned: 0,
+        net: 21625,
+        at: DateTime(2026, 12, 5, 16, 5),
+      ),
+      ledgerRow(
+        id: 21,
+        kind: RiderLedgerKind.earning,
+        amount: -1250,
+        code: 'MK-4471',
+        orderId: 4471,
+        collected: 6250,
+        earned: 1250,
+        net: 5000,
+        at: DateTime(2026, 12, 5, 18, 40),
+        endedAt: DateTime(2026, 12, 5, 18, 40),
+      ),
+      ledgerRow(
+        id: 20,
+        amount: 6250,
+        code: 'MK-4471',
+        orderId: 4471,
+        collected: 6250,
+        earned: 1250,
+        net: 5000,
+        at: DateTime(2026, 12, 5, 18, 40),
+        endedAt: DateTime(2026, 12, 5, 18, 40),
+      ),
+    ],
+  );
+
+  for (final (name, locale, tab) in [
+    ('money_live_en_320', const Locale('en'), 'Money'),
+    ('money_live_ar_320', const Locale('ar'), 'فلوسي'),
+  ]) {
+    testWidgets('home $name', (t) async {
+      await home(
+        t,
+        locale,
+        1.0,
+        statements: FakeStatement(first: liveMoney()),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text(tab));
+      await t.pumpAndSettle();
+      await expectLater(
+        find.byType(RiderHomeScreen),
+        matchesGoldenFile('goldens/rider_home_$name.png'),
+      );
+      frameRan('home $name');
+    }, skip: !_frames);
+  }
 
   for (final (name, locale, scale, tab) in [
     ('live_en_320', const Locale('en'), 1.0, 'Live'),

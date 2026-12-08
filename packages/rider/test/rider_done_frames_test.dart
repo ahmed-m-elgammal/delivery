@@ -90,6 +90,7 @@ void main() {
             earned: 0,
             net: 5000,
             at: DateTime(2026, 12, 5, 17, 0),
+            endedAt: DateTime(2026, 12, 5, 17, 0),
           ),
         ],
       ),
@@ -112,6 +113,7 @@ void main() {
             earned: 2400,
             net: 7600,
             at: DateTime(2026, 12, 5, 19, 20),
+            endedAt: DateTime(2026, 12, 5, 19, 20),
           ),
           ledgerRow(
             id: 4,
@@ -122,6 +124,7 @@ void main() {
             earned: 2400,
             net: 7600,
             at: DateTime(2026, 12, 5, 18, 15),
+            endedAt: DateTime(2026, 12, 5, 18, 15),
           ),
           ledgerRow(
             id: 3,
@@ -172,6 +175,7 @@ void main() {
             earned: 0,
             net: 61000,
             at: DateTime(2026, 12, 5, 17, 25),
+            endedAt: DateTime(2026, 12, 5, 17, 25),
           ),
           ledgerRow(
             id: 1,
@@ -181,6 +185,7 @@ void main() {
             earned: 0,
             net: 98456,
             at: DateTime(2026, 12, 5, 16, 45),
+            endedAt: DateTime(2026, 12, 5, 16, 45),
           ),
         ],
       ),
