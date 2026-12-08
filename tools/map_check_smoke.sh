@@ -71,11 +71,16 @@ frame "map-drawn-$TAG.png"
 rawframe "map-drawn-$TAG.raw"
 BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
+# An unreadable size used to surface as "TAPX: unbound variable" three lines
+# later, which reads like a script bug rather than an emulator that was not up.
+[ -n "$SIZE" ] || { echo "FAIL: could not read the screen size from wm size"; exit 1; }
 # Not the exact centre: the pin is the camera centre, so a tap on it asks the
 # map to move nowhere, onPositionChanged never fires and the button stays
 # disarmed. A tap a third of the way down the screen is inside the map and off
 # centre, which is what a customer's first tap looks like.
-adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 3 ))"
+TAPX="$(( ${SIZE%x*} / 2 ))"
+TAPY="$(( ${SIZE#*x} / 3 ))"
+adb shell input tap "$TAPX" "$TAPY"
 sleep 5
 frame "pin-dropped-$TAG.png"
 rawframe "pin-dropped-$TAG.raw"
