@@ -95,7 +95,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: measure the map
+      # Two boots, on purpose. The guest kernel of this image loads only
+      # sch_htb: it has no act_police, no ifb and no act_mirred, so a rate
+      # ceiling on the download cannot be installed inside the guest at all.
+      # The delay can, and does. So the first boot is the delay-only baseline
+      # that always produces numbers, and the second is the shaped row, whose
+      # ceiling comes from a userspace relay behind the emulator's own
+      # -http-proxy. They are separate steps so a relay that fails cannot take
+      # the baseline down with it.
+      - name: measure the map (delay-only baseline)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -113,12 +121,37 @@ jobs:
             tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
             tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
             tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
-            # A slow scenario that is not slow is worse than no scenario. This
-            # fails the run when the throttle did not bite, instead of shipping
-            # a "throttled" row that came back faster than the unthrottled one.
+            # Every scenario this boot was asked for has to be complete: a boot
+            # that stalled would otherwise leave a truncated log that reads like
+            # a measurement.
+            python3 tools/map_bench_complete.py out cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles
             # It is a file, not a heredoc: the emulator action runs each line of
             # this script separately, so an inline `python3 - <<'PY'` never
             # receives its body.
+            python3 tools/map_bench_throttle_check.py out
+      - name: measure the map (shaped row, through the rate relay)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # The relay listens on the runner's loopback; the emulator sends the
+          # guest's HTTP and HTTPS through it. The app's URL, scheme and TLS are
+          # unchanged: the relay forwards bytes, it does not rewrite anything.
+          emulator-options: -no-window -no-audio -no-boot-anim -http-proxy http://127.0.0.1:8888
+          script: |
+            # The relay starts in the same shell line as the first scenario, so
+            # it cannot be reaped between lines. If it never comes up the shaped
+            # scenarios fail their own gate and this step fails, which is the
+            # answer we want: a shaped row that is not shaped is not a row.
+            (setsid python3 tools/rate_proxy.py --port 8888 --rate-kbit 128 --log out/proxy.log > out/proxy.out 2>&1 < /dev/null &) ; sleep 2
+            PROXY_RATE=128 tools/map_bench.sh map-bench-frames.apk out shaped-slow frames edge gprs cold
+            PROXY_RATE=128 tools/map_bench.sh map-bench-style.apk out shaped-slow-style style edge gprs cold
+            PROXY_RATE=128 tools/map_bench.sh map-bench-tiles.apk out shaped-slow-tiles tiles edge gprs cold
+            python3 tools/map_bench_complete.py out shaped-slow shaped-slow-style shaped-slow-tiles
+            # The payload ratio is a gate here and only here: a shaper is
+            # actually installed, so a leak is a failure rather than physics.
             python3 tools/map_bench_throttle_check.py out
             python3 tools/map_bench_report.py out
       - uses: actions/upload-artifact@v4

@@ -123,6 +123,52 @@ def z15_objects(root: Path, tag: str) -> list[tuple[int, float, float]]:
     return out
 
 
+def shape_label(root: Path) -> str:
+    for tag in (FAST, SLOW, "shaped-slow-tiles"):
+        meta = root / tag / "meta.txt"
+        if not meta.exists():
+            continue
+        for line in meta.read_text(errors="replace").splitlines():
+            found = re.search(r"shape=([^\s]+)", line)
+            if found and not found.group(1).startswith("none"):
+                return found.group(1)
+    return "none"
+
+
+def proxy_totals(root: Path) -> dict | None:
+    """What the relay itself saw, so the ceiling is proved from the server side.
+
+    The proxy appends one JSON object per completed connection with the bytes it
+    carried and when. Summing those is a measurement of what left the origin
+    through the relay, not an inference from client timings.
+    """
+    log = root / "proxy.log"
+    if not log.exists():
+        return None
+    records = []
+    for line in log.read_text(errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if not records:
+        return None
+    down = sum(int(record.get("down", 0)) for record in records)
+    starts = [float(record.get("start", 0)) for record in records]
+    ends = [float(record.get("start", 0)) + float(record.get("seconds", 0)) for record in records]
+    span = max(ends) - min(starts) if ends else 0.0
+    return {
+        "n": len(records),
+        "down": down,
+        "span": span,
+        "kbit": down * 8 / span / 1000 if span > 0 else 0.0,
+        "label": shape_label(root),
+    }
+
+
 def is_shaped(root: Path) -> bool:
     """Whether a shaper was installed for the throttled runs.
 
@@ -156,8 +202,24 @@ def main(argv: list[str]) -> int:
         "rate ceiling can be installed inside it; the payload ratio below is a "
         "warning and the run does not fail on it."
     )
+    # A shaped boot writes its own tags, so both rows can live in one artifact:
+    # the delay-only baseline always runs, and the shaped row exists only when
+    # the proxy came up.
+    slow_tag = (
+        "shaped-slow-tiles"
+        if (root / "shaped-slow-tiles").exists()
+        else SLOW
+    )
+    print(f"comparing {FAST} with {slow_tag}")
+    proxy = proxy_totals(root)
+    if proxy:
+        print(
+            f"proxy (server side): {proxy['n']} connections, "
+            f"{proxy['down'] / 1024:.0f} KiB down in {proxy['span']:.1f} s = "
+            f"{proxy['kbit']:.0f} kbit/s, label {proxy['label']}"
+        )
     fast = tile_median(root, FAST)
-    slow = tile_median(root, SLOW)
+    slow = tile_median(root, slow_tag)
     print(f"tile median: {FAST}={fast} ms, {SLOW}={slow} ms")
     if fast is None or slow is None:
         print("one of the tile runs produced nothing, so the throttle cannot be checked")
@@ -165,7 +227,7 @@ def main(argv: list[str]) -> int:
     if fast <= 0:
         print(f"{FAST} median is {fast}, which cannot be compared")
         return 1
-    totals = tile_totals(root, SLOW)
+    totals = tile_totals(root, slow_tag)
     if totals:
         byte_count, ms_total = totals
         kbit = byte_count * 8 / ms_total
@@ -176,7 +238,7 @@ def main(argv: list[str]) -> int:
     # measured that way. Payload time is what the shaper controls, so the delay
     # is subtracted and the two payload times are compared directly.
     fast_tiles = per_tile(root, FAST)
-    slow_tiles = per_tile(root, SLOW)
+    slow_tiles = per_tile(root, slow_tag)
     shared = sorted(set(fast_tiles) & set(slow_tiles))
     if shared:
         worst = None
@@ -212,7 +274,7 @@ def main(argv: list[str]) -> int:
         else:
             print("no object was fetched in both runs, so the rate cannot be proved")
             return 1
-    z15 = z15_objects(root, SLOW)
+    z15 = z15_objects(root, slow_tag)
     if z15:
         byte_count, ms, kbit = max(z15, key=lambda item: item[0])
         print(

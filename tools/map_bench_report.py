@@ -151,7 +151,11 @@ def one_run(run: Path) -> dict:
                 ", download unshaped (the guest kernel has no act_police, so no"
                 " rate ceiling is possible)"
                 if kv.get("shape", "").startswith("none-no")
-                else ""
+                else (
+                    f", shape={kv.get('shape')}"
+                    if kv.get("shape", "none") not in ("none", "")
+                    else ""
+                )
             )
         ),
         "cache": kv.get("cache", ""),
@@ -186,6 +190,42 @@ def one_run(run: Path) -> dict:
                 for z in sorted({t.get("z") for t in tiles})
             },
         },
+    }
+
+
+def proxy_summary(root: Path) -> dict | None:
+    """The relay's own account of what it carried, and how fast.
+
+    This is the server side of the ceiling: the bytes that left the origin
+    through the relay and the wall time they took. The client's tile times can
+    then be read against a rate that was measured rather than assumed.
+    """
+    log = root / "proxy.log"
+    if not log.exists():
+        return None
+    records = []
+    for line in log.read_text(errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if not records:
+        return None
+    down = sum(int(record.get("down", 0)) for record in records)
+    starts = [float(record.get("start", 0)) for record in records]
+    ends = [
+        float(record.get("start", 0)) + float(record.get("seconds", 0))
+        for record in records
+    ]
+    span = max(ends) - min(starts)
+    return {
+        "n": len(records),
+        "down": down,
+        "span": span,
+        "kbit": down * 8 / span / 1000 if span > 0 else 0.0,
     }
 
 
@@ -343,6 +383,19 @@ def main(argv: list[str]) -> int:
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         body += [line(row) for row in runs]
+        proxy = proxy_summary(root)
+        if proxy:
+            body += [
+                "",
+                "## Shaping, from the relay's side",
+                "",
+                f"The rate relay carried {proxy['down'] / 1024:.0f} KiB down over "
+                f"{proxy['n']} connections in {proxy['span']:.1f} s of wall time, "
+                f"which is {proxy['kbit']:.0f} kbit/s. That is what left the "
+                "origin through the relay, not a rate inferred from client "
+                "timings.",
+                "",
+            ]
         body += ["", "## Per run", ""]
         for row in runs:
             body += [

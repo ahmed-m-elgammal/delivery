@@ -102,7 +102,16 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     echo "throttle=delay-only police:$THROTTLE_OK"
   fi
 } > "$D/network.txt" 2>&1
-if [ "$SPEED" = "full" ]; then SHAPE=none; else SHAPE=none-no-act_police; fi
+# What put the ceiling on this run, if anything: the guest cannot police its own
+# ingress, so a shaped run is one that went through tools/rate_proxy.py behind
+# the emulator's -http-proxy, and its label carries the rate it was given.
+if [ "$SPEED" = "full" ]; then
+  SHAPE=none
+elif [ -n "$PROXY_RATE" ]; then
+  SHAPE=rate-proxy-${PROXY_RATE}kbit
+else
+  SHAPE=none-no-act_police
+fi
 cat "$D/network.txt"
 # The gate asks for what this environment can deliver: the netem delay, which
 # does bite, and a label that says which case the run is. It does not ask for a
