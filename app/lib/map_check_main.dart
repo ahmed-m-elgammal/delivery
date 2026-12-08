@@ -23,7 +23,7 @@ class _MapCheckApp extends StatefulWidget {
 }
 
 class _MapCheckAppState extends State<_MapCheckApp> {
-  static const switchAfter = Duration(seconds: 60);
+  static const switchAfter = AppDuration.mapCheckLocaleSwitch;
   Locale _locale = const Locale('en');
   Timer? _switch;
 

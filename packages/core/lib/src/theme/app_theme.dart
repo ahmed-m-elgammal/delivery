@@ -243,6 +243,11 @@ abstract final class AppDuration {
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
 
+  /// How long the map check build shows one language before it flips to the
+  /// other: the CI emulator run drives taps, not menus, and its last frame has
+  /// to be the Arabic one.
+  static const Duration mapCheckLocaleSwitch = Duration(seconds: 60);
+
   /// How often a list that has no push re-reads the backend (the rider's
   /// deliveries): how soon a new assignment shows up.
   static const Duration listRefresh = Duration(seconds: 30);
