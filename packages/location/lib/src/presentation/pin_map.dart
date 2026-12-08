@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
+import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
+import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 
@@ -64,13 +66,14 @@ class PinMap extends StatefulWidget {
 
 class _PinMapState extends State<PinMap> {
   final _controller = MapController();
-  // The Protomaps daily build uses the v4 layer names; built once, not per
-  // frame. lightV4() puts protomaps.github.io glyph and sprite URLs into the
-  // style JSON, and vector_tile_renderer's Theme keeps only id, version and
-  // layers, so neither URL is ever fetched: no traffic goes to that host
-  // today. Setting VectorTileLayer.sprites, or moving to a renderer line that
-  // honours them, is what would make it live.
-  final _theme = ProtomapsThemes.lightV4();
+  /// Our own copy of the v4 light layers, in the app's language. The package's
+  /// lightV4() draws no names at all in this renderer (see [MapTheme]), and it
+  /// also puts protomaps.github.io glyph and sprite URLs in the style JSON,
+  /// which this renderer never fetches: no traffic goes to that host today.
+  /// Setting VectorTileLayer.sprites, or moving to a renderer line that honours
+  /// those URLs, is what would make it live.
+  vtr.Theme? _theme;
+  String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
   /// A camera that has not been built yet throws when it is asked to move, so a
@@ -87,6 +90,19 @@ class _PinMapState extends State<PinMap> {
     if (widget.tilesUrl.isNotEmpty) {
       _provider = PmTilesVectorTileProvider.fromSource(widget.tilesUrl);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // no map file means the caller's fallback is shown and no style is read
+    if (widget.tilesUrl.isEmpty) return;
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == _themeLanguage) return;
+    _themeLanguage = language;
+    MapTheme.load(language).then((theme) {
+      if (mounted) setState(() => _theme = theme);
+    }).ignore();
   }
 
   @override
@@ -173,6 +189,16 @@ class _PinMapState extends State<PinMap> {
             ),
           );
         }
+        if (_theme == null) {
+          return const Center(
+            child: SizedBox.square(
+              dimension: AppSize.spinner,
+              child: CircularProgressIndicator(
+                strokeWidth: AppSize.spinnerStroke,
+              ),
+            ),
+          );
+        }
         return _map(context, tiles);
       },
     );
@@ -198,7 +224,7 @@ class _PinMapState extends State<PinMap> {
       ),
       children: [
         VectorTileLayer(
-          theme: _theme,
+          theme: _theme!,
           tileProviders: TileProviders({_sourceName: tiles}),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
@@ -207,20 +233,41 @@ class _PinMapState extends State<PinMap> {
         // tap away. It is not behind a toggle and it does not move off-screen.
         // A margin inside the map's own edge, so the box is not flush against
         // the screen and the last word cannot be clipped by the frame.
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          child: SimpleAttributionLayer.singleLink(
-            text: l10n.mapAttribution,
-            onTap: _openCopyright,
-            showFlutterMapPrefix: false,
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.textPrimary,
-            textStyle: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
-          ),
-        ),
+        MapCredit(text: l10n.mapAttribution, onOpen: _openCopyright),
       ],
+    );
+  }
+}
+
+/// The Open Database License credit, and the reason a tap on it is not a tap
+/// on the map: without the absorbing detector the tap would also reach the map,
+/// move the camera to the credit's own corner and arm the pin on that point.
+/// A margin inside the map's edge keeps the box off the frame, so the last word
+/// is never clipped.
+class MapCredit extends StatelessWidget {
+  const MapCredit({required this.text, required this.onOpen, super.key});
+
+  final String text;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onOpen,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: SimpleAttributionLayer.singleLink(
+          text: text,
+          onTap: onOpen,
+          showFlutterMapPrefix: false,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
+          textStyle: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+        ),
+      ),
     );
   }
 }

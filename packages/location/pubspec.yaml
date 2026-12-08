@@ -18,6 +18,7 @@ dependencies:
   latlong2: ^0.9.1
   url_launcher: ^6.3.0
   vector_map_tiles: ^9.0.0-beta.9
+  vector_tile_renderer: ^6.1.0
   vector_map_tiles_pmtiles: ^1.5.2
 dev_dependencies:
   flutter_test:
@@ -29,3 +30,6 @@ dependency_overrides:
 
 flutter:
   generate: true
+  assets:
+    # the Protomaps v4 light layers, adjusted for this renderer (see MapTheme)
+    - assets/map/

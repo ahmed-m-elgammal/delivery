@@ -86,10 +86,15 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                         child: Center(
                           child: Transform.translate(
                             offset: const Offset(0, -AppSize.tapTarget / 2),
-                            child: const Icon(
-                              Icons.location_on,
-                              color: AppColors.primary,
-                              size: AppSize.tapTarget,
+                            // muted until a point exists: a full-strength
+                            // pin over the launch city would read as chosen
+                            child: Opacity(
+                              opacity: pin == null ? 0.4 : 1,
+                              child: const Icon(
+                                Icons.location_on,
+                                color: AppColors.primary,
+                                size: AppSize.tapTarget,
+                              ),
                             ),
                           ),
                         ),

@@ -7,6 +7,7 @@ export 'src/data/geolocator_location_service.dart';
 export 'src/domain/location_fix.dart';
 export 'src/domain/location_service.dart';
 export 'src/data/map_endpoints.dart';
+export 'src/data/map_theme.dart';
 export 'src/domain/distanced.dart';
 export 'src/domain/geo_distance.dart';
 export 'src/domain/launch_city.dart';
