@@ -104,9 +104,20 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
 } > "$D/network.txt" 2>&1
 if [ "$SPEED" = "full" ]; then SHAPE=none; else SHAPE=none-no-act_police; fi
 cat "$D/network.txt"
-if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "throttle=police:1" "$D/network.txt"; }; then
-  echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
-  exit 1
+# The gate asks for what this environment can deliver: the netem delay, which
+# does bite, and a label that says which case the run is. It does not ask for a
+# policer, because the guest kernel cannot install one (its module list is in
+# network.txt), and a gate on an impossible thing fails every throttled scenario
+# and takes the style, tiles and report steps down with it.
+if [ "$SPEED" != "full" ]; then
+  if ! grep -q "netem" "$D/network.txt"; then
+    echo "FAIL: no netem delay on $GUEST_IF, so this run is not slow ($TAG)"
+    exit 1
+  fi
+  if ! grep -qE "throttle=(police:1|delay-only)" "$D/network.txt"; then
+    echo "FAIL: the throttle state is not labelled in network.txt ($TAG)"
+    exit 1
+  fi
 fi
 
 # Chrome's first-run screen takes the foreground on a fresh emulator and stays

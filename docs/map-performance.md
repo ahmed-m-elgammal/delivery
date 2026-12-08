@@ -191,7 +191,10 @@ x86_64, software GL, 824x1830 at 320, Arabic, profile. Throttled rows are
 `edge` speed with a `gprs` delay enforced by a netem qdisc inside the guest, and
 the run fails if the throttled tile median is not five times the full-speed one.
 This table is `tools/map_bench_report.py`'s own output over that run's
-directories, pasted unchanged.
+directories, pasted unchanged. It predates the coverage and tile-arrival
+instrumentation: the painted column is empty in it, and the time to the last tile
+of the first screen is not in it, because that run did not record either. Both
+appear in the next table, from a run that does.
 
 | run | mode | network | cache | samples | startup | interaction | PSS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -209,9 +212,13 @@ faster per interaction frame than `cold-fast`, 19.1 / 31.0 / 91.3 against 28.6 /
 link fewer detailed tiles have arrived when the pans run, so each frame has less
 to rasterise, and the first-paint screenshot of that run shows a small painted
 patch with the tile grid still empty around it. Read the slow-network signal
-from the startup side, 68 frames against 17, and from the tile times, 533 ms
-against 26. The interaction row says what a frame costs on a partly painted map,
-which is a real thing to know but not a comparison with the fast run.
+from the tile times, 533 ms against 26, and from the time to the last tile of the
+first screen once that number is published. Not from the startup frame count:
+that window ends at READY, READY is later in wall time on a slow link, so more
+frames accumulate, and the count is elapsed time in disguise rather than a
+property of the connection. The interaction row says what a frame costs on a
+partly painted map, which is a real thing to know but not a comparison with the
+fast run.
 
 The slow rows are a 500 ms delay and nothing else, and they say so in the
 report's network column. The same 19 tiles and 141 KiB take 26 ms at full speed
@@ -257,10 +264,9 @@ frames a p95 is the second worst frame and reads like a percentile when it is
 not; the worst frame is printed for every run, and the jank columns count frames
 over 33 ms and over twice the p50, which survive a small sample.
 
-Two rows still say less than they look like they say. The `tiles` rows are a 3x3
+One row still says less than it looks like it says. The `tiles` rows are a 3x3
 grid at z12 and z15 plus a repeat, 19 tiles at 2.4 KB, not the picker's first
-screen, which asks for 35 z12 tiles at 7.4 KB. And a startup row with n below 20
-carries its worst frame only, which on a cold start is frame 0.
+screen, which asks for 35 z12 tiles at 7.4 KB.
 
 ## What the open's bill is made of, and what is not ours
 
