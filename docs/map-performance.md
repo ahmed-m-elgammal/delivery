@@ -202,20 +202,30 @@ unchanged; the app's `MAPBENCH_SUMMARY` is a cross-check on the same frames.
 | cold-slow-tiles | tiles | speed=edge delay=gprs | cold | 19 tiles, 141 KiB | 47 / 86 / 86 ms | - | 102 MB |
 | warm-fast | frames | speed=full delay=none | warm | first frame 760.8 ms | 36 frames: 30.7 / 74.5 / 760.8 ms | 36 frames: 33.1 / 75.7 / 129.5 ms | 127 MB |
 
-Three things in that table are not settled and are not quoted as if they were:
+Four things in that table are not settled and are not quoted as if they were:
 
-- The style scenarios report 6 ms for the whole `MapTheme.load`, which is ten
-  times below the 56 to 61 ms the same path took on the tester's rig. `load`
-  memoises per language, so the probe is probably timing a cache hit rather than
-  the read and the parse. Until that is checked, the style rows say nothing.
-- `cold-slow` reached READY with 5 startup frames where `cold-fast` had 11. A
-  throttled run that paints sooner than a fast one is a probe artefact until it
-  is explained, so the cold-slow startup row is not a comparison yet.
-- The corner readout disagreed with `MAPBENCH_META` on the same run: it showed
-  n=5 and a worst of 1077.6 ms where META recorded 11 startup frames with a
-  worst of 1006.8 ms. The readout prints milliseconds now and says which count
-  it is showing, but the disagreement itself is unresolved, so the corner is not
-  yet the number to quote from a phone without a cable.
+- **The throttle never bit.** Both tile rows fetched the same 19 tiles and the
+  same 141 KiB, and the "throttled" one came back twice as fast as the full
+  speed one: 47 / 86 / 86 ms against 88 / 145 / 263 ms. The emulator console's
+  `network speed` and `network delay` are legacy commands that qemu2 images
+  accept and ignore. Every `speed=edge delay=gprs` row above, and the sentence
+  about a 500 ms round trip, is therefore not a slow-network measurement. The
+  throttle is a netem qdisc in the guest now, the script fails when netem is not
+  on the interface, and the workflow fails the run when the throttled tile
+  median is not at least five times the full-speed one.
+- **The startup split may be wrong.** The run predates the fix for the paint
+  probe running concurrently with itself: READY was logged three times, so
+  frames that arrived after the map was first seen painted are labelled startup.
+  The rows above need regenerating on a head that has that fix, and until then
+  only the per-frame raster and span values are worth reading.
+- **The style rows measure the same call twice now.** `MapTheme.load` is not
+  called before the probe in style mode, so 6 ms is the cold read and the
+  memoisation theory is dead. The likelier difference from the tester's 56 to 61
+  ms is the build: this is a profile AOT build. The two-call probe settles it.
+- **The tiles rows are not the first screen.** `benchTiles` fetches 3x3 at z12
+  and 3x3 at z15 plus a repeat, 19 tiles at 2.4 KB each, while the opening
+  screen asks for 35 z12 tiles at 7.4 KB each. The row is a 3x3 grid at two
+  zooms, not the picker's cost, and it is labelled that way from here.
 
 PSS is the total from `dumpsys meminfo`, captured per scenario beside the frames
 and parsed into this column; "not captured" means the run predates that commit.
