@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:location/location.dart';
@@ -10,9 +8,16 @@ import 'package:material_ui/material_ui.dart';
 /// a tap places the pin, and the ODbL credit stays legible in both languages.
 /// Built with `flutter build apk -t lib/map_check_main.dart`.
 ///
-/// The language flips on its own after [switchAfter] because the emulator run
-/// drives taps and screenshots, not menus: the same run has to end with an
-/// Arabic frame without a second emulator boot.
+/// The language comes from the build (`--dart-define=MAP_CHECK_LOCALE=ar`), not
+/// from a switch while the map is live: VectorTileLayer reads its theme when it
+/// is created and has no didUpdateWidget, so flipping the locale in a running
+/// map would leave the tiles of the previous language on screen and prove
+/// nothing either way. One process per language.
+const _locale = String.fromEnvironment(
+  'MAP_CHECK_LOCALE',
+  defaultValue: 'en',
+);
+
 void main() => runApp(const _MapCheckApp());
 
 class _MapCheckApp extends StatefulWidget {
@@ -23,30 +28,13 @@ class _MapCheckApp extends StatefulWidget {
 }
 
 class _MapCheckAppState extends State<_MapCheckApp> {
-  static const switchAfter = AppDuration.mapCheckLocaleSwitch;
-  Locale _locale = const Locale('en');
-  Timer? _switch;
-
-  @override
-  void initState() {
-    super.initState();
-    _switch = Timer(switchAfter, () {
-      if (mounted) setState(() => _locale = const Locale('ar'));
-    });
-  }
-
-  @override
-  void dispose() {
-    _switch?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      locale: _locale,
+      locale: Locale(_locale),
       localizationsDelegates: const [
         ...CartLocalizations.localizationsDelegates,
         ...LocationLocalizations.localizationsDelegates,

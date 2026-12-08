@@ -51,12 +51,18 @@ jobs:
         run: |
           [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
           flutter pub get
-          flutter build apk --release -t lib/map_check_main.dart --dart-define=MAP_TILES_URL="$MAP_TILES_URL"
-          cp build/app/outputs/flutter-apk/app-release.apk ../map-check.apk
+          # one build per language: the check build takes its locale at build
+          # time, because a language switch on a live map cannot re-render tiles
+          for lang in en ar; do
+            flutter build apk --release -t lib/map_check_main.dart \
+              --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+              --dart-define=MAP_CHECK_LOCALE="$lang"
+            cp build/app/outputs/flutter-apk/app-release.apk "../map-check-$lang.apk"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: map-check-apk
-          path: map-check.apk
+          path: map-check-*.apk
           retention-days: 3
 
   emulator:
@@ -80,7 +86,9 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: tools/map_check_smoke.sh map-check.apk map-out
+          script: |
+            tools/map_check_smoke.sh map-check-en.apk map-out en
+            tools/map_check_smoke.sh map-check-ar.apk map-out ar
       - uses: actions/upload-artifact@v4
         if: always()
         with:
