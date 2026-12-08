@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
-/// A tile provider that reports when the map first asks for a tile, and when
-/// the first one comes back.
+/// A tile provider that reports when the map first asks for a tile, and how
+/// that first fetch ended: bytes came back, or it failed.
 ///
 /// The spinner over an undrawn map used to learn this from the map's pixels.
 /// This is the same fact from the side that knows it, and it carries one thing
