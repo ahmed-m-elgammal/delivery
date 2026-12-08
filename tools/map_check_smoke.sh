@@ -11,6 +11,7 @@
 # passed), which is a green run that proves nothing.
 set -euo pipefail
 APK="$1"; OUT="$2"; TAG="${3:-en}"; PKG=com.jaylak.mobile
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$OUT"
 
 focus() {
@@ -36,20 +37,20 @@ frame() {
 # "1:07" differing. Hash the app area below the status bar instead, which is
 # also what makes the tap assertion mean the app changed rather than the clock.
 app_hash() {
-  # 48px is the status bar on this emulator's 320x640 frame, cropped because a
+  # 48px is the status bar on this emulator's 320x640 frame, skipped because a
   # screenshot hash that includes the status bar fails on a clock tick: this
   # check once failed with the app on a flat colour and only "1:06" versus
   # "1:07" differing. Do not read the constant as padding and remove it. On
   # another device or density it would have to come from the window insets
   # (adb shell dumpsys window | grep -i inset) rather than being hardcoded.
-  "$IM" "$1" -crop +0+48 +repage - | md5sum | cut -d' ' -f1
+  python3 "$HERE/frame_crop_hash.py" "$1" 48
 }
 
-# imagemagick is on the runner image; say so loudly if it ever is not, rather
-# than skipping the comparison
-if command -v magick > /dev/null; then IM=magick
-elif command -v convert > /dev/null; then IM=convert
-else echo "FAIL: imagemagick is missing, so the frames cannot be compared"; exit 1; fi
+# The frame comparison needs no image tooling: the emulator runner image has no
+# imagemagick, and a comparison that quietly degraded there would let a run pass
+# without checking anything. tools/frame_crop_hash.py decodes the PNG with the
+# python standard library, which is on the runner.
+command -v python3 > /dev/null || { echo "FAIL: python3 is missing, so the frames cannot be compared"; exit 1; }
 adb install -r "$APK"
 # Chrome's first-run screen takes the foreground on a fresh emulator and stays
 # there: it once replaced every frame after the first tap, so it is taken out of
