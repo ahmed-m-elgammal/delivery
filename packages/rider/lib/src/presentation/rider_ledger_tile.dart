@@ -30,7 +30,8 @@ class RiderLedgerTile extends StatelessWidget {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final (icon, label) = switch (row.kind) {
+    final code = row.orderCode;
+    final (kindIcon, label) = switch (row.kind) {
       RiderLedgerKind.cashCollected => (
         Icons.payments_rounded,
         l10n.riderDoneRowCollected,
@@ -52,8 +53,17 @@ class RiderLedgerTile extends StatelessWidget {
         l10n.riderDoneRowOther,
       ),
     };
-    final when = row.createdAt;
-    final code = row.orderCode;
+    // An order's line stands for the order and not for whichever ledger row was
+    // written last: cash is written per part and the earning once, so the row's
+    // own kind gave two order lines two different icons for no reason a rider
+    // can see. Every order carries the order's icon; a hand-in, a credit and a
+    // payout keep theirs.
+    final icon = code == null ? kindIcon : Icons.receipt_long_rounded;
+    // Dated by the order's own end when it has one: the ledger writes the
+    // earning minutes after the delivery, and the history tab dates the same
+    // order by the delivery, so the two tabs used to show one order at two
+    // times.
+    final when = row.displayAt;
     final collected = row.collectedPiasters;
     final earned = row.earnedPiasters;
     final net = row.netPiasters;
@@ -82,10 +92,30 @@ class RiderLedgerTile extends StatelessWidget {
     // have. The figures are magnitudes; what they mean is the column's word.
     String money(int piasters) =>
         AppNumberFormat.egpFromPiasters(piasters.abs(), locale);
-    Widget cell(String? heading, String? value, {Key? key, bool strong = false}) {
-      final style = strong
-          ? text.titleMedium?.copyWith(fontWeight: AppFontWeights.emphasis)
-          : text.titleMedium;
+    // The Owes column is what the line does to the balance: an order's net, or
+    // the amount of a row that is not an order. A credit takes money off what
+    // he owes, so it prints with a minus and without the weight a debt figure
+    // carries: a bare 100 in this column read as another 100 owed, when it was
+    // the rider handing cash in. Nothing prints a plus: a figure that adds to
+    // what he owes needs no sign, and a payout is money he took, so bare is the
+    // truth for it.
+    final effect = net ?? row.amountPiasters;
+    final credit = effect < 0;
+    final owes = credit ? '−${money(effect)}' : money(effect);
+    Widget cell(
+      String? heading,
+      String? value, {
+      Key? key,
+      bool strong = false,
+      Color? color,
+    }) {
+      final style =
+          (strong
+                  ? text.titleMedium?.copyWith(
+                      fontWeight: AppFontWeights.emphasis,
+                    )
+                  : text.titleMedium)
+              ?.copyWith(color: color);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,12 +179,10 @@ class RiderLedgerTile extends StatelessWidget {
                       Expanded(
                         child: cell(
                           net == null ? null : l10n.riderDoneColOwes,
-                          // A row that is not an order shows its own amount in
-                          // this column: it has no collection and no earning,
-                          // and its amount is what it does to the balance.
-                          money(net ?? row.amountPiasters),
+                          owes,
                           key: Key('rider_ledger_amount_${row.id}'),
-                          strong: true,
+                          strong: !credit,
+                          color: credit ? scheme.onSurfaceVariant : null,
                         ),
                       ),
                     ],

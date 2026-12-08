@@ -76,6 +76,7 @@ class RiderLedgerRow {
     this.collectedPiasters,
     this.earnedPiasters,
     this.netPiasters,
+    this.orderEndedAt,
   });
 
   factory RiderLedgerRow.fromJson(Map<String, dynamic> json) {
@@ -90,6 +91,7 @@ class RiderLedgerRow {
       collectedPiasters: _intOrNull(json['collected']),
       earnedPiasters: _intOrNull(json['earned']),
       netPiasters: _intOrNull(json['net']),
+      orderEndedAt: AppInstant.parse(json['ended_at']),
     );
   }
 
@@ -131,6 +133,20 @@ class RiderLedgerRow {
   /// and the figures have to agree with [RiderStatement.balancePiasters] above
   /// them, which sums the whole ledger.
   final int? netPiasters;
+
+  /// When he finished this row's order: the last bag's delivery, as the server
+  /// reads it (0147). Null when the row belongs to no order, and null while the
+  /// order still has a bag with him.
+  ///
+  /// The money tab dates an order's line by this rather than by [createdAt],
+  /// because the ledger writes the earning minutes after the delivery and the
+  /// history tab dates the same order by the delivery (0148). One order, one
+  /// time, on both tabs.
+  final DateTime? orderEndedAt;
+
+  /// The time this line is dated by: the order's own end when it has one, and
+  /// the moment the row was written when it is not an order.
+  DateTime? get displayAt => orderEndedAt ?? createdAt;
 }
 
 /// The entry types a rider account carries (0097), plus a neutral case for

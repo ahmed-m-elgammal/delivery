@@ -30,6 +30,13 @@
 -- null in all three: a hand-in, a credit or a payout is not an order, and the
 -- screen must not print a zero collection for it.
 --
+-- ended_at is when he finished the order: the last terminal event on his own
+-- parts of it, under the same three conditions rider_order_history (0148)
+-- reads. The money tab dates an order's line by it, and the history tab dates
+-- the same order by it, so one order cannot appear at two different times on
+-- two tabs of one phone - which is what a ledger row's own created_at did,
+-- because the earning lands minutes after the delivery.
+--
 -- The five aggregates, the signs, the keyset and the page size are 0113's,
 -- unchanged.
 create or replace function rider_statement(p_limit int default 20, p_before bigint default null)
@@ -70,18 +77,32 @@ begin
           from ledger_entries g
          where g.account_type = 'rider' and g.account_id = v_uid
            and g.order_id in (select p.order_id from page p where p.order_id is not null)
-         group by g.order_id)
+         group by g.order_id),
+      per_order_end as (
+        select distinct on (p.order_id) p.order_id, ev.at as ended_at
+          from order_parts p
+          join status_steps ss on ss.flow_code = p.flow_code
+                              and ss.code = p.status_code
+          join order_events ev on ev.part_id = p.id
+                              and ev.status_code = p.status_code
+         where p.rider_id = v_uid
+           and ss.is_terminal
+           and p.fulfilment = 'delivery'
+           and p.delivery_mode = 'platform_riders'
+           and p.order_id in (select pg.order_id from page pg where pg.order_id is not null)
+         order by p.order_id, ev.id desc)
       select coalesce(jsonb_agg(row_to_json(x)::jsonb order by x.id desc), '[]'::jsonb)
         from (
           select p.id, p.entry_type, p.amount, p.note, p.created_at,
                  case when p.order_id is null then null
                       else order_code(p.order_id) end as order_code,
-                 o.collected, o.earned, o.net
+                 o.collected, o.earned, o.net, e.ended_at
             from page p
-            left join per_order o on o.order_id = p.order_id) x));
+            left join per_order o on o.order_id = p.order_id
+            left join per_order_end e on e.order_id = p.order_id) x));
 end $$;
 
 comment on function rider_statement(int, bigint) is
   'The rider''s own ledger: five all-time aggregates, plus one page of rows. '
-  'Each row also carries its order''s collected, earned and net (0147), null '
-  'when the row has no order.';
+  'Each row also carries its order''s collected, earned, net and the time he '
+  'finished it (0147), null when the row has no order.';

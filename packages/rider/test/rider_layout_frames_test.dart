@@ -60,34 +60,62 @@ void main() {
   ]);
 
   final done = statement(
-    balance: 8900,
+    balance: 6650,
     collected: 20175,
-    earned: 1275,
+    earned: 3525,
     handedIn: 10000,
     rows: [
       ledgerRow(
-        id: 4,
+        id: 5,
         kind: RiderLedgerKind.handedIn,
         amount: -10000,
         at: DateTime(2026, 12, 5, 19, 30),
       ),
+      // an order's row carries its three figures and its end time, as 0147
+      // sends them: a row with a code and no figures is a payload that no
+      // longer exists, and a frame drawn from it would show a layout nobody
+      // can reach
+      ledgerRow(
+        id: 4,
+        kind: RiderLedgerKind.earning,
+        amount: -2275,
+        code: 'MK-4459',
+        collected: 11050,
+        earned: 2275,
+        net: 8775,
+        at: DateTime(2026, 12, 5, 15, 31),
+        endedAt: DateTime(2026, 12, 5, 15, 30),
+      ),
       ledgerRow(
         id: 3,
         kind: RiderLedgerKind.earning,
-        amount: -1275,
-        at: DateTime(2026, 12, 5, 18, 5),
+        amount: -1250,
+        code: 'MK-4462',
+        collected: 9125,
+        earned: 1250,
+        net: 7875,
+        at: DateTime(2026, 12, 5, 16, 3),
+        endedAt: DateTime(2026, 12, 5, 16, 2),
       ),
       ledgerRow(
         id: 2,
         amount: 9125,
         code: 'MK-4462',
+        collected: 9125,
+        earned: 1250,
+        net: 7875,
         at: DateTime(2026, 12, 5, 16, 2),
+        endedAt: DateTime(2026, 12, 5, 16, 2),
       ),
       ledgerRow(
         id: 1,
         amount: 11050,
         code: 'MK-4459',
+        collected: 11050,
+        earned: 2275,
+        net: 8775,
         at: DateTime(2026, 12, 5, 15, 30),
+        endedAt: DateTime(2026, 12, 5, 15, 30),
       ),
     ],
   );

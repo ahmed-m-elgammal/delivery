@@ -15,7 +15,10 @@
 --   3. a row with no order carries null in all three, so the screen cannot
 --      print a zero collection against a hand-in;
 --   4. the sum of the per-order nets plus the rows that are not orders is
---      balance, exactly, on the same fixture.
+--      balance, exactly, on the same fixture;
+--   5. every row of the order carries ended_at, the last bag's delivery, and a
+--      row with no order carries none - the time the money tab dates a line by,
+--      which the history tab dates the same order by (0148).
 --
 -- Runs as the authenticated role. Rolls back. Ids use the fe08 prefix.
 begin;
@@ -154,6 +157,40 @@ select t_assert((select (r ->> 'earned')::bigint from st_one,
 select t_assert((select (r ->> 'net')::bigint from st_one,
                         jsonb_array_elements(j -> 'rows') r) = 25625,
   'and still says it leaves him owing 25625');
+select t_assert((select (r ->> 'ended_at')::timestamptz from st_one,
+                        jsonb_array_elements(j -> 'rows') r)
+                 = (select max(ev.at) from order_events ev
+                      join order_parts p on p.id = ev.part_id
+                     where p.order_id = (select id from o)
+                       and ev.status_code = 'delivered'),
+  'and still says when he finished the order');
+
+-- ===== 1b. every row of the order says when he finished it =====
+-- The money tab dates an order's line by the last bag's delivery, not by the
+-- row's own created_at, which lands minutes later with the earning. The history
+-- tab dates the same order from the same event (0148), so the two tabs cannot
+-- show one order at two times.
+select t_assert((select bool_and(r ->> 'ended_at' is not null)
+                   from st, jsonb_array_elements(j -> 'rows') r
+                  where r ->> 'order_code' is not null),
+  'every row of the order carries the time he finished it');
+select t_assert((select bool_and((r ->> 'ended_at')::timestamptz = (
+                     select max(ev.at)
+                       from order_events ev
+                       join order_parts p on p.id = ev.part_id
+                      where p.order_id = (select id from o)
+                        and ev.status_code = 'delivered'))
+                   from st, jsonb_array_elements(j -> 'rows') r
+                  where r ->> 'order_code' is not null),
+  'and it is the last bag''s delivery, the same instant the history tab prints');
+select t_assert((select bool_and(r ->> 'ended_at' = (
+                     select max(ev.at)
+                       from order_events ev
+                       join order_parts p on p.id = ev.part_id
+                      where p.order_id = (select id from o)
+                        and ev.status_code = 'delivered'))
+                   from st, jsonb_array_elements(j -> 'rows') r),
+  'a page holding one of the order''s rows still says the whole order ended then');
 
 -- ===== 3. he hands in what he owes; the row that is not an order stays blank =
 -- admin_settle refuses more than the balance, so he hands in the net.
@@ -165,10 +202,11 @@ create temp table st_hand as select rider_statement() as j;
 grant all on st_hand to authenticated;
 select t_assert((select bool_and(r ->> 'collected' is null
                              and r ->> 'earned' is null
-                             and r ->> 'net' is null)
+                             and r ->> 'net' is null
+                             and r ->> 'ended_at' is null)
                    from st_hand, jsonb_array_elements(j -> 'rows') r
                   where r ->> 'entry_type' = 'settlement'),
-  'the hand-in carries no collection, no earning and no order net');
+  'the hand-in carries no collection, no earning, no order net and no end time');
 select t_assert((select (r ->> 'amount')::bigint from st_hand, jsonb_array_elements(j -> 'rows') r
                   where r ->> 'entry_type' = 'settlement') = -25625,
   'and it carries its own amount, which is the whole of what it does to the balance');

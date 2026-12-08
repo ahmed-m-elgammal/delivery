@@ -157,8 +157,17 @@ void main() {
         );
         expect(all.any((s) => s.contains(paid)), isTrue,
             reason: 'the payout row says who paid whom');
-        expect(all.any((s) => s.startsWith('-') || s.contains('−')), isFalse,
-            reason: 'no bare minus anywhere: a minus on a payout reads as a loss');
+        // The balance is a magnitude with its direction in words, so it never
+        // carries a minus. The Owes column may: a line that takes money off
+        // what he owes says so with one, and that is the only thing telling a
+        // credit from a debt on a row with no collection beside it.
+        final balance =
+            (t.widget(find.byKey(const Key('rider_done_balance'))) as Text).data!;
+        expect(
+          balance.startsWith('-') || balance.contains('\u2212'),
+          isFalse,
+          reason: 'the balance never carries a minus',
+        );
         expect(all, isNot(contains('You owe the company')));
         expect(all, isNot(contains('The company owes you')));
       });
@@ -183,9 +192,18 @@ void main() {
       // carries the time, and both print their magnitude with no minus in it.
       expect(all.where((s) => s.contains('Paid out')), hasLength(1));
       expect(all.where((s) => s.contains('Handed in')), hasLength(1));
-      expect(all.where((s) => s == '150'), hasLength(2));
-      expect(all.any((s) => s.startsWith('-') || s.contains('−')), isFalse,
-          reason: 'a minus on either row would read as a loss');
+      // The two rows of the same size no longer print the same figure: the
+      // hand-in takes money off what he owes and carries a minus, the payout
+      // adds to it and prints bare. Before this both printed 150, and only the
+      // word on the line above told them apart - which is how a hand-in read as
+      // another 150 owed.
+      expect(all.where((s) => s == '150'), hasLength(1));
+      expect(all.where((s) => s == '\u2212150'), hasLength(1));
+      expect(
+        all.where((s) => s.startsWith('-') || s.contains('\u2212')),
+        hasLength(1),
+        reason: 'one minus on the screen, and it is the hand-in',
+      );
     });
 
     testWidgets('mutation: swapping the two settlement kinds changes the screen',

@@ -44,6 +44,18 @@ const _settled = r'''
 {"rows": [{"id": 9, "note": null, "amount": 2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 8, "note": "a delivery credited after the hand-in", "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 7, "note": null, "amount": -25625, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}], "earned": 5000, "balance": 0, "paid_out": 2500, "collected": 28125, "handed_in": 25625, "is_online": true}
 ''';
 
+/// One order whose earning landed at 4:02 PM for a delivery that ended at
+/// 3:30 PM, and the hand-in after it. The line is the order, so it is dated by
+/// the delivery - the instant the history tab prints for the same order (0148)
+/// - and not by the row that happened to be written last.
+///
+/// ended_at is spelled out here rather than captured: the three payloads above
+/// were read out of a database before 0147 carried it, and the SQL side of it
+/// is 106's job, not this file's.
+const _dated = r'''
+{"rows": [{"id": 9, "note": null, "amount": -25625, "created_at": "2026-12-05T19:05:00+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null, "ended_at": null}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-05T16:02:00+02:00", "entry_type": "rider_earning", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625, "ended_at": "2026-12-05T15:30:00+02:00"}, {"id": 2, "note": null, "amount": 28125, "created_at": "2026-12-05T15:30:00+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625, "ended_at": "2026-12-05T15:30:00+02:00"}], "earned": 2500, "balance": 0, "paid_out": 0, "collected": 28125, "handed_in": 25625, "is_online": true}
+''';
+
 /// A statement from the payload, through the real parser, so a renamed or
 /// re-typed field fails here the way it would in the app.
 class _FromJson implements RiderStatementRepository {
@@ -100,8 +112,19 @@ String _balance(WidgetTester t) =>
 List<RiderLedgerTile> _tiles(WidgetTester t) =>
     t.widgetList<RiderLedgerTile>(find.byType(RiderLedgerTile)).toList();
 
+/// The piasters a printed figure says, sign included. The Owes column carries
+/// the line's effect on the balance: a credit prints with a minus, a payout
+/// with a plus, an order's own net bare. Nothing here re-applies a direction
+/// the screen already printed.
+int _signed(String text) {
+  final negative = text.startsWith('\u2212') || text.startsWith('-');
+  final digits = text.replaceAll(RegExp(r'[^0-9.]'), '');
+  final piasters = (double.parse(digits) * 100).round();
+  return negative ? -piasters : piasters;
+}
+
 /// What the rows on screen say the balance is: each order's net once (its rows
-/// repeat it), plus every row that is not an order at its signed amount.
+/// repeat it), plus every row that is not an order at its own signed amount.
 ///
 /// This is the same identity the server holds (0147): the per-order figures
 /// plus the settlements are the balance. A screen that printed a different sum
@@ -110,19 +133,13 @@ int _printedBalance(WidgetTester t) {
   var total = 0;
   final seen = <String>{};
   for (final tile in _tiles(t)) {
-    final owes = (double.parse(_figures(t, tile).owes) * 100).round();
+    final owes = _signed(_figures(t, tile).owes);
     final code = tile.row.orderCode;
     if (code != null) {
       if (seen.add(code)) total += owes;
       continue;
     }
-    total += switch (tile.row.kind) {
-      RiderLedgerKind.paidOut => owes,
-      RiderLedgerKind.handedIn => -owes,
-      RiderLedgerKind.earning => -owes,
-      RiderLedgerKind.cashCollected => owes,
-      RiderLedgerKind.other => 0,
-    };
+    total += owes;
   }
   return total;
 }
@@ -192,10 +209,14 @@ void main() {
     // its three ledger rows print once
     final tiles = _tiles(t);
     expect(tiles.length, 4);
+    // the column says what each line does to the balance: the payout adds to
+    // what he owes, the credit and the hand-in take it off. A bare 256.25 in
+    // that column read as another amount owed, when it was the rider handing
+    // the company's cash in.
     expect(_figures(t, tiles[0]).owes, '25');
     expect(_figures(t, tiles[0]).collected, isNull);
-    expect(_figures(t, tiles[1]).owes, '25');
-    expect(_figures(t, tiles[2]).owes, '256.25');
+    expect(_figures(t, tiles[1]).owes, '\u221225');
+    expect(_figures(t, tiles[2]).owes, '\u2212256.25');
     expect(_figures(t, tiles[2]).collected, isNull);
     expect(_figures(t, tiles[3]).collected, '281.25');
     expect(_figures(t, tiles[3]).owes, '256.25');
@@ -203,6 +224,17 @@ void main() {
     expect(find.textContaining(l10n.riderDoneRowSettlement), findsOneWidget);
     expect(find.textContaining(l10n.riderDoneRowEarning), findsOneWidget);
     expect(_printedBalance(t), 0);
+  });
+
+  testWidgets('an order is dated when it ended, not when the earning landed', (
+    t,
+  ) async {
+    await _pump(t, _dated);
+    // the earning row is the newest row of the order, written at 4:02 PM for a
+    // delivery that ended at 3:30 PM. The line is the order, so it prints the
+    // delivery, which is the time the history tab prints for the same order.
+    expect(find.textContaining('3:30'), findsOneWidget);
+    expect(find.textContaining('4:02'), findsNothing);
   });
 
   testWidgets('the same figures in Arabic, in Arabic words', (t) async {

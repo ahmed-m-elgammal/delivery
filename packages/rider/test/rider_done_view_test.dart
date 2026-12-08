@@ -193,13 +193,15 @@ void main() {
     expect(find.textContaining('Handed in'), findsOneWidget);
     expect(find.textContaining('Paid out'), findsOneWidget);
     expect(find.textContaining('Other entry'), findsOneWidget);
-    // the amounts are magnitudes without the unit, because the header carries
-    // the unit once and three "EGP"s do not fit a 320 screen
+    // the amounts carry no unit, because the header carries it once and three
+    // "EGP"s do not fit a 320 screen. The Owes column prints the line's effect
+    // on the balance, so the three rows that take money off it carry a minus
+    // and the two that add to it are bare.
     expect(find.text('100'), findsOneWidget);
-    expect(find.text('24'), findsOneWidget);
-    expect(find.text('50'), findsOneWidget);
+    expect(find.text('\u221224'), findsOneWidget);
+    expect(find.text('\u221250'), findsOneWidget);
     expect(find.text('20'), findsOneWidget);
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('\u22127'), findsOneWidget);
   });
 
   testWidgets('rows carry the order code and a date line per day', (t) async {

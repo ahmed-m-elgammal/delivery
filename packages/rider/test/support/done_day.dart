@@ -8,48 +8,74 @@ import 'fake_statement.dart';
 /// the header and the rows together and a header that is not the sum of the
 /// rows under it reads as a bug in the screen even when the server is right.
 ///
-/// The three per-order figures ride on every row of an order (0147): what he
-/// collected on it, what he earned on it, and what it leaves him owing.
+/// Every order here earned something. An order that reads collected 62.50,
+/// earned 0, owes 62.50 says the rider delivered it for nothing, and no day
+/// looks like that: 0105 writes the earning on the part delivered first, so a
+/// delivered order has an earning row unless the fee was zero. A fixture that
+/// prints a zero earning teaches a reader to distrust the column.
+///
+/// The three per-order figures and the end time ride on every row of an order
+/// (0147): what he collected on it, what he earned on it, what it leaves him
+/// owing, and when he finished it - the last bag's delivery, which is the
+/// instant the history tab prints for the same order.
 
-// ---- the day the frames show -------------------------------------------
-// Every balance below is exactly what its rows add up to, and the amounts are
-// a rider's real day rather than round numbers: Ali reads the header and the
-// rows together, and a header that is not the sum of the rows under it reads
-// as a bug in the screen even when the server is the one that is right.
-
-/// 62.50 + 48.00 + 91.25 collected, 12.75 credited, 100.00 handed in:
-/// 89.00 EGP owed to the company, with the hand-in direction on screen.
+/// 62.50 + 48.00 + 91.25 collected, 12.50 + 10.00 + 12.75 earned, 100.00 handed
+/// in: 66.50 EGP owed to the company, with the hand-in direction on screen.
 final owes = statement(
-  balance: 8900,
+  balance: 6650,
   collected: 20175,
-  earned: 1275,
+  earned: 3525,
   handedIn: 10000,
   rows: [
     ledgerRow(
-      id: 5,
+      id: 7,
       kind: RiderLedgerKind.handedIn,
       amount: -10000,
       at: DateTime(2026, 12, 5, 19, 5),
     ),
-    // an order carries three figures on every one of its rows (0147): what
-    // he collected on it, what he earned on it, and what it leaves him owing
+    // an order carries its three figures and its end time on every one of its
+    // rows, and its earning lands a minute after the delivery
     ledgerRow(
-      id: 4,
+      id: 6,
+      kind: RiderLedgerKind.earning,
+      amount: -1250,
+      code: 'MK-4471',
+      collected: 6250,
+      earned: 1250,
+      net: 5000,
+      at: DateTime(2026, 12, 5, 18, 41),
+      endedAt: DateTime(2026, 12, 5, 18, 40),
+    ),
+    ledgerRow(
+      id: 5,
       amount: 6250,
       code: 'MK-4471',
       collected: 6250,
-      earned: 0,
-      net: 6250,
+      earned: 1250,
+      net: 5000,
       at: DateTime(2026, 12, 5, 18, 40),
+      endedAt: DateTime(2026, 12, 5, 18, 40),
+    ),
+    ledgerRow(
+      id: 4,
+      kind: RiderLedgerKind.earning,
+      amount: -1000,
+      code: 'MK-4468',
+      collected: 4800,
+      earned: 1000,
+      net: 3800,
+      at: DateTime(2026, 12, 5, 17, 16),
+      endedAt: DateTime(2026, 12, 5, 17, 15),
     ),
     ledgerRow(
       id: 3,
       amount: 4800,
       code: 'MK-4468',
       collected: 4800,
-      earned: 0,
-      net: 4800,
+      earned: 1000,
+      net: 3800,
       at: DateTime(2026, 12, 5, 17, 15),
+      endedAt: DateTime(2026, 12, 5, 17, 15),
     ),
     ledgerRow(
       id: 2,
@@ -60,6 +86,7 @@ final owes = statement(
       earned: 1275,
       net: 7850,
       at: DateTime(2026, 12, 5, 16, 2),
+      endedAt: DateTime(2026, 12, 5, 15, 30),
     ),
     ledgerRow(
       id: 1,
@@ -69,53 +96,82 @@ final owes = statement(
       earned: 1275,
       net: 7850,
       at: DateTime(2026, 12, 5, 15, 30),
+      endedAt: DateTime(2026, 12, 5, 15, 30),
     ),
   ],
 );
 
-/// 32.50 + 47.80 collected, 317.50 credited, 187.50 paid out:
-/// 49.70 EGP the company owes him, with the payout on screen.
+/// 32.50 + 47.80 collected, 317.50 + 9.50 + 6.50 earned, 187.50 paid out:
+/// 65.70 EGP the company owes him, with the payout on screen.
 final owed = statement(
-  balance: -4970,
+  balance: -6570,
   collected: 8030,
-  earned: 31750,
+  earned: 33350,
   paidOut: 18750,
   rows: [
     ledgerRow(
-      id: 4,
+      id: 6,
       kind: RiderLedgerKind.paidOut,
       amount: 18750,
       at: DateTime(2026, 12, 5, 18, 20),
     ),
     ledgerRow(
-      id: 3,
+      id: 5,
       kind: RiderLedgerKind.earning,
       amount: -31750,
       at: DateTime(2026, 12, 5, 17, 45),
     ),
     ledgerRow(
-      id: 2,
+      id: 4,
+      kind: RiderLedgerKind.earning,
+      amount: -950,
+      code: 'MK-5003',
+      collected: 4780,
+      earned: 950,
+      net: 3830,
+      at: DateTime(2026, 12, 5, 16, 56),
+      endedAt: DateTime(2026, 12, 5, 16, 55),
+    ),
+    ledgerRow(
+      id: 3,
       amount: 4780,
       code: 'MK-5003',
       collected: 4780,
-      earned: 0,
-      net: 4780,
+      earned: 950,
+      net: 3830,
       at: DateTime(2026, 12, 5, 16, 55),
+      endedAt: DateTime(2026, 12, 5, 16, 55),
+    ),
+    ledgerRow(
+      id: 2,
+      kind: RiderLedgerKind.earning,
+      amount: -650,
+      code: 'MK-5007',
+      collected: 3250,
+      earned: 650,
+      net: 2600,
+      at: DateTime(2026, 12, 5, 16, 11),
+      endedAt: DateTime(2026, 12, 5, 16, 10),
     ),
     ledgerRow(
       id: 1,
       amount: 3250,
       code: 'MK-5007',
       collected: 3250,
-      earned: 0,
-      net: 3250,
+      earned: 650,
+      net: 2600,
       at: DateTime(2026, 12, 5, 16, 10),
+      endedAt: DateTime(2026, 12, 5, 16, 10),
     ),
   ],
 );
 
 /// One page of thirty, so "see older" is on screen: twenty-eight
 /// collections (520.00), one credit (127.50) and one hand-in (100.00).
+///
+/// The collections carry no earning here, which is what a paged fixture needs
+/// and not what a day looks like: this one is only ever read for the cursor and
+/// the footer, never as a frame a person judges the money by.
 final page = statement(
   balance: 29250,
   collected: 52000,
@@ -146,4 +202,3 @@ final page = statement(
       ),
   ],
 );
-

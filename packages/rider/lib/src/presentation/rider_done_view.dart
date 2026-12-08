@@ -99,9 +99,11 @@ class _RiderDoneViewState extends State<RiderDoneView> {
   Widget _entry(int index, String locale) {
     final rows = _viewModel.entries;
     final row = rows[index];
-    final at = row.createdAt;
+    // The day a line sits under is the day it is dated by, so a line can never
+    // print a time that belongs to another day's header.
+    final at = row.displayAt;
     final day = at == null ? null : DateTime(at.year, at.month, at.day);
-    final previous = index == 0 ? null : rows[index - 1].createdAt;
+    final previous = index == 0 ? null : rows[index - 1].displayAt;
     final previousDay = previous == null
         ? null
         : DateTime(previous.year, previous.month, previous.day);
@@ -124,6 +126,10 @@ class _RiderDoneViewState extends State<RiderDoneView> {
               ),
             ),
           ),
+        // A hairline between two lines of the same day. The three column words
+        // sit above each line's own figures, and without a divider the words of
+        // one line read as the tail of the line above it.
+        if (!startsDay && index > 0) const Divider(height: AppSize.hairline),
         RiderLedgerTile(row: row, locale: locale),
       ],
     );

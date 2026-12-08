@@ -81,6 +81,16 @@ Future<void> _open(WidgetTester t, String language, JourneyLedger ledger) async 
   );
 }
 
+/// The piasters a printed figure says, sign included: the Owes column prints a
+/// credit with a minus and a payout with a plus, so the text already carries
+/// the direction and nothing here applies one twice.
+int _signedPiasters(String text) {
+  final negative = text.startsWith('\u2212') || text.startsWith('-');
+  final digits = text.replaceAll(RegExp(r'[^0-9.]'), '');
+  final piasters = (double.parse(digits) * 100).round();
+  return negative ? -piasters : piasters;
+}
+
 void main() {
   setUpAll(loadBrandFonts);
   setUp(AppMotion.turnOffForTests);
@@ -167,12 +177,12 @@ void main() {
               findsOneWidget,
               reason: 'every row prints its own amount once',
             );
+            // the figure carries its own sign in the Owes column: a credit
+            // prints with a minus, a payout with a plus, an order's net bare
             final printed = t.widget<Text>(amountFinder).data!.split(' ').first;
-            final amount = (double.parse(printed) * 100).round();
-            expect(amount, tile.row.amountPiasters.abs());
-            printedRows[tile.row.id] = tile.row.amountPiasters < 0
-                ? -amount
-                : amount;
+            final signed = _signedPiasters(printed);
+            expect(signed.abs(), tile.row.amountPiasters.abs());
+            printedRows[tile.row.id] = signed;
           }
         }
 
