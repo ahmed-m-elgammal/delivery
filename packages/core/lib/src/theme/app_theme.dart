@@ -247,6 +247,11 @@ abstract final class AppDuration {
   /// deliveries): how soon a new assignment shows up.
   static const Duration listRefresh = Duration(seconds: 30);
 
+  /// How often the map picker's draw probe samples the map's own pixels while
+  /// it waits for the first tile (technical guard, not a business value: it is
+  /// the probe's cost per second, and the probe is capped by sample count).
+  static const Duration mapProbe = Duration(milliseconds: 180);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

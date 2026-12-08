@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageByteFormat;
 
+import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,7 +57,7 @@ class _MapDrawWatchState extends State<MapDrawWatch> {
   /// Small on purpose: a probe must not cost what it measures, and this one
   /// runs a few times a second until the map draws.
   static const _pixelRatio = 0.15;
-  static const _every = Duration(milliseconds: 180);
+  static const _every = AppDuration.mapProbe;
   static const _tolerance = 6;
 
   /// The probe stops itself after this many readings, drawn or not.
