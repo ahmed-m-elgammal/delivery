@@ -145,8 +145,10 @@ select t_assert((select bool_and(actor_id = 'fd500000-0000-4000-8000-00000000000
   'events name the vendor staff as actor');
 select t_assert(t_vo($q$select vendor_order_action('fd540000-0000-4000-8000-000000000001', 'accept')$q$) = 'vendor_order:not_new',
   'accept twice refused');
-select t_assert(t_vo($q$select vendor_order_action('fd540000-0000-4000-8000-000000000001', 'reject')$q$) = 'vendor_order:not_new',
-  'reject after accept refused');
+-- 0150, Ali 8 Dec 2026: a reject after the accept is no longer refused while
+-- no rider is assigned to the order, so the assertion that pinned that refusal
+-- is gone. tests/109_vendor_reject_before_rider.sql is where the new rule is
+-- proved, including that it still refuses once a rider has the order.
 select t_assert((vendor_board('fd520000-0000-4000-8000-00000000000a') ->> 'today_sales_piasters')::bigint = 8500,
   'an accepted part counts in today''s sales');
 
