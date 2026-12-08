@@ -85,13 +85,21 @@ select t_assert(t_po_106($q$select vendor_order_action((select p.id from order_p
   'a vendor may reject a part the system accepted, before a rider is assigned (0147)');
 select t_assert((select status_code from order_parts where order_id = (select id from o106 where label = 'sealed')) = 'rejected',
   'the part is rejected');
+-- The customer is the only role with a select policy on orders (0023,
+-- orders_customer: the customer or an admin), so the derived status and the
+-- notification are read as the customer. Read as the vendor they return
+-- nothing at all, which is a fact about the policy and not about the reject.
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fd9b0000-0000-4000-8000-000000000001"}', false);
 select t_assert((select derived_status from orders where id = (select id from o106 where label = 'sealed')) = 'cancelled',
-  'the order reads cancelled to everyone who derives its status');
+  'the order reads cancelled to the customer who derives its status');
 select t_assert((select count(*) from notifications
                   where order_id = (select id from o106 where label = 'sealed')
                     and user_id = 'fd9b0000-0000-4000-8000-000000000001'
                     and status_code = 'cancelled') >= 1,
   'the customer is told, through the same status notification every cancel writes');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fd9b0000-0000-4000-8000-000000000002"}', false);
 select t_assert((select count(*) from order_events
                   where order_id = (select id from o106 where label = 'sealed')
                     and status_code = 'rejected'
