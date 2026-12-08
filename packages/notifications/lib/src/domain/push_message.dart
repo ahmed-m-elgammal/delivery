@@ -7,11 +7,13 @@ class PushMessage {
     this.type = orderStatusType,
     this.statusCode,
     this.orderId,
+    this.partId,
   });
 
   /// Data keys the send-push function writes. Wire names, never shown.
   static const typeKey = 'type';
   static const orderIdKey = 'order_id';
+  static const partIdKey = 'part_id';
   static const statusCodeKey = 'status_code';
   static const orderStatusType = 'order_status';
 
@@ -33,15 +35,27 @@ class PushMessage {
   final String? statusCode;
   final String? orderId;
 
+  /// The bag the push is about: a rider's card is one part, so this is what
+  /// names the card a tap should open.
+  final String? partId;
+
   bool get isRiderSecondBag => type == riderSecondBagType;
   bool get isRiderAssigned => type == riderAssignedType;
   bool get isRiderReady => type == riderReadyType;
+
+  /// The three pushes about a rider's own order (0133, 0149). A tap on one
+  /// belongs on the rider side and on that order, whatever side the app was
+  /// showing when it arrived.
+  bool get opensRiderOrder =>
+      isRiderSecondBag || isRiderAssigned || isRiderReady;
 
   /// Null for any push the app does not act on: an unknown type, a status push
   /// with no step, or a second-bag push with no order to open.
   static PushMessage? fromData(Map<String, dynamic> data) {
     final id = data[orderIdKey];
     final orderId = id is String && id.isNotEmpty ? id : null;
+    final part = data[partIdKey];
+    final partId = part is String && part.isNotEmpty ? part : null;
     switch (data[typeKey]) {
       case orderStatusType:
         final code = data[statusCodeKey];
@@ -50,19 +64,32 @@ class PushMessage {
           type: orderStatusType,
           statusCode: code,
           orderId: orderId,
+          partId: partId,
         );
       case riderSecondBagType:
         // the tap opens the order, so a second bag without one is not usable
         if (orderId == null) return null;
-        return PushMessage(type: riderSecondBagType, orderId: orderId);
+        return PushMessage(
+          type: riderSecondBagType,
+          orderId: orderId,
+          partId: partId,
+        );
       case riderAssignedType:
         // both of these open the order they are about, so neither is usable
         // without one
         if (orderId == null) return null;
-        return PushMessage(type: riderAssignedType, orderId: orderId);
+        return PushMessage(
+          type: riderAssignedType,
+          orderId: orderId,
+          partId: partId,
+        );
       case riderReadyType:
         if (orderId == null) return null;
-        return PushMessage(type: riderReadyType, orderId: orderId);
+        return PushMessage(
+          type: riderReadyType,
+          orderId: orderId,
+          partId: partId,
+        );
       default:
         return null;
     }

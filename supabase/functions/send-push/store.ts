@@ -31,7 +31,7 @@ export function restStore(url: string, serviceKey: string): Store {
     async notification(id) {
       const res = await ok(
         await rest(
-          `notifications?id=eq.${id}&select=id,user_id,order_id,status_code,text_key,type,delivery_state`,
+          `notifications?id=eq.${id}&select=id,user_id,order_id,part_id,status_code,text_key,type,delivery_state`,
         ),
       );
       const rows = await res.json() as PendingNotification[];

@@ -46,12 +46,30 @@ PushService? riderPush;
 /// is on screen. The home clears it once it has said it.
 final riderPushedOnOpen = ValueNotifier<PushMessage?>(null);
 
+/// The bag a tapped rider push named, kept until the rider home has that card
+/// and opens it. A tap can land while the app is on the customer side, where
+/// there is no rider home yet to open anything.
+final riderFocusPartId = ValueNotifier<String?>(null);
+
+/// A tap on a rider push, wherever it landed: the side goes to rider and the
+/// order it names is kept for the rider home, so the tap reaches the order
+/// instead of the customer screen. Covers 0133's second bag and both of 0149's
+/// steps. [side] and [order] are test seams; production uses the two above.
+void takeRiderPush(
+  PushMessage message, {
+  RiderSideChoice? side,
+  ValueNotifier<String?>? order,
+}) {
+  (side ?? riderSide).choose(RiderSide.rider);
+  (order ?? riderFocusPartId).value = message.partId;
+  riderPushedOnOpen.value = message;
+}
+
 /// The last message said this session, as `type:order:step`. A gateway that
 /// answers takeInitialMessage twice, or a rider home that remounts, must not
 /// say the same line again; a different bag still says its own, and so does the
 /// next step of an order the rider is also a customer on.
 String? _saidPush;
-
 
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
@@ -153,7 +171,7 @@ Widget afterSignIn(
           '${message.type}:${message.orderId ?? ''}:${message.statusCode ?? ''}';
       if (key == _saidPush) return;
       _saidPush = key;
-      riderPushedOnOpen.value = message;
+      takeRiderPush(message);
     },
     child: PushPromptHost(
       service: riderPush,
@@ -170,6 +188,7 @@ Widget afterSignIn(
           statements: riderStatement,
           history: riderHistory,
           pool: riderPool,
+          pushPart: riderFocusPartId,
           onCall: riderOpenLink == null
               ? null
               : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),

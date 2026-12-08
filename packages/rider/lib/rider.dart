@@ -11,6 +11,7 @@ export 'src/data/supabase_rider_access.dart';
 export 'src/domain/rider_access.dart';
 export 'src/domain/rider_side.dart';
 export 'src/presentation/rider_home_screen.dart';
+export 'src/presentation/rider_push_focus.dart';
 export 'src/presentation/role_gate.dart';
 export 'src/presentation/role_gate_view_model.dart';
 export 'src/data/supabase_rider_orders.dart';

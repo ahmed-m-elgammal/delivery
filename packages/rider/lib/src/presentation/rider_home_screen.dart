@@ -18,6 +18,7 @@ import 'rider_presence_bar.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
 import 'rider_order_screen.dart';
+import 'rider_push_focus.dart';
 import 'rider_skeleton.dart';
 import 'rider_pool_section.dart';
 import 'rider_shop_as_customer_row.dart';
@@ -37,6 +38,7 @@ class RiderHomeScreen extends StatefulWidget {
     this.history,
     this.statementFreshFor = AppDuration.moneyFresh,
     this.pool,
+    this.pushPart,
     super.key,
   });
 
@@ -59,19 +61,20 @@ class RiderHomeScreen extends StatefulWidget {
   final VoidCallback? onShopAsCustomer;
 
   /// The rider's own money. Null on a build without the statement reader: the
-  /// home then keeps the single list it had and shows no Done tab, because a
-  /// tab that cannot load its figures is a tab that leads nowhere.
+  /// home keeps its single list and shows no Done tab that leads nowhere.
   final RiderStatementRepository? statements;
 
   /// Cache window passed to the money view; not used for a forced reload.
   final Duration statementFreshFor;
 
-  /// The rider's finished deliveries. Null on a build without the reader: the
-  /// home then shows two tabs instead of a third one that leads nowhere.
+  /// The rider's finished deliveries. Null: the home shows two tabs, not three.
   final RiderHistoryRepository? history;
 
   /// The open pool a rider claims from (0109). Null: assigned deliveries only.
   final RiderPoolRepository? pool;
+
+  /// The bag a tapped push named, opened once the list has it (0133, 0149).
+  final ValueNotifier<String?>? pushPart;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -119,9 +122,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   }
 
   /// Opens one order over the bar. There is no nested Navigator in the rider
-  /// tree, so `Navigator.of(context)` here is the root navigator and the bar
-  /// goes with it: the back arrow means back to the list. A change made inside
-  /// pops with true and the list reloads on the way back.
+  /// tree, so this is the root navigator and the back arrow means back to the
+  /// list. A change made inside pops with true and the list reloads.
   Future<void> _open(RiderOrder order, RiderOrderActions actions) async {
     final changed = await Navigator.of(context).push<bool>(
       AppPageRoute<bool>(
@@ -213,7 +215,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
                 onOpen: _open,
                 header: widget.pool == null
                     ? null
-                    : RiderPoolSection(pool: widget.pool!, onClaimed: vm.refresh),
+                    : RiderPoolSection(
+                        pool: widget.pool!,
+                        onClaimed: vm.refresh,
+                      ),
               ),
       ),
     };
@@ -294,48 +299,51 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final statements = widget.statements;
-    // The bar names the section the body is showing. "Orders" over a ledger of
-    // money said nothing above the fold was about money: a rider looking for
-    // his earnings had to read the tab chips to know he was in the right place.
-    // The Now tab keeps the old title; the money tab says what it is.
+    // The bar names the section the body is showing: "Orders" over a ledger of
+    // money said nothing above the fold was about money.
     final history = widget.history;
     final title = switch (_tab) {
       1 when statements != null => l10n.riderDoneTitle,
       2 when history != null => l10n.riderHistoryTitle,
       _ => l10n.riderHomeTitle,
     };
-    return Scaffold(
-      appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
-      body: Column(
-        children: [
-          RiderPresenceBar(
-            viewModel: _viewModel,
-            presence: _presence,
-            canCallSupport: widget.services?.canCall ?? false,
-          ),
-          Expanded(
-            child: statements == null
-                ? _now(l10n)
-                : RiderHomeTabs(
-                    index: _tab,
-                    onSelected: _selectTab,
-                    now: _now(l10n),
-                    money: RiderDoneView(
-                      statements: statements,
-                      services: widget.services,
-                      refreshToken: _doneToken,
-                      reloadToken: _doneReload,
-                      freshFor: widget.statementFreshFor,
+    return RiderPushFocus(
+      partId: widget.pushPart,
+      orderFor: _viewModel.cardFor,
+      onOpen: (order) => _open(order, widget.actions!),
+      child: Scaffold(
+        appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
+        body: Column(
+          children: [
+            RiderPresenceBar(
+              viewModel: _viewModel,
+              presence: _presence,
+              canCallSupport: widget.services?.canCall ?? false,
+            ),
+            Expanded(
+              child: statements == null
+                  ? _now(l10n)
+                  : RiderHomeTabs(
+                      index: _tab,
+                      onSelected: _selectTab,
+                      now: _now(l10n),
+                      money: RiderDoneView(
+                        statements: statements,
+                        services: widget.services,
+                        refreshToken: _doneToken,
+                        reloadToken: _doneReload,
+                        freshFor: widget.statementFreshFor,
+                      ),
+                      history: history == null
+                          ? null
+                          : RiderHistoryView(
+                              history: history,
+                              refreshToken: _historyToken,
+                            ),
                     ),
-                    history: history == null
-                        ? null
-                        : RiderHistoryView(
-                            history: history,
-                            refreshToken: _historyToken,
-                          ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

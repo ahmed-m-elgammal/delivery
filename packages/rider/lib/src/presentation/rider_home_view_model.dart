@@ -28,6 +28,16 @@ class RiderHomeViewModel extends ChangeNotifier {
 
   RiderHomeStatus get status => _status;
   List<RiderOrder> get orders => _snapshot?.orders ?? const [];
+
+  /// The card for this part, or null while it is not in the snapshot: a push
+  /// can name a bag the list has not read yet, or one that left it.
+  RiderOrder? cardFor(String partId) {
+    for (final order in orders) {
+      if (order.partId == partId) return order;
+    }
+    return null;
+  }
+
   DateTime? get serverTime => _snapshot?.serverTime;
 
   /// The one "unfinished" answer from the last read: true, false, or null
