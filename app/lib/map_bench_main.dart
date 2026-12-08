@@ -136,20 +136,16 @@ class _ReadoutState extends State<_Readout> {
   Widget build(BuildContext context) {
     final raster = widget.bench.startupRaster();
     final span = widget.bench.startupSpan();
+    // milliseconds, one decimal, because that is the unit in the doc and in
+    // every table; the raw values are microseconds and read as six digits on a
+    // phone, which invites the wrong unit in a quote.
+    String ms(int micros) => (micros / 1000).toStringAsFixed(1);
     final readout = StringBuffer()
-      ..write(raster.p50)
-      ..write(' ')
-      ..write(raster.p95)
-      ..write(' ')
-      ..write(raster.worst)
+      ..write('raster ${ms(raster.p50)} ${ms(raster.p95)} ${ms(raster.worst)}')
       ..writeCharCode(10)
-      ..write(span.p50)
-      ..write(' ')
-      ..write(span.p95)
-      ..write(' ')
-      ..write(span.worst)
+      ..write('frame ${ms(span.p50)} ${ms(span.p95)} ${ms(span.worst)}')
       ..writeCharCode(10)
-      ..write(raster.n);
+      ..write('n ${raster.n} of ${widget.bench.rows.length}');
     return Text(readout.toString());
   }
 }

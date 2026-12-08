@@ -77,6 +77,7 @@ def read_pss(run: Path) -> int | None:
 def one_run(run: Path) -> dict:
     frames: list[dict] = []
     meta: dict = {}
+    style: dict = {}
     tiles: list[dict] = []
     log = run / "bench.log"
     if log.exists():
@@ -99,6 +100,8 @@ def one_run(run: Path) -> dict:
                         "phase": phase,
                     }
                 )
+            elif line.startswith("MAPBENCH_STYLE "):
+                style = json.loads(line[len("MAPBENCH_STYLE ") :])
             elif line.startswith("MAPBENCH_META "):
                 meta = json.loads(line[len("MAPBENCH_META ") :])
             elif line.startswith("MAPBENCH_TILE "):
@@ -111,6 +114,7 @@ def one_run(run: Path) -> dict:
         "mode": kv.get("mode", ""),
         "first_frame_ms": (frames[0]["raster_ms"] if frames else None),
         "pss_kb": read_pss(run),
+        "style_ms": style.get("ms"),
         "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
         "cache": kv.get("cache", ""),
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
@@ -160,6 +164,12 @@ def line(row: dict) -> str:
     s = row["startup"]["raster"]
     i = row["interaction"]["raster"]
     t = row["tiles"]
+    if row["mode"] == "style":
+        ms = row.get("style_ms")
+        return (
+            f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
+            f"style read {ms} ms | - | - | {pss(row)} |"
+        )
     if row["mode"] == "tiles":
         return (
             f"| {row['tag']} | tiles | {row['network']} | {row['cache']} | "
