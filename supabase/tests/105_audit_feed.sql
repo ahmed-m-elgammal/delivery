@@ -3,6 +3,11 @@
 -- The page read audit_log alone, so the settings that price every order were
 -- invisible in it. This proves a settings change reaches the same feed as an
 -- audit row, in the page's shape, and that a non-admin still reads nothing.
+--
+-- Every row asserted on here is one this file wrote. settings_history keeps
+-- every change the suite ever made, so a lookup by key alone answers with all
+-- of them and the file fails on its own history rather than on the view. The
+-- change is read back by the id it got, the way 104 reads audit_log.
 -- Runs as the authenticated role. Rolls back. Ids use the fe16 prefix.
 reset role;
 begin;
@@ -24,22 +29,53 @@ insert into audit_log (actor_id, action, table_name, row_id, diff) values
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe160000-0000-4000-8000-000000000001"}', false);
-select update_settings('{"commission_pct": 22}');
+
+-- what the history holds now, and a commission the settings do not already
+-- have: a change to the same number writes no row, and an earlier file may have
+-- left 22 behind
+create temp table fe16_before as
+  select coalesce(max(id), 0) as id,
+         coalesce((select value #>> '{}' from settings where key = 'commission_pct'), '') as current
+    from settings_history;
+create temp table fe16_next as
+  select (case when current = '22' then 23 else 22 end) as value from fe16_before;
+
+select update_settings(jsonb_build_object('commission_pct', (select value from fe16_next)));
+
+-- the row that call wrote, and only that one
+create temp table fe16_setting as
+  select s.id from settings_history s
+   where s.key = 'commission_pct'
+     and s.changed_by = 'fe160000-0000-4000-8000-000000000001'
+     and s.id > (select id from fe16_before)
+   order by s.id desc
+   limit 1;
+grant all on fe16_before, fe16_next, fe16_setting to authenticated;
 reset role;
+
+select t_assert((select count(*) from fe16_setting) = 1,
+  'update_settings recorded the change, so there is a row to look for');
 
 -- the admin sees both, in the page's shape
 select t_assert(exists (select 1 from audit_feed
   where action = 'admin_cancel_order' and row_id = 'fe16-order'),
   'an audit row is still in the feed');
 select t_assert(exists (select 1 from audit_feed
-  where action = 'settings_changed' and row_id = 'commission_pct'
+  where id = 'settings:' || (select id from fe16_setting)::text
+    and action = 'settings_changed'
+    and table_name = 'settings'
+    and row_id = 'commission_pct'
     and actor_id = 'fe160000-0000-4000-8000-000000000001'),
   'a settings change reaches the feed, naming who changed it');
 select t_assert((select (diff ->> 'new')::numeric from audit_feed
-  where action = 'settings_changed' and row_id = 'commission_pct') = 22,
+  where id = 'settings:' || (select id from fe16_setting)::text) = (select value from fe16_next),
   'and carries the value it changed to');
+select t_assert((select (diff ->> 'old')::numeric from audit_feed
+  where id = 'settings:' || (select id from fe16_setting)::text) = (select current::numeric from fe16_before),
+  'with the value it changed from');
 select t_assert((select count(*) from audit_feed
-  where id like 'settings:%') >= 1, 'settings rows carry their own id space');
+  where id = 'settings:' || (select id from fe16_setting)::text) = 1,
+  'one change is one row: the union does not repeat it');
 
 -- a customer reads nothing through the view: both tables are admin-only
 set role authenticated;
