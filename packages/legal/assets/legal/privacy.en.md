@@ -110,6 +110,6 @@ We may update this Privacy Policy to reflect changes in the Service or in law. T
 
 ## 17. Contact Us and Data Protection Requests
 
-For any privacy question, request, or complaint — including exercising your rights under Section 11 — contact us at privacy@marketak.com or through in-app support. You also have the right to lodge a complaint with the competent data-protection authority in Egypt. We respond to verified requests within the timelines required by applicable law.
+For any privacy question, request, or complaint — including exercising your rights under Section 11 — contact us at ahmedmelgammal6@gmail.com or through in-app support. You also have the right to lodge a complaint with the competent data-protection authority in Egypt. We respond to verified requests within the timelines required by applicable law.
 
 © 2026 Marketak. All rights reserved.

@@ -129,6 +129,6 @@ We may amend these Terms from time to time to reflect changes in our Service, te
 
 ## 21. Contact Us
 
-Questions, complaints, and notices about these Terms may be directed to Marketak through in-app support or by email at support@marketak.com. Postal inquiries can be sent to our registered address, available on request from support.
+Questions, complaints, and notices about these Terms may be directed to Marketak through in-app support or by email at ahmedmelgammal6@gmail.com. Postal inquiries can be sent to our registered address, available on request from support.
 
 © 2026 Marketak. All rights reserved.
