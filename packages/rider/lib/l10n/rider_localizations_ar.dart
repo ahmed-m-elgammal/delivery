@@ -13,6 +13,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderHomeTitle => 'الطلبات';
 
   @override
+  String get riderDoneTitle => 'أرباحي';
+
+  @override
   String get riderHomeEmptyTitle => 'مفيش طلبات عليك';
 
   @override
@@ -387,7 +390,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderDoneNetCaption =>
-      'اللي حصّلته ناقص اللي سلّمته، وزايد اللي اتحسب ليك واستلمته';
+      'اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة';
 
   @override
   String get riderDoneNetSupport => 'لو عايز تسوّي حسابك كلّم الدعم';

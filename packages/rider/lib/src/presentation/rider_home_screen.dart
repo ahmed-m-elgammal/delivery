@@ -292,9 +292,14 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final statements = widget.statements;
+    // The bar names the section the body is showing. "Orders" over a ledger of
+    // money said nothing above the fold was about money: a rider looking for
+    // his earnings had to read the tab chips to know he was in the right place.
+    // The Now tab keeps the old title; the money tab says what it is.
+    final moneyTab = statements != null && _tab == 1;
     return Scaffold(
       appBar: AppAppBar(
-        title: l10n.riderHomeTitle,
+        title: moneyTab ? l10n.riderDoneTitle : l10n.riderHomeTitle,
         actions: [_accountAction(l10n)],
       ),
       body: statements == null

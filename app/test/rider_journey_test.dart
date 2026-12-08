@@ -152,6 +152,14 @@ Future<void> _open(WidgetTester t, String language, _Ledger ledger) async {
   await _pump(t);
   await t.tap(find.text(rider.riderDoneTabDone));
   await _pump(t);
+  // The bar follows the tab: over the money the title says so, because a bar
+  // reading "Orders" above a ledger told a rider nothing about where he was.
+  expect(
+    find.text(rider.riderDoneTitle),
+    findsOneWidget,
+    reason: 'the app bar names the money tab it is showing',
+  );
+  expect(find.text(rider.riderHomeTitle), findsNothing);
 }
 
 void main() {
@@ -223,7 +231,20 @@ void main() {
                 RiderLedgerKind.other => l10n.riderDoneRowOther,
               }),
             );
-            final printed = texts.last.split(' ').first;
+            // The amount is found by the row's own key, not by position: the
+            // tile prints the day and the order code under the figure, so
+            // "the last text" was the date, and this assertion read a day
+            // number as money.
+            final amountFinder = find.descendant(
+              of: find.byWidget(tile),
+              matching: find.byKey(Key('rider_ledger_amount_${tile.row.id}')),
+            );
+            expect(
+              amountFinder,
+              findsOneWidget,
+              reason: 'every row prints its own amount once',
+            );
+            final printed = t.widget<Text>(amountFinder).data!.split(' ').first;
             final amount = (double.parse(printed) * 100).round();
             expect(amount, tile.row.amountPiasters.abs());
             printedRows[tile.row.id] = tile.row.amountPiasters < 0

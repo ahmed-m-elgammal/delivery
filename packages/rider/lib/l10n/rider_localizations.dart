@@ -95,11 +95,17 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
-  /// Rider home app bar title
+  /// Rider home app bar title, the Now tab
   ///
   /// In en, this message translates to:
   /// **'Orders'**
   String get riderHomeTitle;
+
+  /// Rider home app bar title while the money tab is showing
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get riderDoneTitle;
 
   /// Rider home when nothing is assigned
   ///
@@ -752,25 +758,25 @@ abstract class RiderLocalizations {
   /// Ledger row: cash_collected
   ///
   /// In en, this message translates to:
-  /// **'Collected from the customer'**
+  /// **'Collected'**
   String get riderDoneRowCollected;
 
   /// Ledger row: settlement with a negative amount
   ///
   /// In en, this message translates to:
-  /// **'You handed in'**
+  /// **'Handed in'**
   String get riderDoneRowSettlement;
 
   /// Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed
   ///
   /// In en, this message translates to:
-  /// **'The company paid you'**
+  /// **'Paid out'**
   String get riderDoneRowPayout;
 
   /// Ledger row: rider_earning. Never says earned or paid
   ///
   /// In en, this message translates to:
-  /// **'Credited to you'**
+  /// **'Credited'**
   String get riderDoneRowEarning;
 
   /// Ledger row: an entry type the app does not know
@@ -944,7 +950,7 @@ abstract class RiderLocalizations {
   /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
   ///
   /// In en, this message translates to:
-  /// **'Delivery fee {amount}, included in that total.'**
+  /// **'Includes {amount} delivery fee'**
   String riderPoolFeeIncluded(String amount);
 
   /// Heading over the rider's notification switch.

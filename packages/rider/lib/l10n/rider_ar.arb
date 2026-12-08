@@ -1,5 +1,6 @@
 {
   "riderHomeTitle": "الطلبات",
+  "riderDoneTitle": "أرباحي",
   "riderHomeEmptyTitle": "مفيش طلبات عليك",
   "riderHomeEmptyMessage": "لما ماركتك تسندلك طلب، هيظهر هنا.",
   "riderSignOut": "اخرج من الحساب",
@@ -107,7 +108,7 @@
   "riderDoneSignOwed": "الشركة عليها ليك",
   "riderDoneSignZero": "حسابك متساوي",
   "riderDoneSignZeroSub": "مفيش عليك ولا ليك حاجة",
-  "riderDoneNetCaption": "اللي حصّلته ناقص اللي سلّمته، وزايد اللي اتحسب ليك واستلمته",
+  "riderDoneNetCaption": "اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة",
   "riderDoneNetSupport": "لو عايز تسوّي حسابك كلّم الدعم",
   "riderDoneRowCollected": "اتحصّل",
   "riderDoneRowSettlement": "سلّمت",

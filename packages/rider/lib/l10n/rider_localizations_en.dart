@@ -13,6 +13,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderHomeTitle => 'Orders';
 
   @override
+  String get riderDoneTitle => 'Earnings';
+
+  @override
   String get riderHomeEmptyTitle => 'No orders assigned';
 
   @override
@@ -389,7 +392,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDoneNetCaption =>
-      'Collected minus handed in, plus credits and payouts.';
+      'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
 
   @override
   String get riderDoneNetSupport => 'To settle your account, call support';

@@ -97,6 +97,12 @@ class RiderLedgerTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
+                      // The key is how a test finds the figure that belongs to
+                      // this row. Reading "the last text in the tile" broke the
+                      // day the date line moved under the amount: the test then
+                      // compared the day number against the money and called a
+                      // correct screen wrong. A row states its amount once, by
+                      // key, whatever order the layout puts things in.
                       Text(
                         l10n.riderAmountEgp(
                           AppNumberFormat.egpFromPiasters(
@@ -104,6 +110,7 @@ class RiderLedgerTile extends StatelessWidget {
                             locale,
                           ),
                         ),
+                        key: Key('rider_ledger_amount_${row.id}'),
                         style: text.titleMedium?.copyWith(
                           fontWeight: AppFontWeights.emphasis,
                         ),
