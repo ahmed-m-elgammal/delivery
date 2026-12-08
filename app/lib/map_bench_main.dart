@@ -86,6 +86,16 @@ void main() {
       'MAPBENCH_DRAWPROBE ${bench.clock.elapsedMilliseconds} '
       'placeholder=${placeholder.toStringAsFixed(3)} '
       'grid=${grid.toStringAsFixed(3)} $probeMs');
+  // Whether the camera is still moving, and whether the map's own size is still
+  // growing, through the stall and the trickle: either would explain one new
+  // tile per rebuild without the loader being involved.
+  MapTileLog.camera = (lat, lng, zoom, gesture) => log(
+      'MAPBENCH_CAMERA ${bench.clock.elapsedMilliseconds} '
+      '${lat.toStringAsFixed(6)} ${lng.toStringAsFixed(6)} '
+      '${zoom.toStringAsFixed(2)} ${gesture ? 1 : 0}');
+  MapTileLog.mapSize = (width, height) => log(
+      'MAPBENCH_MAPSIZE ${bench.clock.elapsedMilliseconds} '
+      '${width.toStringAsFixed(1)}x${height.toStringAsFixed(1)}');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();

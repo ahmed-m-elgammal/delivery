@@ -180,6 +180,15 @@ class _PinMapState extends State<PinMap> {
   }
 
   void _onPositionChanged(MapCamera camera, bool hasGesture) {
+    // Logged before the guard below: the guard drops repeats, and a camera that
+    // has settled is exactly what has to be distinguishable from one still
+    // moving.
+    MapTileLog.camera?.call(
+      camera.center.latitude,
+      camera.center.longitude,
+      camera.zoom,
+      hasGesture,
+    );
     final centre = LocationFix(
       latitude: camera.center.latitude,
       longitude: camera.center.longitude,
@@ -240,6 +249,23 @@ class _PinMapState extends State<PinMap> {
   }
 
   Widget _map(BuildContext context, PmTilesVectorTileProvider tiles) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (_lastSize != constraints.biggest) {
+          _lastSize = constraints.biggest;
+          MapTileLog.mapSize?.call(
+            constraints.maxWidth,
+            constraints.maxHeight,
+          );
+        }
+        return _mapBody(context, tiles);
+      },
+    );
+  }
+
+  Size? _lastSize;
+
+  Widget _mapBody(BuildContext context, PmTilesVectorTileProvider tiles) {
     final l10n = LocationLocalizations.of(context);
     final pin = widget.pin;
     final start = (pin != null && pin.isUsable) ? pin : launchCity;

@@ -63,6 +63,18 @@ abstract final class MapTileLog {
   /// called for a fetch that failed: an error is not an arrival.
   static void Function(int z, int x, int y)? arrived;
 
+  /// Every camera position change, before the pin's own guard drops the ones
+  /// that repeat: whether the map is still moving is a different question from
+  /// whether the pin moved, and the trickle in the tile requests needs it
+  /// answered. Null in production.
+  static void Function(double lat, double lng, double zoom, bool gesture)?
+      camera;
+
+  /// The map widget's laid-out size, whenever it changes. A map whose size grows
+  /// asks for one more tile each time it grows, which is one candidate for the
+  /// one-tile-at-a-time requests. Null in production.
+  static void Function(double width, double height)? mapSize;
+
   /// The provider the map should use: [provider] itself unless a tap or an
   /// arrival hook is set, so a build with neither runs the same code it ran
   /// before.
