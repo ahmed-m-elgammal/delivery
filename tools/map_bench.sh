@@ -107,7 +107,7 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
 # the emulator's -http-proxy, and its label carries the rate it was given.
 if [ "$SPEED" = "full" ]; then
   SHAPE=none
-elif [ -n "$PROXY_RATE" ]; then
+elif [ -n "${PROXY_RATE:-}" ]; then
   SHAPE=rate-proxy-${PROXY_RATE}kbit
 else
   SHAPE=none-no-act_police
