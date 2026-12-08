@@ -41,7 +41,11 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 30
 frame "map-drawn-$TAG.png"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
-adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 2 ))"
+# Not the exact centre: the pin is the camera centre, so a tap on it asks the
+# map to move nowhere, onPositionChanged never fires and the button stays
+# disarmed. A tap a third of the way down the screen is inside the map and off
+# centre, which is what a customer's first tap looks like.
+adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 3 ))"
 sleep 5
 frame "pin-dropped-$TAG.png"
 # one more frame a little later: a slow software emulator needs time to paint
