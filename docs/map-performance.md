@@ -247,10 +247,39 @@ why the probe now records the direct measure beside them: the share of the
 viewport still showing the blank map's own colour, which says how painted the
 map is without caring what it is showing.
 
-The tile-arrival times are not in this run. The hook logged them and
-`map_bench.sh`'s `bench.log` grep kept only `MAPBENCH_` lines, so they were
-dropped before the report saw them; the fix is in the next commit and the next
-run publishes them.
+### Tile arrivals, and what "ready" was actually waiting for
+
+Workflow run 48102963427, head e9b6c65, the first run whose log keeps the tile
+arrivals. Times are milliseconds from process start, on the same clock as the
+frames.
+
+| run | tiles arriving before READY | first arrival | last arrival | READY |
+| --- | --- | --- | --- | --- |
+| cold-fast | 8 of 40 | 2017 | 7418 | 3121 |
+| cold-slow, delay only | 0 of 40 | 3581 | 10323 | 3519 |
+| warm-fast | 0 logged | - | - | 2774 |
+
+Two things here that no frame number showed. On the delay-only link not one tile
+had arrived when the app called itself ready: the first landed 62 ms after
+READY, and the last of the first screen's tiles arrived 10.3 s from process
+start against 7.4 s at full speed. That is the bad-connection number the frame
+table could not give.
+
+And READY is not "the map is drawn". It fires on the colour count and the
+off-modal share, which the pin, the credit and the tile grid's own lines can
+satisfy with nothing fetched, which is exactly what happened on the slow run.
+That is why its interaction frames describe an emptier map, and it is the reason
+the coverage measure matters more than the frame times on that row.
+
+The warm run logs no arrivals because nothing called the provider: the tiles came
+from the package's cache, which is what a warm run should show.
+
+The placeholder-share measure is in the probe but not in this run's numbers: it
+reads `-` on `cold-fast`, where the first probe already saw paint and so never
+learned the blank colour, and `0.00` on `cold-slow`, which cannot be a fully
+covered map when no tile had arrived. Learning the blank colour from the first
+unpainted probe is wrong when that probe fires before the map is on screen, and
+it is not published until that is fixed.
 
 **The interaction rows are not comparable across speeds.** `cold-slow` looks
 faster per interaction frame than `cold-fast`, 19.1 / 31.0 / 91.3 against 28.6 /

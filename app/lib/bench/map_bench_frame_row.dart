@@ -1,5 +1,4 @@
-/// One frame, with both of the times that matter.
-
+// One frame, with both of the times that matter.
 class FrameRow {
   const FrameRow({
     required this.startUs,
