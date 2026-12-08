@@ -44,23 +44,59 @@ class MapTheme {
       'packages/location/assets/map/style_v4_light_en.json';
 
   /// Parsed once per language, not on every visit to the map.
-  static final Map<bool, Future<Theme>> _cache = {};
+  static final Map<bool, Future<({Theme theme, int backgroundRgb})>> _cache = {};
 
   /// The style for [languageCode]: the Arabic labels when the app is Arabic,
   /// the English ones otherwise. A failed read is not cached, so the next visit
   /// tries again.
-  static Future<Theme> load(String languageCode) async {
+  static Future<Theme> load(String languageCode) async =>
+      (await loadStyle(languageCode)).theme;
+
+  /// The style and the colour the map shows where nothing has been drawn.
+  ///
+  /// The colour comes from the style's own background layer, not from a probe
+  /// that learns it from its first blank reading: such a probe is only right if
+  /// that first reading really was blank, and on a warm start it is not.
+  static Future<({Theme theme, int backgroundRgb})> loadStyle(
+    String languageCode,
+  ) async {
     final arabic = languageCode == 'ar';
     final cached = _cache[arabic];
     if (cached != null) return cached;
     try {
       final raw = await rootBundle.loadString(arabic ? _arabic : _english);
-      final theme = ThemeReader().read(jsonDecode(raw) as Map<String, dynamic>);
-      _cache[arabic] = Future.value(theme);
-      return theme;
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final style = (
+        theme: ThemeReader().read(json),
+        backgroundRgb: _backgroundOf(json),
+      );
+      _cache[arabic] = Future.value(style);
+      return style;
     } on Object {
       _cache.remove(arabic);
       rethrow;
     }
+  }
+
+  static int _backgroundOf(Map<String, dynamic> json) {
+    final layers = json['layers'];
+    if (layers is! List) return 0;
+    for (final layer in layers) {
+      if (layer is! Map) continue;
+      if (layer['type'] != 'background') continue;
+      final paint = layer['paint'];
+      if (paint is! Map) continue;
+      final colour = paint['background-color'];
+      if (colour is String) return _rgbOf(colour);
+    }
+    return 0;
+  }
+
+  static int _rgbOf(String hex) {
+    var value = hex.trim();
+    if (value.startsWith('#')) value = value.substring(1);
+    // #AARRGGBB is the other shape a style may use; the alpha is not wanted.
+    if (value.length == 8) value = value.substring(2);
+    return int.tryParse(value, radix: 16) ?? 0;
   }
 }

@@ -8,13 +8,13 @@ import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
-import '../data/first_tile_provider.dart';
 import '../data/map_endpoints.dart';
 import '../data/map_tile_log.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
+import 'map_draw_watch.dart';
 import 'map_tile_loading_indicator.dart';
 
 const _sourceName = 'protomaps';
@@ -77,6 +77,9 @@ class _PinMapState extends State<PinMap> {
   /// Setting VectorTileLayer.sprites, or moving to a renderer line that honours
   /// those URLs, is what would make it live.
   vtr.Theme? _theme;
+  /// The style's own background colour: what the map shows before a tile is
+  /// drawn, and the reference the draw watch reads its pixels against.
+  int _backgroundRgb = 0;
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
@@ -110,10 +113,11 @@ class _PinMapState extends State<PinMap> {
     // the language is remembered only once its style is in hand: remembering it
     // here would make a failed read look like a finished one, and the map would
     // keep the spinner (or the previous language) for good
-    MapTheme.load(language).then((theme) {
+    MapTheme.loadStyle(language).then((style) {
       if (!mounted) return;
       setState(() {
-        _theme = theme;
+        _theme = style.theme;
+        _backgroundRgb = style.backgroundRgb;
         _themeLanguage = language;
       });
     }, onError: (Object _) {
@@ -223,7 +227,14 @@ class _PinMapState extends State<PinMap> {
           return const MapTileLoadingIndicator();
         }
         MapTileLog.mapShown?.call();
-        return _map(context, tiles);
+        // The indicator waits for a draw, not for a fetch: a warm start is
+        // served from the tile cache and never reaches the provider, so only
+        // the map's own pixels can say whether anything is on it yet.
+        return MapDrawWatch(
+          backgroundRgb: _backgroundRgb,
+          onDrawn: _onFirstTile,
+          child: _map(context, tiles),
+        );
       },
     );
   }
@@ -253,7 +264,7 @@ class _PinMapState extends State<PinMap> {
           // first-tile watch is what keeps the loading indicator up until
           // something is actually drawn
           tileProviders: TileProviders({
-            _sourceName: MapTileLog.wrap(FirstTileProvider(tiles, _onFirstTile)),
+            _sourceName: MapTileLog.wrap(tiles),
           }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),

@@ -56,6 +56,13 @@ void main() {
   // A hook that threw is a failed run, not a quiet one: the script already
   // fails on MAPBENCH_ERROR.
   MapTileLog.failure = (what) => log('MAPBENCH_ERROR hook $what');
+  // Every reading of how much of the map's band is still background, so the
+  // threshold that clears the indicator is judged from data: a blank band at
+  // the start of a cold run, a quick drop on a fast one, and the same drop on a
+  // warm start where the provider is never called.
+  MapTileLog.drawShare = (share) => log(
+      'MAPBENCH_DRAWPROBE ${bench.clock.elapsedMilliseconds} '
+      '${share.toStringAsFixed(3)}');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();
