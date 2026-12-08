@@ -85,32 +85,22 @@ class _PinMapState extends State<PinMap> {
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
-  /// How many tile requests the map has made that have not come back yet, and
-  /// whether any tile's bytes have arrived. The spinner above waits while the
-  /// first is above zero and the second is false: a fetch really outstanding,
-  /// with nothing drawn yet.
-  ///
-  /// The count, not "the first outcome", because the first screen goes out as
-  /// eight requests in one frame. Settling on whichever of the eight finished
-  /// first would take the spinner down when one of them failed while the other
-  /// seven were still coming.
+  /// Requests in flight and whether any tile's bytes have arrived. The spinner
+  /// waits while the first is above zero and the second is false. The count, not
+  /// the first outcome: the first screen is eight requests in one frame, and one
+  /// failure among them must not clear it.
   int _tileOutstanding = 0;
   bool _tileArrived = false;
 
-  /// The provider the layer is handed, built once per archive.
-  ///
-  /// A fresh [FirstTileProvider] on every build would start its count at zero
-  /// while the requests already in flight belong to the previous one, so the
-  /// spinner would be reading a count of some other set of fetches than the
-  /// map's.
+  /// The provider the layer is handed, built once per archive. A fresh one on
+  /// every build would count from zero while the requests in flight belong to
+  /// the one before it.
   PmTilesVectorTileProvider? _sourceFor;
   VectorTileProvider? _source;
 
   VectorTileProvider _tileSource(PmTilesVectorTileProvider tiles) {
     if (!identical(tiles, _sourceFor)) {
       _sourceFor = tiles;
-      // A different archive is a different set of fetches: the old counts say
-      // nothing about it.
       _tileOutstanding = 0;
       _tileArrived = false;
       _source = MapTileLog.wrap(
@@ -245,9 +235,8 @@ class _PinMapState extends State<PinMap> {
     }
   }
 
-  /// A tile request went out, came back, or failed: the count moved, and that
-  /// is the only thing the spinner waits on. A failed fetch is not an arrival,
-  /// so it moves the count and leaves the arrival flag alone.
+  /// A request went out, came back, or failed: the count moved, which is the only
+  /// thing the spinner waits on. A failure moves the count and not the flag.
   void _onTileStateChanged(int outstanding, bool arrived) {
     if (!mounted) return;
     if (outstanding == _tileOutstanding && arrived == _tileArrived) return;
