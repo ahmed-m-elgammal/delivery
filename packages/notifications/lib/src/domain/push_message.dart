@@ -19,6 +19,14 @@ class PushMessage {
   /// change, so it carries no status code, only the order.
   static const riderSecondBagType = 'rider_second_bag';
 
+  /// An order has been assigned to the rider, the first of the two steps he is
+  /// pushed for (0149).
+  static const riderAssignedType = 'rider_assigned';
+
+  /// The bag he is carrying is packed and waiting, the second of the two steps
+  /// (0149).
+  static const riderReadyType = 'rider_ready';
+
   final String type;
 
   /// The step the order moved to. Set on an order status push only.
@@ -26,6 +34,8 @@ class PushMessage {
   final String? orderId;
 
   bool get isRiderSecondBag => type == riderSecondBagType;
+  bool get isRiderAssigned => type == riderAssignedType;
+  bool get isRiderReady => type == riderReadyType;
 
   /// Null for any push the app does not act on: an unknown type, a status push
   /// with no step, or a second-bag push with no order to open.
@@ -45,6 +55,14 @@ class PushMessage {
         // the tap opens the order, so a second bag without one is not usable
         if (orderId == null) return null;
         return PushMessage(type: riderSecondBagType, orderId: orderId);
+      case riderAssignedType:
+        // both of these open the order they are about, so neither is usable
+        // without one
+        if (orderId == null) return null;
+        return PushMessage(type: riderAssignedType, orderId: orderId);
+      case riderReadyType:
+        if (orderId == null) return null;
+        return PushMessage(type: riderReadyType, orderId: orderId);
       default:
         return null;
     }

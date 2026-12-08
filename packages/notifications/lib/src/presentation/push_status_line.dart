@@ -23,6 +23,9 @@ String pushStatusLine(NotificationsLocalizations l10n, String statusCode) =>
 /// landed on the rider; every other push is a status code, and an unknown one
 /// gets the generic line, so a push is never blank.
 String pushLine(NotificationsLocalizations l10n, PushMessage message) =>
-    message.isRiderSecondBag
-    ? l10n.pushStatusRiderSecondBag
-    : pushStatusLine(l10n, message.statusCode ?? '');
+    switch (message.type) {
+      PushMessage.riderSecondBagType => l10n.pushStatusRiderSecondBag,
+      PushMessage.riderAssignedType => l10n.pushStatusRiderAssigned,
+      PushMessage.riderReadyType => l10n.pushStatusRiderReady,
+      _ => pushStatusLine(l10n, message.statusCode ?? ''),
+    };
