@@ -197,6 +197,15 @@ grep -o "MAPTILES [0-9]*/[0-9]*/[0-9]*" "$D/logcat.txt" \
 adb shell dumpsys gfxinfo "$PKG" > "$D/gfxinfo.txt" || true
 # a cache that buys fewer round trips with more resident memory is not free
 adb shell dumpsys meminfo "$PKG" > "$D/meminfo.txt" || true
+# The qdisc's own counters, read after the run: a queue that dropped packets or
+# a qdisc that is no longer there is the difference between a link that was
+# delayed for the whole run and one that was delayed for part of it. Appended to
+# network.txt next to the setup snapshot, so the two can be compared.
+{
+  echo "--- qdisc counters after the run"
+  adb shell "tc -s qdisc show dev $GUEST_IF" 2>&1 || true
+  adb shell "tc -s filter show dev $GUEST_IF parent ffff:" 2>&1 || true
+} >> "$D/network.txt" 2>&1
 
 {
   # `shape` is honest about what the slow scenario is: a delay and no ceiling.
