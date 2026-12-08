@@ -41,7 +41,7 @@ class _MapCheckAppState extends State<_MapCheckApp> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: CartLocalizations.supportedLocales,
-      home: const PinPickerScreen(locationService: _NoFix()),
+      home: const _CheckHome(),
     );
   }
 }
@@ -53,4 +53,38 @@ class _NoFix implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => null;
+}
+
+/// Opens the picker once and then shows a flat screen for the point that came
+/// back, so the emulator run can prove a confirm tap actually returned a point:
+/// a map still fading its tiles changes pixels on its own, a flat screen does
+/// not, so "the frame changed and then held still" is the assertion.
+class _CheckHome extends StatefulWidget {
+  const _CheckHome();
+
+  @override
+  State<_CheckHome> createState() => _CheckHomeState();
+}
+
+class _CheckHomeState extends State<_CheckHome> {
+  LocationFix? _chosen;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final fix = await Navigator.of(context).push<LocationFix>(
+        MaterialPageRoute<LocationFix>(
+          builder: (_) => const PinPickerScreen(locationService: _NoFix()),
+        ),
+      );
+      if (mounted && fix != null) setState(() => _chosen = fix);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_chosen == null) return const ColoredBox(color: AppColors.surface);
+    return const ColoredBox(color: AppColors.primary);
+  }
 }

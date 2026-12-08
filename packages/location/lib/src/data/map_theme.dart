@@ -21,16 +21,21 @@ import 'map_tile_log.dart';
 /// Neither file carries glyph or sprite URLs: this renderer draws labels as
 /// Flutter text under that font family and fetches neither.
 ///
-/// One ceiling to know before touching a text-size in these files: this
-/// renderer drops a point label once its line box passes about 31.4 logical px,
-/// and the box comes from the font's vertical metrics, not from the style (it
-/// ignores text-line-height). The bundled Noto Sans Arabic carries Noto Sans's
-/// own metrics (hhea 1069/-293/0), a 1.362em box, so the largest text-size that
-/// survives is 23. Our biggest label is places_locality at 22.0 on z15, a 30.0
-/// box, and that is the largest this app can ever draw: places_subplace reaches
-/// 24.0 only at z18, and the map stops at maxZoom 15.0 (maximumZoom 15 on the
-/// tile layer), so it is unreachable. A text-size above 23 in this font
-/// disappears silently, which is the same class of failure as `format` above.
+/// One thing to know before touching a text-size in these files, and it is an
+/// observation rather than a law. With the stock Noto Sans Arabic metrics the
+/// locality label drew nothing at 16px on z12 and drew at 15px, and it drew
+/// again once the font's vertical metrics were normalised to Noto Sans's. The
+/// only size-based test to be found in the renderer is LabelSpace.canOccupy,
+/// which keeps a label inside the tile clip and clear of other labels using
+/// ceil(textSize * 1.28), so the likely mechanism is the taller line box pushing
+/// the label out of the clip rather than a height limit. That is not confirmed.
+///
+/// The bundled font's ink reaches yMax 1431 and yMin -548 against an ascent of
+/// 1069 and a descent of -293, so glyphs paint well outside the line box.
+/// Nothing is clipped, but the box that labels are spaced by is now smaller than
+/// the ink, so collision spacing is weaker than it looks and a label near a tile
+/// edge can be cut by the map's own clip. One label per town, so it is a note,
+/// not a bug.
 class MapTheme {
   const MapTheme._();
 

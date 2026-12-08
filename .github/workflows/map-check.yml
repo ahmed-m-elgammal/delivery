@@ -17,6 +17,33 @@ permissions:
   contents: read
 
 jobs:
+  tap-tests:
+    # packages/cart/test/pin_picker_tap_test.dart needs a tile source to build
+    # the map, so it skips itself when MAP_TILES_URL is empty. ci.yml does not
+    # pass the define, and this workflow is the only one that holds the
+    # variable, so without this job those two tests would never run anywhere.
+    # Widget tests, no emulator needed: this job is cheaper than the emulator
+    # job and runs the same file against the live archive. A small fixture
+    # archive checked into the repo (issue #568) would let these run in the
+    # ordinary flutter-tests job with no network at all.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: run the picker tap tests against the live tiles
+        working-directory: packages/cart
+        env:
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+        run: |
+          [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
+          flutter pub get
+          flutter test test/pin_picker_tap_test.dart \
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL"
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40

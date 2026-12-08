@@ -14,11 +14,11 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
   Answered, 8 Dec 2026. Ali: "Rider pushes: exactly two per order, the two that need him to move. The order is assigned to him, and the food is ready for pickup. Nothing else pushes; he sees the rest when he opens the app." Built in 0149, merged in #555: `rider_assigned` and `rider_ready`, hung on the part row so no path can move an order onto a rider and say nothing. 0133's second bag stays, so a two-bag order can still send three; that departure from "exactly two" is deliberate and Ali has not been asked to remove it.
 
-- [ ] **A tap on a bag push.**
+- [x] **A tap on a bag push.**
   A tap opens the rider home, where the order is listed, not that one order, because the rider home has no way to open focused on an order. A rider who taps "another bag is ready" is still one tap away from the bag he was told about.
   Settled by: Ali saying a tap should open that order. If yes, it is app work.
 
-  In progress, 8 Dec 2026: PR #556 sets the side to rider, keeps the part the push names, and opens that card.
+  Done, 8 Dec 2026, in #556. Whichever side the app is showing, a rider push now sets the side to rider and keeps the bag the push names, and the rider home opens that card as soon as its list has it. It covers 0133's second bag and both of 0149's steps. `send-push` now sends `part_id` as well, because a rider's card is one part and a two-bag order is two cards, and the extra key is additive: an old app ignores it.
 
 - [ ] **The cancel copy on the order screen (review item F4), and whether cancel is offered there at all.**
   The state-by-state review left the cancel card's wording open. F2 already stopped the card showing on a finished order, so what is left is the sentence a customer reads, and the larger question under it: does this screen offer cancel, or does cancel live only in the order's menu.

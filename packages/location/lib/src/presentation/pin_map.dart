@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,7 @@ import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
+import 'map_credit.dart';
 import 'map_draw_watch.dart';
 import 'map_tile_loading_indicator.dart';
 
@@ -285,41 +285,6 @@ class _PinMapState extends State<PinMap> {
         // the screen and the last word cannot be clipped by the frame.
         MapCredit(text: l10n.mapAttribution, onOpen: _openCopyright),
       ],
-    );
-  }
-}
-
-/// The Open Database License credit, and the reason a tap on it is not a tap
-/// on the map: without the absorbing detector the tap would also reach the map,
-/// move the camera to the credit's own corner and arm the pin on that point.
-/// A margin inside the map's edge keeps the box off the frame, so the last word
-/// is never clipped.
-class MapCredit extends StatelessWidget {
-  const MapCredit({required this.text, required this.onOpen, super.key});
-
-  final String text;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    // No wrapper around this. SimpleAttributionLayer returns an Align, which
-    // fills the map, so a GestureDetector here would cover every pixel of it and
-    // swallow every tap: the map would never see a tap-to-place and the credit
-    // would open the licence page from anywhere on the map. singleLink already
-    // puts a tap recognizer on its own span, so only the text is the target,
-    // which is what the attribution guideline asks for too.
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs),
-      child: SimpleAttributionLayer.singleLink(
-        text: text,
-        onTap: onOpen,
-        showFlutterMapPrefix: false,
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        textStyle: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
-      ),
     );
   }
 }

@@ -11,6 +11,7 @@
 # passed), which is a green run that proves nothing.
 set -euo pipefail
 APK="$1"; OUT="$2"; TAG="${3:-en}"; PKG=com.jaylak.mobile
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$OUT"
 
 focus() {
@@ -31,14 +32,33 @@ frame() {
   adb exec-out screencap -p > "$OUT/$1"
 }
 
-# The same frame in the raw format, for the pixel comparison: raw is a header
-# and the pixels, so the box around the tap can be read without an image
-# library on the runner.
+# The same frame in the raw format (a header and the pixels, no PNG decode), for
+# the box comparison below: the assertion that a point was placed has to look at
+# the pixels where the point goes, not at the app as a whole.
 rawframe() {
   require_app
   adb exec-out screencap > "$OUT/$1"
 }
 
+# The status bar clock ticks between frames, so a whole-screen hash is never
+# stable: this run failed once with the app on a flat colour and only "1:06" vs
+# "1:07" differing. Hash the app area below the status bar instead, which is
+# also what makes the tap assertion mean the app changed rather than the clock.
+app_hash() {
+  # 48px is the status bar on this emulator's 320x640 frame, skipped because a
+  # screenshot hash that includes the status bar fails on a clock tick: this
+  # check once failed with the app on a flat colour and only "1:06" versus
+  # "1:07" differing. Do not read the constant as padding and remove it. On
+  # another device or density it would have to come from the window insets
+  # (adb shell dumpsys window | grep -i inset) rather than being hardcoded.
+  python3 "$HERE/frame_crop_hash.py" "$1" 48
+}
+
+# The frame comparison needs no image tooling: the emulator runner image has no
+# imagemagick, and a comparison that quietly degraded there would let a run pass
+# without checking anything. tools/frame_crop_hash.py decodes the PNG with the
+# python standard library, which is on the runner.
+command -v python3 > /dev/null || { echo "FAIL: python3 is missing, so the frames cannot be compared"; exit 1; }
 adb install -r "$APK"
 # Chrome's first-run screen takes the foreground on a fresh emulator and stays
 # there: it once replaced every frame after the first tap, so it is taken out of
@@ -49,30 +69,57 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 30
 frame "map-drawn-$TAG.png"
 rawframe "map-drawn-$TAG.raw"
+BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
-TAPX="$(( ${SIZE%x*} / 2 ))"
 # Not the exact centre: the pin is the camera centre, so a tap on it asks the
 # map to move nowhere, onPositionChanged never fires and the button stays
 # disarmed. A tap a third of the way down the screen is inside the map and off
 # centre, which is what a customer's first tap looks like.
-TAPY="$(( ${SIZE#*x} / 3 ))"
-adb shell input tap "$TAPX" "$TAPY"
+adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 3 ))"
 sleep 5
 frame "pin-dropped-$TAG.png"
 rawframe "pin-dropped-$TAG.raw"
 # A tap that changes nothing is the bug this check exists for: the map used to
 # send every tap to the credit, and a green run still meant no point was placed.
-# The comparison is the box around the tap, not the whole frame: whole-frame
-# equality passes on any animation anywhere - the loading indicator in the
-# bottom band is enough - and it once went green on a map that had drawn
-# nothing at all.
-if ! python3 tools/pin_region_diff.py \
+AFTER="$(app_hash "$OUT/pin-dropped-$TAG.png")"
+if [ "$BEFORE" = "$AFTER" ]; then
+  echo "FAIL: the tap changed nothing on screen, so no point was placed"
+  exit 1
+fi
+
+# The app-wide hash above catches a tap that changed nothing at all. It cannot
+# say the change was a point: the loading indicator and the map's own animation
+# move pixels anywhere in the app area, so a whole-app difference is satisfied by
+# a map that drew nothing. This one compares the box around the tap, which is
+# where the point has to appear.
+if ! python3 "$HERE/pin_region_diff.py" \
     "$OUT/map-drawn-$TAG.raw" "$OUT/pin-dropped-$TAG.raw" "$TAPX" "$TAPY" 90; then
+  echo "FAIL: the box around the tap did not change, so no point was placed"
   exit 1
 fi
 # one more frame a little later: a slow software emulator needs time to paint
 sleep 25
 frame "pin-dropped-$TAG-late.png"
+# Confirm: the picker must hand a point back, which the check build answers with
+# a flat screen. Two frames taken three seconds apart must be identical over the
+# app area (a map still fading is not) and must differ from the map frame before
+# it. Compare the app area, not the whole screen: the status bar clock moves.
+CONFIRM_Y=$(( ${SIZE#*x} - 55 ))
+adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$CONFIRM_Y"
+sleep 6
+adb exec-out screencap -p > "$OUT/confirmed-$TAG.png"
+sleep 3
+adb exec-out screencap -p > "$OUT/confirmed-$TAG-again.png"
+C1="$(app_hash "$OUT/confirmed-$TAG.png")"
+C2="$(app_hash "$OUT/confirmed-$TAG-again.png")"
+if [ "$C1" != "$C2" ]; then
+  echo "FAIL: the screen after confirm was still changing, so no point was returned"
+  exit 1
+fi
+if [ "$C1" = "$AFTER" ]; then
+  echo "FAIL: confirm did not change the screen, so no point was returned"
+  exit 1
+fi
 adb logcat -d > "$OUT/logcat.txt" || true
 if ! adb shell pidof "$PKG" > /dev/null; then
   echo "FAIL: $PKG is not running"; grep -E "FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat.txt" | head -20 || true; exit 1

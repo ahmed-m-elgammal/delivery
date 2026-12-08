@@ -8,6 +8,7 @@ export type GatewayFailure =
   | 'tooLarge'
   | 'badType'
   | 'unreadable'
+  | 'quota'
   | 'failed';
 
 export class GatewayError extends Error {
@@ -35,6 +36,10 @@ const BY_ERROR: Record<string, GatewayFailure> = {
   many_vendors: 'manyVendors',
   image_too_large: 'tooLarge',
   unsupported_image_type: 'badType',
+  // A spent Workers AI allowance. Without this line it falls through to
+  // `failed`, and the vendor reads "nothing was sent, so you can try again" on
+  // every retry until the allowance resets: an instruction that cannot work.
+  quota: 'quota',
 };
 
 export function createPhotoGateway(

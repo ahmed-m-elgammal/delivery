@@ -15,5 +15,6 @@ export 'src/domain/geo_distance.dart';
 export 'src/domain/launch_city.dart';
 export 'src/domain/pin_tap.dart';
 export 'src/domain/nearest_first.dart';
+export 'src/presentation/map_credit.dart';
 export 'src/presentation/pin_map.dart';
 export 'src/presentation/pin_picker_view_model.dart';
