@@ -34,7 +34,7 @@ void main() {
   // The frame table that gets published comes from a run with the draw watch
   // off: the readback lands inside the frame window it measures. The bench
   // prints which shape it ran so a row can never be quoted without it.
-  MapTileLog.probeEnabled = benchProbe;
+  MapTileLog.probeEnabled = benchProbe != 'off';
   // Which shape this run is, in the log: a frame number must never be quoted
   // without the reader being able to see whether the draw watch was reading
   // pixels inside the window it measures.

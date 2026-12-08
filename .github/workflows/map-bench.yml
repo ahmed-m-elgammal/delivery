@@ -30,7 +30,9 @@ on:
           table comes from an off run, because a readback lands inside the
           frame window it is measuring. Everything else should be on.
         type: choice
-        options: [on, off]
+        # Quoted because YAML reads bare on/off as booleans, and the dispatch API
+        # then rejects 'off' as not one of the allowed values.
+        options: ["on", "off"]
         default: 'on'
   # Seven emulator scenarios take most of a 40 minute job, so a change under
   # packages/location does not trigger it by itself: the lane fixing the map
