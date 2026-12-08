@@ -36,6 +36,12 @@ frame() {
 # "1:07" differing. Hash the app area below the status bar instead, which is
 # also what makes the tap assertion mean the app changed rather than the clock.
 app_hash() {
+  # 48px is the status bar on this emulator's 320x640 frame, cropped because a
+  # screenshot hash that includes the status bar fails on a clock tick: this
+  # check once failed with the app on a flat colour and only "1:06" versus
+  # "1:07" differing. Do not read the constant as padding and remove it. On
+  # another device or density it would have to come from the window insets
+  # (adb shell dumpsys window | grep -i inset) rather than being hardcoded.
   "$IM" "$1" -crop +0+48 +repage - | md5sum | cut -d' ' -f1
 }
 
