@@ -55,6 +55,14 @@
   "@pushStatusRiderSecondBag": {
     "description": "Push body telling the rider a second bag of an order he already carries is ready."
   },
+  "pushStatusRiderAssigned": "A new order is yours",
+  "@pushStatusRiderAssigned": {
+    "description": "Push body telling the rider an order has been assigned to him (0149)."
+  },
+  "pushStatusRiderReady": "The food is ready for pickup",
+  "@pushStatusRiderReady": {
+    "description": "Push body telling the rider the bag he carries is packed and waiting (0149)."
+  },
   "riderPushPromptTitle": "Stay on top of the orders you carry",
   "@riderPushPromptTitle": {
     "description": "Sheet title when the rider side asks for the permission."

@@ -93,8 +93,12 @@ select t_assert((select count(*) from notifications
                     and text_key = 'status.rider_second_bag') = 1,
   'and the rider is told once, in a row the push sender can carry');
 select t_assert((select count(*) from notifications
-                  where user_id = 'fd980000-0000-4000-8000-000000000002') = 1,
-  'one row for the rider, not one per bag and not one per step');
+                  where user_id = 'fd980000-0000-4000-8000-000000000002') = 2,
+  'two rows for the rider on this order: the assignment (0149) and the second bag, not one per bag and not one per step');
+select t_assert((select count(*) from notifications
+                  where user_id = 'fd980000-0000-4000-8000-000000000002'
+                    and type = 'rider_assigned') = 1,
+  'and the assignment row is the one 0149 writes when the first bag became his');
 
 -- nobody else can be handed it, and it is not back in anyone's pool
 set role authenticated;

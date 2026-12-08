@@ -53,6 +53,12 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
       'Another bag is ready on the same order';
 
   @override
+  String get pushStatusRiderAssigned => 'A new order is yours';
+
+  @override
+  String get pushStatusRiderReady => 'The food is ready for pickup';
+
+  @override
   String get riderPushPromptTitle => 'Stay on top of the orders you carry';
 
   @override

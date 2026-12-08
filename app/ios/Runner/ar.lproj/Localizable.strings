@@ -13,3 +13,5 @@
 "push_status_collected" = "اتسلّم من المحل";
 "push_status_updated" = "فيه جديد";
 "push_status_rider_second_bag" = "شنطة تانية جاهزة في نفس الطلب";
+"push_status_rider_assigned" = "فيه طلب جديد عليك";
+"push_status_rider_ready" = "الأكل جاهز للاستلام";

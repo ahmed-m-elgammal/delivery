@@ -15,4 +15,6 @@
     <string name="push_status_collected">Collected</string>
     <string name="push_status_updated">New update</string>
     <string name="push_status_rider_second_bag">Another bag is ready on the same order</string>
+    <string name="push_status_rider_assigned">A new order is yours</string>
+    <string name="push_status_rider_ready">The food is ready for pickup</string>
 </resources>

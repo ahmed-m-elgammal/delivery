@@ -13,3 +13,5 @@
 "push_status_collected" = "Collected";
 "push_status_updated" = "New update";
 "push_status_rider_second_bag" = "Another bag is ready on the same order";
+"push_status_rider_assigned" = "A new order is yours";
+"push_status_rider_ready" = "The food is ready for pickup";

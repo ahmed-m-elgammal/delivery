@@ -13,6 +13,8 @@
   "pushStatusCollected": "اتسلّم من المحل",
   "pushStatusUpdated": "فيه جديد",
   "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
+  "pushStatusRiderAssigned": "فيه طلب جديد عليك",
+  "pushStatusRiderReady": "الأكل جاهز للاستلام",
   "riderPushPromptTitle": "خليك عارف الشغل اللي معاك",
   "riderPushPromptBody": "هنقولك لما تيجي لك شنطة تانية على نفس الطلب.",
   "pushPromptTitle": "خليك عارف حالة طلبك",
