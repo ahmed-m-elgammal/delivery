@@ -116,8 +116,13 @@ class _ReadoutState extends State<_Readout> {
     // It rebuilds only once the map is up. Before that, a rebuild every 400 ms
     // would keep the screen from ever going quiet, quiet is what ends the
     // startup window, and the bench would never reach READY.
-    _timer = Timer.periodic(AppDuration.optionalRead, (_) {
+    // One rebuild, then stop. The startup numbers are final the moment READY
+    // is set, and a periodic rebuild would be a frame the app did not ask for:
+    // the interaction window starts at READY, so a timer ticking there would
+    // put its own frames inside the measurement.
+    _timer = Timer.periodic(AppDuration.optionalRead, (timer) {
       if (!mounted || widget.bench.readyMs == null) return;
+      timer.cancel();
       setState(() {});
     });
   }

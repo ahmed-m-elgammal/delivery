@@ -15,6 +15,7 @@ software GL) and they are labelled as such wherever they are printed.
 from __future__ import annotations
 
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -44,10 +45,29 @@ def read_kv(path: Path) -> dict[str, str]:
     if not path.exists():
         return out
     for line in path.read_text(errors="replace").splitlines():
-        if "=" in line:
-            key, _, value = line.partition("=")
-            out[key.strip()] = value.strip()
+        # meta.txt packs several key=value pairs on one line
+        for key, value in re.findall(r"([A-Za-z_]+)=([^\s]+)", line):
+            out[key] = value
     return out
+
+
+def read_pss(run: Path) -> int | None:
+    """Total PSS in kB from dumpsys meminfo, or None if it was not captured.
+
+    A cache that buys fewer round trips with more resident memory would look
+    free without this, so it is parsed into the table rather than left in a file.
+    """
+    path = run / "meminfo.txt"
+    if not path.exists():
+        return None
+    for line in path.read_text(errors="replace").splitlines():
+        parts = line.split()
+        if len(parts) > 1 and parts[0] == "TOTAL":
+            try:
+                return int(parts[1])
+            except ValueError:
+                continue
+    return None
 
 
 def one_run(run: Path) -> dict:
@@ -56,7 +76,14 @@ def one_run(run: Path) -> dict:
     tiles: list[dict] = []
     log = run / "bench.log"
     if log.exists():
-        for line in log.read_text(errors="replace").splitlines():
+        for raw in log.read_text(errors="replace").splitlines():
+            # bench.log is a grep of logcat, so every line still carries the
+            # logcat prefix (date, pid, "I flutter :"); the marker is what the
+            # script reads, and it is not at the start of the line
+            at = raw.find("MAPBENCH_")
+            if at < 0:
+                continue
+            line = raw[at:].strip()
             if line.startswith("MAPBENCH_FRAME "):
                 _, _, start, build, raster, span, phase = line.split(" ", 6)
                 frames.append(
@@ -79,6 +106,7 @@ def one_run(run: Path) -> dict:
         "tag": run.name,
         "mode": kv.get("mode", ""),
         "first_frame_ms": (frames[0]["raster_ms"] if frames else None),
+        "pss_kb": read_pss(run),
         "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
         "cache": kv.get("cache", ""),
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
@@ -113,6 +141,11 @@ def one_run(run: Path) -> dict:
     }
 
 
+def pss(row: dict) -> str:
+    kb = row.get("pss_kb")
+    return f"{kb / 1024:.0f} MB" if kb else "not captured"
+
+
 def line(row: dict) -> str:
     s = row["startup"]["raster"]
     i = row["interaction"]["raster"]
@@ -121,7 +154,8 @@ def line(row: dict) -> str:
         return (
             f"| {row['tag']} | tiles | {row['network']} | {row['cache']} | "
             f"{t['n']} tiles, {t['bytes'] / 1024:.0f} KiB | "
-            f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | - |"
+            f"{t['ms']['p50']:.0f} / {t['ms']['p95']:.0f} / {t['ms']['worst']:.0f} ms | "
+            f"{pss(row)} | - |"
         )
     def cell(stat: dict, label: str) -> str:
         # p95 is the max itself until there are enough frames for it to mean
@@ -137,7 +171,8 @@ def line(row: dict) -> str:
     return (
         f"| {row['tag']} | frames | {row['network']} | {row['cache']} | "
         f"first frame {row['first_frame_ms']:.1f} ms | "
-        f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} |"
+        f"{cell(s, 'startup frames')} | {cell(i, 'interaction frames')} | "
+        f"{pss(row)} |"
     )
 
 
@@ -160,8 +195,9 @@ def main(argv: list[str]) -> int:
             "GL rasterises on the CPU, so the frame times are slower than any real",
             "device. Frame times are milliseconds, shown as p50 / p95 / worst.",
             "",
-            "| run | mode | network | cache | samples | startup raster | interaction raster |",
-            "| --- | --- | --- | --- | --- | --- | --- |",
+            "| run | mode | network | cache | samples | startup raster | "
+            "interaction raster | PSS |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
         body += [line(row) for row in runs]
         body += ["", "## Per run", ""]
