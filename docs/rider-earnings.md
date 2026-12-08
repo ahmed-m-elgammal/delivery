@@ -84,7 +84,7 @@ Frames EN and AR at 1.0 and 1.3: header positive, negative, zero; negative with 
 
 Tests: header number equals `balance`; sign words match sign; a negative `settlement` row reads as a hand-in and a positive one reads as a payout, both directions asserted from `rows.amount`; the caption's terms and their signs match `balance`'s expression, with the payout as the one term that adds; the forbidden-word grep test passes over the screen's strings, **with one named exception** (below); unknown entry type renders neutral; paging uses the keyset and never refetches page 1; amounts format from piasters (confirm unit); no control without icon + word.
 
-**The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, "The company paid you" / «استلمت من الشركة». The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any second use of "paid" anywhere else on the screen fails the test.
+**The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, now "Paid out" / «استلمت من الشركة» (§11.16), with the header caption's "plus what the company paid you" as its second and last use (§11.2). The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any third use of "paid" anywhere else on the screen fails the test.
 
 **The principle behind the exemption** (Main, 6 Dec 2026): it covers a string that names a payment the company actually made, and nothing else. Both exempt strings do that, and they are the same fact said once to the row and once to the total. A third use would be describing something that is not a payout, which is exactly what the ban exists to catch.
 
@@ -110,10 +110,10 @@ One thing is still missing before a windowed figure is possible: `rider_statemen
 | Zero subline | مفيش عليك ولا ليك حاجة | Nothing owed either way | `rider_done_sign_zero_sub` |
 | Header caption | اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة | What you collected, minus what you handed in and what was credited to you, plus what the company paid you | `rider_done_net_caption` |
 | Negative + support | لو عايز تسوّي حسابك كلّم الدعم | To settle your account, call support | `rider_done_net_support` |
-| Row: collected | اتحصّل من العميل | Collected from the customer | `rider_done_row_collected` |
-| Row: handed in | سلّمت | You handed in | `rider_done_row_settlement` |
-| Row: payout | استلمت من الشركة | The company paid you | `rider_done_row_payout` |
-| Row: credited | اتحسب ليك | Credited to you | `rider_done_row_earning` |
+| Row: collected | اتحصّل | Collected | `rider_done_row_collected` |
+| Row: handed in | سلّمت | Handed in | `rider_done_row_settlement` |
+| Row: payout | استلمت من الشركة | Paid out | `rider_done_row_payout` |
+| Row: credited | اتحسب ليك | Credited | `rider_done_row_earning` |
 | Row: other | حركة تانية | Other entry | `rider_done_row_other` |
 | Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
 | Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
@@ -215,3 +215,31 @@ the reviewer and the tester read it against 2c54feed.
 15. The frames' fixtures add up: every frame's header is exactly the sum of the
    rows under it, in a plausible day's amounts rather than round numbers, with
    one positive balance carrying a hand-in and one negative carrying a payout.
+
+## 12. The layout pass (7-8 Dec 2026)
+
+The layout rework in PR #513 touched this screen with the rest of the rider
+screens. Three rulings from it, recorded so the next person does not read the
+shorter strings as drift from §9.
+
+16. **Four row labels shortened, deliberately.** "Collected from the customer"
+   became "Collected", "You handed in" became "Handed in", "Credited to you"
+   became "Credited", and "The company paid you" became "Paid out". On a 320px
+   screen the old labels wrapped to two lines each and pushed the amount away
+   from the eye, which is the opposite of the screen's job. §9's table carries
+   the new strings. The tags under them are unchanged, so each row still states
+   which way the money moved.
+17. **The caption went back to §2's wording, and this one is a correction.** The
+   same pass shortened the caption to "Collected minus handed in, plus credits
+   and payouts", which adds the credits where the balance subtracts them: on the
+   frames' own fixture the sentence was 94.00 away from the figure printed above
+   it. §2's sentence fits at 320 at text scale 1.3, checked in the rendered
+   frames, so it is the one that ships. A test now requires the caption to name
+   all four terms, to contain exactly one "plus" (زايد in Arabic), and for that
+   plus to come after the credits, so Ali can reword the sentence freely while a
+   flipped sign fails.
+18. **The app bar follows the tab.** It said "Orders" over a ledger of money,
+   so nothing above the fold named the screen a rider was on. It is now "Orders"
+   over the live deliveries and "Earnings" / «أرباحي» over the account. A single
+   title could not be right for both tabs, which is why this is per-tab rather
+   than a rename of the screen.
