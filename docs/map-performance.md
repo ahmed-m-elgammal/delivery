@@ -372,6 +372,18 @@ with an undelayed path, not how the delay divides between a connection's setup a
 the request on it. The remaining candidates are that setup cost and the emulator's
 stack under netem, and neither is measured here.
 
+With the client out of it, what remains is the path, and that belongs beside the
+numbers rather than at the end of them. On this emulator a 500 ms delay costs each
+of the first screen's eight tiles two to five and a half delays, and the client's
+connection handling does not explain it: it opens its eight connections at once and
+pays for them in parallel, which is what a client should do. Whether a phone on the
+same delay pays the same is not measured here. Nothing on this page times a real
+device on a throttled link, and the procedure for doing it is at the end of the
+page. So the 3.2 s is an emulator figure, the client is not the cause of it, and
+what a customer on a slow connection sees stays unknown until someone runs that
+procedure. A reader should not leave this page thinking a 500 ms link costs 3.2 s
+on the first screen, and should not go looking in the pmtiles client for it.
+
 One consequence worth stating rather than leaving to be derived: the spinner
 clears on the first arrival, gone at 4179 against an arrival at 4126, and the
 last of the eight lands at 6260. On a 500 ms link the indicator is up for about 1.1 s and
