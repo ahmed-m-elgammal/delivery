@@ -402,8 +402,8 @@ jobs:
                 echo "the frames group was skipped: the define did not reach it"
                 status=1
               else
-                # Distinct names: the runner emits a test's buffered stdout more
-                # than once, so counting lines counted 148 frames for 74.
+                # Distinct names: the runner emits buffered stdout more than
+                # once, so counting lines counted 148 frames for 74.
                 ran=$(grep -oE "^✅ rider wave 1 frames rider_[a-z0-9_]+$" "$output" | sort -u | wc -l)
                 echo "frames that ran: $ran"
                 [ "$ran" -eq 74 ] || status=1
