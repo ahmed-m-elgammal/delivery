@@ -43,28 +43,28 @@ insert into items (id, vendor_id, name, needs_preparation) values
 insert into item_variants (id, item_id, label, price) values
   ('fd9de000-0000-4000-8000-000000000001', 'fd9dd000-0000-4000-8000-000000000001', '{}', 10000);
 
-create temp table o97 (label text primary key, id uuid, part uuid);
-grant all on o97 to authenticated;
+create temp table o107 (label text primary key, id uuid, part uuid);
+grant all on o107 to authenticated;
 
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd9d0000-0000-4000-8000-000000000001"}', false);
-insert into o97 (label, id) select 'one', place_order('fd9da000-0000-4000-8000-000000000001',
+insert into o107 (label, id) select 'one', place_order('fd9da000-0000-4000-8000-000000000001',
   '[{"variant_id": "fd9de000-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb);
-insert into o97 (label, id) select 'two', place_order('fd9da000-0000-4000-8000-000000000001',
+insert into o107 (label, id) select 'two', place_order('fd9da000-0000-4000-8000-000000000001',
   '[{"variant_id": "fd9de000-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb);
-insert into o97 (label, id) select 'three', place_order('fd9da000-0000-4000-8000-000000000001',
+insert into o107 (label, id) select 'three', place_order('fd9da000-0000-4000-8000-000000000001',
   '[{"variant_id": "fd9de000-0000-4000-8000-000000000001", "quantity": 1}]'::jsonb);
 reset role;
 
-update o97 set part = (select p.id from order_parts p where p.order_id = o97.id);
+update o107 set part = (select p.id from order_parts p where p.order_id = o107.id);
 
 -- the rider did the work on all three: one collection and one earning each
 insert into ledger_entries (account_type, account_id, order_id, part_id, entry_type, amount)
 select 'rider', 'fd9d0000-0000-4000-8000-000000000002', id, part, 'cash_collected', 10000
-  from o97
+  from o107
 union all
 select 'rider', 'fd9d0000-0000-4000-8000-000000000002', id, part, 'rider_earning', -3000
-  from o97;
+  from o107;
 
 -- before anything is cancelled: three deliveries, three fee orders, 9000 earned
 set role authenticated;
@@ -83,9 +83,9 @@ select t_assert((select (v->>'orders_today_cancelled')::int from jsonb_array_ele
   'with none of them cancelled');
 
 -- the admin cancels one of them
-select admin_cancel_order((select id from o97 where label = 'one'), 'kitchen ran out');
+select admin_cancel_order((select id from o107 where label = 'one'), 'kitchen ran out');
 reset role;
-select t_assert((select cancelled_at is not null from orders where id = (select id from o97 where label = 'one')),
+select t_assert((select cancelled_at is not null from orders where id = (select id from o107 where label = 'one')),
   'the cancelled order carries cancelled_at');
 
 set role authenticated;
@@ -109,7 +109,7 @@ reset role;
 
 -- an order that reads cancelled without cancelled_at (what a vendor reject
 -- produces, 0026) is the same thing to both figures
-update orders set derived_status = 'cancelled' where id = (select id from o97 where label = 'two');
+update orders set derived_status = 'cancelled' where id = (select id from o107 where label = 'two');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd9d0000-0000-4000-8000-000000000003"}', false);
 select t_assert((select (r->>'deliveries')::int from jsonb_array_elements(admin_rider_economics('today')->'riders') r
