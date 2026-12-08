@@ -396,9 +396,13 @@ What ships is a bounded window with four exits, no pixels, and no colour:
 | the idle exit | nothing was requested within 1.2 s of the map appearing | a warm start, where the provider is never called at all |
 | the bound | 10 s | a phone with no usable network: the spinner stops rather than staying |
 
-The idle exit is measured, not chosen: the first request went out 317 ms after
-map shown on cold-fast (1750 against 1433) and 282 ms on cold-slow (1377 against
-1095), so 1.2 s is about four times the latest. It is the one place this design
+The idle exit is measured, not chosen: the first request went out 282, 317 and
+653 ms after map shown across three cold runs, so 1.2 s is about twice the
+slowest of them. It cannot keep the spinner off a warm map: a warm start paints
+in about a second, and with the probe gone there is no signal for "drawn", so a
+warm run showed the spinner from 2196 to 3185 ms with its map drawn by about
+2700, half a second of spinner over a drawn map. That is the price of having no
+drawn signal, and it is bounded and short where the probe's was neither. It is the one place this design
 can fail the other way, and it is the safer failure: a device slower than this
 emulator to issue its first request shows no spinner at all and gets the blank
 grid, which resolves itself in seconds, where a spinner over a drawn map does

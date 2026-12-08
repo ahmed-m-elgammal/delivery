@@ -22,8 +22,15 @@ import 'map_tile_loading_indicator.dart';
 /// - nothing was ever requested: the tiles are coming from the cache, so there
 ///   is no fetch to wait for and the spinner clears at once rather than sitting
 ///   over a map that is already drawn. On both measured cold runs the first
-///   request went out 282 to 317 ms after the map appeared, so [idleAfter] is
-///   four times the latest of them. The cost of that margin is the one case
+///   request went out 282, 317 and 653 ms after the map appeared, across three
+///   cold runs, so [idleAfter] is about twice the slowest of them.
+///
+/// What it does not do is keep the spinner off a warm map. A warm start paints
+/// in about a second, and there is no signal for "drawn" any more, so the
+/// spinner shows there too and can sit over a drawn map for its last half
+/// second: measured at 2196 to 3185 ms on a warm run whose map was drawn by
+/// about 2700. That is the price of having no drawn signal, and it is bounded
+/// and short where the old probe's was neither. The cost of that margin is the one case
 ///   this gives up on: a device slow enough to take more than [idleAfter] to
 ///   issue its first request shows no spinner at all, so its user gets a blank
 ///   grid with nothing saying tiles are coming. That is the original defect and

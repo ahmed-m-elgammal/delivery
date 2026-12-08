@@ -259,7 +259,8 @@ abstract final class AppDuration {
 
   /// How long without a single tile request means nothing is being fetched, so
   /// there is no wait to show. On both measured cold runs the first request
-  /// went out 282 to 317 ms after the map appeared; this is four times that.
+  /// went out 282, 317 and 653 ms after the map appeared across three cold
+  /// runs; this is about twice the slowest of them.
   /// A device slower than this one to issue its first request loses the spinner
   /// entirely and sees the blank grid, which is the original defect and the
   /// safer of the two failures.
