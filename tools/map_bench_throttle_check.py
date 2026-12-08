@@ -26,6 +26,8 @@ from pathlib import Path
 FAST = "cold-fast-tiles"
 SLOW = "cold-slow-tiles"
 MIN_RATIO = 5.0
+MIN_PAYLOAD_RATIO = 4.0
+DELAY_MS = 500.0
 
 
 def tile_totals(root: Path, tag: str) -> tuple[float, float] | None:
@@ -70,6 +72,25 @@ def tile_median(root: Path, tag: str) -> float | None:
         except (ValueError, KeyError):
             continue
     return statistics.median(values) if values else None
+
+
+def per_tile(root: Path, tag: str) -> dict[tuple[int, int, int], tuple[int, float]]:
+    """(z, x, y) -> (bytes, ms) for one run."""
+    log = root / tag / "bench.log"
+    out: dict[tuple[int, int, int], tuple[int, float]] = {}
+    if not log.exists():
+        return out
+    for line in log.read_text(errors="replace").splitlines():
+        at = line.find("MAPBENCH_TILE ")
+        if at < 0:
+            continue
+        try:
+            entry = json.loads(line[at + len("MAPBENCH_TILE ") :])
+        except ValueError:
+            continue
+        key = (int(entry.get("z", 0)), int(entry.get("x", 0)), int(entry.get("y", 0)))
+        out[key] = (int(entry.get("bytes", 0)), float(entry.get("ms", 0)))
+    return out
 
 
 def z15_objects(root: Path, tag: str) -> list[tuple[int, float, float]]:
@@ -118,6 +139,43 @@ def main(argv: list[str]) -> int:
         byte_count, ms_total = totals
         kbit = byte_count * 8 / ms_total
         print(f"throttled tiles moved at least {kbit:.0f} kbit/s ({byte_count:.0f} B over {ms_total:.0f} ms of tile time)")
+    # The same object, fetched in both runs, is the only comparison that can
+    # fail: an implied rate over a window the 500 ms delay owns is dominated by
+    # the delay, and no tile under ~14.7 KB can ever exceed a 236 kbit ceiling
+    # measured that way. Payload time is what the shaper controls, so the delay
+    # is subtracted and the two payload times are compared directly.
+    fast_tiles = per_tile(root, FAST)
+    slow_tiles = per_tile(root, SLOW)
+    shared = sorted(set(fast_tiles) & set(slow_tiles))
+    if shared:
+        worst = None
+        for key in shared:
+            bytes_fast, ms_fast = fast_tiles[key]
+            bytes_slow, ms_slow = slow_tiles[key]
+            if bytes_slow != bytes_fast or ms_fast <= 0:
+                continue
+            payload_slow = ms_slow - DELAY_MS
+            ratio = payload_slow / ms_fast if payload_slow > 0 else 0.0
+            if worst is None or ratio < worst[1]:
+                worst = (key, ratio, bytes_fast, ms_fast, ms_slow, payload_slow)
+        if worst:
+            key, ratio, byte_count, ms_fast, ms_slow, payload_slow = worst
+            print(
+                f"same object {key[0]}/{key[1]}/{key[2]}: {byte_count} B, "
+                f"{ms_fast:.0f} ms unthrottled, {ms_slow:.0f} ms throttled, "
+                f"{payload_slow:.0f} ms of it payload after the {DELAY_MS:.0f} ms delay "
+                f"({ratio:.1f}x the unthrottled time)"
+            )
+            if ratio < MIN_PAYLOAD_RATIO:
+                print(
+                    f"THE CEILING IS NOT HOLDING: the same object took only {ratio:.1f}x "
+                    f"as long throttled, and the shaper should make it at least "
+                    f"{MIN_PAYLOAD_RATIO:.0f}x"
+                )
+                return 1
+        else:
+            print("no object was fetched in both runs, so the rate cannot be proved")
+            return 1
     z15 = z15_objects(root, SLOW)
     if z15:
         byte_count, ms, kbit = max(z15, key=lambda item: item[0])
