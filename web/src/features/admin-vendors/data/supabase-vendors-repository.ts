@@ -19,7 +19,7 @@ interface VendorRow {
   branch_count: number;
   staff_count: number;
   orders_today: number;
-  /** 0148: the cancelled ones, counted apart. Absent on an older payload. */
+  /** 0151: the cancelled ones, counted apart. Absent on an older payload. */
   orders_today_cancelled?: number;
 }
 

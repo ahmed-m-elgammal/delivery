@@ -28,7 +28,7 @@ test('a list row becomes a vendor, counts as numbers', () => {
   });
   assert.equal(vendor.nameEn, 'S');
   assert.equal(vendor.ordersToday, 3);
-  // 0148: the cancelled ones come through on their own field
+  // 0151: the cancelled ones come through on their own field
   assert.equal(vendor.ordersTodayCancelled, 2);
   assert.equal(vendor.staffCount, 0);
 });

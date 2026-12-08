@@ -17,7 +17,7 @@ export interface AdminVendor {
   branchCount: number;
   staffCount: number;
   ordersToday: number;
-  /** Orders placed today that were cancelled, shown on their own line (0148). */
+  /** Orders placed today that were cancelled, shown on their own line (0151). */
   ordersTodayCancelled: number;
 }
 

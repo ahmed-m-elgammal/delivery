@@ -1,4 +1,4 @@
--- 0148: a cancelled order leaves the rider figures and keeps its own line in
+-- 0151: a cancelled order leaves the rider figures and keeps its own line in
 -- orders today. Ali, 8 Dec 2026.
 --
 -- Self-contained on ids no other file uses (fd9d), rolls back, creates no temp
