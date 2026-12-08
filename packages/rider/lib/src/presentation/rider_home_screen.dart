@@ -260,26 +260,37 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     });
   }
 
-  /// The Orders tab: the online pill, the list and the way back to the
-  /// customer app, exactly as the home was before the Done tab existed.
-  Widget _now(RiderLocalizations l10n) {
+  /// The presence control, on the frame above the tabs rather than inside the
+  /// Live one.
+  ///
+  /// "Am I taking work" is not a fact about a tab. A rider reading his money or
+  /// his history is exactly the rider who has stopped watching the orders list,
+  /// and he still has to see at a glance whether the company can send him a
+  /// delivery. Same widget, same read, same dialog on all three tabs.
+  ///
+  /// Built from the presence read alone: a failed orders read must not take the
+  /// control away from a rider who can still go online.
+  Widget _presenceHeader() {
     final presence = _presence;
+    if (presence == null) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => switch (_viewModel.status) {
+        RiderHomeStatus.notARider ||
+        RiderHomeStatus.signedOut => const SizedBox.shrink(),
+        _ => RiderOnlineHeader(
+          viewModel: presence,
+          canCallSupport: widget.services!.canCall,
+        ),
+      },
+    );
+  }
+
+  /// The Orders tab: the list and the way back to the customer app, exactly as
+  /// the home was before the Done tab existed.
+  Widget _now(RiderLocalizations l10n) {
     return Column(
       children: [
-        // built from the presence read alone: a failed orders read must not
-        // take the control away from a rider who can still go online
-        if (presence != null)
-          ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) => switch (_viewModel.status) {
-              RiderHomeStatus.notARider ||
-              RiderHomeStatus.signedOut => const SizedBox.shrink(),
-              _ => RiderOnlineHeader(
-                viewModel: presence,
-                canCallSupport: widget.services!.canCall,
-              ),
-            },
-          ),
         Expanded(
           child: ListenableBuilder(
             listenable: _viewModel,
@@ -321,26 +332,33 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     };
     return Scaffold(
       appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
-      body: statements == null
-          ? _now(l10n)
-          : RiderHomeTabs(
-              index: _tab,
-              onSelected: _selectTab,
-              now: _now(l10n),
-              money: RiderDoneView(
-                statements: statements,
-                services: widget.services,
-                refreshToken: _doneToken,
-                reloadToken: _doneReload,
-                freshFor: widget.statementFreshFor,
-              ),
-              history: history == null
-                  ? null
-                  : RiderHistoryView(
-                      history: history,
-                      refreshToken: _historyToken,
+      body: Column(
+        children: [
+          _presenceHeader(),
+          Expanded(
+            child: statements == null
+                ? _now(l10n)
+                : RiderHomeTabs(
+                    index: _tab,
+                    onSelected: _selectTab,
+                    now: _now(l10n),
+                    money: RiderDoneView(
+                      statements: statements,
+                      services: widget.services,
+                      refreshToken: _doneToken,
+                      reloadToken: _doneReload,
+                      freshFor: widget.statementFreshFor,
                     ),
-            ),
+                    history: history == null
+                        ? null
+                        : RiderHistoryView(
+                            history: history,
+                            refreshToken: _historyToken,
+                          ),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'support/account_harness.dart';
 // the day's statement only: done_day also names a paged fixture `page`, which
 // fake_history already owns here
 import 'support/done_day.dart' show owes;
+import 'support/fake_account.dart';
 import 'support/fake_history.dart';
 import 'support/fake_orders.dart';
 import 'support/fake_statement.dart';
@@ -36,6 +37,10 @@ void main() {
         ),
       ]),
       onSignOut: () {},
+      // the account seam, so the presence pill is in the frame: without it the
+      // header is not built and every frame Ali saw was missing a control that
+      // sits on the screen in the app
+      services: servicesFor(FakeAccount(online: true)),
       statements: FakeStatement(first: owes),
       history: FakeHistory(
         first: page([
