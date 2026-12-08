@@ -105,7 +105,7 @@ export class MockOrdersRepository implements OrdersRepository {
     return updated;
   }
 
-  async history(day: string): Promise<OrderDay> {
+  async history(_branchId: string, day: string): Promise<OrderDay> {
     // The demo has no past days: today's board is the day, and the reconcile
     // is computed with the same rules the server uses.
     const rows = sortNewestFirst(this.board.orders)

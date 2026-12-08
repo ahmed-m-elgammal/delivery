@@ -52,7 +52,7 @@ export function useOrderHistory(branchId: string): OrderHistoryState {
     let alive = true;
     setLoading(true);
     setError(null);
-    Promise.all(windowDays(day, period).map((one) => ordersRepository.history(one)))
+    Promise.all(windowDays(day, period).map((one) => ordersRepository.history(branchId, one)))
       .then((pages) => (pages.length === 1 ? pages[0] : mergeDays(pages, day)))
       .then((page) => {
         if (alive) setData(page);
