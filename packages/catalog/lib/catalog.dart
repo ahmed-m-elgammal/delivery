@@ -15,6 +15,7 @@ export 'src/domain/dish_hit.dart';
 export 'src/domain/dish_search_repository.dart';
 export 'src/domain/search_text.dart';
 export 'src/domain/catalog_repository.dart';
+export 'src/domain/contact_links.dart';
 export 'src/domain/category.dart';
 export 'src/domain/home_data.dart';
 export 'src/domain/menu_section_group.dart';

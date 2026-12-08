@@ -7,9 +7,22 @@ import '../domain/home_data.dart';
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({required this._repository});
+  HomeViewModel({required this._repository, this.addressLoader});
 
   final CatalogRepository _repository;
+
+  /// The customer's saved address line, read by the composition root (the
+  /// catalog package has no address source of its own). Null when the build
+  /// has none, and the header then falls back to whatever the home data
+  /// carries.
+  final Future<String?> Function()? addressLoader;
+
+  String? _addressLine;
+
+  /// The address line to show, when one was read; null leaves the header to
+  /// the home data.
+  String? get addressLine => _addressLine;
+
 
   HomeData? _data;
   int _selectedTab = 0;
@@ -48,6 +61,7 @@ class HomeViewModel extends ChangeNotifier {
     try {
       _data = await _repository.fetchHome();
       _failed = false;
+      await _loadAddress();
     } catch (error) {
       _failed = true;
       _offline = isOfflineFailure(error);
@@ -64,6 +78,7 @@ class HomeViewModel extends ChangeNotifier {
       _data = await _repository.fetchHome();
       _failed = false;
       _offline = false;
+      await _loadAddress();
       _emit();
       return true;
     } catch (error) {
@@ -90,5 +105,18 @@ class HomeViewModel extends ChangeNotifier {
     if (index == _selectedTab) return;
     _selectedTab = index;
     _emit();
+  }
+
+  /// A missing address never fails the home: the header simply stays as the
+  /// home data left it.
+  Future<void> _loadAddress() async {
+    final loader = addressLoader;
+    if (loader == null) return;
+    try {
+      _addressLine = await loader();
+    } on Object {
+      // an address read that fails is not a home that fails
+      _addressLine = null;
+    }
   }
 }

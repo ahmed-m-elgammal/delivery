@@ -1,0 +1,183 @@
+import 'package:catalog/catalog.dart';
+import 'package:cart/cart.dart';
+import 'package:core/core.dart';
+import 'package:location/location.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:notifications/notifications.dart';
+import 'package:orders/orders.dart';
+import 'package:profile/profile.dart';
+import 'package:promo/promo.dart';
+import 'package:settings/settings.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../checkout/pending_promo.dart';
+import '../profile/profile_wiring.dart';
+
+/// Opens the branch's number in the dialer. The vendor page only offers the
+/// button when the branch has a phone, so the link always has a number.
+Future<void> callNumber(String phone) async {
+  final uri = telUri(phone);
+  if (uri == null) return;
+  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
+}
+
+/// Opens the branch's number in WhatsApp; the web link opens the app when it
+/// is installed and the browser when it is not.
+Future<void> messageNumber(String phone) async {
+  final uri = whatsAppUri(phone);
+  if (uri == null) return;
+  await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
+}
+
+/// The customer home, shared by the sign-in path and a restored session.
+Widget customerHome(
+  BuildContext homeContext, {
+  required bool isGuest,
+  required CustomerHomeWiring w,
+}) {
+  void signIn() =>
+      Navigator.of(homeContext)
+          .pushReplacement(AppPageRoute<void>(builder: (_) => w.login()));
+  void trackOrder() =>
+      Navigator.of(homeContext)
+          .push(AppPageRoute<void>(builder: (_) => w.tracking()));
+  HomeScreen? homeRef;
+  final home = HomeScreen(
+    repository: w.catalog,
+    dishSearchRepository: w.dishSearch,
+    ordersRepository: w.orders,
+    cartRepository: w.cart,
+    isGuest: isGuest,
+    onSignIn: signIn,
+    onTrackOrder: trackOrder,
+    onApplyPromoCode: (code) => pendingPromoCode.value = code,
+    onCall: callNumber,
+    onWhatsApp: messageNumber,
+    addressLoader: () => defaultAddressLine(w.addresses),
+    onOrderAgain: (order) async {
+      final result = await ReorderUseCase(catalog: w.catalog, cart: w.cart)(
+        order,
+      );
+      if (!homeContext.mounted) return;
+      final l10n = CartLocalizations.of(homeContext);
+      if (result.isEmpty) {
+        ScaffoldMessenger.of(homeContext)
+            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
+        return;
+      }
+      if (result.skipped > 0) {
+        ScaffoldMessenger.of(homeContext).showSnackBar(
+          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
+        );
+      }
+      homeRef?.onViewCart?.call();
+    },
+    offerPopup: w.offerPopup,
+    profileTabBuilder: (openOrders) => profileTab(
+      repository: w.settings,
+      openOrders: openOrders,
+      openAddresses: () => Navigator.of(homeContext).push(
+        AppPageRoute<void>(
+          builder: (_) => SavedAddressesScreen(repository: w.addresses),
+        ),
+      ),
+      onSignedOut: () {
+        // the next person to sign in must not find this cart
+        w.cart.clear();
+        Navigator.of(homeContext).pushAndRemoveUntil(
+          AppPageRoute<void>(builder: (_) => w.login()),
+          (_) => false,
+        );
+      },
+    ),
+    onViewCart: () async {
+      // Ali 52467270: every cart entry routes guests to
+      // sign-in first
+      if (isGuest) {
+        signIn();
+        return;
+      }
+      final l10n = AppLocalizations.of(homeContext);
+      // a configured build shows the address the order goes to
+      final addressLine = w.orderPlacement == null
+          ? l10n.checkoutAddressLine
+          : await defaultAddressLine(w.addresses) ?? l10n.checkoutNoAddress;
+      if (!homeContext.mounted) return;
+      Navigator.of(homeContext).push(
+        AppPageRoute<void>(
+          builder: (cartContext) => CartScreen(
+            cartRepository: w.cart,
+            promoRepository: w.promo,
+            ordersRepository: w.orders,
+            catalog: w.catalog,
+            quoteSource: w.orderPlacement is CartQuoteSource
+                ? w.orderPlacement as CartQuoteSource
+                : null,
+            orderPlacement: w.orderPlacement,
+            locationService: w.orderPlacement == null
+                ? null
+                : const GeolocatorLocationService(),
+            initialPromoCode: takePendingPromoCode(),
+            addressLine: addressLine,
+            etaLine:
+                w.serviceAreaCity?[Localizations.localeOf(homeContext)
+                    .languageCode] ??
+                AppLocalizations.of(homeContext).checkoutEtaLine,
+            // replace the cart so Back from tracking lands
+            // on home, not on an empty cart
+            onTrackOrder: () => Navigator.of(
+              cartContext,
+            ).pushReplacement(AppPageRoute<void>(builder: (_) => w.tracking())),
+          ),
+        ),
+      );
+    },
+  );
+  homeRef = home;
+  return PushHost(service: w.push, onOpenOrder: w.onOpenOrder, child: home);
+}
+
+/// What the customer home needs from the composition root in `main.dart`.
+///
+/// The home is built by the sign-in path and by a restored session, so its
+/// wiring lives here rather than in `main.dart`: that file stays the file that
+/// starts the app, and the two routes the home needs come in as builders.
+class CustomerHomeWiring {
+  const CustomerHomeWiring({
+    required this.catalog,
+    required this.dishSearch,
+    required this.orders,
+    required this.cart,
+    required this.settings,
+    required this.addresses,
+    required this.login,
+    required this.tracking,
+    required this.promo,
+    required this.onOpenOrder,
+    this.push,
+    this.offerPopup,
+    this.orderPlacement,
+    this.serviceAreaCity,
+  });
+
+  final CatalogRepository catalog;
+  final DishSearchRepository dishSearch;
+  final OrdersRepository orders;
+  final CartRepository cart;
+  final SettingsRepository settings;
+  final AddressRepository addresses;
+  final PromoRepository promo;
+
+  /// A tapped order push, which opens the customer's live order.
+  final ValueChanged<PushMessage> onOpenOrder;
+
+  /// Login, and the order tracking screen, as the app builds them.
+  final Widget Function() login;
+  final Widget Function() tracking;
+
+  final PushService? push;
+  final OfferPopupViewModel? offerPopup;
+  final OrderPlacement? orderPlacement;
+  final Map<String, String>? serviceAreaCity;
+}
