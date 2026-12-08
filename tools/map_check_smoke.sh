@@ -31,6 +31,19 @@ frame() {
   adb exec-out screencap -p > "$OUT/$1"
 }
 
+# The status bar clock ticks between frames, so a whole-screen hash is never
+# stable: this run failed once with the app on a flat colour and only "1:06" vs
+# "1:07" differing. Hash the app area below the status bar instead, which is
+# also what makes the tap assertion mean the app changed rather than the clock.
+app_hash() {
+  "$IM" "$1" -crop +0+48 +repage - | md5sum | cut -d' ' -f1
+}
+
+# imagemagick is on the runner image; say so loudly if it ever is not, rather
+# than skipping the comparison
+if command -v magick > /dev/null; then IM=magick
+elif command -v convert > /dev/null; then IM=convert
+else echo "FAIL: imagemagick is missing, so the frames cannot be compared"; exit 1; fi
 adb install -r "$APK"
 # Chrome's first-run screen takes the foreground on a fresh emulator and stays
 # there: it once replaced every frame after the first tap, so it is taken out of
@@ -40,7 +53,7 @@ adb shell pm disable-user --user 0 com.android.chrome || true
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 30
 frame "map-drawn-$TAG.png"
-BEFORE="$(md5sum "$OUT/map-drawn-$TAG.png" | cut -d' ' -f1)"
+BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 # Not the exact centre: the pin is the camera centre, so a tap on it asks the
 # map to move nowhere, onPositionChanged never fires and the button stays
@@ -51,7 +64,7 @@ sleep 5
 frame "pin-dropped-$TAG.png"
 # A tap that changes nothing is the bug this check exists for: the map used to
 # send every tap to the credit, and a green run still meant no point was placed.
-AFTER="$(md5sum "$OUT/pin-dropped-$TAG.png" | cut -d' ' -f1)"
+AFTER="$(app_hash "$OUT/pin-dropped-$TAG.png")"
 if [ "$BEFORE" = "$AFTER" ]; then
   echo "FAIL: the tap changed nothing on screen, so no point was placed"
   exit 1
@@ -60,16 +73,17 @@ fi
 sleep 25
 frame "pin-dropped-$TAG-late.png"
 # Confirm: the picker must hand a point back, which the check build answers with
-# a flat screen. Two frames taken three seconds apart must be identical (a map
-# still fading is not) and must differ from the map frame before it.
+# a flat screen. Two frames taken three seconds apart must be identical over the
+# app area (a map still fading is not) and must differ from the map frame before
+# it. Compare the app area, not the whole screen: the status bar clock moves.
 CONFIRM_Y=$(( ${SIZE#*x} - 55 ))
 adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$CONFIRM_Y"
 sleep 6
 adb exec-out screencap -p > "$OUT/confirmed-$TAG.png"
 sleep 3
 adb exec-out screencap -p > "$OUT/confirmed-$TAG-again.png"
-C1="$(md5sum "$OUT/confirmed-$TAG.png" | cut -d' ' -f1)"
-C2="$(md5sum "$OUT/confirmed-$TAG-again.png" | cut -d' ' -f1)"
+C1="$(app_hash "$OUT/confirmed-$TAG.png")"
+C2="$(app_hash "$OUT/confirmed-$TAG-again.png")"
 if [ "$C1" != "$C2" ]; then
   echo "FAIL: the screen after confirm was still changing, so no point was returned"
   exit 1
