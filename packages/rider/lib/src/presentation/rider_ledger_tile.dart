@@ -148,7 +148,16 @@ class RiderLedgerTile extends StatelessWidget {
                         if (when != null)
                           l10n.riderDoneWhen(
                             AppDateFormat.dayMonth(when, locale),
-                            AppDateFormat.time(when, locale),
+                            // The time keeps its own marker: Arabic writes
+                            // «٧:٤٠ م», and a plain space let the «م» fall to
+                            // the next line alone, where it reads as a stray
+                            // letter rather than the time's suffix. A
+                            // non-breaking space binds the two, so the break
+                            // happens at the date or at the order code.
+                            AppDateFormat.time(
+                              when,
+                              locale,
+                            ).replaceAll(' ', '\u00A0'),
                           ),
                       ].join('  '),
                       // Two lines, not one: Arabic needs about a third more

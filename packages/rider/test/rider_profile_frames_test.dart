@@ -340,6 +340,13 @@ void main() {
               find.byType(MaterialApp),
               matchesGoldenFile('goldens/$name.png'),
             );
+            // ci.yml counts this line and requires one per frame. Without it
+            // the gate read a marker nothing wrote, counted 0 against 74 and
+            // could only fail; and a group that skipped silently would have
+            // looked green. The pixel comparison is still what catches a
+            // changed frame: this line only says the frame was rendered.
+            // ignore: avoid_print
+            print('\u2705 rider wave 1 frames $name');
             await t.pumpWidget(const SizedBox());
           });
         }
