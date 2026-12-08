@@ -183,7 +183,7 @@ select t_assert((select bool_and((r ->> 'ended_at')::timestamptz = (
                    from st, jsonb_array_elements(j -> 'rows') r
                   where r ->> 'order_code' is not null),
   'and it is the last bag''s delivery, the same instant the history tab prints');
-select t_assert((select bool_and(r ->> 'ended_at' = (
+select t_assert((select bool_and((r ->> 'ended_at')::timestamptz = (
                      select max(ev.at)
                        from order_events ev
                        join order_parts p on p.id = ev.part_id
