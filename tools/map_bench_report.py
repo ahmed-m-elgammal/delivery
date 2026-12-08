@@ -15,6 +15,7 @@ software GL) and they are labelled as such wherever they are printed.
 from __future__ import annotations
 
 import json
+import math
 import re
 import statistics
 import sys
@@ -25,7 +26,10 @@ def pct(values: list[float], p: float) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    return ordered[round((len(ordered) - 1) * p)]
+    # half away from zero, the way Dart's round() does it: Python's round() is
+    # banker's rounding, and at 70 frames that put the p50 one index lower than
+    # the app's own summary and made the two disagree by 0.3 ms
+    return ordered[int(math.floor((len(ordered) - 1) * p + 0.5))]
 
 
 def stats(values: list[float]) -> dict[str, float | int]:

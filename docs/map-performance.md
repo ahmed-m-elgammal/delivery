@@ -194,8 +194,13 @@ RTT, so never compare a throttled row with a full-speed one.
 
 | run | cache | first frame raster | startup raster (n) | interaction raster (n) | PSS |
 | --- | --- | --- | --- | --- | --- |
-| cold-fast | cold | 796.3 ms | 11 startup frames (n<20, worst only): 796.3 ms | 70 frames: 29.8 / 51.2 / 78.5 ms | not captured |
-| warm-fast | warm | 810.3 ms | 37 frames: 31.8 / 100.4 / 810.3 ms | 26 frames: 38.0 / 67.7 / 173.7 ms | not captured |
+| cold-fast | cold | 796.3 ms | 11 startup frames (n<20, worst only): 796.3 ms | 70 frames: 30.1 / 51.2 / 78.5 ms | not captured |
+| warm-fast | warm | 810.3 ms | 37 frames: 31.8 / 100.4 / 810.3 ms | 26 frames: 39.0 / 67.7 / 173.7 ms | not captured |
+
+These rows are what `tools/map_bench_report.py` prints for the run directories
+of 48070185018, not a transcription: the tool was run over the stored artifacts
+and its output is the table. The app's own `MAPBENCH_SUMMARY` is a cross-check on
+the same frames.
 
 PSS is the total from `dumpsys meminfo`, captured per scenario beside the
 frames and parsed into this column; "not captured" means the run predates that
