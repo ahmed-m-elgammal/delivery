@@ -88,6 +88,15 @@ fi
 sleep 25
 frame "map-drawn-$TAG.png"
 rawframe "map-drawn-$TAG.raw"
+# Is there a map in this frame at all? The tap assertion below can only speak for
+# a map that is on screen: on ddeedb7 this run compared two frames of the screen
+# before the map appeared, found them identical, and reported "the tap changed
+# nothing", which reads as a tap regression when the truth was that the map never
+# came up. Fail here, for that reason, instead.
+if ! python3 "$HERE/map_drawn_check.py" "$OUT/map-drawn-$TAG.png"; then
+  echo "FAIL: the map never appeared, so there is nothing for the tap to move ($TAG)"
+  exit 1
+fi
 BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
 # An unreadable size used to surface as "TAPX: unbound variable" three lines
