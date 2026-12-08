@@ -8,25 +8,33 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
 ## Questions for Ali
 
-- [ ] **Which steps a rider should hear about.**
+- [x] **Which steps a rider should hear about.**
   Today a rider's phone rings for one thing: the second bag on an order he is already carrying (0133). Every other step shows on his list when he opens the app. Whether a claim, a ready bag, or a cancel should also reach his phone is a decision nobody has made, and each push spends a rider's attention.
   Settled by: Ali naming the steps a rider should hear, or saying the list is enough.
+
+  Answered, 8 Dec 2026. Ali: "Rider pushes: exactly two per order, the two that need him to move. The order is assigned to him, and the food is ready for pickup. Nothing else pushes; he sees the rest when he opens the app." Built in 0149, merged in #555: `rider_assigned` and `rider_ready`, hung on the part row so no path can move an order onto a rider and say nothing. 0133's second bag stays, so a two-bag order can still send three; that departure from "exactly two" is deliberate and Ali has not been asked to remove it.
 
 - [ ] **A tap on a bag push.**
   A tap opens the rider home, where the order is listed, not that one order, because the rider home has no way to open focused on an order. A rider who taps "another bag is ready" is still one tap away from the bag he was told about.
   Settled by: Ali saying a tap should open that order. If yes, it is app work.
 
+  In progress, 8 Dec 2026: PR #556 sets the side to rider, keeps the part the push names, and opens that card.
+
 - [ ] **The cancel copy on the order screen (review item F4), and whether cancel is offered there at all.**
   The state-by-state review left the cancel card's wording open. F2 already stopped the card showing on a finished order, so what is left is the sentence a customer reads, and the larger question under it: does this screen offer cancel, or does cancel live only in the order's menu.
   Settled by: Ali reading the sentence and saying whether the screen keeps a cancel control.
 
-- [ ] **A vendor rejecting a part the system accepted.**
+- [x] **A vendor rejecting a part the system accepted.**
   A part whose products all need no preparation is accepted at placement, by the system, so a rider can be sent at once (0119). `vendor_order_action` allows accept or reject only while a part is at `placed` (0058), so once the system has accepted, the vendor cannot reject it, not even before a rider is assigned. If the kitchen has run out, the vendor's route today is to mark the items unavailable.
   Settled by: Ali saying whether a vendor may reject an auto-accepted part before a rider takes it, and what the customer sees if they do.
 
-- [ ] **Cancelled orders in the admin counts.**
+  Answered, 8 Dec 2026. Ali: "A vendor may reject an auto-accepted order up to the moment a rider is assigned. After assignment he still cannot, admin cancels as today. Before a rider moves it costs nothing; after, it costs him a trip and the customer waits longer." Built in 0150, merged in #553: the guard is the rider, not the status, so a rejection is allowed from placed, accepted, preparing and ready while no part of the order carries a rider.
+
+- [x] **Cancelled orders in the admin counts.**
   The vendors list's "Orders today" counts every order placed today that has a part at that vendor, cancelled or not (0138). The rider figures on the admin dashboard raise the same question.
   Settled by: Ali saying whether a cancelled order counts in those numbers, and if it does not, which figures change.
+
+  Answered, 8 Dec 2026. Ali: "Cancelled orders: drop them from the rider figures entirely, so a rider is never credited for an order that was cancelled. Keep them in orders today, but on their own line rather than mixed into the total, so the count is still visible." Built in 0151, merged in #554: `admin_rider_economics` stops counting them, `orders_today` gains `orders_today_cancelled`, and `cash_held` is untouched because it is a balance and not a period figure.
 
 - [ ] **Options on a product: sizes, tastes, choices, add-ons, per-item notes.**
   Task 1.9 sells an item with "options if the spec adds them (none agreed yet, ask before adding)". The Fast study is the evidence for why they are worth having: the live Tanta menu has 7 categories and 61 items, and the sampled item carries 3 sizes and 22 add-ons with Arabic and English names on each. That is the depth the market expects; the cost is a product model, a screen, and the price rules that go with them.
