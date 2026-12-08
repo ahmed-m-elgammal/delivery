@@ -74,16 +74,36 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     adb shell "tc qdisc del dev $GUEST_IF ingress" 2>&1 || true
     adb shell "tc qdisc add dev $GUEST_IF root handle 1: netem delay ${DELAY_MS}ms" 2>&1 || true
     adb shell "tc qdisc add dev $GUEST_IF handle ffff: ingress" 2>&1 || true
-    # no flowid: a police filter has no class to send to, and `flowid :1` is a
-    # syntax error in this tc, so the filter was never added and the check below
-    # caught the run with the delay on and no ceiling (abb12b4, cold-slow).
-    adb shell "tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 police rate $RATE burst 32k drop" 2>&1 || true
+    # The policer is written two ways because iproute2 and this guest kernel do
+    # not agree on one: the action form, and the older filter-kind form. Each is
+    # added and then looked for in `tc filter show`; the first that is really
+    # there is the one this run used. Two earlier attempts failed on this line
+    # and the check below caught both: `flowid :1` was a syntax error, and the
+    # action form alone was refused with EINVAL by the kernel.
+    THROTTLE_OK=0
+    for FORM in action plain; do
+      case "$FORM" in
+        action) CMD="tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 action police rate $RATE burst 32k conform-exceed drop" ;;
+        plain) CMD="tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 police rate $RATE burst 32k drop" ;;
+      esac
+      echo "police attempt ($FORM): $CMD"
+      adb shell "$CMD" 2>&1 || true
+      if adb shell "tc filter show dev $GUEST_IF parent ffff:" 2>&1 | grep -q police; then
+        THROTTLE_OK=1
+        echo "police accepted in the $FORM form"
+        break
+      fi
+    done
+    # What the guest kernel actually has, so a refusal can be read instead of
+    # guessed at on the next run.
+    echo "kernel modules: $(adb shell 'ls /sys/module' 2>&1 | grep -E '^(act_police|act_mirred|ifb|sch_htb)$' | tr '\n' ' ')"
     adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
     adb shell "tc filter show dev $GUEST_IF parent ffff:" 2>&1 || true
+    echo "throttle=police:$THROTTLE_OK"
   fi
 } > "$D/network.txt" 2>&1
 cat "$D/network.txt"
-if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "ingress" "$D/network.txt" || ! grep -q "police" "$D/network.txt"; }; then
+if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "throttle=police:1" "$D/network.txt"; }; then
   echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
   exit 1
 fi
