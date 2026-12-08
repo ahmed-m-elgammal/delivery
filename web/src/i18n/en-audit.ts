@@ -33,6 +33,8 @@ export const enAudit: Record<string, string> = {
   'admin.audit.key.account_id': 'Account',
   'admin.audit.key.amount': 'Amount',
   'admin.audit.key.method': 'Method',
+  'admin.audit.key.old': 'Before',
+  'admin.audit.key.new': 'After',
   'admin.audit.reason.customer_refused': 'Customer refused',
   'admin.audit.reason.vendor_closed': 'Vendor closed',
   'admin.audit.reason.out_of_stock': 'Out of stock',

@@ -141,6 +141,12 @@ test('every detail the page can label has copy in both languages, so a settle ro
 
   // the row a settle writes reads as words, not as the column names it came from
   const pairs = describeDiff({ account_type: 'rider', account_id: 'r-3', amount: 12500, method: 'cash' });
+  // a settings change writes old and new, and reads as Before and After
+  const settings = describeDiff({ old: 18, new: 22 });
+  assert.deepEqual(
+    settings.map((pair) => pair.keyLabelKey),
+    ['admin.audit.key.old', 'admin.audit.key.new'],
+  );
   for (const pair of pairs) {
     assert.ok(pair.keyLabelKey, `${pair.key} would show raw`);
     assert.ok(enAudit[pair.keyLabelKey as string]?.trim(), `${pair.key} has no label`);

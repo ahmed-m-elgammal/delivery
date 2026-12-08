@@ -142,6 +142,9 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   account_id: 'admin.audit.key.account_id',
   amount: 'admin.audit.key.amount',
   method: 'admin.audit.key.method',
+  // 0146: a settings change writes what it was and what it became
+  old: 'admin.audit.key.old',
+  new: 'admin.audit.key.new',
 };
 
 /**

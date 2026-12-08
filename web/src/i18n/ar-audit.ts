@@ -33,6 +33,8 @@ export const arAudit: Record<string, string> = {
   'admin.audit.key.account_id': 'الحساب',
   'admin.audit.key.amount': 'المبلغ',
   'admin.audit.key.method': 'طريقة الدفع',
+  'admin.audit.key.old': 'قبل',
+  'admin.audit.key.new': 'بعد',
   'admin.audit.reason.customer_refused': 'رفض العميل',
   'admin.audit.reason.vendor_closed': 'المحل قفل',
   'admin.audit.reason.out_of_stock': 'خلص من المحل',
