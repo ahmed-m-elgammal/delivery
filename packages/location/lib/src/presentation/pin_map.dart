@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -261,36 +262,61 @@ class _PinMapState extends State<PinMap> {
   }
 }
 
-/// The Open Database License credit, and the reason a tap on it is not a tap
-/// on the map: without the absorbing detector the tap would also reach the map,
-/// move the camera to the credit's own corner and arm the pin on that point.
-/// A margin inside the map's edge keeps the box off the frame, so the last word
-/// is never clipped.
-class MapCredit extends StatelessWidget {
+/// The Open Database License credit.
+///
+/// It owns its tap recognizer rather than leaning on
+/// SimpleAttributionLayer.singleLink, which allocates one inside its builder and
+/// never disposes it: a recognizer leaked per rebuild was survivable while the
+/// credit was a backup path, and is not now that it is the only way the credit
+/// opens. Nothing may wrap this in a tap detector either, because the layer
+/// fills the map and a detector around it swallows every tap on the map.
+class MapCredit extends StatefulWidget {
   const MapCredit({required this.text, required this.onOpen, super.key});
 
   final String text;
   final VoidCallback onOpen;
 
   @override
+  State<MapCredit> createState() => _MapCreditState();
+}
+
+class _MapCreditState extends State<MapCredit> {
+  late final TapGestureRecognizer _tap;
+
+  @override
+  void initState() {
+    super.initState();
+    _tap = TapGestureRecognizer()..onTap = widget.onOpen;
+  }
+
+  @override
+  void didUpdateWidget(MapCredit old) {
+    super.didUpdateWidget(old);
+    if (old.onOpen != widget.onOpen) _tap.onTap = widget.onOpen;
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // No wrapper around this. SimpleAttributionLayer returns an Align, which
-    // fills the map, so a GestureDetector here would cover every pixel of it and
-    // swallow every tap: the map would never see a tap-to-place and the credit
-    // would open the licence page from anywhere on the map. singleLink already
-    // puts a tap recognizer on its own span, so only the text is the target,
-    // which is what the attribution guideline asks for too.
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs),
-      child: SimpleAttributionLayer.singleLink(
-        text: text,
-        onTap: onOpen,
-        showFlutterMapPrefix: false,
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        textStyle: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary),
+    final style = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary);
+    return Align(
+      alignment: Alignment.bottomRight,
+      // a margin inside the map's own edge, so the box is not flush against the
+      // frame and the last word cannot be clipped by it
+      child: Container(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        color: AppColors.surface,
+        child: Text.rich(
+          TextSpan(text: widget.text, style: style, recognizer: _tap),
+        ),
       ),
     );
   }
