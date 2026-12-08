@@ -271,8 +271,11 @@ satisfy with nothing fetched, which is exactly what happened on the slow run.
 That is why its interaction frames describe an emptier map, and it is the reason
 the coverage measure matters more than the frame times on that row.
 
-The warm run logs no arrivals because nothing called the provider: the tiles came
-from the package's cache, which is what a warm run should show.
+The warm run on that head logs no arrivals because nothing called the provider:
+the tiles came from the package's cache. That is not a guarantee a warm run gives.
+On ddeedb7 the warm run asked for 5 tiles and logged 5 arrivals, because its cache
+covered all but 5 of the first screen, and it showed the over-map spinner for
+176 ms while those were outstanding. A warm start is cheaper, not free.
 
 **The requests after the first screen are the bench's own pan.** In frames mode
 `tools/map_bench.sh` runs three `adb shell input swipe` pans and a tap right
@@ -396,19 +399,28 @@ exists), and how long after that the app asks for its first tile.
 | ab972ea | cold-slow | 3104 | 150 | 1105 |
 | 1c1eb07 | cold-fast | 4371 | 641 | 271 |
 | 1c1eb07 | cold-slow | 3182 | 77 | 574 |
+| ddeedb7 | cold-fast | 2171 | 449 | 297 |
+| ddeedb7 | cold-slow | 2842 | 156 | 1072 |
+| ddeedb7 | warm-fast | 1177 | 2601 | 95 |
 
 Three things this settles, because a 3 s difference between two runs was read
 first as a possible regression:
 
-- The request path is 77 to 641 ms across all eleven runs, and the largest of
-  them is inside the spread measured before the indicator work started (581 ms
-  on 2f527c9). There is no regression in it.
+- The request path is 77 to 641 ms across all thirteen cold runs, and the
+  largest of them is inside the spread measured before the indicator work
+  started (581 ms on 2f527c9). There is no regression in it.
+- The warm row is not a cold row and must not be read as one. On a warm start
+  the package's cache answers most of the first screen without reaching the
+  provider, so the first logged request is the first tile the cache could not
+  answer: 2601 ms after the map appeared on ddeedb7, against 156 to 641 ms on
+  the cold rows. Its 95 ms to the first arrival is that one late request's own
+  round trip, not the first screen's.
 - The one large number is 1c1eb07's cold-fast, 4371 ms to the map appearing,
   while the same head's cold-slow run measured 3182 and every other head's
   cold-slow measured 2851 to 3212. A code change would have moved both runs of
   that head. One moved, so it is the emulator.
 - The fetch itself is the widest spread of all: the first arrival is 127 to
-  934 ms after the request on the same code and the same link. That is the
+  1072 ms after the request on the same code and the same link. That is the
   network and the worker, and it is why no single run's time to first tile is
   quoted on its own.
 
@@ -429,7 +441,8 @@ every build rather than deciding it once from a timer:
 
 | state | spinner | why |
 | --- | --- | --- |
-| warm start, no request ever goes out | never shown | the cache answers before the provider is reached, so there is no fetch to report and nothing to flash |
+| warm start, the cache covers the whole screen | never shown | nothing reaches the provider, so there is no fetch to report and nothing to flash |
+| warm start, the cache misses a few tiles | shown while they are outstanding, cleared on the first arrival | 176 ms for 5 tiles on ddeedb7 |
 | cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
 | a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
 | the first fetch fails | cleared at once | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
