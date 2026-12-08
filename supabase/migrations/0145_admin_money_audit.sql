@@ -62,10 +62,15 @@ begin
   returning id into v_id;
   insert into ledger_entries (account_type, account_id, entry_type, amount, settlement_id, note, created_by)
   values ('rider', p_account, 'settlement', p_amount, v_id, nullif(btrim(p_note), ''), auth.uid());
-  -- same call, same transaction: a payout cannot land money without its row
+  -- same call, same transaction: a payout cannot land money without its row.
+  -- The amount is the figure the admin paid out, positive: the action already
+  -- says which way the money went, and a minus here would read as a clawback,
+  -- which is the one thing an audit row must not be ambiguous about. The sign
+  -- is in the settlements row and the ledger entry written above, where the
+  -- arithmetic happens.
   insert into audit_log (actor_id, action, table_name, row_id, diff)
   values (auth.uid(), 'admin_payout', 'settlements', v_id::text,
           jsonb_build_object('account_type', 'rider', 'account_id', p_account,
-                             'amount', -p_amount, 'method', p_method));
+                             'amount', p_amount, 'method', p_method));
   return v_id;
 end $$;
