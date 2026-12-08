@@ -311,23 +311,45 @@ was already in the package's cache. That is not a rule either: the same pan on
 what the pan reveals. A warm open is free through the provider; a pan is free
 only where the cache reaches.
 
-**The slow-link row is measured.** On the delay rows every request reached the
-provider - 40 `MAPTILES` lines on the 40-tile runs - so they were not cache hits,
-and each one's own request-to-arrival interval has a median of 566 ms against a
-500 ms delay: 567 on 82f5945, 569 on ddeedb7, 562 on 8ff5532, 566 on b27226f.
-Four runs on four heads, one answer, and the pan's tiles sit 550 to 625 ms each.
-The delay is on the tile traffic.
+**The delay reaches the tiles, and the evidence is per tile id.** Comparing a
+delayed run with an unthrottled one only means something on the same tiles, and
+1b65032 gives both: `cold-fast` at full speed and `cold-slow` at 500 ms, same
+head, same bench. Thirty-five tile ids appear in both. Each one's own
+request-to-arrival interval:
 
-What that costs on the first screen: its eight tiles are requested in one frame
-at 3057 to 3064 ms from process start, the first lands at 4126 and the last at
-6260, so their arrivals spread from 1.1 to 3.2 s after the request, where the
-same screen completes in 456 ms end to end at full speed.
+| | full speed | 500 ms delay |
+| --- | --- | --- |
+| median over the 35 ids | 70 ms | 552 ms |
+| fastest id | 29 ms | 528 ms |
+| slowest id | 309 ms | 3197 ms |
 
-What the spread is not: one delay per tile in request order. The arrivals are
-not in request order, and a pan tile requested at 4542 arrived at 5099, 557 ms
-after its own request, while the first screen's later tiles were still arriving
-2.1 to 2.7 s after theirs. What produced the spread is not established from this
-run, and this document does not name it.
+Every one of the 35 is slower under the delay: the median ratio is 9.7, the
+smallest is 4.4 (`12/2434/1677`, 124 to 541 ms) and the largest 18.8
+(`12/2431/1678`, 29 to 546). So the throttle is on the tile traffic. The
+earlier doubt came from comparing the delayed median with the *unthrottled*
+spread of first arrivals, 156 to 641 ms, which overlaps it: two overlapping
+distributions cannot show that one caused the other, and this comparison can,
+because it is the same tile twice.
+
+The delayed run's own median over its 40 requests is 566 ms, and 567, 569, 562,
+566 across the four delay runs on four heads.
+
+**The first screen under delay is where the interesting number is.** Its eight
+tiles are requested in one frame at 3057 to 3064 ms from process start, the first
+lands at 4126 and the last at 6260, so their arrivals spread from 1.1 to 3.2 s
+after the request, where the same screen completes in 456 ms end to end at full
+speed. Per tile, those eight take 1197 to 3197 ms under the delay, against 528 to
+583 ms for the pan's tiles on the same run: two to five and a half delays each,
+while a pan tile pays one. So they were not eight concurrent fetches each paying
+500 ms - they would have landed together at about 3.6 s from process start, and
+the last of them lands at 6.26 s.
+
+What produced that is not established here and this document does not name it.
+The request lines are stamped where the layer asks for a tile, not where the
+socket writes, so a queue inside the client, a connection limit, and the
+emulator's own stack under netem all remain open. What is measured is the shape:
+eight tiles asked for in one frame, one delay for a lone tile, two to five and a
+half delays for each of the eight.
 
 One consequence worth stating rather than leaving to be derived: the spinner
 clears on the first arrival, gone at 4179 against an arrival at 4126, and the
@@ -522,8 +544,9 @@ One thing this section does not have and will not invent: the first-screen
 spread on the same code and the same link runs 5.2 to 10.3 s to the last arrival,
 which is why the backstop is sized against the spread and not against a single
 run. The slow-link completion used to be on that list and is not any more: the
-delay rows above carry their delay, one tile at a time, at a median of 562 to 569
-ms against a 500 ms delay.
+delay rows above carry their delay, a lone tile paying 528 to 583 ms against 29
+to 309 ms for the same tile unthrottled. The first screen's eight pay more than
+one delay each, and why is named as open above rather than answered here.
 
 The probe before this one is worth the same line as a screenshot taken at the
 wrong moment: a readback cost 1.4 to 2.2 s and its first reading came back as an
