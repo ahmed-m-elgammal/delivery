@@ -28,6 +28,10 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
   The vendors list's "Orders today" counts every order placed today that has a part at that vendor, cancelled or not (0138). The rider figures on the admin dashboard raise the same question.
   Settled by: Ali saying whether a cancelled order counts in those numbers, and if it does not, which figures change.
 
+- [ ] **Options on a product: sizes, tastes, choices, add-ons, per-item notes.**
+  Task 1.9 sells an item with "options if the spec adds them (none agreed yet, ask before adding)". The Fast study is the evidence for why they are worth having: the live Tanta menu has 7 categories and 61 items, and the sampled item carries 3 sizes and 22 add-ons with Arabic and English names on each. That is the depth the market expects; the cost is a product model, a screen, and the price rules that go with them.
+  Settled by: Ali saying whether v1 sells items with options, and if yes, which kinds.
+
 ## Parked work
 
 - [ ] **Vendor renaming, re-categorising and archiving a menu item.**
@@ -58,3 +62,47 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 - [ ] **The approved Arabic for the translate route has no screen.**
   `TRANSLATE_ROUTE` is `"off"` in `workers/menu-photos/wrangler.toml`. Ali approved the Arabic for the menu reader's messages on 6 Dec, but the app has no screen that shows a translated menu, so turning the route on would produce text with nowhere to live.
   Settled by: the screen, or Ali saying where a translation should appear. Then the route can be turned on.
+
+## From the Fast study (competitor teardown, 8 Dec 2026)
+
+Ali, 8 Dec 2026 (Telegram 76914610): "see what we can learn from them added to the future work in the repo so we can work on it later okay". The study is a teardown of Fast (`fastapp.live`): customer app 1.9.275, the Fast Vendor app and the web console. The teardown itself is a separate document and is not in this repo; this is the part worth acting on. Nothing below is decided and nothing is built.
+
+### The pricing finding is a rule, not a competitor story
+
+Fast prices on the phone. Its item screen discounts only the base size while the basket discounts the whole unit, so the same order reads 115 on one screen and 112.5 on the next. Add-on quantities are dropped on the way to the basket, so a customer who picks three pays for one. The promo value is sent raw, so a 20% code can reach the server as 20 EGP off. The payment total leaves delivery out. The customer sees one price and pays another, which is the one defect a food app does not survive.
+
+We already do this the other way, and the study is the evidence for keeping it that way: `AGENTS.md` says the app never trusts the client, and totals, fees, promos, dispatch and ledger entries are computed on the server. That has to stay true on every new surface that shows money, not only at checkout: the screen renders the server's figure and does no arithmetic of its own. Read this before building a screen that prints a total, a discount or a per-item price.
+
+### To copy (parked work)
+
+- [ ] **Home order: location, then one clear choice, then offers.**
+  Lands on the home screen (1.6, 5.1 to 5.5). Fast puts the delivery area first, because the area sets the fee and what is available, then one choice, then the offers. Ours should read in that order in Arabic too, with the primary choice first in reading order. The defects the study found on that same home are in the list below.
+
+- [ ] **Counts at a glance on the vendor board.**
+  Lands on the vendor order list (4.2, 4.3). Fast's first vendor screen is four status counts, so a vendor sees the day's workload without opening a list. Keep that, and keep it small: those cards take about 40% of Fast's screen and leave the list blank underneath. Ours: one compact count row above the list, in the order the status config gives them.
+
+- [ ] **Menu depth: sizes, tastes, choices, add-ons, per-item notes.**
+  Lands on product details (1.9), and only after Ali answers the options question above. The study's evidence that the market expects it: the live Tanta menu has 7 categories and 61 items, and the sampled item carries 3 sizes and 22 add-ons with Arabic and English names on each.
+
+### Do not reproduce (each one is already a rule; check it on the frame)
+
+- [ ] **Status cards in the wrong order.** Fast's board reads out for delivery, pending, in progress, completed. Ours: the cards and their order come from the status config table (Rule 6), never a hardcoded list in a dashboard.
+- [ ] **Status colours that mean the wrong thing.** Fast paints in progress green and completed blue. Ours: colours are semantic tokens, green is done, and the card carries the status word too, so colour is never the only signal.
+- [ ] **Availability as a bare colour.** A menu row in Fast ends in an unlabelled green or red dot; nobody can tell whether it means available, discounted or paused. Ours: a labelled switch or a status pill with text (4.6).
+- [ ] **Icon-only navigation.** Fast's customer tabs have no labels, and its vendor bar gives orders a house icon and the menu a document icon. Ours: labelled tabs and one icon set, Material Symbols Rounded (`docs/design/brand-v1.md`).
+- [ ] **Blank screens instead of states.** Zero orders in Fast is a white page. Ours: loading, empty, error and offline states on every screen, from `shared_ui`.
+- [ ] **Notifications with no time and no unread state.** Fast's notification screen is a marketing feed with no timestamps. Ours: a push exists only because an order changed state (Rule 6), and the tile carries a time and an unread state.
+- [ ] **A modal in front of login.** Fast blocks its dashboard login with an audio setup dialog that has no close control. Ours: setup lives in settings, never on the way in.
+- [ ] **A form in one language in a two-language product.** Fast's dashboard login is English only in an Arabic-first product. Ours: both languages in the same commit, RTL checked (Rule 2).
+- [ ] **Font and icon sprawl.** Fast ships 20 or more font families and four icon styles. Ours: Cairo and one icon set, sizes from `core/theme`.
+- [ ] **An admin grown by adding screens.** Fast's console has 209 entries, with a printer test sitting beside daily orders. Ours: task-based groups in the admin dashboard (Milestone 3), and a new screen only when a task needs one.
+
+### Proposed, not decided
+
+- [ ] **How long an order has been waiting, on the rider's list.**
+  Ali has this and has not answered. Fast's board has no urgency: a pending order looks the same at one minute and at twenty. On the rider's open list (2.4, 2.6) each order could show how long it has been waiting, because that is what a rider picks his next job on. It is the order's own placement time, so nothing new on the server.
+  Settled by: Ali saying yes or no. If yes, it is app work on the rider list.
+
+### What the study can and cannot support
+
+The customer app's visual claims rest on one marketing mockup and 266 px store screenshots. No authenticated dashboard was captured, no usability test was run and no analytics were available, so the study's scores are heuristic. The pricing findings are confirmed in the app's own code and payloads, so those are real. Read the layout opinions as informed guesses, and check them against our own spec before building anything on them.
