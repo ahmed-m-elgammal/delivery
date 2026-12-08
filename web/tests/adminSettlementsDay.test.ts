@@ -36,6 +36,14 @@ const { AccountStatementList } = await import(
   '../src/features/admin-settlements/presentation/components/AccountStatementList.tsx'
 );
 const { renderScreen } = await import('./harness/render.ts');
+const { cairoToday } = await import('../src/features/orders/domain/history.ts');
+
+/** The Cairo day the fixture seeds its history around: yesterday, from the same
+ *  clock the fixture reads. The test used to name a fixed day, which is only
+ *  yesterday on one date, and then counted rows on it, which is only one before
+ *  02:24 Cairo: ago(1.1) is 26h24m back, so it shares yesterday with ago(1) for
+ *  the rest of the day. Both are the fixture's business, not this test's. */
+const DAY = cairoToday(Date.now() - 86_400_000);
 type State = ReturnType<typeof useSettlements>;
 type StatementArgs = Parameters<typeof settlementsRepository.statement>;
 
@@ -114,6 +122,7 @@ test('a slow read that a newer pick replaced never lands on the screen', async (
   const real = settlementsRepository.statement.bind(settlementsRepository);
   let seen = 0;
   (settlementsRepository as { statement: unknown }).statement = async (...args: StatementArgs) => {
+    reads.push(args);
     seen += 1;
     const slow = seen === 1;
     const page = await real(...args);
@@ -125,10 +134,27 @@ test('a slow read that a newer pick replaced never lands on the screen', async (
     await settle();
     reads.length = 0;
     await act(async () => state().select('r3'));
-    await act(async () => state().setDay('2026-12-07'));
+    await act(async () => state().setDay(DAY));
     await settle(700);
-    assert.equal(state().day, '2026-12-07');
-    assert.equal(state().statement?.rows.length, 1, 'the day the operator last picked is what is on screen');
+    assert.equal(state().day, DAY);
+    // What proves the guard is that the rows on screen are the day's own answer
+    // and not the all-days answer that came back late. Compare the ids the
+    // repository gives for each of the two windows, not a row count: the count
+    // on any one day is the fixture's business and moves with the hour.
+    const last = reads[reads.length - 1];
+    assert.deepEqual([last[4], last[5]], [DAY, DAY], 'the last read is the day just picked');
+    const dayRead = await real('rider', 'r3', last[2], null, DAY, DAY);
+    const allRead = await real('rider', 'r3', last[2], null, null, null);
+    assert.notDeepEqual(
+      dayRead.rows.map((row) => row.id),
+      allRead.rows.map((row) => row.id),
+      'the two answers differ, so this can tell a stale one from the right one',
+    );
+    assert.deepEqual(
+      state().statement?.rows.map((row) => row.id),
+      dayRead.rows.map((row) => row.id),
+      'the day the operator last picked is what is on screen',
+    );
   } finally {
     (settlementsRepository as { statement: unknown }).statement = (...args: StatementArgs) => {
       reads.push(args);
