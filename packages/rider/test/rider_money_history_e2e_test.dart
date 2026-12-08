@@ -247,6 +247,35 @@ void main() {
     );
     expect(find.text(l10n.riderOk), findsOneWidget);
   });
+  testWidgets('a live order prints its code and no time', (t) async {
+    final page = statement(statementOneBag);
+    final row = page.rows.single;
+    expect(row.orderEndedAt, isNull, reason: 'the server sends no end yet');
+    expect(row.orderId, isNotNull, reason: 'order_id is a uuid, so it parses');
+    await pumpRider(
+      t,
+      Scaffold(body: RiderDoneView(statements: _Pages(page))),
+    );
+    expect(
+      t.widget<Text>(find.byKey(const Key('rider_done_balance'))).data,
+      '166.25',
+      reason: 'the figures are still the order\'s',
+    );
+    expect(
+      find.text(row.orderCode!),
+      findsOneWidget,
+      reason: 'the line is named by its code alone',
+    );
+    final clock = AppDateFormat.time(
+      row.createdAt!,
+      'en',
+    ).replaceAll(' ', '\u00A0');
+    expect(
+      find.textContaining(clock),
+      findsNothing,
+      reason: 'no time on a line for an order that has not ended',
+    );
+  });
 }
 
 class _Pages implements RiderStatementRepository {
