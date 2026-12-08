@@ -274,6 +274,39 @@ the coverage measure matters more than the frame times on that row.
 The warm run logs no arrivals because nothing called the provider: the tiles came
 from the package's cache, which is what a warm run should show.
 
+**The requests after the first screen are the bench's own pan.** In frames mode
+`tools/map_bench.sh` runs three `adb shell input swipe` pans and a tap right
+after READY: "three pans and a tap: what a customer does the moment the map
+appears". Measured on head ab972ea, cold-fast, with the camera logged on every
+position change:
+
+- 8 requests, all in one frame at 1750 ms, rows 1674-1675 by cols 2431-2433:
+  the first screen, 2x3 plus two partials for a 412x699 viewport at z12.0. All
+  8 arrive by 2206 ms, so the whole first screen is 456 ms at full speed.
+- the next request is at 3695 ms, then 32 more at one to four per frame while
+  the camera glides 19 km over 88 position changes, `hasGesture` set on 87 of
+  them. A pan revealing new edge tiles a frame at a time is what a map should
+  do.
+
+So the earlier reading of that tail as a serial fetch, "35 sequential round
+trips, about 17 s at 500 ms RTT", was measuring the bench's pan and is
+withdrawn. The 1.8 s gap between the 8th arrival and the next request is the
+three `adb shell input swipe` calls plus process startup on this emulator, not a
+stall in the app. Both were artefacts of this script, and neither is a product
+cost.
+
+The warm run is the contrast that matters: the same 109 position changes and the
+same 19 km glide made 0 requests on ab972ea (5 on 2f527c9), because every tile
+the pan revealed was already in the package's cache. A warm pan costs no network
+at all.
+
+**The slow-link row stays unproven.** On the delay rows every one of the 40
+requests reached the provider - 40 `MAPTILES` lines - so they were not cache
+hits, and their median round trip was still 43 ms against a 500 ms delay. That
+is the delay not reaching the tile traffic, not a fast fetch. Until a throttle
+actually shapes these requests, no row here is a throttled row, and the cache
+explanation belongs to the warm runs only.
+
 The placeholder-share measure is in the probe but not in this run's numbers: it
 reads `-` on `cold-fast`, where the first probe already saw paint and so never
 learned the blank colour, and `0.00` on `cold-slow`, which cannot be a fully
@@ -341,7 +374,35 @@ over 33 ms and over twice the p50, which survive a small sample.
 
 One row still says less than it looks like it says. The `tiles` rows are a 3x3
 grid at z12 and z15 plus a repeat, 19 tiles at 2.4 KB, not the picker's first
-screen, which asks for 35 z12 tiles at 7.4 KB.
+screen, which asks for 8 z12 tiles at 7.4 KB in one frame,
+plus whatever a pan reveals afterwards.
+
+### The spinner over an undrawn map
+
+The picker used to keep a spinner over the map until the map's own pixels said
+something had been drawn. That probe is gone: a readback cost 1.4 to 2.2 seconds
+of frame time on this emulator, and its first reading came back as an already
+drawn map (placeholder 0.769, grid 0.004), so it could not see the state it
+existed to detect. It failed open three times in this lane - a colour the screen
+never shows, a pixel ratio that blended the grid into the land, and a threshold
+measured on the wrong end - and each time the spinner cleared over a blank map.
+
+What ships is a bounded window with four exits, no pixels, and no colour:
+
+| exit | when | what it covers |
+| --- | --- | --- |
+| the delay | shown only if the map is still quiet 250 ms after it appears | a warm start, whose tiles come from cache inside that window, never shows it and never flashes |
+| the first arrival | a tile's bytes came back | the cold start, about 456 ms at full speed |
+| the idle exit | nothing was requested within 1.2 s of the map appearing | a warm start, where the provider is never called at all |
+| the bound | 10 s | a phone with no usable network: the spinner stops rather than staying |
+
+The idle exit is measured, not chosen: the first request went out 317 ms after
+map shown on cold-fast (1750 against 1433) and 282 ms on cold-slow (1377 against
+1095), so 1.2 s is about four times the latest. It is the one place this design
+can fail the other way, and it is the safer failure: a device slower than this
+emulator to issue its first request shows no spinner at all and gets the blank
+grid, which resolves itself in seconds, where a spinner over a drawn map does
+not.
 
 ## What the open's bill is made of, and what is not ours
 
@@ -359,9 +420,10 @@ are tile requests carrying 35 distinct tile ids, so every tile is fetched once.
   the style read and parse (56 to 61 ms in total), and re-fetching (35 unique
   ids; the repeated byte ranges are different tiles that share content, because
   PMTiles stores identical tiles once).
-- Cold startup also has a 1.85 s hole where the app was idle waiting on the
-  network. No p50 or p95 shows a wait like that; it is only visible in the frame
-  start times.
+- Cold startup also shows a 1.85 s hole in the frame start times, with no p50
+  or p95 showing a wait like that. It is the bench's own input injection (see
+  the arrival section above), not the app waiting: the gap ends exactly when
+  the script's swipes begin.
 
 Two levers remain in that bill. Both are inside third-party packages, and
 neither is a change to this app:

@@ -260,6 +260,9 @@ abstract final class AppDuration {
   /// How long without a single tile request means nothing is being fetched, so
   /// there is no wait to show. On both measured cold runs the first request
   /// went out 282 to 317 ms after the map appeared; this is four times that.
+  /// A device slower than this one to issue its first request loses the spinner
+  /// entirely and sees the blank grid, which is the original defect and the
+  /// safer of the two failures.
   static const Duration mapIndicatorIdle = Duration(milliseconds: 1200);
 
   /// The longest the spinner over an undrawn map can stay: a phone with no

@@ -23,7 +23,12 @@ import 'map_tile_loading_indicator.dart';
 ///   is no fetch to wait for and the spinner clears at once rather than sitting
 ///   over a map that is already drawn. On both measured cold runs the first
 ///   request went out 282 to 317 ms after the map appeared, so [idleAfter] is
-///   four times the latest of them.
+///   four times the latest of them. The cost of that margin is the one case
+///   this gives up on: a device slow enough to take more than [idleAfter] to
+///   issue its first request shows no spinner at all, so its user gets a blank
+///   grid with nothing saying tiles are coming. That is the original defect and
+///   it is the safer of the two failures - a blank grid resolves itself in
+///   seconds, a spinner over a drawn map does not.
 /// - [giveUpAfter]: the bound. A phone with no usable network ends with a
 ///   spinner that went away, not one that stays for the session.
 class MapFirstTileWatch extends StatefulWidget {
