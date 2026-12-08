@@ -10,9 +10,11 @@
 //   order_parts for that branch, RLS scoped. No setInterval, no refetch loop.
 // - accept/reject/markReady/advance: one rpc each; the server writes the event
 //   row and the status, then Realtime carries the change back.
-// - history: one rpc on vendor_order_history (0058) for a Cairo day. The day's
-//   list is bounded by the day, so it needs no cursor; an older day is read by
-//   asking for that day.
+// - history: one rpc on vendor_order_history (0058) for one branch and one
+//   Cairo day. The function takes both, and p_branch_id has no default, so the
+//   branch is not optional: a call that sends only the day is refused by
+//   PostgREST before it reaches the function. The day's list is bounded by the
+//   day, so it needs no cursor; an older day is read by asking for that day.
 import type {
   ConnectionState,
   OrderStatus,
@@ -45,8 +47,14 @@ export interface OrdersRepository {
   markReady(partId: string): Promise<VendorOrder>;
   /** collected, picked_up, on_the_way, delivered: the vendor's own steps. */
   advance(partId: string, step: VendorStep): Promise<VendorOrder>;
-  /** One Cairo day of this branch's orders with its reconcile. */
-  history(day: string): Promise<OrderDay>;
+  /**
+   * One Cairo day of one branch's orders with its reconcile.
+   *
+   * The branch is a parameter, not something the backend infers: the same
+   * person can work at two branches, and vendor_order_history resolves the
+   * vendor it checks membership against from the branch it is given.
+   */
+  history(branchId: string, day: string): Promise<OrderDay>;
 }
 
 /** The columns a board holds, in the order the screen shows them. */
