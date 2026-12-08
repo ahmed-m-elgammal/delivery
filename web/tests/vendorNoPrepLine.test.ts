@@ -72,9 +72,10 @@ const kinds = (order: Record<string, unknown>) =>
 test('a no-prep delivery with a platform rider says it is waiting for one', () => {
   const html = markup(acceptedNoPrep());
   assert.match(html, new RegExp(NO_PREP_LINE));
-  // and offers nothing to press, because there is nothing to press
+  // nothing to mark ready, because there is nothing to prepare; the one press
+  // left is reject, which 0147 allows while no rider has the order
   assert.doesNotMatch(html, new RegExp(MARK_READY));
-  assert.deepEqual(kinds(acceptedNoPrep()), []);
+  assert.deepEqual(kinds(acceptedNoPrep()), ['reject']);
 });
 
 test('a no-prep pickup keeps its ready step and never says a rider is coming', () => {
@@ -82,7 +83,7 @@ test('a no-prep pickup keeps its ready step and never says a rider is coming', (
   const html = markup(pickup);
   assert.doesNotMatch(html, new RegExp(NO_PREP_LINE));
   assert.match(html, new RegExp(MARK_READY_FOR_PICKUP));
-  assert.deepEqual(kinds(pickup), ['markReady']);
+  assert.deepEqual(kinds(pickup), ['markReady', 'reject']);
 });
 
 test('a no-prep own-rider delivery keeps its ready step and no rider line', () => {
@@ -90,7 +91,7 @@ test('a no-prep own-rider delivery keeps its ready step and no rider line', () =
   const html = markup(ownRider);
   assert.doesNotMatch(html, new RegExp(NO_PREP_LINE));
   assert.match(html, new RegExp(MARK_READY));
-  assert.deepEqual(kinds(ownRider), ['markReady']);
+  assert.deepEqual(kinds(ownRider), ['markReady', 'reject']);
 });
 
 test('a part that does need preparing keeps its step and no rider line', () => {
@@ -98,5 +99,5 @@ test('a part that does need preparing keeps its step and no rider line', () => {
   const html = markup(needsPrep);
   assert.doesNotMatch(html, new RegExp(NO_PREP_LINE));
   assert.match(html, new RegExp(MARK_READY));
-  assert.deepEqual(kinds(needsPrep), ['markReady']);
+  assert.deepEqual(kinds(needsPrep), ['markReady', 'reject']);
 });

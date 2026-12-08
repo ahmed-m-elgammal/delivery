@@ -41,34 +41,54 @@ export function waitsForRider(order: VendorOrder): boolean {
 }
 
 /**
+ * Whether the card offers reject. Ali, 8 Dec 2026: a vendor may reject a part
+ * the system accepted for him (0119) up to the moment a rider is assigned to
+ * the order. 0147 enforces that boundary on the server; this decides whether
+ * the button is drawn, and the two must agree.
+ *
+ * A part the vendor is already cooking or has packed can still be rejected,
+ * because the decision's boundary is the rider and not the kitchen. A pickup
+ * part the customer is at the counter for cannot: there the person is already
+ * there. An own-rider part has no assignment row to read, so picked_up is its
+ * boundary, and that is not a status the card rejects from.
+ */
+export function canReject(order: VendorOrder): boolean {
+  if (order.rider !== null) return false;
+  // the same four steps 0147 allows, named the same way: past ready the bag is
+  // with somebody, and ready_for_pickup means the customer is at the counter
+  return ['placed', 'accepted', 'preparing', 'ready'].includes(order.statusCode);
+}
+
+/**
  * The buttons a card offers, in render order. Exactly one is primary: the
  * next thing the vendor has to do. Everything else is secondary, so a column
  * of cards does not read as a stack of crimson bars.
  */
 export function cardActions(order: VendorOrder, step: VendorStep | null): CardAction[] {
+  const reject: CardAction[] = canReject(order)
+    ? [{ kind: 'reject', variant: 'secondary' }]
+    : [];
   if (order.status === 'new') {
-    return [
-      { kind: 'accept', variant: 'primary' },
-      { kind: 'reject', variant: 'secondary' },
-    ];
+    return [{ kind: 'accept', variant: 'primary' }, ...reject];
   }
   // nothing to press on a part that is only waiting for its rider (see
-  // waitsForRider); on a pickup or own-rider part the vendor's ready is still
-  // the only way forward, and removing it would strand the order at accepted
+  // waitsForRider), beyond the reject the decision allows while nobody has it;
+  // on a pickup or own-rider part the vendor's ready is still the only way
+  // forward, and removing it would strand the order at accepted
   if (waitsForRider(order)) {
-    return [];
+    return reject;
   }
   if (order.status === 'preparing') {
-    return [{ kind: 'markReady', variant: 'primary' }];
+    return [{ kind: 'markReady', variant: 'primary' }, ...reject];
   }
   if (step !== null) {
-    return [{ kind: 'advance', variant: 'primary', step }];
+    return [{ kind: 'advance', variant: 'primary', step }, ...reject];
   }
   // the next move is someone else's: a rider to call, or the customer
   if (order.status === 'ready' && order.fulfilment !== 'pickup') {
-    return [{ kind: 'callRider', variant: 'secondary' }];
+    return [{ kind: 'callRider', variant: 'secondary' }, ...reject];
   }
-  return [];
+  return reject;
 }
 
 export type CountdownTone = 'neutral' | 'critical';
