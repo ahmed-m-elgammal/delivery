@@ -36,8 +36,12 @@ void main() {
   // were asked for on the same frame and a rising value is the frame loop
   // pacing them. `n` counts the frames the bench has been told about, which
   // arrives in batches, so it is the coarse half of the same fact.
+  // `f` is the newest frame the bench has been told about, which arrives in
+  // batches: it can say a frame was reported between two requests and nothing
+  // finer. `n` counts them.
   MapTileLog.tap = (z, x, y) => log(
-    'MAPTILES $z/$x/$y f=${bench.lastFrameUs} n=${bench.rows.length}',
+    'MAPTILES $z/$x/$y f=${bench.rows.isEmpty ? 0 : bench.rows.last.startUs}'
+    ' n=${bench.rows.length}',
   );
   // And when each one came back, on the same clock as READY and the frames:
   // the honest number for a bad link is the time from process start to the last
