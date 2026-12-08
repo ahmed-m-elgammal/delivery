@@ -126,3 +126,23 @@ test('every action the page can show has a label in both languages, so the filte
     assert.ok(arAudit[key]?.trim(), `${key} has no Arabic label`);
   }
 });
+
+test('every detail the page can label has copy in both languages, so a settle row reads as words', async () => {
+  const { DIFF_KEY_LABELS, REASON_LABELS, describeDiff } = await import('../src/features/admin-audit/domain/audit.ts');
+  const { enAudit } = await import('../src/i18n/en-audit.ts');
+  const { arAudit } = await import('../src/i18n/ar-audit.ts');
+
+  const keys = [...Object.values(DIFF_KEY_LABELS), ...Object.values(REASON_LABELS)];
+  assert.ok(keys.length > 0);
+  for (const key of keys) {
+    assert.ok(enAudit[key]?.trim(), `${key} has no English copy`);
+    assert.ok(arAudit[key]?.trim(), `${key} has no Arabic copy`);
+  }
+
+  // the row a settle writes reads as words, not as the column names it came from
+  const pairs = describeDiff({ account_type: 'rider', account_id: 'r-3', amount: 12500, method: 'cash' });
+  for (const pair of pairs) {
+    assert.ok(pair.keyLabelKey, `${pair.key} would show raw`);
+    assert.ok(enAudit[pair.keyLabelKey as string]?.trim(), `${pair.key} has no label`);
+  }
+});

@@ -131,19 +131,24 @@ function showValue(value: unknown): string {
 }
 
 /** The diff keys the dashboard writes, each with the label the screen shows. */
-const DIFF_KEY_LABELS: Record<string, string> = {
+export const DIFF_KEY_LABELS: Record<string, string> = {
   part_id: 'admin.audit.key.part_id',
   order_id: 'admin.audit.key.order_id',
   reason: 'admin.audit.key.reason',
   rider_id: 'admin.audit.key.rider_id',
   parts: 'admin.audit.key.parts',
+  // 0145: what a settle and a payout write
+  account_type: 'admin.audit.key.account_type',
+  account_id: 'admin.audit.key.account_id',
+  amount: 'admin.audit.key.amount',
+  method: 'admin.audit.key.method',
 };
 
 /**
  * Reason codes the server may write. A reason an admin typed is free text and
  * shows as written: only these known codes get a translated label.
  */
-const REASON_LABELS: Record<string, string> = {
+export const REASON_LABELS: Record<string, string> = {
   customer_refused: 'admin.audit.reason.customer_refused',
   vendor_closed: 'admin.audit.reason.vendor_closed',
   out_of_stock: 'admin.audit.reason.out_of_stock',
