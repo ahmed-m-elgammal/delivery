@@ -106,9 +106,15 @@ install the bench APK on any device with `adb`:
 cd app
 flutter build apk --profile -t lib/map_bench_main.dart \
   --dart-define=MAP_TILES_URL=<the tile worker url> \
-  --dart-define=MAP_BENCH_LOCALE=ar
+  --dart-define=MAP_BENCH_LOCALE=ar \
+  --dart-define=MAP_BENCH_MODE=frames
 adb install -r build/app/outputs/flutter-apk/app-profile.apk
 ```
+
+The mode is a compile-time define, so one APK runs one mode: build `frames`,
+`style` and `tiles` as three APKs, and uninstall between them, because each
+build is signed with its own debug key and an install over the last one is
+refused.
 
 Then read the numbers back:
 
@@ -128,9 +134,11 @@ python3 tools/map_bench_report.py <dir with bench.log in a subdirectory>
 2. Force-stop and clear it first (`adb shell pm clear com.jaylak.mobile`) so the
    first launch is cold.
 3. Open it, wait for the map to appear, then pan and zoom for ten seconds.
-4. Read the two lines of numbers in the corner: the first line is startup raster
-   p50/p95/worst in milliseconds, the second is the same for the whole frame,
-   and the last number is how many startup frames were counted.
+4. Read the two lines of numbers in the top left, just under the screen's
+   title: the first line is startup raster p50/p95/worst in milliseconds, the
+   second is the same for the whole frame, and the last number is how many
+   startup frames were counted. It fills in once the map is up and stops when
+   the bench dumps, so read it after the map has drawn.
 5. Pull the raw log: `adb logcat -d | grep MAPBENCH_ > bench.log`, and keep it
    with the number. `adb shell dumpsys gfxinfo com.jaylak.mobile` beside it is the platform's own
    view of the process, and it does not corroborate these frames: on the bench
