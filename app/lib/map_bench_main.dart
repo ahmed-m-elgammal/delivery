@@ -50,10 +50,10 @@ void main() {
   // The indicator's own life, enter and leave. Without these the only way to
   // say whether it ever cleared was a screenshot taken at an unknown moment,
   // and on a warm start nothing else in the log moves at all.
-  MapTileLog.indicatorShown =
-      () => log('MAPBENCH_INDICATOR enter ${bench.clock.elapsedMilliseconds}');
-  MapTileLog.indicatorGone =
-      () => log('MAPBENCH_INDICATOR gone ${bench.clock.elapsedMilliseconds}');
+  MapTileLog.indicatorShown = (where) => log(
+      'MAPBENCH_INDICATOR enter $where ${bench.clock.elapsedMilliseconds}');
+  MapTileLog.indicatorGone = (where) => log(
+      'MAPBENCH_INDICATOR gone $where ${bench.clock.elapsedMilliseconds}');
   MapTileLog.arrived = (z, x, y) =>
       log('MAPTILEARRIVED ${bench.clock.elapsedMilliseconds} $z/$x/$y');
   bench.start();

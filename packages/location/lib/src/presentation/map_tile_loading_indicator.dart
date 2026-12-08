@@ -26,15 +26,19 @@ class MapTileLoadingIndicator extends StatefulWidget {
 }
 
 class _MapTileLoadingIndicatorState extends State<MapTileLoadingIndicator> {
+  /// Which of the three instances this is, for the log. The two pre-map
+  /// spinners are the same wait and the same tag.
+  String get _where => widget.overMap ? 'over-map' : 'pre-map';
+
   @override
   void initState() {
     super.initState();
-    MapTileLog.indicatorShown?.call();
+    MapTileLog.indicatorShown?.call(_where);
   }
 
   @override
   void dispose() {
-    MapTileLog.indicatorGone?.call();
+    MapTileLog.indicatorGone?.call(_where);
     super.dispose();
   }
 

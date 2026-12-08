@@ -22,12 +22,18 @@ abstract final class MapTileLog {
   static void Function()? mapShown;
 
   /// Called when a loading indicator enters the widget tree and when it leaves
-  /// it. The pair is the only evidence that the indicator over the map ever
-  /// clears: on a warm start the tiles come from the disk cache and the
-  /// provider is never called, so nothing else in the log would say whether the
-  /// spinner is still sitting on a drawn map. Null in production.
-  static void Function()? indicatorShown;
-  static void Function()? indicatorGone;
+  /// it, with the tag of the instance: `pre-map` for the picker's own spinner,
+  /// `over-map` for the one that sits on a map with nothing drawn yet.
+  ///
+  /// The tag is not decoration. There are three instances of that widget and
+  /// the provider future resolves asynchronously, so every run - a warm one
+  /// included - builds the pre-map spinner first and tears it down when the
+  /// map appears. Without the tag a warm log always contains an enter and a
+  /// gone, and a spinner stuck over a drawn map would read as healthy. With it
+  /// the question is whether `over-map` has a gone, and when. Null in
+  /// production.
+  static void Function(String where)? indicatorShown;
+  static void Function(String where)? indicatorGone;
 
   /// Called when a requested tile's bytes come back, so a run can time the
   /// last tile of the first screen instead of guessing it from the paint. Not
