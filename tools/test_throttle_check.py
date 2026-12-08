@@ -127,6 +127,26 @@ def main() -> int:
         write_run(root, "cold-slow-tiles", [(15, 19461, 13400, 5047, 521.0)], "none-no-act_police")
         write_network(root, "cold-slow-tiles", 0, 0)
 
+    def qdisc_left_the_path(root: Path) -> None:
+        # the interface carried the run, but the netem on it counted 6 packets:
+        # the qdisc was replaced mid-run and the delay covered only part of it
+        write_run(root, FAST, fast, "none")
+        # ten requests, so the floor is the request count, and six packets is
+        # under it: the interface carried the run but the qdisc on it did not
+        tiles = [(15, 19461, 13400 + at, 5047, 521.0) for at in range(10)]
+        write_run(root, "cold-slow-tiles", tiles, "none-no-act_police")
+        write_network(root, "cold-slow-tiles", 2004, 6)
+        (root / "cold-slow-tiles" / "netdev_before.txt").write_text(
+            "Inter-|   Receive                                                |  Transmit\n"
+            " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
+            "  wlan0: 1000 10 0 0 0 0 0 0 5000 40 0 0 0 0 0 0\n"
+        )
+        (root / "cold-slow-tiles" / "netdev_after.txt").write_text(
+            "Inter-|   Receive                                                |  Transmit\n"
+            " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
+            "  wlan0: 3000 30 0 0 0 0 0 0 205000 1600 0 0 0 0 0 0\n"
+        )
+
     cases = [
         ("a relay that held the ceiling", 0, good),
         ("a relay that carried nothing", 1, dead_relay),
@@ -135,6 +155,7 @@ def main() -> int:
         ("the delay-only baseline", 0, unshaped_delay_only),
         ("a delay that was not on the path", 1, throttle_off_path),
         ("a throttle whose interface counted nothing", 1, counters_empty),
+        ("a qdisc that left the path mid-run", 1, qdisc_left_the_path),
     ]
     results = [case(name, expect, build) for name, expect, build in cases]
     print(f"{sum(results)} of {len(results)} cases behaved")

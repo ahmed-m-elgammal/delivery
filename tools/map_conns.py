@@ -96,18 +96,30 @@ def main(argv: list[str]) -> int:
         if count != previous:
             print(f"  +{(sample['ts'] - taken[0]['ts']) / 1000:6.3f} s  {count}")
             previous = count
-    busiest = taken[series.index(max(series))]
-    ports = set()
-    for fields in busiest["rows"]:
-        if fields[3] != ESTABLISHED or fields[7] != uid:
-            continue
-        try:
-            if str(decode(fields[2].rpartition(":")[0])) != remote:
+    # When each local port first appears is when that connection was opened, and
+    # that is the number that separates paying for eight connections at once from
+    # paying for them one per response: the second would show one new port per
+    # arrival, the first shows them in one sample.
+    opened: dict[str, int] = {}
+    for index, sample in enumerate(taken):
+        for fields in sample["rows"]:
+            if fields[3] != ESTABLISHED or fields[7] != uid:
                 continue
-        except ValueError:
-            continue
-        ports.add(fields[1].rpartition(":")[2])
-    print(f"distinct local ports at the peak: {len(ports)}")
+            try:
+                if str(decode(fields[2].rpartition(":")[0])) != remote:
+                    continue
+            except ValueError:
+                continue
+            opened.setdefault(fields[1].rpartition(":")[2], index)
+    print(f"distinct local ports: {len(opened)}")
+    for port, index in sorted(opened.items(), key=lambda item: item[1]):
+        print(f"  +{(taken[index]['ts'] - taken[0]['ts']) / 1000:6.3f} s  port {port} opens")
+    stamps = sorted(set(opened.values()))
+    print(f"opened in {len(stamps)} of {len(taken)} samples: {stamps}")
+    if len(stamps) == 1 or (len(stamps) == 2 and stamps[0] == 0):
+        print("all of them were opened together, inside one sample interval")
+    else:
+        print("they were opened at different times, so read the order against the arrivals")
     return 0
 
 

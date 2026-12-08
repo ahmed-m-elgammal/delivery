@@ -161,6 +161,54 @@ def netem_counters(root: Path, tag: str) -> tuple[int, int] | None:
     return int(found.group(1)), int(found.group(2))
 
 
+def tile_requests(root: Path, tag: str) -> int:
+    """How many tiles the run asked for, from its own request lines."""
+    log = root / tag / "bench.log"
+    if not log.exists():
+        return 0
+    return sum(
+        1 for line in log.read_text(errors="replace").splitlines() if "MAPTILES " in line
+    )
+
+
+def shaped_interface(root: Path, tag: str) -> str | None:
+    """The interface the run's throttle was installed on, from its own label."""
+    net = root / tag / "network.txt"
+    if not net.exists():
+        return None
+    found = re.search(r"\bif=(\S+)", net.read_text(errors="replace"))
+    return found.group(1) if found else None
+
+
+def netdev_tx(root: Path, tag: str, iface: str) -> int | None:
+    """Bytes that interface carried during the run, from /proc/net/dev.
+
+    The qdisc counters say what the shaper saw; these say whether the traffic went
+    over that interface at all. Together they tell a qdisc replaced mid-run apart
+    from traffic that took another interface, which want different answers.
+    """
+    before = root / tag / "netdev_before.txt"
+    after = root / tag / "netdev_after.txt"
+    if not (before.exists() and after.exists()):
+        return None
+
+    def read(path: Path) -> int | None:
+        for line in path.read_text(errors="replace").splitlines():
+            name, _, rest = line.partition(":")
+            if name.strip() != iface:
+                continue
+            fields = rest.split()
+            if len(fields) < 9:
+                continue
+            return int(fields[8])
+        return None
+
+    start, end = read(before), read(after)
+    if start is None or end is None:
+        return None
+    return end - start
+
+
 def is_shaped(label: str) -> bool:
     """Whether the label says a shaper was installed for the run being compared.
 
@@ -253,8 +301,10 @@ def main(argv: list[str]) -> int:
         f"shaper: {label}, ceiling {rate:.0f} kbit/s, so the checks below are gates"
         if shaped
         else "shaper: none (delay only). The guest kernel has no act_police, so no "
-        "rate ceiling can be installed inside it; the checks below are printed as "
-        "warnings and do not fail the run."
+        "rate ceiling can be installed inside it. The ceiling checks below are "
+        "printed and not failed for that reason; the ratio and the counter floor "
+        "are gates in this mode as well, because a delay-only row that was not "
+        "delayed is the failure this check exists for."
     )
     failures = 0
 
@@ -280,19 +330,42 @@ def main(argv: list[str]) -> int:
         # at full speed, 36 ms against 29 ms, and went green.
         failures += 1
 
-    # 0. the shaper has to have been on the path, per throttled run
+    # 0. the shaper has to have been on the path, per throttled run.
+    # The ratio above is the gate: it is what a slow row has to pass, and it fails
+    # in both modes now. This is the tripwire beside it, on a threshold a working
+    # run clears by two orders of magnitude: a throttled tiles row carries
+    # hundreds to thousands of packets, so fewer than five means the shaper saw
+    # nothing rather than a little.
     for tag in (SLOW, "cold-slow-style", "cold-slow"):
         counters = netem_counters(root, tag)
         if counters is None:
             continue
         sent_bytes, sent_pkts = counters
-        print(f"netem saw {sent_bytes} bytes in {sent_pkts} pkt for {tag}")
-        if sent_pkts < 5:
-            print(
-                f"THE THROTTLE WAS NOT ON THE PATH: {tag} put {sent_pkts} packets "
-                "through the shaped interface, so this run's traffic used another "
-                "one and the row is not a slow-network measurement"
-            )
+        iface = shaped_interface(root, tag)
+        carried = netdev_tx(root, tag, iface) if iface else None
+        line = f"netem saw {sent_bytes} bytes in {sent_pkts} pkt for {tag}"
+        if carried is not None:
+            line += f", and {iface} itself carried {carried} bytes"
+        # A working run clears this by an order of magnitude: the frames row put
+        # 576 packets through the shaped interface for 35 requests, the tiles row
+        # 1,524 for 18. So the floor is the run's own request count with a small
+        # minimum, which is a tripwire and not a measurement.
+        floor = max(20, tile_requests(root, tag))
+        print(f"{line}; the floor for {tag} is {floor} packets")
+        if sent_pkts < floor:
+            if carried is not None and carried > 50000:
+                print(
+                    f"THE QDISC LEFT THE PATH: {iface} carried {carried} bytes but "
+                    f"the netem on it counted {sent_pkts} packets, so the delay was "
+                    f"on part of {tag} and not the rest"
+                )
+            else:
+                print(
+                    f"THE THROTTLE WAS NOT ON THE PATH: {tag} put {sent_pkts} packets "
+                    "through the shaped interface and the interface carried almost "
+                    "nothing, so this run's traffic used another one and the row is "
+                    "not a slow-network measurement"
+                )
             failures += 1
 
     # 1. the relay has to have carried the tiles

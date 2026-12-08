@@ -354,9 +354,12 @@ they are outstanding the app holds eight established sockets to the tile host, a
 to the same address and port, where it held one before the request
 (`tools/map_conns.py`, read from the guest's own `/proc/net/tcp`). That is one
 connection per concurrent tile request, and the same eight are still open at the
-end of the sampled window. So a single socket with eight requests behind it is
-out, and the pool or HTTP/2 change that would have been the fix for it is not what
-these numbers ask for.
+end of the sampled window. Their local ports first appear in one sample interval
+rather than one per arrival, so those connections were opened together: the setup
+was paid eight times at once, not once per response. So a single socket with eight
+requests behind it is out, and so is a fetch serialised on connection setup. With
+it goes the pool or HTTP/2 change that would have been the fix for either, and
+what is left of the spread is on the path rather than in the client.
 
 That count was taken on a run whose throttle did not bite, and the run is kept in
 the record because it is why the bench changed. Its shaped interface counted 0
