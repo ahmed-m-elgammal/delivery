@@ -146,7 +146,15 @@ class _ReadoutState extends State<_Readout> {
       ..write('frame ${ms(span.p50)} ${ms(span.p95)} ${ms(span.worst)}')
       ..writeCharCode(10)
       ..write('n ${raster.n} of ${widget.bench.rows.length}');
-    return Text(readout.toString());
+    // Small and out of the way: the map underneath is what is being measured,
+    // and a wall of large digits over it reads as a broken screen.
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Text(
+        readout.toString(),
+        style: Theme.of(context).textTheme.labelSmall,
+      ),
+    );
   }
 }
 

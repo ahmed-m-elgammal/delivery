@@ -115,6 +115,7 @@ def one_run(run: Path) -> dict:
         "first_frame_ms": (frames[0]["raster_ms"] if frames else None),
         "pss_kb": read_pss(run),
         "style_ms": style.get("ms"),
+        "style_second_ms": style.get("second_ms"),
         "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
         "cache": kv.get("cache", ""),
         "device": f"{kv.get('model', '?')} sdk {kv.get('sdk', '?')} {kv.get('hardware', '?')}",
@@ -166,9 +167,13 @@ def line(row: dict) -> str:
     t = row["tiles"]
     if row["mode"] == "style":
         ms = row.get("style_ms")
+        again = row.get("style_second_ms")
+        cell = f"style read {ms} ms"
+        if again is not None:
+            cell += f", same call again {again} ms"
         return (
             f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
-            f"style read {ms} ms | - | - | {pss(row)} |"
+            f"{cell} | - | - | {pss(row)} |"
         )
     if row["mode"] == "tiles":
         return (

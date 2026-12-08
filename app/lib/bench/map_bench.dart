@@ -253,14 +253,28 @@ class MapBench {
   /// The style read and parse on their own. It is expected to be small: the
   /// number is here to rule the style out, not to explain anything.
   Future<void> probeStyle() async {
-    final watch = Stopwatch()..start();
+    // Twice, and both times logged: MapTheme.load memoises per language, so a
+    // single number cannot say whether it measured the read and the parse or a
+    // cache hit. If the first is slow and the second fast, the cache is warm and
+    // any single reading below the tester's 56 to 61 ms was a hit.
+    final first = Stopwatch()..start();
     try {
       await MapTheme.load(benchLocale);
     } on Object catch (error) {
       log('MAPBENCH_ERROR $error');
     }
-    watch.stop();
-    log('MAPBENCH_STYLE {"ms":${watch.elapsedMilliseconds}}');
+    first.stop();
+    final second = Stopwatch()..start();
+    try {
+      await MapTheme.load(benchLocale);
+    } on Object catch (error) {
+      log('MAPBENCH_ERROR $error');
+    }
+    second.stop();
+    log(
+      'MAPBENCH_STYLE {"ms":${first.elapsedMilliseconds},'
+      '"second_ms":${second.elapsedMilliseconds}}',
+    );
     log('MAPBENCH_DONE');
   }
 
