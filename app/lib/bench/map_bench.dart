@@ -71,6 +71,7 @@ class MapBench {
   int _probeReadMs = 0;
   int distinctColors = 0;
   double offModal = 0;
+  double? blankShare;
   int probes = 0;
   // Coverage at both ends of the interaction window: the probe that confirmed
   // the paint (which is the moment the window opens) and one taken after the
@@ -80,6 +81,8 @@ class MapBench {
   int readyColors = 0;
   double readyOffModal = 0;
   int readyProbeMs = 0;
+  double? readyBlank;
+  double? endBlank;
   int endColors = 0;
   double endOffModal = 0;
   int endProbeMs = 0;
@@ -174,6 +177,7 @@ class MapBench {
     readyColors = distinctColors;
     readyOffModal = offModal;
     readyProbeMs = _probeReadMs;
+    readyBlank = blankShare;
     log('MAPBENCH_READY $readyMs probes=$probes');
   }
 
@@ -183,6 +187,7 @@ class MapBench {
     distinctColors = reading.colors;
     offModal = reading.offModal;
     mapPainted = reading.painted;
+    blankShare = reading.blankShare;
     probes++;
     _probeReadMs = clock.elapsedMilliseconds - probeStart;
     // Every probe, not only the one that first saw paint: a probe blocks the
@@ -224,9 +229,10 @@ class MapBench {
       endColors = distinctColors;
       endOffModal = offModal;
       endProbeMs = _probeReadMs;
+      endBlank = blankShare;
     }
     log(
-      'MAPBENCH_COVERAGE ${jsonEncode(<String, Object?>{'ready': <String, Object?>{'colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'probe_ms': readyProbeMs}, 'end': <String, Object?>{'colors': endColors, 'off_modal': double.parse(endOffModal.toStringAsFixed(3)), 'probe_ms': endProbeMs}, 'end_frames': endFrames, 'probe_at_ms': probeStart})}',
+      'MAPBENCH_COVERAGE ${jsonEncode(<String, Object?>{'ready': <String, Object?>{'colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'probe_ms': readyProbeMs, 'blank_share': _rounded(readyBlank)}, 'end': <String, Object?>{'colors': endColors, 'off_modal': double.parse(endOffModal.toStringAsFixed(3)), 'probe_ms': endProbeMs, 'blank_share': _rounded(endBlank)}, 'end_frames': endFrames, 'probe_at_ms': probeStart})}',
     );
     log(
       'MAPBENCH_META ${jsonEncode(<String, Object?>{'mode': benchMode, 'locale': benchLocale, 'tail_ms': benchTailMs, 'frames': endFrames, 'startup_frames': startupFrames, 'first_frame_ms': firstFrameMs, 'ready_ms': readyMs, 'probes': probes, 'map_painted': mapPainted, 'distinct_colors': readyColors, 'off_modal': double.parse(readyOffModal.toStringAsFixed(3)), 'end_frames': endFrames})}',
@@ -318,6 +324,9 @@ class MapBench {
   int at(double p) => sorted[((sorted.length - 1) * p).round()];
   return (p50: at(0.5), p95: at(0.95), worst: sorted.last, n: sorted.length);
 }
+
+double? _rounded(double? value) =>
+    value == null ? null : double.parse(value.toStringAsFixed(3));
 
 Map<String, Object?> _stats(List<int> values) {
   final p = _percentiles(values);

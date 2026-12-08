@@ -294,9 +294,21 @@ def painted(row: dict) -> str:
     if not ready:
         return "-"
     return (
-        f"READY {ready.get('colors', 0)}c/{ready.get('off_modal', 0):.2f}, "
-        f"end {end.get('colors', 0)}c/{end.get('off_modal', 0):.2f}"
+        f"READY {ready.get('colors', 0)}c/{ready.get('off_modal', 0):.2f} "
+        f"blank {share(ready)}, "
+        f"end {end.get('colors', 0)}c/{end.get('off_modal', 0):.2f} "
+        f"blank {share(end)}"
     )
+
+
+def share(reading: dict) -> str:
+    """The share of the band still showing the blank map's own colour.
+
+    This is the measure that is not confounded by what is under the camera: a
+    viewport over open water reads low off-modal however few tiles loaded.
+    """
+    value = reading.get("blank_share")
+    return f"{value:.2f}" if isinstance(value, (int, float)) else "-"
 
 
 def pss(row: dict) -> str:
@@ -430,11 +442,14 @@ def main(argv: list[str]) -> int:
                 end = cov["end"]
                 body.append(
                     f"- painted: {ready['colors']} colours / "
-                    f"{ready['off_modal']:.2f} off-modal at READY (the start of the "
-                    f"interaction window, probe cost {ready['probe_ms']} ms), "
-                    f"{end['colors']} colours / {end['off_modal']:.2f} at the end "
+                    f"{ready['off_modal']:.2f} off-modal / {share(ready)} still blank "
+                    f"at READY (the start of the interaction window, probe cost "
+                    f"{ready['probe_ms']} ms); {end['colors']} colours / "
+                    f"{end['off_modal']:.2f} / {share(end)} still blank at the end "
                     f"(probe cost {end['probe_ms']} ms, taken after the last frame "
-                    f"counted, frame {cov.get('end_frames', '?')})"
+                    f"counted, frame {cov.get('end_frames', '?')}). The end reading is "
+                    f"for this run only: on a slow link the map lags the gesture, so "
+                    f"two runs end over different ground"
                 )
             fs = row.get("first_screen") or {}
             if fs.get("ready_ms") is not None and fs.get("logged"):

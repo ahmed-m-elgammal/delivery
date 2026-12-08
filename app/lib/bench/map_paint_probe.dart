@@ -5,7 +5,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// What one readback of the map's band saw.
-typedef PaintReading = ({int colors, double offModal, bool painted});
+///
+/// [blankShare] is the share of the band still showing the colour the blank map
+/// had before any tile landed. Colours and off-modal share are confounded by
+/// what is under the camera - a viewport over open water has a low off-modal
+/// share however few tiles loaded - so this is the direct measure of how much
+/// of the map is still placeholder rather than drawn tile.
+typedef PaintReading = ({
+  int colors,
+  double offModal,
+  bool painted,
+  double? blankShare,
+});
 
 /// Whether the map has painted anything, from the app's own pixels.
 ///
@@ -22,6 +33,10 @@ class PaintProbe {
   /// The whole screen, so the check can look at the map's own band.
   final GlobalKey boundaryKey;
 
+  /// The exact colour of the blank map, learned from the first probe that saw
+  /// no paint. Null until then, and null if the first probe already saw paint.
+  int? blankRgb;
+
   /// Null when there was nothing to read: no boundary yet, or an image with no
   /// pixels in the sampled band.
   Future<PaintReading?> read() async {
@@ -36,6 +51,7 @@ class PaintProbe {
     if (data == null || width == 0 || height == 0) return null;
     final bytes = data.buffer.asUint8List();
     final counts = <int, int>{};
+    final exact = <int, int>{};
     var total = 0;
     for (var y = (height * 0.25).round(); y < (height * 0.75).round(); y += 2) {
       for (var x = (width * 0.2).round(); x < (width * 0.8).round(); x += 2) {
@@ -45,16 +61,28 @@ class PaintProbe {
             (bytes[i + 1] >> 4) << 4 |
             (bytes[i + 2] >> 4);
         counts[key] = (counts[key] ?? 0) + 1;
+        final rgb = bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+        exact[rgb] = (exact[rgb] ?? 0) + 1;
         total++;
       }
     }
     if (total == 0) return null;
     final colors = counts.length;
     final offModal = 1 - counts.values.reduce(math.max) / total;
+    final painted = colors >= 8 && offModal > 0.03;
+    // The blank map's colour is the modal colour of a map with nothing on it.
+    // Learned once, before any paint, and then used as the reference for how
+    // much of the band is still placeholder.
+    final modal = exact.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    if (!painted && blankRgb == null) blankRgb = modal;
+    final reference = blankRgb;
     return (
       colors: colors,
       offModal: offModal,
-      painted: colors >= 8 && offModal > 0.03,
+      painted: painted,
+      blankShare: reference == null
+          ? null
+          : (exact[reference] ?? 0) / total,
     );
   }
 }
