@@ -121,8 +121,8 @@ void main() {
     final statements = FakeStatement(first: statement(rows: ledgerRows(5)));
     await pumpRider(t, home(orders(), statements));
     for (var i = 0; i < 4; i++) {
-      await tap(t, 'Done');
-      await tap(t, 'Now');
+      await tap(t, 'Money');
+      await tap(t, 'Live');
     }
     final opens = statements.calls.where((c) => c == null).length;
     expect(
@@ -138,7 +138,7 @@ void main() {
     await pumpRider(t, home(o, statements));
     expect(o.calls, greaterThanOrEqualTo(1));
 
-    await tap(t, 'Done');
+    await tap(t, 'Money');
     final atDone = o.calls;
     await t.pump(const Duration(seconds: 95));
     expect(
@@ -149,7 +149,7 @@ void main() {
           'on his money still has to be shown a new delivery',
     );
 
-    await tap(t, 'Now');
+    await tap(t, 'Live');
     await t.pump(const Duration(seconds: 31));
     expect(
       o.calls,
@@ -171,14 +171,14 @@ void main() {
         statementFreshFor: Duration.zero,
       ),
     );
-    await tap(t, 'Done');
+    await tap(t, 'Money');
     final opens = repo.calls.length;
     final balance = t
         .widget<Text>(find.byKey(const Key('rider_done_balance')))
         .data;
     repo.failRefresh = true;
-    await tap(t, 'Now');
-    await tap(t, 'Done');
+    await tap(t, 'Live');
+    await tap(t, 'Money');
     expect(repo.calls.length, opens + 1);
     expect(
       t.widget<Text>(find.byKey(const Key('rider_done_balance'))).data,

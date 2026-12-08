@@ -90,21 +90,6 @@ class RiderNetHeader extends StatelessWidget {
               ),
             ],
           ),
-          if (balance == 0)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                l10n.riderDoneSignZeroSub,
-                style: text.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.riderDoneNetCaption,
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
           // Spec 2, "No button on the header": this line is body text (R6:
           // body 18, targets 56px) with a phone icon, no fill, no border and no
           // accent colour, because crimson on this screen means the one action
@@ -134,9 +119,7 @@ class RiderNetHeader extends StatelessWidget {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
-                              balance < 0
-                                  ? l10n.riderDoneNetSupport
-                                  : l10n.riderDoneNetSupportOwe,
+                              l10n.riderDoneNetSupport,
                               style: text.bodyLarge?.copyWith(
                                 color: AppColors.textPrimary,
                               ),

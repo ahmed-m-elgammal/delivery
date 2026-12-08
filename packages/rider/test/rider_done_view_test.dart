@@ -88,7 +88,8 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('جنيه'), findsOneWidget);
     expect(find.text('حسابك متساوي'), findsOneWidget);
-    expect(find.text('مفيش عليك ولا ليك حاجة'), findsOneWidget);
+    // one short line and nothing under it: the zero subline is gone
+    expect(find.textContaining('مفيش عليك'), findsNothing);
   });
 
   testWidgets('a positive balance says he owes the company', (t) async {
@@ -109,7 +110,7 @@ void main() {
       findsNothing,
       reason: 'the sentence carries the sign',
     );
-    expect(find.text('To settle your account, call support'), findsNothing);
+    expect(find.text('Call support'), findsNothing);
   });
 
   testWidgets('the settle line appears only when support can be called', (
@@ -120,7 +121,7 @@ void main() {
       FakeStatement(first: statement(balance: -25000)),
       onCallSupport: () {},
     );
-    expect(find.text('To settle your account, call support'), findsOneWidget);
+    expect(find.text('Call support'), findsOneWidget);
   });
 
   testWidgets('a rider with company money is told how to hand it in', (
@@ -131,15 +132,9 @@ void main() {
       FakeStatement(first: statement(balance: 20000)),
       onCallSupport: () {},
     );
-    expect(
-      find.text('To hand in what you collected, call support'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('To settle your account, call support'),
-      findsNothing,
-      reason: 'he owes nothing, so he is not told how to get paid',
-    );
+    // one short action, the same words whichever way the money has to go: the
+    // rider acts on it, he does not read a sentence about it
+    expect(find.text('Call support'), findsOneWidget);
   });
 
   testWidgets('the hand-in line says the same thing in Arabic', (t) async {
@@ -149,12 +144,12 @@ void main() {
       locale: const Locale('ar'),
       onCallSupport: () {},
     );
-    expect(find.text('عشان تسلّم اللي حصّلته، كلّم الدعم'), findsOneWidget);
+    expect(find.text('اتصل بالدعم'), findsOneWidget);
   });
 
   testWidgets('no settle line at all when support cannot be called', (t) async {
     await pump(t, FakeStatement(first: statement(balance: 20000)));
-    expect(find.textContaining('call support'), findsNothing);
+    expect(find.textContaining('support'), findsNothing);
   });
 
   testWidgets('each entry type has its own sentence, tag and magnitude', (
@@ -166,11 +161,13 @@ void main() {
         first: statement(
           balance: 7600,
           rows: [
+            // a collection with no order: it prints its own word and its own
+            // amount, which is what this test is about. An order's line prints
+            // its code and its three figures instead.
             ledgerRow(
               id: 5,
               kind: RiderLedgerKind.cashCollected,
               amount: 10000,
-              code: 'MK-1',
             ),
             ledgerRow(id: 4, kind: RiderLedgerKind.earning, amount: -2400),
             ledgerRow(id: 3, kind: RiderLedgerKind.handedIn, amount: -5000),
@@ -188,25 +185,21 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     await t.pumpAndSettle();
 
-    expect(find.text('Collected'), findsOneWidget);
-    expect(find.text('Credited'), findsOneWidget);
-    expect(find.text('Handed in'), findsOneWidget);
-    expect(find.text('Paid out'), findsOneWidget);
-    expect(find.text('Other entry'), findsOneWidget);
-    expect(find.text('Adds to what you owe'), findsOneWidget);
-    expect(find.text('Reduces what you owe'), findsOneWidget);
-    // an entry type the app does not know gets no direction and no arrow: the
-    // word and the arrow would both be a claim the data does not support
-    expect(find.text('A movement on your account'), findsOneWidget);
-    // an earning is in his favour whether he owes or is owed, so its tag names
-    // no debt: a rider in credit does not owe anything to reduce
-    expect(find.text('Counts in your favour'), findsOneWidget);
-    expect(find.text('Reduces what the company owes you'), findsOneWidget);
-    expect(find.text('100 EGP'), findsOneWidget);
-    expect(find.text('24 EGP'), findsOneWidget);
-    expect(find.text('50 EGP'), findsOneWidget);
-    expect(find.text('20 EGP'), findsOneWidget);
-    expect(find.text('7 EGP'), findsOneWidget);
+    // Each row says what it was, on the line that also carries its time. The
+    // tag that used to spell the direction out is gone: the row's own word and
+    // its amount carry it, and a sentence per row was the talking Ali cut.
+    expect(find.textContaining('Collected'), findsOneWidget);
+    expect(find.textContaining('Credited'), findsOneWidget);
+    expect(find.textContaining('Handed in'), findsOneWidget);
+    expect(find.textContaining('Paid out'), findsOneWidget);
+    expect(find.textContaining('Other entry'), findsOneWidget);
+    // the amounts are magnitudes without the unit, because the header carries
+    // the unit once and three "EGP"s do not fit a 320 screen
+    expect(find.text('100'), findsOneWidget);
+    expect(find.text('24'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
   });
 
   testWidgets('rows carry the order code and a date line per day', (t) async {
@@ -226,9 +219,10 @@ void main() {
         ),
       ),
     );
-    // the code and the time now share one quiet line under the row, so the
-    // code is found inside that line rather than as its own Text
-    expect(find.textContaining('Order MK-1001'), findsOneWidget);
+    // the code and the time share one quiet line: the code is the bare
+    // identifier, with no "Order" in front of it, because that word cost the
+    // width the time needs on a 320 screen at text scale 1.3
+    expect(find.textContaining('MK-1001'), findsOneWidget);
     expect(find.text('5 Dec'), findsOneWidget);
     expect(find.text('4 Dec'), findsOneWidget);
   });
@@ -273,14 +267,14 @@ void main() {
   });
 
   test('no forbidden word reaches this screen', () {
-    // Spec 7: cash, holding, in your hand and earned never appear. "Paid" is
-    // allowed on the payout row, because a payout is the one thing the ledger
-    // says the company did. Two keys carry it and the test names both rather
-    // than dropping a string the spec asks for: the payout row's label, and the
-    // header caption, whose copy in §9 ends "plus what the company paid you".
-    // §7 says a second use fails; §9's copy table requires that second use. The
-    // copy table wins and the exception is written down here.
-    const allowed = {'riderDoneRowPayout', 'riderDoneNetCaption'};
+    // Spec 7: cash, holding, in your hand and earned never appear. Two keys are
+    // named exceptions rather than dropped strings the spec asks for:
+    //   riderDoneRowPayout - a payout is the one thing the ledger says the
+    //     company did, and "paid out" is its plain name;
+    //   riderDoneColEarned - the money column. Ali asked for the word himself on
+    //     8 Dec 2026 ("what he earned"), so §7's ban no longer covers it.
+    // A third use of either word anywhere else on the screen still fails here.
+    const allowed = {'riderDoneRowPayout', 'riderDoneColEarned'};
     final en = jsonDecode(
       File('lib/l10n/rider_en.arb').readAsStringSync(),
     ) as Map<String, dynamic>;

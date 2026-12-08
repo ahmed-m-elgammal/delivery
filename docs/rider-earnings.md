@@ -84,7 +84,7 @@ Frames EN and AR at 1.0 and 1.3: header positive, negative, zero; negative with 
 
 Tests: header number equals `balance`; sign words match sign; a negative `settlement` row reads as a hand-in and a positive one reads as a payout, both directions asserted from `rows.amount`; the caption's terms and their signs match `balance`'s expression, with the payout as the one term that adds; the forbidden-word grep test passes over the screen's strings, **with one named exception** (below); unknown entry type renders neutral; paging uses the keyset and never refetches page 1; amounts format from piasters (confirm unit); no control without icon + word.
 
-**The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, now "Paid out" / «استلمت من الشركة» (§11.16), with the header caption's "plus what the company paid you" as its second and last use (§11.2). The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any third use of "paid" anywhere else on the screen fails the test.
+**The forbidden-word exception.** The one allowed use of "paid" is the payout row's label, now "Paid out" / «استلمت من الشركة» (§11.16). The header caption that carried its second use is deleted (§13.19), so the row's label is now the only one. **"earned" is no longer banned in the money column's heading**: Ali asked for the word himself on 8 Dec 2026 ("what he earned"), so `rider_done_col_earned` reads "Earned" / «كسبت» and `test/rider_done_view_test.dart` names it as the second exception. The ban still covers every other string on this screen, including the row labels. The ban exists to stop a payment claim being attached to the `rider_earning` row, and §3 now handles that row on its own (no subline, no implication of payment, and the data cannot support one either way). The payout row is a payment by definition, and "paid" is the plain word for it in the language the rider reads second. So it is exempt rather than reworded. The Arabic payout string contains no payment word at all, so the exemption only bites in English. Any third use of "paid" anywhere else on the screen fails the test.
 
 **The principle behind the exemption** (Main, 6 Dec 2026): it covers a string that names a payment the company actually made, and nothing else. Both exempt strings do that, and they are the same fact said once to the row and once to the total. A third use would be describing something that is not a payout, which is exactly what the ban exists to catch.
 
@@ -107,19 +107,16 @@ One thing is still missing before a windowed figure is possible: `rider_statemen
 | Sign, positive | عليك للشركة | You owe the company | `rider_done_sign_owe` |
 | Sign, negative | الشركة عليها ليك | The company owes you | `rider_done_sign_owed` |
 | Sign, zero | حسابك متساوي | You're square | `rider_done_sign_zero` |
-| Zero subline | مفيش عليك ولا ليك حاجة | Nothing owed either way | `rider_done_sign_zero_sub` |
-| Header caption | اللي حصّلته، ناقص اللي سلّمته واللي اتحسب ليك، وزايد اللي استلمته من الشركة | What you collected, minus what you handed in and what was credited to you, plus what the company paid you | `rider_done_net_caption` |
-| Negative + support | لو عايز تسوّي حسابك كلّم الدعم | To settle your account, call support | `rider_done_net_support` |
+| Column: collected | حصّلت | Collected | `rider_done_col_collected` |
+| Column: earned | كسبت | Earned | `rider_done_col_earned` |
+| Column: owed | عليك | Owes | `rider_done_col_owes` |
+| Support action | اتصل بالدعم | Call support | `rider_done_net_support` |
 | Row: collected | اتحصّل | Collected | `rider_done_row_collected` |
 | Row: handed in | سلّمت | Handed in | `rider_done_row_settlement` |
 | Row: payout | استلمت من الشركة | Paid out | `rider_done_row_payout` |
 | Row: credited | اتحسب ليك | Credited | `rider_done_row_earning` |
 | Row: other | حركة تانية | Other entry | `rider_done_row_other` |
-| Tag: up | بيزوّد اللي عليك | Adds to what you owe | `rider_done_tag_up` |
-| Tag: down | بيقلّل اللي عليك | Reduces what you owe | `rider_done_tag_down` |
-| Tag: earning | بيتحسب ليك | Counts in your favour | `rider_done_tag_earning` |
-| Settle line, he owes | عشان تسلّم اللي حصّلته، كلّم الدعم | To hand in what you collected, call support | `rider_done_net_support_owe` |
-| Tag: down, payout | بيقلّل اللي الشركة عليها ليك | Reduces what the company owes you | `rider_done_tag_down_company` |
+| Tab 3 | السجل | History | `rider_done_tab_history` |
 | Paging | شوف أقدم | See older | `rider_done_older` |
 | Empty | لسه مفيش حركات | No entries yet | `rider_done_empty` |
 | Error | مقدرناش نحمّل. جرّب تاني | Couldn't load. Try again | `rider_done_error` |
@@ -248,3 +245,50 @@ shorter strings as drift from §9.
    company, and "earned" is one of the four words §7 bans on this screen. The
    top-right link in the same bar already says «حسابي» / "Account", so "your
    account" would have been the same word twice pointing at two places.
+
+## 13. Ali's call on the copy, and the three tabs (8 Dec 2026)
+
+He looked at the frames at 05:49 and rejected them: "i need the rider to know all
+of his collection in row + what he earned + what is it for me just it nothing
+else nothing more without this much of talking". The rulings below are Main's,
+relayed from that message; they supersede the rows of §3 and §9 they touch.
+
+19. **The caption and the tags are deleted, not shortened.** The header keeps the
+   label, the figure and one short line saying which way the money goes, and
+   nothing under it: the caption and the zero subline are gone. The two row tags
+   ("Adds to what you owe", "Counts in your favour", and the payout's own) are
+   gone with them. A row now says what it was, when it was, and its numbers.
+20. **An order's line carries three figures: Collected, Earned, Owes**
+   («حصّلت» / «كسبت» / «عليك»). "Earned" is Ali's word, so §7's ban no longer
+   covers that heading; every other string keeps it. A row that is not an order
+   (a hand-in, a credit, a payout, anything the ledger grows later) fills only
+   the last column with its own amount: it has no collection and no earning, and
+   a zero in either would be a claim the ledger never made.
+21. **Those three figures are the server's** (`supabase/migrations/0147`). Each
+   row of the page carries its order's collected, earned and net, summed in SQL
+   over the rider's whole ledger for the order ids on the page, so a split
+   order's two cash rows and its one earning row are one order's figures and an
+   order straddling a page boundary is still complete. `net` is the sum of every
+   non-settlement amount on the order, which is what makes
+   `sum(net) + sum(settlements) = balance` hold: the row cannot disagree with the
+   header above it. `supabase/tests/106_rider_statement_order_totals.sql` holds
+   both properties, and `packages/rider/test/rider_earnings_money_test.dart`
+   reads the same numbers off the rendered screen.
+22. **The home is three tabs: Live / Money / History**
+   («الطلبات» / «فلوسي» / «السجل»), with the profile still the corner entry in the
+   bar. Live is what the Now tab was. Money is this screen. History is what the
+   rider has finished: order code, when it ended and how it ended, and no amount
+   of any kind, because what a delivery was worth is the money tab's question.
+   History needed its own read (`supabase/migrations/0148`): `rider_orders` drops
+   a part the moment it is terminal, by design, so it cannot answer this, and a
+   ledger row carries no status and no delivered time.
+23. **The bar title follows the tab.** "Orders" / «الطلبات» over the live
+   deliveries, "My money" / «الفلوس» over the money, "History" / «السجل» over the
+   history. The Arabic money title is «الفلوس» and not «فلوسي» because the tab
+   chip one line under it already says «فلوسي», and the same word twice, one
+   above the other, reads as a mistake. §12.18's «فلوسي» for the bar is
+   superseded by this.
+24. **The support line is one action, not a sentence**: "Call support" /
+   «اتصل بالدعم», the same words whichever way the money has to go, at the
+   weight of the order code. Ali complained about prose explaining the numbers,
+   not about something he can do. §2's two long directions are superseded.

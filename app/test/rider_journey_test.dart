@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catalog/catalog.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,118 +8,28 @@ import 'package:mobile/main.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_ledger_tile.dart';
 import 'package:rider/src/presentation/rider_profile_screen.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-class _Access implements RiderAccessRepository {
-  @override
-  Future<RiderAccess> check({bool fresh = false}) async => RiderAccess.approved;
-}
-
-class _Orders implements RiderOrdersRepository {
-  @override
-  Future<RiderOrdersSnapshot> load() async => RiderOrdersSnapshot(
-    orders: const [],
-    serverTime: DateTime.utc(2026, 12, 6),
-  );
-}
-
-class _Account implements RiderAccountRepository {
-  @override
-  Future<RiderProfile> loadProfile() async =>
-      const RiderProfile(name: 'QA Rider Ali', phone: '+201000000099');
-  @override
-  Future<bool?> isOnline() async => false;
-  @override
-  Future<bool> setOnline({required bool online}) async => online;
-  @override
-  Future<DateTime> requestDeletion() => throw StateError('not authorized');
-  @override
-  Future<RiderSupport> loadSupport() async => const RiderSupport();
-}
-
-class _Store implements RiderSideStore {
-  RiderSide? value;
-  @override
-  Future<RiderSide?> read(String userId) async => value;
-  @override
-  Future<void> write(String userId, RiderSide side) async => value = side;
-}
-
-/// Scripted data, NOT a backend and NOT real authentication.
-class _Ledger implements RiderStatementRepository {
-  _Ledger(this.entries, {this.slow = false});
-  final List<RiderLedgerRow> entries;
-  final bool slow;
-  final release = Completer<void>();
-  int reads = 0;
-  final cursors = <int?>[];
-  @override
-  Future<RiderStatement> load({int limit = 20, int? before}) async {
-    reads++;
-    cursors.add(before);
-    if (slow) await release.future;
-    final all = entries.fold<int>(0, (s, r) => s + r.amountPiasters);
-    return RiderStatement(
-      balancePiasters: all,
-      earnedPiasters: 0,
-      collectedPiasters: 0,
-      handedInPiasters: 0,
-      paidOutPiasters: 0,
-      rows: entries
-          .where((r) => before == null || r.id < before)
-          .take(limit)
-          .toList(),
-    );
-  }
-}
-
-List<RiderLedgerRow> _rows(String scenario) {
-  final values = switch (scenario) {
-    'empty' => <(int, RiderLedgerKind)>[],
-    'one_delivery' => [
-      (6250, RiderLedgerKind.cashCollected),
-      (-1275, RiderLedgerKind.earning),
-    ],
-    'many' => [
-      for (var i = 0; i < 35; i++)
-        (1000 + i * 17, RiderLedgerKind.cashCollected),
-    ],
-    'reverse_settlement' => [
-      (18750, RiderLedgerKind.paidOut),
-      (-31750, RiderLedgerKind.earning),
-      (4780, RiderLedgerKind.cashCollected),
-      (3250, RiderLedgerKind.cashCollected),
-    ],
-    _ => throw StateError(scenario),
-  };
-  return [
-    for (var i = 0; i < values.length; i++)
-      RiderLedgerRow(
-        id: values.length - i,
-        kind: values[i].$2,
-        amountPiasters: values[i].$1,
-        createdAt: DateTime(2026, 12, 6, 8).subtract(Duration(minutes: i)),
-      ),
-  ];
-}
+import 'support/rider_journey_fakes.dart';
 
 Future<void> _pump(WidgetTester t) async {
   await t.pump();
   await t.pump(const Duration(seconds: 1));
 }
 
-Future<void> _open(WidgetTester t, String language, _Ledger ledger) async {
+Future<void> _open(WidgetTester t, String language, JourneyLedger ledger) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   appLocale.value = Locale(language);
   useRiderAccess(
-    _Access(),
-    orders: _Orders(),
-    account: _Account(),
+    JourneyAccess(),
+    orders: JourneyOrders(),
+    account: JourneyAccount(),
     statement: ledger,
   );
-  final choice = RiderSideChoice(store: _Store(), userId: () => 'qa-rider');
+  final choice = RiderSideChoice(store: JourneyStore(), userId: () => 'qa-rider');
   await choice.load();
   useRiderSide(choice);
   await t.pumpWidget(MarketakApp(theme: brandTestTheme()));
@@ -154,12 +62,23 @@ Future<void> _open(WidgetTester t, String language, _Ledger ledger) async {
   await _pump(t);
   // The bar follows the tab: over the money the title says so, because a bar
   // reading "Orders" above a ledger told a rider nothing about where he was.
+  // Scoped to the bar: the tab strip carries each tab's own word, and in
+  // Arabic the Live tab's word is the one the bar used to say over the money.
   expect(
-    find.text(rider.riderDoneTitle),
+    find.descendant(
+      of: find.byType(AppAppBar),
+      matching: find.text(rider.riderDoneTitle),
+    ),
     findsOneWidget,
     reason: 'the app bar names the money tab it is showing',
   );
-  expect(find.text(rider.riderHomeTitle), findsNothing);
+  expect(
+    find.descendant(
+      of: find.byType(AppAppBar),
+      matching: find.text(rider.riderHomeTitle),
+    ),
+    findsNothing,
+  );
 }
 
 void main() {
@@ -181,7 +100,7 @@ void main() {
       testWidgets('app journey $scenario $lang small slow reconciles', (
         t,
       ) async {
-        final ledger = _Ledger(_rows(scenario), slow: true);
+        final ledger = JourneyLedger(journeyRows(scenario), slow: true);
         await _open(t, lang, ledger);
         expect(
           find.byKey(const Key('rider_done_balance')),
@@ -221,15 +140,19 @@ void main() {
                 .map((w) => w.data)
                 .whereType<String>()
                 .toList();
+            // the row's own word shares its line with the time, so it is
+            // found inside that line rather than as a Text of its own
+            final label = switch (tile.row.kind) {
+              RiderLedgerKind.cashCollected => l10n.riderDoneRowCollected,
+              RiderLedgerKind.earning => l10n.riderDoneRowEarning,
+              RiderLedgerKind.handedIn => l10n.riderDoneRowSettlement,
+              RiderLedgerKind.paidOut => l10n.riderDoneRowPayout,
+              RiderLedgerKind.other => l10n.riderDoneRowOther,
+            };
             expect(
-              texts,
-              contains(switch (tile.row.kind) {
-                RiderLedgerKind.cashCollected => l10n.riderDoneRowCollected,
-                RiderLedgerKind.earning => l10n.riderDoneRowEarning,
-                RiderLedgerKind.handedIn => l10n.riderDoneRowSettlement,
-                RiderLedgerKind.paidOut => l10n.riderDoneRowPayout,
-                RiderLedgerKind.other => l10n.riderDoneRowOther,
-              }),
+              texts.any((s) => s.contains(label)),
+              isTrue,
+              reason: 'the row says what it was: $label in $texts',
             );
             // The amount is found by the row's own key, not by position: the
             // tile prints the day and the order code under the figure, so
@@ -296,8 +219,10 @@ void main() {
           findsOneWidget,
         );
         if (scenario == 'reverse_settlement') {
-          expect(find.text(l10n.riderDoneRowPayout), findsOneWidget);
-          expect(find.text(l10n.riderDoneTagCompanyDown), findsOneWidget);
+          // the payout is its own line, worded as a payout and never as a
+          // hand-in: the two directions are opposite facts about money, and the
+          // tag that used to say so is gone by Ali's call
+          expect(find.textContaining(l10n.riderDoneRowPayout), findsOneWidget);
         }
         // Back to top, then open the actual pushed profile route.
         if (scenario == 'many') {

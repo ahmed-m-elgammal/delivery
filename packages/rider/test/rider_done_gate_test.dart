@@ -137,11 +137,13 @@ void main() {
       ],
     );
 
-    for (final (locale, square, paid, tag) in [
-      (const Locale('en'), "You're square", 'Paid out',
-          'Reduces what the company owes you'),
-      (const Locale('ar'), 'حسابك متساوي', 'استلمت من الشركة',
-          'بيقلل اللي الشركة عليها ليك'),
+    // The tag that used to spell the direction out under each row is gone:
+    // Ali cut the talking on this screen, so the row's own word ("Paid out")
+    // and its amount carry the meaning now, and the assertions below read
+    // those instead.
+    for (final (locale, square, paid) in [
+      (const Locale('en'), "You're square", 'Paid out'),
+      (const Locale('ar'), 'حسابك متساوي', 'استلمت من الشركة'),
     ]) {
       testWidgets('reads as settled, not as a loss (${locale.languageCode})',
           (t) async {
@@ -153,8 +155,8 @@ void main() {
           (t.widget(find.byKey(const Key('rider_done_balance'))) as Text).data,
           '0',
         );
-        expect(all, contains(paid), reason: 'the payout row says who paid whom');
-        expect(all, contains(tag), reason: 'and that it clears what he was owed');
+        expect(all.any((s) => s.contains(paid)), isTrue,
+            reason: 'the payout row says who paid whom');
         expect(all.any((s) => s.startsWith('-') || s.contains('−')), isFalse,
             reason: 'no bare minus anywhere: a minus on a payout reads as a loss');
         expect(all, isNot(contains('You owe the company')));
@@ -177,12 +179,13 @@ void main() {
         ),
       );
       final all = texts(t);
-      expect(all.where((s) => s == 'Paid out'), hasLength(1));
-      expect(all.where((s) => s == 'Handed in'), hasLength(1));
-      expect(all.where((s) => s == 'Reduces what the company owes you'),
-          hasLength(1));
-      expect(all.where((s) => s == 'Reduces what you owe'), hasLength(1));
-      expect(all.where((s) => s == '150 EGP'), hasLength(2));
+      // The two rows are told apart by their own word, on the line that also
+      // carries the time, and both print their magnitude with no minus in it.
+      expect(all.where((s) => s.contains('Paid out')), hasLength(1));
+      expect(all.where((s) => s.contains('Handed in')), hasLength(1));
+      expect(all.where((s) => s == '150'), hasLength(2));
+      expect(all.any((s) => s.startsWith('-') || s.contains('−')), isFalse,
+          reason: 'a minus on either row would read as a loss');
     });
 
     testWidgets('mutation: swapping the two settlement kinds changes the screen',
@@ -202,7 +205,8 @@ void main() {
       );
       final order = [
         for (final s in texts(t))
-          if (s == 'Paid out' || s == 'Handed in') s,
+          if (s.startsWith('Paid out')) 'Paid out'
+          else if (s.startsWith('Handed in')) 'Handed in',
       ];
       expect(order, ['Handed in', 'Paid out'],
           reason: 'row order follows the kinds, so a swap is visible');
@@ -268,10 +272,15 @@ void main() {
         onCallSupport: () {},
       );
       expect(texts(t), contains('You owe the company'));
-      expect(texts(t), isNot(contains('To settle your account, call support')),
-          reason: 'only a negative balance gets the support line; admin_payout '
-              'refuses a rider who is owed nothing (nothing_owed), and a '
-              'hand-in is recorded by an admin, not by this screen');
+      // Both directions get the same short action (Main, 8 Dec 2026): a rider
+      // holding company money has to hand it in, a rider who is owed has to ask
+      // for it, and neither needs a sentence explaining the figure above.
+      expect(texts(t), contains('Call support'));
+      expect(
+        texts(t).any((s) => s.contains('To hand in') || s.contains('To settle')),
+        isFalse,
+        reason: 'the line is an action, not a sentence about the number',
+      );
     });
   });
 

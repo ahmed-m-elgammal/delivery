@@ -167,6 +167,24 @@ abstract class RiderLocalizations {
   /// **'In progress'**
   String get riderStatusOther;
 
+  /// Terminal status on a history row: the order was delivered
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get riderStatusDelivered;
+
+  /// Terminal status on a history row: the order was cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get riderStatusCancelled;
+
+  /// Terminal status on a history row: the vendor rejected the order
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get riderStatusRejected;
+
   /// Time since the bag was ready, under a minute
   ///
   /// In en, this message translates to:
@@ -698,14 +716,32 @@ abstract class RiderLocalizations {
   /// Orders screen, first tab: the open deliveries
   ///
   /// In en, this message translates to:
-  /// **'Now'**
+  /// **'Live'**
   String get riderDoneTabNow;
 
   /// Orders screen, second tab: the rider's account with the company
   ///
   /// In en, this message translates to:
-  /// **'Done'**
+  /// **'Money'**
   String get riderDoneTabDone;
+
+  /// Third tab: the deliveries this rider has finished
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get riderDoneTabHistory;
+
+  /// Bar title over the history tab
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get riderHistoryTitle;
+
+  /// History tab with no finished deliveries
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet'**
+  String get riderHistoryEmpty;
 
   /// Done tab header label above the net figure
   ///
@@ -737,23 +773,29 @@ abstract class RiderLocalizations {
   /// **'You\'re square'**
   String get riderDoneSignZero;
 
-  /// Second line under a zero net figure
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing owed either way'**
-  String get riderDoneSignZeroSub;
-
-  /// Always under the net figure: says the number is a net, not cash in hand
-  ///
-  /// In en, this message translates to:
-  /// **'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.'**
-  String get riderDoneNetCaption;
-
   /// Under a negative net figure when support can be called
   ///
   /// In en, this message translates to:
-  /// **'To settle your account, call support'**
+  /// **'Call support'**
   String get riderDoneNetSupport;
+
+  /// Column on an order's ledger row: the cash he took on that order
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get riderDoneColCollected;
+
+  /// Column on an order's ledger row: the fee less commission, his cut of that order. Ali asked for this word himself (8 Dec 2026), so it is the one allowed use of earned on this screen
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get riderDoneColEarned;
+
+  /// Column on an order's ledger row: what the order leaves him owing the company, collected less earned
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get riderDoneColOwes;
 
   /// Ledger row: cash_collected
   ///
@@ -784,24 +826,6 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Other entry'**
   String get riderDoneRowOther;
-
-  /// Row tag: the entry raises what the rider owes
-  ///
-  /// In en, this message translates to:
-  /// **'Adds to what you owe'**
-  String get riderDoneTagUp;
-
-  /// Row tag: the entry lowers what the rider owes
-  ///
-  /// In en, this message translates to:
-  /// **'Reduces what you owe'**
-  String get riderDoneTagDown;
-
-  /// Row tag on a payout: it lowers what the company owes the rider
-  ///
-  /// In en, this message translates to:
-  /// **'Reduces what the company owes you'**
-  String get riderDoneTagCompanyDown;
 
   /// Button that loads the next page of ledger rows
   ///
@@ -838,24 +862,6 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'{day} at {time}'**
   String riderDoneWhen(String day, String time);
-
-  /// Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt
-  ///
-  /// In en, this message translates to:
-  /// **'Counts in your favour'**
-  String get riderDoneTagEarning;
-
-  /// Under a positive net figure when support can be called: how the money he holds goes back
-  ///
-  /// In en, this message translates to:
-  /// **'To hand in what you collected, call support'**
-  String get riderDoneNetSupportOwe;
-
-  /// Row tag on an entry type the app does not know: it states no direction and draws no arrow
-  ///
-  /// In en, this message translates to:
-  /// **'A movement on your account'**
-  String get riderDoneTagOther;
 
   /// The pool of orders waiting for a rider.
   ///

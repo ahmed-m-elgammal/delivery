@@ -28,20 +28,20 @@ import 'support/account_harness.dart';
 /// the one thing read from the app's own strings instead of written here: the
 /// copy is Ali's to change, the money is not.
 const _delivered = r'''
-{"rows": [{"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001"}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}], "earned": 2500, "balance": 25625, "paid_out": 0, "collected": 28125, "handed_in": 0, "is_online": true}
+{"rows": [{"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}], "earned": 2500, "balance": 25625, "paid_out": 0, "collected": 28125, "handed_in": 0, "is_online": true}
 ''';
 
 /// The cash handed in, then one more delivery credited with no cash against
 /// it, so the company owes him: balance is negative and the screen must say so
 /// in words, not with a minus in front of a figure.
 const _owed = r'''
-{"rows": [{"id": 8, "note": "a delivery credited after the hand-in", "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": null}, {"id": 7, "note": null, "amount": -25625, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null}, {"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001"}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}], "earned": 5000, "balance": -2500, "paid_out": 0, "collected": 28125, "handed_in": 25625, "is_online": true}
+{"rows": [{"id": 8, "note": "a delivery credited after the hand-in", "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 7, "note": null, "amount": -25625, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}], "earned": 5000, "balance": -2500, "paid_out": 0, "collected": 28125, "handed_in": 25625, "is_online": true}
 ''';
 
 /// And the payout that closes it: a positive settlement, which is money out to
 /// him, not a hand-in.
 const _settled = r'''
-{"rows": [{"id": 9, "note": null, "amount": 2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null}, {"id": 8, "note": "a delivery credited after the hand-in", "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": null}, {"id": 7, "note": null, "amount": -25625, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null}, {"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001"}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001"}], "earned": 5000, "balance": 0, "paid_out": 2500, "collected": 28125, "handed_in": 25625, "is_online": true}
+{"rows": [{"id": 9, "note": null, "amount": 2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 8, "note": "a delivery credited after the hand-in", "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 7, "note": null, "amount": -25625, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "settlement", "order_code": null, "collected": null, "earned": null, "net": null}, {"id": 6, "note": null, "amount": 5000, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 3, "note": null, "amount": -2500, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "rider_earning", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}, {"id": 2, "note": null, "amount": 23125, "created_at": "2026-12-08T04:28:31.673942+02:00", "entry_type": "cash_collected", "order_code": "MK-000001", "collected": 28125, "earned": 2500, "net": 25625}], "earned": 5000, "balance": 0, "paid_out": 2500, "collected": 28125, "handed_in": 25625, "is_online": true}
 ''';
 
 /// A statement from the payload, through the real parser, so a renamed or
@@ -71,47 +71,56 @@ RiderLocalizations _l10n(WidgetTester t) => l10nOf(t, RiderDoneView);
 String _balance(WidgetTester t) =>
     t.widget<Text>(find.byKey(const Key('rider_done_balance'))).data!;
 
-/// The amount printed inside one row, read by its shape and not by its
-/// position in the tile. The old journey test took the last text in the tile,
-/// which was the amount only until a layout change moved the date under it.
-String _rowAmount(WidgetTester t, RiderLedgerTile tile) {
-  final texts = t
-      .widgetList<Text>(
-        find.descendant(of: find.byWidget(tile), matching: find.byType(Text)),
-      )
-      .map((w) => w.data)
-      .whereType<String>();
-  final money = texts.where((s) => RegExp(r'^-?[0-9][0-9.]* \S+$').hasMatch(s));
-  expect(
-    money.length,
-    1,
-    reason: 'one amount per row, found by shape: ${texts.toList()}',
+/// The three figures a row prints, read by key and never by position: the
+/// screen puts the order's collected, earned and what it leaves him owing in
+/// three cells, and a row that belongs to no order fills only the last one.
+({String? collected, String? earned, String owes}) _figures(
+  WidgetTester t,
+  RiderLedgerTile tile,
+) {
+  String? read(String key) {
+    final finder = find.descendant(
+      of: find.byWidget(tile),
+      matching: find.byKey(Key(key)),
+    );
+    if (finder.evaluate().isEmpty) return null;
+    return t.widget<Text>(finder).data;
+  }
+
+  final owes = read('rider_ledger_amount_${tile.row.id}');
+  expect(owes, isNotNull, reason: 'every row prints one figure of its own');
+  return (
+    collected: read('rider_ledger_collected_${tile.row.id}'),
+    earned: read('rider_ledger_earned_${tile.row.id}'),
+    owes: owes!,
   );
-  return money.single.split(' ').first;
 }
 
-/// Every amount the screen prints in a row, in the order the rows appear.
-List<String> _rowAmounts(WidgetTester t) => [
-  for (final tile in t.widgetList<RiderLedgerTile>(
-    find.byType(RiderLedgerTile),
-  ))
-    _rowAmount(t, tile),
-];
+/// Every row on screen, newest first.
+List<RiderLedgerTile> _tiles(WidgetTester t) =>
+    t.widgetList<RiderLedgerTile>(find.byType(RiderLedgerTile)).toList();
 
-/// The signed sum of what the rows actually print, using the same sign rules
-/// the ledger uses: cash and a payout add to what he owes, an earning and a
-/// hand-in take away from it.
+/// What the rows on screen say the balance is: each order's net once (its rows
+/// repeat it), plus every row that is not an order at its signed amount.
+///
+/// This is the same identity the server holds (0147): the per-order figures
+/// plus the settlements are the balance. A screen that printed a different sum
+/// from the figure above it would be telling the rider two things at once.
 int _printedBalance(WidgetTester t) {
   var total = 0;
-  for (final tile in t.widgetList<RiderLedgerTile>(
-    find.byType(RiderLedgerTile),
-  )) {
-    final amount = (double.parse(_rowAmount(t, tile)) * 100).round();
+  final seen = <String>{};
+  for (final tile in _tiles(t)) {
+    final owes = (double.parse(_figures(t, tile).owes) * 100).round();
+    final code = tile.row.orderCode;
+    if (code != null) {
+      if (seen.add(code)) total += owes;
+      continue;
+    }
     total += switch (tile.row.kind) {
-      RiderLedgerKind.cashCollected => amount,
-      RiderLedgerKind.paidOut => amount,
-      RiderLedgerKind.earning => -amount,
-      RiderLedgerKind.handedIn => -amount,
+      RiderLedgerKind.paidOut => owes,
+      RiderLedgerKind.handedIn => -owes,
+      RiderLedgerKind.earning => -owes,
+      RiderLedgerKind.cashCollected => owes,
       RiderLedgerKind.other => 0,
     };
   }
@@ -131,17 +140,25 @@ void main() {
     expect(find.text(l10n.riderDoneSignOwed), findsNothing);
   });
 
-  testWidgets('every row prints the ledger amount as a magnitude', (t) async {
+  testWidgets('an order prints once, with its three figures', (t) async {
     await _pump(t, _delivered);
     final l10n = _l10n(t);
-    // 23125 and 5000 of cash, and the 2500 he was credited
-    expect(_rowAmounts(t), ['50', '25', '231.25']);
-    // the sign is the tag's job, never a minus in the amount
-    expect(_rowAmounts(t).any((a) => a.startsWith('-')), isFalse);
-    expect(find.text(l10n.riderDoneRowCollected), findsNWidgets(2));
-    expect(find.text(l10n.riderDoneRowEarning), findsOneWidget);
-    expect(find.text(l10n.riderDoneTagEarning), findsOneWidget);
-    expect(find.text(l10n.riderDoneTagUp), findsNWidgets(2));
+    // three ledger rows on one order, and one line on screen: the order
+    final tiles = _tiles(t);
+    expect(tiles.length, 1);
+    final f = _figures(t, tiles.single);
+    // 23125 and 5000 of cash he took, the 2500 the fee earned him, and the
+    // 25625 the order leaves him owing
+    expect(f.collected, '281.25');
+    expect(f.earned, '25');
+    expect(f.owes, '256.25');
+    // magnitudes, never a minus: what a figure means is the column's word
+    for (final v in [f.collected!, f.earned!, f.owes]) {
+      expect(v.startsWith('-'), isFalse);
+    }
+    expect(find.text(l10n.riderDoneColCollected), findsOneWidget);
+    expect(find.text(l10n.riderDoneColEarned), findsOneWidget);
+    expect(find.text(l10n.riderDoneColOwes), findsOneWidget);
   });
 
   testWidgets('the rows on screen add up to the figure on screen', (
@@ -166,16 +183,25 @@ void main() {
     expect(_printedBalance(t), -2500);
   });
 
-  testWidgets('a hand-in and a payout read as two different rows', (t) async {
+  testWidgets('a hand-in and a payout are two different lines', (t) async {
     await _pump(t, _settled);
     final l10n = _l10n(t);
     expect(_balance(t), '0');
     expect(find.text(l10n.riderDoneSignZero), findsOneWidget);
-    // newest first: the payout, the credit, the hand-in, then the deliveries
-    expect(_rowAmounts(t), ['25', '25', '256.25', '50', '25', '231.25']);
-    expect(find.text(l10n.riderDoneRowPayout), findsOneWidget);
-    expect(find.text(l10n.riderDoneRowSettlement), findsOneWidget);
-    expect(find.text(l10n.riderDoneTagCompanyDown), findsOneWidget);
+    // newest first: the payout, the credit, the hand-in, then the order, which
+    // its three ledger rows print once
+    final tiles = _tiles(t);
+    expect(tiles.length, 4);
+    expect(_figures(t, tiles[0]).owes, '25');
+    expect(_figures(t, tiles[0]).collected, isNull);
+    expect(_figures(t, tiles[1]).owes, '25');
+    expect(_figures(t, tiles[2]).owes, '256.25');
+    expect(_figures(t, tiles[2]).collected, isNull);
+    expect(_figures(t, tiles[3]).collected, '281.25');
+    expect(_figures(t, tiles[3]).owes, '256.25');
+    expect(find.textContaining(l10n.riderDoneRowPayout), findsOneWidget);
+    expect(find.textContaining(l10n.riderDoneRowSettlement), findsOneWidget);
+    expect(find.textContaining(l10n.riderDoneRowEarning), findsOneWidget);
     expect(_printedBalance(t), 0);
   });
 
@@ -185,9 +211,15 @@ void main() {
     expect(_balance(t), '256.25');
     expect(find.text(l10n.riderDoneCurrency), findsOneWidget);
     expect(find.text(l10n.riderDoneSignOwe), findsOneWidget);
-    expect(_rowAmounts(t), ['50', '25', '231.25']);
-    expect(find.text(l10n.riderDoneRowCollected), findsNWidgets(2));
-    expect(find.text(l10n.riderDoneRowEarning), findsOneWidget);
+    final tiles = _tiles(t);
+    expect(tiles.length, 1);
+    final f = _figures(t, tiles.single);
+    expect(f.collected, '281.25');
+    expect(f.earned, '25');
+    expect(f.owes, '256.25');
+    expect(find.text(l10n.riderDoneColCollected), findsOneWidget);
+    expect(find.text(l10n.riderDoneColEarned), findsOneWidget);
+    expect(find.text(l10n.riderDoneColOwes), findsOneWidget);
     expect(_printedBalance(t), 25625);
   });
 

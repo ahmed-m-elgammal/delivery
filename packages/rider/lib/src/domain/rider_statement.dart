@@ -73,6 +73,9 @@ class RiderLedgerRow {
     this.note,
     this.createdAt,
     this.orderCode,
+    this.collectedPiasters,
+    this.earnedPiasters,
+    this.netPiasters,
   });
 
   factory RiderLedgerRow.fromJson(Map<String, dynamic> json) {
@@ -84,6 +87,9 @@ class RiderLedgerRow {
       note: _text(json['note']),
       createdAt: AppInstant.parse(json['created_at']),
       orderCode: _text(json['order_code']),
+      collectedPiasters: _intOrNull(json['collected']),
+      earnedPiasters: _intOrNull(json['earned']),
+      netPiasters: _intOrNull(json['net']),
     );
   }
 
@@ -105,6 +111,26 @@ class RiderLedgerRow {
   /// rider who delivers the second bag of a split order earns nothing for it.
   /// Rows carry no part_id, so the screen labels them and never adds them.
   final String? orderCode;
+
+  /// What he collected on this row's order, every part of it, summed by the
+  /// server over the whole order (0147). Null when the row belongs to no order,
+  /// which is every hand-in, credit and payout.
+  final int? collectedPiasters;
+
+  /// What he earned on this row's order: the fee less the commission, positive,
+  /// summed by the server the same way.
+  final int? earnedPiasters;
+
+  /// What this row's order leaves him owing the company: the order's collected
+  /// less its earned, and it is the server's sum of every amount on the order
+  /// that is not a settlement, so a correction on the order is inside it.
+  /// Positive means he owes it. Null when the row belongs to no order.
+  ///
+  /// All three are the server's, never the screen's: [rows] is one page, a
+  /// split order's cash is written per part while its earning is written once,
+  /// and the figures have to agree with [RiderStatement.balancePiasters] above
+  /// them, which sums the whole ledger.
+  final int? netPiasters;
 }
 
 /// The entry types a rider account carries (0097), plus a neutral case for
@@ -134,6 +160,10 @@ abstract interface class RiderStatementRepository {
 }
 
 int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+
+/// A figure that is null when the payload has none: an order's totals are null
+/// on a row that belongs to no order, which is not the same as zero.
+int? _intOrNull(Object? value) => (value as num?)?.toInt();
 
 /// A figure the screen prints. Missing is not zero.
 int _required(Object? value, String key) {

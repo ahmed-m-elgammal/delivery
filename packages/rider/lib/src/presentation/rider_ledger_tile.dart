@@ -4,14 +4,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_statement.dart';
 
-/// One entry on the rider's own account: what it was, which way it moved the
-/// balance, and the ledger's amount as a magnitude.
+/// One line on the rider's own account.
 ///
-/// The tag carries the direction in words with an icon, so no row ever shows a
-/// bare minus and the colour is never the only signal (R7). A settlement is two
-/// different events with one entry type: negative is money he handed in,
-/// positive is money the company paid him (0103). Rows carry no settlement_id
-/// and no method, so a row says which way the money went and never how.
+/// An order's line carries the three figures that answer a rider's question in
+/// one look: what he collected on that order, what he earned on it, and what it
+/// leaves him owing the company. All three are the server's (0147), which sums
+/// the order's own ledger rows itself. The screen never adds, subtracts or
+/// groups an amount: the order's cash is written per part while its earning is
+/// written once, the rows carry no part_id, and one page of rows is not the
+/// whole ledger, so a figure derived here could disagree with the balance above
+/// it. That figure is about his money and must not be able to move.
+///
+/// A row that belongs to no order - a hand-in, a credit, a payout, anything the
+/// ledger grows later - fills only the last column. It has an amount and no
+/// collection and no earning, and printing a zero in either would be a claim
+/// the ledger never made.
 class RiderLedgerTile extends StatelessWidget {
   const RiderLedgerTile({required this.row, required this.locale, super.key});
 
@@ -45,33 +52,61 @@ class RiderLedgerTile extends StatelessWidget {
         l10n.riderDoneRowOther,
       ),
     };
-    // Null icon means the row states no direction: the arrow is the same claim
-    // as the word, so a row whose kind the app does not know gets neither.
-    final (IconData? tagIcon, tag) = switch (row.kind) {
-      // a payout takes money off what the company owes him, not off what he owes
-      RiderLedgerKind.paidOut => (
-        Icons.trending_down_rounded,
-        l10n.riderDoneTagCompanyDown,
-      ),
-      // an earning is in his favour whether he owes the company or it owes him,
-      // so this tag names no debt at all
-      RiderLedgerKind.earning => (
-        Icons.trending_down_rounded,
-        l10n.riderDoneTagEarning,
-      ),
-      // an unknown entry type has no known direction to state
-      RiderLedgerKind.other => (null, l10n.riderDoneTagOther),
-      _ => row.amountPiasters > 0
-          ? (Icons.trending_up_rounded, l10n.riderDoneTagUp)
-          : (Icons.trending_down_rounded, l10n.riderDoneTagDown),
-    };
     final when = row.createdAt;
     final code = row.orderCode;
+    final collected = row.collectedPiasters;
+    final earned = row.earnedPiasters;
+    final net = row.netPiasters;
     final sub = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
-    // Two lines per entry: what it was and what it did to the balance, then
-    // one quiet line saying which way and when. The old tile gave the tag its
-    // own line and the order code another, so a single entry stood four lines
-    // tall on a 320 screen and the date wrapped into the order number.
+    // The identifier line: which order, and when. A rider has to be able to
+    // name the order when something goes wrong, so the code stays. It is the
+    // bare code and not "Order MK-4471": on a 320 screen at 1.3 that word costs
+    // the width the time needs. A row with no order is named by its label.
+    final identifier = [
+      if (code != null) code else label,
+      if (when != null)
+        l10n.riderDoneWhen(
+          AppDateFormat.dayMonth(when, locale),
+          // The time keeps its own marker: Arabic writes «٧:٤٠ م», and a plain
+          // space let the «م» fall to the next line alone, where it reads as a
+          // stray letter rather than the time's suffix. A non-breaking space
+          // binds the two, so the break happens at the date or the order code.
+          AppDateFormat.time(
+            when,
+            locale,
+          ).replaceAll(' ', '\u00A0'),
+        ),
+    ].join('  ');
+    // The money is printed without the unit: the header above the list already
+    // says EGP, and three "EGP"s on one line is the width a 320 screen does not
+    // have. The figures are magnitudes; what they mean is the column's word.
+    String money(int piasters) =>
+        AppNumberFormat.egpFromPiasters(piasters.abs(), locale);
+    Widget cell(String? heading, String? value, {Key? key, bool strong = false}) {
+      final style = strong
+          ? text.titleMedium?.copyWith(fontWeight: AppFontWeights.emphasis)
+          : text.titleMedium;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The heading is always drawn, even where the figure is missing: the
+          // three columns have to sit on one line across the list, and a row
+          // whose label is absent would put its own number on the heading line
+          // instead of under it. A space keeps the height without a word.
+          Text(heading ?? ' ', maxLines: 1, style: sub),
+          const SizedBox(height: AppSpacing.xs),
+          if (value == null)
+            const SizedBox.shrink()
+          else
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value, key: key, style: style),
+            ),
+        ],
+      );
+    }
+
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSize.primaryAction),
       child: Padding(
@@ -85,91 +120,45 @@ class RiderLedgerTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    identifier,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: sub,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyLarge,
+                        child: cell(
+                          collected == null ? null : l10n.riderDoneColCollected,
+                          collected == null ? null : money(collected),
+                          key: Key('rider_ledger_collected_${row.id}'),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      // The key is how a test finds the figure that belongs to
-                      // this row. Reading "the last text in the tile" broke the
-                      // day the date line moved under the amount: the test then
-                      // compared the day number against the money and called a
-                      // correct screen wrong. A row states its amount once, by
-                      // key, whatever order the layout puts things in.
-                      Text(
-                        l10n.riderAmountEgp(
-                          AppNumberFormat.egpFromPiasters(
-                            row.amountPiasters.abs(),
-                            locale,
-                          ),
+                      Expanded(
+                        child: cell(
+                          earned == null ? null : l10n.riderDoneColEarned,
+                          earned == null ? null : money(earned),
+                          key: Key('rider_ledger_earned_${row.id}'),
                         ),
-                        key: Key('rider_ledger_amount_${row.id}'),
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: AppFontWeights.emphasis,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: cell(
+                          net == null ? null : l10n.riderDoneColOwes,
+                          // A row that is not an order shows its own amount in
+                          // this column: it has no collection and no earning,
+                          // and its amount is what it does to the balance.
+                          money(net ?? row.amountPiasters),
+                          key: Key('rider_ledger_amount_${row.id}'),
+                          strong: true,
                         ),
                       ),
                     ],
                   ),
-                  if (tagIcon != null || when != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        if (tagIcon != null) ...[
-                          Icon(
-                            tagIcon,
-                            size: AppIconSize.meta,
-                            color: sub?.color,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        Expanded(
-                          child: Text(
-                            tag,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: sub,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (code != null || when != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      [
-                        if (code != null) l10n.riderOrderNumber(code),
-                        if (when != null)
-                          l10n.riderDoneWhen(
-                            AppDateFormat.dayMonth(when, locale),
-                            // The time keeps its own marker: Arabic writes
-                            // «٧:٤٠ م», and a plain space let the «م» fall to
-                            // the next line alone, where it reads as a stray
-                            // letter rather than the time's suffix. A
-                            // non-breaking space binds the two, so the break
-                            // happens at the date or at the order code.
-                            AppDateFormat.time(
-                              when,
-                              locale,
-                            ).replaceAll(' ', '\u00A0'),
-                          ),
-                      ].join('  '),
-                      // Two lines, not one: Arabic needs about a third more
-                      // width for the same words, and on a 320 screen at text
-                      // scale 1.3 one line dropped the time off the end. The
-                      // order code stays (it is how a rider names an order when
-                      // something goes wrong), so the line wraps instead.
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: sub,
-                    ),
-                  ],
                 ],
               ),
             ),

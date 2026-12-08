@@ -49,6 +49,15 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderStatusOther => 'In progress';
 
   @override
+  String get riderStatusDelivered => 'Delivered';
+
+  @override
+  String get riderStatusCancelled => 'Cancelled';
+
+  @override
+  String get riderStatusRejected => 'Rejected';
+
+  @override
   String get riderReadyJustNow => 'Ready just now';
 
   @override
@@ -367,10 +376,19 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderShopAsCustomer => 'Shop as a customer';
 
   @override
-  String get riderDoneTabNow => 'Now';
+  String get riderDoneTabNow => 'Live';
 
   @override
-  String get riderDoneTabDone => 'Done';
+  String get riderDoneTabDone => 'Money';
+
+  @override
+  String get riderDoneTabHistory => 'History';
+
+  @override
+  String get riderHistoryTitle => 'History';
+
+  @override
+  String get riderHistoryEmpty => 'Nothing finished yet';
 
   @override
   String get riderDoneNetLabel => 'Your account with the company';
@@ -388,14 +406,16 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDoneSignZero => 'You\'re square';
 
   @override
-  String get riderDoneSignZeroSub => 'Nothing owed either way';
+  String get riderDoneNetSupport => 'Call support';
 
   @override
-  String get riderDoneNetCaption =>
-      'What you collected, minus what you handed in and what was credited to you, plus what the company paid you.';
+  String get riderDoneColCollected => 'Collected';
 
   @override
-  String get riderDoneNetSupport => 'To settle your account, call support';
+  String get riderDoneColEarned => 'Earned';
+
+  @override
+  String get riderDoneColOwes => 'Owes';
 
   @override
   String get riderDoneRowCollected => 'Collected';
@@ -411,15 +431,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDoneRowOther => 'Other entry';
-
-  @override
-  String get riderDoneTagUp => 'Adds to what you owe';
-
-  @override
-  String get riderDoneTagDown => 'Reduces what you owe';
-
-  @override
-  String get riderDoneTagCompanyDown => 'Reduces what the company owes you';
 
   @override
   String get riderDoneOlder => 'See older';
@@ -440,16 +451,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day at $time';
   }
-
-  @override
-  String get riderDoneTagEarning => 'Counts in your favour';
-
-  @override
-  String get riderDoneNetSupportOwe =>
-      'To hand in what you collected, call support';
-
-  @override
-  String get riderDoneTagOther => 'A movement on your account';
 
   @override
   String get riderPoolTitle => 'Open orders';

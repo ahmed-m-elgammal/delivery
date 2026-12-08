@@ -56,6 +56,10 @@ RiderStatement statement({
   rows: rows,
 );
 
+/// One row as the server sends it. [collected], [earned] and [net] are the
+/// order's own three figures (0147) and ride on every row of that order; they
+/// are null on a row that belongs to no order, which is what a hand-in, a
+/// credit or a payout is.
 RiderLedgerRow ledgerRow({
   int id = 1,
   RiderLedgerKind kind = RiderLedgerKind.cashCollected,
@@ -63,6 +67,9 @@ RiderLedgerRow ledgerRow({
   String? code,
   String? note,
   DateTime? at,
+  int? collected,
+  int? earned,
+  int? net,
 }) => RiderLedgerRow(
   id: id,
   kind: kind,
@@ -70,6 +77,9 @@ RiderLedgerRow ledgerRow({
   orderCode: code,
   note: note,
   createdAt: at ?? DateTime(2026, 12, 5, 20, 30),
+  collectedPiasters: collected,
+  earnedPiasters: earned,
+  netPiasters: net,
 );
 
 /// [count] cash rows, newest first, an hour apart, ids from [topId] down.

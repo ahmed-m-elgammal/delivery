@@ -52,6 +52,18 @@
   "@riderStatusOther": {
     "description": "Order step the app has no label for"
   },
+  "riderStatusDelivered": "Delivered",
+  "@riderStatusDelivered": {
+    "description": "Terminal status on a history row: the order was delivered"
+  },
+  "riderStatusCancelled": "Cancelled",
+  "@riderStatusCancelled": {
+    "description": "Terminal status on a history row: the order was cancelled"
+  },
+  "riderStatusRejected": "Rejected",
+  "@riderStatusRejected": {
+    "description": "Terminal status on a history row: the vendor rejected the order"
+  },
   "riderReadyJustNow": "Ready just now",
   "@riderReadyJustNow": {
     "description": "Time since the bag was ready, under a minute"
@@ -469,13 +481,25 @@
   "@riderShopAsCustomer": {
     "description": "Row on the rider home: open the customer app"
   },
-  "riderDoneTabNow": "Now",
+  "riderDoneTabNow": "Live",
   "@riderDoneTabNow": {
     "description": "Orders screen, first tab: the open deliveries"
   },
-  "riderDoneTabDone": "Done",
+  "riderDoneTabDone": "Money",
   "@riderDoneTabDone": {
     "description": "Orders screen, second tab: the rider's account with the company"
+  },
+  "riderDoneTabHistory": "History",
+  "@riderDoneTabHistory": {
+    "description": "Third tab: the deliveries this rider has finished"
+  },
+  "riderHistoryTitle": "History",
+  "@riderHistoryTitle": {
+    "description": "Bar title over the history tab"
+  },
+  "riderHistoryEmpty": "Nothing finished yet",
+  "@riderHistoryEmpty": {
+    "description": "History tab with no finished deliveries"
   },
   "riderDoneNetLabel": "Your account with the company",
   "@riderDoneNetLabel": {
@@ -497,17 +521,21 @@
   "@riderDoneSignZero": {
     "description": "Net figure is zero"
   },
-  "riderDoneSignZeroSub": "Nothing owed either way",
-  "@riderDoneSignZeroSub": {
-    "description": "Second line under a zero net figure"
-  },
-  "riderDoneNetCaption": "What you collected, minus what you handed in and what was credited to you, plus what the company paid you.",
-  "@riderDoneNetCaption": {
-    "description": "Always under the net figure: says the number is a net, not cash in hand"
-  },
-  "riderDoneNetSupport": "To settle your account, call support",
+  "riderDoneNetSupport": "Call support",
   "@riderDoneNetSupport": {
     "description": "Under a negative net figure when support can be called"
+  },
+  "riderDoneColCollected": "Collected",
+  "@riderDoneColCollected": {
+    "description": "Column on an order's ledger row: the cash he took on that order"
+  },
+  "riderDoneColEarned": "Earned",
+  "@riderDoneColEarned": {
+    "description": "Column on an order's ledger row: the fee less commission, his cut of that order. Ali asked for this word himself (8 Dec 2026), so it is the one allowed use of earned on this screen"
+  },
+  "riderDoneColOwes": "Owes",
+  "@riderDoneColOwes": {
+    "description": "Column on an order's ledger row: what the order leaves him owing the company, collected less earned"
   },
   "riderDoneRowCollected": "Collected",
   "@riderDoneRowCollected": {
@@ -528,18 +556,6 @@
   "riderDoneRowOther": "Other entry",
   "@riderDoneRowOther": {
     "description": "Ledger row: an entry type the app does not know"
-  },
-  "riderDoneTagUp": "Adds to what you owe",
-  "@riderDoneTagUp": {
-    "description": "Row tag: the entry raises what the rider owes"
-  },
-  "riderDoneTagDown": "Reduces what you owe",
-  "@riderDoneTagDown": {
-    "description": "Row tag: the entry lowers what the rider owes"
-  },
-  "riderDoneTagCompanyDown": "Reduces what the company owes you",
-  "@riderDoneTagCompanyDown": {
-    "description": "Row tag on a payout: it lowers what the company owes the rider"
   },
   "riderDoneOlder": "See older",
   "@riderDoneOlder": {
@@ -572,18 +588,6 @@
         "type": "String"
       }
     }
-  },
-  "riderDoneTagEarning": "Counts in your favour",
-  "@riderDoneTagEarning": {
-    "description": "Row tag on an earning: true whether the rider owes the company or it owes him, so it names no debt"
-  },
-  "riderDoneNetSupportOwe": "To hand in what you collected, call support",
-  "@riderDoneNetSupportOwe": {
-    "description": "Under a positive net figure when support can be called: how the money he holds goes back"
-  },
-  "riderDoneTagOther": "A movement on your account",
-  "@riderDoneTagOther": {
-    "description": "Row tag on an entry type the app does not know: it states no direction and draws no arrow"
   },
   "riderPoolTitle": "Open orders",
   "@riderPoolTitle": {"description": "The pool of orders waiting for a rider."},

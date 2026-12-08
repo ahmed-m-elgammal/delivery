@@ -97,7 +97,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
   /// of its own, so the list needs no index map and nothing here is computed
   /// over the whole history: the cost of a rebuild is the rows on screen.
   Widget _entry(int index, String locale) {
-    final rows = _viewModel.rows;
+    final rows = _viewModel.entries;
     final row = rows[index];
     final at = row.createdAt;
     final day = at == null ? null : DateTime(at.year, at.month, at.day);
@@ -176,7 +176,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 sliver: SliverList.builder(
-                  itemCount: vm.rows.length,
+                  itemCount: vm.entries.length,
                   itemBuilder: (context, index) => _entry(index, locale),
                 ),
               ),
