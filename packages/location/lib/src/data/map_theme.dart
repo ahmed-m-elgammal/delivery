@@ -24,13 +24,20 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart';
 /// and the box comes from the font's vertical metrics, not from the style (it
 /// ignores text-line-height). The bundled Noto Sans Arabic carries Noto Sans's
 /// own metrics (hhea 1069/-293/0), a 1.362em box, so the largest text-size that
-/// survives is 23. Our biggest label is places_locality at z15 on 22, a 30.0
-/// box; places_subplace reaches 24 only at z18, past the last zoom in the file.
-/// A text-size above 23 in this font disappears silently, which is the same
-/// class of failure as the `format` operator above.
+/// survives is 23. Our biggest label is places_locality at 22.0 on z15, a 30.0
+/// box, and that is the largest this app can ever draw: places_subplace reaches
+/// 24.0 only at z18, and the map stops at maxZoom 15.0 (maximumZoom 15 on the
+/// tile layer), so it is unreachable. A text-size above 23 in this font
+/// disappears silently, which is the same class of failure as `format` above.
 class MapTheme {
   const MapTheme._();
 
+  // The two files must keep different `id`s. VectorTileLayerOptions
+  // .hasRenderDifferences compares theme.id to decide whether to throw the tile
+  // caches away, and vector_map_tiles also keys a global theme cache by it
+  // (vector_tile_loading_cache.dart), so the same id in both files would leave
+  // the previous language's tiles on screen after a switch and nothing would
+  // fail. The test beside this class pins it.
   static const _arabic =
       'packages/location/assets/map/style_v4_light_ar.json';
   static const _english =
