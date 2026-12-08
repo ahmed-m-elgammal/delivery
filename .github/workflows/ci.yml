@@ -57,6 +57,13 @@ jobs:
         run: python3 tools/check_contrast.py
       - name: no emojis as icons in UI code
         run: python3 tools/check_emoji_icons.py
+      - name: frame gate scripts parse
+        # bash -n reads only its first file, so one line per script; the step
+        # fails on the first one that does not parse
+        run: |
+          bash -n tools/check_rider_profile_frames.sh
+          bash -n tools/check_rider_done_frames.sh
+          bash -n tools/check_order_display_time_cairo.sh
 
 
   web:
@@ -391,58 +398,11 @@ jobs:
             fi
           done
 
-          run_check 'packages/rider profile frame goldens' "$log_dir/packages_rider.log" bash -c '
-            cd packages/rider
-            output=/tmp/rider-profile-frames.log
-            flutter test test/rider_profile_frames_test.dart --dart-define=RIDER_FRAMES=true > "$output" 2>&1
-            status=$?
-            cat "$output"
-            if [ "$status" -eq 0 ]; then
-              if grep -qE "All tests skipped\.|[0-9]+ skipped\." "$output"; then
-                echo "the frames group was skipped: the define did not reach it"
-                status=1
-              else
-                # Distinct names: the runner emits buffered stdout more than
-                # once, so counting lines counted 148 frames for 74.
-                ran=$(grep -oE "^✅ rider wave 1 frames rider_[a-z0-9_]+$" "$output" | sort -u | wc -l)
-                echo "frames that ran: $ran"
-                [ "$ran" -eq 74 ] || status=1
-              fi
-            fi
-            exit "$status"
-          '
+          run_check 'packages/rider profile frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_profile_frames.sh
 
-          run_check 'packages/rider done frame goldens' "$log_dir/packages_rider.log" bash -c '
-            cd packages/rider
-            output=/tmp/rider-done-frames.log
-            flutter test test/rider_done_frames_test.dart --dart-define=RIDER_EARNINGS_FRAMES=true > "$output" 2>&1
-            status=$?
-            cat "$output"
-            if [ "$status" -eq 0 ]; then
-              if grep -qE "All tests skipped\.|[0-9]+ skipped\." "$output"; then
-                echo "the done frames group was skipped: the define did not reach it"
-                status=1
-              else
-                ran=$(grep -oE "^✅ done [a-z0-9_]+ (en|ar) [0-9_]+$" "$output" | sort -u | wc -l)
-                echo "done frames that ran: $ran"
-                [ "$ran" -eq 45 ] || status=1
-              fi
-            fi
-            exit "$status"
-          '
+          run_check 'packages/rider done frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_done_frames.sh
 
-          run_check 'packages/orders Cairo order time' "$log_dir/packages_orders.log" bash -c '
-            cd packages/orders
-            output=/tmp/order-times.log
-            TZ=Africa/Cairo flutter test test/order_display_time_cairo_test.dart > "$output" 2>&1
-            status=$?
-            cat "$output"
-            if [ "$status" -eq 0 ] && grep -qE "All tests skipped\.|[0-9]+ skipped\." "$output"; then
-              echo "the Cairo clock did not reach the test process"
-              status=1
-            fi
-            exit "$status"
-          '
+          run_check 'packages/orders Cairo order time' "$log_dir/packages_orders.log" bash tools/check_order_display_time_cairo.sh
 
       - name: upload Flutter test logs
         if: always()
