@@ -92,6 +92,7 @@ class MapBench {
           buildUs: timing.buildDuration.inMicroseconds,
           rasterUs: timing.rasterDuration.inMicroseconds,
           spanUs: timing.totalSpan.inMicroseconds,
+          atMs: now,
         ),
       );
     }
@@ -186,19 +187,18 @@ class MapBench {
     if (total == 0) return;
     distinctColors = counts.length;
     offModal = 1 - counts.values.reduce(math.max) / total;
-    final was = mapPainted;
     mapPainted = distinctColors >= 8 && offModal > 0.03;
     probes++;
     _probeReadMs = clock.elapsedMilliseconds - probeStart;
-    if (mapPainted != was) {
-      // start, cost, colours, off-modal share, painted: the start is the same
-      // clock as MAPBENCH_READY and the frame lines, the cost is the probe's
-      // own, and the last three are what the call was made on.
-      log(
-        'MAPBENCH_PROBE $probeStart $_probeReadMs $distinctColors '
-        '${offModal.toStringAsFixed(3)} $mapPainted',
-      );
-    }
+    // Every probe, not only the one that first saw paint: a probe blocks the
+    // raster thread for up to two seconds, so the window it occupied has to be
+    // in the log for the frames inside it to be identified later.
+    // start, cost, colours, off-modal share, painted. The start is on the same
+    // clock as MAPBENCH_READY and the frame lines.
+    log(
+      'MAPBENCH_PROBE $probeStart $_probeReadMs $distinctColors '
+      '${offModal.toStringAsFixed(3)} $mapPainted',
+    );
   }
 
   /// The numbers the overlay shows, so a phone with no cable can be read too.
@@ -222,7 +222,7 @@ class MapBench {
       final phase = i < startupFrames ? 'startup' : 'interaction';
       log(
         'MAPBENCH_FRAME $i ${row.startUs} ${row.buildUs} '
-        '${row.rasterUs} ${row.spanUs} $phase',
+        '${row.rasterUs} ${row.spanUs} $phase ${row.atMs}',
       );
     }
     log('MAPBENCH_SUMMARY ${jsonEncode(_summary())}');
@@ -304,12 +304,19 @@ class FrameRow {
     required this.buildUs,
     required this.rasterUs,
     required this.spanUs,
+    required this.atMs,
   });
 
   final int startUs;
   final int buildUs;
   final int rasterUs;
   final int spanUs;
+
+  /// When this frame was recorded, on the bench's clock. A paint probe blocks
+  /// the raster thread for up to two seconds on software GL, so a frame whose
+  /// time falls inside a probe is a frame that waited on the bench and is not a
+  /// clean measurement of the app.
+  final int atMs;
 }
 
 ({int p50, int p95, int worst, int n}) _percentiles(List<int> values) {

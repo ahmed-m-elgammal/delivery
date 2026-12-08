@@ -78,6 +78,7 @@ def one_run(run: Path) -> dict:
     frames: list[dict] = []
     meta: dict = {}
     style: dict = {}
+    probes_window: list[tuple[int, int]] = []
     tiles: list[dict] = []
     log = run / "bench.log"
     if log.exists():
@@ -90,16 +91,23 @@ def one_run(run: Path) -> dict:
                 continue
             line = raw[at:].strip()
             if line.startswith("MAPBENCH_FRAME "):
-                _, _, start, build, raster, span, phase = line.split(" ", 6)
+                parts = line.split()
+                # i startUs buildUs rasterUs spanUs phase [atMs]
                 frames.append(
                     {
-                        "start_us": int(start),
-                        "build_ms": int(build) / 1000,
-                        "raster_ms": int(raster) / 1000,
-                        "span_ms": int(span) / 1000,
-                        "phase": phase,
+                        "start_us": int(parts[2]),
+                        "build_ms": int(parts[3]) / 1000,
+                        "raster_ms": int(parts[4]) / 1000,
+                        "span_ms": int(parts[5]) / 1000,
+                        "phase": parts[6],
+                        "at_ms": int(parts[7]) if len(parts) > 7 else None,
                     }
                 )
+            elif line.startswith("MAPBENCH_PROBE "):
+                parts = line.split()
+                # start cost colours off-modal painted
+                if len(parts) >= 3:
+                    probes_window.append((int(parts[1]), int(parts[2])))
             elif line.startswith("MAPBENCH_STYLE "):
                 style = json.loads(line[len("MAPBENCH_STYLE ") :])
             elif line.startswith("MAPBENCH_META "):
@@ -114,6 +122,7 @@ def one_run(run: Path) -> dict:
         "mode": kv.get("mode", ""),
         "first_frame_ms": (frames[0]["raster_ms"] if frames else None),
         "pss_kb": read_pss(run),
+        "overlap": overlaps(frames, probes_window),
         "style_ms": style.get("ms"),
         "style_second_ms": style.get("second_ms"),
         "network": f"speed={kv.get('speed', '?')} delay={kv.get('delay', '?')}",
@@ -148,6 +157,25 @@ def one_run(run: Path) -> dict:
             },
         },
     }
+
+
+def overlaps(frames: list[dict], probes: list[tuple[int, int]]) -> dict:
+    """Frames recorded while a paint probe was in flight.
+
+    A probe is a readback that took over two seconds on software GL, and it
+    blocks the raster thread, so a frame inside that window measured the bench
+    as well as the app. The count is reported rather than assumed to be zero.
+    """
+    hit = {"probe_frames": 0, "probe_interaction": 0, "probes": len(probes)}
+    for frame in frames:
+        at = frame.get("at_ms")
+        if at is None:
+            continue
+        if any(start <= at <= start + cost for start, cost in probes):
+            hit["probe_frames"] += 1
+            if frame["phase"] == "interaction":
+                hit["probe_interaction"] += 1
+    return hit
 
 
 def first_frame(row: dict) -> str:
@@ -233,7 +261,10 @@ def main(argv: list[str]) -> int:
                 f"- device: {row['device']}",
                 f"- network: {row['network']}, cache: {row['cache']}",
                 f"- process launch (am start -W TotalTime): {row['launch'] or 'n/a'} ms",
-                f"- frames: {row['frames']} (startup {row['startup']['n']}, "
+                f"- frames overlapping a paint probe: {row['overlap']['probe_frames']} "
+        f"(interaction {row['overlap']['probe_interaction']}, "
+        f"probes {row['overlap']['probes']})",
+        f"- frames: {row['frames']} (startup {row['startup']['n']}, "
                 f"interaction {row['interaction']['n']})",
                 f"- startup raster p50/p95/worst: {row['startup']['raster']['p50']} / "
                 f"{row['startup']['raster']['p95']} / {row['startup']['raster']['worst']} ms",
