@@ -35,6 +35,10 @@ void main() {
   // off: the readback lands inside the frame window it measures. The bench
   // prints which shape it ran so a row can never be quoted without it.
   MapTileLog.probeEnabled = benchProbe;
+  // Which shape this run is, in the log: a frame number must never be quoted
+  // without the reader being able to see whether the draw watch was reading
+  // pixels inside the window it measures.
+  log('MAPBENCH_SHAPE mode=$benchMode probe=$benchProbe');
   final bench = MapBench(frames: benchMode == 'frames');
   // Every tile the map asks for, so a byte range in the worker's log can be
   // tied back to the tile id that asked for it: PMTiles stores identical tiles

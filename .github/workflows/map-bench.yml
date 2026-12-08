@@ -23,6 +23,15 @@ name: Map bench
 # Needs the repo variable MAP_TILES_URL (the same one the map check uses).
 on:
   workflow_dispatch:
+    inputs:
+      probe:
+        description: >-
+          The draw watch: on (what the app ships) or off. The published frame
+          table comes from an off run, because a readback lands inside the
+          frame window it is measuring. Everything else should be on.
+        type: choice
+        options: [on, off]
+        default: 'on'
   # Seven emulator scenarios take most of a 40 minute job, so a change under
   # packages/location does not trigger it by itself: the lane fixing the map
   # would queue behind its own bench. Dispatch it when a map change needs
@@ -67,12 +76,18 @@ jobs:
           # One build per mode, because the mode is a compile-time define: a
           # single frames APK run as "tiles" would measure the picker again and
           # report empty tile columns, which is worse than no number.
+          # A pull_request run has no inputs, so the probe stays on: off is
+          # only ever asked for by a dispatch that wants the frame table.
+          PROBE="${{ inputs.probe }}"
+          PROBE="${PROBE:-on}"
+          echo "draw watch probe: $PROBE"
           for mode in frames style tiles; do
             flutter build apk --profile --target-platform android-x64 \
               -t lib/map_bench_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
               --dart-define=MAP_BENCH_LOCALE=ar \
-              --dart-define=MAP_BENCH_MODE="$mode"
+              --dart-define=MAP_BENCH_MODE="$mode" \
+              --dart-define=MAP_BENCH_PROBE="$PROBE"
             cp build/app/outputs/flutter-apk/app-profile.apk "../map-bench-$mode.apk"
           done
       - uses: actions/upload-artifact@v4
