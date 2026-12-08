@@ -70,6 +70,7 @@ class MapBench {
   int probes = 0;
   bool mapPainted = false;
   bool _ready = false;
+  bool _probing = false;
   bool _dumped = false;
   Timer? _poll;
 
@@ -124,13 +125,23 @@ class MapBench {
     // READY and PROBE 900 ms apart on runs that differed by less than that. The
     // cost is printed beside the start so the bench's own share of the window
     // is visible instead of folded into the app's.
+    // One probe at a time. A probe is a readback that takes 2 s on software GL,
+    // and the tick timer keeps firing while it is in flight: without this guard
+    // two ticks run probes at once, READY fires more than once, and the phase
+    // split is decided by whichever probe came back last.
+    if (_probing) return;
+    _probing = true;
     final probeStart = now;
     _lastProbeMs = probeStart;
-    await _look(probeStart);
+    try {
+      await _look(probeStart);
+    } finally {
+      _probing = false;
+    }
     // No cap: a map that takes a minute to paint on a bad link is the answer,
     // not a broken run. If it never paints, the script's own wait fails and
     // says so.
-    if (!mapPainted) return;
+    if (!mapPainted || _ready) return;
     _ready = true;
     // After the await, not before it: the map was confirmed painted when the
     // probe came back, and the probe is the bench's own work, so a number taken
