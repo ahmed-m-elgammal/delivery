@@ -44,6 +44,7 @@ class SupabaseOrdersRepository implements OrdersRepository, LiveOrderSource {
         lines: order.lines,
         promoCode: order.promoCode,
         fulfilment: order.fulfilment,
+        idempotencyKey: order.idempotencyKey,
       ),
     );
     _revision.value++;

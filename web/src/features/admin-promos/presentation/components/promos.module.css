@@ -133,3 +133,15 @@
   gap: var(--space-sm);
   justify-content: flex-end;
 }
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-xl);
+}
+
+.queueTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}

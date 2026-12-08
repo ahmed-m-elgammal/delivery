@@ -13,40 +13,56 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushTitleOrder => 'طلبك';
 
   @override
-  String get pushStatusPlaced => 'طلبك وصلنا';
+  String get pushStatusPlaced => 'وصلنا';
 
   @override
-  String get pushStatusAccepted => 'طلبك اتقبل';
+  String get pushStatusAccepted => 'اتقبل';
 
   @override
-  String get pushStatusPreparing => 'طلبك بيتحضّر';
+  String get pushStatusPreparing => 'بيتحضّر';
 
   @override
-  String get pushStatusReady => 'طلبك جاهز';
+  String get pushStatusReady => 'جاهز';
 
   @override
-  String get pushStatusPickedUp => 'الطيار استلم طلبك';
+  String get pushStatusPickedUp => 'الطيار استلمه';
 
   @override
-  String get pushStatusOnTheWay => 'طلبك في الطريق';
+  String get pushStatusOnTheWay => 'في الطريق';
 
   @override
-  String get pushStatusDelivered => 'طلبك اتسلم';
+  String get pushStatusDelivered => 'اتسلم';
 
   @override
-  String get pushStatusCancelled => 'طلبك اتلغى';
+  String get pushStatusCancelled => 'اتلغى';
 
   @override
-  String get pushStatusRejected => 'المحل مقدرش يقبل طلبك';
+  String get pushStatusRejected => 'المحل رفضه';
 
   @override
-  String get pushStatusReadyForPickup => 'طلبك جاهز للاستلام';
+  String get pushStatusReadyForPickup => 'جاهز تستلمه';
 
   @override
-  String get pushStatusCollected => 'تم استلام طلبك';
+  String get pushStatusCollected => 'اتسلّم من المحل';
 
   @override
-  String get pushStatusUpdated => 'فيه جديد في طلبك';
+  String get pushStatusUpdated => 'فيه جديد';
+
+  @override
+  String get pushStatusRiderSecondBag => 'شنطة تانية جاهزة في نفس الطلب';
+
+  @override
+  String get pushStatusRiderAssigned => 'فيه طلب جديد عليك';
+
+  @override
+  String get pushStatusRiderReady => 'الأكل جاهز للاستلام';
+
+  @override
+  String get riderPushPromptTitle => 'خليك عارف الشغل اللي معاك';
+
+  @override
+  String get riderPushPromptBody =>
+      'هنقولك لما تيجي لك شنطة تانية على نفس الطلب.';
 
   @override
   String get pushPromptTitle => 'خليك عارف حالة طلبك';

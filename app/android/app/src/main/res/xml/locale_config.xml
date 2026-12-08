@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two languages the app itself ships (values and values-ar in every module, plus
+     packages/*/lib/l10n). Android reads this list for the per-app language screen and for
+     resolving the string names a push carries, which is why it has to name both. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="ar" />
+</locale-config>

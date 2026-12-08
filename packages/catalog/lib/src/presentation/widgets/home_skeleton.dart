@@ -101,15 +101,21 @@ class VendorCardSkeleton extends StatelessWidget {
                   child: AppSkeleton(),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    const AppSkeleton(
+                // the card this stands in for lays its pills out in a Wrap
+                // that reflows on a narrow screen (VendorCard), so the
+                // placeholder does the same: two 96px chips need 196px, and a
+                // 320px phone leaves the column 168px (they overflowed by
+                // 28px as a fixed Row)
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: const [
+                    AppSkeleton(
                       width: AppSize.vendorLogo,
                       height: AppSize.skeletonChip,
                       radius: AppRadius.sm,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    const AppSkeleton(
+                    AppSkeleton(
                       width: AppSize.vendorLogo,
                       height: AppSize.skeletonChip,
                       radius: AppRadius.sm,

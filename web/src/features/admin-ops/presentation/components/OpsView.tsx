@@ -1,5 +1,6 @@
 'use client';
 
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useI18n } from '@/i18n';
@@ -13,7 +14,9 @@ import { TimingCard } from './TimingCard';
 /** The operations screen: timings, vendor quality, refusal cost. */
 export function OpsView({ state }: { state: AdminOpsState }) {
   const { t } = useI18n();
-  const loading = state.mainStatus === 'loading';
+  // rows already on screen stay there through a refresh, and a refresh that
+  // failed says so above them instead of replacing them
+  const loading = state.mainStatus === 'loading' && !state.timing;
   const failed = state.mainStatus === 'error' || state.refusalStatus === 'error';
 
   if (loading) {
@@ -47,7 +50,15 @@ export function OpsView({ state }: { state: AdminOpsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.ops.subtitle')}</p>
+      <div className={styles.headerRow}>
+        <p className={styles.note}>{t('admin.ops.subtitle')}</p>
+        {/* the same secondary Refresh the other screens carry: these numbers are
+            read for decisions, so they need a way to be re-read in place */}
+        <Button variant="secondary" onClick={state.reload}>
+          {t('common.refresh')}
+        </Button>
+      </div>
+      {state.stale ? <AppStaleBanner /> : null}
       <div className={styles.periodRow}>
         <h2 className={styles.cardTitle}>{t('admin.ops.periodTitle')}</h2>
         <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />

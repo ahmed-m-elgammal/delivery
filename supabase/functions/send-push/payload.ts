@@ -7,6 +7,9 @@ export interface PendingNotification {
   id: string;
   user_id: string;
   order_id: string | null;
+  // the bag the push is about: a rider's card is one part, and two bags of one
+  // order are two cards, so the phone needs the part to open the right one
+  part_id: string | null;
   status_code: string | null;
   text_key: string | null;
   type: string;
@@ -33,10 +36,18 @@ export function dataFor(n: PendingNotification): Record<string, string> {
     type: n.type,
     notification_id: n.id,
     order_id: n.order_id ?? "",
+    part_id: n.part_id ?? "",
     status_code: n.status_code ?? "",
     text_key: n.text_key ?? "",
   };
 }
+
+/**
+ * The Android channel every order push uses. The app creates it (OrderUpdatesChannel.kt) and
+ * names it as the manifest default. Never change the id after release: a new id resets every
+ * customer's notification settings for the old channel.
+ */
+export const CHANNEL_ID = "order_updates";
 
 /** One FCM HTTP v1 message for one device token. */
 export function buildMessage(token: string, n: PendingNotification) {
@@ -47,7 +58,11 @@ export function buildMessage(token: string, n: PendingNotification) {
       data: dataFor(n),
       android: {
         priority: "HIGH",
-        notification: { title_loc_key: TITLE_KEY, body_loc_key: body },
+        notification: {
+          title_loc_key: TITLE_KEY,
+          body_loc_key: body,
+          channel_id: CHANNEL_ID,
+        },
       },
       apns: {
         headers: { "apns-priority": "10", "apns-push-type": "alert" },

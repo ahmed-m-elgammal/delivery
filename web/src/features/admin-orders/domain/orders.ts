@@ -6,7 +6,7 @@
 // Status is data, not code (AGENTS.md rule 6): the steps, their order and the
 // customer text key come from the status config table, so the list asks the
 // repository for them instead of keeping its own list of codes.
-import { NO_SEARCH, matchesSearch, type OrdersSearch } from './orders-search.ts';
+import { NO_SEARCH, isSearching, matchesSearch, type OrdersSearch } from './orders-search.ts';
 
 export type StatusTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error';
 
@@ -38,6 +38,17 @@ export interface AdminOrderRow {
   /** ISO timestamp the order was placed. */
   placedAt: string;
   statusCode: string;
+  /**
+   * Some part of this order is a ready delivery part on platform riders with
+   * nobody assigned (0102's definition, from admin_order_json). The order's own
+   * status cannot say it: a two-part order with one ready and one cooking
+   * derives to preparing, and the ready part would go unmentioned.
+   *
+   * Undefined means the server did not say, which is what a web build running
+   * ahead of 0102 sees. That is not the same as false, so the card falls back
+   * to its old own condition only when the field is missing.
+   */
+  waitingForRider?: boolean;
   /**
    * Why the order was cancelled, as the admin typed it (orders.cancel_reason).
    * Free text, not localized; '' when nobody gave a reason, which is the case
@@ -84,6 +95,11 @@ export interface OrdersPage {
   rows: AdminOrderRow[];
   /** Null when this was the last page. */
   nextCursor: string | null;
+  /**
+   * How many rows the filter matched, on the first page only, or null when the
+   * server did not say (the unfiltered page read has no count).
+   */
+  total: number | null;
 }
 
 export const ORDERS_PAGE_SIZE = 5;
@@ -111,7 +127,7 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   let rest = sorted;
   if (query.cursor !== null) {
     const split = query.cursor.indexOf('|');
-    if (split < 0) return { rows: [], nextCursor: null };
+    if (split < 0) return { rows: [], nextCursor: null, total: null };
     const at = query.cursor.slice(0, split);
     const id = query.cursor.slice(split + 1);
     rest = sorted.filter((row) => row.placedAt < at || (row.placedAt === at && row.id < id));
@@ -119,7 +135,12 @@ export function pageOf(rows: AdminOrderRow[], query: OrdersPageQuery): OrdersPag
   const page = rest.slice(0, query.size);
   const last = page[page.length - 1];
   const hasMore = last !== undefined && rest.length > query.size;
-  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null };
+  // the server sends a total only on a narrowed first page (0136): the default
+  // visit takes no count, so the demo must not show one either, or the screen
+  // Ali looks at in the demo is not the one that ships
+  const narrowed = query.statusCode !== null || isSearching(query.search ?? NO_SEARCH);
+  const total = narrowed && query.cursor === null ? sorted.length : null;
+  return { rows: page, nextCursor: hasMore && last ? cursorOf(last) : null, total };
 }
 
 /** Vendor names for a row, joined by the locale's separator. */

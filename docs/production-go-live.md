@@ -81,7 +81,7 @@ place the SQL suite runs.
 
 ## 4. Apply the migrations to production
 
-There are 74 migration files in `supabase/migrations`, applied in filename
+There are 98 migration files in `supabase/migrations`, applied in filename
 order. `tools/apply_migrations_supabase.sh` is the only thing that applies
 them, and it keeps a ledger in `public._ci_migrations` with a fingerprint of
 every file, so a re-run applies only what is new and refuses to continue if a
@@ -97,11 +97,29 @@ Who runs it:
   never by CI. It runs the same script with the `SUPABASE_PROD_` values and
   nothing else, so production is only ever touched on purpose.
 
+Reading production is a separate action from changing it. Before the first
+"Production migrate", and any time you want to see what production holds:
+
+- GitHub, Actions, "DB schema audit", Run workflow, target `production`. It
+  only reads. It prints a verdict line, whether the ledger table exists, which
+  migration files a deploy would apply, any drifted file, and every public
+  table with its row count. On a brand-new project the verdict reads "EMPTY
+  DATABASE ... would apply all N migration files from scratch". If it reads
+  "STOP AND LOOK", tables exist that nothing recorded: do not run "Production
+  migrate" until someone has looked.
+- Before it reads anything, it proves the connection refuses writes. If that
+  proof fails, the run fails and says so, and nothing was read. A red run is
+  never a sign that production changed.
+- It needs the same two secrets as the migrate workflow, so run it after
+  part 3. The first dispatch of this workflow should be target `test`, to see
+  a populated result once.
+
 To put a migration on production:
 
 1. Merge the migration to `main` and let CI prove it on the test project.
-2. GitHub, Actions, "Production migrate", Run workflow.
-3. Read the run. It refuses to start when the production secrets are empty, and
+2. Run "DB schema audit" with target `production` and read the verdict.
+3. GitHub, Actions, "Production migrate", Run workflow.
+4. Read the run. It refuses to start when the production secrets are empty, and
    refuses when they hold the test project's reference. It applies only what
    the production ledger does not have, then prints how many migrations the
    ledger holds and the newest one.
@@ -194,9 +212,34 @@ approved (part 8).
    live only after admin approval. You approve them at `/admin/approvals/`,
    which creates the category, the item and its prices
    (`approve_item_edit`, `supabase/migrations/0032_approve_item_edit.sql`).
-6. Optional, both harmless to skip for the first order: `/promos/` for the
-   vendor's offers, and the menu photo import on the same screen once the photo
-   gateway is deployed.
+6. Optional, both harmless to skip for the first order: the vendor's promos and
+   the menu photo import.
+
+   Promos: `/promos/` lists the codes the branch runs, where each stands with
+   Marketak's approval, and how many orders used each one. The switch is the
+   vendor's half of the approval. Turning a draft on submits it
+   (`vendor_set_promo_active`, migration 0141) and it waits as pending; only you
+   can approve it, and the vendor's call cannot write `active`. Turning a live
+   code off puts it back to draft and drops the approval, so it needs a second
+   approval to come back. An ended code cannot be submitted at all.
+
+   A vendor makes a code with "New code" on `/promos/`. It is saved as a draft
+   (`vendor_create_promo`, migration 0143), shows up in your promo queue as
+   pending, and only you can approve it. The vendor's own call never writes
+   `active`, and the create call itself refuses a delivery or free-delivery
+   shape.
+
+   A vendor code is products-only. One that also takes something off delivery is
+   refused at approval and at create: settlement only charges a platform-funded
+   promo, so a live vendor delivery code would leave that order short by the
+   discount. Pricing scopes it too (0144): a vendor row's delivery half only
+   counts when the whole cart is that vendor's, so a row that reached the table
+   some other way cannot take another vendor's fee either. Platform codes are
+   unchanged. Until we decide how a vendor-funded delivery discount is booked,
+   the form and the queue both refuse one with "products only".
+
+   Menu photos: `/menu/photo/` reads a photographed menu into the same approval
+   queue as a sheet import, once the photo gateway is deployed.
 
 ## 9. Test one order
 
@@ -314,3 +357,11 @@ summary line that says the object was read back and matched.
   sign-in is Google or Apple only. That rule is written for the app; decide
   whether staff email and password is acceptable, and say so in AGENTS.md so
   the next reader is not surprised.
+- ~~I. A vendor cannot create a promo code.~~ Done: "New code" on `/promos/`
+  writes a draft through `vendor_create_promo` (migration 0143), which runs the
+  same checks as the admin function and refuses a status from the client; the
+  admin queue then approves it (0142). A code is vendor-wide rather than per
+  branch (0009 has no branch column), so the branch on the screen only decides
+  which vendor is asking, and a code is products-only (part 8 says why).
+  `promos` has no minimum-order column, so the screen no longer shows a
+  minimum-order line.

@@ -454,3 +454,10 @@
 .linkButton {
   text-decoration: none;
 }
+
+/* A figure that opens the rows behind it: reads as the number, not as a button. */
+.drill {
+  color: var(--color-primary);
+  text-decoration: underline;
+  font: inherit;
+}

@@ -15,6 +15,13 @@
   font-size: var(--text-body);
 }
 
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -102,6 +109,12 @@
 .fact dt {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
+}
+
+.factNote {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  white-space: nowrap;
 }
 
 .fact dd {

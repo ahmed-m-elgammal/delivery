@@ -109,8 +109,19 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get soldOut => 'Sold out';
 
   @override
-  String cartBarLabel(String count, String total, String currency) {
-    return '$count items · $total $currency';
+  String cartBarLabel(
+    int count,
+    String countText,
+    String total,
+    String currency,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText items',
+      one: '$countText item',
+    );
+    return '$_temp0 · $total $currency';
   }
 
   @override

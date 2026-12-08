@@ -1,8 +1,8 @@
 // Plain-language layer for the vendor's menu screen (ar).
 export const arVendorMenuPlain: Record<string, string> = {
   'vendor.plain.menu.summaryTitle': 'منيوك دلوقتي',
-  'vendor.plain.menu.lead': 'في الصفحة دي: {shown} صنف، منهم {soldOut} متعلم عليهم خلصان.',
-  'vendor.plain.menu.leadAllOn': 'في الصفحة دي: {shown} صنف، وكلهم متاحين للطلب.',
+  'vendor.plain.menu.lead': 'في الصفحة دي: {shown}، منهم {soldOut} خلصان.',
+  'vendor.plain.menu.leadAllOn': 'في الصفحة دي: {shown}، ومفيش حاجة خلصانة.',
   'vendor.plain.menu.leadEmpty': 'مفيش حاجة في الصفحة دي مطابقة للي بتدور عليه.',
   'vendor.plain.menu.means':
     'الصنف اللي عليه خلصان مايتطلبش، ومابيبانش للعملاء. رجّعه متاح لما يبقى موجود تاني.',

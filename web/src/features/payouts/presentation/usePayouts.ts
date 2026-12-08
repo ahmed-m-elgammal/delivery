@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { afterFailure, isNotAllowed } from '@/components/ui/stale-state';
 import { useVendorSession } from '@/features/session/presentation/useVendorSession';
 import { payoutsRepository } from '../data';
 import {
@@ -15,6 +16,10 @@ import type { PayoutsPage } from '../domain/payouts';
 
 export interface PayoutsState {
   status: 'loading' | 'error' | 'ready';
+  /** A refresh failed while the ledger is on screen: it stays and says it may be old. */
+  stale: boolean;
+  /** The next page failed to load. Nothing on screen is old; the page is missing. */
+  moreFailed: boolean;
   totals: AccountTotals;
   adjustments: Adjustment[];
   settlements: Settlement[];
@@ -38,6 +43,10 @@ export function usePayouts(): PayoutsState {
   const vendorId = vendor?.id ?? null;
   const [page, setPage] = useState<PayoutsPage | null>(null);
   const [status, setStatus] = useState<PayoutsState['status']>('loading');
+  const [stale, setStale] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const ledgerShown = useRef(false);
+  ledgerShown.current = page !== null;
   const [loadingMore, setLoadingMore] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -45,16 +54,20 @@ export function usePayouts(): PayoutsState {
   useEffect(() => {
     if (!vendorId) return undefined;
     let cancelled = false;
-    setStatus('loading');
+    if (!ledgerShown.current) setStatus('loading');
     payoutsRepository
       .read(vendorId, null)
       .then((first) => {
         if (cancelled) return;
         setPage(first);
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (!cancelled) setStatus('error');
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const next = afterFailure(ledgerShown.current, isNotAllowed(error) ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
     return () => {
       cancelled = true;
@@ -66,13 +79,19 @@ export function usePayouts(): PayoutsState {
     setLoadingMore(true);
     payoutsRepository
       .read(vendorId, page.cursor)
-      .then((older) => setPage((current) => (current ? appendPage(current, older) : current)))
-      .catch(() => setStatus('error'))
+      .then((older) => {
+        setPage((current) => (current ? appendPage(current, older) : current));
+        setMoreFailed(false);
+      })
+      // the ledger on screen is current; the next page never arrived
+      .catch(() => setMoreFailed(true))
       .finally(() => setLoadingMore(false));
   }, [vendorId, page, loadingMore]);
 
   return {
     status,
+    stale,
+    moreFailed,
     totals: page?.totals ?? EMPTY_TOTALS,
     adjustments: page?.adjustments ?? [],
     settlements: page?.settlements ?? [],

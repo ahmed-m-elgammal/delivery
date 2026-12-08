@@ -19,6 +19,7 @@ const vendor = (over: Partial<AdminVendor>): AdminVendor => ({
   isBusy: false,
   branchCount: 1,
   ordersToday: 0,
+  ordersTodayCancelled: 0,
   ...over,
 });
 

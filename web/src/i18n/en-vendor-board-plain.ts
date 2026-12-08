@@ -2,7 +2,6 @@
 // rest of the strings in index.tsx.
 export const enVendorBoardPlain: Record<string, string> = {
   'vendor.plain.board.summaryTitle': 'Your work right now',
-  'vendor.plain.board.lead': 'You have {toAccept} to accept, {preparing} being cooked and {ready} ready for the rider.',
   'vendor.plain.board.leadQuiet': 'Nothing is waiting right now. New orders show up here the moment they arrive.',
   'vendor.plain.board.means':
     'Accept an order to start cooking it. Mark it ready when it is packed. A new order that waits too long turns red.',

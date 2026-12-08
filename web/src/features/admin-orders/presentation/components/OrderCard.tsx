@@ -17,6 +17,8 @@ import type { OrderActions } from '../../domain/order-actions';
 import { splitElapsed, vendorLabel } from '../../domain/orders';
 import type { AdminOrderRow, OrderStatusStep } from '../../domain/orders';
 import { orderPlainKey } from '../plain-orders';
+import type { LateLine, LatePart } from '../plain-orders';
+import { cardLateLine, lateMinutesPhrase } from '../plain-orders';
 import { useOrderCard } from '../useOrderCard';
 import { AssignPanel, CancelPanel } from './OrderCardPanels';
 import { RefusalPanel } from './RefusalPanel';
@@ -28,6 +30,8 @@ interface OrderCardProps {
   steps: OrderStatusStep[];
   now: number;
   actions: OrderActions;
+  /** The worst part of this order past its step limit, when the stuck screen has one. */
+  late?: LatePart;
 }
 
 /**
@@ -35,7 +39,7 @@ interface OrderCardProps {
  * has it and who is waiting for it, what it is, and the actions that follow.
  * The list and the live board both render this card.
  */
-export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
+export function OrderCard({ row, steps, now, actions, late }: OrderCardProps) {
   const { t, locale } = useI18n();
   const card = useOrderCard(row, actions);
   const step = steps.find((candidate) => candidate.code === row.statusCode);
@@ -48,6 +52,14 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           minutes: formatCount(minutes, locale),
         })
       : t('admin.orders.elapsedMinutes', { minutes: formatCount(minutes, locale) });
+  // The same live clock as the elapsed line above, and the same formatter as
+  // every other count on the card: one card, one clock, one way of printing it.
+  const lateLine: LateLine | undefined = late
+    ? cardLateLine(late, now, (value) => formatCount(value, locale))
+    : undefined;
+  // one minute is not "1 minutes": the phrase goes through the plural family
+  const lateOver = lateLine ? lateMinutesPhrase(lateLine.minutes, locale, t) : '';
+  const plain = orderPlainKey(row, step, lateLine ? { ...lateLine, over: lateOver } : undefined);
   const slot = riderSlot(row);
   const hidden = hiddenItemCount(row);
 
@@ -55,7 +67,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
     <article className={styles.card}>
       <header className={styles.head}>
         <div className={styles.headMain}>
-          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : row.statusCode}</Pill>
+          <Pill tone={step?.tone ?? 'neutral'}>{step ? t(step.labelKey) : t('admin.board.otherStatus')}</Pill>
           <span className={styles.code} dir="ltr">
             {row.code}
           </span>
@@ -68,7 +80,7 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
         </div>
       </header>
 
-      <p className={styles.plainLine}>{t(orderPlainKey(row, step))}</p>
+      <p className={styles.plainLine}>{t(plain.key, plain.vars)}</p>
 
       {row.cancelReason ? (
         <p className={styles.cancelReason}>
@@ -101,7 +113,9 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           <a className={styles.phone} href={telHref(row.customer.phone)} dir="ltr">
             {row.customer.phone}
           </a>
-          <span className={styles.address}>{row.addressLine}</span>
+          <span className={styles.address} dir="auto">
+            {row.addressLine}
+          </span>
           {row.location ? (
             <a
               className={styles.inlineLink}
@@ -168,7 +182,9 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           {row.discountPiasters > 0 ? (
             <span className={styles.discount}>
               <span>{t('admin.orders.discount.saved')}</span>
-              <PriceLabel piasters={row.discountPiasters} />
+              <span className={styles.discountAmount}>
+                <PriceLabel piasters={row.discountPiasters} />
+              </span>
               {row.promoCode ? (
                 <span className={styles.discountCode}>
                   {t('admin.orders.discount.withCode', { code: row.promoCode })}
@@ -179,9 +195,10 @@ export function OrderCard({ row, steps, now, actions }: OrderCardProps) {
           <span className={styles.moneyTotal}>
             <span className={styles.total}>
               <PriceLabel piasters={row.totalPiasters} />
-            </span>
+            </span>{' '}
             <Pill tone="neutral">{t(`admin.orders.payment.${row.paymentMethod}`)}</Pill>
           </span>
+          <span className={styles.muted}>{t('admin.orders.totalBasis')}</span>
         </div>
       </div>
 

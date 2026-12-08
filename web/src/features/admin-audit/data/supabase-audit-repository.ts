@@ -41,7 +41,8 @@ export function createSupabaseAuditRepository(client: SupabaseClient): AuditRepo
   return {
     async list(query: AuditQuery): Promise<AuditPage> {
       let request = client
-        .from('audit_log')
+        // audit_feed (0146): audit_log plus settings_history in one shape
+        .from('audit_feed')
         .select(ROW_COLUMNS, { count: 'exact' })
         .order('at', { ascending: false })
         .order('id', { ascending: false });

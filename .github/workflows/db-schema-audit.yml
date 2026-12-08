@@ -1,0 +1,121 @@
+name: DB schema audit
+
+# Read-only. Shows what a migration deploy would land on: the migration ledger
+# (or that it does not exist yet) and the shape of the schema. It never applies
+# anything. tools/db_schema_audit.sh runs every statement in a READ ONLY
+# transaction and, before the audit, proves the server refuses writes in that
+# session; if that proof fails the job fails and nothing is read.
+#
+# Run it by hand with target=production before the first "Production migrate"
+# (docs/production-go-live.md), and again any time you want to see production's
+# ledger without changing it. Pull requests that touch the audit run the
+# self-test (scratch database) and the audit against the test project.
+#
+# Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD (production job
+# only). Variable: SUPABASE_PROD_DB_HOST (optional host:port).
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which project to read"
+        type: choice
+        options: [test, production]
+        default: test
+  pull_request:
+    paths:
+      - tools/db_schema_audit.sh
+      - tools/db_schema_audit.sql
+      - tools/test_db_schema_audit.sh
+      - .github/workflows/db-schema-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    # No secrets: a throwaway Postgres, proving the audit's safety properties.
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - run: tools/test_db_schema_audit.sh
+        env:
+          DB_AUDIT_CONN: host=127.0.0.1 port=5432 dbname=postgres user=postgres password=scratch
+
+  test-project:
+    # Read-only is not lock-free: the per-table counts take ACCESS SHARE and
+    # wait behind another session's DDL, and that wait is what turned #450's
+    # run of this job into a 2m43s failure (the server's statement cap plus
+    # overhead) while the same audit took 25s in #455. The wrapper also sets a
+    # bounded lock_timeout, so a blocked audit fails fast and names the wait
+    # instead of hanging.
+    #
+    # The group is the project-wide `marketak-test` (5 Dec, #468), the same
+    # constant key the jobs that apply, dump or seed the test project use.
+    # This job only reads, and it is in the group anyway: a read is not
+    # lock-free, and #450 was this audit meeting another session's DDL. The
+    # short read-only checks (db-ledger-audit, db-state-check, auth-probe,
+    # supabase-verify) stay out, because they do not hold the project open.
+    # Until this change the key was `marketak-test-${{ github.ref }}`, which
+    # serialised the audit with its own branch's apply and with nothing else:
+    # order-e2e, db-nightly, seed-demo-menus and the cycle workflows were a
+    # different lock, so a cross-branch overlap was still possible, and #450
+    # was that collision. The audit now waits at the runner, and the
+    # lock_timeout only has to cover sessions outside the group (a hand-run
+    # psql, a dump).
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch' && inputs.target == 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: audit marketak-test
+        run: |
+          set -o pipefail
+          tools/db_schema_audit.sh marketak-test | tee /tmp/audit.txt
+          { echo '### DB audit: marketak-test (read only)'; echo '```'; cat /tmp/audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ vars.SUPABASE_PROD_DB_HOST }}
+      TEST_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: say so when the production secrets are missing
+        if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
+        run: |
+          echo "::error::nothing read: set SUPABASE_PROD_PROJECT_REF and SUPABASE_PROD_DB_PASSWORD first (docs/production-go-live.md part 3)."
+          exit 1
+      - name: refuse to label the test project as production
+        if: env.SUPABASE_PROJECT_REF != '' && env.SUPABASE_PROJECT_REF == env.TEST_PROJECT_REF
+        run: |
+          echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF holds the test project's reference."
+          exit 1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: audit production
+        run: |
+          set -o pipefail
+          tools/db_schema_audit.sh production | tee /tmp/audit.txt
+          { echo '### DB audit: production (read only)'; echo '```'; cat /tmp/audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

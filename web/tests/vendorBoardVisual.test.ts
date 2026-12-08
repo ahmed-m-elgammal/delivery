@@ -5,7 +5,7 @@ import {
   vendorBoardLead,
 } from '../src/features/orders/presentation/plain-vendor-board.ts';
 
-const f = { count: (value: number) => String(value) };
+const f = { count: (value: number) => String(value), countNoun: (value: number) => String(value) };
 
 test('the lead names what is waiting for the vendor', () => {
   const lead = vendorBoardLead({ toAccept: 2, preparing: 3, ready: 1 }, f);

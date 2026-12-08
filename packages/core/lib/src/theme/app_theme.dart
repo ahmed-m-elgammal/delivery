@@ -34,11 +34,19 @@ abstract final class AppColors {
   /// Grouped/inset surfaces, banners.
   static const Color surfaceAlt = Color(0xFFFFE4E6);
 
+  /// Resting surface with no signal (docs/design/tokens.json quietSurface):
+  /// warm sand, not pink. The profile avatar placeholder.
+  static const Color quietSurface = Color(0xFFF6E7E0);
+
   /// Decorative dividers and card outlines (not a control boundary).
   static const Color border = Color(0xFFF5E4E1);
 
   /// Focused input border, selected outline (WCAG 1.4.11).
   static const Color controlBorder = Color(0xFFE11D48);
+
+  /// Resting boundary of a card or field (docs/design/tokens.json fieldBorder):
+  /// mid grey, so a card edge reads without the black or the brand pink.
+  static const Color fieldBorder = Color(0xFF8A7F7C);
   static const Color textPrimary = Color(0xFF1C1917);
   static const Color textSecondary = Color(0xFF57534E);
   static const Color textInverse = Color(0xFFFFFFFF);
@@ -97,6 +105,12 @@ abstract final class AppLayout {
 /// Fixed sizes: tap targets, spinner sizes and stroke widths (rule 2).
 abstract final class AppSize {
   static const double tapTarget = 48;
+
+  /// The one primary action on a screen, taller than a row.
+  static const double primaryAction = 56;
+
+  /// Profile: side of the avatar circle.
+  static const double profileAvatar = 72;
 
   /// Divider line between list rows.
   static const double hairline = 1;
@@ -216,12 +230,33 @@ abstract final class AppDuration {
   /// How long the splash screen holds before navigating on.
   static const Duration splash = Duration(milliseconds: 2200);
 
+  /// How long a screen waits for optional metadata before it paints what it
+  /// already has. Bounded on purpose: a screen's main content never sits
+  /// behind a request it can live without, and the optional part either makes
+  /// this window or is dropped rather than inserted under a reader.
+  static const Duration optionalRead = Duration(milliseconds: 400);
+
   /// How long a sign-in waits for the browser round trip.
   static const Duration signInWait = Duration(minutes: 2);
 
   /// How long a GPS fix may take before the screen offers the text fields
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
+
+  /// How often a list that has no push re-reads the backend (the rider's
+  /// deliveries): how soon a new assignment shows up.
+  static const Duration listRefresh = Duration(seconds: 30);
+
+  /// How long a rider's statement stays fresh enough to show again without a
+  /// new read. Entering the money tab re-reads only past this window, so
+  /// flicking between the two tabs is not a round trip per tap, while a figure
+  /// that could have moved refreshes the moment the tab is opened.
+  static const Duration moneyFresh = Duration(seconds: 60);
+
+  /// How long one read of such a list may take before it counts as failed.
+  /// Shorter than [listRefresh], so a hung connection reaches the stale path
+  /// before the next poll.
+  static const Duration listReadTimeout = Duration(seconds: 10);
 
   /// How long a downloaded image stays on disk before it counts as a miss and
   /// is fetched again (the image disk cache TTL).

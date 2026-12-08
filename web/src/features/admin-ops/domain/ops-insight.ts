@@ -1,5 +1,6 @@
 // What the operations screens say in plain words, from figures they already
 // have. Pure functions, so the wording rules can be tested without a browser.
+import { minutesSince } from '../../../lib/format.ts';
 import type { DispatchHourRow, StuckOrder, UnassignedPart } from './dispatch.ts';
 import type {
   OpsTiming,
@@ -99,14 +100,66 @@ export function peakHour(rows: DispatchHourRow[]): { hour: number; parts: number
 }
 
 /** Waiting parts, longest wait first. */
+/** A wait we can measure and a wait we cannot are two different populations. */
+export function splitWaiting(rows: UnassignedPart[]): {
+  known: UnassignedPart[];
+  unmeasured: number;
+  total: number;
+} {
+  const known = longestWaiting(rows.filter((row) => row.ageMin !== null));
+  return { known, unmeasured: rows.length - known.length, total: rows.length };
+}
+
+/**
+ * The number of parts waiting for a rider, which is every ready part with no
+ * rider: the ones whose wait we measured plus the ones whose wait nobody
+ * started (0095 keeps those in the list with no figure). The chart can only
+ * draw the measured ones, so the tile and the lead add the rest back in;
+ * otherwise the screen says "2 waiting" over a list of three rows, and a
+ * dispatcher reads two undelivered orders where there are three.
+ */
+export function waitingParts(byHour: { unassigned: number }[], rows: UnassignedPart[]): number {
+  const measured = byHour.reduce((sum, row) => sum + row.unassigned, 0);
+  return measured + rows.filter((row) => row.ageMin === null).length;
+}
+
 export function longestWaiting(rows: UnassignedPart[]): UnassignedPart[] {
-  return [...rows].sort((a, b) => b.ageMin - a.ageMin || a.orderCode.localeCompare(b.orderCode));
+  // unknown waits sort last: they are not the longest, they are the ones we
+  // cannot compare, and putting them first would claim they are the worst
+  return [...rows].sort(
+    (a, b) => (b.ageMin ?? -1) - (a.ageMin ?? -1) || a.orderCode.localeCompare(b.orderCode),
+  );
+}
+
+/**
+ * A duration the payload measured at its asOf, carried to the screen's own
+ * clock: a figure baked at fetch time stops moving the moment the screen goes
+ * stale, which is exactly when the reader needs it to keep counting.
+ */
+export function liveMinutes(payloadMinutes: number | null, asOf: string, nowMs: number): number | null {
+  // A wait nobody measured does not start counting when the screen opens: it
+  // stays unknown, and the screen says so.
+  if (payloadMinutes === null) return null;
+  return payloadMinutes + minutesSince(asOf, nowMs);
 }
 
 export function stuckByWaiting(rows: StuckOrder[]): Record<'vendor' | 'rider' | 'customer', number> {
   const counts = { vendor: 0, rider: 0, customer: 0 };
   for (const row of rows) counts[row.waitingOn] += 1;
   return counts;
+}
+
+/**
+ * One row per order. An order stuck in two places is one stuck order with two
+ * problems, so the worst part speaks for it and the count is orders, not parts.
+ */
+export function stuckOrdersByOrder(rows: StuckOrder[]): StuckOrder[] {
+  const worst = new Map<string, StuckOrder>();
+  for (const row of rows) {
+    const current = worst.get(row.orderCode);
+    if (!current || row.stuckOverMin > current.stuckOverMin) worst.set(row.orderCode, row);
+  }
+  return [...worst.values()];
 }
 
 /** The part furthest past its step limit. */

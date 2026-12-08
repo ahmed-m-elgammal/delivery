@@ -1,6 +1,8 @@
-// Admin audit log: a read-only window on audit_log, the append-only trail every
-// admin action writes. The table already carries an admin-only select policy
-// (0017), so this screen reads it directly and needs no RPC of its own.
+// Admin audit log: a read-only window on audit_feed (0146), which is audit_log
+// - the append-only trail every admin action writes - plus settings_history, so
+// a change to the settings that price every order shows up beside the actions.
+// Both tables carry an admin-only select policy (0017) and the view is
+// security_invoker, so this screen still reads nothing a non-admin could not.
 
 /** One audit_log row, as the screen shows it. */
 export interface AuditEntry {
@@ -41,7 +43,14 @@ export interface AuditPage {
 }
 
 /** The actions the dashboard writes today. A code outside this list still shows, as its raw code. */
-export const AUDIT_ACTIONS = ['admin_assign_rider', 'admin_cancel_order', 'admin_record_refusal'] as const;
+export const AUDIT_ACTIONS = [
+  'admin_assign_rider',
+  'admin_cancel_order',
+  'admin_record_refusal',
+  'admin_settle',
+  'admin_payout',
+  'settings_changed',
+] as const;
 
 export const AUDIT_PAGE_SIZE = 50;
 
@@ -122,19 +131,27 @@ function showValue(value: unknown): string {
 }
 
 /** The diff keys the dashboard writes, each with the label the screen shows. */
-const DIFF_KEY_LABELS: Record<string, string> = {
+export const DIFF_KEY_LABELS: Record<string, string> = {
   part_id: 'admin.audit.key.part_id',
   order_id: 'admin.audit.key.order_id',
   reason: 'admin.audit.key.reason',
   rider_id: 'admin.audit.key.rider_id',
   parts: 'admin.audit.key.parts',
+  // 0145: what a settle and a payout write
+  account_type: 'admin.audit.key.account_type',
+  account_id: 'admin.audit.key.account_id',
+  amount: 'admin.audit.key.amount',
+  method: 'admin.audit.key.method',
+  // 0146: a settings change writes what it was and what it became
+  old: 'admin.audit.key.old',
+  new: 'admin.audit.key.new',
 };
 
 /**
  * Reason codes the server may write. A reason an admin typed is free text and
  * shows as written: only these known codes get a translated label.
  */
-const REASON_LABELS: Record<string, string> = {
+export const REASON_LABELS: Record<string, string> = {
   customer_refused: 'admin.audit.reason.customer_refused',
   vendor_closed: 'admin.audit.reason.vendor_closed',
   out_of_stock: 'admin.audit.reason.out_of_stock',

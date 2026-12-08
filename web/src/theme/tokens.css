@@ -91,6 +91,11 @@
   --sidebar-width: 264px;
   --content-max-width: 1680px;
   --photo-preview-max-height: 480px;
+  --photo-thumbnail-width: 48px;
+  --photo-thumbnail-height: 56px;
+  --photo-modal-max-width: 1024px;
+  --photo-modal-vertical-padding: 128px;
+  --photo-modal-image-height: 700px;
   --board-breakpoint: 1120px;
   --shell-stack-breakpoint: 900px;
   --phone-breakpoint: 720px;

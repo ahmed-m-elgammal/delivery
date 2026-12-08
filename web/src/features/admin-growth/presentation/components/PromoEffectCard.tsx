@@ -34,13 +34,13 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
     id: row.promoId,
     label: row.code,
     value: row.costPiasters,
-    note: t('admin.growth.promo.uses', { count: countText(row.uses, locale) }),
+    note: t('admin.growth.promo.uses', { count: fmt.countNoun(row.uses, 'use') }),
   }));
   const rateBars: BarItem[] = promo.promos.map((row) => ({
     id: row.promoId,
     label: row.code,
     value: row.repeatRate ?? 0,
-    note: t('admin.growth.promo.uses', { count: countText(row.uses, locale) }),
+    note: t('admin.growth.promo.uses', { count: fmt.countNoun(row.uses, 'use') }),
   }));
 
   return (
@@ -48,7 +48,7 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
       <header className={styles.cardHead}>
         <h2 className={styles.cardTitle}>{t('admin.growth.promo.title')}</h2>
         <span className={styles.cardMeta}>
-          {t('admin.growth.promo.window', { days: promo.windowDays })}
+          {t('admin.growth.promo.window', { days: fmt.countNoun(promo.windowDays, 'day') })}
         </span>
       </header>
 
@@ -62,7 +62,7 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
         <KpiTile
           label={t('admin.growth.promo.cost')}
           value={moneyText(promo.total.costPiasters, t, locale)}
-          hint={t('admin.growth.promo.uses', { count: countText(promo.total.uses, locale) })}
+          hint={t('admin.growth.promo.uses', { count: fmt.countNoun(promo.total.uses, 'use') })}
           delta={
             <DeltaBadge
               change={percentChange(promo.total.costPiasters, before?.total.costPiasters ?? null)}
@@ -89,7 +89,7 @@ export function PromoEffectCard({ promo }: { promo: PromoEffect }) {
           label={t('admin.growth.promo.customers')}
           value={countText(promo.total.customers, locale)}
           hint={t('admin.growth.promo.openWindow', {
-            count: countText(promo.total.openWindowCustomers, locale),
+            count: fmt.countNoun(promo.total.openWindowCustomers, 'customer'),
           })}
           delta={
             <DeltaBadge

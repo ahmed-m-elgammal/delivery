@@ -20,8 +20,8 @@ insert into promos (id, code, source, vendor_id, applies_to, discount_type, valu
 values ('8f100000-0000-4000-8000-000000000020', 'VEND10', 'vendor',
         '8f100000-0000-4000-8000-000000000010', 'products', 'percent', 10,
         now() - interval '1 day', now() + interval '1 day', 'active', 'vendor');
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f100000-0000-4000-8000-000000000030',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f100000-0000-4000-8000-000000000030',
    '8f100000-0000-4000-8000-000000000001', 5000, 2000, 7000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8f100000-0000-4000-8000-000000000031',
@@ -64,8 +64,8 @@ insert into promos (id, code, source, applies_to, discount_type, value,
 values ('8f100000-0000-4000-8000-000000000040', 'SITE7', 'platform', 'products',
         'fixed', 1001, now() - interval '1 day', now() + interval '1 day',
         'active', 'platform');
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f100000-0000-4000-8000-000000000050',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f100000-0000-4000-8000-000000000050',
    '8f100000-0000-4000-8000-000000000001', 9000, 2000, 11000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8f100000-0000-4000-8000-000000000051',
@@ -106,8 +106,8 @@ select t_assert((select amount from ledger_entries
   'the platform books the product promo as its cost');
 
 -- an unknown code prices nothing and writes nothing
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f100000-0000-4000-8000-000000000060',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f100000-0000-4000-8000-000000000060',
    '8f100000-0000-4000-8000-000000000001', 1000, 500, 1500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total) values
   ('8f100000-0000-4000-8000-000000000061',
@@ -125,10 +125,10 @@ insert into promos (id, code, source, applies_to, discount_type, value, reuse_mo
 values ('8f100000-0000-4000-8000-000000000070', 'ONCE5', 'platform', 'products',
         'percent', 5, 'single_use',
         now() - interval '1 day', now() + interval '1 day', 'active', 'platform');
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8f100000-0000-4000-8000-000000000071',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8f100000-0000-4000-8000-000000000071',
    '8f100000-0000-4000-8000-000000000001', 2000, 500, 2500),
-  ('8f100000-0000-4000-8000-000000000072',
+  ('{"commission_pct":20}', '8f100000-0000-4000-8000-000000000072',
    '8f100000-0000-4000-8000-000000000001', 2000, 500, 2500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total) values
   ('8f100000-0000-4000-8000-000000000073',

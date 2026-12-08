@@ -5,9 +5,22 @@ import {
   customerHintKey,
   customersLead,
   topRefusers,
+  type CustomerNoun,
 } from '../src/features/admin-customers/presentation/plain-customers.ts';
+import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
+import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
+import { countNoun as countNounOf } from '../src/features/admin-ops/domain/counts-copy.ts';
 
-const f = { count: (value: number) => String(value) };
+const countsDicts: Record<string, Record<string, string>> = { ar: arCountsPlural, en: enCountsPlural };
+function tIn(locale: 'ar' | 'en') {
+  return (key: string, vars: Record<string, string | number> = {}) =>
+    (countsDicts[locale][key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
+}
+
+const f = {
+  count: (value: number) => String(value),
+  countNoun: (value: number, noun: CustomerNoun) => countNounOf(tIn('en'), 'en', value, noun),
+};
 
 function customer(id: string, over: Partial<AdminCustomer> = {}): AdminCustomer {
   return {
@@ -40,10 +53,10 @@ test('the lead counts the page and the flagged customers on it', () => {
   );
   assert.equal(lead.key, 'admin.plain.customers.lead');
   assert.equal(lead.vars.shown, '3');
-  assert.equal(lead.vars.total, '57');
-  assert.equal(lead.vars.flagged, '1');
-  assert.equal(lead.vars.count, '3');
-  assert.equal(lead.vars.days, '30');
+  assert.equal(lead.vars.totalCustomers, '57 customers');
+  assert.equal(lead.vars.flagged, '1 of them');
+  assert.equal(lead.vars.countOrders, '3 orders');
+  assert.equal(lead.vars.days, 'the last 30 days');
 });
 
 test('a page with no flagged customer says so', () => {

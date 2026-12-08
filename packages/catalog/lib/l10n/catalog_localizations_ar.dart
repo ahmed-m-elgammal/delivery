@@ -46,13 +46,13 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get comingSoon => 'قريبًا';
 
   @override
-  String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
+  String get loadError => 'حصلت مشكلة في التحميل. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'جرّب تاني';
 
   @override
   String get call => 'اتصل';
@@ -109,8 +109,22 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get soldOut => 'خلص';
 
   @override
-  String cartBarLabel(String count, String total, String currency) {
-    return '$count منتجات · $total $currency';
+  String cartBarLabel(
+    int count,
+    String countText,
+    String total,
+    String currency,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText منتج',
+      many: '$countText منتج',
+      few: '$countText منتجات',
+      two: 'منتجين',
+      one: 'منتج واحد',
+    );
+    return '$_temp0 · $total $currency';
   }
 
   @override
@@ -180,8 +194,8 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchErrorTitle => 'البحث لا يعمل الآن';
 
   @override
-  String get searchErrorMessage => 'تحقق من الاتصال وحاول مرة أخرى.';
+  String get searchErrorMessage => 'اتأكد من الاتصال وجرّب تاني.';
 
   @override
-  String get searchRetry => 'حاول مرة أخرى';
+  String get searchRetry => 'جرّب تاني';
 }

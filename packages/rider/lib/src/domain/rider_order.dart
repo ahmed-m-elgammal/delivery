@@ -1,0 +1,202 @@
+import 'package:core/core.dart';
+
+/// One item line on a rider card.
+class RiderOrderLine {
+  const RiderOrderLine({
+    required this.nameAr,
+    required this.nameEn,
+    required this.quantity,
+    this.variantAr,
+    this.variantEn,
+    this.note,
+  });
+
+  factory RiderOrderLine.fromJson(Map<String, dynamic> json) => RiderOrderLine(
+    nameAr: (json['name_ar'] ?? '') as String,
+    nameEn: (json['name_en'] ?? json['name_ar'] ?? '') as String,
+    variantAr: json['variant_ar'] as String?,
+    variantEn: json['variant_en'] as String?,
+    note: json['note'] as String?,
+    quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+  );
+
+  final String nameAr;
+  final String nameEn;
+  final String? variantAr;
+  final String? variantEn;
+  final String? note;
+  final int quantity;
+}
+
+/// A rider's delivery card: one vendor's bag of an order, as the backend's
+/// rider_card_json returns it. Money is integer piasters.
+class RiderOrder {
+  const RiderOrder({
+    required this.partId,
+    required this.number,
+    required this.status,
+    required this.vendorNameAr,
+    required this.vendorNameEn,
+    required this.cashPiasters,
+    required this.cashToCollectPiasters,
+    required this.deliveryFeePiasters,
+    required this.deliveryFeeCollected,
+    required this.itemsPiasters,
+    required this.lines,
+    this.readyAt,
+    this.branchName,
+    this.branchAddress,
+    this.branchPhones = const [],
+    this.customerName,
+    this.customerPhone,
+    this.addressLine,
+  });
+
+  factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
+    partId: json['part_id'] as String,
+    number: (json['number'] ?? '') as String,
+    status: (json['status'] ?? '') as String,
+    readyAt: AppInstant.parse(json['ready_at']),
+    vendorNameAr: (json['vendor_name_ar'] ?? '') as String,
+    vendorNameEn:
+        (json['vendor_name_en'] ?? json['vendor_name_ar'] ?? '') as String,
+    branchName: json['branch_name'] as String?,
+    branchAddress: json['branch_address'] as String?,
+    branchPhones: [
+      for (final p in (json['branch_phones'] as List? ?? const []))
+        if (p is String) p,
+    ],
+    customerName: json['customer_name'] as String?,
+    customerPhone: json['customer_phone'] as String?,
+    addressLine: json['address_line'] as String?,
+    itemsPiasters: (json['items_piasters'] as num?)?.toInt() ?? 0,
+    deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
+    deliveryFeeCollected: json['delivery_fee_collected'] == true,
+    cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
+    cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
+    lines: [
+      for (final l in (json['lines'] as List? ?? const []))
+        RiderOrderLine.fromJson(l as Map<String, dynamic>),
+    ],
+  );
+
+  final String partId;
+  final String number;
+
+  /// Flow step code. `rider_orders` also returns parts still at placed,
+  /// accepted or preparing (a rider can be assigned at any step), so this is
+  /// not limited to ready, picked_up and on_the_way.
+  final String status;
+  final DateTime? readyAt;
+  final String vendorNameAr;
+  final String vendorNameEn;
+  final String? branchName;
+  final String? branchAddress;
+  final List<String> branchPhones;
+  final String? customerName;
+  final String? customerPhone;
+  final String? addressLine;
+  final int itemsPiasters;
+
+  /// The order's delivery fee, after discounts. Collected once for the whole
+  /// order, not per bag: it is never part of [cashPiasters].
+  final int deliveryFeePiasters;
+
+  /// True once the fee was written to the ledger for this order, by whichever
+  /// part was delivered first (0028). After that no part carries it again.
+  final bool deliveryFeeCollected;
+
+  /// Cash for this bag only: items minus discounts, no delivery fee.
+  final int cashPiasters;
+
+  /// What the rider asks for at the door. No RPC sends
+  /// `cash_to_collect_piasters` today, so on every real order this is null and
+  /// the screens take their fallback. The field is forward-looking until a
+  /// migration computes it: when one does, the figure is this part's cash plus
+  /// the order's delivery fee when this part is the only one left to deliver,
+  /// and the client still never adds the fee itself.
+  ///
+  /// In the meantime the card and the delivered confirmation print the food
+  /// cash, which is exact, and a line naming the fee and the part that carries
+  /// it, so the rider adds the two at the door rather than reading a total
+  /// nobody computed. On a single-part order that is two lines where one
+  /// 216.25 figure used to be. It is the price of not printing a total the
+  /// server did not compute.
+  ///
+  /// Null also covers an order the server could not name even once it can: with
+  /// two parts still in flight the ledger gives the fee to whichever part is
+  /// delivered first (rules-v1 Q5, 0060, 0028), so no card can name its own
+  /// total before then. Naming the carrier earlier would need a fee write at
+  /// cancel time, which is a money-rules change and is not made.
+  final int? cashToCollectPiasters;
+  final List<RiderOrderLine> lines;
+
+  String vendorName(String languageCode) =>
+      languageCode == 'ar' ? vendorNameAr : vendorNameEn;
+}
+
+/// The rider's open orders plus the server clock they were read at, so
+/// "time since ready" does not depend on the phone's clock.
+class RiderOrdersSnapshot {
+  const RiderOrdersSnapshot({
+    required this.orders,
+    required this.serverTime,
+    this.hasActivePart,
+  });
+
+  factory RiderOrdersSnapshot.fromJson(Map<String, dynamic> json) =>
+      RiderOrdersSnapshot(
+        orders: [
+          for (final o in (json['orders'] as List? ?? const []))
+            RiderOrder.fromJson(o as Map<String, dynamic>),
+        ],
+        hasActivePart:
+            (json['has_active_part'] as bool?) ??
+            (throw const FormatException(
+              'rider_orders sent no has_active_part',
+            )),
+        serverTime:
+            AppInstant.parse(json['server_time']) ??
+            (throw const FormatException('rider_orders sent no server_time')),
+      );
+
+  final List<RiderOrder> orders;
+
+  /// The server's own answer to "does this rider have an unfinished part"
+  /// (`rider_has_active_part`, the rule `set_rider_online` and
+  /// `request_my_account_deletion` apply). [RiderOrdersSnapshot.fromJson]
+  /// refuses a payload that does not carry it, so a server that stops sending
+  /// the field is a failed read and can never look like "nothing hidden". Null
+  /// is what a snapshot built without it carries: not known, which is never the
+  /// same as false.
+  final bool? hasActivePart;
+
+  /// The one client definition of "unfinished", shared by the online pill, log
+  /// out and the deletion request. The server's answer when it sent one. With
+  /// none, an open order in the list still proves it (true); an empty list
+  /// proves nothing, because the list is narrower than the server's rule (it
+  /// leaves out held parts and parts switched to a vendor's rider), so null.
+  bool? get unfinished =>
+      hasActivePart ?? (orders.isNotEmpty ? true : null);
+
+  /// The backend's clock when the list was read. A read without it is a
+  /// failed read: the phone's own clock is never used for "time since ready".
+  final DateTime serverTime;
+}
+
+/// The backend saw no signed-in session (rider_order:not_signed_in).
+class NotSignedInException implements Exception {
+  const NotSignedInException();
+}
+
+/// The backend refused the call because the account is not an approved rider.
+class NotARiderException implements Exception {
+  const NotARiderException();
+}
+
+/// Where a rider's orders come from.
+abstract interface class RiderOrdersRepository {
+  /// Throws [NotARiderException] for an account that is not an approved rider
+  /// and [NotSignedInException] when there is no session.
+  Future<RiderOrdersSnapshot> load();
+}

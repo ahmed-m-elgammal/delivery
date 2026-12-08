@@ -8,10 +8,10 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.period.today': 'النهاردة',
   'admin.analytics.period.7d': '7 أيام',
   'admin.analytics.period.30d': '30 يوم',
-  'admin.analytics.notAllowed': 'الأرقام دي للأدمن فقط',
+  'admin.analytics.notAllowed': 'الأرقام دي للأدمن بس',
   'admin.analytics.notAllowedHint': 'ادخل بحساب أدمن عشان تشوفها.',
   'admin.analytics.error': 'الأرقام لم تتحمل',
-  'admin.analytics.errorHint': 'اتأكد من الاتصال وحاول تاني.',
+  'admin.analytics.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'admin.analytics.badPeriodHint': 'المدة دي غير معروفة للسيرفر. اختار النهاردة أو 7 أيام أو 30 يوم.',
 
   'admin.analytics.cash.title': 'أين النقد',
@@ -25,7 +25,7 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.cash.vendorOwed': 'متبقٍ للمتاجر',
   'admin.analytics.cash.vendorOwedHint': 'دفعات مخططة، وليست مالًا في خطر.',
   'admin.analytics.cash.customerDebt': 'على العملاء',
-  'admin.analytics.cash.customerDebtHint': '{count} عميل عليهم رسوم رفض لسه.',
+  'admin.analytics.cash.customerDebtHint': 'رسوم رفض لسه على {count}.',
   'admin.analytics.cash.empty': 'مفيش حد ماسك فلوس دلوقتي',
   'admin.analytics.cash.emptyHint': 'لا كاش مع طيارين، لا مستحقات محلات، لا ديون عملاء.',
   'admin.analytics.cash.ridersTitle': 'طيارون يحملون نقدك',
@@ -54,6 +54,8 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'رسومك زائد ما كسبه الطيارون: الرسم كاملًا.',
   'admin.analytics.revenue.earnings': 'أجر الطيارين',
   'admin.analytics.revenue.earningsHint': 'حصة الطيارين من تلك الرسوم. والباقي لك.',
+  'admin.analytics.revenue.earningsRemainder':
+    'من أجر الطيارين {amount} راح لطيارين المتاجر أو لطيارين مش على المنصة دلوقتي.',
   'admin.analytics.revenue.refusal': 'رسوم رفض، للعلم',
   'admin.analytics.revenue.ownRider': 'رسوم طيار المتجر، غير محسوبة',
   'admin.analytics.revenue.held': 'طلبات معلقة، مستبعدة',
@@ -78,5 +80,5 @@ export const arAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'نقد يحمله',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'أجر كل طيار',
-  'admin.analytics.riders.deliveriesNote': '{count} توصيلة',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

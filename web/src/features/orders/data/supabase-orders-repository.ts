@@ -166,8 +166,13 @@ export function createSupabaseOrdersRepository(client: SupabaseClient): OrdersRe
       return parseCard(await act(partId, step));
     },
 
-    async history(day: string): Promise<OrderDay> {
-      const { data, error } = await client.rpc('vendor_order_history', { p_day: day });
+    async history(branchId: string, day: string): Promise<OrderDay> {
+      // both arguments: vendor_order_history(p_branch_id uuid, p_day date) has
+      // no default on the branch, so a day-only call never resolves
+      const { data, error } = await client.rpc('vendor_order_history', {
+        p_branch_id: branchId,
+        p_day: day,
+      });
       if (error) throw failure(error.message);
       return parseHistory(data as RawHistory);
     },

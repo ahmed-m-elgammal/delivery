@@ -6,9 +6,9 @@
   "lastOrderMeta": "{vendor} · {items} · {total} {currency}",
   "lastOrderDelivered": "اتسلم {date}",
   "currencyEgp": "ج.م",
-  "loadError": "حصلت مشكلة في التحميل. حاول تاني.",
+  "loadError": "حصلت مشكلة في التحميل. جرّب تاني.",
   "offlineError": "مفيش نت. اتأكد من الاتصال.",
-  "retry": "حاول تاني",
+  "retry": "جرّب تاني",
   "ordersTitle": "الطلبات",
   "filterAll": "الكل",
   "filterActive": "نشطة",
@@ -71,7 +71,7 @@
   "@stepReadyForPickup": {
     "description": "Tracking step label for a pickup order that is ready at the branch."
   },
-  "stepCollected": "تم الاستلام",
+  "stepCollected": "اتسلّم من المحل",
   "@stepCollected": {
     "description": "Tracking step label for a pickup order the customer has collected."
   },
@@ -84,8 +84,8 @@
   "cancelUnavailable": "مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص",
   "needHelpWhatsApp": "محتاج مساعدة؟ كلمنا واتساب",
   "partMeta": "{items} · {total}",
-  "vendorCountLabel": "{count, plural, =1{متجر واحد} =2{متجران} few{{countText} متاجر} many{{countText} متجرًا} other{{countText} متجر}}",
-  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجان} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
+  "vendorCountLabel": "{count, plural, =1{متجر واحد} =2{متجرين} few{{countText} متاجر} many{{countText} متجرًا} other{{countText} متجر}}",
+  "itemCountLabel": "{count, plural, =1{منتج واحد} =2{منتجين} few{{countText} منتجات} many{{countText} منتجًا} other{{countText} منتج}}",
   "stepCancelled": "اتلغى",
   "stepRejected": "اترفض",
   "cancelAvailableHint": "متاح {minutes} د من وقت الطلب، لحد ما المحل يقبل",
@@ -93,7 +93,7 @@
   "cancelConfirmBody": "الطلب كله هيتلغي، لكل المحلات.",
   "cancelConfirmYes": "إلغاء الطلب",
   "cancelConfirmNo": "خلّي الطلب",
-  "cancelFailed": "معرفناش نلغي. حاول تاني.",
+  "cancelFailed": "معرفناش نلغي. جرّب تاني.",
   "helpWhatsAppMessage": "أهلاً، محتاج مساعدة في طلب رقم {orderId}",
   "trackingEmptyTitle": "مفيش طلب شغال",
   "trackingEmptyMessage": "الطلب الجاري هيظهر هنا",

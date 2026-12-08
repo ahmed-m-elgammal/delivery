@@ -49,20 +49,23 @@ test('a new order has one primary, and reject is not a second one', () => {
   assert.equal(actions[1].variant, 'secondary');
 });
 
-test('a preparing order has exactly one primary: mark it ready', () => {
+test('a preparing order has one primary, and reject sits beside it', () => {
+  // 0150, Ali 8 Dec: a part the vendor is cooking can still be rejected while
+  // no rider has it, so the card offers it as the secondary it is.
   const actions = actionsFor(
     order({ status: 'preparing', statusCode: 'preparing', acceptDeadlineAt: null, acceptedAt: '2026-12-04T08:01:00Z' }),
   );
-  assert.equal(actions.length, 1);
-  assert.equal(actions[0].kind, 'markReady');
+  assert.deepEqual(actions.map((action) => action.kind), ['markReady', 'reject']);
   assert.equal(actions[0].variant, 'primary');
+  assert.equal(actions[1].variant, 'secondary');
+  assert.equal(primaries(actions).length, 1);
 });
 
 test('an own-rider card advances with one primary and no rider call', () => {
   const actions = actionsFor(
     order({ status: 'ready', statusCode: 'ready', deliveryMode: 'own_riders', acceptDeadlineAt: null }),
   );
-  assert.equal(actions.length, 1);
+  assert.deepEqual(actions.map((action) => action.kind), ['advance', 'reject']);
   assert.equal(actions[0].kind, 'advance');
   assert.equal(actions[0].step, 'picked_up');
   assert.equal(primaries(actions).length, 1);
@@ -72,7 +75,7 @@ test('a ready card waiting on a platform rider has no primary at all', () => {
   const actions = actionsFor(
     order({ status: 'ready', statusCode: 'ready', deliveryMode: 'platform_riders', acceptDeadlineAt: null }),
   );
-  assert.deepEqual(actions.map((action) => action.kind), ['callRider']);
+  assert.deepEqual(actions.map((action) => action.kind), ['callRider', 'reject']);
   assert.equal(primaries(actions).length, 0);
 });
 
@@ -113,4 +116,91 @@ test('the countdown is neutral until the urgent point, then critical', () => {
 
 test('a card with no deadline has no countdown tone to shout with', () => {
   assert.equal(countdownTone(null, 60), 'neutral');
+});
+
+test('a part with nothing to prepare offers no step, even at accepted', () => {
+  // 0119 accepts it at placement and 0123 lets the rider collect it: markReady
+  // would be a step with nothing to mark, and may already be too late.
+  const accepted = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(accepted), [{ kind: 'reject', variant: 'secondary' }]);
+  // the same card for a part that does need preparing keeps its button
+  assert.deepEqual(actionsFor({ ...accepted, needsPreparation: true }), [
+    { kind: 'markReady', variant: 'primary' },
+    { kind: 'reject', variant: 'secondary' },
+  ]);
+});
+
+test('a no-prep pickup or own-rider part keeps the vendor step it still needs', () => {
+  // 0119 auto-accepts by product, not by fulfilment, so these two shapes also
+  // land at accepted with nothing to prepare. Their only way forward is the
+  // vendor's ready, so the no-prep guard must not take that button away.
+  const pickup = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    fulfilment: 'pickup',
+    deliveryMode: null,
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(pickup), [
+    { kind: 'markReady', variant: 'primary' },
+    { kind: 'reject', variant: 'secondary' },
+  ]);
+
+  const ownRider = order({
+    statusCode: 'accepted',
+    status: 'preparing',
+    deliveryMode: 'own_riders',
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    needsPreparation: false,
+  });
+  assert.deepEqual(actionsFor(ownRider), [
+    { kind: 'markReady', variant: 'primary' },
+    { kind: 'reject', variant: 'secondary' },
+  ]);
+});
+
+test('a rider on the order closes the reject button', () => {
+  // 0150: the rider is the boundary. Once one is assigned the vendor cannot
+  // reject, and the card must not offer what the server refuses.
+  const rider = { nameAr: 'سيد', nameEn: 'Sayed', assignedAt: '2026-12-04T08:05:00Z', phone: '01000000003' };
+  const preparing = order({
+    status: 'preparing',
+    statusCode: 'preparing',
+    acceptDeadlineAt: null,
+    acceptedAt: '2026-12-04T08:01:00Z',
+    rider,
+  });
+  assert.deepEqual(actionsFor(preparing).map((action) => action.kind), ['markReady']);
+  const ready = order({ status: 'ready', statusCode: 'ready', acceptDeadlineAt: null, rider });
+  assert.deepEqual(actionsFor(ready).map((action) => action.kind), ['callRider']);
+});
+
+test('a pickup part the customer is collecting is not rejectable', () => {
+  const actions = actionsFor(
+    order({
+      status: 'ready',
+      statusCode: 'ready_for_pickup',
+      fulfilment: 'pickup',
+      deliveryMode: null,
+      acceptDeadlineAt: null,
+    }),
+  );
+  assert.deepEqual(actions.map((action) => action.kind), ['advance']);
+  assert.equal(actions[0].step, 'collected');
+});
+
+test('a part already out with the rider is not rejectable', () => {
+  const actions = actionsFor(
+    order({ status: 'out', statusCode: 'on_the_way', deliveryMode: 'own_riders', acceptDeadlineAt: null }),
+  );
+  assert.deepEqual(actions.map((action) => action.kind), ['advance']);
 });

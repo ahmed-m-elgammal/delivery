@@ -6,15 +6,28 @@ import '../../l10n/notifications_localizations.dart';
 import '../domain/push_service.dart';
 import 'push_prompt_view_model.dart';
 
-/// Wraps the order tracking screen. The first time a customer who was never
-/// asked lands there, a short sheet explains what push is for; "Turn on" then
-/// shows the system prompt. With no [service] (a demo build) it shows the
-/// child untouched.
+/// Who is being asked. The rider is told about the bags he carries, the
+/// customer about his order arriving; the mechanics are the same, and a rider
+/// who only ever opened the rider side was never asked at all.
+enum PushAudience { customer, rider }
+
+/// Wraps the screen where push has an obvious use. The first time someone who
+/// was never asked lands there, a short sheet explains what push is for;
+/// "Turn on" then shows the system prompt. With no [service] (a demo build) it
+/// shows the child untouched.
 class PushPromptHost extends StatefulWidget {
-  const PushPromptHost({required this.child, this.service, super.key});
+  const PushPromptHost({
+    required this.child,
+    this.service,
+    this.audience = PushAudience.customer,
+    super.key,
+  });
 
   final Widget child;
   final PushService? service;
+
+  /// Whose words the sheet uses.
+  final PushAudience audience;
 
   @override
   State<PushPromptHost> createState() => _PushPromptHostState();
@@ -37,7 +50,7 @@ class _PushPromptHostState extends State<PushPromptHost> {
     if (viewModel == null || !await viewModel.shouldAsk() || !mounted) return;
     final allow = await AppBottomSheet.show<bool>(
       context,
-      child: const _PromptSheet(),
+      child: _PromptSheet(audience: widget.audience),
     );
     if (allow ?? false) await viewModel.accept();
   }
@@ -47,19 +60,28 @@ class _PushPromptHostState extends State<PushPromptHost> {
 }
 
 class _PromptSheet extends StatelessWidget {
-  const _PromptSheet();
+  const _PromptSheet({required this.audience});
+
+  final PushAudience audience;
 
   @override
   Widget build(BuildContext context) {
     final l10n = NotificationsLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final rider = audience == PushAudience.rider;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.pushPromptTitle, style: text.titleMedium),
+        Text(
+          rider ? l10n.riderPushPromptTitle : l10n.pushPromptTitle,
+          style: text.titleMedium,
+        ),
         const SizedBox(height: AppSpacing.sm),
-        Text(l10n.pushPromptBody, style: text.bodyMedium),
+        Text(
+          rider ? l10n.riderPushPromptBody : l10n.pushPromptBody,
+          style: text.bodyMedium,
+        ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: l10n.pushPromptAllow,

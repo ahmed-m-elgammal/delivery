@@ -1,5 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ApprovalError, failureFor, parseEdit, type PendingEdit, type PendingEditRow } from '../domain/approvals.ts';
+import {
+  ApprovalError,
+  failureFor,
+  parseEdit,
+  proposedCategoryIds,
+  type LocalizedText,
+  type PendingEdit,
+  type PendingEditRow,
+} from '../domain/approvals.ts';
 
 export interface MenuApprovalsRepository {
   listPending(): Promise<PendingEdit[]>;
@@ -21,7 +29,17 @@ export function createSupabaseMenuApprovalsRepository(client: SupabaseClient): M
         .eq('status', 'pending')
         .order('submitted_at', { ascending: true });
       if (error) throw new ApprovalError(failureFor(error));
-      return ((data ?? []) as unknown as PendingEditRow[]).map(parseEdit);
+      const rows = (data ?? []) as unknown as PendingEditRow[];
+      const names = new Map<string, LocalizedText>();
+      const ids = proposedCategoryIds(rows);
+      if (ids.length > 0) {
+        const { data: cats, error: catError } = await client.from('categories').select('id, name').in('id', ids);
+        if (catError) throw new ApprovalError(failureFor(catError));
+        for (const cat of (cats ?? []) as Array<{ id: string; name: LocalizedText | null }>) {
+          names.set(cat.id, cat.name ?? {});
+        }
+      }
+      return rows.map((row) => parseEdit(row, names));
     },
     async approve(editId) {
       const { error } = await client.rpc('approve_item_edit', { p_edit_id: editId });

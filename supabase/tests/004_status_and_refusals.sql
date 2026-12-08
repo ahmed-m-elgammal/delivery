@@ -43,13 +43,29 @@ begin
   end;
 end $$;
 
--- refusal flagging: 2 refusals inside 90 days flags the customer
+-- refusal flagging: 2 refused orders inside 90 days flags the customer. The
+-- count is of orders, not refusal rows (0092), so the second refusal below is
+-- on a second order: a repeat refusal of the same order is one order.
+insert into orders (id, customer_id, delivery_fee_total) values
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb0',
+   '11111111-1111-1111-1111-111111111111', 2500);
+insert into order_parts (id, order_id, vendor_id, flow_code) values
+  ('cccccccc-cccc-cccc-cccc-ccccccccccc0',
+   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb0',
+   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'delivery_platform');
 insert into refusals (part_id, customer_id) values
   ('cccccccc-cccc-cccc-cccc-cccccccccccc', '11111111-1111-1111-1111-111111111111');
 select t_assert((select refusal_count from users where id = '11111111-1111-1111-1111-111111111111') = 1
   and not (select is_flagged from users where id = '11111111-1111-1111-1111-111111111111'),
   'one refusal does not flag');
+-- the same order refused again: still one refused order, still not flagged
 insert into refusals (part_id, customer_id) values
   ('cccccccc-cccc-cccc-cccc-cccccccccccc', '11111111-1111-1111-1111-111111111111');
-select t_assert((select is_flagged from users where id = '11111111-1111-1111-1111-111111111111'),
-  'two refusals inside the window flag the customer');
+select t_assert((select refusal_count from users where id = '11111111-1111-1111-1111-111111111111') = 1
+  and not (select is_flagged from users where id = '11111111-1111-1111-1111-111111111111'),
+  'a repeat refusal of one order does not count twice');
+insert into refusals (part_id, customer_id) values
+  ('cccccccc-cccc-cccc-cccc-ccccccccccc0', '11111111-1111-1111-1111-111111111111');
+select t_assert((select refusal_count from users where id = '11111111-1111-1111-1111-111111111111') = 2
+  and (select is_flagged from users where id = '11111111-1111-1111-1111-111111111111'),
+  'two refused orders inside the window flag the customer');

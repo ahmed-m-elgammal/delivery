@@ -32,6 +32,9 @@ class HomeScreen extends StatefulWidget {
     this.offerPopup,
     this.profileTabBuilder,
     this.dishSearchRepository,
+    this.onCall,
+    this.onWhatsApp,
+    this.addressLoader,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -69,6 +72,19 @@ class HomeScreen extends StatefulWidget {
   /// Dish search behind the search bar; null leaves the bar inert.
   final DishSearchRepository? dishSearchRepository;
 
+  /// Call action on the vendor page, with the branch's number; the
+  /// composition root opens the dialer. Null leaves the button out.
+  final ValueChanged<String>? onCall;
+
+  /// WhatsApp action on the vendor page, with the branch's number; the
+  /// composition root opens `wa.me`. Null leaves the button out.
+  final ValueChanged<String>? onWhatsApp;
+
+  /// The customer's saved address line. The catalog package owns no address
+  /// source, so the composition root supplies this; null leaves the header to
+  /// whatever the home data carries.
+  final Future<String?> Function()? addressLoader;
+
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
   /// 5.12). Guests never see it: their orders tab is a sign-in
@@ -95,7 +111,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final HomeViewModel _vm =
-      widget.viewModel ?? HomeViewModel(repository: widget.repository!);
+      widget.viewModel ??
+      HomeViewModel(
+        repository: widget.repository!,
+        addressLoader: widget.addressLoader,
+      );
 
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
@@ -159,6 +179,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,
                 dishSearchRepository: widget.dishSearchRepository,
+                onCall: widget.onCall,
+                onWhatsApp: widget.onWhatsApp,
               ),
               OrdersBody(
                 repository: widget.ordersRepository,

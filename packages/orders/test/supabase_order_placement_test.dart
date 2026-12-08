@@ -51,6 +51,7 @@ class _Gateway implements OrdersGateway {
     required List<Map<String, dynamic>> lines,
     String? promoCode,
     Fulfilment fulfilment = Fulfilment.delivery,
+    String? idempotencyKey,
   }) async {
     placeCalls++;
     if (placeFailure != null) throw placeFailure!;

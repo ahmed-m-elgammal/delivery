@@ -64,6 +64,10 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 - Menu and price edits by vendors go live only after admin approval.
 - Own-rider vendors: no cash ledger entry for Ali, their riders see only their own vendor's orders, and a cart mixing platform delivery with an own-rider vendor is blocked.
 - No order status changes without a push notification.
+- The same rule read the other way: a push exists only because an order changed state. The orders trigger in
+  migration 0047 is the only writer of a notifications row, so there is no test-send endpoint and no way to
+  send a push that is not a real status change. Testing one means moving a real order's status on a phone that
+  has granted notifications; the steps and the traps are in `supabase/functions/send-push/README.md`.
 - Order status is data, not code [MY PICK]: one part per vendor, each with its own status, the order status derived from its parts, every change an append-only event (status, actor, time), and the steps in a config table (code, order, who can set it, customer text key). Never hardcode the step list as an enum in the app, server or dashboards.
 - Riders are normal users with an approved driver role. A rider linked to a vendor takes only that vendor's orders, with no money for Ali.
 
@@ -82,6 +86,7 @@ multi-vendor cart on/off and max vendors (3 or 5), extra vendor fee percent (sta
 
 - Dart: null safety, `flutter analyze` clean, formatted with `dart format`. TypeScript: strict mode, lint clean.
 - Every ViewModel and use case has unit tests. Fee math, dispatch order, ledger and promo rules are tested heavily with the spec's examples (for example 25 base, 25% extra, 3 vendors: additive 37.5, compounding 39.06).
+- A database test file passes on its own: it creates every row it needs and never leans on rows an earlier file left behind. Both database jobs are gates, so a file that only passes inside the cumulative suite is red.
 - Handle loading, empty, error and offline states on every screen using the shared widgets.
 - Handle errors with typed results and user-friendly localized messages. Never show raw exceptions.
 - No dead code, no commented-out code, no TODO without a `tasks.md` item.

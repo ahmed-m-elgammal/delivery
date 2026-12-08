@@ -31,16 +31,20 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get notificationsHint => 'استلم إشعارًا عند تغيّر حالة طلبك';
 
   @override
+  String get notificationsBlockedHint =>
+      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.';
+
+  @override
   String get accountSection => 'الحساب';
 
   @override
   String get guestAccount => 'زائر';
 
   @override
-  String get signOutLabel => 'تسجيل الخروج';
+  String get signOutLabel => 'اخرج من الحساب';
 
   @override
-  String get signOutConfirmTitle => 'تسجيل الخروج؟';
+  String get signOutConfirmTitle => 'تخرج من الحساب؟';
 
   @override
   String get signOutConfirmBody => 'تقدر تسجّل الدخول تاني في أي وقت.';
@@ -69,7 +73,7 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get loadError => 'ماقدرناش نحمّل إعداداتك.';
 
   @override
-  String get signInLabel => 'تسجيل الدخول';
+  String get signInLabel => 'ادخل بحسابك';
 
   @override
   String get profileTitle => 'حسابي';

@@ -1,4 +1,5 @@
 import '../../l10n/notifications_localizations.dart';
+import '../domain/push_message.dart';
 
 /// The words for a status code, from the app's own strings. An unknown code
 /// (a step added later) gets the generic line, so a push is never blank.
@@ -16,4 +17,15 @@ String pushStatusLine(NotificationsLocalizations l10n, String statusCode) =>
       'ready_for_pickup' => l10n.pushStatusReadyForPickup,
       'collected' => l10n.pushStatusCollected,
       _ => l10n.pushStatusUpdated,
+    };
+
+/// The words for one push, from the app's own strings. A second bag says what
+/// landed on the rider; every other push is a status code, and an unknown one
+/// gets the generic line, so a push is never blank.
+String pushLine(NotificationsLocalizations l10n, PushMessage message) =>
+    switch (message.type) {
+      PushMessage.riderSecondBagType => l10n.pushStatusRiderSecondBag,
+      PushMessage.riderAssignedType => l10n.pushStatusRiderAssigned,
+      PushMessage.riderReadyType => l10n.pushStatusRiderReady,
+      _ => pushStatusLine(l10n, message.statusCode ?? ''),
     };

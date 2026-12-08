@@ -1,0 +1,28 @@
+name: legal
+description: Marketak legal module - bundled Terms of Service and Privacy Policy in Arabic and English (AGENTS.md rule 1).
+publish_to: none
+version: 0.0.1
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  core:
+    path: ../core
+  shared_ui:
+    path: ../shared_ui
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  # TODO(legal): the published text is ahead of the build. Terms s5 (card
+  # payments, Wallet), s2 and s6 (Wallet) and s1, s2 and s9 (pharmacies)
+  # and the matching Privacy lines describe card payments, a Wallet and
+  # pharmacies; v1 is cash on delivery only, no Wallet, no medicine
+  # (AGENTS.md rule 6). Bundled as published on purpose (Ali, 5 Dec 2026).
+  # Fix the site first, then copy the corrected pages into assets/legal.
+  assets:
+    - assets/legal/

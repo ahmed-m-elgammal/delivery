@@ -12,6 +12,8 @@ export type MoneyFailure =
   | 'invalidEmail'
   | 'vendorNotFound'
   | 'notARider'
+  | 'nothingOwed'
+  | 'invalidMethod'
   | 'failed';
 
 const CODES: Record<string, MoneyFailure> = {
@@ -25,6 +27,9 @@ const CODES: Record<string, MoneyFailure> = {
   invalid_email: 'invalidEmail',
   vendor_not_found: 'vendorNotFound',
   not_a_rider: 'notARider',
+  // 0103, the payout direction
+  nothing_owed: 'nothingOwed',
+  invalid_method: 'invalidMethod',
 };
 
 export class MoneyError extends Error {
@@ -45,6 +50,11 @@ export function failureOf(error: { code?: string; message?: string } | null | un
 /** Reasons a repository reports, as a thrown error. */
 export function fail(error: { code?: string; message?: string }): never {
   throw new MoneyError(failureOf(error));
+}
+
+/** A refusal for want of a session or a permission is never "may be out of date". */
+export function isNotAllowedFailure(failure: MoneyFailure): boolean {
+  return failure === 'notAdmin' || failure === 'notSignedIn';
 }
 
 export function failureFromUnknown(caught: unknown): MoneyFailure {

@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
     this.onSignIn,
     this.onOrderHistory,
     this.onSavedAddresses,
+    this.extraAccountRows = const [],
     this.embedded = false,
     this.viewModel,
     super.key,
@@ -44,6 +45,12 @@ class SettingsScreen extends StatefulWidget {
 
   /// Opens the saved addresses. Null hides the row.
   final VoidCallback? onSavedAddresses;
+
+  /// Rows the app adds to the Account section, above sign out. Empty on every
+  /// build that has nothing to add, which is why the goldens did not move: the
+  /// rider module's mode row is the first one, and it exists only for an
+  /// approved rider (a rider who can open the rider app).
+  final List<Widget> extraAccountRows;
 
   /// True when the screen is the Profile tab: it then reads Profile, not
   /// Settings.
@@ -168,7 +175,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _check(SettingsData data, String code) => data.languageCode == code
+  /// The language the app is actually rendering in. The checkmark follows it,
+  /// not the saved value alone: the two can disagree (nothing saved yet, or a
+  /// launch that has not applied a choice), and a checkmark on a language the
+  /// screen is not speaking is a claim the user cannot undo by tapping that
+  /// row. The saved value is the fallback for a code this screen does not offer.
+  String _current(SettingsData data) {
+    final resolved = Localizations.localeOf(context).languageCode;
+    return resolved == 'ar' || resolved == 'en' ? resolved : data.languageCode;
+  }
+
+  Widget _check(SettingsData data, String code) => _current(data) == code
       ? const Icon(Icons.check_rounded, color: AppColors.primary)
       : const SizedBox.shrink();
 
@@ -197,7 +214,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         rows: [
           SettingsRow(
             title: l10n.notificationsLabel,
-            hint: l10n.notificationsHint,
+            hint: _viewModel.notificationsBlocked
+                ? l10n.notificationsBlockedHint
+                : l10n.notificationsHint,
             trailing: Switch(
               value: data.notificationsEnabled,
               onChanged: busy
@@ -235,6 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: widget.onOrderHistory,
             ),
+          ...widget.extraAccountRows,
           if (!data.isGuest) ...[
             SettingsRow(
               title: l10n.signOutLabel,

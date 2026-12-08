@@ -25,6 +25,10 @@
     "description": "Notifications switch label"
   },
   "notificationsHint": "استلم إشعارًا عند تغيّر حالة طلبك",
+  "notificationsBlockedHint": "الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.",
+  "@notificationsBlockedHint": {
+    "description": "Notifications switch helper text when the phone refuses the permission"
+  },
   "@notificationsHint": {
     "description": "Notifications switch helper text"
   },
@@ -36,11 +40,11 @@
   "@guestAccount": {
     "description": "Account name when signed in as a guest"
   },
-  "signOutLabel": "تسجيل الخروج",
+  "signOutLabel": "اخرج من الحساب",
   "@signOutLabel": {
     "description": "Sign out row"
   },
-  "signOutConfirmTitle": "تسجيل الخروج؟",
+  "signOutConfirmTitle": "تخرج من الحساب؟",
   "@signOutConfirmTitle": {
     "description": "Sign out dialog title"
   },
@@ -76,7 +80,7 @@
   "@loadError": {
     "description": "Error state message"
   },
-  "signInLabel": "تسجيل الدخول",
+  "signInLabel": "ادخل بحسابك",
   "@signInLabel": {
     "description": "Guest account row action, opens sign-in"
   },

@@ -7,6 +7,29 @@ import 'package:mobile/main.dart';
 import 'package:rider/rider.dart';
 import 'package:test_harness/test_harness.dart';
 
+class _NoOrders implements RiderOrdersRepository {
+  @override
+  Future<RiderOrdersSnapshot> load() async =>
+      RiderOrdersSnapshot(orders: const [], serverTime: DateTime.now());
+}
+
+class _Account implements RiderAccountRepository {
+  @override
+  Future<RiderProfile> loadProfile() async => const RiderProfile();
+
+  @override
+  Future<bool?> isOnline() async => false;
+
+  @override
+  Future<bool> setOnline({required bool online}) async => online;
+
+  @override
+  Future<DateTime> requestDeletion() async => DateTime.now();
+
+  @override
+  Future<RiderSupport> loadSupport() async => const RiderSupport();
+}
+
 class _Access implements RiderAccessRepository {
   _Access(this._answer);
 
@@ -32,25 +55,116 @@ Future<void> _signIn(WidgetTester tester, Locale locale) async {
   await tester.pump();
 }
 
+/// The customer home draws the brand twice from Image.asset, the header icon
+/// and the home tab mark, so a frame of that home depends on whether those have
+/// decoded by the time the frame is taken: cold, the header is missing its
+/// icon. Warm both first, or the golden only passes in the test order it was
+/// generated in.
+Future<void> _warmBrandMark(WidgetTester tester) async {
+  final context = tester.element(find.byType(HomeScreen));
+  await tester.runAsync(() async {
+    await precacheImage(
+      const AssetImage('assets/brand/marketak_icon.png', package: 'shared_ui'),
+      context,
+    );
+    await precacheImage(
+      const AssetImage('assets/brand/marketak_mark.png', package: 'shared_ui'),
+      context,
+    );
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   setUpAll(loadBrandFonts);
   tearDown(() => useRiderAccess(null));
 
-  testWidgets('an approved rider signs in to the rider home', (tester) async {
-    useRiderAccess(_Access(() async => RiderAccess.approved));
+  testWidgets('an approved rider signs in to the customer home', (tester) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+      account: _Account(),
+    );
     await _signIn(tester, const Locale('en'));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RiderHomeScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await _warmBrandMark(tester);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/gate_rider_signed_in_en.png'),
+    );
+  });
+
+  testWidgets('the rider home is one row away in the profile', (tester) async {
+    // motion off: the empty-state accent holds its first frame. The 2 s pump
+    // below would otherwise capture the Lottie mid-play, and mid-play it is
+    // sometimes not on screen at all.
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+      account: _Account(),
+    );
+    await _signIn(tester, const Locale('en'));
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Rider mode'));
+    await tester.pump();
     expect(find.byType(RiderHomeScreen), findsOneWidget);
-    expect(find.byType(HomeScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    // the empty-state art loads after the home is built: one more frame, or the
+    // picture depends on whether the asset happened to arrive in time
+    await tester.pump();
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/gate_rider_en.png'),
     );
   });
 
-  testWidgets('the rider home in Arabic', (tester) async {
-    useRiderAccess(_Access(() async => RiderAccess.approved));
+  testWidgets('the rider lands on the customer home in Arabic too', (
+    tester,
+  ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+      account: _Account(),
+    );
     await _signIn(tester, const Locale('ar'));
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(RiderHomeScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await _warmBrandMark(tester);
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/gate_rider_signed_in_ar.png'),
+    );
+  });
+
+  testWidgets('the rider home in Arabic, one row away in the profile', (
+    tester,
+  ) async {
+    AppMotion.turnOffForTests();
+    addTearDown(AppMotion.turnOnForTests);
+    useRiderAccess(
+      _Access(() async => RiderAccess.approved),
+      orders: _NoOrders(),
+      account: _Account(),
+    );
+    await _signIn(tester, const Locale('ar'));
+    await tester.tap(find.text('حسابي'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('وضع المندوب'));
+    await tester.pump();
     expect(find.byType(RiderHomeScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/gate_rider_ar.png'),
@@ -66,6 +180,7 @@ void main() {
     // past the skeleton, so the frame shows the loaded home
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
+    await _warmBrandMark(tester);
     await expectLater(
       find.byType(HomeScreen),
       matchesGoldenFile('goldens/gate_customer_en.png'),

@@ -1,0 +1,16 @@
+/* A failed refresh over rows that stay on screen. This is a warning, not an
+   error: the rows are readable and only their age is in doubt, so the banner
+   takes the design system's warning container pair rather than the error one.
+   onWarningSoft on warningSoft is a declared pair in docs/design/tokens.json
+   ("text on warning container"), checked at 4.5:1 by tools/check_contrast.py. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-warning-soft);
+  color: var(--color-on-warning-soft);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body);
+}

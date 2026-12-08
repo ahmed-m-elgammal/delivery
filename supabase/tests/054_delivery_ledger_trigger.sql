@@ -16,18 +16,18 @@ insert into vendors (id, type_code, slug, name, status) values
   ('fe601000-0000-4000-8000-00000000000b', 'restaurant', 'dl-b', '{"en": "B"}', 'active');
 
 -- order 1: two platform parts, two riders, fee 3000, commission 20 percent
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe603000-0000-4000-8000-000000000001', 'fe600000-0000-4000-8000-000000000001', 15000, 3000, 18000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe603000-0000-4000-8000-000000000001', 'fe600000-0000-4000-8000-000000000001', 15000, 3000, 18000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe604000-0000-4000-8000-00000000000a', 'fe603000-0000-4000-8000-000000000001',
    'fe601000-0000-4000-8000-00000000000a', 'delivery_platform', 10000, 'fe600000-0000-4000-8000-000000000002', 20),
   ('fe604000-0000-4000-8000-00000000000b', 'fe603000-0000-4000-8000-000000000001',
    'fe601000-0000-4000-8000-00000000000b', 'delivery_platform', 5000, 'fe600000-0000-4000-8000-000000000003', 20);
 -- order 2: own-rider part, order 3: pickup part, order 4: platform part with no rider
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe603000-0000-4000-8000-000000000002', 'fe600000-0000-4000-8000-000000000001', 4000, 0, 4000),
-  ('fe603000-0000-4000-8000-000000000003', 'fe600000-0000-4000-8000-000000000001', 2000, 0, 2000),
-  ('fe603000-0000-4000-8000-000000000004', 'fe600000-0000-4000-8000-000000000001', 3000, 1000, 4000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe603000-0000-4000-8000-000000000002', 'fe600000-0000-4000-8000-000000000001', 4000, 0, 4000),
+  ('{"commission_pct":20}', 'fe603000-0000-4000-8000-000000000003', 'fe600000-0000-4000-8000-000000000001', 2000, 0, 2000),
+  ('{"commission_pct":20}', 'fe603000-0000-4000-8000-000000000004', 'fe600000-0000-4000-8000-000000000001', 3000, 1000, 4000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, delivery_mode) values
   ('fe604000-0000-4000-8000-000000000002', 'fe603000-0000-4000-8000-000000000002',
    'fe601000-0000-4000-8000-00000000000b', 'delivery_own_rider', 4000, 'own_riders');
@@ -87,8 +87,8 @@ select t_assert(not exists (select 1 from ledger_entries where order_id in (
   'own-rider, pickup and rider-less parts write no entries');
 
 -- a cancelled platform part writes nothing
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe603000-0000-4000-8000-000000000005', 'fe600000-0000-4000-8000-000000000001', 1000, 500, 1500);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe603000-0000-4000-8000-000000000005', 'fe600000-0000-4000-8000-000000000001', 1000, 500, 1500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id) values
   ('fe604000-0000-4000-8000-000000000005', 'fe603000-0000-4000-8000-000000000005',
    'fe601000-0000-4000-8000-00000000000a', 'delivery_platform', 1000, 'fe600000-0000-4000-8000-000000000002');

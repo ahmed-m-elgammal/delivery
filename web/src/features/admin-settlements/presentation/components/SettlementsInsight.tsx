@@ -4,6 +4,7 @@ import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
 import { useI18n } from '@/i18n';
 import { formatCount, formatMoney } from '@/lib/format';
+import { settleLead } from '../../../admin-ops/domain/counts-copy';
 import { largest, owing } from '../../domain/settlements-insight';
 import type { SettlementsState } from '../useSettlements';
 
@@ -23,11 +24,13 @@ export function SettlementsInsight({ state }: { state: SettlementsState }) {
       <InsightLead
         lead={
           top
-            ? t(`admin.money.settle.${type}.lead`, {
-                total: money(state.outstanding),
-                waiting: formatCount(waiting.length, locale),
-                all: formatCount(state.accounts.length, locale),
-              })
+            ? settleLead(
+                t,
+                locale,
+                type,
+                { outstanding: state.outstanding, all: state.accounts.length, waiting: waiting.length },
+                money,
+              )
             : t(`admin.money.settle.${type}.leadZero`)
         }
         names={

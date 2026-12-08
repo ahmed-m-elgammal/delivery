@@ -20,7 +20,8 @@ export interface UnassignedPart {
   vendorAr: string;
   vendorEn: string;
   rider: string | null;
-  ageMin: number;
+  /** Null when the part never went ready: nobody can say how long it has waited. */
+  ageMin: number | null;
 }
 
 export interface DispatchGaps {
@@ -34,6 +35,8 @@ export interface DispatchGaps {
   ridersAvailable: number | null;
   byHour: DispatchHourRow[];
   unassigned: UnassignedPart[];
+  /** Parts waiting in the window, or null when the server did not say. */
+  unassignedTotal?: number | null;
 }
 
 export type WaitingOn = 'vendor' | 'rider' | 'customer';
@@ -106,6 +109,10 @@ export function parseDispatchGaps(json: unknown): DispatchGaps {
     days: num(root.days),
     asOf: text(root.as_of),
     held: num(root.held),
+    unassignedTotal:
+      root.unassigned_total === undefined || root.unassigned_total === null
+        ? null
+        : num(root.unassigned_total),
     ridersAvailable: maybeNum(root.riders_available),
     byHour: list(root.by_hour).map((row) => ({
       dow: num(row.dow),
@@ -123,7 +130,7 @@ export function parseDispatchGaps(json: unknown): DispatchGaps {
         vendorAr: vendor.ar,
         vendorEn: vendor.en,
         rider: maybeText(row.rider),
-        ageMin: num(row.age_min),
+        ageMin: row.age_min === null || row.age_min === undefined ? null : num(row.age_min),
       };
     }),
   };

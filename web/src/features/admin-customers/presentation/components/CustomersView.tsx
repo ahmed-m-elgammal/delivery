@@ -2,6 +2,7 @@
 
 import { BarList } from '@/components/charts/BarList';
 import { InsightCard, InsightLead, InsightTile, InsightTiles } from '@/components/insight/Insight';
+import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
@@ -10,6 +11,8 @@ import { useI18n } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { hasNext, hasPrevious, pageEnd, pageStart } from '../../domain/customers';
 import { customersLead, topRefusers } from '../plain-customers';
+import type { CustomerNoun } from '../plain-customers';
+import { countNoun as countNounOf } from '../../../admin-ops/domain/counts-copy';
 import type { AdminCustomersState } from '../useAdminCustomers';
 import { CustomerRow } from './CustomerRow';
 import styles from './customers.module.css';
@@ -38,9 +41,10 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
 
   const filtered = state.search !== '' || state.flaggedOnly;
   const count = (value: number) => formatCount(value, locale);
+  const countNoun = (value: number, noun: CustomerNoun) => countNounOf(t, locale, value, noun);
   const flaggedHere = page.rows.filter((row) => row.flagged).length;
   const blockedHere = page.rows.filter((row) => row.isBlocked).length;
-  const lead = customersLead(page, { count });
+  const lead = customersLead(page, { count, countNoun });
   const top = topRefusers(page.rows, (row) => row.name || row.email || row.id);
   // Nothing on the page means nothing to count: the card carries the sentence
   // and stops there, rather than printing three zeroes to prove it.
@@ -49,10 +53,12 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
     <div className={styles.page}>
       <p className={styles.note}>
         {t('admin.customers.subtitle', {
-          count: formatCount(page.flagAt, locale),
-          days: formatCount(page.windowDays, locale),
+          countOrders: countNoun(page.flagAt, 'refusedOrder'),
+          days: countNoun(page.windowDays, 'lastDays'),
         })}
       </p>
+
+      {state.stale ? <AppStaleBanner /> : null}
 
       <InsightCard title={t('admin.plain.customers.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.customers.means')} />
@@ -68,8 +74,8 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
                 label={t('admin.plain.customers.tileFlagged')}
                 value={count(flaggedHere)}
                 hint={t('admin.plain.customers.tileFlaggedHint', {
-                  count: count(page.flagAt),
-                  days: count(page.windowDays),
+                  countOrders: countNoun(page.flagAt, 'order'),
+                  days: countNoun(page.windowDays, 'lastDays'),
                 })}
               />
               <InsightTile
@@ -127,7 +133,12 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
         <>
           <ul className={styles.list} aria-busy={state.status === 'loading'}>
             {page.rows.map((customer) => (
-              <CustomerRow key={customer.id} customer={customer} flagAt={page.flagAt} />
+              <CustomerRow
+                key={customer.id}
+                customer={customer}
+                flagAt={page.flagAt}
+                windowDays={page.windowDays}
+              />
             ))}
           </ul>
           <div className={styles.pager}>

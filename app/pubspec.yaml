@@ -14,6 +14,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   lottie: ^3.3.2
+  url_launcher: ^6.3.0
   auth:
     path: ../packages/auth
   catalog:
@@ -26,6 +27,8 @@ dependencies:
     path: ../packages/promo
   settings:
     path: ../packages/settings
+  legal:
+    path: ../packages/legal
   profile:
     path: ../packages/profile
   notifications:

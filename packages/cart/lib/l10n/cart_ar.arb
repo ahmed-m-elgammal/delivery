@@ -10,7 +10,7 @@
   "totalLabel": "الإجمالي",
   "promoCodeHint": "كود الخصم",
   "applyPromo": "طبّق",
-  "invalidPromo": "الكود ده مش شغال. اتأكد منه وجرب تاني.",
+  "invalidPromo": "الكود ده مش شغال. اتأكد منه وجرّب تاني.",
   "removePromo": "شيل",
   "cashOnDelivery": "الدفع عند الاستلام",
   "payTheRider": "ادفع للطيار لما يوصل",
@@ -33,7 +33,7 @@
   "@orderPlacedTrack": {
     "description": "Success state action that opens order tracking (tasks 5.12)."
   },
-  "orderPlaceFailed": "حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.",
+  "orderPlaceFailed": "حصلت مشكلة وإحنا بنبعت طلبك. جرّب تاني.",
   "@orderPlaceFailed": {
     "description": "Inline error above the Place order button when placement fails; the button stays usable (same copy pattern as loadError)."
   },

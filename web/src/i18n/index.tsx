@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ar } from './ar';
+import { arRefresh } from './ar-refresh';
 import { arShell } from './ar-shell';
 import { arAdmin } from './ar-admin';
 import { arAnalytics } from './ar-analytics';
@@ -30,6 +31,7 @@ import { arCustomersPlain } from './ar-customers-plain';
 import { arVendorsPlain } from './ar-vendors-plain';
 import { arAudit } from './ar-audit';
 import { arMap } from './ar-map';
+import { arCountsPlural } from './ar-counts-plural';
 import { arPwa } from './ar-pwa';
 import { arMoneyInsight } from './ar-moneyinsight';
 import { arOps } from './ar-ops';
@@ -38,8 +40,10 @@ import { arDispatch } from './ar-dispatch';
 import { arOrderSearch } from './ar-ordersearch';
 import { arFilters } from './ar-filters';
 import { arRefusal } from './ar-refusal';
+import { arBasis } from './ar-basis';
 import { arSettings } from './ar-settings';
 import { en } from './en';
+import { enRefresh } from './en-refresh';
 import { enShell } from './en-shell';
 import { enAdmin } from './en-admin';
 import { enAnalytics } from './en-analytics';
@@ -60,6 +64,7 @@ import { enCustomersPlain } from './en-customers-plain';
 import { enVendorsPlain } from './en-vendors-plain';
 import { enAudit } from './en-audit';
 import { enMap } from './en-map';
+import { enCountsPlural } from './en-counts-plural';
 import { enPwa } from './en-pwa';
 import { enMoneyInsight } from './en-moneyinsight';
 import { enOps } from './en-ops';
@@ -68,7 +73,10 @@ import { enDispatch } from './en-dispatch';
 import { enOrderSearch } from './en-ordersearch';
 import { enFilters } from './en-filters';
 import { enRefusal } from './en-refusal';
+import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
+import { enLists } from './en-lists';
+import { arLists } from './ar-lists';
 
 import {
   DEFAULT_LOCALE,
@@ -88,6 +96,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arAdmin,
     ...arSettings,
     ...arRefusal,
+    ...arBasis,
     ...arAudit,
     ...arPwa,
     ...arAnalytics,
@@ -113,6 +122,9 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arFilters,
     ...arAdminOrderSearch,
     ...arMap,
+    ...arCountsPlural,
+    ...arRefresh,
+    ...arLists,
   },
   en: {
     ...en,
@@ -120,6 +132,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enAdmin,
     ...enSettings,
     ...enRefusal,
+    ...enBasis,
     ...enAudit,
     ...enPwa,
     ...enAnalytics,
@@ -145,6 +158,9 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enFilters,
     ...enAdminOrderSearch,
     ...enMap,
+    ...enCountsPlural,
+    ...enRefresh,
+    ...enLists,
   },
 };
 interface I18nValue {
@@ -169,8 +185,18 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
   );
 }
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+/**
+ * `initialLocale` is for a render with no browser behind it, where the effect
+ * that reads the address bar never runs: a test says which language it wants.
+ */
+export function LocaleProvider({
+  children,
+  initialLocale,
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? DEFAULT_LOCALE);
 
   // Whatever we resolved is stored, so the next page holds it even though the
   // link that got here carried no `?lang=` of its own.

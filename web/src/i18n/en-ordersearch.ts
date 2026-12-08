@@ -14,7 +14,7 @@ export const enOrderSearch: Record<string, string> = {
   'history.kind.all': 'Delivery and pickup',
   'history.kind.delivery': 'Delivery',
   'history.kind.pickup': 'Pickup',
-  'history.matches': '{shown} of {total} orders',
+  'history.matches': '{shown} of {total}',
   'history.noMatch': 'No orders match',
   'history.noMatchHint': 'Clear the search or a filter above.',
   'history.weekEnding': '7 days to {day}',

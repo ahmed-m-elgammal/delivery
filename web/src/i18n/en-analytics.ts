@@ -25,7 +25,7 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.cash.vendorOwed': 'Still to pay vendors',
   'admin.analytics.cash.vendorOwedHint': 'Planned payouts, not money in trouble.',
   'admin.analytics.cash.customerDebt': 'Customers still owe',
-  'admin.analytics.cash.customerDebtHint': '{count} customers still owe a refusal fee.',
+  'admin.analytics.cash.customerDebtHint': 'Refusal fees still open on {count}.',
   'admin.analytics.cash.empty': 'Nobody holds money right now',
   'admin.analytics.cash.emptyHint': 'No rider cash, no vendor payout and no customer debt.',
   'admin.analytics.cash.ridersTitle': 'Riders holding your cash',
@@ -54,6 +54,8 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.revenue.feesHint': 'Your fee plus what the riders earned: the full fee.',
   'admin.analytics.revenue.earnings': 'Rider pay',
   'admin.analytics.revenue.earningsHint': 'The riders share of those fees. You keep the rest.',
+  'admin.analytics.revenue.earningsRemainder':
+    '{amount} of that rider pay went to vendor riders, or to riders no longer on the platform.',
   'admin.analytics.revenue.refusal': 'Refusal fees, for reference',
   'admin.analytics.revenue.ownRider': 'Own-rider fees, not counted',
   'admin.analytics.revenue.held': 'Orders on hold, left out',
@@ -78,5 +80,5 @@ export const enAnalytics: Record<string, string> = {
   'admin.analytics.riders.colCashHeld': 'Cash they hold',
   'admin.analytics.percent': '{value}%',
   'admin.analytics.riders.earnersTitle': 'Rider pay by rider',
-  'admin.analytics.riders.deliveriesNote': '{count} deliveries',
+  'admin.analytics.riders.deliveriesNote': '{deliveries}',
 };

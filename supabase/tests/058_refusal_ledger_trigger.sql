@@ -19,8 +19,8 @@ insert into vendors (id, type_code, slug, name, status) values
 
 -- order 1: two platform parts, fee 3000, commission 20 percent, one
 -- non-returnable platter and one returnable can
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe643000-0000-4000-8000-000000000001', 'fe640000-0000-4000-8000-000000000001', 11000, 3000, 14000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe643000-0000-4000-8000-000000000001', 'fe640000-0000-4000-8000-000000000001', 11000, 3000, 14000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('fe644000-0000-4000-8000-00000000000a', 'fe643000-0000-4000-8000-000000000001',
    'fe641000-0000-4000-8000-00000000000a', 'delivery_platform', 8000,
@@ -83,8 +83,8 @@ select t_assert(not exists (select 1 from ledger_entries
   'the returnable part writes nothing of its own');
 
 -- order 2: a pickup no-show counts as a refusal and writes no ledger entry
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe643000-0000-4000-8000-000000000002', 'fe640000-0000-4000-8000-000000000001', 2000, 0, 2000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe643000-0000-4000-8000-000000000002', 'fe640000-0000-4000-8000-000000000001', 2000, 0, 2000);
 insert into order_parts (id, order_id, vendor_id, fulfilment, flow_code, items_total) values
   ('fe644000-0000-4000-8000-00000000000c', 'fe643000-0000-4000-8000-000000000002',
    'fe641000-0000-4000-8000-00000000000a', 'pickup', 'pickup', 2000);
@@ -93,13 +93,16 @@ insert into refusals (part_id, customer_id, reason) values
 select t_assert(not exists (select 1 from ledger_entries
   where order_id = 'fe643000-0000-4000-8000-000000000002'),
   'a pickup no-show writes no ledger entry');
+-- 0092 counts refused orders, not refusal rows: the two refusals of order 1
+-- (part a twice, then part b) are one order, and this pickup refusal is a
+-- second. Four rows, two refused orders.
 select t_assert((select refusal_count from users
-  where id = 'fe640000-0000-4000-8000-000000000001') = 4,
-  'the refusal still counts for the flag');
+  where id = 'fe640000-0000-4000-8000-000000000001') = 2,
+  'the refusal still counts for the flag, once per refused order');
 
 -- order 3: an own-rider part writes nothing either
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe643000-0000-4000-8000-000000000003', 'fe640000-0000-4000-8000-000000000001', 4000, 0, 4000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe643000-0000-4000-8000-000000000003', 'fe640000-0000-4000-8000-000000000001', 4000, 0, 4000);
 insert into order_parts (id, order_id, vendor_id, delivery_mode, flow_code, items_total) values
   ('fe644000-0000-4000-8000-00000000000d', 'fe643000-0000-4000-8000-000000000003',
    'fe641000-0000-4000-8000-00000000000b', 'own_riders', 'delivery_own_rider', 4000);
@@ -111,8 +114,8 @@ select t_assert(not exists (select 1 from ledger_entries
 
 -- order 4: a part already delivered in the ledger cannot be refused, and the
 -- refusal row is not written either
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('fe643000-0000-4000-8000-000000000004', 'fe640000-0000-4000-8000-000000000001', 5000, 1000, 6000);
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', 'fe643000-0000-4000-8000-000000000004', 'fe640000-0000-4000-8000-000000000001', 5000, 1000, 6000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id) values
   ('fe644000-0000-4000-8000-00000000000e', 'fe643000-0000-4000-8000-000000000004',
    'fe641000-0000-4000-8000-00000000000a', 'delivery_platform', 5000,

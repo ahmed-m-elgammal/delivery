@@ -1,10 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { adminOpsRepository } from '@/features/admin-ops/data';
+import { ordersHref } from '@/components/ui/admin-links';
+import { afterFailure } from '@/components/ui/stale-state';
+import { failureOf } from '../data/order-row';
 import { adminOrdersRepository } from '../data';
 import type { OrderActions } from '../domain/order-actions';
 import { NO_SEARCH, isSearching, periodReversed, type OrdersSearch } from '../domain/orders-search';
+import { ordersFromUrl, urlNarrowsOrders } from './orders-url';
 import { ORDERS_PAGE_SIZE, type AdminOrderRow, type OrderStatusStep } from '../domain/orders';
+import { lateByCode, type LatePart } from './plain-orders';
 import { useOrderActions } from './useOrderActions';
 
 export interface AdminOrdersState {
@@ -16,10 +22,20 @@ export interface AdminOrdersState {
   search: OrdersSearch;
   /** The period reads backwards: nothing is asked of the server. */
   reversed: boolean;
+  /** A status code in the link was not one of the steps, so it was dropped. */
+  droppedStatus: boolean;
   searching: boolean;
   setSearch: (patch: Partial<OrdersSearch>) => void;
   clearSearch: () => void;
   rows: AdminOrderRow[];
+  /** Rows the filter matched, when the server said; the list says "5 of 42". */
+  total: number | null;
+  /** The worst part past its step limit, by order code, from the stuck screen's rows. */
+  lateByCode: Map<string, LatePart>;
+  /** A refresh failed while rows are on screen: the rows stay and say they may be old. */
+  stale: boolean;
+  /** The next page failed to load. Nothing on screen is old; the page is missing. */
+  moreFailed: boolean;
   hasMore: boolean;
   loadingMore: boolean;
   selectStatus: (code: string | null) => void;
@@ -42,12 +58,34 @@ export function useAdminOrders(): AdminOrdersState {
   const [search, setSearchState] = useState<OrdersSearch>(NO_SEARCH);
   const [sentQuery, setSentQuery] = useState('');
   const [rows, setRows] = useState<AdminOrderRow[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
+  const [stale, setStale] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const rowsShown = useRef(0);
+  rowsShown.current = rows.length;
+  const [late, setLate] = useState<Map<string, LatePart>>(() => new Map());
   const [cursor, setCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<AdminOrdersState['status']>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   // A filter change or reload makes older answers stale; they are dropped.
   const generation = useRef(0);
+  // A link from another screen (a day on the overview, an order on dispatch)
+  // arrives as filters in the address bar. They are read once, before the
+  // first read, so the list opens already narrowed instead of asking twice.
+  const [urlRead, setUrlRead] = useState(false);
+  const [droppedStatus, setDroppedStatus] = useState(false);
+
+  useEffect(() => {
+    const read = ordersFromUrl(window.location.search);
+    if (urlNarrowsOrders(read)) {
+      setSearchState(read.search);
+      setSentQuery(read.search.query);
+      setStatusCode(read.statusCode);
+    }
+    if (read.dropped) setDroppedStatus(true);
+    setUrlRead(true);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSentQuery(search.query), QUERY_DEBOUNCE_MS);
@@ -65,6 +103,9 @@ export function useAdminOrders(): AdminOrdersState {
   const clearSearch = useCallback(() => {
     setSearchState(NO_SEARCH);
     setSentQuery('');
+    // the filters came from the address bar: drop them there too, or a reload,
+    // a back button or a copied URL puts back a filter the screen no longer shows
+    window.history.replaceState(null, '', ordersHref({}));
   }, []);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -81,6 +122,7 @@ export function useAdminOrders(): AdminOrdersState {
   const actions = useOrderActions(applyChanged);
 
   useEffect(() => {
+    if (!urlRead) return;
     generation.current += 1;
     const mine = generation.current;
     if (periodReversed(sent)) {
@@ -89,22 +131,46 @@ export function useAdminOrders(): AdminOrdersState {
       setStatus('ready');
       return;
     }
-    setStatus('loading');
+    if (rowsShown.current === 0) setStatus('loading');
     Promise.all([
       adminOrdersRepository.statuses(),
       adminOrdersRepository.page({ statusCode, cursor: null, size: ORDERS_PAGE_SIZE, search: sent }),
+      // The stuck rows are the same rule the stuck screen reads: an order the
+      // stuck screen lists may not read here as "nobody is stuck on it". A
+      // failure costs the extra sentence, never the list.
+      adminOpsRepository
+        .stuckOrders()
+        .then((stuck) => lateByCode(stuck.rows, stuck.asOf))
+        .catch(() => new Map<string, LatePart>()),
     ])
-      .then(([loadedSteps, page]) => {
+      .then(([loadedSteps, page, lateRows]) => {
         if (generation.current !== mine) return;
         setSteps(loadedSteps);
         setRows(page.rows);
+        setTotal(page.total);
+        setLate(lateRows);
         setCursor(page.nextCursor);
         setStatus('ready');
+        setStale(false);
       })
-      .catch(() => {
-        if (generation.current === mine) setStatus('error');
+      .catch((error: unknown) => {
+        if (generation.current !== mine) return;
+        const notAllowed = failureOf(error as { message?: string; code?: string }) === 'notAllowed';
+        const next = afterFailure(rowsShown.current > 0, notAllowed ? 'notAllowed' : 'failed');
+        setStatus(next.status);
+        setStale(next.stale);
       });
-  }, [statusCode, sent, reloadKey]);
+  }, [statusCode, sent, reloadKey, urlRead]);
+
+  // A status code that status_steps does not know is a stale or mistyped link:
+  // show every status rather than an empty list that reads as "no orders".
+  useEffect(() => {
+    if (steps.length === 0 || statusCode === null) return;
+    if (!steps.some((step) => step.code === statusCode)) {
+      setStatusCode(null);
+      setDroppedStatus(true);
+    }
+  }, [steps, statusCode]);
 
   const loadMore = useCallback(() => {
     if (cursor === null || loadingMore) return;
@@ -116,9 +182,13 @@ export function useAdminOrders(): AdminOrdersState {
         if (generation.current !== mine) return;
         setRows((current) => [...current, ...page.rows]);
         setCursor(page.nextCursor);
+        setMoreFailed(false);
       })
+      // the rows on screen are still current: the next page never arrived, so
+      // this is a retry at the foot of the list, not a claim that the list is old
       .catch(() => {
-        if (generation.current === mine) setStatus('error');
+        if (generation.current !== mine) return;
+        setMoreFailed(true);
       })
       .finally(() => setLoadingMore(false));
   }, [cursor, loadingMore, statusCode, sent]);
@@ -129,10 +199,15 @@ export function useAdminOrders(): AdminOrdersState {
     statusCode,
     search,
     reversed,
+    droppedStatus,
     searching: isSearching(search),
     setSearch,
     clearSearch,
     rows,
+    total,
+    lateByCode: late,
+    stale,
+    moreFailed,
     hasMore: cursor !== null,
     loadingMore,
     selectStatus: setStatusCode,

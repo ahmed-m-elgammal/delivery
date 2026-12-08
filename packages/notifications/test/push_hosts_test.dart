@@ -50,6 +50,22 @@ void main() {
     expect(find.text('Get order updates'), findsNothing);
   });
 
+  testWidgets('the rider side asks in the rider\'s words', (tester) async {
+    final gateway = FakePushGateway();
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(gateway, FakeDeviceTokenRegistry()),
+        audience: PushAudience.rider,
+        child: const Text('rider home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stay on top of the orders you carry'), findsOneWidget);
+    expect(find.text('Get order updates'), findsNothing);
+  });
+
   testWidgets('Not now asks nothing and registers nothing', (tester) async {
     final gateway = FakePushGateway();
     final registry = FakeDeviceTokenRegistry();
@@ -115,25 +131,65 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  testWidgets('a push while the app is open shows its line in the language', (
-    tester,
-  ) async {
-    final gateway = FakePushGateway(current: PushPermission.granted);
-    await _pump(
-      tester,
-      PushHost(
-        service: _service(gateway, FakeDeviceTokenRegistry()),
-        onOpenOrder: (_) {},
-        child: const Text('home'),
-      ),
-      locale: const Locale('ar'),
+  for (final (locale, body, title) in [
+    (const Locale('ar'), 'في الطريق', 'طلبك'),
+    (const Locale('en'), 'On the way', 'Your order'),
+  ]) {
+    testWidgets(
+      'an open-app push shows the event alone in ${locale.languageCode}',
+      (tester) async {
+        final gateway = FakePushGateway(current: PushPermission.granted);
+        await _pump(
+          tester,
+          PushHost(
+            service: _service(gateway, FakeDeviceTokenRegistry()),
+            onOpenOrder: (_) {},
+            child: const Text('home'),
+          ),
+          locale: locale,
+        );
+        await tester.pump();
+        gateway.foreground.add(const PushMessage(statusCode: 'on_the_way'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // the banner says the event, and the title is not repeated in it
+        expect(find.text(body), findsOneWidget);
+        expect(find.textContaining(title), findsNothing);
+      },
     );
-    await tester.pump();
-    gateway.foreground.add(const PushMessage(statusCode: 'on_the_way'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('طلبك في الطريق'), findsOneWidget);
-  });
+  }
+
+  for (final (locale, line) in [
+    (const Locale('ar'), 'شنطة تانية جاهزة في نفس الطلب'),
+    (const Locale('en'), 'Another bag is ready on the same order'),
+  ]) {
+    testWidgets(
+      'a second bag says so on the open app in ${locale.languageCode}',
+      (tester) async {
+        final gateway = FakePushGateway(current: PushPermission.granted);
+        await _pump(
+          tester,
+          PushHost(
+            service: _service(gateway, FakeDeviceTokenRegistry()),
+            onOpenOrder: (_) {},
+            child: const Text('home'),
+          ),
+          locale: locale,
+        );
+        await tester.pump();
+        gateway.foreground.add(
+          const PushMessage(type: 'rider_second_bag', orderId: 'abc'),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text(line), findsOneWidget);
+        expect(find.text('New update'), findsNothing);
+        expect(find.text('فيه جديد'), findsNothing);
+      },
+    );
+  }
 
   testWidgets('a tapped push, warm or cold, opens the order once', (
     tester,
@@ -154,6 +210,10 @@ void main() {
     await tester.pump();
     gateway.opened.add(const PushMessage(statusCode: 'ready', orderId: 'warm'));
     await tester.pump();
-    expect(opened, ['cold', 'warm']);
+    gateway.opened.add(
+      const PushMessage(type: 'rider_second_bag', orderId: 'bag'),
+    );
+    await tester.pump();
+    expect(opened, ['cold', 'warm', 'bag']);
   });
 }

@@ -4,32 +4,55 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_access.dart';
+import '../data/rider_side_choice.dart';
+import '../domain/rider_side.dart';
 
 /// Which home the signed-in account opens.
 enum RoleGateDestination { checking, rider, customer }
 
 /// Decides rider home or customer home after sign-in. Anything short of a
 /// confirmed approved rider role opens the customer home: a guest, a failed
-/// read, a slow network (it gives up after a few seconds). The rider home is never the fallback.
+/// read, a slow network (it gives up after a few seconds). The rider home is
+/// never the fallback, and it is never the landing either: a fresh sign-in
+/// opens the customer home for everyone, rider account included, and the side
+/// row in the profile is the only way across.
 class RoleGateViewModel extends ChangeNotifier {
   RoleGateViewModel({
     required this._access,
     required this._isGuest,
     required this._fresh,
-  });
+    this._side,
+  }) {
+    _side?.addListener(_onSideChanged);
+  }
 
   final RiderAccessRepository? _access;
   final bool _isGuest;
   final bool _fresh;
+
+  /// The side this account chose, if it ever chose. Only an approved rider who
+  /// chose the rider side opens the rider home, and only on a session that is
+  /// already open: a fresh sign-in starts on the customer home whatever the
+  /// device remembers.
+  final RiderSideChoice? _side;
+
+  /// The last answer from the role read. The side choice can only move an
+  /// approved rider; a customer's tap cannot reach it, and a stale one cannot
+  /// either.
+  bool _approved = false;
 
   RoleGateDestination _destination = RoleGateDestination.checking;
   bool _disposed = false;
 
   RoleGateDestination get destination => _destination;
 
+  /// The last role answer: true only for a confirmed approved rider.
+  bool get isApproved => _approved;
+
   @override
   void dispose() {
     _disposed = true;
+    _side?.removeListener(_onSideChanged);
     super.dispose();
   }
 
@@ -43,44 +66,94 @@ class RoleGateViewModel extends ChangeNotifier {
       final result = await access
           .check(fresh: _fresh)
           .timeout(AppDuration.long * 6);
-      _set(
-        result == RiderAccess.approved
-            ? RoleGateDestination.rider
-            : RoleGateDestination.customer,
-      );
+      _approved = result == RiderAccess.approved;
     } on Object {
-      _set(RoleGateDestination.customer);
+      _approved = false;
     }
+    await _route();
     // an answer from the device may be old: ask the backend now, in the
     // background, and move the account if the role has changed
     if (!_fresh) unawaited(recheck());
   }
 
   /// Asks the backend again (at launch behind a remembered answer, and when
-  /// the app comes back to the foreground). A customer who has become an
-  /// approved rider moves to the rider home. A rider is never moved away
-  /// mid-shift: a revoked role only shows as an empty home, and the server
-  /// refuses every call. A failed read changes nothing.
+  /// the app comes back to the foreground), so an account approved since the
+  /// device last looked can be offered the rider side. It never moves the
+  /// account to the rider home, which is reached only through the side row.
+  ///
+  /// The role is read again only while the account is not a confirmed rider: for
+  /// one that is, the answer cannot change anything on this screen, so it is not
+  /// asked for. That is why a rider is not moved away when the role is revoked
+  /// mid-shift: it only shows as an empty home and the server refuses every
+  /// call, and no answer arrives here to act on. A failed read changes nothing.
   Future<void> recheck() async {
     final access = _access;
-    if (_isGuest ||
-        access == null ||
-        _destination == RoleGateDestination.rider) {
-      return;
-    }
+    if (_isGuest || access == null || _approved) return;
     try {
       final result = await access
           .check(fresh: true)
           .timeout(AppDuration.long * 6);
-      if (result == RiderAccess.approved) _set(RoleGateDestination.rider);
+      if (result != RiderAccess.approved) return;
+      _approved = true;
+      // the home does not move: the customer side can now offer the rider row
+      _notify();
     } on Object {
       // keep the current home
+    }
+  }
+
+  /// The rider home only for an approved rider who chose it on this session.
+  ///
+  /// A fresh sign-in lands on the customer home for everyone, rider account
+  /// included: the side row in the profile is the only way across. A rider side
+  /// kept from an earlier session is forgotten here, so signing out and back in
+  /// cannot put the account on the rider home behind the sign-in. A restored
+  /// session keeps the side it was on, which is what a rider mid-shift wants
+  /// when the app is reopened.
+  Future<void> _route() async {
+    if (!_approved) {
+      _set(RoleGateDestination.customer);
+      return;
+    }
+    final chosen = await _side?.load();
+    // Erased on purpose, not tidied away: the model is that a rider account
+    // signs in as a customer every time and reaches the rider side only through
+    // the row, so the remembered side cannot outlive the sign-in it belonged
+    // to. Leaving it would let a relaunch behind this sign-in open the rider
+    // home without the row ever being tapped.
+    if (chosen == RiderSide.rider && _fresh) {
+      await _side?.choose(RiderSide.customer);
+    }
+    _set(
+      chosen == RiderSide.rider && !_fresh
+          ? RoleGateDestination.rider
+          : RoleGateDestination.customer,
+    );
+  }
+
+  /// The choice changed from one of the two rows that switch sides. Moving an
+  /// account that is not an approved rider would be a way around the gate.
+  void _onSideChanged() {
+    switch (_side?.value) {
+      case RiderSide.customer:
+        _set(RoleGateDestination.customer);
+      case RiderSide.rider:
+        if (_approved) _set(RoleGateDestination.rider);
+      case null:
+        break;
     }
   }
 
   void _set(RoleGateDestination value) {
     if (_disposed) return;
     _destination = value;
+    notifyListeners();
+  }
+
+  /// Tells the listeners something other than the destination changed (the
+  /// role answer), without moving the home.
+  void _notify() {
+    if (_disposed) return;
     notifyListeners();
   }
 }

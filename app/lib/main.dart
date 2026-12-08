@@ -6,7 +6,7 @@ import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
-import 'package:location/location.dart';
+import 'package:legal/legal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:orders/orders.dart';
@@ -16,11 +16,12 @@ import 'package:profile/profile.dart';
 import 'package:promo/promo_testing.dart';
 import 'package:settings/settings.dart';
 
+import 'features/legal/legal_wiring.dart';
 import 'features/profile/profile_wiring.dart';
 import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
-import 'features/checkout/pending_promo.dart';
+import 'features/customer/home_wiring.dart';
 import 'features/checkout/service_area.dart';
 import 'l10n/app_localizations.dart';
 
@@ -127,7 +128,8 @@ void main() async {
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
       );
-      _push = PushService(
+      // the rider home is hosted in the same PushHost (0130, 0133)
+      _push = riderPush = PushService(
         gateway: FirebasePushGateway(),
         registry: SupabaseDeviceTokenRegistry.initialized(),
         platform: defaultTargetPlatform == TargetPlatform.iOS
@@ -137,6 +139,7 @@ void main() async {
       _settingsRepository = settingsRepository(configured: true, push: _push);
       _addressRepository = addressRepository(configured: true);
       connectRider();
+      riderOpenLink = await riderDialer();
     } on Exception {
       // a wrong URL or an offline start must not blank the app: every
       // sign-in then fails with the normal "didn't go through" line
@@ -153,123 +156,58 @@ void main() async {
 Map<String, String>? _serviceAreaCity;
 
 /// The order tracking screen, with the one-time push explanation on top.
+/// Its two Help controls open `help_whatsapp_number` through the app's one
+/// external-link launcher, `riderOpenLink` (order-screen review F1).
 Widget _tracking() => PushPromptHost(
   service: _push,
-  child: OrderTrackingScreen(repository: _ordersRepository),
+  child: OrderTrackingScreen(
+    repository: _ordersRepository,
+    onOpenLink: riderOpenLink,
+  ),
 );
 
 /// A tapped order push opens tracking, which shows the customer's live order.
-void _openFromPush(PushMessage message) => _navigatorKey.currentState?.push(
-  AppPageRoute<void>(builder: (_) => _tracking()),
-);
+/// A tapped push. A rider push puts the app on the rider side and keeps the
+/// order for the rider home to open, whatever side the app was showing; a
+/// customer push opens the tracking screen, as before.
+void _openFromPush(PushMessage message) {
+  if (message.opensRiderOrder) {
+    takeRiderPush(message);
+    return;
+  }
+  _navigatorKey.currentState?.push(
+    AppPageRoute<void>(builder: (_) => _tracking()),
+  );
+}
 
 /// The customer home, shared by the sign-in path and a restored session.
-Widget _home(BuildContext homeContext, {required bool isGuest}) {
-  void signIn() =>
-      Navigator.of(homeContext)
-          .pushReplacement(AppPageRoute<void>(builder: (_) => _login()));
-  void trackOrder() =>
-      Navigator.of(homeContext)
-          .push(AppPageRoute<void>(builder: (_) => _tracking()));
-  HomeScreen? homeRef;
-  final home = HomeScreen(
-    repository: _catalogRepository,
-    dishSearchRepository: _dishSearch,
-    ordersRepository: _ordersRepository,
-    cartRepository: _cartRepository,
-    isGuest: isGuest,
-    onSignIn: signIn,
-    onTrackOrder: trackOrder,
-    onApplyPromoCode: (code) => pendingPromoCode.value = code,
-    onOrderAgain: (order) async {
-      final result = await ReorderUseCase(
-        catalog: _catalogRepository,
-        cart: _cartRepository,
-      )(order);
-      if (!homeContext.mounted) return;
-      final l10n = CartLocalizations.of(homeContext);
-      if (result.isEmpty) {
-        ScaffoldMessenger.of(homeContext)
-            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
-        return;
-      }
-      if (result.skipped > 0) {
-        ScaffoldMessenger.of(homeContext).showSnackBar(
-          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
-        );
-      }
-      homeRef?.onViewCart?.call();
-    },
+Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
+  homeContext,
+  isGuest: isGuest,
+  w: CustomerHomeWiring(
+    catalog: _catalogRepository,
+    dishSearch: _dishSearch,
+    orders: _ordersRepository,
+    cart: _cartRepository,
+    settings: _settingsRepository,
+    addresses: _addressRepository,
+    login: _login,
+    tracking: _tracking,
+    promo: _promoRepository,
+    onOpenOrder: _openFromPush,
+    push: _push,
     offerPopup: _offerPopup,
-    profileTabBuilder: (openOrders) => profileTab(
-      repository: _settingsRepository,
-      openOrders: openOrders,
-      openAddresses: () => Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (_) => SavedAddressesScreen(repository: _addressRepository),
-        ),
-      ),
-      onSignedOut: () {
-        // the next person to sign in must not find this cart
-        _cartRepository.clear();
-        Navigator.of(homeContext).pushAndRemoveUntil(
-          AppPageRoute<void>(builder: (_) => _login()),
-          (_) => false,
-        );
-      },
-    ),
-    onViewCart: () async {
-      // Ali 52467270: every cart entry routes guests to
-      // sign-in first
-      if (isGuest) {
-        signIn();
-        return;
-      }
-      final l10n = AppLocalizations.of(homeContext);
-      // a configured build shows the address the order goes to
-      final addressLine = _orderPlacement == null
-          ? l10n.checkoutAddressLine
-          : await defaultAddressLine(_addressRepository) ??
-                l10n.checkoutNoAddress;
-      if (!homeContext.mounted) return;
-      Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (cartContext) => CartScreen(
-            cartRepository: _cartRepository,
-            promoRepository: _promoRepository,
-            ordersRepository: _ordersRepository,
-            catalog: _catalogRepository,
-            quoteSource: _orderPlacement is CartQuoteSource
-                ? _orderPlacement as CartQuoteSource
-                : null,
-            orderPlacement: _orderPlacement,
-            locationService: _orderPlacement == null
-                ? null
-                : const GeolocatorLocationService(),
-            initialPromoCode: takePendingPromoCode(),
-            addressLine: addressLine,
-            etaLine:
-                _serviceAreaCity?[Localizations.localeOf(homeContext)
-                    .languageCode] ??
-                AppLocalizations.of(homeContext).checkoutEtaLine,
-            // replace the cart so Back from tracking lands
-            // on home, not on an empty cart
-            onTrackOrder: () => Navigator.of(
-              cartContext,
-            ).pushReplacement(AppPageRoute<void>(builder: (_) => _tracking())),
-          ),
-        ),
-      );
-    },
-  );
-  homeRef = home;
-  return PushHost(service: _push, onOpenOrder: _openFromPush, child: home);
-}
+    orderPlacement: _orderPlacement,
+    serviceAreaCity: _serviceAreaCity,
+  ),
+);
 
 /// Login/signup; both outcomes go through the role gate.
 Widget _login() {
   return LoginScreen(
     viewModel: LoginViewModel(gateway: _authGateway),
+    onOpenTerms: (context) => openLegal(context, LegalDocument.terms),
+    onOpenPrivacy: (context) => openLegal(context, LegalDocument.privacy),
     onContinue: (context, outcome) {
       // Ali 52467270: guests browse freely; Orders/Profile show a
       // sign-in prompt and every cart entry routes here first.

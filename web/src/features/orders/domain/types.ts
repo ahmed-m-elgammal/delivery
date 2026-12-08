@@ -61,6 +61,12 @@ export interface VendorOrder {
   acceptDeadlineAt: string | null;
   acceptedAt: string | null;
   prepMinutes: number | null;
+  /**
+   * Whether anything in this part needs the kitchen (0119, 0126). Absent in
+   * fixtures and older payloads, and read as true: the safe side is that the
+   * card offers the vendor's next step.
+   */
+  needsPreparation?: boolean;
   rider: RiderInfo | null;
   /** Who ordered. Absent in fixtures; the server sends it for real orders. */
   customer?: CustomerInfo | null;

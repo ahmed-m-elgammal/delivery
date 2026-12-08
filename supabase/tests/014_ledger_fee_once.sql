@@ -13,8 +13,8 @@ insert into vendors (id, type_code, slug, name, status) values
    '{"en": "F"}', 'active');
 
 -- L1a: delivered first, refused second -> refusal skips fee and commission
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8fd00000-0000-4000-8000-000000000020',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8fd00000-0000-4000-8000-000000000020',
    '8fd00000-0000-4000-8000-000000000001', 14000, 3000, 17000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8fd00000-0000-4000-8000-000000000021',
@@ -54,8 +54,8 @@ select t_assert((select count(*) from ledger_entries
   'the refused part still charges its non-returnable food');
 
 -- L1b: refused first, delivered second -> delivery skips fee and commission
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8fd00000-0000-4000-8000-000000000040',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8fd00000-0000-4000-8000-000000000040',
    '8fd00000-0000-4000-8000-000000000001', 9000, 2000, 11000);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8fd00000-0000-4000-8000-000000000041',
@@ -84,8 +84,8 @@ select t_assert((select count(*) from ledger_entries
 insert into promos (id, code, source, applies_to, discount_type, value, starts_at, expires_at, status, funded_by)
 values ('8fd00000-0000-4000-8000-000000000050', 'PLAT20', 'platform', 'both', 'percent', 20,
         now() - interval '1 day', now() + interval '1 day', 'active', 'platform');
-insert into orders (id, customer_id, items_total, delivery_fee_total, total_payable) values
-  ('8fd00000-0000-4000-8000-000000000060',
+insert into orders (settings_snapshot, id, customer_id, items_total, delivery_fee_total, total_payable) values
+  ('{"commission_pct":20}', '8fd00000-0000-4000-8000-000000000060',
    '8fd00000-0000-4000-8000-000000000001', 10000, 2500, 12500);
 insert into order_parts (id, order_id, vendor_id, flow_code, items_total, rider_id, commission_pct) values
   ('8fd00000-0000-4000-8000-000000000061',

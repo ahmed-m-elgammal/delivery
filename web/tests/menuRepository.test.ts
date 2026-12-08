@@ -9,6 +9,7 @@ const row = {
   category_id: null,
   name: { en: 'Kebab' },
   is_available: false,
+  needs_preparation: false,
   sort_order: 4,
   has_pending_edit: true,
   variants: [

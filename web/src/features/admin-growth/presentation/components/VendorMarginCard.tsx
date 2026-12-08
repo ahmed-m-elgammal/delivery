@@ -54,7 +54,7 @@ export function VendorMarginCard({ margin }: { margin: VendorMargin }) {
       <header className={styles.cardHead}>
         <h2 className={styles.cardTitle}>{t('admin.growth.margin.title')}</h2>
         <span className={styles.cardMeta}>
-          {t('admin.growth.margin.count', { count: countText(margin.vendors.length, locale) })}
+          {t('admin.growth.margin.count', { count: fmt.countNoun(margin.vendors.length, 'vendor') })}
         </span>
       </header>
 

@@ -9,9 +9,10 @@
 # tagged attributes {"demo": true}, so `tools/seed_demo_menus.sh remove`
 # deletes exactly what this script made.
 #
-# When no active vendor other than the cycle ones exists, it first creates one
-# demo vendor ("Demo Kitchen (test)", slug demo-marketak-kitchen, with a branch
-# and opening hours); `remove` deletes it too unless it has orders.
+# It always makes sure one demo vendor exists ("Demo Kitchen (test)", slug
+# demo-marketak-kitchen, with a branch and opening hours), upserted by slug so a
+# project that already holds other vendors still gets it; `remove` deletes it
+# too unless it has orders.
 #
 # Usage: tools/seed_demo_menus.sh [seed|remove]
 set -euo pipefail
@@ -45,6 +46,19 @@ esac
 if [ "${1:-seed}" = "remove" ]; then
   psql "$CONN" -v ON_ERROR_STOP=1 -q <<'SQL'
 begin;
+-- One seed at a time on the shared project: this is the database's own queue,
+-- deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+-- serialises the jobs we control, but GitHub keeps one pending run per group
+-- and drops the older pending one, which then needs a hand re-run having run no
+-- step at all. This is the same lock key apply_migrations_supabase.sh and
+-- run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+-- and they wait for it. Transaction-scoped: the commit below releases it, and
+-- so does a dropped connection. Waiting is allowed to be long (the job's own
+-- timeout still ends it), so the statement timeout is raised around the lock
+-- and put back before the seed's own work runs.
+set local statement_timeout = '25min';
+select pg_advisory_xact_lock(hashtext('marketak_migrations'));
+set local statement_timeout to default;
 delete from item_variants where item_id in (select id from items where attributes @> '{"demo": true}');
 delete from items where attributes @> '{"demo": true}';
 delete from categories where id in (select id from categories where name @> '{"demo": true}');
@@ -58,6 +72,19 @@ fi
 
 psql "$CONN" -v ON_ERROR_STOP=1 -q -v suspend="${DEMO_SUSPEND_CYCLE_VENDORS:-yes}" <<'SQL'
 begin;
+-- One seed at a time on the shared project: this is the database's own queue,
+-- deeper than the runner's. The `marketak-test` concurrency group in ci.yml
+-- serialises the jobs we control, but GitHub keeps one pending run per group
+-- and drops the older pending one, which then needs a hand re-run having run no
+-- step at all. This is the same lock key apply_migrations_supabase.sh and
+-- run_db_tests_supabase.sh take, so a seed waits for a running apply or suite
+-- and they wait for it. Transaction-scoped: the commit below releases it, and
+-- so does a dropped connection. Waiting is allowed to be long (the job's own
+-- timeout still ends it), so the statement timeout is raised around the lock
+-- and put back before the seed's own work runs.
+set local statement_timeout = '25min';
+select pg_advisory_xact_lock(hashtext('marketak_migrations'));
+set local statement_timeout to default;
 -- the switch below is read inside the do block, where psql does not
 -- substitute variables, so it is set on the connection first
 select set_config('demo.suspend_cycle_vendors', :'suspend', true);
@@ -88,20 +115,21 @@ begin
     update vendors set status = 'suspended'
      where slug in ('pizza-corner-cycle-test', 'dash-cycle-kitchen') and status = 'active';
   end if;
-  -- the cycle test vendors are skipped below, so with no other active vendor
-  -- there would be nothing to seed: make one clearly named demo vendor
-  if not exists (select 1 from vendors where status = 'active' and slug not like '%cycle%') then
-    insert into vendors (type_code, slug, name, status, supports_pickup, attributes)
-    values ('restaurant', 'demo-marketak-kitchen',
-            '{"en": "Demo Kitchen (test)", "ar": "مطبخ تجريبي (اختبار)"}', 'active', true,
-            '{"demo": true}')
-    on conflict (slug) do update set status = 'active';
-    insert into vendor_branches (vendor_id, name, address, phones, prep_time_min, location, is_active)
-    select id, 'Main', 'Test street, Arish', array['01001234567'], 20,
-           ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true
-      from vendors where slug = 'demo-marketak-kitchen'
-       and not exists (select 1 from vendor_branches b where b.vendor_id = vendors.id);
-  end if;
+  -- the order e2e needs this vendor by slug, so it is upserted by slug: a
+  -- project that already has other active vendors (the demo-data ones) still
+  -- gets it, and an existing row is only brought back to active. The old guard
+  -- asked whether the project had any active non-cycle vendor at all, which is
+  -- a different question, and skipped this block on a project that had one.
+  insert into vendors (type_code, slug, name, status, supports_pickup, attributes)
+  values ('restaurant', 'demo-marketak-kitchen',
+          '{"en": "Demo Kitchen (test)", "ar": "مطبخ تجريبي (اختبار)"}', 'active', true,
+          '{"demo": true}')
+  on conflict (slug) do update set status = 'active';
+  insert into vendor_branches (vendor_id, name, address, phones, prep_time_min, location, is_active)
+  select id, 'Main', 'Test street, Arish', array['01001234567'], 20,
+         ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true
+    from vendors where slug = 'demo-marketak-kitchen'
+     and not exists (select 1 from vendor_branches b where b.vendor_id = vendors.id);
   -- the branch sits in Arish, where the app serves, also when an earlier run put it in Cairo
   update vendor_branches b set address = 'Test street, Arish',
          location = ST_GeogFromText('SRID=4326;POINT(33.80 31.13)')

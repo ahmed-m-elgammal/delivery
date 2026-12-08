@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:location/location.dart';
 import 'package:orders/orders.dart';
 
+import '../domain/address_line.dart';
+
 /// Address screen state: the form, the device fix, and the save. The view
 /// renders this and forwards events; no business logic or navigation lives in
 /// the view (MVVM audit).
@@ -46,9 +48,12 @@ class AddressViewModel extends ChangeNotifier {
   /// The saved address, or null before it saved. The view pops with it.
   CustomerAddress? get saved => _saved;
 
-  /// True when the form has enough to try a save.
+  /// True when the form has enough to try a save: a line that can be an
+  /// address, a phone, and a location fix. The line rule is the database's
+  /// (migration 0086), so the button does not enable on `25-` and then send
+  /// the customer to the server to be told no.
   bool get canSave =>
-      _line.trim().isNotEmpty && _phone.trim().isNotEmpty && _fix != null;
+      looksLikeAnAddress(_line) && _phone.trim().isNotEmpty && _fix != null;
 
   void setLine(String value) {
     if (value == _line) return;

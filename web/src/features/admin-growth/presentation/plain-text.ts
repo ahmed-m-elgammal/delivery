@@ -6,10 +6,16 @@ import type { PromoEffect, VendorMargin, CustomerTrend } from '../domain/growth.
 export type Plain = { key: string; vars: Record<string, string | number> };
 
 /** How the card turns a server number into words, in the current language. */
+/** The nouns the trend sentence counts, each with four agreeing forms. */
+export type TrendNoun = 'order' | 'customer' | 'customerNew' | 'day' | 'use' | 'vendor';
+
 export type PlainFormat = {
   money: (piasters: number) => string;
   rate: (value: number | null) => string;
   count: (value: number) => string;
+  /** A count with its noun, agreeing at every plural branch. Required: a bare
+   *  count in front of a noun is the bug this formatter exists to prevent. */
+  countNoun: (value: number, noun: TrendNoun) => string;
 };
 
 export function promoLead(promo: PromoEffect, f: PlainFormat): Plain {
@@ -76,9 +82,9 @@ export function trendLead(trend: CustomerTrend, f: PlainFormat): Plain {
   return {
     key: 'admin.plain.trend.lead',
     vars: {
-      orders: f.count(trend.totals.orders),
-      customers: f.count(trend.totals.customers),
-      newCount: f.count(trend.totals.newCustomers),
+      orders: f.countNoun(trend.totals.orders, 'order'),
+      customers: f.countNoun(trend.totals.customers, 'customer'),
+      newOnes: f.countNoun(trend.totals.newCustomers, 'customerNew'),
     },
   };
 }

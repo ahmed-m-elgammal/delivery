@@ -6,8 +6,8 @@ import 'package:promo/promo.dart';
 
 import 'cart_quote_reader.dart';
 import 'cart_refresher.dart';
-import 'order_lines.dart';
 import 'checkout_failure_text.dart';
+import 'placed_order_for.dart';
 
 /// Cart screen state: the view renders this and forwards events; no
 /// business logic or navigation lives in the view. All money is
@@ -51,6 +51,9 @@ class CartViewModel extends ChangeNotifier {
   bool _promoInvalid = false;
   bool _placing = false;
   bool _placementFailed = false;
+
+  /// One key per checkout attempt (0108); see [CheckoutKey].
+  final _checkoutKey = CheckoutKey();
   String? _placementFailureCode;
   ActiveOrderSummary? _placedOrder;
   Fulfilment _fulfilment = Fulfilment.delivery;
@@ -70,6 +73,9 @@ class CartViewModel extends ChangeNotifier {
   /// A cart change moves the totals, so an applied code has to be priced
   /// again by the backend: the customer must see what they will pay.
   void _onCartChanged() {
+    // a changed cart is a different checkout, so a retry is not answered with
+    // an order for the cart as it was before
+    _checkoutKey.reset();
     // pickup collects from one branch: a cart that grew a second vendor can no
     // longer be collected, so the screen falls back to delivery instead of
     // sending an order the backend will refuse
@@ -298,23 +304,14 @@ class CartViewModel extends ChangeNotifier {
     _emit();
     try {
       final placed = await _ordersRepository.placeOrder(
-        PlacedOrder(
-          vendorCount: parts.length,
+        placedOrderFor(
+          parts: parts,
           itemCount: _cartRepository.cart.value.itemCount,
           totalPiasters: totalPiasters,
-          parts: [
-            for (final part in parts)
-              PlacedOrderPart(
-                vendorNameEn: part.vendor.nameEn,
-                vendorNameAr: part.vendor.nameAr,
-                itemCount: part.itemCount,
-                totalPiasters: part.subtotalPiasters,
-              ),
-          ],
           note: _note,
           promoCode: _appliedPromo?.code,
           fulfilment: _fulfilment,
-          lines: orderLinesFor(parts, _note),
+          idempotencyKey: _checkoutKey.current,
         ),
       );
       _placedOrder = placed;

@@ -1,0 +1,39 @@
+{
+  "note": "Printed prices the worker is known to read wrong with nothing tagged. The gate reports each one (printed against read, every run) instead of failing on it, but only while the row still reads exactly the value in `reads`: any other reading of that row is a new wrong price and fails. Anything not listed here fails. An entry the worker now reads right is stale, and a stale entry FAILS the gate: the list is a claim that this row reads wrong, and a claim nothing checks is a warning nobody reads. Look at what the entry read before touching this list, and remove an entry only after two consecutive runs read it at the printed value. `stale_observed` below is a record, not an input: the gate reads `known` only.",
+  "known": [
+    {
+      "page": 1,
+      "name": "بول شيدر",
+      "printed": 25,
+      "reads": 20,
+      "why": "the add-ons column has a price on every row, so the section check cannot see a price one step off; needs the model or the prompt to place prices by position"
+    },
+    {
+      "page": 2,
+      "name": "اوبش",
+      "printed": "280/230/170/140",
+      "reads": "280/230/160/130",
+      "why": "the model copies the price vector of the row above when neighbouring burgers repeat one (سموك هاوس 160/130, then اوبش 170/140, then بيج تيستي 160/130); it reads 4 size cells at 0.9 confidence so nothing tags it. Evidence: the row is paired by position, not by name (the printed name is a decorated 'اوبـــش' that the model reads as 'لويا تشيز'; names share almost no letters), and the two other burgers that print 170/140 or 160/130 pair EXACT under their own names, so the pairing is not the cause. Same vector read in two independent runs: production proof 2026-12-05 08:37Z (extra row 'لويا تشيز' 280/230/160/130) and PR #403 CI 09:28Z (deploy job 145625077288); the preview run at 08:43Z shows the same row with 280 as its first cell. Checked against the photo, workers/menu-ai/test/fixtures/real/opa-page2.jpg: the 280 row beside اوبش prints 170 and 140 in the 250 g and 150 g columns."
+    },
+    {
+      "page": 1,
+      "name": "وجبه اوبا",
+      "printed": 200,
+      "reads": 160,
+      "why": "the meals column prints 160, 160, 200, 160, 160, 170 and the model gives the 200 row the 160 of its neighbours; it reads at high confidence so nothing tags it. Evidence: in workers/menu-ai/test/fixtures/real/opa-page1.jpg the 200 sits level with the 'وجبه اوبا' name line (the '2 قطع بانيه كرسبي' line is its description); the rows above and below print 160. Seen at PR #403 CI head e8f5f24 (gate: untagged_wrong=2), absent at edc0ded where the same code read it right, so the extractor is nondeterministic on this row. INFERENCE, NOT A MEASUREMENT (inferred from the photo crops, never tested against the model): on page 1 each price is level with the dish NAME line, on page 2 it is level with the INGREDIENTS line below the name (name first on both pages). A reader that carries the page-1 rule to page 2 maps every page-2 price one row off, which fits both this row and كرسبي فرايد تشيكن."
+    }
+  ],
+  "stale_observed": [
+    {
+      "name": "كرسبي فرايد تشيكن",
+      "page": 2,
+      "printed": 140,
+      "was_read": 120,
+      "now_reads": 140,
+      "first_seen_stale": "2026-12-06, run 47624655251 (PR #445 strict proof), stale again in run 47624927880",
+      "remove_after": "two consecutive runs reading the printed 140; then delete the entry from `known`",
+      "why_recorded": "a warning nobody writes down becomes noise, and then it gets muted",
+      "removed": "2026-12-06, deleted from `known` after five gate runs read the printed 140: 47624655251 and 47624927880 (recorded above) and the three runs on PR #445's rebased head, 47649883261, 47654157236 and 47654849357, whose logs each print it EXACT. Removed the same day the gate began failing on a stale entry, because an entry the worker now reads right would otherwise fail every run for the model improving. If it reads 120 again that is a wrong price with no tag and the gate fails on it, which is the correct answer now that nothing excuses it."
+    }
+  ]
+}

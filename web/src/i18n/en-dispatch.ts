@@ -7,14 +7,18 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.subtitle': 'When orders come in, which parts still wait for a rider, and what supply the app cannot see yet. Days are Cairo days, the same as the overview.',
   'admin.dispatch.periodTitle': 'Window',
   'admin.dispatch.demandTitle': 'Demand by hour',
-  'admin.dispatch.parts': 'Orders',
-  'admin.dispatch.unassignedInWindow': 'Unassigned',
+  'admin.dispatch.parts': 'Parts',
+  'admin.dispatch.unassignedInWindow': 'Parts waiting for a rider',
   'admin.dispatch.ridersAvailable': 'Riders online',
   'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
   'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
-  'admin.dispatch.held': 'Held orders: {count}. They are left out of these figures.',
+  // the two series count different moments, so the chart says which is which
+  'admin.dispatch.chartBases':
+    'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready. A part that never went ready is listed below but not charted, because nobody can say when its wait started.',
   'admin.dispatch.byHour': 'When orders come in',
-  'admin.dispatch.noDemand': 'No order came in during this window.',
+  'admin.dispatch.rowsAreParts':
+    'One row per part, so an order with two parts waiting appears twice.',
+  'admin.dispatch.noDemand': 'No part came in during this window.',
   'admin.dispatch.asOf': 'Live now',
   'admin.dispatch.colDay': 'Day',
   'admin.dispatch.colHour': 'Hour',
@@ -24,6 +28,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.colStatus': 'Status',
   'admin.dispatch.colVendor': 'Vendor',
   'admin.dispatch.colAge': 'Waiting',
+  // a part that never went ready: the row is real, the number is not
+  'admin.dispatch.waitUnknown': 'Not known yet',
   'admin.dispatch.dow.0': 'Sunday',
   'admin.dispatch.dow.1': 'Monday',
   'admin.dispatch.dow.2': 'Tuesday',
@@ -53,6 +59,10 @@ export const enDispatch: Record<string, string> = {
   'admin.stuck.waiting.vendor': 'Vendor',
   'admin.stuck.waiting.rider': 'Rider',
   'admin.stuck.waiting.customer': 'Customer',
+  // mid-sentence, so not a proper noun: "waiting on rider", not "waiting on Rider"
+  'admin.stuck.waitingMid.vendor': 'vendor',
+  'admin.stuck.waitingMid.rider': 'rider',
+  'admin.stuck.waitingMid.customer': 'customer',
   'admin.stuck.noRider': 'no rider',
   'admin.stuck.noAlert': 'not sent yet',
   'admin.stuck.note': 'A part counts as stuck when it sits past its step limit: the accept limit while placed, the vendor prep time plus grace while accepted or preparing, the ready limit while ready, and the assigned limit once a rider holds it. Alert sent shows the last vendor not-accepted alert on that part.',

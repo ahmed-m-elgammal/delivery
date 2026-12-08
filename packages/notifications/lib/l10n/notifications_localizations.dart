@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'notifications_localizations_ar.dart';
@@ -81,8 +81,7 @@ abstract class NotificationsLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class NotificationsLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -110,74 +107,104 @@ abstract class NotificationsLocalizations {
   /// Push body when the order is placed.
   ///
   /// In en, this message translates to:
-  /// **'We got your order'**
+  /// **'Received'**
   String get pushStatusPlaced;
 
   /// Push body when a vendor accepts.
   ///
   /// In en, this message translates to:
-  /// **'Your order was accepted'**
+  /// **'Accepted'**
   String get pushStatusAccepted;
 
   /// Push body while the vendor prepares it.
   ///
   /// In en, this message translates to:
-  /// **'Your order is being prepared'**
+  /// **'Being prepared'**
   String get pushStatusPreparing;
 
   /// Push body when the order is ready.
   ///
   /// In en, this message translates to:
-  /// **'Your order is ready'**
+  /// **'Ready'**
   String get pushStatusReady;
 
   /// Push body when the rider has the order.
   ///
   /// In en, this message translates to:
-  /// **'The rider picked up your order'**
+  /// **'Picked up'**
   String get pushStatusPickedUp;
 
   /// Push body when the order is on its way.
   ///
   /// In en, this message translates to:
-  /// **'Your order is on the way'**
+  /// **'On the way'**
   String get pushStatusOnTheWay;
 
   /// Push body when the order is delivered.
   ///
   /// In en, this message translates to:
-  /// **'Your order was delivered'**
+  /// **'Delivered'**
   String get pushStatusDelivered;
 
   /// Push body when the order is cancelled.
   ///
   /// In en, this message translates to:
-  /// **'Your order was cancelled'**
+  /// **'Cancelled'**
   String get pushStatusCancelled;
 
   /// Push body when a vendor rejects.
   ///
   /// In en, this message translates to:
-  /// **'The vendor could not take your order'**
+  /// **'Declined'**
   String get pushStatusRejected;
 
   /// Push body for a pickup order that is ready.
   ///
   /// In en, this message translates to:
-  /// **'Your order is ready for pickup'**
+  /// **'Ready for pickup'**
   String get pushStatusReadyForPickup;
 
   /// Push body when a pickup order is collected.
   ///
   /// In en, this message translates to:
-  /// **'You collected your order'**
+  /// **'Collected'**
   String get pushStatusCollected;
 
   /// Push body for a status with no specific line.
   ///
   /// In en, this message translates to:
-  /// **'Your order has a new update'**
+  /// **'New update'**
   String get pushStatusUpdated;
+
+  /// Push body telling the rider a second bag of an order he already carries is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Another bag is ready on the same order'**
+  String get pushStatusRiderSecondBag;
+
+  /// Push body telling the rider an order has been assigned to him (0149).
+  ///
+  /// In en, this message translates to:
+  /// **'A new order is yours'**
+  String get pushStatusRiderAssigned;
+
+  /// Push body telling the rider the bag he carries is packed and waiting (0149).
+  ///
+  /// In en, this message translates to:
+  /// **'The food is ready for pickup'**
+  String get pushStatusRiderReady;
+
+  /// Sheet title when the rider side asks for the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on top of the orders you carry'**
+  String get riderPushPromptTitle;
+
+  /// Sheet body for the rider side.
+  ///
+  /// In en, this message translates to:
+  /// **'We will tell you when a second bag lands on an order you are carrying.'**
+  String get riderPushPromptBody;
 
   /// No description provided for @pushPromptTitle.
   ///

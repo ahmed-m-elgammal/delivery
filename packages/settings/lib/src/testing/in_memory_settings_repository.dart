@@ -7,10 +7,12 @@ class InMemorySettingsRepository implements SettingsRepository {
   InMemorySettingsRepository({
     this.guest = false,
     this.failActions = false,
+    this.notificationsGranted = true,
+    bool notificationsEnabled = true,
     String languageCode = 'en',
   }) : _data = SettingsData(
          languageCode: languageCode,
-         notificationsEnabled: true,
+         notificationsEnabled: notificationsEnabled,
          accountName: guest ? null : 'Ahmed Hassan',
          accountContact: guest ? null : '+20 100 123 4567',
        );
@@ -19,6 +21,10 @@ class InMemorySettingsRepository implements SettingsRepository {
 
   /// Makes every write throw, for the error path.
   bool failActions;
+
+  /// False stands in for a phone that refuses the permission: turning order
+  /// updates on then leaves them off.
+  bool notificationsGranted;
   SettingsData _data;
   int signOutCount = 0;
   int deleteCount = 0;
@@ -37,9 +43,11 @@ class InMemorySettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setNotificationsEnabled({required bool enabled}) async {
+  Future<bool> setNotificationsEnabled({required bool enabled}) async {
     _check();
-    _data = _data.copyWith(notificationsEnabled: enabled);
+    final effective = enabled && notificationsGranted;
+    _data = _data.copyWith(notificationsEnabled: effective);
+    return effective;
   }
 
   @override

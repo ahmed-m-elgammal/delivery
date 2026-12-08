@@ -9,6 +9,7 @@ import { PriceLabel } from '@/components/ui/PriceLabel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { formatCount } from '@/lib/format';
 import { useI18n } from '@/i18n';
+import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import {
   MENU_PAGE_SIZE,
   hasSizes,
@@ -27,7 +28,7 @@ export function MenuView({ state }: { state: MenuState }) {
   const first = page.total === 0 ? 0 : (page.page - 1) * MENU_PAGE_SIZE + 1;
   const last = first === 0 ? 0 : first + page.items.length - 1;
   const soldOut = page.items.filter((item) => !item.available).length;
-  const lead = menuLead({ shown: page.items.length, soldOut }, { count: (value) => formatCount(value, locale) });
+  const lead = menuLead({ shown: page.items.length, soldOut }, { count: (value) => formatCount(value, locale), countNoun: (value, noun) => countNoun(t, locale, value, noun) });
 
   return (
     <div className={styles.page}>
@@ -122,6 +123,11 @@ export function MenuView({ state }: { state: MenuState }) {
                     <span className={styles.itemName}>{name}</span>
                     <span className={styles.itemMeta}>{categoryName}</span>
                     <span className={styles.itemPlain}>{t(itemPlainKey(item.available))}</span>
+                    {item.needsPreparation ? null : (
+                      <span className={styles.badges}>
+                        <Pill tone="neutral">{t('menu.noPrep')}</Pill>
+                      </span>
+                    )}
                     {item.pendingEdit ? (
                       <span className={styles.badges}>
                         <Pill tone="neutral">{t('menu.pricePending')}</Pill>
@@ -157,7 +163,7 @@ export function MenuView({ state }: { state: MenuState }) {
               {t('menu.showing', {
                 first: formatCount(first, locale),
                 last: formatCount(last, locale),
-                total: formatCount(page.total, locale),
+                total: countNoun(t, locale, page.total, 'item'),
               })}
             </span>
             <div className={styles.pagerActions}>

@@ -44,13 +44,13 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get currencyEgp => 'ج.م';
 
   @override
-  String get loadError => 'حصلت مشكلة في التحميل. حاول تاني.';
+  String get loadError => 'حصلت مشكلة في التحميل. جرّب تاني.';
 
   @override
   String get offlineError => 'مفيش نت. اتأكد من الاتصال.';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'جرّب تاني';
 
   @override
   String get ordersTitle => 'الطلبات';
@@ -146,7 +146,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get stepReadyForPickup => 'جاهز للاستلام';
 
   @override
-  String get stepCollected => 'تم الاستلام';
+  String get stepCollected => 'اتسلّم من المحل';
 
   @override
   String get stepPickedUp => 'الطيار استلمه';
@@ -186,7 +186,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       other: '$countText متجر',
       many: '$countText متجرًا',
       few: '$countText متاجر',
-      two: 'متجران',
+      two: 'متجرين',
       one: 'متجر واحد',
     );
     return '$_temp0';
@@ -200,7 +200,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       other: '$countText منتج',
       many: '$countText منتجًا',
       few: '$countText منتجات',
-      two: 'منتجان',
+      two: 'منتجين',
       one: 'منتج واحد',
     );
     return '$_temp0';
@@ -230,7 +230,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get cancelConfirmNo => 'خلّي الطلب';
 
   @override
-  String get cancelFailed => 'معرفناش نلغي. حاول تاني.';
+  String get cancelFailed => 'معرفناش نلغي. جرّب تاني.';
 
   @override
   String helpWhatsAppMessage(String orderId) {

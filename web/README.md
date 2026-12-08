@@ -31,13 +31,23 @@ mirrors for RTL.
   `docs/design/tokens.json`. Re-run the script after changing the token file.
 - `src/lib/format.ts` - the only place numbers, money and times become text.
 
-## Fixtures, not a backend
+## Where the data comes from
 
-`src/features/orders/data/` and `src/features/auth/data/` are fixture
-implementations of the repository interfaces. The live board opens a mock
-"Realtime" stream: one snapshot, then a new order arrives a few seconds later
-so the alert treatment can be reviewed. `docs/dashboard-realtime.md` records
-how the Supabase implementation plugs in and which limits shape it.
+Each feature's `data/` folder holds the repository implementations behind one
+interface in `domain/`: the Supabase one the dashboards use, and a fixture (or
+empty) one for a build with no backend. The composition root, `data/index.ts`,
+picks the Supabase implementation whenever `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are baked in at build time, and the
+fixture one otherwise. That fallback is the demo build: it is the only place the
+"Demo data" pill shows on its own, and the orders fixtures open a mock
+"Realtime" stream (one snapshot, then a new order a few seconds later) so the
+alert treatment can be reviewed. `docs/dashboard-realtime.md` records how the
+Supabase implementation plugs in and which limits shape it.
+
+Screens that still read a fixture on purpose pass `fixture` to `AppShell`, which
+shows the pill; no vendor screen does that today, because orders, history,
+promos, the menu, hours, payouts, insights and the branch all read the
+database.
 
 ## Checks
 

@@ -13,40 +13,57 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushTitleOrder => 'Your order';
 
   @override
-  String get pushStatusPlaced => 'We got your order';
+  String get pushStatusPlaced => 'Received';
 
   @override
-  String get pushStatusAccepted => 'Your order was accepted';
+  String get pushStatusAccepted => 'Accepted';
 
   @override
-  String get pushStatusPreparing => 'Your order is being prepared';
+  String get pushStatusPreparing => 'Being prepared';
 
   @override
-  String get pushStatusReady => 'Your order is ready';
+  String get pushStatusReady => 'Ready';
 
   @override
-  String get pushStatusPickedUp => 'The rider picked up your order';
+  String get pushStatusPickedUp => 'Picked up';
 
   @override
-  String get pushStatusOnTheWay => 'Your order is on the way';
+  String get pushStatusOnTheWay => 'On the way';
 
   @override
-  String get pushStatusDelivered => 'Your order was delivered';
+  String get pushStatusDelivered => 'Delivered';
 
   @override
-  String get pushStatusCancelled => 'Your order was cancelled';
+  String get pushStatusCancelled => 'Cancelled';
 
   @override
-  String get pushStatusRejected => 'The vendor could not take your order';
+  String get pushStatusRejected => 'Declined';
 
   @override
-  String get pushStatusReadyForPickup => 'Your order is ready for pickup';
+  String get pushStatusReadyForPickup => 'Ready for pickup';
 
   @override
-  String get pushStatusCollected => 'You collected your order';
+  String get pushStatusCollected => 'Collected';
 
   @override
-  String get pushStatusUpdated => 'Your order has a new update';
+  String get pushStatusUpdated => 'New update';
+
+  @override
+  String get pushStatusRiderSecondBag =>
+      'Another bag is ready on the same order';
+
+  @override
+  String get pushStatusRiderAssigned => 'A new order is yours';
+
+  @override
+  String get pushStatusRiderReady => 'The food is ready for pickup';
+
+  @override
+  String get riderPushPromptTitle => 'Stay on top of the orders you carry';
+
+  @override
+  String get riderPushPromptBody =>
+      'We will tell you when a second bag lands on an order you are carrying.';
 
   @override
   String get pushPromptTitle => 'Get order updates';

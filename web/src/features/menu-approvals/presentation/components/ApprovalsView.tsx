@@ -1,13 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { TextField } from '@/components/ui/TextField';
 import { formatPlural } from '@/lib/format';
 import { useI18n } from '@/i18n';
-import { pick, type PendingEdit } from '../../domain/approvals';
+import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
 import type { MenuApprovalsState } from '../useMenuApprovals';
 import { MenuPhoto } from './MenuPhoto';
 import styles from './approvals.module.css';
@@ -28,7 +30,23 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
         </span>
       ) : (
-        <Pill tone="primary">{t('approvals.changeKind')}</Pill>
+        <Pill tone="primary">{t(edit.archive ? 'approvals.archiveKind' : 'approvals.changeKind')}</Pill>
+      )}
+      {edit.renameTo ? (
+        <span className={styles.meta}>
+          {t('approvals.renameTo')}: <bdi>{pick(edit.renameTo, locale)}</bdi>
+        </span>
+      ) : null}
+      {edit.moveToCategory ? (
+        <span className={styles.meta}>
+          {t('approvals.categoryTo')}: <bdi>{pick(edit.moveToCategory, locale)}</bdi>
+        </span>
+      ) : null}
+      {edit.archive ? <span className={styles.meta}>{t('approvals.archiveNote')}</span> : null}
+      {edit.preparation === null ? null : (
+        <span className={styles.meta}>
+          {t('approvals.preparation')}: {t(edit.preparation ? 'approvals.preparationOn' : 'approvals.preparationOff')}
+        </span>
       )}
       <div className={styles.chips}>
         {edit.changes.map((change, index) => (
@@ -81,6 +99,9 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
 
 export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
+  const [query, setQuery] = useState('');
+  const shown = state.edits.filter((edit) => matchesApprovalQuery(edit, query));
+  const searching = query.trim() !== '';
   const pending = (value: number) =>
     formatPlural(value, locale, t, {
       one: 'approvals.pending.one',
@@ -109,14 +130,36 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
         />
       ) : (
         <>
+          <TextField
+            label={t('approvals.searchLabel')}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <div className={styles.chips}>
+            {/* the total is the queue, never the filter: a search does not shrink it */}
             <Pill tone="primary">{pending(state.edits.length)}</Pill>
+            {searching ? (
+              <Pill tone="neutral">{t('approvals.matching', { shown: shown.length, total: state.edits.length })}</Pill>
+            ) : null}
           </div>
-          <section className={styles.list} aria-label={t('approvals.title')}>
-            {state.edits.map((edit) => (
-              <EditCard key={edit.id} edit={edit} state={state} />
-            ))}
-          </section>
+          {shown.length === 0 ? (
+            <EmptyState
+              title={t('approvals.noMatch.title')}
+              hint={t('approvals.noMatch.hint')}
+              action={
+                <Button variant="secondary" onClick={() => setQuery('')}>
+                  {t('approvals.noMatch.clear')}
+                </Button>
+              }
+            />
+          ) : (
+            <section className={styles.list} aria-label={t('approvals.title')}>
+              {shown.map((edit) => (
+                <EditCard key={edit.id} edit={edit} state={state} />
+              ))}
+            </section>
+          )}
         </>
       )}
     </div>

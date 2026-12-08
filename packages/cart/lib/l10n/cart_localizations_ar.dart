@@ -40,7 +40,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get applyPromo => 'طبّق';
 
   @override
-  String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرب تاني.';
+  String get invalidPromo => 'الكود ده مش شغال. اتأكد منه وجرّب تاني.';
 
   @override
   String get removePromo => 'شيل';
@@ -72,7 +72,7 @@ class CartLocalizationsAr extends CartLocalizations {
   String get orderPlacedTrack => 'تتبّع طلبك';
 
   @override
-  String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. حاول تاني.';
+  String get orderPlaceFailed => 'حصلت مشكلة وإحنا بنبعت طلبك. جرّب تاني.';
 
   @override
   String get orderErrorVendorBusy =>

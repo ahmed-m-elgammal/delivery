@@ -8,9 +8,15 @@ plugins {
 }
 
 // Release signing comes from android/key.properties (gitignored). CI writes
-// it with an ephemeral keystore per build; with no file the release build
-// falls back to the debug keys, as before.
+// it from the kept upload keystore; with no file the release build falls back
+// to the debug keys, which Play refuses to accept.
 val keyPropsFile = rootProject.file("key.properties")
+
+// -PrequireUploadKey=true turns that silent fallback into a build failure.
+// A release build that quietly signed with the debug key looks fine in CI and
+// is rejected at upload, so the flag exists to make it impossible.
+val requireUploadKey =
+    (project.findProperty("requireUploadKey") as String?)?.toBoolean() == true
 val keyProps = Properties()
 if (keyPropsFile.exists()) {
     keyPropsFile.inputStream().use { keyProps.load(it) }
@@ -92,13 +98,18 @@ android {
                 "proguard-rules.pro",
             )
 
-            // Real release keys are a Play-phase task. Until then: the CI
-            // keystore when key.properties exists, else the debug keys so
-            // `flutter run --release` keeps working.
-            signingConfig = if (keyPropsFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // The CI keystore when key.properties exists, else the debug keys
+            // so `flutter run --release` keeps working locally. A CI build
+            // passes -PrequireUploadKey=true, which turns the fallback into a
+            // failure instead of a bundle Play will reject.
+            signingConfig = when {
+                keyPropsFile.exists() -> signingConfigs.getByName("release")
+                requireUploadKey -> error(
+                    "requireUploadKey=true but android/key.properties is missing: " +
+                        "the release build would fall back to the debug keys, " +
+                        "which Play rejects.",
+                )
+                else -> signingConfigs.getByName("debug")
             }
         }
     }

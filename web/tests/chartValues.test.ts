@@ -13,8 +13,12 @@ import {
 } from '../src/components/charts/chart-scale.ts';
 import { arCharts } from '../src/i18n/ar-charts.ts';
 import { enCharts } from '../src/i18n/en-charts.ts';
-import { arOpsPlain } from '../src/i18n/ar-opsplain.ts';
-import { enOpsPlain } from '../src/i18n/en-opsplain.ts';
+import { arCountsPlural } from '../src/i18n/ar-counts-plural.ts';
+import { enCountsPlural } from '../src/i18n/en-counts-plural.ts';
+import { dispatchPeak } from '../src/features/admin-ops/domain/counts-copy.ts';
+
+const readCounts = (dict: Record<string, string>) => (key: string, vars?: Record<string, string | number>) =>
+  (dict[key] ?? key).replace(/\{(\w+)\}/g, (_whole, name: string) => String(vars?.[name] ?? `{${name}}`));
 
 test('three gridline values sit on the axis the line is scaled to', () => {
   assert.deepEqual(gridValues(1500), [0, 750, 1500]);
@@ -102,8 +106,10 @@ test('a series keeps its per-point buttons up to the limit and loses them past i
 
 test('the busiest-hour sentence the hourly chart borrows exists in both languages', () => {
   // the chart reuses the dispatch page's line rather than inventing a second
-  // wording for the same fact
-  for (const dict of [enOpsPlain, arOpsPlain]) {
-    assert.match(dict['admin.opsplain.dispatch.peak'] ?? '', /\{hour\}.*\{count\}/);
-  }
+  // wording for the same fact, and the line agrees with its own count
+  const ar = dispatchPeak(readCounts(arCountsPlural), 'ar', '19:00', 2);
+  const en = dispatchPeak(readCounts(enCountsPlural), 'en', '19:00', 2);
+  assert.equal(ar, 'أزحم ساعة: 19:00، فيها جزئين.');
+  assert.equal(en, 'Busiest hour: 19:00, with 2 parts.');
+  assert.equal(dispatchPeak(readCounts(arCountsPlural), 'ar', '19:00', 11), 'أزحم ساعة: 19:00، فيها 11 جزء.');
 });

@@ -5,6 +5,8 @@ import {
   type Promo,
   type PromoDraft,
   type PromoFailure,
+  type VendorPromo,
+  type VendorPromoStatus,
 } from '../domain/promos.ts';
 
 export class PromosError extends Error {
@@ -21,6 +23,12 @@ export interface PromosRepository {
   /** Creates the promo, or edits it when the draft has an id. */
   save(draft: PromoDraft): Promise<void>;
   setActive(id: string, active: boolean): Promise<void>;
+  /** Every vendor's own codes, the ones waiting on a decision first (0142). */
+  listVendor(): Promise<VendorPromo[]>;
+  /** Puts a waiting vendor code live, recording who approved it. */
+  approve(id: string): Promise<void>;
+  /** Refuses a waiting vendor code; approved_by stays empty. */
+  reject(id: string): Promise<void>;
 }
 
 const num = (value: unknown): number | null =>
@@ -40,6 +48,27 @@ export function parsePromo(row: Record<string, unknown>): Promo {
     expiresAt: String(row.expiresAt),
     reuseMode: row.reuseMode as Promo['reuseMode'],
     state: row.state as Promo['state'],
+    uses: Number(row.uses ?? 0),
+    discountGiven: Number(row.discountGiven ?? 0),
+  };
+}
+
+/** One element of admin_vendor_promos. */
+export function parseVendorPromo(row: Record<string, unknown>): VendorPromo {
+  const name = (row.vendorName ?? {}) as { ar?: string; en?: string };
+  return {
+    id: String(row.id),
+    code: String(row.code),
+    vendorName: { ar: String(name.ar ?? ''), en: String(name.en ?? name.ar ?? '') },
+    appliesTo: row.appliesTo as VendorPromo['appliesTo'],
+    discountType: row.discountType as VendorPromo['discountType'],
+    value: num(row.value),
+    maxDiscount: num(row.maxDiscount),
+    totalLimit: num(row.totalLimit),
+    startsAt: String(row.startsAt),
+    expiresAt: String(row.expiresAt),
+    status: String(row.status) as VendorPromoStatus,
+    approvedByName: row.approvedByName ? String(row.approvedByName) : null,
     uses: Number(row.uses ?? 0),
     discountGiven: Number(row.discountGiven ?? 0),
   };
@@ -79,6 +108,22 @@ export function createSupabasePromosRepository(client: SupabaseClient): PromosRe
       });
       if (error) throw new PromosError(failureFor(error));
     },
+
+    async listVendor() {
+      const { data, error } = await client.rpc('admin_vendor_promos');
+      if (error) throw new PromosError(failureFor(error));
+      return ((data ?? []) as Record<string, unknown>[]).map(parseVendorPromo);
+    },
+
+    async approve(id) {
+      const { error } = await client.rpc('admin_approve_vendor_promo', { p_promo_id: id });
+      if (error) throw new PromosError(failureFor(error));
+    },
+
+    async reject(id) {
+      const { error } = await client.rpc('admin_reject_vendor_promo', { p_promo_id: id });
+      if (error) throw new PromosError(failureFor(error));
+    },
   };
 }
 
@@ -93,6 +138,15 @@ export const emptyPromosRepository: PromosRepository = {
     throw new PromosError('no_backend');
   },
   async setActive() {
+    throw new PromosError('no_backend');
+  },
+  async listVendor() {
+    return [];
+  },
+  async approve() {
+    throw new PromosError('no_backend');
+  },
+  async reject() {
     throw new PromosError('no_backend');
   },
 };

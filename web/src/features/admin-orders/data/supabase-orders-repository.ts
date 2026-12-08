@@ -38,8 +38,11 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
     async page(query) {
       const search = query.search;
       // Without filters the plain page read is used, so the list works as before.
+      // A status pill is a filter too: 0136 counts a status-only call, and the
+      // admin who set it expects to know how many of how many, so it takes the
+      // search read and gets its total.
       const { data, error } =
-        search && isSearching(search)
+        search && (isSearching(search) || query.statusCode !== null)
           ? await client.rpc('admin_orders_search', {
               p_status: query.statusCode,
               p_from: search.from || null,
@@ -55,10 +58,11 @@ export function createSupabaseAdminOrdersRepository(client: SupabaseClient): Adm
               p_size: query.size,
             });
       if (error) throw new Error(error.message);
-      const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown };
+      const body = (data ?? {}) as { rows?: unknown; nextCursor?: unknown; total?: unknown };
       return {
         rows: parseOrderRows(body.rows),
         nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null,
+        total: typeof body.total === 'number' ? body.total : null,
       };
     },
     async listRiders() {

@@ -27,16 +27,6 @@ insert into vendor_staff (vendor_id, user_id, staff_role) values
 insert into orders (id, customer_id, address_line, address_phone, needs_confirmation_call) values
   ('fe583000-0000-4000-8000-000000000001', 'fe580000-0000-4000-8000-000000000004', 'St', '01099999991', false);
 
-create or replace function t_ms(p_sql text) returns text
-language plpgsql as $f$
-begin
-  execute p_sql;
-  return 'ok';
-exception when sqlstate 'P0001' then
-  return sqlerrm;
-end $f$;
-grant execute on function t_ms(text) to authenticated;
-
 -- a customer and anon are refused; helpers are not callable
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000004"}', false);
@@ -130,6 +120,11 @@ select t_assert((select sum(amount) from ledger_entries where account_id = 'fe58
 select t_assert((select count(*) from ledger_entries where settlement_id is not null and account_id = 'fe580000-0000-4000-8000-000000000002') = 2,
   'each entry points at its settlement');
 
+-- order_code is not executable by a client (0134): read the code as the owner
+create temp table t_payout_code as
+  select order_code('fe583000-0000-4000-8000-000000000001') as c;
+grant select on t_payout_code to authenticated;
+
 -- statement paging: newest first, keyed by id
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
@@ -148,12 +143,11 @@ select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'foo
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'adjustments')::bigint = -500, 'adjustments');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'settled')::bigint = 2000, 'settled is positive');
 select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') ->> 'balance')::bigint = 5500, 'food + adjustments - settled');
-select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 2 ->> 'order_code') = order_code('fe583000-0000-4000-8000-000000000001'),
+select t_assert((vendor_payouts('fe581000-0000-4000-8000-00000000000a') -> 'rows' -> 2 ->> 'order_code') = (select c from t_payout_code),
   'rows carry the order code');
 select t_assert(t_ms($q$select vendor_payouts('fe581000-0000-4000-8000-00000000000b')$q$) = 'admin_money:not_your_vendor', 'another vendor refused');
 select t_assert(t_ms($q$select admin_settle('vendor', 'fe581000-0000-4000-8000-00000000000a', 1)$q$) = 'admin_money:not_admin', 'staff cannot settle');
 select t_assert(t_ms($q$select admin_ledger_statement('vendor', 'fe581000-0000-4000-8000-00000000000a')$q$) = 'admin_money:not_admin', 'staff cannot read the admin statement');
 
 reset role;
-drop function t_ms(text);
 rollback;

@@ -13,6 +13,7 @@ const note: PendingNotification = {
   id: "8f300000-0000-4000-8000-000000000020",
   user_id: "8f300000-0000-4000-8000-000000000001",
   order_id: "8f300000-0000-4000-8000-000000000030",
+  part_id: "8f300000-0000-4000-8000-000000000040",
   status_code: "on_the_way",
   text_key: "status.on_the_way",
   type: "order_status",
@@ -40,8 +41,11 @@ Deno.test("the push carries keys and data, never words", () => {
   const m = buildMessage("tok", note).message;
   assertEquals(m.android.notification.body_loc_key, "push_status_on_the_way");
   assertEquals(m.android.notification.title_loc_key, "push_title_order");
+  assertEquals(m.android.notification.channel_id, "order_updates");
   assertEquals(m.apns.payload.aps.alert["loc-key"], "push_status_on_the_way");
   assertEquals(m.data.order_id, note.order_id);
+  // the bag, so a rider's tap can open the right card when an order is two
+  assertEquals(m.data.part_id, note.part_id);
   assertEquals(m.data.status_code, "on_the_way");
   assertEquals(JSON.stringify(m).includes("Your order"), false);
 });

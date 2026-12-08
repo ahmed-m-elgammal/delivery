@@ -1,0 +1,15 @@
+{
+  "source_run": 47624927880,
+  "source_head": "5cd1e7c",
+  "source_section": "draft as the vendor sees it",
+  "rows": [
+    {
+      "name": "ماء صغيرة",
+      "price": 500
+    },
+    {
+      "name": "ماء كبيرة",
+      "price": 1000
+    }
+  ]
+}

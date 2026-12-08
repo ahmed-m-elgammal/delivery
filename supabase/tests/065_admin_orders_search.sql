@@ -47,8 +47,13 @@ language sql immutable as $f$
 $f$;
 grant execute on function t_srch_ids(jsonb) to authenticated;
 
-select t_assert(not has_function_privilege('anon', 'admin_orders_search(text, date, date, text, text, text, int)', 'execute'),
+select t_assert(not has_function_privilege('anon', 'admin_orders_search(text, date, date, text, text, text, int, uuid, uuid, uuid, boolean)', 'execute'),
   'anon cannot search orders');
+-- order_code is not executable by a client (0134): read the code as the owner
+create temp table t_srch_code as
+  select lower(order_code('fe713100-0000-4000-8000-000000000002')) as c;
+grant select on t_srch_code to authenticated;
+
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe710000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_srch_msg($q$select admin_orders_search()$q$) = 'admin_orders:not_admin', 'a customer cannot search');
@@ -66,7 +71,7 @@ select t_assert(t_srch_ids(admin_orders_search(p_fulfilment => 'delivery')) = '1
 select t_assert(t_srch_ids(admin_orders_search(p_status => 'delivered')) = '1', 'status still filters');
 select t_assert(t_srch_ids(admin_orders_search(p_query => 'zaki')) = '1', 'search finds a customer name, any case');
 select t_assert(t_srch_ids(admin_orders_search(p_query => '0111122')) = '1', 'search finds part of a phone');
-select t_assert(t_srch_ids(admin_orders_search(p_query => lower(order_code('fe713100-0000-4000-8000-000000000002')))) = '2', 'search finds an order number');
+select t_assert(t_srch_ids(admin_orders_search(p_query => (select c from t_srch_code))) = '2', 'search finds an order number');
 select t_assert(t_srch_ids(admin_orders_search(p_query => '7131')) = '2', 'a part of the number is enough, ids have distinct first characters');
 select t_assert(t_srch_ids(admin_orders_search(p_query => 'omar')) = '2,3', 'two orders for one name');
 select t_assert(t_srch_ids(admin_orders_search(p_query => '100%')) = '2,3', 'a percent sign is text, not a pattern');

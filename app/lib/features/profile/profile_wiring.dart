@@ -6,6 +6,8 @@ import 'package:profile/profile_testing.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
+import '../rider/rider_mode_row.dart';
+
 /// The app language the customer picked. Null follows the device. The app
 /// root listens, so a change in Settings switches every screen at once.
 final appLocale = ValueNotifier<Locale?>(null);
@@ -24,12 +26,17 @@ SettingsRepository settingsRepository({
 }) => configured
     ? SupabaseSettingsRepository.initialized(
         applyNotifications: ({required enabled}) async {
-          if (enabled) {
-            await push?.enable();
-          } else {
+          if (!enabled) {
             await push?.signOut();
+            return false;
           }
+          // asks the phone: the system prompt the first time, nothing once it
+          // has been refused, so the switch only turns on when it really can
+          final result = await push?.enable();
+          return result == PushPermission.granted;
         },
+        readNotifications: () async =>
+            await push?.permission() == PushPermission.granted,
         afterSignOut: () async => push?.signOut(),
       )
     : InMemorySettingsRepository();
@@ -65,4 +72,5 @@ Widget profileTab({
   onLanguageChanged: (code) => appLocale.value = Locale(code),
   onSignedOut: onSignedOut,
   onAccountDeleted: onSignedOut,
+  extraAccountRows: const [RiderModeRow()],
 );

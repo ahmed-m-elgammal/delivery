@@ -47,6 +47,7 @@ class PlaceOrderRequest {
     required this.lines,
     this.promoCode,
     this.fulfilment = Fulfilment.delivery,
+    this.idempotencyKey,
   });
 
   final List<OrderLine> lines;
@@ -57,6 +58,10 @@ class PlaceOrderRequest {
   /// Delivered or collected (0045). A pickup order carries no address and no
   /// delivery fee, so the server is told which one it is up front.
   final Fulfilment fulfilment;
+
+  /// One key per checkout attempt (0108): a retry carrying the same key is
+  /// answered with the order it already placed.
+  final String? idempotencyKey;
 }
 
 /// The customer's stored address, as checkout shows it. The location is

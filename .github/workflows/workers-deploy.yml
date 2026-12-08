@@ -11,12 +11,21 @@ name: workers deploy
 # secret, and proves the routes there:
 #
 # - any run            -> deploy marketak-menu-ai-preview, make it public, set
-#                         its secret, prove both routes and print the numbers.
+#                         its secret.
+# - pull_request and
+#   workflow_dispatch   -> then prove both routes and print the numbers.
+# - push to main        -> no model call at all. The proof that decides a merge
+#                         is the pull request's, on the same tree; re-proving it
+#                         here spends the account's daily neurons to re-answer a
+#                         question already answered, and that allowance is the
+#                         one vendors share (10,000 a day, gone by midday).
 # - pull_request        -> that is the whole job. The preview name is a literal
 #                         and can never resolve to the production name.
-# - push to main or
-#   workflow_dispatch   -> after the proof, deploy marketak-menu-ai and assert it
+# - workflow_dispatch   -> after the proof, deploy marketak-menu-ai and assert it
 #                         has no workers.dev address.
+# - push to main        -> deploy marketak-menu-ai and assert it has no
+#                         workers.dev address, with no model call: the pull
+#                         request that produced this tree already proved it.
 #
 # The repo is public, so a pull request from a fork never runs this job: it is
 # guarded on the head repository being this one, and GitHub does not hand repo
@@ -36,12 +45,24 @@ on:
       - 'workers/**'
       - '.github/workflows/workers-deploy.yml'
   workflow_dispatch:
+    inputs:
+      measure:
+        description: 'Measurement only: extract or translate. Leave empty for a normal run.'
+        required: false
+        default: ''
+        type: choice
+        options: ['', extract, translate]
 
 permissions:
   contents: read
 
+# Every run deploys the same preview worker, so every run shares one queue. A
+# group keyed by event or ref lets two runs deploy it at once, and the second one
+# replaces the secret the first is using: run 47624167283 got the worker's own
+# {"error":"unauthorized"} mid-proof for exactly that reason, because a dispatch
+# and a pull request landed in different groups.
 concurrency:
-  group: workers-deploy-${{ github.event_name }}-${{ github.ref }}
+  group: workers-deploy-preview
   cancel-in-progress: false
 
 jobs:
@@ -75,6 +96,37 @@ jobs:
       # here, so a page that reads badly can never be reported as a menu.
       - name: test the draft status contract
         run: npm run test:status
+
+      # Which printed lines are items and which are ingredient lists is a
+      # decision, not a prompt: on the two real photos the model wrote 23
+      # ingredient lines as rows out of 65, and a stronger prompt rule changed
+      # which ones, not how many. Tested here with no model and no network.
+      - name: test the row rules
+        run: npm run test:rows
+
+      # The price gate's own logic, no model: it has to fail on the reading the
+      # preview returned for OPA page 1 on 2026-12-05 (170 on وجبه فاهيتا, 160 on
+      # وجبه اوبا, 20 on بول شيدر, none tagged).
+      - name: test the price gate
+        run: npm run test:gate
+
+      # The name allowance is a hand-written list of rows the worker spells
+      # differently than the menu prints. This fails if it grows without the pin
+      # being updated, if a pair names a row the fixtures do not contain, or if
+      # it touches a price or a row count. No model, no network.
+      - name: test the name allowance
+        run: npm run test:names
+
+      # The token counts a vendor's allowance is charged against come from the
+      # provider. This pins both shapes it uses, and that neither route drops
+      # the count: a dropped count makes every vendor's ledger a guess. No model.
+      - name: test the token counts
+        run: npm run test:usage
+
+      # Reads .github/workflows/workers-deploy.yml and fails if the price gate's
+      # invocation is weakened: no model, no network, no account.
+      - name: test the gate's own wiring
+        run: npm run test:wiring
 
       # The production worker is reachable only through the gateway's MENU_AI
       # service binding, so the binding is the gate and a shared secret there can
@@ -145,25 +197,35 @@ jobs:
         id: secret
         env:
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          DERIVATION_SOURCE: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -n "$FROM_REPO" ]; then
             value="$FROM_REPO"
+            echo "from_repo=true" >> "$GITHUB_OUTPUT"
             echo "using WORKER_INTERNAL_SECRET from the repo secrets"
-            echo "stable=true" >> "$GITHUB_OUTPUT"
           else
-            # The preview still gets a real secret: it exists to prove the gate.
-            # It is made up for this run, which is why the quality gate below is
-            # skipped: those numbers would describe a secret the backend cannot
-            # use. The proof itself still runs and still prints its numbers.
-            value="$(openssl rand -hex 32)"
-            echo "stable=false" >> "$GITHUB_OUTPUT"
+            # Never invent this per run. Two runs share one preview worker, and a
+            # secret made up per run means the second run replaces the one the
+            # first is still using: run 47624167283 proved with it at 07:42:55 and
+            # got the worker's own unauthorized error four tenths of a second
+            # later, because another run had just replaced it.
+            #
+            # So derive a value every run agrees on from a secret they all already
+            # hold. It is not as clean as WORKER_INTERNAL_SECRET in the repo
+            # settings, which is the real fix and needs someone with settings
+            # access; this makes the invariant true today.
+            value="$(printf '%s' "$DERIVATION_SOURCE" | sha256sum | cut -d' ' -f1)"
+            echo "from_repo=false" >> "$GITHUB_OUTPUT"
             {
-              echo "### preview secret: made up for this run"
-              echo "\`WORKER_INTERNAL_SECRET\` is not set in this repo, so the preview worker holds a secret invented for this run."
-              echo "The proof runs and prints its numbers; the quality gate is skipped because it would gate on a secret nobody can use."
-              echo "Not a failure of the code."
+              echo "### preview secret: derived, not invented"
+              echo "WORKER_INTERNAL_SECRET is not set in this repo, so the preview secret is derived from the repo's Cloudflare token. Every run derives the same value, so two runs cannot invalidate each other."
+              echo "Setting WORKER_INTERNAL_SECRET in the repo secrets is the cleaner fix and takes precedence when present."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+          # Stable either way now: from the repo secret when it exists, derived
+          # when it does not, but the same value on every run, so the quality gate
+          # can run without gating on a secret nobody else can use.
+          echo "stable=true" >> "$GITHUB_OUTPUT"
           printf '%s' "$value" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PREVIEW_NAME"
           echo "::add-mask::$value"
           echo "secret=$value" >> "$GITHUB_OUTPUT"
@@ -187,44 +249,192 @@ jobs:
           echo "preview never answered /health, last http $code"
           exit 1
 
+      # A measurement run exists to price one model call. It reads the account's
+      # meter, makes exactly one call, and reads the meter again, so the proofs
+      # have to stay out of it: seven calls would swamp the one being measured.
+      - name: decide whether this run is a measurement
+        id: measure
+        env:
+          KIND: ${{ github.event.inputs.measure }}
+        run: |
+          case "$KIND" in
+            extract|translate|'') ;;
+            *) echo "::error::measure must be extract, translate or empty, not \"$KIND\""; exit 1 ;;
+          esac
+          echo "kind=$KIND" >> "$GITHUB_OUTPUT"
+          echo "this run is a measurement: ${KIND:-no}"
+
+      # Can this change reach the model at all? Everything the worker sends to
+      # the model is decided by files under workers/menu-ai (model ids, prompts,
+      # limits, the row rules, the price parser, the draft shape, and the images
+      # the proof sends), by the truth file the gate reads, and by this workflow,
+      # which decides whether and how the model is called at all. The worker
+      # imports nothing from outside
+      # that tree (test/gate-wiring.test.ts walks the import graph and fails if
+      # that stops being true), so a pull request touching none of it cannot move
+      # what the model does, and calling the model to prove it teaches everyone
+      # to ignore a red. Push and manual dispatch: reach is true, and the push
+      # case is then skipped by the event condition on the model steps.
+      - name: decide whether this change can reach the model
+        id: reach
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          reach="true"
+          if [ "$EVENT" = pull_request ]; then
+            # If the base commit cannot be read, assume the change can reach the
+            # model. A skipped proof is a claim nobody checked; an extra proof is
+            # only neurons. Fail towards proving.
+            if ! git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+              echo "could not read the base commit, so assuming this change can reach the model"
+            elif git -C ../.. diff --name-only "$BASE_SHA" HEAD -- .github/workflows/workers-deploy.yml workers/menu-ai web/tests/fixtures/menus | grep -q .; then
+              reach="true"
+            else
+              reach="false"
+            fi
+          fi
+          echo "reach=$reach" >> "$GITHUB_OUTPUT"
+          echo "this change can reach the model: $reach"
+
       # This one always runs. It prints the extraction numbers (rows found,
       # prices on their row, per pass) but fails the build only when the worker
       # is broken: no gate, no answer, no draft, or a price the menu never
       # printed. How well a small vision model read this particular page is a
       # number here, not a verdict: it moves run to run, and a red build on every
       # pull request hides real failures.
+      # Not on push to main: this is the step that costs neurons, and a push to
+      # main is a tree a pull request already proved. Skipping it here is the
+      # difference between CI competing with vendors for the daily allowance and
+      # CI not touching it. A manual dispatch still proves before it deploys.
       - name: prove both routes on a menu image
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
         run: |
           node test/prove.mjs \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
 
-      # A real phone photo of a printed menu, not a rendered one. Report only: it
-      # prints every row the worker read and never fails a build, because a photo
-      # nobody can read is a finding, not a broken worker.
+      # A real phone photo of a printed menu, not a rendered one. It prints every
+      # row the worker read. A photo nobody can read is a finding, not a broken
+      # worker, so reading badly never fails a build. A wrong price that the
+      # review screen did not tag does, on a pull request that changes the
+      # extractor, its tests or this workflow: that is the one failure nothing
+      # downstream catches (test/opa-compare.mjs). A pull request that only
+      # touches another worker (workers/map-tiles also triggers this workflow)
+      # gets the same report and is not failed by the model having a bad day. On
+      # a push to main it reports and does not stop the deploy until a run there
+      # has shown the gate is not flaky.
       - name: extract the real menu photos
+        if: github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          strict=""
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            # The extractor's own paths only. This file is deliberately NOT in the
+            # list: nothing here chooses the model, the prompt or the images the
+            # gate reads (model ids and prompts live in src/config.ts, and
+            # wrangler.toml says so), so a change to this workflow cannot move what
+            # the vision model does, and gating it on a model reading made a config
+            # change wait on a measurement it cannot affect. What guards this file
+            # instead is test/gate-wiring.test.ts: it reads this workflow and fails
+            # if the gate stops being invoked with --truth, --strict and both real
+            # pages, so weakening the gate here is a red build, without a model call.
+            if git -C ../.. diff --name-only "$BASE_SHA" HEAD -- workers/menu-ai web/tests/fixtures/menus | grep -q .; then
+              strict="--strict"
+            else
+              echo "This pull request does not touch the extractor, so the price gate reports and does not fail."
+            fi
+          fi
           node test/photo-report.mjs \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
+            --truth ../../web/tests/fixtures/menus/opa-truth.json $strict \
             --image test/fixtures/real/opa-page1.jpg \
             --image test/fixtures/real/opa-page2.jpg
 
       # The quality gate, and it only runs against the real secret.
       - name: gate on extraction quality
-        if: steps.secret.outputs.stable == 'true'
+        if: steps.secret.outputs.stable == 'true' && github.event_name != 'push' && steps.reach.outputs.reach == 'true' && steps.measure.outputs.kind == ''
         run: |
           node test/prove.mjs --strict \
             --url "${{ steps.preview.outputs.url }}" \
             --secret "${{ steps.secret.outputs.secret }}" \
             --image test/fixtures/menu-ar.png
 
-      - name: extraction quality gate skipped
-        if: steps.secret.outputs.stable != 'true'
+      # One call, one reading either side. This is a measurement, not a proof: it
+      # answers what a translation and a photo reading each cost in neurons, which
+      # the per-model rows cannot, because both routes use the same model.
+      - name: measure one model call
+        if: steps.measure.outputs.kind != ''
+        # A 600s call plus meter polling within 900s of call start, and no more. The step's
+        # own budget is what stops a stuck meter query from holding this queue,
+        # which every deploy now shares.
+        timeout-minutes: 30
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          echo "WORKER_INTERNAL_SECRET is not set, so the quality gate was skipped."
-          echo "The numbers above still come from the proof, but from a secret made up for this run."
+          node test/measure.mjs \
+            --kind "${{ steps.measure.outputs.kind }}" \
+            --url "${{ steps.preview.outputs.url }}" \
+            --secret "${{ steps.secret.outputs.secret }}" \
+            --image test/fixtures/real/opa-page1.jpg
+
+      - name: the model proof was skipped
+        if: github.event_name == 'push' || steps.reach.outputs.reach != 'true' || steps.secret.outputs.stable != 'true' || steps.measure.outputs.kind != ''
+        run: |
+          echo "No model call was made on this run:"
+          echo "  push to main: the pull request that produced this tree already proved it"
+          echo "  pull request that cannot reach the model: nothing it changes is sent to the model"
+          echo "  no stable secret: the quality gate has nothing to authenticate with"
+          echo "The preview still deployed, and the deploy steps below still run."
+
+      # What the run actually cost, from the account's own meter. A call that
+      # carries a photo and a call that carries text do not move the neuron count
+      # by the same amount, so counting calls cannot say what a run costs, and the
+      # daily allowance is what decides whether this feature holds for real users.
+      # Non-fatal on purpose: a token without analytics read should say so in the
+      # log rather than hide the run behind a red.
+      - name: report the account's neurons for today
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          # Field names from Cloudflare's docs, not from guessing: the dataset
+          # carries count plus sum.totalNeurons, totalInputTokens and
+          # totalOutputTokens, grouped by modelId, date and requestSource.
+          jq -n --arg account "$CLOUDFLARE_ACCOUNT_ID" --arg day "$day" '{
+            query: ("query { viewer { accounts(filter: {accountTag: \"" + $account + "\"}) {"
+              + " aiInferenceAdaptiveGroups(limit: 1000, filter: {date_geq: \"" + $day + "\", date_leq: \"" + $day + "\"}, orderBy: [sum_totalNeurons_DESC])"
+              + " { count sum { totalNeurons totalInputTokens totalOutputTokens } dimensions { modelId date requestSource } } } } }")
+          }' > /tmp/neurons-query.json
+          code=$(curl -sS --max-time 25 -o /tmp/neurons.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/neurons-query.json \
+            https://api.cloudflare.com/client/v4/graphql)
+          echo "neurons: the analytics endpoint answered http $code"
+          # The neurons total is account-wide, so attributing it to CI rests on
+          # production having served nothing. Ask that question instead of
+          # assuming it: the production worker has no public address, so anything
+          # it served came through the app.
+          jq -n --arg account "$CLOUDFLARE_ACCOUNT_ID" --arg day "$day" '{
+            query: ("query { viewer { accounts(filter: {accountTag: \"" + $account + "\"}) {"
+              + " workersInvocationsAdaptive(limit: 100, filter: {date_geq: \"" + $day + "\", date_leq: \"" + $day + "\"}, orderBy: [sum_requests_DESC])"
+              + " { sum { requests errors } dimensions { scriptName date } } } } }")
+          }' > /tmp/invocations-query.json
+          curl -sS --max-time 25 -o /tmp/invocations.json \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/invocations-query.json \
+            https://api.cloudflare.com/client/v4/graphql
+          node test/neurons.mjs /tmp/neurons.json /tmp/invocations.json
 
       - name: deploy production, with no public address
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -254,7 +464,10 @@ jobs:
       # No secret in production when the repo has none: with no public address
       # the binding is the gate, and the worker reports secret_gate: "off".
       - name: set the production secret, when the repo has one
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.secret.outputs.stable == 'true'
+        # Still gated on the repo secret existing, exactly as before. A value
+        # derived for the preview worker is fine there and must never be pushed
+        # to production, where the service binding is the gate.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.secret.outputs.from_repo == 'true'
         env:
           FROM_REPO: ${{ secrets.WORKER_INTERNAL_SECRET }}
         run: printf '%s' "$FROM_REPO" | npx wrangler secret put INTERNAL_SHARED_SECRET --name "$PRODUCTION_NAME"

@@ -24,6 +24,8 @@ export interface MenuItem {
   nameEn: string;
   /** False when the vendor ran out: the item stays on the menu, marked out. */
   available: boolean;
+  /** False when the product needs no preparation: an order of it starts at a rider (Q48). */
+  needsPreparation: boolean;
   /** A price change for this item is waiting for admin approval. */
   pendingEdit: boolean;
   /** Keyset order, with the id as tie-breaker. */
@@ -96,6 +98,7 @@ export interface MenuRow {
   category_id: string | null;
   name: Localized;
   is_available: boolean;
+  needs_preparation: boolean;
   sort_order: number;
   has_pending_edit: boolean;
   variants: Array<{ id: string; label: Localized; price: number }> | null;
@@ -107,6 +110,41 @@ export interface PriceEdit {
   variants: Array<{ id: string; price: number }>;
 }
 
+/**
+ * A change to a live item that is not a price: a new name, a new category, or
+ * removal from the menu. Like a price, it is queued for admin approval and
+ * changes nothing until an admin approves it (migration 0116).
+ */
+export type ItemEdit =
+  | {
+      kind: 'details';
+      itemId: string;
+      nameAr: string;
+      nameEn: string;
+      categoryId: string | null;
+      /** The preparation switch, or null when this proposal does not touch it. */
+      needsPreparation: boolean | null;
+    }
+  | { kind: 'archive'; itemId: string };
+
+/** The proposed jsonb for an item edit; names are trimmed and a blank language is left out. */
+export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
+  if (edit.kind === 'archive') return { archive: true };
+  const name: Record<string, string> = {};
+  if (edit.nameAr.trim() !== '') name.ar = edit.nameAr.trim();
+  if (edit.nameEn.trim() !== '') name.en = edit.nameEn.trim();
+  return {
+    name,
+    ...(edit.categoryId ? { category_id: edit.categoryId } : {}),
+    ...(edit.needsPreparation === null ? {} : { needs_preparation: edit.needsPreparation }),
+  };
+}
+
+/** Whether a details edit can be sent: a name in at least one language. */
+export function detailsReady(nameAr: string, nameEn: string): boolean {
+  return nameAr.trim() !== '' || nameEn.trim() !== '';
+}
+
 export function parseMenuRow(row: MenuRow): MenuItem {
   return {
     id: row.id,
@@ -114,6 +152,9 @@ export function parseMenuRow(row: MenuRow): MenuItem {
     nameAr: text(row.name?.ar),
     nameEn: text(row.name?.en),
     available: row.is_available,
+    // a row that predates 0118 says nothing, and an item that needs preparing
+    // waits for the store: the safe answer is the one that changes no order
+    needsPreparation: row.needs_preparation !== false,
     pendingEdit: row.has_pending_edit,
     sortOrder: row.sort_order,
     variants: (row.variants ?? []).map((variant) => ({

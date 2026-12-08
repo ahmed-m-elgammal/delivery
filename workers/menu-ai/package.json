@@ -9,7 +9,12 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "prove": "node test/prove.mjs",
-    "test:status": "node test/status.test.ts"
+    "test:status": "node test/status.test.ts",
+    "test:rows": "node test/rows.test.ts",
+    "test:gate": "node test/opa-compare.test.mjs",
+    "test:wiring": "node test/gate-wiring.test.ts",
+    "test:names": "node test/name-match.test.mjs",
+    "test:usage": "node test/usage.test.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",

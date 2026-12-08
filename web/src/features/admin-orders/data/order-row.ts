@@ -49,6 +49,7 @@ export function parseOrderRow(value: unknown): AdminOrderRow | null {
     code: text(value.code),
     placedAt: text(value.placedAt),
     statusCode: text(value.statusCode) || 'placed',
+    waitingForRider: typeof value.waitingForRider === 'boolean' ? value.waitingForRider : undefined,
     cancelReason: text(value.cancelReason),
     vendorNamesAr: strings(value.vendorNamesAr),
     vendorNamesEn: strings(value.vendorNamesEn),
@@ -136,6 +137,7 @@ const FAILURES: Record<string, ActionFailure> = {
   not_signed_in: 'notAllowed',
   not_assignable: 'notAllowed',
   already_final: 'alreadyFinal',
+  already_picked_up: 'alreadyPickedUp',
   rider_unavailable: 'riderUnavailable',
 };
 

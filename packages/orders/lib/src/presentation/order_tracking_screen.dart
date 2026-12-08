@@ -273,13 +273,19 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          CancelRow(
-            available: _viewModel.cancelAvailable,
-            cancelling: _viewModel.cancelling,
-            windowMinutes: detail.cancelWindowMin,
-            failed: _viewModel.cancelFailed,
-            onCancel: () => _confirmCancel(l10n),
-          ),
+          // A finished order (delivered, cancelled, rejected) has nothing
+          // left to cancel, so the row is not there at all: the headline
+          // above already says where the order ended. Leaving it in put
+          // "Not available once every vendor accepts or the cancel time is
+          // over" on the only line of a cancelled order.
+          if (!detail.isOver)
+            CancelRow(
+              available: _viewModel.cancelAvailable,
+              cancelling: _viewModel.cancelling,
+              windowMinutes: detail.cancelWindowMin,
+              failed: _viewModel.cancelFailed,
+              onCancel: () => _confirmCancel(l10n),
+            ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.needHelpWhatsApp,
