@@ -18,6 +18,16 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart';
 ///
 /// Neither file carries glyph or sprite URLs: this renderer draws labels as
 /// Flutter text under that font family and fetches neither.
+///
+/// One ceiling to know before touching a text-size in these files: this
+/// renderer drops a point label once its line box passes about 31.4 logical px,
+/// and the box comes from the font's vertical metrics, not from the style (it
+/// ignores text-line-height). The bundled Noto Sans Arabic carries Noto Sans's
+/// own metrics (hhea 1069/-293/0), a 1.362em box, so the largest text-size that
+/// survives is 23. Our biggest label is places_locality at z15 on 22, a 30.0
+/// box; places_subplace reaches 24 only at z18, past the last zoom in the file.
+/// A text-size above 23 in this font disappears silently, which is the same
+/// class of failure as the `format` operator above.
 class MapTheme {
   const MapTheme._();
 
