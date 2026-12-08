@@ -72,8 +72,38 @@ def tile_median(root: Path, tag: str) -> float | None:
     return statistics.median(values) if values else None
 
 
+def z15_objects(root: Path, tag: str) -> list[tuple[int, float, float]]:
+    """(bytes, ms, implied kbit) for every z15 tile in a run.
+
+    One object of known size is the only falsifiable rate check: a whole-set
+    average cannot fail, because a shaper that leaks still produces an average.
+    A z15 tile is about 13 KB, which at 236 kbit is 440 ms of payload on its own,
+    plainly visible past a 500 ms delay.
+    """
+    log = root / tag / "bench.log"
+    if not log.exists():
+        return []
+    out: list[tuple[int, float, float]] = []
+    for line in log.read_text(errors="replace").splitlines():
+        at = line.find("MAPBENCH_TILE ")
+        if at < 0:
+            continue
+        try:
+            entry = json.loads(line[at + len("MAPBENCH_TILE ") :])
+        except ValueError:
+            continue
+        if int(entry.get("z", 0)) != 15:
+            continue
+        byte_count = int(entry.get("bytes", 0))
+        ms = float(entry.get("ms", 0))
+        if byte_count and ms > 0:
+            out.append((byte_count, ms, byte_count * 8 / ms))
+    return out
+
+
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else "out")
+    configured = float(argv[2]) if len(argv) > 2 else 236.0
     fast = tile_median(root, FAST)
     slow = tile_median(root, SLOW)
     print(f"tile median: {FAST}={fast} ms, {SLOW}={slow} ms")
@@ -88,6 +118,21 @@ def main(argv: list[str]) -> int:
         byte_count, ms_total = totals
         kbit = byte_count * 8 / ms_total
         print(f"throttled tiles moved at least {kbit:.0f} kbit/s ({byte_count:.0f} B over {ms_total:.0f} ms of tile time)")
+    z15 = z15_objects(root, SLOW)
+    if z15:
+        byte_count, ms, kbit = max(z15, key=lambda item: item[0])
+        print(
+            f"largest z15 tile: {byte_count} B in {ms:.0f} ms = {kbit:.0f} kbit/s "
+            f"(configured ceiling {configured:.0f})"
+        )
+        if kbit > configured * 1.5:
+            print(
+                "THE CEILING IS NOT HOLDING: one object arrived at "
+                f"{kbit:.0f} kbit/s against a {configured:.0f} kbit/s ceiling"
+            )
+            return 1
+    else:
+        print("no z15 tile in the throttled run, so the rate cannot be proved")
     ratio = slow / fast
     print(f"throttled / full speed = {ratio:.1f}x (must be at least {MIN_RATIO}x)")
     if ratio < MIN_RATIO:

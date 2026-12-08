@@ -214,13 +214,20 @@ against 26. The interaction row says what a frame costs on a partly painted map,
 which is a real thing to know but not a comparison with the fast run.
 
 The throttle is proved by the two tile rows: the same 19 tiles and 141 KiB take
-26 ms at full speed and 533 ms at edge with a 500 ms delay, 20.5 times, which is
-what a 7.4 KB tile at 236 kbit over a 500 ms link has to cost. The rate is
-shaped by tbf with netem underneath it for the delay, because netem's own rate
-overshot the configured 236 kbit by more than three times under concurrent tile
-requests. The achieved rate is reported as a lower bound, bytes over summed tile
-time: 97 kbit/s, which is consistent with a 236 kbit shaper once the concurrent
-fetches are accounted for.
+26 ms at full speed and 533 ms at edge with a 500 ms delay, 20.5 times. The
+arithmetic that explains 533 ms is the delay, not the bytes: the median tile is a
+z12 tile of about 2.4 KB, which is roughly 580 kbit for 33 ms behind a 500 ms
+delay, so 533 ms is the delay plus a fast transfer, not a shaped one.
+
+Which is the correction this section needed: `tc qdisc ... root` shapes EGRESS
+from the guest, and tile payload arrives as ingress. A root qdisc only ever
+shaped the requests and the ACKs, so the earlier "edge" rows were a 500 ms delay
+on every request with an unshaped download behind it. The ceiling is on an
+ingress policer now (`handle ffff: ingress` plus a `police rate` filter), the
+delay stays on root egress, and the check fails unless both are on the
+interface. It is proved with a single object rather than a set average: the
+largest z15 tile in the run, its bytes and its time, against the configured
+ceiling. A whole-set average cannot fail, so it cannot prove anything.
 
 The paint probe blocks the raster thread for one to two seconds, so the frames
 recorded inside a probe window are not clean measurements of the app. The report

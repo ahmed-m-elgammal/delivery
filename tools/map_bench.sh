@@ -65,18 +65,22 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     # does, so the device is waited for before anything else touches it
     adb root > /dev/null 2>&1 || true
     adb wait-for-device
-    # netem's own rate is a coarse token bucket that bursts badly under
-    # concurrent flows, and it overshot the configured rate by more than three
-    # times on the tile run. tbf shapes, netem delays: the rate goes on tbf and
-    # the delay on netem underneath it.
+    # `root` shapes EGRESS from the guest. Tile payload arrives as ingress, so a
+    # root qdisc only ever shaped the requests and the ACKs: what made the slow
+    # rows slow was the 500 ms delay on each outbound request, and the download
+    # itself was never limited. The delay stays on root egress, and the ceiling
+    # goes on an ingress policer, which is the direction the tiles travel.
     adb shell "tc qdisc del dev $GUEST_IF root" 2>&1 || true
-    adb shell "tc qdisc add dev $GUEST_IF root handle 1: tbf rate $RATE burst 16kb limit 128kb" 2>&1 || true
-    adb shell "tc qdisc add dev $GUEST_IF parent 1:1 handle 10: netem delay ${DELAY_MS}ms" 2>&1 || true
+    adb shell "tc qdisc del dev $GUEST_IF ingress" 2>&1 || true
+    adb shell "tc qdisc add dev $GUEST_IF root handle 1: netem delay ${DELAY_MS}ms" 2>&1 || true
+    adb shell "tc qdisc add dev $GUEST_IF handle ffff: ingress" 2>&1 || true
+    adb shell "tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 police rate $RATE burst 32k drop flowid :1" 2>&1 || true
     adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
+    adb shell "tc filter show dev $GUEST_IF parent ffff:" 2>&1 || true
   fi
 } > "$D/network.txt" 2>&1
 cat "$D/network.txt"
-if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "tbf" "$D/network.txt"; }; then
+if [ "$SPEED" != "full" ] && { ! grep -q "netem" "$D/network.txt" || ! grep -q "ingress" "$D/network.txt" || ! grep -q "police" "$D/network.txt"; }; then
   echo "FAIL: the throttle did not take on $GUEST_IF, so this run is not slow ($TAG)"
   exit 1
 fi
