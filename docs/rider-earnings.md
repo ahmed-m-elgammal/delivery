@@ -292,3 +292,36 @@ relayed from that message; they supersede the rows of §3 and §9 they touch.
    «اتصل بالدعم», the same words whichever way the money has to go, at the
    weight of the order code. Ali complained about prose explaining the numbers,
    not about something he can do. §2's two long directions are superseded.
+
+25. **A credit prints with a minus in the Owes column; nothing prints a plus.**
+   The column carries what the line does to the balance, so a hand-in, a credit
+   and an earning print as «−100», muted and without the weight a debt figure
+   carries, and an order's net, a payout and a collection print bare. Before
+   this, a hand-in of 100 printed as a bare 100 in the column headed «عليك»,
+   which read as another 100 owed. The balance above the list never carries a
+   minus: it is a magnitude with its direction in words.
+26. **One order, one time.** An order's line is dated by the last terminal event
+   on the rider's own parts of it, which 0147 returns as `ended_at`, and the
+   history tab dates the same order from the same event. Before this the money
+   line was dated by the newest ledger row, which is the earning, minutes after
+   the delivery, so MK-4462 read 4:02 PM on one tab and 3:30 PM on the other. A
+   row that belongs to no order is dated when it was written.
+27. **History is one line per order**, and an order is in it only when every
+   part of it the rider carries is terminal. A two-vendor order was printing
+   twice with the same code, and an order with one bag delivered and one still
+   on the bike was showing as finished. 107 holds both.
+28. **The three column words are on every row**, and a hairline separates two
+   lines of the same day. The words were always on every row; what failed was
+   grouping, and the next line's words read as the previous line's tail.
+29. **An order's line carries the order's icon**, not the icon of whichever
+   ledger row happened to be newest, which gave two identical order lines two
+   different icons. A row that is not an order keeps its own.
+30. **A figure lays out left to right even on an Arabic screen.** A leading
+   minus is a neutral in the bidi algorithm, so an RTL paragraph moved it to the
+   right of the number and the hand-in printed as "100-" instead of "−100".
+31. **A fixture must be a day that can happen.** Every delivered order earns
+   something (0105 writes the earning on the part delivered first), so a frame
+   showing collected 62.50, earned 0 and owes 62.50 is a fixture fault, not a
+   layout: it teaches a reader to distrust the column. History and money must
+   also agree on the same order, so a day cannot show an order cancelled in one
+   tab and earning in the other.
