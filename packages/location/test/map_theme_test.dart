@@ -16,8 +16,10 @@ void main() {
       final symbolLayers = theme.layers
           .where((layer) => layer.type == vtr.ThemeLayerType.symbol)
           .length;
-      expect(symbolLayers, greaterThan(0));
-      expect(theme.layers.length, greaterThan(60));
+      // the exact numbers, not thresholds: the theme this replaced parsed to
+      // 63 layers and 2 symbol layers, which any "greater than" would accept
+      expect(symbolLayers, 10);
+      expect(theme.layers.length, 71);
     });
   }
 }

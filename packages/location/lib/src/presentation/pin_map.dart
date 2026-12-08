@@ -99,9 +99,17 @@ class _PinMapState extends State<PinMap> {
     if (widget.tilesUrl.isEmpty) return;
     final language = Localizations.localeOf(context).languageCode;
     if (language == _themeLanguage) return;
-    _themeLanguage = language;
+    // the language is remembered only once its style is in hand: remembering it
+    // here would make a failed read look like a finished one, and the map would
+    // keep the spinner (or the previous language) for good
     MapTheme.load(language).then((theme) {
-      if (mounted) setState(() => _theme = theme);
+      if (!mounted) return;
+      setState(() {
+        _theme = theme;
+        _themeLanguage = language;
+      });
+    }, onError: (Object _) {
+      if (mounted) setState(() => _themeLanguage = null);
     }).ignore();
   }
 
