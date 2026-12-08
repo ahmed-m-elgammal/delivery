@@ -57,3 +57,12 @@ Widget riderHome(
 
 RiderLocalizations l10nOf(WidgetTester t, Type screen) =>
     RiderLocalizations.of(t.element(find.byType(screen).first));
+
+/// ci.yml counts one of these lines per rendered frame, so a group that skips
+/// (the dart-define not reaching the test process) cannot pass as a green run.
+/// The pixel comparison is still what catches a changed frame: this line only
+/// says the frame was rendered.
+void frameRan(String name) {
+  // ignore: avoid_print
+  print('\u2705 $name');
+}

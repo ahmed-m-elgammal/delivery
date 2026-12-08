@@ -316,8 +316,7 @@ void main() {
       find.byType(RiderDoneView),
       matchesGoldenFile('goldens/rider_done_rows_ar_320_1_3.png'),
     );
-    // ignore: avoid_print
-    print('\u2705 done rows ar 320_1_3');
+    frameRan('done rows ar 320_1_3');
   }, skip: !_frames);
 
   for (final entry in cases.entries) {
@@ -339,11 +338,7 @@ void main() {
               'goldens/rider_done_${entry.key}_${locale.key}_${scale.key}.png',
             ),
           );
-          // ci.yml counts these lines and requires one per frame: a group that
-          // silently skips (the define not reaching the test process) would
-          // otherwise pass as "all tests passed" with nothing rendered.
-          // ignore: avoid_print
-          print('\u2705 done ${entry.key} ${locale.key} ${scale.key}');
+          frameRan('done ${entry.key} ${locale.key} ${scale.key}');
         }, skip: !_frames);
       }
     }
