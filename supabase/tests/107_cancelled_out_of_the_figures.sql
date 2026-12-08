@@ -60,10 +60,10 @@ update o107 set part = (select p.id from order_parts p where p.order_id = o107.i
 
 -- the rider did the work on all three: one collection and one earning each
 insert into ledger_entries (account_type, account_id, order_id, part_id, entry_type, amount)
-select 'rider', 'fd9d0000-0000-4000-8000-000000000002', id, part, 'cash_collected', 10000
+select 'rider', 'fd9d0000-0000-4000-8000-000000000002'::uuid, id, part, 'cash_collected', 10000
   from o107
 union all
-select 'rider', 'fd9d0000-0000-4000-8000-000000000002', id, part, 'rider_earning', -3000
+select 'rider', 'fd9d0000-0000-4000-8000-000000000002'::uuid, id, part, 'rider_earning', -3000
   from o107;
 
 -- before anything is cancelled: three deliveries, three fee orders, 9000 earned
