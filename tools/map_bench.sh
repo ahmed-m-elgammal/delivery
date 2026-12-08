@@ -74,7 +74,10 @@ GUEST_IF="$(adb shell ip route 2>/dev/null | awk '/^default/ {print $5; exit}' |
     adb shell "tc qdisc del dev $GUEST_IF ingress" 2>&1 || true
     adb shell "tc qdisc add dev $GUEST_IF root handle 1: netem delay ${DELAY_MS}ms" 2>&1 || true
     adb shell "tc qdisc add dev $GUEST_IF handle ffff: ingress" 2>&1 || true
-    adb shell "tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 police rate $RATE burst 32k drop flowid :1" 2>&1 || true
+    # no flowid: a police filter has no class to send to, and `flowid :1` is a
+    # syntax error in this tc, so the filter was never added and the check below
+    # caught the run with the delay on and no ceiling (abb12b4, cold-slow).
+    adb shell "tc filter add dev $GUEST_IF parent ffff: protocol ip u32 match u32 0 0 police rate $RATE burst 32k drop" 2>&1 || true
     adb shell "tc qdisc show dev $GUEST_IF" 2>&1 || true
     adb shell "tc filter show dev $GUEST_IF parent ffff:" 2>&1 || true
   fi
