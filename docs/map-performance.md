@@ -39,6 +39,13 @@ entrypoint is `app/lib/map_bench_main.dart`, which opens the real
   paint; it still runs on the isolate whose frames are being measured, so it is
   disclosed here rather than subtracted from anything. There is no cap: a map
   that takes a minute to paint on a bad link is the answer, not a failed run.
+- **READY** is the first pixel probe that finds the map painted: the bench
+  reads its own frame, and 8 or more distinct colours over more than 3% of the
+  map band is the call. It does not wait for the screen to go quiet, because a
+  run that keeps drawing is drawing, and the older quiet rule pushed READY later
+  for exactly the runs that were working hardest. The probe line in the log
+  carries its own cost: it is a full readback, 0.6 to 1.5 s on software GL, and
+  that cost is the bench's, not the app's.
 - **interaction frames**: every frame after the map is up, in an 8 second
   window the script pans three times and taps once inside. Reported separately
   from startup, because a map that is fine at rest and janky under a finger is

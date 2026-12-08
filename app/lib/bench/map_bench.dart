@@ -33,6 +33,9 @@ const benchTailMs = int.fromEnvironment(
 
 const benchTilesUrl = String.fromEnvironment('MAP_TILES_URL');
 
+/// The earliest a paint probe runs, and the floor on the gap between them.
+const benchFirstProbeMs = 800;
+
 /// Collects frame timings and prints them as lines a script can read.
 ///
 /// One line per frame rather than an average: an average hides the jank that is
@@ -62,6 +65,7 @@ class MapBench {
   int? readyMs;
   int? lastFrameMs;
   int? _lastProbeMs;
+  int _probeCostMs = 0;
   int distinctColors = 0;
   double offModal = 0;
   int probes = 0;
@@ -102,11 +106,19 @@ class MapBench {
       if (!_dumped && now - (readyMs ?? now) >= benchTailMs) dump();
       return;
     }
-    if (now < 2500 || now - (lastFrameMs ?? now) < 700) return;
-    // A pixel probe is work on the same isolate whose frames are the
-    // measurement, so it runs rarely and stops for good the first time it sees
-    // a paint. How many it took is printed with the result.
-    if (now - (_lastProbeMs ?? 0) < 2000) return;
+    // READY means "the map painted", not "the screen stopped moving". The old
+    // rule would not even look until the app had gone 700 ms without a frame,
+    // and it had a 2.5 s floor. Both pushed READY later for a run that kept
+    // drawing, which is backwards: a warm cache decoding tiles off disk draws
+    // longer than a cold one that waits on the network, so the faster path
+    // looked slower. It also hid any map that painted before 2.5 s.
+    if (now < benchFirstProbeMs) return;
+    // The probe is the only work this bench does to the isolate whose frames
+    // are the measurement, so it keeps to a small share of the window: it waits
+    // twice its own last cost, and never less than the floor. It stops for good
+    // the first time it sees a paint, and its cost is printed with the result.
+    final gap = math.max(benchFirstProbeMs, _probeCostMs * 2);
+    if (now - (_lastProbeMs ?? 0) < gap) return;
     // One clock. The moment worth reporting is when the probe started looking,
     // not when it finished: the probe is a full readback of the boundary and on
     // software GL it took 0.6 to 1.5 s, so a timestamp taken after it put
@@ -162,13 +174,13 @@ class MapBench {
     final was = mapPainted;
     mapPainted = distinctColors >= 8 && offModal > 0.03;
     probes++;
+    _probeCostMs = clock.elapsedMilliseconds - probeStart;
     if (mapPainted != was) {
       // start, cost, colours, off-modal share, painted: the start is the same
       // clock as MAPBENCH_READY and the frame lines, the cost is the probe's
       // own, and the last three are what the call was made on.
-      final cost = clock.elapsedMilliseconds - probeStart;
       log(
-        'MAPBENCH_PROBE $probeStart $cost $distinctColors '
+        'MAPBENCH_PROBE $probeStart $_probeCostMs $distinctColors '
         '${offModal.toStringAsFixed(3)} $mapPainted',
       );
     }
