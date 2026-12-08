@@ -70,8 +70,7 @@ insert into addresses (id, user_id, line, phone, location) values
 -- ===== a rider who has finished nothing =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe090000-0000-4000-8000-000000000002"}', false);
-drop table if exists h_empty;
-create temp table h_empty as select rider_order_history() as j;
+drop table if exists h_empty; create temp table h_empty as select rider_order_history() as j;
 grant all on h_empty to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h_empty) = 0,
   'nothing finished: an empty list, not an error');
@@ -82,8 +81,7 @@ select set_config('request.jwt.claims', '{"sub":"fe090000-0000-4000-8000-0000000
 -- session that runs the suite back to back keeps it: drop first so the pair
 -- can run in one psql session as well as one file per session.
 drop table if exists o;
-drop table if exists o;
-create temp table o (id uuid);
+drop table if exists o; create temp table o (id uuid);
 grant all on o to authenticated;
 insert into o select place_order('fe095000-0000-4000-8000-000000000001',
   '[{"variant_id": "fe094000-0000-4000-8000-00000000000a", "quantity": 1},
@@ -106,16 +104,13 @@ select set_config('request.jwt.claims', '{"sub":"fe090000-0000-4000-8000-0000000
 -- 0109 also builds a temp table called claim, and a session that runs the
 -- suite back to back keeps it: drop first so the pair runs in either shape.
 drop table if exists claim;
-drop table if exists claim;
-create temp table claim as select rider_claim((select id from o)) as j;
+drop table if exists claim; create temp table claim as select rider_claim((select id from o)) as j;
 grant all on claim to authenticated;
-drop table if exists pa;
-create temp table pa (id uuid);
+drop table if exists pa; create temp table pa (id uuid);
 grant all on pa to authenticated;
 insert into pa select p.id from order_parts p where p.order_id = (select id from o)
   and p.vendor_id = 'fe091000-0000-4000-8000-00000000000a';
-drop table if exists pb;
-create temp table pb (id uuid);
+drop table if exists pb; create temp table pb (id uuid);
 grant all on pb to authenticated;
 insert into pb select p.id from order_parts p where p.order_id = (select id from o)
   and p.vendor_id = 'fe091000-0000-4000-8000-00000000000b';
@@ -123,16 +118,14 @@ select rider_order_action((select id from pa), 'picked_up');
 select rider_order_action((select id from pa), 'on_the_way');
 
 -- a live delivery is not history yet
-drop table if exists h_live;
-create temp table h_live as select rider_order_history() as j;
+drop table if exists h_live; create temp table h_live as select rider_order_history() as j;
 grant all on h_live to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h_live) = 0,
   'a part still on the way is not in the history');
 
 -- ===== one bag delivered, the other still with him: still not history =====
 select rider_order_action((select id from pa), 'delivered');
-drop table if exists h_half;
-create temp table h_half as select rider_order_history() as j;
+drop table if exists h_half; create temp table h_half as select rider_order_history() as j;
 grant all on h_half to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h_half) = 0,
   'one bag delivered while the other is still to come is not a finished order');
@@ -142,8 +135,7 @@ select rider_order_action((select id from pb), 'picked_up');
 select rider_order_action((select id from pb), 'on_the_way');
 select rider_order_action((select id from pb), 'delivered');
 
-drop table if exists h;
-create temp table h as select rider_order_history() as j;
+drop table if exists h; create temp table h as select rider_order_history() as j;
 grant all on h to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h) = 1,
   'a two-part order is one row in the history, not one per bag');
@@ -183,8 +175,7 @@ select t_assert(not exists (
   'the history row carries no amount of any kind');
 
 -- ===== the page is keyed, and the cursor walks back =====
-drop table if exists h_before;
-create temp table h_before as select rider_order_history(20, 1) as j;
+drop table if exists h_before; create temp table h_before as select rider_order_history(20, 1) as j;
 grant all on h_before to authenticated;
 select t_assert((select jsonb_array_length(j -> 'rows') from h_before) = 0,
   'a cursor below the first key returns nothing rather than the same page again');

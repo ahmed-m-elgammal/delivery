@@ -78,21 +78,18 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000001"}', false);
 
 -- X: koshari x2 from A (20000) and pizza x1 from B (5000)
-drop table if exists o_x;
-create temp table o_x (id uuid);
+drop table if exists o_x; create temp table o_x (id uuid);
 grant all on o_x to authenticated;
 insert into o_x select place_order('fe075000-0000-4000-8000-000000000001',
   '[{"variant_id": "fe074000-0000-4000-8000-00000000000a", "quantity": 2},
     {"variant_id": "fe074000-0000-4000-8000-00000000000b", "quantity": 1}]'::jsonb);
 -- Y: pizza x1 from B only
-drop table if exists o_y;
-create temp table o_y (id uuid);
+drop table if exists o_y; create temp table o_y (id uuid);
 grant all on o_y to authenticated;
 insert into o_y select place_order('fe075000-0000-4000-8000-000000000001',
   '[{"variant_id": "fe074000-0000-4000-8000-00000000000b", "quantity": 1}]'::jsonb);
 -- Z: koshari x1 from A only, cancelled before anybody carries it
-drop table if exists o_z;
-create temp table o_z (id uuid);
+drop table if exists o_z; create temp table o_z (id uuid);
 grant all on o_z to authenticated;
 insert into o_z select place_order('fe075000-0000-4000-8000-000000000001',
   '[{"variant_id": "fe074000-0000-4000-8000-00000000000a", "quantity": 1}]'::jsonb);
@@ -116,8 +113,7 @@ select vendor_order_action((select p.id from order_parts p where p.order_id = (s
   and p.vendor_id = 'fe071000-0000-4000-8000-00000000000b'), 'ready');
 
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000002"}', false);
-drop table if exists claim_x;
-create temp table claim_x as select rider_claim((select id from o_x)) as j;
+drop table if exists claim_x; create temp table claim_x as select rider_claim((select id from o_x)) as j;
 grant all on claim_x to authenticated;
 select t_assert((select jsonb_array_length(j -> 'parts') from claim_x) = 2,
   'one claim takes both bags of the order');
@@ -125,8 +121,7 @@ select t_assert((select count(*) from order_parts where order_id = (select id fr
   and rider_id = 'fe070000-0000-4000-8000-000000000002') = 2, 'both bags are his');
 
 -- the A bag first: its delivery carries the fee and the earning
-drop table if exists pa;
-create temp table pa (id uuid);
+drop table if exists pa; create temp table pa (id uuid);
 grant all on pa to authenticated;
 insert into pa select p.id from order_parts p where p.order_id = (select id from o_x)
   and p.vendor_id = 'fe071000-0000-4000-8000-00000000000a';
@@ -134,8 +129,7 @@ select rider_order_action((select id from pa), 'picked_up');
 select rider_order_action((select id from pa), 'on_the_way');
 select rider_order_action((select id from pa), 'delivered');
 -- then the B bag: its own items only, no second fee and no second earning
-drop table if exists pb;
-create temp table pb (id uuid);
+drop table if exists pb; create temp table pb (id uuid);
 grant all on pb to authenticated;
 insert into pb select p.id from order_parts p where p.order_id = (select id from o_x)
   and p.vendor_id = 'fe071000-0000-4000-8000-00000000000b';
@@ -186,8 +180,7 @@ select t_assert(not exists (select 1 from ledger_entries le join order_parts p o
 -- ===== the rider's own statement: what the earnings screen renders =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000002"}', false);
-drop table if exists st;
-create temp table st as select rider_statement() as j;
+drop table if exists st; create temp table st as select rider_statement() as j;
 grant all on st to authenticated;
 select t_assert((select (j ->> 'balance')::bigint from st) = 25625, 'balance: he owes 25625 piasters');
 select t_assert((select (j ->> 'collected')::bigint from st) = 28125, 'collected: 23125 + 5000');
@@ -214,8 +207,7 @@ select t_assert(t_ms($q$select admin_settle('rider', 'fe070000-0000-4000-8000-00
 select t_assert(t_ms($q$select admin_settle('rider', 'fe070000-0000-4000-8000-000000000002', 1)$q$)
   = 'admin_money:exceeds_balance', 'and the database will not take a piaster more than he owes');
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000002"}', false);
-drop table if exists st2;
-create temp table st2 as select rider_statement() as j;
+drop table if exists st2; create temp table st2 as select rider_statement() as j;
 grant all on st2 to authenticated;
 select t_assert((select (j ->> 'balance')::bigint from st2) = 0, 'the account is square after the hand-in');
 select t_assert((select (j ->> 'handed_in')::bigint from st2) = 25625, 'handed_in is 25625, positive');
@@ -232,8 +224,7 @@ insert into ledger_entries (account_type, account_id, entry_type, amount, note, 
    'a delivery credited after the hand-in', 'fe070000-0000-4000-8000-000000000003');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000002"}', false);
-drop table if exists st3;
-create temp table st3 as select rider_statement() as j;
+drop table if exists st3; create temp table st3 as select rider_statement() as j;
 grant all on st3 to authenticated;
 select t_assert((select (j ->> 'balance')::bigint from st3) = -2500,
   'a credit with no cash against it leaves the company owing him 2500');
@@ -244,8 +235,7 @@ select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-0000000
 select t_assert(t_ms($q$select admin_payout('fe070000-0000-4000-8000-000000000002', 2500, 'cash')$q$) = 'ok',
   'the admin pays out the 2500 the company owes him');
 select set_config('request.jwt.claims', '{"sub":"fe070000-0000-4000-8000-000000000002"}', false);
-drop table if exists st4;
-create temp table st4 as select rider_statement() as j;
+drop table if exists st4; create temp table st4 as select rider_statement() as j;
 grant all on st4 to authenticated;
 select t_assert((select (j ->> 'balance')::bigint from st4) = 0, 'the account is square after the payout');
 select t_assert((select (j ->> 'paid_out')::bigint from st4) = 2500, 'paid_out is 2500, positive');
