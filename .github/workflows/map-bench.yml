@@ -48,7 +48,7 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.2
-      - name: build the bench APK (profile, x86_64)
+      - name: build the bench APKs, one per mode (profile, x86_64)
         working-directory: app
         env:
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
@@ -57,15 +57,21 @@ jobs:
           flutter pub get
           # profile, not debug and not release: release reports no frame
           # timings at all, and debug is slow enough to measure itself
-          flutter build apk --profile --target-platform android-x64 \
-            -t lib/map_bench_main.dart \
-            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
-            --dart-define=MAP_BENCH_LOCALE=ar
-          cp build/app/outputs/flutter-apk/app-profile.apk ../map-bench.apk
+          # One build per mode, because the mode is a compile-time define: a
+          # single frames APK run as "tiles" would measure the picker again and
+          # report empty tile columns, which is worse than no number.
+          for mode in frames style tiles; do
+            flutter build apk --profile --target-platform android-x64 \
+              -t lib/map_bench_main.dart \
+              --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+              --dart-define=MAP_BENCH_LOCALE=ar \
+              --dart-define=MAP_BENCH_MODE="$mode"
+            cp build/app/outputs/flutter-apk/app-profile.apk "../map-bench-$mode.apk"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: map-bench-apk
-          path: map-bench.apk
+          path: map-bench-*.apk
           retention-days: 3
 
   emulator:
@@ -93,13 +99,13 @@ jobs:
             # warm-fast runs second, straight after cold-fast and before
             # anything clears app data again: any run in between would leave it
             # measuring an installed app with empty caches
-            tools/map_bench.sh map-bench.apk out cold-fast frames full none cold
-            tools/map_bench.sh map-bench.apk out warm-fast frames full none warm
-            tools/map_bench.sh map-bench.apk out cold-fast-style style full none cold
-            tools/map_bench.sh map-bench.apk out cold-fast-tiles tiles full none cold
-            tools/map_bench.sh map-bench.apk out cold-slow frames edge gprs cold
-            tools/map_bench.sh map-bench.apk out cold-slow-style style edge gprs cold
-            tools/map_bench.sh map-bench.apk out cold-slow-tiles tiles edge gprs cold
+            tools/map_bench.sh map-bench-frames.apk out cold-fast frames full none cold
+            tools/map_bench.sh map-bench-frames.apk out warm-fast frames full none warm
+            tools/map_bench.sh map-bench-style.apk out cold-fast-style style full none cold
+            tools/map_bench.sh map-bench-tiles.apk out cold-fast-tiles tiles full none cold
+            tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
+            tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
+            tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
             python3 tools/map_bench_report.py out
       - uses: actions/upload-artifact@v4
         if: always()
