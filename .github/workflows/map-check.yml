@@ -23,7 +23,9 @@ jobs:
     # pass the define, and this workflow is the only one that holds the
     # variable, so without this job those two tests would never run anywhere.
     # Widget tests, no emulator needed: this job is cheaper than the emulator
-    # job and runs the same file against the live archive.
+    # job and runs the same file against the live archive. A small fixture
+    # archive checked into the repo (issue #568) would let these run in the
+    # ordinary flutter-tests job with no network at all.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
