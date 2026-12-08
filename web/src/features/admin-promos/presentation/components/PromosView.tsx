@@ -7,10 +7,12 @@ import { PriceLabel } from '@/components/ui/PriceLabel';
 import { RowAction } from '@/components/ui/RowAction';
 import { useI18n } from '@/i18n';
 import { formatCount, formatDay } from '@/lib/format';
-import { cairoDayIso } from '@/features/hours/domain/hours';
 import { countNoun } from '@/features/admin-ops/domain/counts-copy';
+import { cairoDayIso } from '@/features/hours/domain/hours';
 import { listState, toolbarCreate, PROMO_FILTERS, type Promo, type PromoState, subtitleKey } from '../../domain/promos';
 import type { AdminPromosState } from '../useAdminPromos';
+import { PromoDiscount } from './PromoDiscount';
+import { VendorPromoQueue } from './VendorPromoQueue';
 import { PromoForm } from './PromoForm';
 import styles from './promos.module.css';
 
@@ -20,15 +22,6 @@ const STATE_TONE: Record<PromoState, Tone> = {
   ended: 'neutral',
   off: 'error',
 };
-
-function Discount({ promo }: { promo: Promo }) {
-  const { t, locale } = useI18n();
-  if (promo.discountType === 'free_delivery' || promo.value === null) {
-    return <>{t('adminPromos.type.free_delivery')}</>;
-  }
-  if (promo.discountType === 'fixed') return <PriceLabel piasters={promo.value} />;
-  return <>{`${formatCount(promo.value, locale)}%`}</>;
-}
 
 function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
   const { t, locale } = useI18n();
@@ -47,7 +40,7 @@ function PromoRow({ promo, state }: { promo: Promo; state: AdminPromosState }) {
           {promo.code}
         </span>
         <span className={styles.meta}>
-          <Discount promo={promo} /> · {t(`adminPromos.applies.${promo.appliesTo}`)} ·{' '}
+          <PromoDiscount discountType={promo.discountType} value={promo.value} /> · {t(`adminPromos.applies.${promo.appliesTo}`)} ·{' '}
           {t('adminPromos.range', { from: formatDay(first, locale), to: formatDay(last, locale) })}
         </span>
         <span className={styles.meta}>
@@ -164,6 +157,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
           ))}
         </ul>
       )}
+      <VendorPromoQueue state={state} />
       {state.failure && !state.draft ? (
         <span className={styles.error} role="alert">
           {t(`adminPromos.error.${state.failure}`)}

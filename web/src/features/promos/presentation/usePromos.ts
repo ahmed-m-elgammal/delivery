@@ -1,57 +1,89 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { VendorPromosError, vendorPromosRepository } from '../data';
 import {
-  PROMOS,
   filterPromos,
   liveCount,
+  switchDirection,
   type Promo,
   type PromoFilter,
 } from '../domain/promos';
 
 export interface PromosState {
+  status: 'loading' | 'error' | 'ready';
   promos: Promo[];
   visible: Promo[];
   active: number;
   filter: PromoFilter;
   setFilter: (filter: PromoFilter) => void;
-  toggle: (id: string) => void;
+  /** Submits a draft for approval, or switches a live code off. */
+  toggle: (id: string) => Promise<void>;
   canToggle: (promo: Promo) => boolean;
+  /** A write is in flight: the switches wait rather than sending twice. */
+  busy: boolean;
+  /** The last write's refusal, already localized by the screen. */
+  failure: string | null;
+  reload: () => void;
 }
 
 /**
- * Promo screen state.
- *
- * Turning a live code off takes it back to draft, and turning a draft on submits
- * it for approval: it becomes pending, never live. A pending, rejected or ended
- * code cannot be switched at all. Writes go through the promo API later; here
- * the change is local so the review build shows every state.
+ * The branch's promos, read from vendor_promos_list (0141) and written back
+ * through vendor_set_promo_active. A write reloads from the server instead of
+ * trusting what it just sent, because approval is the server's decision: the
+ * vendor asks, Marketak answers.
  */
-export function usePromos(): PromosState {
-  const [promos, setPromos] = useState<Promo[]>(PROMOS);
+export function usePromos(branchId: string): PromosState {
+  const [promos, setPromos] = useState<Promo[]>([]);
+  const [status, setStatus] = useState<PromosState['status']>('loading');
   const [filter, setFilter] = useState<PromoFilter>('all');
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
-  const canToggle = useCallback(
-    (promo: Promo) => promo.status === 'active' || promo.status === 'draft',
-    [],
+  useEffect(() => {
+    if (!branchId) return undefined;
+    let alive = true;
+    setStatus('loading');
+    vendorPromosRepository
+      .list(branchId)
+      .then((rows) => {
+        if (!alive) return;
+        setPromos(rows);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (alive) setStatus('error');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [branchId, reloadKey]);
+
+  const canToggle = useCallback((promo: Promo) => switchDirection(promo) !== null, []);
+
+  const toggle = useCallback(
+    async (id: string) => {
+      const promo = promos.find((one) => one.id === id);
+      const active = promo ? switchDirection(promo) : null;
+      if (!promo || active === null) return;
+      setBusy(true);
+      setFailure(null);
+      try {
+        await vendorPromosRepository.setActive(promo.id, active);
+        setPromos(await vendorPromosRepository.list(branchId));
+      } catch (error) {
+        setFailure(error instanceof VendorPromosError ? error.code : 'failed');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [branchId, promos],
   );
 
-  const toggle = useCallback((id: string) => {
-    setPromos((current) =>
-      current.map((promo) => {
-        if (promo.id !== id) return promo;
-        if (promo.status === 'active') {
-          return { ...promo, status: 'draft', approvedBy: null };
-        }
-        if (promo.status === 'draft') {
-          return { ...promo, status: 'pending' };
-        }
-        return promo;
-      }),
-    );
-  }, []);
-
   return {
+    status,
     promos,
     visible: useMemo(() => filterPromos(promos, filter), [promos, filter]),
     active: useMemo(() => liveCount(promos), [promos]),
@@ -59,5 +91,8 @@ export function usePromos(): PromosState {
     setFilter,
     toggle,
     canToggle,
+    busy,
+    failure,
+    reload,
   };
 }

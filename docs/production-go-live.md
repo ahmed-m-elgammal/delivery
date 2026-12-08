@@ -212,9 +212,33 @@ approved (part 8).
    live only after admin approval. You approve them at `/admin/approvals/`,
    which creates the category, the item and its prices
    (`approve_item_edit`, `supabase/migrations/0032_approve_item_edit.sql`).
-6. Optional, both harmless to skip for the first order: `/promos/` for the
-   vendor's offers, and the menu photo import on the same screen once the photo
-   gateway is deployed.
+6. Optional, both harmless to skip for the first order: the vendor's promos and
+   the menu photo import.
+
+   Promos: `/promos/` lists the codes the branch runs, where each stands with
+   Marketak's approval, and how many orders used each one. The switch is the
+   vendor's half of the approval. Turning a draft on submits it
+   (`vendor_set_promo_active`, migration 0141) and it waits as pending; only you
+   can approve it, and the vendor's call cannot write `active`. Turning a live
+   code off puts it back to draft and drops the approval, so it needs a second
+   approval to come back. An ended code cannot be submitted at all.
+
+   A vendor code is products-only. One that also takes something off delivery is
+   refused at approval and at create: settlement only charges a platform-funded
+   promo, so a live vendor delivery code would leave that order short by the
+   discount. Pricing scopes it too (0144): a vendor row's delivery half only
+   counts when the whole cart is that vendor's, so a row that reached the table
+   some other way cannot take another vendor's fee either. Platform codes are
+   unchanged. Until we decide how a vendor-funded delivery discount is booked,
+   the form and the queue both refuse one with "products only".
+
+   One gap to know about: nothing in the product creates a vendor promo row yet.
+   `admin_create_promo` (0067) writes a platform code, and the vendor screen has
+   no create form, so a vendor's own code is still a hand-written insert. Part
+   12, item I.
+
+   Menu photos: `/menu/photo/` reads a photographed menu into the same approval
+   queue as a sheet import, once the photo gateway is deployed.
 
 ## 9. Test one order
 
@@ -332,3 +356,11 @@ summary line that says the object was read back and matched.
   sign-in is Google or Apple only. That rule is written for the app; decide
   whether staff email and password is acceptable, and say so in AGENTS.md so
   the next reader is not surprised.
+- **I. A vendor cannot create a promo code.** The vendor's `/promos/` screen
+  reads the vendor's own codes and switches them (submit for approval, or take a
+  live one off), but nothing in the product inserts a vendor promo row:
+  `admin_create_promo` (0067) writes a platform code only. Until a vendor-side
+  create form and its function exist, a vendor code is a hand-written insert.
+  Two smaller decisions ride with it: `promos` has no minimum-order column, so
+  every code reads "No minimum" on the screen, and a code is vendor-wide rather
+  than per branch (0009 has no branch column).
