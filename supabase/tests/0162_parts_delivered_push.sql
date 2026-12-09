@@ -14,6 +14,12 @@ reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
+-- The project's own dashboard can switch a step off (status_steps.notifies, set
+-- by Ali), and this file counts the rows each write produces. It turns every
+-- delivery_platform step on for its own transaction, and the rollback puts them
+-- back.
+update status_steps set notifies = true where flow_code = 'delivery_platform';
+
 insert into auth.users (id) values
   ('fe120000-0000-4000-8000-000000000001'),
   ('fe120000-0000-4000-8000-000000000002'),
