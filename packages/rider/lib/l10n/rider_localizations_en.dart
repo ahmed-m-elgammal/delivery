@@ -145,6 +145,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderCallBranch => 'Call branch';
 
   @override
+  String get riderDirections => 'Directions';
+
+  @override
+  String get riderFindAddress => 'Find address';
+
+  @override
   String riderItemLine(String quantity, String name) {
     return '$quantity × $name';
   }

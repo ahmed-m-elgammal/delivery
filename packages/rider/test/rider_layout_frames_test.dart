@@ -131,7 +131,7 @@ void main() {
       orders: FakeOrders([payload([], hasActivePart: false)]),
       onSignOut: () {},
       actions: FakeActions([card()]),
-      onCall: (_) {},
+      links: RiderOrderLinks(call: (_) {}),
       services: services,
       statements: FakeStatement(first: done),
       pool: poolTwo,

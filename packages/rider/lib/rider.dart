@@ -16,6 +16,8 @@ export 'src/presentation/role_gate.dart';
 export 'src/presentation/role_gate_view_model.dart';
 export 'src/data/supabase_rider_orders.dart';
 export 'src/domain/rider_order.dart';
+export 'src/domain/rider_order_links.dart';
+export 'src/domain/rider_stop.dart';
 export 'src/domain/rider_pool.dart';
 export 'src/data/supabase_rider_pool.dart';
 export 'src/presentation/rider_pool_view_model.dart';
