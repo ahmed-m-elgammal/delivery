@@ -197,7 +197,8 @@ Nothing here justifies moving the ordering into the database today.
 
 Every table here that comes from a bench run is built from that run's
 `bench.log`, and those logs are committed under `docs/bench/`, one file per run
-and scenario, named `<run-id>-<scenario>.log`. The one table that is not from a
+and scenario, named `<run-id>-<scenario>.log`. Each carries the request lines and
+the arrivals, so a per-id pairing can be recomputed from the repository alone. The one table that is not from a
 run is the nearest-first one, which comes from
 `packages/location/bench/nearest_first_bench.dart` and can be run again by anyone. A reader can re-derive any figure here without
 the workflow artifact, which matters because the artifacts are kept for 14 days
@@ -333,8 +334,9 @@ only where the cache reaches.
 
 **The delay reaches the tiles, and the evidence is per tile id.** Comparing a
 delayed run with an unthrottled one only means something on the same tiles, and
-1b65032 gives both: `cold-fast` at full speed and `cold-slow` at 500 ms, same
-head, same bench. Thirty-five tile ids appear in both. Each one's own
+1b65032 gives both, in Map bench 48164771409: `cold-fast` at full speed and
+`cold-slow` at 500 ms, same head, same bench, and both logs are in `docs/bench/`
+with the request lines this pairing needs. Thirty-five tile ids appear in both. Each one's own
 request-to-arrival interval:
 
 | | full speed | 500 ms delay |
@@ -358,9 +360,9 @@ because it is the same tile twice.
 The delayed run's own median over its 40 requests is 566 ms, and 567, 569, 562,
 566 across the four delay runs on four heads.
 
-**The first screen under delay is where the interesting number is.** Its eight
-tiles are requested in one frame at 3057 to 3064 ms from process start, the first
-lands at 4126 and the last at 6260, so their arrivals spread from 1.1 to 3.2 s
+**The first screen under delay is where the interesting number is.** In Map
+bench 48161482077, head b27226f, its eight tiles are requested in one frame at
+3057 to 3064 ms from process start, the first lands at 4126 and the last at 6260, so their arrivals spread from 1.1 to 3.2 s
 after the request, where the same screen completes in 456 ms end to end at full
 speed. Per tile, those eight take 1197 to 3197 ms under the delay, against 528 to
 583 ms for the pan's tiles on the same run: two to five and a half delays each,

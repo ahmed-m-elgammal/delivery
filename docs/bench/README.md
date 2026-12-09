@@ -2,7 +2,12 @@
 
 One file per run and scenario, named `<workflow-run-id>-<scenario>.log`. Each is
 the `bench.log` that run's artifact held: the app's own `MAPBENCH_` lines, one per
-frame, plus `MAPTILEARRIVED`, the tile request lines and the camera lines. Every
+frame, plus `MAPTILEARRIVED` and the `MAPTILES` request lines they answer, which is
+what makes the per-tile-id comparison re-derivable rather than the arrivals alone.
+
+The bench did not put `MAPTILES` in `bench.log` until 5c237b9's follow-up, so the
+files here for earlier runs were rebuilt from those runs' own `logcat.txt` with the
+filter the bench uses now: same source, same pattern, nothing added. Every
 figure in the map performance page that comes from a bench run is re-derivable
 from these (the nearest-first table comes from a script in the tree instead), which
 is the point of keeping them: the workflow artifacts they came from are kept for 14 days by

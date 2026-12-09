@@ -1,5 +1,10 @@
 12-08 14:48:18.004  4641  4641 I flutter : MAPBENCH_PROBE 984 1444 9 0.537 true
 12-08 14:48:18.006  4641  4641 I flutter : MAPBENCH_READY 2430 probes=1
+12-08 14:48:19.873  4641  4641 I flutter : MAPTILES 12/2432/1679
+12-08 14:48:19.876  4641  4641 I flutter : MAPTILES 12/2431/1679
+12-08 14:48:19.877  4641  4641 I flutter : MAPTILES 12/2433/1679
+12-08 14:48:19.877  4641  4641 I flutter : MAPTILES 12/2430/1679
+12-08 14:48:19.877  4641  4641 I flutter : MAPTILES 12/2434/1679
 12-08 14:48:26.076  4641  4641 I flutter : MAPBENCH_META {"mode":"frames","locale":"ar","tail_ms":8000,"frames":44,"startup_frames":17,"first_frame_ms":770,"ready_ms":2430,"probes":1,"map_painted":true,"distinct_colors":9,"off_modal":0.537}
 12-08 14:48:26.076  4641  4641 I flutter : MAPBENCH_FRAME 0 63745586 1401 593168 738032 startup 770
 12-08 14:48:26.076  4641  4641 I flutter : MAPBENCH_FRAME 1 63793503 666 18173 613340 startup 985

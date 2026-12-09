@@ -238,7 +238,11 @@ adb logcat -d > "$D/logcat.txt" || true
 # MAPTILEARRIVED carries no MAPBENCH_ prefix, and without it here the report
 # cannot say when the last tile of the first screen arrived: the hook logged,
 # the grep dropped it, and the run looked like a build without the hook.
-grep -hE "MAPBENCH_|MAPTILEARRIVED " "$D/logcat.txt" > "$D/bench.log" || true
+# MAPTILES is the request line, stamped where the layer asks for a tile. Without
+# it in bench.log the per-id comparison on the page could not be re-derived from
+# the committed log: the arrivals were there and the requests they answer were
+# not.
+grep -hE "MAPBENCH_|MAPTILEARRIVED |MAPTILES " "$D/logcat.txt" > "$D/bench.log" || true
 # Every tile the layer asked the provider for, counted by tile id. A byte range
 # seen six times is either one tile six times or six tiles that share bytes,
 # because PMTiles stores identical tiles once; only the id says which.
