@@ -35,7 +35,8 @@ class SupportContacts {
   /// a local one.
   Uri? get callLink {
     final digits = _digits;
-    return digits == null ? null : Uri(scheme: 'tel', path: '+$digits');
+    if (digits == null) return null;
+    return Uri.parse('tel:+$digits');
   }
 
   /// The `https://wa.me/` link behind WhatsApp with [message] prefilled, or
