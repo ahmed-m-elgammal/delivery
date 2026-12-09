@@ -3,5 +3,13 @@
   "mapAttribution": "© OpenStreetMap contributors",
   "@mapAttribution": {
     "description": "The Open Database License credit drawn in the map's corner. A licence notice, not UI copy: the © and the OpenStreetMap name stay as they are, in Latin script, in every language."
+  },
+  "mapFailed": "The map didn't load.",
+  "@mapFailed": {
+    "description": "Shown in place of the map when it cannot be drawn: the archive did not open, the style did not read, or every tile of the first screen failed. Short, and never a raw error."
+  },
+  "mapRetry": "Try again",
+  "@mapRetry": {
+    "description": "The button under mapFailed. It re-opens the archive and re-reads the style, it does not just redraw."
   }
 }

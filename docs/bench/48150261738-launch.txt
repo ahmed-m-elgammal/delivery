@@ -1,0 +1,25 @@
+# am start -W TotalTime from each scenario's meta.txt, workflow run 48150261738.
+# TotalTime is process start to the first frame. It is NOT the clock MAPSHOWN
+# is on, which starts at Dart main, and the two are printed as two halves and
+# never added: archive-start is stamped inside the frame TotalTime ends on.
+--- cold-fast mode=frames
+TotalTime: 5096
+WaitTime: 5126
+--- cold-fast-style mode=style
+TotalTime: 1842
+WaitTime: 1845
+--- cold-fast-tiles mode=tiles
+TotalTime: 1071
+WaitTime: 1083
+--- cold-slow mode=frames
+TotalTime: 2214
+WaitTime: 2262
+--- cold-slow-style mode=style
+TotalTime: 1406
+WaitTime: 1416
+--- cold-slow-tiles mode=tiles
+TotalTime: 1174
+WaitTime: 1200
+--- warm-fast mode=frames
+TotalTime: 2842
+WaitTime: 2845

@@ -10,4 +10,10 @@ class LocationLocalizationsEn extends LocationLocalizations {
 
   @override
   String get mapAttribution => '© OpenStreetMap contributors';
+
+  @override
+  String get mapFailed => 'The map didn\'t load.';
+
+  @override
+  String get mapRetry => 'Try again';
 }

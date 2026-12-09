@@ -56,9 +56,13 @@ def read_kv(path: Path) -> dict[str, str]:
     if not path.exists():
         return out
     for line in path.read_text(errors="replace").splitlines():
-        # meta.txt packs several key=value pairs on one line
+        # meta.txt packs several key=value pairs on one line, and prints the
+        # am start -W block as "Key: value" on its own line
         for key, value in re.findall(r"([A-Za-z_]+)=([^\s]+)", line):
             out[key] = value
+        found = re.match(r"([A-Za-z_]+):\s*([^\s]+)", line)
+        if found:
+            out.setdefault(found.group(1), found.group(2))
     return out
 
 
@@ -91,6 +95,14 @@ def one_run(run: Path) -> dict:
     arrivals: list[int] = []
     map_shown_ms: int | None = None
     spinner_ms: int | None = None
+    marks: dict[str, int] = {}
+    net: list[dict] = []
+    open_plain: dict | None = None
+    open_plain_warm: dict | None = None
+    counted_includes_tiles = False
+    open_counted: dict | None = None
+    open_tiles: dict | None = None
+    requests: list[dict] = []
     log = run / "bench.log"
     if log.exists():
         for raw in log.read_text(errors="replace").splitlines():
@@ -134,6 +146,35 @@ def one_run(run: Path) -> dict:
                 meta = json.loads(line[len("MAPBENCH_META ") :])
             elif line.startswith("MAPBENCH_MAPSHOWN "):
                 map_shown_ms = int(line.split()[1])
+            elif line.startswith("MAPBENCH_MARK "):
+                # a named point on the picker's own path, on the bench clock:
+                # archive and style each mark a start and an end, so the window
+                # MAPSHOWN closes can be split by subtraction
+                parts = line.split()
+                if len(parts) >= 3:
+                    marks[parts[1]] = int(parts[2])
+            elif line.startswith("MAPBENCH_NET "):
+                net.append(json.loads(line[len("MAPBENCH_NET ") :]))
+            elif line.startswith("MAPBENCH_OPEN_PLAIN "):
+                entry = json.loads(line[len("MAPBENCH_OPEN_PLAIN ") :])
+                # The run logs two: the first open in the process, and the same
+                # call again. The first is the headline and the second is what
+                # makes "first" checkable, so they are kept apart.
+                if entry.get("first"):
+                    open_plain = entry
+                else:
+                    open_plain_warm = entry
+            elif line.startswith("MAPBENCH_OPEN_COUNTED "):
+                open_counted = json.loads(line[len("MAPBENCH_OPEN_COUNTED ") :])
+                # Older artifacts stopped this stopwatch after the first screen,
+                # so their figure is the open and the tiles together. The order
+                # of the two lines is what tells them apart: the split version
+                # logs the open before the tiles.
+                counted_includes_tiles = open_tiles is not None
+            elif line.startswith("MAPBENCH_OPEN_TILES "):
+                open_tiles = json.loads(line[len("MAPBENCH_OPEN_TILES ") :])
+            elif line.startswith("MAPBENCH_HTTP "):
+                requests.append(json.loads(line[len("MAPBENCH_HTTP ") :]))
             elif line.startswith("MAPBENCH_SPINNER "):
                 spinner_ms = int(line.split()[1])
             elif line.startswith("MAPBENCH_COVERAGE "):
@@ -172,6 +213,16 @@ def one_run(run: Path) -> dict:
         "first_screen": first_screen(arrivals, meta.get("ready_ms")),
         "map_shown_ms": map_shown_ms,
         "spinner_ms": spinner_ms,
+        "marks": marks,
+        "net": net,
+        "open": {
+            "plain": open_plain,
+            "plain_warm": open_plain_warm,
+            "counted": open_counted,
+            "counted_includes_tiles": counted_includes_tiles,
+            "tiles": open_tiles,
+            "requests": requests,
+        },
         "blank_window": blank_window(map_shown_ms, arrivals),
         "frames": len(frames),
         "startup": {
@@ -337,6 +388,20 @@ def share(reading: dict) -> str:
     return f"{value:.2f}" if isinstance(value, (int, float)) else "-"
 
 
+def delay_ms(row: dict) -> int:
+    """The round trip the run's own label claims, in milliseconds.
+
+    map_bench.sh installs 500 ms for gprs and 250 ms for anything else it can
+    name, and installs nothing when the delay is none. Read from the run's own
+    meta, not from an assumption about which boot this is.
+    """
+    found = re.search(r"delay=(\w+)", row.get("network") or "")
+    label = found.group(1) if found else "none"
+    if label == "none":
+        return 0
+    return 500 if label == "gprs" else 250
+
+
 def pss(row: dict) -> str:
     kb = row.get("pss_kb")
     return f"{kb / 1024:.0f} MB" if kb else "not captured"
@@ -355,6 +420,44 @@ def line(row: dict) -> str:
         return (
             f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
             f"{cell} | - | - | {pss(row)} | {painted(row)} |"
+        )
+    if row["mode"] in ("open", "open-then-phases", "open-phases"):
+        o = row["open"]
+        plain = (o.get("plain") or {}).get("ms")
+        counted = (o.get("counted") or {}).get("ms")
+        cold = next((n for n in row["net"] if n.get("phase") == "cold"), {})
+        warm = next((n for n in row["net"] if n.get("phase") == "after_probe"), {})
+        # A delayed run whose open came back inside one round trip cannot have
+        # paid a cold connection: the request alone needs a delay each way. The
+        # number is then a floor, and it is printed as one, because a floor
+        # quoted as a measurement is a claim the run does not support.
+        delay = delay_ms(row)
+        plain_cell = f"open {plain} ms plain"
+        if plain is not None and delay and plain < delay:
+            plain_cell = f"open >= {plain} ms plain (a floor)"
+        counted_cell = "no counted open logged"
+        if counted is not None:
+            counted_cell = (
+                f"{counted} ms counted open and first screen"
+                if o.get("counted_includes_tiles")
+                else f"{counted} ms counted open"
+            )
+        warm_plain = (o.get("plain_warm") or {}).get("ms")
+        if warm_plain is not None:
+            counted_cell += f", the same call again {warm_plain} ms"
+        # A phases-only run logs no plain open, and printing "None ms plain"
+        # for it would read as a measurement that came back empty.
+        head = [plain_cell] if plain is not None else []
+        cell = (
+            f"{', '.join(head + [counted_cell])}; "
+            f"cold dns {cold.get('dns_ms', '-')} / tcp {cold.get('tcp_ms', '-')} / "
+            f"tls {cold.get('tls_ms', '-')} / get {cold.get('get_ms', '-')} ms; "
+            f"warm get {warm.get('get_ms', '-')} ms; "
+            f"{len(o.get('requests') or [])} requests"
+        )
+        return (
+            f"| {row['tag']} | open | {row['network']} | {row['cache']} | "
+            f"{cell} | - | - | {pss(row)} | - |"
         )
     if row["mode"] == "tiles":
         return (
@@ -506,6 +609,108 @@ def main(argv: list[str]) -> int:
                         f"nothing drawn on it for {blank['window_ms']} ms. Both ends "
                         f"are the app's own; neither is the bench's ready signal"
                     )
+            if row["marks"]:
+                body.append(
+                    "- marks on the app's clock: "
+                    + ", ".join(f"{k} {v} ms" for k, v in sorted(row["marks"].items(), key=lambda kv: kv[1]))
+                )
+                shown = row.get("map_shown_ms")
+                archive = row["marks"]
+                start = archive.get("archive-start")
+                done = archive.get("archive-done")
+                style_done = archive.get("style-done")
+                if shown is not None and done is not None:
+                    body.append(
+                        f"- window to the map appearing: {shown} ms from Dart main, "
+                        f"archive open {done - start} ms"
+                        if start is not None
+                        else f"- window to the map appearing: {shown} ms from Dart main"
+                    )
+                if shown is not None and style_done is not None:
+                    style_start = archive.get("style-start")
+                    if style_start is not None:
+                        body.append(
+                            f"- style read and parse: {style_done - style_start} ms"
+                        )
+            for reading in row["net"]:
+                body.append(
+                    f"- net {reading.get('phase')}: dns {reading.get('dns_ms')} ms, "
+                    f"tcp {reading.get('tcp_ms')} ms, tls {reading.get('tls_ms')} ms, "
+                    f"get {reading.get('get_ms')} ms, status {reading.get('status')}, "
+                    f"content-length {reading.get('content_length')}"
+                )
+            if row["mode"] in ("open", "open-then-phases", "open-phases"):
+                plain = (row["open"].get("plain") or {}).get("ms")
+                warm_plain = (row["open"].get("plain_warm") or {}).get("ms")
+                delay = delay_ms(row)
+                if plain is not None and warm_plain is not None:
+                    body.append(
+                        f"- the same open again in the same process: {warm_plain} ms "
+                        f"against {plain} ms for the first, so being first cost "
+                        f"{plain - warm_plain} ms. If the two were the same, the first "
+                        "one was not cold and must not be published as one."
+                    )
+                if delay:
+                    # The gate the delayed open needs: the lookup either happened
+                    # on this link or it did not, and its own millisecond count
+                    # says which. A lookup that cost less than one round trip was
+                    # served from the resolver's cache.
+                    for reading in row["net"]:
+                        dns = reading.get("dns_ms")
+                        if dns is None or not 0 <= dns < delay:
+                            continue
+                        body.append(
+                            f"- the name lookup in the {reading.get('phase')} reading "
+                            f"cost {dns} ms against a {delay} ms round trip, so the "
+                            "resolver already held the name and that reading excludes "
+                            "the lookup: anything measured after it is a floor for a "
+                            "cold open, not a cold open."
+                        )
+                    # Read the phases in round trips, never as a sum: the cold
+                    # GET already contains the connect and the handshake, so
+                    # adding the phases to it counts them twice.
+                    for reading in row["net"]:
+                        counts = []
+                        for key, label in (
+                            ("tcp_ms", "connect"),
+                            ("tls_ms", "handshake"),
+                            ("get_ms", "GET"),
+                        ):
+                            value = reading.get(key)
+                            if value is None or value < 0:
+                                continue
+                            counts.append(f"{label} {value} ms ({value / delay:.1f})")
+                        if counts:
+                            body.append(
+                                f"- the {reading.get('phase')} reading in round trips of "
+                                f"{delay} ms: " + ", ".join(counts)
+                            )
+            for request in row["open"].get("requests") or []:
+                body.append(
+                    f"- request {request.get('n')}: range `{request.get('range')}`, "
+                    f"status {request.get('status')}, headers {request.get('headers_ms')} ms, "
+                    f"body {request.get('body_ms')} ms, {request.get('bytes')} bytes"
+                )
+            counted = row["open"].get("counted") or {}
+            if counted.get("ms") is not None and row["open"].get(
+                "counted_includes_tiles"
+            ):
+                body.append(
+                    f"- the counted figure, {counted['ms']} ms, is the open AND the "
+                    "first screen: this artifact was logged before the stopwatch was "
+                    "split, so it must not be quoted as an open."
+                )
+            if counted.get("ms") is not None:
+                tiles = row["open"].get("tiles") or {}
+                body.append(
+                    f"- counted open: {counted['ms']} ms over "
+                    f"{len(row['open'].get('requests') or [])} requests"
+                    + (
+                        f", then {tiles.get('tiles')} tiles in {tiles.get('ms')} ms"
+                        if tiles.get("ms") is not None
+                        else ""
+                    )
+                )
             if row["tiles"]["n"]:
                 body.append(
                     f"- tiles: {row['tiles']['n']} fetched, "

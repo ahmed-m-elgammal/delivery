@@ -103,6 +103,18 @@ abstract class LocationLocalizations {
   /// In en, this message translates to:
   /// **'© OpenStreetMap contributors'**
   String get mapAttribution;
+
+  /// Shown in place of the map when it cannot be drawn: the archive did not open, the style did not read, or every tile of the first screen failed. Short, and never a raw error.
+  ///
+  /// In en, this message translates to:
+  /// **'The map didn\'t load.'**
+  String get mapFailed;
+
+  /// The button under mapFailed. It re-opens the archive and re-reads the style, it does not just redraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get mapRetry;
 }
 
 class _LocationLocalizationsDelegate

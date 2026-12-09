@@ -267,6 +267,27 @@ abstract final class AppDuration {
   /// reviewer sized it against.
   static const Duration mapIndicatorBound = Duration(seconds: 20);
 
+  /// How long one connection step in the bench's open probe may take. A probe,
+  /// not app behaviour: a socket that has not answered in twenty seconds has
+  /// not answered, and the run says so rather than hanging the scenario.
+  static const Duration mapNetTimeout = Duration(seconds: 20);
+
+  /// How long the picker waits for the archive to open before it says so.
+  ///
+  /// The open is one range request, and it is not one number. On this emulator
+  /// the same call has measured 578 and 661 ms at full speed and 728 ms first
+  /// thing on a fresh boot; behind a 500 ms delay, 2731 and 2779 ms, 3512 ms
+  /// first thing on a fresh boot, and 2764 ms in a process that opened it
+  /// mid-boot. The spread is the connection and the boot, not the archive: on
+  /// the delayed run the map appears 11 ms after the archive opens.
+  ///
+  /// Fifteen seconds is four times the slowest of those, so it can only ever be
+  /// a request that is not coming back rather than a slow one still working,
+  /// and it is deliberately shorter than the spinner's twenty-second backstop:
+  /// the screen ends on a notice that says something, not on a spinner that
+  /// vanishes.
+  static const Duration mapOpenBound = Duration(seconds: 15);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

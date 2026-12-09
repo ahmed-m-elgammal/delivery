@@ -13,6 +13,8 @@ dependencies:
   intl: ^0.20.3
   core:
     path: ../core
+  shared_ui:
+    path: ../shared_ui
   flutter_map: ^8.4.0
   material_ui: ^1.12.0
   latlong2: ^0.9.1
@@ -20,6 +22,11 @@ dependencies:
   vector_map_tiles: ^9.0.0-beta.9
   vector_tile_renderer: ^6.1.0
   vector_map_tiles_pmtiles: ^1.5.2
+  # Already in the tree through vector_map_tiles_pmtiles; declared here because
+  # the bench's open probe imports them directly (the counting client is an
+  # http.Client and the archive it counts is a PmTilesArchive).
+  http: ^1.6.0
+  pmtiles: ^1.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

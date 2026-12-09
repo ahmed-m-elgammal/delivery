@@ -10,4 +10,10 @@ class LocationLocalizationsAr extends LocationLocalizations {
 
   @override
   String get mapAttribution => '© مساهمو ⁨OpenStreetMap⁩';
+
+  @override
+  String get mapFailed => 'تعذّر تحميل الخريطة.';
+
+  @override
+  String get mapRetry => 'إعادة المحاولة';
 }

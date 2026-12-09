@@ -8,6 +8,7 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bench/map_bench.dart';
+import 'bench/map_bench_probes.dart';
 
 /// The rate relay the shaped boot runs behind, as `host:port`. Empty in every
 /// other run, so nothing about the baseline depends on a proxy being up.
@@ -62,6 +63,10 @@ void main() {
   // spinner, and the first tile being drawn.
   MapTileLog.spinner = bench.markSpinner;
   MapTileLog.mapShown = bench.markMapShown;
+  // Every named point on the picker's own path, on the bench's clock: the
+  // archive open and the style read each mark their start and their end, so
+  // the window MAPSHOWN closes can be split instead of reported as one number.
+  MapTileLog.mark = bench.mark;
   // The indicator's own life, enter and leave. Without these the only way to
   // say whether it ever cleared was a screenshot taken at an unknown moment,
   // and on a warm start nothing else in the log moves at all.
@@ -138,7 +143,15 @@ class _BenchApp extends StatelessWidget {
               ),
             )
           : _ProbeRun(
-              run: benchMode == 'style' ? bench.probeStyle : bench.probeTiles,
+              run: benchMode == 'style'
+                  ? probeStyle
+                  : benchMode == 'open'
+                  ? probeOpen
+                  : benchMode == 'open-phases'
+                  ? probeOpenPhases
+                  : benchMode == 'open-then-phases'
+                  ? probeOpenThenPhases
+                  : probeTiles,
             ),
     );
   }

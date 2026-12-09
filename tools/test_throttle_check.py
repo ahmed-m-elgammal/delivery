@@ -171,6 +171,26 @@ def main() -> int:
         log = (root / "cold-slow-tiles" / "bench.log")
         log.write_text(log.read_text() + "MAPTILES 12/2432/1674\nMAPTILES 12/2432/1675\n")
 
+    def open_only_boot(root: Path) -> None:
+        # the delayed plain open runs alone on its own boot, on purpose: there is
+        # no tile pair to compare, and the counter floor is the only gate left
+        write_run(root, "cold-slow-open", [], "none-no-act_police")
+        write_network(root, "cold-slow-open", 41000, 62)
+
+    def open_only_boot_without_counters(root: Path) -> None:
+        # the same boot, but the run claims a throttle and left no qdisc block:
+        # nothing on this boot proves the delay was on the path
+        write_run(root, "cold-slow-open", [], "none-no-act_police")
+        (root / "cold-slow-open" / "network.txt").write_text(
+            "tag=cold-slow-open speed=edge delay=gprs if=wlan0\nthrottle=delay-only police:0\n"
+        )
+
+    def open_only_boot_empty_counters(root: Path) -> None:
+        # the boot ran, the qdisc counted nothing, so its traffic used another
+        # interface and the open is not a delayed measurement
+        write_run(root, "cold-slow-open", [], "none-no-act_police")
+        write_network(root, "cold-slow-open", 0, 0)
+
     cases = [
         ("a relay that held the ceiling", 0, good),
         ("a relay that carried nothing", 1, dead_relay),
@@ -181,6 +201,9 @@ def main() -> int:
         ("a throttle whose interface counted nothing", 1, counters_empty),
         ("a qdisc that left the path mid-run", 1, qdisc_left_the_path),
         ("a small style row that a 20 packet floor failed", 0, style_row),
+        ("a boot with no tile pair", 0, open_only_boot),
+        ("a boot with no tile pair and no counters", 1, open_only_boot_without_counters),
+        ("a boot with no tile pair whose interface counted nothing", 1, open_only_boot_empty_counters),
     ]
     results = [case(name, expect, build) for name, expect, build in cases]
     print(f"{sum(results)} of {len(results)} cases behaved")
