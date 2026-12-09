@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:http/http.dart' as http;
 import 'package:pmtiles/pmtiles.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -16,44 +17,50 @@ import 'map_bench.dart';
 /// (pmtiles `fromReadAt` asks for exactly `readAt(0, 16384)`), and on a delayed
 /// link it has measured 2.7 s. One request cannot cost five and a half delays,
 /// but a cold connection can: a name lookup, a TCP handshake, a TLS handshake
-/// and the request are each a round trip. This probe separates them, and it
-/// measures the same three things twice so the second reading says what a warm
-/// connection is worth:
+/// and the request are each a round trip.
 ///
-/// - [phase]: name lookup, TCP connect, TLS handshake, and a real GET through a
-///   client that is kept across both probes, so the second GET reuses the
-///   connection the first one left open. Its `get_ms` is then one round trip
-///   rather than four.
-/// - the plain open: `PmTilesVectorTileProvider.fromSource`, which is the call
-///   the picker makes, timed with nothing around it.
-/// - the counted open: the same archive built on a client that logs every
-///   request it sends, so the open's request count and its time to first byte
-///   are read from the requests themselves rather than inferred from a total.
+/// Two entry points, because a probe that runs before the thing it measures
+/// warms it. Android's DNS cache is system-wide and the tile host is contacted
+/// by every other scenario on the boot, so:
 ///
-/// Order matters and is fixed: phase probe, plain open, phase probe again,
-/// counted open. The first probe pays the name lookup a previous request can
-/// warm, so it runs before anything else in the run.
-Future<void> benchOpen({
+/// - [benchPlainOpen] must be the first network call in its process and the
+///   first scenario on the boot. It times `PmTilesVectorTileProvider.fromSource`
+///   and nothing else, and that is the number comparable with the published
+///   `MAPBENCH_OPEN`.
+/// - [benchOpenPhases] runs later and says so: it resolves the name, connects,
+///   handshakes and issues a GET of its own before it opens anything, so the
+///   open it times is warm in every way a probe can make it warm. It is there
+///   for the shape of the bill, not for the headline.
+Future<void> benchPlainOpen({
+  required String tilesUrl,
+  required void Function(String line) log,
+}) async {
+  final plain = Stopwatch()..start();
+  try {
+    final provider = await PmTilesVectorTileProvider.fromSource(tilesUrl);
+    await provider.archive.close();
+  } on Object catch (error) {
+    log('MAPBENCH_ERROR open $error');
+  }
+  plain.stop();
+  log('MAPBENCH_OPEN_PLAIN {"ms":${plain.elapsedMilliseconds},"first":true}');
+}
+
+/// The phases of a connection, then the open through a counting client.
+///
+/// Everything here is warm by construction: the phase probe resolves the name
+/// and completes a handshake before the counted open runs, and the counted
+/// client is reused for the first screen's tiles after it.
+Future<void> benchOpenPhases({
   required String tilesUrl,
   required void Function(String line) log,
 }) async {
   final uri = Uri.parse(tilesUrl);
   // One client for both probes: the second GET is the warm-connection reading.
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+  final client = HttpClient()..connectionTimeout = AppDuration.mapNetTimeout;
   try {
     await _probe(uri, client, 'cold', log);
-
-    final plain = Stopwatch()..start();
-    try {
-      final provider = await PmTilesVectorTileProvider.fromSource(tilesUrl);
-      await provider.archive.close();
-    } on Object catch (error) {
-      log('MAPBENCH_ERROR open $error');
-    }
-    plain.stop();
-    log('MAPBENCH_OPEN_PLAIN {"ms":${plain.elapsedMilliseconds}}');
-
-    await _probe(uri, client, 'after_open', log);
+    await _probe(uri, client, 'after_probe', log);
 
     final counting = _CountingClient(log);
     final counted = Stopwatch()..start();
@@ -61,19 +68,21 @@ Future<void> benchOpen({
       final archive = await PmTilesArchive.fromUri(uri, client: counting);
       final provider = PmTilesVectorTileProvider.fromArchive(archive);
       final tiles = Stopwatch()..start();
-      var fetched = 0;
-      for (final id in _firstScreen(launchCity)) {
-        try {
-          await provider.provide(id);
-          fetched++;
-        } on Object catch (error) {
-          log('MAPBENCH_ERROR tile $error');
-        }
-      }
+      // Issued together, the way the layer asks for its first screen: one
+      // round trip per tile in a loop would measure the loop, not the map.
+      final ids = _firstScreen(launchCity);
+      final results = await Future.wait(
+        ids.map((id) => provider.provide(id).then<Object?>((_) => null,
+            onError: (Object error) => error)),
+      );
       tiles.stop();
+      final failed = results.whereType<Object>().length;
+      for (final error in results.whereType<Object>()) {
+        log('MAPBENCH_ERROR tile $error');
+      }
       log(
         'MAPBENCH_OPEN_TILES {"ms":${tiles.elapsedMilliseconds},'
-        '"tiles":$fetched}',
+        '"tiles":${ids.length - failed},"concurrent":true}',
       );
       await archive.close();
     } on Object catch (error) {
@@ -86,14 +95,20 @@ Future<void> benchOpen({
   }
 }
 
-/// The eight z12 tiles the first screen asks for at the picker's opening
-/// viewport: three columns by two rows, plus the two partial columns the
-/// viewport clips. The same rect the arrival section of the page reads.
+/// The eight z12 tiles the picker's first screen asks for at the launch city.
+///
+/// Taken from the committed cold-fast log, not from arithmetic: one frame asks
+/// for columns 2431 to 2433 by rows 1674 to 1675, plus 2432/1673 and
+/// 2432/1676. With the launch city's home tile at 2432/1674 that is two rows
+/// starting at home, and one tile above and one below in the home column.
 List<TileIdentity> _firstScreen(LocationFix centre) {
   final home = tileAt(centre, 12);
-  final ids = <TileIdentity>[];
+  final ids = <TileIdentity>[
+    TileIdentity(12, home.x, home.y - 1),
+    TileIdentity(12, home.x, home.y + 2),
+  ];
   for (var dx = -1; dx <= 1; dx++) {
-    for (var dy = -1; dy <= 0; dy++) {
+    for (var dy = 0; dy <= 1; dy++) {
       ids.add(TileIdentity(12, home.x + dx, home.y + dy));
     }
   }
@@ -103,9 +118,15 @@ List<TileIdentity> _firstScreen(LocationFix centre) {
 /// Name lookup, TCP connect, TLS handshake and one GET, each timed on its own.
 ///
 /// The lookup and the connect are this probe's own sockets, so they are always
-/// cold: the point is what each phase costs, not what a warm one saves. The GET
-/// goes through [client], which is shared between the two probes, so the second
-/// one is the same request on a connection that already exists.
+/// cold for this probe. The GET goes through [client], which is shared between
+/// the two probes, so the second one is the same request on a connection that
+/// already exists.
+///
+/// The numbers are not addends. The GET's own client is used for the first time
+/// in the `cold` probe, so its `get_ms` already contains a lookup, a connect
+/// and a handshake: it is the whole cold connection, about four round trips,
+/// and adding the three phases to it counts them twice. Read `cold` `get_ms` as
+/// the connection total and `after_probe` `get_ms` as one round trip.
 Future<void> _probe(
   Uri uri,
   HttpClient client,
@@ -125,7 +146,7 @@ Future<void> _probe(
     final socket = await Socket.connect(
       host,
       port,
-      timeout: const Duration(seconds: 20),
+      timeout: AppDuration.mapNetTimeout,
     );
     tcp = watch.elapsedMilliseconds;
     watch.reset();
@@ -156,10 +177,15 @@ Future<void> _probe(
     getMs = get.elapsedMilliseconds;
     log('MAPBENCH_ERROR get $phase $error');
   }
+  // The note travels with the number, so nobody adds the phases up: on the
+  // first probe the GET carries a lookup, a connect and a handshake of its own.
+  final note = phase == 'cold'
+      ? 'get_ms is the whole cold connection; do not add the phases to it'
+      : 'get_ms is one round trip on the connection the first probe left open';
   log(
     'MAPBENCH_NET {"phase":"$phase","dns_ms":$dns,"tcp_ms":$tcp,'
     '"tls_ms":$tls,"get_ms":$getMs,"status":$status,'
-    '"content_length":$length}',
+    '"content_length":$length,"note":"$note"}',
   );
 }
 

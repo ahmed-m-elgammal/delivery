@@ -19,9 +19,11 @@ name: Map bench
 #   cold-slow        app data cleared, emulator throttled to edge + gprs delay
 #   cold-slow-style  the style read and parse at that throttle
 #   cold-slow-tiles  the same tile fetches at that throttle
-#   cold-fast-open   the archive open alone: connection phases, the plain open,
-#                    the phases again warm, and the open counted per request
-#   cold-slow-open   the same at that throttle
+#   cold-fast-open   the plain open alone, first on the boot so its name lookup
+#                    is cold: the number comparable with the published open
+#   cold-slow-open   the same at that throttle, alone on its own boot
+#   *-open-phases    the connection's phases and the counted open, warm by
+#                    construction and labelled so
 #
 # Needs the repo variable MAP_TILES_URL (the same one the map check uses).
 on:
@@ -95,7 +97,7 @@ jobs:
           PROBE="${{ inputs.probe }}"
           PROBE="${PROBE:-on}"
           echo "draw watch probe: $PROBE"
-          for mode in frames style tiles open; do
+          for mode in frames style tiles open open-phases; do
             flutter build apk --profile --target-platform android-x64 \
               -t lib/map_bench_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
@@ -150,6 +152,11 @@ jobs:
             # warm-fast runs second, straight after cold-fast and before
             # anything clears app data again: any run in between would leave it
             # measuring an installed app with empty caches
+            # FIRST on this boot, before any scenario has contacted the tile
+            # host: Android's DNS cache is system-wide and survives pm clear, so
+            # a plain open that runs after the others has a warm name lookup and
+            # is not the picker's cold open.
+            tools/map_bench.sh map-bench-open.apk out cold-fast-open open full none cold
             tools/map_bench.sh map-bench-frames.apk out cold-fast frames full none cold
             tools/map_bench.sh map-bench-frames.apk out warm-fast frames full none warm
             tools/map_bench.sh map-bench-style.apk out cold-fast-style style full none cold
@@ -157,16 +164,16 @@ jobs:
             tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
             tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
             tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
-            # The archive open's bill, in its own runs: the connection's phases,
-            # the plain open the picker makes, the same phases warm, and the open
-            # through a client that counts its requests. One number for the open
-            # cannot say whether it is the worker or the connection.
-            tools/map_bench.sh map-bench-open.apk out cold-fast-open open full none cold
-            tools/map_bench.sh map-bench-open.apk out cold-slow-open open edge gprs cold
+            # The connection's phases and the counted open, last on the boot and
+            # warm by construction: the probe resolves the name and handshakes
+            # before the counted open runs. This is the shape of the bill, not
+            # the picker's open.
+            tools/map_bench.sh map-bench-open-phases.apk out cold-fast-open-phases open-phases full none cold
+            tools/map_bench.sh map-bench-open-phases.apk out cold-slow-open-phases open-phases edge gprs cold
             # Every scenario this boot was asked for has to be complete: a boot
             # that stalled would otherwise leave a truncated log that reads like
             # a measurement.
-            python3 tools/map_bench_complete.py out cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles cold-fast-open cold-slow-open
+            python3 tools/map_bench_complete.py out cold-fast-open cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles cold-fast-open-phases cold-slow-open-phases
             # It is a file, not a heredoc: the emulator action runs each line of
             # this script separately, so an inline `python3 - <<'PY'` never
             # receives its body.
@@ -184,6 +191,45 @@ jobs:
         if: always()
         with:
           name: map-bench
+          path: out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  open-cold-slow:
+    # Its own boot, on purpose: the plain open must be the first thing that
+    # touches the tile host on the machine, and the boot above has already
+    # resolved the name by the time it reaches anything. Android's DNS cache is
+    # system-wide, so "cold" has to mean "nothing ran before it".
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-bench-apk
+      - name: the throttle gate, against the inputs it will really see
+        run: python3 tools/test_throttle_check.py
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: the delayed plain open, alone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            tools/map_bench.sh map-bench-open.apk out cold-slow-open open edge gprs cold
+            python3 tools/map_bench_complete.py out cold-slow-open
+            python3 tools/map_bench_throttle_check.py out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-bench-open-slow
           path: out
           if-no-files-found: ignore
           retention-days: 14

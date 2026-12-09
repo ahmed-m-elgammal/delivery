@@ -267,6 +267,11 @@ abstract final class AppDuration {
   /// reviewer sized it against.
   static const Duration mapIndicatorBound = Duration(seconds: 20);
 
+  /// How long one connection step in the bench's open probe may take. A probe,
+  /// not app behaviour: a socket that has not answered in twenty seconds has
+  /// not answered, and the run says so rather than hanging the scenario.
+  static const Duration mapNetTimeout = Duration(seconds: 20);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

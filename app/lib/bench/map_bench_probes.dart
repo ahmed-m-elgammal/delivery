@@ -9,8 +9,7 @@ import 'map_bench.dart';
 Future<void> probeStyle() async {
   // Twice, and both times logged: MapTheme.load memoises per language, so a
   // single number cannot say whether it measured the read and the parse or a
-  // cache hit. If the first is slow and the second fast, the cache is warm and
-  // any single reading below the tester's 56 to 61 ms was a hit.
+  // cache hit. The second reading is the hit, and the first is the read.
   final first = Stopwatch()..start();
   try {
     await MapTheme.load(benchLocale);
@@ -32,13 +31,10 @@ Future<void> probeStyle() async {
   log('MAPBENCH_DONE');
 }
 
-/// The archive open's bill, in its own run (see [benchMode]).
+/// The plain open alone, first and only network call in its process.
 ///
-/// [benchOpen] measures the phases of a cold connection, the plain open the
-/// picker makes, the same phases again on a warm connection, and the open
-/// through a client that counts its requests. One number for the open cannot
-/// say whether it is the worker or the connection, which is the whole
-/// question on a delayed link.
+/// This is the number comparable with the published `MAPBENCH_OPEN`: the same
+/// call the picker makes, with nothing before it that could warm the name.
 Future<void> probeOpen() async {
   if (benchTilesUrl.isEmpty) {
     log('MAPBENCH_ERROR MAP_TILES_URL is empty');
@@ -46,7 +42,26 @@ Future<void> probeOpen() async {
     return;
   }
   try {
-    await benchOpen(tilesUrl: benchTilesUrl, log: log);
+    await benchPlainOpen(tilesUrl: benchTilesUrl, log: log);
+  } on Object catch (error) {
+    log('MAPBENCH_ERROR $error');
+  }
+  log('MAPBENCH_DONE');
+}
+
+/// The connection's phases and the counted open, in their own process.
+///
+/// Everything here is warm by construction and says so: the probe resolves the
+/// name and handshakes before the counted open, so the figure is the shape of
+/// the bill, not the picker's open.
+Future<void> probeOpenPhases() async {
+  if (benchTilesUrl.isEmpty) {
+    log('MAPBENCH_ERROR MAP_TILES_URL is empty');
+    log('MAPBENCH_DONE');
+    return;
+  }
+  try {
+    await benchOpenPhases(tilesUrl: benchTilesUrl, log: log);
   } on Object catch (error) {
     log('MAPBENCH_ERROR $error');
   }

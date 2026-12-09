@@ -151,6 +151,8 @@ class _BenchApp extends StatelessWidget {
                   ? probeStyle
                   : benchMode == 'open'
                   ? probeOpen
+                  : benchMode == 'open-phases'
+                  ? probeOpenPhases
                   : probeTiles,
             ),
     );
