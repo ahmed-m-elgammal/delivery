@@ -12,7 +12,9 @@
 # It always makes sure one demo vendor exists ("Demo Kitchen (test)", slug
 # demo-marketak-kitchen, with a branch and opening hours), upserted by slug so a
 # project that already holds other vendors still gets it; `remove` deletes it
-# too unless it has orders.
+# too unless it has orders. That vendor is marked is_test (0159), so a customer
+# never sees it on the home list or in dish search; the order e2e clears the
+# mark for its own walk and puts it back.
 #
 # Usage: tools/seed_demo_menus.sh [seed|remove]
 set -euo pipefail
@@ -120,11 +122,14 @@ begin
   -- gets it, and an existing row is only brought back to active. The old guard
   -- asked whether the project had any active non-cycle vendor at all, which is
   -- a different question, and skipped this block on a project that had one.
-  insert into vendors (type_code, slug, name, status, supports_pickup, attributes)
+  -- It is marked is_test (0159), so no customer ever sees it: catalog_vendor_cards
+  -- and search_dishes skip a test vendor. The order e2e clears the mark for the
+  -- length of its own walk and puts it back (tools/seed_order_e2e.sh, cleanup).
+  insert into vendors (type_code, slug, name, status, supports_pickup, attributes, is_test)
   values ('restaurant', 'demo-marketak-kitchen',
           '{"en": "Demo Kitchen (test)", "ar": "مطبخ تجريبي (اختبار)"}', 'active', true,
-          '{"demo": true}')
-  on conflict (slug) do update set status = 'active';
+          '{"demo": true}', true)
+  on conflict (slug) do update set status = 'active', is_test = true;
   insert into vendor_branches (vendor_id, name, address, phones, prep_time_min, location, is_active)
   select id, 'Main', 'Test street, Arish', array['01001234567'], 20,
          ST_GeogFromText('SRID=4326;POINT(33.80 31.13)'), true
