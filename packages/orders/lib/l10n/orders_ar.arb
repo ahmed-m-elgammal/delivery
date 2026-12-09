@@ -15,6 +15,7 @@
   "filterDelivered": "اتسلم",
   "pastOrdersTitle": "طلبات سابقة",
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
+  "pastOrderMetaWithVendors": "{date} · {vendors} · {items} · {total} {currency}",
   "orderAgain": "اطلب تاني",
   "orderAgainUnavailable": "مبقاش عندنا اللي كان في الأوردر ده، فمش هينفع تطلبه تاني.",
   "emptyOrdersTitle": "لسه مفيش طلبات",

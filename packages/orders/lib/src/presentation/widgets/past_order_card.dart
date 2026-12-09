@@ -25,6 +25,23 @@ class PastOrderCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final note = order.note(languageCode);
     final cancelReason = order.cancelReason;
+    // The title names the first vendor, so an order from more than one kitchen
+    // says how many it came from. One vendor reads as it always did.
+    final dateText = AppDateFormat.dayMonth(order.date, languageCode);
+    final itemsText = itemCountText(l10n, order.itemCount, languageCode);
+    final totalText = AppNumberFormat.egpFromPiasters(
+      order.totalPiasters,
+      languageCode,
+    );
+    final meta = order.vendorCount > 1
+        ? l10n.pastOrderMetaWithVendors(
+            dateText,
+            vendorCountText(l10n, order.vendorCount, languageCode),
+            itemsText,
+            totalText,
+            l10n.currencyEgp,
+          )
+        : l10n.pastOrderMeta(dateText, itemsText, totalText, l10n.currencyEgp);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,15 +64,7 @@ class PastOrderCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            l10n.pastOrderMeta(
-              AppDateFormat.dayMonth(order.date, languageCode),
-              itemCountText(l10n, order.itemCount, languageCode),
-              AppNumberFormat.egpFromPiasters(
-                order.totalPiasters,
-                languageCode,
-              ),
-              l10n.currencyEgp,
-            ),
+            meta,
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),

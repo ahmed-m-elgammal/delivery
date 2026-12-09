@@ -156,6 +156,7 @@ class PastOrderSummary {
     required this.date,
     required this.itemCount,
     required this.totalPiasters,
+    this.vendorCount = 1,
     this.statusCode = 'delivered',
     this.cancelReason,
     this.noteEn,
@@ -178,6 +179,15 @@ class PastOrderSummary {
 
   /// Integer piasters, never a float (the repo money rule).
   final int totalPiasters;
+
+  /// How many vendors the order came from (`order_parts`, one per vendor).
+  /// A multi-vendor order used to read as one kitchen's order: the row named
+  /// the first vendor and printed the whole order total, so a two-vendor
+  /// order looked like it all came from the first one. The row now says how
+  /// many vendors it came from, and the total stays the order's own figure
+  /// rather than a per-vendor one, because the delivery fee is charged once
+  /// on the order and a platform promo can be spread across its parts.
+  final int vendorCount;
 
   /// The step code the backend set (usually `delivered`, or `cancelled` /
   /// `rejected`); the pill's label comes from it.

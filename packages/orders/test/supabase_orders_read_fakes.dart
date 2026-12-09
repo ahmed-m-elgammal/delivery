@@ -50,6 +50,8 @@ Map<String, dynamic> _part({
   String id = 'p1',
   String status = 'preparing',
   int itemsTotal = 34000,
+  String vendorEn = 'Abu Tarek',
+  String vendorAr = 'أبو طارق',
   List<Map<String, dynamic>> events = const [],
 }) => {
   'id': id,
@@ -62,7 +64,7 @@ Map<String, dynamic> _part({
   'cancellable_until': null,
   // PostgREST sends the whole vendor row, so the name is nested
   'vendors': {
-    'name': {'ar': 'أبو طارق', 'en': 'Abu Tarek'},
+    'name': {'ar': vendorAr, 'en': vendorEn},
   },
   'order_items': [
     {'quantity': 2, 'unit_price': 10000, 'line_total': 20000},
