@@ -129,8 +129,7 @@ Widget customerHome(
                 : const GeolocatorLocationService(),
             initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
-            support: w.support,
-            onOpenLink: w.onOpenLink,
+            support: (contacts: w.support, open: w.onOpenLink),
             etaLine:
                 w.serviceAreaCity?[Localizations.localeOf(homeContext)
                     .languageCode] ??

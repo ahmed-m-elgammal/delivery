@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:help/help.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/cart_localizations.dart';

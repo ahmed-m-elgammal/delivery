@@ -449,6 +449,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.27.3"
+  help:
+    dependency: "direct main"
+    description:
+      path: "../packages/help"
+      relative: true
+    source: path
+    version: "0.0.1"
   hooks:
     dependency: transitive
     description:

@@ -75,8 +75,7 @@ Future<void> pumpCart(
         orderPlacement: placement,
         locationService: locationService,
         addressBook: addressBook,
-        support: support,
-        onOpenLink: onOpenLink,
+        support: (contacts: support, open: onOpenLink),
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',
