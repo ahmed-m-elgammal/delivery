@@ -1,0 +1,16 @@
+12-09 02:23:38.669  8033  8033 I flutter : MAPBENCH_SHAPE mode=open-phases probe=on
+12-09 02:23:38.669  8033  8033 I flutter : MAPBENCH_MAIN 1796783018669
+12-09 02:23:42.361  8033  8033 I flutter : MAPBENCH_NET {"phase":"cold","dns_ms":78,"tcp_ms":520,"tls_ms":1023,"get_ms":2065,"status":206,"content_length":1,"note":"get_ms is the whole cold connection; do not add the phases to it"}
+12-09 02:23:44.408  8033  8033 I flutter : MAPBENCH_NET {"phase":"after_probe","dns_ms":2,"tcp_ms":507,"tls_ms":1013,"get_ms":522,"status":206,"content_length":1,"note":"get_ms is one round trip on the connection the first probe left open"}
+12-09 02:23:46.968  8033  8033 I flutter : MAPBENCH_HTTP {"n":1,"range":"bytes=0-16383","status":206,"headers_ms":2056,"body_ms":2559,"bytes":16384}
+12-09 02:23:47.488  8033  8033 I flutter : MAPBENCH_HTTP {"n":2,"range":"bytes=1066373-1066465","status":206,"headers_ms":519,"body_ms":519,"bytes":93}
+12-09 02:23:49.028  8033  8033 I flutter : MAPBENCH_HTTP {"n":3,"range":"bytes=1825570-1827002","status":206,"headers_ms":2056,"body_ms":2058,"bytes":1433}
+12-09 02:23:49.060  8033  8033 I flutter : MAPBENCH_HTTP {"n":4,"range":"bytes=1460703-1461453","status":206,"headers_ms":2090,"body_ms":2091,"bytes":751}
+12-09 02:23:49.066  8033  8033 I flutter : MAPBENCH_HTTP {"n":8,"range":"bytes=1795246-1800785","status":206,"headers_ms":2091,"body_ms":2096,"bytes":5540}
+12-09 02:23:49.068  8033  8033 I flutter : MAPBENCH_HTTP {"n":9,"range":"bytes=1800786-1805194","status":206,"headers_ms":2096,"body_ms":2098,"bytes":4409}
+12-09 02:23:49.568  8033  8033 I flutter : MAPBENCH_HTTP {"n":5,"range":"bytes=1446747-1457266","status":206,"headers_ms":2097,"body_ms":2598,"bytes":10520}
+12-09 02:23:50.041  8033  8033 I flutter : MAPBENCH_HTTP {"n":7,"range":"bytes=1805195-1825569","status":206,"headers_ms":2070,"body_ms":3071,"bytes":20375}
+12-09 02:23:50.063  8033  8033 I flutter : MAPBENCH_HTTP {"n":6,"range":"bytes=1775315-1795245","status":206,"headers_ms":2094,"body_ms":3093,"bytes":19931}
+12-09 02:23:50.063  8033  8033 I flutter : MAPBENCH_OPEN_TILES {"ms":3094,"tiles":8,"concurrent":true}
+12-09 02:23:50.063  8033  8033 I flutter : MAPBENCH_OPEN_COUNTED {"ms":5655}
+12-09 02:23:50.063  8033  8033 I flutter : MAPBENCH_DONE

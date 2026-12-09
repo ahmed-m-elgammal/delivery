@@ -524,11 +524,48 @@ pre-map spinner with the map. It is measured from Dart's `main`, so the
 platform's own work before `main` is not in it. `am start -W TotalTime`, which
 the bench records in each run's `meta.txt`, is process start to first frame and
 is a different clock: the two must not be subtracted from each other, and no
-figure on this page is one subtracted from the other. It is not READY, which is the bench's probe test
+figure on this page is one subtracted from the other.
+
+They are printed as two halves instead, and never added. `TotalTime` is process
+start to the first frame. `MAPSHOWN` minus the archive's own start mark is the
+first build to the map appearing. Adding them would count that frame's build and
+raster twice, and on 48083791945-cold-fast the first frame's span is 1,133,049
+us, over a second. `TotalTime` comes from each scenario's `meta.txt`, committed
+beside the logs as `docs/bench/<run-id>-launch.txt` so a reader can check it
+without the fourteen-day artifact.
+
+The gap between process start and Dart main is not a constant, so this column is
+not anchored at process start. On 48211116552 it runs 549 ms to 3,490 ms across
+the eleven scenarios of one run, because the guest is booting and dozens of
+processes start at once. Re-anchoring would make the numbers worse rather than
+better: cold-slow would read 4,569 ms to the map appearing against cold-fast's
+4,620, so the throttled run would look 51 ms *faster* than the unthrottled one,
+while end to end the two are 7,608 and 5,504 ms. That gap is the boot's
+contention, not the app.
+
+End to end, from 48211116552, on both clocks:
+
+| run | process start to Dart main | map shown (app clock) | last first-screen tile (app clock) | from process start |
+| --- | --- | --- | --- | --- |
+| cold-fast | 3,381 | 1,239 | 2,123 | 5,504 |
+| cold-slow | 1,196 | 3,373 | 6,411 | 7,608 |
+| warm-fast | 1,853 | 1,419 | none logged | - |
+
+The map appearing to the last of the first screen's eight tiles is 3,039 ms on
+cold-slow and 884 ms on cold-fast. That is the part the open does not cover, and
+on a delayed link it is twice the open: the app a customer waits for is about
+6.4 s from app start, not the 3.5 s open alone.
+
+Two of those rows need their footnotes. cold-fast started the bench twice in one
+process - two `MAPBENCH_SHAPE` blocks 271 ms apart, one `am start` in the script,
+so the cause is outside it - and the marks and the map belong to the second
+start, which is why its map-shown figure is not comparable at face value.
+warm-fast logged no tile request in this run at all: its last-tile cell is absent
+rather than zero. It is not READY, which is the bench's probe test
 defined above, and the two are different events - a startup frame count is the
 probe's, and every figure in this table is the app's.
 
-| head | run | map shown, ms from process start | first request, ms after the map appeared | first arrival, ms after that request |
+| head | run | map shown, ms from app start (Dart main) | first request, ms after the map appeared | first arrival, ms after that request |
 | --- | --- | --- | --- | --- |
 | 2f527c9 | cold-fast | 1095 | 581 | 197 |
 | 2f527c9 | cold-slow | 2851 | 104 | 549 |
@@ -583,6 +620,83 @@ first as a possible regression:
   1072 ms after the request on the same code and the same link. That is the
   network and the worker, and it is why no single run's time to first tile is
   quoted on its own.
+
+### The archive open, on its own
+
+The open is one request: `bytes=0-16383`, status 206, 16,384 bytes, the file's
+header and its root directory. It is the first thing the picker waits on, and on
+a delayed link it is most of that wait. Two scenarios measure it and nothing
+else, in a process with no map on screen, and the plain one runs first on its
+boot because Android's resolver cache is system-wide and survives `pm clear`.
+
+| run | link | archive open | measured by |
+| --- | --- | --- | --- |
+| 48211116552 cold-fast-open | full speed | 728 ms | the plain open, first on its boot |
+| 48211116552 cold-slow-open | 500 ms delay | 3512 ms | the plain open, first on its boot |
+| 48211116552 cold-fast-tiles | full speed | 731 ms | the tiles probe's own open, mid-boot |
+| 48083791945 cold-fast-tiles | full speed | 578 ms | the same |
+| 48096027764 cold-fast-tiles | full speed | 661 ms | the same |
+| 48211116552 cold-slow-tiles | 500 ms delay | 2764 ms | the same |
+| 48083791945 cold-slow-tiles | 500 ms delay | 2731 ms | the same |
+| 48096027764 cold-slow-tiles | 500 ms delay | 2779 ms | the same |
+
+The instrument checks out: 728 ms and 731 ms are the same call measured by two
+different builds in two different processes, three milliseconds apart, so the
+new probe measures what the published tiles row already measured.
+
+The 3,512 ms here and the 3,373 ms "map shown" on the frames row are not two
+readings of one thing and are not averaged. 3,512 is the plain open alone, in a
+process with no map on screen, first thing on a boot of its own. 3,373 is when
+the picker replaced its spinner with the map on the frames run, a different
+scenario on a different boot, and it contains the archive open and the style read
+and the first build. What they share is the delayed link; what separates them is
+everything else.
+
+The first thing after a boot is not the app's cost. 3512 ms is 748 ms above the
+2764 ms the same app pays for the same call on the same link once the boot is
+warm, and 1.0 to 1.5 s above the 2056 to 2559 ms the same call costs in a process
+that has already handshaked. Nothing in that boot separates the boot's own
+network bring-up from the open, which is why the delayed boot now runs the
+phases after the plain open: that is the measurement that attributes the
+difference, and it is not in yet.
+
+The connection, read in round trips of the link's own 500 ms, from
+`cold-slow-open-phases` on 48211116552:
+
+- connect 520 ms, one round trip;
+- TLS handshake 1023 ms, two round trips;
+- the cold GET 2065 ms, four round trips, which already contains both of those;
+- the warm GET, on the connection the probe left open, 522 ms, one round trip.
+
+One 16 KB range request, preceded by three round trips of connection setup, two
+of which are the TLS handshake, on a link where each round trip is 500 ms. The
+phases are not addends and nothing here adds them: the cold GET contains the
+connect and the handshake, which is why the first counted request at 2056 ms and
+the probe's own 2065 ms agree to nine milliseconds.
+
+The name lookup is not one of those round trips on this run. It read 78 ms, so
+the resolver already held the name; a genuinely cold lookup on the same emulator
+read 334 ms at full speed. A delayed run whose lookup comes back under one round
+trip is therefore published as a floor for the lookup, never as a cold one.
+
+#### The first screen opens eight connections
+
+The first screen asks for eight tiles and the log carries seven data reads for
+them, and each of those seven opened its own connection while a live one sat
+idle: the archive's leaf-directory read had reused the connection the open left
+and took 519 ms, one round trip. The seven overlap rather than queue - their
+headers land in a 41 ms band, and their durations sum to 17,105 ms against a
+3,094 ms wall clock - so each is paying a connect, two round trips of handshake
+and its request in parallel. That is why the first screen costs 3,094 ms at a
+500 ms delay and 253 ms at full speed.
+
+Fewer connections is not the fix: seven requests one after another on a live
+connection would be seven round trips, about 3.5 s at this delay, worse than
+today. The lever is having a live connection at the moment the first screen goes
+out. Whether the app can keep one is not measured yet: the next run logs, per
+request, the response's `Connection` header and whether that request opened a
+socket, which separates a server closing an idle connection from a client pool
+dropping it.
 
 ### The spinner over an undrawn map
 
@@ -683,39 +797,25 @@ cost is not measured, and nothing here is offered as a measurement.
 
 ## What the open's bill is made of, and what is not ours
 
-A cold open plus one tap, measured on the reference rig (emulator, 300 ms RTT,
-412x915 logical, zoom 12, 256 px tiles): 36 requests, 98,620 bytes. 35 of those
-are tile requests carrying 35 distinct tile ids, so every tile is fetched once.
+The open itself is one range request for the 16,384 bytes of header and root
+directory, and what it costs is the connection in front of it rather than the
+bytes: the section above reads that connection in round trips.
 
-- On screen: 15 tiles (x 2431..2433, y 1673..1677). Requested: 35 (x 2430..2434,
-  y 1672..1678), which is the visible rect grown by one tile on each side. The
-  ring is 20 of 35 requests, 57% of the round trips, but only 11,777 of 82,236
-  tile bytes, 14%. The whole bill: visible 70,459 B (71%), ring 11,777 B (12%),
-  archive directory read 16,384 B (17%).
-- Ruled out, each by measurement rather than by reading: the tile cache size (80
-  is byte identical to the baseline), tile substitution (off changes nothing),
-  the style read and parse (56 to 61 ms in total on the tester's device, 5 and
-  7 ms on this emulator), and re-fetching (35 unique
-  ids; the repeated byte ranges are different tiles that share content, because
-  PMTiles stores identical tiles once).
-- Cold startup also shows a 1.85 s hole in the frame start times, with no p50
-  or p95 showing a wait like that. It is the bench's own input injection (see
-  the arrival section above), not the app waiting: the gap ends exactly when
-  the script's swipes begin.
+The bill this section used to carry - 36 requests, 98,620 bytes, 15 visible
+tiles against 35 requested, 82,236 tile bytes with 11,777 in the ring - is
+withdrawn. None of it recomputes from a committed run: no committed scenario runs
+at the 300 ms round trip those figures were taken on, and the frames logs carry
+no byte counts, so there is no artifact behind any of those numbers. What would
+restore it is a committed run at a stated delay whose log carries per-request
+byte counts, which the counting client already produces for the open:
+`docs/bench/48211116552-cold-slow-open-phases.log` holds nine requests with their
+ranges and their byte counts.
 
-Two levers remain in that bill. Both are inside third-party packages, and
-neither is a change to this app:
+The 5,506-byte waste figure goes with it. It was 16,384 bytes read for a
+10,751-byte root directory, and the 10,751 is in no committed log, so it does not
+survive as a standalone lever either.
 
-1. `vector_map_tiles`, `lib/src/grid/grid_layer.dart`. `_pixelBoundsToTileViewport`
-   already floors and ceils the pixel bounds to whole tiles, and `_expand` then
-   floors and ceils that tile rect again, which grows it by up to one tile on
-   each side. Dropping the second rounding removes the ring from the request
-   path: up to 20 fewer round trips on this viewport, 57% of them, for 14% of the
-   tile bytes.
-2. `pmtiles`, `lib/src/header.dart:16`, `const headerAndRootMaxLength = 16384`.
-   This archive's root directory is 10,751 bytes, so 5,506 bytes are read and
-   thrown away on the first request of every cold open, 5.6% of the bytes, and
-   that request sits in front of every tile.
-
-Both are small upstream changes. Neither is forked here, and neither belongs in
-a PR against this app.
+The two levers that section named - the double rounding in `vector_map_tiles`'
+grid layer and the fixed 16,384-byte header-and-root read in `pmtiles` - are
+still true of those packages as read, and both are upstream changes rather than
+this app's. Neither is quoted with a number here until a run measures it.

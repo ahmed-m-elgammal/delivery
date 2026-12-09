@@ -23,6 +23,12 @@ not a slow row, and that file is how you tell.
 run's `conns.txt`: how many sockets the app held to the tile host while the first
 screen was loading, and when each one opened.
 
+`<run-id>-launch.txt` holds the `am start -W` block from every scenario's
+`meta.txt` in that run, because the artifact that carried it lasts fourteen days
+and the page's launch column has to outlive it. `TotalTime` is process start to
+the first frame. It is not the clock `MAPSHOWN` is on, which starts at Dart main,
+and the page prints the two as separate halves rather than adding them.
+
 The delayed plain open boot is `tools/map_bench_open_slow.sh`: the open runs
 first, then the connection's phases in the same process, and after that a
 best-effort resolver flush and one more phases run (`cold-slow-open-flushed`).

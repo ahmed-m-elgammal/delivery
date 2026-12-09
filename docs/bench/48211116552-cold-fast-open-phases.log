@@ -1,0 +1,16 @@
+12-09 02:23:30.825  7717  7717 I flutter : MAPBENCH_SHAPE mode=open-phases probe=on
+12-09 02:23:30.825  7717  7717 I flutter : MAPBENCH_MAIN 1796783010825
+12-09 02:23:31.952  7717  7717 I flutter : MAPBENCH_NET {"phase":"cold","dns_ms":334,"tcp_ms":76,"tls_ms":461,"get_ms":227,"status":206,"content_length":1,"note":"get_ms is the whole cold connection; do not add the phases to it"}
+12-09 02:23:32.081  7717  7717 I flutter : MAPBENCH_NET {"phase":"after_probe","dns_ms":27,"tcp_ms":41,"tls_ms":15,"get_ms":38,"status":206,"content_length":1,"note":"get_ms is one round trip on the connection the first probe left open"}
+12-09 02:23:32.189  7717  7717 I flutter : MAPBENCH_HTTP {"n":1,"range":"bytes=0-16383","status":206,"headers_ms":98,"body_ms":108,"bytes":16384}
+12-09 02:23:32.313  7717  7717 I flutter : MAPBENCH_HTTP {"n":2,"range":"bytes=1066373-1066465","status":206,"headers_ms":121,"body_ms":121,"bytes":93}
+12-09 02:23:32.381  7717  7717 I flutter : MAPBENCH_HTTP {"n":8,"range":"bytes=1795246-1800785","status":206,"headers_ms":180,"body_ms":189,"bytes":5540}
+12-09 02:23:32.413  7717  7717 I flutter : MAPBENCH_HTTP {"n":5,"range":"bytes=1446747-1457266","status":206,"headers_ms":188,"body_ms":221,"bytes":10520}
+12-09 02:23:32.420  7717  7717 I flutter : MAPBENCH_HTTP {"n":9,"range":"bytes=1800786-1805194","status":206,"headers_ms":217,"body_ms":228,"bytes":4409}
+12-09 02:23:32.426  7717  7717 I flutter : MAPBENCH_HTTP {"n":4,"range":"bytes=1460703-1461453","status":206,"headers_ms":228,"body_ms":234,"bytes":751}
+12-09 02:23:32.428  7717  7717 I flutter : MAPBENCH_HTTP {"n":6,"range":"bytes=1775315-1795245","status":206,"headers_ms":179,"body_ms":236,"bytes":19931}
+12-09 02:23:32.436  7717  7717 I flutter : MAPBENCH_HTTP {"n":3,"range":"bytes=1825570-1827002","status":206,"headers_ms":236,"body_ms":244,"bytes":1433}
+12-09 02:23:32.445  7717  7717 I flutter : MAPBENCH_HTTP {"n":7,"range":"bytes=1805195-1825569","status":206,"headers_ms":220,"body_ms":252,"bytes":20375}
+12-09 02:23:32.445  7717  7717 I flutter : MAPBENCH_OPEN_TILES {"ms":253,"tiles":8,"concurrent":true}
+12-09 02:23:32.445  7717  7717 I flutter : MAPBENCH_OPEN_COUNTED {"ms":364}
+12-09 02:23:32.446  7717  7717 I flutter : MAPBENCH_DONE
