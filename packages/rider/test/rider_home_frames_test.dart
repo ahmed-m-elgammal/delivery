@@ -145,6 +145,9 @@ void main() {
       status: 'picked_up',
       orderId: 'o-1',
       orderStatus: 'ready',
+      // 0157 nulls each bag's own door figure while another bag of the order
+      // is open, and the order figure the card must not print is still sent
+      totalUnknown: true,
       orderCash: 9125,
     ),
     card(
@@ -152,6 +155,7 @@ void main() {
       status: 'ready',
       orderId: 'o-1',
       orderStatus: 'ready',
+      totalUnknown: true,
       orderCash: 9125,
       cash: 5000,
       vendorEn: 'Noor Market',
@@ -181,8 +185,8 @@ void main() {
   ];
 
   /// One bag still open while another is in flight and the fee is not written:
-  /// 0157 nulls this bag's own figure, so the card can only print the order's
-  /// cash, and must not call it what this door pays.
+  /// 0157 nulls this bag's own door figure, so the card prints its food cash
+  /// and the fee line, and never the order's aggregate.
   final oneBagOpen = [
     card(
       status: 'ready',

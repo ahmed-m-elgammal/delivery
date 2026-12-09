@@ -72,16 +72,19 @@ void main() {
     // The headline step is the least advanced open bag, worked out by the
     // server from status_steps.position: one bag picked up, one still ready.
     expect(job.statusCode, 'ready');
-    // The money is the server's order figure (1000 + 5000 + the 3125 fee), not
-    // one bag's cash and not a sum made in the app.
-    expect(job.cashPiasters, 9125);
+    // The money is the lead bag's own food cash: the order's 9125 covers the
+    // bag still with the other shop, so no single door pays it and the card
+    // does not print it (0157 sends no per-bag door figure here).
+    expect(job.cashPiasters, 5000);
+    expect(job.cashSource, RiderJobCash.food);
 
     expect(find.text('Order MK-000008'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Noor Market'), findsOneWidget);
     // one string now: the separator lives in the ARB, not beside it
     expect(find.text('2 pickups · Ready just now'), findsOneWidget);
-    expect(find.text('91.25 EGP'), findsOneWidget);
+    expect(find.text('50 EGP'), findsOneWidget);
+    expect(find.text('91.25 EGP'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 

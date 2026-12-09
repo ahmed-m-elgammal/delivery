@@ -3,19 +3,16 @@ import 'rider_order.dart';
 /// What a job's money figure is, decided once so the label cannot drift from
 /// the number under it.
 enum RiderJobCash {
-  /// A bag's own `cash_to_collect_piasters`: what the next door pays.
+  /// The lead bag's own `cash_to_collect_piasters`: what the next door pays,
+  /// with the order's fee inside it when that delivery is the one that writes
+  /// the fee.
   door,
 
-  /// The order's cash (`order_cash_piasters`): every open bag's items and, while
-  /// the fee is uncollected, the order's one fee. Not a single door's figure.
-  order,
-
-  /// One bag on a server that sent no door figure and no order figure: its
-  /// items alone, with the fee still to come.
+  /// The lead bag's own food cash (`cash_piasters`): its items minus discounts,
+  /// exact, with the fee still to come. The server sends no door figure for it
+  /// (0157 nulls that field while another bag of the order is open), and this
+  /// card will not put an order aggregate in its place.
   food,
-
-  /// More than one bag and no order figure: nothing honest to print.
-  none,
 }
 
 /// One order on the rider home: every open bag of it, on one card.
@@ -48,40 +45,39 @@ class RiderJob {
   /// server did not send an order-level one.
   String get statusCode => parts.first.orderStatus ?? parts.first.status;
 
-  /// What the rider collects at the door for the whole order, from the server.
+  /// The pickup the card leads with: the least advanced open bag, which is the
+  /// next door he has to move. [statusCode] is the order's least advanced step
+  /// as the server worked it out (0161), so the bag carrying it is the one to
+  /// act on. A server older than 0161 sends no order step, and then the first
+  /// bag is the job.
+  RiderOrder get lead {
+    final code = statusCode;
+    for (final part in parts) {
+      if (part.status == code) return part;
+    }
+    return parts.first;
+  }
+
+  /// The lead bag's own door figure, when the server sent one.
+  int? get _doorCash => lead.cashToCollectPiasters;
+
+  /// What the rider collects at the next door, from the server.
   ///
-  /// With one bag and an older server that sent no order figure, the bag's own
-  /// door figure (`cash_to_collect_piasters`) is the order's, so it is used and
-  /// nothing is added up. With more than one bag and no order figure there is
-  /// no honest number to print - a sum made here could disagree with the
-  /// ledger - so none is shown.
-  int? get cashPiasters => switch (cashSource) {
-    RiderJobCash.door => parts.first.cashToCollectPiasters,
-    RiderJobCash.order => parts.first.orderCashPiasters,
-    RiderJobCash.food => parts.first.cashPiasters,
-    RiderJobCash.none => null,
-  };
+  /// Never the order's `order_cash_piasters`: that figure covers bags still
+  /// with another shop, so it is not money he can take at a door and there is
+  /// nowhere honest to put it on this card. A rider who read it beside a
+  /// single pickup would collect 41.25 at a door that pays 50.
+  int get cashPiasters => _doorCash ?? lead.cashPiasters;
 
   /// What [cashPiasters] is, so the card can label it for what it is.
   ///
-  /// The ledger pays the rider a bag's items minus discounts at that door, and
-  /// puts the order's one delivery fee on the first bag delivered (0028). So
-  /// only a bag's own `cash_to_collect_piasters` is what the next door pays;
-  /// the order figure covers every open bag and, while the fee is uncollected,
-  /// the fee too, which no single door pays. It must never be called "You
-  /// collect".
-  RiderJobCash get cashSource {
-    final first = parts.first;
-    // One open bag left: the server's figure for it is the next door's.
-    if (parts.length == 1 && first.cashToCollectPiasters != null) {
-      return RiderJobCash.door;
-    }
-    if (first.orderCashPiasters != null) return RiderJobCash.order;
-    if (parts.length > 1) return RiderJobCash.none;
-    return first.cashToCollectPiasters != null
-        ? RiderJobCash.door
-        : RiderJobCash.food;
-  }
+  /// The ledger pays the rider a bag's items minus discounts at that door and
+  /// puts the order's one fee on the first bag delivered (0028:213-224). So a
+  /// door figure is what the next door pays and may be called "You collect";
+  /// food alone, with the fee still to come, may not. Both getters read the
+  /// same field, so the label cannot drift from the number under it.
+  RiderJobCash get cashSource =>
+      _doorCash != null ? RiderJobCash.door : RiderJobCash.food;
 
   /// Whether the order's delivery fee is still to be collected. While it is,
   /// the card says where it goes, so the rider is never left guessing.

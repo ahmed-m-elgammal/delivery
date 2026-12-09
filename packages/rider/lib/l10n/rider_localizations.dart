@@ -977,12 +977,6 @@ abstract class RiderLocalizations {
   /// **'{pickups} · {ago}'**
   String riderJobPickupsAgo(String pickups, String ago);
 
-  /// The job card's money label when the figure covers the whole order: every open bag's items and, while the fee is uncollected, the order's one fee. Not what a single door pays, so it never says You collect.
-  ///
-  /// In en, this message translates to:
-  /// **'Order cash'**
-  String get riderJobOrderCash;
-
   /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
   ///
   /// In en, this message translates to:

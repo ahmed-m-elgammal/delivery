@@ -13,9 +13,9 @@ import 'rider_step_pill.dart';
 /// One order is one job. The server sends one card per bag (0132, 0133), and
 /// the home used to draw one card per bag, so a two-bag order read as two
 /// separate jobs to run. The job card names the order once, lists the pickups
-/// it still needs with each shop's own step, and prints the order's cash as the
-/// server worked it out (0161) - never a sum made here, which could disagree
-/// with the ledger.
+/// it still needs with each shop's own step, and prints the lead bag's own
+/// figure - never a sum made here, and never the order's aggregate, which no
+/// single door pays.
 class RiderJobCard extends StatelessWidget {
   const RiderJobCard({
     required this.job,
@@ -143,35 +143,24 @@ class RiderJobCard extends StatelessWidget {
                   ),
             style: muted,
           ),
-          // No order figure and more than one bag to run: the app will not add
-          // one up, so it draws no money at all rather than a number the ledger
-          // might disagree with.
-          if (cash != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            // The label follows the figure, and never claims more than the
-            // ledger pays at this door: only a bag's own door figure says "You
-            // collect"; the order's cash says it is the order's.
-            Text(
-              switch (job.cashSource) {
-                RiderJobCash.door => l10n.riderPoolCash,
-                RiderJobCash.order => l10n.riderJobOrderCash,
-                RiderJobCash.food => l10n.riderFoodCash,
-                RiderJobCash.none => '',
-              },
-              style: text.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          // Always a figure he can act on at the next door: the lead bag's own
+          // door total when the server sent one, its food cash when it did not.
+          // Never the order's aggregate, which no single door pays.
+          Text(
+            switch (job.cashSource) {
+              RiderJobCash.door => l10n.riderPoolCash,
+              RiderJobCash.food => l10n.riderFoodCash,
+            },
+            style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          Text(
+            l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(cash, locale)),
+            key: Key('rider_job_cash_${job.orderId ?? job.parts.first.partId}'),
+            style: text.titleLarge?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
             ),
-            Text(
-              l10n.riderAmountEgp(
-                AppNumberFormat.egpFromPiasters(cash, locale),
-              ),
-              key: Key('rider_job_cash_${job.orderId ?? job.parts.first.partId}'),
-              style: text.titleLarge?.copyWith(
-                fontWeight: AppFontWeights.emphasis,
-              ),
-            ),
-          ],
+          ),
           // The fee line stands on its own: it is where the fee goes, not a
           // claim about what this door pays, so the rider reads it even when the
           // server sent no figure he could collect.

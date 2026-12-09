@@ -46,7 +46,7 @@ void main() {
   });
 
   testWidgets(
-    'two open parts: one job, and no money the server did not send',
+    "two open parts: one job, the lead bag's food cash, and no sum",
     (t) async {
       await shell(
         t,
@@ -69,10 +69,13 @@ void main() {
       );
       expect(find.byType(RiderJobCard), findsOneWidget);
       expect(find.text('2 pickups · Ready 12 minutes ago'), findsOneWidget);
-      // what must not happen: the app naming food plus fee as a total
+      // what must not happen: the app naming food plus fee as a total, or the
+      // order's aggregate, which no single door pays
       expect(find.text('216.25 EGP'), findsNothing);
       expect(find.text('81.25 EGP'), findsNothing);
-      expect(find.text('185 EGP'), findsNothing);
+      expect(find.text('91.25 EGP'), findsNothing);
+      // the lead bag's own food cash, exactly as the server sent it
+      expect(find.text('185 EGP'), findsOneWidget);
       expect(find.text('50 EGP'), findsNothing);
     },
   );
