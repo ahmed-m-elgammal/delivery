@@ -17,6 +17,26 @@
   line-height: var(--leading-body);
 }
 
+.hintTouch {
+  display: none;
+}
+
+/* A touch screen gets the hold copy; a mouse gets the handle copy. */
+@media (hover: none) and (pointer: coarse) {
+  .hintMouse {
+    display: none;
+  }
+
+  .hintTouch {
+    display: block;
+  }
+}
+
+.priceSizes {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
 .hintSoft {
   color: var(--color-text-secondary);
   font-size: var(--text-caption);

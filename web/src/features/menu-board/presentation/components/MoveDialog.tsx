@@ -32,10 +32,9 @@ export function MoveDialog({
 }) {
   const { t, locale } = useI18n();
   const name = itemName(item, locale);
-  // One radio is always checked in the group, the item's current section until
-  // the vendor picks another: two checked radios in one group fight, and the
-  // browser then drops the pick the vendor just made.
-  const selected = choice ?? item.categoryId;
+  // Nothing is selected until the vendor picks: a destination chosen for them
+  // is how someone sends a move they did not mean. The item's current section
+  // is shown, disabled, so the choice is never a guess about where it is now.
   return (
     <Sheet open title={t('menuBoard.moveDialogTitle', { item: name })} onClose={onClose}>
       <fieldset className={styles.moveList}>
@@ -49,7 +48,7 @@ export function MoveDialog({
                 type="radio"
                 name="move-target"
                 value={category.id}
-                checked={selected === category.id}
+                checked={choice === category.id}
                 disabled={current}
                 onChange={() => onChoose(category.id)}
               />

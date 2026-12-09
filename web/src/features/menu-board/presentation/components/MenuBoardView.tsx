@@ -13,6 +13,7 @@ import { BoardSection } from './BoardSection';
 import { CardActions } from './CardActions';
 import { ItemSheet } from './ItemSheet';
 import { MoveDialog } from './MoveDialog';
+import { PricesSheet } from './PricesSheet';
 import styles from './board.module.css';
 
 /**
@@ -73,8 +74,8 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.hint}>{t('menuBoard.hint')}</p>
-      <p className={styles.hintSoft}>{t('menuBoard.hintTouch')}</p>
+      <p className={`${styles.hint} ${styles.hintMouse}`}>{t('menuBoard.hint')}</p>
+      <p className={`${styles.hint} ${styles.hintTouch}`}>{t('menuBoard.hintTouch')}</p>
       <div className={styles.search}>
         <TextField
           label={t('menu.searchLabel')}
@@ -86,6 +87,10 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       </div>
       {state.query.trim() !== '' ? <p className={styles.hintSoft}>{t('menuBoard.searchBlocksDrag')}</p> : null}
 
+      <Button variant="secondary" onClick={state.openPrices}>
+        {t('menuBoard.openPrices')}
+      </Button>
+
       <p className={styles.srOnly} aria-live="polite" role="status">
         {liveText}
       </p>
@@ -94,7 +99,20 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
         <div className={styles.notice} role="status" aria-live="polite">
           <span>{t('menuBoard.nothingMoved')}</span>
           <Button variant="ghost" onClick={state.dismissOutcome}>
-            {t('details.cancel')}
+            {t('menuBoard.dismiss')}
+          </Button>
+        </div>
+      ) : null}
+
+      {outcome?.kind === 'queuedPrices' ? (
+        <div className={styles.notice} role="status" aria-live="polite">
+          <span>
+            {outcome.failed
+              ? t('menuBoard.pricesQueuedFailed')
+              : t('menuBoard.pricesQueued', { count: String(outcome.count) })}
+          </span>
+          <Button variant="ghost" onClick={state.dismissOutcome}>
+            {t('menuBoard.dismiss')}
           </Button>
         </div>
       ) : null}
@@ -177,6 +195,19 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
             </Button>
           </div>
         </>
+      ) : null}
+
+      {state.priceDrafts ? (
+        <PricesSheet
+          items={state.layout.columns.flatMap((column) => column.items)}
+          drafts={state.priceDrafts}
+          count={state.priceCount}
+          problem={state.priceProblem}
+          busy={state.busy}
+          onChange={state.setPrice}
+          onSend={state.sendPrices}
+          onClose={state.closePrices}
+        />
       ) : null}
 
       {state.sheet ? (

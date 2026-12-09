@@ -7,6 +7,7 @@ import type { ItemEdit, MenuCategory, MenuItem } from '@/features/menu/domain/me
 import { layoutMenuBoard, type MenuBoardLayout } from '../domain/board';
 import { draftFor, sheetEdit, type SheetDraft, type SheetProblem } from '../domain/itemSheet';
 import { useBoardDrag, type DragState, type DropDecision } from './useBoardDrag';
+import { useBulkPrices } from './useBulkPrices';
 
 /** The server caps one read at 50 rows; a section that has more offers "show more". */
 export const BOARD_SECTION_LIMIT = 50;
@@ -18,7 +19,8 @@ export type BoardOutcome =
   | { kind: 'queuedChange'; item: MenuItem }
   | { kind: 'failed'; item: MenuItem; from: MenuCategory | null }
   | { kind: 'notAllowed' }
-  | { kind: 'alreadyPending' };
+  | { kind: 'alreadyPending' }
+  | { kind: 'queuedPrices'; count: number; failed: boolean };
 
 export interface SheetState {
   item: MenuItem;
@@ -27,7 +29,6 @@ export interface SheetState {
 }
 
 export type { DragState };
-
 export interface MoveDialogState {
   item: MenuItem;
   choice: string | null;
@@ -49,6 +50,11 @@ export interface MenuBoardState {
   moveDialog: MoveDialogState | null;
   outcome: BoardOutcome | null;
   busy: boolean;
+  /** Open bulk price list, or null when it is closed. */
+  priceDrafts: Record<string, string> | null;
+  priceProblem: 'badPrice' | 'noChange' | null;
+  /** How many prices in the open list actually changed. */
+  priceCount: number;
   /** Items a section has beyond the rows already read, by section id. */
   more: Record<string, number>;
   setQuery: (value: string) => void;
@@ -70,6 +76,10 @@ export interface MenuBoardState {
   closeMoveDialog: () => void;
   showMore: (categoryId: string) => void;
   dismissOutcome: () => void;
+  openPrices: () => void;
+  closePrices: () => void;
+  setPrice: (itemId: string, text: string) => void;
+  sendPrices: () => void;
 }
 
 const emptyLayout: MenuBoardLayout = { columns: [], loose: [] };
@@ -212,6 +222,27 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     setConfirm(null);
   }, [confirm, submit]);
 
+  // --- the bulk price path -----------------------------------------------
+  const {
+    priceDrafts,
+    priceProblem,
+    priceCount,
+    openPrices,
+    closePrices,
+    setPrice,
+    sendPrices,
+  } = useBulkPrices({
+    vendorId,
+    items,
+    busy,
+    setBusy,
+    onOpen: () => setOutcome(null),
+    onDone: async (count, failed) => {
+      setOutcome({ kind: 'queuedPrices', count, failed });
+      await load();
+    },
+  });
+
   const openSheet = useCallback((item: MenuItem) => {
     setOutcome(null);
     setSheet({ item, draft: draftFor(item), problem: null });
@@ -288,6 +319,9 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     moveDialog,
     outcome,
     busy,
+    priceDrafts,
+    priceProblem,
+    priceCount,
     more,
     setQuery,
     reload,
@@ -308,5 +342,9 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
     closeMoveDialog,
     showMore,
     dismissOutcome,
+    openPrices,
+    closePrices,
+    setPrice,
+    sendPrices,
   };
 }

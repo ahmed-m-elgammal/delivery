@@ -49,6 +49,8 @@ interface Options {
  */
 export function useBoardDrag({ categories, blocked, onPickUp, onTap, onDecision }: Options): BoardDrag {
   const [drag, setDrag] = useState<DragState | null>(null);
+  // the live pointer position, so the edge scroll can run while the finger is still
+  const pos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const press = useRef<{
     item: MenuItem;
     x: number;
@@ -113,6 +115,7 @@ export function useBoardDrag({ categories, blocked, onPickUp, onTap, onDecision 
         if (current.timer === null) beginDrag(current.item, event.clientX, event.clientY);
         return;
       }
+      pos.current = { x: event.clientX, y: event.clientY };
       setDrag({
         item: drag.item,
         x: event.clientX,
@@ -147,6 +150,35 @@ export function useBoardDrag({ categories, blocked, onPickUp, onTap, onDecision 
     clearPress();
     setDrag(null);
   }, [clearPress]);
+
+  // While a card is held, the page must still reach the sections below the
+  // fold: the finger is busy holding, so the page scrolls itself when the
+  // pointer comes near the top or bottom edge.
+  useEffect(() => {
+    if (!drag) return;
+    const scrollers = [...document.querySelectorAll<HTMLElement>('body, body *')].filter((element) => {
+      const style = getComputedStyle(element);
+      return (
+        element.scrollHeight > element.clientHeight + 24 &&
+        (style.overflowY === 'auto' || style.overflowY === 'scroll')
+      );
+    });
+    const margin = 96;
+    const step = 14;
+    let frame = 0;
+    const tick = () => {
+      const { y } = pos.current;
+      const height = window.innerHeight;
+      const delta = y > height - margin ? step : y < margin ? -step : 0;
+      if (delta !== 0) {
+        for (const element of scrollers) element.scrollTop += delta;
+        window.scrollBy(0, delta);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [drag]);
 
   // while a drag is live, a non-passive touchmove keeps the page still
   useEffect(() => {
