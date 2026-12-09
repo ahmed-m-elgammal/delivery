@@ -5,6 +5,7 @@ import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { useI18n } from '@/i18n';
 import { localName } from '@/features/menu/domain/menu';
 import type { MenuCategory, MenuItem } from '@/features/menu/domain/menu';
+import { waitingCountText } from '../../domain/boardCounts';
 import { BoardCard } from './BoardCard';
 import styles from './board.module.css';
 
@@ -54,7 +55,7 @@ export function BoardSection({
           {title}
         </h2>
         <span className={styles.sectionCount}>{countNoun(t, locale, items.length, 'item')}</span>
-        {waiting > 0 ? <Pill tone="primary">{t('menuBoard.waitingCount', { count: String(waiting) })}</Pill> : null}
+        {waiting > 0 ? <Pill tone="primary">{waitingCountText(t, locale, waiting)}</Pill> : null}
         {dropLabel ? <span className={styles.dropChip}>{dropLabel}</span> : null}
       </header>
       <div className={styles.sectionBody}>
@@ -81,7 +82,7 @@ export function BoardSection({
         ) : null}
         {moreCount > 0 ? (
           <button type="button" className={styles.more} onClick={onShowMore}>
-            {t('menuBoard.showMore', { n: String(moreCount) })}
+            {t('menuBoard.showMore')}
           </button>
         ) : null}
       </div>

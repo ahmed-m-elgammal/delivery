@@ -68,7 +68,7 @@ export function PricesSheet({
       ) : null}
       <div className={styles.sheetActions}>
         <Button onClick={onSend} disabled={busy || count === 0}>
-          {busy ? t('menuBoard.sending') : t('menuBoard.sendPrices', { count: String(count) })}
+          {busy ? t('menuBoard.sending') : t('menuBoard.sendPrices')}
         </Button>
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           {t('details.cancel')}

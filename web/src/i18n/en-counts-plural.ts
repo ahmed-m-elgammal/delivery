@@ -151,4 +151,12 @@ export const enCountsPlural: Record<string, string> = {
   'admin.counts.noun.refusedOrder.two': '{count} refused orders',
   'admin.counts.noun.refusedOrder.few': '{count} refused orders',
   'admin.counts.noun.refusedOrder.many': '{count} refused orders',
+  'menu.counts.waiting.one': '{count} item waiting',
+  'menu.counts.waiting.two': '{count} items waiting',
+  'menu.counts.waiting.few': '{count} items waiting',
+  'menu.counts.waiting.many': '{count} items waiting',
+  'menu.counts.priceChanges.one': '{count} price change sent for approval.',
+  'menu.counts.priceChanges.two': '{count} price changes sent for approval.',
+  'menu.counts.priceChanges.few': '{count} price changes sent for approval.',
+  'menu.counts.priceChanges.many': '{count} price changes sent for approval.',
 };

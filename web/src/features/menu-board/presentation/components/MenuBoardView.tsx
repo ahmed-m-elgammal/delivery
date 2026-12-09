@@ -8,6 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { itemName, localName, type MenuItem } from '@/features/menu/domain/menu';
 import { isDropTarget, moveTargets } from '../../domain/board';
+import { priceChangesText } from '../../domain/boardCounts';
 import type { MenuBoardState } from '../useMenuBoard';
 import { BoardSection } from './BoardSection';
 import { CardActions } from './CardActions';
@@ -120,7 +121,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
           <span>
             {outcome.failed
               ? t('menuBoard.pricesQueuedFailed')
-              : t('menuBoard.pricesQueued', { count: String(outcome.count) })}
+              : priceChangesText(t, locale, outcome.count)}
           </span>
           <Button variant="ghost" onClick={state.dismissOutcome}>
             {t('menuBoard.dismiss')}
