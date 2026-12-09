@@ -171,6 +171,14 @@ def tile_requests(root: Path, tag: str) -> int:
     )
 
 
+def claims_no_throttle(root: Path, tag: str) -> bool:
+    """Whether the run says in its own words that no shaper was installed."""
+    net = root / tag / "network.txt"
+    if not net.exists():
+        return False
+    return "throttle=none" in net.read_text(errors="replace")
+
+
 def shaped_interface(root: Path, tag: str) -> str | None:
     """The interface the run's throttle was installed on, from its own label."""
     net = root / tag / "network.txt"
@@ -311,24 +319,42 @@ def main(argv: list[str]) -> int:
     fast = tile_median(root, FAST)
     slow = tile_median(root, slow_tag)
     print(f"tile median: {FAST}={fast} ms, {slow_tag}={slow} ms")
-    if fast is None or slow is None:
+    # A boot can have no tile pair at all, and one does on purpose: the delayed
+    # plain open runs alone on its own boot, because it has to be the first
+    # thing on the machine to touch the tile host. Adding a full-speed tiles run
+    # to that boot would resolve the name the open exists to keep cold, so the
+    # missing pair is the correct state there, not a truncated run. The ratio is
+    # skipped out loud rather than failed, and the counter floor below, which
+    # needs no pair, still has to hold.
+    no_pair = fast is None and slow is None
+    if no_pair:
+        print(
+            f"THE RATIO COULD NOT BE EVALUATED: this boot ran neither {FAST} nor "
+            f"{slow_tag}, so there is no throttled tile run to compare against a "
+            "full-speed one. Only the counter floor is checked below."
+        )
+    elif fast is None or slow is None:
         print("one of the tile runs produced nothing, so the throttle cannot be checked")
         return 1
-    if fast <= 0:
+    elif fast <= 0:
         print(f"{FAST} median is {fast}, which cannot be compared")
         return 1
-    ratio = slow / fast
-    print(f"throttled / full speed = {ratio:.1f}x (a working delay is at least {MIN_RATIO}x)")
-    if ratio < MIN_RATIO:
+    else:
+        ratio = slow / fast
         print(
-            f"THROTTLE DID NOT BITE: {slow} ms throttled against {fast} ms at full "
-            "speed. The slow rows are not slow-network measurements."
+            f"throttled / full speed = {ratio:.1f}x "
+            f"(a working delay is at least {MIN_RATIO}x)"
         )
-        # A gate in both modes. It used to fail only a run carrying a rate
-        # label, which meant the delay-only rows this bench actually produces
-        # could pass with no delay on the path: efb5f3f ran its whole slow half
-        # at full speed, 36 ms against 29 ms, and went green.
-        failures += 1
+        if ratio < MIN_RATIO:
+            print(
+                f"THROTTLE DID NOT BITE: {slow} ms throttled against {fast} ms at full "
+                "speed. The slow rows are not slow-network measurements."
+            )
+            # A gate in both modes. It used to fail only a run carrying a rate
+            # label, which meant the delay-only rows this bench actually produces
+            # could pass with no delay on the path: efb5f3f ran its whole slow half
+            # at full speed, 36 ms against 29 ms, and went green.
+            failures += 1
 
     # 0. the shaper has to have been on the path, per throttled run.
     # The ratio above is the gate: it is what a slow row has to pass, and it fails
@@ -336,9 +362,34 @@ def main(argv: list[str]) -> int:
     # run clears by two orders of magnitude: a throttled tiles row carries
     # hundreds to thousands of packets, so fewer than five means the shaper saw
     # nothing rather than a little.
-    for tag in (SLOW, "cold-slow-style", "cold-slow"):
+    if no_pair:
+        # Every scenario this boot did run, by name, so the floor is checked
+        # against what is there instead of against a fixed list of names this
+        # boot never wrote.
+        tags = sorted(
+            path.name
+            for path in root.iterdir()
+            if path.is_dir() and (path / "network.txt").exists()
+        )
+        print(f"scenarios on this boot: {', '.join(tags) if tags else 'none'}")
+        if not tags:
+            print("no scenario wrote network.txt, so the throttle cannot be checked")
+            return 1
+    else:
+        tags = (SLOW, "cold-slow-style", "cold-slow")
+    for tag in tags:
         counters = netem_counters(root, tag)
         if counters is None:
+            # On a boot with no pair the floor is the only gate left, so a
+            # scenario that claims a throttle and wrote no counters fails here
+            # instead of being skipped: a delay that left no trace is exactly
+            # the state this check exists to catch.
+            if no_pair and not claims_no_throttle(root, tag):
+                print(
+                    f"NO SHAPER COUNTERS: {tag} claims a throttle and its "
+                    "network.txt has no qdisc block to check"
+                )
+                failures += 1
             continue
         sent_bytes, sent_pkts = counters
         iface = shaped_interface(root, tag)
@@ -399,27 +450,29 @@ def main(argv: list[str]) -> int:
             f"{proxy['kbit']:.0f} kbit/s (this run claims no ceiling)"
         )
 
-    # 2. every object fetched in both runs, by its own implied rate
-    objects = shared_objects(root, FAST, slow_tag)
-    if not objects:
+    # 2. every object fetched in both runs, by its own implied rate. Without a
+    # pair there is nothing to compare, and the note above already says so.
+    objects = [] if no_pair else shared_objects(root, FAST, slow_tag)
+    if not no_pair and not objects:
         print("no object was fetched in both runs, so the rate cannot be proved")
         return 1
-    worst = max(objects, key=lambda item: item["kbit"])
-    key = worst["key"]
-    print(
-        f"worst shared object {key[0]}/{key[1]}/{key[2]}: {worst['bytes']} B, "
-        f"{worst['ms_fast']:.0f} ms unthrottled, {worst['ms_slow']:.0f} ms throttled, "
-        f"{worst['payload_ms']:.0f} ms of payload after the {DELAY_MS:.0f} ms delay, "
-        f"{worst['kbit']:.0f} kbit/s implied"
-    )
-    if worst["kbit"] > rate * 1.5:
+    if objects:
+        worst = max(objects, key=lambda item: item["kbit"])
+        key = worst["key"]
         print(
-            f"THE CEILING IS NOT HOLDING: one object arrived at {worst['kbit']:.0f} "
-            f"kbit/s against a {rate:.0f} kbit/s ceiling (1.5x tolerance)"
+            f"worst shared object {key[0]}/{key[1]}/{key[2]}: {worst['bytes']} B, "
+            f"{worst['ms_fast']:.0f} ms unthrottled, {worst['ms_slow']:.0f} ms throttled, "
+            f"{worst['payload_ms']:.0f} ms of payload after the {DELAY_MS:.0f} ms delay, "
+            f"{worst['kbit']:.0f} kbit/s implied"
         )
-        if shaped:
-            failures += 1
-    print(f"{len(objects)} objects were fetched in both runs and compared")
+        if worst["kbit"] > rate * 1.5:
+            print(
+                f"THE CEILING IS NOT HOLDING: one object arrived at {worst['kbit']:.0f} "
+                f"kbit/s against a {rate:.0f} kbit/s ceiling (1.5x tolerance)"
+            )
+            if shaped:
+                failures += 1
+        print(f"{len(objects)} objects were fetched in both runs and compared")
 
     if failures:
         print(f"THE SHAPED ROW IS NOT TRUSTWORTHY: {failures} gate(s) failed")

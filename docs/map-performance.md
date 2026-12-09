@@ -159,10 +159,12 @@ the one to quote.
 
 ## What is expected, and what has been ruled out
 
-- The style is not the cost. Measured on its own, three runs: asset read 5 to
-  6 ms, `jsonDecode` 7 ms, `ThemeReader` 44 to 48 ms, so 56 to 61 ms for the
-  whole path. `cold-fast-style` exists to keep that negative result pinned, not
-  to explain a slow start.
+- The style is not the cost. Measured on its own, three runs on the tester's
+  own device: asset read 5 to 6 ms, `jsonDecode` 7 ms, `ThemeReader` 44 to
+  48 ms, so 56 to 61 ms for the whole path. On this emulator the same call is
+  5 and 7 ms on the `cold-fast-style` rows and 13 ms on the throttled one, the
+  same negative result off a faster disk. `cold-fast-style` exists to keep that
+  negative result pinned, not to explain a slow start.
 - The tiles repeat probe is at the provider level, which is where the archive's
   directory lookups live. It says nothing about the map's own tile disk cache:
   that one is measured separately (a second open in the same process makes 3
@@ -518,7 +520,11 @@ takes to appear (the archive open and the style read, before any map widget
 exists), and how long after that the app asks for its first tile.
 
 The first column is `MAPSHOWN`, the app's own signal: the picker replacing its
-pre-map spinner with the map. It is not READY, which is the bench's probe test
+pre-map spinner with the map. It is measured from Dart's `main`, so the
+platform's own work before `main` is not in it. `am start -W TotalTime`, which
+the bench records in each run's `meta.txt`, is process start to first frame and
+is a different clock: the two must not be subtracted from each other, and no
+figure on this page is one subtracted from the other. It is not READY, which is the bench's probe test
 defined above, and the two are different events - a startup frame count is the
 probe's, and every figure in this table is the app's.
 
@@ -527,10 +533,10 @@ probe's, and every figure in this table is the app's.
 | 2f527c9 | cold-fast | 1095 | 581 | 197 |
 | 2f527c9 | cold-slow | 2851 | 104 | 549 |
 | dd670d8 | cold-fast | 1354 | 480 | 934 |
-| dd670d8 | cold-slow | 2912 | 192 | 1113 |
+| dd670d8 | cold-slow | 2912 / 2776 | 192 | 1113 |
 | 8d76489 | cold-fast | 2068 | 358 | 309 |
 | 981a40f | cold-fast | 1960 | 348 | 380 |
-| 981a40f | cold-slow | 3212 | 223 | 5051 |
+| 981a40f | cold-slow | 3212 / 3195 | 223 | 5051 |
 | ab972ea | cold-fast | 1433 | 315 | 127 |
 | ab972ea | cold-slow | 3104 | 150 | 1105 |
 | 1c1eb07 | cold-fast | 4371 | 641 | 271 |
@@ -538,6 +544,24 @@ probe's, and every figure in this table is the app's.
 | ddeedb7 | cold-fast | 2171 | 449 | 297 |
 | ddeedb7 | cold-slow | 2842 | 156 | 1072 |
 | ddeedb7 | warm-fast | 1177 | 2601 | 95 |
+
+Two rows carry two figures because two logs hold two startups. On `dd670d8`'s
+and `981a40f`'s cold-slow runs the picker is mounted twice in the same process,
+so `MAPSHOWN` is logged twice: 2912 then 2776 on
+`docs/bench/48108122838-cold-slow.log`, 3212 then 3195 on
+`docs/bench/48133253137-cold-slow.log`. The second is the one the app's own
+`MAPBENCH_META` line reports and the one the report prints, and every other row
+in this column is a single mount, so these two were the odd ones out: the column
+previously mixed the app clock, read by hand from the first `MAPSHOWN` line,
+with the logcat wall clock the request and arrival columns are computed from.
+Both figures are printed here instead of one being quietly swapped, because the
+row that was there said something the log does not say.
+
+The arrival cell on `981a40f` crosses the remount: 5051 ms is the logcat gap
+from the first mount's request to an arrival line whose own app clock, 4384 ms,
+belongs to the second mount. On that second mount the first request goes out
+100 ms after the map appears and its first tile arrives 1089 ms later. On
+`dd670d8`'s second mount the same two figures are 114 ms and 564 ms.
 
 Three things this settles, because a 3 s difference between two runs was read
 first as a possible regression:
@@ -586,9 +610,18 @@ a single transient failure while seven tiles were still coming.
 | cold start, 8 requests in one frame | shown while they are outstanding, cleared on the first arrival | about 456 ms at full speed |
 | a device slow to issue its first request | shown when that request finally goes out, however late | the state is re-read on every build, not decided once |
 | the user moves the map | never shown, from the first gesture on | the wait it reports is the initial load's, and it cannot tell a pan's tiles from it |
-| the first fetch fails, and it was the last one in flight | cleared | a broken archive must not hold a spinner over a map that is throwing rather than drawing |
+| the first fetch fails, and it was the last one in flight | cleared | a map that is throwing rather than drawing must not hold a spinner over itself |
 | one of the first screen's eight fails, seven still in flight | stays up | one transient failure is not the end of the wait |
 | no usable network, a request that never comes back | shown, then taken down by the backstop at 20 s | otherwise it would stay for the session |
+
+Two different failures were described on this page as one, and this is where it
+said it. A failed archive open does not produce a blank map: the picker never
+gets a map widget, so it goes on drawing the wireframe placeholder, a dashed box
+labelled `map · dropped pin`. The empty box is the other case: the open
+succeeded, the style was read, and every tile of the first screen failed, which
+left an empty map with a pin and the credit on it and no words at all. Those two
+are drawn by different code, so a reader chasing a blank screen from the first
+one was looking in the wrong place. Both end in one notice now, below.
 
 How long the spinner is visible is not a fetch time, and it must not sit in the
 same column as one. It leaves on the rebuild that follows the first arrival, so
@@ -622,6 +655,32 @@ The probe before this one is worth the same line as a screenshot taken at the
 wrong moment: a readback cost 1.4 to 2.2 s and its first reading came back as an
 already-drawn map, so the measurement outlived the state it existed to measure.
 
+### When the map cannot be drawn
+
+The picker had no state for a map it could not draw, and the four ways it can
+fail ended three different ways. They end in one notice now, in the map's place,
+in both languages, with a retry that re-opens the archive and re-reads the style
+rather than rebuilding the widget:
+
+| what failed | before | now |
+| --- | --- | --- |
+| the archive open threw | the wireframe placeholder, which reads as a design element rather than a failure | the notice |
+| the archive open never came back | the pre-map spinner, forever: nothing bounded that future | the notice, from a 15 s bound on the open |
+| the style read failed | the same spinner, forever, for the same reason | the notice |
+| the open and the style were fine and every tile of the first screen failed | an empty map with a pin and the credit on it, and no words at all | the notice |
+
+The tiles case is decided on a settle window rather than on an instant: the
+outstanding count passes through zero between two requests, so the notice is
+armed only after the condition has held for 300 ms. The retry bumps the layer's
+key and resets the feed's counts, so the package asks for the first screen again
+instead of serving the failure it cached. The picker hides its pin while the
+notice is up: a pin in the middle of "the map didn't load" reads as a point on a
+map that is not there.
+
+There is no number in this section, and that is the honest state of it: no bench
+scenario drives a failing archive or a failing tile host, so the notice's own
+cost is not measured, and nothing here is offered as a measurement.
+
 ## What the open's bill is made of, and what is not ours
 
 A cold open plus one tap, measured on the reference rig (emulator, 300 ms RTT,
@@ -635,7 +694,8 @@ are tile requests carrying 35 distinct tile ids, so every tile is fetched once.
   archive directory read 16,384 B (17%).
 - Ruled out, each by measurement rather than by reading: the tile cache size (80
   is byte identical to the baseline), tile substitution (off changes nothing),
-  the style read and parse (56 to 61 ms in total), and re-fetching (35 unique
+  the style read and parse (56 to 61 ms in total on the tester's device, 5 and
+  7 ms on this emulator), and re-fetching (35 unique
   ids; the repeated byte ranges are different tiles that share content, because
   PMTiles stores identical tiles once).
 - Cold startup also shows a 1.85 s hole in the frame start times, with no p50

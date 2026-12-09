@@ -368,6 +368,20 @@ def share(reading: dict) -> str:
     return f"{value:.2f}" if isinstance(value, (int, float)) else "-"
 
 
+def delay_ms(row: dict) -> int:
+    """The round trip the run's own label claims, in milliseconds.
+
+    map_bench.sh installs 500 ms for gprs and 250 ms for anything else it can
+    name, and installs nothing when the delay is none. Read from the run's own
+    meta, not from an assumption about which boot this is.
+    """
+    found = re.search(r"delay=(\w+)", row.get("network") or "")
+    label = found.group(1) if found else "none"
+    if label == "none":
+        return 0
+    return 500 if label == "gprs" else 250
+
+
 def pss(row: dict) -> str:
     kb = row.get("pss_kb")
     return f"{kb / 1024:.0f} MB" if kb else "not captured"
@@ -387,14 +401,25 @@ def line(row: dict) -> str:
             f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
             f"{cell} | - | - | {pss(row)} | {painted(row)} |"
         )
-    if row["mode"] == "open":
+    if row["mode"] in ("open", "open-then-phases"):
         o = row["open"]
         plain = (o.get("plain") or {}).get("ms")
         counted = (o.get("counted") or {}).get("ms")
         cold = next((n for n in row["net"] if n.get("phase") == "cold"), {})
-        warm = next((n for n in row["net"] if n.get("phase") == "after_open"), {})
+        warm = next((n for n in row["net"] if n.get("phase") == "after_probe"), {})
+        # A delayed run whose open came back inside one round trip cannot have
+        # paid a cold connection: the request alone needs a delay each way. The
+        # number is then a floor, and it is printed as one, because a floor
+        # quoted as a measurement is a claim the run does not support.
+        delay = delay_ms(row)
+        plain_cell = f"open {plain} ms plain"
+        if plain is not None and delay and plain < delay:
+            plain_cell = f"open >= {plain} ms plain (a floor)"
+        counted_cell = (
+            f"{counted} ms counted" if counted is not None else "no counted open logged"
+        )
         cell = (
-            f"open {plain} ms plain, {counted} ms counted; "
+            f"{plain_cell}, {counted_cell}; "
             f"cold dns {cold.get('dns_ms', '-')} / tcp {cold.get('tcp_ms', '-')} / "
             f"tls {cold.get('tls_ms', '-')} / get {cold.get('get_ms', '-')} ms; "
             f"warm get {warm.get('get_ms', '-')} ms; "
@@ -584,6 +609,47 @@ def main(argv: list[str]) -> int:
                     f"get {reading.get('get_ms')} ms, status {reading.get('status')}, "
                     f"content-length {reading.get('content_length')}"
                 )
+            if row["mode"] in ("open", "open-then-phases"):
+                plain = (row["open"].get("plain") or {}).get("ms")
+                warm = next(
+                    (n for n in row["net"] if n.get("phase") == "after_probe"), {}
+                )
+                warm_get = warm.get("get_ms")
+                delay = delay_ms(row)
+                if plain is not None and warm_get is not None and warm_get >= 0:
+                    setup = plain - warm_get
+                    if setup >= 0:
+                        body.append(
+                            f"- the connection setup, bounded: the plain open "
+                            f"{plain} ms minus the warm round trip {warm_get} ms = "
+                            f"{setup} ms for the name lookup, the TCP connect and the "
+                            "TLS handshake together. Both numbers come from one "
+                            "process, so they describe the same connection; the "
+                            "handshakes are not counted twice."
+                        )
+                    else:
+                        body.append(
+                            f"- the connection setup cannot be bounded here: the plain "
+                            f"open ({plain} ms) is shorter than the warm round trip "
+                            f"({warm_get} ms), so the two numbers do not describe the "
+                            "same connection."
+                        )
+                if delay:
+                    # The gate the delayed open needs: the lookup either happened
+                    # on this link or it did not, and its own millisecond count
+                    # says which. A lookup that cost less than one round trip was
+                    # served from the resolver's cache.
+                    for reading in row["net"]:
+                        dns = reading.get("dns_ms")
+                        if dns is None or not 0 <= dns < delay:
+                            continue
+                        body.append(
+                            f"- the name lookup in the {reading.get('phase')} reading "
+                            f"cost {dns} ms against a {delay} ms round trip, so the "
+                            "resolver already held the name and that reading excludes "
+                            "the lookup: anything measured after it is a floor for a "
+                            "cold open, not a cold open."
+                        )
             for request in row["open"].get("requests") or []:
                 body.append(
                     f"- request {request.get('n')}: range `{request.get('range')}`, "

@@ -68,6 +68,26 @@ Future<void> probeOpenPhases() async {
   log('MAPBENCH_DONE');
 }
 
+/// The plain open and then the phases, in one process.
+///
+/// One process on purpose: the bound this run exists for is the plain open
+/// minus the warm round trip, and two processes would each pay their own
+/// handshake. The open still comes first, so it is the number comparable with
+/// the published one.
+Future<void> probeOpenThenPhases() async {
+  if (benchTilesUrl.isEmpty) {
+    log('MAPBENCH_ERROR MAP_TILES_URL is empty');
+    log('MAPBENCH_DONE');
+    return;
+  }
+  try {
+    await benchPlainOpenThenPhases(tilesUrl: benchTilesUrl, log: log);
+  } on Object catch (error) {
+    log('MAPBENCH_ERROR $error');
+  }
+  log('MAPBENCH_DONE');
+}
+
 /// The tiles the first screen needs, in its own run (see [benchMode]).
 Future<void> probeTiles() async {
   if (benchTilesUrl.isEmpty) {

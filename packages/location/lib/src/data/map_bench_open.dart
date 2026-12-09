@@ -46,6 +46,26 @@ Future<void> benchPlainOpen({
   log('MAPBENCH_OPEN_PLAIN {"ms":${plain.elapsedMilliseconds},"first":true}');
 }
 
+/// The plain open, then the phases, in one process.
+///
+/// The subtraction that bounds the connection setup, `plain - warm get_ms`,
+/// only means what it says when both numbers come from one process. A second
+/// process starts a second client, so its first GET carries a TCP and a TLS
+/// handshake of its own, and the difference would collapse to the name lookup
+/// alone. Here the plain open runs first and cold, and the phases follow on a
+/// connection this process has already used.
+///
+/// The phases' `cold` reading has a warm `dns_ms` by construction, and that is
+/// expected: the open above just resolved the name. It is printed rather than
+/// assumed, so a reader can see the lookup was cached.
+Future<void> benchPlainOpenThenPhases({
+  required String tilesUrl,
+  required void Function(String line) log,
+}) async {
+  await benchPlainOpen(tilesUrl: tilesUrl, log: log);
+  await benchOpenPhases(tilesUrl: tilesUrl, log: log);
+}
+
 /// The phases of a connection, then the open through a counting client.
 ///
 /// Everything here is warm by construction: the phase probe resolves the name
