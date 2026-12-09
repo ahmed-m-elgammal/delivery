@@ -51,6 +51,8 @@ test('the vendor refuses the order on its board, and no money moves for it', asy
 
   await test.step('UI: the vendor refuses it on the board', async () => {
     await signInThroughTheForm(page, api.need('E2E_VENDOR_EMAIL'), api.need('E2E_VENDOR_PASSWORD'));
+    await page.goto('/?lang=en');
+    if (!(await card().isVisible().catch(() => false))) await page.reload();
     await expect(card(), 'the order is on the board to refuse').toBeVisible();
     await card().getByRole('button', { name: t('order.reject') }).click();
     await expect(card(), 'a refused order leaves the live board').toHaveCount(0);
