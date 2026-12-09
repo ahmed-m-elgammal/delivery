@@ -18,11 +18,20 @@ class PinPickerViewModel extends ChangeNotifier {
   LocationFix? _pin;
   bool _locating = false;
   PinPickerFailure? _failure;
+  bool _located = false;
   bool _disposed = false;
 
   LocationFix? get pin => _pin;
   bool get locating => _locating;
   PinPickerFailure? get failure => _failure;
+
+  /// Whether the point came from this screen's "use my location", rather than
+  /// from the address the picker opened on or from a tap on the map.
+  ///
+  /// The picker says "location found" only for this one: it is the only case
+  /// where the customer did something that needs an answer, and saying it on
+  /// open would be telling them about a point they did not choose.
+  bool get located => _located;
 
   @override
   void dispose() {
@@ -39,12 +48,14 @@ class PinPickerViewModel extends ChangeNotifier {
   void setPin(LocationFix point) {
     if (!point.isUsable) return;
     _failure = null;
+    _located = false;
     _pin = point;
     _emit();
   }
 
   void clear() {
     _failure = null;
+    _located = false;
     _pin = null;
     _emit();
   }
@@ -63,7 +74,9 @@ class PinPickerViewModel extends ChangeNotifier {
     _locating = false;
     if (fix != null && fix.isUsable) {
       _pin = fix;
+      _located = true;
     } else {
+      _located = false;
       _failure = PinPickerFailure.unavailable;
     }
     _emit();

@@ -58,7 +58,7 @@ void main() {
     );
     addTearDown(vm.dispose);
     await open(tester, vm);
-    expect(find.text('Choose your address on the map'), findsOneWidget);
+    expect(find.text('Choose your address'), findsOneWidget);
     expect(vm.pin, launchCity);
     await tester.tap(find.text('Use this point'));
     await tester.pumpAndSettle();

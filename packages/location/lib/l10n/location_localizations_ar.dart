@@ -12,8 +12,17 @@ class LocationLocalizationsAr extends LocationLocalizations {
   String get mapAttribution => '© مساهمو ⁨OpenStreetMap⁩';
 
   @override
-  String get mapFailed => 'تعذّر تحميل الخريطة.';
+  String get mapFailed => 'الخريطة ما اتحمّلتش.';
 
   @override
-  String get mapRetry => 'إعادة المحاولة';
+  String get mapFailedDetail => 'غالبًا المشكلة في الاتصال.';
+
+  @override
+  String get mapRetry => 'جرّب تاني';
+
+  @override
+  String get mapLoading => 'بنحمّل الخريطة...';
+
+  @override
+  String get mapLoadingHint => 'ممكن ياخد كام ثانية.';
 }

@@ -359,12 +359,6 @@ abstract class CartLocalizations {
   /// **'Browse vendors'**
   String get browseVendors;
 
-  /// Dashed map placeholder caption (wireframe 3-checkout) until the location module lands.
-  ///
-  /// In en, this message translates to:
-  /// **'map · dropped pin'**
-  String get mapPlaceholder;
-
   /// Currency suffix for money amounts (same value as catalog's currencyEgp).
   ///
   /// In en, this message translates to:
@@ -428,7 +422,7 @@ abstract class CartLocalizations {
   /// Title of the full-screen map screen.
   ///
   /// In en, this message translates to:
-  /// **'Choose your address on the map'**
+  /// **'Choose your address'**
   String get pinPickerTitle;
 
   /// Confirms the point under the pin and hands it back to the address form.
@@ -436,6 +430,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Use this point'**
   String get pinConfirm;
+
+  /// The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry.
+  ///
+  /// In en, this message translates to:
+  /// **'The map isn\'t available.'**
+  String get pinMapEmptyTitle;
+
+  /// The way out of the picker when the map cannot be drawn: it closes the map and goes back to the address form, where the address is typed. Shown only in the empty and failed map states.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address instead'**
+  String get pinTypeAddress;
 
   /// Delivery address screen
   ///

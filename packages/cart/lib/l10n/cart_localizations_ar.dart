@@ -165,9 +165,6 @@ class CartLocalizationsAr extends CartLocalizations {
   String get browseVendors => 'اتفرج على المحلات';
 
   @override
-  String get mapPlaceholder => 'الخريطة · علامة العنوان';
-
-  @override
   String get currencyEgp => 'ج.م';
 
   @override
@@ -200,10 +197,16 @@ class CartLocalizationsAr extends CartLocalizations {
   String get chooseOnMap => 'اختار من الخريطة';
 
   @override
-  String get pinPickerTitle => 'اختار عنوانك على الخريطة';
+  String get pinPickerTitle => 'اختار عنوانك';
 
   @override
   String get pinConfirm => 'استخدم النقطة دي';
+
+  @override
+  String get pinMapEmptyTitle => 'الخريطة مش متاحة.';
+
+  @override
+  String get pinTypeAddress => 'اكتب العنوان بدل كده';
 
   @override
   String get locationFound => 'تم تحديد موقعك';

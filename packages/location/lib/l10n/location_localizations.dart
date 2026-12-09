@@ -110,11 +110,29 @@ abstract class LocationLocalizations {
   /// **'The map didn\'t load.'**
   String get mapFailed;
 
+  /// The second line under mapFailed: why it happened, in one sentence, without naming which of the three reads failed (the customer cannot act on that difference and it would be a raw error by another name). The ways to set the point anyway are on the screen's own buttons, not in this sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s usually a connection problem.'**
+  String get mapFailedDetail;
+
   /// The button under mapFailed. It re-opens the archive and re-reads the style, it does not just redraw.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get mapRetry;
+
+  /// The title while the map's archive and style are being read, in place of the map. It exists so the wait is distinguishable from a failure: before this, the wait was a bare spinner on an empty screen and read as a screen that had failed to paint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the map...'**
+  String get mapLoading;
+
+  /// The second line under mapLoading. Says the wait is normal and bounded, so a slow connection does not look like a hang.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a few seconds.'**
+  String get mapLoadingHint;
 }
 
 class _LocationLocalizationsDelegate

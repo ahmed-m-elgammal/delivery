@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
 import '../../l10n/location_localizations.dart';
@@ -12,8 +13,8 @@ import '../data/map_tile_log.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
 import 'map_draw_watch.dart';
-import 'map_load_failure.dart';
-import 'map_tile_loading_indicator.dart';
+import 'map_loading_state.dart';
+import 'map_state_surface.dart';
 import 'pin_map_canvas.dart';
 
 const _pinZoom = 15.0;
@@ -26,13 +27,33 @@ const _pinZoom = 15.0;
 /// source of truth, so the pin can never show a point the map is not on, and no
 /// marker gesture has to fight the map's own pan.
 ///
+/// What the map can put on screen right now.
+///
+/// It is four states, not a broken flag, because the three that are not [ready]
+/// look different to a customer and are drawn differently: a wait says what it
+/// is waiting for, a build with no map file says the map is missing, and a map
+/// that failed says so and offers the one control that can change it.
+enum PinMapStatus {
+  /// The archive is opening or the style is being read: nothing to draw yet.
+  loading,
+
+  /// The map is drawn.
+  ready,
+
+  /// This build has no map file at all. Nothing to retry.
+  unavailable,
+
+  /// The map file is configured and could not be drawn.
+  failed,
+}
+
 /// It also carries the credit the Open Database License requires, always
 /// visible in a corner, one tap from the licence. [unavailable] is shown when
 /// no map file is configured at all.
 ///
 /// What it loads, and whether that failed, is [MapLoad]'s: this widget owns the
-/// camera, the pin and the one thing the caller needs to hear, which is whether
-/// the map is broken. The two reads are injectable so the failure paths can be
+/// camera, the pin and the one thing the caller needs to hear, which is what it
+/// can put on screen. The two reads are injectable so the failure paths can be
 /// tested with an open that throws or hangs, which is the only way those paths
 /// are verified by anything but a screenshot.
 class PinMap extends StatefulWidget {
@@ -42,7 +63,7 @@ class PinMap extends StatefulWidget {
     required this.onPinChanged,
     required this.unavailable,
     this.tilesUrl = MapEndpoints.tilesUrl,
-    this.onBroken,
+    this.onStatus,
     this.openArchive,
     this.readStyle,
     this.openBound = AppDuration.mapOpenBound,
@@ -57,14 +78,17 @@ class PinMap extends StatefulWidget {
   final ValueChanged<LocationFix> onPinChanged;
 
   /// Shown when no map file is configured at all. A map file that is
-  /// configured and cannot be read is a failure, not this.
+  /// configured and cannot be read is a failure, not this. The caller draws its
+  /// own designed state here, on the map's surface, and the map reports itself
+  /// broken so a pin is not drawn over a map that is not there.
   final Widget unavailable;
   final String tilesUrl;
 
-  /// Called when the map cannot be drawn, and again when it can. The picker
+  /// Called with what the map can draw, and again on every change. The picker
   /// draws its pin over this widget, so it has to know: a pin floating in the
-  /// middle of a failure notice reads as the map having a point on it.
-  final ValueChanged<bool>? onBroken;
+  /// middle of a wait or a failure notice reads as a map that has a point on
+  /// it.
+  final ValueChanged<PinMapStatus>? onStatus;
 
   /// How the archive is opened. Null means the real one, which is a network
   /// read of the file's header; a test hands in one that throws or never
@@ -98,7 +122,7 @@ class _PinMapState extends State<PinMap> {
   LocationFix? _reported;
 
   /// What the caller was last told, so it is told once per change.
-  bool? _brokenReported;
+  PinMapStatus? _reportedStatus;
 
   @override
   void initState() {
@@ -199,23 +223,33 @@ class _PinMapState extends State<PinMap> {
   @override
   Widget build(BuildContext context) {
     final opening = _load.opening;
-    if (opening == null) return widget.unavailable;
+    // no map file configured: the caller's state, on the map's own surface
+    if (opening == null) {
+      _reportStatus(PinMapStatus.unavailable);
+      return MapStateSurface(child: widget.unavailable);
+    }
     final failure = _load.shown;
-    _reportBroken(failure != null);
-    if (failure != null) return MapLoadFailure.of(context, onRetry: _retry);
+    if (failure != null) {
+      _reportStatus(PinMapStatus.failed);
+      return MapStateSurface(child: _failed(context));
+    }
     return FutureBuilder<MapArchive>(
       future: opening,
       builder: (context, snapshot) {
         // the error is reported once, from the listener in MapLoad: a failed
         // open is the same notice whether it threw or timed out
-        if (snapshot.hasError) return MapLoadFailure.of(context, onRetry: _retry);
+        if (snapshot.hasError) {
+          _reportStatus(PinMapStatus.failed);
+          return MapStateSurface(child: _failed(context));
+        }
         final archive = snapshot.data;
         final theme = _load.theme;
         if (archive == null || theme == null) {
+          _reportStatus(PinMapStatus.loading);
           MapTileLog.spinner?.call();
-          return const MapTileLoadingIndicator();
+          return const MapStateSurface(child: MapLoadingState());
         }
-        MapTileLog.mapShown?.call();
+        _reportStatus(PinMapStatus.ready);
         // The draw watch is a bench diagnostic now, not the indicator's signal.
         // It reads the map's own pixels and logs every reading, and it is
         // mounted only when the bench installed a reader, so the app never
@@ -231,15 +265,32 @@ class _PinMapState extends State<PinMap> {
     );
   }
 
+  /// The map's own failure, in the design system's error state: what happened,
+  /// why, and the one control that can change it.
+  ///
+  /// It deliberately says nothing about the other ways to set a point. Those
+  /// belong to whoever is showing the map - the picker's own buttons - and a map
+  /// that wrote them into its own notice would be guessing at a screen it does
+  /// not own.
+  Widget _failed(BuildContext context) {
+    final l10n = LocationLocalizations.of(context);
+    return AppErrorState(
+      message: l10n.mapFailed,
+      detail: l10n.mapFailedDetail,
+      retryLabel: l10n.mapRetry,
+      onRetry: _retry,
+    );
+  }
+
   /// Tells the caller once per change, after the frame: the picker draws the
   /// pin over this widget, and a callback during build would have it set state
   /// inside ours.
-  void _reportBroken(bool broken) {
-    if (broken == _brokenReported) return;
-    _brokenReported = broken;
+  void _reportStatus(PinMapStatus status) {
+    if (status == _reportedStatus) return;
+    _reportedStatus = status;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      widget.onBroken?.call(broken);
+      widget.onStatus?.call(status);
     });
   }
 
