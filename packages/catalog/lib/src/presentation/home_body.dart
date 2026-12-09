@@ -144,6 +144,10 @@ class HomeBody extends StatelessWidget {
                       cartItemCount: data.cartItemCount,
                       cart: cartRepository?.cart,
                       onCartTap: onViewCart,
+                      // the header is the address selector (Ali 84150019)
+                      onAddressTap: vm.canChangeAddress
+                          ? () => vm.changeAddress()
+                          : null,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     HomeSearchBar(
@@ -188,7 +192,6 @@ class HomeBody extends StatelessWidget {
                     ])
                       VendorSection(
                         title: title,
-                        seeAll: l10n.seeAll,
                         vendors: vendors,
                         onVendorTap: (vendor) =>
                             _openVendor(context, vendor.id),

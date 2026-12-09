@@ -13,13 +13,13 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get deliverTo => 'التوصيل إلى';
 
   @override
+  String get chooseAddress => 'اختار عنوانك';
+
+  @override
   String get searchHint => 'ابحث عن أسوق أو منتجات';
 
   @override
   String get openNowTitle => 'مفتوح دلوقتي قريب منك';
-
-  @override
-  String get seeAll => 'شوف الكل';
 
   @override
   String get statusOpen => 'مفتوح';

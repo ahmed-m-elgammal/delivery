@@ -104,6 +104,12 @@ abstract class CatalogLocalizations {
   /// **'Deliver to'**
   String get deliverTo;
 
+  /// Home header prompt when the customer has no saved address
+  ///
+  /// In en, this message translates to:
+  /// **'Choose address'**
+  String get chooseAddress;
+
   /// Home search bar hint
   ///
   /// In en, this message translates to:
@@ -115,12 +121,6 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Open now near you'**
   String get openNowTitle;
-
-  /// Vendor section action
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get seeAll;
 
   /// Vendor status pill
   ///

@@ -31,6 +31,75 @@ Future<void> messageNumber(String phone) async {
   await launchUrl(Uri.parse(uri), mode: LaunchMode.externalApplication);
 }
 
+/// The home header's address selector (Ali 84150019 point 1: the address comes
+/// first because the delivery fee and the vendor list hang off it).
+///
+/// The sheet lists the customer's saved addresses, the same sheet checkout
+/// opens, and the pick is saved as their default. That is what keeps home,
+/// checkout and profile on one address instead of three separate picks.
+/// Answers the line to show in the header, or null when the customer
+/// dismissed the sheet.
+Future<String?> pickHomeAddress(
+  BuildContext context,
+  CustomerHomeWiring w,
+) async {
+  final saved = await w.addresses.fetch();
+  if (!context.mounted) return null;
+  final answer = await showAddressPickerSheet(
+    context,
+    addresses: [for (final address in saved) _checkoutAddress(address)],
+    selectedId: _defaultAddressId(saved),
+    // with no backend behind the sheet there is no address screen to open
+    canAddNew: w.orderPlacement != null,
+  );
+  if (!context.mounted || answer == null) return null;
+  if (answer == addNewAddressAnswer) return _saveNewHomeAddress(context, w);
+  for (final address in saved) {
+    if (address.id != answer) continue;
+    await w.addresses.setDefault(answer);
+    return address.line;
+  }
+  return null;
+}
+
+/// The saved address as checkout shows it, so both screens name the same list
+/// the same way.
+CustomerAddress _checkoutAddress(SavedAddress address) => CustomerAddress(
+  id: address.id,
+  line: address.line,
+  phone: address.phone ?? '',
+  label: address.label,
+  isDefault: address.isDefault,
+);
+
+String? _defaultAddressId(List<SavedAddress> saved) {
+  for (final address in saved) {
+    if (address.isDefault) return address.id;
+  }
+  return null;
+}
+
+/// A new address saved from the header becomes the default too, so the order
+/// that follows goes where the customer just pointed.
+Future<String?> _saveNewHomeAddress(
+  BuildContext context,
+  CustomerHomeWiring w,
+) async {
+  final placement = w.orderPlacement;
+  if (placement == null) return null;
+  final saved = await Navigator.of(context).push<CustomerAddress>(
+    AppPageRoute<CustomerAddress>(
+      builder: (_) => AddressScreen(
+        placement: placement,
+        locationService: const GeolocatorLocationService(),
+      ),
+    ),
+  );
+  if (saved == null) return null;
+  await w.addresses.setDefault(saved.id);
+  return saved.line;
+}
+
 /// The customer home, shared by the sign-in path and a restored session.
 Widget customerHome(
   BuildContext homeContext, {
@@ -56,6 +125,7 @@ Widget customerHome(
     onCall: callNumber,
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
+    addressPicker: () => pickHomeAddress(homeContext, w),
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(catalog: w.catalog, cart: w.cart)(
         order,

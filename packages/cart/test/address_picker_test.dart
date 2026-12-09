@@ -50,7 +50,39 @@ Future<void> _openSheet(WidgetTester tester, Locale locale) async {
 CartViewModel _viewModel(WidgetTester tester) =>
     tester.widget<CartScreen>(find.byType(CartScreen)).viewModel!;
 
+Widget _sheet({required bool canAddNew}) => MaterialApp(
+  localizationsDelegates: const [
+    ...CartLocalizations.localizationsDelegates,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: CartLocalizations.supportedLocales,
+  home: Scaffold(
+    body: AddressPickerSheet(
+      addresses: const [_home],
+      selectedId: 'a1',
+      canAddNew: canAddNew,
+    ),
+  ),
+);
+
 void main() {
+  // the home header opens this same sheet, and a build with no address book
+  // has no address screen behind it, so the button is left out there
+  testWidgets('no new-address button when there is nowhere to add one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_sheet(canAddNew: false));
+
+    expect(find.text('Add a new address'), findsNothing);
+    expect(find.text('12 El Salam St, Arish'), findsOneWidget);
+  });
+
+  testWidgets('checkout keeps the new-address button', (tester) async {
+    await tester.pumpWidget(_sheet(canAddNew: true));
+
+    expect(find.text('Add a new address'), findsOneWidget);
+  });
+
   testWidgets('Change lists the saved addresses and picks one', (tester) async {
     await _openSheet(tester, const Locale('en'));
 
@@ -68,18 +100,19 @@ void main() {
     expect(find.text('12 El Salam St, Arish'), findsNothing);
   });
 
-  testWidgets('in Arabic the sheet is right to left and the Latin line is not', (
-    tester,
-  ) async {
-    await _openSheet(tester, const Locale('ar'));
+  testWidgets(
+    'in Arabic the sheet is right to left and the Latin line is not',
+    (tester) async {
+      await _openSheet(tester, const Locale('ar'));
 
-    expect(
-      Directionality.of(tester.element(find.byType(AddressPickerSheet))),
-      TextDirection.rtl,
-    );
-    final line = tester.widget<Text>(find.text('4 Port Said St, Arish'));
-    expect(line.textDirection, TextDirection.ltr);
-  });
+      expect(
+        Directionality.of(tester.element(find.byType(AddressPickerSheet))),
+        TextDirection.rtl,
+      );
+      final line = tester.widget<Text>(find.text('4 Port Said St, Arish'));
+      expect(line.textDirection, TextDirection.ltr);
+    },
+  );
 
   testWidgets('dismissing the sheet changes nothing', (tester) async {
     await _openSheet(tester, const Locale('en'));
@@ -104,10 +137,7 @@ void main() {
 
     // the card still reads as an address, but nothing claims to be tappable
     expect(
-      find.ancestor(
-        of: find.text('Change'),
-        matching: find.byType(TextButton),
-      ),
+      find.ancestor(of: find.text('Change'), matching: find.byType(TextButton)),
       findsNothing,
     );
   });

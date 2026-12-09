@@ -7,7 +7,11 @@ import '../domain/home_data.dart';
 /// Home screen state. The view renders this and forwards events; no
 /// business logic or navigation lives in the view.
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({required this._repository, this.addressLoader});
+  HomeViewModel({
+    required this._repository,
+    this.addressLoader,
+    this.addressPicker,
+  });
 
   final CatalogRepository _repository;
 
@@ -17,12 +21,17 @@ class HomeViewModel extends ChangeNotifier {
   /// carries.
   final Future<String?> Function()? addressLoader;
 
+  /// Opens the customer's saved addresses and answers the line they picked,
+  /// or null when they dismissed it. The composition root owns the sheet and
+  /// the address book (catalog owns no address source); null on a build with
+  /// no address book, and the header is then a plain label.
+  final Future<String?> Function()? addressPicker;
+
   String? _addressLine;
 
   /// The address line to show, when one was read; null leaves the header to
   /// the home data.
   String? get addressLine => _addressLine;
-
 
   HomeData? _data;
   int _selectedTab = 0;
@@ -99,6 +108,25 @@ class HomeViewModel extends ChangeNotifier {
     _emit();
     await load();
   }
+
+  /// The header was tapped: show the address the customer picked. A pick that
+  /// was dismissed, or one that failed, leaves the address already on screen,
+  /// because a half-finished change is not a reason to blank the header.
+  Future<void> changeAddress() async {
+    final pick = addressPicker;
+    if (pick == null) return;
+    try {
+      final line = await pick();
+      if (line == null) return;
+      _addressLine = line;
+      _emit();
+    } on Object {
+      // the picker failing is not the home failing: keep what it shows
+    }
+  }
+
+  /// True when the header can open a picker.
+  bool get canChangeAddress => addressPicker != null;
 
   /// Bottom navigation selection.
   void selectTab(int index) {

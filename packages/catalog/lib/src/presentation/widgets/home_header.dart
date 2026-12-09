@@ -9,12 +9,17 @@ import '../../domain/cart_repository.dart';
 /// Home header (wireframe 1-home): deliver-to address block, cart icon
 /// with the item-count badge on the trailing side. The Speed M brand
 /// mark leads the header per Ali 52327382.
+///
+/// The address block is the home's address selector (Ali 84150019 point 1:
+/// "Deliver to…" comes first because the delivery fee and the vendor list
+/// depend on it), so it is always on screen and opens the saved addresses.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     required this.address,
     required this.cartItemCount,
     this.cart,
     this.onCartTap,
+    this.onAddressTap,
     super.key,
   });
 
@@ -34,6 +39,11 @@ class HomeHeader extends StatelessWidget {
   /// (Ali 52467270).
   final VoidCallback? onCartTap;
 
+  /// The address block was tapped: the shell opens the saved addresses and
+  /// saves the pick as the default. Null on a build with no address book,
+  /// and the block is then a plain label rather than a dead control.
+  final VoidCallback? onAddressTap;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -51,47 +61,7 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          // the live catalog has no address yet: show no empty "deliver to"
-          child: address.isEmpty
-              ? const SizedBox.shrink()
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.deliverTo,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.location_on_rounded,
-                          size: AppIconSize.meta,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Flexible(
-                          child: Text(
-                            address,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: AppFontWeights.emphasis,
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: AppIconSize.meta,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-        ),
+        Expanded(child: _addressBlock(l10n, textTheme)),
         if (live == null)
           _cartButton(cartItemCount)
         else
@@ -100,6 +70,65 @@ class HomeHeader extends StatelessWidget {
             builder: (context, snapshot, _) => _cartButton(snapshot.itemCount),
           ),
       ],
+    );
+  }
+
+  /// The deliver-to block. A customer with no saved address yet sees the
+  /// prompt that opens the picker instead of an empty corner: the address is
+  /// the one thing the rest of the screen is priced against.
+  Widget _addressBlock(CatalogLocalizations l10n, TextTheme textTheme) {
+    final line = address.isEmpty ? l10n.chooseAddress : address;
+    final block = ConstrainedBox(
+      // the cart icon beside it is a 48 px target; the block matches it so the
+      // whole line is tappable without moving the header
+      constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.deliverTo,
+            style: textTheme.labelSmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.location_on_rounded,
+                size: AppIconSize.meta,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  line,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: AppIconSize.meta,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    final tap = onAddressTap;
+    if (tap == null) return block;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: tap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: block,
+      ),
     );
   }
 

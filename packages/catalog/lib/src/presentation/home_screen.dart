@@ -35,6 +35,7 @@ class HomeScreen extends StatefulWidget {
     this.onCall,
     this.onWhatsApp,
     this.addressLoader,
+    this.addressPicker,
   }) : assert(
          repository != null || viewModel != null,
          'pass a repository, or a view model in tests',
@@ -85,6 +86,11 @@ class HomeScreen extends StatefulWidget {
   /// whatever the home data carries.
   final Future<String?> Function()? addressLoader;
 
+  /// Opens the customer's saved addresses from the header and answers the
+  /// line they picked (Ali 84150019 point 1). The composition root owns the
+  /// sheet and the address book; null leaves the header a plain label.
+  final Future<String?> Function()? addressPicker;
+
   /// Track action on the in-flight order cards (home and orders
   /// tab); the composition root pushes the tracking screen (tasks
   /// 5.12). Guests never see it: their orders tab is a sign-in
@@ -115,6 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
       HomeViewModel(
         repository: widget.repository!,
         addressLoader: widget.addressLoader,
+        addressPicker: widget.addressPicker,
       );
 
   /// Dispose only a self-created view model, never an injected one.
@@ -206,25 +213,42 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: ListenableBuilder(
         listenable: _vm,
-        builder: (context, _) => NavigationBar(
-          selectedIndex: _vm.selectedTab,
-          onDestinationSelected: (index) {
-            if (index != _vm.selectedTab) AppHaptic.selection.fire();
-            _vm.selectTab(index);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: brandMark(AppColors.textSecondary),
-              selectedIcon: brandMark(AppColors.onPrimary),
-              label: l10n.navHome,
+        // Ali 84153689: the labels sat in Material's quiet grey. Stated here
+        // rather than in the app theme, because the rider shell's own bar is
+        // reviewed on its own frames: the selected tab reads as the brand and
+        // the other two as body text, both from the theme's label style.
+        builder: (context, _) => NavigationBarTheme(
+          data: NavigationBarThemeData(
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) =>
+                  (Theme.of(context).textTheme.labelMedium ?? const TextStyle())
+                      .copyWith(
+                        color: states.contains(WidgetState.selected)
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
+                      ),
             ),
-            for (final (icon, selectedIcon, label) in tabs)
+          ),
+          child: NavigationBar(
+            selectedIndex: _vm.selectedTab,
+            onDestinationSelected: (index) {
+              if (index != _vm.selectedTab) AppHaptic.selection.fire();
+              _vm.selectTab(index);
+            },
+            destinations: [
               NavigationDestination(
-                icon: Icon(icon),
-                selectedIcon: Icon(selectedIcon),
-                label: label,
+                icon: brandMark(AppColors.textSecondary),
+                selectedIcon: brandMark(AppColors.onPrimary),
+                label: l10n.navHome,
               ),
-          ],
+              for (final (icon, selectedIcon, label) in tabs)
+                NavigationDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(selectedIcon),
+                  label: label,
+                ),
+            ],
+          ),
         ),
       ),
     );

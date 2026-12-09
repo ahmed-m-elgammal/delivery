@@ -13,13 +13,13 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get deliverTo => 'Deliver to';
 
   @override
+  String get chooseAddress => 'Choose address';
+
+  @override
   String get searchHint => 'Search vendors or products';
 
   @override
   String get openNowTitle => 'Open now near you';
-
-  @override
-  String get seeAll => 'See all';
 
   @override
   String get statusOpen => 'Open';

@@ -7,6 +7,7 @@ library;
 export 'l10n/cart_localizations.dart';
 export 'src/domain/address_line.dart';
 export 'src/domain/reorder_use_case.dart';
+export 'src/presentation/address_picker.dart';
 export 'src/presentation/address_screen.dart';
 export 'src/presentation/address_view_model.dart';
 export 'src/presentation/pin_picker_screen.dart';

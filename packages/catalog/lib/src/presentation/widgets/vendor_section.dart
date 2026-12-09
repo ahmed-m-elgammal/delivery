@@ -10,14 +10,12 @@ import 'vendor_card.dart';
 class VendorSection extends StatelessWidget {
   const VendorSection({
     required this.title,
-    required this.seeAll,
     required this.vendors,
     required this.onVendorTap,
     super.key,
   });
 
   final String title;
-  final String seeAll;
   final List<Vendor> vendors;
   final ValueChanged<Vendor> onVendorTap;
 
@@ -28,7 +26,13 @@ class VendorSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.md),
-        SectionHeader(title: title, action: seeAll),
+        // The card surface starts AppSpacing.xs inside this column (Material's
+        // own card margin), so the heading carries the same inset to sit on
+        // the card's edge instead of 4 px proud of it (Ali 84153689).
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
+          child: SectionHeader(title: title),
+        ),
         const SizedBox(height: AppSpacing.sm),
         for (final vendor in vendors)
           Padding(
