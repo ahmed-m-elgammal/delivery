@@ -48,14 +48,23 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
 
 ## Multi-vendor app gaps (found in the multi-vendor cart audit, 9 Dec 2026)
 
-The audit ran read-only against a real database with the flag on. The server side holds: one order, one part per vendor, the fees, vendor isolation and the rider claim. Two app-side defects did not. Neither is fixed; they are written here as future work.
+The audit ran read-only against a real database with the flag on. The server side holds: one order, one part per vendor, the fees, vendor isolation and the rider claim. Four app-side gaps did not. None is fixed; they are written here as future work. The first two are what a customer and a rider see while the order is moving, the last two what the customer sees after it is done.
 
-- [ ] **A past order row names one vendor and shows the whole order's total.**
+- [ ] **1. The customer is never told the first bag arrived.**
+  A two-vendor order is one order with one part per vendor, and the order's status is derived from its parts: `derive_order_status` returns the earliest step among the parts still moving (`supabase/migrations/0026_status_event_guards.sql:4-40`). When the rider delivers the first vendor's bag while the second is still out, the order's status does not change, and the push trigger fires only when it does (`supabase/migrations/0047_push_notifications.sql:75-80`). So the customer sees the order sit at one step while half of it has arrived, and nothing in the app says a bag landed.
+  The tracking screen is not the gap: it already draws one card per part, with tabs when there is more than one (`packages/orders/lib/src/presentation/order_tracking_screen.dart:257-270`), and its headline takes the slowest part still moving (`packages/orders/lib/src/domain/order_tracking.dart:227-236`).
+  A correct fix has to make a part's arrival reach the customer and stop the derived status hiding a finished part. Rule 6 still holds - a push exists only because an order changed state - so the work is a status-model change on the server, not a new way to send a push.
+
+- [ ] **2. The rider app shows one multi-vendor order as two separate jobs.**
+  The server gives the whole order to one rider and joins the second bag to the rider already carrying the first (0133). But `rider_orders()` builds one card per open part (`supabase/migrations/0111_rider_orders_open_parts_first.sql:27-56`), and the rider home renders that answer as a flat list (`packages/rider/lib/src/presentation/rider_home_view_model.dart:34`), so a two-vendor order reads as two jobs. The card does carry `other_parts_in_flight` (`supabase/migrations/0157_rider_card_address_details.sql:61`), but nothing in Dart or TypeScript reads it, so the only signal that a second bag joined is the push.
+  A correct fix has to show one job with its pickups and handle the second bag inside it: which card the rider works from, what the list does with the second part, and what a tap on the second-bag push opens. The card field already answers "is another part in flight", so the missing half is the app side.
+
+- [ ] **3. A past order row names one vendor and shows the whole order's total.**
   On the Orders tab a two-vendor order reads as one shop: the card's title is the first part's vendor name, and the line under it is the whole order's item count and `total_payable`. For a mixed order that reads as a single vendor charging both vendors' money.
   Code: `packages/orders/lib/src/data/orders_mapper.dart:94-108`. `pastOrder` takes `parts.first` for the name (line 98) and `order['total_payable']` for the total (line 105), and the comment at 94-95 records this as what the row's meta line reads. The card that prints it is `packages/orders/lib/src/presentation/widgets/past_order_card.dart:36` for the name and 49-58 for the date, items and total.
   A correct fix has to keep the row honest in both cases: the name has to say the order held more than one vendor (or the row has to carry one line per vendor), and the total has to read as the order's total rather than one vendor's. The figure stays the server's, with no arithmetic in the widget.
 
-- [ ] **Order again on a mixed past order comes back with one vendor's items.**
+- [ ] **4. Order again on a mixed past order comes back with one vendor's items.**
   The button refills the cart from the first vendor only, so a re-order of a two-vendor order arrives short. The other vendors' units are counted as skipped and the customer is told "Some items are no longer available. N items were left out.", which blames the menu for a limit the app applied.
   Code: `packages/cart/lib/src/domain/reorder_use_case.dart:31-73`. `keepVendor = byVendor.keys.first` (line 40), every line of another vendor is counted as skipped (lines 51-58), then the cart is cleared and refilled with what is left (lines 64-71). The comment at 21-24 records the one-vendor-per-cart rule it was written for (Ali, 9 Dec 2026, Telegram 84150019 point 5). The message is `reorderSkipped`: `packages/cart/lib/l10n/cart_localizations_en.dart:340-350` and `packages/cart/lib/l10n/cart_localizations_ar.dart:335-338`.
   A correct fix has to put every vendor's items back when the cart takes more than one shop, and say plainly which items were left out because the menu no longer has them and which because the cart holds one vendor.
