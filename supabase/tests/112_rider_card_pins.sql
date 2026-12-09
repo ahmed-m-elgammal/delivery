@@ -12,6 +12,10 @@
 --      is gone with it; the branch pin, which is not a secret, stays.
 --   6. an order with no pin and a branch with no location send null, not zeros.
 -- Self-contained: ids use the fb12 prefix, and it rolls back.
+--
+-- The temp tables carry the 154 in their names because the suite runs every
+-- file in one session and a temp table outlives the rollback: 0101 already has
+-- a c_a, and a plain c_a here collided with it (run 48266171912).
 reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
@@ -73,21 +77,21 @@ insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery
 -- ===== 1. the rider holding the part reads both pins =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000002"}', false);
-create temp table c_a as select rider_card_json('fb12e000-0000-4000-8000-000000000001') as j;
-grant all on c_a to authenticated;
+create temp table c_154a as select rider_card_json('fb12e000-0000-4000-8000-000000000001') as j;
+grant all on c_154a to authenticated;
 select t_assert(
-  (select round(((j -> 'branch_location' ->> 'lat')::numeric), 4) from c_a) = 30.0400,
+  (select round(((j -> 'branch_location' ->> 'lat')::numeric), 4) from c_154a) = 30.0400,
   'the branch pin is the branch latitude, 30.04');
 select t_assert(
-  (select round(((j -> 'branch_location' ->> 'lon')::numeric), 4) from c_a) = 31.2500,
+  (select round(((j -> 'branch_location' ->> 'lon')::numeric), 4) from c_154a) = 31.2500,
   'the branch pin is the branch longitude, 31.25');
 select t_assert(
-  (select round(((j -> 'customer_location' ->> 'lat')::numeric), 4) from c_a) = 30.0500,
+  (select round(((j -> 'customer_location' ->> 'lat')::numeric), 4) from c_154a) = 30.0500,
   'the customer pin is the order''s address latitude, 30.05');
 select t_assert(
-  (select round(((j -> 'customer_location' ->> 'lon')::numeric), 4) from c_a) = 31.3000,
+  (select round(((j -> 'customer_location' ->> 'lon')::numeric), 4) from c_154a) = 31.3000,
   'the customer pin is the order''s address longitude, 31.30');
-select t_assert((select j ->> 'address_line' from c_a) = '12 Nile St',
+select t_assert((select j ->> 'address_line' from c_154a) = '12 Nile St',
   'the text address is still sent beside the pin: the client keeps it as the fallback');
 
 -- ===== 2. another approved rider gets no card, so no pin =====
@@ -109,21 +113,21 @@ select t_assert(rider_card_json('fb12e000-0000-4000-8000-000000000001') is null,
 
 -- ===== 4. the pool carries no pin =====
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000003"}', false);
-create temp table p_b as select rider_pool() as j;
-grant all on p_b to authenticated;
-select t_assert((select jsonb_array_length(j -> 'orders') from p_b) = 1,
+create temp table p_154d as select rider_pool() as j;
+grant all on p_154d to authenticated;
+select t_assert((select jsonb_array_length(j -> 'orders') from p_154d) = 1,
   'the free ready bag is in the pool');
-select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'customer_location') from p_b),
+select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'customer_location') from p_154d),
   'the pool card carries no customer pin key at all');
-select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'branch_location') from p_b),
+select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'branch_location') from p_154d),
   'the pool card carries no branch pin key either: the pool is not where a route is read');
-select t_assert((select jsonb_exists(j -> 'orders' -> 0 -> 'vendors' -> 0, 'branch_address') from p_b),
+select t_assert((select jsonb_exists(j -> 'orders' -> 0 -> 'vendors' -> 0, 'branch_address') from p_154d),
   'the pool still says the branch address as text, which is what it always sent');
-select t_assert((select j::text not like '%customer_location%' from p_b),
+select t_assert((select j::text not like '%customer_location%' from p_154d),
   'nothing anywhere in the pool payload names the customer''s pin');
-select t_assert((select j::text not like '%address_location%' from p_b),
+select t_assert((select j::text not like '%address_location%' from p_154d),
   'nothing anywhere in the pool payload names the order''s address column');
-select t_assert((select j::text not like '%"lat"%' from p_b),
+select t_assert((select j::text not like '%"lat"%' from p_154d),
   'and nothing anywhere in it carries a latitude at all');
 
 -- ===== 5. a delivered part keeps its card and loses the customer pin =====
@@ -131,23 +135,23 @@ select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-0000000
 select rider_order_action('fb12e000-0000-4000-8000-000000000001', 'picked_up');
 select rider_order_action('fb12e000-0000-4000-8000-000000000001', 'on_the_way');
 select rider_order_action('fb12e000-0000-4000-8000-000000000001', 'delivered');
-create temp table c_a2 as select rider_card_json('fb12e000-0000-4000-8000-000000000001') as j;
-grant all on c_a2 to authenticated;
-select t_assert((select j is not null from c_a2),
+create temp table c_154b as select rider_card_json('fb12e000-0000-4000-8000-000000000001') as j;
+grant all on c_154b to authenticated;
+select t_assert((select j is not null from c_154b),
   'the card still answers after delivery, because the rider is still on the part');
-select t_assert((select j -> 'customer_location' from c_a2) = 'null'::jsonb,
+select t_assert((select j -> 'customer_location' from c_154b) = 'null'::jsonb,
   'a finished delivery sends no customer pin: null, not a stale one');
-select t_assert((select j -> 'branch_location' is not null from c_a2),
+select t_assert((select j -> 'branch_location' is not null from c_154b),
   'the branch pin stays, because a branch location is not a secret');
 
 -- ===== 6. no pin and no branch location send null, never zeros =====
-create temp table c_a3 as select rider_card_json('fb12e000-0000-4000-8000-000000000003') as j;
-grant all on c_a3 to authenticated;
-select t_assert((select j -> 'customer_location' from c_a3) = 'null'::jsonb,
+create temp table c_154c as select rider_card_json('fb12e000-0000-4000-8000-000000000003') as j;
+grant all on c_154c to authenticated;
+select t_assert((select j -> 'customer_location' from c_154c) = 'null'::jsonb,
   'an order placed without a pin sends null, not a point at 0,0');
-select t_assert((select j -> 'branch_location' from c_a3) = 'null'::jsonb,
+select t_assert((select j -> 'branch_location' from c_154c) = 'null'::jsonb,
   'a branch with no location sends null');
-select t_assert((select j ->> 'address_line' from c_a3) = '14 Nile St',
+select t_assert((select j ->> 'address_line' from c_154c) = '14 Nile St',
   'the text address is what is left to route by, so it is still there');
 reset role;
 
