@@ -26,6 +26,12 @@ class ActiveOrderCard extends StatelessWidget {
 
   final ActiveOrderSummary order;
 
+  /// How many bags the order will have arrive. The server's count when the
+  /// caller sent one, otherwise every part: a cancelled bag must not be
+  /// promised as one that is still coming.
+  int _bagsArriving(ActiveOrderSummary order) =>
+      order.bagsArriving > 0 ? order.bagsArriving : order.vendorCount;
+
   /// Third meta element (wireframes 1-home and 6-orders): the total
   /// when the order carries one, otherwise the payment method.
   String _metaThird(OrdersLocalizations l10n, String languageCode) {
@@ -87,7 +93,7 @@ class ActiveOrderCard extends StatelessWidget {
                 // running, so on a multi-vendor order it says nothing about a
                 // bag that has already landed. This is the line that does.
                 if (order.partsDelivered > 0 &&
-                    order.partsDelivered < order.vendorCount)
+                    order.partsDelivered < _bagsArriving(order))
                   Text(
                     l10n.activeOrderBagsArrived(
                       AppNumberFormat.integer(
@@ -95,7 +101,7 @@ class ActiveOrderCard extends StatelessWidget {
                         languageCode,
                       ),
                       AppNumberFormat.integer(
-                        order.vendorCount,
+                        _bagsArriving(order),
                         languageCode,
                       ),
                     ),

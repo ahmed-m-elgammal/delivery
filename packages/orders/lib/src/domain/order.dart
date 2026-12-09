@@ -87,6 +87,7 @@ class ActiveOrderSummary {
     required this.payment,
     this.totalPiasters,
     this.partsDelivered = 0,
+    this.bagsArriving = 0,
   });
 
   /// Human-facing order number, no hash (the widget adds it).
@@ -111,6 +112,14 @@ class ActiveOrderSummary {
   /// running, so on a multi-vendor order it says nothing about a bag that has
   /// already landed; this is what stops the active card hiding one.
   final int partsDelivered;
+
+  /// How many bags this order will ever have arrive: every part except the
+  /// ones on a terminal cancel or reject step. Not [vendorCount], which counts
+  /// the kitchens the order came from even when one of them cancelled: a
+  /// three-bag order with one bag cancelled must not promise "1 of 3" when only
+  /// two bags will ever land. Zero when the caller did not say, and the card
+  /// then falls back to [vendorCount].
+  final int bagsArriving;
 }
 
 /// The "Your last order" info card on home. Order again is not on this

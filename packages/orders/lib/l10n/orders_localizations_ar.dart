@@ -69,7 +69,7 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
 
   @override
   String activeOrderBagsArrived(String done, String total) {
-    return '$done من $total وصلوا';
+    return 'وصل $done من $total شنطة';
   }
 
   @override

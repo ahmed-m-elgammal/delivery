@@ -34,15 +34,19 @@ void main() {
     await tester.pump();
   }
 
-  ActiveOrderSummary active({required int vendorCount, int delivered = 0}) =>
-      ActiveOrderSummary(
-        displayId: '1042',
-        statusCode: 'preparing',
-        vendorCount: vendorCount,
-        itemCount: 3,
-        payment: PaymentMethod.cashOnDelivery,
-        partsDelivered: delivered,
-      );
+  ActiveOrderSummary active({
+    required int vendorCount,
+    int delivered = 0,
+    int? arriving,
+  }) => ActiveOrderSummary(
+    displayId: '1042',
+    statusCode: 'preparing',
+    vendorCount: vendorCount,
+    itemCount: 3,
+    payment: PaymentMethod.cashOnDelivery,
+    partsDelivered: delivered,
+    bagsArriving: arriving ?? vendorCount,
+  );
 
   testWidgets('one bag of two arrived says so under the meta line', (
     tester,
@@ -61,7 +65,20 @@ void main() {
       locale: const Locale('ar'),
     );
 
-    expect(find.text('2 من 3 وصلوا'), findsOneWidget);
+    expect(find.text('وصل 2 من 3 شنطة'), findsOneWidget);
+  });
+
+  testWidgets('a cancelled bag is not counted among the bags to come', (
+    tester,
+  ) async {
+    // three kitchens, one bag cancelled: "1 of 2", because only two bags will
+    // ever arrive. vendorCount stays 3, since the order did come from three.
+    await pumpOrders(
+      tester,
+      active: active(vendorCount: 3, delivered: 1, arriving: 2),
+    );
+
+    expect(find.text('1 of 2 bags arrived'), findsOneWidget);
   });
 
   testWidgets('nothing has arrived, so the line stays off', (tester) async {
