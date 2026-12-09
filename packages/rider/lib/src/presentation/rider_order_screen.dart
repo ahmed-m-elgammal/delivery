@@ -5,19 +5,22 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
+import 'rider_order_actions_bar.dart';
 import 'rider_order_sections.dart';
 import 'rider_order_view_model.dart';
+import 'rider_report_sheet.dart';
 import 'rider_stacked_dialog.dart';
 
 /// One delivery: where to pick up, who to deliver to, what is in the bag, the
-/// cash and the delivery fee, and the one button for the next step. Pops with
-/// true when something changed, so the list behind it reloads.
+/// cash and the delivery fee, and the one step for this stage. Pops with true
+/// when something changed, so the list behind it reloads.
 class RiderOrderScreen extends StatefulWidget {
   const RiderOrderScreen({
     required this.order,
     required this.actions,
     required this.onCall,
     this.onOpenMaps,
+    this.onHelp,
     super.key,
   });
 
@@ -27,9 +30,13 @@ class RiderOrderScreen extends StatefulWidget {
   /// Dials a phone number; null hides the call buttons.
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the maps buttons, so a
+  /// Opens a link in the device's maps app; null hides the route buttons, so a
   /// build with no launcher shows the address as text only.
   final void Function(Uri link)? onOpenMaps;
+
+  /// Opens a chat with support about this order; null hides the help button in
+  /// the app bar and the row in the report sheet.
+  final VoidCallback? onHelp;
 
   @override
   State<RiderOrderScreen> createState() => _RiderOrderScreenState();
@@ -46,6 +53,10 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     _viewModel.dispose();
     super.dispose();
   }
+
+  /// Closes with whether anything moved, so the list knows to reload. The back
+  /// arrow and the system gesture take the same path.
+  void _close() => Navigator.of(context).pop(_viewModel.changed);
 
   /// The delivered confirmation. No server sends the figure yet, so it names
   /// the food and the fee as two amounts and says the fee is taken once, rather
@@ -75,14 +86,29 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
         'ready' => l10n.riderStatusReady,
         'picked_up' => l10n.riderStatusPickedUp,
         'on_the_way' => l10n.riderStatusOnTheWay,
+        'delivered' => l10n.riderStatusDelivered,
+        'cancelled' => l10n.riderStatusCancelled,
+        'rejected' => l10n.riderStatusRejected,
         _ => l10n.riderStatusOther,
       };
 
-  String _label(RiderLocalizations l10n, String action) => switch (action) {
-    'picked_up' => l10n.riderActionPickedUp,
-    'on_the_way' => l10n.riderActionOnTheWay,
-    _ => l10n.riderActionDelivered,
+  /// The pill's colour for the same step. It is never the only signal: the
+  /// words are always beside it, and the steps below spell out the same thing.
+  AppStatusTone _tone(String status) => switch (status) {
+    'accepted' || 'ready' => AppStatusTone.warning,
+    'picked_up' || 'on_the_way' => AppStatusTone.inProgress,
+    'delivered' => AppStatusTone.success,
+    'cancelled' || 'rejected' => AppStatusTone.danger,
+    _ => AppStatusTone.neutral,
   };
+
+  /// What the swipe under the screen says it will do.
+  String _swipeLabel(RiderLocalizations l10n, String action) =>
+      switch (action) {
+        'picked_up' => l10n.riderSwipePickedUp,
+        'on_the_way' => l10n.riderSwipeOnTheWay,
+        _ => l10n.riderSwipeDelivered,
+      };
 
   Future<void> _advance(RiderLocalizations l10n, String action) async {
     if (action == 'delivered') {
@@ -135,6 +161,22 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     if (done && mounted) Navigator.of(context).pop(true);
   }
 
+  /// The flag: the moves this screen can actually make when something is wrong.
+  Future<void> _report(RiderLocalizations l10n) async {
+    final choice = await showRiderReportSheet(
+      context,
+      canDrop: _viewModel.canDrop,
+      canHelp: widget.onHelp != null,
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case RiderReportChoice.drop:
+        await _drop(l10n);
+      case RiderReportChoice.help:
+        widget.onHelp?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
@@ -143,19 +185,51 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
       builder: (context, _) {
         final order = _viewModel.order;
         final action = _viewModel.nextAction;
-        final canDrop = _viewModel.canDrop;
-        final pastPickup = _viewModel.pastPickup;
         final problem = _problem(l10n);
+        // Past the line, handing the order back is a support call: the action
+        // is not drawn at all, so nothing here can only fail.
+        final supportLine = !_viewModel.canDrop &&
+                _viewModel.pastPickup &&
+                problem == null
+            ? l10n.riderDropCallSupport
+            : null;
         return PopScope<bool>(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) Navigator.of(context).pop(_viewModel.changed);
+            if (!didPop) _close();
           },
           child: Scaffold(
-            appBar: AppAppBar(title: l10n.riderOrderNumber(order.number)),
+            appBar: AppAppBar(
+              title: l10n.riderOrderNumber(order.number),
+              leading: Tooltip(
+                message: l10n.riderBackAction,
+                child: AppIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: _close,
+                ),
+              ),
+              actions: [
+                if (widget.onHelp != null)
+                  Tooltip(
+                    message: l10n.riderHelpAction,
+                    child: AppIconButton(
+                      icon: Icons.headset_mic_rounded,
+                      onTap: widget.onHelp,
+                    ),
+                  ),
+                Tooltip(
+                  message: l10n.riderReportAction,
+                  child: AppIconButton(
+                    icon: Icons.flag_rounded,
+                    onTap: () => _report(l10n),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+            ),
             body: ListView(
               // Extra room at the bottom so the last line can be scrolled
-              // clear of the pinned action instead of ending under it.
+              // clear of the pinned swipe instead of ending under it.
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.md,
@@ -163,149 +237,55 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 AppSpacing.xl,
               ),
               children: [
-                // The step, at a glance, before any detail: which half of the
-                // job this is and how far it has run.
-                _StepStrip(
-                  label: _statusLabel(l10n, order.status),
-                  progress: _viewModel.progress,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                // The money first: it is the one figure a rider has to know
-                // before he leaves the shop and again at the door, and at 320
-                // it used to sit half under the pinned action.
-                CashSection(order: order),
-                const SizedBox(height: AppSpacing.xs),
-                OrderGroup(
-                  blocks: [
-                    PickupSection(
-                      order: order,
-                      onCall: widget.onCall,
-                      onOpenMaps: widget.onOpenMaps,
+                // The state first, at the size it deserves, with the three
+                // steps under it: where this bag is, in words, without a bar
+                // that shows a fraction of nothing.
+                Row(
+                  children: [
+                    AppStatusPill(
+                      label: _statusLabel(l10n, order.status),
+                      tone: _tone(order.status),
+                      size: AppStatusSize.large,
                     ),
-                    CustomerSection(
-                      order: order,
-                      onCall: widget.onCall,
-                      onOpenMaps: widget.onOpenMaps,
-                    ),
-                    ItemsSection(order: order),
                   ],
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                AppStepTracker(
+                  steps: [
+                    l10n.riderStepToRestaurant,
+                    l10n.riderStepPickedUp,
+                    l10n.riderStepDelivered,
+                  ],
+                  done: _viewModel.stepsDone,
+                  active: _viewModel.stepActive,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                CashSection(order: order),
+                PickupSection(
+                  order: order,
+                  onCall: widget.onCall,
+                  onOpenMaps: widget.onOpenMaps,
+                ),
+                CustomerSection(
+                  order: order,
+                  onCall: widget.onCall,
+                  onOpenMaps: widget.onOpenMaps,
+                ),
+                ItemsSection(order: order),
               ],
             ),
-            // An order he carries but cannot move yet (an admin can put him on
-            // one the kitchen has not finished) has no step button, so the bar
-            // stands for the way out alone rather than disappearing.
-            bottomNavigationBar: action == null && !canDrop
-                ? null
-                : SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (problem != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                problem,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                          // The one action on the screen, pinned above the
-                          // safe area at the primary height: a rider standing
-                          // in a shop never scrolls to find it.
-                          if (action != null)
-                            SizedBox(
-                              height: AppSize.primaryAction,
-                              child: AppButton(
-                                label: _label(l10n, action),
-                                loading: _viewModel.busy,
-                                onPressed: _viewModel.busy
-                                    ? null
-                                    : () => _advance(l10n, action),
-                              ),
-                            ),
-                          // The way out sits under the step, quiet and last: it
-                          // is the rare move, and it is never the one a thumb
-                          // lands on by accident. Past pickup there is no way
-                          // out but support, so the action goes away and the
-                          // line that replaces it says where to go - once, in
-                          // the error colour when the server has just refused,
-                          // quietly otherwise.
-                          if (canDrop)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xs,
-                              ),
-                              child: AppButton(
-                                label: l10n.riderDropAction,
-                                kind: AppButtonKind.text,
-                                onPressed: _viewModel.busy
-                                    ? null
-                                    : () => _drop(l10n),
-                              ),
-                            )
-                          else if (pastPickup && problem == null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xs,
-                              ),
-                              child: Text(
-                                l10n.riderDropCallSupport,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+            bottomNavigationBar: RiderOrderActionsBar(
+              swipeLabel: action == null ? null : _swipeLabel(l10n, action),
+              busy: _viewModel.busy,
+              problem: problem,
+              supportLine: supportLine,
+              onConfirmed: () {
+                if (action != null) _advance(l10n, action);
+              },
+            ),
           ),
         );
       },
-    );
-  }
-}
-
-/// The order's step as one line: the status word, and a bar that shows how far
-/// the delivery has run. Colour is never the only signal, so the word is always
-/// there beside the bar.
-class _StepStrip extends StatelessWidget {
-  const _StepStrip({required this.label, required this.progress});
-
-  final String label;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            AppStatusPill(label: label, tone: AppStatusTone.inProgress),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: AppSpacing.xs,
-            backgroundColor: scheme.surfaceContainerHighest,
-          ),
-        ),
-      ],
     );
   }
 }

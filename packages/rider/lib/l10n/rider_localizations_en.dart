@@ -548,4 +548,38 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDropCallSupport => 'Call support to hand this order back.';
+
+  @override
+  String get riderStepToRestaurant => 'To restaurant';
+
+  @override
+  String get riderStepPickedUp => 'Picked up';
+
+  @override
+  String get riderStepDelivered => 'Delivered';
+
+  @override
+  String get riderSwipePickedUp => 'Swipe to confirm pickup';
+
+  @override
+  String get riderSwipeOnTheWay => 'Swipe: I\'m on the way';
+
+  @override
+  String get riderSwipeDelivered => 'Swipe to confirm delivery';
+
+  @override
+  String get riderReportAction => 'Report a problem';
+
+  @override
+  String get riderReportTitle => 'What\'s wrong?';
+
+  @override
+  String get riderReportBody =>
+      'Pick what happened and we\'ll send it to support with the order.';
+
+  @override
+  String get riderHelpAction => 'Get help';
+
+  @override
+  String get riderBackAction => 'Back';
 }

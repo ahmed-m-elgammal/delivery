@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
+import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'support/fake_orders.dart';
@@ -37,9 +38,11 @@ void main() {
       ),
     );
     await t.pump();
-    await t.tap(find.text(RiderLocalizations.of(
-      t.element(find.byType(RiderOrderScreen)),
-    ).riderActionDelivered));
+    // the step is a swipe now, and the drag runs the way the language reads
+    await t.drag(
+      find.byType(AppSwipeConfirm),
+      Offset(locale.languageCode == 'ar' ? -400 : 400, 0),
+    );
     await t.pumpAndSettle();
     await expectLater(
       find.byType(AlertDialog),

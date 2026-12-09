@@ -52,15 +52,23 @@ class RiderOrderViewModel extends ChangeNotifier {
       _order.deliveryFeeCollected ||
       !dropAllowedStatuses.contains(_order.status);
 
-  /// How far through the delivery this bag is, 0 to 1, for the strip under the
-  /// status word. It is a reading of the step the server sent, never a clock or
-  /// a distance: a part still at placed or preparing is a third of the way,
-  /// ready is a half, picked up is most of the way, on the way is the end.
-  double get progress => switch (_order.status) {
-    'placed' || 'accepted' || 'preparing' => 0.2,
-    'ready' => 0.5,
-    'picked_up' => 0.8,
-    _ => 1,
+  /// How many of the three steps are behind this bag, for the tracker under
+  /// the status word: none until he has the food, the first two once he does
+  /// (picking up is what turns the trip to the shop into the trip to the door),
+  /// all three when the customer has it.
+  int get stepsDone => switch (_order.status) {
+    'picked_up' || 'on_the_way' => 2,
+    'delivered' => 3,
+    _ => 0,
+  };
+
+  /// The step the tracker highlights. A ready bag is still going to the shop,
+  /// so the shop is the step in hand until the food is in the bag; after that
+  /// it is the drop, and a delivered bag keeps the last step lit.
+  int get stepActive => switch (_order.status) {
+    'picked_up' || 'on_the_way' => 1,
+    'delivered' => 2,
+    _ => 0,
   };
 
   /// Takes the next step. True when the bag moved.

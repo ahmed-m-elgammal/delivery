@@ -1019,12 +1019,77 @@ abstract class RiderLocalizations {
   /// **'Hand it back'**
   String get riderDropConfirm;
 
-  /// Under the step once the order is past pickup: there is no way out but
-  /// support (0155).
+  /// Under the step once the order is past pickup: there is no way out but support (0155).
   ///
   /// In en, this message translates to:
   /// **'Call support to hand this order back.'**
   String get riderDropCallSupport;
+
+  /// The first of the three steps under the status pill: the ride to the shop.
+  ///
+  /// In en, this message translates to:
+  /// **'To restaurant'**
+  String get riderStepToRestaurant;
+
+  /// The middle step: the food is in the bag.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get riderStepPickedUp;
+
+  /// The last step: the customer has the food.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get riderStepDelivered;
+
+  /// The swipe under the screen while the bag is at ready: it marks the food collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to confirm pickup'**
+  String get riderSwipePickedUp;
+
+  /// The swipe once the food is collected: it tells the customer the rider is moving.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe: I\'m on the way'**
+  String get riderSwipeOnTheWay;
+
+  /// The swipe on the last step; the confirmation dialog follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to confirm delivery'**
+  String get riderSwipeDelivered;
+
+  /// Names the flag in the app bar, on a long press and for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get riderReportAction;
+
+  /// Title of the sheet behind the flag.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get riderReportTitle;
+
+  /// Body of the sheet: what choosing a row does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what happened and we\'ll send it to support with the order.'**
+  String get riderReportBody;
+
+  /// Names the support button in the app bar, on a long press and for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get riderHelpAction;
+
+  /// Names the back arrow in the app bar, on a long press and for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get riderBackAction;
 }
 
 class _RiderLocalizationsDelegate

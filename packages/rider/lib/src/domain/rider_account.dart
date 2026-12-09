@@ -65,6 +65,16 @@ class RiderSupport {
 
   final String? phone;
   final String? whatsapp;
+
+  /// The chat link that opens support with [message] already written, or null
+  /// when the dashboard has configured no number. Same `wa.me` shape the help
+  /// module builds for customers (rules-v1 6.2).
+  Uri? whatsappLink(String message) {
+    final digits = whatsapp;
+    if (digits == null || digits.isEmpty) return null;
+    final text = message.trim();
+    return Uri.https('wa.me', '/$digits', text.isEmpty ? null : {'text': text});
+  }
 }
 
 /// Everything the rider's account screens need from outside the module, given

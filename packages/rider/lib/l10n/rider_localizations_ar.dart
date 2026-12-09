@@ -545,4 +545,37 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderDropCallSupport => 'كلّم الدعم عشان ترجّع الطلب.';
+
+  @override
+  String get riderStepToRestaurant => 'للمطعم';
+
+  @override
+  String get riderStepPickedUp => 'استلمت';
+
+  @override
+  String get riderStepDelivered => 'سلّمت';
+
+  @override
+  String get riderSwipePickedUp => 'اسحب عشان تأكد الاستلام';
+
+  @override
+  String get riderSwipeOnTheWay => 'اسحب: أنا في الطريق';
+
+  @override
+  String get riderSwipeDelivered => 'اسحب عشان تأكد التسليم';
+
+  @override
+  String get riderReportAction => 'في مشكلة؟';
+
+  @override
+  String get riderReportTitle => 'في إيه؟';
+
+  @override
+  String get riderReportBody => 'اختار اللي حصل، وهنبعت للدعم مع الطلب.';
+
+  @override
+  String get riderHelpAction => 'كلّم الدعم';
+
+  @override
+  String get riderBackAction => 'رجوع';
 }

@@ -4,9 +4,13 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
-import 'rider_stop_action_button.dart';
 
-/// A titled block of the order screen.
+/// One block of the order, in the one card the screen uses.
+///
+/// The screen used to draw two shapes: a single card for the cash and a grouped
+/// card with hairlines for the stops, which read as two kinds of thing on a
+/// phone. Every block is the same card now, with the same padding and the same
+/// quiet heading.
 class OrderSection extends StatelessWidget {
   const OrderSection({this.title, required this.children, super.key});
 
@@ -19,81 +23,21 @@ class OrderSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: AppCard(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (title != null)
               Text(
                 title!,
                 style: text.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
+            if (title != null) const SizedBox(height: AppSpacing.xs),
             ...children,
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One block inside a shared card: a small heading and its lines, with no
-/// border of its own. Three bordered boxes stacked down a 320-wide screen read
-/// as three unrelated things; one card with hairlines reads as one order.
-class OrderBlock extends StatelessWidget {
-  const OrderBlock({required this.title, required this.children, super.key});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: text.labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ...children,
-      ],
-    );
-  }
-}
-
-/// The card that holds the blocks of one order, a hairline between them.
-class OrderGroup extends StatelessWidget {
-  const OrderGroup({required this.blocks, super.key});
-
-  final List<Widget> blocks;
-
-  @override
-  Widget build(BuildContext context) {
-    final children = <Widget>[];
-    for (var i = 0; i < blocks.length; i++) {
-      if (i > 0) {
-        children.add(const Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Divider(height: AppSize.hairline),
-        ));
-      }
-      children.add(blocks[i]);
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      // stretch, not centre: each block then starts at the screen's own start
-      // edge in both languages instead of floating in the middle of the card
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
         ),
       ),
     );
@@ -114,7 +58,7 @@ class PickupSection extends StatelessWidget {
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the maps button (no
+  /// Opens a link in the device's maps app; null hides the route button (no
   /// launcher in this build).
   final void Function(Uri link)? onOpenMaps;
 
@@ -128,7 +72,7 @@ class PickupSection extends StatelessWidget {
     // Which button it is comes from the payload, not from the address text: a
     // pin routes to the door, an address is only searched for.
     final pinned = order.branchLocation != null;
-    return OrderBlock(
+    return OrderSection(
       title: l10n.riderVendorSection,
       children: [
         // One name column, both languages: on an Arabic screen a vendor called
@@ -140,18 +84,16 @@ class PickupSection extends StatelessWidget {
         // Free text: a Latin street reads left to right inside an Arabic
         // screen, or `9 Road 233` comes out as `Road 233 9`.
         if (order.branchAddress != null) AppBidiText(order.branchAddress!),
-        if (phone != null && onCall != null)
-          StopActionButton(
-            icon: Icons.call_rounded,
-            label: l10n.riderCallBranch,
-            onPressed: () => onCall!(phone),
-          ),
-        if (maps != null && onOpenMaps != null)
-          StopActionButton(
-            icon: pinned ? Icons.directions_rounded : Icons.search_rounded,
-            label: pinned ? l10n.riderDirections : l10n.riderFindAddress,
-            onPressed: () => onOpenMaps!(maps),
-          ),
+        const SizedBox(height: AppSpacing.sm),
+        AppMapActions(
+          directionsLabel: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+          callLabel: l10n.riderCallBranch,
+          pinned: pinned,
+          onDirections: maps == null || onOpenMaps == null
+              ? null
+              : () => onOpenMaps!(maps),
+          onCall: phone == null || onCall == null ? null : () => onCall!(phone),
+        ),
       ],
     );
   }
@@ -171,7 +113,7 @@ class CustomerSection extends StatelessWidget {
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the maps button.
+  /// Opens a link in the device's maps app; null hides the route button.
   final void Function(Uri link)? onOpenMaps;
 
   @override
@@ -181,7 +123,7 @@ class CustomerSection extends StatelessWidget {
     final phone = order.customerPhone;
     final maps = order.customerMapsLink;
     final pinned = order.customerLocation != null;
-    return OrderBlock(
+    return OrderSection(
       title: l10n.riderCustomerSection,
       children: [
         // The customer's name is one column too, so it brings its own
@@ -190,18 +132,16 @@ class CustomerSection extends StatelessWidget {
           AppBidiText(order.customerName!, style: text.titleMedium),
         if (phone != null) Text(phone, textDirection: TextDirection.ltr),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
-        if (phone != null && onCall != null)
-          StopActionButton(
-            icon: Icons.call_rounded,
-            label: l10n.riderCallCustomer,
-            onPressed: () => onCall!(phone),
-          ),
-        if (maps != null && onOpenMaps != null)
-          StopActionButton(
-            icon: pinned ? Icons.directions_rounded : Icons.search_rounded,
-            label: pinned ? l10n.riderDirections : l10n.riderFindAddress,
-            onPressed: () => onOpenMaps!(maps),
-          ),
+        const SizedBox(height: AppSpacing.sm),
+        AppMapActions(
+          directionsLabel: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+          callLabel: l10n.riderCallCustomer,
+          pinned: pinned,
+          onDirections: maps == null || onOpenMaps == null
+              ? null
+              : () => onOpenMaps!(maps),
+          onCall: phone == null || onCall == null ? null : () => onCall!(phone),
+        ),
       ],
     );
   }
@@ -219,7 +159,7 @@ class ItemsSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final ar = locale == 'ar';
     final text = Theme.of(context).textTheme;
-    return OrderBlock(
+    return OrderSection(
       title: l10n.riderItemsSection,
       children: [
         for (final line in order.lines)
