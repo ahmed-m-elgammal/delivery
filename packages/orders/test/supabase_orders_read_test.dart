@@ -66,6 +66,20 @@ void main() {
     expect(card.totalPiasters, 36500);
   });
 
+  test('the card carries how many bags have landed', () {
+    final card = OrdersMapper.activeOrder(
+      _order(id: 'd0000000-2', partsDelivered: 1),
+    );
+    expect(card.partsDelivered, 1);
+  });
+
+  test('a row from before 0162 reads as nothing delivered', () {
+    // the column is missing on a client that has not migrated yet, and the
+    // card must not print a bag line for it
+    final card = OrdersMapper.activeOrder(_order(id: 'd0000000-3'));
+    expect(card.partsDelivered, 0);
+  });
+
   test('the tracking read builds the flow and the events from the config', () {
     final detail = OrdersMapper.tracking(
       _order(

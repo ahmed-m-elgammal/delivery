@@ -88,6 +88,7 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       payment: PaymentMethod.cashOnDelivery,
       totalPiasters: _piasters(order['total_payable']),
+      partsDelivered: (order['parts_delivered'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -83,6 +83,27 @@ class ActiveOrderCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+                // The status is the earliest step among the bags still
+                // running, so on a multi-vendor order it says nothing about a
+                // bag that has already landed. This is the line that does.
+                if (order.partsDelivered > 0 &&
+                    order.partsDelivered < order.vendorCount)
+                  Text(
+                    l10n.activeOrderBagsArrived(
+                      AppNumberFormat.integer(
+                        order.partsDelivered,
+                        languageCode,
+                      ),
+                      AppNumberFormat.integer(
+                        order.vendorCount,
+                        languageCode,
+                      ),
+                    ),
+                    key: const Key('active_order_bags_arrived'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),

@@ -86,6 +86,7 @@ class ActiveOrderSummary {
     required this.itemCount,
     required this.payment,
     this.totalPiasters,
+    this.partsDelivered = 0,
   });
 
   /// Human-facing order number, no hash (the widget adds it).
@@ -104,6 +105,12 @@ class ActiveOrderSummary {
   /// orders screen, whose meta line shows the total; null on home,
   /// where the meta line shows the payment method instead.
   final int? totalPiasters;
+
+  /// How many of the order's bags have arrived (`orders.parts_delivered`,
+  /// 0162). The derived status is the earliest step among the bags still
+  /// running, so on a multi-vendor order it says nothing about a bag that has
+  /// already landed; this is what stops the active card hiding one.
+  final int partsDelivered;
 }
 
 /// The "Your last order" info card on home. Order again is not on this

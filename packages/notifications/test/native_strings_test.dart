@@ -81,6 +81,7 @@ void main() {
       'rejected',
       'ready_for_pickup',
       'collected',
+      'part_delivered',
       'updated',
     ]) {
       expect(names, contains('push_status_$code'));

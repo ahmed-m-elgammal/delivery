@@ -68,6 +68,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   String get pastOrdersTitle => 'طلبات سابقة';
 
   @override
+  String activeOrderBagsArrived(String done, String total) {
+    return '$done من $total وصلوا';
+  }
+
+  @override
   String pastOrderMeta(
     String date,
     String items,
