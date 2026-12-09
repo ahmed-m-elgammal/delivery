@@ -74,6 +74,26 @@ insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery
    'delivery_platform', 'platform_riders', 'ready', 4000, 0, 0,
    'fb120000-0000-4000-8000-000000000002', now(), false, 20, false);
 
+-- What case 4 depends on, read as superuser so the read itself cannot be
+-- blocked by a policy: the free part's own columns, whether the pool's own
+-- predicate calls it waiting, and rider B's online row. Used only in a failure
+-- message, so a red run says which of the pool's preconditions was not met
+-- instead of only that the list was empty.
+create temp table d_154e as
+  select p.status_code, p.fulfilment, p.delivery_mode, p.rider_id, p.is_held,
+         p.needs_preparation,
+         part_waiting_for_rider(p.fulfilment, p.delivery_mode, p.status_code,
+                                p.rider_id, p.is_held, p.needs_preparation) as waiting
+    from order_parts p
+   where p.id = 'fb12e000-0000-4000-8000-000000000002';
+grant all on d_154e to authenticated;
+create temp table d_154f as
+  select r.is_online, r.vendor_id, o.needs_confirmation_call, o.call_confirmed_at
+    from riders r
+    join orders o on o.id = 'fb12d000-0000-4000-8000-000000000002'
+   where r.user_id = 'fb120000-0000-4000-8000-000000000003';
+grant all on d_154f to authenticated;
+
 -- ===== 1. the rider holding the part reads both pins =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000002"}', false);
@@ -116,7 +136,9 @@ select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-0000000
 create temp table p_154d as select rider_pool() as j;
 grant all on p_154d to authenticated;
 select t_assert((select jsonb_array_length(j -> 'orders') from p_154d) = 1,
-  'the free ready bag is in the pool');
+  'the free ready bag is in the pool; pool=' || (select j::text from p_154d)
+  || ' part=' || (select row_to_json(d)::text from d_154e d)
+  || ' rider=' || (select row_to_json(f)::text from d_154f f));
 select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'customer_location') from p_154d),
   'the pool card carries no customer pin key at all');
 select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'branch_location') from p_154d),
