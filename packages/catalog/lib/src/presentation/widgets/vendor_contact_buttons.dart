@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -11,7 +10,8 @@ import '../../../l10n/catalog_localizations.dart';
 /// `wa.me` links (see `contact_links.dart` for the number normalization). A
 /// branch with a phone and no WhatsApp gets Call alone, not a Call button and a
 /// dead second one, and a branch with no phone draws no row at all rather than
-/// a disabled pair.
+/// a disabled pair. The row itself is `shared_ui`'s, the same one the order
+/// screens use for support (AGENTS.md rule 3).
 class VendorContactButtons extends StatelessWidget {
   const VendorContactButtons({this.onCall, this.onWhatsApp, super.key});
 
@@ -23,34 +23,12 @@ class VendorContactButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (onCall == null && onWhatsApp == null) return const SizedBox.shrink();
     final l10n = CatalogLocalizations.of(context);
-    return Row(
-      children: [
-        if (onCall != null)
-          Expanded(
-            child: AppButton(
-              label: l10n.call,
-              kind: AppButtonKind.secondary,
-              leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
-              onPressed: onCall,
-            ),
-          ),
-        if (onCall != null && onWhatsApp != null)
-          const SizedBox(width: AppSpacing.sm),
-        if (onWhatsApp != null)
-          Expanded(
-            child: AppButton(
-              label: l10n.whatsapp,
-              kind: AppButtonKind.secondary,
-              leading: const Icon(
-                Icons.chat_bubble_rounded,
-                size: AppIconSize.meta,
-              ),
-              onPressed: onWhatsApp,
-            ),
-          ),
-      ],
+    return AppContactActions(
+      callLabel: l10n.call,
+      whatsAppLabel: l10n.whatsapp,
+      onCall: onCall,
+      onWhatsApp: onWhatsApp,
     );
   }
 }

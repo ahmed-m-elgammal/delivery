@@ -18,6 +18,8 @@ dependencies:
     path: ../catalog
   promo:
     path: ../promo
+  help:
+    path: ../help
   location:
     path: ../location
 dev_dependencies:

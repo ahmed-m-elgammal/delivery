@@ -100,17 +100,48 @@ void main() {
     expect(find.textContaining('1 items'), findsNothing);
   });
 
-  testWidgets('Help stays disabled until a number exists', (t) async {
+  testWidgets('no support control until a number exists', (t) async {
     final repo = _FixedRepository(
       _detail([
         _part('V', ['placed']),
       ]),
     );
     await _pump(t, repo, onOpenLink: (_) {});
-    final help = t.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Help'),
+    // a control that does nothing is worse than no control: with no number
+    // configured neither the app bar nor the footer offers one
+    expect(find.text('Help'), findsNothing);
+    expect(find.text('Call us'), findsNothing);
+    expect(find.text('WhatsApp us'), findsNothing);
+  });
+
+  testWidgets('Call us dials the support number', (t) async {
+    Uri? opened;
+    final repo = _FixedRepository(
+      _detail([
+        _part('V', ['placed']),
+      ], number: '+201025846123'),
     );
-    expect(help.onPressed, isNull);
+    await _pump(t, repo, onOpenLink: (uri) => opened = uri);
+
+    await t.tap(find.text('Call us'));
+
+    expect(opened.toString(), 'tel:+201025846123');
+  });
+
+  testWidgets('WhatsApp us opens the support number with the order', (t) async {
+    Uri? opened;
+    final repo = _FixedRepository(
+      _detail([
+        _part('V', ['placed']),
+      ], number: '+201025846123'),
+    );
+    await _pump(t, repo, onOpenLink: (uri) => opened = uri);
+
+    await t.tap(find.text('WhatsApp us'));
+
+    expect(opened!.host, 'wa.me');
+    expect(opened!.path, '/201025846123');
+    expect(opened!.queryParameters['text'], contains('1042'));
   });
 
   testWidgets('Help opens WhatsApp with the order number', (t) async {
@@ -260,15 +291,13 @@ void main() {
     expect(find.textContaining('Not available'), findsOneWidget);
   });
 
-  testWidgets('Help is not usable without a launcher, and opens it with one', (
+  testWidgets('no launcher draws no control; with one, both reach it', (
     t,
   ) async {
     const number = '+201000000000';
-    const help = 'Help';
-    const whatsapp = 'Need help? WhatsApp us';
 
-    // a configured number but no launcher: nothing to call, so neither
-    // control may present itself as usable
+    // a configured number but no launcher: nothing can open, so neither
+    // control is drawn at all rather than drawn dead
     await _pump(
       t,
       _FixedRepository(
@@ -277,20 +306,12 @@ void main() {
         ], number: number),
       ),
     );
-    expect(
-      t
-          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, help))
-          .onPressed,
-      isNull,
-    );
-    expect(
-      t
-          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, whatsapp))
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('Help'), findsNothing);
+    expect(find.text('Call us'), findsNothing);
+    expect(find.text('WhatsApp us'), findsNothing);
 
-    // with the app's launcher both controls reach it with the order number
+    // with the app's launcher the call dials and both WhatsApp controls
+    // carry the order number
     final opened = <Uri>[];
     await _pump(
       t,
@@ -301,11 +322,13 @@ void main() {
       ),
       onOpenLink: opened.add,
     );
-    await t.tap(find.widgetWithText(OutlinedButton, help));
-    await t.tap(find.widgetWithText(OutlinedButton, whatsapp));
+    await t.tap(find.text('Call us'));
+    await t.tap(find.widgetWithText(OutlinedButton, 'Help'));
+    await t.tap(find.text('WhatsApp us'));
 
-    expect(opened, hasLength(2));
-    for (final link in opened) {
+    expect(opened, hasLength(3));
+    expect(opened.first.toString(), 'tel:+201000000000');
+    for (final link in opened.skip(1)) {
       expect(link.host, 'wa.me');
       expect(link.path, '/201000000000');
       expect(link.queryParameters['text'], contains('1042'));

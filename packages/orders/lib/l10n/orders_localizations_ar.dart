@@ -171,7 +171,10 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
       'مش متاح بعد ما كل المحلات تقبل أو لما وقت الإلغاء يخلص';
 
   @override
-  String get needHelpWhatsApp => 'محتاج مساعدة؟ كلمنا واتساب';
+  String get supportCall => 'اتصل بنا';
+
+  @override
+  String get supportWhatsApp => 'كلمنا واتساب';
 
   @override
   String partMeta(String items, String total) {

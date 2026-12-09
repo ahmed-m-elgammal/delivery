@@ -170,9 +170,21 @@
   "@cashOnlyNote": {
     "description": "Footer note under the place-order button."
   },
-  "needHelpWhatsApp": "Need help? WhatsApp us",
-  "@needHelpWhatsApp": {
-    "description": "Footer help line (tasks 5.13: help always reachable)."
+  "supportTitle": "Need help?",
+  "@supportTitle": {
+    "description": "Footer help line above the Call and WhatsApp buttons (tasks 5.13: help always reachable)."
+  },
+  "supportCall": "Call us",
+  "@supportCall": {
+    "description": "Footer Call button; dials the dashboard's support number."
+  },
+  "supportWhatsApp": "WhatsApp us",
+  "@supportWhatsApp": {
+    "description": "Footer WhatsApp button; opens the dashboard's support number."
+  },
+  "supportWhatsAppMessage": "Hi, I need help with my order",
+  "@supportWhatsAppMessage": {
+    "description": "Prefilled WhatsApp text from the cart, before the order has a number (rules-v1 6.2)."
   },
   "emptyCartTitle": "Your cart is empty",
   "@emptyCartTitle": {

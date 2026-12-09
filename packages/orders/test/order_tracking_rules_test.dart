@@ -167,14 +167,14 @@ void main() {
     });
   });
 
-  group('help link (rules-v1 6.2)', () {
-    test('null until the WhatsApp number is configured', () {
-      expect(
-        _detail([
-          _part(['placed']),
-        ]).helpLink('hi'),
-        isNull,
-      );
+  group('help links (rules-v1 6.2)', () {
+    test('nothing until the support number is configured', () {
+      final support = _detail([
+        _part(['placed']),
+      ]).support;
+      expect(support.isConfigured, isFalse);
+      expect(support.whatsappLink('hi'), isNull);
+      expect(support.callLink, isNull);
     });
 
     test('opens WhatsApp with the order number text', () {
@@ -191,10 +191,12 @@ void main() {
         cancelWindowMin: 5,
         helpWhatsappNumber: '+20 100 000 0000',
       );
-      final link = detail.helpLink('Help with order #1042')!;
+      final link = detail.support.whatsappLink('Help with order #1042')!;
       expect(link.host, 'wa.me');
       expect(link.path, '/201000000000');
       expect(link.queryParameters['text'], 'Help with order #1042');
+      // the same number answers a call
+      expect(detail.support.callLink.toString(), 'tel:+201000000000');
     });
   });
 

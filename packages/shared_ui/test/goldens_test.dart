@@ -113,4 +113,40 @@ void main() {
       AppImage(image: MemoryImage(_pixel), width: 64, height: 64),
     ]);
   });
+
+  testWidgets('contact actions goldens', (tester) async {
+    await golden(
+      tester,
+      'contact_actions',
+      [
+        AppContactActions(
+          callLabel: 'Call us',
+          whatsAppLabel: 'WhatsApp us',
+          onCall: () {},
+          onWhatsApp: () {},
+        ),
+        const SizedBox(height: 8),
+        // one action only: the other button is not drawn at all
+        AppContactActions(
+          callLabel: 'Call us',
+          whatsAppLabel: 'WhatsApp us',
+          onCall: () {},
+        ),
+      ],
+      arChildren: [
+        AppContactActions(
+          callLabel: 'اتصل بنا',
+          whatsAppLabel: 'كلمنا واتساب',
+          onCall: () {},
+          onWhatsApp: () {},
+        ),
+        const SizedBox(height: 8),
+        AppContactActions(
+          callLabel: 'اتصل بنا',
+          whatsAppLabel: 'كلمنا واتساب',
+          onCall: () {},
+        ),
+      ],
+    );
+  });
 }

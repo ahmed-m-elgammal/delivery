@@ -244,7 +244,14 @@
   "@cancelUnavailable": {
     "description": "Cancel row explainer when cancellation is closed."
   },
-  "needHelpWhatsApp": "Need help? WhatsApp us",
+  "supportCall": "Call us",
+  "@supportCall": {
+    "description": "Call button on the order screens (tasks 5.13); dials the dashboard's support number."
+  },
+  "supportWhatsApp": "WhatsApp us",
+  "@supportWhatsApp": {
+    "description": "WhatsApp button on the order screens (tasks 5.13); opens the dashboard's support number with the order number in the message."
+  },
   "partMeta": "{items} · {total}",
   "@partMeta": {
     "description": "Vendor part card meta: items and the part subtotal (tasks 5.12).",
