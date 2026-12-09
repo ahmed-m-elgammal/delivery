@@ -639,5 +639,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "riderDropAction": "Can't take it",
+  "@riderDropAction": {"description": "The quiet button under the step, before pickup: hands the order back to the pool (0155)."},
+  "riderDropTitle": "Hand this order back?",
+  "@riderDropTitle": {"description": "Confirm dialog title for handing an order back (0155)."},
+  "riderDropBody": "It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.",
+  "@riderDropBody": {"description": "Confirm dialog body: what handing back does, and where the pickup line is."},
+  "riderDropStay": "Keep it",
+  "@riderDropStay": {"description": "The filled button in the drop dialog: nothing changes."},
+  "riderDropConfirm": "Hand it back",
+  "@riderDropConfirm": {"description": "The outlined button in the drop dialog: the order leaves this rider."},
+  "riderDropCallSupport": "Call support to hand this order back.",
+  "@riderDropCallSupport": {"description": "Under the step once the order is past pickup: there is no way out but support (0155)."}
 }

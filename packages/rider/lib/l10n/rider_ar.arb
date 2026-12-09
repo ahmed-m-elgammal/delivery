@@ -168,5 +168,17 @@
   "riderNotificationsHint": "هنقولك لما يحصل جديد في طلب معاك",
   "@riderNotificationsHint": {"description": "Arabic: Egyptian, the rider is spoken to."},
   "riderNotificationsBlockedHint": "الإشعارات مقفولة من إعدادات الموبايل",
-  "@riderNotificationsBlockedHint": {"description": "Arabic: Egyptian, the rider is spoken to."}
+  "@riderNotificationsBlockedHint": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropAction": "مش هقدر آخده",
+  "@riderDropAction": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropTitle": "ترجّع الطلب؟",
+  "@riderDropTitle": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropBody": "هيرجع للطلبات المتاحة عشان طيار تاني ياخده. بعد ما تستلم الأكل مش هينفع ترجّعه، كلّم الدعم.",
+  "@riderDropBody": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropStay": "لأ، هكمّل",
+  "@riderDropStay": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropConfirm": "آه، رجّعه",
+  "@riderDropConfirm": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropCallSupport": "كلّم الدعم عشان ترجّع الطلب.",
+  "@riderDropCallSupport": {"description": "Arabic: Egyptian, the rider is spoken to."}
 }

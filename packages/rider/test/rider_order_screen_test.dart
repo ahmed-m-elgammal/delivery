@@ -212,4 +212,108 @@ void main() {
     );
     expect(find.text('Mark as picked up'), findsOneWidget);
   });
+
+  testWidgets('the way out is offered before pickup and gone after it', (
+    t,
+  ) async {
+    await show(t, FakeActions([card()]));
+    expect(find.text("Can't take it"), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await show(t, FakeActions([card()]), status: 'picked_up');
+    expect(find.text("Can't take it"), findsNothing);
+  });
+
+  testWidgets('an order he carries but cannot move yet still offers it', (
+    t,
+  ) async {
+    // an admin can put a rider on an order the kitchen has not finished (0053),
+    // and then there is no step button at all
+    await show(t, FakeActions([card()]), status: 'placed');
+    expect(find.text('Mark as picked up'), findsNothing);
+    expect(find.text("Can't take it"), findsOneWidget);
+  });
+
+  testWidgets('handing it back asks first, and keeping it changes nothing', (
+    t,
+  ) async {
+    final actions = FakeActions([card()]);
+    await show(t, actions);
+    await t.tap(find.text("Can't take it"));
+    await t.pumpAndSettle();
+    expect(find.text('Hand this order back?'), findsOneWidget);
+    await t.tap(find.text('Keep it'));
+    await t.pumpAndSettle();
+    expect(find.text('Hand this order back?'), findsNothing);
+    expect(actions.dropped, isEmpty);
+    expect(find.byType(RiderOrderScreen), findsOneWidget);
+  });
+
+  testWidgets('a refusal past pickup says where to go, and the action goes', (
+    t,
+  ) async {
+    final actions = FakeActions([card()], dropStep: const AfterPickupException());
+    await show(t, actions);
+    await t.tap(find.text("Can't take it"));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hand it back'));
+    await t.pumpAndSettle();
+    expect(find.text('Call support to hand this order back.'), findsOneWidget);
+    // the order moved on under him, so nothing is left that can only fail
+    expect(find.text("Can't take it"), findsNothing);
+    expect(find.byType(RiderOrderScreen), findsOneWidget);
+    expect(actions.dropped, ['p1']);
+  });
+
+  testWidgets('a ready bag on a ledgered order offers support, not an action', (
+    t,
+  ) async {
+    // the honest state for it: the order's fee is already written because a bag
+    // of that order was delivered, so the server refuses a drop on this bag too
+    await show(t, FakeActions([card()]), feeCollected: true);
+    expect(find.text("Can't take it"), findsNothing);
+    expect(find.text('Call support to hand this order back.'), findsOneWidget);
+  });
+
+  testWidgets('confirming hands it back and closes the screen with true', (
+    t,
+  ) async {
+    final actions = FakeActions([card()]);
+    bool? popped;
+    t.view.physicalSize = const Size(1170, 2532);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: brandTestTheme(),
+        localizationsDelegates: RiderLocalizations.localizationsDelegates,
+        supportedLocales: RiderLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              popped = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (_) => RiderOrderScreen(
+                    order: RiderOrder.fromJson(card()),
+                    actions: actions,
+                    onCall: null,
+                  ),
+                ),
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    await t.tap(find.text("Can't take it"));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hand it back'));
+    await t.pumpAndSettle();
+    expect(actions.dropped, ['p1']);
+    expect(popped, isTrue);
+    expect(find.byType(RiderOrderScreen), findsNothing);
+  });
 }

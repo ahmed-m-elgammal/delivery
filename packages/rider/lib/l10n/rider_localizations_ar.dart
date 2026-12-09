@@ -526,4 +526,23 @@ class RiderLocalizationsAr extends RiderLocalizations {
   @override
   String get riderNotificationsBlockedHint =>
       'الإشعارات مقفولة من إعدادات الموبايل';
+
+  @override
+  String get riderDropAction => 'مش هقدر آخده';
+
+  @override
+  String get riderDropTitle => 'ترجّع الطلب؟';
+
+  @override
+  String get riderDropBody =>
+      'هيرجع للطلبات المتاحة عشان طيار تاني ياخده. بعد ما تستلم الأكل مش هينفع ترجّعه، كلّم الدعم.';
+
+  @override
+  String get riderDropStay => 'لأ، هكمّل';
+
+  @override
+  String get riderDropConfirm => 'آه، رجّعه';
+
+  @override
+  String get riderDropCallSupport => 'كلّم الدعم عشان ترجّع الطلب.';
 }
