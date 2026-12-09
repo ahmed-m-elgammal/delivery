@@ -32,12 +32,14 @@ void main() {
     Locale locale,
     double scale, {
     RiderStatementRepository? statements,
+    List<Map<String, dynamic>>? openBags,
   }) => pumpRider(
     t,
     RiderHomeScreen(
       orders: FakeOrders([
         payload(
-          [card(status: 'on_the_way'), card(id: 'p2', number: 'MK-4822')],
+          openBags ??
+              [card(status: 'on_the_way'), card(id: 'p2', number: 'MK-4822')],
           hasActivePart: true,
         ),
       ]),
@@ -126,6 +128,48 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.tap(find.text(tab));
+      await t.pumpAndSettle();
+      await expectLater(
+        find.byType(RiderHomeScreen),
+        matchesGoldenFile('goldens/rider_home_$name.png'),
+      );
+      frameRan('home $name');
+    }, skip: !_frames);
+  }
+
+  /// One order, two shops, two bags at two steps: the shape 0161 exists for.
+  /// Nothing else in the frame set showed it, so the grouping was asserted in a
+  /// test and never seen by a person.
+  for (final (name, locale) in [
+    ('live_two_pickups_en_320', const Locale('en')),
+    ('live_two_pickups_ar_320', const Locale('ar')),
+  ]) {
+    testWidgets('home $name', (t) async {
+      await home(
+        t,
+        locale,
+        1.0,
+        openBags: [
+          card(
+            status: 'picked_up',
+            orderId: 'o-1',
+            orderStatus: 'ready',
+            orderCash: 9125,
+          ),
+          card(
+            id: 'p2',
+            status: 'ready',
+            orderId: 'o-1',
+            orderStatus: 'ready',
+            orderCash: 9125,
+            cash: 5000,
+            vendorEn: 'Noor Market',
+            vendorAr: 'بقالة النور',
+            branchName: 'Zamalek',
+            branchAddress: '12 26 July St',
+          ),
+        ],
+      );
       await t.pumpAndSettle();
       await expectLater(
         find.byType(RiderHomeScreen),

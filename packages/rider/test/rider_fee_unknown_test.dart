@@ -11,8 +11,9 @@ import 'support/fake_orders.dart';
 ///
 /// On the home this is now one job card for the whole order (0161): it prints
 /// the order's cash figure when the server sends one, and nothing at all when
-/// it does not. The per-bag food cash and the fee note these tests used to
-/// assert live on the bag card, which the order screen still draws.
+/// it does not. With one bag and no order figure it falls back to that bag's
+/// own door figure, and to food alone when the server sent no door figure
+/// either - labelled as food, with the fee note, never as a total.
 void main() {
   Future<void> shell(WidgetTester t, Widget home, Locale l) async {
     t.view.physicalSize = const Size(1170, 2532);
@@ -67,7 +68,7 @@ void main() {
         const Locale('en'),
       );
       expect(find.byType(RiderJobCard), findsOneWidget);
-      expect(find.text('2 pickups'), findsOneWidget);
+      expect(find.text('2 pickups · Ready 12 minutes ago'), findsOneWidget);
       // what must not happen: the app naming food plus fee as a total
       expect(find.text('216.25 EGP'), findsNothing);
       expect(find.text('81.25 EGP'), findsNothing);

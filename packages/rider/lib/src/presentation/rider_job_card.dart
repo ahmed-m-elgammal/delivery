@@ -29,6 +29,10 @@ class RiderJobCard extends StatelessWidget {
 
   /// Opens one bag's own screen. Null leaves the pickups as rows with nothing
   /// behind them, and then no chevron is drawn.
+  ///
+  /// The whole card opens the first pickup as well, because the card this
+  /// replaced was tappable whole and a single-bag order would otherwise make
+  /// the rider hit one row to open his only bag.
   final void Function(RiderOrder part)? onOpenPickup;
 
   @override
@@ -40,6 +44,7 @@ class RiderJobCard extends StatelessWidget {
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final (label, tone) = riderStepPill(l10n, job.statusCode);
     final cash = job.cashPiasters;
+    final onOpenPickup = this.onOpenPickup;
     // A bag with nothing to prepare has no ready time, and "ready unknown"
     // would read as a fault; the accepted step is the one that explains it.
     final ago = job.statusCode == 'accepted'
@@ -47,6 +52,7 @@ class RiderJobCard extends StatelessWidget {
         : readyAgo(l10n, job.readyAt, now) ?? l10n.riderReadyUnknown;
     return AppCard(
       key: Key('rider_job_card_${job.orderId ?? job.parts.first.partId}'),
+      onTap: onOpenPickup == null ? null : () => onOpenPickup(job.parts.first),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,6 +65,17 @@ class RiderJobCard extends StatelessWidget {
                 ),
               ),
               AppStatusPill(label: label, tone: tone),
+              if (onOpenPickup != null) ...[
+                const SizedBox(width: AppSpacing.xs),
+                // Direction-aware on its own: chevron_right_rounded carries
+                // matchTextDirection in the pinned SDK, so Icon mirrors it in
+                // RTL. Do not swap it by hand.
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: AppIconSize.headerAction,
+                  color: AppColors.textSecondary,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -67,7 +84,7 @@ class RiderJobCard extends StatelessWidget {
           // them.
           for (final part in job.parts)
             InkWell(
-              onTap: onOpenPickup == null ? null : () => onOpenPickup!(part),
+              onTap: onOpenPickup == null ? null : () => onOpenPickup(part),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Row(
@@ -109,24 +126,27 @@ class RiderJobCard extends StatelessWidget {
             ),
           const Divider(height: AppSize.hairline),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Text(l10n.riderJobPickups(job.pickupCount), style: muted),
-              if (ago != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Text('·', style: muted),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(child: Text(ago, style: muted)),
-              ],
-            ],
+          // One string, so the separator between the count and the time is a
+          // translated character and not a literal drawn beside two of them.
+          Text(
+            ago == null
+                ? l10n.riderJobPickups(job.pickupCount)
+                : l10n.riderJobPickupsAgo(
+                    l10n.riderJobPickups(job.pickupCount),
+                    ago,
+                  ),
+            style: muted,
           ),
           // No order figure and more than one bag to run: the app will not add
           // one up, so it draws no money at all rather than a number the ledger
           // might disagree with.
           if (cash != null) ...[
             const SizedBox(height: AppSpacing.sm),
+            // The label follows the figure: a door figure is what he collects,
+            // the one-bag fallback is food alone and says so, with the fee note
+            // the per-bag card used to carry.
             Text(
-              l10n.riderPoolCash,
+              job.cashIsDoorFigure ? l10n.riderPoolCash : l10n.riderFoodCash,
               style: text.labelMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -140,6 +160,21 @@ class RiderJobCard extends StatelessWidget {
                 fontWeight: AppFontWeights.emphasis,
               ),
             ),
+            if (!job.cashIsDoorFigure)
+              Text(
+                l10n.riderFeeWithFirst(
+                  l10n.riderAmountEgp(
+                    AppNumberFormat.egpFromPiasters(
+                      job.parts.first.deliveryFeePiasters,
+                      locale,
+                    ),
+                  ),
+                ),
+                key: const Key('rider_job_fee_with_first'),
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
           ],
         ],
       ),

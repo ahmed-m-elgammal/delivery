@@ -79,7 +79,8 @@ void main() {
     expect(find.text('Order MK-000008'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Noor Market'), findsOneWidget);
-    expect(find.text('2 pickups'), findsOneWidget);
+    // one string now: the separator lives in the ARB, not beside it
+    expect(find.text('2 pickups · Ready just now'), findsOneWidget);
     expect(find.text('91.25 EGP'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
@@ -106,6 +107,28 @@ void main() {
 
     final screen = t.widgetList<RiderOrderScreen>(find.byType(RiderOrderScreen));
     expect(screen, hasLength(1));
+    // The bag that opened, by id: a screen exists for either row, so "a screen
+    // exists" passes even if both rows open bag one.
+    expect(
+      screen.single.order.partId,
+      'c0a14000-0000-4000-8000-000000000002',
+      reason: 'the row he tapped is the bag that opens',
+    );
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the card itself opens the first bag', (t) async {
+    await _pump(t, riderOrdersTwoStepsPayload, withActions: true);
+
+    // The header, not a row: the card this replaced was tappable whole, and a
+    // single-bag order must not make the rider hit one row to open his only
+    // bag.
+    await t.tap(find.text('Order MK-000008'));
+    await t.pumpAndSettle();
+
+    final screen = t.widgetList<RiderOrderScreen>(find.byType(RiderOrderScreen));
+    expect(screen, hasLength(1));
+    expect(screen.single.order.partId, 'c0a14000-0000-4000-8000-000000000001');
     await t.pumpWidget(const SizedBox());
   });
 }

@@ -45,8 +45,22 @@ class RiderJob {
     return first.cashToCollectPiasters ?? first.cashPiasters;
   }
 
-  /// The earliest ready time among the bags still open, so the job sorts where
-  /// its oldest bag would have.
+  /// Whether [cashPiasters] is the figure the rider collects at the door.
+  ///
+  /// True for the server's order figure and for a single bag's own
+  /// `cash_to_collect_piasters`, which is the same number when nothing else is
+  /// in flight. False only for the fallback below, a single bag on a server
+  /// that sent neither: that figure is food with no fee in it, and the card
+  /// must not call it what he collects.
+  bool get cashIsDoorFigure {
+    final first = parts.first;
+    if (first.orderCashPiasters != null) return true;
+    if (parts.length > 1) return false;
+    return first.cashToCollectPiasters != null;
+  }
+
+  /// The earliest ready time among the bags still open, for the line the card
+  /// prints under the pickups. The list order is the server's, not this.
   DateTime? get readyAt {
     DateTime? earliest;
     for (final part in parts) {
@@ -79,15 +93,10 @@ List<RiderJob> groupIntoJobs(List<RiderOrder> orders) {
   for (final entry in byOrder.entries) {
     jobs.add(RiderJob(orderId: entry.key, parts: entry.value));
   }
-  // The server's own order is ready_at nulls last, then created_at: a job
-  // takes the place of its oldest bag.
-  jobs.sort((a, b) {
-    final left = a.readyAt;
-    final right = b.readyAt;
-    if (left == null && right == null) return 0;
-    if (left == null) return 1;
-    if (right == null) return -1;
-    return left.compareTo(right);
-  });
+  // The order is the server's, kept as it arrived: `rider_orders()` sorts by
+  // ready_at nulls last, then created_at, then id (0111:48), and two bags of
+  // one order share a ready time often enough that re-sorting by readyAt alone
+  // would let rows swap places between polls. A job takes the place of its
+  // first bag in that list, which is the place of its oldest one.
   return jobs;
 }

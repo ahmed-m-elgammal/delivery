@@ -532,6 +532,11 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String riderJobPickupsAgo(String pickups, String ago) {
+    return '$pickups · $ago';
+  }
+
+  @override
   String get riderPoolCash => 'هتستلم';
 
   @override

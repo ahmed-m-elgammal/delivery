@@ -648,6 +648,18 @@
       }
     }
   },
+  "riderJobPickupsAgo": "{pickups} · {ago}",
+  "@riderJobPickupsAgo": {
+    "description": "The job card's meta line: how many shops are left, then how long the oldest bag has been ready. One string so the separator is translated with the rest of the line.",
+    "placeholders": {
+      "pickups": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
   "riderPoolCash": "You collect",
   "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
   "riderPoolFeeIncluded": "Includes {amount} delivery fee",
