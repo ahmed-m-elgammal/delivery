@@ -112,6 +112,31 @@ class _VendorScreenState extends State<VendorScreen> {
     _coverScale.value = 1 + progress * AppMotion.coverZoom;
   }
 
+  /// One vendor per cart: an add that would put a second vendor in the cart
+  /// asks first, and only an explicit yes empties the cart and adds this
+  /// vendor's product.
+  Future<void> _addToCart(Product product) async {
+    if (_vm.addToCart(product) != AddToCartOutcome.otherVendorInCart) return;
+    if (!mounted) return;
+    final l10n = CatalogLocalizations.of(context);
+    final startNew = await AppDialog.show<bool>(
+      context,
+      title: l10n.newCartTitle,
+      body: l10n.newCartBody,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.newCartKeep),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.newCartStart),
+        ),
+      ],
+    );
+    if (startNew ?? false) _vm.startNewCart(product);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -258,7 +283,7 @@ class _VendorScreenState extends State<VendorScreen> {
                           product: product,
                           parts: _vm.parts,
                           quantityOf: _vm.quantityOf,
-                          onAdd: _vm.addToCart,
+                          onAdd: _addToCart,
                           onQuantity: _vm.setQuantity,
                         );
                       },

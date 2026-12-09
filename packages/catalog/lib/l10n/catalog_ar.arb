@@ -119,5 +119,9 @@
   "searchRetry": "جرّب تاني",
   "@searchRetry": {
     "description": "Dish search screen."
-  }
+  },
+  "newCartTitle": "نبدأ سلة جديدة؟",
+  "newCartBody": "سلتك فيها منتجات من متجر تاني. لو بدأت سلة جديدة، السلة دي هتتمسح.",
+  "newCartKeep": "سيب السلة زي ما هي",
+  "newCartStart": "ابدأ سلة جديدة"
 }
