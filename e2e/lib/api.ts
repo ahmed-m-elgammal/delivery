@@ -173,11 +173,13 @@ export interface OrderRow {
   delivery_fee_total: number;
   total_payable: number;
   payment_method: string;
+  promo_id: string | null;
+  delivery_discount: number;
   order_parts: PartRow[];
 }
 
 const ORDER_COLUMNS =
-  'id,derived_status,placed_at,items_total,delivery_fee_total,total_payable,payment_method,'
+  'id,derived_status,placed_at,items_total,delivery_fee_total,total_payable,payment_method,promo_id,delivery_discount,'
   + 'order_parts(id,vendor_id,status_code,fulfilment,delivery_mode,items_total,vendor_discount,promo_discount,'
   + 'commission_pct,cancellable_until,rider_id,prep_time_min)';
 
@@ -238,6 +240,45 @@ export interface Quote {
   out_of_range: boolean;
   vendor_count: number;
   legs: { distance_km: number | string; gap_km: number | string | null }[];
+}
+
+/** The code the checkout prices: what the app asks before it charges. */
+export async function pricePromo(
+  customerToken: string,
+  code: string,
+  items: { vendor_id: string; line_total: number }[],
+  deliveryFee: number,
+): Promise<{ valid: boolean; error?: string; discount_products?: number; discount_delivery?: number; discount_total?: number; funded_by?: string }> {
+  const result = await rpc(
+    'price_cart_promo',
+    { p_code: code, p_items: items, p_delivery_fee: deliveryFee, p_vendor_discount: 0 },
+    customerToken,
+  );
+  if (result.status !== 200 || !result.data) throw new Error(`price_cart_promo failed: ${result.status} ${errorText(result)}`);
+  return result.data;
+}
+
+/** place_order with a promo code, which is what checkout sends. */
+export async function placeOrderWithPromo(
+  customerToken: string,
+  addressId: string | null,
+  variantId: string,
+  code: string,
+  quantity = 1,
+): Promise<string> {
+  const result = await rpc(
+    'place_order',
+    {
+      p_address_id: addressId,
+      p_lines: [{ variant_id: variantId, quantity }],
+      p_promo_code: code,
+      p_fulfilment: 'delivery',
+    },
+    customerToken,
+  );
+  const orderId = typeof result.data === 'string' ? result.data : null;
+  if (!orderId) throw new Error(`place_order with ${code} failed: ${result.status} ${errorText(result)}`);
+  return orderId;
 }
 
 /** The display name the settlements screen will print for a person. */
