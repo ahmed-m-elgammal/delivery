@@ -163,6 +163,8 @@
   "@riderPoolItems": {"description": "DRAFT Arabic, pending Ali's review before production", "placeholders": {"count": {"type": "int"}}},
   "riderJobPickups": "{count, plural, =1{استلام واحد} =2{استلامين} few{{count} استلامات} many{{count} استلامًا} other{{count} استلام}}",
   "riderJobPickupsAgo": "{pickups} · {ago}",
+  "riderJobOrderCash": "كاش الطلب",
+  "@riderJobOrderCash": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolCash": "هتستلم",
   "@riderPoolCash": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolFeeIncluded": "منها {amount} توصيل",

@@ -140,36 +140,74 @@ void main() {
   /// One order, two shops, two bags at two steps: the shape 0161 exists for.
   /// Nothing else in the frame set showed it, so the grouping was asserted in a
   /// test and never seen by a person.
-  for (final (name, locale) in [
-    ('live_two_pickups_en_320', const Locale('en')),
-    ('live_two_pickups_ar_320', const Locale('ar')),
+  final twoBagsOpen = [
+    card(
+      status: 'picked_up',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      orderCash: 9125,
+    ),
+    card(
+      id: 'p2',
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      orderCash: 9125,
+      cash: 5000,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  /// One bag of the same order still open, the other delivered: the fee went
+  /// with the first delivery, so this bag's own figure is what the next door
+  /// pays. The server sends only the open bag, which is why the card has one
+  /// pickup and says "You collect" (0028:213-224, 0157).
+  final firstDelivered = [
+    card(
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      cash: 5000,
+      feeCollected: true,
+      orderCash: 5000,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  /// One bag still open while another is in flight and the fee is not written:
+  /// 0157 nulls this bag's own figure, so the card can only print the order's
+  /// cash, and must not call it what this door pays.
+  final oneBagOpen = [
+    card(
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      orderCash: 9125,
+      cash: 5000,
+      totalUnknown: true,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  for (final (name, locale, bags) in [
+    ('live_two_pickups_en_320', const Locale('en'), twoBagsOpen),
+    ('live_two_pickups_ar_320', const Locale('ar'), twoBagsOpen),
+    ('live_one_open_en_320', const Locale('en'), oneBagOpen),
+    ('live_one_open_ar_320', const Locale('ar'), oneBagOpen),
+    ('live_first_delivered_en_320', const Locale('en'), firstDelivered),
+    ('live_first_delivered_ar_320', const Locale('ar'), firstDelivered),
   ]) {
     testWidgets('home $name', (t) async {
-      await home(
-        t,
-        locale,
-        1.0,
-        openBags: [
-          card(
-            status: 'picked_up',
-            orderId: 'o-1',
-            orderStatus: 'ready',
-            orderCash: 9125,
-          ),
-          card(
-            id: 'p2',
-            status: 'ready',
-            orderId: 'o-1',
-            orderStatus: 'ready',
-            orderCash: 9125,
-            cash: 5000,
-            vendorEn: 'Noor Market',
-            vendorAr: 'بقالة النور',
-            branchName: 'Zamalek',
-            branchAddress: '12 26 July St',
-          ),
-        ],
-      );
+      await home(t, locale, 1.0, openBags: bags);
       await t.pumpAndSettle();
       await expectLater(
         find.byType(RiderHomeScreen),

@@ -142,11 +142,16 @@ class RiderJobCard extends StatelessWidget {
           // might disagree with.
           if (cash != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            // The label follows the figure: a door figure is what he collects,
-            // the one-bag fallback is food alone and says so, with the fee note
-            // the per-bag card used to carry.
+            // The label follows the figure, and never claims more than the
+            // ledger pays at this door: only a bag's own door figure says "You
+            // collect"; the order's cash says it is the order's.
             Text(
-              job.cashIsDoorFigure ? l10n.riderPoolCash : l10n.riderFoodCash,
+              switch (job.cashSource) {
+                RiderJobCash.door => l10n.riderPoolCash,
+                RiderJobCash.order => l10n.riderJobOrderCash,
+                RiderJobCash.food => l10n.riderFoodCash,
+                RiderJobCash.none => '',
+              },
               style: text.labelMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -160,21 +165,26 @@ class RiderJobCard extends StatelessWidget {
                 fontWeight: AppFontWeights.emphasis,
               ),
             ),
-            if (!job.cashIsDoorFigure)
-              Text(
-                l10n.riderFeeWithFirst(
-                  l10n.riderAmountEgp(
-                    AppNumberFormat.egpFromPiasters(
-                      job.parts.first.deliveryFeePiasters,
-                      locale,
-                    ),
+          ],
+          // The fee line stands on its own: it is where the fee goes, not a
+          // claim about what this door pays, so the rider reads it even when the
+          // server sent no figure he could collect.
+          if (job.feeToCollect) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.riderFeeWithFirst(
+                l10n.riderAmountEgp(
+                  AppNumberFormat.egpFromPiasters(
+                    job.parts.first.deliveryFeePiasters,
+                    locale,
                   ),
                 ),
-                key: const Key('rider_job_fee_with_first'),
-                style: text.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
               ),
+              key: const Key('rider_job_fee_with_first'),
+              style: text.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ],
       ),

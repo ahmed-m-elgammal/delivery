@@ -36,10 +36,19 @@ void main() {
     // one string: the pickup count and the age share a line
     expect(find.text('1 pickup · Ready 12 minutes ago'), findsOneWidget);
     // The number he asks for at the door, so the fee is in it while the fee
-    // is still uncollected. The fee's own line belongs to the order screen.
+    // is still uncollected, and the line under it says where that fee goes:
+    // 31.25 of the 216.25 is the company's, not his, and the card never
+    // leaves him to work that out. This used to assert the fee amount was
+    // absent, which was the card before the fee line stood on its own.
     expect(find.text('216.25 EGP'), findsOneWidget);
     expect(find.text('185 EGP'), findsNothing);
-    expect(find.textContaining('31.25'), findsNothing);
+    expect(
+      find.text(
+        'Delivery fee to the company 31.25 EGP, collected with the first '
+        'part delivered.',
+      ),
+      findsOneWidget,
+    );
     await t.pumpWidget(const SizedBox());
   });
 

@@ -537,6 +537,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String get riderJobOrderCash => 'كاش الطلب';
+
+  @override
   String get riderPoolCash => 'هتستلم';
 
   @override
