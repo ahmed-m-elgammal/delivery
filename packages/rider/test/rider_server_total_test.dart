@@ -57,10 +57,9 @@ void main() {
         onSignOut: () {},
       ),
     );
-    expect(
-      t.widget<Text>(find.byKey(const Key('rider_card_cash'))).data,
-      '200 EGP',
-    );
+    // the home draws one job card per order now, so the figure is found by
+    // what it prints rather than by the bag card's key
+    expect(find.text('200 EGP'), findsOneWidget);
     // what must not happen: the number this app could have computed itself
     expect(find.text('216.25 EGP'), findsNothing);
     expect(find.textContaining('216'), findsNothing);

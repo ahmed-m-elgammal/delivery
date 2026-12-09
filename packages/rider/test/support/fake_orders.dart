@@ -41,9 +41,27 @@ Map<String, dynamic> card({
   /// part that has already finished, so it is the default here too.
   Map<String, dynamic>? branchPin,
   Map<String, dynamic>? customerPin,
+
+  /// The order this bag belongs to (0161). Null is what a server older than
+  /// 0161 sends, and the app then keeps the bag as its own job rather than
+  /// guessing. Two bags of one order pass the same id.
+  String? orderId,
+
+  /// The order's headline step, the least advanced open bag, worked out in SQL
+  /// from status_steps.position (0161). Defaults to this bag's own step, which
+  /// is what a single-bag order's headline is.
+  String? orderStatus,
+
+  /// What the rider collects for the whole order (0161). Null is what an older
+  /// server sends and what a two-bag order sends while no single figure is
+  /// honest.
+  int? orderCash,
 }) => {
   'part_id': id,
   'number': number,
+  'order_id': orderId,
+  'order_status': orderStatus ?? status,
+  'order_cash_piasters': orderCash,
   'status': status,
   'ready_at': readyAt,
   'vendor_name_ar': vendorAr,

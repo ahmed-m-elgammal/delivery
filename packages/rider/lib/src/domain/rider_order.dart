@@ -58,6 +58,9 @@ class RiderOrder {
     this.addressNote,
     this.branchLocation,
     this.customerLocation,
+    this.orderId,
+    this.orderStatus,
+    this.orderCashPiasters,
   });
 
   factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
@@ -87,6 +90,9 @@ class RiderOrder {
     deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
+    orderId: json['order_id'] as String?,
+    orderStatus: json['order_status'] as String?,
+    orderCashPiasters: (json['order_cash_piasters'] as num?)?.toInt(),
     cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
     lines: [
       for (final l in (json['lines'] as List? ?? const []))
@@ -96,6 +102,22 @@ class RiderOrder {
 
   final String partId;
   final String number;
+
+  /// The order this bag belongs to (0161). Null on a server older than that
+  /// migration: the app then cannot prove two bags are one order, so it keeps
+  /// showing them as separate jobs rather than guessing.
+  final String? orderId;
+
+  /// The order's headline step, the least advanced bag still open, worked out
+  /// in SQL from `status_steps.position` (0161). The app only localizes it; it
+  /// never orders the steps itself, because the order is data (rule 6).
+  final String? orderStatus;
+
+  /// What the rider asks for at the door for the whole order (0161): every bag
+  /// of it still open, plus the order's one delivery fee unless the ledger
+  /// already wrote it. Null on an older server, and the job card then prints
+  /// the figure only when the order is a single bag.
+  final int? orderCashPiasters;
 
   /// Flow step code. `rider_orders` also returns parts still at placed,
   /// accepted or preparing (a rider can be assigned at any step), so this is

@@ -51,7 +51,7 @@ void main() {
     // The chevron is direction-aware: the same icon mirrors in Arabic, so the
     // assertion holds in both languages without a frame per language.
     expect(find.byIcon(Icons.chevron_right_rounded), findsWidgets);
-    await tester.tap(find.byType(RiderOrderCard).first);
+    await tester.tap(find.byType(RiderJobCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(RiderOrderScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
