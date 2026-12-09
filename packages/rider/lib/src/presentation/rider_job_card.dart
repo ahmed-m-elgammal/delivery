@@ -44,6 +44,12 @@ class RiderJobCard extends StatelessWidget {
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final (label, tone) = riderStepPill(l10n, job.statusCode);
     final cash = job.cashPiasters;
+    final fee = l10n.riderAmountEgp(
+      AppNumberFormat.egpFromPiasters(
+        job.parts.first.deliveryFeePiasters,
+        locale,
+      ),
+    );
     final onOpenPickup = this.onOpenPickup;
     // A bag with nothing to prepare has no ready time, and "ready unknown"
     // would read as a fault; the accepted step is the one that explains it.
@@ -171,15 +177,13 @@ class RiderJobCard extends StatelessWidget {
           // server sent no figure he could collect.
           if (job.feeToCollect) ...[
             const SizedBox(height: AppSpacing.xs),
+            // When this door's own figure carries the fee, "collected with the
+            // first part delivered" reads like it happens later, and this card
+            // has only one bag: the fee line then just says where the fee goes.
             Text(
-              l10n.riderFeeWithFirst(
-                l10n.riderAmountEgp(
-                  AppNumberFormat.egpFromPiasters(
-                    job.parts.first.deliveryFeePiasters,
-                    locale,
-                  ),
-                ),
-              ),
+              job.cashSource == RiderJobCash.door
+                  ? l10n.riderDeliveryFee(fee)
+                  : l10n.riderFeeWithFirst(fee),
               key: const Key('rider_job_fee_with_first'),
               style: text.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,

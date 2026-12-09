@@ -39,16 +39,12 @@ void main() {
     // is still uncollected, and the line under it says where that fee goes:
     // 31.25 of the 216.25 is the company's, not his, and the card never
     // leaves him to work that out. This used to assert the fee amount was
-    // absent, which was the card before the fee line stood on its own.
+    // absent, which was the card before the fee line stood on its own. On a
+    // one-bag order the fee comes at that same door, so the line carries no
+    // "first part delivered".
     expect(find.text('216.25 EGP'), findsOneWidget);
     expect(find.text('185 EGP'), findsNothing);
-    expect(
-      find.text(
-        'Delivery fee to the company 31.25 EGP, collected with the first '
-        'part delivered.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

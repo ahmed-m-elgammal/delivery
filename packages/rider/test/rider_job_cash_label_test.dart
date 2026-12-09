@@ -88,7 +88,9 @@ void main() {
     expect(find.text('You collect'), findsOneWidget);
     expect(figure(t, 'p1'), '216.25 EGP');
     expect(find.text('Order cash'), findsNothing);
-    expect(find.byKey(const Key('rider_job_fee_with_first')), findsOneWidget);
+    // this door's figure carries the fee, so the line names the fee and does
+    // not promise it "with the first part delivered", which would read later
+    expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
   });
 
   testWidgets('an older server, one bag, no door figure: food, and it says so', (
