@@ -197,17 +197,4 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get searchRetry => 'Try again';
-
-  @override
-  String get newCartTitle => 'Start a new cart?';
-
-  @override
-  String get newCartBody =>
-      'Your cart has items from another vendor. A new cart replaces them.';
-
-  @override
-  String get newCartKeep => 'Keep my cart';
-
-  @override
-  String get newCartStart => 'Start new cart';
 }
