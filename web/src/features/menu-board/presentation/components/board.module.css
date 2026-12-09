@@ -282,8 +282,10 @@
 
 .ghost {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  /* physical top/left: the transform is physical pixels, so an RTL
+     inset-inline-start would put the card off the right edge */
+  top: 0;
+  left: 0;
   z-index: var(--z-sheet, 40);
   pointer-events: none;
   padding: var(--space-sm) var(--space-md);
