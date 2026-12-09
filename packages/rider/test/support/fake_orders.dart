@@ -25,6 +25,14 @@ Map<String, dynamic> card({
   /// [feeCollected] and [totalUnknown].
   int? totalPiasters,
   String branchName = 'Maadi',
+  String? branchAddress = '9 Road 233',
+  String? addressLine = '12 Street 9',
+
+  /// The pins rider_card_json sends (0154). Null is what the server sends for a
+  /// branch with no location, an order placed without a dropped pin, and any
+  /// part that has already finished, so it is the default here too.
+  Map<String, dynamic>? branchPin,
+  Map<String, dynamic>? customerPin,
 }) => {
   'part_id': id,
   'number': number,
@@ -33,11 +41,13 @@ Map<String, dynamic> card({
   'vendor_name_ar': vendorAr,
   'vendor_name_en': vendorEn,
   'branch_name': branchName,
-  'branch_address': '9 Road 233',
+  'branch_address': branchAddress,
+  'branch_location': branchPin,
   'branch_phones': ['+201000000001'],
   'customer_name': 'Mona',
   'customer_phone': '+201000000002',
-  'address_line': '12 Street 9',
+  'address_line': addressLine,
+  'customer_location': customerPin,
   'payment_method': 'cash',
   'items_piasters': cash + 1000,
   'delivery_fee_piasters': fee,

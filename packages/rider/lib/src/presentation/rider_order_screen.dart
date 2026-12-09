@@ -16,6 +16,7 @@ class RiderOrderScreen extends StatefulWidget {
     required this.order,
     required this.actions,
     required this.onCall,
+    this.onOpenMaps,
     super.key,
   });
 
@@ -24,6 +25,10 @@ class RiderOrderScreen extends StatefulWidget {
 
   /// Dials a phone number; null hides the call buttons.
   final void Function(String phone)? onCall;
+
+  /// Opens a link in the device's maps app; null hides the maps buttons, so a
+  /// build with no launcher shows the address as text only.
+  final void Function(Uri link)? onOpenMaps;
 
   @override
   State<RiderOrderScreen> createState() => _RiderOrderScreenState();
@@ -151,8 +156,16 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 OrderGroup(
                   blocks: [
-                    PickupSection(order: order, onCall: widget.onCall),
-                    CustomerSection(order: order, onCall: widget.onCall),
+                    PickupSection(
+                      order: order,
+                      onCall: widget.onCall,
+                      onOpenMaps: widget.onOpenMaps,
+                    ),
+                    CustomerSection(
+                      order: order,
+                      onCall: widget.onCall,
+                      onOpenMaps: widget.onOpenMaps,
+                    ),
                     ItemsSection(order: order),
                   ],
                 ),

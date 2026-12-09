@@ -311,6 +311,18 @@ abstract class RiderLocalizations {
   /// **'Call branch'**
   String get riderCallBranch;
 
+  /// Button: open the stop's own pin in the device maps app
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get riderDirections;
+
+  /// Button: no pin for this stop, so open the maps app searching the text address
+  ///
+  /// In en, this message translates to:
+  /// **'Find address'**
+  String get riderFindAddress;
+
   /// One item line: quantity and name
   ///
   /// In en, this message translates to:

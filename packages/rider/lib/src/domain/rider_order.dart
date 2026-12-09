@@ -1,5 +1,7 @@
 import 'package:core/core.dart';
 
+import 'rider_stop.dart';
+
 /// One item line on a rider card.
 class RiderOrderLine {
   const RiderOrderLine({
@@ -50,6 +52,8 @@ class RiderOrder {
     this.customerName,
     this.customerPhone,
     this.addressLine,
+    this.branchLocation,
+    this.customerLocation,
   });
 
   factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
@@ -62,6 +66,7 @@ class RiderOrder {
         (json['vendor_name_en'] ?? json['vendor_name_ar'] ?? '') as String,
     branchName: json['branch_name'] as String?,
     branchAddress: json['branch_address'] as String?,
+    branchLocation: RiderPin.fromJson(json['branch_location']),
     branchPhones: [
       for (final p in (json['branch_phones'] as List? ?? const []))
         if (p is String) p,
@@ -69,6 +74,7 @@ class RiderOrder {
     customerName: json['customer_name'] as String?,
     customerPhone: json['customer_phone'] as String?,
     addressLine: json['address_line'] as String?,
+    customerLocation: RiderPin.fromJson(json['customer_location']),
     itemsPiasters: (json['items_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
@@ -96,6 +102,17 @@ class RiderOrder {
   final String? customerName;
   final String? customerPhone;
   final String? addressLine;
+
+  /// The branch's own pin, when the branch has one (vendor_branches.location).
+  /// A branch location is not private, so the card sends it whether or not the
+  /// delivery is still open.
+  final RiderPin? branchLocation;
+
+  /// The customer's dropped pin (orders.address_location). Null when the order
+  /// was placed without one, and null once the part has finished: 0154 sends
+  /// it only while the delivery is still the rider's to run.
+  final RiderPin? customerLocation;
+
   final int itemsPiasters;
 
   /// The order's delivery fee, after discounts. Collected once for the whole
@@ -133,6 +150,16 @@ class RiderOrder {
 
   String vendorName(String languageCode) =>
       languageCode == 'ar' ? vendorNameAr : vendorNameEn;
+
+  /// Where the pickup opens in the device's maps app: the branch pin when the
+  /// server sent one, the branch address searched when it did not. Null when
+  /// the card has neither, so no button is drawn that opens nothing.
+  Uri? get branchMapsLink =>
+      riderStopLink(pin: branchLocation, address: branchAddress);
+
+  /// Where the drop opens in the device's maps app, on the same rule.
+  Uri? get customerMapsLink =>
+      riderStopLink(pin: customerLocation, address: addressLine);
 }
 
 /// The rider's open orders plus the server clock they were read at, so
