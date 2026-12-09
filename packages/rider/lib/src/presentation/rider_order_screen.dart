@@ -7,6 +7,7 @@ import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import 'rider_order_sections.dart';
 import 'rider_order_view_model.dart';
+import 'rider_stacked_dialog.dart';
 
 /// One delivery: where to pick up, who to deliver to, what is in the bag, the
 /// cash and the delivery fee, and the one button for the next step. Pops with
@@ -108,8 +109,26 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     RiderStepProblem.none => null,
     RiderStepProblem.wrongStep => l10n.riderStepWrong,
     RiderStepProblem.notYours => l10n.riderStepNotYours,
+    RiderStepProblem.afterPickup => l10n.riderDropAfterPickup,
     RiderStepProblem.failed => l10n.riderStepFailed,
   };
+
+  /// The way out of a job he cannot do. The dialog's filled button is the safe
+  /// choice, as it is for going offline: nothing changes unless he taps the
+  /// outlined one, and a tap outside or back returns null, which is also
+  /// nothing.
+  Future<void> _drop(RiderLocalizations l10n) async {
+    final handedBack = await showRiderStackedDialog(
+      context,
+      title: l10n.riderDropTitle,
+      body: l10n.riderDropBody,
+      primaryLabel: l10n.riderDropStay,
+      secondaryLabel: l10n.riderDropConfirm,
+    );
+    if (handedBack != false) return;
+    final done = await _viewModel.drop();
+    if (done && mounted) Navigator.of(context).pop(true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +138,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
       builder: (context, _) {
         final order = _viewModel.order;
         final action = _viewModel.nextAction;
+        final canDrop = _viewModel.canDrop;
         final problem = _problem(l10n);
         return PopScope<bool>(
           canPop: false,
@@ -158,7 +178,10 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 ),
               ],
             ),
-            bottomNavigationBar: action == null
+            // An order he carries but cannot move yet (an admin can put him on
+            // one the kitchen has not finished) has no step button, so the bar
+            // stands for the way out alone rather than disappearing.
+            bottomNavigationBar: action == null && !canDrop
                 ? null
                 : SafeArea(
                     child: Padding(
@@ -181,16 +204,33 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                           // The one action on the screen, pinned above the
                           // safe area at the primary height: a rider standing
                           // in a shop never scrolls to find it.
-                          SizedBox(
-                            height: AppSize.primaryAction,
-                            child: AppButton(
-                              label: _label(l10n, action),
-                              loading: _viewModel.busy,
-                              onPressed: _viewModel.busy
-                                  ? null
-                                  : () => _advance(l10n, action),
+                          if (action != null)
+                            SizedBox(
+                              height: AppSize.primaryAction,
+                              child: AppButton(
+                                label: _label(l10n, action),
+                                loading: _viewModel.busy,
+                                onPressed: _viewModel.busy
+                                    ? null
+                                    : () => _advance(l10n, action),
+                              ),
                             ),
-                          ),
+                          // The way out sits under the step, quiet and last: it
+                          // is the rare move, and it is never the one a thumb
+                          // lands on by accident.
+                          if (canDrop)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xs,
+                              ),
+                              child: AppButton(
+                                label: l10n.riderDropAction,
+                                kind: AppButtonKind.text,
+                                onPressed: _viewModel.busy
+                                    ? null
+                                    : () => _drop(l10n),
+                              ),
+                            ),
                         ],
                       ),
                     ),

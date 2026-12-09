@@ -523,4 +523,24 @@ class RiderLocalizationsEn extends RiderLocalizations {
   @override
   String get riderNotificationsBlockedHint =>
       'Notifications are off in the phone\'s settings';
+
+  @override
+  String get riderDropAction => 'Can\'t take it';
+
+  @override
+  String get riderDropTitle => 'Hand this order back?';
+
+  @override
+  String get riderDropBody =>
+      'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.';
+
+  @override
+  String get riderDropStay => 'Keep it';
+
+  @override
+  String get riderDropConfirm => 'Hand it back';
+
+  @override
+  String get riderDropAfterPickup =>
+      'You picked this order up already. Call support to hand it back.';
 }

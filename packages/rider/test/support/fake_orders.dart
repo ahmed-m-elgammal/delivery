@@ -147,10 +147,15 @@ class HangingOrders implements RiderOrdersRepository {
 }
 
 class FakeActions implements RiderOrderActions {
-  FakeActions(this._steps);
+  FakeActions(this._steps, {this.dropStep});
 
   final List<Object> _steps;
+
+  /// What rider_drop_order answers: null is the server taking the order back,
+  /// anything else is thrown at the caller.
+  final Object? dropStep;
   final taken = <String>[];
+  final dropped = <String>[];
 
   @override
   Future<RiderOrder> advance(String partId, String action) async {
@@ -159,5 +164,12 @@ class FakeActions implements RiderOrderActions {
     taken.add('$partId:$action');
     if (step is Map<String, dynamic>) return RiderOrder.fromJson(step);
     throw step;
+  }
+
+  @override
+  Future<void> drop(String partId) async {
+    dropped.add(partId);
+    final step = dropStep;
+    if (step != null) throw step;
   }
 }

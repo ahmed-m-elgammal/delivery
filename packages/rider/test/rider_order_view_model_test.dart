@@ -73,4 +73,73 @@ void main() {
     expect(await m.advance(), isTrue);
     expect(m.nextAction, isNull);
   });
+
+  test('the way out opens before pickup and closes at it', () {
+    for (final status in ['placed', 'accepted', 'preparing', 'ready']) {
+      expect(vm(status, FakeActions([card()])).canDrop, isTrue, reason: status);
+    }
+    for (final status in ['picked_up', 'on_the_way', 'delivered']) {
+      expect(vm(status, FakeActions([card()])).canDrop, isFalse, reason: status);
+    }
+  });
+
+  test('an order handed back is gone from him and the list is stale', () async {
+    final actions = FakeActions([card()]);
+    final m = vm('ready', actions);
+    expect(await m.drop(), isTrue);
+    expect(actions.dropped, ['p1']);
+    expect(m.dropped, isTrue);
+    expect(m.changed, isTrue);
+    expect(m.canDrop, isFalse);
+    expect(m.problem, RiderStepProblem.none);
+  });
+
+  test('a second tap on the way out does nothing', () async {
+    final actions = FakeActions([card()]);
+    final m = vm('ready', actions);
+    final first = m.drop();
+    final second = m.drop();
+    expect(await first, isTrue);
+    expect(await second, isFalse);
+    expect(actions.dropped, ['p1']);
+  });
+
+  test('a drop past pickup says why and leaves the order his', () async {
+    final m = vm(
+      'ready',
+      FakeActions([card()], dropStep: const AfterPickupException()),
+    );
+    expect(await m.drop(), isFalse);
+    expect(m.problem, RiderStepProblem.afterPickup);
+    expect(m.dropped, isFalse);
+    expect(m.changed, isTrue);
+  });
+
+  test('a drop the server no longer knows reports not yours', () async {
+    final m = vm(
+      'ready',
+      FakeActions([card()], dropStep: const NotYourOrderException()),
+    );
+    expect(await m.drop(), isFalse);
+    expect(m.problem, RiderStepProblem.notYours);
+    expect(m.dropped, isFalse);
+  });
+
+  test('a drop that fails for any other reason changes nothing', () async {
+    final m = vm(
+      'ready',
+      FakeActions([card()], dropStep: Exception('offline')),
+    );
+    expect(await m.drop(), isFalse);
+    expect(m.problem, RiderStepProblem.failed);
+    expect(m.changed, isFalse);
+    expect(m.canDrop, isTrue);
+  });
+
+  test('a bag past pickup is not offered the way out at all', () async {
+    final actions = FakeActions([card()]);
+    final m = vm('picked_up', actions);
+    expect(await m.drop(), isFalse);
+    expect(actions.dropped, isEmpty);
+  });
 }

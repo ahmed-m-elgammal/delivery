@@ -3,10 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 
-enum RiderStepProblem { none, wrongStep, notYours, failed }
+enum RiderStepProblem { none, wrongStep, notYours, afterPickup, failed }
 
-/// One order screen: the card and its single next-step button. One tap is one
-/// call; while it runs the button is busy and a second tap does nothing.
+/// One order screen: the card, its single next-step button, and the way to hand
+/// the order back. One tap is one call; while it runs the button is busy and a
+/// second tap does nothing.
 class RiderOrderViewModel extends ChangeNotifier {
   RiderOrderViewModel({required this._order, required this._actions});
 
@@ -14,6 +15,7 @@ class RiderOrderViewModel extends ChangeNotifier {
   RiderOrder _order;
   bool _busy = false;
   bool _changed = false;
+  bool _dropped = false;
   bool _disposed = false;
   RiderStepProblem _problem = RiderStepProblem.none;
 
@@ -22,10 +24,20 @@ class RiderOrderViewModel extends ChangeNotifier {
 
   /// Something changed on the server, so the list behind must refresh.
   bool get changed => _changed;
+
+  /// The order is no longer his: the screen closes and the list reloads.
+  bool get dropped => _dropped;
+
   RiderStepProblem get problem => _problem;
 
   /// The step the button takes, or null when the bag has none.
   String? get nextAction => nextRiderAction(_order.status);
+
+  /// Whether the way out of this order is still open (0155). The server is the
+  /// one that decides - it also refuses when another bag of the same order has
+  /// been picked up - so this only decides whether the button is drawn.
+  bool get canDrop =>
+      !_dropped && dropAllowedStatuses.contains(_order.status);
 
   /// How far through the delivery this bag is, 0 to 1, for the strip under the
   /// status word. It is a reading of the step the server sent, never a clock or
@@ -63,6 +75,34 @@ class RiderOrderViewModel extends ChangeNotifier {
     }
     if (!_disposed) notifyListeners();
     return moved;
+  }
+
+  /// Hands the whole order back to the pool. True when the server took it.
+  Future<bool> drop() async {
+    if (_busy || !canDrop) return false;
+    _busy = true;
+    _problem = RiderStepProblem.none;
+    notifyListeners();
+    var done = false;
+    try {
+      await _actions.drop(_order.partId);
+      _dropped = true;
+      _changed = true;
+      done = true;
+    } on AfterPickupException {
+      // the order moved on under him: the list is stale either way
+      _problem = RiderStepProblem.afterPickup;
+      _changed = true;
+    } on NotYourOrderException {
+      _problem = RiderStepProblem.notYours;
+      _changed = true;
+    } catch (_) {
+      _problem = RiderStepProblem.failed;
+    } finally {
+      _busy = false;
+    }
+    if (!_disposed) notifyListeners();
+    return done;
   }
 
   @override

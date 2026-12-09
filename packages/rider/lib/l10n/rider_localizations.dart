@@ -976,6 +976,42 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off in the phone\'s settings'**
   String get riderNotificationsBlockedHint;
+
+  /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t take it'**
+  String get riderDropAction;
+
+  /// Confirm dialog title for handing an order back (0155).
+  ///
+  /// In en, this message translates to:
+  /// **'Hand this order back?'**
+  String get riderDropTitle;
+
+  /// Confirm dialog body: what handing back does, and where the pickup line is.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.'**
+  String get riderDropBody;
+
+  /// The filled button in the drop dialog: nothing changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get riderDropStay;
+
+  /// The outlined button in the drop dialog: the order leaves this rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it back'**
+  String get riderDropConfirm;
+
+  /// The server refused the drop because the order is past pickup (0155).
+  ///
+  /// In en, this message translates to:
+  /// **'You picked this order up already. Call support to hand it back.'**
+  String get riderDropAfterPickup;
 }
 
 class _RiderLocalizationsDelegate
