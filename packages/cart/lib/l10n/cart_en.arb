@@ -186,10 +186,6 @@
   "@browseVendors": {
     "description": "Empty cart state action that returns to the home vendors list."
   },
-  "mapPlaceholder": "map · dropped pin",
-  "@mapPlaceholder": {
-    "description": "Dashed map placeholder caption (wireframe 3-checkout) until the location module lands."
-  },
   "currencyEgp": "EGP",
   "@currencyEgp": {
     "description": "Currency suffix for money amounts (same value as catalog's currencyEgp)."
@@ -245,6 +241,18 @@
   "pinConfirm": "Use this point",
   "@pinConfirm": {
     "description": "Confirms the point under the pin and hands it back to the address form."
+  },
+  "pinMapEmptyTitle": "The map isn't available.",
+  "@pinMapEmptyTitle": {
+    "description": "The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry."
+  },
+  "pinMapEmptyDetail": "You can still set your point with your current location, or go back and type the address.",
+  "@pinMapEmptyDetail": {
+    "description": "The second line of pinMapEmptyTitle. It names the two ways to finish the job without a map, which are the buttons under it and the link back to the address form."
+  },
+  "pinTypeAddress": "Type the address instead",
+  "@pinTypeAddress": {
+    "description": "The way out of the picker when the map cannot be drawn: it closes the map and goes back to the address form, where the address is typed. Shown only in the empty and failed map states."
   },
   "locationFound": "Location found",
   "@locationFound": {

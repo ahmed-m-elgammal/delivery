@@ -106,7 +106,7 @@ class _MapFirstTileWatchState extends State<MapFirstTileWatch> {
         !widget.userMoved &&
         !_gaveUp;
     return waiting
-        ? const MapTileLoadingIndicator(overMap: true)
+        ? const MapTileLoadingIndicator()
         : const SizedBox.shrink();
   }
 }

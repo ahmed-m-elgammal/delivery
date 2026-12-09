@@ -32,9 +32,13 @@ Future<_Style> _styleNever(String language) => Completer<_Style>().future;
 Future<_Style> _styleFails(String language) async =>
     throw StateError('no style');
 
+Future<_Style> _styleOk(String language) async =>
+    (theme: await MapTheme.load(language), placeholderRgb: null);
+
 MapArchive _archive() => MapArchive(provider: _NoTiles(), close: () async {});
 
 const _notice = "The map didn't load.";
+const _detail = "That's usually a connection problem.";
 const _retry = 'Try again';
 
 Widget _screen(PinMap map) => MaterialApp(
@@ -49,7 +53,7 @@ PinMap _map({
   required MapArchiveOpen open,
   MapStyleRead? readStyle,
   Duration bound = AppDuration.mapOpenBound,
-  ValueChanged<bool>? onBroken,
+  ValueChanged<PinMapStatus>? onStatus,
 }) =>
     PinMap(
       pin: null,
@@ -59,7 +63,7 @@ PinMap _map({
       openArchive: open,
       readStyle: readStyle ?? _styleNever,
       openBound: bound,
-      onBroken: onBroken,
+      onStatus: onStatus,
     );
 
 /// Two frames: the first runs the future's own continuation, the second draws
@@ -87,6 +91,8 @@ void main() {
     await _settle(tester);
 
     expect(find.text(_notice), findsOneWidget);
+    // the notice says why as well as what, in the design system's error state
+    expect(find.text(_detail), findsOneWidget);
     expect(find.text(_retry), findsOneWidget);
     expect(attempts, 1);
 
@@ -150,32 +156,39 @@ void main() {
     expect(find.text(_notice), findsOneWidget);
   });
 
-  testWidgets('the caller hears broken once, and hears it fixed', (
-    tester,
-  ) async {
-    final heard = <bool>[];
-    var fail = true;
+  testWidgets('the caller hears the wait, then the failure', (tester) async {
+    final heard = <PinMapStatus>[];
     await tester.pumpWidget(
       _screen(
         _map(
-          open: (url) async {
-            if (fail) throw StateError('no archive');
-            return _archive();
-          },
-          onBroken: heard.add,
+          open: (url) async => throw StateError('no archive'),
+          onStatus: heard.add,
         ),
       ),
     );
     await _settle(tester);
-    // The first frame is drawn before the open has failed, so the caller is
-    // told "not broken" and then told the truth: the picker's own default is
-    // the same false, so the first report changes nothing on screen.
-    expect(heard, [false, true]);
+    // the picker starts on the wait, so the first report changes nothing on
+    // screen; the failure is the one that draws the notice and hides the pin
+    expect(heard, [PinMapStatus.loading, PinMapStatus.failed]);
+  });
 
-    fail = false;
-    await tester.tap(find.text(_retry));
+  testWidgets('a map that opens and styles is reported ready', (tester) async {
+    final heard = <PinMapStatus>[];
+    await tester.pumpWidget(
+      _screen(
+        _map(
+          open: (url) async => _archive(),
+          readStyle: _styleOk,
+          onStatus: heard.add,
+        ),
+      ),
+    );
     await _settle(tester);
-
-    expect(heard, [false, true, false]);
+    expect(heard.last, PinMapStatus.ready);
+    expect(find.text(_notice), findsNothing);
+    // the tile layer schedules a debounce when it mounts; let it run so the
+    // test does not end with a timer the layer never got to fire
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
   });
 }

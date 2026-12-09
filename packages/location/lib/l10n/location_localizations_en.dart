@@ -15,5 +15,14 @@ class LocationLocalizationsEn extends LocationLocalizations {
   String get mapFailed => 'The map didn\'t load.';
 
   @override
+  String get mapFailedDetail => 'That\'s usually a connection problem.';
+
+  @override
   String get mapRetry => 'Try again';
+
+  @override
+  String get mapLoading => 'Loading the map...';
+
+  @override
+  String get mapLoadingHint => 'This usually takes a few seconds.';
 }

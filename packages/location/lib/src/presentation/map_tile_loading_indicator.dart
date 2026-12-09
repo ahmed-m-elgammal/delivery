@@ -1,24 +1,21 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 import '../data/map_tile_log.dart';
 
-/// A spinner for one of the map's two waits, and the only thing that says a
-/// wait is happening at all.
+/// The spinner that sits over a map whose first tiles have not arrived yet.
 ///
-/// The picker has a spinner while the archive and the style load, and then it
-/// used to show the grid with nothing on it: the pin, the credit and the grid's
-/// own lines, with nothing saying tiles are still coming. The same widget is
-/// used for that second wait so the two look the same to a user, and it reports
-/// its own life through [MapTileLog] because whether it ever leaves is the
-/// question the bench has to answer, and a screenshot cannot.
+/// The other wait - the archive opening, before there is a map at all - is
+/// `MapLoadingState`, which says what it is waiting for in words. This one has
+/// a drawn map behind it and only has to say "still coming", so it stays a
+/// spinner, at the bottom edge where it is clear of the pin and the credit.
+///
+/// It reports its own life through [MapTileLog] under the `over-map` tag,
+/// because a spinner stuck over a drawn map would otherwise read as healthy:
+/// with the tag, the question a run asks is whether `over-map` has a gone.
 class MapTileLoadingIndicator extends StatefulWidget {
-  const MapTileLoadingIndicator({super.key, this.overMap = false});
-
-  /// Over the map the indicator sits at the bottom edge, clear of the pin and
-  /// the credit; before the map exists there is nothing to clear and it is
-  /// centred in an empty screen.
-  final bool overMap;
+  const MapTileLoadingIndicator({super.key});
 
   @override
   State<MapTileLoadingIndicator> createState() =>
@@ -26,34 +23,27 @@ class MapTileLoadingIndicator extends StatefulWidget {
 }
 
 class _MapTileLoadingIndicatorState extends State<MapTileLoadingIndicator> {
-  /// Which of the three instances this is, for the log. The two pre-map
-  /// spinners are the same wait and the same tag.
-  String get _where => widget.overMap ? 'over-map' : 'pre-map';
-
   @override
   void initState() {
     super.initState();
-    MapTileLog.indicatorShown?.call(_where);
+    MapTileLog.indicatorShown?.call('over-map');
   }
 
   @override
   void dispose() {
-    MapTileLog.indicatorGone?.call(_where);
+    MapTileLog.indicatorGone?.call('over-map');
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final spinner = SizedBox.square(
-      dimension: AppSize.spinner,
-      child: CircularProgressIndicator(strokeWidth: AppSize.spinnerStroke),
-    );
-    if (!widget.overMap) return Center(child: spinner);
     return Align(
       alignment: AlignmentDirectional.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 48),
-        child: spinner,
+        // one tap target above the edge: clear of the credit in the corner and
+        // of the pin in the middle
+        padding: const EdgeInsets.only(bottom: AppSize.tapTarget),
+        child: const AppSpinner(),
       ),
     );
   }

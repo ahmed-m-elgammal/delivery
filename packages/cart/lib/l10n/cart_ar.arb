@@ -64,7 +64,6 @@
   "emptyCartTitle": "سلتك فاضية",
   "emptyCartMessage": "اتفرج على المحلات اللي حواليك وضيف للسلة.",
   "browseVendors": "اتفرج على المحلات",
-  "mapPlaceholder": "الخريطة · علامة العنوان",
   "currencyEgp": "ج.م",
   "@currencyEgp": {
     "description": "Currency suffix for money amounts (same value as catalog's currencyEgp)."
@@ -106,6 +105,9 @@
   "chooseOnMap": "اختار من الخريطة",
   "pinPickerTitle": "اختار عنوانك على الخريطة",
   "pinConfirm": "استخدم النقطة دي",
+  "pinMapEmptyTitle": "الخريطة مش متاحة.",
+  "pinMapEmptyDetail": "لسه تقدر تحدد نقطتك من موقعك الحالي، أو ترجع وتكتب العنوان.",
+  "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {
     "description": "Delivery address screen"

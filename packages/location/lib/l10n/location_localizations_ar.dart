@@ -15,5 +15,14 @@ class LocationLocalizationsAr extends LocationLocalizations {
   String get mapFailed => 'تعذّر تحميل الخريطة.';
 
   @override
+  String get mapFailedDetail => 'غالبًا السبب في الاتصال.';
+
+  @override
   String get mapRetry => 'إعادة المحاولة';
+
+  @override
+  String get mapLoading => 'جارٍ تحميل الخريطة...';
+
+  @override
+  String get mapLoadingHint => 'قد يستغرق هذا بضع ثوانٍ.';
 }

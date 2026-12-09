@@ -15,6 +15,7 @@ class StateScreenBase extends StatelessWidget {
   const StateScreenBase({
     required this.title,
     this.art = AppStateArt.empty,
+    this.leading,
     this.message,
     this.actionLabel,
     this.onAction,
@@ -24,6 +25,11 @@ class StateScreenBase extends StatelessWidget {
 
   final String title;
   final AppStateArt art;
+
+  /// Takes the art's slot when given. The loading state has no accent to
+  /// show, and a spinner in the same 96 px slot keeps the three states on one
+  /// rhythm instead of letting the loading one drift into its own layout.
+  final Widget? leading;
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -48,7 +54,7 @@ class StateScreenBase extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppStateArtView(art: art),
+                  leading ?? AppStateArtView(art: art),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     title,

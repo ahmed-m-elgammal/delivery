@@ -99,4 +99,29 @@ void main() {
     vm.dispose();
     await pending;
   });
+
+  test('located is true only after use-my-location takes a fix', () async {
+    final vm = PinPickerViewModel(
+      locationService: _FakeService(_arish),
+      initial: _arish,
+    );
+    // opened on the address's own point: the customer did nothing to answer
+    expect(vm.located, isFalse);
+    await vm.useMyLocation();
+    expect(vm.located, isTrue);
+    // a tap on the map is the customer choosing another point themselves
+    vm.setPin(_arish);
+    expect(vm.located, isFalse);
+    await vm.useMyLocation();
+    expect(vm.located, isTrue);
+    vm.clear();
+    expect(vm.located, isFalse);
+  });
+
+  test('a location that fails is not a found location', () async {
+    final vm = PinPickerViewModel(locationService: _FakeService(null));
+    await vm.useMyLocation();
+    expect(vm.located, isFalse);
+    expect(vm.failure, PinPickerFailure.unavailable);
+  });
 }

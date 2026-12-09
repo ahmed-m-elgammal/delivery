@@ -167,9 +167,6 @@ class CartLocalizationsEn extends CartLocalizations {
   String get browseVendors => 'Browse vendors';
 
   @override
-  String get mapPlaceholder => 'map · dropped pin';
-
-  @override
   String get currencyEgp => 'EGP';
 
   @override
@@ -207,6 +204,16 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get pinConfirm => 'Use this point';
+
+  @override
+  String get pinMapEmptyTitle => 'The map isn\'t available.';
+
+  @override
+  String get pinMapEmptyDetail =>
+      'You can still set your point with your current location, or go back and type the address.';
+
+  @override
+  String get pinTypeAddress => 'Type the address instead';
 
   @override
   String get locationFound => 'Location found';
