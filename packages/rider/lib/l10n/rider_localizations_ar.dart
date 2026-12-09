@@ -518,6 +518,25 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String riderJobPickups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count استلام',
+      many: '$count استلامًا',
+      few: '$count استلامات',
+      two: 'استلامين',
+      one: 'استلام واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderJobPickupsAgo(String pickups, String ago) {
+    return '$pickups · $ago';
+  }
+
+  @override
   String get riderPoolCash => 'هتستلم';
 
   @override

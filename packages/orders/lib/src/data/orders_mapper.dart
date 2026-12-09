@@ -72,14 +72,17 @@ abstract final class OrdersMapper {
       (isFinished(order, steps) ? past : active).add(order);
     }
     return OrdersData(
-      activeOrder: active.isEmpty ? null : activeOrder(active.first),
+      activeOrder: active.isEmpty ? null : activeOrder(active.first, steps),
       pastOrders: [for (final order in past) pastOrder(order)],
     );
   }
 
   /// The in-flight order card. Status is the code the backend set, so the card
   /// shows exactly what the order is doing.
-  static ActiveOrderSummary activeOrder(Map<String, dynamic> order) {
+  static ActiveOrderSummary activeOrder(
+    Map<String, dynamic> order, [
+    List<Map<String, dynamic>> steps = const [],
+  ]) {
     final parts = _parts(order);
     return ActiveOrderSummary(
       displayId: displayId(order),
@@ -88,11 +91,42 @@ abstract final class OrdersMapper {
       itemCount: _itemCount(parts),
       payment: PaymentMethod.cashOnDelivery,
       totalPiasters: _piasters(order['total_payable']),
+      partsDelivered: (order['parts_delivered'] as num?)?.toInt() ?? 0,
+      bagsArriving: _bagsArriving(parts, steps),
     );
   }
 
-  /// One past order row. A multi-vendor order shows its first vendor's name and
-  /// the order total, which is what the row's meta line reads.
+  /// The bags this order will ever have arrive. A part on a terminal cancel or
+  /// reject step is not one of them, and the same rule is what
+  /// `order_parts_delivered` counts on the other side (0162), so the card's
+  /// "1 of N" and the server's count agree. Without the steps, the parts count
+  /// is the honest answer.
+  static int _bagsArriving(
+    List<Map<String, dynamic>> parts,
+    List<Map<String, dynamic>> steps,
+  ) {
+    if (steps.isEmpty) return parts.length;
+    final gone = <String>{
+      for (final s in steps)
+        if (s['is_terminal'] == true &&
+            (s['kind'] == 'cancel' || s['kind'] == 'reject'))
+          '${s['flow_code']}|${s['code']}',
+    };
+    var count = 0;
+    for (final part in parts) {
+      if (gone.contains('${part['flow_code']}|${part['status_code']}')) {
+        continue;
+      }
+      count++;
+    }
+    return count;
+  }
+
+  /// One past order row. The title names the first vendor, so the row also
+  /// carries how many vendors the order came from: without it a two-vendor
+  /// order read as if the first kitchen had cooked and charged all of it. The
+  /// total stays the order's own figure (one delivery fee on the order, promos
+  /// spread across parts), never a per-vendor slice that would not add up.
   static PastOrderSummary pastOrder(Map<String, dynamic> order) {
     final parts = _parts(order);
     final first = parts.isEmpty ? const <String, dynamic>{} : parts.first;
@@ -103,6 +137,7 @@ abstract final class OrdersMapper {
       date: _date(order['placed_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
+      vendorCount: parts.length,
       statusCode: (order['derived_status'] as String?) ?? 'delivered',
       cancelReason: _reason(order['cancel_reason']),
       lines: _reorderLines(parts),

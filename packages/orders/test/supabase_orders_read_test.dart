@@ -26,6 +26,31 @@ void main() {
     expect(past.lines, isEmpty);
   });
 
+  test('a past order from two vendors says how many, and keeps the order '
+      'total rather than the first vendor\'s slice', () {
+    final data = OrdersMapper.ordersData([
+      _order(
+        id: 'f0000000-0000-4000-8000-000000000006',
+        status: 'delivered',
+        parts: [
+          _part(id: 'p1', itemsTotal: 20000),
+          _part(
+            id: 'p2',
+            itemsTotal: 14000,
+            vendorEn: 'Rokna Cafe',
+            vendorAr: 'ركنة كافيه',
+          ),
+        ],
+      ),
+    ], _steps);
+    final past = data.pastOrders.single;
+    expect(past.vendorCount, 2);
+    // the title still names the first vendor; the count is what stops the row
+    // reading as if that one kitchen cooked and charged all of it
+    expect(past.vendorNameEn, 'Abu Tarek');
+    expect(past.totalPiasters, 36500);
+  });
+
   test('a cancelled order counts as finished even mid flow', () {
     final data = OrdersMapper.ordersData([
       _order(id: 'c0000000-0000-4000-8000-000000000003', cancelled: true),
@@ -64,6 +89,47 @@ void main() {
     expect(card.vendorCount, 1);
     expect(card.itemCount, 3);
     expect(card.totalPiasters, 36500);
+  });
+
+  test('the card carries how many bags have landed', () {
+    final card = OrdersMapper.activeOrder(
+      _order(id: 'd0000000-2', partsDelivered: 1),
+    );
+    expect(card.partsDelivered, 1);
+  });
+
+  test('a row with no parts_delivered reads as nothing delivered', () {
+    // The mapper tolerates the field being absent, so an old recorded row or a
+    // hand-built map still maps. The query cannot: parts_delivered is in the
+    // shared orders select, so the column must exist in production before this
+    // app ships (0162 migrates first, the app follows).
+    final card = OrdersMapper.activeOrder(_order(id: 'd0000000-3'));
+    expect(card.partsDelivered, 0);
+  });
+
+  test('a cancelled bag is not one the card promises', () {
+    // three bags, one of them cancelled: "1 of 2", never "1 of 3"
+    final card = OrdersMapper.activeOrder(
+      _order(
+        id: 'd0000000-4',
+        partsDelivered: 1,
+        parts: [
+          _part(id: 'p1', status: 'delivered'),
+          _part(id: 'p2', status: 'preparing'),
+          _part(id: 'p3', status: 'cancelled'),
+        ],
+      ),
+      _steps,
+    );
+    expect(card.vendorCount, 3, reason: 'the order came from three kitchens');
+    expect(card.bagsArriving, 2, reason: 'only two bags will ever arrive');
+  });
+
+  test('without the steps, every part counts as a bag', () {
+    final card = OrdersMapper.activeOrder(
+      _order(id: 'd0000000-5', parts: [_part(), _part(id: 'p2')]),
+    );
+    expect(card.bagsArriving, 2);
   });
 
   test('the tracking read builds the flow and the events from the config', () {

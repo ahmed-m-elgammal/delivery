@@ -1,0 +1,21 @@
+-- 0158: one vendor per cart for version one (Ali, 9 Dec 2026, Telegram
+-- 84150019, point 5: "one vendor per cart ... it is the cheapest v1 choice").
+--
+-- What was wrong. 0010 seeded multi_vendor_cart_enabled 'true' and
+-- max_vendors_per_cart 3, so a cart could hold three vendors and pay the 25%
+-- added-vendor step for each. The server guard was already right - place_order
+-- refuses a second vendor when the flag is off - so the rule was one settings
+-- row away from being on.
+--
+-- What this does. Turns the flag off. The rule stays a setting, never a
+-- constant in code (AGENTS.md rule 5): the app asks "Start a new cart?" before
+-- it adds a second vendor, place_order refuses one that slips through, and Ali
+-- can turn multi-vendor carts back on in the admin dashboard with no code
+-- change. settings_log records the change, so the history shows who turned it
+-- off and when.
+--
+-- This is a settings change, not a schema change: no table, column or function
+-- moves. Production picks it up when this migration applies there, the same
+-- route every other decision takes.
+update settings set value = 'false'::jsonb
+ where key = 'multi_vendor_cart_enabled';

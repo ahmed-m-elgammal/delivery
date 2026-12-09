@@ -59,7 +59,6 @@ void main() {
       activeOrder: null,
       lastOrder: null,
       promos: [],
-      categories: [],
       vendors: [],
     );
     expect(empty.hero, HomeHeroKind.none);

@@ -43,6 +43,9 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushStatusReadyForPickup => 'Ready for pickup';
 
   @override
+  String get pushStatusPartDelivered => 'Part of the order has arrived';
+
+  @override
   String get pushStatusCollected => 'Collected';
 
   @override

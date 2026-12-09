@@ -81,6 +81,26 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   }
 
   @override
+  String vendorCardMeta(Object etaRange, Object fee, Object currency) {
+    return '$etaRange دقيقة · $fee $currency';
+  }
+
+  @override
+  String get vendorCardOwnRiders => 'توصيل المتجر';
+
+  @override
+  String get categoryRestaurants => 'مطاعم';
+
+  @override
+  String get categoryRestaurantsSubtitle => 'وجبات جاهزة';
+
+  @override
+  String get categoryMarket => 'ماركت';
+
+  @override
+  String get categoryMarketSubtitle => 'بقالة واحتياجات';
+
+  @override
   String vendorFeeValue(Object fee, Object currency) {
     return '$fee $currency';
   }

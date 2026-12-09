@@ -51,7 +51,7 @@ void main() {
       ]),
       shop: () => tapped++,
     );
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.text('Shop as a customer'), findsOneWidget);
     await tester.tap(find.text('Shop as a customer'));
     expect(tapped, 1);
@@ -96,7 +96,7 @@ void main() {
       ]),
       shop: () {},
     );
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(
       tester
           .widget<AppButton>(
@@ -116,7 +116,7 @@ void main() {
         payload([card()], hasActivePart: true),
       ]),
     );
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.text('Shop as a customer'), findsNothing);
   });
 }

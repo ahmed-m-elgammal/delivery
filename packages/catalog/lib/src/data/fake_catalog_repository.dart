@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:orders/orders.dart';
 
 import '../domain/catalog_repository.dart';
-import '../domain/category.dart';
 import '../domain/home_data.dart';
 
 import '../domain/product.dart';
@@ -31,13 +30,6 @@ class FakeCatalogRepository implements CatalogRepository {
   const FakeCatalogRepository({this.customer = FakeCustomer.live});
 
   final FakeCustomer customer;
-
-  static const _categories = [
-    Category(id: 'restaurants', nameEn: 'Restaurants', nameAr: 'مطاعم'),
-    Category(id: 'markets', nameEn: 'Markets', nameAr: 'أسواق'),
-    Category(id: 'supermarkets', nameEn: 'Supermarkets', nameAr: 'سوبر ماركت'),
-    Category(id: 'stores', nameEn: 'Stores', nameAr: 'محلات'),
-  ];
 
   static const _promos = [
     Promo(
@@ -75,6 +67,7 @@ class FakeCatalogRepository implements CatalogRepository {
     nameAr: 'مطعم أبو طارق',
     typeEn: 'Restaurant',
     typeAr: 'مطعم',
+    typeCode: 'restaurant',
     etaMinMinutes: 25,
     etaMaxMinutes: 35,
     deliveryFeePiasters: 1500,
@@ -100,6 +93,7 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'زغلول ماركت',
       typeEn: 'Market',
       typeAr: 'ماركت',
+      typeCode: 'market',
       etaMinMinutes: 15,
       etaMaxMinutes: 25,
       deliveryFeePiasters: 1200,
@@ -119,6 +113,8 @@ class FakeCatalogRepository implements CatalogRepository {
       nameAr: 'مخبز نور',
       typeEn: 'Bakery',
       typeAr: 'مخبز',
+      // a bakery is ready food in the merged tiles, not a market
+      typeCode: 'restaurant',
       etaMinMinutes: 10,
       etaMaxMinutes: 20,
       deliveryFeePiasters: 1000,
@@ -159,7 +155,6 @@ class FakeCatalogRepository implements CatalogRepository {
               deliveredOn: DateTime(2025, 11, 12),
             ),
       promos: _promos,
-      categories: _categories,
       vendors: _vendors,
     ),
   );

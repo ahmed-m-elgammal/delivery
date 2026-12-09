@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/rider_job.dart';
 import '../domain/rider_order.dart';
 
 enum RiderHomeStatus { loading, ready, error, notARider, signedOut }
@@ -28,6 +29,21 @@ class RiderHomeViewModel extends ChangeNotifier {
 
   RiderHomeStatus get status => _status;
   List<RiderOrder> get orders => _snapshot?.orders ?? const [];
+
+  /// The same open bags, grouped into one job per order, which is what the
+  /// home draws: one order is one job, even when it has two bags to collect.
+  /// [orders] stays flat and part-shaped because push focus and cardFor are
+  /// keyed by part id.
+  List<RiderJob> get jobs {
+    final flat = orders;
+    if (identical(_jobsFor, flat)) return _jobs!;
+    _jobsFor = flat;
+    _jobs = groupIntoJobs(flat);
+    return _jobs!;
+  }
+
+  List<RiderOrder>? _jobsFor;
+  List<RiderJob>? _jobs;
 
   /// The card for this part, or null while it is not in the snapshot: a push
   /// can name a bag the list has not read yet, or one that left it.

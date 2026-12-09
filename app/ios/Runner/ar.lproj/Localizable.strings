@@ -11,6 +11,7 @@
 "push_status_rejected" = "المحل رفضه";
 "push_status_ready_for_pickup" = "جاهز تستلمه";
 "push_status_collected" = "اتسلّم من المحل";
+"push_status_part_delivered" = "جزء من الطلب وصل";
 "push_status_updated" = "فيه جديد";
 "push_status_rider_second_bag" = "شنطة تانية جاهزة في نفس الطلب";
 "push_status_rider_assigned" = "فيه طلب جديد عليك";

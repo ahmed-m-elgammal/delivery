@@ -43,6 +43,10 @@
   "@pushStatusReadyForPickup": {
     "description": "Push body for a pickup order that is ready."
   },
+  "pushStatusPartDelivered": "Part of the order has arrived",
+  "@pushStatusPartDelivered": {
+    "description": "Push body when one bag of a multi-vendor order is delivered and the rest is still on its way."
+  },
   "pushStatusCollected": "Collected",
   "@pushStatusCollected": {
     "description": "Push body when a pickup order is collected."

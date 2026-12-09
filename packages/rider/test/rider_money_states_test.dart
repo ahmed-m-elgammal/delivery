@@ -68,10 +68,9 @@ void main() {
 
   testWidgets('a zero on the card is a figure too', (t) async {
     await shell(t, homeCard(cardZero()));
-    expect(
-      t.widget<Text>(find.byKey(const Key('rider_card_cash'))).data,
-      '0 EGP',
-    );
+    // the home draws one job card per order now, so the figure is found by
+    // what it prints rather than by the bag card's key
+    expect(find.text('0 EGP'), findsOneWidget);
     expect(find.text('Food cash'), findsNothing);
     expect(find.textContaining('first part delivered'), findsNothing);
   });

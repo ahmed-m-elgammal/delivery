@@ -86,6 +86,8 @@ class ActiveOrderSummary {
     required this.itemCount,
     required this.payment,
     this.totalPiasters,
+    this.partsDelivered = 0,
+    this.bagsArriving = 0,
   });
 
   /// Human-facing order number, no hash (the widget adds it).
@@ -104,6 +106,20 @@ class ActiveOrderSummary {
   /// orders screen, whose meta line shows the total; null on home,
   /// where the meta line shows the payment method instead.
   final int? totalPiasters;
+
+  /// How many of the order's bags have arrived (`orders.parts_delivered`,
+  /// 0162). The derived status is the earliest step among the bags still
+  /// running, so on a multi-vendor order it says nothing about a bag that has
+  /// already landed; this is what stops the active card hiding one.
+  final int partsDelivered;
+
+  /// How many bags this order will ever have arrive: every part except the
+  /// ones on a terminal cancel or reject step. Not [vendorCount], which counts
+  /// the kitchens the order came from even when one of them cancelled: a
+  /// three-bag order with one bag cancelled must not promise "1 of 3" when only
+  /// two bags will ever land. Zero when the caller did not say, and the card
+  /// then falls back to [vendorCount].
+  final int bagsArriving;
 }
 
 /// The "Your last order" info card on home. Order again is not on this
@@ -156,6 +172,7 @@ class PastOrderSummary {
     required this.date,
     required this.itemCount,
     required this.totalPiasters,
+    this.vendorCount = 1,
     this.statusCode = 'delivered',
     this.cancelReason,
     this.noteEn,
@@ -178,6 +195,15 @@ class PastOrderSummary {
 
   /// Integer piasters, never a float (the repo money rule).
   final int totalPiasters;
+
+  /// How many vendors the order came from (`order_parts`, one per vendor).
+  /// A multi-vendor order used to read as one kitchen's order: the row named
+  /// the first vendor and printed the whole order total, so a two-vendor
+  /// order looked like it all came from the first one. The row now says how
+  /// many vendors it came from, and the total stays the order's own figure
+  /// rather than a per-vendor one, because the delivery fee is charged once
+  /// on the order and a platform promo can be spread across its parts.
+  final int vendorCount;
 
   /// The step code the backend set (usually `delivered`, or `cancelled` /
   /// `rejected`); the pill's label comes from it.

@@ -1,0 +1,14 @@
+{
+  "name": "marketak-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End to end suite: the vendor and admin dashboards are driven in a real browser; the customer and rider legs run at the API layer and say so.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}

@@ -1,0 +1,108 @@
+name: ui e2e
+
+# The dashboards driven in a real browser on the Supabase TEST project.
+#
+# What this job really covers, so nobody has to guess: the vendor dashboard and
+# the admin dashboard are driven through their own screens with Playwright,
+# against a build of this commit pointed at the test project. The customer leg
+# and the rider leg of an order run at the API layer (the same RPCs the apps
+# call), because neither app has a browser build or an emulator here. Every
+# step says which layer it is, and e2e/README.md states the limits in full.
+#
+# It seeds the same fixtures the API walk uses (tools/seed_order_e2e.sh), so
+# the two suites tell the same story about the same rows, and it removes its
+# own rows afterwards even when it fails.
+on:
+  pull_request:
+    paths:
+      - 'e2e/**'
+      - 'web/src/**'
+      - 'web/next.config.mjs'
+      - '.github/workflows/ui-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # serialised with every other job that writes to the test project (ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    env:
+      CYCLE_TEST_OK: yes
+      # leave the other cycles' vendors alone: a dashboards cycle can be running
+      DEMO_SUSPEND_CYCLE_VENDORS: no
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: seed the demo vendor, its menu and 24h hours
+        run: tools/seed_demo_menus.sh
+      - name: report what an earlier run left behind
+        run: tools/order_e2e_residue.sh --expect any
+      - name: seed the e2e logins (customer, vendor, admin, rider), address, fee and promo
+        run: tools/seed_order_e2e.sh
+      - name: seed the six kitchens the multi-vendor money legs need
+        run: tools/seed_ui_e2e_vendors.sh
+
+      - name: install the dashboard
+        working-directory: web
+        run: npm ci
+      - name: build the dashboard against the test project
+        working-directory: web
+        # the same two public client values the deployed build carries; they are
+        # in every visitor's browser already, so this leaks nothing
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build
+
+      - name: install the suite and its browser
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: serve the build and drive the screens
+        working-directory: web
+        env:
+          UI_E2E_BASE_URL: http://127.0.0.1:3210
+        # one step on purpose: the static server and the run that reads it stay
+        # in the same shell, so a server that dies takes the run with it instead
+        # of leaving a job waiting on a port nobody is serving
+        run: |
+          python3 -m http.server 3210 --directory out > /tmp/static-server.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3210/login/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3210/login/ > /dev/null || { echo "the static server never answered"; cat /tmp/static-server.log; exit 1; }
+          cd ../e2e && npx playwright test
+
+      - name: keep the report and the traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-e2e-report
+          path: e2e/test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: remove the e2e's own data
+        if: always()
+        run: tools/cleanup_order_e2e.sh
+      - name: check that the cleanup left nothing behind
+        if: always()
+        run: tools/order_e2e_residue.sh --expect clean

@@ -158,7 +158,8 @@ class SupabaseOrdersGateway implements OrdersGateway {
   /// One order with its parts, item lines, vendor names and, for a single
   /// order read, its status events.
   static const _orderColumns =
-      'id, derived_status, placed_at, items_total, delivery_fee_total, '
+      'id, derived_status, parts_delivered, placed_at, items_total, '
+      'delivery_fee_total, '
       'total_payable, payment_method, cancelled_at, cancel_reason, '
       'order_parts(id, vendor_id, flow_code, status_code, items_total, '
       'prep_time_min, accepted_at, cancellable_until, vendors(name), '

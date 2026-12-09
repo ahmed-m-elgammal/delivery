@@ -158,6 +158,7 @@ void main() {
   testWidgets('the card, the headline and the dialog print one figure', (
     t,
   ) async {
+    final order = RiderOrder.fromJson(card(status: 'on_the_way'));
     await t.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -165,8 +166,8 @@ void main() {
         localizationsDelegates: RiderLocalizations.localizationsDelegates,
         supportedLocales: RiderLocalizations.supportedLocales,
         home: Scaffold(
-          body: RiderOrderCard(
-            order: RiderOrder.fromJson(card(status: 'on_the_way')),
+          body: RiderJobCard(
+            job: groupIntoJobs([order]).single,
             now: DateTime.now(),
           ),
         ),
@@ -174,7 +175,7 @@ void main() {
     );
     await t.pump();
     final onCard = t
-        .widget<Text>(find.byKey(const Key('rider_card_cash')))
+        .widget<Text>(find.byKey(const Key('rider_part_cash_p1')))
         .data!;
 
     await show(

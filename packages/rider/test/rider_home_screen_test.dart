@@ -33,12 +33,18 @@ void main() {
     expect(find.text('Order MK-4821'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Ready for pickup'), findsOneWidget);
-    expect(find.text('Ready 12 minutes ago'), findsOneWidget);
+    // one string: the pickup count and the age share a line
+    expect(find.text('1 pickup · Ready 12 minutes ago'), findsOneWidget);
     // The number he asks for at the door, so the fee is in it while the fee
-    // is still uncollected. The fee's own line belongs to the order screen.
+    // is still uncollected, and the line under it says where that fee goes:
+    // 31.25 of the 216.25 is the company's, not his, and the card never
+    // leaves him to work that out. This used to assert the fee amount was
+    // absent, which was the card before the fee line stood on its own. On a
+    // one-bag order the fee comes at that same door, so the line carries no
+    // "first part delivered".
     expect(find.text('216.25 EGP'), findsOneWidget);
     expect(find.text('185 EGP'), findsNothing);
-    expect(find.textContaining('31.25'), findsNothing);
+    expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -85,12 +91,12 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     await show(t, repo, const Locale('en'));
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.byType(RiderStaleBanner), findsNothing);
     await t.pump(const Duration(seconds: 31));
     await t.pump();
     expect(repo.calls, 2);
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.byType(RiderStaleBanner), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
@@ -119,7 +125,7 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     await show(t, repo, const Locale('en'));
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
 
     await t.pump(const Duration(seconds: 31)); // the poll starts a read
     await t.drag(find.byType(ListView), const Offset(0, 300));
@@ -136,7 +142,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.byType(RiderOrderCard), findsNWidgets(2));
+    expect(find.byType(RiderJobCard), findsNWidgets(2));
     expect(find.text('Order MK-4821'), findsOneWidget);
     expect(find.text('Order MK-4822'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
@@ -154,7 +160,7 @@ void main() {
       ]),
       const Locale('en'),
     );
-    expect(find.text('Ready 42 minutes ago'), findsOneWidget);
+    expect(find.text('1 pickup · Ready 42 minutes ago'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -170,7 +176,7 @@ void main() {
       ]),
       const Locale('en'),
     );
-    expect(find.byType(RiderOrderCard), findsNothing);
+    expect(find.byType(RiderJobCard), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
@@ -185,7 +191,7 @@ void main() {
       ]),
       const Locale('en'),
     );
-    expect(find.text('Ready time unknown'), findsOneWidget);
+    expect(find.text('1 pickup · Ready time unknown'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -202,7 +208,7 @@ void main() {
     await t.pump(const Duration(seconds: 11));
     await t.pump();
     expect(find.byType(RiderStaleBanner), findsOneWidget);
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     await t.pump(const Duration(seconds: 30));
     expect(repo.calls, 3, reason: 'a hung read must not block later polls');
     await t.pumpWidget(const SizedBox());
@@ -311,7 +317,7 @@ void _reloadOnReturn() {
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    await t.tap(find.byType(RiderOrderCard).first);
+    await t.tap(find.byType(RiderJobCard).first);
     await t.pumpAndSettle();
     return (orders, actions);
   }
