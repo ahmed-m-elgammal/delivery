@@ -787,6 +787,17 @@ There is no number in this section, and that is the honest state of it: no bench
 scenario drives a failing archive or a failing tile host, so the notice's own
 cost is not measured, and nothing here is offered as a measurement.
 
+It has since happened on its own, without a scenario built to cause it. Map
+check 48214047203 on head fbd8a4f ran a release build on the CI emulator and the
+map did not open: the frame that job captured,
+`docs/bench/48214047203-map-check-en.png`, is this notice drawn where the map
+should be - "The map didn't load." over the retry - with 97.9% of the middle of
+the frame one colour and 128 colours in it, against 39 to 52% and 300 or more for
+a drawn map. The same head and the same job passed on a rerun, so this is one
+failure and one pass on identical code, not a test that was set up to fail. It
+is the only evidence in the repository that the failure path runs in a real
+build outside a widget test, which is why the frame is kept.
+
 ## What the open's bill is made of, and what is not ours
 
 The open itself is one range request for the 16,384 bytes of header and root
