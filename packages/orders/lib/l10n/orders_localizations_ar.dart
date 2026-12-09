@@ -78,6 +78,17 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   }
 
   @override
+  String pastOrderMetaWithVendors(
+    String date,
+    String vendors,
+    String items,
+    String total,
+    String currency,
+  ) {
+    return '$date · $vendors · $items · $total $currency';
+  }
+
+  @override
   String get orderAgain => 'اطلب تاني';
 
   @override

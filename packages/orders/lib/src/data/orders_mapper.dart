@@ -91,8 +91,11 @@ abstract final class OrdersMapper {
     );
   }
 
-  /// One past order row. A multi-vendor order shows its first vendor's name and
-  /// the order total, which is what the row's meta line reads.
+  /// One past order row. The title names the first vendor, so the row also
+  /// carries how many vendors the order came from: without it a two-vendor
+  /// order read as if the first kitchen had cooked and charged all of it. The
+  /// total stays the order's own figure (one delivery fee on the order, promos
+  /// spread across parts), never a per-vendor slice that would not add up.
   static PastOrderSummary pastOrder(Map<String, dynamic> order) {
     final parts = _parts(order);
     final first = parts.isEmpty ? const <String, dynamic>{} : parts.first;
@@ -103,6 +106,7 @@ abstract final class OrdersMapper {
       date: _date(order['placed_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       itemCount: _itemCount(parts),
       totalPiasters: _piasters(order['total_payable']),
+      vendorCount: parts.length,
       statusCode: (order['derived_status'] as String?) ?? 'delivered',
       cancelReason: _reason(order['cancel_reason']),
       lines: _reorderLines(parts),

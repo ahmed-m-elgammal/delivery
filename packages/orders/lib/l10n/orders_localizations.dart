@@ -201,6 +201,18 @@ abstract class OrdersLocalizations {
     String currency,
   );
 
+  /// Past order card meta line for an order that came from more than one vendor, so the row says how many kitchens it came from
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {vendors} · {items} · {total} {currency}'**
+  String pastOrderMetaWithVendors(
+    String date,
+    String vendors,
+    String items,
+    String total,
+    String currency,
+  );
+
   /// Past order card action (Ali 52366683: lives on Orders)
   ///
   /// In en, this message translates to:
