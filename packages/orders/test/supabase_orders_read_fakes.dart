@@ -36,7 +36,7 @@ Map<String, dynamic> _order({
 }) => {
   'id': id,
   'derived_status': status,
-  if (partsDelivered != null) 'parts_delivered': partsDelivered,
+  'parts_delivered': ?partsDelivered,
   'placed_at': '2026-12-04T09:00:00Z',
   'items_total': 34000,
   'delivery_fee_total': 2500,

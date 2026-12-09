@@ -1,9 +1,7 @@
-import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// 0162: the derived status is the earliest step among the bags still
