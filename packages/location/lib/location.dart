@@ -10,6 +10,7 @@ export 'src/data/map_bench.dart';
 export 'src/data/map_bench_open.dart';
 export 'src/data/map_band_reader.dart';
 export 'src/data/map_tile_log.dart';
+export 'src/data/map_tile_feed.dart';
 export 'src/data/map_endpoints.dart';
 export 'src/data/map_theme.dart';
 export 'src/domain/distanced.dart';

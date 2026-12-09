@@ -272,6 +272,14 @@ abstract final class AppDuration {
   /// not answered, and the run says so rather than hanging the scenario.
   static const Duration mapNetTimeout = Duration(seconds: 20);
 
+  /// How long the picker waits for the archive to open before it says so.
+  ///
+  /// The open is one range request, and it has measured 578 and 661 ms at full
+  /// speed on the emulator and 2731 and 2779 ms behind a 500 ms delay. Fifteen
+  /// seconds is about five times the slowest of those, so it can only ever be a
+  /// request that is not coming back, never a slow one that is still working.
+  static const Duration mapOpenBound = Duration(seconds: 15);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

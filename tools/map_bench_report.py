@@ -92,7 +92,6 @@ def one_run(run: Path) -> dict:
     map_shown_ms: int | None = None
     spinner_ms: int | None = None
     marks: dict[str, int] = {}
-    main_epoch: int | None = None
     net: list[dict] = []
     open_plain: dict | None = None
     open_counted: dict | None = None
@@ -148,8 +147,6 @@ def one_run(run: Path) -> dict:
                 parts = line.split()
                 if len(parts) >= 3:
                     marks[parts[1]] = int(parts[2])
-            elif line.startswith("MAPBENCH_MAIN "):
-                main_epoch = int(line.split()[1])
             elif line.startswith("MAPBENCH_NET "):
                 net.append(json.loads(line[len("MAPBENCH_NET ") :]))
             elif line.startswith("MAPBENCH_OPEN_PLAIN "):
@@ -199,7 +196,6 @@ def one_run(run: Path) -> dict:
         "map_shown_ms": map_shown_ms,
         "spinner_ms": spinner_ms,
         "marks": marks,
-        "main_epoch": main_epoch,
         "net": net,
         "open": {
             "plain": open_plain,

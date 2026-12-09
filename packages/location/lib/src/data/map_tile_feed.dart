@@ -1,5 +1,7 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
-import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 
 import 'map_first_tile_provider.dart';
 import 'map_tile_log.dart';
@@ -19,22 +21,36 @@ import 'map_tile_log.dart';
 /// requests in one frame, so settling on whichever finished first would call a
 /// load failed while seven tiles were still coming.
 class MapTileFeed {
-  MapTileFeed({this.onChanged});
-
   /// Called whenever the count or the arrival flag moves. Null when nothing
   /// listens.
-  final void Function(int outstanding, bool arrived)? onChanged;
+  void Function(int outstanding, bool arrived)? onChanged;
 
   int _outstanding = 0;
   bool _arrived = false;
   bool _userMoved = false;
+  int _attempt = 0;
 
-  PmTilesVectorTileProvider? _for;
+  VectorTileProvider? _for;
   FirstTileProvider? _inner;
   VectorTileProvider? _source;
 
   /// Requests in flight.
   int get outstanding => _outstanding;
+
+  /// Whether the last attempt ended with every request settled and nothing
+  /// drawn, held for one settle window before it is reported.
+  ///
+  /// [outstanding] is zero for an instant every time one request settles before
+  /// the next goes out, so a notice keyed on that instant would flash over a map
+  /// that is loading. The condition has to hold for [AppDuration.medium] first.
+  bool get tilesFailed => _tilesFailed;
+  bool _tilesFailed = false;
+  Timer? _settle;
+
+  /// How many times the map has been started over. The layer keys itself on
+  /// this, so a retry asks the package for the first screen again instead of
+  /// reusing what it decided the last time.
+  int get attempt => _attempt;
 
   /// Requests made since the archive was handed over, whether or not they
   /// settled.
@@ -54,6 +70,21 @@ class MapTileFeed {
   bool get allFailed =>
       requests > 0 && _outstanding == 0 && !_arrived && !_userMoved;
 
+  /// Start over: the counts go back to zero and the next [source] builds a
+  /// new provider wrapper, so a retry is decided on its own requests. The user
+  /// having moved the map is not undone by a retry.
+  void reset() {
+    _settle?.cancel();
+    _settle = null;
+    _tilesFailed = false;
+    _for = null;
+    _inner = null;
+    _source = null;
+    _outstanding = 0;
+    _arrived = false;
+    _attempt++;
+  }
+
   /// The user moved the map, from the first gesture on.
   void moved() {
     if (_userMoved) return;
@@ -64,7 +95,7 @@ class MapTileFeed {
   ///
   /// Built once per archive: a fresh one every build would count from zero
   /// while the requests in flight belong to the old one.
-  VectorTileProvider source(PmTilesVectorTileProvider tiles) {
+  VectorTileProvider source(VectorTileProvider tiles) {
     if (!identical(tiles, _for)) {
       _for = tiles;
       _outstanding = 0;
@@ -79,6 +110,23 @@ class MapTileFeed {
   void _onChanged(int outstanding, bool arrived) {
     _outstanding = outstanding;
     _arrived = arrived;
+    _settleTiles();
     onChanged?.call(outstanding, arrived);
+  }
+
+  void _settleTiles() {
+    if (!allFailed) {
+      _settle?.cancel();
+      _settle = null;
+      _tilesFailed = false;
+      return;
+    }
+    if (_settle != null || _tilesFailed) return;
+    _settle = Timer(AppDuration.medium, () {
+      _settle = null;
+      if (!allFailed) return;
+      _tilesFailed = true;
+      onChanged?.call(_outstanding, _arrived);
+    });
   }
 }

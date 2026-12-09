@@ -38,6 +38,8 @@ class PinPickerScreen extends StatefulWidget {
 class _PinPickerScreenState extends State<PinPickerScreen> {
   late final PinPickerViewModel _viewModel;
   bool _ownsViewModel = false;
+  /// The map said it cannot be drawn: the pin is not drawn over its notice.
+  bool _mapBroken = false;
 
   @override
   void initState() {
@@ -77,11 +79,16 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                       child: PinMap(
                         pin: pin,
                         onPinChanged: _viewModel.setPin,
+                        onBroken: (broken) {
+                          if (broken == _mapBroken) return;
+                          setState(() => _mapBroken = broken);
+                        },
                         unavailable: const Center(child: DashedMapPlaceholder()),
                       ),
                     ),
                     // the pin is the middle of the map: the map moves under it
-                    Positioned.fill(
+                    if (!_mapBroken)
+                      Positioned.fill(
                       child: IgnorePointer(
                         child: Center(
                           child: Transform.translate(

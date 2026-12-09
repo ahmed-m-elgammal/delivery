@@ -1,4 +1,6 @@
 {
   "@@locale": "ar",
-  "mapAttribution": "© مساهمو \u2068OpenStreetMap\u2069"
+  "mapAttribution": "© مساهمو ⁨OpenStreetMap⁩",
+  "mapFailed": "تعذّر تحميل الخريطة.",
+  "mapRetry": "إعادة المحاولة"
 }

@@ -1,8 +1,9 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
@@ -12,28 +13,14 @@ import '../data/map_startup.dart';
 import '../data/map_theme.dart';
 import '../data/map_tile_feed.dart';
 import '../data/map_tile_log.dart';
-import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
-import 'map_credit.dart';
 import 'map_draw_watch.dart';
-import 'map_first_tile_watch.dart';
+import 'map_load_failure.dart';
 import 'map_tile_loading_indicator.dart';
+import 'pin_map_canvas.dart';
 
-const _sourceName = 'protomaps';
-const _defaultZoom = 12.0;
-// The file ends at zoom 15: the Protomaps basemap itself stops there (the web map
-// draws the same file past it by overzooming). In this Flutter layer a zoom past
-// 15 asks for the right z15 tile, gets real bytes and paints nothing (emulator
-// probe, PR 247), so the map and the pin stop at the file's own last zoom.
-const _maxTileZoom = 15;
 const _pinZoom = 15.0;
-const _maxZoom = 15.0;
-
-/// Where the credit goes: the page that carries the Open Database License, so
-/// the map's own notice is one tap from the licence it names. A link, not
-/// user-visible copy, so it is not in the ARB.
-const _copyrightUrl = 'https://www.openstreetmap.org/copyright';
 
 /// The map a pin is chosen on.
 ///
@@ -45,7 +32,7 @@ const _copyrightUrl = 'https://www.openstreetmap.org/copyright';
 ///
 /// It also carries the credit the Open Database License requires, always
 /// visible in a corner, one tap from the licence. [unavailable] is shown when
-/// no map file is configured or the file cannot be read.
+/// no map file is configured at all.
 class PinMap extends StatefulWidget {
   const PinMap({
     super.key,
@@ -53,6 +40,7 @@ class PinMap extends StatefulWidget {
     required this.onPinChanged,
     required this.unavailable,
     this.tilesUrl = MapEndpoints.tilesUrl,
+    this.onBroken,
   });
 
   /// Where the pin is. The map opens here, and moves here when the caller
@@ -63,9 +51,15 @@ class PinMap extends StatefulWidget {
   /// The point under the middle of the map, as the camera moves.
   final ValueChanged<LocationFix> onPinChanged;
 
-  /// Shown when no map is configured or the file cannot be read.
+  /// Shown when no map file is configured at all. A map file that is
+  /// configured and cannot be read is a failure, not this.
   final Widget unavailable;
   final String tilesUrl;
+
+  /// Called when the map cannot be drawn, and again when it can. The picker
+  /// draws its pin over this widget, so it has to know: a pin floating in the
+  /// middle of a failure notice reads as the map having a point on it.
+  final ValueChanged<bool>? onBroken;
 
   @override
   State<PinMap> createState() => _PinMapState();
@@ -77,8 +71,6 @@ class _PinMapState extends State<PinMap> {
   /// lightV4() draws no names at all in this renderer (see [MapTheme]), and it
   /// also puts protomaps.github.io glyph and sprite URLs in the style JSON,
   /// which this renderer never fetches: no traffic goes to that host today.
-  /// Setting VectorTileLayer.sprites, or moving to a renderer line that honours
-  /// those URLs, is what would make it live.
   vtr.Theme? _theme;
   /// The style's own background colour: what the map shows before a tile is
   /// drawn, and the reference the draw watch reads its pixels against.
@@ -87,9 +79,8 @@ class _PinMapState extends State<PinMap> {
   Future<PmTilesVectorTileProvider>? _provider;
 
   /// Requests in flight, whether any tile arrived, and whether the user has
-  /// moved the map. The spinner waits while the first is above zero, nothing has
-  /// arrived, and the map has not moved.
-  late final _feed = MapTileFeed(onChanged: _onTileStateChanged);
+  /// moved the map.
+  final _feed = MapTileFeed();
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -99,18 +90,89 @@ class _PinMapState extends State<PinMap> {
   /// point twice and does not treat its own move as an outside change.
   LocationFix? _reported;
 
+  /// Why the map cannot be drawn, if it cannot, and the bound on the open.
+  ///
+  /// Four paths used to end differently and none of them said anything: an
+  /// archive that threw drew the caller's wireframe placeholder, an archive
+  /// that never came back spun for the life of the screen, a style read that
+  /// failed spun for the life of the screen too, and a first screen whose tiles
+  /// all failed left an empty map with a pin on it. They are one state here
+  /// because they are one fact to a customer.
+  MapFailure? _failure;
+  Timer? _openBound;
+
+  /// What the caller was last told, so it is told once per change.
+  bool? _brokenReported;
+
   @override
   void initState() {
     super.initState();
-    if (widget.tilesUrl.isNotEmpty) {
-      // Marked, so the bench can say what the archive open cost on its own
-      // instead of reading it out of the window that also holds the first
-      // frame and the style read.
-      _provider = MapStartup.track(
-        'archive',
-        PmTilesVectorTileProvider.fromSource(widget.tilesUrl),
-      );
-    }
+    _feed.onChanged = _onTileStateChanged;
+    if (widget.tilesUrl.isNotEmpty) _open();
+  }
+
+  /// Opens the archive, with a bound on it.
+  ///
+  /// The open is a network read, and a network read can hang: nothing else on
+  /// this screen timed it, so a request that never came back spun forever. The
+  /// bound is what turns that into the same notice a failed open gets.
+  void _open() {
+    // Marked, so the bench can say what the archive open cost on its own
+    // instead of reading it out of the window that also holds the first frame
+    // and the style read.
+    final opening = MapStartup.track(
+      'archive',
+      PmTilesVectorTileProvider.fromSource(widget.tilesUrl),
+    );
+    _provider = opening;
+    _openBound?.cancel();
+    _openBound = Timer(AppDuration.mapOpenBound, () {
+      if (!mounted) return;
+      setState(() => _failure = MapFailure.archive);
+    });
+    opening.then((_) {
+      _openBound?.cancel();
+    }, onError: (Object _) {
+      _openBound?.cancel();
+      if (mounted) setState(() => _failure = MapFailure.archive);
+    }).ignore();
+  }
+
+  /// Reads the style for [language], and says so when it cannot.
+  void _loadStyle(String language) {
+    MapStartup.track('style', MapTheme.loadStyle(language)).then((style) {
+      if (!mounted) return;
+      setState(() {
+        _theme = style.theme;
+        _placeholderRgb = style.placeholderRgb;
+        _themeLanguage = language;
+      });
+    }, onError: (Object _) {
+      if (!mounted) return;
+      setState(() {
+        _themeLanguage = null;
+        _failure = MapFailure.style;
+      });
+    }).ignore();
+  }
+
+  /// Opens the archive and reads the style again, from the failure notice.
+  ///
+  /// Both, not one: the notice does not say which of them failed, and a retry
+  /// that re-read only the one that did would leave the other stale. The tile
+  /// feed starts from zero so the spinner and the notice are decided on the new
+  /// attempt rather than on the old one's counts.
+  void _retry() {
+    if (widget.tilesUrl.isEmpty) return;
+    final language = Localizations.localeOf(context).languageCode;
+    setState(() {
+      _failure = null;
+      _theme = null;
+      _themeLanguage = null;
+      _feed.reset();
+      _open();
+    });
+    _loadStyle(language);
   }
 
   @override
@@ -123,16 +185,7 @@ class _PinMapState extends State<PinMap> {
     // the language is remembered only once its style is in hand: remembering it
     // here would make a failed read look like a finished one, and the map would
     // keep the spinner (or the previous language) for good
-    MapStartup.track('style', MapTheme.loadStyle(language)).then((style) {
-      if (!mounted) return;
-      setState(() {
-        _theme = style.theme;
-        _placeholderRgb = style.placeholderRgb;
-        _themeLanguage = language;
-      });
-    }, onError: (Object _) {
-      if (mounted) setState(() => _themeLanguage = null);
-    }).ignore();
+    _loadStyle(language);
   }
 
   @override
@@ -148,6 +201,7 @@ class _PinMapState extends State<PinMap> {
 
   @override
   void dispose() {
+    _openBound?.cancel();
     _controller.dispose();
     // The archive behind the provider opened its own HTTP client
     // (`PmTilesArchive.from` with closeClient: true) and nothing else closes
@@ -215,20 +269,6 @@ class _PinMapState extends State<PinMap> {
     widget.onPinChanged(centre);
   }
 
-  /// The credit is the licence's door: tapping it opens the ODbL page. A phone
-  /// that cannot open a browser keeps the credit on the map, which is the part
-  /// the licence asks for.
-  Future<void> _openCopyright() async {
-    try {
-      await launchUrl(
-        Uri.parse(_copyrightUrl),
-        mode: LaunchMode.externalApplication,
-      );
-    } on Object {
-      // no browser, or no platform behind the launcher: nothing to say here
-    }
-  }
-
   /// A request went out, came back, or failed: the count moved, which is the only
   /// thing the spinner waits on. A failure moves the count and not the flag.
   void _onTileStateChanged(int outstanding, bool arrived) {
@@ -240,10 +280,15 @@ class _PinMapState extends State<PinMap> {
   Widget build(BuildContext context) {
     final provider = _provider;
     if (provider == null) return widget.unavailable;
+    final failed = _failure ?? (_feed.tilesFailed ? MapFailure.tiles : null);
+    _reportBroken(failed != null);
+    if (failed != null) return MapLoadFailure.of(context, onRetry: _retry);
     return FutureBuilder<PmTilesVectorTileProvider>(
       future: provider,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return widget.unavailable;
+        // the error is reported once, from the listener in [_open]: a failed
+        // open is the same notice whether it threw or timed out
+        if (snapshot.hasError) return MapLoadFailure.of(context, onRetry: _retry);
         final tiles = snapshot.data;
         if (tiles == null) {
           MapTileLog.spinner?.call();
@@ -269,69 +314,36 @@ class _PinMapState extends State<PinMap> {
     );
   }
 
-  Widget _map(BuildContext context, PmTilesVectorTileProvider tiles) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (_lastSize != constraints.biggest) {
-          _lastSize = constraints.biggest;
-          MapTileLog.mapSize?.call(
-            constraints.maxWidth,
-            constraints.maxHeight,
-          );
-        }
-        return _mapBody(context, tiles);
-      },
-    );
+  /// Tells the caller once per change, after the frame: the picker draws the
+  /// pin over this widget, and a callback during build would have it set state
+  /// inside ours.
+  void _reportBroken(bool broken) {
+    if (broken == _brokenReported) return;
+    _brokenReported = broken;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.onBroken?.call(broken);
+    });
   }
 
-  Size? _lastSize;
-
-  Widget _mapBody(BuildContext context, PmTilesVectorTileProvider tiles) {
-    final l10n = LocationLocalizations.of(context);
-    final pin = widget.pin;
-    final start = (pin != null && pin.isUsable) ? pin : launchCity;
-    return FlutterMap(
-      mapController: _controller,
-      options: MapOptions(
-        initialCenter: LatLng(start.latitude, start.longitude),
-        initialZoom: pin == null ? _defaultZoom : _pinZoom,
-        maxZoom: _maxZoom,
-        // a pin chosen on a map does not need the map turned under it
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-        ),
-        onMapReady: _onMapReady,
-        onTap: _onTap,
-        onPositionChanged: _onPositionChanged,
-      ),
-      children: [
-        VectorTileLayer(
-          theme: _theme!,
-          // the provider itself unless the map bench has installed a tap; the
-          // first-tile watch is what keeps the loading indicator up until
-          // something is actually drawn
-          tileProviders: TileProviders({
-            _sourceName: _feed.source(tiles),
-          }),
-          maximumTileSubstitutionDifference: 2,
-          maximumZoom: _maxTileZoom.toDouble(),
-        ),
-        // The spinner above goes the moment the archive and the style are
-        // ready, which on a slow link is before a single tile has been drawn:
-        // the user then sees the grid, the pin and the credit with nothing
-        // saying more is coming. This keeps an indicator up until the first
-        // tile arrives, and then it is gone for good.
-        MapFirstTileWatch(
-          outstanding: _feed.outstanding,
-          arrived: _feed.arrived,
-          userMoved: _feed.userMoved,
-        ),
-        // ODbL: the credit is always on the map, small, and the licence is one
-        // tap away. It is not behind a toggle and it does not move off-screen.
-        // A margin inside the map's own edge, so the box is not flush against
-        // the screen and the last word cannot be clipped by the frame.
-        MapCredit(text: l10n.mapAttribution, onOpen: _openCopyright),
-      ],
+  Widget _map(BuildContext context, PmTilesVectorTileProvider tiles) {
+    return PinMapCanvas(
+      controller: _controller,
+      theme: _theme!,
+      source: _feed.source(tiles),
+      feed: _feed,
+      pin: widget.pin,
+      creditText: LocationLocalizations.of(context).mapAttribution,
+      onMapReady: _onMapReady,
+      onTap: _onTap,
+      onPositionChanged: _onPositionChanged,
     );
   }
 }
+
+/// The ways the map can fail to appear, as one state the screen can say.
+///
+/// [archive] is the open throwing or not coming back inside its bound;
+/// [style] is the style read failing; [tiles] is a first screen whose every
+/// request settled with nothing drawn.
+enum MapFailure { archive, style, tiles }

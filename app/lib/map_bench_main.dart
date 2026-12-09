@@ -67,10 +67,6 @@ void main() {
   // archive open and the style read each mark their start and their end, so
   // the window MAPSHOWN closes can be split instead of reported as one number.
   MapTileLog.mark = bench.mark;
-  // Wall clock at the first line this build writes, so logcat's own timestamps
-  // can anchor the run to the process start. The bench clock starts here, not
-  // at process start, and engine start before main is invisible to it.
-  log('MAPBENCH_MAIN ${DateTime.now().millisecondsSinceEpoch}');
   // The indicator's own life, enter and leave. Without these the only way to
   // say whether it ever cleared was a screenshot taken at an unknown moment,
   // and on a warm start nothing else in the log moves at all.
