@@ -517,85 +517,68 @@ plus whatever a pan reveals afterwards.
 
 The app's own path is two numbers, and they behave differently: how long the map
 takes to appear (the archive open and the style read, before any map widget
-exists), and how long after that the app asks for its first tile.
+exists), and how long after that the app finishes the first screen.
 
 The first column is `MAPSHOWN`, the app's own signal: the picker replacing its
-pre-map spinner with the map. It is measured from Dart's `main`, so the
-platform's own work before `main` is not in it. `am start -W TotalTime`, which
-the bench records in each run's `meta.txt`, is process start to first frame and
-is a different clock: the two must not be subtracted from each other, and no
-figure on this page is one subtracted from the other.
+pre-map spinner with the map. It is measured on the bench clock, which starts at
+Dart's `main`, not at process start: the gap between the two is the guest's own
+bring-up and it ranged from 549 to 3,490 ms across the eleven scenarios of one
+run, so process start is not a denominator these rows can share. It is not READY,
+which is the bench's probe test defined above, and the two are different events.
 
-They are printed as two halves instead, and never added. `TotalTime` is process
-start to the first frame. `MAPSHOWN` minus the archive's own start mark is the
-first build to the map appearing. Adding them would count that frame's build and
-raster twice, and on 48083791945-cold-fast the first frame's span is 1,133,049
-us, over a second. `TotalTime` comes from each scenario's `meta.txt`, committed
-beside the logs as `docs/bench/<run-id>-launch.txt` so a reader can check it
-without the fourteen-day artifact.
+`am start -W TotalTime`, which the bench records in each run's `meta.txt`, is
+process start to the first frame: a different clock, never subtracted from
+`MAPSHOWN` and never added to it. Adding the two would count the first frame's
+build and raster twice - on 48083791945-cold-fast that frame's span is 1,133,049
+us, over a second. Each run's `TotalTime` is committed beside its logs as
+`docs/bench/<run-id>-launch.txt`, so it can be checked after the artifact
+expires. Process start is carried beside the app clock rather than used as its
+origin: on 48211116552 the two put cold-fast at 5,504 and 2,123 ms to the last of
+the first screen's tiles, and cold-slow at 7,608 and 6,411.
 
-The gap between process start and Dart main is not a constant, so this column is
-not anchored at process start. On 48211116552 it runs 549 ms to 3,490 ms across
-the eleven scenarios of one run, because the guest is booting and dozens of
-processes start at once. Re-anchoring would make the numbers worse rather than
-better: cold-slow would read 4,569 ms to the map appearing against cold-fast's
-4,620, so the throttled run would look 51 ms *faster* than the unthrottled one,
-while end to end the two are 7,608 and 5,504 ms. That gap is the boot's
-contention, not the app.
+| head | run | map shown, ms from app start (Dart main) | first request, ms after the map appeared | first arrival, ms after that request | last first-screen tile, ms after the map appeared |
+| --- | --- | --- | --- | --- | --- |
+| 2f527c9 | cold-fast | 1095 | 581 | 197 | - |
+| 2f527c9 | cold-slow | 2851 | 104 | 549 | - |
+| dd670d8 | cold-fast | 1354 | 480 | 934 | - |
+| dd670d8 | cold-slow | 2912 (first of two attempts in one log; the second read 2776) | 192 | 1113 | - |
+| 8d76489 | cold-fast | 2068 | 358 | 309 | - |
+| 981a40f | cold-fast | 1960 | 348 | 380 | - |
+| 981a40f | cold-slow | 3212 (first of two attempts in one log; the second read 3195) | 223 | 5051 | - |
+| ab972ea | cold-fast | 1433 | 315 | 127 | - |
+| ab972ea | cold-slow | 3104 | 150 | 1105 | - |
+| 1c1eb07 | cold-fast | 4371 | 641 | 271 | - |
+| 1c1eb07 | cold-slow | 3182 | 77 | 574 | - |
+| ddeedb7 | cold-fast | 2171 | 449 | 297 | - |
+| ddeedb7 | cold-slow | 2842 | 156 | 1072 | - |
+| ddeedb7 | warm-fast | 1177 | 2601 | 95 | - |
+| 531848d | cold-fast | 1239 | 489 | 234 | 884 |
+| 531848d | cold-slow | 3373 | 197 | 1051 | 3038 |
+| 531848d | warm-fast | 1419 | absent, no tile request logged | - | absent |
 
-End to end, from 48211116552, on both clocks:
+The last column is the end-to-end figure and the one a customer feels: from the
+map replacing the spinner to the last of the first screen's eight tiles
+arriving. On the 500 ms link that is 3,038 ms, so the first screen costs 6,411 ms
+from app start, against 2,123 ms on the full-speed link. The open alone is about
+half of it.
 
-| run | process start to Dart main | map shown (app clock) | last first-screen tile (app clock) | from process start |
-| --- | --- | --- | --- | --- |
-| cold-fast | 3,381 | 1,239 | 2,123 | 5,504 |
-| cold-slow | 1,196 | 3,373 | 6,411 | 7,608 |
-| warm-fast | 1,853 | 1,419 | none logged | - |
+Two rows carry two figures because two logs hold two startups. On `dd670d8`'s and
+`981a40f`'s cold-slow runs the picker is mounted twice in the same process, so
+`MAPSHOWN` is logged twice: 2912 at 16:47:14.338 and 2776 at 16:47:21.456 on
+`docs/bench/48108122838-cold-slow.log`, and 3212 then 3195 on
+`docs/bench/48133253137-cold-slow.log`, whose two `MAPBENCH_SHAPE` lines sit four
+seconds apart. Both figures are on the app clock and the second attempt was the
+faster one: these rows are two attempts in one log, not a clock problem, and
+neither is recomputed. Both are printed rather than one being quietly swapped,
+because the row that was there said something the log does not say.
 
-The map appearing to the last of the first screen's eight tiles is 3,039 ms on
-cold-slow and 884 ms on cold-fast. That is the part the open does not cover, and
-on a delayed link it is twice the open: the app a customer waits for is about
-6.4 s from app start, not the 3.5 s open alone.
+`tools/map_bench_report.py` takes the first `MAPSHOWN` when a log holds more than
+one, which is how both of those rows came out as single figures. That is a hole
+in the report rather than in the log, and the next head makes the report refuse
+or flag a log with more than one `MAPSHOWN` instead of choosing.
 
-Two of those rows need their footnotes. cold-fast started the bench twice in one
-process - two `MAPBENCH_SHAPE` blocks 271 ms apart, one `am start` in the script,
-so the cause is outside it - and the marks and the map belong to the second
-start, which is why its map-shown figure is not comparable at face value.
-warm-fast logged no tile request in this run at all: its last-tile cell is absent
-rather than zero. It is not READY, which is the bench's probe test
-defined above, and the two are different events - a startup frame count is the
-probe's, and every figure in this table is the app's.
-
-| head | run | map shown, ms from app start (Dart main) | first request, ms after the map appeared | first arrival, ms after that request |
-| --- | --- | --- | --- | --- |
-| 2f527c9 | cold-fast | 1095 | 581 | 197 |
-| 2f527c9 | cold-slow | 2851 | 104 | 549 |
-| dd670d8 | cold-fast | 1354 | 480 | 934 |
-| dd670d8 | cold-slow | 2912 / 2776 | 192 | 1113 |
-| 8d76489 | cold-fast | 2068 | 358 | 309 |
-| 981a40f | cold-fast | 1960 | 348 | 380 |
-| 981a40f | cold-slow | 3212 / 3195 | 223 | 5051 |
-| ab972ea | cold-fast | 1433 | 315 | 127 |
-| ab972ea | cold-slow | 3104 | 150 | 1105 |
-| 1c1eb07 | cold-fast | 4371 | 641 | 271 |
-| 1c1eb07 | cold-slow | 3182 | 77 | 574 |
-| ddeedb7 | cold-fast | 2171 | 449 | 297 |
-| ddeedb7 | cold-slow | 2842 | 156 | 1072 |
-| ddeedb7 | warm-fast | 1177 | 2601 | 95 |
-
-Two rows carry two figures because two logs hold two startups. On `dd670d8`'s
-and `981a40f`'s cold-slow runs the picker is mounted twice in the same process,
-so `MAPSHOWN` is logged twice: 2912 then 2776 on
-`docs/bench/48108122838-cold-slow.log`, 3212 then 3195 on
-`docs/bench/48133253137-cold-slow.log`. The second is the one the app's own
-`MAPBENCH_META` line reports and the one the report prints, and every other row
-in this column is a single mount, so these two were the odd ones out: the column
-previously mixed the app clock, read by hand from the first `MAPSHOWN` line,
-with the logcat wall clock the request and arrival columns are computed from.
-Both figures are printed here instead of one being quietly swapped, because the
-row that was there said something the log does not say.
-
-The arrival cell on `981a40f` crosses the remount: 5051 ms is the logcat gap
-from the first mount's request to an arrival line whose own app clock, 4384 ms,
+The arrival cell on `981a40f` crosses the remount: 5051 ms is the logcat gap from
+the first mount's request to an arrival line whose own app clock, 4384 ms,
 belongs to the second mount. On that second mount the first request goes out
 100 ms after the map appears and its first tile arrives 1089 ms later. On
 `dd670d8`'s second mount the same two figures are 114 ms and 564 ms.
@@ -644,13 +627,13 @@ The instrument checks out: 728 ms and 731 ms are the same call measured by two
 different builds in two different processes, three milliseconds apart, so the
 new probe measures what the published tiles row already measured.
 
-The 3,512 ms here and the 3,373 ms "map shown" on the frames row are not two
-readings of one thing and are not averaged. 3,512 is the plain open alone, in a
-process with no map on screen, first thing on a boot of its own. 3,373 is when
-the picker replaced its spinner with the map on the frames run, a different
-scenario on a different boot, and it contains the archive open and the style read
-and the first build. What they share is the delayed link; what separates them is
-everything else.
+That does not contradict the plain-open probe's 3,512 ms, and the two are not
+reconciled into one figure: they are different scenarios in different boots.
+3,512 is `MAPBENCH_OPEN_PLAIN`, the archive open called on its own, first thing
+after an emulator boot. 3,373 is when the map appeared inside a boot that had
+already been through the picker. The app's own open finished at 3,362 ms on that
+boot, so the two are 150 ms apart, within 5%, and the difference is the boot
+rather than the code path.
 
 The first thing after a boot is not the app's cost. 3512 ms is 748 ms above the
 2764 ms the same app pays for the same call on the same link once the boot is
@@ -697,6 +680,15 @@ out. Whether the app can keep one is not measured yet: the next run logs, per
 request, the response's `Connection` header and whether that request opened a
 socket, which separates a server closing an idle connection from a client pool
 dropping it.
+
+The log prints two counters per request and they answer different questions.
+`new_sockets` is how many sockets that request opened: 0 means it reused the
+connection before it, which is the reuse question. `sockets` is the client's
+running total of sockets opened since it was created, not how many are open now,
+so it is what counts the eight connections the screen opened rather than proving
+any one of them was reused. `dart:io` does not expose the local port, which would
+separate the two facts on its own; `connectionFactory` fires only when a new
+connection is needed, so its count is the same fact as the socket count.
 
 ### The spinner over an undrawn map
 
@@ -799,15 +791,16 @@ cost is not measured, and nothing here is offered as a measurement.
 
 The open itself is one range request for the 16,384 bytes of header and root
 directory, and what it costs is the connection in front of it rather than the
-bytes: the section above reads that connection in round trips.
+bytes: the section above reads that connection in round trips. The style read is
+not part of that bill: the style read (2 to 13 ms on the first call and 0 on the
+second, per the table above) is not what the open waits on.
 
 The bill this section used to carry - 36 requests, 98,620 bytes, 15 visible
 tiles against 35 requested, 82,236 tile bytes with 11,777 in the ring - is
 withdrawn. None of it recomputes from a committed run: no committed scenario runs
 at the 300 ms round trip those figures were taken on, and the frames logs carry
-no byte counts, so there is no artifact behind any of those numbers. What would
-restore it is a committed run at a stated delay whose log carries per-request
-byte counts, which the counting client already produces for the open:
+no byte counts, so there is no artifact behind any of those numbers. Restoring it needs a committed scenario at 300 ms that records bytes per
+request; the counting client already produces that for the open, and
 `docs/bench/48211116552-cold-slow-open-phases.log` holds nine requests with their
 ranges and their byte counts.
 
