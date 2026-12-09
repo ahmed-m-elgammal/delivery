@@ -69,6 +69,75 @@ The audit ran read-only against a real database with the flag on. The server sid
   Code: `packages/cart/lib/src/domain/reorder_use_case.dart:31-73`. `keepVendor = byVendor.keys.first` (line 40), every line of another vendor is counted as skipped (lines 51-58), then the cart is cleared and refilled with what is left (lines 64-71). The comment at 21-24 records the one-vendor-per-cart rule it was written for (Ali, 9 Dec 2026, Telegram 84150019 point 5). The message is `reorderSkipped`: `packages/cart/lib/l10n/cart_localizations_en.dart:340-350` and `packages/cart/lib/l10n/cart_localizations_ar.dart:335-338`.
   A correct fix has to put every vendor's items back when the cart takes more than one shop, and say plainly which items were left out because the menu no longer has them and which because the cart holds one vendor.
 
+## Spec review findings (from docs/spec-compliance-review-v1.md)
+
+The spec review (PR 588, read only at `ddf2c581`) checked the app against `docs/spec-v3.1.md`, `docs/rules-v1.md`, `docs/schema-v1.md`, `docs/decisions-log.md` and `AGENTS.md`. What it found aligned - the fee engine, the money and ledger rules, cancel, promos, refusals, the push rule - is not repeated here. Below is every finding it labelled "app is wrong" or "spec is stale", one entry each: what someone sees or what is missing, then file and line, then what a correct fix has to satisfy. The full argument, the spec reference for each item and the list of what was checked and found aligned are in `docs/spec-compliance-review-v1.md`. Where a setting already exists and nothing reads it, the entry says so, because a rule that lives in the database while the app carries its own copy is the shape of the multi-vendor mistake above.
+
+### Agreed features that were never built
+
+- [ ] **1. Scheduled orders.**
+  Nothing: checkout offers ASAP only, `place_order` writes `release_at = now()` with a comment that scheduled orders are not built (`supabase/migrations/0119_auto_accept_parts_without_preparation.sql:288`), and `orders.scheduled_for` is never written. The four `scheduled_*` settings and `pickup_hold_min` are seeded and on the admin screen (`web/src/features/settings/domain/setting-definitions.ts:80-84`) and no code reads any of them.
+  A correct fix has to take a time at checkout, hold the order until its lead time, and start the vendor alert and dispatch from the release time, all from the settings that already exist.
+
+- [ ] **2. Items sold by weight.**
+  The customer catalog silently drops every sold-by-weight item (`packages/catalog/lib/src/data/catalog_mapper.dart:85`), and if one reaches checkout the server refuses the whole order (`place_order:weight_item_not_supported`, `supabase/migrations/0119_auto_accept_parts_without_preparation.sql:144`). It bites hardest on the market and supermarket vendor types.
+  A correct fix has to show the vendor's weight options, carry the ordered weight, and let the shop confirm the final weight and price before delivery. The schema is already in (task 0.26 done).
+
+- [ ] **3. An item runs out after the order.**
+  Missing entirely. `unavailable_item_cancel_min` is seeded and on the admin screen (`supabase/migrations/0010_settings.sql:65`, `0049_admin_settings.sql:57`) and nothing reads it; `order_items.cancelled_at` is only ever set by a whole-order cancel (`0120_cancel_window_survives_auto_accept.sql:106`), so there is no path for one line being gone while the rest continues, and no push for it.
+  A correct fix has to cancel that one line after the setting's minutes, keep the rest of the order moving and push the change. Today the vendor can only mark the item unavailable for future orders or have admin cancel everything.
+
+- [ ] **4. A pickup nobody collects.**
+  Missing. `pickup_hold_min` is seeded and on the admin screen and has no reader; the pickup flow has no not-collected step (`supabase/migrations/0005_status.sql:48-54`); no sweeper runs. A ready pickup that nobody collects stays open forever and never counts toward the refusal flag.
+  A correct fix has to add the step, a job that marks it after the setting's minutes, and the refusal count. It is a delegated spec pick rather than Ali's own words, so it is the softest of the four.
+
+### Departures: built, but not as the spec has it
+
+- [ ] **5. The app ignores its own feature flags.**
+  `multi_vendor_cart_enabled` is off in the database, and the app hardcodes one vendor per cart anyway: `packages/catalog/lib/src/presentation/vendor_view_model.dart:167-176` treats a second vendor as "ask to wipe the cart" whatever the setting says (dialog at `vendor_screen.dart:119-139`). Pickup is the same: `packages/cart/lib/src/presentation/cart_view_model.dart:139-141` hardcodes single-vendor pickup instead of reading `pickup_multi_vendor_enabled`.
+  A correct fix has to read both settings and follow them. 0158's comment promises Ali can switch multi-vendor back on from the dashboard with no code change, and that is not true today; AGENTS.md Rule 5 is the rule it breaks.
+
+- [ ] **6. A vendor's own rider cannot see the vendor's orders.**
+  `rider_pool` refuses a vendor-linked rider outright (`supabase/migrations/0109_rider_claim_pool.sql:130` and `:177`, `rider_order:vendor_rider`) and `rider_card_json` serves platform-rider parts only (`0084_rider_order_functions.sql:72`). The vendor dashboard moves the order instead (`web/src/features/orders/domain/order-card.ts:77-81`), so the food does arrive, but the rider account the spec says uses the same app sees nothing.
+  A correct fix has to give a linked rider their vendor's orders in the same rider screens, with no platform money. tasks.md 4.4 is still unticked, so this is known-not-built rather than a decision.
+
+- [ ] **7. Rider locations are never written, so "nearest first" is not in effect.**
+  No insert or upsert into `rider_locations` exists in any migration, function, app or worker, and `rider_location_interval_s` (`supabase/migrations/0010_settings.sql:77`) has no reader. `rider_pool` sorts by distance nulls last (`0109_rider_claim_pool.sql:139-141`, joined at `:59`), so every distance is null, the list falls back to ready time and every card shows no distance.
+  A correct fix has to write one row per rider while online in a shift, at the setting's interval, so the ordering the spec names actually applies.
+
+- [ ] **8. Status steps are hardcoded in the vendor dashboard and the rider app.**
+  The customer app is right: it renders the flow the server returns (`packages/orders/lib/src/domain/order_tracking.dart:57-143`). The vendor dashboard maps codes onto four fixed columns (`web/src/features/orders/domain/order-card.ts:43-62`, grouped at `presentation/useOrdersBoard.ts:183`, columns at `presentation/components/OrdersBoardView.tsx:20-35`), and the rider app keeps the whole ladder in a Dart map (`packages/rider/lib/src/domain/rider_order_actions.dart:12-23`, labels in `packages/rider/lib/src/presentation/rider_order_card.dart`).
+  A correct fix has to read the steps from the config the server already sends, so a new step needs no rebuild, which is what Ali asked for.
+
+- [ ] **9. The out-of-range fee is never shown to the customer.**
+  The server prices it and `quote_cart` returns `out_of_range` (`supabase/migrations/0079_quote_cart.sql:117`), and the app reads it into a getter no screen uses (`packages/cart/lib/src/presentation/cart_quote_reader.dart:36`, field at `packages/orders/lib/src/domain/cart_quote.dart:25`). The spec's default is stale too: it says double the fee (`docs/spec-v3.1.md:94`) where the later delegated rule is per-distance by default (`docs/rules-v1.md:25`, `supabase/migrations/0013_fee_engine.sql:39`).
+  A correct fix has to show the higher fee before the customer orders, and the spec line has to say which rule is the default. Latent today: `delivery_range_km` has no value (Q3 deferred), so nothing is out of range yet and this becomes visible the day Ali sets the range.
+
+- [ ] **10. Checkout promises "5 minutes" as a fixed string.**
+  `freeCancelNote` says "Free cancel for 5 minutes, or until the vendor accepts." (`packages/cart/lib/l10n/cart_localizations_en.dart:55-56`, Arabic twin beside it) while the window is the `cancel_window_min` setting (`supabase/migrations/0010_settings.sql:70`) and the tracking screen does read the real value (`packages/orders/lib/src/domain/order_tracking.dart:186`). The checkout line also does not mention the scheduled cutoff that will apply once scheduled orders exist.
+  A correct fix has to render the setting in both languages and cover the scheduled case. Rule 2 and Rule 5 are the rules it breaks.
+
+- [ ] **11. The estimate line never appears.**
+  Q-J defines "about X min" as preparation plus travel time, and `eta_speed_kmh` is seeded (`supabase/migrations/0010_settings.sql:78`) with no reader, so no ETA is ever computed and the tracking screen drops the line (`packages/orders/lib/src/domain/order_tracking.dart:174-180`). A tasks-level miss rather than a spec breach: it is not in spec v3.1 itself.
+  A correct fix has to compute the estimate on the server and send it, so the screen has something to show.
+
+- [ ] **12. The cart adds up the total itself.**
+  The checkout total is assembled in the app as items + delivery - discount (`packages/cart/lib/src/presentation/cart_view_model.dart:181-182`), and when no quote is in hand the delivery fee falls back to the vendor card's base fee (`:167-172`), which is only the true fee in flat mode. Every input comes from the server, so this is not the Fast defect, but it breaks the rule written in this file under the Fast study: the screen renders the server's figure and does no arithmetic of its own.
+  A correct fix has to show the server's total, and treat a missing quote as "no total yet" rather than substituting a fee.
+
+- [ ] **13. The rider push count in the spec is stale.**
+  `docs/spec-v3.1.md:80` says every step change pushes. Ali decided on 8 Dec exactly two rider pushes (assigned, and food ready), built in `supabase/migrations/0149_rider_hears_the_two_steps.sql:1-25`, with one deliberate third case for a second bag (0133). Customer pushes are still one per status change (`0047_push_notifications.sql:58-78`).
+  A correct fix is a spec edit, no code.
+
+- [ ] **14. Docs drift: the spec and tasks.md no longer match the build.**
+  The 9 Dec decisions (one vendor per cart, test vendors hidden) live only in migration comments (0158, 0159), not in `docs/spec-v3.1.md` or `docs/decisions-log.md`, which AGENTS.md requires. `tasks.md` is stale across the board: 1.10, 1.11, 2.4, 3.x, 4.2 and 4.3 are built and still unticked, and 5.16 still asks for a countdown ring the spec removed twice. `docs/spec-v3.1.md:3` still says "No code has been written."
+  A correct fix is three doc edits, no code.
+
+### Needs Ali (unanswered, not wrong)
+
+- **When dispatch starts: at acceptance or at ready.** The spec and rules say dispatch starts when the vendor accepts a part that needs preparation (`docs/spec-v3.1.md:70-71`, `docs/rules-v1.md:45`). The build sends a prepared part to riders only when it is ready (`0102_ready_part_waiting_for_rider.sql`, kept for prepared parts by `0121_dispatch_no_prep_at_placement.sql`), while a no-prep part does reach riders at placement. It is a builder pick recorded in `docs/decisions-log.md` (the 0119 to 0123 rows) and never answered, and it moves the customer's estimate. One question for Ali: rider sent at acceptance, or at ready.
+- **Whether `rider_max_active_claims` stays at 1.** `rider_claim` refuses a second order while a rider holds one, because the setting defaults to 1 (`0109_rider_claim_pool.sql:264-270`). It is a real operating rule, each order being cash in hand, but it is not in the spec and no message from Ali was found behind it. It is a setting, so he can raise it; with 5 riders it caps how many orders can be in flight.
+
 ## To report to Ali
 
 - [ ] **The measured performance numbers.**
