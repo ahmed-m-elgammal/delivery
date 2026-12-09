@@ -203,6 +203,21 @@ class CartLocalizationsEn extends CartLocalizations {
   String get addressLabelOptional => 'Name this address (optional)';
 
   @override
+  String get addressDetailsTitle => 'Door details (optional)';
+
+  @override
+  String get addressFloorLabel => 'Floor';
+
+  @override
+  String get addressApartmentLabel => 'Flat';
+
+  @override
+  String get addressLandmarkLabel => 'Landmark (what\'s it next to?)';
+
+  @override
+  String get addressNoteLabel => 'Note for the rider (optional)';
+
+  @override
   String get useMyLocation => 'Use my current location';
 
   @override
@@ -249,6 +264,10 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressErrorLabelTooLong => 'That name is too long.';
+
+  @override
+  String get addressErrorDetailsTooLong =>
+      'The floor, flat, landmark or note is too long. Shorten it.';
 
   @override
   String get addressNeedOne => 'Add a delivery address to place the order.';

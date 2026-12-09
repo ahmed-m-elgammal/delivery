@@ -141,6 +141,16 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderCustomerSection => 'سلّم لـ';
 
   @override
+  String riderAddressFloor(String value) {
+    return 'الدور $value';
+  }
+
+  @override
+  String riderAddressApartment(String value) {
+    return 'شقة $value';
+  }
+
+  @override
   String get riderItemsSection => 'الأصناف';
 
   @override
@@ -161,11 +171,11 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderCashToCollect => 'الكاش اللي هتحصله';
+  String get riderCashToCollect => 'هتلم من العميل';
 
   @override
   String riderDeliveryFee(String amount) {
-    return 'رسوم التوصيل $amount';
+    return 'رسوم التوصيل للشركة $amount';
   }
 
   @override
@@ -173,19 +183,20 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderFeeWithFirst(String amount) {
-    return 'رسوم التوصيل $amount بتتحصّل مع أول جزء يتسلّم.';
+    return 'رسوم التوصيل للشركة $amount بتتلم مع أول جزء يتسلّم.';
   }
 
   @override
   String riderDeliveredConfirmBodyFeeOpen(String food, String fee) {
-    return 'متأكد إنك سلّمت الطلب وخدت $food تمن الأكل؟ خد كمان رسوم التوصيل $fee، إلا لو اتحصّلت على الطلب ده. مش هينفع ترجع في الخطوة دي.';
+    return 'متأكد إنك سلّمت الطلب وخدت $food تمن الأكل؟ خد كمان رسوم التوصيل $fee، إلا لو اتلمت على الطلب ده. مش هينفع ترجع في الخطوة دي.';
   }
 
   @override
-  String get riderDeliveryFeeNote => 'تتحصّل مرة واحدة للطلب.';
+  String get riderDeliveryFeeNote => 'مش من فلوسك، وبتتلم مرة واحدة للطلب.';
 
   @override
-  String get riderDeliveryFeeCollected => 'اتحصّلت خلاص على الطلب ده.';
+  String get riderDeliveryFeeCollected =>
+      'رسوم التوصيل اتلمت خلاص على الطلب ده.';
 
   @override
   String get riderActionPickedUp => 'استلمت من الفرع';

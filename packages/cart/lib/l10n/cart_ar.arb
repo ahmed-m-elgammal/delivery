@@ -101,6 +101,26 @@
   "@addressLabelOptional": {
     "description": "Delivery address screen"
   },
+  "addressDetailsTitle": "تفاصيل الباب (اختياري)",
+  "@addressDetailsTitle": {
+    "description": "Delivery address screen: heading over the floor, flat, landmark and note fields"
+  },
+  "addressFloorLabel": "الدور",
+  "@addressFloorLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressApartmentLabel": "الشقة",
+  "@addressApartmentLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressLandmarkLabel": "علامة مميزة (جنب إيه؟)",
+  "@addressLandmarkLabel": {
+    "description": "Delivery address screen: what the building is next to"
+  },
+  "addressNoteLabel": "ملاحظات للطيار (اختياري)",
+  "@addressNoteLabel": {
+    "description": "Delivery address screen: what the rider should know at the door"
+  },
   "useMyLocation": "استخدم موقعي الحالي",
   "@useMyLocation": {
     "description": "Delivery address screen"
@@ -145,6 +165,10 @@
   "addressErrorLabelTooLong": "الاسم ده طويل.",
   "@addressErrorLabelTooLong": {
     "description": "Delivery address screen"
+  },
+  "addressErrorDetailsTooLong": "الدور أو الشقة أو الملاحظة طويلة. قصّرها شوية.",
+  "@addressErrorDetailsTooLong": {
+    "description": "Delivery address screen: the backend's add_address:details_too_long"
   },
   "addressNeedOne": "ضيف عنوان توصيل علشان تقدر تطلب.",
   "@addressNeedOne": {

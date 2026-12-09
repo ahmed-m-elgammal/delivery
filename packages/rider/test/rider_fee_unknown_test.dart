@@ -40,41 +40,42 @@ void main() {
     expect(RiderOrder.fromJson(json).cashToCollectPiasters, isNull);
   });
 
-  testWidgets('two open parts: each card says food cash and where the fee goes', (
-    t,
-  ) async {
-    await shell(
-      t,
-      RiderHomeScreen(
-        orders: FakeOrders([
-          payload([
-            card(totalUnknown: true),
-            card(
-              id: 'p2',
-              number: 'MK-4821B',
-              cash: 5000,
-              totalUnknown: true,
-            ),
-          ], hasActivePart: true),
-        ]),
-        onSignOut: () {},
-      ),
-      const Locale('en'),
-    );
-    expect(find.text('Food cash'), findsNWidgets(2));
-    expect(find.text('Cash to collect'), findsNothing);
-    expect(find.text('185 EGP'), findsOneWidget);
-    expect(find.text('50 EGP'), findsOneWidget);
-    // what must not happen: either card naming food plus fee
-    expect(find.text('216.25 EGP'), findsNothing);
-    expect(find.text('81.25 EGP'), findsNothing);
-    expect(
-      find.text(
-        'Delivery fee 31.25 EGP, collected with the first part delivered.',
-      ),
-      findsNWidgets(2),
-    );
-  });
+  testWidgets(
+    'two open parts: each card says food cash and where the fee goes',
+    (t) async {
+      await shell(
+        t,
+        RiderHomeScreen(
+          orders: FakeOrders([
+            payload([
+              card(totalUnknown: true),
+              card(
+                id: 'p2',
+                number: 'MK-4821B',
+                cash: 5000,
+                totalUnknown: true,
+              ),
+            ], hasActivePart: true),
+          ]),
+          onSignOut: () {},
+        ),
+        const Locale('en'),
+      );
+      expect(find.text('Food cash'), findsNWidgets(2));
+      expect(find.text('You collect from the customer'), findsNothing);
+      expect(find.text('185 EGP'), findsOneWidget);
+      expect(find.text('50 EGP'), findsOneWidget);
+      // what must not happen: either card naming food plus fee
+      expect(find.text('216.25 EGP'), findsNothing);
+      expect(find.text('81.25 EGP'), findsNothing);
+      expect(
+        find.text(
+          'Delivery fee to the company 31.25 EGP, collected with the first part delivered.',
+        ),
+        findsNWidgets(2),
+      );
+    },
+  );
 
   testWidgets('Arabic names the same thing in spoken Egyptian', (t) async {
     await shell(
@@ -91,7 +92,7 @@ void main() {
     // The currency word comes from the shared arb, not from this change, so
     // assert the sentence and the figure rather than the unit next to them.
     final feeLine = t.widget<Text>(
-      find.textContaining('بتتحصّل مع أول جزء يتسلّم'),
+      find.textContaining('بتتلم مع أول جزء يتسلّم'),
     );
     expect(feeLine.data, contains('31.25'));
     expect(feeLine.data, isNot(contains('216.25')));
@@ -111,7 +112,7 @@ void main() {
       ),
       const Locale('en'),
     );
-    expect(find.text('Cash to collect'), findsOneWidget);
+    expect(find.text('You collect from the customer'), findsOneWidget);
     expect(find.text('50 EGP'), findsOneWidget);
     expect(find.text('Food cash'), findsNothing);
     expect(find.textContaining('first part delivered'), findsNothing);
@@ -135,13 +136,10 @@ void main() {
       '185 EGP',
     );
     expect(find.text('Food 185 EGP'), findsNothing);
-    expect(
-      find.byKey(const Key('rider_fee_note')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('rider_fee_note')), findsOneWidget);
     expect(
       t.widget<Text>(find.byKey(const Key('rider_fee_note'))).data,
-      'Delivery fee 31.25 EGP, collected with the first part delivered.',
+      'Delivery fee to the company 31.25 EGP, collected with the first part delivered.',
     );
     expect(find.text('216.25 EGP'), findsNothing);
   });
@@ -164,7 +162,10 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('185 EGP for the food'), findsOneWidget);
     expect(find.textContaining('delivery fee 31.25 EGP'), findsOneWidget);
-    expect(find.textContaining('already collected on this order'), findsOneWidget);
+    expect(
+      find.textContaining('already collected on this order'),
+      findsOneWidget,
+    );
     expect(find.textContaining('216.25'), findsNothing);
   });
 }

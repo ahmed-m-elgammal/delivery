@@ -27,6 +27,10 @@ class _Placement implements OrderPlacement {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async {
     if (failure != null) throw failure!;
     saved.add({

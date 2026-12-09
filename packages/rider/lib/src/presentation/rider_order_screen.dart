@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
+import 'rider_customer_section.dart';
 import 'rider_order_sections.dart';
 import 'rider_order_view_model.dart';
 import 'rider_stacked_dialog.dart';
@@ -259,9 +260,9 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
                                     ),
                               ),
                             ),

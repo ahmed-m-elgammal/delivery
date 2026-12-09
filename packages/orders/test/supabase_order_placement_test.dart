@@ -74,6 +74,10 @@ class _Gateway implements OrdersGateway {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => 'new-address';
 
   @override
@@ -218,22 +222,25 @@ void main() {
     expect(gateway.cancelled, ['order-9|changed my mind']);
   });
 
-  test('the address the customer picked is the one the order goes to', () async {
-    final gateway = _Gateway(
-      addressRows: [
-        _address(id: 'a1', label: 'Home'),
-        _address(id: 'a2', isDefault: false, label: 'Work'),
-      ],
-    );
-    await SupabaseOrderPlacement(gateway).placeOrder(
-      const PlaceOrderRequest(
-        lines: [OrderLine(variantId: 'v1', quantity: 1)],
-        addressId: 'a2',
-      ),
-    );
-    // the default is a1, and a1 is not what was sent
-    expect(gateway.sentAddressIds, ['a2']);
-  });
+  test(
+    'the address the customer picked is the one the order goes to',
+    () async {
+      final gateway = _Gateway(
+        addressRows: [
+          _address(id: 'a1', label: 'Home'),
+          _address(id: 'a2', isDefault: false, label: 'Work'),
+        ],
+      );
+      await SupabaseOrderPlacement(gateway).placeOrder(
+        const PlaceOrderRequest(
+          lines: [OrderLine(variantId: 'v1', quantity: 1)],
+          addressId: 'a2',
+        ),
+      );
+      // the default is a1, and a1 is not what was sent
+      expect(gateway.sentAddressIds, ['a2']);
+    },
+  );
 
   test('a pickup order sends no address, even a picked one', () async {
     final gateway = _Gateway(addressRows: [_address()]);
@@ -247,18 +254,21 @@ void main() {
     expect(gateway.sentAddressIds, [null]);
   });
 
-  test('a quote is priced for the picked address, the default when none', () async {
-    final gateway = _Gateway(addressRows: [_address()]);
-    final placement = SupabaseOrderPlacement(gateway);
-    const lines = [OrderLine(variantId: 'v1', quantity: 1)];
-    await placement.quoteCart(
-      lines: lines,
-      fulfilment: Fulfilment.delivery,
-      addressId: 'a2',
-    );
-    await placement.quoteCart(lines: lines, fulfilment: Fulfilment.delivery);
-    expect(gateway.sentQuoteAddressIds, ['a2', null]);
-  });
+  test(
+    'a quote is priced for the picked address, the default when none',
+    () async {
+      final gateway = _Gateway(addressRows: [_address()]);
+      final placement = SupabaseOrderPlacement(gateway);
+      const lines = [OrderLine(variantId: 'v1', quantity: 1)];
+      await placement.quoteCart(
+        lines: lines,
+        fulfilment: Fulfilment.delivery,
+        addressId: 'a2',
+      );
+      await placement.quoteCart(lines: lines, fulfilment: Fulfilment.delivery);
+      expect(gateway.sentQuoteAddressIds, ['a2', null]);
+    },
+  );
 
   test('the address list keeps the label and the default', () async {
     final gateway = _Gateway(

@@ -425,6 +425,36 @@ abstract class CartLocalizations {
   /// **'Name this address (optional)'**
   String get addressLabelOptional;
 
+  /// Delivery address screen: heading over the floor, flat, landmark and note fields
+  ///
+  /// In en, this message translates to:
+  /// **'Door details (optional)'**
+  String get addressDetailsTitle;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get addressFloorLabel;
+
+  /// Delivery address screen
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get addressApartmentLabel;
+
+  /// Delivery address screen: what the building is next to
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark (what\'s it next to?)'**
+  String get addressLandmarkLabel;
+
+  /// Delivery address screen: what the rider should know at the door
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the rider (optional)'**
+  String get addressNoteLabel;
+
   /// Delivery address screen
   ///
   /// In en, this message translates to:
@@ -514,6 +544,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'That name is too long.'**
   String get addressErrorLabelTooLong;
+
+  /// Delivery address screen: the backend's add_address:details_too_long
+  ///
+  /// In en, this message translates to:
+  /// **'The floor, flat, landmark or note is too long. Shorten it.'**
+  String get addressErrorDetailsTooLong;
 
   /// Delivery address screen
   ///

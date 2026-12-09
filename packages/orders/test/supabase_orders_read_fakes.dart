@@ -113,6 +113,10 @@ class _Gateway implements OrdersGateway {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => 'new-address';
 
   @override
@@ -185,6 +189,10 @@ class _Placement implements OrderPlacement {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => CustomerAddress(id: 'new-address', line: line, phone: phone);
 
   @override
