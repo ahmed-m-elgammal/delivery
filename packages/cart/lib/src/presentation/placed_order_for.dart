@@ -9,6 +9,8 @@ import 'order_lines.dart';
 ///
 /// It lives here rather than in the view model so the view model keeps to the
 /// size AGENTS.md allows and stays about state, not about shapes.
+/// What the order the cart hands the repository is delivered to: the address
+/// the customer picked at checkout, or null for their default one.
 PlacedOrder placedOrderFor({
   required List<CartVendorPart> parts,
   required int itemCount,
@@ -17,11 +19,13 @@ PlacedOrder placedOrderFor({
   required String? promoCode,
   required Fulfilment fulfilment,
   required String idempotencyKey,
+  required String? addressId,
 }) =>
     PlacedOrder(
       vendorCount: parts.length,
       itemCount: itemCount,
       totalPiasters: totalPiasters,
+      addressId: addressId,
       parts: [
         for (final part in parts)
           PlacedOrderPart(

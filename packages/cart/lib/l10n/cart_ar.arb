@@ -200,5 +200,25 @@
   "reorderNothing": "لا توجد أي من هذه الأصناف متاحة الآن.",
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
+  },
+  "addressPickerTitle": "اختر عنوان التوصيل",
+  "@addressPickerTitle": {
+    "description": "Title of the sheet that picks the address this order goes to"
+  },
+  "addressPickerEmpty": "مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.",
+  "@addressPickerEmpty": {
+    "description": "Address sheet when the customer has no saved address"
+  },
+  "addNewAddress": "أضف عنوان جديد",
+  "@addNewAddress": {
+    "description": "Address sheet action that opens the address form"
+  },
+  "addressIsDefault": "الافتراضي",
+  "@addressIsDefault": {
+    "description": "Badge on the address orders use when none is picked"
+  },
+  "orderErrorAddressNotFound": "العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.",
+  "@orderErrorAddressNotFound": {
+    "description": "Checkout refusal: place_order could not find the picked address"
   }
 }

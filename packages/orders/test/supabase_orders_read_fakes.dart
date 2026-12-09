@@ -75,6 +75,7 @@ class _Gateway implements OrdersGateway {
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,
+    String? addressId,
   }) async => {
     'items_total': 19000,
     'delivery_fee': 2500,

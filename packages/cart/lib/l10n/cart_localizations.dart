@@ -634,6 +634,36 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'None of those items are available right now.'**
   String get reorderNothing;
+
+  /// Title of the sheet that picks the address this order goes to
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the delivery address'**
+  String get addressPickerTitle;
+
+  /// Address sheet when the customer has no saved address
+  ///
+  /// In en, this message translates to:
+  /// **'No saved address yet. Add one to place the order.'**
+  String get addressPickerEmpty;
+
+  /// Address sheet action that opens the address form
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new address'**
+  String get addNewAddress;
+
+  /// Badge on the address orders use when none is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get addressIsDefault;
+
+  /// Checkout refusal: place_order could not find the picked address
+  ///
+  /// In en, this message translates to:
+  /// **'The address you picked is no longer saved. Choose another one.'**
+  String get orderErrorAddressNotFound;
 }
 
 class _CartLocalizationsDelegate

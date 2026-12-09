@@ -310,4 +310,21 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get reorderNothing => 'لا توجد أي من هذه الأصناف متاحة الآن.';
+
+  @override
+  String get addressPickerTitle => 'اختر عنوان التوصيل';
+
+  @override
+  String get addressPickerEmpty =>
+      'مفيش عنوان محفوظ. أضف عنوان عشان تعمل الطلب.';
+
+  @override
+  String get addNewAddress => 'أضف عنوان جديد';
+
+  @override
+  String get addressIsDefault => 'الافتراضي';
+
+  @override
+  String get orderErrorAddressNotFound =>
+      'العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.';
 }

@@ -322,4 +322,21 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get reorderNothing => 'None of those items are available right now.';
+
+  @override
+  String get addressPickerTitle => 'Choose the delivery address';
+
+  @override
+  String get addressPickerEmpty =>
+      'No saved address yet. Add one to place the order.';
+
+  @override
+  String get addNewAddress => 'Add a new address';
+
+  @override
+  String get addressIsDefault => 'Default';
+
+  @override
+  String get orderErrorAddressNotFound =>
+      'The address you picked is no longer saved. Choose another one.';
 }

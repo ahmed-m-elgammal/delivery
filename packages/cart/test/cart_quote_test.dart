@@ -21,6 +21,7 @@ class _Quote implements CartQuoteSource {
   Future<CartQuote> quoteCart({
     required List<OrderLine> lines,
     required Fulfilment fulfilment,
+    String? addressId,
   }) async {
     calls++;
     final held = gate;

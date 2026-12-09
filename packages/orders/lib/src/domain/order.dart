@@ -17,6 +17,7 @@ class PlacedOrder {
     this.note = '',
     this.fulfilment = Fulfilment.delivery,
     this.idempotencyKey,
+    this.addressId,
   });
 
   /// One part per vendor (schema-v1).
@@ -51,6 +52,10 @@ class PlacedOrder {
   /// with the order it already placed instead of a second order and a second
   /// charge; null when the caller has none, which behaves as it did before.
   final String? idempotencyKey;
+
+  /// The address the customer picked at checkout, or null for their default
+  /// one. Checkout shows an address, so the order has to go to that same one.
+  final String? addressId;
 }
 
 /// One vendor's slice of a placed order.

@@ -42,7 +42,7 @@ class SupabaseOrdersGateway implements OrdersGateway {
   Future<List<Map<String, dynamic>>> addresses() async {
     final rows = await _client
         .from('addresses')
-        .select('id, line, phone, is_default')
+        .select('id, label, line, phone, is_default')
         .filter('deleted_at', 'is', null)
         .order('is_default', ascending: false)
         .order('created_at');
@@ -78,11 +78,14 @@ class SupabaseOrdersGateway implements OrdersGateway {
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,
+    String? addressId,
   }) async {
     final result = await _client.rpc(
       'quote_cart',
       params: {
-        'p_address_id': null,
+        // the address the order will go to, so the fee is priced for the one
+        // the customer picked and not the default behind their back (0079)
+        'p_address_id': addressId,
         'p_lines': lines,
         'p_fulfilment': fulfilment,
       },

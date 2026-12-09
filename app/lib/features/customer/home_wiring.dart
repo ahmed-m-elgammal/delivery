@@ -115,6 +115,9 @@ Widget customerHome(
                 ? w.orderPlacement as CartQuoteSource
                 : null,
             orderPlacement: w.orderPlacement,
+            addressBook: w.orderPlacement is AddressBook
+                ? w.orderPlacement as AddressBook
+                : null,
             locationService: w.orderPlacement == null
                 ? null
                 : const GeolocatorLocationService(),
