@@ -1,0 +1,92 @@
+'use client';
+
+import { useId } from 'react';
+import { Pill } from '@/components/ui/Pill';
+import { PriceLabel } from '@/components/ui/PriceLabel';
+import { useI18n } from '@/i18n';
+import { hasSizes, itemName, lowestPrice, type MenuItem } from '@/features/menu/domain/menu';
+import { canDrag } from '../../domain/board';
+import styles from './board.module.css';
+
+/**
+ * One item on the board. Three targets, each with one job: the body opens the
+ * item sheet, the handle starts the drag, and the actions button holds the
+ * keyboard path (move, edit, remove). A card whose change is already waiting
+ * has no handle: the database keeps one pending row per item and the vendor
+ * cannot withdraw it, so offering a second gesture would only fail.
+ */
+export function BoardCard({
+  item,
+  pendingLabel,
+  dragging,
+  onOpen,
+  onActions,
+  onPress,
+  onMove,
+  onEnd,
+}: {
+  item: MenuItem;
+  pendingLabel: string | null;
+  dragging: boolean;
+  onOpen: (item: MenuItem) => void;
+  onActions: (item: MenuItem) => void;
+  onPress: (item: MenuItem, event: React.PointerEvent) => void;
+  onMove: (event: React.PointerEvent) => void;
+  onEnd: (event: React.PointerEvent) => void;
+}) {
+  const { t, locale } = useI18n();
+  const name = itemName(item, locale);
+  const hintId = useId();
+  return (
+    <article className={`${styles.card} ${dragging ? styles.cardLifted : ''}`}>
+      <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
+        <span className={styles.cardName} dir="auto">
+          {name}
+        </span>
+        <span className={styles.cardMeta}>
+          {hasSizes(item) ? <span className={styles.cardSizes}>{t('menu.from')} </span> : null}
+          <PriceLabel piasters={lowestPrice(item)} />
+        </span>
+        <span className={styles.cardPills}>
+          {item.available ? null : <Pill tone="warning">{t('menu.out')}</Pill>}
+          {item.needsPreparation ? null : <Pill tone="neutral">{t('menu.noPrep')}</Pill>}
+          {pendingLabel ? <Pill tone="primary">{pendingLabel}</Pill> : null}
+        </span>
+      </button>
+      <div className={styles.cardSide}>
+        <button
+          type="button"
+          className={styles.actions}
+          aria-label={t('menuBoard.actions', { item: name })}
+          onClick={() => onActions(item)}
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+        {canDrag(item) ? (
+          <button
+            type="button"
+            className={styles.handle}
+            aria-label={t('menuBoard.dragHandle', { item: name })}
+            aria-describedby={hintId}
+            onPointerDown={(event) => onPress(item, event)}
+            onPointerMove={onMove}
+            onPointerUp={onEnd}
+            onPointerCancel={onEnd}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle cx="6" cy="4" r="1.4" />
+              <circle cx="10" cy="4" r="1.4" />
+              <circle cx="6" cy="8" r="1.4" />
+              <circle cx="10" cy="8" r="1.4" />
+              <circle cx="6" cy="12" r="1.4" />
+              <circle cx="10" cy="12" r="1.4" />
+            </svg>
+          </button>
+        ) : null}
+      </div>
+      <span className={styles.srOnly} id={hintId}>
+        {t('menuBoard.dragHint', { item: name })}
+      </span>
+    </article>
+  );
+}

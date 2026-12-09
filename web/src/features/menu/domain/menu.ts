@@ -26,8 +26,10 @@ export interface MenuItem {
   available: boolean;
   /** False when the product needs no preparation: an order of it starts at a rider (Q48). */
   needsPreparation: boolean;
-  /** A price change for this item is waiting for admin approval. */
+  /** A change for this item is waiting for admin approval. */
   pendingEdit: boolean;
+  /** The section that waiting change moves the item to, when it is a move (0152). */
+  pendingCategoryId?: string | null;
   /** Keyset order, with the id as tie-breaker. */
   sortOrder: number;
   variants: MenuVariant[];
@@ -46,6 +48,8 @@ export interface MenuPage {
   items: MenuItem[];
   /** Total items matching the filter, for the "8 of 14" line. */
   total: number;
+  /** Rows the page asked for: the board shows the whole menu, the price grid a page at a time. */
+  size: number;
   /** One-based page number. */
   page: number;
   pageCount: number;
@@ -73,6 +77,23 @@ export function lowestPrice(item: MenuItem): number {
   );
 }
 
+/** A typed price that passed: whole piasters, above zero. */
+export type PriceCheck = { ok: true; piasters: number } | { ok: false };
+
+/** Checks price text the vendor typed. Zero is refused: a live size costs something. */
+export function checkPrice(text: string, parse: (raw: string) => number | null): PriceCheck {
+  const piasters = parse(text);
+  return piasters === null || piasters <= 0 ? { ok: false } : { ok: true, piasters };
+}
+
+/** Piasters as the text a vendor edits: 4500 gives "45", 4550 gives "45.5", Western digits. */
+export function priceInputText(piasters: number): string {
+  const pounds = Math.floor(piasters / 100);
+  const rest = piasters % 100;
+  if (rest === 0) return String(pounds);
+  return `${pounds}.${String(rest).padStart(2, '0').replace(/0$/, '')}`;
+}
+
 export function hasSizes(item: MenuItem): boolean {
   return item.variants.length > 1;
 }
@@ -82,8 +103,8 @@ export function cursorAfter(items: MenuItem[]): MenuCursor | null {
   return last ? { sort: last.sortOrder, id: last.id } : null;
 }
 
-export function pageCountFor(total: number): number {
-  return Math.max(1, Math.ceil(total / MENU_PAGE_SIZE));
+export function pageCountFor(total: number, size: number = MENU_PAGE_SIZE): number {
+  return Math.max(1, Math.ceil(total / Math.max(1, size)));
 }
 
 type Localized = { ar?: unknown; en?: unknown } | null | undefined;
@@ -101,43 +122,49 @@ export interface MenuRow {
   needs_preparation: boolean;
   sort_order: number;
   has_pending_edit: boolean;
+  pending_category_id?: string | null;
   variants: Array<{ id: string; label: Localized; price: number }> | null;
 }
 
-/** A new price for some sizes of one live item, in integer piasters. */
-export interface PriceEdit {
-  itemId: string;
-  variants: Array<{ id: string; price: number }>;
-}
-
 /**
- * A change to a live item that is not a price: a new name, a new category, or
- * removal from the menu. Like a price, it is queued for admin approval and
- * changes nothing until an admin approves it (migration 0116).
+ * A change to a live item that is not stock. Each is one pending item_edits row
+ * that an admin approves (migration 0116): the browser never writes a live row.
+ *
+ * `details` carries only the parts the vendor actually moved, because the
+ * server applies every key it is given: a name replaces the whole name object
+ * (a blank language is dropped, not kept), and a variant price replaces that
+ * size. `move` carries the section alone, so the admin's queue reads "move"
+ * and not a rename to the name the item already has. `archive` stands alone by
+ * rule (0116 refuses it beside any other key).
  */
 export type ItemEdit =
   | {
       kind: 'details';
       itemId: string;
-      nameAr: string;
-      nameEn: string;
-      categoryId: string | null;
+      /** The new name, or null when the vendor did not touch it. */
+      name: { ar: string; en: string } | null;
       /** The preparation switch, or null when this proposal does not touch it. */
       needsPreparation: boolean | null;
+      /** Only the sizes whose price the vendor changed. */
+      variants: Array<{ id: string; price: number }>;
     }
+  | { kind: 'move'; itemId: string; categoryId: string }
   | { kind: 'archive'; itemId: string };
 
 /** The proposed jsonb for an item edit; names are trimmed and a blank language is left out. */
 export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
   if (edit.kind === 'archive') return { archive: true };
-  const name: Record<string, string> = {};
-  if (edit.nameAr.trim() !== '') name.ar = edit.nameAr.trim();
-  if (edit.nameEn.trim() !== '') name.en = edit.nameEn.trim();
-  return {
-    name,
-    ...(edit.categoryId ? { category_id: edit.categoryId } : {}),
-    ...(edit.needsPreparation === null ? {} : { needs_preparation: edit.needsPreparation }),
-  };
+  if (edit.kind === 'move') return { category_id: edit.categoryId };
+  const proposed: Record<string, unknown> = {};
+  if (edit.name) {
+    const name: Record<string, string> = {};
+    if (edit.name.ar.trim() !== '') name.ar = edit.name.ar.trim();
+    if (edit.name.en.trim() !== '') name.en = edit.name.en.trim();
+    proposed.name = name;
+  }
+  if (edit.needsPreparation !== null) proposed.needs_preparation = edit.needsPreparation;
+  if (edit.variants.length > 0) proposed.variants = edit.variants;
+  return proposed;
 }
 
 /** Whether a details edit can be sent: a name in at least one language. */
@@ -156,6 +183,7 @@ export function parseMenuRow(row: MenuRow): MenuItem {
     // waits for the store: the safe answer is the one that changes no order
     needsPreparation: row.needs_preparation !== false,
     pendingEdit: row.has_pending_edit,
+    pendingCategoryId: typeof row.pending_category_id === 'string' ? row.pending_category_id : null,
     sortOrder: row.sort_order,
     variants: (row.variants ?? []).map((variant) => ({
       id: variant.id,

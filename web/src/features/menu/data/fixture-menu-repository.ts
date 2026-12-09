@@ -46,7 +46,7 @@ export function createFixtureMenuRepository(): MenuRepository {
     async categories() {
       return CATEGORIES;
     },
-    async page({ categoryId, query, cursor }) {
+    async page({ categoryId, query, cursor, limit }) {
       const word = fold(query);
       const matching = items.filter(
         (item) =>
@@ -54,21 +54,25 @@ export function createFixtureMenuRepository(): MenuRepository {
           (word === '' || fold(item.nameAr).includes(word) || fold(item.nameEn).includes(word)),
       );
       const after = cursor ? matching.findIndex((item) => item.id === cursor.id) + 1 : 0;
-      return { items: matching.slice(after, after + MENU_PAGE_SIZE), total: matching.length };
+      const size = limit ?? MENU_PAGE_SIZE;
+      return { items: matching.slice(after, after + size), total: matching.length };
     },
     async setAvailability(itemId, available) {
       items = items.map((item) => (item.id === itemId ? { ...item, available } : item));
-    },
-    async submitPriceEdits(_vendorId, edits) {
-      const ids = new Set(edits.map((edit) => edit.itemId));
-      if (items.some((item) => ids.has(item.id) && item.pendingEdit)) throw new MenuError('alreadyPending');
-      items = items.map((item) => (ids.has(item.id) ? { ...item, pendingEdit: true } : item));
     },
     async submitItemEdit(_vendorId, edit: ItemEdit) {
       if (items.some((item) => item.id === edit.itemId && item.pendingEdit)) {
         throw new MenuError('alreadyPending');
       }
-      items = items.map((item) => (item.id === edit.itemId ? { ...item, pendingEdit: true } : item));
+      items = items.map((item) =>
+        item.id === edit.itemId
+          ? {
+              ...item,
+              pendingEdit: true,
+              pendingCategoryId: edit.kind === 'move' ? edit.categoryId : null,
+            }
+          : item,
+      );
     },
   };
 }
