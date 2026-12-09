@@ -1,9 +1,9 @@
 {
   "@@locale": "ar",
-  "mapAttribution": "© مساهمو \u2068OpenStreetMap\u2069",
-  "mapFailed": "تعذّر تحميل الخريطة.",
-  "mapFailedDetail": "غالبًا السبب في الاتصال.",
-  "mapRetry": "إعادة المحاولة",
-  "mapLoading": "جارٍ تحميل الخريطة...",
-  "mapLoadingHint": "قد يستغرق هذا بضع ثوانٍ."
+  "mapAttribution": "© مساهمو ⁨OpenStreetMap⁩",
+  "mapFailed": "الخريطة ما اتحمّلتش.",
+  "mapFailedDetail": "غالبًا المشكلة في الاتصال.",
+  "mapRetry": "جرّب تاني",
+  "mapLoading": "بنحمّل الخريطة...",
+  "mapLoadingHint": "ممكن ياخد كام ثانية."
 }

@@ -103,10 +103,9 @@
     "description": "Delivery address screen"
   },
   "chooseOnMap": "اختار من الخريطة",
-  "pinPickerTitle": "اختار عنوانك على الخريطة",
+  "pinPickerTitle": "اختار عنوانك",
   "pinConfirm": "استخدم النقطة دي",
   "pinMapEmptyTitle": "الخريطة مش متاحة.",
-  "pinMapEmptyDetail": "لسه تقدر تحدد نقطتك من موقعك الحالي، أو ترجع وتكتب العنوان.",
   "pinTypeAddress": "اكتب العنوان بدل كده",
   "locationFound": "تم تحديد موقعك",
   "@locationFound": {

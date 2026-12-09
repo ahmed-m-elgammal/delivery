@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cart/cart.dart';
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';

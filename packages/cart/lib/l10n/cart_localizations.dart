@@ -422,7 +422,7 @@ abstract class CartLocalizations {
   /// Title of the full-screen map screen.
   ///
   /// In en, this message translates to:
-  /// **'Choose your address on the map'**
+  /// **'Choose your address'**
   String get pinPickerTitle;
 
   /// Confirms the point under the pin and hands it back to the address form.
@@ -436,12 +436,6 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'The map isn\'t available.'**
   String get pinMapEmptyTitle;
-
-  /// The second line of pinMapEmptyTitle. It names the two ways to finish the job without a map, which are the buttons under it and the link back to the address form.
-  ///
-  /// In en, this message translates to:
-  /// **'You can still set your point with your current location, or go back and type the address.'**
-  String get pinMapEmptyDetail;
 
   /// The way out of the picker when the map cannot be drawn: it closes the map and goes back to the address form, where the address is typed. Shown only in the empty and failed map states.
   ///

@@ -38,9 +38,11 @@ void main() {
     Locale locale, {
     required String tilesUrl,
     MapArchiveOpen? open,
+    Size size = const Size(1170, 2532),
+    double ratio = 3.0,
   }) async {
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3.0;
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
     final vm = PinPickerViewModel(locationService: _NoFix(), initial: launchCity);
     addTearDown(vm.dispose);
@@ -89,6 +91,25 @@ void main() {
     // the frame that draws it has to be painted before the capture reads it
     await tester.pump();
     await tester.pump();
+  }
+
+  /// The app bar title at the width of the emulator the map check uses, which
+  /// is narrower than a modern phone: the redesign is not done if the title
+  /// only stops clipping on the screen it was measured on.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('the title at 320 px, ${locale.languageCode}', (tester) async {
+      await pumpPicker(
+        tester,
+        locale,
+        tilesUrl: '',
+        size: const Size(640, 1280),
+        ratio: 2,
+      );
+      await expectLater(
+        find.byType(PinPickerScreen),
+        matchesGoldenFile('goldens/pin_picker_narrow_${locale.languageCode}.png'),
+      );
+    });
   }
 
   for (final locale in const [Locale('en'), Locale('ar')]) {

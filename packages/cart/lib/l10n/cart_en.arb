@@ -234,7 +234,7 @@
   "@chooseOnMap": {
     "description": "Address screen: opens the full-screen map where the pin is placed."
   },
-  "pinPickerTitle": "Choose your address on the map",
+  "pinPickerTitle": "Choose your address",
   "@pinPickerTitle": {
     "description": "Title of the full-screen map screen."
   },
@@ -245,10 +245,6 @@
   "pinMapEmptyTitle": "The map isn't available.",
   "@pinMapEmptyTitle": {
     "description": "The picker's state when this build has no map file at all, shown where the map would be. It says the map is missing rather than that it failed, because there is nothing to retry."
-  },
-  "pinMapEmptyDetail": "You can still set your point with your current location, or go back and type the address.",
-  "@pinMapEmptyDetail": {
-    "description": "The second line of pinMapEmptyTitle. It names the two ways to finish the job without a map, which are the buttons under it and the link back to the address form."
   },
   "pinTypeAddress": "Type the address instead",
   "@pinTypeAddress": {

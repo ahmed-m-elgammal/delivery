@@ -95,10 +95,11 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
 
   /// No map file in this build. The map puts this on its own surface, so it
   /// stands on the same ground as the wait and the failure either side of it.
-  Widget _mapMissing(CartLocalizations l10n) => AppEmptyState(
-    title: l10n.pinMapEmptyTitle,
-    message: l10n.pinMapEmptyDetail,
-  );
+  ///
+  /// One line and nothing else: the two ways to finish are the buttons under
+  /// it, and a sentence naming them again is the screen talking over itself.
+  Widget _mapMissing(CartLocalizations l10n) =>
+      AppEmptyState(title: l10n.pinMapEmptyTitle);
 
   @override
   Widget build(BuildContext context) {
@@ -182,8 +183,15 @@ class _PinPickerScreenState extends State<PinPickerScreen> {
                         onPressed: _viewModel.useMyLocation,
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      // Only the map's own screen earns the filled button: it
+                      // is the one where the customer can see the point they
+                      // are committing. Without a map the emphasis belongs to
+                      // the action that gives them a point at all.
                       AppButton(
                         label: l10n.pinConfirm,
+                        kind: _mapDrawn
+                            ? AppButtonKind.primary
+                            : AppButtonKind.secondary,
                         onPressed: pin == null
                             ? null
                             : () => Navigator.of(context).pop(pin),

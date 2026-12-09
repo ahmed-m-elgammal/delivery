@@ -200,17 +200,13 @@ class CartLocalizationsEn extends CartLocalizations {
   String get chooseOnMap => 'Choose on map';
 
   @override
-  String get pinPickerTitle => 'Choose your address on the map';
+  String get pinPickerTitle => 'Choose your address';
 
   @override
   String get pinConfirm => 'Use this point';
 
   @override
   String get pinMapEmptyTitle => 'The map isn\'t available.';
-
-  @override
-  String get pinMapEmptyDetail =>
-      'You can still set your point with your current location, or go back and type the address.';
 
   @override
   String get pinTypeAddress => 'Type the address instead';
