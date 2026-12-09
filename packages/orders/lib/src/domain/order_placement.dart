@@ -80,11 +80,23 @@ class CustomerAddress {
     required this.phone,
     this.label,
     this.isDefault = false,
+    this.floor,
+    this.apartment,
+    this.landmark,
+    this.note,
   });
 
   final String id;
   final String line;
   final String phone;
+
+  /// The four parts of the door a street line cannot hold (0156): the floor,
+  /// the flat, the building beside it and what the customer wants the rider to
+  /// know. Every one is optional and null is the normal case.
+  final String? floor;
+  final String? apartment;
+  final String? landmark;
+  final String? note;
 
   /// The customer's own name for the place (Home, Work); null when they left
   /// it blank. Their words, never UI copy.
@@ -186,6 +198,10 @@ abstract interface class OrderPlacement {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   });
 
   /// Places the order and returns the new order id. A delivery order goes to

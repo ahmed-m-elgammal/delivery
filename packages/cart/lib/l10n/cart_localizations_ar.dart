@@ -200,6 +200,21 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressLabelOptional => 'اسم العنوان (اختياري)';
 
   @override
+  String get addressDetailsTitle => 'تفاصيل الباب (اختياري)';
+
+  @override
+  String get addressFloorLabel => 'الدور';
+
+  @override
+  String get addressApartmentLabel => 'الشقة';
+
+  @override
+  String get addressLandmarkLabel => 'علامة مميزة (جنب إيه؟)';
+
+  @override
+  String get addressNoteLabel => 'ملاحظات للطيار (اختياري)';
+
+  @override
   String get useMyLocation => 'استخدم موقعي الحالي';
 
   @override
@@ -244,6 +259,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressErrorLabelTooLong => 'الاسم ده طويل.';
+
+  @override
+  String get addressErrorDetailsTooLong =>
+      'الدور أو الشقة أو الملاحظة طويلة. قصّرها شوية.';
 
   @override
   String get addressNeedOne => 'ضيف عنوان توصيل علشان تقدر تطلب.';

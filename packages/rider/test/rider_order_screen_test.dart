@@ -48,9 +48,15 @@ void main() {
     // carries the fee on the first delivered part).
     expect(find.text('216.25 EGP'), findsOneWidget);
     expect(find.text('Food 185 EGP'), findsOneWidget);
-    expect(find.text('Delivery fee 31.25 EGP'), findsOneWidget);
-    expect(find.text('Charged once for the order.'), findsOneWidget);
-    expect(find.text('Already collected on this order.'), findsNothing);
+    expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
+    expect(
+      find.text('Not your money. You collect it once per order.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The delivery fee was already collected on this order.'),
+      findsNothing,
+    );
     expect(find.text('Mark as picked up'), findsOneWidget);
   });
 
@@ -58,7 +64,7 @@ void main() {
     t,
   ) async {
     await show(t, FakeActions([card()]));
-    final line = find.text('Charged once for the order.');
+    final line = find.text('Not your money. You collect it once per order.');
     await t.scrollUntilVisible(line, 120);
     await t.pumpAndSettle();
     // The button is pinned, so the line has to end above it rather than under
@@ -76,8 +82,14 @@ void main() {
     // part he asks for the food only.
     expect(find.text('185 EGP'), findsOneWidget);
     expect(find.text('216.25 EGP'), findsNothing);
-    expect(find.text('Already collected on this order.'), findsOneWidget);
-    expect(find.text('Charged once for the order.'), findsNothing);
+    expect(
+      find.text('The delivery fee was already collected on this order.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Not your money. You collect it once per order.'),
+      findsNothing,
+    );
   });
 
   testWidgets('in Arabic a Latin address keeps its own order', (t) async {
@@ -94,7 +106,10 @@ void main() {
 
   testWidgets('a collected fee says so', (t) async {
     await show(t, FakeActions([card()]), feeCollected: true);
-    expect(find.text('Already collected on this order.'), findsOneWidget);
+    expect(
+      find.text('The delivery fee was already collected on this order.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the two call buttons dial the branch and the customer', (
@@ -165,7 +180,8 @@ void main() {
     await t.tap(find.text('Mark as delivered'));
     await t.pumpAndSettle();
     final inDialog =
-        (t.widget<AlertDialog>(find.byType(AlertDialog)).content! as Text).data!;
+        (t.widget<AlertDialog>(find.byType(AlertDialog)).content! as Text)
+            .data!;
 
     expect(
       onScreen,
@@ -205,9 +221,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(
-      find.text(
-        'This order moved on already. Go back and refresh your list.',
-      ),
+      find.text('This order moved on already. Go back and refresh your list.'),
       findsOneWidget,
     );
     expect(find.text('Mark as picked up'), findsOneWidget);
@@ -251,7 +265,9 @@ void main() {
   testWidgets('a refusal past pickup says where to go, and the action goes', (
     t,
   ) async {
-    final actions = FakeActions([card()], dropStep: const AfterPickupException());
+    final actions = FakeActions([
+      card(),
+    ], dropStep: const AfterPickupException());
     await show(t, actions);
     await t.tap(find.text("Can't take it"));
     await t.pumpAndSettle();

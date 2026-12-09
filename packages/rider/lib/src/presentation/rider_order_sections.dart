@@ -29,8 +29,8 @@ class OrderSection extends StatelessWidget {
                 title!,
                 style: text.labelMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
             const SizedBox(height: AppSpacing.sm),
             ...children,
           ],
@@ -79,10 +79,12 @@ class OrderGroup extends StatelessWidget {
     final children = <Widget>[];
     for (var i = 0; i < blocks.length; i++) {
       if (i > 0) {
-        children.add(const Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Divider(height: AppSize.hairline),
-        ));
+        children.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Divider(height: AppSize.hairline),
+          ),
+        );
       }
       children.add(blocks[i]);
     }
@@ -144,56 +146,6 @@ class PickupSection extends StatelessWidget {
           StopActionButton(
             icon: Icons.call_rounded,
             label: l10n.riderCallBranch,
-            onPressed: () => onCall!(phone),
-          ),
-        if (maps != null && onOpenMaps != null)
-          StopActionButton(
-            icon: pinned ? Icons.directions_rounded : Icons.search_rounded,
-            label: pinned ? l10n.riderDirections : l10n.riderFindAddress,
-            onPressed: () => onOpenMaps!(maps),
-          ),
-      ],
-    );
-  }
-}
-
-/// Customer name, address and the way to the drop.
-class CustomerSection extends StatelessWidget {
-  const CustomerSection({
-    required this.order,
-    required this.onCall,
-    required this.onOpenMaps,
-    super.key,
-  });
-
-  final RiderOrder order;
-
-  /// Null hides the call button (no launcher in this build).
-  final void Function(String phone)? onCall;
-
-  /// Opens a link in the device's maps app; null hides the maps button.
-  final void Function(Uri link)? onOpenMaps;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RiderLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final phone = order.customerPhone;
-    final maps = order.customerMapsLink;
-    final pinned = order.customerLocation != null;
-    return OrderBlock(
-      title: l10n.riderCustomerSection,
-      children: [
-        // The customer's name is one column too, so it brings its own
-        // direction whatever the screen's language is.
-        if (order.customerName != null)
-          AppBidiText(order.customerName!, style: text.titleMedium),
-        if (phone != null) Text(phone, textDirection: TextDirection.ltr),
-        if (order.addressLine != null) AppBidiText(order.addressLine!),
-        if (phone != null && onCall != null)
-          StopActionButton(
-            icon: Icons.call_rounded,
-            label: l10n.riderCallCustomer,
             onPressed: () => onCall!(phone),
           ),
         if (maps != null && onOpenMaps != null)

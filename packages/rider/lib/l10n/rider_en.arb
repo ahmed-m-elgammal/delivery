@@ -164,6 +164,24 @@
   "@riderCustomerSection": {
     "description": "Section: customer"
   },
+  "riderAddressFloor": "Floor {value}",
+  "@riderAddressFloor": {
+    "description": "The floor of the drop, from the address the customer typed (0156)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "riderAddressApartment": "Flat {value}",
+  "@riderAddressApartment": {
+    "description": "The flat of the drop, from the address the customer typed (0156)",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "riderItemsSection": "Items",
   "@riderItemsSection": {
     "description": "Section: items in this order"
@@ -196,11 +214,11 @@
       }
     }
   },
-  "riderCashToCollect": "Cash to collect",
+  "riderCashToCollect": "You collect from the customer",
   "@riderCashToCollect": {
     "description": "Label above the cash amount the rider collects"
   },
-  "riderDeliveryFee": "Delivery fee {amount}",
+  "riderDeliveryFee": "Delivery fee to the company {amount}",
   "@riderDeliveryFee": {
     "description": "Delivery fee line, amount already formatted",
     "placeholders": {
@@ -213,7 +231,7 @@
   "@riderFoodCash": {
     "description": "Label above the food cash when the server cannot name the total yet"
   },
-  "riderFeeWithFirst": "Delivery fee {amount}, collected with the first part delivered.",
+  "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
   "@riderFeeWithFirst": {
     "description": "Another part of the order could be delivered first and take the delivery fee, so this card names no total",
     "placeholders": {
@@ -234,11 +252,11 @@
       }
     }
   },
-  "riderDeliveryFeeNote": "Charged once for the order.",
+  "riderDeliveryFeeNote": "Not your money. You collect it once per order.",
   "@riderDeliveryFeeNote": {
     "description": "Explains the delivery fee is not repeated on each bag"
   },
-  "riderDeliveryFeeCollected": "Already collected on this order.",
+  "riderDeliveryFeeCollected": "The delivery fee was already collected on this order.",
   "@riderDeliveryFeeCollected": {
     "description": "The order's delivery fee was already recorded"
   },

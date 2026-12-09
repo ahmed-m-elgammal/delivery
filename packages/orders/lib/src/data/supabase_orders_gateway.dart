@@ -56,6 +56,10 @@ class SupabaseOrdersGateway implements OrdersGateway {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async {
     try {
       final id = await _client.rpc(
@@ -66,12 +70,25 @@ class SupabaseOrdersGateway implements OrdersGateway {
           'p_lat': latitude,
           'p_lon': longitude,
           'p_label': (label ?? '').trim().isEmpty ? null : label,
+          // 0156: the four parts of the door, sent as typed and trimmed; an
+          // empty one goes as null so the server stores one spelling of
+          // "not given".
+          'p_floor': _orNull(floor),
+          'p_apartment': _orNull(apartment),
+          'p_landmark': _orNull(landmark),
+          'p_note': _orNull(note),
         },
       );
       return id as String;
     } on PostgrestException catch (e) {
       throw _failure(e.message);
     }
+  }
+
+  /// Trimmed, or null when there is nothing but spaces.
+  static String? _orNull(String? value) {
+    final trimmed = (value ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   @override
