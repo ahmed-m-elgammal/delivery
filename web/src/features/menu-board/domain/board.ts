@@ -41,16 +41,18 @@ export function layoutMenuBoard(
   };
 }
 
-/** Where a carried item was let go. */
-export type DropTarget = { kind: 'section'; categoryId: string } | { kind: 'remove' };
+/**
+ * Where a carried item was let go. Only a section: removing an item is a
+ * decision with its own confirmation in the card's actions, not a drop zone.
+ */
+export type DropTarget = { kind: 'section'; categoryId: string };
 
 export type BlockedReason = 'pending' | 'sameSection' | 'unknownSection';
 
 export type DropDecision =
   | { kind: 'none' }
   | { kind: 'blocked'; reason: BlockedReason }
-  | { kind: 'move'; item: MenuItem; to: MenuCategory }
-  | { kind: 'archive'; item: MenuItem };
+  | { kind: 'move'; item: MenuItem; to: MenuCategory };
 
 /**
  * An item with a proposal already waiting cannot be asked for again: the
@@ -83,7 +85,6 @@ export function resolveDrop(
 ): DropDecision {
   if (!target) return { kind: 'none' };
   if (!canDrag(item)) return { kind: 'blocked', reason: 'pending' };
-  if (target.kind === 'remove') return { kind: 'archive', item };
   if (target.categoryId === item.categoryId) return { kind: 'blocked', reason: 'sameSection' };
   const to = categories.find((category) => category.id === target.categoryId);
   if (!to) return { kind: 'blocked', reason: 'unknownSection' };

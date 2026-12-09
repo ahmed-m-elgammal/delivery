@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
 import { itemName, localName, type MenuItem } from '@/features/menu/domain/menu';
-import { isDropTarget } from '../../domain/board';
+import { isDropTarget, moveTargets } from '../../domain/board';
 import type { MenuBoardState } from '../useMenuBoard';
 import { BoardSection } from './BoardSection';
 import { CardActions } from './CardActions';
@@ -27,8 +27,18 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
   const { t, locale } = useI18n();
   const [actionsFor, setActionsFor] = useState<MenuItem | null>(null);
   const dragging = state.drag;
+  const ghost = useRef<HTMLDivElement | null>(null);
   const draggedName = dragging ? itemName(dragging.item, locale) : '';
   const outcome = state.outcome;
+  // keep the whole carried card on screen: an edge drop must not push it out
+  const EDGE = 8;
+  const ghostWidth = ghost.current?.offsetWidth ?? 0;
+  const ghostHeight = ghost.current?.offsetHeight ?? 0;
+  const clamp = (value: number, limit: number) =>
+    Math.min(Math.max(value, EDGE), Math.max(EDGE, limit - EDGE));
+  const ghostX = dragging && typeof window !== 'undefined' ? clamp(dragging.x, window.innerWidth - ghostWidth) : 0;
+  const ghostY =
+    dragging && typeof window !== 'undefined' ? clamp(dragging.y - 56, window.innerHeight - ghostHeight) : 0;
 
   const liveText = dragging
     ? t('menuBoard.dragStarted', { item: draggedName })
@@ -183,8 +193,9 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
       {dragging ? (
         <>
           <div
+            ref={ghost}
             className={styles.ghost}
-            style={{ transform: `translate3d(${dragging.x}px, ${dragging.y - 56}px, 0)` }}
+            style={{ transform: `translate3d(${ghostX}px, ${ghostY}px, 0)` }}
             aria-hidden="true"
           >
             {draggedName}
@@ -238,6 +249,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
         <ItemSheet
           sheet={state.sheet}
           busy={state.busy}
+          pending={state.sheet.item.pendingEdit}
           onEdit={state.editSheet}
           onSend={state.submitSheet}
           onRemove={state.askArchive.bind(null, state.sheet.item)}
@@ -268,6 +280,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
         <MoveDialog
           item={state.moveDialog.item}
           categories={state.categories}
+          targets={moveTargets(state.moveDialog.item, state.categories)}
           counts={Object.fromEntries(state.layout.columns.map((column) => [column.category.id, column.items.length]))}
           choice={state.moveDialog.choice}
           onChoose={state.chooseMove}

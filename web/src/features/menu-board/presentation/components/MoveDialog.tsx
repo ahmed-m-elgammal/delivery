@@ -16,6 +16,7 @@ import styles from './board.module.css';
 export function MoveDialog({
   item,
   categories,
+  targets,
   counts,
   choice,
   onChoose,
@@ -24,6 +25,8 @@ export function MoveDialog({
 }: {
   item: MenuItem;
   categories: MenuCategory[];
+  /** The sections this item may go to, from moveTargets: never its own. */
+  targets: MenuCategory[];
   counts: Record<string, number>;
   choice: string | null;
   onChoose: (categoryId: string) => void;
@@ -35,21 +38,23 @@ export function MoveDialog({
   // Nothing is selected until the vendor picks: a destination chosen for them
   // is how someone sends a move they did not mean. The item's current section
   // is shown, disabled, so the choice is never a guess about where it is now.
+  const current = categories.find((category) => category.id === item.categoryId) ?? null;
+  const rows = current ? [current, ...targets] : targets;
   return (
     <Sheet open title={t('menuBoard.moveDialogTitle', { item: name })} onClose={onClose}>
       <fieldset className={styles.moveList}>
         <legend className={styles.moveLegend}>{t('menuBoard.chooseCategory')}</legend>
-        {categories.map((category) => {
-          const current = category.id === item.categoryId;
+        {rows.map((category) => {
+          const isCurrent = category.id === item.categoryId;
           const count = counts[category.id] ?? 0;
           return (
-            <label key={category.id} className={`${styles.moveRow} ${current ? styles.moveRowCurrent : ''}`}>
+            <label key={category.id} className={`${styles.moveRow} ${isCurrent ? styles.moveRowCurrent : ''}`}>
               <input
                 type="radio"
                 name="move-target"
                 value={category.id}
                 checked={choice === category.id}
-                disabled={current}
+                disabled={isCurrent}
                 onChange={() => onChoose(category.id)}
               />
               <span className={styles.moveName} dir="auto">

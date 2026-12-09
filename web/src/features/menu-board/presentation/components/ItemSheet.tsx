@@ -18,6 +18,7 @@ import styles from './board.module.css';
 export function ItemSheet({
   sheet,
   busy,
+  pending,
   onEdit,
   onSend,
   onRemove,
@@ -25,6 +26,8 @@ export function ItemSheet({
 }: {
   sheet: SheetState;
   busy: boolean;
+  /** The database keeps one pending row per item: a second ask is refused. */
+  pending: boolean;
   onEdit: (change: (draft: SheetDraft) => SheetDraft) => void;
   onSend: () => void;
   onRemove: () => void;
@@ -33,6 +36,7 @@ export function ItemSheet({
   const { t, locale } = useI18n();
   const name = itemName(sheet.item, locale);
   const problem = sheet.problem;
+  const blocked = busy || pending;
   return (
     <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={onClose}>
       <div className={styles.sheetFields}>
@@ -70,19 +74,20 @@ export function ItemSheet({
           onChange={() => onEdit((draft) => ({ ...draft, needsPreparation: !draft.needsPreparation }))}
         />
       </div>
+      {pending ? <p className={styles.hintSoft}>{t('details.alreadyPending')}</p> : null}
       {problem ? (
         <p className={styles.sheetProblem} role="alert">
           {t(problem === 'blankName' ? 'menuBoard.problemName' : problem === 'badPrice' ? 'menuBoard.problemPrice' : 'menuBoard.problemNoChange')}
         </p>
       ) : null}
       <div className={styles.sheetActions}>
-        <Button onClick={onSend} disabled={busy}>
+        <Button onClick={onSend} disabled={blocked}>
           {busy ? t('menuBoard.sending') : t('details.send')}
         </Button>
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           {t('details.cancel')}
         </Button>
-        <Button variant="ghost" onClick={onRemove} disabled={busy}>
+        <Button variant="ghost" onClick={onRemove} disabled={blocked}>
           {t('details.remove')}
         </Button>
       </div>

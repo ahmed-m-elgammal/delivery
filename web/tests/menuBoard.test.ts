@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { foldMenuText } from '../src/features/menu/domain/menu.ts';
 import { test } from 'node:test';
 import {
   canDrag,
@@ -64,21 +65,10 @@ test('a drop on the section the item already sits in changes nothing', () => {
   assert.deepEqual(decision, { kind: 'blocked', reason: 'sameSection' });
 });
 
-test('a drop on the tray is an archive, and it is the item that was carried', () => {
-  const kebab = item('kebab', 's-grill');
-  const decision = resolveDrop(kebab, { kind: 'remove' }, sections);
-  assert.equal(decision.kind, 'archive');
-  assert.equal(decision.kind === 'archive' ? decision.item.id : '', 'kebab');
-});
-
 test('an item with a proposal already waiting cannot be carried or dropped', () => {
   const waiting = item('kebab', 's-grill', true);
   assert.equal(canDrag(waiting), false);
   assert.deepEqual(resolveDrop(waiting, { kind: 'section', categoryId: 's-side' }, sections), {
-    kind: 'blocked',
-    reason: 'pending',
-  });
-  assert.deepEqual(resolveDrop(waiting, { kind: 'remove' }, sections), {
     kind: 'blocked',
     reason: 'pending',
   });
@@ -103,4 +93,16 @@ test('the keyboard path offers every other section and never its own', () => {
   const kebab = item('kebab', 's-grill');
   assert.deepEqual(moveTargets(kebab, sections).map((section) => section.id), ['s-side', 's-drink']);
   assert.deepEqual(moveTargets(item('kebab', 's-grill', true), sections), []);
+});
+
+test('the board search folds alef forms the way the database does', () => {
+  const name = 'أم علي';
+  assert.equal(foldMenuText(name).includes(foldMenuText('ام')), true);
+  assert.equal(foldMenuText('شاورما فراخ').includes(foldMenuText('فراخ')), true);
+  assert.equal(foldMenuText('بطاطس').includes(foldMenuText('سلطة')), false);
+});
+
+test('the board search folds ة and ه, and ى and ي', () => {
+  assert.equal(foldMenuText('سلطة').includes(foldMenuText('سلطه')), true);
+  assert.equal(foldMenuText('مشاوي').includes(foldMenuText('مشاوى')), true);
 });

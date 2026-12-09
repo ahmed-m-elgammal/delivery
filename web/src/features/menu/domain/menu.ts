@@ -3,6 +3,21 @@
 // tables through vendor_menu_page (migration 0052); nothing here is a fixture.
 import type { Locale } from '@/i18n';
 
+/**
+ * Fold Arabic the way menu_search_key does in the database: the alef forms
+ * collapse to a bare alef, ة and ه are one letter, ى and ي are one letter, and
+ * case is ignored. The board searches the rows it already holds, so it must
+ * fold them itself or a bare alef would miss a name written with أ.
+ */
+export function foldMenuText(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي');
+}
+
 export interface MenuCategory {
   id: string;
   nameAr: string;

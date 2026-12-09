@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MenuError, menuRepository } from '@/features/menu/data';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
-import type { ItemEdit, MenuCategory, MenuItem } from '@/features/menu/domain/menu';
+import { foldMenuText, type ItemEdit, type MenuCategory, type MenuItem } from '@/features/menu/domain/menu';
 import { layoutMenuBoard, type MenuBoardLayout } from '../domain/board';
 import { draftFor, sheetEdit, type SheetDraft, type SheetProblem } from '../domain/itemSheet';
 import { useBoardDrag, type DragState, type DropDecision } from './useBoardDrag';
@@ -145,13 +145,13 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   const layout = useMemo(() => {
-    const word = query.trim().toLowerCase();
+    // folded the way the database folds it, so a bare alef finds أ
+    const word = foldMenuText(query);
     const shown =
       word === ''
         ? items
         : items.filter(
-            (item) =>
-              item.nameAr.toLowerCase().includes(word) || item.nameEn.toLowerCase().includes(word),
+            (item) => foldMenuText(item.nameAr).includes(word) || foldMenuText(item.nameEn).includes(word),
           );
     return layoutMenuBoard(categories, shown);
   }, [categories, items, query]);
@@ -159,7 +159,6 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
   // --- the press that becomes a drag -------------------------------------
   const handleDecision = useCallback((decision: DropDecision) => {
     if (decision.kind === 'move') setConfirm({ decision: { kind: 'move', item: decision.item, to: decision.to } });
-    else if (decision.kind === 'archive') setConfirm({ decision: { kind: 'archive', item: decision.item } });
     else if (decision.kind === 'alreadyPending') setOutcome({ kind: 'alreadyPending' });
     else setOutcome({ kind: 'nothing' });
   }, []);

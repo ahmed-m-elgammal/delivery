@@ -19,7 +19,6 @@ export interface DragState {
 /** What a released press means, already resolved against the live menu. */
 export type DropDecision =
   | { kind: 'move'; item: MenuItem; to: MenuCategory }
-  | { kind: 'archive'; item: MenuItem }
   | { kind: 'alreadyPending' }
   | { kind: 'nothing' };
 
@@ -138,10 +137,11 @@ export function useBoardDrag({ categories, blocked, onPickUp, onTap, onDecision 
       const decision = resolveDrop(drag.item, over, categories);
       setDrag(null);
       if (decision.kind === 'move') onDecision({ kind: 'move', item: decision.item, to: decision.to });
-      else if (decision.kind === 'archive') onDecision({ kind: 'archive', item: decision.item });
       else if (decision.kind === 'blocked' && decision.reason === 'pending')
         onDecision({ kind: 'alreadyPending' });
-      else if (decision.kind === 'none') onDecision({ kind: 'nothing' });
+      // its own section, a section this vendor no longer has, or nothing at
+      // all: the gesture failed, and silence would read as a broken screen
+      else onDecision({ kind: 'nothing' });
     },
     [categories, clearPress, drag, onDecision, onTap, targetAt],
   );
