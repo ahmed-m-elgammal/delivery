@@ -184,5 +184,13 @@
   "riderDropConfirm": "آه، رجّعه",
   "@riderDropConfirm": {"description": "Arabic: Egyptian, the rider is spoken to."},
   "riderDropCallSupport": "كلّم الدعم عشان ترجّع الطلب.",
-  "@riderDropCallSupport": {"description": "Arabic: Egyptian, the rider is spoken to."}
+  "@riderDropCallSupport": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderStopsDistanceKm": "{km} كم",
+  "@riderStopsDistanceKm": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderStopsDistanceM": "{metres} متر",
+  "@riderStopsDistanceM": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderStopsDistanceLabel": "المسافة بين الموقفين على الخط المستقيم",
+  "@riderStopsDistanceLabel": {"description": "Arabic: Egyptian, the rider is spoken to."},
+  "riderDropLockedNote": "العنوان والتليفون يظهروا بعد ما تستلم",
+  "@riderDropLockedNote": {"description": "Arabic: Egyptian, the rider is spoken to."}
 }

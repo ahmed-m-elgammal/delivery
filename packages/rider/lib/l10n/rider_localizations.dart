@@ -1036,6 +1036,31 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Call support to hand this order back.'**
   String get riderDropCallSupport;
+
+  /// The straight-line distance between the pickup and the drop-off, past a
+  /// kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String riderStopsDistanceKm(String km);
+
+  /// The same distance, under a kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{metres} m'**
+  String riderStopsDistanceM(int metres);
+
+  /// Read out with the distance chip: what that figure actually is.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance between the two stops, straight line'**
+  String get riderStopsDistanceLabel;
+
+  /// The drop-off row before pickup: what opens once the food is collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Address and phone show after pickup'**
+  String get riderDropLockedNote;
 }
 
 class _RiderLocalizationsDelegate

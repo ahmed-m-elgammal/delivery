@@ -178,6 +178,12 @@ class RiderOrder {
   /// Where the drop opens in the device's maps app, on the same rule.
   Uri? get customerMapsLink =>
       riderStopLink(pin: customerLocation, address: addressLine);
+
+  /// How far apart the two stops are, straight line, in metres. Null when the
+  /// card carries no pin for one of them, so a screen shows no distance rather
+  /// than a guess.
+  int? get stopsDistanceM =>
+      riderStopsDistanceM(branchLocation, customerLocation);
 }
 
 /// The rider's open orders plus the server clock they were read at, so
