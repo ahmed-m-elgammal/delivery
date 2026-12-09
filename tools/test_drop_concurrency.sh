@@ -23,10 +23,14 @@ q() { psql "$DB" -v ON_ERROR_STOP=1 -At -q "$@"; }
 if [ "$(q -c "select count(*) from pg_proc where proname = 'rider_drop_order'")" = "0" ]; then
   echo "SKIP: rider_drop_order not present yet (0155 not applied)"; exit 0
 fi
-pad() { printf '9e000000-0000-4000-8000-%012d' "$1"; }
+pad() { printf '9b000000-0000-4000-8000-%012d' "$1"; }
 rider_id() { pad $((100 + $1)); }
 CUSTOMER=$(pad 1); VENDOR=$(pad 401); BRANCH=$(pad 402); ADMIN=$(pad 90)
-[ "$(q -c "select count(*) from users where id::text like '9e000000%'")" = "0" ] || {
+# Our own prefix, and only ours: the db job runs the other concurrency scripts in
+# the same database before this one, and test_race_concurrency.sh already owns
+# 9e000000. A guard that counted any row at all refused to start in CI while
+# passing on a scratch database of its own.
+[ "$(q -c "select count(*) from users where id::text like '9b000000%'")" = "0" ] || {
   echo "LEFTOVER FIXTURES from an earlier run; recreate the database"; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
