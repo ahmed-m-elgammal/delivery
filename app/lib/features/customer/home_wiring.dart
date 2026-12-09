@@ -64,26 +64,15 @@ Widget customerHome(
       )(order);
       if (!homeContext.mounted) return;
       final l10n = CartLocalizations.of(homeContext);
-      if (result.isEmpty) {
-        ScaffoldMessenger.of(homeContext)
-            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
-        return;
+      // The reason is picked in the cart package, not here: a cart at its
+      // vendor cap must not be reported as a menu that lost the items.
+      final told = reorderMessage(result, w.reorderLimits.vendorLimit, l10n);
+      if (told != null) {
+        ScaffoldMessenger.of(
+          homeContext,
+        ).showSnackBar(SnackBar(content: Text(told)));
       }
-      // Two different reasons, told apart: what the menu no longer has, and
-      // what the cart is not allowed to hold.
-      final told = <String>[
-        if (result.skipped > 0) l10n.reorderSkipped(result.skipped),
-        if (result.skippedVendors > 0)
-          l10n.reorderSkippedVendors(
-            result.skippedVendors,
-            w.reorderLimits.vendorLimit,
-          ),
-      ];
-      if (told.isNotEmpty) {
-        ScaffoldMessenger.of(homeContext).showSnackBar(
-          SnackBar(content: Text(told.join('\n'))),
-        );
-      }
+      if (result.isEmpty) return;
       homeRef?.onViewCart?.call();
     },
     offerPopup: w.offerPopup,
