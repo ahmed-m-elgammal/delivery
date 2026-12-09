@@ -46,6 +46,20 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
   The database side is in (0116): a rename, a move to another category, and an archive all go through the same approval queue as a price change, with tests. No vendor screen proposes one yet, so a vendor still cannot ask for it.
   No decision needed. It is a screen to build.
 
+## Multi-vendor app gaps (found in the multi-vendor cart audit, 9 Dec 2026)
+
+The audit ran read-only against a real database with the flag on. The server side holds: one order, one part per vendor, the fees, vendor isolation and the rider claim. Two app-side defects did not. Neither is fixed; they are written here as future work.
+
+- [ ] **A past order row names one vendor and shows the whole order's total.**
+  On the Orders tab a two-vendor order reads as one shop: the card's title is the first part's vendor name, and the line under it is the whole order's item count and `total_payable`. For a mixed order that reads as a single vendor charging both vendors' money.
+  Code: `packages/orders/lib/src/data/orders_mapper.dart:94-108`. `pastOrder` takes `parts.first` for the name (line 98) and `order['total_payable']` for the total (line 105), and the comment at 94-95 records this as what the row's meta line reads. The card that prints it is `packages/orders/lib/src/presentation/widgets/past_order_card.dart:36` for the name and 49-58 for the date, items and total.
+  A correct fix has to keep the row honest in both cases: the name has to say the order held more than one vendor (or the row has to carry one line per vendor), and the total has to read as the order's total rather than one vendor's. The figure stays the server's, with no arithmetic in the widget.
+
+- [ ] **Order again on a mixed past order comes back with one vendor's items.**
+  The button refills the cart from the first vendor only, so a re-order of a two-vendor order arrives short. The other vendors' units are counted as skipped and the customer is told "Some items are no longer available. N items were left out.", which blames the menu for a limit the app applied.
+  Code: `packages/cart/lib/src/domain/reorder_use_case.dart:31-73`. `keepVendor = byVendor.keys.first` (line 40), every line of another vendor is counted as skipped (lines 51-58), then the cart is cleared and refilled with what is left (lines 64-71). The comment at 21-24 records the one-vendor-per-cart rule it was written for (Ali, 9 Dec 2026, Telegram 84150019 point 5). The message is `reorderSkipped`: `packages/cart/lib/l10n/cart_localizations_en.dart:340-350` and `packages/cart/lib/l10n/cart_localizations_ar.dart:335-338`.
+  A correct fix has to put every vendor's items back when the cart takes more than one shop, and say plainly which items were left out because the menu no longer has them and which because the cart holds one vendor.
+
 ## To report to Ali
 
 - [ ] **The measured performance numbers.**
