@@ -19,9 +19,9 @@ import 'widgets/cart_placed_state.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
 import 'widgets/pickup_point_card.dart';
-import 'widgets/payment_row.dart';
 import 'widgets/promo_row.dart';
 import 'widgets/special_request_field.dart';
+import 'widgets/support_footer.dart';
 
 /// Cart screen: checkout is the cart itself (tasks 5.24), built from
 /// wireframe 3-checkout. Single-vendor by default; placing an order
@@ -46,6 +46,7 @@ class CartScreen extends StatefulWidget {
     this.onAddMoreItems,
     this.onBrowseVendors,
     this.onTrackOrder,
+    this.support = noCartSupport,
     super.key,
   });
 
@@ -102,6 +103,9 @@ class CartScreen extends StatefulWidget {
   /// Success-state action: open order tracking (tasks 5.12); null
   /// pops back home.
   final VoidCallback? onTrackOrder;
+
+  /// The footer's support number and link launcher; neither draws no row.
+  final CartSupport support;
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -314,25 +318,26 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 SpecialRequestField(controller: _noteController),
                 const SizedBox(height: AppSpacing.md),
-                PaymentRow(pickup: pickup),
-                const SizedBox(height: AppSpacing.md),
                 CheckoutFootnotes(
+                  pickup: pickup,
                   actions: CheckoutActions(
-                  totalPiasters: _viewModel.totalPiasters,
-                  placing: _viewModel.placing,
-                  refreshing: _viewModel.refreshing || _viewModel.quoteReading,
-                  linesChanged: _viewModel.linesChanged,
-                  failed: _viewModel.placementFailed,
-                  failureCode: _viewModel.placementFailureCode,
-                  needsAddress: _viewModel.needsAddress,
-                  needsProfile: _viewModel.needsProfile,
-                  canFixProfile:
-                      widget.orderPlacement != null &&
-                      widget.locationService != null,
-                  onPlaceOrder: _viewModel.placeOrder,
+                    totalPiasters: _viewModel.totalPiasters,
+                    placing: _viewModel.placing,
+                    refreshing: _viewModel.refreshing || _viewModel.quoteReading,
+                    linesChanged: _viewModel.linesChanged,
+                    failed: _viewModel.placementFailed,
+                    failureCode: _viewModel.placementFailureCode,
+                    needsAddress: _viewModel.needsAddress,
+                    needsProfile: _viewModel.needsProfile,
+                    canFixProfile:
+                        widget.orderPlacement != null &&
+                        widget.locationService != null,
+                    onPlaceOrder: _viewModel.placeOrder,
                     onAddAddress: _addAddress,
                     onOpenProfileGate: _openProfileGate,
                   ),
+                  // help stays one tap away before the order exists too
+                  support: widget.support,
                 ),
               ],
             ),

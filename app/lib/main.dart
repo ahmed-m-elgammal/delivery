@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
+import 'package:help/help.dart';
 import 'package:legal/legal.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'features/customer/home_wiring.dart';
 import 'features/checkout/service_area.dart';
+import 'features/support_wiring.dart';
 import 'l10n/app_localizations.dart';
 
 /// Pre-backend fixture cart, created once at startup (B12: route
@@ -125,6 +127,8 @@ void main() async {
       _promoRepository = SupabasePromoRepository.initialized();
       // the city the app serves is a setting (0054), not app copy
       _serviceAreaCity = await readServiceAreaCity(ordersGateway);
+      // the number behind the order screens' Call and WhatsApp controls
+      _supportContacts = await readSupportContacts(ordersGateway);
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -155,6 +159,12 @@ void main() async {
 /// Null on a build with no backend, or when the setting is missing: checkout
 /// then falls back to its own localized line.
 Map<String, String>? _serviceAreaCity;
+
+/// The support number behind the order screens' Call and WhatsApp controls
+/// (rules-v1 6.2), read once at start from the dashboard setting. Empty on a
+/// build with no backend or with no number set, and those screens then draw no
+/// support control rather than a dead one.
+SupportContacts _supportContacts = const SupportContacts.none();
 
 /// The order tracking screen, with the one-time push explanation on top.
 /// Its two Help controls open `help_whatsapp_number` through the app's one
@@ -200,6 +210,9 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     offerPopup: _offerPopup,
     orderPlacement: _orderPlacement,
     serviceAreaCity: _serviceAreaCity,
+    support: _supportContacts,
+    // the app's one external-link launcher; null on a build with no dialler
+    onOpenLink: riderOpenLink,
   ),
 );
 

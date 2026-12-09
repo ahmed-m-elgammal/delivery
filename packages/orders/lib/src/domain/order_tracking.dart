@@ -5,6 +5,8 @@
 /// step's text key (MVVM audit A10).
 library;
 
+import 'package:help/help.dart';
+
 /// Codes the app itself must recognize in every flow (schema-v1
 /// default steps). Everything else is rendered from the config.
 abstract final class OrderStepCodes {
@@ -261,11 +263,9 @@ class OrderTrackingDetail {
   /// Estimate in the active locale.
   String? eta(String languageCode) => languageCode == 'ar' ? etaAr : etaEn;
 
-  /// The Help link (rules-v1 6.2): Ali's WhatsApp with the order
-  /// number filled in. Null while the number is not configured.
-  Uri? helpLink(String message) {
-    final number = helpWhatsappNumber?.replaceAll(RegExp(r'[^0-9]'), '');
-    if (number == null || number.isEmpty) return null;
-    return Uri.https('wa.me', '/$number', {'text': message});
-  }
+  /// The support line this order offers (rules-v1 6.2): the dashboard's
+  /// `help_whatsapp_number` by phone call or WhatsApp, with the order
+  /// number in the message. Nothing configured means no support controls
+  /// at all, never a button that does nothing.
+  SupportContacts get support => SupportContacts(helpWhatsappNumber);
 }

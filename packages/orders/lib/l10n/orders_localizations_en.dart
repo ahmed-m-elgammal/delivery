@@ -171,7 +171,10 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
       'Not available once every vendor accepts or the cancel time is over';
 
   @override
-  String get needHelpWhatsApp => 'Need help? WhatsApp us';
+  String get supportCall => 'Call us';
+
+  @override
+  String get supportWhatsApp => 'WhatsApp us';
 
   @override
   String partMeta(String items, String total) {

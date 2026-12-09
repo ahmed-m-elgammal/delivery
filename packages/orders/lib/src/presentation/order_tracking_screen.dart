@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:help/help.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -16,9 +17,11 @@ import 'widgets/tracking_skeleton.dart';
 
 /// Order tracking screen (wireframe 4-tracking, tasks 5.12): big
 /// status line, meta, estimate, one card per vendor part, vendor tabs
-/// and the step timeline, all drawn from the status config. Help
-/// (tasks 5.13) opens Ali's WhatsApp with the order number once the
-/// `help_whatsapp_number` setting exists; until then it is disabled.
+/// and the step timeline, all drawn from the status config. Help and Call
+/// (tasks 5.13) reach Ali's own number with the order number in the message,
+/// by call or WhatsApp, from the `help_whatsapp_number` setting (rules-v1
+/// 6.2). A build whose dashboard has no number draws neither control rather
+/// than a dead one.
 class OrderTrackingScreen extends StatefulWidget {
   const OrderTrackingScreen({
     required this.repository,
@@ -103,16 +106,6 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     if (confirmed ?? false) await _viewModel.cancel();
   }
 
-  VoidCallback? _helpAction(
-    OrdersLocalizations l10n,
-    OrderTrackingDetail detail,
-  ) {
-    final open = widget.onOpenLink;
-    final link = detail.helpLink(l10n.helpWhatsAppMessage(detail.displayId));
-    if (open == null || link == null) return null;
-    return () => open(link);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = OrdersLocalizations.of(context);
@@ -121,24 +114,37 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       listenable: _viewModel,
       builder: (context, _) {
         final detail = _viewModel.detail;
-        final help = detail == null ? null : _helpAction(l10n, detail);
+        final actions = supportActions(
+          contacts: detail?.support ?? const SupportContacts.none(),
+          message: detail == null
+              ? ''
+              : l10n.helpWhatsAppMessage(detail.displayId),
+          open: widget.onOpenLink,
+        );
+        final call = actions.call;
+        final help = actions.whatsApp;
         return Scaffold(
           appBar: AppAppBar(
             title: detail == null
                 ? l10n.ordersTitle
                 : l10n.trackingTitle(detail.displayId),
             actions: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                child: AppButton(
-                  label: l10n.helpLabel,
-                  kind: AppButtonKind.secondary,
-                  onPressed: help,
+              // the app bar is the one place a customer can reach without
+              // scrolling, so both controls are here and in the body
+              if (call != null)
+                AppIconButton(icon: Icons.call_rounded, onTap: call),
+              if (help != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                  child: AppButton(
+                    label: l10n.helpLabel,
+                    kind: AppButtonKind.secondary,
+                    onPressed: help,
+                  ),
                 ),
-              ),
             ],
           ),
-          body: _body(context, l10n, detail, help),
+          body: _body(context, l10n, detail, call: call, help: help),
         );
       },
     );
@@ -147,9 +153,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget _body(
     BuildContext context,
     OrdersLocalizations l10n,
-    OrderTrackingDetail? detail,
+    OrderTrackingDetail? detail, {
+    VoidCallback? call,
     VoidCallback? help,
-  ) {
+  }) {
     if (_viewModel.failed) {
       return AppErrorState(
         message: _viewModel.offline ? l10n.offlineError : l10n.loadError,
@@ -287,10 +294,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               onCancel: () => _confirmCancel(l10n),
             ),
           const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: l10n.needHelpWhatsApp,
-            kind: AppButtonKind.secondary,
-            onPressed: help,
+          // Call and WhatsApp reach the same number the dashboard sets; a
+          // row with neither action draws nothing at all
+          AppContactActions(
+            callLabel: l10n.supportCall,
+            whatsAppLabel: l10n.supportWhatsApp,
+            onCall: call,
+            onWhatsApp: help,
           ),
         ],
       ),

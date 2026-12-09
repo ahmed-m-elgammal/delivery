@@ -153,7 +153,16 @@ class CartLocalizationsAr extends CartLocalizations {
   String get cashOnlyNote => 'كاش بس. مفيش كارت ولا دفع أونلاين.';
 
   @override
-  String get needHelpWhatsApp => 'محتاج مساعدة؟ كلمنا واتساب';
+  String get supportTitle => 'محتاج مساعدة؟';
+
+  @override
+  String get supportCall => 'اتصل بنا';
+
+  @override
+  String get supportWhatsApp => 'كلمنا واتساب';
+
+  @override
+  String get supportWhatsAppMessage => 'أهلاً، محتاج مساعدة في طلبي';
 
   @override
   String get emptyCartTitle => 'سلتك فاضية';

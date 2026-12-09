@@ -1,6 +1,7 @@
 import 'package:catalog/catalog.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
+import 'package:help/help.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
@@ -128,6 +129,8 @@ Widget customerHome(
                 : const GeolocatorLocationService(),
             initialPromoCode: takePendingPromoCode(),
             addressLine: addressLine,
+            support: w.support,
+            onOpenLink: w.onOpenLink,
             etaLine:
                 w.serviceAreaCity?[Localizations.localeOf(homeContext)
                     .languageCode] ??
@@ -167,6 +170,8 @@ class CustomerHomeWiring {
     this.offerPopup,
     this.orderPlacement,
     this.serviceAreaCity,
+    this.support = const SupportContacts.none(),
+    this.onOpenLink,
   });
 
   final CatalogRepository catalog;
@@ -188,4 +193,12 @@ class CustomerHomeWiring {
   final OfferPopupViewModel? offerPopup;
   final OrderPlacement? orderPlacement;
   final Map<String, String>? serviceAreaCity;
+
+  /// The support number the order screens offer (rules-v1 6.2); none
+  /// configured draws no support control at all.
+  final SupportContacts support;
+
+  /// Opens a `tel:` or `wa.me` link; null on a build with no dialler, and the
+  /// cart then leaves its help row out.
+  final void Function(Uri link)? onOpenLink;
 }

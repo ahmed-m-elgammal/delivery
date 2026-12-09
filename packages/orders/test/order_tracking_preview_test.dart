@@ -27,6 +27,35 @@ PlacedOrder orderOf(int count) => PlacedOrder(
   ],
 );
 
+/// The in-memory repository with the dashboard's support number set, so the
+/// previews show the Call and WhatsApp controls a configured dashboard draws.
+/// The fake repository has no settings of its own.
+const _supportNumber = '+201025846123';
+
+/// The same tracking with the dashboard's support number set.
+OrderTrackingDetail withSupport(OrderTrackingDetail detail) =>
+    OrderTrackingDetail(
+      displayId: detail.displayId,
+      vendorCount: detail.vendorCount,
+      itemCount: detail.itemCount,
+      totalPiasters: detail.totalPiasters,
+      etaEn: detail.etaEn,
+      etaAr: detail.etaAr,
+      parts: detail.parts,
+      cancelWindowMin: detail.cancelWindowMin,
+      helpWhatsappNumber: _supportNumber,
+    );
+
+class _SupportTracking extends InMemoryOrdersRepository {
+  _SupportTracking({super.now});
+
+  @override
+  Future<OrderTrackingDetail?> fetchActiveOrderTracking() async {
+    final detail = await super.fetchActiveOrderTracking();
+    return detail == null ? null : withSupport(detail);
+  }
+}
+
 /// A repository that always returns the same tracking detail, for a state
 /// the in-memory order cannot reach in one test run (delivered).
 class _FixedTrackingRepository extends InMemoryOrdersRepository {
@@ -60,7 +89,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final InMemoryOrdersRepository repository = detail == null
-        ? InMemoryOrdersRepository(now: () => DateTime(2025, 12, 3, 20, 2))
+        ? _SupportTracking(now: () => DateTime(2025, 12, 3, 20, 2))
         : _FixedTrackingRepository(detail);
     if (justPlaced) {
       await tester.runAsync(() => repository.placeOrder(orderOf(parts)));
@@ -84,6 +113,9 @@ void main() {
           repository: repository,
           // pinned two minutes after placing: cancel is still open
           viewModel: viewModel,
+          // the app's launcher, stubbed: the preview shows the Call and
+          // WhatsApp controls a configured build draws
+          onOpenLink: (_) {},
         ),
       ),
     );
@@ -150,7 +182,7 @@ void main() {
       en,
       'tracking_delivered_en',
       justPlaced: false,
-      detail: deliveredTracking(),
+      detail: withSupport(deliveredTracking()),
     );
   });
   testWidgets('tracking delivered Arabic', (t) async {
@@ -159,7 +191,7 @@ void main() {
       ar,
       'tracking_delivered_ar',
       justPlaced: false,
-      detail: deliveredTracking(),
+      detail: withSupport(deliveredTracking()),
     );
   });
   testWidgets('tracking three vendors English', (t) async {

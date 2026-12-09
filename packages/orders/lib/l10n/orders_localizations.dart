@@ -375,11 +375,17 @@ abstract class OrdersLocalizations {
   /// **'Not available once every vendor accepts or the cancel time is over'**
   String get cancelUnavailable;
 
-  /// No description provided for @needHelpWhatsApp.
+  /// Call button on the order screens (tasks 5.13); dials the dashboard's support number.
   ///
   /// In en, this message translates to:
-  /// **'Need help? WhatsApp us'**
-  String get needHelpWhatsApp;
+  /// **'Call us'**
+  String get supportCall;
+
+  /// WhatsApp button on the order screens (tasks 5.13); opens the dashboard's support number with the order number in the message.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp us'**
+  String get supportWhatsApp;
 
   /// Vendor part card meta: items and the part subtotal (tasks 5.12).
   ///

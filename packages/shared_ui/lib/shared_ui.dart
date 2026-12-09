@@ -9,6 +9,7 @@ export 'src/widgets/app_bidi_text.dart';
 export 'src/widgets/app_cart_button.dart';
 export 'src/widgets/app_bottom_sheet.dart';
 export 'src/widgets/app_button.dart';
+export 'src/widgets/app_contact_actions.dart';
 export 'src/widgets/app_content_width.dart';
 export 'src/widgets/app_card.dart';
 export 'src/widgets/app_chip.dart';
