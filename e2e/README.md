@@ -42,7 +42,8 @@ Fixtures come from `tools/seed_order_e2e.sh` (customer, vendor, admin and rider
 logins, the vendor's address and fee settings), `tools/seed_demo_menus.sh` (the
 vendor and its menu) and `tools/seed_ui_e2e_vendors.sh` (six extra kitchens,
 marked `is_test` so no customer ever lists them, all on one point so the
-multi-vendor fee is the formula and nothing else). The workflow removes the
+multi-vendor fee is the formula and nothing else, and each one a member of the
+e2e vendor login so one token can accept a cart of three). The workflow removes the
 rows it wrote and fails if anything is left behind.
 
 ## Running it

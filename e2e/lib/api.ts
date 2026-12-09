@@ -153,6 +153,7 @@ export async function placeOrder(
 
 export interface PartRow {
   id: string;
+  vendor_id: string;
   status_code: string;
   fulfilment: string;
   delivery_mode: string;
@@ -177,7 +178,7 @@ export interface OrderRow {
 
 const ORDER_COLUMNS =
   'id,derived_status,placed_at,items_total,delivery_fee_total,total_payable,payment_method,'
-  + 'order_parts(id,status_code,fulfilment,delivery_mode,items_total,vendor_discount,promo_discount,'
+  + 'order_parts(id,vendor_id,status_code,fulfilment,delivery_mode,items_total,vendor_discount,promo_discount,'
   + 'commission_pct,cancellable_until,rider_id,prep_time_min)';
 
 export async function readOrder(orderId: string, token: string): Promise<OrderRow> {
@@ -213,63 +214,20 @@ export async function riderWalk(partIds: string[], orderId: string, adminToken: 
   }
 }
 
-export interface LedgerRow {
-  entry_type: string;
-  account_type: string;
-  account_id: string;
-  amount: number;
-  order_id: string | null;
-}
-
-export async function ledgerRowsForOrder(orderId: string, adminToken: string): Promise<LedgerRow[]> {
-  const result = await table(
-    'ledger_entries',
-    `select=entry_type,account_type,account_id,amount,order_id&order_id=eq.${orderId}&order=entry_type`,
-    adminToken,
-  );
-  if (result.status !== 200) throw new Error(`ledger_entries unreadable: ${result.status} ${errorText(result)}`);
-  return (Array.isArray(result.data) ? result.data : []) as LedgerRow[];
-}
-
-/** An account's balance the way the server computes it: the sum of its entries. */
-export async function ledgerBalance(
-  accountType: 'vendor' | 'rider',
-  accountId: string,
-  adminToken: string,
-): Promise<number> {
-  const result = await table(
-    'ledger_entries',
-    `select=amount&account_type=eq.${accountType}&account_id=eq.${accountId}`,
-    adminToken,
-  );
-  if (result.status !== 200) throw new Error(`ledger_entries unreadable: ${result.status} ${errorText(result)}`);
-  const rows = (Array.isArray(result.data) ? result.data : []) as { amount: number }[];
-  return rows.reduce((sum, row) => sum + Number(row.amount), 0);
-}
-
-/** A settings row, as the app reads it: the value is already JSON. */
-export async function settingValue(key: string): Promise<unknown> {
-  const result = await table('settings', `select=key,value&key=eq.${key}`);
-  const row = Array.isArray(result.data) ? result.data[0] : null;
-  if (!row) throw new Error(`no settings row for ${key}: ${result.status} ${errorText(result)}`);
-  return row.value;
-}
-
-/** The display name the settlements screen will print for a person. */
-export async function displayName(userId: string, adminToken: string): Promise<string> {
-  const result = await table('users', `select=display_name&id=eq.${userId}`, adminToken);
-  const row = Array.isArray(result.data) ? result.data[0] : null;
-  return row?.display_name ?? '';
-}
-
 /**
- * The server's own door for a settings value, the one the admin screen uses.
- * The suite only calls it to put a value back the way it found it, so a run
- * that dies halfway does not leave the project changed.
+ * The vendor's side of the order, at the API layer: accept, then mark ready, so
+ * the parts are there for the rider to pick up. Every kitchen in the fixture is
+ * a member of the same e2e vendor login (tools/seed_ui_e2e_vendors.sh), which is
+ * what lets one token walk all of them.
  */
-export async function setSetting(key: string, value: unknown, adminToken: string): Promise<void> {
-  const result = await rpc('update_settings', { p_changes: { [key]: value } }, adminToken);
-  if (result.status >= 300) throw new Error(`update_settings ${key} failed: ${result.status} ${errorText(result)}`);
+export async function vendorWalk(partIds: string[]): Promise<void> {
+  const vendorToken = await signIn(need('E2E_VENDOR_EMAIL'), need('E2E_VENDOR_PASSWORD'));
+  for (const partId of partIds) {
+    for (const action of ['accept', 'ready']) {
+      const step = await rpc('vendor_order_action', { p_part_id: partId, p_action: action }, vendorToken);
+      if (step.status >= 300) throw new Error(`vendor_order_action ${action} failed: ${step.status} ${errorText(step)}`);
+    }
+  }
 }
 
 export interface Quote {
@@ -282,6 +240,13 @@ export interface Quote {
   legs: { distance_km: number | string; gap_km: number | string | null }[];
 }
 
+/** The display name the settlements screen will print for a person. */
+export async function displayName(userId: string, adminToken: string): Promise<string> {
+  const result = await table('users', `select=display_name&id=eq.${userId}`, adminToken);
+  const row = Array.isArray(result.data) ? result.data[0] : null;
+  return row?.display_name ?? '';
+}
+
 /** The cart's own quote: the number the app shows before checkout. */
 export async function quoteCart(
   customerToken: string,
@@ -291,19 +256,6 @@ export async function quoteCart(
   const result = await rpc('quote_cart', { p_address_id: addressId, p_lines: lines, p_fulfilment: 'delivery' }, customerToken);
   if (result.status !== 200 || !result.data) throw new Error(`quote_cart failed: ${result.status} ${errorText(result)}`);
   return result.data as Quote;
-}
-
-/** Every settings row the money legs need, as plain values. */
-export async function settingsValues(keys: string[]): Promise<Record<string, unknown>> {
-  const result = await table('settings', 'select=key,value');
-  if (result.status !== 200) throw new Error(`settings unreadable: ${result.status} ${errorText(result)}`);
-  const rows = (Array.isArray(result.data) ? result.data : []) as { key: string; value: unknown }[];
-  const wanted = new Set(keys);
-  const values: Record<string, unknown> = {};
-  for (const row of rows) if (wanted.has(row.key)) values[row.key] = row.value;
-  const missing = keys.filter((key) => !(key in values));
-  if (missing.length > 0) throw new Error(`settings rows missing: ${missing.join(', ')}`);
-  return values;
 }
 
 /**

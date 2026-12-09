@@ -8,6 +8,7 @@
 import { test, expect } from '@playwright/test';
 import { t } from '../lib/strings';
 import * as api from '../lib/api';
+import { setSetting, settingValue } from '../lib/settings';
 import { signInThroughTheForm } from '../lib/session';
 
 const SLUG = process.env.E2E_VENDOR_SLUG ?? 'demo-marketak-kitchen';
@@ -24,7 +25,7 @@ test('a cancel window changed in the admin screen is the window the server enfor
   const addressId = await api.defaultAddressId(customerToken);
   const vendor = await api.vendorFixture(SLUG);
 
-  const original = Number(await api.settingValue(KEY));
+  const original = Number(await settingValue(KEY));
   originalValue = original;
   const changed = original === 9 ? 11 : 9;
   expect(Number.isFinite(original), `the project has a ${KEY} value to work with`).toBe(true);
@@ -65,7 +66,7 @@ test('a cancel window changed in the admin screen is the window the server enfor
   });
 
   await test.step('API: the value the screen saved is the value the server holds', async () => {
-    expect(Number(await api.settingValue(KEY))).toBe(changed);
+    expect(Number(await settingValue(KEY))).toBe(changed);
   });
 
   await test.step('API: an order placed after the change carries the new cancel window', async () => {
@@ -88,7 +89,7 @@ test('a cancel window changed in the admin screen is the window the server enfor
   });
 
   await test.step('API: the server is back to the value it started with', async () => {
-    expect(Number(await api.settingValue(KEY))).toBe(original);
+    expect(Number(await settingValue(KEY))).toBe(original);
     const orderId = await api.placeOrder(customerToken, addressId, vendor.variantId, 1);
     const order = await api.readOrder(orderId, customerToken);
     const part = order.order_parts[0];
@@ -109,6 +110,6 @@ test('a cancel window changed in the admin screen is the window the server enfor
 test.afterAll(async () => {
   const adminToken = await api.signIn(api.need('E2E_ADMIN_EMAIL'), api.need('E2E_ADMIN_PASSWORD'));
   if (originalValue === null) return;
-  const now = Number(await api.settingValue(KEY));
-  if (now !== originalValue) await api.setSetting(KEY, originalValue, adminToken);
+  const now = Number(await settingValue(KEY));
+  if (now !== originalValue) await setSetting(KEY, originalValue, adminToken);
 });

@@ -13,6 +13,7 @@
 import { test, expect } from '@playwright/test';
 import { t, piastersFromText } from '../lib/strings';
 import * as api from '../lib/api';
+import { ledgerBalance, ledgerRowsForOrder } from '../lib/ledger';
 import { signInThroughTheForm } from '../lib/session';
 
 const SLUG = process.env.E2E_VENDOR_SLUG ?? 'demo-marketak-kitchen';
@@ -100,8 +101,8 @@ test('the order travels from the customer to the vendor board, to the rider, to 
   await test.step('UI: the admin settlements screen shows the balance the ledger holds', async () => {
     const riderToken = await api.signIn(api.need('E2E_RIDER_EMAIL'), api.need('E2E_RIDER_PASSWORD'));
     const riderId = await api.userIdOf(riderToken);
-    const vendorBalance = await api.ledgerBalance('vendor', vendor.id, adminToken);
-    const riderBalance = await api.ledgerBalance('rider', riderId, adminToken);
+    const vendorBalance = await ledgerBalance('vendor', vendor.id, adminToken);
+    const riderBalance = await ledgerBalance('rider', riderId, adminToken);
     const riderName = await api.displayName(riderId, adminToken);
 
     await adminPage.goto('/admin/settlements/?lang=en');
@@ -119,7 +120,7 @@ test('the order travels from the customer to the vendor board, to the rider, to 
   });
 
   await test.step('API: the ledger wrote this order\'s vendor food money and rider cash', async () => {
-    const rows = await api.ledgerRowsForOrder(orderId, adminToken);
+    const rows = await ledgerRowsForOrder(orderId, adminToken);
     const part = order!.order_parts[0];
     const vendorDue = rows.find((row) => row.entry_type === 'vendor_food_due');
     const cashCollected = rows.find((row) => row.entry_type === 'cash_collected');

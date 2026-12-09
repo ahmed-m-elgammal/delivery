@@ -59,7 +59,7 @@ SQL
   exit 0
 fi
 
-psql "$CONN" -v ON_ERROR_STOP=1 -q <<'SQL'
+psql "$CONN" -v ON_ERROR_STOP=1 -v ve="${E2E_VENDOR_EMAIL:-}" -q <<'SQL'
 begin;
 set local statement_timeout = '25min';
 select pg_advisory_xact_lock(hashtext('marketak_migrations'));
@@ -120,6 +120,18 @@ begin
     end if;
   end loop;
 end $seed$;
+
+-- the e2e vendor login is a member of every fixture kitchen, so one token can
+-- accept and mark ready every part of a multi-vendor cart. The vendor dashboard
+-- is a real surface for a single-vendor order (tests/ordering-spine.spec.ts
+-- drives it); for a cart of three kitchens the vendor side is walked at the API
+-- layer, and this membership is what makes that possible.
+insert into public.vendor_staff (vendor_id, user_id, staff_role)
+select v.id, u.id, 'owner'
+  from public.vendors v
+  join public.users u on u.email = :'ve'
+ where v.attributes @> '{"ui_e2e": true}'
+on conflict (vendor_id, user_id) do nothing;
 commit;
 SQL
 echo "six ui e2e kitchens ready"

@@ -11,6 +11,8 @@
 import { test, expect } from '@playwright/test';
 import { t } from '../lib/strings';
 import * as api from '../lib/api';
+import { ledgerRowsForOrder } from '../lib/ledger';
+import { setSetting, settingsValues } from '../lib/settings';
 import { expectedDeliveryFee, commissionOf, type FeeSettings } from '../lib/fees';
 import { signInThroughTheForm } from '../lib/session';
 
@@ -18,7 +20,7 @@ const KEYS = [
   'delivery_fee_mode', 'base_delivery_fee', 'per_km_rate', 'distance_factor',
   'extra_vendor_fee_pct', 'fee_formula', 'vendor_gap_km', 'delivery_fee_rounding',
   'delivery_range_km', 'out_of_range_rule', 'out_of_range_per_km_rate',
-  'commission_pct', 'max_vendors_per_cart',
+  'commission_pct', 'max_vendors_per_cart', 'multi_vendor_cart_enabled',
 ];
 
 test.describe.configure({ mode: 'serial' });
@@ -30,7 +32,12 @@ test('the multi-vendor fee the cart shows is the fee the server charges, under e
   const adminToken = await api.signIn(api.need('E2E_ADMIN_EMAIL'), api.need('E2E_ADMIN_PASSWORD'));
   const addressId = await api.defaultAddressId(customerToken);
 
-  const raw = await api.settingsValues(KEYS);
+  const raw = await settingsValues(KEYS, adminToken);
+  // a multi-vendor cart only exists while the flag is on. It is settings data,
+  // not code: turned on for this leg through the admin's own door, and put back
+  // at the end of the run.
+  const flagWasOn = raw.multi_vendor_cart_enabled === true;
+  if (!flagWasOn) await setSetting('multi_vendor_cart_enabled', true, adminToken);
   const settings: FeeSettings = {
     mode: String(raw.delivery_fee_mode),
     base: Number(raw.base_delivery_fee),
@@ -123,6 +130,10 @@ test('the multi-vendor fee the cart shows is the fee the server charges, under e
     expect(order.total_payable, 'the total the cart showed is the total charged').toBe(quoteMany.total);
   });
 
+  await test.step('API: each kitchen accepts its part and marks it ready', async () => {
+    await api.vendorWalk(order.order_parts.map((part) => part.id));
+  });
+
   await test.step('API: the rider delivers every part, so the order is delivered', async () => {
     await api.riderWalk(order.order_parts.map((part) => part.id), orderId, adminToken);
     const after = await api.readOrder(orderId, customerToken);
@@ -130,7 +141,7 @@ test('the multi-vendor fee the cart shows is the fee the server charges, under e
   });
 
   await test.step('API: the ledger takes the commission from the fee and pays each vendor its food', async () => {
-    const rows = await api.ledgerRowsForOrder(orderId, adminToken);
+    const rows = await ledgerRowsForOrder(orderId, adminToken);
     const fee = Number(order.delivery_fee_total);
     const commission = commissionOf(fee, commissionPct);
     const platform = rows.filter((row) => row.entry_type === 'platform_fee');
@@ -152,4 +163,5 @@ test('the multi-vendor fee the cart shows is the fee the server charges, under e
   });
 
   await context.close();
+  if (!flagWasOn) await setSetting('multi_vendor_cart_enabled', false, adminToken);
 });
