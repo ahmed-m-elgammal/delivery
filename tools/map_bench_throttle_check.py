@@ -346,11 +346,13 @@ def main(argv: list[str]) -> int:
         line = f"netem saw {sent_bytes} bytes in {sent_pkts} pkt for {tag}"
         if carried is not None:
             line += f", and {iface} itself carried {carried} bytes"
-        # A working run clears this by an order of magnitude: the frames row put
-        # 576 packets through the shaped interface for 35 requests, the tiles row
-        # 1,524 for 18. So the floor is the run's own request count with a small
-        # minimum, which is a tripwire and not a measurement.
-        floor = max(20, tile_requests(root, tag))
+        # One packet per request, and never fewer than five. That is deliberately
+        # weak: it is a tripwire for a throttle that carried nothing, not a
+        # measurement, and the rows differ in size by two orders of magnitude (the
+        # tiles row 1,524 packets for 18 requests, the style row 9 for 2, because a
+        # style read moves about 2.6 KB). A floor of 20 failed a perfectly good
+        # style row on 5c237b9 for that reason.
+        floor = max(5, tile_requests(root, tag))
         print(f"{line}; the floor for {tag} is {floor} packets")
         if sent_pkts < floor:
             if carried is not None and carried > 50000:

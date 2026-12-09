@@ -136,6 +136,12 @@ def main() -> int:
         tiles = [(15, 19461, 13400 + at, 5047, 521.0) for at in range(10)]
         write_run(root, "cold-slow-tiles", tiles, "none-no-act_police")
         write_network(root, "cold-slow-tiles", 2004, 6)
+        # ten requests against six packets, so the floor is the request count
+        log = root / "cold-slow-tiles" / "bench.log"
+        log.write_text(
+            log.read_text()
+            + "".join(f"MAPTILES 12/2432/{1670 + at}\n" for at in range(10))
+        )
         (root / "cold-slow-tiles" / "netdev_before.txt").write_text(
             "Inter-|   Receive                                                |  Transmit\n"
             " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
@@ -147,6 +153,24 @@ def main() -> int:
             "  wlan0: 3000 30 0 0 0 0 0 0 205000 1600 0 0 0 0 0 0\n"
         )
 
+    def style_row(root: Path) -> None:
+        # the style scenario moves about 2.6 KB in 9 packets for 2 requests: a
+        # working row that a floor of 20 packets failed on 5c237b9
+        write_run(root, FAST, fast, "none")
+        write_run(root, "cold-slow-tiles", [(15, 19461, 13400, 5047, 521.0)], "none-no-act_police")
+        write_network(root, "cold-slow-tiles", 0, 0)
+        (root / "cold-slow-tiles" / "network.txt").write_text(
+            "tag=cold-slow-tiles speed=edge delay=gprs if=wlan0\n"
+            "throttle=delay-only police:0\n"
+            "--- qdisc counters after the run\n"
+            "qdisc netem 1: root refcnt 5 limit 1000 delay 500.0ms\n"
+            " Sent 2609 bytes 9 pkt (dropped 0, overlimits 0 requeues 0) \n"
+            " backlog 0b 0p requeues 0 \n"
+        )
+        # two requests, so the floor is five and nine packets clears it
+        log = (root / "cold-slow-tiles" / "bench.log")
+        log.write_text(log.read_text() + "MAPTILES 12/2432/1674\nMAPTILES 12/2432/1675\n")
+
     cases = [
         ("a relay that held the ceiling", 0, good),
         ("a relay that carried nothing", 1, dead_relay),
@@ -156,6 +180,7 @@ def main() -> int:
         ("a delay that was not on the path", 1, throttle_off_path),
         ("a throttle whose interface counted nothing", 1, counters_empty),
         ("a qdisc that left the path mid-run", 1, qdisc_left_the_path),
+        ("a small style row that a 20 packet floor failed", 0, style_row),
     ]
     results = [case(name, expect, build) for name, expect, build in cases]
     print(f"{sum(results)} of {len(results)} cases behaved")
