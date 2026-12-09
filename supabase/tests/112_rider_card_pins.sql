@@ -135,15 +135,19 @@ select t_assert(rider_card_json('fb12e000-0000-4000-8000-000000000001') is null,
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000003"}', false);
 create temp table p_154d as select rider_pool() as j;
 grant all on p_154d to authenticated;
-select t_assert((select jsonb_array_length(j -> 'orders') from p_154d) = 1,
-  'the free ready bag is in the pool; pool=' || (select j::text from p_154d)
-  || ' part=' || (select row_to_json(d)::text from d_154e d)
+-- The suite runs every file against one database and earlier files leave pool
+-- rows behind, so the pool is not empty apart from this fixture: the failed
+-- run 48271360821 printed other orders in it. "Exactly one" was the wrong
+-- assertion; the right one is that this file's own free ready bag is in it.
+select t_assert(exists (select 1 from p_154d, jsonb_array_elements(j -> 'orders') e
+                         where e ->> 'order_id' = 'fb12d000-0000-4000-8000-000000000002'),
+  'the free ready bag is in the pool; part=' || (select row_to_json(d)::text from d_154e d)
   || ' rider=' || (select row_to_json(f)::text from d_154f f));
-select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'customer_location') from p_154d),
+select t_assert(not (select jsonb_exists((select e from p_154d, jsonb_array_elements(j -> 'orders') e where e ->> 'order_id' = 'fb12d000-0000-4000-8000-000000000002'), 'customer_location')),
   'the pool card carries no customer pin key at all');
-select t_assert(not (select jsonb_exists(j -> 'orders' -> 0, 'branch_location') from p_154d),
+select t_assert(not (select jsonb_exists((select e from p_154d, jsonb_array_elements(j -> 'orders') e where e ->> 'order_id' = 'fb12d000-0000-4000-8000-000000000002'), 'branch_location')),
   'the pool card carries no branch pin key either: the pool is not where a route is read');
-select t_assert((select jsonb_exists(j -> 'orders' -> 0 -> 'vendors' -> 0, 'branch_address') from p_154d),
+select t_assert((select jsonb_exists((select e from p_154d, jsonb_array_elements(j -> 'orders') e where e ->> 'order_id' = 'fb12d000-0000-4000-8000-000000000002') -> 'vendors' -> 0, 'branch_address')),
   'the pool still says the branch address as text, which is what it always sent');
 select t_assert((select j::text not like '%customer_location%' from p_154d),
   'nothing anywhere in the pool payload names the customer''s pin');
