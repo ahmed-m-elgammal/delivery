@@ -3,8 +3,9 @@
 One file per run and scenario, named `<workflow-run-id>-<scenario>.log`. Each is
 the `bench.log` that run's artifact held: the app's own `MAPBENCH_` lines, one per
 frame, plus `MAPTILEARRIVED`, the tile request lines and the camera lines. Every
-figure in the map performance page is re-derivable from these, which is the point
-of keeping them: the workflow artifacts they came from are kept for 14 days by
+figure in the map performance page that comes from a bench run is re-derivable
+from these (the nearest-first table comes from a script in the tree instead), which
+is the point of keeping them: the workflow artifacts they came from are kept for 14 days by
 `.github/workflows/map-bench.yml`, and a page whose numbers cannot be checked
 after that is a page of assertions.
 

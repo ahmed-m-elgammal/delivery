@@ -195,9 +195,11 @@ Nothing here justifies moving the ordering into the database today.
 
 ### The logs behind these numbers
 
-Every table on this page is built from the `bench.log` of the run it cites, and
-those logs are committed under `docs/bench/`, one file per run and scenario,
-named `<run-id>-<scenario>.log`. A reader can re-derive any figure here without
+Every table here that comes from a bench run is built from that run's
+`bench.log`, and those logs are committed under `docs/bench/`, one file per run
+and scenario, named `<run-id>-<scenario>.log`. The one table that is not from a
+run is the nearest-first one, which comes from
+`packages/location/bench/nearest_first_bench.dart` and can be run again by anyone. A reader can re-derive any figure here without
 the workflow artifact, which matters because the artifacts are kept for 14 days
 and this page is meant to outlive them. Slow scenarios keep their `network.txt`
 beside the log, which is the qdisc setup and its counters after the run: that is
