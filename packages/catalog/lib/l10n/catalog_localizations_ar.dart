@@ -200,7 +200,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchRetry => 'جرّب تاني';
 
   @override
-  String get newCartTitle => 'Start a new cart?';
+  String get newCartTitle => 'نبدأ سلة جديدة؟';
 
   @override
   String get newCartBody =>
