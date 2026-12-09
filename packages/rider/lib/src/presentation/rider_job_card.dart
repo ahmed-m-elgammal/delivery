@@ -43,7 +43,6 @@ class RiderJobCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final (label, tone) = riderStepPill(l10n, job.statusCode);
-    final cash = job.cashPiasters;
     final fee = l10n.riderAmountEgp(
       AppNumberFormat.egpFromPiasters(
         job.parts.first.deliveryFeePiasters,
@@ -85,50 +84,20 @@ class RiderJobCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          // Each pickup is its own row with its own step: the bags of one order
-          // move independently, and the headline pill is only the slowest of
-          // them.
+          // Each pickup is its own row, with its own step and its own money:
+          // the bags of one order move independently, and the headline pill is
+          // only the slowest of them.
           for (final part in job.parts)
-            InkWell(
+            _PickupRow(
+              part: part,
+              l10n: l10n,
+              locale: locale,
+              text: text,
+              muted: muted,
+              scheme: scheme,
+              showStep: job.parts.length > 1,
               onTap: onOpenPickup == null ? null : () => onOpenPickup(part),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppBidiText(
-                            part.vendorName(locale),
-                            style: text.titleSmall?.copyWith(
-                              fontWeight: AppFontWeights.emphasis,
-                            ),
-                          ),
-                          if (part.branchName != null)
-                            AppBidiText(part.branchName!, style: muted),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    // A single-bag order already says its step in the headline:
-                    // a second identical pill beside the shop name is noise.
-                    if (job.parts.length > 1)
-                      AppStatusPill(
-                        label: riderStepPill(l10n, part.status).$1,
-                        tone: riderStepPill(l10n, part.status).$2,
-                      ),
-                    if (onOpenPickup != null) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: AppIconSize.headerAction,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              chevron: onOpenPickup != null,
             ),
           const Divider(height: AppSize.hairline),
           const SizedBox(height: AppSpacing.sm),
@@ -144,33 +113,14 @@ class RiderJobCard extends StatelessWidget {
             style: muted,
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Always a figure he can act on at the next door: the lead bag's own
-          // door total when the server sent one, its food cash when it did not.
-          // Never the order's aggregate, which no single door pays.
-          Text(
-            switch (job.cashSource) {
-              RiderJobCash.door => l10n.riderPoolCash,
-              RiderJobCash.food => l10n.riderFoodCash,
-            },
-            style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          Text(
-            l10n.riderAmountEgp(AppNumberFormat.egpFromPiasters(cash, locale)),
-            key: Key('rider_job_cash_${job.orderId ?? job.parts.first.partId}'),
-            style: text.titleLarge?.copyWith(
-              fontWeight: AppFontWeights.emphasis,
-            ),
-          ),
-          // The fee line stands on its own: it is where the fee goes, not a
-          // claim about what this door pays, so the rider reads it even when the
-          // server sent no figure he could collect.
+          // The order's fee, once for the card: it is the order's, not a bag's,
+          // so it does not belong on a row. Where a row's own figure already
+          // carries it, the line names the fee; where no row does, it says where
+          // the fee comes from.
           if (job.feeToCollect) ...[
             const SizedBox(height: AppSpacing.xs),
-            // When this door's own figure carries the fee, "collected with the
-            // first part delivered" reads like it happens later, and this card
-            // has only one bag: the fee line then just says where the fee goes.
             Text(
-              job.cashSource == RiderJobCash.door
+              job.feeInRow
                   ? l10n.riderDeliveryFee(fee)
                   : l10n.riderFeeWithFirst(fee),
               key: const Key('rider_job_fee_with_first'),
@@ -180,6 +130,110 @@ class RiderJobCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// One pickup's row on the job card: the shop, its own step, and that bag's own
+/// money.
+///
+/// The money is per bag because the correct total is not one number: with two
+/// bags the rider may be carrying both to one door or one now and one later.
+/// Each row is a figure the server sent for that bag, so each is true on its
+/// own and nothing is added up here.
+class _PickupRow extends StatelessWidget {
+  const _PickupRow({
+    required this.part,
+    required this.l10n,
+    required this.locale,
+    required this.text,
+    required this.muted,
+    required this.scheme,
+    required this.showStep,
+    required this.onTap,
+    required this.chevron,
+  });
+
+  final RiderOrder part;
+  final RiderLocalizations l10n;
+  final String locale;
+  final TextTheme text;
+  final TextStyle? muted;
+  final ColorScheme scheme;
+  final bool showStep;
+  final VoidCallback? onTap;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final cash = RiderPartCash.of(part);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppBidiText(
+                    part.vendorName(locale),
+                    style: text.titleSmall?.copyWith(
+                      fontWeight: AppFontWeights.emphasis,
+                    ),
+                  ),
+                  if (part.branchName != null)
+                    AppBidiText(part.branchName!, style: muted),
+                  const SizedBox(height: AppSpacing.xs),
+                  // A Wrap, not a Row: at a large text scale in a narrow
+                  // column the amount drops to its own line instead of
+                  // overflowing beside the label.
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        cash.source == RiderJobCash.door
+                            ? l10n.riderPoolCash
+                            : l10n.riderFoodCash,
+                        style: text.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        l10n.riderAmountEgp(
+                          AppNumberFormat.egpFromPiasters(cash.piasters, locale),
+                        ),
+                        key: Key('rider_part_cash_${part.partId}'),
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: AppFontWeights.emphasis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            // A single-bag order already says its step in the headline: a
+            // second identical pill beside the shop name is noise.
+            if (showStep)
+              AppStatusPill(
+                label: riderStepPill(l10n, part.status).$1,
+                tone: riderStepPill(l10n, part.status).$2,
+              ),
+            if (chevron) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: AppIconSize.headerAction,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

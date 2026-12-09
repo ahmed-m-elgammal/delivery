@@ -74,9 +74,9 @@ void main() {
       expect(find.text('216.25 EGP'), findsNothing);
       expect(find.text('81.25 EGP'), findsNothing);
       expect(find.text('91.25 EGP'), findsNothing);
-      // the lead bag's own food cash, exactly as the server sent it
+      // each bag's own food cash, exactly as the server sent it, on its row
       expect(find.text('185 EGP'), findsOneWidget);
-      expect(find.text('50 EGP'), findsNothing);
+      expect(find.text('50 EGP'), findsOneWidget);
     },
   );
 

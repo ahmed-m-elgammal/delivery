@@ -167,7 +167,7 @@ void main() {
     );
     await t.pump();
     final onCard = t
-        .widget<Text>(find.byKey(const Key('rider_job_cash_p1')))
+        .widget<Text>(find.byKey(const Key('rider_part_cash_p1')))
         .data!;
 
     await show(

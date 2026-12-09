@@ -3,15 +3,13 @@ import 'rider_order.dart';
 /// What a job's money figure is, decided once so the label cannot drift from
 /// the number under it.
 enum RiderJobCash {
-  /// The lead bag's own `cash_to_collect_piasters`: what the next door pays,
-  /// with the order's fee inside it when that delivery is the one that writes
-  /// the fee.
+  /// A bag's own `cash_to_collect_piasters`: what that delivery pays, with the
+  /// order's fee inside it when that delivery is the one that writes the fee.
   door,
 
-  /// The lead bag's own food cash (`cash_piasters`): its items minus discounts,
-  /// exact, with the fee still to come. The server sends no door figure for it
-  /// (0157 nulls that field while another bag of the order is open), and this
-  /// card will not put an order aggregate in its place.
+  /// A bag's own food cash (`cash_piasters`): its items minus discounts, exact,
+  /// with no fee in it. The server sends no door figure for that bag (0157
+  /// nulls the field while another bag of the order is open).
   food,
 }
 
@@ -24,9 +22,9 @@ enum RiderJobCash {
 /// carries (0161).
 ///
 /// The money and the headline step are the server's, never a sum made here:
-/// [cashPiasters] is `order_cash_piasters` and [statusCode] is `order_status`.
-/// A server older than 0161 sends neither, and then a job is a single bag: the
-/// grouping is only as good as the order id it was given.
+/// each bag's own figure is [RiderPartCash.of] and [statusCode] is
+/// `order_status`. A server older than 0161 sends no order step, and then a job
+/// is a single bag: the grouping is only as good as the order id it was given.
 class RiderJob {
   const RiderJob({required this.orderId, required this.parts});
 
@@ -45,39 +43,15 @@ class RiderJob {
   /// server did not send an order-level one.
   String get statusCode => parts.first.orderStatus ?? parts.first.status;
 
-  /// The pickup the card leads with: the least advanced open bag, which is the
-  /// next door he has to move. [statusCode] is the order's least advanced step
-  /// as the server worked it out (0161), so the bag carrying it is the one to
-  /// act on. A server older than 0161 sends no order step, and then the first
-  /// bag is the job.
-  RiderOrder get lead {
-    final code = statusCode;
-    for (final part in parts) {
-      if (part.status == code) return part;
-    }
-    return parts.first;
-  }
-
-  /// The lead bag's own door figure, when the server sent one.
-  int? get _doorCash => lead.cashToCollectPiasters;
-
-  /// What the rider collects at the next door, from the server.
+  /// Whether the order's fee is already inside one of the rows' figures.
   ///
-  /// Never the order's `order_cash_piasters`: that figure covers bags still
-  /// with another shop, so it is not money he can take at a door and there is
-  /// nowhere honest to put it on this card. A rider who read it beside a
-  /// single pickup would collect 41.25 at a door that pays 50.
-  int get cashPiasters => _doorCash ?? lead.cashPiasters;
-
-  /// What [cashPiasters] is, so the card can label it for what it is.
-  ///
-  /// The ledger pays the rider a bag's items minus discounts at that door and
-  /// puts the order's one fee on the first bag delivered (0028:213-224). So a
-  /// door figure is what the next door pays and may be called "You collect";
-  /// food alone, with the fee still to come, may not. Both getters read the
-  /// same field, so the label cannot drift from the number under it.
-  RiderJobCash get cashSource =>
-      _doorCash != null ? RiderJobCash.door : RiderJobCash.food;
+  /// A bag's `cash_to_collect_piasters` carries the order's one fee when that
+  /// delivery is the one that writes it, so the card's fee line names the fee
+  /// rather than promising it with a later delivery. With no door figure on any
+  /// bag, no amount has the fee in it and the line has to say where it comes
+  /// from.
+  bool get feeInRow =>
+      parts.any((part) => part.cashToCollectPiasters != null);
 
   /// Whether the order's delivery fee is still to be collected. While it is,
   /// the card says where it goes, so the rider is never left guessing.
@@ -123,4 +97,29 @@ List<RiderJob> groupIntoJobs(List<RiderOrder> orders) {
   // would let rows swap places between polls. A job takes the place of its
   // first bag in that list, which is the place of its oldest one.
   return jobs;
+}
+
+/// One bag's money, as that bag's own row on the job card shows it.
+///
+/// Every figure is the bag's own, so every figure is true on its own and
+/// nothing is added up: with two bags the rider may be carrying both to one
+/// door or one now and one later, and a single total would be wrong in one of
+/// those. The order's `order_cash_piasters` is never used here, because it
+/// covers bags still with another shop and no door pays it.
+class RiderPartCash {
+  const RiderPartCash._(this.source, this.piasters);
+
+  /// What the figure is, so the row's label cannot drift from the number.
+  final RiderJobCash source;
+
+  /// The amount, from the server, in piasters.
+  final int piasters;
+
+  /// The bag's own door figure when the server sent one, else its food cash.
+  factory RiderPartCash.of(RiderOrder part) {
+    final door = part.cashToCollectPiasters;
+    return door != null
+        ? RiderPartCash._(RiderJobCash.door, door)
+        : RiderPartCash._(RiderJobCash.food, part.cashPiasters);
+  }
 }

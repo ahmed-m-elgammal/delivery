@@ -72,17 +72,20 @@ void main() {
     // The headline step is the least advanced open bag, worked out by the
     // server from status_steps.position: one bag picked up, one still ready.
     expect(job.statusCode, 'ready');
-    // The money is the lead bag's own food cash: the order's 9125 covers the
-    // bag still with the other shop, so no single door pays it and the card
-    // does not print it (0157 sends no per-bag door figure here).
-    expect(job.cashPiasters, 5000);
-    expect(job.cashSource, RiderJobCash.food);
+    // The money is each bag's own, on its own row: 0157 sends no per-bag door
+    // figure here, so each row is that bag's food cash. The order's 9125 covers
+    // the bag still with the other shop, so no single door pays it and the card
+    // does not print it.
+    expect(RiderPartCash.of(job.parts[0]).piasters, 1000);
+    expect(RiderPartCash.of(job.parts[1]).piasters, 5000);
+    expect(RiderPartCash.of(job.parts[1]).source, RiderJobCash.food);
 
     expect(find.text('Order MK-000008'), findsOneWidget);
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Noor Market'), findsOneWidget);
     // one string now: the separator lives in the ARB, not beside it
     expect(find.text('2 pickups · Ready just now'), findsOneWidget);
+    expect(find.text('10 EGP'), findsOneWidget);
     expect(find.text('50 EGP'), findsOneWidget);
     expect(find.text('91.25 EGP'), findsNothing);
     await t.pumpWidget(const SizedBox());
