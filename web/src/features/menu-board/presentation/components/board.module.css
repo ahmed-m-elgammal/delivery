@@ -318,7 +318,7 @@
 }
 
 .chipRow {
-  display: flex;
+  display: none;
   gap: var(--space-sm);
   overflow-x: auto;
   padding-block-end: var(--space-2xs);
@@ -332,6 +332,13 @@
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-body);
+}
+
+/* Chips are the phone route: a wide screen reaches every section with a mouse. */
+@media (max-width: 719px) {
+  .chipRow {
+    display: flex;
+  }
 }
 
 .chipOver {
@@ -462,7 +469,7 @@
 }
 
 .chipRow {
-  display: flex;
+  display: none;
   gap: var(--space-sm);
   overflow-x: auto;
   padding-block-end: var(--space-2xs);
@@ -476,6 +483,13 @@
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-body);
+}
+
+/* Chips are the phone route: a wide screen reaches every section with a mouse. */
+@media (max-width: 719px) {
+  .chipRow {
+    display: flex;
+  }
 }
 
 .chipOver {

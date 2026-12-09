@@ -184,7 +184,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
         <>
           <div
             className={styles.ghost}
-            style={{ transform: `translate3d(${dragging.x}px, ${dragging.y}px, 0)` }}
+            style={{ transform: `translate3d(${dragging.x}px, ${dragging.y - 56}px, 0)` }}
             aria-hidden="true"
           >
             {draggedName}
