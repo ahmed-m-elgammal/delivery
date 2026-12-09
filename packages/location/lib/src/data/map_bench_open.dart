@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:pmtiles/pmtiles.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
@@ -35,6 +36,19 @@ Future<void> benchPlainOpen({
   required String tilesUrl,
   required void Function(String line) log,
 }) async {
+  await _plainOpen(tilesUrl: tilesUrl, log: log, first: true);
+  // The same call again in the same process, and the difference between the two
+  // is what being first cost. Without it "first":true is a claim nothing in the
+  // log can check: a second open that costs the same says the first one was not
+  // cold, whatever the label says.
+  await _plainOpen(tilesUrl: tilesUrl, log: log, first: false);
+}
+
+Future<void> _plainOpen({
+  required String tilesUrl,
+  required void Function(String line) log,
+  required bool first,
+}) async {
   final plain = Stopwatch()..start();
   try {
     final provider = await PmTilesVectorTileProvider.fromSource(tilesUrl);
@@ -43,7 +57,7 @@ Future<void> benchPlainOpen({
     log('MAPBENCH_ERROR open $error');
   }
   plain.stop();
-  log('MAPBENCH_OPEN_PLAIN {"ms":${plain.elapsedMilliseconds},"first":true}');
+  log('MAPBENCH_OPEN_PLAIN {"ms":${plain.elapsedMilliseconds},"first":$first}');
 }
 
 /// The plain open, then the phases, in one process.
@@ -84,8 +98,20 @@ Future<void> benchOpenPhases({
 
     final counting = _CountingClient(log);
     final counted = Stopwatch()..start();
+    PmTilesArchive? opened;
     try {
-      final archive = await PmTilesArchive.fromUri(uri, client: counting);
+      opened = await PmTilesArchive.fromUri(uri, client: counting);
+    } on Object catch (error) {
+      log('MAPBENCH_ERROR counted $error');
+    }
+    counted.stop();
+    // The open alone, and it used to be the open and the first screen: the
+    // stopwatch ran until the eight tiles had arrived, so a 2.6 s open was
+    // reported as 5.6 s. The tiles are timed on their own, below.
+    log('MAPBENCH_OPEN_COUNTED {"ms":${counted.elapsedMilliseconds}}');
+    final archive = opened;
+    if (archive == null) return;
+    try {
       final provider = PmTilesVectorTileProvider.fromArchive(archive);
       final tiles = Stopwatch()..start();
       // Issued together, the way the layer asks for its first screen: one
@@ -104,12 +130,10 @@ Future<void> benchOpenPhases({
         'MAPBENCH_OPEN_TILES {"ms":${tiles.elapsedMilliseconds},'
         '"tiles":${ids.length - failed},"concurrent":true}',
       );
-      await archive.close();
     } on Object catch (error) {
-      log('MAPBENCH_ERROR counted $error');
+      log('MAPBENCH_ERROR tiles $error');
     }
-    counted.stop();
-    log('MAPBENCH_OPEN_COUNTED {"ms":${counted.elapsedMilliseconds}}');
+    await archive.close();
   } finally {
     client.close(force: true);
   }
@@ -209,29 +233,60 @@ Future<void> _probe(
   );
 }
 
-/// An `http.Client` that logs every request it sends, and when its bytes
-/// arrived, so a total can be read as the requests it is made of.
+/// An `http.Client` that logs every request it sends, when its bytes arrived,
+/// and whether it opened a socket of its own.
+///
+/// The last part is the question the first screen leaves open: the archive's
+/// leaf read reused the connection the open had left, and the seven data reads
+/// that followed each opened their own. `dart:io` does not expose a socket's
+/// local port, so the fact is taken from `connectionFactory`, which runs only
+/// when the client needs a new connection: a request that saw the factory fire
+/// opened one, and a request that did not reused the connection before it.
+/// That is the same fact as the socket count, and it needs no new instrument
+/// inside the app.
 class _CountingClient extends http.BaseClient {
-  _CountingClient(this._log);
+  _CountingClient(this._log) {
+    final client = HttpClient()..connectionTimeout = AppDuration.mapNetTimeout;
+    client.connectionFactory =
+        (Uri uri, String? proxyHost, int? proxyPort) async {
+      final task = await Socket.startConnect(
+        proxyHost ?? uri.host,
+        proxyPort ?? (uri.scheme == 'https' ? 443 : 80),
+      );
+      task.socket.then((socket) {
+        _opened++;
+        // nothing else listens to the socket, and a close must not surface as
+        // an unhandled error
+        socket.done.then((_) {}, onError: (Object _) {}).ignore();
+      }, onError: (Object _) {});
+      return task;
+    };
+    _inner = IOClient(client);
+  }
 
   final void Function(String line) _log;
-  final http.Client _inner = http.Client();
+  late final http.Client _inner;
   int _sent = 0;
+  int _opened = 0;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final n = ++_sent;
     final range = request.headers[HttpHeaders.rangeHeader] ?? '';
+    final socketsBefore = _opened;
     final watch = Stopwatch()..start();
     final response = await _inner.send(request);
     final headersMs = watch.elapsedMilliseconds;
+    final opened = _opened - socketsBefore;
     var bytes = 0;
     var bodyMs = -1;
 
     void report() {
       _log(
         'MAPBENCH_HTTP {"n":$n,"range":"$range","status":${response.statusCode},'
-        '"headers_ms":$headersMs,"body_ms":$bodyMs,"bytes":$bytes}',
+        '"headers_ms":$headersMs,"body_ms":$bodyMs,"bytes":$bytes,'
+        '"connection":"${response.headers['connection'] ?? ''}",'
+        '"new_sockets":$opened,"sockets":$_opened}',
       );
     }
 
