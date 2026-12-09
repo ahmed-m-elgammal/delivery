@@ -82,6 +82,11 @@ Widget customerHome(
           builder: (_) => SavedAddressesScreen(repository: w.addresses),
         ),
       ),
+      openProfileEditor: () => Navigator.of(homeContext).push<bool>(
+        AppPageRoute<bool>(
+          builder: (_) => ProfileEditScreen(repository: w.settings),
+        ),
+      ),
       onSignedOut: () {
         // the next person to sign in must not find this cart
         w.cart.clear();

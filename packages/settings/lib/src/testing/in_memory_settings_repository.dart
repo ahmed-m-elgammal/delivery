@@ -1,3 +1,5 @@
+import '../domain/account_profile.dart';
+import '../domain/profile_save_failure.dart';
 import '../domain/settings_data.dart';
 import '../domain/settings_repository.dart';
 
@@ -10,11 +12,15 @@ class InMemorySettingsRepository implements SettingsRepository {
     this.notificationsGranted = true,
     bool notificationsEnabled = true,
     String languageCode = 'en',
-  }) : _data = SettingsData(
+    String accountName = 'Ahmed Hassan',
+    String accountPhone = '+20 100 123 4567',
+  }) : _name = guest ? null : accountName,
+       _phone = guest ? null : accountPhone,
+       _data = SettingsData(
          languageCode: languageCode,
          notificationsEnabled: notificationsEnabled,
-         accountName: guest ? null : 'Ahmed Hassan',
-         accountContact: guest ? null : '+20 100 123 4567',
+         accountName: guest ? null : accountName,
+         accountContact: guest ? null : accountPhone,
        );
 
   final bool guest;
@@ -25,7 +31,14 @@ class InMemorySettingsRepository implements SettingsRepository {
   /// False stands in for a phone that refuses the permission: turning order
   /// updates on then leaves them off.
   bool notificationsGranted;
+
+  /// A code the fake refuses a profile save with, for the editor's error path
+  /// (`save_profile:invalid_phone`).
+  String? saveFailureCode;
+
   SettingsData _data;
+  String? _name;
+  String? _phone;
   int signOutCount = 0;
   int deleteCount = 0;
 
@@ -35,6 +48,25 @@ class InMemorySettingsRepository implements SettingsRepository {
 
   @override
   Future<SettingsData> fetchSettings() async => _data;
+
+  @override
+  Future<AccountProfile> fetchProfile() async {
+    if (failActions) throw StateError('read failed');
+    return AccountProfile(name: _name, phone: _phone);
+  }
+
+  @override
+  Future<void> saveProfile({
+    required String name,
+    required String phone,
+  }) async {
+    _check();
+    final code = saveFailureCode;
+    if (code != null) throw ProfileSaveFailure(code);
+    _name = name;
+    _phone = phone;
+    _data = _data.copyWith(accountName: name, accountContact: phone);
+  }
 
   @override
   Future<void> setLanguage(String languageCode) async {

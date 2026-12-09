@@ -95,5 +95,49 @@
   "savedAddressesLabel": "عناويني",
   "@savedAddressesLabel": {
     "description": "Row that opens the saved addresses"
+  },
+  "editProfileLabel": "عدّل الاسم ورقم الموبايل",
+  "@editProfileLabel": {
+    "description": "Row that opens the profile editor"
+  },
+  "editProfileTitle": "عدّل بياناتك",
+  "@editProfileTitle": {
+    "description": "Profile editor screen title"
+  },
+  "profileNameField": "اسمك",
+  "@profileNameField": {
+    "description": "Name field label in the profile editor"
+  },
+  "profilePhoneField": "رقم الموبايل",
+  "@profilePhoneField": {
+    "description": "Phone field label in the profile editor"
+  },
+  "profileSaveAction": "احفظ",
+  "@profileSaveAction": {
+    "description": "Profile editor save button"
+  },
+  "profileNameRequired": "اكتب اسمك.",
+  "@profileNameRequired": {
+    "description": "Why the profile save is disabled: no name"
+  },
+  "profilePhoneRequired": "اكتب رقم موبايلك.",
+  "@profilePhoneRequired": {
+    "description": "Why the profile save is disabled: no phone"
+  },
+  "profileNameInvalid": "الاسم أطول من المسموح.",
+  "@profileNameInvalid": {
+    "description": "Server refused the name as too long"
+  },
+  "profilePhoneInvalid": "اكتب رقم موبايل صح نقدر نوصل بيه.",
+  "@profilePhoneInvalid": {
+    "description": "Server refused the phone number's shape"
+  },
+  "profileSaveFailed": "ما اتحفظش. جرّب تاني.",
+  "@profileSaveFailed": {
+    "description": "Profile editor save failed"
+  },
+  "profileLoadFailed": "ماقدرناش نحمّل بياناتك.",
+  "@profileLoadFailed": {
+    "description": "Profile editor could not read the current values"
   }
 }

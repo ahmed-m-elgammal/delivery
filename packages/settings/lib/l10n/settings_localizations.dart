@@ -244,6 +244,72 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'Saved addresses'**
   String get savedAddressesLabel;
+
+  /// Row that opens the profile editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name and mobile number'**
+  String get editProfileLabel;
+
+  /// Profile editor screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// Name field label in the profile editor
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileNameField;
+
+  /// Phone field label in the profile editor
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get profilePhoneField;
+
+  /// Profile editor save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSaveAction;
+
+  /// Why the profile save is disabled: no name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get profileNameRequired;
+
+  /// Why the profile save is disabled: no phone
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number.'**
+  String get profilePhoneRequired;
+
+  /// Server refused the name as too long
+  ///
+  /// In en, this message translates to:
+  /// **'That name is longer than we can save.'**
+  String get profileNameInvalid;
+
+  /// Server refused the phone number's shape
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a mobile number we can reach you on.'**
+  String get profilePhoneInvalid;
+
+  /// Profile editor save failed
+  ///
+  /// In en, this message translates to:
+  /// **'That did not save. Try again.'**
+  String get profileSaveFailed;
+
+  /// Profile editor could not read the current values
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your profile.'**
+  String get profileLoadFailed;
 }
 
 class _SettingsLocalizationsDelegate

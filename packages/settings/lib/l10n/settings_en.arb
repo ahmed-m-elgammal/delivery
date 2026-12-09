@@ -95,5 +95,49 @@
   "savedAddressesLabel": "Saved addresses",
   "@savedAddressesLabel": {
     "description": "Row that opens the saved addresses"
+  },
+  "editProfileLabel": "Edit name and mobile number",
+  "@editProfileLabel": {
+    "description": "Row that opens the profile editor"
+  },
+  "editProfileTitle": "Edit profile",
+  "@editProfileTitle": {
+    "description": "Profile editor screen title"
+  },
+  "profileNameField": "Your name",
+  "@profileNameField": {
+    "description": "Name field label in the profile editor"
+  },
+  "profilePhoneField": "Mobile number",
+  "@profilePhoneField": {
+    "description": "Phone field label in the profile editor"
+  },
+  "profileSaveAction": "Save",
+  "@profileSaveAction": {
+    "description": "Profile editor save button"
+  },
+  "profileNameRequired": "Enter your name.",
+  "@profileNameRequired": {
+    "description": "Why the profile save is disabled: no name"
+  },
+  "profilePhoneRequired": "Enter your mobile number.",
+  "@profilePhoneRequired": {
+    "description": "Why the profile save is disabled: no phone"
+  },
+  "profileNameInvalid": "That name is longer than we can save.",
+  "@profileNameInvalid": {
+    "description": "Server refused the name as too long"
+  },
+  "profilePhoneInvalid": "Enter a mobile number we can reach you on.",
+  "@profilePhoneInvalid": {
+    "description": "Server refused the phone number's shape"
+  },
+  "profileSaveFailed": "That did not save. Try again.",
+  "@profileSaveFailed": {
+    "description": "Profile editor save failed"
+  },
+  "profileLoadFailed": "We could not load your profile.",
+  "@profileLoadFailed": {
+    "description": "Profile editor could not read the current values"
   }
 }

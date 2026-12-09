@@ -83,4 +83,37 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get savedAddressesLabel => 'عناويني';
+
+  @override
+  String get editProfileLabel => 'عدّل الاسم ورقم الموبايل';
+
+  @override
+  String get editProfileTitle => 'عدّل بياناتك';
+
+  @override
+  String get profileNameField => 'اسمك';
+
+  @override
+  String get profilePhoneField => 'رقم الموبايل';
+
+  @override
+  String get profileSaveAction => 'احفظ';
+
+  @override
+  String get profileNameRequired => 'اكتب اسمك.';
+
+  @override
+  String get profilePhoneRequired => 'اكتب رقم موبايلك.';
+
+  @override
+  String get profileNameInvalid => 'الاسم أطول من المسموح.';
+
+  @override
+  String get profilePhoneInvalid => 'اكتب رقم موبايل صح نقدر نوصل بيه.';
+
+  @override
+  String get profileSaveFailed => 'ما اتحفظش. جرّب تاني.';
+
+  @override
+  String get profileLoadFailed => 'ماقدرناش نحمّل بياناتك.';
 }

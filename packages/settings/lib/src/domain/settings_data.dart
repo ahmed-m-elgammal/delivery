@@ -18,11 +18,15 @@ class SettingsData {
 
   bool get isGuest => accountName == null;
 
-  SettingsData copyWith({String? languageCode, bool? notificationsEnabled}) =>
-      SettingsData(
-        languageCode: languageCode ?? this.languageCode,
-        notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
-        accountName: accountName,
-        accountContact: accountContact,
-      );
+  SettingsData copyWith({
+    String? languageCode,
+    bool? notificationsEnabled,
+    String? accountName,
+    String? accountContact,
+  }) => SettingsData(
+    languageCode: languageCode ?? this.languageCode,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    accountName: accountName ?? this.accountName,
+    accountContact: accountContact ?? this.accountContact,
+  );
 }

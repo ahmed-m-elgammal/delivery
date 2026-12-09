@@ -84,4 +84,38 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get savedAddressesLabel => 'Saved addresses';
+
+  @override
+  String get editProfileLabel => 'Edit name and mobile number';
+
+  @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get profileNameField => 'Your name';
+
+  @override
+  String get profilePhoneField => 'Mobile number';
+
+  @override
+  String get profileSaveAction => 'Save';
+
+  @override
+  String get profileNameRequired => 'Enter your name.';
+
+  @override
+  String get profilePhoneRequired => 'Enter your mobile number.';
+
+  @override
+  String get profileNameInvalid => 'That name is longer than we can save.';
+
+  @override
+  String get profilePhoneInvalid =>
+      'Enter a mobile number we can reach you on.';
+
+  @override
+  String get profileSaveFailed => 'That did not save. Try again.';
+
+  @override
+  String get profileLoadFailed => 'We could not load your profile.';
 }
