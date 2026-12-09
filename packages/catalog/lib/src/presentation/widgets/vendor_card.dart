@@ -5,14 +5,13 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor.dart';
 import 'vendor_logo_block.dart';
-import 'vendor_pill.dart';
-import 'vendor_status_pill.dart';
 
-/// One vendor on the home list, styled after Ali 52402895's reference:
-/// a logo block with an Open/Closed badge, then name, category line,
-/// prep time, and pills for the promo (when the vendor has one), the
-/// delivery fee and who delivers. No rating (ratings are not built)
-/// and no exact hours.
+/// One vendor on the home list, in the layout Ali approved on the home
+/// mockups (Telegram 84213502): a type placeholder with the Open or Closed
+/// badge on its corner, the name, one line of up to three tags, one meta
+/// line of ETA and fee, "Own riders" only for a vendor that delivers itself,
+/// and the opening time for a closed vendor. No rating (ratings are not
+/// built) and no promo pill: the approved card carries neither.
 class VendorCard extends StatelessWidget {
   const VendorCard({required this.vendor, this.onTap, super.key});
 
@@ -21,13 +20,20 @@ class VendorCard extends StatelessWidget {
   /// Card tap; the home body pushes the vendor page.
   final VoidCallback? onTap;
 
+  /// The glyph for a vendor with no logo yet, by vendor type. Logos stay
+  /// placeholders until vendor upload exists (Ali 84213502).
+  static IconData _logoIcon(String? typeCode) => switch (typeCode) {
+    'restaurant' => Icons.restaurant_rounded,
+    _ => Icons.storefront_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
-    final fleetLabel = vendorFleetLabel(l10n, vendor.fleet);
-    final promo = vendor.promo(languageCode);
+    final closed = vendor.isClosed;
+    final tags = vendor.tags(languageCode);
     final metaStyle = textTheme.bodySmall?.copyWith(
       color: AppColors.textSecondary,
     );
@@ -36,7 +42,14 @@ class VendorCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VendorLogoBlock(status: vendor.status, dimmed: vendor.isClosed),
+          VendorLogoBlock(
+            status: vendor.status,
+            size: AppSize.vendorTile,
+            iconSize: AppIconSize.vendorTile,
+            icon: _logoIcon(vendor.typeCode),
+            dimmed: closed,
+            cornerBadge: true,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -44,21 +57,41 @@ class VendorCard extends StatelessWidget {
               children: [
                 Text(
                   vendor.name(languageCode),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: AppFontWeights.emphasis,
+                    // a closed vendor greys out whole, name included
+                    color: closed ? AppColors.textSecondary : null,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(vendor.categories(languageCode), style: metaStyle),
+                if (tags.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    tags,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: metaStyle,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  l10n.vendorCardEta(
+                  l10n.vendorCardMeta(
                     AppNumberFormat.digitsOf(vendor.etaText, languageCode),
+                    AppNumberFormat.egpFromPiasters(
+                      vendor.deliveryFeePiasters,
+                      languageCode,
+                    ),
+                    l10n.currencyEgp,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: metaStyle,
                 ),
+                if (vendor.hasOwnRiders)
+                  Text(l10n.vendorCardOwnRiders, style: metaStyle),
                 // a closed vendor says when it opens (tasks 5.5)
-                if (vendor.isClosed)
+                if (closed)
                   Text(
                     vendor.opensAt == null
                         ? vendor.hoursLine(languageCode)
@@ -67,29 +100,6 @@ class VendorCard extends StatelessWidget {
                           ),
                     style: metaStyle,
                   ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    if (promo != null)
-                      VendorPill(
-                        label: promo,
-                        icon: Icons.local_offer_rounded,
-                        filled: true,
-                      ),
-                    VendorPill(
-                      label: l10n.vendorCardFee(
-                        AppNumberFormat.egpFromPiasters(
-                          vendor.deliveryFeePiasters,
-                          languageCode,
-                        ),
-                        l10n.currencyEgp,
-                      ),
-                    ),
-                    VendorPill(label: fleetLabel),
-                  ],
-                ),
               ],
             ),
           ),

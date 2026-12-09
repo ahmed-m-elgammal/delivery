@@ -28,7 +28,6 @@ class SupabaseCatalogRepository implements CatalogRepository {
       activeOrder: null,
       lastOrder: null,
       promos: const [],
-      categories: types.map(CatalogMapper.category).toList(),
       vendors: _vendors(cards, types),
     );
   }

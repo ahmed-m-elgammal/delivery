@@ -102,6 +102,35 @@
       "currency": {}
     }
   },
+  "vendorCardMeta": "{etaRange} min · {fee} {currency}",
+  "@vendorCardMeta": {
+    "description": "Vendor card: the one meta line, prep time then delivery fee",
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorCardOwnRiders": "Own riders",
+  "@vendorCardOwnRiders": {
+    "description": "Vendor card: shown only for a vendor that delivers itself"
+  },
+  "categoryRestaurants": "Restaurants",
+  "@categoryRestaurants": {
+    "description": "Home browse tile for the restaurant type"
+  },
+  "categoryRestaurantsSubtitle": "Ready meals",
+  "@categoryRestaurantsSubtitle": {
+    "description": "Home browse tile one-line subtitle"
+  },
+  "categoryMarket": "Market",
+  "@categoryMarket": {
+    "description": "Home browse tile: market, supermarket and store merged"
+  },
+  "categoryMarketSubtitle": "Groceries, home",
+  "@categoryMarketSubtitle": {
+    "description": "Home browse tile one-line subtitle"
+  },
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {

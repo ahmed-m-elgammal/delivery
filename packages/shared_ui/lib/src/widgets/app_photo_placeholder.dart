@@ -16,6 +16,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
     this.height,
     this.radius = AppRadius.md,
     this.iconSize = AppIconSize.vendorTile,
+    this.icon = Icons.storefront_rounded,
     this.muted = false,
     super.key,
   });
@@ -25,6 +26,10 @@ class AppPhotoPlaceholder extends StatelessWidget {
   final double? height;
   final double radius;
   final double iconSize;
+
+  /// The glyph; a vendor's own type glyph where the tile knows its type,
+  /// the shopfront everywhere else.
+  final IconData icon;
 
   /// Neutral grey-warm tile instead of soft crimson, for something
   /// that is not available (a closed vendor). Fill and icon only, no
@@ -42,7 +47,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
       ),
       child: Center(
         child: Icon(
-          Icons.storefront_rounded,
+          icon,
           size: iconSize,
           color: muted ? AppColors.textSecondary : AppColors.primary,
         ),

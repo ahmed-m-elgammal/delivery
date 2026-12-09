@@ -27,7 +27,6 @@ void main() {
       activeOrder: null,
       lastOrder: null,
       promos: const [],
-      categories: const [],
       vendors: [
         for (final v in data.vendors)
           Vendor(
@@ -78,6 +77,22 @@ void main() {
     isNew: true,
   );
 
+  test('a closed vendor still lists, below the open ones', () {
+    final data = HomeData(
+      addressEn: '',
+      addressAr: '',
+      cartItemCount: 0,
+      activeOrder: null,
+      lastOrder: null,
+      promos: const [],
+      vendors: [
+        vendor(1),
+        vendor(2, status: VendorStatus.closed),
+      ],
+    );
+    expect(data.popularVendors.map((v) => v.id), ['v1', 'v2']);
+  });
+
   test('Popular and New hold 3, Open now lists every open vendor', () {
     final data = HomeData(
       addressEn: '',
@@ -86,14 +101,15 @@ void main() {
       activeOrder: null,
       lastOrder: null,
       promos: const [],
-      categories: const [],
       vendors: [
         for (var n = 1; n <= 5; n++) vendor(n),
         vendor(6, status: VendorStatus.closed),
       ],
     );
+    // closed vendors sort to the bottom of the section (Ali 84150019,
+    // point 4), so the closed v6 with the most orders is not in the top 3
     expect(data.popularVendors, hasLength(homeSectionSize));
-    expect(data.popularVendors.first.id, 'v6');
+    expect(data.popularVendors.map((v) => v.id), ['v5', 'v4', 'v3']);
     expect(data.newVendors, hasLength(homeSectionSize));
     expect(data.openNowVendors.map((v) => v.id), [
       'v1',
