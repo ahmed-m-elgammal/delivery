@@ -1,4 +1,6 @@
 -- 0037: add_address. One function owns the point and the single default.
+-- 0156 added the four parts of a door to the same function, so the privilege
+-- lines below name the ten-argument signature.
 -- Runs as the authenticated role. Rolls back.
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
@@ -150,8 +152,10 @@ select t_assert(t_ad($q$select add_address('12 Nile street', '01000000001', 31.0
   'no session');
 reset role;
 
-select t_assert(not has_function_privilege('anon', 'add_address(text, text, double precision, double precision, text, boolean)', 'execute'),
+select t_assert(not has_function_privilege('anon', 'add_address(text, text, double precision, double precision, text, boolean,
+   text, text, text, text)', 'execute'),
   'anon cannot add an address');
-select t_assert(has_function_privilege('authenticated', 'add_address(text, text, double precision, double precision, text, boolean)', 'execute'),
+select t_assert(has_function_privilege('authenticated', 'add_address(text, text, double precision, double precision, text, boolean,
+   text, text, text, text)', 'execute'),
   'signed-in customers can');
 rollback;
