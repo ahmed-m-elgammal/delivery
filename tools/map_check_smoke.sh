@@ -32,6 +32,14 @@ frame() {
   adb exec-out screencap -p > "$OUT/$1"
 }
 
+# The same frame in the raw format (a header and the pixels, no PNG decode), for
+# the box comparison below: the assertion that a point was placed has to look at
+# the pixels where the point goes, not at the app as a whole.
+rawframe() {
+  require_app
+  adb exec-out screencap > "$OUT/$1"
+}
+
 # The status bar clock ticks between frames, so a whole-screen hash is never
 # stable: this run failed once with the app on a flat colour and only "1:06" vs
 # "1:07" differing. Hash the app area below the status bar instead, which is
@@ -57,23 +65,69 @@ adb install -r "$APK"
 # the way before our app is launched.
 adb shell am force-stop com.android.chrome || true
 adb shell pm disable-user --user 0 com.android.chrome || true
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 30
+# One monkey call is not enough on a freshly booted emulator: the launch can
+# lose the foreground race and the run then measures the launcher. That is how
+# ab972ea's check failed, with the launcher focused and nothing wrong with the
+# build, so launch again instead of failing on the first attempt.
+launched=0
+for attempt in 1 2 3; do
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
+  for _ in $(seq 1 15); do
+    if focus | grep -q "$PKG"; then launched=1; break; fi
+    sleep 2
+  done
+  if [ "$launched" = 1 ]; then break; fi
+  echo "launch attempt $attempt did not take the foreground"
+  adb shell am force-stop "$PKG" || true
+  sleep 3
+done
+if [ "$launched" != 1 ]; then
+  echo "FAIL: could not bring $PKG to the foreground (saw: $(focus))"
+  exit 1
+fi
+sleep 25
 frame "map-drawn-$TAG.png"
+rawframe "map-drawn-$TAG.raw"
+# Is there a map in this frame at all? The tap assertion below can only speak for
+# a map that is on screen: on ddeedb7 this run compared two frames of the screen
+# before the map appeared, found them identical, and reported "the tap changed
+# nothing", which reads as a tap regression when the truth was that the map never
+# came up. Fail here, for that reason, instead.
+if ! python3 "$HERE/map_drawn_check.py" "$OUT/map-drawn-$TAG.png"; then
+  echo "FAIL: the map never appeared, so there is nothing for the tap to move ($TAG)"
+  exit 1
+fi
 BEFORE="$(app_hash "$OUT/map-drawn-$TAG.png")"
 SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"
+# An unreadable size used to surface as "TAPX: unbound variable" three lines
+# later, which reads like a script bug rather than an emulator that was not up.
+[ -n "$SIZE" ] || { echo "FAIL: could not read the screen size from wm size"; exit 1; }
 # Not the exact centre: the pin is the camera centre, so a tap on it asks the
 # map to move nowhere, onPositionChanged never fires and the button stays
 # disarmed. A tap a third of the way down the screen is inside the map and off
 # centre, which is what a customer's first tap looks like.
-adb shell input tap "$(( ${SIZE%x*} / 2 ))" "$(( ${SIZE#*x} / 3 ))"
+TAPX="$(( ${SIZE%x*} / 2 ))"
+TAPY="$(( ${SIZE#*x} / 3 ))"
+adb shell input tap "$TAPX" "$TAPY"
 sleep 5
 frame "pin-dropped-$TAG.png"
+rawframe "pin-dropped-$TAG.raw"
 # A tap that changes nothing is the bug this check exists for: the map used to
 # send every tap to the credit, and a green run still meant no point was placed.
 AFTER="$(app_hash "$OUT/pin-dropped-$TAG.png")"
 if [ "$BEFORE" = "$AFTER" ]; then
   echo "FAIL: the tap changed nothing on screen, so no point was placed"
+  exit 1
+fi
+
+# The app-wide hash above catches a tap that changed nothing at all. It cannot
+# say the change was a point: the loading indicator and the map's own animation
+# move pixels anywhere in the app area, so a whole-app difference is satisfied by
+# a map that drew nothing. This one compares the box around the tap, which is
+# where the point has to appear.
+if ! python3 "$HERE/pin_region_diff.py" \
+    "$OUT/map-drawn-$TAG.raw" "$OUT/pin-dropped-$TAG.raw" "$TAPX" "$TAPY" 90; then
+  echo "FAIL: the box around the tap did not change, so no point was placed"
   exit 1
 fi
 # one more frame a little later: a slow software emulator needs time to paint

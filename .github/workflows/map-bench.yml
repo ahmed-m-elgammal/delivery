@@ -1,0 +1,209 @@
+name: Map bench
+
+# Measures the map's own numbers in the emulator, in profile mode, and keeps the
+# raw output beside every number: one line per frame, one line per tile, the
+# logcat, the gfxinfo dump and two screenshots.
+#
+# What these numbers are: x86_64 API 34 emulator with software GL. They detect
+# regressions and compare runs against each other. They are NOT a phone
+# measurement, and nothing here reports them as one (docs/map-performance.md has
+# the procedure that measures a real phone).
+#
+# Scenarios, each a fresh run of the real picker (app/lib/map_bench_main.dart):
+#   cold-fast        app data cleared, full network speed
+#   cold-fast-style  the style read and parse alone (the app-side half of the
+#                    gap between the archive opening and the first tile request)
+#   cold-fast-tiles  only the tile fetches are timed (no map on screen)
+#   warm-fast        the run straight after cold-fast, data and caches left in
+#                    place, so this is the only warm one
+#   cold-slow        app data cleared, emulator throttled to edge + gprs delay
+#   cold-slow-style  the style read and parse at that throttle
+#   cold-slow-tiles  the same tile fetches at that throttle
+#
+# Needs the repo variable MAP_TILES_URL (the same one the map check uses).
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: >-
+          The draw watch: on (what the app ships) or off. The published frame
+          table comes from an off run, because a readback lands inside the
+          frame window it is measuring. Everything else should be on.
+        type: choice
+        # Quoted because YAML reads bare on/off as booleans, and the dispatch API
+        # then rejects 'off' as not one of the allowed values.
+        options: ["on", "off"]
+        default: 'on'
+      sample_sockets:
+        description: >-
+          Sample the guest's sockets during cold-slow, for the connection count.
+          A dispatch of its own: the sampler costs an adb round trip every
+          150 ms, so the boot that answers the socket question is not the boot
+          whose frames get quoted.
+        type: choice
+        options: ["off", "on"]
+        default: 'off'
+  # Seven emulator scenarios take most of a 40 minute job, so a change under
+  # packages/location does not trigger it by itself: the lane fixing the map
+  # would queue behind its own bench. Dispatch it when a map change needs
+  # numbers, or touch one of the bench's own files.
+  pull_request:
+    paths:
+      - app/lib/map_bench_main.dart
+      - app/lib/bench/map_bench.dart
+      - packages/location/lib/src/data/map_bench.dart
+      - packages/location/bench/**
+      - tools/map_bench.sh
+      - tools/map_bench_report.py
+      - tools/map_bench_throttle_check.py
+      - .github/workflows/map-bench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: build the bench APKs, one per mode (profile, x86_64)
+        working-directory: app
+        env:
+          MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+        run: |
+          [ -n "$MAP_TILES_URL" ] || { echo "::error::repo variable MAP_TILES_URL is empty"; exit 1; }
+          flutter pub get
+          # profile, not debug and not release: release reports no frame
+          # timings at all, and debug is slow enough to measure itself
+          # One build per mode, because the mode is a compile-time define: a
+          # single frames APK run as "tiles" would measure the picker again and
+          # report empty tile columns, which is worse than no number.
+          # A pull_request run has no inputs, so the probe stays on: off is
+          # only ever asked for by a dispatch that wants the frame table.
+          PROBE="${{ inputs.probe }}"
+          PROBE="${PROBE:-on}"
+          echo "draw watch probe: $PROBE"
+          for mode in frames style tiles; do
+            flutter build apk --profile --target-platform android-x64 \
+              -t lib/map_bench_main.dart \
+              --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+              --dart-define=MAP_BENCH_LOCALE=ar \
+              --dart-define=MAP_BENCH_MODE="$mode" \
+              --dart-define=MAP_BENCH_PROBE="$PROBE"
+            cp build/app/outputs/flutter-apk/app-profile.apk "../map-bench-$mode.apk"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-bench-apk
+          path: map-bench-*.apk
+          retention-days: 3
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-bench-apk
+      - name: the throttle gate, against the inputs it will really see
+        # Two script-level bugs got past review on this path, so the gate runs
+        # against fixtures with the tag names the shaped boot really writes, a
+        # dead relay and a leaking one, before any boot is spent.
+        run: python3 tools/test_throttle_check.py
+      - name: enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Two boots, on purpose. The guest kernel of this image loads only
+      # sch_htb: it has no act_police, no ifb and no act_mirred, so a rate
+      # ceiling on the download cannot be installed inside the guest at all.
+      # The delay can, and does. So the first boot is the delay-only baseline
+      # that always produces numbers, and the second is the shaped row, whose
+      # ceiling comes from a userspace relay behind the emulator's own
+      # -http-proxy. They are separate steps so a relay that fails cannot take
+      # the baseline down with it.
+      - name: measure the map (delay-only baseline)
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAPBENCH_SAMPLE: ${{ inputs.sample_sockets == 'on' && '1' || '0' }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            # warm-fast runs second, straight after cold-fast and before
+            # anything clears app data again: any run in between would leave it
+            # measuring an installed app with empty caches
+            tools/map_bench.sh map-bench-frames.apk out cold-fast frames full none cold
+            tools/map_bench.sh map-bench-frames.apk out warm-fast frames full none warm
+            tools/map_bench.sh map-bench-style.apk out cold-fast-style style full none cold
+            tools/map_bench.sh map-bench-tiles.apk out cold-fast-tiles tiles full none cold
+            tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
+            tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
+            tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
+            # Every scenario this boot was asked for has to be complete: a boot
+            # that stalled would otherwise leave a truncated log that reads like
+            # a measurement.
+            python3 tools/map_bench_complete.py out cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles
+            # It is a file, not a heredoc: the emulator action runs each line of
+            # this script separately, so an inline `python3 - <<'PY'` never
+            # receives its body.
+            python3 tools/map_bench_throttle_check.py out
+      # The shaped row is NOT run here yet, on purpose. dart:io does not use the
+      # emulator's -http-proxy unless the build sets findProxy (map_bench_main
+      # does now), and nothing has yet shown the relay carrying a byte of tile
+      # traffic. A shaped row that is really delay-only is worse than no shaped
+      # row, so the relay gets proved first: build the bench with
+      # --dart-define=MAP_BENCH_PROXY=10.0.2.2:8888, run the tiles probe with
+      # tools/rate_proxy.py up, and check that proxy.log's downstream bytes are
+      # within a few percent of the tile bytes. Only then does this step come
+      # back, with tools/map_bench_complete.py and the shaped-slow tags.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-bench
+          path: out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  sort-bench:
+    # Nearest-first is client side today (packages/location sortNearest). This
+    # says what it costs at scale before anyone moves it into the database.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+      - name: how long nearest-first takes at scale
+        working-directory: packages/location
+        run: |
+          flutter pub get
+          # AOT, which is what the app ships, and the same code on the JIT for
+          # the debug figure
+          dart compile exe bench/nearest_first_bench.dart -o /tmp/nearest_bench
+          echo "== AOT ==" | tee ../sort-bench.txt
+          /tmp/nearest_bench | tee -a ../sort-bench.txt
+          echo "== JIT ==" | tee -a ../sort-bench.txt
+          dart run bench/nearest_first_bench.dart | tee -a ../sort-bench.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sort-bench
+          path: packages/sort-bench.txt
+          if-no-files-found: ignore

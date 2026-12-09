@@ -247,6 +247,26 @@ abstract final class AppDuration {
   /// deliveries): how soon a new assignment shows up.
   static const Duration listRefresh = Duration(seconds: 30);
 
+  /// How often the map picker's draw probe samples the map's own pixels while
+  /// it waits for the first tile (technical guard, not a business value: it is
+  /// the probe's cost per second, and the probe is capped by sample count).
+  static const Duration mapProbe = Duration(milliseconds: 180);
+
+  /// The longest the spinner over an undrawn map can stay once a fetch is
+  /// outstanding: a phone with no usable network ends with a spinner that went
+  /// away, not one that stays for the session. The spinner itself appears only
+  /// when a request has gone out and no bytes have come back, which needs no
+  /// timing constant of its own.
+  ///
+  /// Twenty seconds, so that it can only ever be the no-bytes-at-all case and
+  /// never the exit for a map that is still loading. It clears on the FIRST
+  /// arrival, so the number it has to stay clear of is the first arrival, which
+  /// has been 1875 to 5283 ms across the runs that recorded one: this is about
+  /// four times the slowest. It is also twice the worst last arrival this lane
+  /// has recorded on an unthrottled link, 10.3 s, which is the spread the
+  /// reviewer sized it against.
+  static const Duration mapIndicatorBound = Duration(seconds: 20);
+
   /// How long a rider's statement stays fresh enough to show again without a
   /// new read. Entering the money tab re-reads only past this window, so
   /// flicking between the two tabs is not a round trip per tap, while a figure

@@ -1,5 +1,3 @@
-import 'package:core/core.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,10 +8,16 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
+import '../data/map_first_tile_provider.dart';
+import '../data/map_tile_log.dart';
 import '../data/map_theme.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
+import 'map_credit.dart';
+import 'map_draw_watch.dart';
+import 'map_first_tile_watch.dart';
+import 'map_tile_loading_indicator.dart';
 
 const _sourceName = 'protomaps';
 const _defaultZoom = 12.0;
@@ -75,8 +79,36 @@ class _PinMapState extends State<PinMap> {
   /// Setting VectorTileLayer.sprites, or moving to a renderer line that honours
   /// those URLs, is what would make it live.
   vtr.Theme? _theme;
+  /// The style's own background colour: what the map shows before a tile is
+  /// drawn, and the reference the draw watch reads its pixels against.
+  int? _placeholderRgb;
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
+
+  // Requests in flight, whether any tile arrived, and whether the user has moved
+  // the map. The spinner waits while the first is above zero, nothing has
+  // arrived, and the map has not moved. The count, not the first outcome: eight
+  // requests go out in one frame, and one failure among them must not clear it.
+  int _tileOutstanding = 0;
+  bool _tileArrived = false;
+  bool _userMoved = false;
+
+  // The provider the layer is handed, built once per archive: a fresh one every
+  // build would count from zero while the requests in flight belong to the old.
+  PmTilesVectorTileProvider? _sourceFor;
+  VectorTileProvider? _source;
+
+  VectorTileProvider _tileSource(PmTilesVectorTileProvider tiles) {
+    if (!identical(tiles, _sourceFor)) {
+      _sourceFor = tiles;
+      _tileOutstanding = 0;
+      _tileArrived = false;
+      _source = MapTileLog.wrap(
+        FirstTileProvider(tiles, onChanged: _onTileStateChanged),
+      );
+    }
+    return _source!;
+  }
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -104,10 +136,11 @@ class _PinMapState extends State<PinMap> {
     // the language is remembered only once its style is in hand: remembering it
     // here would make a failed read look like a finished one, and the map would
     // keep the spinner (or the previous language) for good
-    MapTheme.load(language).then((theme) {
+    MapTheme.loadStyle(language).then((style) {
       if (!mounted) return;
       setState(() {
-        _theme = theme;
+        _theme = style.theme;
+        _placeholderRgb = style.placeholderRgb;
         _themeLanguage = language;
       });
     }, onError: (Object _) {
@@ -170,6 +203,18 @@ class _PinMapState extends State<PinMap> {
   }
 
   void _onPositionChanged(MapCamera camera, bool hasGesture) {
+    // Logged before the guard below: the guard drops repeats, and a camera that
+    // has settled is exactly what has to be distinguishable from one still
+    // moving.
+    MapTileLog.camera?.call(
+      camera.center.latitude,
+      camera.center.longitude,
+      camera.zoom,
+      hasGesture,
+    );
+    // A warm open never reaches the provider, so nothing arrives: without this
+    // the first pan flashes the spinner over a drawn map for one round trip.
+    if (hasGesture && !_userMoved) setState(() => _userMoved = true);
     final centre = LocationFix(
       latitude: camera.center.latitude,
       longitude: camera.center.longitude,
@@ -193,6 +238,17 @@ class _PinMapState extends State<PinMap> {
     }
   }
 
+  /// A request went out, came back, or failed: the count moved, which is the only
+  /// thing the spinner waits on. A failure moves the count and not the flag.
+  void _onTileStateChanged(int outstanding, bool arrived) {
+    if (!mounted) return;
+    if (outstanding == _tileOutstanding && arrived == _tileArrived) return;
+    setState(() {
+      _tileOutstanding = outstanding;
+      _tileArrived = arrived;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = _provider;
@@ -203,31 +259,47 @@ class _PinMapState extends State<PinMap> {
         if (snapshot.hasError) return widget.unavailable;
         final tiles = snapshot.data;
         if (tiles == null) {
-          return const Center(
-            child: SizedBox.square(
-              dimension: AppSize.spinner,
-              child: CircularProgressIndicator(
-                strokeWidth: AppSize.spinnerStroke,
-              ),
-            ),
-          );
+          MapTileLog.spinner?.call();
+          return const MapTileLoadingIndicator();
         }
         if (_theme == null) {
-          return const Center(
-            child: SizedBox.square(
-              dimension: AppSize.spinner,
-              child: CircularProgressIndicator(
-                strokeWidth: AppSize.spinnerStroke,
-              ),
-            ),
-          );
+          MapTileLog.spinner?.call();
+          return const MapTileLoadingIndicator();
         }
-        return _map(context, tiles);
+        MapTileLog.mapShown?.call();
+        // The draw watch is a bench diagnostic now, not the indicator's signal.
+        // It reads the map's own pixels and logs every reading, and it is
+        // mounted only when the bench installed a reader, so the app never
+        // reads its own pixels and never pays the readback.
+        final body = _map(context, tiles);
+        if (!MapTileLog.probeEnabled || MapTileLog.bandRead == null) return body;
+        return MapDrawWatch(
+          placeholderRgb: _placeholderRgb,
+          onDrawn: () {},
+          child: body,
+        );
       },
     );
   }
 
   Widget _map(BuildContext context, PmTilesVectorTileProvider tiles) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (_lastSize != constraints.biggest) {
+          _lastSize = constraints.biggest;
+          MapTileLog.mapSize?.call(
+            constraints.maxWidth,
+            constraints.maxHeight,
+          );
+        }
+        return _mapBody(context, tiles);
+      },
+    );
+  }
+
+  Size? _lastSize;
+
+  Widget _mapBody(BuildContext context, PmTilesVectorTileProvider tiles) {
     final l10n = LocationLocalizations.of(context);
     final pin = widget.pin;
     final start = (pin != null && pin.isUsable) ? pin : launchCity;
@@ -248,9 +320,24 @@ class _PinMapState extends State<PinMap> {
       children: [
         VectorTileLayer(
           theme: _theme!,
-          tileProviders: TileProviders({_sourceName: tiles}),
+          // the provider itself unless the map bench has installed a tap; the
+          // first-tile watch is what keeps the loading indicator up until
+          // something is actually drawn
+          tileProviders: TileProviders({
+            _sourceName: _tileSource(tiles),
+          }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
+        ),
+        // The spinner above goes the moment the archive and the style are
+        // ready, which on a slow link is before a single tile has been drawn:
+        // the user then sees the grid, the pin and the credit with nothing
+        // saying more is coming. This keeps an indicator up until the first
+        // tile arrives, and then it is gone for good.
+        MapFirstTileWatch(
+          outstanding: _tileOutstanding,
+          arrived: _tileArrived,
+          userMoved: _userMoved,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.
@@ -258,66 +345,6 @@ class _PinMapState extends State<PinMap> {
         // the screen and the last word cannot be clipped by the frame.
         MapCredit(text: l10n.mapAttribution, onOpen: _openCopyright),
       ],
-    );
-  }
-}
-
-/// The Open Database License credit.
-///
-/// It owns its tap recognizer rather than leaning on
-/// SimpleAttributionLayer.singleLink, which allocates one inside its builder and
-/// never disposes it: a recognizer leaked per rebuild was survivable while the
-/// credit was a backup path, and is not now that it is the only way the credit
-/// opens. Nothing may wrap this in a tap detector either, because the layer
-/// fills the map and a detector around it swallows every tap on the map.
-class MapCredit extends StatefulWidget {
-  const MapCredit({required this.text, required this.onOpen, super.key});
-
-  final String text;
-  final VoidCallback onOpen;
-
-  @override
-  State<MapCredit> createState() => _MapCreditState();
-}
-
-class _MapCreditState extends State<MapCredit> {
-  late final TapGestureRecognizer _tap;
-
-  @override
-  void initState() {
-    super.initState();
-    _tap = TapGestureRecognizer()..onTap = widget.onOpen;
-  }
-
-  @override
-  void didUpdateWidget(MapCredit old) {
-    super.didUpdateWidget(old);
-    if (old.onOpen != widget.onOpen) _tap.onTap = widget.onOpen;
-  }
-
-  @override
-  void dispose() {
-    _tap.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: AppColors.textPrimary);
-    return Align(
-      alignment: Alignment.bottomRight,
-      // a margin inside the map's own edge, so the box is not flush against the
-      // frame and the last word cannot be clipped by it
-      child: Container(
-        margin: const EdgeInsets.all(AppSpacing.xs),
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        color: AppColors.surface,
-        child: Text.rich(
-          TextSpan(text: widget.text, style: style, recognizer: _tap),
-        ),
-      ),
     );
   }
 }

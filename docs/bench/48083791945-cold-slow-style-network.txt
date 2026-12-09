@@ -1,0 +1,3 @@
+tag=cold-slow-style speed=edge delay=gprs if=wlan0
+qdisc netem 8001: root refcnt 5 limit 1000 delay 500.0ms rate 236Kbit
+qdisc clsact ffff: parent ffff:fff1 

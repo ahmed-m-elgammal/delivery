@@ -1,0 +1,35 @@
+# The logs behind the numbers in `docs/map-performance.md`
+
+One file per run and scenario, named `<workflow-run-id>-<scenario>.log`. Each is
+the `bench.log` that run's artifact held: the app's own `MAPBENCH_` lines, one per
+frame, plus `MAPTILEARRIVED` and the `MAPTILES` request lines they answer, which is
+what makes the per-tile-id comparison re-derivable rather than the arrivals alone.
+
+The bench did not put `MAPTILES` in `bench.log` until 5c237b9's follow-up, so the
+files here for earlier runs were rebuilt from those runs' own `logcat.txt` with the
+filter the bench uses now: same source, same pattern, nothing added. Every
+figure in the map performance page that comes from a bench run is re-derivable
+from these (the nearest-first table comes from a script in the tree instead), which
+is the point of keeping them: the workflow artifacts they came from are kept for 14 days by
+`.github/workflows/map-bench.yml`, and a page whose numbers cannot be checked
+after that is a page of assertions.
+
+Slow scenarios also carry `<run-id>-<scenario>-network.txt`: the qdisc setup and
+its counters after the run, which is where a row's throttle is verified rather
+than assumed. A slow row whose shaped interface counted a handful of packets was
+not a slow row, and that file is how you tell.
+
+`48178594135-cold-slow-sockets.txt` is the output of `tools/map_conns.py` over that
+run's `conns.txt`: how many sockets the app held to the tile host while the first
+screen was loading, and when each one opened. The raw sample file is 550 KB and
+stays in the artifact; the count and the first-seen times are the answer.
+
+A recomputation can differ from the page by a millisecond on a given tile, and that
+is expected: the request and arrival lines carry logcat's own timestamp, which is
+rounded, so 12/2434/1677 reads 123 to 541 in one recomputation and 124 to 541 in
+another. Same run, same lines, one millisecond of rounding. Do not go hunting for
+a discrepancy that is not there.
+
+These are not phone measurements and nothing here should be quoted as one. The
+emulator, its software GL and its network stack are all part of what produced
+them.

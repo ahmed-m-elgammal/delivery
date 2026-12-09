@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart';
 
+import 'map_tile_log.dart';
+
 /// The map's style, read from our own copy of the Protomaps v4 light layers.
 ///
 /// The package's own `ProtomapsThemes.lightV4()` cannot be used here: every one
@@ -49,23 +51,82 @@ class MapTheme {
       'packages/location/assets/map/style_v4_light_en.json';
 
   /// Parsed once per language, not on every visit to the map.
-  static final Map<bool, Future<Theme>> _cache = {};
+  static final Map<bool, Future<({Theme theme, int? placeholderRgb})>> _cache =
+      {};
 
   /// The style for [languageCode]: the Arabic labels when the app is Arabic,
   /// the English ones otherwise. A failed read is not cached, so the next visit
   /// tries again.
-  static Future<Theme> load(String languageCode) async {
+  static Future<Theme> load(String languageCode) async =>
+      (await loadStyle(languageCode)).theme;
+
+  /// The style and the colour the map shows where nothing has been drawn.
+  ///
+  /// The colour is the style's own `earth` fill, which is what covers the map
+  /// before any tile paints: #e0e0e0 in the bundled style. It is deliberately
+  /// not the `background` layer (#cccccc). That layer is never visible at the
+  /// zooms the picker opens at, and a blank band measures 0.000 within
+  /// tolerance of it, so a probe using it clears the indicator before a single
+  /// tile has arrived - which is exactly what it did on 2f527c9, where the
+  /// indicator cleared at 1564 ms with zero tiles arrived.
+  static Future<({Theme theme, int? placeholderRgb})> loadStyle(
+    String languageCode,
+  ) async {
     final arabic = languageCode == 'ar';
     final cached = _cache[arabic];
     if (cached != null) return cached;
     try {
       final raw = await rootBundle.loadString(arabic ? _arabic : _english);
-      final theme = ThemeReader().read(jsonDecode(raw) as Map<String, dynamic>);
-      _cache[arabic] = Future.value(theme);
-      return theme;
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final placeholderRgb = _placeholderOf(json);
+      // A style whose placeholder cannot be read is not fatal - the map still
+      // draws - but it leaves the draw watch with nothing to compare against,
+      // so it is reported rather than silently becoming black, which is a
+      // colour a style could legitimately use.
+      if (placeholderRgb == null) {
+        MapTileLog.failure?.call('style earth fill colour not parsed');
+      }
+      final style = (
+        theme: ThemeReader().read(json),
+        placeholderRgb: placeholderRgb,
+      );
+      _cache[arabic] = Future.value(style);
+      return style;
     } on Object {
       _cache.remove(arabic);
       rethrow;
     }
+  }
+
+  /// Null when the style has no earth layer or a colour this cannot read: the
+  /// caller must not fall back to a number, because zero is black and a style
+  /// may legitimately be black.
+  static int? _placeholderOf(Map<String, dynamic> json) {
+    final layers = json['layers'];
+    if (layers is! List) return null;
+    for (final layer in layers) {
+      if (layer is! Map) continue;
+      if (layer['id'] != 'earth' || layer['type'] != 'fill') continue;
+      final paint = layer['paint'];
+      if (paint is! Map) continue;
+      final colour = paint['fill-color'];
+      if (colour is String) return _rgbOf(colour);
+    }
+    return null;
+  }
+
+  /// Plain hex only: #rgb, #rrggbb, #aarrggbb. Anything else - rgb(), hsla(), a
+  /// style expression - is null, and the caller reports it rather than guessing
+  /// a colour the map is not painted in.
+  static int? _rgbOf(String hex) {
+    var value = hex.trim();
+    if (value.startsWith('#')) value = value.substring(1);
+    if (value.length == 3) {
+      value = value.split('').map((c) => '$c$c').join();
+    } else if (value.length == 8) {
+      value = value.substring(2);
+    }
+    if (value.length != 6) return null;
+    return int.tryParse(value, radix: 16);
   }
 }
