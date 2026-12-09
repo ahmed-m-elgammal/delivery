@@ -1,13 +1,27 @@
 import 'package:catalog/catalog.dart';
 import 'package:orders/orders.dart';
 
-/// What Order again did: units put in the cart and units left out because
-/// the item is gone, sold out, or its vendor menu could not be read.
+import 'reorder_limits.dart';
+
+/// What Order again did: units put in the cart, units left out because the
+/// item is gone, sold out, or its vendor menu could not be read, and units left
+/// out because the cart may not hold that many vendors.
 class ReorderResult {
-  const ReorderResult({required this.added, required this.skipped});
+  const ReorderResult({
+    required this.added,
+    required this.skipped,
+    this.skippedVendors = 0,
+  });
 
   final int added;
+
+  /// Units the live menu no longer offers.
   final int skipped;
+
+  /// Units left out because they belong to a vendor beyond the cart's limit
+  /// ([ReorderLimits.vendorLimit]). Reported apart from [skipped]: the item is
+  /// on the menu, the cart just cannot hold that many shops.
+  final int skippedVendors;
 
   /// Nothing went in, so the shell should not open an empty cart.
   bool get isEmpty => added == 0;
@@ -18,15 +32,31 @@ class ReorderResult {
 /// is now, never from the old order; the server prices the order again at
 /// checkout anyway (the money rule).
 ///
-/// One vendor per cart (Ali, 9 Dec 2026, Telegram 84150019 point 5): a past
-/// order that held two vendors brings back the first one's items only, and the
-/// rest count as skipped so the customer is told what did not come back. The
-/// cart never holds a second shop the server would refuse at checkout.
+/// Every vendor comes back. The cart holds several vendors (Ali, 9 Dec 2026,
+/// Telegram 84373240: "wait the cart must handle multiple vendors"), which
+/// 0160 turned on after 0158 turned it off; the one-vendor rule this use case
+/// was first written for is history. So each vendor's menu is read and each
+/// vendor's lines are added, up to [ReorderLimits.vendorLimit] vendors - the
+/// dashboard's `max_vendors_per_cart` when the flag is on, one vendor when it
+/// is off, because that is what place_order would accept.
+///
+/// Two things can keep a line out, and the customer is told which: the item is
+/// gone from the menu or sold out ([ReorderResult.skipped]), or its vendor is
+/// past the cart's limit ([ReorderResult.skippedVendors]).
 class ReorderUseCase {
-  const ReorderUseCase({required this.catalog, required this.cart});
+  const ReorderUseCase({
+    required this.catalog,
+    required this.cart,
+    this.limits = ReorderLimits.oneVendor,
+  });
 
   final CatalogRepository catalog;
   final CartRepository cart;
+
+  /// How many vendors may come back. One vendor unless the caller read the
+  /// dashboard settings: the composition root does, so a failed read restores
+  /// the safe shape rather than a cart the server would refuse.
+  final ReorderLimits limits;
 
   Future<ReorderResult> call(PastOrderSummary order) async {
     final byVendor = <String, List<ReorderLine>>{};
@@ -34,25 +64,36 @@ class ReorderUseCase {
       byVendor.putIfAbsent(line.vendorId, () => []).add(line);
     }
     if (byVendor.isEmpty) return const ReorderResult(added: 0, skipped: 0);
-    // The vendor of the order's first line is the one that comes back. Its menu
-    // is read before anything is cleared, so a failed read leaves the cart as
-    // it was.
-    final keepVendor = byVendor.keys.first;
-    VendorPageData? menu;
-    try {
-      menu = await catalog.fetchVendor(keepVendor);
-    } on Object {
-      menu = null;
+
+    final vendorIds = byVendor.keys.toList();
+    final keeping = vendorIds.take(limits.vendorLimit).toSet();
+    // Every menu is read before the cart is touched, so a failed read leaves
+    // the cart exactly as it was.
+    final menus = <String, VendorPageData?>{};
+    for (final vendorId in vendorIds) {
+      if (!keeping.contains(vendorId)) continue;
+      try {
+        menus[vendorId] = await catalog.fetchVendor(vendorId);
+      } on Object {
+        menus[vendorId] = null;
+      }
     }
+
     final buyable = <(Vendor, Product, int)>[];
     var skipped = 0;
+    var skippedVendors = 0;
     for (final entry in byVendor.entries) {
+      if (!keeping.contains(entry.key)) {
+        for (final line in entry.value) {
+          skippedVendors += line.quantity;
+        }
+        continue;
+      }
+      final menu = menus[entry.key];
       for (final line in entry.value) {
-        final product = entry.key != keepVendor
-            ? null
-            : menu?.products
-                  .where((p) => p.id == line.variantId && !p.soldOut)
-                  .firstOrNull;
+        final product = menu?.products
+            .where((p) => p.id == line.variantId && !p.soldOut)
+            .firstOrNull;
         if (menu == null || product == null) {
           skipped += line.quantity;
         } else {
@@ -60,7 +101,13 @@ class ReorderUseCase {
         }
       }
     }
-    if (buyable.isEmpty) return ReorderResult(added: 0, skipped: skipped);
+    if (buyable.isEmpty) {
+      return ReorderResult(
+        added: 0,
+        skipped: skipped,
+        skippedVendors: skippedVendors,
+      );
+    }
     cart.clear();
     var added = 0;
     for (final (vendor, product, quantity) in buyable) {
@@ -69,6 +116,10 @@ class ReorderUseCase {
       }
       added += quantity;
     }
-    return ReorderResult(added: added, skipped: skipped);
+    return ReorderResult(
+      added: added,
+      skipped: skipped,
+      skippedVendors: skippedVendors,
+    );
   }
 }

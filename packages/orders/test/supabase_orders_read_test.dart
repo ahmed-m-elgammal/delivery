@@ -26,6 +26,31 @@ void main() {
     expect(past.lines, isEmpty);
   });
 
+  test('a past order from two vendors says how many, and keeps the order '
+      'total rather than the first vendor\'s slice', () {
+    final data = OrdersMapper.ordersData([
+      _order(
+        id: 'f0000000-0000-4000-8000-000000000006',
+        status: 'delivered',
+        parts: [
+          _part(id: 'p1', itemsTotal: 20000),
+          _part(
+            id: 'p2',
+            itemsTotal: 14000,
+            vendorEn: 'Rokna Cafe',
+            vendorAr: 'ركنة كافيه',
+          ),
+        ],
+      ),
+    ], _steps);
+    final past = data.pastOrders.single;
+    expect(past.vendorCount, 2);
+    // the title still names the first vendor; the count is what stops the row
+    // reading as if that one kitchen cooked and charged all of it
+    expect(past.vendorNameEn, 'Abu Tarek');
+    expect(past.totalPiasters, 36500);
+  });
+
   test('a cancelled order counts as finished even mid flow', () {
     final data = OrdersMapper.ordersData([
       _order(id: 'c0000000-0000-4000-8000-000000000003', cancelled: true),
