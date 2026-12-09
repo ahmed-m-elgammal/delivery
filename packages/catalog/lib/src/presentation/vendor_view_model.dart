@@ -7,6 +7,17 @@ import '../domain/menu_section_group.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
 
+/// What an add tap did, so the view knows whether it has to ask before the
+/// cart is replaced.
+enum AddToCartOutcome {
+  /// The line went into the cart.
+  added,
+
+  /// The cart already holds another vendor's items, so nothing changed: the
+  /// view asks "Start a new cart?" and only an explicit yes replaces it.
+  otherVendorInCart,
+}
+
 /// Vendor page state, including the in-progress fixture cart: the add
 /// button updates the bottom bar for real. The view renders this and
 /// forwards events; no business logic or navigation lives in the view.
@@ -152,11 +163,32 @@ class VendorViewModel extends ChangeNotifier {
 
   /// Adds a product to the cart; only the badge and cart bar rebuild
   /// (the page body is not notified).
-  void addToCart(Product product) {
+  ///
+  /// One vendor per cart (Ali, 9 Dec 2026, Telegram 84150019 point 5; the
+  /// server's `multi_vendor_cart_enabled` is off, and place_order refuses a
+  /// second vendor). A cart that holds another vendor is left alone here: the
+  /// customer is asked first, because emptying a cart is their call.
+  AddToCartOutcome addToCart(Product product) {
+    final vendor = _data?.vendor;
+    if (product.soldOut || vendor == null) return AddToCartOutcome.added;
+    if (_holdsOtherVendor(vendor.id)) return AddToCartOutcome.otherVendorInCart;
+    _cartRepository.addItem(vendor, product);
+    return AddToCartOutcome.added;
+  }
+
+  /// Replaces the cart with this vendor's product, after the customer said yes
+  /// to "Start a new cart?".
+  void startNewCart(Product product) {
     final vendor = _data?.vendor;
     if (product.soldOut || vendor == null) return;
+    _cartRepository.clear();
     _cartRepository.addItem(vendor, product);
   }
+
+  /// True when the cart holds lines from a vendor other than [vendorId].
+  bool _holdsOtherVendor(String vendorId) => _cartRepository.parts.value.any(
+    (part) => part.vendor.id != vendorId && part.lines.isNotEmpty,
+  );
 
   /// Sets how many of [product] the cart holds; 0 removes the line.
   void setQuantity(Product product, int quantity) {

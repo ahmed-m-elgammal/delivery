@@ -198,4 +198,17 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get searchRetry => 'جرّب تاني';
+
+  @override
+  String get newCartTitle => 'Start a new cart?';
+
+  @override
+  String get newCartBody =>
+      'سلتك فيها منتجات من متجر تاني. لو بدأت سلة جديدة، السلة دي هتتمسح.';
+
+  @override
+  String get newCartKeep => 'سيب السلة زي ما هي';
+
+  @override
+  String get newCartStart => 'ابدأ سلة جديدة';
 }
