@@ -48,9 +48,15 @@ class PlaceOrderRequest {
     this.promoCode,
     this.fulfilment = Fulfilment.delivery,
     this.idempotencyKey,
+    this.addressId,
   });
 
   final List<OrderLine> lines;
+
+  /// The address this order is delivered to, as the customer picked it at
+  /// checkout. Null means the customer's default address, which is what a
+  /// build with no picker sends; a pickup order has no address at all.
+  final String? addressId;
 
   /// A code the customer typed; the server decides whether it applies.
   final String? promoCode;
@@ -72,11 +78,21 @@ class CustomerAddress {
     required this.id,
     required this.line,
     required this.phone,
+    this.label,
+    this.isDefault = false,
   });
 
   final String id;
   final String line;
   final String phone;
+
+  /// The customer's own name for the place (Home, Work); null when they left
+  /// it blank. Their words, never UI copy.
+  final String? label;
+
+  /// True for the address the server sends an order to when checkout does not
+  /// name one.
+  final bool isDefault;
 }
 
 /// What the customer's profile is missing (0039 `profile_status`). One answer

@@ -387,5 +387,25 @@
   "reorderNothing": "None of those items are available right now.",
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
+  },
+  "addressPickerTitle": "Choose the delivery address",
+  "@addressPickerTitle": {
+    "description": "Title of the sheet that picks the address this order goes to"
+  },
+  "addressPickerEmpty": "No saved address yet. Add one to place the order.",
+  "@addressPickerEmpty": {
+    "description": "Address sheet when the customer has no saved address"
+  },
+  "addNewAddress": "Add a new address",
+  "@addNewAddress": {
+    "description": "Address sheet action that opens the address form"
+  },
+  "addressIsDefault": "Default",
+  "@addressIsDefault": {
+    "description": "Badge on the address orders use when none is picked"
+  },
+  "orderErrorAddressNotFound": "The address you picked is no longer saved. Choose another one.",
+  "@orderErrorAddressNotFound": {
+    "description": "Checkout refusal: place_order could not find the picked address"
   }
 }

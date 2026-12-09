@@ -7,13 +7,17 @@ class _Gateway implements OrdersGateway {
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,
-  }) async => {
-    'items_total': 19000,
-    'delivery_fee': 2500,
-    'total': 21500,
-    'mode': 'flat',
-    'out_of_range': false,
-  };
+    String? addressId,
+  }) async {
+    sentQuoteAddressIds.add(addressId);
+    return {
+      'items_total': 19000,
+      'delivery_fee': 2500,
+      'total': 21500,
+      'mode': 'flat',
+      'out_of_range': false,
+    };
+  }
 
   @override
   Future<Map<String, dynamic>> profileStatus() async => {
@@ -34,6 +38,7 @@ class _Gateway implements OrdersGateway {
   final List<Map<String, dynamic>> addressRows;
   final List<Map<String, dynamic>> sentLines = [];
   final List<String?> sentAddressIds = [];
+  final List<String?> sentQuoteAddressIds = [];
   final List<Fulfilment> sentFulfilments = [];
   final List<String?> sentPromoCodes = [];
   final List<String> cancelled = [];
@@ -93,11 +98,16 @@ class _Gateway implements OrdersGateway {
   }
 }
 
-Map<String, dynamic> _address({String id = 'a1', bool isDefault = true}) => {
+Map<String, dynamic> _address({
+  String id = 'a1',
+  bool isDefault = true,
+  String? label,
+}) => {
   'id': id,
   'line': 'A street',
   'phone': '01000000001',
   'is_default': isDefault,
+  'label': label,
 };
 
 void main() {
@@ -206,5 +216,62 @@ void main() {
     await SupabaseOrderPlacement(gateway)
         .cancelOrder('order-9', reason: 'changed my mind');
     expect(gateway.cancelled, ['order-9|changed my mind']);
+  });
+
+  test('the address the customer picked is the one the order goes to', () async {
+    final gateway = _Gateway(
+      addressRows: [
+        _address(id: 'a1', label: 'Home'),
+        _address(id: 'a2', isDefault: false, label: 'Work'),
+      ],
+    );
+    await SupabaseOrderPlacement(gateway).placeOrder(
+      const PlaceOrderRequest(
+        lines: [OrderLine(variantId: 'v1', quantity: 1)],
+        addressId: 'a2',
+      ),
+    );
+    // the default is a1, and a1 is not what was sent
+    expect(gateway.sentAddressIds, ['a2']);
+  });
+
+  test('a pickup order sends no address, even a picked one', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    await SupabaseOrderPlacement(gateway).placeOrder(
+      const PlaceOrderRequest(
+        lines: [OrderLine(variantId: 'v1', quantity: 1)],
+        addressId: 'a2',
+        fulfilment: Fulfilment.pickup,
+      ),
+    );
+    expect(gateway.sentAddressIds, [null]);
+  });
+
+  test('a quote is priced for the picked address, the default when none', () async {
+    final gateway = _Gateway(addressRows: [_address()]);
+    final placement = SupabaseOrderPlacement(gateway);
+    const lines = [OrderLine(variantId: 'v1', quantity: 1)];
+    await placement.quoteCart(
+      lines: lines,
+      fulfilment: Fulfilment.delivery,
+      addressId: 'a2',
+    );
+    await placement.quoteCart(lines: lines, fulfilment: Fulfilment.delivery);
+    expect(gateway.sentQuoteAddressIds, ['a2', null]);
+  });
+
+  test('the address list keeps the label and the default', () async {
+    final gateway = _Gateway(
+      addressRows: [
+        _address(id: 'a1', label: 'Home'),
+        _address(id: 'a2', isDefault: false),
+      ],
+    );
+    final saved = await SupabaseOrderPlacement(gateway).addresses();
+    expect(saved.map((a) => a.id), ['a1', 'a2']);
+    expect(saved.first.label, 'Home');
+    expect(saved.first.isDefault, isTrue);
+    expect(saved.last.label, isNull);
+    expect(saved.last.isDefault, isFalse);
   });
 }

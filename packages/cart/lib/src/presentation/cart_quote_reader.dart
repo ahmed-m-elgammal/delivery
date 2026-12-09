@@ -35,9 +35,14 @@ class CartQuoteReader {
   /// True when the address is outside the delivery range.
   bool get outOfRange => _quote?.outOfRange ?? false;
 
-  /// Prices the cart as it stands. A newer read wins, so a slow answer for an
-  /// older cart never lands on a newer one.
-  Future<void> read(List<CartVendorPart> parts, Fulfilment fulfilment) async {
+  /// Prices the cart as it stands, for the address the order will go to. A
+  /// newer read wins, so a slow answer for an older cart never lands on a
+  /// newer one.
+  Future<void> read(
+    List<CartVendorPart> parts,
+    Fulfilment fulfilment, {
+    String? addressId,
+  }) async {
     final who = source;
     if (who == null) return;
     if (parts.isEmpty) {
@@ -61,6 +66,7 @@ class CartQuoteReader {
               ),
         ],
         fulfilment: fulfilment,
+        addressId: addressId,
       );
       if (token != _token) return;
       _quote = quote;

@@ -10,9 +10,11 @@ import '../../l10n/cart_localizations.dart';
 import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
+import 'widgets/address_picker_sheet.dart';
 import 'widgets/cart_fee_card.dart';
+import 'widgets/checkout_footnotes.dart';
+import 'widgets/checkout_lines.dart';
 import 'widgets/checkout_actions.dart';
-import 'widgets/cart_line_tile.dart';
 import 'widgets/cart_placed_state.dart';
 import 'widgets/deliver_to_card.dart';
 import 'widgets/fulfilment_choice.dart';
@@ -35,6 +37,7 @@ class CartScreen extends StatefulWidget {
     this.catalog,
     this.quoteSource,
     this.orderPlacement,
+    this.addressBook,
     this.locationService,
     this.initialPromoCode,
     required this.addressLine,
@@ -70,6 +73,10 @@ class CartScreen extends StatefulWidget {
   /// How an address is saved, when the customer has none. Null on a build
   /// without a backend: the cart then shows the plain error line.
   final OrderPlacement? orderPlacement;
+
+  /// The customer's saved addresses, so checkout can show the one this order
+  /// goes to and let them pick another. Null on a build without a backend.
+  final AddressBook? addressBook;
 
   /// Where the device is, for the address screen. Null on a build without a
   /// backend, for the same reason.
@@ -118,6 +125,7 @@ class _CartScreenState extends State<CartScreen> {
           ordersRepository: widget.ordersRepository,
           catalog: widget.catalog,
           quoteSource: widget.quoteSource,
+          addressBook: widget.addressBook,
         );
     _noteController = TextEditingController(text: _viewModel.note)
       ..addListener(() => _viewModel.setNote(_noteController.text));
@@ -166,6 +174,41 @@ class _CartScreenState extends State<CartScreen> {
       ),
     );
     if (saved != null) await _viewModel.placeOrder();
+  }
+
+  /// Which address this order goes to: the sheet lists the saved ones and
+  /// offers the address screen for a new one. The pick is what the fee and the
+  /// order are priced against, so it goes through the view model.
+  Future<void> _changeAddress() async {
+    final answer = await AppBottomSheet.show<String>(
+      context,
+      isScrollControlled: true,
+      child: AddressPickerSheet(
+        addresses: _viewModel.addresses,
+        selectedId: _viewModel.selectedAddress?.id,
+      ),
+    );
+    if (!mounted || answer == null) return;
+    if (answer == AddressPickerSheet.addNew) {
+      await _addNewAddress();
+      return;
+    }
+    _viewModel.selectAddress(answer);
+  }
+
+  /// A new address saved from checkout becomes the one this order goes to; the
+  /// customer came here to change the address, not to fill the profile.
+  Future<void> _addNewAddress() async {
+    final placement = widget.orderPlacement;
+    final service = widget.locationService;
+    if (placement == null || service == null) return;
+    final saved = await Navigator.of(context).push<CustomerAddress>(
+      AppPageRoute<CustomerAddress>(
+        builder: (_) =>
+            AddressScreen(placement: placement, locationService: service),
+      ),
+    );
+    if (saved != null) _viewModel.addressSaved(saved);
   }
 
   @override
@@ -222,32 +265,22 @@ class _CartScreenState extends State<CartScreen> {
                   )
                 else
                   DeliverToCard(
-                    addressLine: widget.addressLine,
+                    addressLine:
+                        _viewModel.selectedAddress?.line ?? widget.addressLine,
+                    addressLabel: _viewModel.selectedAddress?.label,
                     etaLine: widget.etaLine,
+                    onChange: _viewModel.canPickAddress
+                        ? _changeAddress
+                        : null,
                   ),
                 const SizedBox(height: AppSpacing.md),
                 const SizedBox(height: AppSpacing.lg),
-                for (final part in _viewModel.parts) ...[
-                  Text(
-                    part.vendor.name(lang),
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: AppFontWeights.emphasis),
-                  ),
-                  for (final line in part.lines)
-                    CartLineTile(
-                      line: line,
-                      onChanged: (quantity) => _viewModel.setQuantity(
-                        part.vendor.id,
-                        line.product.id,
-                        quantity,
-                      ),
-                    ),
-                ],
-                TextButton(
-                  onPressed:
+                CheckoutLines(
+                  parts: _viewModel.parts,
+                  onQuantity: _viewModel.setQuantity,
+                  onAddMore:
                       widget.onAddMoreItems ??
                       () => Navigator.of(context).maybePop(),
-                  child: Text(l10n.addMoreItems),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 CartFeeCard(
@@ -283,14 +316,8 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: AppSpacing.md),
                 PaymentRow(pickup: pickup),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.freeCancelNote,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                CheckoutActions(
+                CheckoutFootnotes(
+                  actions: CheckoutActions(
                   totalPiasters: _viewModel.totalPiasters,
                   placing: _viewModel.placing,
                   refreshing: _viewModel.refreshing || _viewModel.quoteReading,
@@ -303,21 +330,9 @@ class _CartScreenState extends State<CartScreen> {
                       widget.orderPlacement != null &&
                       widget.locationService != null,
                   onPlaceOrder: _viewModel.placeOrder,
-                  onAddAddress: _addAddress,
-                  onOpenProfileGate: _openProfileGate,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.cashOnlyNote,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-                Text(
-                  l10n.needHelpWhatsApp,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontWeight: AppFontWeights.emphasis),
+                    onAddAddress: _addAddress,
+                    onOpenProfileGate: _openProfileGate,
+                  ),
                 ),
               ],
             ),

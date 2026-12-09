@@ -36,10 +36,12 @@ class CartQuote {
 /// Who the cart asks for a quote. Kept apart from OrderPlacement so a build or a
 /// test can have one without the other.
 abstract interface class CartQuoteSource {
-  /// Prices the cart's fee for the customer's address (or their default one)
-  /// and the fulfilment they picked.
+  /// Prices the cart's fee for the address the order will go to and the
+  /// fulfilment the customer picked. A null [addressId] prices the customer's
+  /// default address, which is what a build with no picker sends.
   Future<CartQuote> quoteCart({
     required List<OrderLine> lines,
     required Fulfilment fulfilment,
+    String? addressId,
   });
 }

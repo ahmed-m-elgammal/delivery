@@ -28,11 +28,13 @@ abstract interface class OrdersGateway {
 
   /// `place_order` (0035, 0045): the server prices the order and returns its
   /// id. A pickup order sends no address (`p_address_id` null).
-  /// The fee and total the server would charge for these lines (0079). The
-  /// address is the customer's default one; the cart has no picker of its own.
+  /// The fee and total the server would charge for these lines (0079), for the
+  /// address the order will go to: the one checkout picked, or the customer's
+  /// default when it names none.
   Future<Map<String, dynamic>> quoteCart({
     required List<Map<String, dynamic>> lines,
     required String fulfilment,
+    String? addressId,
   });
 
   Future<String> placeOrder({

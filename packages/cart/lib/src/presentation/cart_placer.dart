@@ -1,0 +1,86 @@
+import 'package:flutter/foundation.dart';
+
+import 'package:orders/orders.dart';
+
+/// The placement half of checkout: the one place that asks the orders feature to
+/// create the order, and the state the screen renders around that.
+///
+/// It lives here rather than in the view model so what gets sent (the address,
+/// the note, the code, the key) reads in one place, and so the view model stays
+/// about the cart.
+class CheckoutPlacement {
+  CheckoutPlacement({
+    required this.orders,
+    required this.onChanged,
+    required this.onPlaced,
+    required this.onRefused,
+  });
+
+  /// The orders seam placement writes through.
+  final OrdersRepository orders;
+
+  /// Told when the state moved, so the screen redraws.
+  final VoidCallback onChanged;
+
+  /// The order exists: the cart is spent, and the caller clears it.
+  final VoidCallback onPlaced;
+
+  /// The server refused with [failureCode]; the caller says what to do about
+  /// that particular refusal.
+  final void Function(String code) onRefused;
+
+  bool _placing = false;
+  bool _failed = false;
+  String? _failureCode;
+  ActiveOrderSummary? _placed;
+
+  /// True while the order is being placed; the view shows Place order loading.
+  bool get placing => _placing;
+
+  /// True when the last placement attempt failed; the view shows an inline
+  /// error and the button stays usable (B23).
+  bool get failed => _failed;
+
+  /// The backend's own code when the last placement was refused, so the view
+  /// can say what actually went wrong (`place_order:vendor_closed`, and so on)
+  /// instead of one generic line. Null when nothing was refused.
+  String? get failureCode => _failureCode;
+
+  /// The just-placed order, or null before placement; the view swaps to the
+  /// success state (the tracking screen is a later slice, tasks 5.12).
+  ActiveOrderSummary? get placed => _placed;
+
+  /// True when the order could not be placed because the customer has no
+  /// delivery address yet: the view then offers the address screen instead of
+  /// dead-ending on an error line.
+  bool get needsAddress => _failureCode == OrderFailure.noAddress;
+
+  /// True when the order could not be placed because the profile is not ready:
+  /// no stored address, or no users row / name and phone (0039). The view then
+  /// opens the complete-profile gate instead of dead-ending on an error line.
+  bool get needsProfile =>
+      _failureCode == OrderFailure.missingProfile ||
+      _failureCode == OrderFailure.noAddress;
+
+  /// Places one order and keeps the outcome. A second tap while a placement is
+  /// in flight, or after one landed, is ignored.
+  Future<void> place(PlacedOrder order) async {
+    if (_placing || _placed != null) return;
+    _placing = true;
+    _failed = false;
+    _failureCode = null;
+    onChanged();
+    try {
+      _placed = await orders.placeOrder(order);
+      onPlaced();
+    } on OrderFailure catch (failure) {
+      _failed = true;
+      _failureCode = failure.code;
+      onRefused(failure.code);
+    } on Object {
+      _failed = true;
+    }
+    _placing = false;
+    onChanged();
+  }
+}

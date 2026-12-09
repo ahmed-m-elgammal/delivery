@@ -23,6 +23,7 @@ String checkoutFailureText(
     'place_order:vendor_unavailable' => l10n.orderErrorVendorUnavailable,
     'place_order:item_unavailable' => l10n.orderErrorItemUnavailable,
     'place_order:item_not_found' => l10n.orderErrorItemNotFound,
+    'place_order:address_not_found' => l10n.orderErrorAddressNotFound,
     'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
     'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,
     'place_order:blocked' => l10n.orderErrorBlocked,

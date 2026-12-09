@@ -27,6 +27,7 @@ Future<void> pumpCart(
   bool pickup = false,
   OrderPlacement? placement,
   LocationService? locationService,
+  AddressBook? addressBook,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -34,6 +35,9 @@ Future<void> pumpCart(
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
+      // the banner is not part of the app a customer sees, and a full-screen
+      // capture would otherwise carry it into the review screenshots
+      debugShowCheckedModeBanner: false,
       theme: brandTestTheme(),
       localizationsDelegates: const [
         ...CartLocalizations.localizationsDelegates,
@@ -55,6 +59,7 @@ Future<void> pumpCart(
                 : noAddress
                 ? _NoAddressOrdersRepository()
                 : InMemoryOrdersRepository(),
+            addressBook: addressBook,
           );
           if (note != null) vm.setNote(note);
           return vm;
@@ -66,6 +71,7 @@ Future<void> pumpCart(
         ordersRepository: InMemoryOrdersRepository(),
         orderPlacement: placement,
         locationService: locationService,
+        addressBook: addressBook,
         addressLine: locale.languageCode == 'ar'
             ? 'شارع السلام، عمارة 12، الدور 3'
             : 'El Salam St, building 12, floor 3',
