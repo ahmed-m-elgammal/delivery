@@ -94,6 +94,13 @@ select t_assert((select j ->> 'address_line' from c_a) = '12 Nile St',
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000003"}', false);
 select t_assert(rider_card_json('fb12e000-0000-4000-8000-000000000001') is null,
   'a rider who does not hold the part gets no card at all, so the customer pin is not his to read');
+-- The property the whole design rests on: a rider has no select policy on
+-- orders, so the only way to a customer's pin is the gated card. This file is
+-- where that invariant lives now: the day a rider select policy is added to
+-- orders, every customer pin in the city is readable by every rider and this
+-- assertion is what says so.
+select t_assert((select count(*) from orders) = 0,
+  'a plain select on orders returns nothing for a rider, so the pin is only ever read through rider_card_json');
 
 -- ===== 3. an account that is not a rider gets no card either =====
 select set_config('request.jwt.claims', '{"sub":"fb120000-0000-4000-8000-000000000001"}', false);
