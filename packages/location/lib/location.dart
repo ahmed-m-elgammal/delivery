@@ -7,6 +7,7 @@ export 'src/data/geolocator_location_service.dart';
 export 'src/domain/location_fix.dart';
 export 'src/domain/location_service.dart';
 export 'src/data/map_bench.dart';
+export 'src/data/map_bench_open.dart';
 export 'src/data/map_band_reader.dart';
 export 'src/data/map_tile_log.dart';
 export 'src/data/map_endpoints.dart';

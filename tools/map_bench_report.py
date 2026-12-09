@@ -91,6 +91,13 @@ def one_run(run: Path) -> dict:
     arrivals: list[int] = []
     map_shown_ms: int | None = None
     spinner_ms: int | None = None
+    marks: dict[str, int] = {}
+    main_epoch: int | None = None
+    net: list[dict] = []
+    open_plain: dict | None = None
+    open_counted: dict | None = None
+    open_tiles: dict | None = None
+    requests: list[dict] = []
     log = run / "bench.log"
     if log.exists():
         for raw in log.read_text(errors="replace").splitlines():
@@ -134,6 +141,25 @@ def one_run(run: Path) -> dict:
                 meta = json.loads(line[len("MAPBENCH_META ") :])
             elif line.startswith("MAPBENCH_MAPSHOWN "):
                 map_shown_ms = int(line.split()[1])
+            elif line.startswith("MAPBENCH_MARK "):
+                # a named point on the picker's own path, on the bench clock:
+                # archive and style each mark a start and an end, so the window
+                # MAPSHOWN closes can be split by subtraction
+                parts = line.split()
+                if len(parts) >= 3:
+                    marks[parts[1]] = int(parts[2])
+            elif line.startswith("MAPBENCH_MAIN "):
+                main_epoch = int(line.split()[1])
+            elif line.startswith("MAPBENCH_NET "):
+                net.append(json.loads(line[len("MAPBENCH_NET ") :]))
+            elif line.startswith("MAPBENCH_OPEN_PLAIN "):
+                open_plain = json.loads(line[len("MAPBENCH_OPEN_PLAIN ") :])
+            elif line.startswith("MAPBENCH_OPEN_COUNTED "):
+                open_counted = json.loads(line[len("MAPBENCH_OPEN_COUNTED ") :])
+            elif line.startswith("MAPBENCH_OPEN_TILES "):
+                open_tiles = json.loads(line[len("MAPBENCH_OPEN_TILES ") :])
+            elif line.startswith("MAPBENCH_HTTP "):
+                requests.append(json.loads(line[len("MAPBENCH_HTTP ") :]))
             elif line.startswith("MAPBENCH_SPINNER "):
                 spinner_ms = int(line.split()[1])
             elif line.startswith("MAPBENCH_COVERAGE "):
@@ -172,6 +198,15 @@ def one_run(run: Path) -> dict:
         "first_screen": first_screen(arrivals, meta.get("ready_ms")),
         "map_shown_ms": map_shown_ms,
         "spinner_ms": spinner_ms,
+        "marks": marks,
+        "main_epoch": main_epoch,
+        "net": net,
+        "open": {
+            "plain": open_plain,
+            "counted": open_counted,
+            "tiles": open_tiles,
+            "requests": requests,
+        },
         "blank_window": blank_window(map_shown_ms, arrivals),
         "frames": len(frames),
         "startup": {
@@ -356,6 +391,23 @@ def line(row: dict) -> str:
             f"| {row['tag']} | style | {row['network']} | {row['cache']} | "
             f"{cell} | - | - | {pss(row)} | {painted(row)} |"
         )
+    if row["mode"] == "open":
+        o = row["open"]
+        plain = (o.get("plain") or {}).get("ms")
+        counted = (o.get("counted") or {}).get("ms")
+        cold = next((n for n in row["net"] if n.get("phase") == "cold"), {})
+        warm = next((n for n in row["net"] if n.get("phase") == "after_open"), {})
+        cell = (
+            f"open {plain} ms plain, {counted} ms counted; "
+            f"cold dns {cold.get('dns_ms', '-')} / tcp {cold.get('tcp_ms', '-')} / "
+            f"tls {cold.get('tls_ms', '-')} / get {cold.get('get_ms', '-')} ms; "
+            f"warm get {warm.get('get_ms', '-')} ms; "
+            f"{len(o.get('requests') or [])} requests"
+        )
+        return (
+            f"| {row['tag']} | open | {row['network']} | {row['cache']} | "
+            f"{cell} | - | - | {pss(row)} | - |"
+        )
     if row["mode"] == "tiles":
         return (
             f"| {row['tag']} | tiles | {row['network']} | {row['cache']} | "
@@ -506,6 +558,54 @@ def main(argv: list[str]) -> int:
                         f"nothing drawn on it for {blank['window_ms']} ms. Both ends "
                         f"are the app's own; neither is the bench's ready signal"
                     )
+            if row["marks"]:
+                body.append(
+                    "- marks on the app's clock: "
+                    + ", ".join(f"{k} {v} ms" for k, v in sorted(row["marks"].items(), key=lambda kv: kv[1]))
+                )
+                shown = row.get("map_shown_ms")
+                archive = row["marks"]
+                start = archive.get("archive-start")
+                done = archive.get("archive-done")
+                style_done = archive.get("style-done")
+                if shown is not None and done is not None:
+                    body.append(
+                        f"- window to the map appearing: {shown} ms from Dart main, "
+                        f"archive open {done - start} ms"
+                        if start is not None
+                        else f"- window to the map appearing: {shown} ms from Dart main"
+                    )
+                if shown is not None and style_done is not None:
+                    style_start = archive.get("style-start")
+                    if style_start is not None:
+                        body.append(
+                            f"- style read and parse: {style_done - style_start} ms"
+                        )
+            for reading in row["net"]:
+                body.append(
+                    f"- net {reading.get('phase')}: dns {reading.get('dns_ms')} ms, "
+                    f"tcp {reading.get('tcp_ms')} ms, tls {reading.get('tls_ms')} ms, "
+                    f"get {reading.get('get_ms')} ms, status {reading.get('status')}, "
+                    f"content-length {reading.get('content_length')}"
+                )
+            for request in row["open"].get("requests") or []:
+                body.append(
+                    f"- request {request.get('n')}: range `{request.get('range')}`, "
+                    f"status {request.get('status')}, headers {request.get('headers_ms')} ms, "
+                    f"body {request.get('body_ms')} ms, {request.get('bytes')} bytes"
+                )
+            counted = row["open"].get("counted") or {}
+            if counted.get("ms") is not None:
+                tiles = row["open"].get("tiles") or {}
+                body.append(
+                    f"- counted open: {counted['ms']} ms over "
+                    f"{len(row['open'].get('requests') or [])} requests"
+                    + (
+                        f", then {tiles.get('tiles')} tiles in {tiles.get('ms')} ms"
+                        if tiles.get("ms") is not None
+                        else ""
+                    )
+                )
             if row["tiles"]["n"]:
                 body.append(
                     f"- tiles: {row['tiles']['n']} fetched, "

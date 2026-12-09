@@ -28,11 +28,19 @@ class FirstTileProvider implements VectorTileProvider {
   /// Requests the map has made that have not come back yet, failed or not.
   int _outstanding = 0;
 
+  /// Requests the map has made at all, settled or not. The count of requests
+  /// rather than of failures, because "every request settled and none drew"
+  /// is a different state from "nothing has been asked for yet" and the two
+  /// look identical in [outstanding] alone.
+  int _requests = 0;
+
   /// Whether any tile's bytes have come back. A fetch that failed is not an
   /// arrival: nothing was drawn.
   bool _arrived = false;
 
   int get outstanding => _outstanding;
+
+  int get requests => _requests;
 
   bool get arrived => _arrived;
 
@@ -51,6 +59,7 @@ class FirstTileProvider implements VectorTileProvider {
   @override
   Future<Uint8List> provide(TileIdentity tile) {
     _outstanding++;
+    _requests++;
     _notify();
     final Future<Uint8List> pending;
     try {

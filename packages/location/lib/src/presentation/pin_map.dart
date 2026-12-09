@@ -8,9 +8,10 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../l10n/location_localizations.dart';
 import '../data/map_endpoints.dart';
-import '../data/map_first_tile_provider.dart';
-import '../data/map_tile_log.dart';
+import '../data/map_startup.dart';
 import '../data/map_theme.dart';
+import '../data/map_tile_feed.dart';
+import '../data/map_tile_log.dart';
 import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import '../domain/pin_tap.dart';
@@ -85,30 +86,10 @@ class _PinMapState extends State<PinMap> {
   String? _themeLanguage;
   Future<PmTilesVectorTileProvider>? _provider;
 
-  // Requests in flight, whether any tile arrived, and whether the user has moved
-  // the map. The spinner waits while the first is above zero, nothing has
-  // arrived, and the map has not moved. The count, not the first outcome: eight
-  // requests go out in one frame, and one failure among them must not clear it.
-  int _tileOutstanding = 0;
-  bool _tileArrived = false;
-  bool _userMoved = false;
-
-  // The provider the layer is handed, built once per archive: a fresh one every
-  // build would count from zero while the requests in flight belong to the old.
-  PmTilesVectorTileProvider? _sourceFor;
-  VectorTileProvider? _source;
-
-  VectorTileProvider _tileSource(PmTilesVectorTileProvider tiles) {
-    if (!identical(tiles, _sourceFor)) {
-      _sourceFor = tiles;
-      _tileOutstanding = 0;
-      _tileArrived = false;
-      _source = MapTileLog.wrap(
-        FirstTileProvider(tiles, onChanged: _onTileStateChanged),
-      );
-    }
-    return _source!;
-  }
+  /// Requests in flight, whether any tile arrived, and whether the user has
+  /// moved the map. The spinner waits while the first is above zero, nothing has
+  /// arrived, and the map has not moved.
+  late final _feed = MapTileFeed(onChanged: _onTileStateChanged);
 
   /// A camera that has not been built yet throws when it is asked to move, so a
   /// pin that arrives first waits for the map instead of crashing on it.
@@ -122,7 +103,13 @@ class _PinMapState extends State<PinMap> {
   void initState() {
     super.initState();
     if (widget.tilesUrl.isNotEmpty) {
-      _provider = PmTilesVectorTileProvider.fromSource(widget.tilesUrl);
+      // Marked, so the bench can say what the archive open cost on its own
+      // instead of reading it out of the window that also holds the first
+      // frame and the style read.
+      _provider = MapStartup.track(
+        'archive',
+        PmTilesVectorTileProvider.fromSource(widget.tilesUrl),
+      );
     }
   }
 
@@ -136,7 +123,7 @@ class _PinMapState extends State<PinMap> {
     // the language is remembered only once its style is in hand: remembering it
     // here would make a failed read look like a finished one, and the map would
     // keep the spinner (or the previous language) for good
-    MapTheme.loadStyle(language).then((style) {
+    MapStartup.track('style', MapTheme.loadStyle(language)).then((style) {
       if (!mounted) return;
       setState(() {
         _theme = style.theme;
@@ -214,7 +201,11 @@ class _PinMapState extends State<PinMap> {
     );
     // A warm open never reaches the provider, so nothing arrives: without this
     // the first pan flashes the spinner over a drawn map for one round trip.
-    if (hasGesture && !_userMoved) setState(() => _userMoved = true);
+    if (hasGesture) {
+      final first = !_feed.userMoved;
+      _feed.moved();
+      if (first) setState(() {});
+    }
     final centre = LocationFix(
       latitude: camera.center.latitude,
       longitude: camera.center.longitude,
@@ -242,11 +233,7 @@ class _PinMapState extends State<PinMap> {
   /// thing the spinner waits on. A failure moves the count and not the flag.
   void _onTileStateChanged(int outstanding, bool arrived) {
     if (!mounted) return;
-    if (outstanding == _tileOutstanding && arrived == _tileArrived) return;
-    setState(() {
-      _tileOutstanding = outstanding;
-      _tileArrived = arrived;
-    });
+    setState(() {});
   }
 
   @override
@@ -324,7 +311,7 @@ class _PinMapState extends State<PinMap> {
           // first-tile watch is what keeps the loading indicator up until
           // something is actually drawn
           tileProviders: TileProviders({
-            _sourceName: _tileSource(tiles),
+            _sourceName: _feed.source(tiles),
           }),
           maximumTileSubstitutionDifference: 2,
           maximumZoom: _maxTileZoom.toDouble(),
@@ -335,9 +322,9 @@ class _PinMapState extends State<PinMap> {
         // saying more is coming. This keeps an indicator up until the first
         // tile arrives, and then it is gone for good.
         MapFirstTileWatch(
-          outstanding: _tileOutstanding,
-          arrived: _tileArrived,
-          userMoved: _userMoved,
+          outstanding: _feed.outstanding,
+          arrived: _feed.arrived,
+          userMoved: _feed.userMoved,
         ),
         // ODbL: the credit is always on the map, small, and the licence is one
         // tap away. It is not behind a toggle and it does not move off-screen.

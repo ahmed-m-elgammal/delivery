@@ -5,7 +5,6 @@ import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:location/location.dart';
 
 import 'map_bench_frame_row.dart';
 import 'map_paint_probe.dart';
@@ -116,6 +115,19 @@ class MapBench {
     _mapShownLogged = true;
     mapShownMs = clock.elapsedMilliseconds;
     log('MAPBENCH_MAPSHOWN ${mapShownMs!}');
+  }
+
+  /// A named point on the map's own path, on the clock MAPSHOWN and the frames
+  /// are on.
+  ///
+  /// The window that ends when the map appears holds the first frame, the
+  /// archive open and the style read, and one number for all three cannot say
+  /// which of them is the wait. Each term marks its own start and end, so the
+  /// window can be split by subtraction instead of by argument. Every mode
+  /// keeps these, not just `frames`: the open's probe needs the same clock the
+  /// picker's marks are on.
+  void mark(String what) {
+    log('MAPBENCH_MARK $what ${clock.elapsedMilliseconds}');
   }
 
   void start() {
@@ -292,53 +304,6 @@ class MapBench {
   ) => stats(<int>[
     for (final row in rows.skip(from).take(to - from)) pick(row),
   ]);
-
-  /// The style read and parse on their own. It is expected to be small: the
-  /// number is here to rule the style out, not to explain anything.
-  Future<void> probeStyle() async {
-    // Twice, and both times logged: MapTheme.load memoises per language, so a
-    // single number cannot say whether it measured the read and the parse or a
-    // cache hit. If the first is slow and the second fast, the cache is warm and
-    // any single reading below the tester's 56 to 61 ms was a hit.
-    final first = Stopwatch()..start();
-    try {
-      await MapTheme.load(benchLocale);
-    } on Object catch (error) {
-      log('MAPBENCH_ERROR $error');
-    }
-    first.stop();
-    final second = Stopwatch()..start();
-    try {
-      await MapTheme.load(benchLocale);
-    } on Object catch (error) {
-      log('MAPBENCH_ERROR $error');
-    }
-    second.stop();
-    log(
-      'MAPBENCH_STYLE {"ms":${first.elapsedMilliseconds},'
-      '"second_ms":${second.elapsedMilliseconds}}',
-    );
-    log('MAPBENCH_DONE');
-  }
-
-  /// The tiles the first screen needs, in its own run (see [benchMode]).
-  Future<void> probeTiles() async {
-    if (benchTilesUrl.isEmpty) {
-      log('MAPBENCH_ERROR MAP_TILES_URL is empty');
-      log('MAPBENCH_DONE');
-      return;
-    }
-    try {
-      final run = await benchTiles(tilesUrl: benchTilesUrl, centre: launchCity);
-      log('MAPBENCH_OPEN {"ms":${run.openMs}}');
-      for (final sample in run.tiles) {
-        log('MAPBENCH_TILE ${jsonEncode(sample.toJson())}');
-      }
-    } on Object catch (error) {
-      log('MAPBENCH_ERROR $error');
-    }
-    log('MAPBENCH_DONE');
-  }
 }
 
 /// The one place this build writes a line. Profile builds print to logcat, which

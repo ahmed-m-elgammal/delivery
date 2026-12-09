@@ -14,6 +14,15 @@ abstract final class MapTileLog {
   /// Called for every tile the map requests. Null in production.
   static void Function(int z, int x, int y)? tap;
 
+  /// Called at named points on the map's own path, so a window that spans
+  /// several of them can be split instead of reported as one number.
+  ///
+  /// The name is the only argument: the listener stamps it with its own clock,
+  /// which is the clock MAPSHOWN and the frames are on, so two marks subtract
+  /// cleanly. A mark that carried a duration would be on a third clock and
+  /// would not line up with either. Null in production.
+  static void Function(String what)? mark;
+
   /// Called when the picker shows a spinner instead of the map, and when it
   /// replaces that spinner with the map. The bench uses the pair to measure what
   /// a user on a slow link actually sees: the map on screen with nothing drawn

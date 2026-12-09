@@ -19,6 +19,9 @@ name: Map bench
 #   cold-slow        app data cleared, emulator throttled to edge + gprs delay
 #   cold-slow-style  the style read and parse at that throttle
 #   cold-slow-tiles  the same tile fetches at that throttle
+#   cold-fast-open   the archive open alone: connection phases, the plain open,
+#                    the phases again warm, and the open counted per request
+#   cold-slow-open   the same at that throttle
 #
 # Needs the repo variable MAP_TILES_URL (the same one the map check uses).
 on:
@@ -92,7 +95,7 @@ jobs:
           PROBE="${{ inputs.probe }}"
           PROBE="${PROBE:-on}"
           echo "draw watch probe: $PROBE"
-          for mode in frames style tiles; do
+          for mode in frames style tiles open; do
             flutter build apk --profile --target-platform android-x64 \
               -t lib/map_bench_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
@@ -154,10 +157,16 @@ jobs:
             tools/map_bench.sh map-bench-frames.apk out cold-slow frames edge gprs cold
             tools/map_bench.sh map-bench-style.apk out cold-slow-style style edge gprs cold
             tools/map_bench.sh map-bench-tiles.apk out cold-slow-tiles tiles edge gprs cold
+            # The archive open's bill, in its own runs: the connection's phases,
+            # the plain open the picker makes, the same phases warm, and the open
+            # through a client that counts its requests. One number for the open
+            # cannot say whether it is the worker or the connection.
+            tools/map_bench.sh map-bench-open.apk out cold-fast-open open full none cold
+            tools/map_bench.sh map-bench-open.apk out cold-slow-open open edge gprs cold
             # Every scenario this boot was asked for has to be complete: a boot
             # that stalled would otherwise leave a truncated log that reads like
             # a measurement.
-            python3 tools/map_bench_complete.py out cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles
+            python3 tools/map_bench_complete.py out cold-fast warm-fast cold-fast-style cold-fast-tiles cold-slow cold-slow-style cold-slow-tiles cold-fast-open cold-slow-open
             # It is a file, not a heredoc: the emulator action runs each line of
             # this script separately, so an inline `python3 - <<'PY'` never
             # receives its body.
