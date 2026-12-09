@@ -17,7 +17,10 @@ import * as api from '../lib/api';
 import { ledgerRowsForOrder } from '../lib/ledger';
 import { signInThroughTheForm } from '../lib/session';
 
-const KITCHEN = 'ui-e2e-kitchen-1';
+// the kitchen the vendor board is showing: the same one the spine spec drives,
+// because the board opens on that branch and a fixture kitchen would need the
+// branch switched first
+const SLUG = process.env.E2E_VENDOR_SLUG ?? 'demo-marketak-kitchen';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -27,7 +30,7 @@ test('the vendor refuses the order on its board, and no money moves for it', asy
   const customerToken = await api.signIn(api.need('E2E_CUSTOMER_EMAIL'), api.need('E2E_CUSTOMER_PASSWORD'));
   const adminToken = await api.signIn(api.need('E2E_ADMIN_EMAIL'), api.need('E2E_ADMIN_PASSWORD'));
   const addressId = await api.defaultAddressId(customerToken);
-  const kitchen = await api.vendorFixture(KITCHEN);
+  const kitchen = await api.vendorFixture(SLUG);
 
   let orderId = '';
   let order: api.OrderRow;
