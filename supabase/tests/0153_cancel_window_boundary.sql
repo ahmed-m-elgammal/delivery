@@ -40,37 +40,37 @@ insert into item_variants (id, item_id, label, price, is_available) values
   ('ed100000-0000-4000-8000-00000000000a', 'ec100000-0000-4000-8000-00000000000a', '{}', 10000, true),
   ('ed100000-0000-4000-8000-00000000000b', 'ec100000-0000-4000-8000-00000000000b', '{}', 8000, true);
 
-create temp table made (id uuid);
-grant all on made to authenticated;
+drop table if exists cw_made; create temp table cw_made (id uuid);
+grant all on cw_made to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"ea100000-0000-4000-8000-000000000001"}', false);
 
 -- one vendor: the deadline is placed_at plus the setting, not a constant
-truncate made;
-insert into made select place_order('eaa10000-0000-4000-8000-000000000001',
+truncate cw_made;
+insert into cw_made select place_order('eaa10000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed100000-0000-4000-8000-00000000000a", "quantity": 1}]');
 select t_assert(
   (select abs(extract(epoch from (p.cancellable_until - o.placed_at)) - 300) <= 2
      from order_parts p join orders o on o.id = p.order_id
-    where p.order_id = (select id from made)),
+    where p.order_id = (select id from cw_made)),
   'a fresh part is cancellable for cancel_window_min (5 min) from placed_at');
 
 select t_assert(
   (select count(distinct p.cancellable_until) = 1
-     from order_parts p where p.order_id = (select id from made)),
+     from order_parts p where p.order_id = (select id from cw_made)),
   'one part, one window: the deadline is the part''s, and the app reads it from there');
 
 -- the setting is read, not hardcoded: 7 minutes moves the deadline by two
 reset role;
 update settings set value = '7' where key = 'cancel_window_min';
 set role authenticated;
-truncate made;
-insert into made select place_order('eaa10000-0000-4000-8000-000000000001',
+truncate cw_made;
+insert into cw_made select place_order('eaa10000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed100000-0000-4000-8000-00000000000a", "quantity": 1}]');
 select t_assert(
   (select abs(extract(epoch from (p.cancellable_until - o.placed_at)) - 420) <= 2
      from order_parts p join orders o on o.id = p.order_id
-    where p.order_id = (select id from made)),
+    where p.order_id = (select id from cw_made)),
   'with cancel_window_min at 7 the deadline is 7 minutes, so the setting is read');
 
 reset role;
@@ -78,46 +78,46 @@ update settings set value = '5' where key = 'cancel_window_min';
 set role authenticated;
 
 -- two vendors: the tightest deadline binds the whole order
-truncate made;
-insert into made select place_order('eaa10000-0000-4000-8000-000000000001',
+truncate cw_made;
+insert into cw_made select place_order('eaa10000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed100000-0000-4000-8000-00000000000a", "quantity": 1},
     {"variant_id": "ed100000-0000-4000-8000-00000000000b", "quantity": 1}]');
 reset role;
 -- one part keeps its deadline, the other is already past it
 update order_parts set cancellable_until = now() + interval '4 minutes'
- where order_id = (select id from made)
+ where order_id = (select id from cw_made)
    and vendor_id = 'eb100000-0000-4000-8000-00000000000a';
 update order_parts set cancellable_until = now() - interval '1 second'
- where order_id = (select id from made)
+ where order_id = (select id from cw_made)
    and vendor_id = 'eb100000-0000-4000-8000-00000000000b';
 set role authenticated;
 select t_assert(
-  t_ms(format($q$select cancel_order(%L)$q$, (select id from made))) = 'cancel_order:window_closed',
+  t_ms(format($q$select cancel_order(%L)$q$, (select id from cw_made))) = 'cancel_order:window_closed',
   'one part past its deadline closes the whole order, even with the other open');
-select t_assert((select cancelled_at is null from orders where id = (select id from made)),
+select t_assert((select cancelled_at is null from orders where id = (select id from cw_made)),
   'and nothing was cancelled');
 
 -- the boundary itself: a deadline exactly now is closed (the guard is now() >= deadline)
 reset role;
 update order_parts set cancellable_until = now() + interval '3 seconds'
- where order_id = (select id from made);
+ where order_id = (select id from cw_made);
 set role authenticated;
-select t_assert(t_ms(format($q$select cancel_order(%L)$q$, (select id from made))) = 'ok',
+select t_assert(t_ms(format($q$select cancel_order(%L)$q$, (select id from cw_made))) = 'ok',
   'three seconds before the deadline the cancel goes through');
-select t_assert((select derived_status from orders where id = (select id from made)) = 'cancelled',
+select t_assert((select derived_status from orders where id = (select id from cw_made)) = 'cancelled',
   'and the order is cancelled');
 
 -- just past the deadline, on a fresh order: refused, and the order survives
-truncate made;
-insert into made select place_order('eaa10000-0000-4000-8000-000000000001',
+truncate cw_made;
+insert into cw_made select place_order('eaa10000-0000-4000-8000-000000000001',
   '[{"variant_id": "ed100000-0000-4000-8000-00000000000a", "quantity": 1}]');
 reset role;
 update order_parts set cancellable_until = now() - interval '1 second'
- where order_id = (select id from made);
+ where order_id = (select id from cw_made);
 set role authenticated;
-select t_assert(t_ms(format($q$select cancel_order(%L)$q$, (select id from made))) = 'cancel_order:window_closed',
+select t_assert(t_ms(format($q$select cancel_order(%L)$q$, (select id from cw_made))) = 'cancel_order:window_closed',
   'one second past the deadline the cancel is refused');
-select t_assert((select derived_status from orders where id = (select id from made)) <> 'cancelled',
+select t_assert((select derived_status from orders where id = (select id from cw_made)) <> 'cancelled',
   'and the order is still live');
 
 -- the single-session runner: leave the role as this file found it
