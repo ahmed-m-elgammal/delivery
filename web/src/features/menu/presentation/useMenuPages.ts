@@ -39,7 +39,11 @@ export interface MenuPages {
  * category change starts again at page one. A late answer to an older request
  * is dropped, so fast typing never shows stale rows.
  */
-export function useMenuPages(vendorId: string | null, withCategories: boolean): MenuPages {
+export function useMenuPages(
+  vendorId: string | null,
+  withCategories: boolean,
+  size: number = MENU_PAGE_SIZE,
+): MenuPages {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQueryState] = useState('');
@@ -79,7 +83,7 @@ export function useMenuPages(vendorId: string | null, withCategories: boolean): 
     const id = ++request.current;
     setStatus('loading');
     menuRepository
-      .page({ vendorId, categoryId, query: searchWord, cursor })
+      .page({ vendorId, categoryId, query: searchWord, cursor, limit: size })
       .then((result) => {
         if (id !== request.current) return;
         setItems(result.items);
@@ -89,7 +93,7 @@ export function useMenuPages(vendorId: string | null, withCategories: boolean): 
       .catch(() => {
         if (id === request.current) setStatus('error');
       });
-  }, [vendorId, categoryId, searchWord, cursor, reloadKey]);
+  }, [vendorId, categoryId, searchWord, cursor, reloadKey, size]);
 
   const setCategory = useCallback((next: string | null) => setCategoryId(next), []);
   const setQuery = useCallback((next: string) => setQueryState(next), []);
@@ -108,7 +112,13 @@ export function useMenuPages(vendorId: string | null, withCategories: boolean): 
 
   const pageNumber = cursors.length;
   return {
-    page: { items, total, page: pageNumber, pageCount: Math.max(pageCountFor(total), pageNumber) },
+    page: {
+      items,
+      total,
+      size,
+      page: pageNumber,
+      pageCount: Math.max(pageCountFor(total, size), pageNumber),
+    },
     status,
     categories,
     categoryId,

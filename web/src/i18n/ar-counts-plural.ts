@@ -157,4 +157,12 @@ export const arCountsPlural: Record<string, string> = {
   'admin.counts.noun.refusedOrder.two': 'طلبين مرفوضين',
   'admin.counts.noun.refusedOrder.few': '{count} طلبات مرفوضة',
   'admin.counts.noun.refusedOrder.many': '{count} طلب مرفوض',
+  'menu.counts.waiting.one': 'صنف واحد مستني',
+  'menu.counts.waiting.two': 'صنفين مستنيين',
+  'menu.counts.waiting.few': '{count} أصناف مستنية',
+  'menu.counts.waiting.many': '{count} صنف مستني',
+  'menu.counts.priceChanges.one': 'تغيير سعر واحد اتبعت للموافقة.',
+  'menu.counts.priceChanges.two': 'تغييرين سعر اتبعتوا للموافقة.',
+  'menu.counts.priceChanges.few': '{count} تغييرات سعر اتبعتت للموافقة.',
+  'menu.counts.priceChanges.many': '{count} تغيير سعر اتبعت للموافقة.',
 };

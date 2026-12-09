@@ -11,7 +11,6 @@ import { formatCount } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import {
-  MENU_PAGE_SIZE,
   hasSizes,
   itemName,
   localName,
@@ -25,7 +24,7 @@ import styles from './menu.module.css';
 export function MenuView({ state }: { state: MenuState }) {
   const { t, locale } = useI18n();
   const { page } = state;
-  const first = page.total === 0 ? 0 : (page.page - 1) * MENU_PAGE_SIZE + 1;
+  const first = page.total === 0 ? 0 : (page.page - 1) * page.size + 1;
   const last = first === 0 ? 0 : first + page.items.length - 1;
   const soldOut = page.items.filter((item) => !item.available).length;
   const lead = menuLead({ shown: page.items.length, soldOut }, { count: (value) => formatCount(value, locale), countNoun: (value, noun) => countNoun(t, locale, value, noun) });

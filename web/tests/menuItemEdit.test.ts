@@ -5,24 +5,39 @@ import { MenuError, createSupabaseMenuRepository } from '../src/features/menu/da
 import { detailsReady, itemEditProposal } from '../src/features/menu/domain/menu.ts';
 import { parseEdit, proposedCategoryIds } from '../src/features/menu-approvals/domain/approvals.ts';
 
-test('a rename and move proposal trims names and leaves a blank language out', () => {
+test('a rename proposal trims names and leaves a blank language out', () => {
   assert.deepEqual(
-    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: '  ', nameEn: ' Grilled kebab ', categoryId: 'c1', needsPreparation: null }),
-    { name: { en: 'Grilled kebab' }, category_id: 'c1' },
+    itemEditProposal({ kind: 'details', itemId: 'i', name: { ar: '  ', en: ' Grilled kebab ' }, needsPreparation: null, variants: [] }),
+    { name: { en: 'Grilled kebab' } },
   );
   assert.deepEqual(
-    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'كباب', nameEn: '', categoryId: null, needsPreparation: null }),
+    itemEditProposal({ kind: 'details', itemId: 'i', name: { ar: 'كباب', en: '' }, needsPreparation: null, variants: [] }),
     { name: { ar: 'كباب' } },
   );
 });
 
+test('a details proposal carries only the parts the vendor moved', () => {
+  assert.deepEqual(
+    itemEditProposal({ kind: 'details', itemId: 'i', name: null, needsPreparation: null, variants: [{ id: 'v1', price: 1200 }] }),
+    { variants: [{ id: 'v1', price: 1200 }] },
+  );
+  assert.deepEqual(
+    itemEditProposal({ kind: 'details', itemId: 'i', name: null, needsPreparation: true, variants: [] }),
+    { needs_preparation: true },
+  );
+});
+
+test('a move carries the section alone: no name, so no rename is claimed', () => {
+  assert.deepEqual(itemEditProposal({ kind: 'move', itemId: 'i', categoryId: 'c1' }), { category_id: 'c1' });
+});
+
 test('the preparation switch rides the same proposal, and only when the vendor moved it', () => {
   assert.deepEqual(
-    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'مياه', nameEn: 'Water', categoryId: null, needsPreparation: false }),
+    itemEditProposal({ kind: 'details', itemId: 'i', name: { ar: 'مياه', en: 'Water' }, needsPreparation: false, variants: [] }),
     { name: { ar: 'مياه', en: 'Water' }, needs_preparation: false },
   );
   assert.deepEqual(
-    itemEditProposal({ kind: 'details', itemId: 'i', nameAr: 'مياه', nameEn: 'Water', categoryId: null, needsPreparation: null }),
+    itemEditProposal({ kind: 'details', itemId: 'i', name: { ar: 'مياه', en: 'Water' }, needsPreparation: null, variants: [] }),
     { name: { ar: 'مياه', en: 'Water' } },
   );
 });

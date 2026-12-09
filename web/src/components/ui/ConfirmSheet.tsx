@@ -13,6 +13,7 @@ export function ConfirmSheet({
   body,
   confirmLabel,
   cancelLabel,
+  confirmTone = 'danger',
   busy = false,
   onConfirm,
   onCancel,
@@ -22,6 +23,12 @@ export function ConfirmSheet({
   body: string;
   confirmLabel: string;
   cancelLabel: string;
+  /**
+   * `danger` (the default) is the commit step of a destructive sheet and
+   * nothing else. A step that only queues a change for approval - a section
+   * move, a rename - passes `primary`, so red keeps its one meaning.
+   */
+  confirmTone?: 'danger' | 'primary';
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -61,7 +68,7 @@ export function ConfirmSheet({
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={busy}>
+          <Button variant={confirmTone} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
         </div>

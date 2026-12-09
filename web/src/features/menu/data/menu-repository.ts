@@ -6,7 +6,6 @@ import {
   type MenuCursor,
   type MenuItem,
   type MenuRow,
-  type PriceEdit,
   type ItemEdit,
   itemEditProposal,
 } from '../domain/menu.ts';
@@ -26,6 +25,8 @@ export interface MenuQuery {
   categoryId: string | null;
   query: string;
   cursor: MenuCursor | null;
+  /** Rows to ask for; the server caps it at 50. Defaults to one price-grid page. */
+  limit?: number;
 }
 
 export interface MenuPageResult {
@@ -38,8 +39,6 @@ export interface MenuRepository {
   page(query: MenuQuery): Promise<MenuPageResult>;
   /** The in-stock switch. Live at once: running out is not a menu change. */
   setAvailability(itemId: string, available: boolean): Promise<void>;
-  /** Queues price changes for admin approval, one pending row per item, all or nothing. */
-  submitPriceEdits(vendorId: string, edits: PriceEdit[]): Promise<void>;
   /** Queues a rename, category move or removal for admin approval. Removal is an archive. */
   submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
 }
@@ -85,14 +84,14 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
       }));
     },
 
-    async page({ vendorId, categoryId, query, cursor }) {
+    async page({ vendorId, categoryId, query, cursor, limit }) {
       const { data, error } = await client.rpc('vendor_menu_page', {
         p_vendor_id: vendorId,
         p_category_id: categoryId,
         p_query: query.trim() === '' ? null : query,
         p_after_sort: cursor?.sort ?? null,
         p_after_id: cursor?.id ?? null,
-        p_limit: MENU_PAGE_SIZE,
+        p_limit: limit ?? MENU_PAGE_SIZE,
       });
       if (error) throw failureFor(error);
       const rows = (data ?? []) as Array<MenuRow & { total: number | string }>;
@@ -104,23 +103,6 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
         p_item_id: itemId,
         p_available: available,
       });
-      if (error) throw failureFor(error);
-    },
-
-    async submitPriceEdits(vendorId, edits) {
-      if (edits.length === 0) return;
-      const { data: sessionData } = await client.auth.getSession();
-      const userId = sessionData.session?.user.id;
-      if (!userId) throw new MenuError('noSession');
-      const rows = edits.map((edit) => ({
-        vendor_id: vendorId,
-        item_id: edit.itemId,
-        proposed: { variants: edit.variants },
-        status: 'pending',
-        submitted_by: userId,
-      }));
-      // one bulk insert is one statement: it lands whole or not at all
-      const { error } = await client.from('item_edits').insert(rows);
       if (error) throw failureFor(error);
     },
 

@@ -56,7 +56,7 @@ test('a refused stock switch and a second pending edit map to typed errors', asy
     (error: MenuError) => error.code === 'notAllowed',
   );
   await assert.rejects(
-    createSupabaseMenuRepository(failing('23505')).submitPriceEdits('v', [{ itemId: 'i', variants: [{ id: 'a', price: 1 }] }]),
+    createSupabaseMenuRepository(failing('23505')).submitItemEdit('v', { kind: 'move', itemId: 'i', categoryId: 'c' }),
     (error: MenuError) => error.code === 'alreadyPending',
   );
 });
