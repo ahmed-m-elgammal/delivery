@@ -568,7 +568,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
-  String get riderStopsDistanceLabel => 'المسافة بين الموقفين على الخط المستقيم';
+  String get riderStopsDistanceLabel =>
+      'المسافة بين الموقفين على الخط المستقيم';
 
   @override
   String get riderDropLockedNote => 'العنوان والتليفون يظهروا بعد ما تستلم';

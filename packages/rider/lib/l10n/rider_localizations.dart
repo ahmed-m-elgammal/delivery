@@ -1037,8 +1037,7 @@ abstract class RiderLocalizations {
   /// **'Call support to hand this order back.'**
   String get riderDropCallSupport;
 
-  /// The straight-line distance between the pickup and the drop-off, past a
-  /// kilometre.
+  /// The straight-line distance between the pickup and the drop-off, past a kilometre.
   ///
   /// In en, this message translates to:
   /// **'{km} km'**

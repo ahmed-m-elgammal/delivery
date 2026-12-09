@@ -121,9 +121,12 @@ void main() {
     await show(t, FakeActions([card()]), onCall: dialed.add);
     // The customer's number sits behind an icon button, never in text: the
     // branch's is a labelled link under its address.
-    await t.tap(find.widgetWithIcon(AppIconButton, Icons.call_rounded));
     await t.tap(find.text('Call branch'));
-    expect(dialed, ['+201000000002', '+201000000001']);
+    final call = find.widgetWithIcon(AppIconButton, Icons.call_rounded);
+    await t.scrollUntilVisible(call, 120);
+    await t.pumpAndSettle();
+    await t.tap(call);
+    expect(dialed, ['+201000000001', '+201000000002']);
   });
 
   testWidgets('without a way to dial the call buttons are not shown', (

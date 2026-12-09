@@ -19,6 +19,9 @@ void main() {
     Locale locale = const Locale('en'),
     Map<String, dynamic>? branch,
     Map<String, dynamic>? customer,
+    String? floor,
+    String? flat,
+    String? landmark,
     void Function(String)? onCall,
     void Function(Uri)? onOpenMaps,
     Size size = const Size(1170, 2532),
@@ -31,6 +34,9 @@ void main() {
       status: status,
       branchPin: branch,
       customerPin: customer,
+      addressFloor: floor,
+      addressApartment: flat,
+      addressLandmark: landmark,
     );
     await t.pumpWidget(
       MaterialApp(
@@ -109,21 +115,46 @@ void main() {
     t,
   ) async {
     final dialed = <String>[];
-    await show(t, onCall: dialed.add);
+    await show(
+      t,
+      floor: '3',
+      flat: '7',
+      landmark: 'next to El Nour pharmacy',
+      onCall: dialed.add,
+    );
     expect(find.text('Mona'), findsOneWidget);
+    // The four parts of the door (0156) are shut with the address.
+    expect(find.textContaining('next to El Nour pharmacy'), findsNothing);
     expect(find.text('Address and phone show after pickup'), findsOneWidget);
     expect(find.text('12 Street 9'), findsNothing);
     expect(find.text('+201000000002'), findsNothing);
     expect(find.text('Directions'), findsNothing);
-    // The number is behind the one button that can reach it.
-    await t.tap(find.widgetWithIcon(AppIconButton, Icons.call_rounded));
+    // The number is behind the one button that can reach it. The row sits
+    // below the fold on a tall card, so it is scrolled to first.
+    final call = find.widgetWithIcon(AppIconButton, Icons.call_rounded);
+    await t.scrollUntilVisible(call, 120);
+    await t.pumpAndSettle();
+    await t.tap(call);
     expect(dialed, ['+201000000002']);
   });
 
   testWidgets('after pickup it opens into the full block', (t) async {
-    await show(t, status: 'picked_up', customer: customerPin, onOpenMaps: (_) {});
+    await show(
+      t,
+      status: 'picked_up',
+      customer: customerPin,
+      floor: '3',
+      flat: '7',
+      landmark: 'next to El Nour pharmacy',
+      onOpenMaps: (_) {},
+    );
     expect(find.text('Mona'), findsOneWidget);
     expect(find.text('12 Street 9'), findsOneWidget);
+    // And they come back with it, on one line, the way it is said at a door.
+    expect(
+      find.text('Floor 3 · Flat 7 · next to El Nour pharmacy'),
+      findsOneWidget,
+    );
     expect(find.text('Address and phone show after pickup'), findsNothing);
     expect(find.text('Directions'), findsOneWidget);
     // Masked here too: the number never becomes text on the screen.
