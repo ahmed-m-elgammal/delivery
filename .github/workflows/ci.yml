@@ -216,6 +216,41 @@ jobs:
       - name: seeds queue in Postgres, not only in the runner
         run: tools/test_seed_db_queue.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
 
+  perf-budgets:
+    # The paths a customer, a vendor, a rider and the admin wait for, timed end
+    # to end against a budget, on a seeded city-launch volume (supabase/perf:
+    # 40,000 orders, 43,000 parts, 147,000 ledger rows, 40 vendors, 98 riders).
+    #
+    # Its own container, on purpose: a load like this must never reach the
+    # shared marketak-test project, which the end-to-end walks depend on. The
+    # container is thrown away with the job.
+    #
+    # The budgets are in supabase/perf/budgets.sql, each 4x its measured mean.
+    # A failure prints the path, the mean it got and the budget it broke, so a
+    # red run says what regressed without anyone opening the log twice.
+    #
+    # Gated on db-changes like marketak-test, so a Dart-only or web-only pull
+    # request does not pay for the seed; a push to main always runs it.
+    runs-on: ubuntu-latest
+    needs: db-changes
+    if: needs.db-changes.outputs.db == 'true'
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: apply the migrations, seed the launch volume, time every path
+        run: tools/run_perf_budgets.sh "host=localhost port=5432 dbname=postgres user=postgres password=postgres"
+
   db-changes:
     # Does this pull request touch the database at all? A Dart-only or web-only
     # PR does not pay for the SQL suite: this job answers the question, and
