@@ -642,6 +642,6 @@
   "@riderDropStay": {"description": "The filled button in the drop dialog: nothing changes."},
   "riderDropConfirm": "Hand it back",
   "@riderDropConfirm": {"description": "The outlined button in the drop dialog: the order leaves this rider."},
-  "riderDropAfterPickup": "You picked this order up already. Call support to hand it back.",
-  "@riderDropAfterPickup": {"description": "The server refused the drop because the order is past pickup (0155)."}
+  "riderDropCallSupport": "Call support to hand this order back.",
+  "@riderDropCallSupport": {"description": "Under the step once the order is past pickup: there is no way out but support (0155)."}
 }

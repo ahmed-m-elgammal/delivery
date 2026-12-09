@@ -7,10 +7,11 @@
 #   race 2  N riders for the order a rider just handed back -> one winner, both
 #           bags, one accepted offer per bag
 #   race 3  drop vs admin_assign_rider, R rounds -> no 40P01, one rider on the bag
-#   race 4  drop vs picked_up started together, R rounds -> no 40P01. The drop
-#           takes the order row before the part, as every other writer does; a
-#           version that took the part first deadlocks here and not in race 1,
-#           where the calls are deliberately staggered
+#   race 4  drop vs picked_up started together, R rounds -> no 40P01, and
+#           exactly one wins with the loser's code asserted, as in race 1. The
+#           drop takes the order row before the part, as every other writer
+#           does; a version that took the part first deadlocks here and not in
+#           race 1, where the calls are deliberately staggered
 # Usage: tools/test_drop_concurrency.sh "<psql URL>"   Needs migrations applied.
 # order_events and audit_log are append-only, so run it on a scratch database;
 # it refuses to start when fixtures from an earlier run are still there.
@@ -147,8 +148,16 @@ for r in $(seq 1 "$R"); do
   if grep -qE '40P01|deadlock' "$work/r4d_$r.err" "$work/r4p_$r.err" 2>/dev/null; then
     fail "round $r: deadlock between the drop and the pickup (the drop must lock the order row first)"
   fi
-  [ "$(cat "$work/r4d_$r")" = ok ] && [ "$(cat "$work/r4p_$r")" = ok ] \
+  d="$(cat "$work/r4d_$r")"; p="$(cat "$work/r4p_$r")"
+  [ "$d" = ok ] && [ "$p" = ok ] \
     && fail "round $r: both the drop and the pickup succeeded"
+  if [ "$d" = ok ]; then
+    [ "$p" = rider_order:not_your_order ] || fail "round $r: pickup after a drop answered $p"
+  elif [ "$p" = ok ]; then
+    [ "$d" = rider_order:after_pickup ] || fail "round $r: drop after a pickup answered $d"
+  else
+    fail "round $r: neither the drop nor the pickup landed (drop $d, pickup $p)"
+  fi
 done
 echo "race 4 ($R rounds, drop vs picked_up started together): no deadlocks, one winner each"
 

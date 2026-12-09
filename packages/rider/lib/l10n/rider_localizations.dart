@@ -1007,11 +1007,12 @@ abstract class RiderLocalizations {
   /// **'Hand it back'**
   String get riderDropConfirm;
 
-  /// The server refused the drop because the order is past pickup (0155).
+  /// Under the step once the order is past pickup: there is no way out but
+  /// support (0155).
   ///
   /// In en, this message translates to:
-  /// **'You picked this order up already. Call support to hand it back.'**
-  String get riderDropAfterPickup;
+  /// **'Call support to hand this order back.'**
+  String get riderDropCallSupport;
 }
 
 class _RiderLocalizationsDelegate

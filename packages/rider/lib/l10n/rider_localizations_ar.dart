@@ -538,6 +538,5 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDropConfirm => 'آه، رجّعه';
 
   @override
-  String get riderDropAfterPickup =>
-      'استلمت الطلب ده خلاص. كلّم الدعم عشان ترجّعه.';
+  String get riderDropCallSupport => 'كلّم الدعم عشان ترجّع الطلب.';
 }

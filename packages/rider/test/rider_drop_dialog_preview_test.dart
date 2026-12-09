@@ -6,18 +6,19 @@ import 'package:test_harness/test_harness.dart';
 import 'support/fake_orders.dart';
 
 /// The way out of a job a rider cannot do: the question he is asked before the
-/// order leaves him, and the line he gets when the server answers that the food
-/// is already with him (0155). Both languages, and the refusal on the screen it
-/// appears on, because that line is the only thing standing between him and a
-/// job he cannot hand back.
+/// order leaves him, and the screen once the order is past the point where a
+/// drop is possible (0155). Both languages. Every frame here is a state a real
+/// order reaches through the app, so what the screenshots show is what a rider
+/// sees.
 void main() {
   setUpAll(loadBrandFonts);
 
   Future<void> show(
     WidgetTester t,
     Locale locale, {
-    Object? dropStep,
+    Map<String, dynamic>? payload,
   }) async {
+    final order = payload ?? card();
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -31,8 +32,8 @@ void main() {
         ],
         supportedLocales: RiderLocalizations.supportedLocales,
         home: RiderOrderScreen(
-          order: RiderOrder.fromJson(card()),
-          actions: FakeActions([card()], dropStep: dropStep),
+          order: RiderOrder.fromJson(order),
+          actions: FakeActions([order]),
           onCall: null,
         ),
       ),
@@ -56,13 +57,15 @@ void main() {
     await t.pumpWidget(const SizedBox());
   }
 
-  Future<void> refused(WidgetTester t, Locale locale, String name) async {
-    await show(t, locale, dropStep: const AfterPickupException());
-    final l10n = RiderLocalizations.of(t.element(find.byType(RiderOrderScreen)));
-    await t.tap(find.text(l10n.riderDropAction));
-    await t.pumpAndSettle();
-    await t.tap(find.text(l10n.riderDropConfirm));
-    await t.pumpAndSettle();
+  /// A card at [payload]'s state, as the rider gets to it: no tap, no refusal
+  /// learned from the server. If the action cannot succeed it is not drawn.
+  Future<void> state(
+    WidgetTester t,
+    Locale locale,
+    Map<String, dynamic> payload,
+    String name,
+  ) async {
+    await show(t, locale, payload: payload);
     await expectLater(
       find.byType(RiderOrderScreen),
       matchesGoldenFile('goldens/$name.png'),
@@ -78,11 +81,35 @@ void main() {
     await ask(t, const Locale('ar'), 'rider_drop_ask_ar');
   });
 
-  testWidgets('the refusal past pickup in English', (t) async {
-    await refused(t, const Locale('en'), 'rider_drop_refused_en');
+  testWidgets('picked up, in English', (t) async {
+    await state(
+      t,
+      const Locale('en'),
+      card(status: 'picked_up'),
+      'rider_drop_past_pickup_en',
+    );
   });
 
-  testWidgets('the refusal past pickup in Arabic', (t) async {
-    await refused(t, const Locale('ar'), 'rider_drop_refused_ar');
+  testWidgets('picked up, in Arabic', (t) async {
+    await state(
+      t,
+      const Locale('ar'),
+      card(status: 'picked_up'),
+      'rider_drop_past_pickup_ar',
+    );
+  });
+
+  testWidgets('still at ready, but the order fee is written, in English', (
+    t,
+  ) async {
+    // the other way an order goes past the point of no return: another bag of
+    // it was delivered and the ledger moved. The chip still says ready, and
+    // that is true - this bag is at the counter - but the money has moved.
+    await state(
+      t,
+      const Locale('en'),
+      cardFeeLedgered(),
+      'rider_drop_ledgered_en',
+    );
   });
 }

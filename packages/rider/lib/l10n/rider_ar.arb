@@ -177,6 +177,6 @@
   "@riderDropStay": {"description": "Arabic: Egyptian, the rider is spoken to."},
   "riderDropConfirm": "آه، رجّعه",
   "@riderDropConfirm": {"description": "Arabic: Egyptian, the rider is spoken to."},
-  "riderDropAfterPickup": "استلمت الطلب ده خلاص. كلّم الدعم عشان ترجّعه.",
-  "@riderDropAfterPickup": {"description": "Arabic: Egyptian, the rider is spoken to."}
+  "riderDropCallSupport": "كلّم الدعم عشان ترجّع الطلب.",
+  "@riderDropCallSupport": {"description": "Arabic: Egyptian, the rider is spoken to."}
 }

@@ -541,6 +541,5 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDropConfirm => 'Hand it back';
 
   @override
-  String get riderDropAfterPickup =>
-      'You picked this order up already. Call support to hand it back.';
+  String get riderDropCallSupport => 'Call support to hand this order back.';
 }

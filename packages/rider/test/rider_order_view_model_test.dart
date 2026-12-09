@@ -3,11 +3,14 @@ import 'package:rider/rider.dart';
 
 import 'support/fake_orders.dart';
 
-RiderOrderViewModel vm(String status, FakeActions actions) =>
-    RiderOrderViewModel(
-      order: RiderOrder.fromJson(card(status: status)),
-      actions: actions,
-    );
+RiderOrderViewModel vm(
+  String status,
+  FakeActions actions, {
+  bool feeCollected = false,
+}) => RiderOrderViewModel(
+  order: RiderOrder.fromJson(card(status: status, feeCollected: feeCollected)),
+  actions: actions,
+);
 
 void main() {
   test('the next step follows the flow and ends after delivered', () {
@@ -104,7 +107,7 @@ void main() {
     expect(actions.dropped, ['p1']);
   });
 
-  test('a drop past pickup says why and leaves the order his', () async {
+  test('a drop past pickup says why, and the action is gone', () async {
     final m = vm(
       'ready',
       FakeActions([card()], dropStep: const AfterPickupException()),
@@ -113,6 +116,20 @@ void main() {
     expect(m.problem, RiderStepProblem.afterPickup);
     expect(m.dropped, isFalse);
     expect(m.changed, isTrue);
+    // the server said the order moved on, so the client stops offering the
+    // action rather than leaving a control that can only fail
+    expect(m.pastPickup, isTrue);
+    expect(m.canDrop, isFalse);
+  });
+
+  test('a bag whose order fee is already ledgered offers no way out', () {
+    final m = vm(
+      'ready',
+      FakeActions([card(feeCollected: true)]),
+      feeCollected: true,
+    );
+    expect(m.pastPickup, isTrue);
+    expect(m.canDrop, isFalse);
   });
 
   test('a drop the server no longer knows reports not yours', () async {

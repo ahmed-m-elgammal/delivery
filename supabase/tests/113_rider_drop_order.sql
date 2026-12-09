@@ -12,7 +12,7 @@
 reset role;
 begin;
 
-create or replace function t_drop_112(p_sql text) returns text
+create or replace function t_drop_113(p_sql text) returns text
 language plpgsql as $f$
 begin
   execute p_sql;
@@ -109,7 +109,7 @@ insert into dispatch_offers (part_id, rider_id, answer, answered_at)
 -- the order's derived status is written by the triggers on a real event; the
 -- fixtures insert rows straight in, so whatever it reads now is what a drop
 -- must leave alone
-create temp table pre_112 as
+create temp table pre_113 as
   select id, derived_status from orders where id::text like 'fd113000%';
 
 select t_assert((select count(*) from order_parts
@@ -129,7 +129,7 @@ select t_assert((select jsonb_array_length(j -> 'parts') from drop1) = 2,
   'one call released both bags of the order');
 select t_assert((select j ->> 'number' from drop1) like 'MK-%', 'and it answers the order code');
 -- a second tap on the same screen is not a second drop
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000001')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000001')$q$)
   = 'rider_order:not_your_order', 'a second drop of the same order is refused');
 reset role;
 
@@ -166,42 +166,42 @@ select t_assert((select count(*) from notifications where part_id::text like 'fd
   'and no push: 0149 fires on a rider arriving, not on one handing the job back');
 select t_assert((select o.derived_status from orders o
                   where o.id = 'fd113000-0000-4000-8000-000000000001')
-  is not distinct from (select p.derived_status from pre_112 p
+  is not distinct from (select p.derived_status from pre_113 p
                          where p.id = 'fd113000-0000-4000-8000-000000000001'),
   'the customer''s order reads exactly what it read before the drop');
-select t_assert((select count(*) from orders o join pre_112 p on p.id = o.id
+select t_assert((select count(*) from orders o join pre_113 p on p.id = o.id
                   where o.derived_status is distinct from p.derived_status) = 0,
   'no order of this fixture changed its status at all');
 
 -- ===== every status the rule opens, and every one it refuses =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000003')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000003')$q$)
   = 'ok', 'placed is before pickup, so it drops');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000004')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000004')$q$)
   = 'ok', 'accepted drops: the sealed bag the system accepted');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000005')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000005')$q$)
   = 'ok', 'preparing drops');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000006')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000006')$q$)
   = 'rider_order:after_pickup', 'picked_up does not: the food is in his hands');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000007')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000007')$q$)
   = 'rider_order:after_pickup', 'on_the_way does not');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000008')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000008')$q$)
   = 'rider_order:after_pickup', 'delivered does not');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000009')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000009')$q$)
   = 'rider_order:after_pickup',
   'a ready bag on an order with a ledger row does not: the fee is written');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000a')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000a')$q$)
   = 'rider_order:not_your_order', 'somebody else''s bag answers like an unknown one');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000b')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000b')$q$)
   = 'rider_order:not_your_order', 'a bag in the pool that nobody holds is not his to drop');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000c')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000c')$q$)
   = 'rider_order:not_your_order', 'a cancelled bag is not open any more');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000e')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000e')$q$)
   = 'rider_order:not_your_order', 'an order he carries nothing of is not his');
-select t_assert(t_drop_112($q$select rider_drop_order('fd11ffff-0000-4000-8000-0000000000ff')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd11ffff-0000-4000-8000-0000000000ff')$q$)
   = 'rider_order:not_your_order', 'an unknown id cannot be probed');
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000d',
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000d',
     repeat('x', 201))$q$) = 'rider_order:invalid_reason',
   'a reason over 200 characters is refused before anything moves');
 reset role;
@@ -220,10 +220,10 @@ select t_assert((select count(*) from audit_log
 -- ===== not a rider at all, and a rider who carries nothing =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000005"}', false);
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-000000000006')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-000000000006')$q$)
   = 'rider_order:not_a_rider', 'a plain user is refused before anything is read');
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000006"}', false);
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000a')$q$)
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000a')$q$)
   = 'rider_order:not_your_order', 'another rider carrying nothing of it is refused too');
 reset role;
 
@@ -239,7 +239,7 @@ select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-0000000
 select t_assert((select count(*) from jsonb_array_elements(rider_pool() -> 'orders') e
                   where e ->> 'order_id' = 'fd113000-0000-4000-8000-000000000001') = 1,
   'the handed-back order is in B''s pool');
-select t_assert(t_drop_112($q$select rider_claim('fd113000-0000-4000-8000-000000000001')$q$) = 'ok',
+select t_assert(t_drop_113($q$select rider_claim('fd113000-0000-4000-8000-000000000001')$q$) = 'ok',
   'and B can claim it');
 reset role;
 select t_assert((select count(*) from order_parts
@@ -259,10 +259,10 @@ select t_assert((select count(*) from dispatch_offers
 -- ===== the vendor's reject window (0150) was closed, and reopens =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000004"}', false);
-select t_assert(t_drop_112($q$select vendor_order_action('fd114000-0000-4000-8000-00000000000d', 'reject')$q$)
+select t_assert(t_drop_113($q$select vendor_order_action('fd114000-0000-4000-8000-00000000000d', 'reject')$q$)
   = 'vendor_order:rider_assigned', 'with a rider on the bag the kitchen cannot reject it');
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_drop_112($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000d',
+select t_assert(t_drop_113($q$select rider_drop_order('fd114000-0000-4000-8000-00000000000d',
     'the shop was shut')$q$) = 'ok', 'he hands it back, and says why');
 reset role;
 select t_assert((select diff ->> 'reason' from audit_log
@@ -276,7 +276,7 @@ select t_assert((select count(*) from order_parts
   'the bag is nobody''s and waiting again');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fd110000-0000-4000-8000-000000000004"}', false);
-select t_assert(t_drop_112($q$select vendor_order_action('fd114000-0000-4000-8000-00000000000d', 'reject')$q$)
+select t_assert(t_drop_113($q$select vendor_order_action('fd114000-0000-4000-8000-00000000000d', 'reject')$q$)
   = 'ok', 'and the kitchen may reject it again, which is the point of 0150');
 reset role;
 select t_assert((select status_code from order_parts

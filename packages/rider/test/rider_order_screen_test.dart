@@ -248,7 +248,7 @@ void main() {
     expect(find.byType(RiderOrderScreen), findsOneWidget);
   });
 
-  testWidgets('a refusal past pickup says why and keeps the screen open', (
+  testWidgets('a refusal past pickup says where to go, and the action goes', (
     t,
   ) async {
     final actions = FakeActions([card()], dropStep: const AfterPickupException());
@@ -257,12 +257,21 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Hand it back'));
     await t.pumpAndSettle();
-    expect(
-      find.text('You picked this order up already. Call support to hand it back.'),
-      findsOneWidget,
-    );
+    expect(find.text('Call support to hand this order back.'), findsOneWidget);
+    // the order moved on under him, so nothing is left that can only fail
+    expect(find.text("Can't take it"), findsNothing);
     expect(find.byType(RiderOrderScreen), findsOneWidget);
     expect(actions.dropped, ['p1']);
+  });
+
+  testWidgets('a ready bag on a ledgered order offers support, not an action', (
+    t,
+  ) async {
+    // the honest state for it: the order's fee is already written because a bag
+    // of that order was delivered, so the server refuses a drop on this bag too
+    await show(t, FakeActions([card()]), feeCollected: true);
+    expect(find.text("Can't take it"), findsNothing);
+    expect(find.text('Call support to hand this order back.'), findsOneWidget);
   });
 
   testWidgets('confirming hands it back and closes the screen with true', (

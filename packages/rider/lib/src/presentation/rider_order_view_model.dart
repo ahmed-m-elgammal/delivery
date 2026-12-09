@@ -16,6 +16,7 @@ class RiderOrderViewModel extends ChangeNotifier {
   bool _busy = false;
   bool _changed = false;
   bool _dropped = false;
+  bool _refusedPastPickup = false;
   bool _disposed = false;
   RiderStepProblem _problem = RiderStepProblem.none;
 
@@ -33,11 +34,23 @@ class RiderOrderViewModel extends ChangeNotifier {
   /// The step the button takes, or null when the bag has none.
   String? get nextAction => nextRiderAction(_order.status);
 
-  /// Whether the way out of this order is still open (0155). The server is the
-  /// one that decides - it also refuses when another bag of the same order has
-  /// been picked up - so this only decides whether the button is drawn.
+  /// Whether the way out of this order is still open (0155). The client uses
+  /// the same rule the server enforces, so it never offers a control that can
+  /// only fail: the bag is before pickup, the order's fee is not ledgered yet
+  /// (which is what the ledger row the server refuses on means), and the server
+  /// has not already told us it moved on. The server stays the authority; this
+  /// only decides what is drawn.
   bool get canDrop =>
-      !_dropped && dropAllowedStatuses.contains(_order.status);
+      !_dropped && !pastPickup && dropAllowedStatuses.contains(_order.status);
+
+  /// The order is past the line Ali drew: picked up or later, or its fee is
+  /// already ledgered, or the server refused a drop because it got there first.
+  /// Handing it back is a support call from here, and the screen says so
+  /// instead of drawing an action that cannot succeed.
+  bool get pastPickup =>
+      _refusedPastPickup ||
+      _order.deliveryFeeCollected ||
+      !dropAllowedStatuses.contains(_order.status);
 
   /// How far through the delivery this bag is, 0 to 1, for the strip under the
   /// status word. It is a reading of the step the server sent, never a clock or
@@ -90,8 +103,10 @@ class RiderOrderViewModel extends ChangeNotifier {
       _changed = true;
       done = true;
     } on AfterPickupException {
-      // the order moved on under him: the list is stale either way
+      // the order moved on under him: it is a support call from here, so the
+      // action goes away and the line that replaces it says why
       _problem = RiderStepProblem.afterPickup;
+      _refusedPastPickup = true;
       _changed = true;
     } on NotYourOrderException {
       _problem = RiderStepProblem.notYours;

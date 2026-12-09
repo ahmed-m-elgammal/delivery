@@ -109,7 +109,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     RiderStepProblem.none => null,
     RiderStepProblem.wrongStep => l10n.riderStepWrong,
     RiderStepProblem.notYours => l10n.riderStepNotYours,
-    RiderStepProblem.afterPickup => l10n.riderDropAfterPickup,
+    RiderStepProblem.afterPickup => l10n.riderDropCallSupport,
     RiderStepProblem.failed => l10n.riderStepFailed,
   };
 
@@ -139,6 +139,7 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
         final order = _viewModel.order;
         final action = _viewModel.nextAction;
         final canDrop = _viewModel.canDrop;
+        final pastPickup = _viewModel.pastPickup;
         final problem = _problem(l10n);
         return PopScope<bool>(
           canPop: false,
@@ -217,7 +218,11 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                             ),
                           // The way out sits under the step, quiet and last: it
                           // is the rare move, and it is never the one a thumb
-                          // lands on by accident.
+                          // lands on by accident. Past pickup there is no way
+                          // out but support, so the action goes away and the
+                          // line that replaces it says where to go - once, in
+                          // the error colour when the server has just refused,
+                          // quietly otherwise.
                           if (canDrop)
                             Padding(
                               padding: const EdgeInsets.only(
@@ -229,6 +234,22 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                                 onPressed: _viewModel.busy
                                     ? null
                                     : () => _drop(l10n),
+                              ),
+                            )
+                          else if (pastPickup && problem == null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xs,
+                              ),
+                              child: Text(
+                                l10n.riderDropCallSupport,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
                               ),
                             ),
                         ],
