@@ -78,7 +78,7 @@ test('the order travels from the customer to the vendor board, to the rider, to 
   });
 
   await test.step('API: the rider takes it, drives it and delivers it', async () => {
-    await api.riderWalk(partId, orderId, adminToken);
+    await api.riderWalk([partId], orderId, adminToken);
     const after = await api.readOrder(orderId, customerToken);
     expect(after.derived_status, 'the whole order reads delivered').toBe('delivered');
   });

@@ -195,15 +195,21 @@ export async function adminOrderCode(orderId: string, adminToken: string): Promi
   return code;
 }
 
-/** The rider's walk, at the API layer: the rider app has no browser build here. */
-export async function riderWalk(partId: string, orderId: string, adminToken: string): Promise<void> {
+/**
+ * The rider's walk, at the API layer: the rider app has no browser build here.
+ * One order can hold a part per vendor, and the order is only delivered once
+ * every part is, so each part walks the three steps.
+ */
+export async function riderWalk(partIds: string[], orderId: string, adminToken: string): Promise<void> {
   const riderToken = await signIn(need('E2E_RIDER_EMAIL'), need('E2E_RIDER_PASSWORD'));
   const riderId = await userIdOf(riderToken);
   const assign = await rpc('admin_assign_rider', { p_order_id: orderId, p_rider_id: riderId }, adminToken);
   if (assign.status >= 300) throw new Error(`admin_assign_rider failed: ${assign.status} ${errorText(assign)}`);
-  for (const action of ['picked_up', 'on_the_way', 'delivered']) {
-    const step = await rpc('rider_order_action', { p_part_id: partId, p_action: action }, riderToken);
-    if (step.status >= 300) throw new Error(`rider_order_action ${action} failed: ${step.status} ${errorText(step)}`);
+  for (const partId of partIds) {
+    for (const action of ['picked_up', 'on_the_way', 'delivered']) {
+      const step = await rpc('rider_order_action', { p_part_id: partId, p_action: action }, riderToken);
+      if (step.status >= 300) throw new Error(`rider_order_action ${action} failed: ${step.status} ${errorText(step)}`);
+    }
   }
 }
 
@@ -264,4 +270,65 @@ export async function displayName(userId: string, adminToken: string): Promise<s
 export async function setSetting(key: string, value: unknown, adminToken: string): Promise<void> {
   const result = await rpc('update_settings', { p_changes: { [key]: value } }, adminToken);
   if (result.status >= 300) throw new Error(`update_settings ${key} failed: ${result.status} ${errorText(result)}`);
+}
+
+export interface Quote {
+  items_total: number;
+  delivery_fee: number;
+  total: number;
+  mode: string;
+  out_of_range: boolean;
+  vendor_count: number;
+  legs: { distance_km: number | string; gap_km: number | string | null }[];
+}
+
+/** The cart's own quote: the number the app shows before checkout. */
+export async function quoteCart(
+  customerToken: string,
+  addressId: string | null,
+  lines: { variant_id: string; quantity: number }[],
+): Promise<Quote> {
+  const result = await rpc('quote_cart', { p_address_id: addressId, p_lines: lines, p_fulfilment: 'delivery' }, customerToken);
+  if (result.status !== 200 || !result.data) throw new Error(`quote_cart failed: ${result.status} ${errorText(result)}`);
+  return result.data as Quote;
+}
+
+/** Every settings row the money legs need, as plain values. */
+export async function settingsValues(keys: string[]): Promise<Record<string, unknown>> {
+  const result = await table('settings', 'select=key,value');
+  if (result.status !== 200) throw new Error(`settings unreadable: ${result.status} ${errorText(result)}`);
+  const rows = (Array.isArray(result.data) ? result.data : []) as { key: string; value: unknown }[];
+  const wanted = new Set(keys);
+  const values: Record<string, unknown> = {};
+  for (const row of rows) if (wanted.has(row.key)) values[row.key] = row.value;
+  const missing = keys.filter((key) => !(key in values));
+  if (missing.length > 0) throw new Error(`settings rows missing: ${missing.join(', ')}`);
+  return values;
+}
+
+/**
+ * The fixture kitchens tools/seed_ui_e2e_vendors.sh creates, each with one
+ * purchasable variant, in slug order. A cart of `count` vendors is the first
+ * `count` entries.
+ */
+export async function fixtureKitchens(count: number): Promise<VendorFixture[]> {
+  const kitchens: VendorFixture[] = [];
+  for (let n = 1; n <= count; n += 1) kitchens.push(await vendorFixture(`ui-e2e-kitchen-${n}`));
+  return kitchens;
+}
+
+/** place_order with a cart of several vendors: the same call, more lines. */
+export async function placeOrderWithLines(
+  customerToken: string,
+  addressId: string | null,
+  lines: { variant_id: string; quantity: number }[],
+): Promise<string> {
+  const result = await rpc(
+    'place_order',
+    { p_address_id: addressId, p_lines: lines, p_promo_code: null, p_fulfilment: 'delivery' },
+    customerToken,
+  );
+  const orderId = typeof result.data === 'string' ? result.data : null;
+  if (!orderId) throw new Error(`place_order failed: ${result.status} ${errorText(result)}`);
+  return orderId;
 }

@@ -26,14 +26,23 @@ and a green run must never be reported as one.
   ready (UI), the rider takes it and delivers it (API), the admin finds it on the
   orders screen (UI) and the settlements screen shows the balance the ledger
   holds for that vendor and that rider (UI against the ledger, read over the API).
+- `tests/money-multi-vendor.spec.ts`: the cart quotes a three-vendor delivery
+  fee (API), the fee is recomputed here from the settings and the legs the
+  server returned and must match, the admin switches the fee formula on the
+  settings screen and the quote must move to the other formula (UI then API),
+  the formula goes back, the order is placed and the fee and total charged must
+  be the fee and total the cart showed, and the ledger must take the commission
+  off the fee and pay each vendor its own food total.
 - `tests/settings-cancel-window.spec.ts`: the admin changes the customer cancel
   window on the settings screen and saves (UI), the screen reads it back (UI),
   the server holds it and gives the next order that window (API), and then the
   value goes back and the window goes back with it.
 
 Fixtures come from `tools/seed_order_e2e.sh` (customer, vendor, admin and rider
-logins, the vendor's address and fee settings) and
-`tools/seed_demo_menus.sh` (the vendor and its menu). The workflow removes the
+logins, the vendor's address and fee settings), `tools/seed_demo_menus.sh` (the
+vendor and its menu) and `tools/seed_ui_e2e_vendors.sh` (six extra kitchens,
+marked `is_test` so no customer ever lists them, all on one point so the
+multi-vendor fee is the formula and nothing else). The workflow removes the
 rows it wrote and fails if anything is left behind.
 
 ## Running it

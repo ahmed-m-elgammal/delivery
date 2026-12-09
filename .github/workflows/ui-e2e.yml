@@ -54,6 +54,8 @@ jobs:
         run: tools/order_e2e_residue.sh --expect any
       - name: seed the e2e logins (customer, vendor, admin, rider), address, fee and promo
         run: tools/seed_order_e2e.sh
+      - name: seed the six kitchens the multi-vendor money legs need
+        run: tools/seed_ui_e2e_vendors.sh
 
       - name: install the dashboard
         working-directory: web
