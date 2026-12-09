@@ -420,30 +420,6 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get searchRetry;
-
-  /// Vendor page: the dialog title when a tap would add a second vendor to the cart
-  ///
-  /// In en, this message translates to:
-  /// **'Start a new cart?'**
-  String get newCartTitle;
-
-  /// Vendor page: the dialog body when a tap would add a second vendor to the cart
-  ///
-  /// In en, this message translates to:
-  /// **'Your cart has items from another vendor. A new cart replaces them.'**
-  String get newCartBody;
-
-  /// Vendor page: the dialog action that leaves the cart alone
-  ///
-  /// In en, this message translates to:
-  /// **'Keep my cart'**
-  String get newCartKeep;
-
-  /// Vendor page: the dialog action that empties the cart and adds this vendor
-  ///
-  /// In en, this message translates to:
-  /// **'Start new cart'**
-  String get newCartStart;
 }
 
 class _CatalogLocalizationsDelegate

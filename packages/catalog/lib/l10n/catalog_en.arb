@@ -253,21 +253,5 @@
   "searchRetry": "Try again",
   "@searchRetry": {
     "description": "Dish search screen."
-  },
-  "newCartTitle": "Start a new cart?",
-  "@newCartTitle": {
-    "description": "Vendor page: the dialog title when a tap would add a second vendor to the cart"
-  },
-  "newCartBody": "Your cart has items from another vendor. A new cart replaces them.",
-  "@newCartBody": {
-    "description": "Vendor page: the dialog body when a tap would add a second vendor to the cart"
-  },
-  "newCartKeep": "Keep my cart",
-  "@newCartKeep": {
-    "description": "Vendor page: the dialog action that leaves the cart alone"
-  },
-  "newCartStart": "Start new cart",
-  "@newCartStart": {
-    "description": "Vendor page: the dialog action that empties the cart and adds this vendor"
   }
 }
