@@ -14,10 +14,15 @@ cd packages/rider || exit 1
 
 # count_frames <log>: the distinct test names the runner printed, minus its
 # loading line, its hooks and its summary.
+#
+# The runner prints two shapes depending on where it runs: one line per test
+# with a ✅ in CI, and a progress line with the elapsed time locally. Both are
+# read, so the count is the same on a laptop and in the gate.
 count_frames() {
-  grep -oE "^[0-9]{2}:[0-9]{2} \+[0-9]+: .*" "$1" |
-    sed -E 's/^[0-9:]+ \+[0-9]+: //' |
-    grep -vE '^\(|^loading |^All tests passed|^Some tests failed' |
+  {
+    grep -oE "^✅ .*" "$1" | sed -E 's/^✅ //'
+    grep -oE "^[0-9]{2}:[0-9]{2} \+[0-9]+: .*" "$1" | sed -E 's/^[0-9:]+ \+[0-9]+: //'
+  } | grep -vE '^\(|^loading |^All tests passed|^Some tests failed' |
     sort -u | wc -l
 }
 
