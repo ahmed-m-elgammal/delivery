@@ -1,0 +1,15 @@
+72 samples over 10.45 s, about 147 ms apart
+uid 10195, remote 104.21.35.63, established sockets per sample
+  + 0.000 s  1
+  + 0.421 s  8
+distinct local ports: 8
+  + 0.000 s  port A742 opens
+  + 0.421 s  port A764 opens
+  + 0.421 s  port A75E opens
+  + 0.421 s  port A774 opens
+  + 0.421 s  port A754 opens
+  + 0.421 s  port A76E opens
+  + 0.421 s  port A758 opens
+  + 0.421 s  port A74E opens
+opened in 2 of 72 samples: [0, 1]
+all of them were opened together, inside one sample interval

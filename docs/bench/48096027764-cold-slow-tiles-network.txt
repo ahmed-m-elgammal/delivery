@@ -1,0 +1,13 @@
+tag=cold-slow-tiles speed=edge delay=gprs if=wlan0
+RTNETLINK answers: Invalid argument
+RTNETLINK answers: File exists
+police attempt (action): tc filter add dev wlan0 parent ffff: protocol ip u32 match u32 0 0 action police rate 236kbit burst 32k conform-exceed drop
+RTNETLINK answers: Invalid argument
+We have an error talking to the kernel
+police attempt (plain): tc filter add dev wlan0 parent ffff: protocol ip u32 match u32 0 0 police rate 236kbit burst 32k drop
+RTNETLINK answers: Invalid argument
+We have an error talking to the kernel
+kernel modules: sch_htb 
+qdisc netem 1: root refcnt 5 limit 1000 delay 500.0ms
+qdisc clsact ffff: parent ffff:fff1 
+throttle=delay-only police:0

@@ -1,0 +1,21 @@
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_OPEN {"ms":578}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2431,"y":1673,"ms":44,"bytes":73}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2431,"y":1674,"ms":26,"bytes":897}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2431,"y":1675,"ms":27,"bytes":12772}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2432,"y":1673,"ms":20,"bytes":73}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2432,"y":1674,"ms":52,"bytes":24795}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2432,"y":1675,"ms":24,"bytes":25447}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2433,"y":1673,"ms":36,"bytes":75}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2433,"y":1674,"ms":36,"bytes":6618}
+12-08 14:48:33.750  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2433,"y":1675,"ms":35,"bytes":5410}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19459,"y":13398,"ms":22,"bytes":3032}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19459,"y":13399,"ms":22,"bytes":5281}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19459,"y":13400,"ms":21,"bytes":3517}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19460,"y":13398,"ms":21,"bytes":4526}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19460,"y":13399,"ms":25,"bytes":5653}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19460,"y":13400,"ms":33,"bytes":5165}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19461,"y":13398,"ms":21,"bytes":6107}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19461,"y":13399,"ms":22,"bytes":4943}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":15,"x":19461,"y":13400,"ms":42,"bytes":5047}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_TILE {"z":12,"x":2432,"y":1674,"ms":37,"bytes":24795,"repeat":true}
+12-08 14:48:33.751  5445  5445 I flutter : MAPBENCH_DONE

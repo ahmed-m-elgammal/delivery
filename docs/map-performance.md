@@ -147,6 +147,13 @@ python3 tools/map_bench_report.py <dir with bench.log in a subdirectory>
    platform surface's single first draw, not the Flutter frames the app records.
    Keep it as a record of that draw, not as a second opinion.
 
+What the procedure produces: the first screen's time to the last tile on a real
+device at a stated delay, beside the startup frames from step 4. That is the one
+figure this page does not have. Everything above it is an emulator under netem,
+so it says what the app costs there; a phone on the same stated delay is what
+decides whether the path cost measured here is the emulator's stack or something a
+customer sees.
+
 Without `adb` the corner readout alone is still a real phone number, and it is
 the one to quote.
 
@@ -185,6 +192,17 @@ fix is a distance function in Postgres or an isolate, not a faster comparator.
 Nothing here justifies moving the ordering into the database today.
 
 ## Numbers
+
+### The logs behind these numbers
+
+Every table on this page is built from the `bench.log` of the run it cites, and
+those logs are committed under `docs/bench/`, one file per run and scenario,
+named `<run-id>-<scenario>.log`. A reader can re-derive any figure here without
+the workflow artifact, which matters because the artifacts are kept for 14 days
+and this page is meant to outlive them. Slow scenarios keep their `network.txt`
+beside the log, which is the qdisc setup and its counters after the run: that is
+where a row's throttle is checked rather than assumed. `docs/bench/README.md` says
+which run is which.
 
 Workflow run 48083791945, head 9795e0d, the first run with the guest netem
 throttle, the one-probe-at-a-time fix and the per-frame clock. Emulator, API 34,
