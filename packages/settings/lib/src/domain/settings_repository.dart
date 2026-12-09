@@ -1,3 +1,4 @@
+import 'account_profile.dart';
 import 'settings_data.dart';
 
 /// How the settings feature reads and writes preferences and the
@@ -16,6 +17,16 @@ abstract interface class SettingsRepository {
   /// ended in. A phone whose notification permission is refused stays off,
   /// so the switch shows what the phone does, never the wish.
   Future<bool> setNotificationsEnabled({required bool enabled});
+
+  /// The customer's own name and phone, read from their own row. Both null for
+  /// a guest, who has no profile to edit.
+  Future<AccountProfile> fetchProfile();
+
+  /// `save_profile` (0039): the one writer for the name and phone, and the
+  /// same function the checkout gate saves through, so both screens share its
+  /// validation. Throws a `ProfileSaveFailure` carrying the server's own code
+  /// when the backend refuses.
+  Future<void> saveProfile({required String name, required String phone});
 
   Future<void> signOut();
 

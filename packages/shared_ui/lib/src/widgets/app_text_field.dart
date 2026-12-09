@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     this.error,
     this.maxLines = 1,
     this.maxLength,
+    this.textDirection,
     this.onChanged,
     super.key,
   });
@@ -47,6 +48,11 @@ class AppTextField extends StatelessWidget {
   /// backend lands).
   final int? maxLength;
 
+  /// Forces the direction of the editable text, for a value that reads left to
+  /// right inside an Arabic screen: a phone number's leading + otherwise jumps
+  /// to the end of the line. The label still follows the screen's direction.
+  final TextDirection? textDirection;
+
   /// Change callback for editable fields.
   final ValueChanged<String>? onChanged;
 
@@ -59,6 +65,7 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       maxLines: maxLines,
       maxLength: maxLength,
+      textDirection: textDirection,
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,

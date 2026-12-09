@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
     this.onSignIn,
     this.onOrderHistory,
     this.onSavedAddresses,
+    this.onEditProfile,
     this.extraAccountRows = const [],
     this.embedded = false,
     this.viewModel,
@@ -45,6 +46,11 @@ class SettingsScreen extends StatefulWidget {
 
   /// Opens the saved addresses. Null hides the row.
   final VoidCallback? onSavedAddresses;
+
+  /// Opens the editor for the customer's name and phone. Null hides the row.
+  /// It answers whether the profile was saved, so the account row above it is
+  /// re-read only when something changed.
+  final Future<bool?> Function()? onEditProfile;
 
   /// Rows the app adds to the Account section, above sign out. Empty on every
   /// build that has nothing to add, which is why the goldens did not move: the
@@ -125,6 +131,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
     );
     return confirmed ?? false;
+  }
+
+  /// The editor closes itself after saving; the account row then shows what the
+  /// server stored.
+  Future<void> _editProfile() async {
+    final saved = await widget.onEditProfile?.call();
+    if ((saved ?? false) && mounted) await _viewModel.load();
   }
 
   Future<void> _signOut(SettingsLocalizations l10n) async {
@@ -242,6 +255,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                 : null,
           ),
+          if (!data.isGuest && widget.onEditProfile != null)
+            SettingsRow(
+              title: l10n.editProfileLabel,
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: busy ? null : _editProfile,
+            ),
           if (!data.isGuest && widget.onSavedAddresses != null)
             SettingsRow(
               title: l10n.savedAddressesLabel,

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/account_profile.dart';
+import '../domain/profile_save_failure.dart';
 import '../domain/settings_data.dart';
 import '../domain/settings_repository.dart';
 
@@ -128,6 +130,44 @@ class SupabaseSettingsRepository implements SettingsRepository {
     }
     await prefs.setBool(_notificationsKey, granted);
     return granted;
+  }
+
+  @override
+  Future<AccountProfile> fetchProfile() async {
+    final user = _client.auth.currentUser;
+    if (user == null || user.isAnonymous) return const AccountProfile();
+    final row = await _client
+        .from('users')
+        .select('display_name, phone')
+        .eq('id', user.id)
+        .maybeSingle();
+    return AccountProfile(
+      name: _trimmed(row?['display_name']),
+      phone: _trimmed(row?['phone']),
+    );
+  }
+
+  /// An empty column is not a saved value: the editor shows an empty field and
+  /// asks for it, which is also what `save_profile` treats as missing.
+  static String? _trimmed(Object? value) {
+    final text = (value as String?)?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  @override
+  Future<void> saveProfile({
+    required String name,
+    required String phone,
+  }) async {
+    try {
+      await _client.rpc(
+        'save_profile',
+        params: {'p_name': name, 'p_phone': phone},
+      );
+    } on PostgrestException catch (error) {
+      // the backend's own code, never server prose
+      throw ProfileSaveFailure(error.message);
+    }
   }
 
   @override

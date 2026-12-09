@@ -37,6 +37,7 @@ void main() {
           onAccountDeleted: () {},
           onSignIn: () {},
           onOrderHistory: () {},
+          onEditProfile: () async => false,
           embedded: true,
         ),
       ),
