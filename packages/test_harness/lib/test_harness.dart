@@ -4,6 +4,8 @@
 /// the M3 default theme - neither shows what the app looks like.
 library;
 
+export 'src/recorded_postgrest.dart';
+
 import 'dart:io';
 
 import 'package:core/core.dart';
