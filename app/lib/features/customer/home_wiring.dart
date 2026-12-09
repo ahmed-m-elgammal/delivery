@@ -57,9 +57,11 @@ Widget customerHome(
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
     onOrderAgain: (order) async {
-      final result = await ReorderUseCase(catalog: w.catalog, cart: w.cart)(
-        order,
-      );
+      final result = await ReorderUseCase(
+        catalog: w.catalog,
+        cart: w.cart,
+        limits: w.reorderLimits,
+      )(order);
       if (!homeContext.mounted) return;
       final l10n = CartLocalizations.of(homeContext);
       if (result.isEmpty) {
@@ -67,9 +69,19 @@ Widget customerHome(
             .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
         return;
       }
-      if (result.skipped > 0) {
+      // Two different reasons, told apart: what the menu no longer has, and
+      // what the cart is not allowed to hold.
+      final told = <String>[
+        if (result.skipped > 0) l10n.reorderSkipped(result.skipped),
+        if (result.skippedVendors > 0)
+          l10n.reorderSkippedVendors(
+            result.skippedVendors,
+            w.reorderLimits.vendorLimit,
+          ),
+      ];
+      if (told.isNotEmpty) {
         ScaffoldMessenger.of(homeContext).showSnackBar(
-          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
+          SnackBar(content: Text(told.join('\n'))),
         );
       }
       homeRef?.onViewCart?.call();
@@ -164,6 +176,7 @@ class CustomerHomeWiring {
     required this.login,
     required this.tracking,
     required this.promo,
+    required this.reorderLimits,
     required this.onOpenOrder,
     this.push,
     this.offerPopup,
@@ -180,6 +193,10 @@ class CustomerHomeWiring {
   final SettingsRepository settings;
   final AddressRepository addresses;
   final PromoRepository promo;
+
+  /// How many vendors Order again may restore, read from the dashboard
+  /// settings at start (features/customer/reorder_limits.dart).
+  final ReorderLimits reorderLimits;
 
   /// A tapped order push, which opens the customer's live order.
   final ValueChanged<PushMessage> onOpenOrder;

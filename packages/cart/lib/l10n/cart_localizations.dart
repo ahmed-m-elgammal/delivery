@@ -689,6 +689,12 @@ abstract class CartLocalizations {
   /// **'None of those items are available right now.'**
   String get reorderNothing;
 
+  /// Snackbar after Order again when the past order had more vendors than the cart may hold. Separate from reorderSkipped: the item is still on the menu, the cart just cannot take that many shops.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}} stayed out: a cart holds up to {max} shops.'**
+  String reorderSkippedVendors(int count, int max);
+
   /// Title of the sheet that picks the address this order goes to
   ///
   /// In en, this message translates to:

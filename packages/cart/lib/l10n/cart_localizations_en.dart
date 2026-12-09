@@ -352,6 +352,17 @@ class CartLocalizationsEn extends CartLocalizations {
   String get reorderNothing => 'None of those items are available right now.';
 
   @override
+  String reorderSkippedVendors(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 stayed out: a cart holds up to $max shops.';
+  }
+
+  @override
   String get addressPickerTitle => 'Choose the delivery address';
 
   @override

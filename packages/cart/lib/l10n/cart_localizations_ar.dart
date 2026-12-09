@@ -340,6 +340,11 @@ class CartLocalizationsAr extends CartLocalizations {
   String get reorderNothing => 'لا توجد أي من هذه الأصناف متاحة الآن.';
 
   @override
+  String reorderSkippedVendors(int count, int max) {
+    return 'تم استبعاد $count من الأصناف: السلة تستوعب حتى $max متاجر.';
+  }
+
+  @override
   String get addressPickerTitle => 'اختر عنوان التوصيل';
 
   @override

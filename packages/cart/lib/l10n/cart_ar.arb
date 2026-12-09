@@ -228,6 +228,7 @@
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
   },
+  "reorderSkippedVendors": "تم استبعاد {count} من الأصناف: السلة تستوعب حتى {max} متاجر.",
   "addressPickerTitle": "اختر عنوان التوصيل",
   "@addressPickerTitle": {
     "description": "Title of the sheet that picks the address this order goes to"

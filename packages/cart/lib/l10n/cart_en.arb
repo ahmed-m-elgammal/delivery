@@ -424,6 +424,18 @@
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
   },
+  "reorderSkippedVendors": "{count, plural, =1{1 item} other{{count} items}} stayed out: a cart holds up to {max} shops.",
+  "@reorderSkippedVendors": {
+    "description": "Snackbar after Order again when the past order had more vendors than the cart may hold. Separate from reorderSkipped: the item is still on the menu, the cart just cannot take that many shops.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "addressPickerTitle": "Choose the delivery address",
   "@addressPickerTitle": {
     "description": "Title of the sheet that picks the address this order goes to"
