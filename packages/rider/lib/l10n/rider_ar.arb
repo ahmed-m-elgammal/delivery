@@ -35,6 +35,8 @@
   "riderItemsSection": "الأصناف",
   "riderCallCustomer": "كلّم العميل",
   "riderCallBranch": "كلّم الفرع",
+  "riderDirections": "الاتجاهات",
+  "riderFindAddress": "دوّر على العنوان",
   "riderItemLine": "{quantity} × {name}",
   "riderCashToCollect": "الكاش اللي هتحصله",
   "riderDeliveryFee": "رسوم التوصيل {amount}",

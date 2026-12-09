@@ -189,9 +189,17 @@ Widget afterSignIn(
           history: riderHistory,
           pool: riderPool,
           pushPart: riderFocusPartId,
-          onCall: riderOpenLink == null
-              ? null
-              : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+          links: RiderOrderLinks(
+            call: riderOpenLink == null
+                ? null
+                : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+            // A map link does not ride on the dialler probe: a phone with no
+            // dialler is still a phone with a maps app, and an https link
+            // always has a handler. No probe, because the one that answers
+            // false for tel: would take the rider's route away for no reason.
+            open: (link) =>
+                launchUrl(link, mode: LaunchMode.externalApplication),
+          ),
           // the gate is listening: choosing the customer side puts the customer
           // home in place of this one, with no relaunch and nothing to pop
           onShopAsCustomer: () => riderSide.choose(RiderSide.customer),

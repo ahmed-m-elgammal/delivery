@@ -176,6 +176,14 @@
   "@riderCallBranch": {
     "description": "Button: call the vendor branch"
   },
+  "riderDirections": "Directions",
+  "@riderDirections": {
+    "description": "Button: open the stop's own pin in the device maps app"
+  },
+  "riderFindAddress": "Find address",
+  "@riderFindAddress": {
+    "description": "Button: no pin for this stop, so open the maps app searching the text address"
+  },
   "riderItemLine": "{quantity} × {name}",
   "@riderItemLine": {
     "description": "One item line: quantity and name",

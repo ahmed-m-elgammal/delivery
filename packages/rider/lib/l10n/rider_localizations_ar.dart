@@ -150,6 +150,12 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderCallBranch => 'كلّم الفرع';
 
   @override
+  String get riderDirections => 'الاتجاهات';
+
+  @override
+  String get riderFindAddress => 'دوّر على العنوان';
+
+  @override
   String riderItemLine(String quantity, String name) {
     return '$quantity × $name';
   }

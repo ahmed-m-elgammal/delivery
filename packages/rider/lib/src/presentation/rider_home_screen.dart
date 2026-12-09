@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
 import '../domain/rider_order.dart';
+import '../domain/rider_order_links.dart';
 import '../domain/rider_order_actions.dart';
 import '../domain/rider_pool.dart';
 import '../domain/rider_history.dart';
@@ -24,14 +25,13 @@ import 'rider_pool_section.dart';
 import 'rider_shop_as_customer_row.dart';
 import 'rider_states.dart';
 
-/// The rider's home: the open deliveries assigned to this rider, oldest ready
-/// first, with sign out. Opening one comes in the next change.
+/// The rider's home: this rider's open deliveries, oldest ready first.
 class RiderHomeScreen extends StatefulWidget {
   const RiderHomeScreen({
     required this.orders,
     required this.onSignOut,
     this.actions,
-    this.onCall,
+    this.links,
     this.services,
     this.onShopAsCustomer,
     this.statements,
@@ -49,8 +49,8 @@ class RiderHomeScreen extends StatefulWidget {
   /// what a build without a backend gets.
   final RiderOrderActions? actions;
 
-  /// Dials a phone number; null hides the call buttons.
-  final void Function(String phone)? onCall;
+  /// What the order screen can open: the dialler, the maps app. Null hides both.
+  final RiderOrderLinks? links;
 
   /// The account screens (profile, online pill). Null on a build without them:
   /// the app bar then keeps its sign out button and there is no pill.
@@ -121,16 +121,16 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     _viewModel.start();
   }
 
-  /// Opens one order over the bar. There is no nested Navigator in the rider
-  /// tree, so this is the root navigator and the back arrow means back to the
-  /// list. A change made inside pops with true and the list reloads.
+  /// Opens one order over the bar: the root navigator, no nested one here, and
+  /// a change inside pops with true so the list reloads.
   Future<void> _open(RiderOrder order, RiderOrderActions actions) async {
     final changed = await Navigator.of(context).push<bool>(
       AppPageRoute<bool>(
         builder: (_) => RiderOrderScreen(
           order: order,
           actions: actions,
-          onCall: widget.onCall,
+          onCall: widget.links?.call,
+          onOpenMaps: widget.links?.open,
         ),
       ),
     );

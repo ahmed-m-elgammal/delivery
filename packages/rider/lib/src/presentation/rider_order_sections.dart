@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
+import 'rider_stop_action_button.dart';
 
 /// A titled block of the order screen.
 class OrderSection extends StatelessWidget {
@@ -99,14 +100,23 @@ class OrderGroup extends StatelessWidget {
   }
 }
 
-/// Vendor, branch and the call button for the branch.
+/// Vendor, branch and the way to the pickup.
 class PickupSection extends StatelessWidget {
-  const PickupSection({required this.order, required this.onCall, super.key});
+  const PickupSection({
+    required this.order,
+    required this.onCall,
+    required this.onOpenMaps,
+    super.key,
+  });
 
   final RiderOrder order;
 
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
+
+  /// Opens a link in the device's maps app; null hides the maps button (no
+  /// launcher in this build).
+  final void Function(Uri link)? onOpenMaps;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +124,10 @@ class PickupSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final text = Theme.of(context).textTheme;
     final phone = order.branchPhones.isEmpty ? null : order.branchPhones.first;
+    final maps = order.branchMapsLink;
+    // Which button it is comes from the payload, not from the address text: a
+    // pin routes to the door, an address is only searched for.
+    final pinned = order.branchLocation != null;
     return OrderBlock(
       title: l10n.riderVendorSection,
       children: [
@@ -127,29 +141,46 @@ class PickupSection extends StatelessWidget {
         // screen, or `9 Road 233` comes out as `Road 233 9`.
         if (order.branchAddress != null) AppBidiText(order.branchAddress!),
         if (phone != null && onCall != null)
-          CallButton(
+          StopActionButton(
+            icon: Icons.call_rounded,
             label: l10n.riderCallBranch,
             onPressed: () => onCall!(phone),
+          ),
+        if (maps != null && onOpenMaps != null)
+          StopActionButton(
+            icon: pinned ? Icons.directions_rounded : Icons.search_rounded,
+            label: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+            onPressed: () => onOpenMaps!(maps),
           ),
       ],
     );
   }
 }
 
-/// Customer name, address and the call button for the customer.
+/// Customer name, address and the way to the drop.
 class CustomerSection extends StatelessWidget {
-  const CustomerSection({required this.order, required this.onCall, super.key});
+  const CustomerSection({
+    required this.order,
+    required this.onCall,
+    required this.onOpenMaps,
+    super.key,
+  });
 
   final RiderOrder order;
 
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
 
+  /// Opens a link in the device's maps app; null hides the maps button.
+  final void Function(Uri link)? onOpenMaps;
+
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final phone = order.customerPhone;
+    final maps = order.customerMapsLink;
+    final pinned = order.customerLocation != null;
     return OrderBlock(
       title: l10n.riderCustomerSection,
       children: [
@@ -160,40 +191,20 @@ class CustomerSection extends StatelessWidget {
         if (phone != null) Text(phone, textDirection: TextDirection.ltr),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
         if (phone != null && onCall != null)
-          CallButton(
+          StopActionButton(
+            icon: Icons.call_rounded,
             label: l10n.riderCallCustomer,
             onPressed: () => onCall!(phone),
+          ),
+        if (maps != null && onOpenMaps != null)
+          StopActionButton(
+            icon: pinned ? Icons.directions_rounded : Icons.search_rounded,
+            label: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+            onPressed: () => onOpenMaps!(maps),
           ),
       ],
     );
   }
-}
-
-class CallButton extends StatelessWidget {
-  const CallButton({required this.label, required this.onPressed, super.key});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.xs),
-    // A quiet call affordance under the name it dials: an outlined pill here
-    // was as loud as the screen's one action, and two of them sat on the same
-    // screen. The icon plus the words plus a 48px target keep it findable.
-    // Start-aligned, not centred: a button that floats in the middle of a
-    // 320-wide block reads as decoration, and in Arabic it has to sit on the
-    // right edge with the name it dials.
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: AppButton(
-        label: label,
-        kind: AppButtonKind.text,
-        leading: const Icon(Icons.call_rounded, size: AppIconSize.meta),
-        onPressed: onPressed,
-      ),
-    ),
-  );
 }
 
 /// What is in this bag.
