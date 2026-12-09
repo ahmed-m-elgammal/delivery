@@ -13,6 +13,7 @@
     <string name="push_status_rejected">المحل رفضه</string>
     <string name="push_status_ready_for_pickup">جاهز تستلمه</string>
     <string name="push_status_collected">اتسلّم من المحل</string>
+    <string name="push_status_part_delivered">جزء من الطلب وصل</string>
     <string name="push_status_updated">فيه جديد</string>
     <string name="push_status_rider_second_bag">شنطة تانية جاهزة في نفس الطلب</string>
     <string name="push_status_rider_assigned">فيه طلب جديد عليك</string>

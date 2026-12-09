@@ -190,6 +190,12 @@ abstract class OrdersLocalizations {
   /// **'PAST ORDERS'**
   String get pastOrdersTitle;
 
+  /// Under the active order's meta line: how many bags of a multi-vendor order have arrived while the rest is still on its way.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} bags arrived'**
+  String activeOrderBagsArrived(String done, String total);
+
   /// Past order card meta line
   ///
   /// In en, this message translates to:

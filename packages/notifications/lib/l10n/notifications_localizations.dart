@@ -164,6 +164,12 @@ abstract class NotificationsLocalizations {
   /// **'Ready for pickup'**
   String get pushStatusReadyForPickup;
 
+  /// Push body when one bag of a multi-vendor order is delivered and the rest is still on its way.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the order has arrived'**
+  String get pushStatusPartDelivered;
+
   /// Push body when a pickup order is collected.
   ///
   /// In en, this message translates to:

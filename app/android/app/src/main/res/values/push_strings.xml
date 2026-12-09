@@ -13,6 +13,7 @@
     <string name="push_status_rejected">Declined</string>
     <string name="push_status_ready_for_pickup">Ready for pickup</string>
     <string name="push_status_collected">Collected</string>
+    <string name="push_status_part_delivered">Part of the order has arrived</string>
     <string name="push_status_updated">New update</string>
     <string name="push_status_rider_second_bag">Another bag is ready on the same order</string>
     <string name="push_status_rider_assigned">A new order is yours</string>

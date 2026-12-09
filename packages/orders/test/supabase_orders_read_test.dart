@@ -91,6 +91,47 @@ void main() {
     expect(card.totalPiasters, 36500);
   });
 
+  test('the card carries how many bags have landed', () {
+    final card = OrdersMapper.activeOrder(
+      _order(id: 'd0000000-2', partsDelivered: 1),
+    );
+    expect(card.partsDelivered, 1);
+  });
+
+  test('a row with no parts_delivered reads as nothing delivered', () {
+    // The mapper tolerates the field being absent, so an old recorded row or a
+    // hand-built map still maps. The query cannot: parts_delivered is in the
+    // shared orders select, so the column must exist in production before this
+    // app ships (0162 migrates first, the app follows).
+    final card = OrdersMapper.activeOrder(_order(id: 'd0000000-3'));
+    expect(card.partsDelivered, 0);
+  });
+
+  test('a cancelled bag is not one the card promises', () {
+    // three bags, one of them cancelled: "1 of 2", never "1 of 3"
+    final card = OrdersMapper.activeOrder(
+      _order(
+        id: 'd0000000-4',
+        partsDelivered: 1,
+        parts: [
+          _part(id: 'p1', status: 'delivered'),
+          _part(id: 'p2', status: 'preparing'),
+          _part(id: 'p3', status: 'cancelled'),
+        ],
+      ),
+      _steps,
+    );
+    expect(card.vendorCount, 3, reason: 'the order came from three kitchens');
+    expect(card.bagsArriving, 2, reason: 'only two bags will ever arrive');
+  });
+
+  test('without the steps, every part counts as a bag', () {
+    final card = OrdersMapper.activeOrder(
+      _order(id: 'd0000000-5', parts: [_part(), _part(id: 'p2')]),
+    );
+    expect(card.bagsArriving, 2);
+  });
+
   test('the tracking read builds the flow and the events from the config', () {
     final detail = OrdersMapper.tracking(
       _order(

@@ -30,11 +30,13 @@ Map<String, dynamic> _order({
   bool cancelled = false,
   String? cancelReason,
   int total = 36500,
+  int? partsDelivered,
   List<Map<String, dynamic>>? parts,
   List<Map<String, dynamic>> events = const [],
 }) => {
   'id': id,
   'derived_status': status,
+  'parts_delivered': ?partsDelivered,
   'placed_at': '2026-12-04T09:00:00Z',
   'items_total': 34000,
   'delivery_fee_total': 2500,
