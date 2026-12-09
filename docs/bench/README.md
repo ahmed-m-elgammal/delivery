@@ -24,6 +24,12 @@ run's `conns.txt`: how many sockets the app held to the tile host while the firs
 screen was loading, and when each one opened. The raw sample file is 550 KB and
 stays in the artifact; the count and the first-seen times are the answer.
 
+A recomputation can differ from the page by a millisecond on a given tile, and that
+is expected: the request and arrival lines carry logcat's own timestamp, which is
+rounded, so 12/2434/1677 reads 123 to 541 in one recomputation and 124 to 541 in
+another. Same run, same lines, one millisecond of rounding. Do not go hunting for
+a discrepancy that is not there.
+
 These are not phone measurements and nothing here should be quoted as one. The
 emulator, its software GL and its network stack are all part of what produced
 them.
