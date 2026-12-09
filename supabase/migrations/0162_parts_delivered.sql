@@ -134,7 +134,7 @@ drop trigger if exists orders_status_notification on orders;
 create trigger orders_status_notification
   after update of derived_status, parts_delivered on orders
   for each row
-  when (new.derived_status is not null
-        and old.derived_status is distinct from new.derived_status)
-    or (new.parts_delivered > coalesce(old.parts_delivered, 0))
+  when ((new.derived_status is not null
+         and old.derived_status is distinct from new.derived_status)
+        or (new.parts_delivered > coalesce(old.parts_delivered, 0)))
   execute function enqueue_order_status_notification();
