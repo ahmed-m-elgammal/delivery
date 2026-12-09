@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
 import 'ready_ago.dart';
+import 'rider_step_pill.dart';
 
 /// One row of the rider home: order code, vendor, current step, time since
 /// ready and the cash to collect. The number is the one he asks for at the
@@ -28,22 +29,13 @@ class RiderOrderCard extends StatelessWidget {
   /// tappable.
   final VoidCallback? onTap;
 
-  (String, AppStatusTone) _step(RiderLocalizations l10n) =>
-      switch (order.status) {
-        'accepted' => (l10n.riderStatusAccepted, AppStatusTone.warning),
-        'ready' => (l10n.riderStatusReady, AppStatusTone.warning),
-        'picked_up' => (l10n.riderStatusPickedUp, AppStatusTone.inProgress),
-        'on_the_way' => (l10n.riderStatusOnTheWay, AppStatusTone.inProgress),
-        _ => (l10n.riderStatusOther, AppStatusTone.neutral),
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final (label, tone) = _step(l10n);
+    final (label, tone) = riderStepPill(l10n, order.status);
     // A part with nothing to prepare has no ready time, and "ready unknown"
     // would read as a fault: the pill already says he can collect it.
     final ago = order.status == 'accepted'

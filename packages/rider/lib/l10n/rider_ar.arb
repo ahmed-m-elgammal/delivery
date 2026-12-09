@@ -161,6 +161,7 @@
   "@riderPoolDistanceKm": {"description": "DRAFT Arabic, pending Ali's review before production", "placeholders": {"km": {"type": "String"}}},
   "riderPoolItems": "{count} صنف",
   "@riderPoolItems": {"description": "DRAFT Arabic, pending Ali's review before production", "placeholders": {"count": {"type": "int"}}},
+  "riderJobPickups": "{count, plural, =1{استلام واحد} =2{استلامين} few{{count} استلامات} many{{count} استلامًا} other{{count} استلام}}",
   "riderPoolCash": "هتستلم",
   "@riderPoolCash": {"description": "DRAFT Arabic, pending Ali's review before production"},
   "riderPoolFeeIncluded": "منها {amount} توصيل",

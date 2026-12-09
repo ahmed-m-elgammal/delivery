@@ -521,6 +521,17 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
+  String riderJobPickups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pickups',
+      one: '1 pickup',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get riderPoolCash => 'You collect';
 
   @override

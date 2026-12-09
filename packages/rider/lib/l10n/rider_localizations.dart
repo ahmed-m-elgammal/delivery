@@ -965,6 +965,12 @@ abstract class RiderLocalizations {
   /// **'{count} items'**
   String riderPoolItems(int count);
 
+  /// How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pickup} other{{count} pickups}}'**
+  String riderJobPickups(int count);
+
   /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
   ///
   /// In en, this message translates to:

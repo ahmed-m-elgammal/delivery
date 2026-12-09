@@ -85,12 +85,12 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     await show(t, repo, const Locale('en'));
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.byType(RiderStaleBanner), findsNothing);
     await t.pump(const Duration(seconds: 31));
     await t.pump();
     expect(repo.calls, 2);
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     expect(find.byType(RiderStaleBanner), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
@@ -119,7 +119,7 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     await show(t, repo, const Locale('en'));
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
 
     await t.pump(const Duration(seconds: 31)); // the poll starts a read
     await t.drag(find.byType(ListView), const Offset(0, 300));
@@ -136,7 +136,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.byType(RiderOrderCard), findsNWidgets(2));
+    expect(find.byType(RiderJobCard), findsNWidgets(2));
     expect(find.text('Order MK-4821'), findsOneWidget);
     expect(find.text('Order MK-4822'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
@@ -170,7 +170,7 @@ void main() {
       ]),
       const Locale('en'),
     );
-    expect(find.byType(RiderOrderCard), findsNothing);
+    expect(find.byType(RiderJobCard), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
@@ -202,7 +202,7 @@ void main() {
     await t.pump(const Duration(seconds: 11));
     await t.pump();
     expect(find.byType(RiderStaleBanner), findsOneWidget);
-    expect(find.byType(RiderOrderCard), findsOneWidget);
+    expect(find.byType(RiderJobCard), findsOneWidget);
     await t.pump(const Duration(seconds: 30));
     expect(repo.calls, 3, reason: 'a hung read must not block later polls');
     await t.pumpWidget(const SizedBox());
@@ -311,7 +311,7 @@ void _reloadOnReturn() {
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    await t.tap(find.byType(RiderOrderCard).first);
+    await t.tap(find.byType(RiderJobCard).first);
     await t.pumpAndSettle();
     return (orders, actions);
   }

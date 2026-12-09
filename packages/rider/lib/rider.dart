@@ -26,6 +26,7 @@ export 'src/presentation/rider_pool_card.dart';
 export 'src/presentation/rider_pool_section.dart';
 export 'src/presentation/rider_home_view_model.dart';
 export 'src/presentation/rider_states.dart';
+export 'src/presentation/rider_job_card.dart';
 export 'src/presentation/rider_order_card.dart';
 export 'src/data/supabase_rider_order_actions.dart';
 export 'src/domain/rider_order_actions.dart';

@@ -31,10 +31,19 @@ class RiderJob {
   String get statusCode => parts.first.orderStatus ?? parts.first.status;
 
   /// What the rider collects at the door for the whole order, from the server.
-  /// Null when it did not send one and the order has more than one bag: a sum
-  /// made here could disagree with the ledger, so no figure is shown instead.
-  int? get cashPiasters => parts.first.orderCashPiasters ??
-      (parts.length == 1 ? parts.first.cashPiasters : null);
+  ///
+  /// With one bag and an older server that sent no order figure, the bag's own
+  /// door figure (`cash_to_collect_piasters`) is the order's, so it is used and
+  /// nothing is added up. With more than one bag and no order figure there is
+  /// no honest number to print - a sum made here could disagree with the
+  /// ledger - so none is shown.
+  int? get cashPiasters {
+    final first = parts.first;
+    final order = first.orderCashPiasters;
+    if (order != null) return order;
+    if (parts.length > 1) return null;
+    return first.cashToCollectPiasters ?? first.cashPiasters;
+  }
 
   /// The earliest ready time among the bags still open, so the job sorts where
   /// its oldest bag would have.

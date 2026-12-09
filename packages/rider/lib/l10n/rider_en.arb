@@ -639,6 +639,15 @@
   "@riderPoolDistanceKm": {"description": "Distance past a kilometre.", "placeholders": {"km": {"type": "String"}}},
   "riderPoolItems": "{count} items",
   "@riderPoolItems": {"description": "Items in the bag(s).", "placeholders": {"count": {"type": "int"}}},
+  "riderJobPickups": "{count, plural, =1{1 pickup} other{{count} pickups}}",
+  "@riderJobPickups": {
+    "description": "How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "riderPoolCash": "You collect",
   "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
   "riderPoolFeeIncluded": "Includes {amount} delivery fee",
