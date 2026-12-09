@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
-import 'package:orders/orders_testing.dart';
 import 'package:orders/src/presentation/widgets/part_tabs.dart';
 import 'package:orders/src/presentation/widgets/part_timeline.dart';
 import 'package:orders/src/presentation/widgets/tracking_part_card.dart';
