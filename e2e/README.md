@@ -71,3 +71,28 @@ without the guard: it writes orders, so it is the test project or nothing.
 5. A real browser build of this commit is served from `out/`; the deployed
    dashboard at `marketak-dashboard.pages.dev` is not what is tested here, so a
    stale deploy cannot make this suite green or red.
+
+## How each gate was proved
+
+A gate nobody has seen fail is a gate nobody should trust. Each one below was
+proved by breaking the thing it guards, watching this suite go red on a named
+assertion, putting the thing back, and watching it go green again. The branches
+used were throwaway and are deleted; the runs are the record.
+
+| gate | what was broken | the assertion that went red |
+| --- | --- | --- |
+| the order lifecycle (`ordering-spine`) | the vendor accept stopped moving the part | "the vendor accepts it, and the card offers the next step" |
+| the cancel window (`settings-cancel-window`) | the settings screen saved nothing | "the screen reads the new value back after a reload" (Expected "9", Received "5") |
+| the delivery fee and the ledger (`money-multi-vendor`) | the settings screen sent the old fee formula while saying Saved | "three vendors under compounding" (Expected 3906, Received 3750) |
+| the vendor limit (`max-vendors`) | the cart-limit field was sent back unchanged | the card's "Saved. The app uses the new values from the next order." status never appeared |
+| the vendor refusal (`vendor-refusal`) | the board's Reject button accepted the order instead | "a refused order leaves the live board" (Expected 0, Received 1) |
+| the promo chain (`promo-checkout`) | `price_promo` on the TEST project was replaced with a copy whose products discount is zero | "the code takes money off the food" (Expected > 0, Received 0) |
+
+The promo gate is the one whose break lives below this job's deployed layer, so
+it was proved the only honest way: a throwaway branch with one extra job saved
+the exact `price_promo` definition with `pg_get_functiondef`, replaced the single
+line that computes the products discount, ran the promo leg (red, 2026-12-09,
+run 48339963077), re-applied the saved definition, diffed the definition on the
+server against the saved one ("restore verified: the definition on the test
+project is byte for byte the one that was saved"), and ran the leg again green
+in the same job. Test project only; production was never touched.
