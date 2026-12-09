@@ -359,7 +359,13 @@ class CartLocalizationsEn extends CartLocalizations {
       other: '$count items',
       one: '1 item',
     );
-    return '$_temp0 stayed out: a cart holds up to $max shops.';
+    String _temp1 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: '$max shops',
+      one: '1 shop',
+    );
+    return '$_temp0 stayed out: a cart holds up to $_temp1.';
   }
 
   @override

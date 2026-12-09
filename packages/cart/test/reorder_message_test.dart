@@ -14,13 +14,24 @@ void main() {
     const result = ReorderResult(added: 0, skipped: 0, skippedVendors: 6);
     final told = reorderMessage(result, 1, en)!;
 
-    expect(told, contains('shops'));
     expect(told, contains('6 items'));
     expect(
       told,
       isNot(en.reorderNothing),
       reason: 'the items are on the menu; the cart is what stopped it',
     );
+  });
+
+  test('the cap reads as one shop or two, never "1 shops"', () {
+    // the cap is 1 in the common case, so this is the line most customers read
+    const over = ReorderResult(added: 0, skipped: 0, skippedVendors: 6);
+
+    expect(reorderMessage(over, 1, en), contains('up to 1 shop.'));
+    expect(reorderMessage(over, 1, en), isNot(contains('1 shops')));
+    expect(reorderMessage(over, 2, en), contains('up to 2 shops.'));
+    // Arabic carries its own plural for the same two numbers
+    expect(reorderMessage(over, 1, ar), contains('حتى متجر واحد.'));
+    expect(reorderMessage(over, 2, ar), contains('حتى متجرين.'));
   });
 
   test('a menu that lost the items still says so', () {

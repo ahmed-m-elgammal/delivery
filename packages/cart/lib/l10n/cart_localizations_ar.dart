@@ -341,7 +341,25 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String reorderSkippedVendors(int count, int max) {
-    return 'تم استبعاد $count من الأصناف: السلة تستوعب حتى $max متاجر.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفًا',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: '$max متجر',
+      many: '$max متجرًا',
+      few: '$max متاجر',
+      two: 'متجرين',
+      one: 'متجر واحد',
+    );
+    return 'تم استبعاد $_temp0: السلة تستوعب حتى $_temp1.';
   }
 
   @override
