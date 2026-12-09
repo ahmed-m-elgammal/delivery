@@ -76,20 +76,21 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
     <div className={styles.page}>
       <p className={`${styles.hint} ${styles.hintMouse}`}>{t('menuBoard.hint')}</p>
       <p className={`${styles.hint} ${styles.hintTouch}`}>{t('menuBoard.hintTouch')}</p>
-      <div className={styles.search}>
-        <TextField
-          label={t('menu.searchLabel')}
-          placeholder={t('menu.searchPlaceholder')}
-          type="search"
-          value={state.query}
-          onChange={(event) => state.setQuery(event.target.value)}
-        />
+      <div className={styles.searchRow}>
+        <div className={styles.search}>
+          <TextField
+            label={t('menu.searchLabel')}
+            placeholder={t('menu.searchPlaceholder')}
+            type="search"
+            value={state.query}
+            onChange={(event) => state.setQuery(event.target.value)}
+          />
+        </div>
+        <Button variant="secondary" onClick={state.openPrices}>
+          {t('menuBoard.openPrices')}
+        </Button>
       </div>
       {state.query.trim() !== '' ? <p className={styles.hintSoft}>{t('menuBoard.searchBlocksDrag')}</p> : null}
-
-      <Button variant="secondary" onClick={state.openPrices}>
-        {t('menuBoard.openPrices')}
-      </Button>
 
       <p className={styles.srOnly} aria-live="polite" role="status">
         {liveText}
@@ -189,10 +190,33 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
             {draggedName}
           </div>
           <div className={styles.dragBar}>
-            <span>{t('menuBoard.dragBar', { item: draggedName })}</span>
-            <Button variant="secondary" onClick={state.cancelDrag}>
-              {t('details.cancel')}
-            </Button>
+            {/* The chips are the guaranteed drop target: a section twelve rows
+                down is one tap away in the thumb zone, whatever the list does
+                under the finger. Each chip carries the same data-drop-category
+                a section does, so the release resolves the same way. */}
+            <div className={styles.chipRow} role="group" aria-label={t('menuBoard.dropChips')}>
+              {state.categories
+                .filter((category) => isDropTarget(dragging.item, category.id, state.categories))
+                .map((category) => (
+                  <span
+                    key={category.id}
+                    data-drop-category={category.id}
+                    className={`${styles.chip} ${
+                      dragging.over?.kind === 'section' && dragging.over.categoryId === category.id
+                        ? styles.chipOver
+                        : ''
+                    }`}
+                  >
+                    {localName(category.nameAr, category.nameEn, locale)}
+                  </span>
+                ))}
+            </div>
+            <div className={styles.dragLine}>
+              <span>{t('menuBoard.dragBar', { item: draggedName })}</span>
+              <Button variant="secondary" onClick={state.cancelDrag}>
+                {t('details.cancel')}
+              </Button>
+            </div>
           </div>
         </>
       ) : null}

@@ -42,8 +42,16 @@
   font-size: var(--text-caption);
 }
 
-.search {
+.searchRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
   max-width: var(--form-max-width);
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
 }
 
 .retryRow {
@@ -293,14 +301,43 @@
   position: sticky;
   inset-block-end: 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   background: var(--color-primary-soft);
   color: var(--color-text);
   font-size: var(--text-body);
+}
+
+.dragLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.chipRow {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-block-end: var(--space-2xs);
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-body);
+}
+
+.chipOver {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
 }
 
 .sheetRoot {
@@ -417,7 +454,37 @@
 /* Mirrors the phone/desktop breakpoint token: on a phone the sheet is a
    bottom sheet, on a desktop it is a centered panel. */
 @media (max-width: 719px) {
-  .sheetRoot {
+  .dragLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.chipRow {
+  display: flex;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-block-end: var(--space-2xs);
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-body);
+}
+
+.chipOver {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.sheetRoot {
     align-items: flex-end;
   }
 

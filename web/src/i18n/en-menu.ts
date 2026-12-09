@@ -84,4 +84,5 @@ export const enMenu: Record<string, string> = {
   'menuBoard.problemName': 'The name needs at least one language.',
   'menuBoard.problemPrice': 'One of the prices is not a price.',
   'menuBoard.problemNoChange': 'Nothing changed yet.',
+  'menuBoard.dropChips': 'Drop on a category',
 };

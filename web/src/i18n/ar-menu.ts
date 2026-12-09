@@ -84,4 +84,5 @@ export const arMenu: Record<string, string> = {
   'menuBoard.problemName': 'الاسم محتاج لغة واحدة على الأقل.',
   'menuBoard.problemPrice': 'في سعر من الأسعار مش سعر.',
   'menuBoard.problemNoChange': 'مفيش تغيير لسه.',
+  'menuBoard.dropChips': 'سيبه على قسم',
 };
