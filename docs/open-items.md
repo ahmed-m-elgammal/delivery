@@ -46,6 +46,15 @@ Business-rule questions keep their own home: section 0 of `docs/rules-v1.md`, an
   The database side is in (0116): a rename, a move to another category, and an archive all go through the same approval queue as a price change, with tests. No vendor screen proposes one yet, so a vendor still cannot ask for it.
   No decision needed. It is a screen to build.
 
+## Staff sign-in (checked on the test project, 10 Dec 2026)
+
+- [ ] **1. An email-and-password staff login has no `public.users` row, so the first admin and vendor owner cannot be created.**
+  The profile trigger creates a row only when the auth provider is `google` or `apple`. A staff login made with email and password gets no row, lands on "This login is not linked to a store yet", and `save_profile` answers `save_profile:profile_missing`. Without the row, `admin_assign_vendor_staff_by_email` answers `vendor:user_not_found`, and `admin_create_rider` answers `admin_money:user_not_found`; production cannot create its first admin or vendor owner this way.
+
+  Two ways out, neither chosen: keep email and password, relax the `users.auth_provider` check to accept `email`, extend `create_user_shell` to every provider except `anonymous`, and add a backfill plus a SQL test; or move staff to Google sign-in, where the trigger already works, and add a backfill plus a Google button in the dashboard. The full fork is in `docs/production-go-live.md`, part 12 J.
+
+  Recorded, 10 Dec 2026. Not scheduled. Ali chose to note it, not fix it.
+
 ## Multi-vendor app gaps (found in the multi-vendor cart audit, 9 Dec 2026)
 
 The audit ran read-only against a real database with the flag on. The server side holds: one order, one part per vendor, the fees, vendor isolation and the rider claim. Four app-side gaps did not. None is fixed; they are written here as future work. The first two are what a customer and a rider see while the order is moving, the last two what the customer sees after it is done.
