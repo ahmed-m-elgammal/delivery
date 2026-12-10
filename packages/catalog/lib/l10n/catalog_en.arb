@@ -4,6 +4,10 @@
   "@deliverTo": {
     "description": "Home header label above the address"
   },
+  "chooseAddress": "Choose address",
+  "@chooseAddress": {
+    "description": "Home header prompt when the customer has no saved address"
+  },
   "searchHint": "Search vendors or products",
   "@searchHint": {
     "description": "Home search bar hint"
@@ -11,10 +15,6 @@
   "openNowTitle": "Open now near you",
   "@openNowTitle": {
     "description": "Vendor section title"
-  },
-  "seeAll": "See all",
-  "@seeAll": {
-    "description": "Vendor section action"
   },
   "statusOpen": "Open",
   "@statusOpen": {

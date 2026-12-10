@@ -14,6 +14,7 @@ class AddressPickerSheet extends StatelessWidget {
   const AddressPickerSheet({
     required this.addresses,
     required this.selectedId,
+    this.canAddNew = true,
     super.key,
   });
 
@@ -27,6 +28,11 @@ class AddressPickerSheet extends StatelessWidget {
   /// The address the order goes to now, so the sheet opens on the live choice
   /// instead of making the customer work out which one it is.
   final String? selectedId;
+
+  /// Whether the sheet offers a new address. The home header opens the same
+  /// sheet, and a build with no address book has no address screen to send the
+  /// customer to, so the button is left out there instead of going nowhere.
+  final bool canAddNew;
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +73,14 @@ class AddressPickerSheet extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: l10n.addNewAddress,
-          kind: AppButtonKind.secondary,
-          onPressed: () => Navigator.of(context).pop(addNew),
-        ),
+        if (canAddNew) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: l10n.addNewAddress,
+            kind: AppButtonKind.secondary,
+            onPressed: () => Navigator.of(context).pop(addNew),
+          ),
+        ],
       ],
     );
   }

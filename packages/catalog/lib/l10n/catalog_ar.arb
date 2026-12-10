@@ -1,9 +1,9 @@
 {
   "@@locale": "ar",
   "deliverTo": "التوصيل إلى",
+  "chooseAddress": "اختار عنوانك",
   "searchHint": "ابحث عن أسوق أو منتجات",
   "openNowTitle": "مفتوح دلوقتي قريب منك",
-  "seeAll": "شوف الكل",
   "statusOpen": "مفتوح",
   "statusBusy": "مشغول",
   "statusClosed": "مقفل",

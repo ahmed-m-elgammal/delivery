@@ -4,17 +4,25 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _host(String address, {ValueListenable<CartSnapshot>? cart}) =>
-    MaterialApp(
-      localizationsDelegates: const [
-        ...CatalogLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: CatalogLocalizations.supportedLocales,
-      home: Scaffold(
-        body: HomeHeader(address: address, cartItemCount: 0, cart: cart),
-      ),
-    );
+Widget _host(
+  String address, {
+  ValueListenable<CartSnapshot>? cart,
+  VoidCallback? onAddressTap,
+}) => MaterialApp(
+  localizationsDelegates: const [
+    ...CatalogLocalizations.localizationsDelegates,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: CatalogLocalizations.supportedLocales,
+  home: Scaffold(
+    body: HomeHeader(
+      address: address,
+      cartItemCount: 0,
+      cart: cart,
+      onAddressTap: onAddressTap,
+    ),
+  ),
+);
 
 void main() {
   testWidgets('a known address shows under Deliver to', (tester) async {
@@ -23,9 +31,36 @@ void main() {
     expect(find.text('12 Main St'), findsOneWidget);
   });
 
-  testWidgets('no address hides the Deliver to block', (tester) async {
-    await tester.pumpWidget(_host(''));
-    expect(find.text('Deliver to'), findsNothing);
+  // Ali 84150019 point 1: the address is the selector the rest of the screen
+  // is priced against, so a customer with none is asked for one instead of
+  // seeing an empty corner.
+  testWidgets('no address asks the customer to choose one', (tester) async {
+    await tester.pumpWidget(_host('', onAddressTap: () {}));
+    expect(find.text('Deliver to'), findsOneWidget);
+    expect(find.text('Choose address'), findsOneWidget);
+  });
+
+  testWidgets('tapping the block opens the address picker', (tester) async {
+    var opened = 0;
+    await tester.pumpWidget(_host('12 Main St', onAddressTap: () => opened++));
+    await tester.tap(find.text('12 Main St'));
+    await tester.pump();
+
+    expect(opened, 1);
+  });
+
+  testWidgets('with no address book the block is a plain label', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host('12 Main St'));
+
+    expect(
+      find.ancestor(
+        of: find.text('12 Main St'),
+        matching: find.byType(InkWell),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('the badge follows the live cart, never a zero', (tester) async {

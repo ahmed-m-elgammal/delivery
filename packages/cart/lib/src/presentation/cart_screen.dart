@@ -10,7 +10,7 @@ import '../../l10n/cart_localizations.dart';
 import 'address_screen.dart';
 import 'profile_gate_screen.dart';
 import 'cart_view_model.dart';
-import 'widgets/address_picker_sheet.dart';
+import 'address_picker.dart';
 import 'widgets/cart_fee_card.dart';
 import 'widgets/checkout_footnotes.dart';
 import 'widgets/checkout_lines.dart';
@@ -184,16 +184,13 @@ class _CartScreenState extends State<CartScreen> {
   /// offers the address screen for a new one. The pick is what the fee and the
   /// order are priced against, so it goes through the view model.
   Future<void> _changeAddress() async {
-    final answer = await AppBottomSheet.show<String>(
+    final answer = await showAddressPickerSheet(
       context,
-      isScrollControlled: true,
-      child: AddressPickerSheet(
-        addresses: _viewModel.addresses,
-        selectedId: _viewModel.selectedAddress?.id,
-      ),
+      addresses: _viewModel.addresses,
+      selectedId: _viewModel.selectedAddress?.id,
     );
     if (!mounted || answer == null) return;
-    if (answer == AddressPickerSheet.addNew) {
+    if (answer == addNewAddressAnswer) {
       await _addNewAddress();
       return;
     }
