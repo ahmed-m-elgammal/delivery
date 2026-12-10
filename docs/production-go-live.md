@@ -44,7 +44,7 @@ workflow or a migration does the work.
 | The nightly backup, and the restore drill | `.github/workflows/db-backup.yml` | 11 |
 | Business settings | `/admin/settings/` | 7 |
 | The first vendor, its branch, its menu approval | `/admin/vendors/`, `/admin/approvals/` | 8 |
-| The first admin account, once item J is fixed | Authentication plus "Grant admin" | 6 |
+| The first admin account, once item J is decided and shipped | Authentication plus "Grant admin" | 6 |
 
 ## 1. Create the production Supabase project [Ali]
 
@@ -251,8 +251,8 @@ Checked on the test project on 10 Dec 2026:
   that email." (`admin_assign_vendor_staff_by_email`, migration 0077).
 
 So do not create the first admin with Add user today: the login will exist and
-nothing will be able to grant it a role. The fix is migration work, described
-in part 12 J. When it is applied, the steps are:
+nothing will be able to grant it a role. The fix is an open decision with a
+migration on each side (part 12 J). Once either side ships, the steps are:
 
 1. Authentication, Users, Add user: your email, a password, and tick the box
    that confirms the address. The migration makes the trigger write the
@@ -297,8 +297,9 @@ approved (part 8).
    supermarket or store) and the delivery mode. It is created as a draft with
    one branch (`admin_create_vendor`).
 2. Create the owner's login: Authentication, Users, Add user, their email and a
-   password, confirmed. **This only works once part 12 J is applied.** Until
-   then the login has no `public.users` row, and step 3 refuses it.
+   password, confirmed. **This only works once part 12 J is decided and
+   shipped.** Until then the login has no `public.users` row, and step 3
+   refuses it.
 3. Back on `/admin/vendors/`: type the owner's email, press Link owner, then
    Activate. Activation refuses a vendor with no owner login or no open branch
    (`vendor:needs_staff_and_branch`, `supabase/migrations/0055_admin_vendor_management.sql`).
@@ -481,13 +482,27 @@ summary line that says the object was read back and matched.
   halves: `create_user_shell` in `supabase/migrations/0039_profile.sql` returns
   early unless the provider is `google` or `apple`, and `users.auth_provider`
   only accepts those two values (`supabase/migrations/0002_users.sql`), so the
-  row cannot be written by hand for an email login either. The fix is one
-  migration: accept `email` in the check, write the shell row for every
-  provider except the anonymous one, and backfill the logins already created
-  (the same insert-only backfill 0039 ran for Google, extended to `email`),
-  with a SQL test that signs an email user in and asserts the row and the
-  admin grant. The seed's habit of writing `auth_provider = 'google'` for a
-  password login stays a fixture and must not become the production procedure.
+  row cannot be written by hand for an email login either. The seed's habit of
+  writing `auth_provider = 'google'` for a password login stays a fixture and
+  must not become the production procedure.
+
+  This is a fork, not a fix waiting to be applied. Ali has not picked a side.
+  Each side is a different migration, and parts 6 and 8 stay blocked until one
+  of them ships:
+
+  - **Staff keep email and password on the dashboard** (today's screens). The
+    migration relaxes the `users.auth_provider` check to accept `email`,
+    extends `create_user_shell` to write the shell row for every provider
+    except the anonymous one, and backfills the logins already created (the
+    insert-only backfill 0039 ran for Google, extended to `email`), with a SQL
+    test that signs an email user in and asserts the row and the admin grant.
+    AGENTS.md rule 6 stays an app rule.
+  - **Staff move to Google sign-in.** The trigger already covers `google`, so
+    the migration is the backfill only, for logins already made with a
+    password. The rest is dashboard work: a Google sign-in path next to the
+    email form (`web/src/features/auth/data/supabase-auth.ts`), and AGENTS.md
+    rule 6 becomes true for staff as well as customers. No change to
+    `users.auth_provider` is needed.
 
 ## 13. Play Console and the testers [Ali]
 
@@ -511,10 +526,10 @@ runs from the repo except the build.
    (<https://support.google.com/googleplay/android-developer/answer/14151465>).
    Read the count and the clock off the console: Play Console, Testing, Closed
    testing, Testers, and the production access line on the Dashboard. Nobody
-   has read them yet. `docs/open-items.md` says 10 of the 12 are opted in and
-   the clock has not started, but Ali reported on 8 Dec that the twelfth
-   tester opted in at 03:45, so that note is stale and the number must not be
-   repeated as fact. A tester who opts out resets the 14 days.
+   has read them yet. `docs/open-items.md` used to say 10 of the 12 were opted
+   in, written before Ali reported on 8 Dec that the twelfth tester opted in at
+   03:45; that entry now points at the console too. A tester who opts out
+   resets the 14 days.
 5. **Apply for production access**: Play Console, Dashboard, once the 14 days
    are done. It asks what was tested and how.
 6. **Before that application**, the store listing needs a privacy policy URL.
