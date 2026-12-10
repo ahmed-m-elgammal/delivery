@@ -1,16 +1,52 @@
 # Production go-live
 
 For Ali. Plain steps to put the dashboards and the app on a real Supabase
-project and start using them. Written on 4 Dec 2026 against the repo as it is
-on `main`; every step names the screen or file it was checked against.
+project and start using them. First written on 4 Dec 2026. Corrected on 10 Dec
+2026 after the staff onboarding path was checked end to end on the test project;
+part 6 said something that is not true, and the app release lane (part 13) was
+missing. Every step names the screen, workflow or file it was checked against.
 
 Two rules for this document: it names secrets and variables but never holds
 their values, and nothing here is pasted into chat, a PR or an issue.
 
-Part 12 lists the places where the repo cannot do the step yet. Read it first
-if you want to know what is missing before you start.
+Read part 0 first: it says who does each part. Part 12 lists what the repo
+cannot do yet, and **item J blocks the first staff account** (parts 6 and 8).
 
-## 1. Create the production Supabase project
+## 0. Who does what
+
+Two lanes. A step in Ali's lane needs his account, his payment or his decision;
+nobody else can do it. Everything in the team lane lives in the repo, and a
+workflow or a migration does the work.
+
+**Only Ali**
+
+| Step | Where | Part |
+| --- | --- | --- |
+| Create the production Supabase project, read its keys | supabase.com | 1, 2 |
+| Put the secrets and variables in GitHub | repo, Settings, Secrets and variables, Actions | 3 |
+| Auth providers, site URL, redirect list | Supabase dashboard, Authentication | 5 |
+| Google OAuth client (web and Android), Firebase project | Google Cloud and Firebase consoles | 5, 12 G |
+| Cloudflare: API token, account id, R2 bucket | Cloudflare dashboard | 3, 11 |
+| Shorebird: account and token | Shorebird console | 3, 13 |
+| Play Console: the app, the upload, the closed test, the production application | Play Console | 13 |
+| The 12 testers, opted in for 14 days | Play Console, closed testing | 13 |
+| A mailbox behind the privacy address | wherever his mail is | 13 |
+| Apple Developer Program, if iOS ships | developer.apple.com | 14 |
+
+**The team**
+
+| Step | Where | Part |
+| --- | --- | --- |
+| Migrations, and their proof on the test project | `.github/workflows/ci.yml`, `db-nightly.yml` | 4 |
+| "Production migrate", once Ali says go | `.github/workflows/production-migrate.yml` | 4 |
+| The read-only checks before and after | "DB schema audit", "Supabase verify" | 4, 5 |
+| The dashboards build and deploy | `web-deploy.yml`, `web-deploy-production.yml` | 10 |
+| The nightly backup, and the restore drill | `.github/workflows/db-backup.yml` | 11 |
+| Business settings | `/admin/settings/` | 7 |
+| The first vendor, its branch, its menu approval | `/admin/vendors/`, `/admin/approvals/` | 8 |
+| The first admin account, once item J is fixed | Authentication plus "Grant admin" | 6 |
+
+## 1. Create the production Supabase project [Ali]
 
 1. Sign in at supabase.com, then New project.
 2. Name it `marketak-production`, keep the organisation you already use, and
@@ -22,7 +58,7 @@ if you want to know what is missing before you start.
    manager now. It is shown once.
 4. Wait until the project says it is healthy.
 
-## 2. Collect the five values
+## 2. Collect the five values [Ali]
 
 | What | Where to find it |
 | --- | --- |
@@ -36,10 +72,12 @@ The publishable key is public by design: it ships inside the dashboard bundle
 and the app. The database password and the access token are not: they never go
 in a file in the repo, a screenshot or a chat message.
 
-## 3. Put the values in GitHub
+## 3. Put the values in GitHub [Ali]
 
 Repo, Settings, Secrets and variables, Actions. Add each one as a **secret**
 unless the table says variable.
+
+### The test project's names stay as they are
 
 | Name | Kind | Read by |
 | --- | --- | --- |
@@ -48,7 +86,7 @@ unless the table says variable.
 | `SUPABASE_PROJECT_REF` | secret | migrations, function deploy, verify, seed scripts |
 | `SUPABASE_DB_PASSWORD` | secret | migrations, function deploy, seed scripts |
 | `SUPABASE_ACCESS_TOKEN` | secret | function deploy, verify, seed scripts |
-| `CLOUDFLARE_API_TOKEN` | secret | dashboards deploy, workers, map tiles |
+| `CLOUDFLARE_API_TOKEN` | secret | dashboards deploy, workers, map tiles, R2 backup |
 | `CLOUDFLARE_ACCOUNT_ID` | secret | same |
 | `FCM_SERVICE_ACCOUNT_JSON` | secret | push function (`send-push`) |
 | `SUPABASE_DB_HOST` | variable | migrations: `host:port` of the pooler; leave empty to let the script probe |
@@ -56,6 +94,7 @@ unless the table says variable.
 | `MAP_TILES_URL`, `MAP_ASSETS_URL` | variable | web build; copy them from the map tiles workflow summary |
 | `MENU_PHOTOS_URL` | variable | web build; copy it from the menu photos workflow summary |
 | `DASHBOARD_ORIGIN` | variable | menu photo gateway: the dashboard address it answers |
+| `ALI_USER_ID`, `ALI_PHONE`, `ALI_EMAIL` | variable | `seed-demo-menus.yml` only, the demo menus on the test project |
 
 **Read this before you fill the table in.** The repo today has exactly one set
 of these names, and every script and workflow uses it for the test project:
@@ -79,13 +118,34 @@ production, prefixed `SUPABASE_PROD_`, that only the production workflows read:
 CI keeps reading the unprefixed names, so the test project stays the only
 place the SQL suite runs.
 
-## 4. Apply the migrations to production
+### The app and release keys
 
-There are 98 migration files in `supabase/migrations`, applied in filename
-order. `tools/apply_migrations_supabase.sh` is the only thing that applies
-them, and it keeps a ledger in `public._ci_migrations` with a fingerprint of
-every file, so a re-run applies only what is new and refuses to continue if a
-file changed after it was applied.
+These are already set and signed builds depend on them. They are listed here
+because the first version of this document left them out, and a production
+release needs every one of them in place before the build runs.
+
+| Name | Kind | Read by |
+| --- | --- | --- |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | secret | `android-aab.yml`, `android-apk.yml`, `shorebird-release-android.yml`, `signing-fingerprint.yml` |
+| `SHOREBIRD_TOKEN` | secret | the Shorebird release and patch workflows |
+| `WORKER_INTERNAL_SECRET` | secret | the workers' deploy and the menu photo gateway |
+| `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64`, `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_KEYCHAIN_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64` | secret | the iOS release lane (part 14) |
+| `IOS_RELEASE_ENABLED` | variable | the iOS release lane; unset means it does not run |
+| `PRODUCTION_DEPLOY_ON_MAIN` | variable | production dashboard deploy; leave unset until you want a push to `main` to publish (part 10) |
+| `MENU_PHOTOS_PROD_URL` | variable | the production dashboard's photo import; leave empty until the gateway points at production (part 10) |
+
+The four Android values are the `8B:66` upload keystore, which is the
+certificate Play pins. `docs/signing/upload-key.md` says how to rebuild them
+from the vault, and how to check the fingerprint before a release.
+
+## 4. Apply the migrations to production [team runs, Ali says go]
+
+Every migration is a file in `supabase/migrations`, applied in filename order
+(159 of them on 10 Dec 2026; the number grows, the rule does not).
+`tools/apply_migrations_supabase.sh` is the only thing that applies them, and
+it keeps a ledger in `public._ci_migrations` with a fingerprint of every file,
+so a re-run applies only what is new and refuses to continue if a file changed
+after it was applied.
 
 Who runs it:
 
@@ -129,7 +189,7 @@ and reports the count, nothing else. If a file changed after it was applied,
 the script stops before applying anything and names the file, and the fix is a
 new migration, not an edit to the old one.
 
-## 5. Auth settings
+## 5. Auth settings [Ali]
 
 In the Supabase dashboard, Authentication:
 
@@ -138,28 +198,69 @@ In the Supabase dashboard, Authentication:
    one). Add `https://<dashboard>/reset-password/` to the redirect list, or
    the "forgot password" mail lands on the wrong page.
 2. Providers, Email: on. This is how staff sign in to the dashboards
-   (email and password, `web/src/features/auth/data/supabase-auth.ts`).
+   (email and password, `web/src/features/auth/data/supabase-auth.ts`). Turn
+   email confirmation on, and leave new sign-ups as they are: staff accounts are
+   created by you (part 6), and a stranger signing up gets a login that can do
+   nothing.
 3. Providers, Google: on, with the client id and secret from the Google Cloud
    console, and the authorised redirect URI
-   `https://<ref>.supabase.co/auth/v1/callback`. The same web client id goes
-   into the repo variable `GOOGLE_WEB_CLIENT_ID`, which the app build bakes in
-   for Google sign-in.
-4. If you turn off new sign-ups, the dashboards still work, because staff
-   accounts are created by you (part 6).
+   `https://<ref>.supabase.co/auth/v1/callback`. Add the app's own deep link to
+   the redirect allow list too, `com.jaylak.mobile://login-callback/`: without
+   it the app's Google sign-in comes back to a page Supabase refuses
+   (`docs/decisions-log.md`, the mobile auth row). The same web client id goes
+   into the repo variable `GOOGLE_WEB_CLIENT_ID`.
+4. The app's Google sign-in is native only when the Android OAuth client's
+   SHA-1 matches the key the APK is signed with, which is the `8B:66` upload
+   key (part 3). A build signed with anything else falls back to the browser
+   redirect and fails without the allow-list entry above.
 
 Check it without touching anything: Actions, "Supabase verify", Run workflow.
 It prints the project name, status and the auth switches, and no secrets
 (`tools/verify_supabase_project.sh`).
 
-## 6. Create the first admin account
+## 6. Create the first admin account [blocked: read part 12 J]
+
+**The first version of this document was wrong here, and it matters.** It said
+that Authentication, Users, Add user creates the matching `public.users` row
+through a trigger. It does not. The trigger in
+`supabase/migrations/0039_profile.sql` returns early unless the sign-in
+provider is `google` or `apple`, and an Add user login signs in with email and
+password, so its provider is `email`. The row is never created, and every route
+that finds a staff member by email then refuses.
+
+Checked on the test project on 10 Dec 2026:
+
+- `public.users` holds 12 rows and every one of them is `auth_provider =
+  'google'`. The seeded logins that sign in with a password
+  (`cycle-*@marketak.test`, `e2e-*@marketak.test`) are all recorded as
+  `google`, because the seed writes that row by hand. That is a fixture, not a
+  procedure.
+- A signed-in session whose provider is neither Google nor Apple has no row,
+  and the dashboard lands on "This login is not linked to a store yet"
+  (`web/src/features/session/presentation/components/VendorGate.tsx`, the
+  `session.noBranch` strings). Checked on the test project with an anonymous
+  sign-in, which the trigger skips for the same reason it skips an email login:
+  both fall outside `google` and `apple`. In the same session `save_profile`
+  answers `save_profile:profile_missing` and `profile_status` reports the
+  profile as incomplete.
+- "Grant admin" with an address that has no `public.users` row finds nothing
+  and refuses with "no login with that email yet" (`.github/workflows/grant-admin.yml`
+  looks the address up in `public.users`, not in `auth.users`).
+- The same missing row makes the vendor owner route answer
+  `vendor:user_not_found`, which the dashboard shows as "No login found with
+  that email." (`admin_assign_vendor_staff_by_email`, migration 0077).
+
+So do not create the first admin with Add user today: the login will exist and
+nothing will be able to grant it a role. The fix is migration work, described
+in part 12 J. When it is applied, the steps are:
 
 1. Authentication, Users, Add user: your email, a password, and tick the box
-   that confirms the address. A trigger on sign-up creates the matching row in
-   `public.users` for you (`supabase/migrations/0039_profile.sql`).
+   that confirms the address. The migration makes the trigger write the
+   matching `public.users` row for an email login, the way it already does for
+   Google.
 2. GitHub, Actions, "Grant admin", Run workflow, and type the same email. It
-   refuses when no login has that address, is harmless to run twice, and prints
-   the role row it ended with. That workflow is how a role is granted without
-   opening the SQL editor (`.github/workflows/grant-admin.yml`).
+   refuses when no `public.users` row has that address, is harmless to run
+   twice, and prints the role row it ended with.
 3. Sign in at `https://<dashboard>/login/` and check you land on `/admin/`.
    A signed-in non-admin is sent to the vendor area instead
    (`web/src/features/auth/presentation/components/SessionGate.tsx`).
@@ -167,7 +268,7 @@ It prints the project name, status and the auth switches, and no secrets
 Every later admin is made the same way: create the login, then run the
 workflow with their email.
 
-## 7. Set the business defaults
+## 7. Set the business defaults [Ali, on the dashboard]
 
 Sign in as the admin, open `/admin/settings/`. Every business number is a row
 in `settings`, editable here, and every change is kept in the history tab.
@@ -189,20 +290,20 @@ Categories are not a global list: each vendor's categories are created from
 their own menu, and a category appears the first time an item in it is
 approved (part 8).
 
-## 8. Create the first vendor
+## 8. Create the first vendor [Ali, with the owner]
 
 1. Admin, `/admin/vendors/`, New vendor: name in Arabic and English, a slug
    (lowercase letters, digits, dashes), a type (restaurant, market,
    supermarket or store) and the delivery mode. It is created as a draft with
    one branch (`admin_create_vendor`).
 2. Create the owner's login: Authentication, Users, Add user, their email and a
-   password, confirmed. Dashboards sign in with email and password, and the
-   email is all the link needs: nothing has to be typed into the database.
+   password, confirmed. **This only works once part 12 J is applied.** Until
+   then the login has no `public.users` row, and step 3 refuses it.
 3. Back on `/admin/vendors/`: type the owner's email, press Link owner, then
    Activate. Activation refuses a vendor with no owner login or no open branch
    (`vendor:needs_staff_and_branch`, `supabase/migrations/0055_admin_vendor_management.sql`).
-   "No login found with that email" means the account in step 2 does not exist
-   yet, or its address is spelled differently.
+   "No login found with that email" means the login in step 2 does not exist,
+   its address is spelled differently, or it has no `public.users` row yet.
 4. The owner signs in at `https://<dashboard>/login/` and sets the branch up:
    `/branch/` for the pin on the map, the address and the prep time, `/hours/`
    for opening hours. The delivery fee and the range are computed from that
@@ -241,14 +342,17 @@ approved (part 8).
    Menu photos: `/menu/photo/` reads a photographed menu into the same approval
    queue as a sheet import, once the photo gateway is deployed.
 
-## 9. Test one order
+## 9. Test one order [Ali on a phone, the team watching]
 
-1. Install the app. Actions, "Android APK" gives a test build, but it is signed
-   with a throwaway key, so it cannot update itself later. For a build you
-   keep, use the Shorebird release workflow with the Android keystore secrets.
+1. Install the app. Actions, "Android APK" gives a build signed with the same
+   `8B:66` upload key as the store build, so it installs over any earlier
+   `8B:66` build and native Google sign-in works. It is still not a store
+   build: it updates by sideloading, not through Play. For a build that
+   patches over the air, use "Shorebird release (Android)" with `artifact: apk`
+   (`docs/ota-updates.md`).
 2. Sign in with Google. Complete the profile: the phone number there is what
-   makes the account orderable, and it is the same field the vendor owner
-   needed in step 8.3.
+   makes the account orderable. It has nothing to do with the vendor owner's
+   login, which is linked by email (part 8).
 3. Save an address inside Arish, on the map.
 4. Order one item from the new vendor, cash on delivery.
 5. The vendor sees it on their board and accepts it. You see it on
@@ -257,7 +361,7 @@ approved (part 8).
    (`admin_cancel_order`), or keep it and call it the first real order. Decide
    which before you start, so the first day's numbers mean something.
 
-## 10. Publish the dashboards
+## 10. Publish the dashboards [team]
 
 There are two builds, side by side, and neither disturbs the other:
 
@@ -288,7 +392,7 @@ workflow; until then photo import stays on the test dashboard.
 
 Your own domain is optional: Pages, the project, Custom domains.
 
-## 11. Rollback
+## 11. Rollback and the nightly backup [team]
 
 - Dashboards: Cloudflare Pages, the project, Deployments, pick the last good
   one, Rollback. A minute, no code.
@@ -298,7 +402,7 @@ Your own domain is optional: Pages, the project, Custom domains.
   ledger never re-applies a recorded name, so the way back from a bad
   migration is a new migration that reverses it, merged and applied like any
   other. If a migration destroyed data, the only way back is the nightly dump
-  below: Supabase Free has no automatic backups of its own.
+  below: a Supabase Free project has no automatic backups of its own.
 
 ### The nightly backup
 
@@ -313,18 +417,20 @@ To restore: create a Supabase project with the same extensions (PostGIS is the
 one the schema needs), then
 
 ```
+gunzip marketak-<date>.dump.gz
 pg_restore --no-owner --no-privileges --dbname "<connection string>" marketak-<date>.dump
 ```
 
-The dump is gzipped, so unzip it first. Then point the app and the dashboards at
-that project by re-running "Production migrate" (it will find the ledger
-already filled and apply nothing) and rebuilding the dashboards.
+Then point the app and the dashboards at that project by re-running
+"Production migrate" (it will find the ledger already filled and apply nothing)
+and rebuilding the dashboards.
 
 Each dump is a few MB, so the free 10 GB of R2 holds years of them. Nothing
 deletes old dumps yet; check the bucket if R2 ever warns about size.
 
 Start one by hand with Actions, "DB backup", Run workflow, and look for the
 summary line that says the object was read back and matched.
+
 - App: a store build cannot be pulled back. Ship a fixed build; Shorebird can
   send a patch without a store review.
 
@@ -336,12 +442,14 @@ summary line that says the object was read back and matched.
   time.~~ Done: `web-deploy-production.yml` builds against production into its
   own Pages project, and the test dashboard is untouched (part 10).
 - ~~C. Linking a vendor owner needs a phone that no dashboard screen sets.~~
-  Done: the owner is linked by the email their login was created with
-  (`admin_assign_vendor_staff_by_email`, migration 0077), so step 8 needs no
-  SQL.
-- ~~D. The first admin role can only be granted with SQL.~~ Done: "Grant admin"
-  in Actions takes an email and grants the role on production
-  (`.github/workflows/grant-admin.yml`, step 6). A screen inside the dashboard
+  Half done. The admin links the owner by the email on their `public.users` row
+  (`admin_assign_vendor_staff_by_email`, migration 0077), so no SQL is needed
+  once that row exists. It does not exist for an email and password login:
+  see J.
+- ~~D. The first admin role can only be granted with SQL.~~ Done, with the same
+  condition as C: "Grant admin" in Actions takes an email and grants the role
+  on production (`.github/workflows/grant-admin.yml`, part 6). It grants the
+  role to a `public.users` row, so J comes first. A screen inside the dashboard
   would still be nicer than a workflow run.
 - **E. The service area labels have no screen.** Arish and North Sinai are
   seeded; changing them is SQL.
@@ -354,9 +462,11 @@ summary line that says the object was read back and matched.
   project means new files there and a new `FCM_SERVICE_ACCOUNT_JSON` for
   `send-push`. Reusing the current Firebase project avoids this.
 - **H. Dashboard sign-in is email and password** while AGENTS.md rule 6 says
-  sign-in is Google or Apple only. That rule is written for the app; decide
-  whether staff email and password is acceptable, and say so in AGENTS.md so
-  the next reader is not surprised.
+  sign-in is Google or Apple only. That rule is written for the app. Now that J
+  is on the table, the two decisions are the same decision: either the
+  dashboard keeps email and password and the trigger learns to accept it, or
+  staff sign in with Google and the dashboard grows a Google button. Say which
+  in AGENTS.md so the next reader is not surprised.
 - ~~I. A vendor cannot create a promo code.~~ Done: "New code" on `/promos/`
   writes a draft through `vendor_create_promo` (migration 0143), which runs the
   same checks as the admin function and refuses a status from the client; the
@@ -365,3 +475,61 @@ summary line that says the object was read back and matched.
   which vendor is asking, and a code is products-only (part 8 says why).
   `promos` has no minimum-order column, so the screen no longer shows a
   minimum-order line.
+- **J. An email and password login never gets a `public.users` row, so no
+  staff account can be created without SQL.** This blocks parts 6 and 8, which
+  means it blocks the first admin and the first vendor on production. Two
+  halves: `create_user_shell` in `supabase/migrations/0039_profile.sql` returns
+  early unless the provider is `google` or `apple`, and `users.auth_provider`
+  only accepts those two values (`supabase/migrations/0002_users.sql`), so the
+  row cannot be written by hand for an email login either. The fix is one
+  migration: accept `email` in the check, write the shell row for every
+  provider except the anonymous one, and backfill the logins already created
+  (the same insert-only backfill 0039 ran for Google, extended to `email`),
+  with a SQL test that signs an email user in and asserts the row and the
+  admin grant. The seed's habit of writing `auth_provider = 'google'` for a
+  password login stays a fixture and must not become the production procedure.
+
+## 13. Play Console and the testers [Ali]
+
+This lane was missing from the first version of this document. Nothing here
+runs from the repo except the build.
+
+1. **The app already exists in Play Console** as `com.jaylak.mobile`. The
+   certificate Play pins is the `8B:66` upload key
+   (`docs/signing/upload-key.md`); a bundle signed with anything else is
+   rejected at upload.
+2. **Build the bundle**: Actions, "Shorebird release (Android)", Run workflow,
+   `release_version` like `1.0.0+1`, `artifact: aab`. Keep the `.aab` it
+   attaches, and keep the symbol files for the version.
+3. **Upload it by hand**: Play Console, the app, Test and release, Testing,
+   Closed testing, Create release, upload the `.aab`. Uploading from a workflow
+   needs a Play service account, which does not exist yet
+   (`docs/ota-updates.md`).
+4. **Recruit the testers.** A personal Play account created after 13 November
+   2023 has to run a closed test with at least 12 testers opted in
+   continuously for 14 days before it can apply for production access
+   (<https://support.google.com/googleplay/android-developer/answer/14151465>).
+   10 of the 12 are opted in today, so the clock has not started
+   (`docs/open-items.md`, "Two more testers"). Two more people joining starts
+   it; a tester who opts out resets it.
+5. **Apply for production access**: Play Console, Dashboard, once the 14 days
+   are done. It asks what was tested and how.
+6. **Before that application**, the store listing needs a privacy policy URL.
+   The legal text lives in the app (`packages/legal/assets/legal/privacy.en.md`
+   and `.ar.md`), and nothing serves it as a web page yet, so that page has to
+   exist somewhere. The contact address in both files, `privacy@marketak.com`,
+   has no mailbox behind it (`docs/open-items.md`): a reviewer or a user who
+   writes there gets nothing. Both are Ali's to settle, and both block the
+   listing, not the build.
+7. Content rating, data safety and the store listing are filled in Play
+   Console by hand. Internal testing first is optional and worth it: it
+   delivers in seconds, while closed testing has to be opted into.
+
+## 14. iOS [Ali, later]
+
+The iOS lane exists (`shorebird-release-ios.yml`, the `APPSTORE_CONNECT_*`
+secrets, `IOS_RELEASE_ENABLED`) and is not part of the first Android go-live.
+It needs the Apple Developer Program before anything else: a distribution
+certificate, an App Store Connect key, a provisioning profile, and the store
+listing. `docs/mobile-release.md` has the current SDK requirements; nothing in
+the repo changes for them.
