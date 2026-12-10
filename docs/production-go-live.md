@@ -509,9 +509,12 @@ runs from the repo except the build.
    2023 has to run a closed test with at least 12 testers opted in
    continuously for 14 days before it can apply for production access
    (<https://support.google.com/googleplay/android-developer/answer/14151465>).
-   10 of the 12 are opted in today, so the clock has not started
-   (`docs/open-items.md`, "Two more testers"). Two more people joining starts
-   it; a tester who opts out resets it.
+   Read the count and the clock off the console: Play Console, Testing, Closed
+   testing, Testers, and the production access line on the Dashboard. Nobody
+   has read them yet. `docs/open-items.md` says 10 of the 12 are opted in and
+   the clock has not started, but Ali reported on 8 Dec that the twelfth
+   tester opted in at 03:45, so that note is stale and the number must not be
+   repeated as fact. A tester who opts out resets the 14 days.
 5. **Apply for production access**: Play Console, Dashboard, once the 14 days
    are done. It asks what was tested and how.
 6. **Before that application**, the store listing needs a privacy policy URL.
