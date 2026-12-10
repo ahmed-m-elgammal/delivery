@@ -224,6 +224,42 @@ abstract class CatalogLocalizations {
   /// **'Delivery {fee} {currency}'**
   String vendorCardFee(Object fee, Object currency);
 
+  /// Vendor card: the one meta line, prep time then delivery fee
+  ///
+  /// In en, this message translates to:
+  /// **'{etaRange} min · {fee} {currency}'**
+  String vendorCardMeta(Object etaRange, Object fee, Object currency);
+
+  /// Vendor card: shown only for a vendor that delivers itself
+  ///
+  /// In en, this message translates to:
+  /// **'Own riders'**
+  String get vendorCardOwnRiders;
+
+  /// Home browse tile for the restaurant type
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants'**
+  String get categoryRestaurants;
+
+  /// Home browse tile one-line subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ready meals'**
+  String get categoryRestaurantsSubtitle;
+
+  /// Home browse tile: market, supermarket and store merged
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get categoryMarket;
+
+  /// Home browse tile one-line subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries, home'**
+  String get categoryMarketSubtitle;
+
   /// No description provided for @vendorFeeValue.
   ///
   /// In en, this message translates to:

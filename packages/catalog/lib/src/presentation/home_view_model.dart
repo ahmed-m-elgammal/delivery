@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' hide Category;
 import 'package:core/core.dart';
 
 import '../domain/catalog_repository.dart';
+import '../domain/home_category.dart';
 import '../domain/home_data.dart';
 
 /// Home screen state. The view renders this and forwards events; no
@@ -21,19 +22,20 @@ class HomeViewModel extends ChangeNotifier {
   /// carries.
   final Future<String?> Function()? addressLoader;
 
-  /// Opens the customer's saved addresses and answers the line they picked,
-  /// or null when they dismissed it. The composition root owns the sheet and
-  /// the address book (catalog owns no address source); null on a build with
-  /// no address book, and the header is then a plain label.
-  final Future<String?> Function()? addressPicker;
-
   String? _addressLine;
 
   /// The address line to show, when one was read; null leaves the header to
   /// the home data.
   String? get addressLine => _addressLine;
 
-  HomeData? _data;
+  /// Opens the customer's saved addresses and answers the line they picked,
+  /// or null when they dismissed it. The composition root owns the sheet and
+  /// the address book (catalog owns no address source); null on a build with
+  /// no address book, and the header is then a plain label.
+  final Future<String?> Function()? addressPicker;
+
+  HomeData? _all;
+  HomeCategory? _selectedCategory;
   int _selectedTab = 0;
   bool _failed = false;
   bool _offline = false;
@@ -50,8 +52,25 @@ class HomeViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// The home to render: every vendor, or only the chosen tile's vendors.
   /// Null while the first load is in flight.
-  HomeData? get data => _data;
+  HomeData? get data => _all?.filteredTo(_selectedCategory);
+
+  /// The browse tiles, read from every vendor so choosing one never takes
+  /// the other off the screen; a tile with nothing open under it is not
+  /// drawn at all (Ali 84150019, points 2 and 4).
+  List<HomeCategory> get browseTiles =>
+      HomeCategory.tilesFor(_all?.vendors ?? const []);
+
+  /// The tile narrowing the list right now; null shows every vendor.
+  HomeCategory? get selectedCategory => _selectedCategory;
+
+  /// A tile tap narrows the list to that tile's vendors; tapping the tile
+  /// already in force clears the filter.
+  void selectCategory(HomeCategory category) {
+    _selectedCategory = _selectedCategory == category ? null : category;
+    _emit();
+  }
 
   /// True when the last load failed (view shows the error state).
   bool get failed => _failed;
@@ -66,9 +85,9 @@ class HomeViewModel extends ChangeNotifier {
 
   /// First load. Called once by the view.
   Future<void> load() async {
-    if (_data != null) return;
+    if (_all != null) return;
     try {
-      _data = await _repository.fetchHome();
+      _all = await _repository.fetchHome();
       _failed = false;
       await _loadAddress();
     } catch (error) {
@@ -84,14 +103,14 @@ class HomeViewModel extends ChangeNotifier {
   /// screen that already has data leaves that data on screen.
   Future<bool> refresh() async {
     try {
-      _data = await _repository.fetchHome();
+      _all = await _repository.fetchHome();
       _failed = false;
       _offline = false;
       await _loadAddress();
       _emit();
       return true;
     } catch (error) {
-      if (_data == null) {
+      if (_all == null) {
         _failed = true;
         _offline = isOfflineFailure(error);
         _emit();
@@ -104,7 +123,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> retry() async {
     _failed = false;
     _offline = false;
-    _data = null;
+    _all = null;
     _emit();
     await load();
   }

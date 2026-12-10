@@ -16,6 +16,9 @@ String pushStatusLine(NotificationsLocalizations l10n, String statusCode) =>
       'rejected' => l10n.pushStatusRejected,
       'ready_for_pickup' => l10n.pushStatusReadyForPickup,
       'collected' => l10n.pushStatusCollected,
+      // a bag of a multi-vendor order arrived while the order is still running
+      // (0162): the customer hears about it before the last bag lands
+      'part_delivered' => l10n.pushStatusPartDelivered,
       _ => l10n.pushStatusUpdated,
     };
 

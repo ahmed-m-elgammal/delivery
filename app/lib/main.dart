@@ -24,6 +24,7 @@ import 'features/rider/rider_wiring.dart';
 import 'features/splash/splash_screen.dart';
 import 'firebase_options.dart';
 import 'features/customer/home_wiring.dart';
+import 'features/customer/reorder_limits.dart';
 import 'features/checkout/service_area.dart';
 import 'features/support_wiring.dart';
 import 'l10n/app_localizations.dart';
@@ -129,6 +130,8 @@ void main() async {
       _serviceAreaCity = await readServiceAreaCity(ordersGateway);
       // the number behind the order screens' Call and WhatsApp controls
       _supportContacts = await readSupportContacts(ordersGateway);
+      // how many vendors Order again may put back in the cart
+      _reorderLimits = await readReorderLimits(ordersGateway);
       _offerPopup = OfferPopupViewModel(
         SupabaseOfferRepository.initialized(),
         seen: PrefsSeenOffers(),
@@ -159,6 +162,11 @@ void main() async {
 /// Null on a build with no backend, or when the setting is missing: checkout
 /// then falls back to its own localized line.
 Map<String, String>? _serviceAreaCity;
+
+/// How many vendors Order again may restore (setting
+/// multi_vendor_cart_enabled and max_vendors_per_cart, read at start). One
+/// vendor on a build with no backend, which is what place_order accepts.
+ReorderLimits _reorderLimits = ReorderLimits.oneVendor;
 
 /// The support number behind the order screens' Call and WhatsApp controls
 /// (rules-v1 6.2), read once at start from the dashboard setting. Empty on a
@@ -205,6 +213,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     login: _login,
     tracking: _tracking,
     promo: _promoRepository,
+    reorderLimits: _reorderLimits,
     onOpenOrder: _openFromPush,
     push: _push,
     offerPopup: _offerPopup,

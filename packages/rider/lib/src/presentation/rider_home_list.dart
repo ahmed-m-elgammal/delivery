@@ -5,7 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
 import 'rider_home_view_model.dart';
-import 'rider_order_card.dart';
+import 'rider_job_card.dart';
 import 'rider_states.dart';
 
 /// The open deliveries, oldest ready first, under a banner that says when the
@@ -48,7 +48,7 @@ class RiderHomeList extends StatelessWidget {
             onRefresh: onRefresh,
             child: ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.md),
-              itemCount: viewModel.orders.length + (head == null ? 0 : 1),
+              itemCount: viewModel.jobs.length + (head == null ? 0 : 1),
               itemBuilder: (context, index) {
                 if (head != null && index == 0) {
                   return Padding(
@@ -56,15 +56,17 @@ class RiderHomeList extends StatelessWidget {
                     child: head,
                   );
                 }
-                final order = viewModel.orders[head == null ? index : index - 1];
+                // One card per order, not per bag: a two-bag order is one job
+                // with two pickups.
+                final job = viewModel.jobs[head == null ? index : index - 1];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: RiderOrderCard(
-                    order: order,
+                  child: RiderJobCard(
+                    job: job,
                     now: now,
-                    onTap: actions == null
+                    onOpenPickup: actions == null
                         ? null
-                        : () => onOpen(order, actions!),
+                        : (part) => onOpen(part, actions!),
                   ),
                 );
               },

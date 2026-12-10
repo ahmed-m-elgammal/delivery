@@ -127,6 +127,24 @@ class Vendor {
   String categories(String languageCode) =>
       (languageCode == 'ar' ? categoriesAr : categoriesEn).join(' - ');
 
+  /// How many tags a vendor card's single tag line shows.
+  static const int cardTagCount = 3;
+
+  /// Between the tags on that line ("Breakfast · Pastries"). Punctuation
+  /// only, kept in one named place; both languages read it the same way.
+  static const String tagSeparator = ' · ';
+
+  /// The card's one tag line: at most [cardTagCount] tags, empty when the
+  /// vendor has none.
+  String tags(String languageCode) =>
+      (languageCode == 'ar' ? categoriesAr : categoriesEn)
+          .take(cardTagCount)
+          .join(tagSeparator);
+
+  /// True when the vendor delivers with its own riders, which is the only
+  /// case a card says so (Ali 84150019, point 3).
+  bool get hasOwnRiders => fleet == DeliveryFleet.vendor;
+
   /// Promo label in the active locale, null when the vendor has none.
   String? promo(String languageCode) =>
       languageCode == 'ar' ? promoAr : promoEn;

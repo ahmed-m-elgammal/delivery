@@ -68,6 +68,11 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   String get pastOrdersTitle => 'PAST ORDERS';
 
   @override
+  String activeOrderBagsArrived(String done, String total) {
+    return '$done of $total bags arrived';
+  }
+
+  @override
   String pastOrderMeta(
     String date,
     String items,
@@ -75,6 +80,17 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
     String currency,
   ) {
     return '$date · $items · $total $currency';
+  }
+
+  @override
+  String pastOrderMetaWithVendors(
+    String date,
+    String vendors,
+    String items,
+    String total,
+    String currency,
+  ) {
+    return '$date · $vendors · $items · $total $currency';
   }
 
   @override

@@ -43,6 +43,9 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusReadyForPickup => 'جاهز تستلمه';
 
   @override
+  String get pushStatusPartDelivered => 'جزء من الطلب وصل';
+
+  @override
   String get pushStatusCollected => 'اتسلّم من المحل';
 
   @override

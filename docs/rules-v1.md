@@ -67,6 +67,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q25. CLOSED [SPEC PICK, delegated by Ali 51980875]: the rider earns as normal on a refused order. The amount follows Q11.
 - Q26. CLOSED [SPEC PICK, delegated by Ali 51980875]: refusals count inside a rolling 90 days (`refusal_window_days`); flag at 2 refusals (`refusal_flag_count`, flag count AGREED earlier). Both are dashboard settings.
 - Q27. CLOSED [SPEC PICK, delegated by Ali 51980875]: a flagged customer's order waits for admin approval before the vendor starts preparing, so the vendor never cooks at risk. The vendor does not see it until Ali approves.
+- Q56. DECIDED, NOT BUILT [AGREED, Ali 9 Dec 2026]: when a non-returnable part is refused on an order that had a platform promo, the promo follows the refused food. Worked example: 100 of food from vendor A and 100 from vendor B, 20 delivery, a 10% platform-funded promo on food. At checkout the customer pays 200 (200 of food less the 20 promo, plus 20 delivery) and the platform funds 20. Vendor B refuses and its food cannot be resold. The decided rule: the customer still pays 200, so B's refused food charge drops that part's promo share (90, not 100); B is still owed its full 100; the platform covers the 10 gap and its promo cost stays 20. Not chosen: charge the full 100 and book no promo on the refused food (customer pays 210, platform funds 10), which is cheaper for the platform but charges above the checkout price for food the customer never got. Today's code does neither: it charges the customer 210 and still books the 20, so the customer loses the discount and the platform pays it anyway. That is the bug this rule is about. Not built, and no test pins it until it is: `record_refusal_ledger` charges the refused part's full item totals, and `record_delivery_ledger` books `promo_cost` over every part whatever its status.
 
 **Scheduled orders (section 8)**
 - Q28. CLOSED [SPEC PICK, delegated by Ali 51996583]: a scheduled order appears in the rider list `scheduled_dispatch_lead_min` (30) minutes before the chosen time, once the vendor has accepted. Dashboard setting.
@@ -163,6 +164,8 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 3. Ali sees the flag and decides whether to block the customer [AGREED].
 4. Flagged customers need a confirmation call from Ali before the order is dispatched [AGREED]. The order also stays hidden from the vendor until Ali approves, so the vendor never starts preparing at risk [SPEC PICK, delegated by Ali 51980875].
 5. Example: customer refuses order 1 (count 1) and order 2 (count 2, flagged). Order 3 waits for Ali's call before dispatch.
+
+6. A refused non-returnable part on an order with a platform promo: the promo follows the refused food, so the customer pays the price agreed at checkout, the vendor is still paid in full and the platform carries the promo share on the undelivered food (Q56, decided 9 Dec 2026, not built yet).
 
 ## 8. Scheduled orders
 

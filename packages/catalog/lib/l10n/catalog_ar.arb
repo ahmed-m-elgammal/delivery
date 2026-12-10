@@ -37,6 +37,19 @@
       "currency": {}
     }
   },
+  "vendorCardMeta": "{etaRange} دقيقة · {fee} {currency}",
+  "@vendorCardMeta": {
+    "placeholders": {
+      "etaRange": {},
+      "fee": {},
+      "currency": {}
+    }
+  },
+  "vendorCardOwnRiders": "توصيل المتجر",
+  "categoryRestaurants": "مطاعم",
+  "categoryRestaurantsSubtitle": "وجبات جاهزة",
+  "categoryMarket": "ماركت",
+  "categoryMarketSubtitle": "بقالة واحتياجات",
   "vendorFeeValue": "{fee} {currency}",
   "@vendorFeeValue": {
     "placeholders": {

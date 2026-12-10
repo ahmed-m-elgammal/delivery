@@ -10,15 +10,18 @@ import 'package:test_harness/test_harness.dart';
 void main() {
   setUpAll(loadBrandFonts);
 
-  PastOrderSummary pastOrder({List<ReorderLine> lines = const []}) =>
-      PastOrderSummary(
-        vendorNameEn: 'Rokna Cafe',
-        vendorNameAr: 'ركنة كافيه',
-        date: DateTime(2026, 12, 4),
-        itemCount: 2,
-        totalPiasters: 18000,
-        lines: lines,
-      );
+  PastOrderSummary pastOrder({
+    List<ReorderLine> lines = const [],
+    int vendorCount = 1,
+  }) => PastOrderSummary(
+    vendorNameEn: 'Rokna Cafe',
+    vendorNameAr: 'ركنة كافيه',
+    date: DateTime(2026, 12, 4),
+    itemCount: 2,
+    totalPiasters: 18000,
+    vendorCount: vendorCount,
+    lines: lines,
+  );
 
   const line = ReorderLine(vendorId: 'v1', variantId: 'x1', quantity: 2);
 
@@ -93,6 +96,42 @@ void main() {
       find.text(lookupOrdersLocalizations(const Locale('en')).orderAgain),
       findsNothing,
     );
+  });
+
+  testWidgets('an order from two kitchens says so beside the order total', (
+    tester,
+  ) async {
+    // The defect this pins: the row named the first vendor and printed the
+    // whole order total, so a two-vendor order read as that one kitchen's.
+    await pumpOrders(
+      tester,
+      order: pastOrder(vendorCount: 2),
+      onOrderAgain: (_) {},
+    );
+
+    expect(find.textContaining('2 vendors'), findsOneWidget);
+    // the order's own total, not a per-vendor slice
+    expect(find.textContaining('180'), findsOneWidget);
+  });
+
+  testWidgets('an order from one kitchen prints no vendor count', (
+    tester,
+  ) async {
+    await pumpOrders(tester, order: pastOrder(), onOrderAgain: (_) {});
+
+    expect(find.textContaining('vendor'), findsNothing);
+  });
+
+  testWidgets('the vendor count is Arabic in Arabic', (tester) async {
+    await pumpOrders(
+      tester,
+      order: pastOrder(vendorCount: 2),
+      onOrderAgain: (_) {},
+      locale: const Locale('ar'),
+    );
+
+    // Arabic counts two as a dual: متجرين, not "2 متجر"
+    expect(find.textContaining('متجرين'), findsOneWidget);
   });
 
   testWidgets('the reason is Arabic in Arabic', (tester) async {
