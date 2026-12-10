@@ -31,8 +31,6 @@ export 'src/data/supabase_rider_order_actions.dart';
 export 'src/domain/rider_order_actions.dart';
 export 'src/presentation/rider_order_screen.dart';
 export 'src/presentation/rider_order_sections.dart';
-export 'src/presentation/rider_drop_off_section.dart';
-export 'src/presentation/rider_order_hero.dart';
 export 'src/presentation/rider_order_view_model.dart';
 export 'src/data/supabase_rider_account.dart';
 export 'src/data/supabase_rider_statement.dart';

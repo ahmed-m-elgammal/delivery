@@ -45,8 +45,7 @@ class RiderHomeScreen extends StatefulWidget {
   final RiderOrdersRepository orders;
   final VoidCallback onSignOut;
 
-  /// Takes the next step on an order. Null leaves the cards unopened, which is
-  /// what a build without a backend gets.
+  /// Takes the next step on an order; null leaves the cards unopened.
   final RiderOrderActions? actions;
 
   /// What the order screen can open: the dialler, the maps app. Null hides both.
@@ -99,10 +98,9 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   /// 0 is the open deliveries, 1 is the money, 2 is the history.
   int _tab = 0;
 
-  /// Bumped whenever the money tab becomes visible or the app resumes, so the
-  /// Done tab re-reads the statement instead of showing the balance from before
-  /// the last delivery. The view model reuses a read younger than its freshness
-  /// window, so flicking between the tabs is one call, not one per tap.
+  /// Bumped when the money tab becomes visible or the app resumes: the Done tab
+  /// re-reads the statement instead of showing the balance from before the last
+  /// delivery (the view model reuses a read inside its freshness window).
   int _doneToken = 0;
 
   /// Bumped when something actually moved the money (a delivery finished), so
@@ -121,8 +119,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     _viewModel.start();
   }
 
-  /// Opens one order over the bar: the root navigator, no nested one here, and
-  /// a change inside pops with true so the list reloads.
+  /// Opens one order over the bar; a change inside pops with true, so the list
+  /// reloads.
   Future<void> _open(RiderOrder order, RiderOrderActions actions) async {
     final changed = await Navigator.of(context).push<bool>(
       AppPageRoute<bool>(
@@ -131,6 +129,10 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
           actions: actions,
           onCall: widget.links?.call,
           onOpenMaps: widget.links?.open,
+          onHelp: widget.links?.help(
+            RiderLocalizations.of(context).riderOrderNumber(order.number),
+            widget.services?.support,
+          ),
         ),
       ),
     );
@@ -158,9 +160,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     if (state == AppLifecycleState.resumed) {
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
-      // the poll was stopped in the background: it restarts here on whichever
-      // tab is showing, so a delivery assigned while the app was away is not
-      // hidden behind the money screen
+      // the poll restarts on whichever tab is showing, so a delivery assigned
+      // while the app was away is not hidden behind the money screen
       _viewModel.resume();
       if (_tab == 1) {
         // the money screen does not poll: read it once, now
@@ -181,9 +182,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     super.dispose();
   }
 
-  /// Nothing to deliver and nothing to retry: the way out of this screen is
-  /// then the only thing a rider can do on it, so it takes the primary style.
-  /// With a list above it, or a retry to offer, it stays a quiet secondary.
+  /// Nothing to deliver and nothing to retry: the way out is then the only
+  /// thing to do, so it takes the primary style; otherwise it stays quiet.
   bool get _nothingToDo =>
       _viewModel.status != RiderHomeStatus.loading &&
       _viewModel.status != RiderHomeStatus.error &&

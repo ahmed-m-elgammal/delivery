@@ -1,113 +1,19 @@
 {
-  "riderHomeTitle": "Orders",
-  "@riderHomeTitle": {
-    "description": "Rider home app bar title, the Now tab"
+  "@riderAccountEntry": {
+    "description": "Orders app bar entry to the profile, next to a person icon"
   },
-  "riderDoneTitle": "My money",
-  "@riderDoneTitle": {
-    "description": "Rider home app bar title while the money tab is showing"
+  "@riderAccountLoadError": {
+    "description": "Profile could not be loaded and there is nothing to show"
   },
-  "riderHomeEmptyTitle": "No orders assigned",
-  "@riderHomeEmptyTitle": {
-    "description": "Rider home when nothing is assigned"
+  "@riderActionDelivered": {
+    "description": "Next-step button when on the way"
   },
-  "riderHomeEmptyMessage": "When your market assigns you an order, it shows up here.",
-  "@riderHomeEmptyMessage": {
-    "description": "Rider home empty state hint"
+  "@riderActionOnTheWay": {
+    "description": "Next-step button after pickup"
   },
-  "riderSignOut": "Sign out",
-  "@riderSignOut": {
-    "description": "Rider home sign out action"
+  "@riderActionPickedUp": {
+    "description": "Next-step button when the bag is ready"
   },
-  "riderCheckingAccount": "Checking your account",
-  "@riderCheckingAccount": {
-    "description": "Shown while the app checks the rider role after sign-in"
-  },
-  "riderOrderNumber": "Order {number}",
-  "@riderOrderNumber": {
-    "description": "Order code on a rider card",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "riderStatusAccepted": "Ready to collect",
-  "@riderStatusAccepted": {
-    "description": "Order step: the system accepted a part with nothing to prepare, so the rider can collect it now"
-  },
-  "riderStatusReady": "Ready for pickup",
-  "@riderStatusReady": {
-    "description": "Order step: the bag is ready at the vendor"
-  },
-  "riderStatusPickedUp": "Picked up",
-  "@riderStatusPickedUp": {
-    "description": "Order step: the rider has the bag"
-  },
-  "riderStatusOnTheWay": "On the way",
-  "@riderStatusOnTheWay": {
-    "description": "Order step: on the way to the customer"
-  },
-  "riderStatusOther": "In progress",
-  "@riderStatusOther": {
-    "description": "Order step the app has no label for"
-  },
-  "riderStatusDelivered": "Delivered",
-  "@riderStatusDelivered": {
-    "description": "Terminal status on a history row: the order was delivered"
-  },
-  "riderStatusCancelled": "Cancelled",
-  "@riderStatusCancelled": {
-    "description": "Terminal status on a history row: the order was cancelled"
-  },
-  "riderStatusRejected": "Rejected",
-  "@riderStatusRejected": {
-    "description": "Terminal status on a history row: the vendor rejected the order"
-  },
-  "riderReadyJustNow": "Ready just now",
-  "@riderReadyJustNow": {
-    "description": "Time since the bag was ready, under a minute"
-  },
-  "riderReadyAgo": "Ready {duration} ago",
-  "@riderReadyAgo": {
-    "description": "Time since the order was ready; duration is a minutes or hours phrase",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
-  "@riderDurationMinutes": {
-    "description": "A number of minutes, spelled out",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "riderDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
-  "@riderDurationHours": {
-    "description": "A number of hours, spelled out",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "riderDurationAnd": "{first} and {second}",
-  "@riderDurationAnd": {
-    "description": "Joins an hours phrase and a minutes phrase",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
-  "riderAmountEgp": "{amount} EGP",
   "@riderAmountEgp": {
     "description": "Money amount with currency",
     "placeholders": {
@@ -116,131 +22,76 @@
       }
     }
   },
-  "riderLoadError": "We couldn't load your orders.",
-  "@riderLoadError": {
-    "description": "Rider home error"
+  "@riderBackAction": {
+    "description": "Names the back arrow in the app bar, on a long press and for a screen reader."
   },
-  "riderRetry": "Try again",
-  "@riderRetry": {
-    "description": "Retry button"
-  },
-  "riderStaleNotice": "Couldn't refresh. The times below may be out of date.",
-  "@riderStaleNotice": {
-    "description": "Banner above the list when a refresh failed"
-  },
-  "riderNotARiderTitle": "This account isn't a rider",
-  "@riderNotARiderTitle": {
-    "description": "Shown to a non-rider that reaches the rider home"
-  },
-  "riderNotARiderMessage": "Sign out and sign in with a rider account. If that's wrong, contact Marketak support.",
-  "@riderNotARiderMessage": {
-    "description": "Hint for a non-rider"
-  },
-  "riderReadyUnknown": "Ready time unknown",
-  "@riderReadyUnknown": {
-    "description": "Card line when the backend has no ready time"
-  },
-  "riderNotARiderAction": "Sign out",
-  "@riderNotARiderAction": {
-    "description": "Button on the not-a-rider screen"
-  },
-  "riderSignedOutTitle": "You're signed out",
-  "@riderSignedOutTitle": {
-    "description": "Rider home when there is no session"
-  },
-  "riderSignedOutMessage": "Sign in again to see your orders.",
-  "@riderSignedOutMessage": {
-    "description": "Hint when signed out"
-  },
-  "riderSignedOutAction": "Sign in",
-  "@riderSignedOutAction": {
-    "description": "Button when signed out"
-  },
-  "riderVendorSection": "Pick up from",
-  "@riderVendorSection": {
-    "description": "Section: vendor and branch"
-  },
-  "riderCustomerSection": "Deliver to",
-  "@riderCustomerSection": {
-    "description": "Section: customer"
-  },
-  "riderAddressFloor": "Floor {value}",
-  "@riderAddressFloor": {
-    "description": "The floor of the drop, from the address the customer typed (0156)",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "riderAddressApartment": "Flat {value}",
-  "@riderAddressApartment": {
-    "description": "The flat of the drop, from the address the customer typed (0156)",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "riderItemsSection": "Items",
-  "@riderItemsSection": {
-    "description": "Section: items in this order"
-  },
-  "riderCallCustomer": "Call customer",
-  "@riderCallCustomer": {
-    "description": "Button: call the customer"
-  },
-  "riderCallBranch": "Call branch",
   "@riderCallBranch": {
     "description": "Button: call the vendor branch"
   },
-  "riderDirections": "Directions",
-  "@riderDirections": {
-    "description": "Button: open the stop's own pin in the device maps app"
+  "@riderCallCustomer": {
+    "description": "Button: call the customer"
   },
-  "riderFindAddress": "Find address",
-  "@riderFindAddress": {
-    "description": "Button: no pin for this stop, so open the maps app searching the text address"
+  "@riderCallSupport": {
+    "description": "Profile button that dials support"
   },
-  "riderItemLine": "{quantity} × {name}",
-  "@riderItemLine": {
-    "description": "One item line: quantity and name",
-    "placeholders": {
-      "quantity": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
+  "@riderCancel": {
+    "description": "Cancel button"
   },
-  "riderCashToCollect": "You collect from the customer",
   "@riderCashToCollect": {
     "description": "Label above the cash amount the rider collects"
   },
-  "riderDeliveryFee": "Delivery fee to the company {amount}",
-  "@riderDeliveryFee": {
-    "description": "Delivery fee line, amount already formatted",
+  "@riderCheckingAccount": {
+    "description": "Shown while the app checks the rider role after sign-in"
+  },
+  "@riderConfirm": {
+    "description": "Confirm button"
+  },
+  "@riderCustomerSection": {
+    "description": "Section: customer"
+  },
+  "@riderDeleteBlockCash": {
+    "description": "Deletion screen, third point"
+  },
+  "@riderDeleteBlockOrder": {
+    "description": "Deletion screen, second point"
+  },
+  "@riderDeleteBlockTeam": {
+    "description": "Deletion screen, first point"
+  },
+  "@riderDeleteNo": {
+    "description": "Deletion screen link that goes back"
+  },
+  "@riderDeleteRow": {
+    "description": "Profile footer button to ask for account deletion"
+  },
+  "@riderDeleteRowSent": {
+    "description": "Profile footer, replaces the deletion button once a request is in"
+  },
+  "@riderDeleteSend": {
+    "description": "Deletion screen primary button"
+  },
+  "@riderDeleteSentNoPhone": {
+    "description": "Deletion request recorded, no phone on the profile"
+  },
+  "@riderDeleteSentPhone": {
+    "description": "Deletion request recorded, with the rider's phone",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderDeleteTitle": {
+    "description": "Title of the deletion request screen"
+  },
+  "@riderDeliveredConfirmBody": {
+    "description": "Confirm dialog body for the delivered step, with the amount to collect",
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "riderFoodCash": "Food cash",
-  "@riderFoodCash": {
-    "description": "Label above the food cash when the server cannot name the total yet"
-  },
-  "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
-  "@riderFeeWithFirst": {
-    "description": "Another part of the order could be delivered first and take the delivery fee, so this card names no total",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "riderDeliveredConfirmBodyFeeOpen": "Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can't be undone.",
   "@riderDeliveredConfirmBodyFeeOpen": {
     "description": "Delivered confirmation when the server has no total: food and fee as two amounts",
     "placeholders": {
@@ -252,354 +103,92 @@
       }
     }
   },
-  "riderDeliveryFeeNote": "Not your money. You collect it once per order.",
-  "@riderDeliveryFeeNote": {
-    "description": "Explains the delivery fee is not repeated on each bag"
-  },
-  "riderDeliveryFeeCollected": "The delivery fee was already collected on this order.",
-  "@riderDeliveryFeeCollected": {
-    "description": "The order's delivery fee was already recorded"
-  },
-  "riderActionPickedUp": "Mark as picked up",
-  "@riderActionPickedUp": {
-    "description": "Next-step button when the bag is ready"
-  },
-  "riderActionOnTheWay": "Mark as on the way",
-  "@riderActionOnTheWay": {
-    "description": "Next-step button after pickup"
-  },
-  "riderActionDelivered": "Mark as delivered",
-  "@riderActionDelivered": {
-    "description": "Next-step button when on the way"
-  },
-  "riderDeliveredConfirmTitle": "Delivered?",
   "@riderDeliveredConfirmTitle": {
     "description": "Confirm dialog title for the delivered step"
   },
-  "riderDeliveredConfirmBody": "Only confirm once you handed over the order and took {amount}. This can't be undone.",
-  "@riderDeliveredConfirmBody": {
-    "description": "Confirm dialog body for the delivered step, with the amount to collect",
+  "@riderDeliveryFee": {
+    "description": "Delivery fee line, amount already formatted",
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "riderConfirm": "Confirm",
-  "@riderConfirm": {
-    "description": "Confirm button"
+  "@riderDeliveryFeeCollected": {
+    "description": "The order's delivery fee was already recorded"
   },
-  "riderCancel": "Cancel",
-  "@riderCancel": {
-    "description": "Cancel button"
+  "@riderDeliveryFeeNote": {
+    "description": "Explains the delivery fee is not repeated on each bag"
   },
-  "riderStepWrong": "This order moved on already. Go back and refresh your list.",
-  "@riderStepWrong": {
-    "description": "The step on screen was out of date"
+  "@riderDirections": {
+    "description": "Button: open the stop's own pin in the device maps app"
   },
-  "riderStepNotYours": "This order isn't yours any more.",
-  "@riderStepNotYours": {
-    "description": "The order was taken off this rider"
-  },
-  "riderStepFailed": "Couldn't save that step. Try again.",
-  "@riderStepFailed": {
-    "description": "A step call failed"
-  },
-  "riderFoodLine": "Food {amount}",
-  "riderProfileTitle": "My account",
-  "@riderProfileTitle": {
-    "description": "Title of the rider's profile screen"
-  },
-  "riderAccountEntry": "Account",
-  "@riderAccountEntry": {
-    "description": "Orders app bar entry to the profile, next to a person icon"
-  },
-  "riderLanguageSection": "Language",
-  "@riderLanguageSection": {
-    "description": "Profile section title for the language choice"
-  },
-  "riderLanguageArabic": "العربية",
-  "@riderLanguageArabic": {
-    "description": "Language option, written in its own language"
-  },
-  "riderLanguageEnglish": "English",
-  "riderSectionSupport": "Support",
-  "@riderSectionSupport": {
-    "description": "Profile section title over the ways to reach support"
-  },
-  "riderSectionAccount": "Account",
-  "@riderSectionAccount": {
-    "description": "Profile section title over log out and the deletion request"
-  },
-  "@riderLanguageEnglish": {
-    "description": "Language option, written in its own language"
-  },
-  "riderCallSupport": "Call support",
-  "@riderCallSupport": {
-    "description": "Profile button that dials support"
-  },
-  "riderWhatsapp": "WhatsApp",
-  "@riderWhatsapp": {
-    "description": "Profile button that opens a WhatsApp chat with support"
-  },
-  "riderLogOut": "Log out",
-  "@riderLogOut": {
-    "description": "Profile footer button to log out"
-  },
-  "riderLogOutTitle": "Log out?",
-  "@riderLogOutTitle": {
-    "description": "Log out confirmation title"
-  },
-  "riderLogOutBody": "You won't get orders",
-  "@riderLogOutBody": {
-    "description": "Log out confirmation body"
-  },
-  "riderLogOutStay": "Stay",
-  "@riderLogOutStay": {
-    "description": "Log out confirmation: primary button, keeps the rider signed in"
-  },
-  "riderLogOutConfirm": "Log out",
-  "@riderLogOutConfirm": {
-    "description": "Log out confirmation: secondary button, signs out"
-  },
-  "riderLogOutBlocked": "You have an order in progress. Finish it first.",
-  "@riderLogOutBlocked": {
-    "description": "Shown instead of the log out dialog while the rider has an unfinished order"
-  },
-  "riderOk": "OK",
-  "@riderOk": {
-    "description": "Single button that closes a refusal notice"
-  },
-  "riderOnline": "Online",
-  "@riderOnline": {
-    "description": "Online pill, rider is online"
-  },
-
-  "riderGoOffline": "Go offline",
-  "@riderGoOffline": {"description": "Online pill, the quiet action at the end of the row: stop taking orders"},
-  "riderOffline": "Offline",
-  "@riderOffline": {
-    "description": "Online pill, rider is offline"
-  },
-  "riderOfflineTitle": "Go offline?",
-  "@riderOfflineTitle": {
-    "description": "Go offline confirmation title"
-  },
-  "riderOfflineBody": "You won't get new orders",
-  "@riderOfflineBody": {
-    "description": "Go offline confirmation body"
-  },
-  "riderStayOnline": "No, stay online",
-  "@riderStayOnline": {
-    "description": "Go offline confirmation: primary button, keeps the rider online"
-  },
-  "riderTakeBreak": "Yes, take a break",
-  "@riderTakeBreak": {
-    "description": "Go offline confirmation: secondary button, goes offline"
-  },
-  "riderRefusedActivePart": "You can't go offline while you have an unfinished order.",
-  "@riderRefusedActivePart": {
-    "description": "Server refused going offline: the rider has an unfinished order"
-  },
-  "riderRefusedNoRiderRowSupport": "Your account isn't set up as a rider yet. Call support.",
-  "@riderRefusedNoRiderRowSupport": {
-    "description": "Server refused: no rider row, with support reachable"
-  },
-  "riderRefusedNoRiderRow": "Your account isn't set up as a rider yet.",
-  "@riderRefusedNoRiderRow": {
-    "description": "Server refused: no rider row, no support reachable"
-  },
-  "riderWriteFailed": "Didn't change. Try again.",
-  "@riderWriteFailed": {
-    "description": "A write did not go through, the screen kept its old state"
-  },
-  "riderDeleteRow": "Request account deletion",
-  "@riderDeleteRow": {
-    "description": "Profile footer button to ask for account deletion"
-  },
-  "riderDeleteRowSent": "Deletion request sent",
-  "@riderDeleteRowSent": {
-    "description": "Profile footer, replaces the deletion button once a request is in"
-  },
-  "riderDeleteTitle": "Request account deletion",
-  "@riderDeleteTitle": {
-    "description": "Title of the deletion request screen"
-  },
-  "riderDeleteBlockTeam": "Your request goes to the team. Your account keeps working until they confirm",
-  "@riderDeleteBlockTeam": {
-    "description": "Deletion screen, first point"
-  },
-  "riderDeleteBlockOrder": "If you have an order in progress, finish it first",
-  "@riderDeleteBlockOrder": {
-    "description": "Deletion screen, second point"
-  },
-  "riderDeleteBlockCash": "If you have cash from deliveries, hand it in before we close your account",
-  "@riderDeleteBlockCash": {
-    "description": "Deletion screen, third point"
-  },
-  "riderDeleteSend": "Send request",
-  "@riderDeleteSend": {
-    "description": "Deletion screen primary button"
-  },
-  "riderDeleteNo": "No, leave it",
-  "@riderDeleteNo": {
-    "description": "Deletion screen link that goes back"
-  },
-  "riderRefusedDeleteActivePart": "You can't ask to delete your account while you have an unfinished order.",
-  "@riderRefusedDeleteActivePart": {
-    "description": "Server refused the deletion request: unfinished order"
-  },
-  "riderRefusedCashUnsettled": "You have cash from deliveries. Hand it in first.",
-  "@riderRefusedCashUnsettled": {
-    "description": "Server refused the deletion request: cash not handed in. Written to fill a gap in the spec"
-  },
-  "riderDeleteSentPhone": "Request sent. We'll call you on {phone}.",
-  "@riderDeleteSentPhone": {
-    "description": "Deletion request recorded, with the rider's phone",
-    "placeholders": {
-      "phone": {
-        "type": "String"
-      }
-    }
-  },
-  "riderDeleteSentNoPhone": "Request sent. We'll be in touch.",
-  "@riderDeleteSentNoPhone": {
-    "description": "Deletion request recorded, no phone on the profile"
-  },
-  "riderVersion": "Version {version}",
-  "@riderVersion": {
-    "description": "Profile footer, app version",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "riderAccountLoadError": "We couldn't load your account. Try again",
-  "@riderAccountLoadError": {
-    "description": "Profile could not be loaded and there is nothing to show"
-  },
-  "riderTryAgain": "Try again",
-  "@riderTryAgain": {
-    "description": "Button that retries a failed load"
-  },
-  "riderUnfinishedHidden": "One of your orders isn't in the list. Call support.",
-  "@riderUnfinishedHidden": {
-    "description": "Extra line when the server says the rider has an unfinished order that the orders list does not show"
-  },
-  "riderUnfinishedHiddenNoSupport": "One of your orders isn't in the list.",
-  "@riderUnfinishedHiddenNoSupport": {
-    "description": "Same line when support cannot be reached from the app"
-  },
-  "riderPresenceUnknown": "Couldn't check your status. Tap to try again",
-  "@riderPresenceUnknown": {
-    "description": "Pill shown when the online status could not be read; tapping it reads again"
-  },
-  "riderModeLabel": "Rider mode",
-  "@riderModeLabel": {
-    "description": "Row label: the switch that opens the rider app"
-  },
-  "riderModeHint": "Open your rider app",
-  "@riderModeHint": {
-    "description": "Row hint: what the switch does"
-  },
-  "riderShopAsCustomer": "Shop as a customer",
-  "@riderShopAsCustomer": {
-    "description": "Row on the rider home: open the customer app"
-  },
-  "riderDoneTabNow": "Live",
-  "@riderDoneTabNow": {
-    "description": "Orders screen, first tab: the open deliveries"
-  },
-  "riderDoneTabDone": "Money",
-  "@riderDoneTabDone": {
-    "description": "Orders screen, second tab: the rider's account with the company"
-  },
-  "riderDoneTabHistory": "History",
-  "@riderDoneTabHistory": {
-    "description": "Third tab: the deliveries this rider has finished"
-  },
-  "riderHistoryTitle": "History",
-  "@riderHistoryTitle": {
-    "description": "Bar title over the history tab"
-  },
-  "riderHistoryEmpty": "Nothing finished yet",
-  "@riderHistoryEmpty": {
-    "description": "History tab with no finished deliveries"
-  },
-  "riderDoneCurrency": "EGP",
-  "@riderDoneCurrency": {
-    "description": "Currency printed small beside the net figure"
-  },
-  "riderDoneSignOwe": "You owe the company",
-  "@riderDoneSignOwe": {
-    "description": "Net figure is positive: the rider owes the company"
-  },
-  "riderDoneSignOwed": "The company owes you",
-  "@riderDoneSignOwed": {
-    "description": "Net figure is negative: the company owes the rider"
-  },
-  "riderDoneSignZero": "You're square",
-  "@riderDoneSignZero": {
-    "description": "Net figure is zero"
-  },
-  "riderDoneNetSupport": "Call support",
-  "@riderDoneNetSupport": {
-    "description": "Under a negative net figure when support can be called"
-  },
-  "riderDoneColCollected": "Collected",
   "@riderDoneColCollected": {
     "description": "Column on an order's ledger row: the cash he took on that order"
   },
-  "riderDoneColEarned": "Earned",
   "@riderDoneColEarned": {
     "description": "Column on an order's ledger row: the fee less commission, his cut of that order. Ali asked for this word himself (8 Dec 2026), so it is the one allowed use of earned on this screen"
   },
-  "riderDoneColOwes": "Owes",
   "@riderDoneColOwes": {
     "description": "Column on an order's ledger row: what the order leaves him owing the company, collected less earned"
   },
-  "riderDoneRowCollected": "Collected",
-  "@riderDoneRowCollected": {
-    "description": "Ledger row: cash_collected"
+  "@riderDoneCurrency": {
+    "description": "Currency printed small beside the net figure"
   },
-  "riderDoneRowSettlement": "Handed in",
-  "@riderDoneRowSettlement": {
-    "description": "Ledger row: settlement with a negative amount"
-  },
-  "riderDoneRowPayout": "Paid out",
-  "@riderDoneRowPayout": {
-    "description": "Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed"
-  },
-  "riderDoneRowEarning": "Credited",
-  "@riderDoneRowEarning": {
-    "description": "Ledger row: rider_earning. Never says earned or paid"
-  },
-  "riderDoneRowOther": "Other entry",
-  "@riderDoneRowOther": {
-    "description": "Ledger row: an entry type the app does not know"
-  },
-  "riderDoneOlder": "See older",
-  "@riderDoneOlder": {
-    "description": "Button that loads the next page of ledger rows"
-  },
-  "riderDoneEmpty": "No entries yet",
   "@riderDoneEmpty": {
     "description": "Done tab with no ledger rows"
   },
-  "riderDoneError": "Couldn't load. Try again",
   "@riderDoneError": {
     "description": "Done tab could not read the statement"
   },
-  "riderDoneRetry": "Try again",
-  "@riderDoneRetry": {
-    "description": "Retry button on the Done tab error state"
-  },
-  "riderDoneMoreFailed": "Couldn't load older entries.",
   "@riderDoneMoreFailed": {
     "description": "The see older page failed; the button stays"
   },
-  "riderDoneWhen": "{day} at {time}",
+  "@riderDoneNetSupport": {
+    "description": "Under a negative net figure when support can be called"
+  },
+  "@riderDoneOlder": {
+    "description": "Button that loads the next page of ledger rows"
+  },
+  "@riderDoneRetry": {
+    "description": "Retry button on the Done tab error state"
+  },
+  "@riderDoneRowCollected": {
+    "description": "Ledger row: cash_collected"
+  },
+  "@riderDoneRowEarning": {
+    "description": "Ledger row: rider_earning. Never says earned or paid"
+  },
+  "@riderDoneRowOther": {
+    "description": "Ledger row: an entry type the app does not know"
+  },
+  "@riderDoneRowPayout": {
+    "description": "Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed"
+  },
+  "@riderDoneRowSettlement": {
+    "description": "Ledger row: settlement with a negative amount"
+  },
+  "@riderDoneSignOwe": {
+    "description": "Net figure is positive: the rider owes the company"
+  },
+  "@riderDoneSignOwed": {
+    "description": "Net figure is negative: the company owes the rider"
+  },
+  "@riderDoneSignZero": {
+    "description": "Net figure is zero"
+  },
+  "@riderDoneTabDone": {
+    "description": "Orders screen, second tab: the rider's account with the company"
+  },
+  "@riderDoneTabHistory": {
+    "description": "Third tab: the deliveries this rider has finished"
+  },
+  "@riderDoneTabNow": {
+    "description": "Orders screen, first tab: the open deliveries"
+  },
+  "@riderDoneTitle": {
+    "description": "Rider home app bar title while the money tab is showing"
+  },
   "@riderDoneWhen": {
     "description": "Row second line: the day and the clock time of the entry",
     "placeholders": {
@@ -611,35 +200,100 @@
       }
     }
   },
-  "riderPoolTitle": "Open orders",
-  "@riderPoolTitle": {"description": "The pool of orders waiting for a rider."},
-  "riderPoolOpen": "{count} open",
-  "@riderPoolOpen": {"description": "How many orders wait in the pool.", "placeholders": {"count": {"type": "int"}}},
-  "riderPoolEmpty": "No orders waiting right now. New ones appear here.",
-  "@riderPoolEmpty": {"description": "The pool with nothing in it."},
-  "riderPoolClaim": "Take this order",
-  "@riderPoolClaim": {"description": "Button on a pool card; takes every bag in the order."},
-  "riderPoolNoPrep": "Nothing to prepare, collect it now",
-  "@riderPoolNoPrep": {"description": "Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now."},
-  "riderPoolClaiming": "Taking it...",
-  "@riderPoolClaiming": {"description": "The claim is in flight."},
-  "riderPoolAtCap": "Finish your current delivery first. You can take another when it is done.",
-  "@riderPoolAtCap": {"description": "The rider holds as many open orders as rider_max_active_claims allows."},
-  "riderPoolTaken": "Another rider took this order.",
-  "@riderPoolTaken": {"description": "Someone else claimed it first."},
-  "riderPoolOffline": "Go online to see open orders.",
-  "@riderPoolOffline": {"description": "The pool is closed while offline."},
-  "riderPoolVendorRider": "Your vendor's orders come through your vendor, not this list.",
-  "@riderPoolVendorRider": {"description": "A vendor-linked rider is not on the platform pool."},
-  "riderPoolFailed": "Couldn't take the order. Try again.",
-  "@riderPoolFailed": {"description": "A claim failed for an unnamed reason."},
-  "riderPoolDistance": "{metres} m away",
-  "@riderPoolDistance": {"description": "Distance under a kilometre.", "placeholders": {"metres": {"type": "int"}}},
-  "riderPoolDistanceKm": "{km} km away",
-  "@riderPoolDistanceKm": {"description": "Distance past a kilometre.", "placeholders": {"km": {"type": "String"}}},
-  "riderPoolItems": "{count} items",
-  "@riderPoolItems": {"description": "Items in the bag(s).", "placeholders": {"count": {"type": "int"}}},
-  "riderJobPickups": "{count, plural, =1{1 pickup} other{{count} pickups}}",
+  "@riderDropAction": {
+    "description": "The quiet button under the step, before pickup: hands the order back to the pool (0155)."
+  },
+  "@riderDropBody": {
+    "description": "Confirm dialog body: what handing back does, and where the pickup line is."
+  },
+  "@riderDropCallSupport": {
+    "description": "Under the step once the order is past pickup: there is no way out but support (0155)."
+  },
+  "@riderDropConfirm": {
+    "description": "The outlined button in the drop dialog: the order leaves this rider."
+  },
+  "@riderDropStay": {
+    "description": "The filled button in the drop dialog: nothing changes."
+  },
+  "@riderDropTitle": {
+    "description": "Confirm dialog title for handing an order back (0155)."
+  },
+  "@riderDurationAnd": {
+    "description": "Joins an hours phrase and a minutes phrase",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderDurationHours": {
+    "description": "A number of hours, spelled out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@riderDurationMinutes": {
+    "description": "A number of minutes, spelled out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@riderFeeWithFirst": {
+    "description": "Another part of the order could be delivered first and take the delivery fee, so this card names no total",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderFindAddress": {
+    "description": "Button: no pin for this stop, so open the maps app searching the text address"
+  },
+  "@riderFoodCash": {
+    "description": "Label above the food cash when the server cannot name the total yet"
+  },
+  "@riderGoOffline": {
+    "description": "Online pill, the quiet action at the end of the row: stop taking orders"
+  },
+  "@riderHelpAction": {
+    "description": "Names the support button in the app bar, on a long press and for a screen reader."
+  },
+  "@riderHistoryEmpty": {
+    "description": "History tab with no finished deliveries"
+  },
+  "@riderHistoryTitle": {
+    "description": "Bar title over the history tab"
+  },
+  "@riderHomeEmptyMessage": {
+    "description": "Rider home empty state hint"
+  },
+  "@riderHomeEmptyTitle": {
+    "description": "Rider home when nothing is assigned"
+  },
+  "@riderHomeTitle": {
+    "description": "Rider home app bar title, the Now tab"
+  },
+  "@riderItemLine": {
+    "description": "One item line: quantity and name",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderItemsSection": {
+    "description": "Section: items in this order"
+  },
   "@riderJobPickups": {
     "description": "How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.",
     "placeholders": {
@@ -648,7 +302,6 @@
       }
     }
   },
-  "riderJobPickupsAgo": "{pickups} · {ago}",
   "@riderJobPickupsAgo": {
     "description": "The job card's meta line: how many shops are left, then how long the oldest bag has been ready. One string so the separator is translated with the rest of the line.",
     "placeholders": {
@@ -660,17 +313,120 @@
       }
     }
   },
-  "riderPoolCash": "You collect",
-  "@riderPoolCash": {"description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."},
-  "riderPoolFeeIncluded": "Includes {amount} delivery fee",
-  "riderNotificationsSection": "Notifications",
-  "@riderNotificationsSection": {"description": "Heading over the rider's notification switch."},
-  "riderNotificationsLabel": "Order notifications",
-  "@riderNotificationsLabel": {"description": "The switch that asks the phone for permission and turns pushes off again."},
-  "riderNotificationsHint": "We will tell you when something new happens on an order you carry",
-  "@riderNotificationsHint": {"description": "Under the switch, while it is on."},
-  "riderNotificationsBlockedHint": "Notifications are off in the phone's settings",
-  "@riderNotificationsBlockedHint": {"description": "Under the switch after the phone refused the permission."},
+  "@riderLanguageArabic": {
+    "description": "Language option, written in its own language"
+  },
+  "@riderLanguageEnglish": {
+    "description": "Language option, written in its own language"
+  },
+  "@riderLanguageSection": {
+    "description": "Profile section title for the language choice"
+  },
+  "@riderLoadError": {
+    "description": "Rider home error"
+  },
+  "@riderLogOut": {
+    "description": "Profile footer button to log out"
+  },
+  "@riderLogOutBlocked": {
+    "description": "Shown instead of the log out dialog while the rider has an unfinished order"
+  },
+  "@riderLogOutBody": {
+    "description": "Log out confirmation body"
+  },
+  "@riderLogOutConfirm": {
+    "description": "Log out confirmation: secondary button, signs out"
+  },
+  "@riderLogOutStay": {
+    "description": "Log out confirmation: primary button, keeps the rider signed in"
+  },
+  "@riderLogOutTitle": {
+    "description": "Log out confirmation title"
+  },
+  "@riderModeHint": {
+    "description": "Row hint: what the switch does"
+  },
+  "@riderModeLabel": {
+    "description": "Row label: the switch that opens the rider app"
+  },
+  "@riderNotARiderAction": {
+    "description": "Button on the not-a-rider screen"
+  },
+  "@riderNotARiderMessage": {
+    "description": "Hint for a non-rider"
+  },
+  "@riderNotARiderTitle": {
+    "description": "Shown to a non-rider that reaches the rider home"
+  },
+  "@riderNotificationsBlockedHint": {
+    "description": "Under the switch after the phone refused the permission."
+  },
+  "@riderNotificationsHint": {
+    "description": "Under the switch, while it is on."
+  },
+  "@riderNotificationsLabel": {
+    "description": "The switch that asks the phone for permission and turns pushes off again."
+  },
+  "@riderNotificationsSection": {
+    "description": "Heading over the rider's notification switch."
+  },
+  "@riderOffline": {
+    "description": "Online pill, rider is offline"
+  },
+  "@riderOfflineBody": {
+    "description": "Go offline confirmation body"
+  },
+  "@riderOfflineTitle": {
+    "description": "Go offline confirmation title"
+  },
+  "@riderOk": {
+    "description": "Single button that closes a refusal notice"
+  },
+  "@riderOnline": {
+    "description": "Online pill, rider is online"
+  },
+  "@riderOrderNumber": {
+    "description": "Order code on a rider card",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderPoolAtCap": {
+    "description": "The rider holds as many open orders as rider_max_active_claims allows."
+  },
+  "@riderPoolCash": {
+    "description": "The cash the rider collects at the door: every waiting bag plus the order's one delivery fee."
+  },
+  "@riderPoolClaim": {
+    "description": "Button on a pool card; takes every bag in the order."
+  },
+  "@riderPoolClaiming": {
+    "description": "The claim is in flight."
+  },
+  "@riderPoolDistance": {
+    "description": "Distance under a kilometre.",
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "@riderPoolDistanceKm": {
+    "description": "Distance past a kilometre.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderPoolEmpty": {
+    "description": "The pool with nothing in it."
+  },
+  "@riderPoolFailed": {
+    "description": "A claim failed for an unnamed reason."
+  },
   "@riderPoolFeeIncluded": {
     "description": "The pool card's collect figure already contains the order's delivery fee, so the rider must not add it",
     "placeholders": {
@@ -679,38 +435,357 @@
       }
     }
   },
-  "riderDropAction": "Can't take it",
-  "@riderDropAction": {"description": "The quiet button under the step, before pickup: hands the order back to the pool (0155)."},
-  "riderDropTitle": "Hand this order back?",
-  "@riderDropTitle": {"description": "Confirm dialog title for handing an order back (0155)."},
-  "riderDropBody": "It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.",
-  "@riderDropBody": {"description": "Confirm dialog body: what handing back does, and where the pickup line is."},
-  "riderDropStay": "Keep it",
-  "@riderDropStay": {"description": "The filled button in the drop dialog: nothing changes."},
-  "riderDropConfirm": "Hand it back",
-  "@riderDropConfirm": {"description": "The outlined button in the drop dialog: the order leaves this rider."},
-  "riderDropCallSupport": "Call support to hand this order back.",
-  "@riderDropCallSupport": {"description": "Under the step once the order is past pickup: there is no way out but support (0155)."},
-  "riderStopsDistanceKm": "{km} km",
-  "@riderStopsDistanceKm": {
-    "description": "The straight-line distance between the pickup and the drop-off, past a kilometre.",
+  "@riderPoolItems": {
+    "description": "Items in the bag(s).",
     "placeholders": {
-      "km": {
-        "type": "String"
-      }
-    }
-  },
-  "riderStopsDistanceM": "{metres} m",
-  "@riderStopsDistanceM": {
-    "description": "The same distance, under a kilometre.",
-    "placeholders": {
-      "metres": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "riderStopsDistanceLabel": "Distance between the two stops, straight line",
-  "@riderStopsDistanceLabel": {"description": "Read out with the distance chip: what that figure actually is."},
-  "riderDropLockedNote": "Address and phone show after pickup",
-  "@riderDropLockedNote": {"description": "The drop-off row before pickup: what opens once the food is collected."}
+  "@riderPoolNoPrep": {
+    "description": "Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now."
+  },
+  "@riderPoolOffline": {
+    "description": "The pool is closed while offline."
+  },
+  "@riderPoolOpen": {
+    "description": "How many orders wait in the pool.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@riderPoolTaken": {
+    "description": "Someone else claimed it first."
+  },
+  "@riderPoolTitle": {
+    "description": "The pool of orders waiting for a rider."
+  },
+  "@riderPoolVendorRider": {
+    "description": "A vendor-linked rider is not on the platform pool."
+  },
+  "@riderPresenceUnknown": {
+    "description": "Pill shown when the online status could not be read; tapping it reads again"
+  },
+  "@riderProfileTitle": {
+    "description": "Title of the rider's profile screen"
+  },
+  "@riderReadyAgo": {
+    "description": "Time since the order was ready; duration is a minutes or hours phrase",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderReadyJustNow": {
+    "description": "Time since the bag was ready, under a minute"
+  },
+  "@riderReadyUnknown": {
+    "description": "Card line when the backend has no ready time"
+  },
+  "@riderRefusedActivePart": {
+    "description": "Server refused going offline: the rider has an unfinished order"
+  },
+  "@riderRefusedCashUnsettled": {
+    "description": "Server refused the deletion request: cash not handed in. Written to fill a gap in the spec"
+  },
+  "@riderRefusedDeleteActivePart": {
+    "description": "Server refused the deletion request: unfinished order"
+  },
+  "@riderRefusedNoRiderRow": {
+    "description": "Server refused: no rider row, no support reachable"
+  },
+  "@riderRefusedNoRiderRowSupport": {
+    "description": "Server refused: no rider row, with support reachable"
+  },
+  "@riderReportAction": {
+    "description": "Names the flag in the app bar, on a long press and for a screen reader."
+  },
+  "@riderReportBody": {
+    "description": "Body of the sheet: what choosing a row does."
+  },
+  "@riderReportTitle": {
+    "description": "Title of the sheet behind the flag."
+  },
+  "@riderRetry": {
+    "description": "Retry button"
+  },
+  "@riderSectionAccount": {
+    "description": "Profile section title over log out and the deletion request"
+  },
+  "@riderSectionSupport": {
+    "description": "Profile section title over the ways to reach support"
+  },
+  "@riderShopAsCustomer": {
+    "description": "Row on the rider home: open the customer app"
+  },
+  "@riderSignOut": {
+    "description": "Rider home sign out action"
+  },
+  "@riderSignedOutAction": {
+    "description": "Button when signed out"
+  },
+  "@riderSignedOutMessage": {
+    "description": "Hint when signed out"
+  },
+  "@riderSignedOutTitle": {
+    "description": "Rider home when there is no session"
+  },
+  "@riderStaleNotice": {
+    "description": "Banner above the list when a refresh failed"
+  },
+  "@riderStatusAccepted": {
+    "description": "Order step: the system accepted a part with nothing to prepare, so the rider can collect it now"
+  },
+  "@riderStatusCancelled": {
+    "description": "Terminal status on a history row: the order was cancelled"
+  },
+  "@riderStatusDelivered": {
+    "description": "Terminal status on a history row: the order was delivered"
+  },
+  "@riderStatusOnTheWay": {
+    "description": "Order step: on the way to the customer"
+  },
+  "@riderStatusOther": {
+    "description": "Order step the app has no label for"
+  },
+  "@riderStatusPickedUp": {
+    "description": "Order step: the rider has the bag"
+  },
+  "@riderStatusReady": {
+    "description": "Order step: the bag is ready at the vendor"
+  },
+  "@riderStatusRejected": {
+    "description": "Terminal status on a history row: the vendor rejected the order"
+  },
+  "@riderStayOnline": {
+    "description": "Go offline confirmation: primary button, keeps the rider online"
+  },
+  "@riderStepDelivered": {
+    "description": "The last step: the customer has the food."
+  },
+  "@riderStepFailed": {
+    "description": "A step call failed"
+  },
+  "@riderStepNotYours": {
+    "description": "The order was taken off this rider"
+  },
+  "@riderStepPickedUp": {
+    "description": "The middle step: the food is in the bag."
+  },
+  "@riderStepToRestaurant": {
+    "description": "The first of the three steps under the status pill: the ride to the shop."
+  },
+  "@riderStepWrong": {
+    "description": "The step on screen was out of date"
+  },
+  "@riderSwipeDelivered": {
+    "description": "The swipe on the last step; the confirmation dialog follows it."
+  },
+  "@riderSwipeOnTheWay": {
+    "description": "The swipe once the food is collected: it tells the customer the rider is moving."
+  },
+  "@riderSwipePickedUp": {
+    "description": "The swipe under the screen while the bag is at ready: it marks the food collected."
+  },
+  "@riderTakeBreak": {
+    "description": "Go offline confirmation: secondary button, goes offline"
+  },
+  "@riderTryAgain": {
+    "description": "Button that retries a failed load"
+  },
+  "@riderUnfinishedHidden": {
+    "description": "Extra line when the server says the rider has an unfinished order that the orders list does not show"
+  },
+  "@riderUnfinishedHiddenNoSupport": {
+    "description": "Same line when support cannot be reached from the app"
+  },
+  "@riderVendorSection": {
+    "description": "Section: vendor and branch"
+  },
+  "@riderVersion": {
+    "description": "Profile footer, app version",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderWhatsapp": {
+    "description": "Profile button that opens a WhatsApp chat with support"
+  },
+  "@riderWriteFailed": {
+    "description": "A write did not go through, the screen kept its old state"
+  },
+  "riderAccountEntry": "Account",
+  "riderAccountLoadError": "We couldn't load your account. Try again",
+  "riderActionDelivered": "Mark as delivered",
+  "riderActionOnTheWay": "Mark as on the way",
+  "riderActionPickedUp": "Mark as picked up",
+  "riderAmountEgp": "{amount} EGP",
+  "riderBackAction": "Back",
+  "riderCallBranch": "Call branch",
+  "riderCallCustomer": "Call customer",
+  "riderCallSupport": "Call support",
+  "riderCancel": "Cancel",
+  "riderCashToCollect": "You collect from the customer",
+  "riderCheckingAccount": "Checking your account",
+  "riderConfirm": "Confirm",
+  "riderCustomerSection": "Deliver to",
+  "riderDeleteBlockCash": "If you have cash from deliveries, hand it in before we close your account",
+  "riderDeleteBlockOrder": "If you have an order in progress, finish it first",
+  "riderDeleteBlockTeam": "Your request goes to the team. Your account keeps working until they confirm",
+  "riderDeleteNo": "No, leave it",
+  "riderDeleteRow": "Request account deletion",
+  "riderDeleteRowSent": "Deletion request sent",
+  "riderDeleteSend": "Send request",
+  "riderDeleteSentNoPhone": "Request sent. We'll be in touch.",
+  "riderDeleteSentPhone": "Request sent. We'll call you on {phone}.",
+  "riderDeleteTitle": "Request account deletion",
+  "riderDeliveredConfirmBody": "Only confirm once you handed over the order and took {amount}. This can't be undone.",
+  "riderDeliveredConfirmBodyFeeOpen": "Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can't be undone.",
+  "riderDeliveredConfirmTitle": "Delivered?",
+  "riderDeliveryFee": "Delivery fee to the company {amount}",
+  "riderDeliveryFeeCollected": "The delivery fee was already collected on this order.",
+  "riderDeliveryFeeNote": "Not your money. You collect it once per order.",
+  "riderDirections": "Directions",
+  "riderDoneColCollected": "Collected",
+  "riderDoneColEarned": "Earned",
+  "riderDoneColOwes": "Owes",
+  "riderDoneCurrency": "EGP",
+  "riderDoneEmpty": "No entries yet",
+  "riderDoneError": "Couldn't load. Try again",
+  "riderDoneMoreFailed": "Couldn't load older entries.",
+  "riderDoneNetSupport": "Call support",
+  "riderDoneOlder": "See older",
+  "riderDoneRetry": "Try again",
+  "riderDoneRowCollected": "Collected",
+  "riderDoneRowEarning": "Credited",
+  "riderDoneRowOther": "Other entry",
+  "riderDoneRowPayout": "Paid out",
+  "riderDoneRowSettlement": "Handed in",
+  "riderDoneSignOwe": "You owe the company",
+  "riderDoneSignOwed": "The company owes you",
+  "riderDoneSignZero": "You're square",
+  "riderDoneTabDone": "Money",
+  "riderDoneTabHistory": "History",
+  "riderDoneTabNow": "Live",
+  "riderDoneTitle": "My money",
+  "riderDoneWhen": "{day} at {time}",
+  "riderDropAction": "Can't take it",
+  "riderDropBody": "It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.",
+  "riderDropCallSupport": "Call support to hand this order back.",
+  "riderDropConfirm": "Hand it back",
+  "riderDropStay": "Keep it",
+  "riderDropTitle": "Hand this order back?",
+  "riderDurationAnd": "{first} and {second}",
+  "riderDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
+  "riderFindAddress": "Find address",
+  "riderFoodCash": "Food cash",
+  "riderFoodLine": "Food {amount}",
+  "riderGoOffline": "Go offline",
+  "riderHelpAction": "Get help",
+  "riderHistoryEmpty": "Nothing finished yet",
+  "riderHistoryTitle": "History",
+  "riderHomeEmptyMessage": "When your market assigns you an order, it shows up here.",
+  "riderHomeEmptyTitle": "No orders assigned",
+  "riderHomeTitle": "Orders",
+  "riderItemLine": "{quantity} × {name}",
+  "riderItemsSection": "Items",
+  "riderJobPickups": "{count, plural, =1{1 pickup} other{{count} pickups}}",
+  "riderJobPickupsAgo": "{pickups} · {ago}",
+  "riderLanguageArabic": "العربية",
+  "riderLanguageEnglish": "English",
+  "riderLanguageSection": "Language",
+  "riderLoadError": "We couldn't load your orders.",
+  "riderLogOut": "Log out",
+  "riderLogOutBlocked": "You have an order in progress. Finish it first.",
+  "riderLogOutBody": "You won't get orders",
+  "riderLogOutConfirm": "Log out",
+  "riderLogOutStay": "Stay",
+  "riderLogOutTitle": "Log out?",
+  "riderModeHint": "Open your rider app",
+  "riderModeLabel": "Rider mode",
+  "riderNotARiderAction": "Sign out",
+  "riderNotARiderMessage": "Sign out and sign in with a rider account. If that's wrong, contact Marketak support.",
+  "riderNotARiderTitle": "This account isn't a rider",
+  "riderNotificationsBlockedHint": "Notifications are off in the phone's settings",
+  "riderNotificationsHint": "We will tell you when something new happens on an order you carry",
+  "riderNotificationsLabel": "Order notifications",
+  "riderNotificationsSection": "Notifications",
+  "riderOffline": "Offline",
+  "riderOfflineBody": "You won't get new orders",
+  "riderOfflineTitle": "Go offline?",
+  "riderOk": "OK",
+  "riderOnline": "Online",
+  "riderOrderNumber": "Order {number}",
+  "riderPoolAtCap": "Finish your current delivery first. You can take another when it is done.",
+  "riderPoolCash": "You collect",
+  "riderPoolClaim": "Take this order",
+  "riderPoolClaiming": "Taking it...",
+  "riderPoolDistance": "{metres} m away",
+  "riderPoolDistanceKm": "{km} km away",
+  "riderPoolEmpty": "No orders waiting right now. New ones appear here.",
+  "riderPoolFailed": "Couldn't take the order. Try again.",
+  "riderPoolFeeIncluded": "Includes {amount} delivery fee",
+  "riderPoolItems": "{count} items",
+  "riderPoolNoPrep": "Nothing to prepare, collect it now",
+  "riderPoolOffline": "Go online to see open orders.",
+  "riderPoolOpen": "{count} open",
+  "riderPoolTaken": "Another rider took this order.",
+  "riderPoolTitle": "Open orders",
+  "riderPoolVendorRider": "Your vendor's orders come through your vendor, not this list.",
+  "riderPresenceUnknown": "Couldn't check your status. Tap to try again",
+  "riderProfileTitle": "My account",
+  "riderReadyAgo": "Ready {duration} ago",
+  "riderReadyJustNow": "Ready just now",
+  "riderReadyUnknown": "Ready time unknown",
+  "riderRefusedActivePart": "You can't go offline while you have an unfinished order.",
+  "riderRefusedCashUnsettled": "You have cash from deliveries. Hand it in first.",
+  "riderRefusedDeleteActivePart": "You can't ask to delete your account while you have an unfinished order.",
+  "riderRefusedNoRiderRow": "Your account isn't set up as a rider yet.",
+  "riderRefusedNoRiderRowSupport": "Your account isn't set up as a rider yet. Call support.",
+  "riderReportAction": "Report a problem",
+  "riderReportBody": "Pick what happened and we'll send it to support with the order.",
+  "riderReportTitle": "What's wrong?",
+  "riderRetry": "Try again",
+  "riderSectionAccount": "Account",
+  "riderSectionSupport": "Support",
+  "riderShopAsCustomer": "Shop as a customer",
+  "riderSignOut": "Sign out",
+  "riderSignedOutAction": "Sign in",
+  "riderSignedOutMessage": "Sign in again to see your orders.",
+  "riderSignedOutTitle": "You're signed out",
+  "riderStaleNotice": "Couldn't refresh. The times below may be out of date.",
+  "riderStatusAccepted": "Ready to collect",
+  "riderStatusCancelled": "Cancelled",
+  "riderStatusDelivered": "Delivered",
+  "riderStatusOnTheWay": "On the way",
+  "riderStatusOther": "In progress",
+  "riderStatusPickedUp": "Picked up",
+  "riderStatusReady": "Ready for pickup",
+  "riderStatusRejected": "Rejected",
+  "riderStayOnline": "No, stay online",
+  "riderStepDelivered": "Delivered",
+  "riderStepFailed": "Couldn't save that step. Try again.",
+  "riderStepNotYours": "This order isn't yours any more.",
+  "riderStepPickedUp": "Picked up",
+  "riderStepToRestaurant": "To restaurant",
+  "riderStepWrong": "This order moved on already. Go back and refresh your list.",
+  "riderSwipeDelivered": "Swipe to confirm delivery",
+  "riderSwipeOnTheWay": "Swipe: I'm on the way",
+  "riderSwipePickedUp": "Swipe to confirm pickup",
+  "riderTakeBreak": "Yes, take a break",
+  "riderTryAgain": "Try again",
+  "riderUnfinishedHidden": "One of your orders isn't in the list. Call support.",
+  "riderUnfinishedHiddenNoSupport": "One of your orders isn't in the list.",
+  "riderVendorSection": "Pick up from",
+  "riderVersion": "Version {version}",
+  "riderWhatsapp": "WhatsApp",
+  "riderWriteFailed": "Didn't change. Try again."
 }

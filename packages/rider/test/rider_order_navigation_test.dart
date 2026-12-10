@@ -61,12 +61,14 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Directions').last);
 
+    // 582's order screen draws the pickup first, so the branch is the first
+    // stop and the customer the second.
     expect(opened, [
       Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=30.050000,31.300000',
+        'https://www.google.com/maps/dir/?api=1&destination=30.040000,31.250000',
       ),
       Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=30.040000,31.250000',
+        'https://www.google.com/maps/dir/?api=1&destination=30.050000,31.300000',
       ),
     ]);
   });
@@ -92,9 +94,9 @@ void main() {
 
     expect(opened, hasLength(2));
     expect(opened.first.path, '/maps/search/');
-    expect(opened.first.queryParameters['query'], '12 Street 9');
+    expect(opened.first.queryParameters['query'], '9 Road 233');
     expect(opened.last.path, '/maps/search/');
-    expect(opened.last.queryParameters['query'], '9 Road 233');
+    expect(opened.last.queryParameters['query'], '12 Street 9');
   });
 
   testWidgets('a stop with no pin and no address draws no button', (
@@ -141,7 +143,6 @@ void main() {
     expect(order.customerLocation, isNull);
     await show(t, payload, onOpenMaps: (_) {});
     expect(find.text('Find address'), findsWidgets);
-    expect(find.byType(StopDistanceChip), findsNothing);
   });
 
   testWidgets('the Arabic screen says it in Arabic', (t) async {

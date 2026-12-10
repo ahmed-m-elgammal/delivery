@@ -43,6 +43,14 @@ void main() {
 
   Future<void> ask(WidgetTester t, Locale locale, String name) async {
     await show(t, locale);
+    // the way out lives in the report sheet behind the flag now
+    await t.tap(
+      find.byTooltip(
+        RiderLocalizations.of(t.element(find.byType(RiderOrderScreen)))
+            .riderReportAction,
+      ),
+    );
+    await t.pumpAndSettle();
     await t.tap(
       find.text(
         RiderLocalizations.of(t.element(find.byType(RiderOrderScreen)))

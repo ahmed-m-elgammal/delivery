@@ -5,14 +5,21 @@ import 'package:material_ui/material_ui.dart';
 /// placeholders and inline loading all use this. Full-screen loading is
 /// AppLoader.
 class AppSpinner extends StatelessWidget {
-  const AppSpinner({super.key});
+  const AppSpinner({this.color, super.key});
+
+  /// The arc's colour; null keeps the theme's primary. A spinner inside a
+  /// filled control passes the colour it is read on.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: AppSize.spinner,
       height: AppSize.spinner,
-      child: CircularProgressIndicator(strokeWidth: AppSize.spinnerStroke),
+      child: CircularProgressIndicator(
+        strokeWidth: AppSize.spinnerStroke,
+        color: color,
+      ),
     );
   }
 }

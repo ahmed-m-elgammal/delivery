@@ -36,6 +36,20 @@ void main() {
     await t.pump();
   }
 
+  /// The step under the screen, dragged the whole way: the one gesture that
+  /// takes it. A drag from the middle of the bar covers more than the pass
+  /// distance, so the step lands.
+  Future<void> swipe(WidgetTester t) async {
+    await t.drag(find.byType(AppSwipeConfirm), const Offset(400, 0));
+    await t.pumpAndSettle();
+  }
+
+  /// The report sheet behind the flag in the app bar.
+  Future<void> openReport(WidgetTester t) async {
+    await t.tap(find.byTooltip('Report a problem'));
+    await t.pumpAndSettle();
+  }
+
   testWidgets('shows vendor, customer, items, cash and the fee line', (
     t,
   ) async {
@@ -49,15 +63,9 @@ void main() {
     expect(find.text('216.25 EGP'), findsOneWidget);
     expect(find.text('Food 185 EGP'), findsOneWidget);
     expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
-    expect(
-      find.text('Not your money. You collect it once per order.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('The delivery fee was already collected on this order.'),
-      findsNothing,
-    );
-    expect(find.text('Mark as picked up'), findsOneWidget);
+    expect(find.text('Not your money. You collect it once per order.'), findsOneWidget);
+    expect(find.text('The delivery fee was already collected on this order.'), findsNothing);
+    expect(find.text('Swipe to confirm pickup'), findsOneWidget);
   });
 
   testWidgets('the last cash line scrolls clear of the pinned button', (
@@ -70,7 +78,7 @@ void main() {
     // The button is pinned, so the line has to end above it rather than under
     // it: a line he can only read behind a button is a line he will not read.
     final lineBottom = t.getRect(line).bottom;
-    final buttonTop = t.getRect(find.byType(AppButton).first).top;
+    final buttonTop = t.getRect(find.byType(AppSwipeConfirm)).top;
     expect(lineBottom, lessThanOrEqualTo(buttonTop));
   });
 
@@ -82,20 +90,12 @@ void main() {
     // part he asks for the food only.
     expect(find.text('185 EGP'), findsOneWidget);
     expect(find.text('216.25 EGP'), findsNothing);
-    expect(
-      find.text('The delivery fee was already collected on this order.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Not your money. You collect it once per order.'),
-      findsNothing,
-    );
+    expect(find.text('The delivery fee was already collected on this order.'), findsOneWidget);
+    expect(find.text('Not your money. You collect it once per order.'), findsNothing);
   });
 
   testWidgets('in Arabic a Latin address keeps its own order', (t) async {
-    // past pickup, where the drop-off is open: the branch address and the
-    // customer's are both on the screen and both are free text
-    await show(t, FakeActions([card()]), status: 'picked_up', locale: const Locale('ar'));
+    await show(t, FakeActions([card()]), locale: const Locale('ar'));
     for (final address in ['9 Road 233', '12 Street 9']) {
       expect(find.text(address), findsOneWidget);
       expect(
@@ -108,10 +108,7 @@ void main() {
 
   testWidgets('a collected fee says so', (t) async {
     await show(t, FakeActions([card()]), feeCollected: true);
-    expect(
-      find.text('The delivery fee was already collected on this order.'),
-      findsOneWidget,
-    );
+    expect(find.text('The delivery fee was already collected on this order.'), findsOneWidget);
   });
 
   testWidgets('the two call buttons dial the branch and the customer', (
@@ -119,14 +116,13 @@ void main() {
   ) async {
     final dialed = <String>[];
     await show(t, FakeActions([card()]), onCall: dialed.add);
-    // The customer's number sits behind an icon button, never in text: the
-    // branch's is a labelled link under its address.
-    await t.tap(find.text('Call branch'));
-    final call = find.widgetWithIcon(AppIconButton, Icons.call_rounded);
-    await t.scrollUntilVisible(call, 120);
+    await t.ensureVisible(find.text('Call customer'));
     await t.pumpAndSettle();
-    await t.tap(call);
-    expect(dialed, ['+201000000001', '+201000000002']);
+    await t.tap(find.text('Call customer'));
+    await t.ensureVisible(find.text('Call branch'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Call branch'));
+    expect(dialed, ['+201000000002', '+201000000001']);
   });
 
   testWidgets('without a way to dial the call buttons are not shown', (
@@ -135,7 +131,6 @@ void main() {
     await show(t, FakeActions([card()]));
     expect(find.text('Call customer'), findsNothing);
     expect(find.text('Call branch'), findsNothing);
-    expect(find.widgetWithIcon(AppIconButton, Icons.call_rounded), findsNothing);
     expect(find.text('Mona'), findsOneWidget);
   });
 
@@ -144,11 +139,9 @@ void main() {
   ) async {
     final actions = FakeActions([card(status: 'picked_up')]);
     await show(t, actions);
-    await t.tap(find.text('Mark as picked up'));
-    await t.pump();
-    await t.pump();
+    await swipe(t);
     expect(actions.taken, ['p1:picked_up']);
-    expect(find.text('Mark as on the way'), findsOneWidget);
+    expect(find.text("Swipe: I'm on the way"), findsOneWidget);
   });
 
   // One order, one figure, three screens: the list he taps, the screen he
@@ -158,7 +151,6 @@ void main() {
   testWidgets('the card, the headline and the dialog print one figure', (
     t,
   ) async {
-    final order = RiderOrder.fromJson(card(status: 'on_the_way'));
     await t.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -167,7 +159,9 @@ void main() {
         supportedLocales: RiderLocalizations.supportedLocales,
         home: Scaffold(
           body: RiderJobCard(
-            job: groupIntoJobs([order]).single,
+            job: groupIntoJobs([
+              RiderOrder.fromJson(card(status: 'on_the_way')),
+            ]).single,
             now: DateTime.now(),
           ),
         ),
@@ -186,11 +180,9 @@ void main() {
     final onScreen = t
         .widget<Text>(find.byKey(const Key('rider_cash_headline')))
         .data!;
-    await t.tap(find.text('Mark as delivered'));
-    await t.pumpAndSettle();
+    await swipe(t);
     final inDialog =
-        (t.widget<AlertDialog>(find.byType(AlertDialog)).content! as Text)
-            .data!;
+        (t.widget<AlertDialog>(find.byType(AlertDialog)).content! as Text).data!;
 
     expect(
       onScreen,
@@ -211,14 +203,12 @@ void main() {
   testWidgets('delivered asks first and a cancel takes no step', (t) async {
     final actions = FakeActions([card(status: 'delivered')]);
     await show(t, actions, status: 'on_the_way');
-    await t.tap(find.text('Mark as delivered'));
-    await t.pumpAndSettle();
+    await swipe(t);
     expect(find.text('Delivered?'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
     expect(actions.taken, isEmpty);
-    await t.tap(find.text('Mark as delivered'));
-    await t.pumpAndSettle();
+    await swipe(t);
     await t.tap(find.text('Confirm'));
     await t.pumpAndSettle();
     expect(actions.taken, ['p1:delivered']);
@@ -226,23 +216,25 @@ void main() {
 
   testWidgets('a wrong step shows the message and keeps the button', (t) async {
     await show(t, FakeActions([const WrongStepException()]));
-    await t.tap(find.text('Mark as picked up'));
-    await t.pump();
-    await t.pump();
+    await swipe(t);
     expect(
-      find.text('This order moved on already. Go back and refresh your list.'),
+      find.text(
+        'This order moved on already. Go back and refresh your list.',
+      ),
       findsOneWidget,
     );
-    expect(find.text('Mark as picked up'), findsOneWidget);
+    expect(find.text('Swipe to confirm pickup'), findsOneWidget);
   });
 
   testWidgets('the way out is offered before pickup and gone after it', (
     t,
   ) async {
     await show(t, FakeActions([card()]));
+    await openReport(t);
     expect(find.text("Can't take it"), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await show(t, FakeActions([card()]), status: 'picked_up');
+    await openReport(t);
     expect(find.text("Can't take it"), findsNothing);
   });
 
@@ -252,7 +244,9 @@ void main() {
     // an admin can put a rider on an order the kitchen has not finished (0053),
     // and then there is no step button at all
     await show(t, FakeActions([card()]), status: 'placed');
-    expect(find.text('Mark as picked up'), findsNothing);
+    // no step to take, so no swipe: the way out is the only move on the screen
+    expect(find.byType(AppSwipeConfirm), findsNothing);
+    await openReport(t);
     expect(find.text("Can't take it"), findsOneWidget);
   });
 
@@ -261,6 +255,7 @@ void main() {
   ) async {
     final actions = FakeActions([card()]);
     await show(t, actions);
+    await openReport(t);
     await t.tap(find.text("Can't take it"));
     await t.pumpAndSettle();
     expect(find.text('Hand this order back?'), findsOneWidget);
@@ -274,16 +269,16 @@ void main() {
   testWidgets('a refusal past pickup says where to go, and the action goes', (
     t,
   ) async {
-    final actions = FakeActions([
-      card(),
-    ], dropStep: const AfterPickupException());
+    final actions = FakeActions([card()], dropStep: const AfterPickupException());
     await show(t, actions);
+    await openReport(t);
     await t.tap(find.text("Can't take it"));
     await t.pumpAndSettle();
     await t.tap(find.text('Hand it back'));
     await t.pumpAndSettle();
     expect(find.text('Call support to hand this order back.'), findsOneWidget);
     // the order moved on under him, so nothing is left that can only fail
+    await openReport(t);
     expect(find.text("Can't take it"), findsNothing);
     expect(find.byType(RiderOrderScreen), findsOneWidget);
     expect(actions.dropped, ['p1']);
@@ -295,8 +290,9 @@ void main() {
     // the honest state for it: the order's fee is already written because a bag
     // of that order was delivered, so the server refuses a drop on this bag too
     await show(t, FakeActions([card()]), feeCollected: true);
-    expect(find.text("Can't take it"), findsNothing);
     expect(find.text('Call support to hand this order back.'), findsOneWidget);
+    await openReport(t);
+    expect(find.text("Can't take it"), findsNothing);
   });
 
   testWidgets('confirming hands it back and closes the screen with true', (
@@ -333,6 +329,7 @@ void main() {
     );
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
+    await openReport(t);
     await t.tap(find.text("Can't take it"));
     await t.pumpAndSettle();
     await t.tap(find.text('Hand it back'));
