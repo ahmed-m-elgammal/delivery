@@ -156,9 +156,9 @@ The spec review (PR 588, read only at `ddf2c581`) checked the app against `docs/
 
 ## Play release blockers
 
-- [ ] **Two more testers.**
-  10 of the 12 testers Play needs are opted in, so the closed-test clock has not started.
-  Settled by: two more people joining the test.
+- [ ] **The closed test's tester count and clock.**
+  No number here is trustworthy, and this entry is not the place to keep one. It used to say 10 of the 12 testers Play needs were opted in; that was written before 8 Dec 2026, when Ali reported that the twelfth tester opted in at 03:45, and nobody has read the console since. The only source of truth is Play Console: Testing, Closed testing, Testers for the count, and the production access line on the Dashboard for the 14 days. Checked 10 Dec 2026; the count is unverified.
+  Settled by: reading those two places and writing the answer here with the date it was read.
 
 - [ ] **The privacy and deletion pages name an address with no mailbox.**
   `privacy@marketak.com` is the contact in `packages/legal/assets/legal/privacy.en.md` and `privacy.ar.md`, and there is no mail server behind it, so a store reviewer or a user writing there gets nothing back.
