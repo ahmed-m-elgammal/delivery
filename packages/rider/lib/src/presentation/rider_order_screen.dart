@@ -5,7 +5,8 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
 import '../domain/rider_order_actions.dart';
-import 'rider_customer_section.dart';
+import 'rider_drop_off_section.dart';
+import 'rider_order_hero.dart';
 import 'rider_order_sections.dart';
 import 'rider_order_view_model.dart';
 import 'rider_stacked_dialog.dart';
@@ -119,6 +120,32 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     RiderStepProblem.failed => l10n.riderStepFailed,
   };
 
+  /// The three cards of one order, in the order of the work: the pickup with
+  /// the bag in it, the money, and the drop-off. Past pickup the drop-off
+  /// moves to the top, because from there the door is what is left to do.
+  List<Widget> _cards(RiderOrder order, {required bool pastPickup}) {
+    final pickup = OrderGroup(
+      blocks: [
+        PickupSection(
+          order: order,
+          onCall: widget.onCall,
+          onOpenMaps: widget.onOpenMaps,
+        ),
+        // The bag sits inside the pickup card: checking it against what the
+        // counter hands over is the job at that door.
+        ItemsSection(order: order),
+      ],
+    );
+    final cash = CashSection(order: order);
+    final dropOff = DropOffSection(
+      order: order,
+      onCall: widget.onCall,
+      onOpenMaps: widget.onOpenMaps,
+      locked: !pastPickup,
+    );
+    return pastPickup ? [dropOff, cash, pickup] : [pickup, cash, dropOff];
+  }
+
   /// The way out of a job he cannot do. The dialog's filled button is the safe
   /// choice, as it is for going offline: nothing changes unless he taps the
   /// outlined one, and a tap outside or back returns null, which is also
@@ -153,7 +180,11 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
             if (!didPop) Navigator.of(context).pop(_viewModel.changed);
           },
           child: Scaffold(
-            appBar: AppAppBar(title: l10n.riderOrderNumber(order.number)),
+            // No title: the order number is the hero of the body now, at the
+            // size a rider reads out to a counter, and repeating it up here in
+            // the app bar's small centred line is the stutter Ali flagged (9
+            // Dec). The bar keeps the way back and whatever actions it gains.
+            appBar: AppAppBar(title: ''),
             body: ListView(
               // Extra room at the bottom so the last line can be scrolled
               // clear of the pinned action instead of ending under it.
@@ -164,33 +195,24 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
                 AppSpacing.xl,
               ),
               children: [
+                // The number, the restaurant and the distance first: what a
+                // rider reads out at the counter before he touches anything.
+                RiderOrderHero(order: order),
+                const SizedBox(height: AppSpacing.md),
                 // The step, at a glance, before any detail: which half of the
                 // job this is and how far it has run.
                 _StepStrip(
                   label: _statusLabel(l10n, order.status),
                   progress: _viewModel.progress,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                // The money first: it is the one figure a rider has to know
-                // before he leaves the shop and again at the door, and at 320
-                // it used to sit half under the pinned action.
-                CashSection(order: order),
-                const SizedBox(height: AppSpacing.xs),
-                OrderGroup(
-                  blocks: [
-                    PickupSection(
-                      order: order,
-                      onCall: widget.onCall,
-                      onOpenMaps: widget.onOpenMaps,
-                    ),
-                    CustomerSection(
-                      order: order,
-                      onCall: widget.onCall,
-                      onOpenMaps: widget.onOpenMaps,
-                    ),
-                    ItemsSection(order: order),
-                  ],
-                ),
+                const SizedBox(height: AppSpacing.md),
+                // The three cards in the order of the work: the pickup and the
+                // bag, the money, the drop-off. Past pickup the drop-off leads,
+                // because from there the door is the job.
+                for (final card in _cards(order, pastPickup: pastPickup)) ...[
+                  card,
+                  const SizedBox(height: AppSpacing.xs),
+                ],
               ],
             ),
             // An order he carries but cannot move yet (an admin can put him on

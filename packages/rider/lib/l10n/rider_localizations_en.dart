@@ -576,4 +576,21 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderDropCallSupport => 'Call support to hand this order back.';
+
+  @override
+  String riderStopsDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String riderStopsDistanceM(int metres) {
+    return '$metres m';
+  }
+
+  @override
+  String get riderStopsDistanceLabel =>
+      'Distance between the two stops, straight line';
+
+  @override
+  String get riderDropLockedNote => 'Address and phone show after pickup';
 }

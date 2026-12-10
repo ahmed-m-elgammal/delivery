@@ -52,4 +52,34 @@ void main() {
     expect(o.lines, isEmpty);
     expect(o.cashPiasters, 0);
   });
+
+  test('the stops distance is the straight line between the two pins', () {
+    // At Cairo's parallel 0.01 of latitude is about 1.11 km and 0.05 of
+    // longitude about 4.82 km, so the line between them is about 4.94 km.
+    const a = RiderPin(lat: 30.04, lon: 31.25);
+    const b = RiderPin(lat: 30.05, lon: 31.3);
+    expect(riderStopsDistanceM(a, b), closeTo(4940, 10));
+    // Read the other way round it is the same distance.
+    expect(riderStopsDistanceM(b, a), riderStopsDistanceM(a, b));
+  });
+
+  test('no pin on either stop means no distance, never zero', () {
+    const pin = RiderPin(lat: 30.04, lon: 31.25);
+    expect(riderStopsDistanceM(null, pin), isNull);
+    expect(riderStopsDistanceM(pin, null), isNull);
+    expect(riderStopsDistanceM(null, null), isNull);
+    // Two pins in the same place are a real zero, which is not the same thing.
+    expect(riderStopsDistanceM(pin, pin), 0);
+  });
+
+  test('a card carries the distance only when it carries both pins', () {
+    final both = RiderOrder.fromJson(
+      card(
+        branchPin: {'lat': 30.04, 'lon': 31.25},
+        customerPin: {'lat': 30.05, 'lon': 31.3},
+      ),
+    );
+    expect(both.stopsDistanceM, closeTo(4940, 10));
+    expect(RiderOrder.fromJson(card()).stopsDistanceM, isNull);
+  });
 }

@@ -93,7 +93,9 @@ void main() {
   });
 
   testWidgets('in Arabic a Latin address keeps its own order', (t) async {
-    await show(t, FakeActions([card()]), locale: const Locale('ar'));
+    // past pickup, where the drop-off is open: the branch address and the
+    // customer's are both on the screen and both are free text
+    await show(t, FakeActions([card()]), status: 'picked_up', locale: const Locale('ar'));
     for (final address in ['9 Road 233', '12 Street 9']) {
       expect(find.text(address), findsOneWidget);
       expect(
@@ -117,9 +119,14 @@ void main() {
   ) async {
     final dialed = <String>[];
     await show(t, FakeActions([card()]), onCall: dialed.add);
-    await t.tap(find.text('Call customer'));
+    // The customer's number sits behind an icon button, never in text: the
+    // branch's is a labelled link under its address.
     await t.tap(find.text('Call branch'));
-    expect(dialed, ['+201000000002', '+201000000001']);
+    final call = find.widgetWithIcon(AppIconButton, Icons.call_rounded);
+    await t.scrollUntilVisible(call, 120);
+    await t.pumpAndSettle();
+    await t.tap(call);
+    expect(dialed, ['+201000000001', '+201000000002']);
   });
 
   testWidgets('without a way to dial the call buttons are not shown', (
@@ -128,6 +135,7 @@ void main() {
     await show(t, FakeActions([card()]));
     expect(find.text('Call customer'), findsNothing);
     expect(find.text('Call branch'), findsNothing);
+    expect(find.widgetWithIcon(AppIconButton, Icons.call_rounded), findsNothing);
     expect(find.text('Mona'), findsOneWidget);
   });
 

@@ -690,5 +690,27 @@
   "riderDropConfirm": "Hand it back",
   "@riderDropConfirm": {"description": "The outlined button in the drop dialog: the order leaves this rider."},
   "riderDropCallSupport": "Call support to hand this order back.",
-  "@riderDropCallSupport": {"description": "Under the step once the order is past pickup: there is no way out but support (0155)."}
+  "@riderDropCallSupport": {"description": "Under the step once the order is past pickup: there is no way out but support (0155)."},
+  "riderStopsDistanceKm": "{km} km",
+  "@riderStopsDistanceKm": {
+    "description": "The straight-line distance between the pickup and the drop-off, past a kilometre.",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "riderStopsDistanceM": "{metres} m",
+  "@riderStopsDistanceM": {
+    "description": "The same distance, under a kilometre.",
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "riderStopsDistanceLabel": "Distance between the two stops, straight line",
+  "@riderStopsDistanceLabel": {"description": "Read out with the distance chip: what that figure actually is."},
+  "riderDropLockedNote": "Address and phone show after pickup",
+  "@riderDropLockedNote": {"description": "The drop-off row before pickup: what opens once the food is collected."}
 }

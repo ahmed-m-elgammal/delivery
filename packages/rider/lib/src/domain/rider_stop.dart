@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// A stop's pin as the server sends it: decimal degrees, WGS84, the shape the
 /// admin board already reads for an order's dropped pin (0098). Only
 /// rider_card_json sends one, and only for a part the rider holds (0154).
@@ -50,3 +52,26 @@ Uri? riderStopLink({RiderPin? pin, String? address}) {
 /// Six decimals is about 11 cm, past anything a phone can drop, and it never
 /// gives the exponent form a plain toString does for a small number.
 String _degrees(double value) => value.toStringAsFixed(6);
+
+/// The straight-line distance between two pins, in whole metres, or null when
+/// either stop has no pin.
+///
+/// Straight line, not a road: the app has no routing service, so this is the
+/// one distance the card can stand behind (0154 sends both pins). It answers
+/// "how far apart are the two stops", never "how far is the drive from here".
+int? riderStopsDistanceM(RiderPin? from, RiderPin? to) {
+  if (from == null || to == null) return null;
+  const earthRadiusM = 6371000.0;
+  final dLat = _radians(to.lat - from.lat);
+  final dLon = _radians(to.lon - from.lon);
+  final lat1 = _radians(from.lat);
+  final lat2 = _radians(to.lat);
+  // Haversine: stable for the short distances a delivery covers, where the
+  // cosine formula loses precision.
+  final a =
+      math.pow(math.sin(dLat / 2), 2) +
+      math.cos(lat1) * math.cos(lat2) * math.pow(math.sin(dLon / 2), 2);
+  return (2 * earthRadiusM * math.asin(math.sqrt(a))).round();
+}
+
+double _radians(double degrees) => degrees * math.pi / 180;
