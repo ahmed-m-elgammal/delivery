@@ -95,305 +95,17 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
-  /// Rider home app bar title, the Now tab
+  /// Orders app bar entry to the profile, next to a person icon
   ///
   /// In en, this message translates to:
-  /// **'Orders'**
-  String get riderHomeTitle;
+  /// **'Account'**
+  String get riderAccountEntry;
 
-  /// Rider home app bar title while the money tab is showing
+  /// Profile could not be loaded and there is nothing to show
   ///
   /// In en, this message translates to:
-  /// **'My money'**
-  String get riderDoneTitle;
-
-  /// Rider home when nothing is assigned
-  ///
-  /// In en, this message translates to:
-  /// **'No orders assigned'**
-  String get riderHomeEmptyTitle;
-
-  /// Rider home empty state hint
-  ///
-  /// In en, this message translates to:
-  /// **'When your market assigns you an order, it shows up here.'**
-  String get riderHomeEmptyMessage;
-
-  /// Rider home sign out action
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get riderSignOut;
-
-  /// Shown while the app checks the rider role after sign-in
-  ///
-  /// In en, this message translates to:
-  /// **'Checking your account'**
-  String get riderCheckingAccount;
-
-  /// Order code on a rider card
-  ///
-  /// In en, this message translates to:
-  /// **'Order {number}'**
-  String riderOrderNumber(String number);
-
-  /// Order step: the system accepted a part with nothing to prepare, so the rider can collect it now
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to collect'**
-  String get riderStatusAccepted;
-
-  /// Order step: the bag is ready at the vendor
-  ///
-  /// In en, this message translates to:
-  /// **'Ready for pickup'**
-  String get riderStatusReady;
-
-  /// Order step: the rider has the bag
-  ///
-  /// In en, this message translates to:
-  /// **'Picked up'**
-  String get riderStatusPickedUp;
-
-  /// Order step: on the way to the customer
-  ///
-  /// In en, this message translates to:
-  /// **'On the way'**
-  String get riderStatusOnTheWay;
-
-  /// Order step the app has no label for
-  ///
-  /// In en, this message translates to:
-  /// **'In progress'**
-  String get riderStatusOther;
-
-  /// Terminal status on a history row: the order was delivered
-  ///
-  /// In en, this message translates to:
-  /// **'Delivered'**
-  String get riderStatusDelivered;
-
-  /// Terminal status on a history row: the order was cancelled
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get riderStatusCancelled;
-
-  /// Terminal status on a history row: the vendor rejected the order
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get riderStatusRejected;
-
-  /// Time since the bag was ready, under a minute
-  ///
-  /// In en, this message translates to:
-  /// **'Ready just now'**
-  String get riderReadyJustNow;
-
-  /// Time since the order was ready; duration is a minutes or hours phrase
-  ///
-  /// In en, this message translates to:
-  /// **'Ready {duration} ago'**
-  String riderReadyAgo(String duration);
-
-  /// A number of minutes, spelled out
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
-  String riderDurationMinutes(int count);
-
-  /// A number of hours, spelled out
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
-  String riderDurationHours(int count);
-
-  /// Joins an hours phrase and a minutes phrase
-  ///
-  /// In en, this message translates to:
-  /// **'{first} and {second}'**
-  String riderDurationAnd(String first, String second);
-
-  /// Money amount with currency
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} EGP'**
-  String riderAmountEgp(String amount);
-
-  /// Rider home error
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t load your orders.'**
-  String get riderLoadError;
-
-  /// Retry button
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get riderRetry;
-
-  /// Banner above the list when a refresh failed
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t refresh. The times below may be out of date.'**
-  String get riderStaleNotice;
-
-  /// Shown to a non-rider that reaches the rider home
-  ///
-  /// In en, this message translates to:
-  /// **'This account isn\'t a rider'**
-  String get riderNotARiderTitle;
-
-  /// Hint for a non-rider
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.'**
-  String get riderNotARiderMessage;
-
-  /// Card line when the backend has no ready time
-  ///
-  /// In en, this message translates to:
-  /// **'Ready time unknown'**
-  String get riderReadyUnknown;
-
-  /// Button on the not-a-rider screen
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get riderNotARiderAction;
-
-  /// Rider home when there is no session
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re signed out'**
-  String get riderSignedOutTitle;
-
-  /// Hint when signed out
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in again to see your orders.'**
-  String get riderSignedOutMessage;
-
-  /// Button when signed out
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get riderSignedOutAction;
-
-  /// Section: vendor and branch
-  ///
-  /// In en, this message translates to:
-  /// **'Pick up from'**
-  String get riderVendorSection;
-
-  /// Section: customer
-  ///
-  /// In en, this message translates to:
-  /// **'Deliver to'**
-  String get riderCustomerSection;
-
-  /// The floor of the drop, from the address the customer typed (0156)
-  ///
-  /// In en, this message translates to:
-  /// **'Floor {value}'**
-  String riderAddressFloor(String value);
-
-  /// The flat of the drop, from the address the customer typed (0156)
-  ///
-  /// In en, this message translates to:
-  /// **'Flat {value}'**
-  String riderAddressApartment(String value);
-
-  /// Section: items in this order
-  ///
-  /// In en, this message translates to:
-  /// **'Items'**
-  String get riderItemsSection;
-
-  /// Button: call the customer
-  ///
-  /// In en, this message translates to:
-  /// **'Call customer'**
-  String get riderCallCustomer;
-
-  /// Button: call the vendor branch
-  ///
-  /// In en, this message translates to:
-  /// **'Call branch'**
-  String get riderCallBranch;
-
-  /// Button: open the stop's own pin in the device maps app
-  ///
-  /// In en, this message translates to:
-  /// **'Directions'**
-  String get riderDirections;
-
-  /// Button: no pin for this stop, so open the maps app searching the text address
-  ///
-  /// In en, this message translates to:
-  /// **'Find address'**
-  String get riderFindAddress;
-
-  /// One item line: quantity and name
-  ///
-  /// In en, this message translates to:
-  /// **'{quantity} × {name}'**
-  String riderItemLine(String quantity, String name);
-
-  /// Label above the cash amount the rider collects
-  ///
-  /// In en, this message translates to:
-  /// **'You collect from the customer'**
-  String get riderCashToCollect;
-
-  /// Delivery fee line, amount already formatted
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery fee to the company {amount}'**
-  String riderDeliveryFee(String amount);
-
-  /// Label above the food cash when the server cannot name the total yet
-  ///
-  /// In en, this message translates to:
-  /// **'Food cash'**
-  String get riderFoodCash;
-
-  /// Another part of the order could be delivered first and take the delivery fee, so this card names no total
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery fee to the company {amount}, collected with the first part delivered.'**
-  String riderFeeWithFirst(String amount);
-
-  /// Delivered confirmation when the server has no total: food and fee as two amounts
-  ///
-  /// In en, this message translates to:
-  /// **'Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can\'t be undone.'**
-  String riderDeliveredConfirmBodyFeeOpen(String food, String fee);
-
-  /// Explains the delivery fee is not repeated on each bag
-  ///
-  /// In en, this message translates to:
-  /// **'Not your money. You collect it once per order.'**
-  String get riderDeliveryFeeNote;
-
-  /// The order's delivery fee was already recorded
-  ///
-  /// In en, this message translates to:
-  /// **'The delivery fee was already collected on this order.'**
-  String get riderDeliveryFeeCollected;
-
-  /// Next-step button when the bag is ready
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as picked up'**
-  String get riderActionPickedUp;
-
-  /// Next-step button after pickup
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as on the way'**
-  String get riderActionOnTheWay;
+  /// **'We couldn\'t load your account. Try again'**
+  String get riderAccountLoadError;
 
   /// Next-step button when on the way
   ///
@@ -401,95 +113,41 @@ abstract class RiderLocalizations {
   /// **'Mark as delivered'**
   String get riderActionDelivered;
 
-  /// Confirm dialog title for the delivered step
+  /// Next-step button after pickup
   ///
   /// In en, this message translates to:
-  /// **'Delivered?'**
-  String get riderDeliveredConfirmTitle;
+  /// **'Mark as on the way'**
+  String get riderActionOnTheWay;
 
-  /// Confirm dialog body for the delivered step, with the amount to collect
+  /// Next-step button when the bag is ready
   ///
   /// In en, this message translates to:
-  /// **'Only confirm once you handed over the order and took {amount}. This can\'t be undone.'**
-  String riderDeliveredConfirmBody(String amount);
+  /// **'Mark as picked up'**
+  String get riderActionPickedUp;
 
-  /// Confirm button
+  /// Money amount with currency
   ///
   /// In en, this message translates to:
-  /// **'Confirm'**
-  String get riderConfirm;
+  /// **'{amount} EGP'**
+  String riderAmountEgp(String amount);
 
-  /// Cancel button
+  /// Names the back arrow in the app bar, on a long press and for a screen reader.
   ///
   /// In en, this message translates to:
-  /// **'Cancel'**
-  String get riderCancel;
+  /// **'Back'**
+  String get riderBackAction;
 
-  /// The step on screen was out of date
+  /// Button: call the vendor branch
   ///
   /// In en, this message translates to:
-  /// **'This order moved on already. Go back and refresh your list.'**
-  String get riderStepWrong;
+  /// **'Call branch'**
+  String get riderCallBranch;
 
-  /// The order was taken off this rider
+  /// Button: call the customer
   ///
   /// In en, this message translates to:
-  /// **'This order isn\'t yours any more.'**
-  String get riderStepNotYours;
-
-  /// A step call failed
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save that step. Try again.'**
-  String get riderStepFailed;
-
-  /// No description provided for @riderFoodLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Food {amount}'**
-  String riderFoodLine(Object amount);
-
-  /// Title of the rider's profile screen
-  ///
-  /// In en, this message translates to:
-  /// **'My account'**
-  String get riderProfileTitle;
-
-  /// Orders app bar entry to the profile, next to a person icon
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get riderAccountEntry;
-
-  /// Profile section title for the language choice
-  ///
-  /// In en, this message translates to:
-  /// **'Language'**
-  String get riderLanguageSection;
-
-  /// Language option, written in its own language
-  ///
-  /// In en, this message translates to:
-  /// **'العربية'**
-  String get riderLanguageArabic;
-
-  /// Language option, written in its own language
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get riderLanguageEnglish;
-
-  /// Profile section title over the ways to reach support
-  ///
-  /// In en, this message translates to:
-  /// **'Support'**
-  String get riderSectionSupport;
-
-  /// Profile section title over log out and the deletion request
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get riderSectionAccount;
+  /// **'Call customer'**
+  String get riderCallCustomer;
 
   /// Profile button that dials support
   ///
@@ -497,119 +155,59 @@ abstract class RiderLocalizations {
   /// **'Call support'**
   String get riderCallSupport;
 
-  /// Profile button that opens a WhatsApp chat with support
+  /// Cancel button
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp'**
-  String get riderWhatsapp;
+  /// **'Cancel'**
+  String get riderCancel;
 
-  /// Profile footer button to log out
+  /// Label above the cash amount the rider collects
   ///
   /// In en, this message translates to:
-  /// **'Log out'**
-  String get riderLogOut;
+  /// **'You collect from the customer'**
+  String get riderCashToCollect;
 
-  /// Log out confirmation title
+  /// Shown while the app checks the rider role after sign-in
   ///
   /// In en, this message translates to:
-  /// **'Log out?'**
-  String get riderLogOutTitle;
+  /// **'Checking your account'**
+  String get riderCheckingAccount;
 
-  /// Log out confirmation body
+  /// Confirm button
   ///
   /// In en, this message translates to:
-  /// **'You won\'t get orders'**
-  String get riderLogOutBody;
+  /// **'Confirm'**
+  String get riderConfirm;
 
-  /// Log out confirmation: primary button, keeps the rider signed in
+  /// Section: customer
   ///
   /// In en, this message translates to:
-  /// **'Stay'**
-  String get riderLogOutStay;
+  /// **'Deliver to'**
+  String get riderCustomerSection;
 
-  /// Log out confirmation: secondary button, signs out
+  /// Deletion screen, third point
   ///
   /// In en, this message translates to:
-  /// **'Log out'**
-  String get riderLogOutConfirm;
+  /// **'If you have cash from deliveries, hand it in before we close your account'**
+  String get riderDeleteBlockCash;
 
-  /// Shown instead of the log out dialog while the rider has an unfinished order
+  /// Deletion screen, second point
   ///
   /// In en, this message translates to:
-  /// **'You have an order in progress. Finish it first.'**
-  String get riderLogOutBlocked;
+  /// **'If you have an order in progress, finish it first'**
+  String get riderDeleteBlockOrder;
 
-  /// Single button that closes a refusal notice
+  /// Deletion screen, first point
   ///
   /// In en, this message translates to:
-  /// **'OK'**
-  String get riderOk;
+  /// **'Your request goes to the team. Your account keeps working until they confirm'**
+  String get riderDeleteBlockTeam;
 
-  /// Online pill, rider is online
+  /// Deletion screen link that goes back
   ///
   /// In en, this message translates to:
-  /// **'Online'**
-  String get riderOnline;
-
-  /// Online pill, the quiet action at the end of the row: stop taking orders
-  ///
-  /// In en, this message translates to:
-  /// **'Go offline'**
-  String get riderGoOffline;
-
-  /// Online pill, rider is offline
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get riderOffline;
-
-  /// Go offline confirmation title
-  ///
-  /// In en, this message translates to:
-  /// **'Go offline?'**
-  String get riderOfflineTitle;
-
-  /// Go offline confirmation body
-  ///
-  /// In en, this message translates to:
-  /// **'You won\'t get new orders'**
-  String get riderOfflineBody;
-
-  /// Go offline confirmation: primary button, keeps the rider online
-  ///
-  /// In en, this message translates to:
-  /// **'No, stay online'**
-  String get riderStayOnline;
-
-  /// Go offline confirmation: secondary button, goes offline
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, take a break'**
-  String get riderTakeBreak;
-
-  /// Server refused going offline: the rider has an unfinished order
-  ///
-  /// In en, this message translates to:
-  /// **'You can\'t go offline while you have an unfinished order.'**
-  String get riderRefusedActivePart;
-
-  /// Server refused: no rider row, with support reachable
-  ///
-  /// In en, this message translates to:
-  /// **'Your account isn\'t set up as a rider yet. Call support.'**
-  String get riderRefusedNoRiderRowSupport;
-
-  /// Server refused: no rider row, no support reachable
-  ///
-  /// In en, this message translates to:
-  /// **'Your account isn\'t set up as a rider yet.'**
-  String get riderRefusedNoRiderRow;
-
-  /// A write did not go through, the screen kept its old state
-  ///
-  /// In en, this message translates to:
-  /// **'Didn\'t change. Try again.'**
-  String get riderWriteFailed;
+  /// **'No, leave it'**
+  String get riderDeleteNo;
 
   /// Profile footer button to ask for account deletion
   ///
@@ -623,59 +221,11 @@ abstract class RiderLocalizations {
   /// **'Deletion request sent'**
   String get riderDeleteRowSent;
 
-  /// Title of the deletion request screen
-  ///
-  /// In en, this message translates to:
-  /// **'Request account deletion'**
-  String get riderDeleteTitle;
-
-  /// Deletion screen, first point
-  ///
-  /// In en, this message translates to:
-  /// **'Your request goes to the team. Your account keeps working until they confirm'**
-  String get riderDeleteBlockTeam;
-
-  /// Deletion screen, second point
-  ///
-  /// In en, this message translates to:
-  /// **'If you have an order in progress, finish it first'**
-  String get riderDeleteBlockOrder;
-
-  /// Deletion screen, third point
-  ///
-  /// In en, this message translates to:
-  /// **'If you have cash from deliveries, hand it in before we close your account'**
-  String get riderDeleteBlockCash;
-
   /// Deletion screen primary button
   ///
   /// In en, this message translates to:
   /// **'Send request'**
   String get riderDeleteSend;
-
-  /// Deletion screen link that goes back
-  ///
-  /// In en, this message translates to:
-  /// **'No, leave it'**
-  String get riderDeleteNo;
-
-  /// Server refused the deletion request: unfinished order
-  ///
-  /// In en, this message translates to:
-  /// **'You can\'t ask to delete your account while you have an unfinished order.'**
-  String get riderRefusedDeleteActivePart;
-
-  /// Server refused the deletion request: cash not handed in. Written to fill a gap in the spec
-  ///
-  /// In en, this message translates to:
-  /// **'You have cash from deliveries. Hand it in first.'**
-  String get riderRefusedCashUnsettled;
-
-  /// Deletion request recorded, with the rider's phone
-  ///
-  /// In en, this message translates to:
-  /// **'Request sent. We\'ll call you on {phone}.'**
-  String riderDeleteSentPhone(String phone);
 
   /// Deletion request recorded, no phone on the profile
   ///
@@ -683,119 +233,59 @@ abstract class RiderLocalizations {
   /// **'Request sent. We\'ll be in touch.'**
   String get riderDeleteSentNoPhone;
 
-  /// Profile footer, app version
+  /// Deletion request recorded, with the rider's phone
   ///
   /// In en, this message translates to:
-  /// **'Version {version}'**
-  String riderVersion(String version);
+  /// **'Request sent. We\'ll call you on {phone}.'**
+  String riderDeleteSentPhone(String phone);
 
-  /// Profile could not be loaded and there is nothing to show
+  /// Title of the deletion request screen
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t load your account. Try again'**
-  String get riderAccountLoadError;
+  /// **'Request account deletion'**
+  String get riderDeleteTitle;
 
-  /// Button that retries a failed load
+  /// Confirm dialog body for the delivered step, with the amount to collect
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
-  String get riderTryAgain;
+  /// **'Only confirm once you handed over the order and took {amount}. This can\'t be undone.'**
+  String riderDeliveredConfirmBody(String amount);
 
-  /// Extra line when the server says the rider has an unfinished order that the orders list does not show
+  /// Delivered confirmation when the server has no total: food and fee as two amounts
   ///
   /// In en, this message translates to:
-  /// **'One of your orders isn\'t in the list. Call support.'**
-  String get riderUnfinishedHidden;
+  /// **'Only confirm once you handed over the order and took {food} for the food. Take the delivery fee {fee} too, unless it was already collected on this order. This can\'t be undone.'**
+  String riderDeliveredConfirmBodyFeeOpen(String food, String fee);
 
-  /// Same line when support cannot be reached from the app
+  /// Confirm dialog title for the delivered step
   ///
   /// In en, this message translates to:
-  /// **'One of your orders isn\'t in the list.'**
-  String get riderUnfinishedHiddenNoSupport;
+  /// **'Delivered?'**
+  String get riderDeliveredConfirmTitle;
 
-  /// Pill shown when the online status could not be read; tapping it reads again
+  /// Delivery fee line, amount already formatted
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t check your status. Tap to try again'**
-  String get riderPresenceUnknown;
+  /// **'Delivery fee to the company {amount}'**
+  String riderDeliveryFee(String amount);
 
-  /// Row label: the switch that opens the rider app
+  /// The order's delivery fee was already recorded
   ///
   /// In en, this message translates to:
-  /// **'Rider mode'**
-  String get riderModeLabel;
+  /// **'The delivery fee was already collected on this order.'**
+  String get riderDeliveryFeeCollected;
 
-  /// Row hint: what the switch does
+  /// Explains the delivery fee is not repeated on each bag
   ///
   /// In en, this message translates to:
-  /// **'Open your rider app'**
-  String get riderModeHint;
+  /// **'Not your money. You collect it once per order.'**
+  String get riderDeliveryFeeNote;
 
-  /// Row on the rider home: open the customer app
+  /// Button: open the stop's own pin in the device maps app
   ///
   /// In en, this message translates to:
-  /// **'Shop as a customer'**
-  String get riderShopAsCustomer;
-
-  /// Orders screen, first tab: the open deliveries
-  ///
-  /// In en, this message translates to:
-  /// **'Live'**
-  String get riderDoneTabNow;
-
-  /// Orders screen, second tab: the rider's account with the company
-  ///
-  /// In en, this message translates to:
-  /// **'Money'**
-  String get riderDoneTabDone;
-
-  /// Third tab: the deliveries this rider has finished
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get riderDoneTabHistory;
-
-  /// Bar title over the history tab
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get riderHistoryTitle;
-
-  /// History tab with no finished deliveries
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing finished yet'**
-  String get riderHistoryEmpty;
-
-  /// Currency printed small beside the net figure
-  ///
-  /// In en, this message translates to:
-  /// **'EGP'**
-  String get riderDoneCurrency;
-
-  /// Net figure is positive: the rider owes the company
-  ///
-  /// In en, this message translates to:
-  /// **'You owe the company'**
-  String get riderDoneSignOwe;
-
-  /// Net figure is negative: the company owes the rider
-  ///
-  /// In en, this message translates to:
-  /// **'The company owes you'**
-  String get riderDoneSignOwed;
-
-  /// Net figure is zero
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re square'**
-  String get riderDoneSignZero;
-
-  /// Under a negative net figure when support can be called
-  ///
-  /// In en, this message translates to:
-  /// **'Call support'**
-  String get riderDoneNetSupport;
+  /// **'Directions'**
+  String get riderDirections;
 
   /// Column on an order's ledger row: the cash he took on that order
   ///
@@ -815,41 +305,11 @@ abstract class RiderLocalizations {
   /// **'Owes'**
   String get riderDoneColOwes;
 
-  /// Ledger row: cash_collected
+  /// Currency printed small beside the net figure
   ///
   /// In en, this message translates to:
-  /// **'Collected'**
-  String get riderDoneRowCollected;
-
-  /// Ledger row: settlement with a negative amount
-  ///
-  /// In en, this message translates to:
-  /// **'Handed in'**
-  String get riderDoneRowSettlement;
-
-  /// Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed
-  ///
-  /// In en, this message translates to:
-  /// **'Paid out'**
-  String get riderDoneRowPayout;
-
-  /// Ledger row: rider_earning. Never says earned or paid
-  ///
-  /// In en, this message translates to:
-  /// **'Credited'**
-  String get riderDoneRowEarning;
-
-  /// Ledger row: an entry type the app does not know
-  ///
-  /// In en, this message translates to:
-  /// **'Other entry'**
-  String get riderDoneRowOther;
-
-  /// Button that loads the next page of ledger rows
-  ///
-  /// In en, this message translates to:
-  /// **'See older'**
-  String get riderDoneOlder;
+  /// **'EGP'**
+  String get riderDoneCurrency;
 
   /// Done tab with no ledger rows
   ///
@@ -863,17 +323,101 @@ abstract class RiderLocalizations {
   /// **'Couldn\'t load. Try again'**
   String get riderDoneError;
 
+  /// The see older page failed; the button stays
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older entries.'**
+  String get riderDoneMoreFailed;
+
+  /// Under a negative net figure when support can be called
+  ///
+  /// In en, this message translates to:
+  /// **'Call support'**
+  String get riderDoneNetSupport;
+
+  /// Button that loads the next page of ledger rows
+  ///
+  /// In en, this message translates to:
+  /// **'See older'**
+  String get riderDoneOlder;
+
   /// Retry button on the Done tab error state
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get riderDoneRetry;
 
-  /// The see older page failed; the button stays
+  /// Ledger row: cash_collected
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load older entries.'**
-  String get riderDoneMoreFailed;
+  /// **'Collected'**
+  String get riderDoneRowCollected;
+
+  /// Ledger row: rider_earning. Never says earned or paid
+  ///
+  /// In en, this message translates to:
+  /// **'Credited'**
+  String get riderDoneRowEarning;
+
+  /// Ledger row: an entry type the app does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Other entry'**
+  String get riderDoneRowOther;
+
+  /// Ledger row: settlement with a positive amount (0103 admin_payout). The one place the word paid is allowed
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get riderDoneRowPayout;
+
+  /// Ledger row: settlement with a negative amount
+  ///
+  /// In en, this message translates to:
+  /// **'Handed in'**
+  String get riderDoneRowSettlement;
+
+  /// Net figure is positive: the rider owes the company
+  ///
+  /// In en, this message translates to:
+  /// **'You owe the company'**
+  String get riderDoneSignOwe;
+
+  /// Net figure is negative: the company owes the rider
+  ///
+  /// In en, this message translates to:
+  /// **'The company owes you'**
+  String get riderDoneSignOwed;
+
+  /// Net figure is zero
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re square'**
+  String get riderDoneSignZero;
+
+  /// Orders screen, second tab: the rider's account with the company
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get riderDoneTabDone;
+
+  /// Third tab: the deliveries this rider has finished
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get riderDoneTabHistory;
+
+  /// Orders screen, first tab: the open deliveries
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get riderDoneTabNow;
+
+  /// Rider home app bar title while the money tab is showing
+  ///
+  /// In en, this message translates to:
+  /// **'My money'**
+  String get riderDoneTitle;
 
   /// Row second line: the day and the clock time of the entry
   ///
@@ -881,89 +425,137 @@ abstract class RiderLocalizations {
   /// **'{day} at {time}'**
   String riderDoneWhen(String day, String time);
 
-  /// The pool of orders waiting for a rider.
+  /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
   ///
   /// In en, this message translates to:
-  /// **'Open orders'**
-  String get riderPoolTitle;
+  /// **'Can\'t take it'**
+  String get riderDropAction;
 
-  /// How many orders wait in the pool.
+  /// Confirm dialog body: what handing back does, and where the pickup line is.
   ///
   /// In en, this message translates to:
-  /// **'{count} open'**
-  String riderPoolOpen(int count);
+  /// **'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.'**
+  String get riderDropBody;
 
-  /// The pool with nothing in it.
+  /// Under the step once the order is past pickup: there is no way out but support (0155).
   ///
   /// In en, this message translates to:
-  /// **'No orders waiting right now. New ones appear here.'**
-  String get riderPoolEmpty;
+  /// **'Call support to hand this order back.'**
+  String get riderDropCallSupport;
 
-  /// Button on a pool card; takes every bag in the order.
+  /// The outlined button in the drop dialog: the order leaves this rider.
   ///
   /// In en, this message translates to:
-  /// **'Take this order'**
-  String get riderPoolClaim;
+  /// **'Hand it back'**
+  String get riderDropConfirm;
 
-  /// Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now.
+  /// The filled button in the drop dialog: nothing changes.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to prepare, collect it now'**
-  String get riderPoolNoPrep;
+  /// **'Keep it'**
+  String get riderDropStay;
 
-  /// The claim is in flight.
+  /// Confirm dialog title for handing an order back (0155).
   ///
   /// In en, this message translates to:
-  /// **'Taking it...'**
-  String get riderPoolClaiming;
+  /// **'Hand this order back?'**
+  String get riderDropTitle;
 
-  /// The rider holds as many open orders as rider_max_active_claims allows.
+  /// Joins an hours phrase and a minutes phrase
   ///
   /// In en, this message translates to:
-  /// **'Finish your current delivery first. You can take another when it is done.'**
-  String get riderPoolAtCap;
+  /// **'{first} and {second}'**
+  String riderDurationAnd(String first, String second);
 
-  /// Someone else claimed it first.
+  /// A number of hours, spelled out
   ///
   /// In en, this message translates to:
-  /// **'Another rider took this order.'**
-  String get riderPoolTaken;
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String riderDurationHours(int count);
 
-  /// The pool is closed while offline.
+  /// A number of minutes, spelled out
   ///
   /// In en, this message translates to:
-  /// **'Go online to see open orders.'**
-  String get riderPoolOffline;
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String riderDurationMinutes(int count);
 
-  /// A vendor-linked rider is not on the platform pool.
+  /// Another part of the order could be delivered first and take the delivery fee, so this card names no total
   ///
   /// In en, this message translates to:
-  /// **'Your vendor\'s orders come through your vendor, not this list.'**
-  String get riderPoolVendorRider;
+  /// **'Delivery fee to the company {amount}, collected with the first part delivered.'**
+  String riderFeeWithFirst(String amount);
 
-  /// A claim failed for an unnamed reason.
+  /// Button: no pin for this stop, so open the maps app searching the text address
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t take the order. Try again.'**
-  String get riderPoolFailed;
+  /// **'Find address'**
+  String get riderFindAddress;
 
-  /// Distance under a kilometre.
+  /// Label above the food cash when the server cannot name the total yet
   ///
   /// In en, this message translates to:
-  /// **'{metres} m away'**
-  String riderPoolDistance(int metres);
+  /// **'Food cash'**
+  String get riderFoodCash;
 
-  /// Distance past a kilometre.
+  /// No description provided for @riderFoodLine.
   ///
   /// In en, this message translates to:
-  /// **'{km} km away'**
-  String riderPoolDistanceKm(String km);
+  /// **'Food {amount}'**
+  String riderFoodLine(Object amount);
 
-  /// Items in the bag(s).
+  /// Online pill, the quiet action at the end of the row: stop taking orders
   ///
   /// In en, this message translates to:
-  /// **'{count} items'**
-  String riderPoolItems(int count);
+  /// **'Go offline'**
+  String get riderGoOffline;
+
+  /// Names the support button in the app bar, on a long press and for a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help'**
+  String get riderHelpAction;
+
+  /// History tab with no finished deliveries
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet'**
+  String get riderHistoryEmpty;
+
+  /// Bar title over the history tab
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get riderHistoryTitle;
+
+  /// Rider home empty state hint
+  ///
+  /// In en, this message translates to:
+  /// **'When your market assigns you an order, it shows up here.'**
+  String get riderHomeEmptyMessage;
+
+  /// Rider home when nothing is assigned
+  ///
+  /// In en, this message translates to:
+  /// **'No orders assigned'**
+  String get riderHomeEmptyTitle;
+
+  /// Rider home app bar title, the Now tab
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get riderHomeTitle;
+
+  /// One item line: quantity and name
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {name}'**
+  String riderItemLine(String quantity, String name);
+
+  /// Section: items in this order
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get riderItemsSection;
 
   /// How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.
   ///
@@ -977,35 +569,95 @@ abstract class RiderLocalizations {
   /// **'{pickups} · {ago}'**
   String riderJobPickupsAgo(String pickups, String ago);
 
-  /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
+  /// Language option, written in its own language
   ///
   /// In en, this message translates to:
-  /// **'You collect'**
-  String get riderPoolCash;
+  /// **'العربية'**
+  String get riderLanguageArabic;
 
-  /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
+  /// Language option, written in its own language
   ///
   /// In en, this message translates to:
-  /// **'Includes {amount} delivery fee'**
-  String riderPoolFeeIncluded(String amount);
+  /// **'English'**
+  String get riderLanguageEnglish;
 
-  /// Heading over the rider's notification switch.
+  /// Profile section title for the language choice
   ///
   /// In en, this message translates to:
-  /// **'Notifications'**
-  String get riderNotificationsSection;
+  /// **'Language'**
+  String get riderLanguageSection;
 
-  /// The switch that asks the phone for permission and turns pushes off again.
+  /// Rider home error
   ///
   /// In en, this message translates to:
-  /// **'Order notifications'**
-  String get riderNotificationsLabel;
+  /// **'We couldn\'t load your orders.'**
+  String get riderLoadError;
 
-  /// Under the switch, while it is on.
+  /// Profile footer button to log out
   ///
   /// In en, this message translates to:
-  /// **'We will tell you when something new happens on an order you carry'**
-  String get riderNotificationsHint;
+  /// **'Log out'**
+  String get riderLogOut;
+
+  /// Shown instead of the log out dialog while the rider has an unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You have an order in progress. Finish it first.'**
+  String get riderLogOutBlocked;
+
+  /// Log out confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t get orders'**
+  String get riderLogOutBody;
+
+  /// Log out confirmation: secondary button, signs out
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get riderLogOutConfirm;
+
+  /// Log out confirmation: primary button, keeps the rider signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get riderLogOutStay;
+
+  /// Log out confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get riderLogOutTitle;
+
+  /// Row hint: what the switch does
+  ///
+  /// In en, this message translates to:
+  /// **'Open your rider app'**
+  String get riderModeHint;
+
+  /// Row label: the switch that opens the rider app
+  ///
+  /// In en, this message translates to:
+  /// **'Rider mode'**
+  String get riderModeLabel;
+
+  /// Button on the not-a-rider screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get riderNotARiderAction;
+
+  /// Hint for a non-rider
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.'**
+  String get riderNotARiderMessage;
+
+  /// Shown to a non-rider that reaches the rider home
+  ///
+  /// In en, this message translates to:
+  /// **'This account isn\'t a rider'**
+  String get riderNotARiderTitle;
 
   /// Under the switch after the phone refused the permission.
   ///
@@ -1013,77 +665,215 @@ abstract class RiderLocalizations {
   /// **'Notifications are off in the phone\'s settings'**
   String get riderNotificationsBlockedHint;
 
-  /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
+  /// Under the switch, while it is on.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t take it'**
-  String get riderDropAction;
+  /// **'We will tell you when something new happens on an order you carry'**
+  String get riderNotificationsHint;
 
-  /// Confirm dialog title for handing an order back (0155).
+  /// The switch that asks the phone for permission and turns pushes off again.
   ///
   /// In en, this message translates to:
-  /// **'Hand this order back?'**
-  String get riderDropTitle;
+  /// **'Order notifications'**
+  String get riderNotificationsLabel;
 
-  /// Confirm dialog body: what handing back does, and where the pickup line is.
+  /// Heading over the rider's notification switch.
   ///
   /// In en, this message translates to:
-  /// **'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.'**
-  String get riderDropBody;
+  /// **'Notifications'**
+  String get riderNotificationsSection;
 
-  /// The filled button in the drop dialog: nothing changes.
+  /// Online pill, rider is offline
   ///
   /// In en, this message translates to:
-  /// **'Keep it'**
-  String get riderDropStay;
+  /// **'Offline'**
+  String get riderOffline;
 
-  /// The outlined button in the drop dialog: the order leaves this rider.
+  /// Go offline confirmation body
   ///
   /// In en, this message translates to:
-  /// **'Hand it back'**
-  String get riderDropConfirm;
+  /// **'You won\'t get new orders'**
+  String get riderOfflineBody;
 
-  /// Under the step once the order is past pickup: there is no way out but support (0155).
+  /// Go offline confirmation title
   ///
   /// In en, this message translates to:
-  /// **'Call support to hand this order back.'**
-  String get riderDropCallSupport;
+  /// **'Go offline?'**
+  String get riderOfflineTitle;
 
-  /// The first of the three steps under the status pill: the ride to the shop.
+  /// Single button that closes a refusal notice
   ///
   /// In en, this message translates to:
-  /// **'To restaurant'**
-  String get riderStepToRestaurant;
+  /// **'OK'**
+  String get riderOk;
 
-  /// The middle step: the food is in the bag.
+  /// Online pill, rider is online
   ///
   /// In en, this message translates to:
-  /// **'Picked up'**
-  String get riderStepPickedUp;
+  /// **'Online'**
+  String get riderOnline;
 
-  /// The last step: the customer has the food.
+  /// Order code on a rider card
   ///
   /// In en, this message translates to:
-  /// **'Delivered'**
-  String get riderStepDelivered;
+  /// **'Order {number}'**
+  String riderOrderNumber(String number);
 
-  /// The swipe under the screen while the bag is at ready: it marks the food collected.
+  /// The rider holds as many open orders as rider_max_active_claims allows.
   ///
   /// In en, this message translates to:
-  /// **'Swipe to confirm pickup'**
-  String get riderSwipePickedUp;
+  /// **'Finish your current delivery first. You can take another when it is done.'**
+  String get riderPoolAtCap;
 
-  /// The swipe once the food is collected: it tells the customer the rider is moving.
+  /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
   ///
   /// In en, this message translates to:
-  /// **'Swipe: I\'m on the way'**
-  String get riderSwipeOnTheWay;
+  /// **'You collect'**
+  String get riderPoolCash;
 
-  /// The swipe on the last step; the confirmation dialog follows it.
+  /// Button on a pool card; takes every bag in the order.
   ///
   /// In en, this message translates to:
-  /// **'Swipe to confirm delivery'**
-  String get riderSwipeDelivered;
+  /// **'Take this order'**
+  String get riderPoolClaim;
+
+  /// The claim is in flight.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking it...'**
+  String get riderPoolClaiming;
+
+  /// Distance under a kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{metres} m away'**
+  String riderPoolDistance(int metres);
+
+  /// Distance past a kilometre.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String riderPoolDistanceKm(String km);
+
+  /// The pool with nothing in it.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders waiting right now. New ones appear here.'**
+  String get riderPoolEmpty;
+
+  /// A claim failed for an unnamed reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t take the order. Try again.'**
+  String get riderPoolFailed;
+
+  /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} delivery fee'**
+  String riderPoolFeeIncluded(String amount);
+
+  /// Items in the bag(s).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String riderPoolItems(int count);
+
+  /// Pool card line for a bag with nothing to prepare: it has no ready time, so the card says it can be collected now.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to prepare, collect it now'**
+  String get riderPoolNoPrep;
+
+  /// The pool is closed while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go online to see open orders.'**
+  String get riderPoolOffline;
+
+  /// How many orders wait in the pool.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String riderPoolOpen(int count);
+
+  /// Someone else claimed it first.
+  ///
+  /// In en, this message translates to:
+  /// **'Another rider took this order.'**
+  String get riderPoolTaken;
+
+  /// The pool of orders waiting for a rider.
+  ///
+  /// In en, this message translates to:
+  /// **'Open orders'**
+  String get riderPoolTitle;
+
+  /// A vendor-linked rider is not on the platform pool.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vendor\'s orders come through your vendor, not this list.'**
+  String get riderPoolVendorRider;
+
+  /// Pill shown when the online status could not be read; tapping it reads again
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check your status. Tap to try again'**
+  String get riderPresenceUnknown;
+
+  /// Title of the rider's profile screen
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get riderProfileTitle;
+
+  /// Time since the order was ready; duration is a minutes or hours phrase
+  ///
+  /// In en, this message translates to:
+  /// **'Ready {duration} ago'**
+  String riderReadyAgo(String duration);
+
+  /// Time since the bag was ready, under a minute
+  ///
+  /// In en, this message translates to:
+  /// **'Ready just now'**
+  String get riderReadyJustNow;
+
+  /// Card line when the backend has no ready time
+  ///
+  /// In en, this message translates to:
+  /// **'Ready time unknown'**
+  String get riderReadyUnknown;
+
+  /// Server refused going offline: the rider has an unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go offline while you have an unfinished order.'**
+  String get riderRefusedActivePart;
+
+  /// Server refused the deletion request: cash not handed in. Written to fill a gap in the spec
+  ///
+  /// In en, this message translates to:
+  /// **'You have cash from deliveries. Hand it in first.'**
+  String get riderRefusedCashUnsettled;
+
+  /// Server refused the deletion request: unfinished order
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t ask to delete your account while you have an unfinished order.'**
+  String get riderRefusedDeleteActivePart;
+
+  /// Server refused: no rider row, no support reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn\'t set up as a rider yet.'**
+  String get riderRefusedNoRiderRow;
+
+  /// Server refused: no rider row, with support reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn\'t set up as a rider yet. Call support.'**
+  String get riderRefusedNoRiderRowSupport;
 
   /// Names the flag in the app bar, on a long press and for a screen reader.
   ///
@@ -1091,29 +881,227 @@ abstract class RiderLocalizations {
   /// **'Report a problem'**
   String get riderReportAction;
 
-  /// Title of the sheet behind the flag.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s wrong?'**
-  String get riderReportTitle;
-
   /// Body of the sheet: what choosing a row does.
   ///
   /// In en, this message translates to:
   /// **'Pick what happened and we\'ll send it to support with the order.'**
   String get riderReportBody;
 
-  /// Names the support button in the app bar, on a long press and for a screen reader.
+  /// Title of the sheet behind the flag.
   ///
   /// In en, this message translates to:
-  /// **'Get help'**
-  String get riderHelpAction;
+  /// **'What\'s wrong?'**
+  String get riderReportTitle;
 
-  /// Names the back arrow in the app bar, on a long press and for a screen reader.
+  /// Retry button
   ///
   /// In en, this message translates to:
-  /// **'Back'**
-  String get riderBackAction;
+  /// **'Try again'**
+  String get riderRetry;
+
+  /// Profile section title over log out and the deletion request
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get riderSectionAccount;
+
+  /// Profile section title over the ways to reach support
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get riderSectionSupport;
+
+  /// Row on the rider home: open the customer app
+  ///
+  /// In en, this message translates to:
+  /// **'Shop as a customer'**
+  String get riderShopAsCustomer;
+
+  /// Rider home sign out action
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get riderSignOut;
+
+  /// Button when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get riderSignedOutAction;
+
+  /// Hint when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to see your orders.'**
+  String get riderSignedOutMessage;
+
+  /// Rider home when there is no session
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out'**
+  String get riderSignedOutTitle;
+
+  /// Banner above the list when a refresh failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. The times below may be out of date.'**
+  String get riderStaleNotice;
+
+  /// Order step: the system accepted a part with nothing to prepare, so the rider can collect it now
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to collect'**
+  String get riderStatusAccepted;
+
+  /// Terminal status on a history row: the order was cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get riderStatusCancelled;
+
+  /// Terminal status on a history row: the order was delivered
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get riderStatusDelivered;
+
+  /// Order step: on the way to the customer
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get riderStatusOnTheWay;
+
+  /// Order step the app has no label for
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get riderStatusOther;
+
+  /// Order step: the rider has the bag
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get riderStatusPickedUp;
+
+  /// Order step: the bag is ready at the vendor
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get riderStatusReady;
+
+  /// Terminal status on a history row: the vendor rejected the order
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get riderStatusRejected;
+
+  /// Go offline confirmation: primary button, keeps the rider online
+  ///
+  /// In en, this message translates to:
+  /// **'No, stay online'**
+  String get riderStayOnline;
+
+  /// The last step: the customer has the food.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get riderStepDelivered;
+
+  /// A step call failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that step. Try again.'**
+  String get riderStepFailed;
+
+  /// The order was taken off this rider
+  ///
+  /// In en, this message translates to:
+  /// **'This order isn\'t yours any more.'**
+  String get riderStepNotYours;
+
+  /// The middle step: the food is in the bag.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get riderStepPickedUp;
+
+  /// The first of the three steps under the status pill: the ride to the shop.
+  ///
+  /// In en, this message translates to:
+  /// **'To restaurant'**
+  String get riderStepToRestaurant;
+
+  /// The step on screen was out of date
+  ///
+  /// In en, this message translates to:
+  /// **'This order moved on already. Go back and refresh your list.'**
+  String get riderStepWrong;
+
+  /// The swipe on the last step; the confirmation dialog follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to confirm delivery'**
+  String get riderSwipeDelivered;
+
+  /// The swipe once the food is collected: it tells the customer the rider is moving.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe: I\'m on the way'**
+  String get riderSwipeOnTheWay;
+
+  /// The swipe under the screen while the bag is at ready: it marks the food collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to confirm pickup'**
+  String get riderSwipePickedUp;
+
+  /// Go offline confirmation: secondary button, goes offline
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, take a break'**
+  String get riderTakeBreak;
+
+  /// Button that retries a failed load
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get riderTryAgain;
+
+  /// Extra line when the server says the rider has an unfinished order that the orders list does not show
+  ///
+  /// In en, this message translates to:
+  /// **'One of your orders isn\'t in the list. Call support.'**
+  String get riderUnfinishedHidden;
+
+  /// Same line when support cannot be reached from the app
+  ///
+  /// In en, this message translates to:
+  /// **'One of your orders isn\'t in the list.'**
+  String get riderUnfinishedHiddenNoSupport;
+
+  /// Section: vendor and branch
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up from'**
+  String get riderVendorSection;
+
+  /// Profile footer, app version
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String riderVersion(String version);
+
+  /// Profile button that opens a WhatsApp chat with support
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get riderWhatsapp;
+
+  /// A write did not go through, the screen kept its old state
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t change. Try again.'**
+  String get riderWriteFailed;
 }
 
 class _RiderLocalizationsDelegate

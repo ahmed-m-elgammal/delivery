@@ -10,70 +10,210 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get riderHomeTitle => 'Orders';
+  String get riderAccountEntry => 'Account';
 
   @override
-  String get riderDoneTitle => 'My money';
+  String get riderAccountLoadError =>
+      'We couldn\'t load your account. Try again';
 
   @override
-  String get riderHomeEmptyTitle => 'No orders assigned';
+  String get riderActionDelivered => 'Mark as delivered';
 
   @override
-  String get riderHomeEmptyMessage =>
-      'When your market assigns you an order, it shows up here.';
+  String get riderActionOnTheWay => 'Mark as on the way';
 
   @override
-  String get riderSignOut => 'Sign out';
+  String get riderActionPickedUp => 'Mark as picked up';
+
+  @override
+  String riderAmountEgp(String amount) {
+    return '$amount EGP';
+  }
+
+  @override
+  String get riderBackAction => 'Back';
+
+  @override
+  String get riderCallBranch => 'Call branch';
+
+  @override
+  String get riderCallCustomer => 'Call customer';
+
+  @override
+  String get riderCallSupport => 'Call support';
+
+  @override
+  String get riderCancel => 'Cancel';
+
+  @override
+  String get riderCashToCollect => 'You collect from the customer';
 
   @override
   String get riderCheckingAccount => 'Checking your account';
 
   @override
-  String riderOrderNumber(String number) {
-    return 'Order $number';
+  String get riderConfirm => 'Confirm';
+
+  @override
+  String get riderCustomerSection => 'Deliver to';
+
+  @override
+  String get riderDeleteBlockCash =>
+      'If you have cash from deliveries, hand it in before we close your account';
+
+  @override
+  String get riderDeleteBlockOrder =>
+      'If you have an order in progress, finish it first';
+
+  @override
+  String get riderDeleteBlockTeam =>
+      'Your request goes to the team. Your account keeps working until they confirm';
+
+  @override
+  String get riderDeleteNo => 'No, leave it';
+
+  @override
+  String get riderDeleteRow => 'Request account deletion';
+
+  @override
+  String get riderDeleteRowSent => 'Deletion request sent';
+
+  @override
+  String get riderDeleteSend => 'Send request';
+
+  @override
+  String get riderDeleteSentNoPhone => 'Request sent. We\'ll be in touch.';
+
+  @override
+  String riderDeleteSentPhone(String phone) {
+    return 'Request sent. We\'ll call you on $phone.';
   }
 
   @override
-  String get riderStatusAccepted => 'Ready to collect';
+  String get riderDeleteTitle => 'Request account deletion';
 
   @override
-  String get riderStatusReady => 'Ready for pickup';
-
-  @override
-  String get riderStatusPickedUp => 'Picked up';
-
-  @override
-  String get riderStatusOnTheWay => 'On the way';
-
-  @override
-  String get riderStatusOther => 'In progress';
-
-  @override
-  String get riderStatusDelivered => 'Delivered';
-
-  @override
-  String get riderStatusCancelled => 'Cancelled';
-
-  @override
-  String get riderStatusRejected => 'Rejected';
-
-  @override
-  String get riderReadyJustNow => 'Ready just now';
-
-  @override
-  String riderReadyAgo(String duration) {
-    return 'Ready $duration ago';
+  String riderDeliveredConfirmBody(String amount) {
+    return 'Only confirm once you handed over the order and took $amount. This can\'t be undone.';
   }
 
   @override
-  String riderDurationMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
-    );
-    return '$_temp0';
+  String riderDeliveredConfirmBodyFeeOpen(String food, String fee) {
+    return 'Only confirm once you handed over the order and took $food for the food. Take the delivery fee $fee too, unless it was already collected on this order. This can\'t be undone.';
+  }
+
+  @override
+  String get riderDeliveredConfirmTitle => 'Delivered?';
+
+  @override
+  String riderDeliveryFee(String amount) {
+    return 'Delivery fee to the company $amount';
+  }
+
+  @override
+  String get riderDeliveryFeeCollected =>
+      'The delivery fee was already collected on this order.';
+
+  @override
+  String get riderDeliveryFeeNote =>
+      'Not your money. You collect it once per order.';
+
+  @override
+  String get riderDirections => 'Directions';
+
+  @override
+  String get riderDoneColCollected => 'Collected';
+
+  @override
+  String get riderDoneColEarned => 'Earned';
+
+  @override
+  String get riderDoneColOwes => 'Owes';
+
+  @override
+  String get riderDoneCurrency => 'EGP';
+
+  @override
+  String get riderDoneEmpty => 'No entries yet';
+
+  @override
+  String get riderDoneError => 'Couldn\'t load. Try again';
+
+  @override
+  String get riderDoneMoreFailed => 'Couldn\'t load older entries.';
+
+  @override
+  String get riderDoneNetSupport => 'Call support';
+
+  @override
+  String get riderDoneOlder => 'See older';
+
+  @override
+  String get riderDoneRetry => 'Try again';
+
+  @override
+  String get riderDoneRowCollected => 'Collected';
+
+  @override
+  String get riderDoneRowEarning => 'Credited';
+
+  @override
+  String get riderDoneRowOther => 'Other entry';
+
+  @override
+  String get riderDoneRowPayout => 'Paid out';
+
+  @override
+  String get riderDoneRowSettlement => 'Handed in';
+
+  @override
+  String get riderDoneSignOwe => 'You owe the company';
+
+  @override
+  String get riderDoneSignOwed => 'The company owes you';
+
+  @override
+  String get riderDoneSignZero => 'You\'re square';
+
+  @override
+  String get riderDoneTabDone => 'Money';
+
+  @override
+  String get riderDoneTabHistory => 'History';
+
+  @override
+  String get riderDoneTabNow => 'Live';
+
+  @override
+  String get riderDoneTitle => 'My money';
+
+  @override
+  String riderDoneWhen(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get riderDropAction => 'Can\'t take it';
+
+  @override
+  String get riderDropBody =>
+      'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.';
+
+  @override
+  String get riderDropCallSupport => 'Call support to hand this order back.';
+
+  @override
+  String get riderDropConfirm => 'Hand it back';
+
+  @override
+  String get riderDropStay => 'Keep it';
+
+  @override
+  String get riderDropTitle => 'Hand this order back?';
+
+  @override
+  String riderDurationAnd(String first, String second) {
+    return '$first and $second';
   }
 
   @override
@@ -88,93 +228,15 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String riderDurationAnd(String first, String second) {
-    return '$first and $second';
+  String riderDurationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String riderAmountEgp(String amount) {
-    return '$amount EGP';
-  }
-
-  @override
-  String get riderLoadError => 'We couldn\'t load your orders.';
-
-  @override
-  String get riderRetry => 'Try again';
-
-  @override
-  String get riderStaleNotice =>
-      'Couldn\'t refresh. The times below may be out of date.';
-
-  @override
-  String get riderNotARiderTitle => 'This account isn\'t a rider';
-
-  @override
-  String get riderNotARiderMessage =>
-      'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.';
-
-  @override
-  String get riderReadyUnknown => 'Ready time unknown';
-
-  @override
-  String get riderNotARiderAction => 'Sign out';
-
-  @override
-  String get riderSignedOutTitle => 'You\'re signed out';
-
-  @override
-  String get riderSignedOutMessage => 'Sign in again to see your orders.';
-
-  @override
-  String get riderSignedOutAction => 'Sign in';
-
-  @override
-  String get riderVendorSection => 'Pick up from';
-
-  @override
-  String get riderCustomerSection => 'Deliver to';
-
-  @override
-  String riderAddressFloor(String value) {
-    return 'Floor $value';
-  }
-
-  @override
-  String riderAddressApartment(String value) {
-    return 'Flat $value';
-  }
-
-  @override
-  String get riderItemsSection => 'Items';
-
-  @override
-  String get riderCallCustomer => 'Call customer';
-
-  @override
-  String get riderCallBranch => 'Call branch';
-
-  @override
-  String get riderDirections => 'Directions';
-
-  @override
-  String get riderFindAddress => 'Find address';
-
-  @override
-  String riderItemLine(String quantity, String name) {
-    return '$quantity × $name';
-  }
-
-  @override
-  String get riderCashToCollect => 'You collect from the customer';
-
-  @override
-  String riderDeliveryFee(String amount) {
-    return 'Delivery fee to the company $amount';
-  }
-
-  @override
-  String get riderFoodCash => 'Food cash';
 
   @override
   String riderFeeWithFirst(String amount) {
@@ -182,50 +244,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String riderDeliveredConfirmBodyFeeOpen(String food, String fee) {
-    return 'Only confirm once you handed over the order and took $food for the food. Take the delivery fee $fee too, unless it was already collected on this order. This can\'t be undone.';
-  }
+  String get riderFindAddress => 'Find address';
 
   @override
-  String get riderDeliveryFeeNote =>
-      'Not your money. You collect it once per order.';
-
-  @override
-  String get riderDeliveryFeeCollected =>
-      'The delivery fee was already collected on this order.';
-
-  @override
-  String get riderActionPickedUp => 'Mark as picked up';
-
-  @override
-  String get riderActionOnTheWay => 'Mark as on the way';
-
-  @override
-  String get riderActionDelivered => 'Mark as delivered';
-
-  @override
-  String get riderDeliveredConfirmTitle => 'Delivered?';
-
-  @override
-  String riderDeliveredConfirmBody(String amount) {
-    return 'Only confirm once you handed over the order and took $amount. This can\'t be undone.';
-  }
-
-  @override
-  String get riderConfirm => 'Confirm';
-
-  @override
-  String get riderCancel => 'Cancel';
-
-  @override
-  String get riderStepWrong =>
-      'This order moved on already. Go back and refresh your list.';
-
-  @override
-  String get riderStepNotYours => 'This order isn\'t yours any more.';
-
-  @override
-  String get riderStepFailed => 'Couldn\'t save that step. Try again.';
+  String get riderFoodCash => 'Food cash';
 
   @override
   String riderFoodLine(Object amount) {
@@ -233,292 +255,34 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderProfileTitle => 'My account';
-
-  @override
-  String get riderAccountEntry => 'Account';
-
-  @override
-  String get riderLanguageSection => 'Language';
-
-  @override
-  String get riderLanguageArabic => 'العربية';
-
-  @override
-  String get riderLanguageEnglish => 'English';
-
-  @override
-  String get riderSectionSupport => 'Support';
-
-  @override
-  String get riderSectionAccount => 'Account';
-
-  @override
-  String get riderCallSupport => 'Call support';
-
-  @override
-  String get riderWhatsapp => 'WhatsApp';
-
-  @override
-  String get riderLogOut => 'Log out';
-
-  @override
-  String get riderLogOutTitle => 'Log out?';
-
-  @override
-  String get riderLogOutBody => 'You won\'t get orders';
-
-  @override
-  String get riderLogOutStay => 'Stay';
-
-  @override
-  String get riderLogOutConfirm => 'Log out';
-
-  @override
-  String get riderLogOutBlocked =>
-      'You have an order in progress. Finish it first.';
-
-  @override
-  String get riderOk => 'OK';
-
-  @override
-  String get riderOnline => 'Online';
-
-  @override
   String get riderGoOffline => 'Go offline';
 
   @override
-  String get riderOffline => 'Offline';
-
-  @override
-  String get riderOfflineTitle => 'Go offline?';
-
-  @override
-  String get riderOfflineBody => 'You won\'t get new orders';
-
-  @override
-  String get riderStayOnline => 'No, stay online';
-
-  @override
-  String get riderTakeBreak => 'Yes, take a break';
-
-  @override
-  String get riderRefusedActivePart =>
-      'You can\'t go offline while you have an unfinished order.';
-
-  @override
-  String get riderRefusedNoRiderRowSupport =>
-      'Your account isn\'t set up as a rider yet. Call support.';
-
-  @override
-  String get riderRefusedNoRiderRow =>
-      'Your account isn\'t set up as a rider yet.';
-
-  @override
-  String get riderWriteFailed => 'Didn\'t change. Try again.';
-
-  @override
-  String get riderDeleteRow => 'Request account deletion';
-
-  @override
-  String get riderDeleteRowSent => 'Deletion request sent';
-
-  @override
-  String get riderDeleteTitle => 'Request account deletion';
-
-  @override
-  String get riderDeleteBlockTeam =>
-      'Your request goes to the team. Your account keeps working until they confirm';
-
-  @override
-  String get riderDeleteBlockOrder =>
-      'If you have an order in progress, finish it first';
-
-  @override
-  String get riderDeleteBlockCash =>
-      'If you have cash from deliveries, hand it in before we close your account';
-
-  @override
-  String get riderDeleteSend => 'Send request';
-
-  @override
-  String get riderDeleteNo => 'No, leave it';
-
-  @override
-  String get riderRefusedDeleteActivePart =>
-      'You can\'t ask to delete your account while you have an unfinished order.';
-
-  @override
-  String get riderRefusedCashUnsettled =>
-      'You have cash from deliveries. Hand it in first.';
-
-  @override
-  String riderDeleteSentPhone(String phone) {
-    return 'Request sent. We\'ll call you on $phone.';
-  }
-
-  @override
-  String get riderDeleteSentNoPhone => 'Request sent. We\'ll be in touch.';
-
-  @override
-  String riderVersion(String version) {
-    return 'Version $version';
-  }
-
-  @override
-  String get riderAccountLoadError =>
-      'We couldn\'t load your account. Try again';
-
-  @override
-  String get riderTryAgain => 'Try again';
-
-  @override
-  String get riderUnfinishedHidden =>
-      'One of your orders isn\'t in the list. Call support.';
-
-  @override
-  String get riderUnfinishedHiddenNoSupport =>
-      'One of your orders isn\'t in the list.';
-
-  @override
-  String get riderPresenceUnknown =>
-      'Couldn\'t check your status. Tap to try again';
-
-  @override
-  String get riderModeLabel => 'Rider mode';
-
-  @override
-  String get riderModeHint => 'Open your rider app';
-
-  @override
-  String get riderShopAsCustomer => 'Shop as a customer';
-
-  @override
-  String get riderDoneTabNow => 'Live';
-
-  @override
-  String get riderDoneTabDone => 'Money';
-
-  @override
-  String get riderDoneTabHistory => 'History';
-
-  @override
-  String get riderHistoryTitle => 'History';
+  String get riderHelpAction => 'Get help';
 
   @override
   String get riderHistoryEmpty => 'Nothing finished yet';
 
   @override
-  String get riderDoneCurrency => 'EGP';
+  String get riderHistoryTitle => 'History';
 
   @override
-  String get riderDoneSignOwe => 'You owe the company';
+  String get riderHomeEmptyMessage =>
+      'When your market assigns you an order, it shows up here.';
 
   @override
-  String get riderDoneSignOwed => 'The company owes you';
+  String get riderHomeEmptyTitle => 'No orders assigned';
 
   @override
-  String get riderDoneSignZero => 'You\'re square';
+  String get riderHomeTitle => 'Orders';
 
   @override
-  String get riderDoneNetSupport => 'Call support';
-
-  @override
-  String get riderDoneColCollected => 'Collected';
-
-  @override
-  String get riderDoneColEarned => 'Earned';
-
-  @override
-  String get riderDoneColOwes => 'Owes';
-
-  @override
-  String get riderDoneRowCollected => 'Collected';
-
-  @override
-  String get riderDoneRowSettlement => 'Handed in';
-
-  @override
-  String get riderDoneRowPayout => 'Paid out';
-
-  @override
-  String get riderDoneRowEarning => 'Credited';
-
-  @override
-  String get riderDoneRowOther => 'Other entry';
-
-  @override
-  String get riderDoneOlder => 'See older';
-
-  @override
-  String get riderDoneEmpty => 'No entries yet';
-
-  @override
-  String get riderDoneError => 'Couldn\'t load. Try again';
-
-  @override
-  String get riderDoneRetry => 'Try again';
-
-  @override
-  String get riderDoneMoreFailed => 'Couldn\'t load older entries.';
-
-  @override
-  String riderDoneWhen(String day, String time) {
-    return '$day at $time';
+  String riderItemLine(String quantity, String name) {
+    return '$quantity × $name';
   }
 
   @override
-  String get riderPoolTitle => 'Open orders';
-
-  @override
-  String riderPoolOpen(int count) {
-    return '$count open';
-  }
-
-  @override
-  String get riderPoolEmpty =>
-      'No orders waiting right now. New ones appear here.';
-
-  @override
-  String get riderPoolClaim => 'Take this order';
-
-  @override
-  String get riderPoolNoPrep => 'Nothing to prepare, collect it now';
-
-  @override
-  String get riderPoolClaiming => 'Taking it...';
-
-  @override
-  String get riderPoolAtCap =>
-      'Finish your current delivery first. You can take another when it is done.';
-
-  @override
-  String get riderPoolTaken => 'Another rider took this order.';
-
-  @override
-  String get riderPoolOffline => 'Go online to see open orders.';
-
-  @override
-  String get riderPoolVendorRider =>
-      'Your vendor\'s orders come through your vendor, not this list.';
-
-  @override
-  String get riderPoolFailed => 'Couldn\'t take the order. Try again.';
-
-  @override
-  String riderPoolDistance(int metres) {
-    return '$metres m away';
-  }
-
-  @override
-  String riderPoolDistanceKm(String km) {
-    return '$km km away';
-  }
-
-  @override
-  String riderPoolItems(int count) {
-    return '$count items';
-  }
+  String get riderItemsSection => 'Items';
 
   @override
   String riderJobPickups(int count) {
@@ -537,7 +301,115 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
+  String get riderLanguageArabic => 'العربية';
+
+  @override
+  String get riderLanguageEnglish => 'English';
+
+  @override
+  String get riderLanguageSection => 'Language';
+
+  @override
+  String get riderLoadError => 'We couldn\'t load your orders.';
+
+  @override
+  String get riderLogOut => 'Log out';
+
+  @override
+  String get riderLogOutBlocked =>
+      'You have an order in progress. Finish it first.';
+
+  @override
+  String get riderLogOutBody => 'You won\'t get orders';
+
+  @override
+  String get riderLogOutConfirm => 'Log out';
+
+  @override
+  String get riderLogOutStay => 'Stay';
+
+  @override
+  String get riderLogOutTitle => 'Log out?';
+
+  @override
+  String get riderModeHint => 'Open your rider app';
+
+  @override
+  String get riderModeLabel => 'Rider mode';
+
+  @override
+  String get riderNotARiderAction => 'Sign out';
+
+  @override
+  String get riderNotARiderMessage =>
+      'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.';
+
+  @override
+  String get riderNotARiderTitle => 'This account isn\'t a rider';
+
+  @override
+  String get riderNotificationsBlockedHint =>
+      'Notifications are off in the phone\'s settings';
+
+  @override
+  String get riderNotificationsHint =>
+      'We will tell you when something new happens on an order you carry';
+
+  @override
+  String get riderNotificationsLabel => 'Order notifications';
+
+  @override
+  String get riderNotificationsSection => 'Notifications';
+
+  @override
+  String get riderOffline => 'Offline';
+
+  @override
+  String get riderOfflineBody => 'You won\'t get new orders';
+
+  @override
+  String get riderOfflineTitle => 'Go offline?';
+
+  @override
+  String get riderOk => 'OK';
+
+  @override
+  String get riderOnline => 'Online';
+
+  @override
+  String riderOrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get riderPoolAtCap =>
+      'Finish your current delivery first. You can take another when it is done.';
+
+  @override
   String get riderPoolCash => 'You collect';
+
+  @override
+  String get riderPoolClaim => 'Take this order';
+
+  @override
+  String get riderPoolClaiming => 'Taking it...';
+
+  @override
+  String riderPoolDistance(int metres) {
+    return '$metres m away';
+  }
+
+  @override
+  String riderPoolDistanceKm(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String get riderPoolEmpty =>
+      'No orders waiting right now. New ones appear here.';
+
+  @override
+  String get riderPoolFailed => 'Couldn\'t take the order. Try again.';
 
   @override
   String riderPoolFeeIncluded(String amount) {
@@ -545,69 +417,187 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderNotificationsSection => 'Notifications';
+  String riderPoolItems(int count) {
+    return '$count items';
+  }
 
   @override
-  String get riderNotificationsLabel => 'Order notifications';
+  String get riderPoolNoPrep => 'Nothing to prepare, collect it now';
 
   @override
-  String get riderNotificationsHint =>
-      'We will tell you when something new happens on an order you carry';
+  String get riderPoolOffline => 'Go online to see open orders.';
 
   @override
-  String get riderNotificationsBlockedHint =>
-      'Notifications are off in the phone\'s settings';
+  String riderPoolOpen(int count) {
+    return '$count open';
+  }
 
   @override
-  String get riderDropAction => 'Can\'t take it';
+  String get riderPoolTaken => 'Another rider took this order.';
 
   @override
-  String get riderDropTitle => 'Hand this order back?';
+  String get riderPoolTitle => 'Open orders';
 
   @override
-  String get riderDropBody =>
-      'It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.';
+  String get riderPoolVendorRider =>
+      'Your vendor\'s orders come through your vendor, not this list.';
 
   @override
-  String get riderDropStay => 'Keep it';
+  String get riderPresenceUnknown =>
+      'Couldn\'t check your status. Tap to try again';
 
   @override
-  String get riderDropConfirm => 'Hand it back';
+  String get riderProfileTitle => 'My account';
 
   @override
-  String get riderDropCallSupport => 'Call support to hand this order back.';
+  String riderReadyAgo(String duration) {
+    return 'Ready $duration ago';
+  }
 
   @override
-  String get riderStepToRestaurant => 'To restaurant';
+  String get riderReadyJustNow => 'Ready just now';
 
   @override
-  String get riderStepPickedUp => 'Picked up';
+  String get riderReadyUnknown => 'Ready time unknown';
 
   @override
-  String get riderStepDelivered => 'Delivered';
+  String get riderRefusedActivePart =>
+      'You can\'t go offline while you have an unfinished order.';
 
   @override
-  String get riderSwipePickedUp => 'Swipe to confirm pickup';
+  String get riderRefusedCashUnsettled =>
+      'You have cash from deliveries. Hand it in first.';
 
   @override
-  String get riderSwipeOnTheWay => 'Swipe: I\'m on the way';
+  String get riderRefusedDeleteActivePart =>
+      'You can\'t ask to delete your account while you have an unfinished order.';
 
   @override
-  String get riderSwipeDelivered => 'Swipe to confirm delivery';
+  String get riderRefusedNoRiderRow =>
+      'Your account isn\'t set up as a rider yet.';
+
+  @override
+  String get riderRefusedNoRiderRowSupport =>
+      'Your account isn\'t set up as a rider yet. Call support.';
 
   @override
   String get riderReportAction => 'Report a problem';
-
-  @override
-  String get riderReportTitle => 'What\'s wrong?';
 
   @override
   String get riderReportBody =>
       'Pick what happened and we\'ll send it to support with the order.';
 
   @override
-  String get riderHelpAction => 'Get help';
+  String get riderReportTitle => 'What\'s wrong?';
 
   @override
-  String get riderBackAction => 'Back';
+  String get riderRetry => 'Try again';
+
+  @override
+  String get riderSectionAccount => 'Account';
+
+  @override
+  String get riderSectionSupport => 'Support';
+
+  @override
+  String get riderShopAsCustomer => 'Shop as a customer';
+
+  @override
+  String get riderSignOut => 'Sign out';
+
+  @override
+  String get riderSignedOutAction => 'Sign in';
+
+  @override
+  String get riderSignedOutMessage => 'Sign in again to see your orders.';
+
+  @override
+  String get riderSignedOutTitle => 'You\'re signed out';
+
+  @override
+  String get riderStaleNotice =>
+      'Couldn\'t refresh. The times below may be out of date.';
+
+  @override
+  String get riderStatusAccepted => 'Ready to collect';
+
+  @override
+  String get riderStatusCancelled => 'Cancelled';
+
+  @override
+  String get riderStatusDelivered => 'Delivered';
+
+  @override
+  String get riderStatusOnTheWay => 'On the way';
+
+  @override
+  String get riderStatusOther => 'In progress';
+
+  @override
+  String get riderStatusPickedUp => 'Picked up';
+
+  @override
+  String get riderStatusReady => 'Ready for pickup';
+
+  @override
+  String get riderStatusRejected => 'Rejected';
+
+  @override
+  String get riderStayOnline => 'No, stay online';
+
+  @override
+  String get riderStepDelivered => 'Delivered';
+
+  @override
+  String get riderStepFailed => 'Couldn\'t save that step. Try again.';
+
+  @override
+  String get riderStepNotYours => 'This order isn\'t yours any more.';
+
+  @override
+  String get riderStepPickedUp => 'Picked up';
+
+  @override
+  String get riderStepToRestaurant => 'To restaurant';
+
+  @override
+  String get riderStepWrong =>
+      'This order moved on already. Go back and refresh your list.';
+
+  @override
+  String get riderSwipeDelivered => 'Swipe to confirm delivery';
+
+  @override
+  String get riderSwipeOnTheWay => 'Swipe: I\'m on the way';
+
+  @override
+  String get riderSwipePickedUp => 'Swipe to confirm pickup';
+
+  @override
+  String get riderTakeBreak => 'Yes, take a break';
+
+  @override
+  String get riderTryAgain => 'Try again';
+
+  @override
+  String get riderUnfinishedHidden =>
+      'One of your orders isn\'t in the list. Call support.';
+
+  @override
+  String get riderUnfinishedHiddenNoSupport =>
+      'One of your orders isn\'t in the list.';
+
+  @override
+  String get riderVendorSection => 'Pick up from';
+
+  @override
+  String riderVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get riderWhatsapp => 'WhatsApp';
+
+  @override
+  String get riderWriteFailed => 'Didn\'t change. Try again.';
 }

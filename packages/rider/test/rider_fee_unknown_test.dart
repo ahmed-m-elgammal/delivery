@@ -8,13 +8,8 @@ import 'support/fake_orders.dart';
 
 /// Two parts of one order are still in flight. The ledger gives the delivery
 /// fee to whichever is delivered first (0028, 0060), so the server cannot send
-/// a total, and the card must not make one up.
-///
-/// On the home this is now one job card for the whole order (0161): it prints
-/// the order's cash figure when the server sends one, and nothing at all when
-/// it does not. With one bag and no order figure it falls back to that bag's
-/// own door figure, and to food alone when the server sent no door figure
-/// either - labelled as food, with the fee note, never as a total.
+/// a total, and the card must not make one up. Nothing sends the field at all
+/// today, so the plain "no field" case is the one that runs in production.
 void main() {
   Future<void> shell(WidgetTester t, Widget home, Locale l) async {
     t.view.physicalSize = const Size(1170, 2532);
@@ -46,40 +41,41 @@ void main() {
     expect(RiderOrder.fromJson(json).cashToCollectPiasters, isNull);
   });
 
-  testWidgets(
-    "two open parts: one job, the lead bag's food cash, and no sum",
-    (t) async {
-      await shell(
-        t,
-        RiderHomeScreen(
-          orders: FakeOrders([
-            payload([
-              card(totalUnknown: true, orderId: 'o-1'),
-              card(
-                id: 'p2',
-                number: 'MK-4821B',
-                cash: 5000,
-                totalUnknown: true,
-                orderId: 'o-1',
-              ),
-            ], hasActivePart: true),
-          ]),
-          onSignOut: () {},
-        ),
-        const Locale('en'),
-      );
-      expect(find.byType(RiderJobCard), findsOneWidget);
-      expect(find.text('2 pickups · Ready 12 minutes ago'), findsOneWidget);
-      // what must not happen: the app naming food plus fee as a total, or the
-      // order's aggregate, which no single door pays
-      expect(find.text('216.25 EGP'), findsNothing);
-      expect(find.text('81.25 EGP'), findsNothing);
-      expect(find.text('91.25 EGP'), findsNothing);
-      // each bag's own food cash, exactly as the server sent it, on its row
-      expect(find.text('185 EGP'), findsOneWidget);
-      expect(find.text('50 EGP'), findsOneWidget);
-    },
-  );
+  testWidgets('two open parts: each card says food cash and where the fee goes', (
+    t,
+  ) async {
+    await shell(
+      t,
+      RiderHomeScreen(
+        orders: FakeOrders([
+          payload([
+            card(totalUnknown: true),
+            card(
+              id: 'p2',
+              number: 'MK-4821B',
+              cash: 5000,
+              totalUnknown: true,
+            ),
+          ], hasActivePart: true),
+        ]),
+        onSignOut: () {},
+      ),
+      const Locale('en'),
+    );
+    expect(find.text('Food cash'), findsNWidgets(2));
+    expect(find.text('You collect from the customer'), findsNothing);
+    expect(find.text('185 EGP'), findsOneWidget);
+    expect(find.text('50 EGP'), findsOneWidget);
+    // what must not happen: either card naming food plus fee
+    expect(find.text('216.25 EGP'), findsNothing);
+    expect(find.text('81.25 EGP'), findsNothing);
+    expect(
+      find.text(
+        'Delivery fee to the company 31.25 EGP, collected with the first part delivered.',
+      ),
+      findsNWidgets(2),
+    );
+  });
 
   testWidgets('Arabic names the same thing in spoken Egyptian', (t) async {
     await shell(
@@ -92,14 +88,18 @@ void main() {
       ),
       const Locale('ar'),
     );
-    expect(find.byType(RiderJobCard), findsOneWidget);
-    // nothing is named as money the server did not send
+    expect(find.text('كاش الأكل'), findsOneWidget);
+    // The currency word comes from the shared arb, not from this change, so
+    // assert the sentence and the figure rather than the unit next to them.
+    final feeLine = t.widget<Text>(
+      find.textContaining('بتتلم مع أول جزء يتسلّم'),
+    );
+    expect(feeLine.data, contains('31.25'));
+    expect(feeLine.data, isNot(contains('216.25')));
     expect(find.textContaining('216.25'), findsNothing);
   });
 
-  testWidgets('one bag left, no order figure: the bag door figure is exact', (
-    t,
-  ) async {
+  testWidgets('after one part is delivered the other card is exact', (t) async {
     await shell(
       t,
       RiderHomeScreen(
@@ -112,8 +112,11 @@ void main() {
       ),
       const Locale('en'),
     );
-    expect(find.text('You collect'), findsOneWidget);
+    // The home card is 580's job card now, and it labels this bag's own figure
+    // as food cash, with the fee line saying the fee was already collected. The
+    // "you collect from the customer" label stays on the order screen.
     expect(find.text('50 EGP'), findsOneWidget);
+    expect(find.text('You collect'), findsOneWidget);
     expect(find.text('Food cash'), findsNothing);
     expect(find.textContaining('first part delivered'), findsNothing);
   });
@@ -136,7 +139,10 @@ void main() {
       '185 EGP',
     );
     expect(find.text('Food 185 EGP'), findsNothing);
-    expect(find.byKey(const Key('rider_fee_note')), findsOneWidget);
+    expect(
+      find.byKey(const Key('rider_fee_note')),
+      findsOneWidget,
+    );
     expect(
       t.widget<Text>(find.byKey(const Key('rider_fee_note'))).data,
       'Delivery fee to the company 31.25 EGP, collected with the first part delivered.',
@@ -162,10 +168,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('185 EGP for the food'), findsOneWidget);
     expect(find.textContaining('delivery fee 31.25 EGP'), findsOneWidget);
-    expect(
-      find.textContaining('already collected on this order'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('already collected on this order'), findsOneWidget);
     expect(find.textContaining('216.25'), findsNothing);
   });
 }
