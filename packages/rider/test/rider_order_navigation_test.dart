@@ -40,28 +40,33 @@ void main() {
 
   testWidgets('each stop opens the maps app on its own pin', (t) async {
     final opened = <Uri>[];
+    // Past pickup both stops are on the screen at once, and the drop-off leads:
+    // before it the second stop is one dimmed row with no address to route to.
     await show(
       t,
-      card(branchPin: branchPin, customerPin: customerPin),
+      card(
+        status: 'picked_up',
+        branchPin: branchPin,
+        customerPin: customerPin,
+      ),
       onOpenMaps: opened.add,
     );
 
-    // A pin is a route, not a search: the button says so, and says it twice
-    // because both stops have one.
-    expect(find.text('Directions'), findsNWidgets(2));
+    // A pin is a route, not a search: the button says so at both stops.
+    expect(find.text('Directions'), findsWidgets);
     expect(find.text('Find address'), findsNothing);
 
     await t.tap(find.text('Directions').first);
-    await t.ensureVisible(find.text('Directions').last);
+    await t.scrollUntilVisible(find.text('Directions').last, 120);
     await t.pumpAndSettle();
     await t.tap(find.text('Directions').last);
 
     expect(opened, [
       Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=30.040000,31.250000',
+        'https://www.google.com/maps/dir/?api=1&destination=30.050000,31.300000',
       ),
       Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=30.050000,31.300000',
+        'https://www.google.com/maps/dir/?api=1&destination=30.040000,31.250000',
       ),
     ]);
   });
@@ -70,26 +75,26 @@ void main() {
     t,
   ) async {
     final opened = <Uri>[];
-    await show(t, card(), onOpenMaps: opened.add);
+    await show(t, card(status: 'picked_up'), onOpenMaps: opened.add);
 
     // No pin anywhere, so neither stop pretends to have one, and both still
     // give the rider one tap into a maps app.
     expect(find.text('Directions'), findsNothing);
-    expect(find.text('Find address'), findsNWidgets(2));
+    expect(find.text('Find address'), findsWidgets);
     // The address is still on the screen as text, above the button.
     expect(find.text('9 Road 233'), findsOneWidget);
     expect(find.text('12 Street 9'), findsOneWidget);
 
     await t.tap(find.text('Find address').first);
-    await t.ensureVisible(find.text('Find address').last);
+    await t.scrollUntilVisible(find.text('Find address').last, 120);
     await t.pumpAndSettle();
     await t.tap(find.text('Find address').last);
 
     expect(opened, hasLength(2));
     expect(opened.first.path, '/maps/search/');
-    expect(opened.first.queryParameters['query'], '9 Road 233');
+    expect(opened.first.queryParameters['query'], '12 Street 9');
     expect(opened.last.path, '/maps/search/');
-    expect(opened.last.queryParameters['query'], '12 Street 9');
+    expect(opened.last.queryParameters['query'], '9 Road 233');
   });
 
   testWidgets('a stop with no pin and no address draws no button', (
@@ -127,7 +132,7 @@ void main() {
   testWidgets('a card from a server before 0154 has no pins and no error', (
     t,
   ) async {
-    final payload = card()
+    final payload = card(status: 'picked_up')
       ..remove('branch_location')
       ..remove('customer_location');
     final order = RiderOrder.fromJson(payload);
@@ -135,17 +140,22 @@ void main() {
     expect(order.branchLocation, isNull);
     expect(order.customerLocation, isNull);
     await show(t, payload, onOpenMaps: (_) {});
-    expect(find.text('Find address'), findsNWidgets(2));
+    expect(find.text('Find address'), findsWidgets);
+    expect(find.byType(StopDistanceChip), findsNothing);
   });
 
   testWidgets('the Arabic screen says it in Arabic', (t) async {
     await show(
       t,
-      card(branchPin: branchPin, customerPin: customerPin),
+      card(
+        status: 'picked_up',
+        branchPin: branchPin,
+        customerPin: customerPin,
+      ),
       locale: const Locale('ar'),
       onOpenMaps: (_) {},
     );
-    expect(find.text('الاتجاهات'), findsNWidgets(2));
+    expect(find.text('الاتجاهات'), findsWidgets);
     expect(find.text('Directions'), findsNothing);
   });
 

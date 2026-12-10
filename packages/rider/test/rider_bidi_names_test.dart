@@ -85,10 +85,9 @@ void main() {
       t.widget<Text>(find.text('9 Road 233')).textDirection,
       TextDirection.ltr,
     );
-    expect(
-      t.widget<Text>(find.text('+201000000002')).textDirection,
-      TextDirection.ltr,
-    );
+    // The customer's number is not printed at all any more: it sits behind the
+    // call button, so there is no line to give a direction to.
+    expect(find.text('+201000000002'), findsNothing);
   });
 
   testWidgets('a vendor name keeps its own order on an Arabic list card', (
