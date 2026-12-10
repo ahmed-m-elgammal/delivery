@@ -42,7 +42,9 @@ void main() {
   );
 
   Widget homeCard(Map<String, dynamic> c) => RiderHomeScreen(
-    orders: FakeOrders([payload([c], hasActivePart: true)]),
+    orders: FakeOrders([
+      payload([c], hasActivePart: true),
+    ]),
     onSignOut: () {},
   );
 
@@ -53,9 +55,12 @@ void main() {
     final zero = cardZero();
     await shell(t, orderScreen(zero));
     expect(headline(t), '0 EGP');
-    expect(find.text('Cash to collect'), findsOneWidget);
+    expect(find.text('You collect from the customer'), findsOneWidget);
     expect(find.text('Food 0 EGP'), findsOneWidget);
-    expect(find.text('Already collected on this order.'), findsOneWidget);
+    expect(
+      find.text('The delivery fee was already collected on this order.'),
+      findsOneWidget,
+    );
     // what must not happen: a zero read as "the server does not know yet"
     expect(find.text('Food cash'), findsNothing);
     expect(find.textContaining('first part delivered'), findsNothing);
@@ -63,10 +68,9 @@ void main() {
 
   testWidgets('a zero on the card is a figure too', (t) async {
     await shell(t, homeCard(cardZero()));
-    expect(
-      t.widget<Text>(find.byKey(const Key('rider_card_cash'))).data,
-      '0 EGP',
-    );
+    // the home draws one job card per order now, so the figure is found by
+    // what it prints rather than by the bag card's key
+    expect(find.text('0 EGP'), findsOneWidget);
     expect(find.text('Food cash'), findsNothing);
     expect(find.textContaining('first part delivered'), findsNothing);
   });
@@ -76,8 +80,11 @@ void main() {
   ) async {
     await shell(t, orderScreen(cardFeeLedgered()));
     expect(headline(t), '185 EGP');
-    expect(find.text('Cash to collect'), findsOneWidget);
-    expect(find.text('Already collected on this order.'), findsOneWidget);
+    expect(find.text('You collect from the customer'), findsOneWidget);
+    expect(
+      find.text('The delivery fee was already collected on this order.'),
+      findsOneWidget,
+    );
     // the fee is not added on top of a fee that is already written
     expect(find.text('216.25 EGP'), findsNothing);
   });
@@ -90,7 +97,7 @@ void main() {
     expect(find.text('Food cash'), findsOneWidget);
     expect(
       find.text(
-        'Delivery fee 31.25 EGP, collected with the first part delivered.',
+        'Delivery fee to the company 31.25 EGP, collected with the first part delivered.',
       ),
       findsOneWidget,
     );

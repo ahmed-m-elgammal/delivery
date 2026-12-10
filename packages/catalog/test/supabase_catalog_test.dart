@@ -130,7 +130,6 @@ void main() {
     final home = await repo.fetchHome();
     expect(home.vendors.single.typeEn, 'Restaurant');
     expect(home.vendors.single.categoriesAr, ['مشويات', 'مشروبات']);
-    expect(home.categories.single.id, 'restaurant');
     expect(home.promos, isEmpty);
     expect(home.hero, HomeHeroKind.none);
   });

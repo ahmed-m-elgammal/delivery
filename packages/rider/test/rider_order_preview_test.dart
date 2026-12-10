@@ -19,8 +19,20 @@ void main() {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    final full = card();
-    (full['lines'] as List).add({
+    // The door the customer described (0156), in the frame's own language: the
+    // floor and the flat carry a label from the app, the landmark and the note
+    // are the customer's own words.
+    final ar = locale.languageCode == 'ar';
+    final json = card(
+      totalUnknown: totalUnknown,
+      addressFloor: '3',
+      addressApartment: '7',
+      addressLandmark: ar ? 'جنب صيدلية النور' : 'next to El Nour pharmacy',
+      addressNote: ar
+          ? 'الجرس مش شغال، كلّمني لما توصل.'
+          : "Doorbell doesn't work, call me when you arrive.",
+    );
+    (json['lines'] as List).add({
       'name_ar': 'أرز',
       'name_en': 'Rice',
       'variant_ar': 'كبير',
@@ -38,9 +50,7 @@ void main() {
         ],
         supportedLocales: RiderLocalizations.supportedLocales,
         home: RiderOrderScreen(
-          order: RiderOrder.fromJson(
-            card(totalUnknown: totalUnknown)..['lines'] = full['lines'],
-          ),
+          order: RiderOrder.fromJson(json),
           actions: FakeActions([card()]),
           onCall: onCall,
         ),

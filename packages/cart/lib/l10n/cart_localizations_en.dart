@@ -203,6 +203,21 @@ class CartLocalizationsEn extends CartLocalizations {
   String get addressLabelOptional => 'Name this address (optional)';
 
   @override
+  String get addressDetailsTitle => 'Door details (optional)';
+
+  @override
+  String get addressFloorLabel => 'Floor';
+
+  @override
+  String get addressApartmentLabel => 'Flat';
+
+  @override
+  String get addressLandmarkLabel => 'Landmark (what\'s it next to?)';
+
+  @override
+  String get addressNoteLabel => 'Note for the rider (optional)';
+
+  @override
   String get useMyLocation => 'Use my current location';
 
   @override
@@ -249,6 +264,10 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressErrorLabelTooLong => 'That name is too long.';
+
+  @override
+  String get addressErrorDetailsTooLong =>
+      'The floor, flat, landmark or note is too long. Shorten it.';
 
   @override
   String get addressNeedOne => 'Add a delivery address to place the order.';
@@ -331,6 +350,23 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get reorderNothing => 'None of those items are available right now.';
+
+  @override
+  String reorderSkippedVendors(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: '$max shops',
+      one: '1 shop',
+    );
+    return '$_temp0 stayed out: a cart holds up to $_temp1.';
+  }
 
   @override
   String get addressPickerTitle => 'Choose the delivery address';

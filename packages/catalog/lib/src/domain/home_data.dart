@@ -1,7 +1,6 @@
-import 'category.dart';
-
 import 'package:orders/orders.dart';
 
+import 'home_category.dart';
 import 'promo.dart';
 import 'vendor.dart';
 
@@ -21,7 +20,6 @@ class HomeData {
     required this.activeOrder,
     required this.lastOrder,
     required this.promos,
-    required this.categories,
     required this.vendors,
   });
 
@@ -34,7 +32,6 @@ class HomeData {
   final ActiveOrderSummary? activeOrder;
   final LastOrderSummary? lastOrder;
   final List<Promo> promos;
-  final List<Category> categories;
   final List<Vendor> vendors;
 
   /// The one hero card: a live order first, then the last-order info
@@ -53,17 +50,39 @@ class HomeData {
   List<Promo> get carouselPromos =>
       hero == HomeHeroKind.promo ? promos.skip(1).toList() : promos;
 
-  /// Popular near you: most orders in the window first (Q-J). Vendors
-  /// with no orders are left out. Closed vendors stay, dimmed.
+  /// The same home narrowed to one browse tile's vendors, or itself when no
+  /// tile is chosen. The tiles themselves come from the view model over
+  /// every vendor, so narrowing the list never takes away the tile that
+  /// would undo it.
+  HomeData filteredTo(HomeCategory? category) {
+    if (category == null) return this;
+    return HomeData(
+      addressEn: addressEn,
+      addressAr: addressAr,
+      cartItemCount: cartItemCount,
+      activeOrder: activeOrder,
+      lastOrder: lastOrder,
+      promos: promos,
+      vendors: [
+        for (final vendor in vendors)
+          if (category.covers(vendor)) vendor,
+      ],
+    );
+  }
+
+  /// Popular near you: most orders in the window first (Q-J), closed
+  /// vendors last. Vendors with no orders are left out.
   List<Vendor> get popularVendors {
     final ranked = vendors.where((v) => v.recentOrders > 0).toList()
       ..sort((a, b) => b.recentOrders.compareTo(a.recentOrders));
-    return ranked.take(homeSectionSize).toList();
+    return openFirst(ranked).take(homeSectionSize).toList();
   }
 
-  /// New vendors, in the order the backend sends them.
+  /// New vendors, in the order the backend sends them, closed last.
   List<Vendor> get newVendors =>
-      vendors.where((v) => v.isNew).take(homeSectionSize).toList();
+      openFirst(vendors.where((v) => v.isNew).toList())
+          .take(homeSectionSize)
+          .toList();
 
   /// Open now: every open or busy vendor, so home still lists the whole
   /// open catalog (busy counts as open, Ali 52401086). Not capped.
@@ -72,4 +91,13 @@ class HomeData {
   /// Address in the active locale.
   String address(String languageCode) =>
       languageCode == 'ar' ? addressAr : addressEn;
+
+  /// Closed vendors sort to the bottom of a section (Ali 84150019, point 4),
+  /// each half keeping the order it arrived in.
+  static List<Vendor> openFirst(List<Vendor> vendors) => [
+    for (final vendor in vendors)
+      if (!vendor.isClosed) vendor,
+    for (final vendor in vendors)
+      if (vendor.isClosed) vendor,
+  ];
 }

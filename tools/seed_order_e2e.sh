@@ -125,6 +125,10 @@ begin
     raise exception 'run tools/seed_demo_menus.sh first: the demo vendor does not exist';
   end if;
 end $check$;
+-- the demo vendor is test data, so a customer never sees it (0159). This walk is
+-- the customer flow, so the mark comes off for the run and
+-- tools/cleanup_order_e2e.sh puts it back.
+update public.vendors set is_test = false where slug = 'demo-marketak-kitchen';
 -- auth_provider only allows google or apple; the test logins are password
 -- users, so they borrow 'google' (a test-only stand-in, same as the SQL tests)
 insert into public.users (id, auth_provider, display_name, email, phone, profile_complete)

@@ -65,8 +65,6 @@ class PickupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final text = Theme.of(context).textTheme;
     final phone = order.branchPhones.isEmpty ? null : order.branchPhones.first;
     final maps = order.branchMapsLink;
     // Which button it is comes from the payload, not from the address text: a
@@ -75,11 +73,10 @@ class PickupSection extends StatelessWidget {
     return OrderSection(
       title: l10n.riderVendorSection,
       children: [
-        // One name column, both languages: on an Arabic screen a vendor called
-        // `30 Cafe` otherwise reads as `Cafe 30`, because the leading number is
-        // a run of its own. Same rule the two addresses follow below.
-        AppBidiText(order.vendorName(locale), style: text.titleMedium),
-        // A branch called `9 Maadi` otherwise reads as `Maadi 9`.
+        // The restaurant's name is the hero's now, with the order number, so
+        // this block starts at the branch a rider has to walk into rather than
+        // repeating the name under it. A branch called `9 Maadi` otherwise
+        // reads as `Maadi 9`, so it brings its own direction.
         if (order.branchName != null) AppBidiText(order.branchName!),
         // Free text: a Latin street reads left to right inside an Arabic
         // screen, or `9 Road 233` comes out as `Road 233 9`.

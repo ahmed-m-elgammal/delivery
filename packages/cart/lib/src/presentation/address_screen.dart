@@ -35,6 +35,10 @@ class _AddressScreenState extends State<AddressScreen> {
   late final TextEditingController _lineController;
   late final TextEditingController _phoneController;
   late final TextEditingController _labelController;
+  late final TextEditingController _floorController;
+  late final TextEditingController _apartmentController;
+  late final TextEditingController _landmarkController;
+  late final TextEditingController _noteController;
   bool _ownsViewModel = false;
 
   @override
@@ -47,6 +51,10 @@ class _AddressScreenState extends State<AddressScreen> {
     _lineController = TextEditingController(text: _viewModel.line);
     _phoneController = TextEditingController(text: _viewModel.phone);
     _labelController = TextEditingController(text: _viewModel.label);
+    _floorController = TextEditingController(text: _viewModel.floor);
+    _apartmentController = TextEditingController(text: _viewModel.apartment);
+    _landmarkController = TextEditingController(text: _viewModel.landmark);
+    _noteController = TextEditingController(text: _viewModel.note);
     _viewModel.addListener(_onChanged);
   }
 
@@ -56,6 +64,10 @@ class _AddressScreenState extends State<AddressScreen> {
     _lineController.dispose();
     _phoneController.dispose();
     _labelController.dispose();
+    _floorController.dispose();
+    _apartmentController.dispose();
+    _landmarkController.dispose();
+    _noteController.dispose();
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
   }
@@ -116,6 +128,53 @@ class _AddressScreenState extends State<AddressScreen> {
                   onChanged: _viewModel.setLabel,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                // The four parts of the door (0156). Optional, and the reason
+                // they exist is a failed delivery: a street line alone leaves
+                // the rider at a building with no floor on it.
+                Text(
+                  l10n.addressDetailsTitle,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        label: l10n.addressFloorLabel,
+                        controller: _floorController,
+                        maxLength: 20,
+                        onChanged: _viewModel.setFloor,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: AppTextField(
+                        label: l10n.addressApartmentLabel,
+                        controller: _apartmentController,
+                        maxLength: 20,
+                        onChanged: _viewModel.setApartment,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.addressLandmarkLabel,
+                  controller: _landmarkController,
+                  maxLength: 120,
+                  onChanged: _viewModel.setLandmark,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.addressNoteLabel,
+                  controller: _noteController,
+                  maxLines: 2,
+                  maxLength: 200,
+                  onChanged: _viewModel.setNote,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 AppButton(
                   label: l10n.chooseOnMap,
                   kind: AppButtonKind.secondary,
@@ -139,13 +198,17 @@ class _AddressScreenState extends State<AddressScreen> {
                 if (_viewModel.locationMissing)
                   Text(
                     l10n.locationUnavailable,
-                    style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.failureCode != null) ...[
                   Text(
                     _failureText(l10n, _viewModel.failureCode!),
-                    style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
@@ -169,6 +232,7 @@ class _AddressScreenState extends State<AddressScreen> {
     'add_address:invalid_phone' => l10n.addressErrorInvalidPhone,
     'add_address:invalid_location' => l10n.addressErrorInvalidLocation,
     'add_address:label_too_long' => l10n.addressErrorLabelTooLong,
+    'add_address:details_too_long' => l10n.addressErrorDetailsTooLong,
     _ => l10n.addressSaveFailed,
   };
 }

@@ -80,6 +80,10 @@ update public.settings set value = nullif(:'pm','')::jsonb
  where key = 'delivery_fee_mode' and :'pm' <> '';
 update public.settings set value = nullif(:'bf','')::jsonb
  where key = 'base_delivery_fee' and :'bf' <> '';
+-- put the demo vendor's test mark back: the seed clears it so the walk can
+-- browse the vendor as a customer would, and 0159 hides a test vendor from
+-- customers again once the run is over
+update public.vendors set is_test = true where slug = 'demo-marketak-kitchen';
 commit;
 SQL
 echo "order e2e cleanup done: the e2e customer's orders and the E2E10 promo are gone"

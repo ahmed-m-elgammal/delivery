@@ -19,7 +19,7 @@ void main() {
     expect(data.activeOrder, isNotNull);
     expect(data.lastOrder, isNotNull);
     expect(data.promos, isNotEmpty);
-    expect(data.categories, hasLength(4));
+    expect(vm.browseTiles, [HomeCategory.restaurants, HomeCategory.market]);
     expect(data.vendors, isNotEmpty);
   });
 

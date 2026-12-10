@@ -200,6 +200,21 @@ class CartLocalizationsAr extends CartLocalizations {
   String get addressLabelOptional => 'اسم العنوان (اختياري)';
 
   @override
+  String get addressDetailsTitle => 'تفاصيل الباب (اختياري)';
+
+  @override
+  String get addressFloorLabel => 'الدور';
+
+  @override
+  String get addressApartmentLabel => 'الشقة';
+
+  @override
+  String get addressLandmarkLabel => 'علامة مميزة (جنب إيه؟)';
+
+  @override
+  String get addressNoteLabel => 'ملاحظات للطيار (اختياري)';
+
+  @override
   String get useMyLocation => 'استخدم موقعي الحالي';
 
   @override
@@ -244,6 +259,10 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressErrorLabelTooLong => 'الاسم ده طويل.';
+
+  @override
+  String get addressErrorDetailsTooLong =>
+      'الدور أو الشقة أو الملاحظة طويلة. قصّرها شوية.';
 
   @override
   String get addressNeedOne => 'ضيف عنوان توصيل علشان تقدر تطلب.';
@@ -319,6 +338,29 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get reorderNothing => 'لا توجد أي من هذه الأصناف متاحة الآن.';
+
+  @override
+  String reorderSkippedVendors(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف',
+      many: '$count صنفًا',
+      few: '$count أصناف',
+      two: 'صنفين',
+      one: 'صنف واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: '$max متجر',
+      many: '$max متجرًا',
+      few: '$max متاجر',
+      two: 'متجرين',
+      one: 'متجر واحد',
+    );
+    return 'تم استبعاد $_temp0: السلة تستوعب حتى $_temp1.';
+  }
 
   @override
   String get addressPickerTitle => 'اختر عنوان التوصيل';

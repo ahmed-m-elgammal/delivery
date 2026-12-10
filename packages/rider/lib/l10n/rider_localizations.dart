@@ -293,6 +293,18 @@ abstract class RiderLocalizations {
   /// **'Deliver to'**
   String get riderCustomerSection;
 
+  /// The floor of the drop, from the address the customer typed (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {value}'**
+  String riderAddressFloor(String value);
+
+  /// The flat of the drop, from the address the customer typed (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Flat {value}'**
+  String riderAddressApartment(String value);
+
   /// Section: items in this order
   ///
   /// In en, this message translates to:
@@ -332,13 +344,13 @@ abstract class RiderLocalizations {
   /// Label above the cash amount the rider collects
   ///
   /// In en, this message translates to:
-  /// **'Cash to collect'**
+  /// **'You collect from the customer'**
   String get riderCashToCollect;
 
   /// Delivery fee line, amount already formatted
   ///
   /// In en, this message translates to:
-  /// **'Delivery fee {amount}'**
+  /// **'Delivery fee to the company {amount}'**
   String riderDeliveryFee(String amount);
 
   /// Label above the food cash when the server cannot name the total yet
@@ -350,7 +362,7 @@ abstract class RiderLocalizations {
   /// Another part of the order could be delivered first and take the delivery fee, so this card names no total
   ///
   /// In en, this message translates to:
-  /// **'Delivery fee {amount}, collected with the first part delivered.'**
+  /// **'Delivery fee to the company {amount}, collected with the first part delivered.'**
   String riderFeeWithFirst(String amount);
 
   /// Delivered confirmation when the server has no total: food and fee as two amounts
@@ -362,13 +374,13 @@ abstract class RiderLocalizations {
   /// Explains the delivery fee is not repeated on each bag
   ///
   /// In en, this message translates to:
-  /// **'Charged once for the order.'**
+  /// **'Not your money. You collect it once per order.'**
   String get riderDeliveryFeeNote;
 
   /// The order's delivery fee was already recorded
   ///
   /// In en, this message translates to:
-  /// **'Already collected on this order.'**
+  /// **'The delivery fee was already collected on this order.'**
   String get riderDeliveryFeeCollected;
 
   /// Next-step button when the bag is ready
@@ -952,6 +964,18 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String riderPoolItems(int count);
+
+  /// How many shops are left to collect from on one order. One order can hold more than one vendor, and each vendor is one pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pickup} other{{count} pickups}}'**
+  String riderJobPickups(int count);
+
+  /// The job card's meta line: how many shops are left, then how long the oldest bag has been ready. One string so the separator is translated with the rest of the line.
+  ///
+  /// In en, this message translates to:
+  /// **'{pickups} · {ago}'**
+  String riderJobPickupsAgo(String pickups, String ago);
 
   /// The cash the rider collects at the door: every waiting bag plus the order's one delivery fee.
   ///

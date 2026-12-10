@@ -136,6 +136,16 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderCustomerSection => 'Deliver to';
 
   @override
+  String riderAddressFloor(String value) {
+    return 'Floor $value';
+  }
+
+  @override
+  String riderAddressApartment(String value) {
+    return 'Flat $value';
+  }
+
+  @override
   String get riderItemsSection => 'Items';
 
   @override
@@ -156,11 +166,11 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderCashToCollect => 'Cash to collect';
+  String get riderCashToCollect => 'You collect from the customer';
 
   @override
   String riderDeliveryFee(String amount) {
-    return 'Delivery fee $amount';
+    return 'Delivery fee to the company $amount';
   }
 
   @override
@@ -168,7 +178,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderFeeWithFirst(String amount) {
-    return 'Delivery fee $amount, collected with the first part delivered.';
+    return 'Delivery fee to the company $amount, collected with the first part delivered.';
   }
 
   @override
@@ -177,10 +187,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderDeliveryFeeNote => 'Charged once for the order.';
+  String get riderDeliveryFeeNote =>
+      'Not your money. You collect it once per order.';
 
   @override
-  String get riderDeliveryFeeCollected => 'Already collected on this order.';
+  String get riderDeliveryFeeCollected =>
+      'The delivery fee was already collected on this order.';
 
   @override
   String get riderActionPickedUp => 'Mark as picked up';
@@ -506,6 +518,22 @@ class RiderLocalizationsEn extends RiderLocalizations {
   @override
   String riderPoolItems(int count) {
     return '$count items';
+  }
+
+  @override
+  String riderJobPickups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pickups',
+      one: '1 pickup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String riderJobPickupsAgo(String pickups, String ago) {
+    return '$pickups · $ago';
   }
 
   @override

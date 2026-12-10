@@ -164,7 +164,11 @@ class HomeBody extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
-                    CategoryTiles(categories: data.categories),
+                    CategoryTiles(
+                      tiles: vm.browseTiles,
+                      selected: vm.selectedCategory,
+                      onTap: vm.selectCategory,
+                    ),
                   ],
                 ),
               ),

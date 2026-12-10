@@ -52,8 +52,15 @@ class RiderOrder {
     this.customerName,
     this.customerPhone,
     this.addressLine,
+    this.addressFloor,
+    this.addressApartment,
+    this.addressLandmark,
+    this.addressNote,
     this.branchLocation,
     this.customerLocation,
+    this.orderId,
+    this.orderStatus,
+    this.orderCashPiasters,
   });
 
   factory RiderOrder.fromJson(Map<String, dynamic> json) => RiderOrder(
@@ -74,11 +81,18 @@ class RiderOrder {
     customerName: json['customer_name'] as String?,
     customerPhone: json['customer_phone'] as String?,
     addressLine: json['address_line'] as String?,
+    addressFloor: json['address_floor'] as String?,
+    addressApartment: json['address_apartment'] as String?,
+    addressLandmark: json['address_landmark'] as String?,
+    addressNote: json['address_note'] as String?,
     customerLocation: RiderPin.fromJson(json['customer_location']),
     itemsPiasters: (json['items_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeePiasters: (json['delivery_fee_piasters'] as num?)?.toInt() ?? 0,
     deliveryFeeCollected: json['delivery_fee_collected'] == true,
     cashPiasters: (json['cash_piasters'] as num?)?.toInt() ?? 0,
+    orderId: json['order_id'] as String?,
+    orderStatus: json['order_status'] as String?,
+    orderCashPiasters: (json['order_cash_piasters'] as num?)?.toInt(),
     cashToCollectPiasters: (json['cash_to_collect_piasters'] as num?)?.toInt(),
     lines: [
       for (final l in (json['lines'] as List? ?? const []))
@@ -88,6 +102,22 @@ class RiderOrder {
 
   final String partId;
   final String number;
+
+  /// The order this bag belongs to (0161). Null on a server older than that
+  /// migration: the app then cannot prove two bags are one order, so it keeps
+  /// showing them as separate jobs rather than guessing.
+  final String? orderId;
+
+  /// The order's headline step, the least advanced bag still open, worked out
+  /// in SQL from `status_steps.position` (0161). The app only localizes it; it
+  /// never orders the steps itself, because the order is data (rule 6).
+  final String? orderStatus;
+
+  /// What the rider asks for at the door for the whole order (0161): every bag
+  /// of it still open, plus the order's one delivery fee unless the ledger
+  /// already wrote it. Null on an older server, and the job card then prints
+  /// the figure only when the order is a single bag.
+  final int? orderCashPiasters;
 
   /// Flow step code. `rider_orders` also returns parts still at placed,
   /// accepted or preparing (a rider can be assigned at any step), so this is
@@ -102,6 +132,16 @@ class RiderOrder {
   final String? customerName;
   final String? customerPhone;
   final String? addressLine;
+
+  /// The four parts of the door the customer typed at checkout (0156), sent
+  /// from the order's own copy: the floor, the flat, the building beside it
+  /// and the customer's note. Each is null when the customer left it blank,
+  /// when the address was saved before 0156, or on a pickup order - so the
+  /// card draws only what it got and never an empty line.
+  final String? addressFloor;
+  final String? addressApartment;
+  final String? addressLandmark;
+  final String? addressNote;
 
   /// The branch's own pin, when the branch has one (vendor_branches.location).
   /// A branch location is not private, so the card sends it whether or not the
@@ -160,6 +200,12 @@ class RiderOrder {
   /// Where the drop opens in the device's maps app, on the same rule.
   Uri? get customerMapsLink =>
       riderStopLink(pin: customerLocation, address: addressLine);
+
+  /// How far apart the two stops are, straight line, in metres. Null when the
+  /// card carries no pin for one of them, so a screen shows no distance rather
+  /// than a guess.
+  int? get stopsDistanceM =>
+      riderStopsDistanceM(branchLocation, customerLocation);
 }
 
 /// The rider's open orders plus the server clock they were read at, so
@@ -203,8 +249,7 @@ class RiderOrdersSnapshot {
   /// none, an open order in the list still proves it (true); an empty list
   /// proves nothing, because the list is narrower than the server's rule (it
   /// leaves out held parts and parts switched to a vendor's rider), so null.
-  bool? get unfinished =>
-      hasActivePart ?? (orders.isNotEmpty ? true : null);
+  bool? get unfinished => hasActivePart ?? (orders.isNotEmpty ? true : null);
 
   /// The backend's clock when the list was read. A read without it is a
   /// failed read: the phone's own clock is never used for "time since ready".

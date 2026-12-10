@@ -17,6 +17,10 @@ abstract interface class OrdersGateway {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   });
 
   /// `profile_status` (0039): what the profile is missing, in one answer.

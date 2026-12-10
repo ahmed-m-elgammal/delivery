@@ -31,6 +31,10 @@ class _NeedsAddressPlacement implements OrderPlacement {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => CustomerAddress(id: 'a1', line: line, phone: phone);
 
   @override

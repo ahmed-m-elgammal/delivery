@@ -87,7 +87,7 @@ void main() {
     ]);
     await pumpRider(t, home(o, FakeStatement(first: statement(rows: []))));
     expect(
-      t.widgetList(find.byType(RiderOrderCard)).length,
+      t.widgetList(find.byType(RiderJobCard)).length,
       lessThan(60),
       reason: '300 open parts loaded; a build must cost the viewport',
     );
@@ -111,7 +111,7 @@ void main() {
     await t.pump(const Duration(seconds: 31));
     await t.pump();
     expect(
-      t.widgetList(find.byType(RiderOrderCard)).length,
+      t.widgetList(find.byType(RiderJobCard)).length,
       lessThan(60),
       reason: 'a poll landing must not build every open order again',
     );

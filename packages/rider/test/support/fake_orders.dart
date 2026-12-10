@@ -28,14 +28,40 @@ Map<String, dynamic> card({
   String? branchAddress = '9 Road 233',
   String? addressLine = '12 Street 9',
 
+  /// The four parts of the door (0156). Null is what the server sends for an
+  /// address saved before that migration and for a customer who left a part
+  /// blank, so it is the default here too.
+  String? addressFloor,
+  String? addressApartment,
+  String? addressLandmark,
+  String? addressNote,
+
   /// The pins rider_card_json sends (0154). Null is what the server sends for a
   /// branch with no location, an order placed without a dropped pin, and any
   /// part that has already finished, so it is the default here too.
   Map<String, dynamic>? branchPin,
   Map<String, dynamic>? customerPin,
+
+  /// The order this bag belongs to (0161). Null is what a server older than
+  /// 0161 sends, and the app then keeps the bag as its own job rather than
+  /// guessing. Two bags of one order pass the same id.
+  String? orderId,
+
+  /// The order's headline step, the least advanced open bag, worked out in SQL
+  /// from status_steps.position (0161). Defaults to this bag's own step, which
+  /// is what a single-bag order's headline is.
+  String? orderStatus,
+
+  /// What the rider collects for the whole order (0161). Null is what an older
+  /// server sends and what a two-bag order sends while no single figure is
+  /// honest.
+  int? orderCash,
 }) => {
   'part_id': id,
   'number': number,
+  'order_id': orderId,
+  'order_status': orderStatus ?? status,
+  'order_cash_piasters': orderCash,
   'status': status,
   'ready_at': readyAt,
   'vendor_name_ar': vendorAr,
@@ -47,6 +73,10 @@ Map<String, dynamic> card({
   'customer_name': 'Mona',
   'customer_phone': '+201000000002',
   'address_line': addressLine,
+  'address_floor': addressFloor,
+  'address_apartment': addressApartment,
+  'address_landmark': addressLandmark,
+  'address_note': addressNote,
   'customer_location': customerPin,
   'payment_method': 'cash',
   'items_piasters': cash + 1000,

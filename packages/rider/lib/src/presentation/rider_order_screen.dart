@@ -144,6 +144,32 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
     RiderStepProblem.failed => l10n.riderStepFailed,
   };
 
+  /// The three cards of one order, in the order of the work: the pickup with
+  /// the bag in it, the money, and the drop-off. Past pickup the drop-off
+  /// moves to the top, because from there the door is what is left to do.
+  List<Widget> _cards(RiderOrder order, {required bool pastPickup}) {
+    final pickup = OrderGroup(
+      blocks: [
+        PickupSection(
+          order: order,
+          onCall: widget.onCall,
+          onOpenMaps: widget.onOpenMaps,
+        ),
+        // The bag sits inside the pickup card: checking it against what the
+        // counter hands over is the job at that door.
+        ItemsSection(order: order),
+      ],
+    );
+    final cash = CashSection(order: order);
+    final dropOff = DropOffSection(
+      order: order,
+      onCall: widget.onCall,
+      onOpenMaps: widget.onOpenMaps,
+      locked: !pastPickup,
+    );
+    return pastPickup ? [dropOff, cash, pickup] : [pickup, cash, dropOff];
+  }
+
   /// The way out of a job he cannot do. The dialog's filled button is the safe
   /// choice, as it is for going offline: nothing changes unless he taps the
   /// outlined one, and a tap outside or back returns null, which is also

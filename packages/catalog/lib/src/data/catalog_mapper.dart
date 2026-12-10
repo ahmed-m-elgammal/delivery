@@ -1,4 +1,3 @@
-import '../domain/category.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
 
@@ -19,12 +18,6 @@ abstract final class CatalogMapper {
     }
     return '';
   }
-
-  static Category category(Map<String, dynamic> row) => Category(
-    id: row['code'] as String,
-    nameEn: text(row['name'], 'en'),
-    nameAr: text(row['name'], 'ar'),
-  );
 
   /// A card row from `catalog_vendor_cards()`; its `category_names` fill the
   /// category line.

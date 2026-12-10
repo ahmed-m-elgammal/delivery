@@ -52,6 +52,10 @@ class SupabaseOrderPlacement
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async {
     final id = await _gateway.addAddress(
       line: line,
@@ -59,8 +63,21 @@ class SupabaseOrderPlacement
       latitude: latitude,
       longitude: longitude,
       label: label,
+      floor: floor,
+      apartment: apartment,
+      landmark: landmark,
+      note: note,
     );
-    return CustomerAddress(id: id, line: line, phone: phone, label: label);
+    return CustomerAddress(
+      id: id,
+      line: line,
+      phone: phone,
+      label: label,
+      floor: floor,
+      apartment: apartment,
+      landmark: landmark,
+      note: note,
+    );
   }
 
   @override

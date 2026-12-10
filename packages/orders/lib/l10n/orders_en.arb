@@ -97,7 +97,40 @@
   "@pastOrdersTitle": {
     "description": "Past orders section label"
   },
+  "activeOrderBagsArrived": "{done} of {total} bags arrived",
+  "@activeOrderBagsArrived": {
+    "description": "Under the active order's meta line: how many bags of a multi-vendor order have arrived while the rest is still on its way.",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "pastOrderMeta": "{date} · {items} · {total} {currency}",
+  "pastOrderMetaWithVendors": "{date} · {vendors} · {items} · {total} {currency}",
+  "@pastOrderMetaWithVendors": {
+    "description": "Past order card meta line for an order that came from more than one vendor, so the row says how many kitchens it came from",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "vendors": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "@pastOrderMeta": {
     "description": "Past order card meta line",
     "placeholders": {

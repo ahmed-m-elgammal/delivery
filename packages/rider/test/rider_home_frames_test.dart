@@ -32,12 +32,14 @@ void main() {
     Locale locale,
     double scale, {
     RiderStatementRepository? statements,
+    List<Map<String, dynamic>>? openBags,
   }) => pumpRider(
     t,
     RiderHomeScreen(
       orders: FakeOrders([
         payload(
-          [card(status: 'on_the_way'), card(id: 'p2', number: 'MK-4822')],
+          openBags ??
+              [card(status: 'on_the_way'), card(id: 'p2', number: 'MK-4822')],
           hasActivePart: true,
         ),
       ]),
@@ -126,6 +128,90 @@ void main() {
       );
       await t.pumpAndSettle();
       await t.tap(find.text(tab));
+      await t.pumpAndSettle();
+      await expectLater(
+        find.byType(RiderHomeScreen),
+        matchesGoldenFile('goldens/rider_home_$name.png'),
+      );
+      frameRan('home $name');
+    }, skip: !_frames);
+  }
+
+  /// One order, two shops, two bags at two steps: the shape 0161 exists for.
+  /// Nothing else in the frame set showed it, so the grouping was asserted in a
+  /// test and never seen by a person.
+  final twoBagsOpen = [
+    card(
+      status: 'picked_up',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      // 0157 nulls each bag's own door figure while another bag of the order
+      // is open, and the order figure the card must not print is still sent
+      totalUnknown: true,
+      orderCash: 9125,
+    ),
+    card(
+      id: 'p2',
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      totalUnknown: true,
+      orderCash: 9125,
+      cash: 5000,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  /// One bag of the same order still open, the other delivered: the fee went
+  /// with the first delivery, so this bag's own figure is what the next door
+  /// pays. The server sends only the open bag, which is why the card has one
+  /// pickup and says "You collect" (0028:213-224, 0157).
+  final firstDelivered = [
+    card(
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      cash: 5000,
+      feeCollected: true,
+      orderCash: 5000,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  /// One bag still open while another is in flight and the fee is not written:
+  /// 0157 nulls this bag's own door figure, so the card prints its food cash
+  /// and the fee line, and never the order's aggregate.
+  final oneBagOpen = [
+    card(
+      status: 'ready',
+      orderId: 'o-1',
+      orderStatus: 'ready',
+      orderCash: 9125,
+      cash: 5000,
+      totalUnknown: true,
+      vendorEn: 'Noor Market',
+      vendorAr: 'بقالة النور',
+      branchName: 'Zamalek',
+      branchAddress: '12 26 July St',
+    ),
+  ];
+
+  for (final (name, locale, bags) in [
+    ('live_two_pickups_en_320', const Locale('en'), twoBagsOpen),
+    ('live_two_pickups_ar_320', const Locale('ar'), twoBagsOpen),
+    ('live_one_open_en_320', const Locale('en'), oneBagOpen),
+    ('live_one_open_ar_320', const Locale('ar'), oneBagOpen),
+    ('live_first_delivered_en_320', const Locale('en'), firstDelivered),
+    ('live_first_delivered_ar_320', const Locale('ar'), firstDelivered),
+  ]) {
+    testWidgets('home $name', (t) async {
+      await home(t, locale, 1.0, openBags: bags);
       await t.pumpAndSettle();
       await expectLater(
         find.byType(RiderHomeScreen),

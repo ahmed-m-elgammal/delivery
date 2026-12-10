@@ -30,11 +30,13 @@ Map<String, dynamic> _order({
   bool cancelled = false,
   String? cancelReason,
   int total = 36500,
+  int? partsDelivered,
   List<Map<String, dynamic>>? parts,
   List<Map<String, dynamic>> events = const [],
 }) => {
   'id': id,
   'derived_status': status,
+  'parts_delivered': ?partsDelivered,
   'placed_at': '2026-12-04T09:00:00Z',
   'items_total': 34000,
   'delivery_fee_total': 2500,
@@ -50,6 +52,8 @@ Map<String, dynamic> _part({
   String id = 'p1',
   String status = 'preparing',
   int itemsTotal = 34000,
+  String vendorEn = 'Abu Tarek',
+  String vendorAr = 'أبو طارق',
   List<Map<String, dynamic>> events = const [],
 }) => {
   'id': id,
@@ -62,7 +66,7 @@ Map<String, dynamic> _part({
   'cancellable_until': null,
   // PostgREST sends the whole vendor row, so the name is nested
   'vendors': {
-    'name': {'ar': 'أبو طارق', 'en': 'Abu Tarek'},
+    'name': {'ar': vendorAr, 'en': vendorEn},
   },
   'order_items': [
     {'quantity': 2, 'unit_price': 10000, 'line_total': 20000},
@@ -113,6 +117,10 @@ class _Gateway implements OrdersGateway {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => 'new-address';
 
   @override
@@ -185,6 +193,10 @@ class _Placement implements OrderPlacement {
     required double latitude,
     required double longitude,
     String? label,
+    String? floor,
+    String? apartment,
+    String? landmark,
+    String? note,
   }) async => CustomerAddress(id: 'new-address', line: line, phone: phone);
 
   @override

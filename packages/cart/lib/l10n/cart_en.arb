@@ -238,6 +238,26 @@
   "@addressLabelOptional": {
     "description": "Delivery address screen"
   },
+  "addressDetailsTitle": "Door details (optional)",
+  "@addressDetailsTitle": {
+    "description": "Delivery address screen: heading over the floor, flat, landmark and note fields"
+  },
+  "addressFloorLabel": "Floor",
+  "@addressFloorLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressApartmentLabel": "Flat",
+  "@addressApartmentLabel": {
+    "description": "Delivery address screen"
+  },
+  "addressLandmarkLabel": "Landmark (what's it next to?)",
+  "@addressLandmarkLabel": {
+    "description": "Delivery address screen: what the building is next to"
+  },
+  "addressNoteLabel": "Note for the rider (optional)",
+  "@addressNoteLabel": {
+    "description": "Delivery address screen: what the rider should know at the door"
+  },
   "useMyLocation": "Use my current location",
   "@useMyLocation": {
     "description": "Delivery address screen"
@@ -297,6 +317,10 @@
   "addressErrorLabelTooLong": "That name is too long.",
   "@addressErrorLabelTooLong": {
     "description": "Delivery address screen"
+  },
+  "addressErrorDetailsTooLong": "The floor, flat, landmark or note is too long. Shorten it.",
+  "@addressErrorDetailsTooLong": {
+    "description": "Delivery address screen: the backend's add_address:details_too_long"
   },
   "addressNeedOne": "Add a delivery address to place the order.",
   "@addressNeedOne": {
@@ -399,6 +423,18 @@
   "reorderNothing": "None of those items are available right now.",
   "@reorderNothing": {
     "description": "Snackbar when Order again could add nothing."
+  },
+  "reorderSkippedVendors": "{count, plural, =1{1 item} other{{count} items}} stayed out: a cart holds up to {max, plural, =1{1 shop} other{{max} shops}}.",
+  "@reorderSkippedVendors": {
+    "description": "Snackbar after Order again when the past order had more vendors than the cart may hold. Separate from reorderSkipped: the item is still on the menu, the cart just cannot take that many shops.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   },
   "addressPickerTitle": "Choose the delivery address",
   "@addressPickerTitle": {

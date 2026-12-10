@@ -57,21 +57,22 @@ Widget customerHome(
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
     onOrderAgain: (order) async {
-      final result = await ReorderUseCase(catalog: w.catalog, cart: w.cart)(
-        order,
-      );
+      final result = await ReorderUseCase(
+        catalog: w.catalog,
+        cart: w.cart,
+        limits: w.reorderLimits,
+      )(order);
       if (!homeContext.mounted) return;
       final l10n = CartLocalizations.of(homeContext);
-      if (result.isEmpty) {
-        ScaffoldMessenger.of(homeContext)
-            .showSnackBar(SnackBar(content: Text(l10n.reorderNothing)));
-        return;
+      // The reason is picked in the cart package, not here: a cart at its
+      // vendor cap must not be reported as a menu that lost the items.
+      final told = reorderMessage(result, w.reorderLimits.vendorLimit, l10n);
+      if (told != null) {
+        ScaffoldMessenger.of(
+          homeContext,
+        ).showSnackBar(SnackBar(content: Text(told)));
       }
-      if (result.skipped > 0) {
-        ScaffoldMessenger.of(homeContext).showSnackBar(
-          SnackBar(content: Text(l10n.reorderSkipped(result.skipped))),
-        );
-      }
+      if (result.isEmpty) return;
       homeRef?.onViewCart?.call();
     },
     offerPopup: w.offerPopup,
@@ -164,6 +165,7 @@ class CustomerHomeWiring {
     required this.login,
     required this.tracking,
     required this.promo,
+    required this.reorderLimits,
     required this.onOpenOrder,
     this.push,
     this.offerPopup,
@@ -180,6 +182,10 @@ class CustomerHomeWiring {
   final SettingsRepository settings;
   final AddressRepository addresses;
   final PromoRepository promo;
+
+  /// How many vendors Order again may restore, read from the dashboard
+  /// settings at start (features/customer/reorder_limits.dart).
+  final ReorderLimits reorderLimits;
 
   /// A tapped order push, which opens the customer's live order.
   final ValueChanged<PushMessage> onOpenOrder;

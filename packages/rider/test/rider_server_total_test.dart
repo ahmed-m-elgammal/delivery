@@ -57,10 +57,9 @@ void main() {
         onSignOut: () {},
       ),
     );
-    expect(
-      t.widget<Text>(find.byKey(const Key('rider_card_cash'))).data,
-      '200 EGP',
-    );
+    // the home draws one job card per order now, so the figure is found by
+    // what it prints rather than by the bag card's key
+    expect(find.text('200 EGP'), findsOneWidget);
     // what must not happen: the number this app could have computed itself
     expect(find.text('216.25 EGP'), findsNothing);
     expect(find.textContaining('216'), findsNothing);
@@ -86,6 +85,6 @@ void main() {
     // the split lines are still there, so this is the with-total layout and
     // not the fee-open one, which would show the food as the headline
     expect(find.text('Food 185 EGP'), findsOneWidget);
-    expect(find.text('Delivery fee 31.25 EGP'), findsOneWidget);
+    expect(find.text('Delivery fee to the company 31.25 EGP'), findsOneWidget);
   });
 }
