@@ -325,9 +325,17 @@
   "@itemChooseOptions": {
     "description": "Menu row: this item is sold with choices"
   },
-  "itemPriceFrom": "from {price}",
+  "itemPriceFrom": "from {amount} {currency}",
   "@itemPriceFrom": {
-    "description": "Item page: the price shown before a required choice is made"
+    "description": "Item page: the price shown before a required choice is made",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
   },
   "itemQuantity": "Quantity",
   "@itemQuantity": {
@@ -348,10 +356,6 @@
   "itemSoldOutOption": "Sold out",
   "@itemSoldOutOption": {
     "description": "Item page: a choice the vendor switched off"
-  },
-  "itemOneAnswer": "One only",
-  "@itemOneAnswer": {
-    "description": "Item page: a single-answer group that already has its answer"
   },
   "itemOptionPrice": "+{price} {currency}",
   "@itemOptionPrice": {

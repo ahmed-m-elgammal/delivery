@@ -25,6 +25,8 @@ String checkoutFailureText(
     'place_order:item_not_found' => l10n.orderErrorItemNotFound,
     'place_order:address_not_found' => l10n.orderErrorAddressNotFound,
     'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
+    'place_order:options_invalid' => l10n.orderErrorOptionsInvalid,
+    'place_order:option_unavailable' => l10n.orderErrorOptionUnavailable,
     'place_order:outstanding_debt' => l10n.orderErrorOutstandingDebt,
     'place_order:blocked' => l10n.orderErrorBlocked,
     'place_order:too_many_vendors' => l10n.orderErrorTooManyVendors,
@@ -48,7 +50,10 @@ String checkoutFailureText(
 bool checkoutFailureMovesMenu(String? code) =>
     code == 'place_order:item_unavailable' ||
     code == 'place_order:item_not_found' ||
-    code == 'place_order:weight_item_not_supported';
+    code == 'place_order:weight_item_not_supported' ||
+    // the choices the cart holds are no longer the ones the item sells
+    code == 'place_order:options_invalid' ||
+    code == 'place_order:option_unavailable';
 
 /// True when the promo code is what the server refused. place_order rolls the
 /// whole order back (0045), so the discount the cart still shows is not real

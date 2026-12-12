@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -11,9 +10,10 @@ import '../domain/menu_photo.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
 import 'vendor_view_model.dart';
-import 'item_screen.dart';
 import 'widgets/cart_bar.dart';
+import 'widgets/item_expanded_block.dart';
 import 'widgets/menu_item_row.dart';
+import 'widgets/menu_row_with_quantity.dart';
 import 'widgets/vendor_chips_header.dart';
 import 'widgets/vendor_cover_header.dart';
 import 'widgets/vendor_skeleton.dart';
@@ -66,7 +66,7 @@ class VendorScreen extends StatefulWidget {
   /// `wa.me`. Null leaves the button out.
   final ValueChanged<String>? onWhatsApp;
 
-  /// The server's pricing seam, threaded to the item page so the price a
+  /// The server's pricing seam, threaded to the opened item so the price a
   /// customer reads there is the server's (flow 1.4).
   final ItemPricing? pricing;
 
@@ -93,22 +93,16 @@ class _VendorScreenState extends State<VendorScreen> {
       action == null || phone.trim().isEmpty ? null : () => action(phone);
 
 
-  /// Opens the item page for one product: a photo, the description, the
-  /// choices, a quantity, and one button that says what the line costs.
-  void _openItem(BuildContext context, VendorPageData data, Product product) {
-    Navigator.of(context).push(
-      AppPageRoute<void>(
-        builder: (_) => ItemScreen(
-          vendor: data.vendor,
-          product: product,
-          cartRepository: widget.cartRepository!,
-          pricing: widget.pricing,
-          photoUrl: menuPhotoUrl(product.imageKey),
-          onViewCart: widget.onViewCart,
-        ),
-      ),
-    );
-  }
+  /// The one product opened in place in the menu list (Ali: no item page). Null
+  /// leaves every row closed.
+  String? _openProductId;
+
+  /// Opens a row into its item, closing whichever one was open: one item at a
+  /// time keeps the list around it readable.
+  void _open(Product product) => setState(() => _openProductId = product.id);
+
+  /// Folds the open item back into its plain row.
+  void _close() => setState(() => _openProductId = null);
 
   final ScrollController _scroll = ScrollController();
 
@@ -281,14 +275,24 @@ class _VendorScreenState extends State<VendorScreen> {
                       itemCount: group.products.length,
                       itemBuilder: (context, index) {
                         final product = group.products[index];
-                        return _MenuRowWithQuantity(
+                        if (product.id == _openProductId) {
+                          return ItemExpandedBlock(
+                            key: ValueKey('item-${product.id}'),
+                            vendor: data.vendor,
+                            product: product,
+                            cartRepository: _vm.cartRepository,
+                            pricing: widget.pricing,
+                            photoUrl: menuPhotoUrl(product.imageKey),
+                            onCollapse: _close,
+                          );
+                        }
+                        return MenuRowWithQuantity(
                           product: product,
                           parts: _vm.parts,
                           quantityOf: _vm.quantityOf,
                           onAdd: _vm.addToCart,
                           onQuantity: _vm.setQuantity,
-                          onOpen: (product) =>
-                              _openItem(context, data, product),
+                          onOpen: _open,
                         );
                       },
                     ),
@@ -299,55 +303,6 @@ class _VendorScreenState extends State<VendorScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// One menu row bound to the live cart, so a row shows how many of its
-/// product are in the cart and can change that number without the whole
-/// page rebuilding: only this row listens.
-class _MenuRowWithQuantity extends StatelessWidget {
-  const _MenuRowWithQuantity({
-    required this.product,
-    required this.parts,
-    required this.quantityOf,
-    required this.onAdd,
-    required this.onQuantity,
-    required this.onOpen,
-  });
-
-  final Product product;
-  final ValueListenable<List<CartVendorPart>> parts;
-  final int Function(List<CartVendorPart>, String) quantityOf;
-  final ValueChanged<Product> onAdd;
-  final void Function(Product, int) onQuantity;
-
-  /// Opens the item page; the row's own button uses it when the item is sold
-  /// with choices.
-  final ValueChanged<Product> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<CartVendorPart>>(
-      valueListenable: parts,
-      builder: (context, cartParts, _) {
-        // an item sold with choices has no row stepper: its lines can hold
-        // different choices, so its quantity is set on the item page
-        final quantity = product.hasOptions
-            ? 0
-            : quantityOf(cartParts, product.id);
-        return MenuItemRow(
-          product: product,
-          hasOptions: product.hasOptions,
-          onAdd: product.hasOptions
-              ? () => onOpen(product)
-              : () => onAdd(product),
-          quantity: quantity,
-          onQuantityChanged: product.hasOptions
-              ? null
-              : (value) => onQuantity(product, value),
-        );
-      },
     );
   }
 }

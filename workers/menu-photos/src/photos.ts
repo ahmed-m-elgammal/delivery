@@ -74,6 +74,8 @@ export async function readPublic(env: Env, key: string): Promise<Response> {
     headers: {
       'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
       'cache-control': 'public, max-age=86400',
+      // the browser must not second-guess the type of what it is served
+      'x-content-type-options': 'nosniff',
       'access-control-allow-origin': '*',
     },
   });

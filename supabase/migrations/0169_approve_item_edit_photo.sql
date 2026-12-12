@@ -79,7 +79,7 @@ begin
   -- proposed.photo_ref was dropped here and the item had no picture for ever.
   if v_p ? 'photo_ref' then
     if jsonb_typeof(v_p -> 'photo_ref') not in ('string', 'null')
-       or not menu_photo_key_ok(v_p ->> 'photo_ref') then
+       or not menu_photo_key_of_vendor(v_p ->> 'photo_ref', v_edit.vendor_id) then
       raise exception 'photo_ref must be a stored menu photo key' using errcode = '22023';
     end if;
   end if;

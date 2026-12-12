@@ -106,11 +106,20 @@ class ItemViewModel extends ChangeNotifier {
   }
 
   /// True when the item can go in the cart: it is on sale, every required group
-  /// is answered, and the server did not say the selection is unavailable.
+  /// is answered, the server priced this exact selection, and it did not say
+  /// the selection is unavailable.
+  ///
+  /// The price has to be the server's, so a failed read keeps Add closed: the
+  /// alternative is a line in the cart with no choices recorded and the base
+  /// price shown for a configured item.
+  /// A build with no pricing seam (the demo and the previews) has no server to
+  /// ask, so the menu's own price is the only figure there is and the line is
+  /// addable once its required choices are answered.
   bool get canAdd =>
       !product.soldOut &&
       !product.optionsUnsellable &&
       unansweredGroup == null &&
+      (_price != null || pricing == null) &&
       (_price?.available ?? true);
 
   /// Picks or unpicks one choice. A single-answer group swaps its answer; a
@@ -147,11 +156,13 @@ class ItemViewModel extends ChangeNotifier {
   /// price is for display only: checkout prices the order again.
   void addToCart() {
     if (!canAdd) return;
+    final priced = _price;
     cartRepository.addItem(
       vendor,
       product,
-      options: chosenOptions,
-      unitPricePiasters: _price?.unitPricePiasters,
+      options: priced?.options ?? const [],
+      // without a seam there is no server figure: the menu's price is the line
+      unitPricePiasters: priced?.unitPricePiasters ?? product.pricePiasters,
     );
   }
 

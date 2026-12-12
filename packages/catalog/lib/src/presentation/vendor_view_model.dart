@@ -29,6 +29,9 @@ class VendorViewModel extends ChangeNotifier {
   bool _offline = false;
   bool _disposed = false;
 
+  /// The cart the page writes to; the expanded item block adds its lines here.
+  CartRepository get cartRepository => _cartRepository;
+
   /// Live cart summary from the injected cart repository (A11); a
   /// narrow listenable: only the badge and cart bar rebuild on add.
   ValueListenable<CartSnapshot> get cart => _cartRepository.cart;

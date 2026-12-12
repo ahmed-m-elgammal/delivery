@@ -378,4 +378,11 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get orderErrorAddressNotFound =>
       'العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.';
+
+  @override
+  String get orderErrorOptionsInvalid =>
+      'اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.';
+
+  @override
+  String get orderErrorOptionUnavailable => 'في اختيار من اختيارات الصنف خلص.';
 }

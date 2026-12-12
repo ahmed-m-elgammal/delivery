@@ -384,4 +384,12 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorAddressNotFound =>
       'The address you picked is no longer saved. Choose another one.';
+
+  @override
+  String get orderErrorOptionsInvalid =>
+      'This item\'s choices changed. Check the item and try again.';
+
+  @override
+  String get orderErrorOptionUnavailable =>
+      'One of the choices on this item is sold out.';
 }

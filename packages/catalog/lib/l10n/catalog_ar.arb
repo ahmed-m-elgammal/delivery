@@ -141,12 +141,11 @@
   "itemRequired": "مطلوب",
   "itemAddToCart": "أضف للسلة",
   "itemChooseOptions": "اختار الاختيارات",
-  "itemPriceFrom": "من {price}",
+  "itemPriceFrom": "من {amount} {currency}",
   "itemQuantity": "الكمية",
   "itemPriceFailed": "معرفناش نحسب السعر دلوقتي. جرّب تاني.",
   "itemUnavailable": "مش متاح دلوقتي",
   "itemPickOneFirst": "اختار واحد عشان تكمّل",
   "itemSoldOutOption": "خلص",
-  "itemOneAnswer": "واحد بس",
   "itemOptionPrice": "+{price} {currency}"
 }

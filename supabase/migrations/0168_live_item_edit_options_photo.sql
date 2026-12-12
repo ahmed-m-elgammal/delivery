@@ -128,7 +128,7 @@ begin
   -- the item's photo, as the gateway's stored key. Null clears it.
   if v_p ? 'photo_ref' then
     if jsonb_typeof(v_p -> 'photo_ref') not in ('string', 'null')
-       or not menu_photo_key_ok(v_p ->> 'photo_ref') then
+       or not menu_photo_key_of_vendor(v_p ->> 'photo_ref', p_edit.vendor_id) then
       raise exception 'photo_ref must be a stored menu photo key' using errcode = '22023';
     end if;
     update items set image_key = v_p ->> 'photo_ref' where id = p_edit.item_id;

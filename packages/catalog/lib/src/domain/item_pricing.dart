@@ -21,29 +21,32 @@ class ItemLinePrice {
     required this.lineTotalPiasters,
   });
 
-  /// `price_item_line` (0163). Missing keys read as zero, which is what an
-  /// unreadable answer should look like rather than an invented price.
-  factory ItemLinePrice.fromJson(Map<String, dynamic> json) => ItemLinePrice(
-    unitPricePiasters: (json['unit_price'] as num?)?.toInt() ?? 0,
-    basePricePiasters: (json['base_price'] as num?)?.toInt() ?? 0,
-    optionsTotalPiasters: (json['options_total'] as num?)?.toInt() ?? 0,
-    available: json['available'] as bool? ?? true,
-    quantity: (json['quantity'] as num?)?.toInt() ?? 1,
-    lineTotalPiasters:
-        (json['line_total'] as num?)?.toInt() ??
-        (json['unit_price'] as num?)?.toInt() ??
-        0,
-    options: [
-      for (final row in (json['options'] as List?) ?? const [])
-        if (row is Map)
-          ChosenOption(
-            id: row['id'] as String,
-            nameEn: _text(row['name'], 'en'),
-            nameAr: _text(row['name'], 'ar'),
-            pricePiasters: (row['price'] as num?)?.toInt() ?? 0,
-          ),
-    ],
-  );
+  /// `price_item_line` (0163). A missing `unit_price` throws instead of reading
+  /// as zero: a price the server did not send is not a free item.
+  factory ItemLinePrice.fromJson(Map<String, dynamic> json) {
+    final unit = (json['unit_price'] as num?)?.toInt();
+    if (unit == null) {
+      throw const ItemPriceFailure('price_item_line:unreadable');
+    }
+    return ItemLinePrice(
+      unitPricePiasters: unit,
+      basePricePiasters: (json['base_price'] as num?)?.toInt() ?? unit,
+      optionsTotalPiasters: (json['options_total'] as num?)?.toInt() ?? 0,
+      available: json['available'] as bool? ?? true,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      lineTotalPiasters: (json['line_total'] as num?)?.toInt() ?? unit,
+      options: [
+        for (final row in (json['options'] as List?) ?? const [])
+          if (row is Map)
+            ChosenOption(
+              id: row['id'] as String,
+              nameEn: _text(row['name'], 'en'),
+              nameAr: _text(row['name'], 'ar'),
+              pricePiasters: (row['price'] as num?)?.toInt() ?? 0,
+            ),
+      ],
+    );
+  }
 
   /// The server's price for one unit of this configuration.
   final int unitPricePiasters;

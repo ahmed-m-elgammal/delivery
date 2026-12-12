@@ -5,7 +5,7 @@ library;
 export 'l10n/catalog_localizations.dart';
 export 'src/domain/cart_repository.dart';
 export 'src/presentation/item_view_model.dart';
-export 'src/presentation/item_screen.dart';
+export 'src/presentation/widgets/item_expanded_block.dart';
 export 'src/data/supabase_item_pricing.dart';
 export 'src/domain/menu_photo.dart';
 export 'src/domain/item_pricing.dart';

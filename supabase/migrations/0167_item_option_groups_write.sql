@@ -29,6 +29,15 @@ language sql immutable set search_path = public, pg_temp as $$
       or p_key ~ '^menus/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp)$'
 $$;
 
+-- The same check, for a vendor: the key's vendor segment has to be theirs, or a
+-- vendor who learns another vendor's key could attach that photo to their menu.
+create or replace function menu_photo_key_of_vendor(p_key text, p_vendor_id uuid)
+returns boolean
+language sql immutable set search_path = public, pg_temp as $$
+  select menu_photo_key_ok(p_key)
+     and (p_key is null or split_part(p_key, '/', 2)::uuid = p_vendor_id)
+$$;
+
 create or replace function apply_item_option_groups(
   p_vendor_id uuid,
   p_item_id uuid,
@@ -132,6 +141,7 @@ begin
   end loop;
 end $$;
 
+revoke all on function menu_photo_key_of_vendor(text, uuid) from public;
 revoke all on function apply_item_option_groups(uuid, uuid, jsonb) from public;
 do $grants$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
