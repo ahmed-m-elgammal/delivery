@@ -32,7 +32,9 @@ export function OptionGroupEditor({
   // each bound error lands on the field it is about: what the vendor typed as
   // the least stays on the least, and everything about the most lands on the most
   const minCodes: OptionProblemCode[] =
-    group.kind === 'choice' ? ['minBad', 'minAboveOne', 'boundsAboveCount'] : ['minBad', 'minAboveAvailable'];
+    group.kind === 'choice'
+      ? ['minBad', 'minAboveOne', 'boundsAboveCount', 'minAboveAvailable']
+      : ['minBad', 'minAboveAvailable'];
   const maxCodes: OptionProblemCode[] = ['maxBad', 'minAboveMax', 'boundsAboveCount'];
   const optionCodes: OptionProblemCode[] = ['optionNameMissing', 'duplicateName'];
   return (
