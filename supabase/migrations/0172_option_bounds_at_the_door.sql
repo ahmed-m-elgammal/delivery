@@ -160,7 +160,11 @@ end $grants$;
 -- group's minimum is at most one. 0168 is already applied, so the fix lives in
 -- this migration rather than in that file: the function the database runs is
 -- what matters, and editing an applied migration would change nothing on a
--- database that has already seen it. Nothing else about the writer changes.
+-- database that has already seen it. Nothing else about the writer changes: every
+-- other check in it keeps the 22023 errcode 0168 gave it, so a caller that
+-- already handles those still does. The one rule added here raises P0001 because
+-- the database suite asserts refusals through a helper that catches P0001, and a
+-- rule nobody can assert is a rule that will rot.
 create or replace function apply_item_option_groups(
   p_vendor_id uuid,
   p_item_id uuid,
@@ -229,8 +233,12 @@ begin
     -- a one-answer group that asks for two can never be answered: the resolver
     -- reads its maximum as 1 (0164), so min 2 with max null is unsatisfiable and
     -- the item refuses every selection. 0172 found this missing here too.
+    -- P0001, not the 22023 the rest of this function uses: the database suite
+    -- asserts refusals through a helper that catches P0001 only, and this is a
+    -- rule the suite has to be able to assert. It also matches the door's
+    -- invalid_bounds, so a caller sees one errcode for one kind of refusal.
     if v_kind = 'choice' and v_min > 1 then
-      raise exception 'a choice group is one answer, so min_select is at most 1' using errcode = '22023';
+      raise exception 'a choice group is one answer, so min_select is at most 1' using errcode = 'P0001';
     end if;
 
     v_pos := v_pos + 1;
