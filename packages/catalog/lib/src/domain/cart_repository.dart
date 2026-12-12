@@ -90,6 +90,14 @@ class CartLine {
     serverUnitPricePiasters: serverUnitPricePiasters,
   );
 
+  /// The same line at the unit price the server charged for it.
+  CartLine withServerPrice(int unitPricePiasters) => CartLine(
+    product: product,
+    quantity: quantity,
+    options: options,
+    serverUnitPricePiasters: unitPricePiasters,
+  );
+
   /// The same line with the live menu's product, keeping what the customer
   /// chose and the price the server gave for it.
   CartLine withProduct(Product fresh) => CartLine(
@@ -113,6 +121,21 @@ class CartLine {
     }
     return true;
   }
+}
+
+/// One line's price as the server charged it (quote_cart's `lines`, 0166), in
+/// the shape the cart seam takes. The app never works one out itself.
+@immutable
+class QuotedLinePrice {
+  const QuotedLinePrice({
+    required this.variantId,
+    required this.unitPricePiasters,
+    this.optionIds = const [],
+  });
+
+  final String variantId;
+  final List<String> optionIds;
+  final int unitPricePiasters;
 }
 
 /// One vendor's slice of the cart (schema-v1: an order has one part
@@ -187,6 +210,15 @@ abstract interface class CartRepository {
 
   /// Empties the cart after the order is placed (tasks 5.9).
   void clear();
+
+  /// Takes the server's per-line prices from a cart quote: a line shows the
+  /// unit price the server charged for exactly its configuration, a line whose
+  /// price moved is reported so the customer sees the same notice a menu price
+  /// change gives, and a line the quote did not price is dropped because the
+  /// server will not sell it as it stands. An empty list changes nothing (a
+  /// quote that carries no lines). Display only: the order is priced again at
+  /// checkout.
+  CartRefresh applyQuotedPrices(List<QuotedLinePrice> lines);
 
   /// Re-reads each part's live menu and rebuilds the lines from it, so the
   /// prices and the delivery fee the cart shows are the ones the server will

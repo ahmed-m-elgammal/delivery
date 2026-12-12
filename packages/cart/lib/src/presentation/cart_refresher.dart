@@ -61,6 +61,14 @@ class CartRefresher {
     onChanged();
   }
 
+  /// A price the server quoted moved a line, or the quote dropped one: the
+  /// customer gets the same notice a menu price change gives.
+  void noteLinesMoved() {
+    if (_changed) return;
+    _changed = true;
+    onChanged();
+  }
+
   /// The cart was placed: the next cart starts with nothing to explain.
   void clear() => _changed = false;
 }

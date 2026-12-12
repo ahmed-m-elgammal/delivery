@@ -113,6 +113,40 @@ class InMemoryCartRepository implements CartRepository {
   }
 
   @override
+  CartRefresh applyQuotedPrices(List<QuotedLinePrice> lines) {
+    if (lines.isEmpty) return const CartRefresh();
+    final byKey = <String, int>{
+      for (final line in lines)
+        cartLineKey(line.variantId, line.optionIds): line.unitPricePiasters,
+    };
+    final dropped = <String>[];
+    var priceChanged = false;
+    final parts = <CartVendorPart>[];
+    for (final part in _parts.value) {
+      final kept = <CartLine>[];
+      for (final line in part.lines) {
+        final price = byKey[line.key];
+        // the quote did not price this line: the server will not sell it as it
+        // stands, so the cart stops offering it
+        if (price == null) {
+          dropped.add(line.product.id);
+          continue;
+        }
+        if (price != line.unitPricePiasters) priceChanged = true;
+        kept.add(line.withServerPrice(price));
+      }
+      if (kept.isEmpty) continue;
+      parts.add(CartVendorPart(vendor: part.vendor, lines: kept));
+    }
+    // nothing moved: leave the cart alone, so a quote that agrees with the cart
+    // does not redraw it (and does not ask for another quote)
+    if (!priceChanged && dropped.isEmpty) return const CartRefresh();
+    _parts.value = parts;
+    _syncSnapshot();
+    return CartRefresh(droppedProductIds: dropped, priceChanged: priceChanged);
+  }
+
+  @override
   void clear() {
     if (_parts.value.isEmpty) return;
     _parts.value = const [];

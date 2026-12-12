@@ -136,7 +136,7 @@ select t_assert(t_ms($q$select price_item_line('fcd00000-0000-4000-8000-00000000
   = 'price_item_line:item_not_found', 'an item the customer cannot see is not priced');
 
 -- 3. two lines of one variant with different choices stay two lines, priced
-create temp table placed as
+create temp table io_placed as
   select place_order(
     'fca00000-0000-4000-8000-000000000001',
     '[{"variant_id":"fcd00000-0000-4000-8000-000000000001","quantity":1,
@@ -147,27 +147,27 @@ create temp table placed as
     null, 'delivery', 'fca00000-0000-4000-8000-0000000000e1') as id;
 
 select t_assert((select count(*) from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))) = 3,
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))) = 3,
   'the same variant with two different choices is two lines, plus the plain one');
 select t_assert((select sum(unit_price * quantity) from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))) = 10500 + 10300 * 2 + 1500,
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))) = 10500 + 10300 * 2 + 1500,
   'the order items total is the priced selection, not the bare variant');
-select t_assert((select items_total from orders where id = (select id from placed)) = 10500 + 20600 + 1500,
+select t_assert((select items_total from orders where id = (select id from io_placed)) = 10500 + 20600 + 1500,
   'orders.items_total carries the option add-ons');
 select t_assert((select jsonb_array_length(options) from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))
                     and unit_price = 10300) = 1,
   'the line remembers one chosen option');
 select t_assert((select (options -> 0 ->> 'price')::bigint from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))
                     and unit_price = 10300) = 300,
   'the line remembers the add-on it was charged');
 select t_assert((select (options -> 0 -> 'name') ->> 'ar' from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))
                     and unit_price = 10300) = 'تومية',
   'the line remembers the option name in Arabic');
 select t_assert((select jsonb_array_length(options) from order_items
-                  where part_id in (select id from order_parts where order_id = (select id from placed))
+                  where part_id in (select id from order_parts where order_id = (select id from io_placed))
                     and unit_price = 1500) = 0,
   'a plain line records no options');
 
@@ -214,19 +214,19 @@ select t_assert(t_ms($q$select place_order(
 
 -- 6. a vendor proposes choices and an admin approves them (0167, 0168, 0170)
 select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000002"}', false);
-create temp table edit as
+create temp table io_edit as
   select submit_item_options_edit('fcc00000-0000-4000-8000-000000000002',
     '[{"name":{"ar":"الحجم","en":"Size"},"kind":"choice","min_select":1,"max_select":1,
        "options":[{"name":{"ar":"عادي","en":"Regular"},"price":0},
                   {"name":{"ar":"كبير","en":"Big"},"price":1000}]}]'::jsonb) as id;
-select t_assert((select count(*) from item_edits where id = (select id from edit) and status = 'pending') = 1,
+select t_assert((select count(*) from item_edits where id = (select id from io_edit) and status = 'pending') = 1,
   'a vendor proposal waits in the approval queue');
 select t_assert((select count(*) from option_groups where vendor_id = 'fcb00000-0000-4000-8000-000000000001') = 3,
   'a pending proposal writes no option group yet');
 select t_assert(t_ms($q$select submit_item_options_edit('fcc00000-0000-4000-8000-000000000002', '[{"kind":"choice"}]'::jsonb)$q$)
   = 'submit_item_options_edit:invalid_groups', 'a group with no name is refused before the queue');
 select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000003"}', false);
-select approve_item_edit((select id from edit));
+select approve_item_edit((select id from io_edit));
 select t_assert((select count(*) from option_groups where vendor_id = 'fcb00000-0000-4000-8000-000000000001') = 4,
   'approval creates the group');
 select t_assert((select count(*) from options o join option_groups g on g.id = o.group_id

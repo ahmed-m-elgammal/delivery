@@ -104,6 +104,10 @@ class PersistentCartRepository implements CartRepository {
       _inner.setQuantity(vendorId, lineKey, quantity);
 
   @override
+  CartRefresh applyQuotedPrices(List<QuotedLinePrice> lines) =>
+      _inner.applyQuotedPrices(lines);
+
+  @override
   void clear() => _inner.clear();
 
   /// Same re-read as [restore], on a cart the customer already has: the lines

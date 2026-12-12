@@ -11,13 +11,26 @@ import 'package:orders/orders.dart';
 /// while a read is in flight so the customer never accepts a fee the server has
 /// already moved.
 class CartQuoteReader {
-  CartQuoteReader({required this.source, required this.onChanged});
+  CartQuoteReader({
+    required this.source,
+    required this.onChanged,
+    this.cart,
+    this.onPricesMoved,
+  });
 
   /// Who prices the fee; null on a build without a backend.
   final CartQuoteSource? source;
 
   /// Told when the flags move, so the screen redraws.
   final VoidCallback onChanged;
+
+  /// The cart the quote's per-line prices are written to; null leaves the cart
+  /// alone and only the fee is read.
+  final CartRepository? cart;
+
+  /// Told when a line's price moved or a line was dropped, so the cart says so
+  /// the way it already does for a menu price change.
+  final void Function(CartRefresh refresh)? onPricesMoved;
 
   bool _reading = false;
   CartQuote? _quote;
@@ -71,6 +84,21 @@ class CartQuoteReader {
       );
       if (token != _token) return;
       _quote = quote;
+      // the server's price for each line, for exactly the choices it was asked
+      // about: a line whose add-on moved shows the new number, and a line the
+      // quote refused leaves the cart
+      final seam = cart;
+      if (seam != null) {
+        final applied = seam.applyQuotedPrices([
+          for (final line in quote.lines)
+            QuotedLinePrice(
+              variantId: line.variantId,
+              optionIds: line.optionIds,
+              unitPricePiasters: line.unitPricePiasters,
+            ),
+        ]);
+        if (applied.changed) onPricesMoved?.call(applied);
+      }
     } on Object {
       // offline, or the cart is not quotable right now: the card fee stands
       if (token != _token) return;

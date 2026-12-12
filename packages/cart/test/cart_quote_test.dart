@@ -112,4 +112,46 @@ void main() {
     expect(orders.placements, 1);
     vm.dispose();
   });
+
+  test('the quote carries what the server charged for each line, and the cart '
+      'shows it', () async {
+    final cart = InMemoryCartRepository.fixture();
+    final before = cart.parts.value.single.lines.first;
+    final source = _Quote(
+      CartQuote(
+        itemsTotalPiasters: 19000,
+        deliveryFeePiasters: 2500,
+        totalPiasters: 21500,
+        mode: 'flat',
+        lines: [
+          CartQuoteLine(
+            variantId: before.product.id,
+            // the menu's add-on moved: the server charges more than the cart
+            // was holding
+            unitPricePiasters: before.unitPricePiasters + 400,
+          ),
+          for (final line in cart.parts.value.single.lines.skip(1))
+            CartQuoteLine(
+              variantId: line.product.id,
+              unitPricePiasters: line.unitPricePiasters,
+            ),
+        ],
+      ),
+    );
+    final vm = CartViewModel(
+      cartRepository: cart,
+      promoRepository: const FakePromoRepository(),
+      ordersRepository: InMemoryOrdersRepository(),
+      quoteSource: source,
+    );
+    await pumpEventQueue();
+
+    expect(
+      vm.parts.single.lines.first.unitPricePiasters,
+      before.unitPricePiasters + 400,
+    );
+    // the customer gets the same notice a menu price change gives
+    expect(vm.linesChanged, isTrue);
+    vm.dispose();
+  });
 }
