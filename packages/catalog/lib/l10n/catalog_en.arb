@@ -323,6 +323,10 @@
   "@vendorNextDay": {
     "description": "Vendor page: a window that closes after midnight"
   },
+  "vendorAllDay": "24 hours",
+  "@vendorAllDay": {
+    "description": "Vendor page: a window that opens and closes at the same time, which is a branch open around the clock"
+  },
   "vendorClosedUntil": "Closed today until {time}",
   "@vendorClosedUntil": {
     "description": "Vendor page: a holiday or one-off closure running now",

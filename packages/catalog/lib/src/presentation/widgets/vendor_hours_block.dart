@@ -33,8 +33,11 @@ class VendorHoursBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
     final languageCode = Localizations.localeOf(context).languageCode;
-    final lines = hoursLines(hours);
-    final closed = closedWeekdays(hours);
+    // a window past midnight is open on the next day too, so its tail is part
+    // of that day's hours and that day is not closed
+    final week = weekWithOvernightTails(hours);
+    final lines = hoursLines(week);
+    final closed = closedWeekdays(week);
     if (lines.isEmpty && closure == null) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
     final valueStyle = textTheme.bodySmall?.copyWith(
@@ -104,8 +107,10 @@ class VendorHoursBlock extends StatelessWidget {
   String _time(CatalogLocalizations l10n, String hhmm) =>
       formatWallClock(hhmm, am: l10n.timeAm, pm: l10n.timePm);
 
-  /// One window, with the next-day marker when it runs past midnight.
+  /// One window, with the next-day marker when it runs past midnight, or the
+  /// all-day line when it opens and closes at the same time.
   String _window(CatalogLocalizations l10n, OpeningWindow window) {
+    if (window.isAllDay) return l10n.vendorAllDay;
     final closes = _time(l10n, window.closes);
     return l10n.vendorWindow(
       _time(l10n, window.opens),

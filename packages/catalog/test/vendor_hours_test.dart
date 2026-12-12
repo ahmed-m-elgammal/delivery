@@ -170,4 +170,57 @@ void main() {
     await tester.pumpWidget(_host(hours: const []));
     expect(find.text('Opening hours'), findsNothing);
   });
+
+  testWidgets('a branch open around the clock reads as 24 hours', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        hours: const [
+          OpeningWindow(weekday: 0, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 1, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 2, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 3, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 4, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 5, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 6, opens: '00:00', closes: '00:00'),
+        ],
+      ),
+    );
+    expect(find.text('Saturday - Friday: 24 hours'), findsOneWidget);
+    // the string every seeded branch used to print
+    expect(find.textContaining('12:00 AM - 12:00 AM'), findsNothing);
+  });
+
+  testWidgets('an overnight window shows on the day it runs into', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        hours: const [
+          OpeningWindow(weekday: 6, opens: '20:00', closes: '02:00'),
+        ],
+      ),
+    );
+    expect(find.text('Saturday: 8:00 PM - 2:00 AM (next day)'), findsOneWidget);
+    expect(find.text('Sunday: 12:00 AM - 2:00 AM'), findsOneWidget);
+    // Sunday is open in its first two hours, so it is not a closed day
+    expect(
+      find.text('Closed: Monday, Tuesday, Wednesday, Thursday, Friday'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the all-day line is Arabic in Arabic', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        locale: 'ar',
+        hours: const [
+          OpeningWindow(weekday: 5, opens: '00:00', closes: '00:00'),
+          OpeningWindow(weekday: 6, opens: '00:00', closes: '00:00'),
+        ],
+      ),
+    );
+    expect(find.text('الجمعة - السبت: ٢٤ ساعة'), findsOneWidget);
+  });
 }

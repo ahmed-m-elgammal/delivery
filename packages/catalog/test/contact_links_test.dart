@@ -104,4 +104,32 @@ void main() {
     expect(uri.host, 'wa.me');
     expect(uri.queryParameters['text'], 'مرحبا');
   });
+
+  test('a country code written with the trunk 0 still reads', () {
+    // "+20 0100 123 4567" is how Egyptians write a mobile with the code in
+    // front; refusing it left that shop with no Call and no WhatsApp at all
+    expect(egyptE164('+20 0100 123 4567'), '201001234567');
+    expect(egyptE164('+20 01001234567'), '201001234567');
+    expect(telUri('+20 0100 123 4567'), 'tel:+201001234567');
+    expect(whatsAppUri('+20 0100 123 4567'), 'https://wa.me/201001234567');
+  });
+
+  test('a national number with a leading zero is refused', () {
+    // 20 plus a national number that starts with 0 is not a number any
+    // Egyptian dials; the link built from it rings a stranger
+    expect(egyptE164('20012345678'), isNull);
+    expect(egyptE164('+20 0 1234 5678'), isNull);
+    expect(telUri('20012345678'), isNull);
+  });
+
+  test('WhatsApp is a mobile only, never a landline', () {
+    // 02 2345 6789 is a Cairo landline: wa.me would open a chat nobody is on,
+    // so the page offers Call alone
+    expect(isEgyptMobile('0100 123 4567'), isTrue);
+    expect(isEgyptMobile('+20 100 123 4567'), isTrue);
+    expect(isEgyptMobile('0223456789'), isFalse);
+    expect(isEgyptMobile(''), isFalse);
+    expect(whatsAppUri('0223456789'), isNull);
+    expect(telUri('0223456789'), 'tel:+20223456789');
+  });
 }

@@ -20,9 +20,15 @@ class OpeningWindow {
   final String opens;
   final String closes;
 
-  /// A window that closes at or before it opens runs past midnight
+  /// A window that opens and closes at the same wall clock time covers the
+  /// whole day. Every branch in the real-menu seed writes 00:00 to 00:00 for a
+  /// shop that never closes, and `vendor_is_open` (0034) reads it the same way:
+  /// closes at or before opens runs one full day.
+  bool get isAllDay => opens == closes;
+
+  /// A window that closes before it opens runs past midnight
   /// (`docs/schema-v1.md:39`).
-  bool get closesAfterMidnight => closes.compareTo(opens) <= 0;
+  bool get closesAfterMidnight => !isAllDay && closes.compareTo(opens) < 0;
 
   /// What makes two days read the same: their windows, in opening order.
   String get signature => '$opens-$closes';
@@ -141,8 +147,32 @@ int _nextDay(int day) => weekOrder[(weekOrder.indexOf(day) + 1) % 7];
 String _signature(List<OpeningWindow> windows) =>
     windows.map((w) => w.signature).join(',');
 
+/// The wall clock moment a day starts, in the 'HH:MM' shape the server sends.
+const String midnight = '00:00';
+
+/// The week with each overnight window's tail carried onto the next day, as a
+/// window that opens at midnight and closes when yesterday's window closed.
+///
+/// `vendor_is_open` (0034) reads yesterday's row for the same reason: a branch
+/// open 20:00 to 02:00 is open at 00:30 the next day. Without the tail the page
+/// names that day as closed and shows no hours for the window the customer is
+/// standing in, while the Open pill says the shop is open.
+List<OpeningWindow> weekWithOvernightTails(List<OpeningWindow> week) => [
+  ...week,
+  for (final window in week)
+    if (window.closesAfterMidnight)
+      OpeningWindow(
+        weekday: _nextDay(window.weekday),
+        opens: midnight,
+        closes: window.closes,
+      ),
+];
+
 /// The weekdays with no window at all, in week order. The page names them, so a
 /// grouped run is never read as covering a day the shop is shut.
+///
+/// Pass the week from [weekWithOvernightTails]: a day that only carries
+/// yesterday's tail is open in its first hours, so it is not a closed day.
 List<int> closedWeekdays(List<OpeningWindow> week) {
   final open = {for (final window in week) window.weekday};
   return [

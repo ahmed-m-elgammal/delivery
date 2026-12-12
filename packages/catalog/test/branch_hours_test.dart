@@ -142,13 +142,19 @@ void main() {
     expect(hoursLines(const []), isEmpty);
   });
 
-  test('a window that closes at or before it opens runs past midnight', () {
+  test('a window that closes before it opens runs past midnight', () {
     const late = OpeningWindow(weekday: 1, opens: '20:00', closes: '02:00');
-    const same = OpeningWindow(weekday: 1, opens: '09:00', closes: '09:00');
     const normal = OpeningWindow(weekday: 1, opens: '09:00', closes: '23:00');
     expect(late.closesAfterMidnight, isTrue);
-    expect(same.closesAfterMidnight, isTrue);
     expect(normal.closesAfterMidnight, isFalse);
+  });
+
+  test('a window that opens and closes at once is all day', () {
+    // every branch in the real-menu seed writes 00:00 to 00:00 for a shop that
+    // never closes: one whole day, not a window past midnight
+    const allDay = OpeningWindow(weekday: 0, opens: '00:00', closes: '00:00');
+    expect(allDay.isAllDay, isTrue);
+    expect(allDay.closesAfterMidnight, isFalse);
   });
 
   test('the clock reads in the language it is given', () {
@@ -159,5 +165,50 @@ void main() {
     expect(formatWallClock('20:00', am: 'ص', pm: 'م'), '8:00 م');
     // a value the server should never send is shown as it came, not crashed on
     expect(formatWallClock('nonsense', am: 'AM', pm: 'PM'), 'nonsense');
+  });
+
+  test('an overnight window is carried onto the next day', () {
+    // a shop open 20:00 to 02:00 on Saturday with nothing written for Sunday:
+    // at 00:30 on Sunday it is open, because vendor_is_open (0034) reads
+    // yesterday's row
+    const saturday = [
+      OpeningWindow(weekday: 6, opens: '20:00', closes: '02:00'),
+    ];
+    final week = weekWithOvernightTails(saturday);
+    final sunday = week.where((w) => w.weekday == 0).toList();
+    expect(sunday, hasLength(1));
+    expect(sunday.single.opens, midnight);
+    expect(sunday.single.closes, '02:00');
+    // the tail ends inside its own day, so it carries no next-day marker
+    expect(sunday.single.closesAfterMidnight, isFalse);
+  });
+
+  test('the day after an overnight window is not named closed', () {
+    const saturday = [
+      OpeningWindow(weekday: 6, opens: '20:00', closes: '02:00'),
+    ];
+    // the raw week has no Sunday row, so it used to read as closed
+    expect(closedWeekdays(saturday), contains(0));
+    final week = weekWithOvernightTails(saturday);
+    expect(closedWeekdays(week), isNot(contains(0)));
+    // the rest of the week is still shut
+    expect(closedWeekdays(week), [1, 2, 3, 4, 5]);
+  });
+
+  test('the midnight boundary wraps from the last day to the first', () {
+    // Friday 20:00 to 02:00 hands its tail to Saturday, the day the page's week
+    // starts on, so the wrap cannot lose it
+    const friday = [
+      OpeningWindow(weekday: 5, opens: '20:00', closes: '02:00'),
+    ];
+    final week = weekWithOvernightTails(friday);
+    expect(week.where((w) => w.weekday == 6).single.opens, midnight);
+    expect(closedWeekdays(week), isNot(contains(6)));
+  });
+
+  test('an all-day window has no tail to carry', () {
+    const allDay = [OpeningWindow(weekday: 0, opens: '00:00', closes: '00:00')];
+    expect(weekWithOvernightTails(allDay), hasLength(1));
+    expect(closedWeekdays(allDay), isNot(contains(0)));
   });
 }

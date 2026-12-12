@@ -184,6 +184,10 @@
   "@vendorNextDay": {
     "description": "Vendor page: a window that closes after midnight"
   },
+  "vendorAllDay": "٢٤ ساعة",
+  "@vendorAllDay": {
+    "description": "Vendor page: a window that opens and closes at the same time, which is a branch open around the clock"
+  },
   "vendorClosedUntil": "مغلق اليوم حتى {time}",
   "@vendorClosedUntil": {
     "description": "Vendor page: a holiday or one-off closure running now",

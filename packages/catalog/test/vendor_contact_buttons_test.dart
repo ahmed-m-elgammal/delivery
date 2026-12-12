@@ -85,4 +85,23 @@ void main() {
     await tester.tap(find.text('Call 068 333 4444'));
     expect(dialled, ['068 333 4444']);
   });
+
+  testWidgets('a landline is offered Call alone, the mobile beside it both', (
+    tester,
+  ) async {
+    final chatted = <String>[];
+    await frame(
+      tester,
+      numbers: const ['0100 123 4567', '02 2345 6789'],
+      labelWithNumber: true,
+      onCall: (_) {},
+      onWhatsApp: chatted.add,
+    );
+    expect(find.text('Call 02 2345 6789'), findsOneWidget);
+    expect(find.text('WhatsApp 0100 123 4567'), findsOneWidget);
+    // a landline has no WhatsApp, so no button that opens a dead chat
+    expect(find.text('WhatsApp 02 2345 6789'), findsNothing);
+    await tester.tap(find.text('WhatsApp 0100 123 4567'));
+    expect(chatted, ['0100 123 4567']);
+  });
 }

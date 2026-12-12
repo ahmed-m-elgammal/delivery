@@ -20,9 +20,14 @@ String? egyptE164(String? phone) {
   // 00 is the international prefix; the number after it already has a country
   if (digits.startsWith('00')) digits = digits.substring(2);
   // already international: 20 plus the national number, and the national
-  // number has to be one of the shapes Egypt actually dials
+  // number has to be one of the shapes Egypt actually dials. A trunk 0 after
+  // the country code ("+20 0100 123 4567") is how Egyptians write it, so one
+  // leading zero is dropped before the shape is checked.
   if (digits.startsWith('20')) {
-    return _national(digits.substring(2)) == null ? null : digits;
+    var rest = digits.substring(2);
+    if (rest.startsWith('0')) rest = rest.substring(1);
+    final national = _national(rest);
+    return national == null ? null : '20$national';
   }
   // a local number: the trunk 0 is not part of the international form
   if (digits.startsWith('0')) {
@@ -42,8 +47,11 @@ String? egyptE164(String? phone) {
 /// A mobile is ten digits and starts with 1. A landline never starts with 1 and
 /// has eight or nine national digits, never ten: Alexandria (area 3) plus seven
 /// is eight, and Cairo (2) or a governorate area code (68, 45, 95 ...) plus
-/// seven is nine. Anything else has lost a digit or has one too many.
+/// seven is nine. Anything else has lost a digit or has one too many. A
+/// national number never starts with 0: the trunk 0 belongs to the local form
+/// only, so "20012345678" is not a number this app can dial.
 String? _national(String national) {
+  if (national.startsWith('0')) return null;
   if (national.length == 10 && national.startsWith('1')) return national;
   if (national.length == 8 && national.startsWith('3')) return national;
   if (national.length == 9 && !national.startsWith('1')) return national;
@@ -66,6 +74,16 @@ String _asciiDigits(String text) {
   return out.toString();
 }
 
+/// True when [phone] is an Egyptian mobile, the only shape WhatsApp reaches.
+/// A landline's `wa.me` link opens a chat nobody is on, so the page offers no
+/// WhatsApp button for one.
+bool isEgyptMobile(String? phone) {
+  final e164 = egyptE164(phone);
+  if (e164 == null) return false;
+  final national = e164.substring(2);
+  return national.length == 10 && national.startsWith('1');
+}
+
 /// `tel:` uri for the Call button, or null when there is no number.
 String? telUri(String? phone) {
   final e164 = egyptE164(phone);
@@ -73,10 +91,11 @@ String? telUri(String? phone) {
 }
 
 /// `https://wa.me/` uri for the WhatsApp button, or null when there is no
-/// number. A message is prefilled when [text] is given.
+/// number, or the number is not a mobile. A message is prefilled when [text] is
+/// given.
 String? whatsAppUri(String? phone, {String? text}) {
   final e164 = egyptE164(phone);
-  if (e164 == null) return null;
+  if (e164 == null || !isEgyptMobile(phone)) return null;
   final base = 'https://wa.me/$e164';
   final body = (text ?? '').trim();
   return body.isEmpty ? base : '$base?text=${Uri.encodeComponent(body)}';

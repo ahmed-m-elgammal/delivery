@@ -493,6 +493,12 @@ abstract class CatalogLocalizations {
   /// **' (next day)'**
   String get vendorNextDay;
 
+  /// Vendor page: a window that opens and closes at the same time, which is a branch open around the clock
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get vendorAllDay;
+
   /// Vendor page: a holiday or one-off closure running now
   ///
   /// In en, this message translates to:

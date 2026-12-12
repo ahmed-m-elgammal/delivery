@@ -242,6 +242,9 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorNextDay => ' (اليوم التالي)';
 
   @override
+  String get vendorAllDay => '٢٤ ساعة';
+
+  @override
   String vendorClosedUntil(String time) {
     return 'مغلق اليوم حتى $time';
   }

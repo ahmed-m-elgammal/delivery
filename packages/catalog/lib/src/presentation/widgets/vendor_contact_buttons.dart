@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../../domain/contact_links.dart';
 
 /// Call and WhatsApp actions under the vendor info card (wireframe 2-vendor).
 ///
@@ -17,7 +18,8 @@ import '../../../l10n/catalog_localizations.dart';
 /// the catalog package holds no platform call, so the app opens the `tel:` and
 /// `wa.me` links (see `contact_links.dart` for the number normalization). A
 /// branch with no number at all draws nothing here, and the screen says so in
-/// one line instead.
+/// one line instead. WhatsApp is offered for a mobile only: a landline has no
+/// WhatsApp, so that row carries Call alone.
 class VendorContactButtons extends StatelessWidget {
   const VendorContactButtons({
     required this.numbers,
@@ -56,7 +58,9 @@ class VendorContactButtons extends StatelessWidget {
                 ? l10n.whatsappNumber(numbers[i])
                 : l10n.whatsapp,
             onCall: onCall == null ? null : () => onCall!(numbers[i]),
-            onWhatsApp: onWhatsApp == null
+            // WhatsApp reaches a mobile only: a landline would open a chat
+            // nobody is on, so that number gets the Call button alone
+            onWhatsApp: onWhatsApp == null || !isEgyptMobile(numbers[i])
                 ? null
                 : () => onWhatsApp!(numbers[i]),
           ),
