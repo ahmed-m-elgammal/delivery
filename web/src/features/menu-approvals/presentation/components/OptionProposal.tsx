@@ -2,6 +2,7 @@
 
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
+import { formatCount } from '@/lib/format';
 import { useI18n } from '@/i18n';
 import { pick, type PendingOptionGroup } from '../../domain/approvals';
 import styles from './approvals.module.css';
@@ -14,8 +15,26 @@ import styles from './approvals.module.css';
  * approved without anyone seeing the groups or the add-on on each option - and
  * approving publishes them (0169 applies them in the same live edit as a price).
  */
-export function OptionProposal({ groups }: { groups: PendingOptionGroup[] | null }) {
+export function OptionProposal({
+  groups,
+  problem = null,
+}: {
+  groups: PendingOptionGroup[] | null;
+  /** Set when the proposal's choices cannot be approved as they stand. */
+  problem?: 'unreadable' | 'incomplete' | null;
+}) {
   const { t, locale } = useI18n();
+  if (problem) {
+    // the queue says what it cannot read instead of showing an empty list, which
+    // would read as "this clears every choice"
+    return (
+      <div className={styles.options} role="alert">
+        <span className={styles.meta}>
+          {t(problem === 'unreadable' ? 'approvals.optionsUnreadable' : 'approvals.optionsIncomplete')}
+        </span>
+      </div>
+    );
+  }
   // a row written before this key existed carries nothing, and a proposal that
   // does not touch the choices is not this component's business
   if (!groups) return null;
@@ -33,12 +52,20 @@ export function OptionProposal({ groups }: { groups: PendingOptionGroup[] | null
           <div className={styles.chips}>
             <Pill tone="primary">{t(group.kind === 'choice' ? 'opt.kindChoice' : 'opt.kindExtra')}</Pill>
             <span className={styles.meta}>
-              {t('opt.min')}: {String(group.minSelect)}
+              {t('opt.min')}: {formatCount(group.minSelect, locale)}
             </span>
             <span className={styles.meta}>
-              {t('opt.max')}: {group.maxSelect === null ? t('opt.noMax') : String(group.maxSelect)}
+              {t('opt.max')}:{' '}
+              {group.kind === 'choice'
+                ? formatCount(1, locale)
+                : group.maxSelect === null
+                  ? t('opt.noMax')
+                  : formatCount(group.maxSelect, locale)}
             </span>
           </div>
+          {group.minSelect > group.options.filter((entry) => entry.available).length ? (
+            <Pill tone="error">{t('approvals.optionsShort')}</Pill>
+          ) : null}
           <div className={styles.chips}>
             {group.options.map((option, optionIndex) => (
               <span className={styles.chip} key={optionIndex}>

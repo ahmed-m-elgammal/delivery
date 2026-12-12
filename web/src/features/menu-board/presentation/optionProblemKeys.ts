@@ -12,13 +12,18 @@ const KEYS: Record<OptionProblemCode, string> = {
   boundsAboveCount: 'opt.problem.boundsAboveCount',
   optionNameMissing: 'opt.problem.optionNameMissing',
   duplicateName: 'opt.problem.duplicateName',
+  minAboveAvailable: 'opt.problem.minAboveAvailable',
   priceBad: 'opt.problem.priceBad',
   priceNegative: 'opt.problem.priceNegative',
 };
 
 /** The sentence for one code, in the reader's language. */
-export function optionProblemText(t: (key: string) => string, code: OptionProblemCode): string {
-  return t(KEYS[code]);
+export function optionProblemText(
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  code: OptionProblemCode,
+  vars?: Record<string, string | number>,
+): string {
+  return t(KEYS[code], vars);
 }
 
 /**
@@ -26,7 +31,7 @@ export function optionProblemText(t: (key: string) => string, code: OptionProble
  * fine. `optionKey` narrows the search to one option's fields.
  */
 export function fieldProblem(
-  t: (key: string) => string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
   problems: OptionProblem[],
   groupKey: string,
   codes: OptionProblemCode[],
@@ -38,5 +43,7 @@ export function fieldProblem(
       codes.includes(problem.code) &&
       (optionKey === undefined || problem.optionKey === optionKey),
   );
-  return found ? optionProblemText(t, found.code) : undefined;
+  return found
+    ? optionProblemText(t, found.code, found.conflict ? { option: found.conflict } : undefined)
+    : undefined;
 }

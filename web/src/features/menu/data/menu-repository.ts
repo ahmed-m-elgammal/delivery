@@ -15,7 +15,13 @@ import {
   type ItemOptionGroupRow,
 } from '../domain/itemOptions.ts';
 
-export type MenuFailure = 'noSession' | 'notAllowed' | 'alreadyPending' | 'failed';
+export type MenuFailure =
+  | 'noSession'
+  | 'notAllowed'
+  | 'alreadyPending'
+  | 'gone'
+  | 'invalid'
+  | 'failed';
 
 export class MenuError extends Error {
   readonly code: MenuFailure;
@@ -80,6 +86,10 @@ function optionsFailureFor(error: { code?: string; message?: string }): MenuErro
   const message = error.message ?? '';
   if (message.includes('already_pending')) return new MenuError('alreadyPending');
   if (message.includes('not_allowed')) return new MenuError('notAllowed');
+  // the item left the menu while the sheet was open: retrying cannot help
+  if (message.includes('item_not_found')) return new MenuError('gone');
+  // the shape the form should have caught: the vendor has fields to fix
+  if (message.includes('invalid_groups')) return new MenuError('invalid');
   return new MenuError('failed');
 }
 

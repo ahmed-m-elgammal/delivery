@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
-import type { OptionGroupDraft } from '../../domain/optionDrafts';
+import type { OptionGroupDraft, OptionProblemCode } from '../../domain/optionDrafts';
 import type { ItemOptionsState } from '../useItemOptions';
 import { fieldProblem, optionProblemText } from '../optionProblemKeys';
 import { OptionRow } from './OptionRow';
@@ -19,13 +19,9 @@ import styles from './options.module.css';
  */
 export function OptionGroupEditor({
   group,
-  index,
-  count,
   state,
 }: {
   group: OptionGroupDraft;
-  index: number;
-  count: number;
   state: ItemOptionsState;
 }) {
   const { t } = useI18n();
@@ -33,15 +29,38 @@ export function OptionGroupEditor({
   const change = (next: (draft: OptionGroupDraft) => OptionGroupDraft) =>
     state.changeGroup(group.key, next);
   const noOptions = problems.some((problem) => problem.groupKey === group.key && problem.code === 'noOptions');
+  // each bound error lands on the field it is about: what the vendor typed as
+  // the least stays on the least, and everything about the most lands on the most
+  const minCodes: OptionProblemCode[] =
+    group.kind === 'choice' ? ['minBad', 'minAboveOne', 'boundsAboveCount'] : ['minBad', 'minAboveAvailable'];
+  const maxCodes: OptionProblemCode[] = ['maxBad', 'minAboveMax', 'boundsAboveCount'];
+  const optionCodes: OptionProblemCode[] = ['optionNameMissing', 'duplicateName'];
   return (
-    <div className={styles.groupCard}>
+    <div
+      className={styles.groupCard}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        const from = event.dataTransfer.getData('application/x-option-group');
+        if (!from) return;
+        event.preventDefault();
+        event.stopPropagation();
+        state.reorderGroup(from, group.key);
+      }}
+    >
       <div className={styles.groupTools}>
-        <Button variant="ghost" onClick={() => state.moveGroup(group.key, -1)} disabled={index === 0}>
-          {t('opt.moveUp')}
-        </Button>
-        <Button variant="ghost" onClick={() => state.moveGroup(group.key, 1)} disabled={index === count - 1}>
-          {t('opt.moveDown')}
-        </Button>
+        <span
+          className={styles.handle}
+          role="button"
+          tabIndex={0}
+          aria-label={t('opt.reorder')}
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.setData('application/x-option-group', group.key);
+            event.dataTransfer.effectAllowed = 'move';
+          }}
+        >
+          ⋮⋮
+        </span>
         <Button variant="ghost" onClick={() => state.removeGroup(group.key)}>
           {t('opt.removeGroup')}
         </Button>
@@ -90,10 +109,7 @@ export function OptionGroupEditor({
           inputMode="numeric"
           dir="ltr"
           value={group.minSelect}
-          error={
-            fieldProblem(t, problems, group.key, ['minBad', 'minAboveOne', 'minAboveMax', 'boundsAboveCount']) ??
-            undefined
-          }
+          error={fieldProblem(t, problems, group.key, minCodes)}
           onChange={(event) => change((draft) => ({ ...draft, minSelect: event.target.value }))}
         />
         {group.kind === 'extra' ? (
@@ -103,7 +119,7 @@ export function OptionGroupEditor({
             inputMode="numeric"
             dir="ltr"
             value={group.maxSelect}
-            error={fieldProblem(t, problems, group.key, ['maxBad'])}
+            error={fieldProblem(t, problems, group.key, maxCodes)}
             onChange={(event) => change((draft) => ({ ...draft, maxSelect: event.target.value }))}
           />
         ) : null}
@@ -113,14 +129,16 @@ export function OptionGroupEditor({
           {optionProblemText(t, 'noOptions')}
         </p>
       ) : null}
-      {group.options.map((option, optionIndex) => (
+      {group.options.map((option) => (
         <OptionRow
           key={option.key}
           groupKey={group.key}
           option={option}
-          index={optionIndex}
-          count={group.options.length}
-          state={state}
+          nameProblem={fieldProblem(t, problems, group.key, optionCodes, option.key)}
+          priceProblem={fieldProblem(t, problems, group.key, ['priceBad', 'priceNegative'], option.key)}
+          changeOption={state.changeOption}
+          reorderOption={state.reorderOption}
+          removeOption={state.removeOption}
         />
       ))}
       <div className={styles.actions}>

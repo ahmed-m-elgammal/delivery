@@ -31,7 +31,15 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
         </span>
       ) : (
-        <Pill tone="primary">{t(edit.archive ? 'approvals.archiveKind' : 'approvals.changeKind')}</Pill>
+        <Pill tone="primary">
+          {t(
+            edit.archive
+              ? 'approvals.archiveKind'
+              : edit.optionGroups !== null
+                ? 'approvals.optionsKind'
+                : 'approvals.changeKind',
+          )}
+        </Pill>
       )}
       {edit.renameTo ? (
         <span className={styles.meta}>
@@ -81,10 +89,14 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           </span>
         ))}
       </div>
-      <OptionProposal groups={edit.optionGroups} />
+      <OptionProposal groups={edit.optionGroups} problem={edit.optionsProblem ?? null} />
       {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
       <div className={styles.actions}>
-        <Button onClick={() => void state.approve(edit.id)} disabled={state.busyId !== null}>
+        {/* a proposal whose choices cannot be read must not be approved blind */}
+        <Button
+          onClick={() => void state.approve(edit.id)}
+          disabled={state.busyId !== null || Boolean(edit.optionsProblem)}
+        >
           {busy ? t('approvals.working') : t('approvals.approve')}
         </Button>
         <Button

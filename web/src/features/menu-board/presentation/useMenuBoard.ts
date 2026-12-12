@@ -249,6 +249,7 @@ export function useMenuBoard(vendorId: string | null): MenuBoardState {
 
   const closeSheet = useCallback(() => setSheet(null), []);
 
+
   const editSheet = useCallback((change: (draft: SheetDraft) => SheetDraft) => {
     setSheet((current) => (current ? { ...current, draft: change(current.draft), problem: null } : current));
   }, []);

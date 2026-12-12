@@ -1,45 +1,59 @@
 'use client';
 
+import { memo } from 'react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import type { OptionDraft } from '../../domain/optionDrafts';
-import type { ItemOptionsState } from '../useItemOptions';
-import { fieldProblem } from '../optionProblemKeys';
 import styles from './options.module.css';
 
 /**
- * One option in a group: its two names, the add-on it costs, and the switch
- * that takes it off the menu without deleting it. The arrows move it, because
- * the order of the array is the sort_order a customer sees (0168 numbers the
- * rows in the order they arrive).
+ * One option in a group: its two names, the add-on it costs, a handle to drag
+ * it into another place, the switch that takes it off the menu without deleting
+ * it, and the way to remove it. Nothing else: the order of the array is the
+ * sort_order a customer sees (0168 numbers the rows in the order they arrive),
+ * and the handle is the one control that changes it.
+ *
+ * Memoised on its own values: a group with eight options redraws the row being
+ * typed in, not all eight. That is why the problems arrive as two sentences
+ * rather than the whole state object.
  */
-export function OptionRow({
+export const OptionRow = memo(function OptionRow({
   groupKey,
   option,
-  index,
-  count,
-  state,
+  nameProblem,
+  priceProblem,
+  changeOption,
+  reorderOption,
+  removeOption,
 }: {
   groupKey: string;
   option: OptionDraft;
-  index: number;
-  count: number;
-  state: ItemOptionsState;
+  nameProblem?: string;
+  priceProblem?: string;
+  changeOption: (groupKey: string, optionKey: string, change: (draft: OptionDraft) => OptionDraft) => void;
+  reorderOption: (groupKey: string, fromKey: string, toKey: string) => void;
+  removeOption: (groupKey: string, optionKey: string) => void;
 }) {
   const { t } = useI18n();
-  const problems = state.problems;
-  const change = (next: (draft: OptionDraft) => OptionDraft) =>
-    state.changeOption(groupKey, option.key, next);
+  const change = (next: (draft: OptionDraft) => OptionDraft) => changeOption(groupKey, option.key, next);
   return (
-    <div className={styles.optionRow}>
+    <div
+      className={styles.optionRow}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        const from = event.dataTransfer.getData('text/plain');
+        if (from) reorderOption(groupKey, from, option.key);
+      }}
+    >
       <div className={styles.fieldRow}>
         <TextField
           label={t('opt.optionNameAr')}
           dir="rtl"
           value={option.nameAr}
-          error={fieldProblem(t, problems, groupKey, ['optionNameMissing', 'duplicateName'], option.key)}
+          error={nameProblem}
           onChange={(event) => change((draft) => ({ ...draft, nameAr: event.target.value }))}
         />
         <TextField
@@ -53,30 +67,33 @@ export function OptionRow({
           inputMode="decimal"
           dir="ltr"
           value={option.price}
-          error={fieldProblem(t, problems, groupKey, ['priceBad', 'priceNegative'], option.key)}
+          error={priceProblem}
           onChange={(event) => change((draft) => ({ ...draft, price: event.target.value }))}
         />
       </div>
       <div className={styles.optionTools}>
+        <span
+          className={styles.handle}
+          role="button"
+          tabIndex={0}
+          aria-label={t('opt.reorder')}
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.setData('text/plain', option.key);
+            event.dataTransfer.effectAllowed = 'move';
+          }}
+        >
+          ⋮⋮
+        </span>
         <Toggle
           checked={option.available}
           label={t(option.available ? 'opt.availableOn' : 'opt.availableOff')}
           onChange={() => change((draft) => ({ ...draft, available: !draft.available }))}
         />
-        <Button variant="ghost" onClick={() => state.moveOption(groupKey, option.key, -1)} disabled={index === 0}>
-          {t('opt.moveUp')}
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => state.moveOption(groupKey, option.key, 1)}
-          disabled={index === count - 1}
-        >
-          {t('opt.moveDown')}
-        </Button>
-        <Button variant="ghost" onClick={() => state.removeOption(groupKey, option.key)}>
+        <Button variant="ghost" onClick={() => removeOption(groupKey, option.key)}>
           {t('opt.removeOption')}
         </Button>
       </div>
     </div>
   );
-}
+});

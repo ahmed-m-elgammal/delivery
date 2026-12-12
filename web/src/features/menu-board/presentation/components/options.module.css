@@ -64,6 +64,21 @@
   background: var(--color-surface);
 }
 
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border-radius: var(--radius-sm);
+  border: var(--hairline) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  letter-spacing: var(--letter-spacing-caps);
+  cursor: grab;
+}
+
 .optionTools {
   display: flex;
   flex-wrap: wrap;

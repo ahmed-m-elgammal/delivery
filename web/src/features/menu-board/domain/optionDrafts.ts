@@ -103,6 +103,7 @@ export type OptionProblemCode =
   | 'maxBad'
   | 'minAboveMax'
   | 'boundsAboveCount'
+  | 'minAboveAvailable'
   | 'optionNameMissing'
   | 'duplicateName'
   | 'priceBad'
@@ -112,11 +113,24 @@ export interface OptionProblem {
   code: OptionProblemCode;
   groupKey: string;
   optionKey?: string;
+  /** The name the option clashes with, for a duplicate inside one group. */
+  conflict?: string;
 }
 
-/** A whole number typed into a count field, or null when it is not one. */
+/**
+ * A whole number typed into a count field, or null when it is not one. Arabic
+ * digits and a decimal comma are read the way the add-on field reads them, so ٢
+ * means two in a bound exactly as it does in a price.
+ */
 function wholeNumber(text: string): number | null {
-  const trimmed = text.trim();
+  // Arabic-Indic and Persian digits, and the Arabic decimal comma, are read the
+  // way the add-on field reads them (the same rule as lib/format, written here
+  // because this file is loaded by tests without the app's import alias)
+  const trimmed = text
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\u066b\u066c٬,]/g, '')
+    .trim();
   if (trimmed === '') return null;
   return /^\d+$/.test(trimmed) ? Number(trimmed) : null;
 }
@@ -151,6 +165,12 @@ export function optionProblems(
       continue;
     }
     const count = group.options.length;
+    // A switched-off option can come back, so the most a customer picks is
+    // measured against every option in the group. The least is measured against
+    // the ones on sale today: a required group with every option switched off
+    // would be approved (0168 counts options, not available ones) and then
+    // refuse every selection with group_min (0164).
+    const available = group.options.filter((option) => option.available).length;
     const min = group.minSelect.trim() === '' ? 0 : wholeNumber(group.minSelect);
     if (min === null) problems.push({ code: 'minBad', groupKey: group.key });
     if (group.kind === 'choice') {
@@ -158,6 +178,7 @@ export function optionProblems(
       // reads it as 1 (0164), so only the minimum can be wrong here
       if (min !== null && min > 1) problems.push({ code: 'minAboveOne', groupKey: group.key });
       if (min !== null && min > count) problems.push({ code: 'boundsAboveCount', groupKey: group.key });
+      if (min !== null && min > available) problems.push({ code: 'minAboveAvailable', groupKey: group.key });
     } else {
       const max = group.maxSelect.trim() === '' ? null : wholeNumber(group.maxSelect);
       if (group.maxSelect.trim() !== '' && (max === null || max < 1)) {
@@ -169,19 +190,24 @@ export function optionProblems(
       if ((min !== null && min > count) || (max !== null && max > count)) {
         problems.push({ code: 'boundsAboveCount', groupKey: group.key });
       }
+      if (min !== null && min > available) {
+        problems.push({ code: 'minAboveAvailable', groupKey: group.key });
+      }
     }
-    const seenAr = new Set<string>();
-    const seenEn = new Set<string>();
+    const seenAr = new Map<string, string>();
+    const seenEn = new Map<string, string>();
     for (const option of group.options) {
       const ar = folded(option.nameAr);
       const en = folded(option.nameEn);
+      const clash = (ar !== '' ? seenAr.get(ar) : undefined) ?? (en !== '' ? seenEn.get(en) : undefined) ?? null;
       if (ar === '' && en === '') {
         problems.push({ code: 'optionNameMissing', groupKey: group.key, optionKey: option.key });
-      } else if ((ar !== '' && seenAr.has(ar)) || (en !== '' && seenEn.has(en))) {
-        problems.push({ code: 'duplicateName', groupKey: group.key, optionKey: option.key });
+      } else if (clash !== null) {
+        // named, so the vendor knows which row to change rather than guessing
+        problems.push({ code: 'duplicateName', groupKey: group.key, optionKey: option.key, conflict: clash });
       }
-      if (ar !== '') seenAr.add(ar);
-      if (en !== '') seenEn.add(en);
+      if (ar !== '') seenAr.set(ar, option.nameAr.trim());
+      if (en !== '') seenEn.set(en, option.nameEn.trim());
       const typed = option.price.trim();
       if (typed.startsWith('-')) {
         problems.push({ code: 'priceNegative', groupKey: group.key, optionKey: option.key });

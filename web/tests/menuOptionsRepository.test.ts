@@ -96,6 +96,11 @@ test('0171 refusals are told apart by what it says', async () => {
   await assert.rejects(
     createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:invalid_groups' }))
       .submitItemOptions('i', []),
-    (error: MenuError) => error.code === 'failed',
+    (error: MenuError) => error.code === 'invalid',
+  );
+  await assert.rejects(
+    createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:item_not_found' }))
+      .submitItemOptions('i', []),
+    (error: MenuError) => error.code === 'gone',
   );
 });

@@ -82,31 +82,6 @@ const OPTION_SEED: Record<string, ItemOptionGroup[]> = {
   ],
 };
 
-/** The server's jsonb, back into the shape the editor reads. */
-function liveFromPayload(groups: Array<Record<string, unknown>>): ItemOptionGroup[] {
-  return groups.map((group) => {
-    const name = (group.name ?? {}) as { ar?: string; en?: string };
-    const raw = Array.isArray(group.options) ? group.options : [];
-    return {
-      nameAr: name.ar ?? '',
-      nameEn: name.en ?? '',
-      kind: group.kind === 'extra' ? 'extra' : 'choice',
-      minSelect: Number(group.min_select ?? 0),
-      maxSelect:
-        group.max_select === null || group.max_select === undefined ? null : Number(group.max_select),
-      options: raw.map((entry) => {
-        const option = (entry ?? {}) as { name?: { ar?: string; en?: string }; price?: number; is_available?: boolean };
-        return {
-          nameAr: option.name?.ar ?? '',
-          nameEn: option.name?.en ?? '',
-          pricePiasters: Number(option.price ?? 0),
-          available: option.is_available !== false,
-        };
-      }),
-    };
-  });
-}
-
 function fold(text: string): string {
   return text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
@@ -153,7 +128,9 @@ export function createFixtureMenuRepository(): MenuRepository {
       if (items.some((item) => item.id === itemId && item.pendingEdit)) {
         throw new MenuError('alreadyPending');
       }
-      options[itemId] = liveFromPayload(groups);
+      // the demo waits for an approval exactly as the real queue does: the live
+      // choices stay as they are and the item shows a change waiting
+      void groups;
       items = items.map((item) => (item.id === itemId ? { ...item, pendingEdit: true } : item));
     },
   };

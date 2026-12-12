@@ -39,15 +39,16 @@ function state(over: Partial<ItemOptionsState> = {}): ItemOptionsState {
     problems: [],
     outcome: null,
     busy: false,
+    dirty: false,
     retry: noop,
     addGroup: noop,
     removeGroup: noop,
     changeGroup: noop,
-    moveGroup: noop,
+    reorderGroup: noop,
     addOption: noop,
     removeOption: noop,
     changeOption: noop,
-    moveOption: noop,
+    reorderOption: noop,
     submit: noop,
     ...over,
   };
@@ -68,7 +69,7 @@ const item = (pendingEdit = false): MenuItem => ({
 
 test('the group editor shows both names, both kinds, the bounds and the options', () => {
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, index: 0, count: 1, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state() }),
     'en',
   );
   assert.match(english, /Group name in Arabic/);
@@ -82,7 +83,7 @@ test('the group editor shows both names, both kinds, the bounds and the options'
   assert.match(english, /Remove group/);
 
   const arabic = renderScreen(
-    createElement(OptionGroupEditor, { group, index: 0, count: 1, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state() }),
     'ar',
   );
   assert.match(arabic, /اسم المجموعة بالعربي/);
@@ -94,13 +95,13 @@ test('the group editor shows both names, both kinds, the bounds and the options'
 
 test('a one-answer group does not ask for a maximum, because it is one answer', () => {
   const one = { ...group, kind: 'choice' as const, maxSelect: '' };
-  const english = renderScreen(createElement(OptionGroupEditor, { group: one, index: 0, count: 1, state: state() }), 'en');
+  const english = renderScreen(createElement(OptionGroupEditor, { group: one, state: state() }), 'en');
   assert.doesNotMatch(english, /Most the customer picks/);
 });
 
 test('a switched-off option is shown as off without being deleted', () => {
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, index: 0, count: 1, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state() }),
     'en',
   );
   // one option on, one off: the switch says which, and neither is deleted
@@ -115,7 +116,7 @@ test('every refusal is a sentence the vendor can act on, in both languages', () 
     { code: 'priceNegative', groupKey: 'g1', optionKey: 'o1' },
   ];
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, index: 0, count: 1, state: state({ problems }) }),
+    createElement(OptionGroupEditor, { group, state: state({ problems }) }),
     'en',
   );
   assert.match(english, /Add the group name in Arabic or English\./);
@@ -123,7 +124,7 @@ test('every refusal is a sentence the vendor can act on, in both languages', () 
   assert.match(english, /An add-on cannot be below zero\./);
 
   const arabic = renderScreen(
-    createElement(OptionGroupEditor, { group, index: 0, count: 1, state: state({ problems }) }),
+    createElement(OptionGroupEditor, { group, state: state({ problems }) }),
     'ar',
   );
   assert.match(arabic, /أضف اسم المجموعة بالعربي أو الإنجليزي\./);
@@ -133,14 +134,24 @@ test('every refusal is a sentence the vendor can act on, in both languages', () 
 
 test('the section sits in the item editor and names itself in both languages', () => {
   const english = renderScreen(
-    createElement(OptionsSection, { item: item(), pending: false, onQueued: () => undefined }),
+    createElement(OptionsSection, {
+      item: item(),
+      pending: false,
+      onQueued: () => undefined,
+      onDirtyChange: () => undefined,
+    }),
     'en',
   );
   assert.match(english, /Choices/);
   assert.match(english, /An admin approves them before customers see them\./);
 
   const arabic = renderScreen(
-    createElement(OptionsSection, { item: item(), pending: false, onQueued: () => undefined }),
+    createElement(OptionsSection, {
+      item: item(),
+      pending: false,
+      onQueued: () => undefined,
+      onDirtyChange: () => undefined,
+    }),
     'ar',
   );
   assert.match(arabic, /الاختيارات/);
@@ -149,7 +160,12 @@ test('the section sits in the item editor and names itself in both languages', (
 
 test('an item with a change already waiting says so instead of offering the editor', () => {
   const english = renderScreen(
-    createElement(OptionsSection, { item: item(true), pending: true, onQueued: () => undefined }),
+    createElement(OptionsSection, {
+      item: item(true),
+      pending: true,
+      onQueued: () => undefined,
+      onDirtyChange: () => undefined,
+    }),
     'en',
   );
   assert.match(english, /already waiting for approval/);

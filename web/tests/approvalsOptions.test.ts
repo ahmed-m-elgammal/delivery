@@ -55,6 +55,48 @@ test('an options proposal carries its groups, prices and switched-off options', 
 test('an edit that does not touch the choices says so, and an empty set means none are left', () => {
   assert.equal(parseEdit(row({ needs_preparation: false })).optionGroups, null);
   assert.deepEqual(parseEdit(row({ option_groups: [] })).optionGroups, []);
+  assert.equal(parseEdit(row({ option_groups: [] })).optionsProblem, null);
+});
+
+test('a proposal whose choices cannot be read is marked, never shown as "no choices"', () => {
+  const unreadable = parseEdit(row({ option_groups: 'soon' }));
+  assert.equal(unreadable.optionGroups, null);
+  assert.equal(unreadable.optionsProblem, 'unreadable');
+
+  const incomplete = parseEdit(row({ option_groups: [{ name: { en: 'Sauce' }, kind: 'choice', options: [] }] }));
+  assert.equal(incomplete.optionsProblem, 'incomplete');
+  assert.equal(parseEdit(row({ option_groups: groups })).optionsProblem, null);
+});
+
+test('a one-answer group shows a maximum of one, not "no limit"', () => {
+  const one = parseEdit(
+    row({
+      option_groups: [
+        { name: { en: 'Bread' }, kind: 'choice', min_select: 1, max_select: null, options: groups[0]?.options },
+      ],
+    }),
+  );
+  const english = renderScreen(createElement(OptionProposal, { groups: one.optionGroups }), 'en');
+  assert.match(english, /Most the customer picks: 1/);
+  assert.doesNotMatch(english, /No limit/);
+});
+
+test('a group that asks for more than is switched on is marked for the admin', () => {
+  const short = parseEdit(
+    row({
+      option_groups: [
+        {
+          name: { en: 'Bread' },
+          kind: 'choice',
+          min_select: 1,
+          max_select: 1,
+          options: [{ name: { en: 'Baladi' }, price: 0, is_available: false }],
+        },
+      ],
+    }),
+  );
+  const english = renderScreen(createElement(OptionProposal, { groups: short.optionGroups }), 'en');
+  assert.match(english, /more choices than are switched on/);
 });
 
 test('a search finds an option by its name and by its add-on', () => {

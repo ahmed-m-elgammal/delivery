@@ -17,7 +17,15 @@ import {
 export type OptionsStatus = 'loading' | 'ready' | 'error';
 
 /** What came of the last send, or of the last attempt to send. */
-export type OptionsOutcome = 'queued' | 'failed' | 'alreadyPending' | 'notAllowed' | 'noChange' | null;
+export type OptionsOutcome =
+  | 'queued'
+  | 'failed'
+  | 'alreadyPending'
+  | 'notAllowed'
+  | 'gone'
+  | 'invalid'
+  | 'noChange'
+  | null;
 
 export interface ItemOptionsState {
   status: OptionsStatus;
@@ -28,27 +36,20 @@ export interface ItemOptionsState {
   problems: OptionProblem[];
   outcome: OptionsOutcome;
   busy: boolean;
+  /** There is work in the form that the item does not say yet. */
+  dirty: boolean;
   retry: () => void;
   addGroup: () => void;
   removeGroup: (key: string) => void;
   changeGroup: (key: string, change: (draft: OptionGroupDraft) => OptionGroupDraft) => void;
-  moveGroup: (key: string, step: -1 | 1) => void;
+  /** Dropped one group onto another's place. */
+  reorderGroup: (fromKey: string, toKey: string) => void;
   addOption: (groupKey: string) => void;
   removeOption: (groupKey: string, optionKey: string) => void;
   changeOption: (groupKey: string, optionKey: string, change: (draft: OptionDraft) => OptionDraft) => void;
-  moveOption: (groupKey: string, optionKey: string, step: -1 | 1) => void;
+  /** Dropped one option onto another's place, inside its group. */
+  reorderOption: (groupKey: string, fromKey: string, toKey: string) => void;
   submit: () => void;
-}
-
-/** Swap one row with its neighbour, if there is one in that direction. */
-function moved<T>(rows: T[], index: number, step: -1 | 1): T[] {
-  const to = index + step;
-  if (index < 0 || to < 0 || to >= rows.length) return rows;
-  const next = [...rows];
-  const held = next[index] as T;
-  next[index] = next[to] as T;
-  next[to] = held;
-  return next;
 }
 
 /**
@@ -68,6 +69,7 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
   const [problems, setProblems] = useState<OptionProblem[]>([]);
   const [outcome, setOutcome] = useState<OptionsOutcome>(null);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
@@ -76,6 +78,7 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
       const current = await menuRepository.itemOptions(itemId);
       setLive(current);
       setGroups(optionDrafts(current));
+      setDirty(false);
       setStatus('ready');
     } catch {
       setStatus('error');
@@ -90,6 +93,7 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
   const clearVerdict = useCallback(() => {
     setProblems([]);
     setOutcome(null);
+    setDirty(true);
   }, []);
 
   const changeGroup = useCallback(
@@ -113,10 +117,18 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
     [clearVerdict],
   );
 
-  const moveGroup = useCallback(
-    (key: string, step: -1 | 1) => {
+  const reorderGroup = useCallback(
+    (fromKey: string, toKey: string) => {
       clearVerdict();
-      setGroups((current) => moved(current, current.findIndex((group) => group.key === key), step));
+      setGroups((current) => {
+        const from = current.findIndex((group) => group.key === fromKey);
+        const to = current.findIndex((group) => group.key === toKey);
+        if (from < 0 || to < 0 || from === to) return current;
+        const next = [...current];
+        const [held] = next.splice(from, 1);
+        if (held) next.splice(to, 0, held);
+        return next;
+      });
     },
     [clearVerdict],
   );
@@ -164,15 +176,20 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
     [clearVerdict],
   );
 
-  const moveOption = useCallback(
-    (groupKey: string, optionKey: string, step: -1 | 1) => {
+  const reorderOption = useCallback(
+    (groupKey: string, fromKey: string, toKey: string) => {
       clearVerdict();
       setGroups((current) =>
-        current.map((group) =>
-          group.key === groupKey
-            ? { ...group, options: moved(group.options, group.options.findIndex((option) => option.key === optionKey), step) }
-            : group,
-        ),
+        current.map((group) => {
+          if (group.key !== groupKey) return group;
+          const from = group.options.findIndex((option) => option.key === fromKey);
+          const to = group.options.findIndex((option) => option.key === toKey);
+          if (from < 0 || to < 0 || from === to) return group;
+          const next = [...group.options];
+          const [held] = next.splice(from, 1);
+          if (held) next.splice(to, 0, held);
+          return { ...group, options: next };
+        }),
       );
     },
     [clearVerdict],
@@ -199,10 +216,15 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
       try {
         await menuRepository.submitItemOptions(itemId, payload);
         setOutcome('queued');
+        setDirty(false);
         onQueued();
       } catch (error) {
         const code = error instanceof MenuError ? error.code : 'failed';
-        setOutcome(code === 'alreadyPending' ? 'alreadyPending' : code === 'notAllowed' ? 'notAllowed' : 'failed');
+        setOutcome(
+          code === 'alreadyPending' || code === 'notAllowed' || code === 'gone' || code === 'invalid'
+            ? code
+            : 'failed',
+        );
       }
       setBusy(false);
     })();
@@ -215,15 +237,16 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
     problems,
     outcome,
     busy,
+    dirty,
     retry: () => setReloadKey((key) => key + 1),
     addGroup,
     removeGroup,
     changeGroup,
-    moveGroup,
+    reorderGroup,
     addOption,
     removeOption,
     changeOption,
-    moveOption,
+    reorderOption,
     submit,
   };
 }

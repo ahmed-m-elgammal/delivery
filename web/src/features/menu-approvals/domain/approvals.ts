@@ -61,6 +61,12 @@ export interface PendingEdit {
    * unlinks every group it has (0168 replaces the set).
    */
   optionGroups: PendingOptionGroup[] | null;
+  /**
+   * Why the proposed choices cannot be approved as read, or null when they can:
+   * a proposal whose option_groups is not a list, or a group with no name or no
+   * options, would fail at 0168 after the admin had already approved it.
+   */
+  optionsProblem?: 'unreadable' | 'incomplete' | null;
   vendorName: LocalizedText;
   name: LocalizedText;
   category: LocalizedText;
@@ -168,7 +174,8 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
     archive: isChange && proposed.archive === true,
     preparation:
       isChange && typeof proposed.needs_preparation === 'boolean' ? proposed.needs_preparation : null,
-    optionGroups: pendingOptionGroups(proposed),
+    optionGroups: readOptions(proposed).groups,
+    optionsProblem: readOptions(proposed).problem,
     vendorName: text(vendor?.name),
     name: text(isChange ? live?.name : proposed.name),
     category: text(proposed.category),
@@ -186,11 +193,25 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
   };
 }
 
-/** The choices a proposal carries, in the vendor's order; null when it carries none. */
-function pendingOptionGroups(proposed: Record<string, unknown>): PendingOptionGroup[] | null {
-  if (!('option_groups' in proposed)) return null;
+/**
+ * The choices a proposal carries, in the vendor's order, or the reason they
+ * cannot be read. A proposal with no option_groups key does not touch choices.
+ */
+function readOptions(proposed: Record<string, unknown>): {
+  groups: PendingOptionGroup[] | null;
+  problem: 'unreadable' | 'incomplete' | null;
+} {
+  if (!('option_groups' in proposed)) return { groups: null, problem: null };
   const raw = proposed.option_groups;
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) return { groups: null, problem: 'unreadable' };
+  const groups = parseOptionGroups(raw);
+  const incomplete = groups.some(
+    (group) => group.options.length === 0 || (!group.name.ar && !group.name.en),
+  );
+  return { groups, problem: incomplete ? 'incomplete' : null };
+}
+
+function parseOptionGroups(raw: unknown[]): PendingOptionGroup[] {
   return raw.map((entry): PendingOptionGroup => {
     const group = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>;
     const options = Array.isArray(group.options) ? group.options : [];

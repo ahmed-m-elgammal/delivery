@@ -100,6 +100,22 @@ test('a minimum that is not a whole number is refused', () => {
   assert.deepEqual(codes([group({ minSelect: '1.5' })]), ['minBad']);
 });
 
+test('Arabic digits in a bound are read the way they are in a price', () => {
+  assert.deepEqual(codes([group({ minSelect: '١', maxSelect: '٢' })]), []);
+});
+
+test('a required group with every option switched off is refused, or the item cannot be sold', () => {
+  const off = group({
+    kind: 'choice',
+    minSelect: '1',
+    options: [
+      option({ available: false }),
+      option({ nameAr: 'طحينة', nameEn: 'Tahini', price: '3', available: false }),
+    ],
+  });
+  assert.deepEqual(codes([off]), ['minAboveAvailable']);
+});
+
 test('a form that still says what the item says sends nothing', () => {
   const live: ItemOptionGroup[] = [
     {
