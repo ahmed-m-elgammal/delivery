@@ -40,6 +40,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.preparation': 'Needs preparation',
   'approvals.preparationOn': 'yes',
   'approvals.preparationOff': 'no',
+  'approvals.optionsUnreadableKind': 'Choices proposal, not readable',
   'approvals.optionsKind': 'Choices change',
   'approvals.options': 'Proposed choices',
   'approvals.optionsHint': 'Approving publishes these choices and the add-on on each one.',

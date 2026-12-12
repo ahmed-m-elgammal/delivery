@@ -31,13 +31,15 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
         </span>
       ) : (
-        <Pill tone="primary">
+        <Pill tone={edit.optionsProblem ? 'neutral' : 'primary'}>
           {t(
-            edit.archive
-              ? 'approvals.archiveKind'
-              : edit.optionGroups !== null
-                ? 'approvals.optionsKind'
-                : 'approvals.changeKind',
+            edit.optionsProblem
+              ? 'approvals.optionsUnreadableKind'
+              : edit.archive
+                ? 'approvals.archiveKind'
+                : edit.optionGroups !== null
+                  ? 'approvals.optionsKind'
+                  : 'approvals.changeKind',
           )}
         </Pill>
       )}

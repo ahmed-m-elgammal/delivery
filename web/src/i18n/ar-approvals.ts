@@ -40,6 +40,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.preparation': 'محتاج تحضير',
   'approvals.preparationOn': 'آه',
   'approvals.preparationOff': 'لأ',
+  'approvals.optionsUnreadableKind': 'طلب اختيارات غير مقروء',
   'approvals.optionsKind': 'تغيير اختيارات',
   'approvals.options': 'الاختيارات المقترحة',
   'approvals.optionsHint': 'الموافقة تنشر هذه الاختيارات والإضافة على كل واحد منها.',
