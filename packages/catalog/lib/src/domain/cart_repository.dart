@@ -4,6 +4,43 @@ import 'catalog_repository.dart';
 import 'product.dart';
 import 'vendor.dart';
 
+/// The separator between a variant id and the option ids in a cart line key.
+/// Punctuation only, kept in one named place.
+const cartLineSeparator = '|';
+
+/// The identity of one cart line: the variant, plus the choices made for it,
+/// sorted so the same choices picked in a different order are the same line.
+///
+/// A plain line is keyed by its variant id alone, which is what every line was
+/// before options existed: an old saved cart and every existing test keep
+/// working unchanged.
+String cartLineKey(String variantId, Iterable<String> optionIds) {
+  final ids = optionIds.toList()..sort();
+  return ids.isEmpty ? variantId : '$variantId$cartLineSeparator${ids.join(',')}';
+}
+
+/// One choice the customer made for a line, as the server priced it.
+///
+/// [pricePiasters] is the add-on the server resolved for this variant, and
+/// [unitPricePiasters] on the line is the server's price for the whole line:
+/// the app never adds an option to anything (flow 1.4).
+@immutable
+class ChosenOption {
+  const ChosenOption({
+    required this.id,
+    required this.nameEn,
+    required this.nameAr,
+    required this.pricePiasters,
+  });
+
+  final String id;
+  final String nameEn;
+  final String nameAr;
+  final int pricePiasters;
+
+  String name(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
+}
+
 /// Immutable cart summary the badge and cart bar listen to on their
 /// own, so an add-to-cart tap never rebuilds the page body (perf
 /// audit finding 1).
@@ -16,18 +53,65 @@ class CartSnapshot {
   final int totalPiasters;
 }
 
-/// One product row in the cart with its quantity.
+/// One product row in the cart with its quantity and, when the item is sold
+/// with choices, the choices made.
 class CartLine {
-  const CartLine({required this.product, required this.quantity});
+  const CartLine({
+    required this.product,
+    required this.quantity,
+    this.options = const [],
+    this.serverUnitPricePiasters,
+  });
 
   final Product product;
   final int quantity;
 
-  /// Integer piasters, never a float (the repo money rule).
-  int get totalPiasters => product.pricePiasters * quantity;
+  /// The choices made for this line; empty for a plain line.
+  final List<ChosenOption> options;
 
-  CartLine copyWith({int? quantity}) {
-    return CartLine(product: product, quantity: quantity ?? this.quantity);
+  /// The server's price for one unit of this exact configuration, or null for a
+  /// plain line, whose price is the variant's own from the live menu.
+  final int? serverUnitPricePiasters;
+
+  /// Integer piasters, never a float (the repo money rule).
+  int get unitPricePiasters => serverUnitPricePiasters ?? product.pricePiasters;
+
+  /// Integer piasters: the server's unit price times the quantity.
+  int get totalPiasters => unitPricePiasters * quantity;
+
+  /// This line's identity; two selections of one item are two lines.
+  String get key =>
+      cartLineKey(product.id, [for (final option in options) option.id]);
+
+  CartLine copyWith({int? quantity}) => CartLine(
+    product: product,
+    quantity: quantity ?? this.quantity,
+    options: options,
+    serverUnitPricePiasters: serverUnitPricePiasters,
+  );
+
+  /// The same line with the live menu's product, keeping what the customer
+  /// chose and the price the server gave for it.
+  CartLine withProduct(Product fresh) => CartLine(
+    product: fresh,
+    quantity: quantity,
+    options: options,
+    serverUnitPricePiasters: serverUnitPricePiasters,
+  );
+
+  /// True when [product] still offers every choice this line made, at a price
+  /// the menu still lists: the cart's re-read drops a line whose choices the
+  /// vendor removed rather than quietly sending a different item.
+  bool choicesStillOffered(Product fresh) {
+    if (options.isEmpty) return true;
+    final offered = {
+      for (final group in fresh.optionGroups)
+        for (final option in group.selectable) option.id: option,
+    };
+    for (final chosen in options) {
+      if (!offered.containsKey(chosen.id)) return false;
+    }
+    return true;
   }
 }
 
@@ -86,12 +170,19 @@ abstract interface class CartRepository {
   /// badge, cart bar and cart screen can never drift).
   ValueListenable<List<CartVendorPart>> get parts;
 
-  /// Adds one unit of [product] from [vendor].
-  void addItem(Vendor vendor, Product product);
+  /// Adds one unit of [product] from [vendor]. [options] and
+  /// [unitPricePiasters] are the server's answer for that selection; both are
+  /// empty/null for a plain item, which keeps the one-tap add on the menu row.
+  void addItem(
+    Vendor vendor,
+    Product product, {
+    List<ChosenOption> options = const [],
+    int? unitPricePiasters,
+  });
 
-  /// Sets the quantity of one line; 0 removes the line, and a part
-  /// with no lines left drops out of the cart.
-  void setQuantity(String vendorId, String productId, int quantity);
+  /// Sets the quantity of one line by its [CartLine.key]; 0 removes the line,
+  /// and a part with no lines left drops out of the cart.
+  void setQuantity(String vendorId, String lineKey, int quantity);
 
   /// Empties the cart after the order is placed (tasks 5.9).
   void clear();

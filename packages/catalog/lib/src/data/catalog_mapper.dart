@@ -1,3 +1,4 @@
+import '../domain/item_options.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
 
@@ -72,6 +73,11 @@ abstract final class CatalogMapper {
   /// that is what an order line points at (schema-v1 item_variants). A
   /// labelled variant reads "Item - label". Items sold by weight are left
   /// out until weight ordering exists.
+  ///
+  /// Each variant carries the item's choices with the add-on resolved for
+  /// that variant: the vendor's override where there is one
+  /// (option_variant_prices), the option's own price otherwise. That is a
+  /// lookup, not arithmetic: both figures are the server's rows.
   static List<Product> products(List<Map<String, dynamic>> items) {
     final out = <Product>[];
     for (final item in items) {
@@ -91,11 +97,64 @@ abstract final class CatalogMapper {
             descriptionEn: text(item['description'], 'en'),
             descriptionAr: text(item['description'], 'ar'),
             soldOut: !itemAvailable || v['is_available'] == false,
+            optionGroups: optionGroups(item['item_option_groups'], v['id']),
+            imageKey: item['image_key'] as String?,
           ),
         );
       }
     }
     return out;
+  }
+
+  /// The choices an item offers, with [variantId]'s price for each one. A group
+  /// with no readable options drops out: it would render as a heading with
+  /// nothing under it.
+  static List<ItemOptionGroup> optionGroups(Object? itemGroups, Object? variantId) {
+    final links = [...((itemGroups as List?) ?? const []).cast<Map>()]
+      ..sort((a, b) => _order(a).compareTo(_order(b)));
+    final out = <ItemOptionGroup>[];
+    for (final link in links) {
+      final group = link['option_groups'];
+      if (group is! Map) continue;
+      final rows = [...((group['options'] as List?) ?? const []).cast<Map>()]
+        ..sort((a, b) => _order(a).compareTo(_order(b)));
+      final options = <ItemOption>[];
+      for (final row in rows) {
+        options.add(
+          ItemOption(
+            id: row['id'] as String,
+            nameEn: text(row['name'], 'en'),
+            nameAr: text(row['name'], 'ar'),
+            pricePiasters: _optionPrice(row, variantId),
+            isAvailable: row['is_available'] as bool? ?? true,
+          ),
+        );
+      }
+      if (options.isEmpty) continue;
+      out.add(
+        ItemOptionGroup(
+          id: group['id'] as String,
+          nameEn: text(group['name'], 'en'),
+          nameAr: text(group['name'], 'ar'),
+          kind: ItemOptionKind.fromWire(group['kind'] as String?),
+          options: options,
+          minSelect: (group['min_select'] as num?)?.toInt() ?? 0,
+          maxSelect: (group['max_select'] as num?)?.toInt(),
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// One option's add-on for [variantId]: the vendor's per-variant price where
+  /// it exists, else the option's own (0004 option_variant_prices).
+  static int _optionPrice(Map option, Object? variantId) {
+    final base = (option['price'] as num?)?.toInt() ?? 0;
+    for (final override in (option['option_variant_prices'] as List?) ?? const []) {
+      if (override is! Map || override['variant_id'] != variantId) continue;
+      return (override['price'] as num?)?.toInt() ?? base;
+    }
+    return base;
   }
 
   static int _order(Map m) => (m['sort_order'] as num?)?.toInt() ?? 0;
