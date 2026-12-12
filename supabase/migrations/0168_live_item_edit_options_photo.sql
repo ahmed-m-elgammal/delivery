@@ -37,7 +37,7 @@ begin
      or (v_p ? 'is_available' and jsonb_typeof(v_p -> 'is_available') is distinct from 'boolean')
      or (v_p ? 'needs_preparation'
          and jsonb_typeof(v_p -> 'needs_preparation') is distinct from 'boolean') then
-    raise exception 'live edit needs a name, category, variants, is_available, needs_preparation or archive'
+    raise exception 'live edit needs a name, category, variants, option_groups, photo_ref, is_available, needs_preparation or archive'
       using errcode = '22023';
   end if;
 

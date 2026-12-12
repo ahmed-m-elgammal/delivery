@@ -90,11 +90,13 @@ class PersistentCartRepository implements CartRepository {
     Product product, {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
+    int quantity = 1,
   }) => _inner.addItem(
     vendor,
     product,
     options: options,
     unitPricePiasters: unitPricePiasters,
+    quantity: quantity,
   );
 
   @override
@@ -148,14 +150,13 @@ class PersistentCartRepository implements CartRepository {
               );
             }
             if (chosen.length != line.optionIds.length) continue;
-            for (var i = 0; i < line.quantity; i++) {
-              _inner.addItem(
-                page.vendor,
-                product,
-                options: chosen,
-                unitPricePiasters: chosen.isEmpty ? null : line.unitPricePiasters,
-              );
-            }
+            _inner.addItem(
+              page.vendor,
+              product,
+              options: chosen,
+              unitPricePiasters: chosen.isEmpty ? null : line.unitPricePiasters,
+              quantity: line.quantity,
+            );
           }
         } on Object {
           // this vendor is skipped

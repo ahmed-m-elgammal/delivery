@@ -103,7 +103,7 @@ class ReorderUseCase {
       }
     }
 
-    final buyable = <(Vendor, Product, int, List<ChosenOption>)>[];
+    final buyable = <(Vendor, Product, int, List<ChosenOption>, int?)>[];
     var skipped = 0;
     var skippedVendors = 0;
     for (final entry in byVendor.entries) {
@@ -126,7 +126,13 @@ class ReorderUseCase {
         if (menu == null || product == null || chosen == null) {
           skipped += line.quantity;
         } else {
-          buyable.add((menu.vendor, product, line.quantity, chosen));
+          buyable.add((
+            menu.vendor,
+            product,
+            line.quantity,
+            chosen,
+            line.unitPricePiasters,
+          ));
         }
       }
     }
@@ -139,11 +145,17 @@ class ReorderUseCase {
     }
     cart.clear();
     var added = 0;
-    for (final (vendor, product, quantity, chosen) in buyable) {
-      for (var i = 0; i < quantity; i++) {
-        // the price is the server's to give: the cart re-reads it when it opens
-        cart.addItem(vendor, product, options: chosen);
-      }
+    for (final (vendor, product, quantity, chosen, unitPrice) in buyable) {
+      // the price is the server's to give: the cart re-reads it when it opens,
+      // and what the past line cost keeps a configured line from coming back at
+      // the bare variant's price in the meantime
+      cart.addItem(
+        vendor,
+        product,
+        options: chosen,
+        unitPricePiasters: chosen.isEmpty ? null : unitPrice,
+        quantity: quantity,
+      );
       added += quantity;
     }
     return ReorderResult(

@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// Fixtures for the item opened in place (flow 1.4): a shawarma sold with one
@@ -19,6 +20,10 @@ class FakeItemPricing implements ItemPricing {
   final String? refuse;
   int calls = 0;
 
+  /// When set, the next call waits on it, so a test can act inside the window
+  /// where the server has not answered the new selection yet.
+  Completer<void>? hold;
+
   @override
   Future<ItemLinePrice> priceLine({
     required String variantId,
@@ -26,6 +31,11 @@ class FakeItemPricing implements ItemPricing {
     int quantity = 1,
   }) async {
     calls++;
+    final gate = hold;
+    if (gate != null) {
+      hold = null;
+      await gate.future;
+    }
     final code = refuse;
     if (code != null) throw ItemPriceFailure('price_item_line:$code');
     // the real resolver refuses a required group with no answer, which is how

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../../domain/menu_photo.dart';
 import '../../domain/product.dart';
 
 /// Section header above its menu rows (Ali 52413705's reference: bold
@@ -196,7 +197,16 @@ class _MenuPhoto extends StatelessWidget {
       height: AppSize.menuPhoto,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppPhotoPlaceholder()),
+          // the vendor's own photo when the menu has one; the designed empty
+          // slot otherwise, so a vendor with no photo still looks finished
+          Positioned.fill(
+            child: menuPhotoUrl(product.imageKey) == null
+                ? const AppPhotoPlaceholder()
+                : AppImage.network(
+                    menuPhotoUrl(product.imageKey)!,
+                    fit: BoxFit.cover,
+                  ),
+          ),
           if (product.soldOut)
             Align(
               alignment: Alignment.topCenter,

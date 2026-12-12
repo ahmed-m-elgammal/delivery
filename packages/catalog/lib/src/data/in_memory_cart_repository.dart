@@ -57,11 +57,13 @@ class InMemoryCartRepository implements CartRepository {
     Product product, {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
+    int quantity = 1,
   }) {
+    if (quantity < 1) return;
     final key = cartLineKey(product.id, [for (final o in options) o.id]);
     final fresh = CartLine(
       product: product,
-      quantity: 1,
+      quantity: quantity,
       options: options,
       serverUnitPricePiasters: unitPricePiasters,
     );
@@ -78,7 +80,7 @@ class InMemoryCartRepository implements CartRepository {
         lines.add(fresh);
       } else {
         lines[lineIndex] = lines[lineIndex].copyWith(
-          quantity: lines[lineIndex].quantity + 1,
+          quantity: lines[lineIndex].quantity + quantity,
         );
       }
       parts[partIndex] = CartVendorPart(vendor: part.vendor, lines: lines);

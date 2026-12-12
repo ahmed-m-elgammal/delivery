@@ -67,6 +67,9 @@ language sql stable security definer set search_path = public, pg_temp as $$
     left join vendors v on v.id = i.vendor_id
     cross join lateral (
       select option_selection(l.variant_id, l.option_ids) as s) x
+   -- cart order, always: the fee legs are measured from the previous leg, so a
+   -- different row order is a different delivery fee for the same cart
+   order by l.first_pos
 $$;
 
 revoke execute on function place_order_lines(jsonb) from public;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catalog/catalog.dart';
 import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,6 +140,57 @@ void main() {
     await settleItem(tester);
     expect(find.textContaining('could not price'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('the quantity on screen is the quantity the cart gets', (
+    tester,
+  ) async {
+    final cart = InMemoryCartRepository();
+    await tester.pumpWidget(hostItem(cart: cart, pricing: FakeItemPricing()));
+    await settleItem(tester);
+    await tester.tap(find.text('Medium'));
+    await settleItem(tester);
+    // two more, so the line is three
+    await tester.tap(find.byIcon(Icons.add_rounded).last);
+    await settleItem(tester);
+    await tester.tap(find.byIcon(Icons.add_rounded).last);
+    await settleItem(tester);
+    await tester.tap(find.byType(AppButton));
+    await settleItem(tester);
+    final line = cart.parts.value.single.lines.single;
+    expect(line.quantity, 3);
+    expect(line.unitPricePiasters, 10100);
+  });
+
+  testWidgets('Add is closed while a new price is being read, so a tap cannot '
+      'write the previous selection', (tester) async {
+    final pricing = FakeItemPricing();
+    final cart = InMemoryCartRepository();
+    await tester.pumpWidget(hostItem(cart: cart, pricing: pricing));
+    await settleItem(tester);
+    await tester.tap(find.text('Medium'));
+    await settleItem(tester);
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)).onPressed,
+      isNotNull,
+    );
+
+    // the server has not answered the new selection yet
+    final hold = Completer<void>();
+    pricing.hold = hold;
+    await tester.tap(find.text('Well done'));
+    await tester.pump();
+    expect(tester.widget<AppButton>(find.byType(AppButton)).onPressed, isNull);
+    await tester.tap(find.byType(AppButton));
+    await tester.pump();
+    expect(cart.parts.value, isEmpty);
+
+    hold.complete();
+    await settleItem(tester);
+    expect(
+      tester.widget<AppButton>(find.byType(AppButton)).onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('tapping the summary folds the item back into its row', (

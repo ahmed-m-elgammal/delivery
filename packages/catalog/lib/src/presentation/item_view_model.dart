@@ -42,6 +42,13 @@ class ItemViewModel extends ChangeNotifier {
   final Map<String, Set<String>> _chosen = {};
   int _quantity = 1;
   ItemLinePrice? _price;
+
+  /// The selection [_price] answers for. A read in flight leaves the previous
+  /// answer in place, so the figure the customer reads never blinks; Add stays
+  /// closed until the answer on screen is the one for what is selected now,
+  /// because the alternative is a cart line the customer did not choose.
+  List<String>? _pricedOptionIds;
+  int? _pricedQuantity;
   bool _pricing = false;
   bool _priceFailed = false;
   String? _priceError;
@@ -69,17 +76,28 @@ class ItemViewModel extends ChangeNotifier {
   /// required group is unanswered or the last read failed.
   ItemLinePrice? get price => _price;
 
-  /// True when [price] is the server's figure for exactly this configuration.
-  bool get priceIsExact => _price != null;
+  /// True when the server priced exactly what is selected now.
+  bool get priceIsExact => _priced != null;
 
-  /// What one unit costs: the server's price when it answered, else the
-  /// variant's own price from the live menu. The second is a floor, and the
-  /// screen says "from" when it shows it.
-  int get unitPricePiasters => _price?.unitPricePiasters ?? product.pricePiasters;
+  /// The last answer, but only while it is the answer for the current choices
+  /// and quantity: a stale figure is never shown as this line's price and never
+  /// reaches the cart.
+  ItemLinePrice? get _priced =>
+      _price != null &&
+          _pricedQuantity == _quantity &&
+          listEquals(_pricedOptionIds, optionIds)
+      ? _price
+      : null;
+
+  /// What one unit costs: the server's price when it answered for this
+  /// selection, else the variant's own price from the live menu. The second is
+  /// a floor, and the screen says "from" when it shows it.
+  int get unitPricePiasters =>
+      _priced?.unitPricePiasters ?? product.pricePiasters;
 
   /// What the whole line costs at this quantity, as the server multiplied it,
   /// or null when the selection is not priced yet.
-  int? get lineTotalPiasters => _price?.lineTotalPiasters;
+  int? get lineTotalPiasters => _priced?.lineTotalPiasters;
 
   /// The choices made, in group order, as the server listed them.
   List<String> get optionIds => [
@@ -87,7 +105,7 @@ class ItemViewModel extends ChangeNotifier {
   ];
 
   /// The chosen options with the add-on the server resolved for this variant.
-  List<ChosenOption> get chosenOptions => _price?.options ?? const [];
+  List<ChosenOption> get chosenOptions => _priced?.options ?? const [];
 
   /// How many of [group] are chosen right now.
   int chosenCount(ItemOptionGroup group) => _chosen[group.id]?.length ?? 0;
@@ -119,8 +137,8 @@ class ItemViewModel extends ChangeNotifier {
       !product.soldOut &&
       !product.optionsUnsellable &&
       unansweredGroup == null &&
-      (_price != null || pricing == null) &&
-      (_price?.available ?? true);
+      (_priced != null || pricing == null) &&
+      (_priced?.available ?? true);
 
   /// Picks or unpicks one choice. A single-answer group swaps its answer; a
   /// multiple-answer group stops at its limit instead of silently dropping
@@ -156,13 +174,14 @@ class ItemViewModel extends ChangeNotifier {
   /// price is for display only: checkout prices the order again.
   void addToCart() {
     if (!canAdd) return;
-    final priced = _price;
+    final priced = _priced;
     cartRepository.addItem(
       vendor,
       product,
       options: priced?.options ?? const [],
       // without a seam there is no server figure: the menu's price is the line
       unitPricePiasters: priced?.unitPricePiasters ?? product.pricePiasters,
+      quantity: _quantity,
     );
   }
 
@@ -194,9 +213,14 @@ class ItemViewModel extends ChangeNotifier {
       );
       if (token != _token) return;
       _price = answer;
+      // the selection this answer belongs to, so a later tap cannot ride on it
+      _pricedOptionIds = optionIds;
+      _pricedQuantity = _quantity;
     } on ItemPriceFailure catch (failure) {
       if (token != _token) return;
       _price = null;
+      _pricedOptionIds = null;
+      _pricedQuantity = null;
       // a required group with no answer yet is the page asking, not a fault
       if (!failure.code.endsWith('group_min')) {
         _priceFailed = true;
@@ -205,6 +229,8 @@ class ItemViewModel extends ChangeNotifier {
     } on Object {
       if (token != _token) return;
       _price = null;
+      _pricedOptionIds = null;
+      _pricedQuantity = null;
       _priceFailed = true;
     }
     if (token != _token) return;

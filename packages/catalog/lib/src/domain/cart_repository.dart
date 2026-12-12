@@ -170,7 +170,7 @@ abstract interface class CartRepository {
   /// badge, cart bar and cart screen can never drift).
   ValueListenable<List<CartVendorPart>> get parts;
 
-  /// Adds one unit of [product] from [vendor]. [options] and
+  /// Adds [quantity] units of [product] from [vendor]. [options] and
   /// [unitPricePiasters] are the server's answer for that selection; both are
   /// empty/null for a plain item, which keeps the one-tap add on the menu row.
   void addItem(
@@ -178,6 +178,7 @@ abstract interface class CartRepository {
     Product product, {
     List<ChosenOption> options = const [],
     int? unitPricePiasters,
+    int quantity = 1,
   });
 
   /// Sets the quantity of one line by its [CartLine.key]; 0 removes the line,

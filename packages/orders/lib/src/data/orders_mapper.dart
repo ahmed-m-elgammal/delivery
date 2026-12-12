@@ -172,6 +172,9 @@ abstract final class OrdersMapper {
                   if (option is Map && option['id'] is String)
                     option['id'] as String,
               ],
+              // what the line cost, so a configured line does not come back at
+              // the bare variant's price
+              unitPricePiasters: (item['unit_price'] as num?)?.toInt(),
             ),
     ];
   }

@@ -31,6 +31,7 @@ declare
   v_items bigint;
   v_r record;
   v_vendor uuid;
+  v_rows jsonb := '[]'::jsonb;
 begin
   if v_uid is null then
     -- a guest cannot order (rules-v1), so there is nothing to quote for
@@ -50,8 +51,32 @@ begin
   -- place_order:invalid_lines for a shape it cannot read, and a quote that
   -- answered with another function's code would send the customer to the wrong
   -- sentence.
+  --
+  -- Resolved once, in cart order, and every number below comes from these rows:
+  -- the checks, the vendor legs, the items total and the lines array. One quote
+  -- used to resolve the cart three times, and each resolution prices every line
+  -- through option_selection.
   begin
-    for v_r in select * from place_order_lines(p_lines) loop
+    select coalesce(jsonb_agg(to_jsonb(l) order by l.first_pos), '[]'::jsonb)
+      into v_rows
+      from place_order_lines(p_lines) l;
+  exception when others then
+    if sqlerrm like 'place_order:%' then
+      raise exception using errcode = 'P0001', message = 'quote_cart:invalid_lines';
+    end if;
+    raise;
+  end;
+
+  for v_r in
+    select r.*
+      from jsonb_array_elements(v_rows) with ordinality as e(value, pos),
+           lateral jsonb_to_recordset(jsonb_build_array(e.value)) as r(
+             variant_id uuid, qty int, item_id uuid, item_name jsonb,
+             variant_label jsonb, unit_price bigint, vendor_id uuid,
+             found boolean, available boolean, vendor_active boolean,
+             options jsonb, options_error text)
+     order by e.pos
+  loop
     if not v_r.found or not v_r.available or not v_r.vendor_active then
       raise exception using errcode = 'P0001', message = 'quote_cart:item_unavailable';
     end if;
@@ -65,13 +90,7 @@ begin
     if not (v_r.vendor_id = any (v_vendors)) then
       v_vendors := v_vendors || v_r.vendor_id;
     end if;
-    end loop;
-  exception when others then
-    if sqlerrm like 'place_order:%' then
-      raise exception using errcode = 'P0001', message = 'quote_cart:invalid_lines';
-    end if;
-    raise;
-  end;
+  end loop;
 
   if not v_pickup then
     -- the address the order will go to: the one asked for, else the customer's
@@ -126,8 +145,11 @@ begin
     v_fee := calc_delivery_fee(v_legs);
   end if;
 
-  select coalesce(sum(unit_price * qty), 0) into v_items
-    from place_order_lines(p_lines);
+  -- the same rows again, summed: no second resolution
+  select coalesce(sum((e.value ->> 'unit_price')::bigint
+                      * (e.value ->> 'qty')::int), 0)
+    into v_items
+    from jsonb_array_elements(v_rows) e;
 
   return jsonb_build_object(
     'items_total', v_items,
@@ -141,16 +163,17 @@ begin
     -- screen can show what the server charged for each line instead of adding
     -- its own numbers up (asked for by the cart-total flow that lands next)
     'lines', (select coalesce(jsonb_agg(jsonb_build_object(
-                       'variant_id', l.variant_id,
-                       'item_id', l.item_id,
-                       'name', l.item_name,
-                       'variant_label', l.variant_label,
-                       'quantity', l.qty,
-                       'unit_price', l.unit_price,
-                       'line_total', l.unit_price * l.qty,
-                       'options', l.options)
-                     order by l.first_pos), '[]'::jsonb)
-                from place_order_lines(p_lines) l));
+                       'variant_id', e.value -> 'variant_id',
+                       'item_id', e.value -> 'item_id',
+                       'name', e.value -> 'item_name',
+                       'variant_label', e.value -> 'variant_label',
+                       'quantity', (e.value ->> 'qty')::int,
+                       'unit_price', (e.value ->> 'unit_price')::bigint,
+                       'line_total', (e.value ->> 'unit_price')::bigint
+                                     * (e.value ->> 'qty')::int,
+                       'options', e.value -> 'options')
+                     order by e.pos), '[]'::jsonb)
+                from jsonb_array_elements(v_rows) with ordinality as e(value, pos)));
 end;
 $$;
 
