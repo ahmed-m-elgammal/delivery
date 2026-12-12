@@ -124,7 +124,11 @@ export function createFixtureMenuRepository(): MenuRepository {
     async itemOptions(itemId) {
       return options[itemId] ?? [];
     },
-    async submitItemOptions(itemId, groups) {
+    async optionsEditState(itemId) {
+      return items.some((item) => item.id === itemId && item.pendingEdit) ? 'pending' : 'none';
+    },
+    async submitItemOptions(itemId, groups, expected) {
+      void expected;
       if (items.some((item) => item.id === itemId && item.pendingEdit)) {
         throw new MenuError('alreadyPending');
       }

@@ -100,7 +100,9 @@ export function OptionsSection({
             ? t('opt.gone')
             : outcome === 'invalid'
               ? t('opt.invalid')
-              : null;
+              : outcome === 'stale'
+                ? t('opt.stale')
+                : null;
 
   return (
     <section className={styles.section} aria-label={t('opt.title')}>
@@ -114,6 +116,11 @@ export function OptionsSection({
       </div>
       <p className={styles.hint}>{t('opt.hint')}</p>
       {pending ? <p className={styles.hintSoft}>{t('opt.pending')}</p> : null}
+      {!pending && options.rejected ? (
+        <p className={styles.hintSoft} role="status">
+          {t('opt.rejected')}
+        </p>
+      ) : null}
       {options.status === 'error' ? (
         <div className={styles.notice} role="alert">
           <span>{t('opt.loadFailed')}</span>

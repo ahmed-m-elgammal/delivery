@@ -5,6 +5,7 @@ import { MenuError, menuRepository } from '@/features/menu/data';
 import { parsePricePiasters } from '@/features/menu-import/domain/importRows';
 import type { ItemOptionGroup } from '@/features/menu/domain/itemOptions';
 import {
+  liveGroupsPayload,
   newOptionDraft,
   newOptionGroupDraft,
   optionDrafts,
@@ -24,6 +25,7 @@ export type OptionsOutcome =
   | 'notAllowed'
   | 'gone'
   | 'invalid'
+  | 'stale'
   | 'noChange'
   | null;
 
@@ -38,6 +40,8 @@ export interface ItemOptionsState {
   busy: boolean;
   /** There is work in the form that the item does not say yet. */
   dirty: boolean;
+  /** The last proposal about these choices was rejected. */
+  rejected: boolean;
   retry: () => void;
   addGroup: () => void;
   removeGroup: (key: string) => void;
@@ -70,12 +74,17 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
   const [outcome, setOutcome] = useState<OptionsOutcome>(null);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [rejected, setRejected] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const current = await menuRepository.itemOptions(itemId);
+      const [current, state] = await Promise.all([
+        menuRepository.itemOptions(itemId),
+        menuRepository.optionsEditState(itemId),
+      ]);
+      setRejected(state === 'rejected');
       setLive(current);
       setGroups(optionDrafts(current));
       setDirty(false);
@@ -197,6 +206,10 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
 
   const submit = useCallback(() => {
     if (busy) return;
+    // what the form was built from, before anything is sent: another person may
+    // have queued or had approved a different set while this sheet was open, and
+    // sending the old set would replace theirs on approval
+    const builtFrom = JSON.stringify(liveGroupsPayload(live));
     const result = optionsEdit(groups, live, parsePricePiasters);
     if (result.problems.length > 0) {
       setProblems(result.problems);
@@ -214,14 +227,31 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
     setOutcome(null);
     void (async () => {
       try {
-        await menuRepository.submitItemOptions(itemId, payload);
+        const current = await menuRepository.itemOptions(itemId);
+        if (JSON.stringify(liveGroupsPayload(current)) !== builtFrom) {
+          // the item moved under the form: show what is live now and let the
+          // vendor decide again rather than overwrite someone else's set
+          setLive(current);
+          setGroups(optionDrafts(current));
+          setDirty(false);
+          setProblems([]);
+          setOutcome('stale');
+          setBusy(false);
+          return;
+        }
+        await menuRepository.submitItemOptions(itemId, payload, liveGroupsPayload(live));
         setOutcome('queued');
         setDirty(false);
+        setRejected(false);
         onQueued();
       } catch (error) {
         const code = error instanceof MenuError ? error.code : 'failed';
         setOutcome(
-          code === 'alreadyPending' || code === 'notAllowed' || code === 'gone' || code === 'invalid'
+          code === 'alreadyPending' ||
+            code === 'notAllowed' ||
+            code === 'gone' ||
+            code === 'invalid' ||
+            code === 'stale'
             ? code
             : 'failed',
         );
@@ -238,6 +268,7 @@ export function useItemOptions(itemId: string, onQueued: () => void): ItemOption
     outcome,
     busy,
     dirty,
+    rejected,
     retry: () => setReloadKey((key) => key + 1),
     addGroup,
     removeGroup,

@@ -21,6 +21,7 @@ export type MenuFailure =
   | 'alreadyPending'
   | 'gone'
   | 'invalid'
+  | 'stale'
   | 'failed';
 
 export class MenuError extends Error {
@@ -54,8 +55,18 @@ export interface MenuRepository {
   submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
   /** The item's choices as they are live now, in the order the vendor put them in. */
   itemOptions(itemId: string): Promise<ItemOptionGroup[]>;
-  /** Queues a whole group set for admin approval, through the vendor's door (0171). */
-  submitItemOptions(itemId: string, groups: Array<Record<string, unknown>>): Promise<void>;
+  /**
+   * Queues a whole group set for admin approval, through the vendor's door
+   * (0171/0172). `expected` is the set the form was built from: the door refuses
+   * when the item's live choices no longer match it.
+   */
+  submitItemOptions(
+    itemId: string,
+    groups: Array<Record<string, unknown>>,
+    expected: Array<Record<string, unknown>>,
+  ): Promise<void>;
+  /** What the last proposal about this item's choices came to, as the vendor can see it. */
+  optionsEditState(itemId: string): Promise<'none' | 'pending' | 'rejected'>;
 }
 
 interface CategoryRow {
@@ -89,7 +100,9 @@ function optionsFailureFor(error: { code?: string; message?: string }): MenuErro
   // the item left the menu while the sheet was open: retrying cannot help
   if (message.includes('item_not_found')) return new MenuError('gone');
   // the shape the form should have caught: the vendor has fields to fix
-  if (message.includes('invalid_groups')) return new MenuError('invalid');
+  if (message.includes('invalid_groups') || message.includes('invalid_bounds')) return new MenuError('invalid');
+  // the choices moved while the form was open (0172)
+  if (message.includes('stale')) return new MenuError('stale');
   return new MenuError('failed');
 }
 
@@ -170,12 +183,36 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
       return parseItemOptionGroups(row?.item_option_groups ?? []);
     },
 
-    async submitItemOptions(itemId, groups) {
+    async optionsEditState(itemId) {
+      // the vendor reads their own rows (the item_edits policy is vendor-scoped);
+      // only the newest row that carried choices is the one to speak about
+      const { data, error } = await client
+        .from('item_edits')
+        .select('status, proposed, submitted_at')
+        .eq('item_id', itemId)
+        .order('submitted_at', { ascending: false })
+        .limit(5);
+      if (error) throw failureFor(error);
+      const rows = (data ?? []) as Array<{ status?: unknown; proposed?: unknown }>;
+      const choices = rows.find(
+        (row) =>
+          typeof row.proposed === 'object' &&
+          row.proposed !== null &&
+          'option_groups' in (row.proposed as Record<string, unknown>),
+      );
+      if (!choices) return 'none';
+      if (choices.status === 'rejected') return 'rejected';
+      if (choices.status === 'pending') return 'pending';
+      return 'none';
+    },
+
+    async submitItemOptions(itemId, groups, expected) {
       // the vendor's door, not an insert: the policy cannot read inside
       // `proposed`, so 0171 checks the shape before the row is queued
       const { error } = await client.rpc('submit_item_options_edit', {
         p_item_id: itemId,
         p_groups: groups,
+        p_expected: expected,
       });
       if (error) throw optionsFailureFor(error);
     },

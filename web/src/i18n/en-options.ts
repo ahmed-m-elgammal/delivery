@@ -28,6 +28,8 @@ export const enOptions: Record<string, string> = {
   'opt.reorder': 'Drag to reorder',
   'opt.send': 'Send choices for approval',
   'opt.sending': 'Sending',
+  'opt.stale': 'The choices changed while you were editing. This form now shows what is live; check your changes and send again.',
+  'opt.rejected': 'Your last change to these choices was not approved. The item still sells what is live; change what you need and send again.',
   'opt.queued': 'Sent for approval. The choices go live after an admin approves them.',
   'opt.failed': 'That did not send. Try again.',
   'opt.notAllowed': 'You cannot change the choices on this item.',

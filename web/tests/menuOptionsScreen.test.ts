@@ -40,6 +40,7 @@ function state(over: Partial<ItemOptionsState> = {}): ItemOptionsState {
     outcome: null,
     busy: false,
     dirty: false,
+    rejected: false,
     retry: noop,
     addGroup: noop,
     removeGroup: noop,

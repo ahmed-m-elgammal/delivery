@@ -71,9 +71,9 @@ test('saving choices goes through the vendor door, not an insert', async () => {
     },
   } as unknown as SupabaseClient;
   const groups = [{ name: { ar: 'إضافات' }, kind: 'extra', min_select: 0, max_select: null, options: [] }];
-  await createSupabaseMenuRepository(client).submitItemOptions('i1', groups);
+  await createSupabaseMenuRepository(client).submitItemOptions('i1', groups, []);
   assert.equal(seen.name, 'submit_item_options_edit');
-  assert.deepEqual(seen.params, { p_item_id: 'i1', p_groups: groups });
+  assert.deepEqual(seen.params, { p_item_id: 'i1', p_groups: groups, p_expected: [] });
 });
 
 test('0171 refusals are told apart by what it says', async () => {
@@ -81,26 +81,26 @@ test('0171 refusals are told apart by what it says', async () => {
     ({ rpc: async () => ({ data: null, error }) }) as unknown as SupabaseClient;
   await assert.rejects(
     createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:already_pending' }))
-      .submitItemOptions('i', []),
+      .submitItemOptions('i', [], []),
     (error: MenuError) => error.code === 'alreadyPending',
   );
   await assert.rejects(
     createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:not_allowed' }))
-      .submitItemOptions('i', []),
+      .submitItemOptions('i', [], []),
     (error: MenuError) => error.code === 'notAllowed',
   );
   await assert.rejects(
-    createSupabaseMenuRepository(failing({ code: '42501', message: 'permission denied' })).submitItemOptions('i', []),
+    createSupabaseMenuRepository(failing({ code: '42501', message: 'permission denied' })).submitItemOptions('i', [], []),
     (error: MenuError) => error.code === 'notAllowed',
   );
   await assert.rejects(
     createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:invalid_groups' }))
-      .submitItemOptions('i', []),
+      .submitItemOptions('i', [], []),
     (error: MenuError) => error.code === 'invalid',
   );
   await assert.rejects(
     createSupabaseMenuRepository(failing({ code: 'P0001', message: 'submit_item_options_edit:item_not_found' }))
-      .submitItemOptions('i', []),
+      .submitItemOptions('i', [], []),
     (error: MenuError) => error.code === 'gone',
   );
 });
