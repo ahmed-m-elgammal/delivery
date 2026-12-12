@@ -29,17 +29,17 @@ update settings set value = '2' where key = 'max_vendors_per_cart';
 update settings set value = null where key = 'delivery_range_km';
 
 insert into auth.users (id) values
-  ('fc100000-0000-4000-8000-000000000001'),  -- customer
-  ('fc100000-0000-4000-8000-000000000002'),  -- vendor owner
-  ('fc100000-0000-4000-8000-000000000003');  -- admin
+  ('fc300000-0000-4000-8000-000000000001'),  -- customer
+  ('fc300000-0000-4000-8000-000000000002'),  -- vendor owner
+  ('fc300000-0000-4000-8000-000000000003');  -- admin
 insert into users (id, auth_provider, profile_complete) values
-  ('fc100000-0000-4000-8000-000000000001', 'google', true),
-  ('fc100000-0000-4000-8000-000000000002', 'google', true),
-  ('fc100000-0000-4000-8000-000000000003', 'google', true);
+  ('fc300000-0000-4000-8000-000000000001', 'google', true),
+  ('fc300000-0000-4000-8000-000000000002', 'google', true),
+  ('fc300000-0000-4000-8000-000000000003', 'google', true);
 insert into user_roles (user_id, role, status) values
-  ('fc100000-0000-4000-8000-000000000003', 'admin', 'approved');
+  ('fc300000-0000-4000-8000-000000000003', 'admin', 'approved');
 insert into addresses (id, user_id, line, phone, location) values
-  ('fca00000-0000-4000-8000-000000000001', 'fc100000-0000-4000-8000-000000000001',
+  ('fca00000-0000-4000-8000-000000000001', 'fc300000-0000-4000-8000-000000000001',
    'A street', '01000000001', ST_GeogFromText('SRID=4326;POINT(34.8 31.1)'));
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
   ('fcb00000-0000-4000-8000-000000000001', 'restaurant', 'op-a',
@@ -49,7 +49,7 @@ insert into vendor_branches (id, vendor_id, name, prep_time_min) values
 insert into branch_hours (branch_id, weekday, opens, closes)
   select 'fcb10000-0000-4000-8000-000000000001', w, '00:00', '00:00' from generate_series(0, 6) w;
 insert into vendor_staff (vendor_id, user_id, staff_role) values
-  ('fcb00000-0000-4000-8000-000000000001', 'fc100000-0000-4000-8000-000000000002', 'owner');
+  ('fcb00000-0000-4000-8000-000000000001', 'fc300000-0000-4000-8000-000000000002', 'owner');
 
 insert into items (id, vendor_id, name, image_key) values
   ('fcc00000-0000-4000-8000-000000000001', 'fcb00000-0000-4000-8000-000000000001',
@@ -100,7 +100,7 @@ insert into items (id, vendor_id, name) values
 insert into item_variants (id, item_id, label, price) values
   ('fcd00000-0000-4000-8000-000000000003', 'fcc00000-0000-4000-8000-000000000002', '{}', 1500);
 
-select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000001"}', false);
 
 -- 1. the item page's price is the server's, per variant, with the override
 select t_assert((price_item_line('fcd00000-0000-4000-8000-000000000001',
@@ -213,7 +213,7 @@ select t_assert(t_ms($q$select place_order(
   = 'place_order:invalid_lines', 'options that are not a list of ids are refused as a bad line');
 
 -- 6. a vendor proposes choices and an admin approves them (0167, 0168, 0170)
-select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000002"}', false);
+select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000002"}', false);
 create temp table edit as
   select submit_item_options_edit('fcc00000-0000-4000-8000-000000000002',
     '[{"name":{"ar":"الحجم","en":"Size"},"kind":"choice","min_select":1,"max_select":1,
@@ -225,7 +225,7 @@ select t_assert((select count(*) from option_groups where vendor_id = 'fcb00000-
   'a pending proposal writes no option group yet');
 select t_assert(t_ms($q$select submit_item_options_edit('fcc00000-0000-4000-8000-000000000002', '[{"kind":"choice"}]'::jsonb)$q$)
   = 'submit_item_options_edit:invalid_groups', 'a group with no name is refused before the queue');
-select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000003"}', false);
+select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000003"}', false);
 select approve_item_edit((select id from edit));
 select t_assert((select count(*) from option_groups where vendor_id = 'fcb00000-0000-4000-8000-000000000001') = 4,
   'approval creates the group');
@@ -239,7 +239,7 @@ select t_assert((price_item_line('fcd00000-0000-4000-8000-000000000003',
   'the approved choice prices through the same resolver');
 
 -- 7. a photo rides the same approval and lands on the item (0167, 0169)
-select set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000003"}', false);
+select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000003"}', false);
 insert into item_edits (vendor_id, proposed, status) values
   ('fcb00000-0000-4000-8000-000000000001',
    '{"name":{"ar":"بيبسي بارد"},"photo_ref":"menus/fcb00000-0000-4000-8000-000000000001/0b0b0b0b-1111-2222-3333-444444444444.jpg",
