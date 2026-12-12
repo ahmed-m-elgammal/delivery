@@ -44,6 +44,7 @@ class MenuItemRow extends StatelessWidget {
     required this.onAdd,
     this.quantity = 0,
     this.onQuantityChanged,
+    this.hasOptions = false,
     super.key,
   });
 
@@ -59,6 +60,10 @@ class MenuItemRow extends StatelessWidget {
   /// current quantity. Null keeps the add-only row, so callers migrate one
   /// at a time.
   final ValueChanged<int>? onQuantityChanged;
+
+  /// True when the item is sold with choices: the row then says so and its
+  /// button opens the item page, because a customer cannot pick from a row.
+  final bool hasOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +112,13 @@ class MenuItemRow extends StatelessWidget {
                       ),
                       currency: l10n.currencyEgp,
                     ),
+                    if (hasOptions) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      AppStatusPill(
+                        label: l10n.itemChooseOptions,
+                        tone: AppStatusTone.inProgress,
+                      ),
+                    ],
                     const Spacer(),
                     // The stepper grows in from the row's end while the add
                     // button on the photo shrinks away, so an add reads as

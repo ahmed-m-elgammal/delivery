@@ -6,6 +6,7 @@ import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
+import '../domain/item_pricing.dart';
 import '../domain/promo.dart';
 import '../domain/home_data.dart';
 import 'home_promo_tap.dart';
@@ -33,6 +34,7 @@ class HomeBody extends StatelessWidget {
     this.dishSearchRepository,
     this.onCall,
     this.onWhatsApp,
+    this.itemPricing,
   });
 
   final HomeViewModel vm;
@@ -44,6 +46,10 @@ class HomeBody extends StatelessWidget {
 
   /// Cart seam threaded to the vendor page (A11).
   final CartRepository? cartRepository;
+
+  /// The server's pricing seam, threaded to the vendor page and from there to
+  /// the item page (flow 1.4).
+  final ItemPricing? itemPricing;
 
   /// Cart entry action, threaded to the header cart and the vendor
   /// page; guests are routed to sign-in first (Ali 52467270).
@@ -82,6 +88,7 @@ class HomeBody extends StatelessWidget {
           onViewCart: onViewCart,
           onCall: onCall,
           onWhatsApp: onWhatsApp,
+          pricing: itemPricing,
         ),
       ),
     );

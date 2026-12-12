@@ -1,0 +1,104 @@
+import 'package:flutter/foundation.dart';
+
+import 'cart_repository.dart';
+
+/// What the server says one configured line costs right now: the variant's
+/// price, what the choices add, and the choices themselves as the server priced
+/// them (flow 1.4).
+///
+/// The item page renders these numbers. It never adds an option to a price
+/// itself, so the figure the customer reads before adding is the figure the
+/// cart and the order will be charged.
+@immutable
+class ItemLinePrice {
+  const ItemLinePrice({
+    required this.unitPricePiasters,
+    required this.basePricePiasters,
+    required this.optionsTotalPiasters,
+    required this.options,
+    this.available = true,
+    required this.quantity,
+    required this.lineTotalPiasters,
+  });
+
+  /// `price_item_line` (0163). Missing keys read as zero, which is what an
+  /// unreadable answer should look like rather than an invented price.
+  factory ItemLinePrice.fromJson(Map<String, dynamic> json) => ItemLinePrice(
+    unitPricePiasters: (json['unit_price'] as num?)?.toInt() ?? 0,
+    basePricePiasters: (json['base_price'] as num?)?.toInt() ?? 0,
+    optionsTotalPiasters: (json['options_total'] as num?)?.toInt() ?? 0,
+    available: json['available'] as bool? ?? true,
+    quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+    lineTotalPiasters:
+        (json['line_total'] as num?)?.toInt() ??
+        (json['unit_price'] as num?)?.toInt() ??
+        0,
+    options: [
+      for (final row in (json['options'] as List?) ?? const [])
+        if (row is Map)
+          ChosenOption(
+            id: row['id'] as String,
+            nameEn: _text(row['name'], 'en'),
+            nameAr: _text(row['name'], 'ar'),
+            pricePiasters: (row['price'] as num?)?.toInt() ?? 0,
+          ),
+    ],
+  );
+
+  /// The server's price for one unit of this configuration.
+  final int unitPricePiasters;
+
+  /// The variant's own price, without the choices.
+  final int basePricePiasters;
+
+  /// What the choices add, as the server added them.
+  final int optionsTotalPiasters;
+
+  /// The choices, in the order the server lists them, with their add-ons.
+  final List<ChosenOption> options;
+
+  /// False when the item or one of its choices went off sale while the customer
+  /// was choosing.
+  final bool available;
+
+  /// How many the price was asked for.
+  final int quantity;
+
+  /// What the line costs at [quantity], multiplied by the server, so the figure
+  /// on the add button is never the app's arithmetic.
+  final int lineTotalPiasters;
+
+  static String _text(Object? json, String languageCode) {
+    if (json is! Map) return '';
+    final wanted = json[languageCode];
+    final other = json[languageCode == 'ar' ? 'en' : 'ar'];
+    for (final value in [wanted, other]) {
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return '';
+  }
+}
+
+/// Where the item page asks what a selection costs. A build with no backend
+/// (the demo and the previews) leaves it null and the page shows the menu's own
+/// price without a server figure.
+abstract interface class ItemPricing {
+  /// Prices one configured line. Throws [ItemPriceFailure] with the server's
+  /// code when the selection is not one the item sells.
+  Future<ItemLinePrice> priceLine({
+    required String variantId,
+    List<String> optionIds = const [],
+    int quantity = 1,
+  });
+}
+
+/// A refusal from the pricing call, carrying the backend's own code
+/// (`price_item_line:group_min` and so on), never server prose.
+class ItemPriceFailure implements Exception {
+  const ItemPriceFailure(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'ItemPriceFailure($code)';
+}

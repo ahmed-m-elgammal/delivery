@@ -290,6 +290,12 @@ abstract class CatalogLocalizations {
   /// **'Delivered by Marketak riders'**
   String get vendorFleetMarketak;
 
+  /// Vendor page address and phone line
+  ///
+  /// In en, this message translates to:
+  /// **'{address} · {phone}'**
+  String vendorAddressLine(String address, String phone);
+
   /// Menu sections tab
   ///
   /// In en, this message translates to:
@@ -451,161 +457,101 @@ abstract class CatalogLocalizations {
   /// **'Try again'**
   String get searchRetry;
 
-  /// Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial
+  /// Item page: heading above the choice groups
   ///
   /// In en, this message translates to:
-  /// **'This vendor has no contact number'**
-  String get vendorNoContact;
+  /// **'Options'**
+  String get itemOptionsTitle;
 
-  /// Vendor page: heading over the week's opening hours
+  /// Item page: a single-answer group's hint
   ///
   /// In en, this message translates to:
-  /// **'Opening hours'**
-  String get vendorHoursTitle;
+  /// **'Choose one'**
+  String get itemChooseOne;
 
-  /// Vendor page: one line of opening hours, e.g. 'Sun - Thu: 9:00 AM - 11:00 PM'
+  /// Item page: a multiple-answer group's limit
   ///
   /// In en, this message translates to:
-  /// **'{days}: {windows}'**
-  String vendorHoursLine(String days, String windows);
+  /// **'Choose up to {count}'**
+  String itemChooseUpTo(int count);
 
-  /// Vendor page: a run of days that open the same way
+  /// Item page: a group that needs a number of answers
   ///
   /// In en, this message translates to:
-  /// **'{from} - {to}'**
-  String vendorDayRange(String from, String to);
+  /// **'Choose {count}'**
+  String itemChooseAtLeast(int count);
 
-  /// Vendor page: one opening window
+  /// Item page: a group that needs no answer
   ///
   /// In en, this message translates to:
-  /// **'{opens} - {closes}'**
-  String vendorWindow(String opens, String closes);
+  /// **'Optional'**
+  String get itemOptional;
 
-  /// Vendor page: between two windows of a split shift
+  /// Item page: a group that must be answered
   ///
   /// In en, this message translates to:
-  /// **', '**
-  String get vendorWindowSeparator;
+  /// **'Required'**
+  String get itemRequired;
 
-  /// Vendor page: a window that closes after midnight
+  /// Item page: the primary action
   ///
   /// In en, this message translates to:
-  /// **' (next day)'**
-  String get vendorNextDay;
+  /// **'Add to cart'**
+  String get itemAddToCart;
 
-  /// Vendor page: a window that opens and closes at the same time, which is a branch open around the clock
+  /// Menu row: this item is sold with choices
   ///
   /// In en, this message translates to:
-  /// **'24 hours'**
-  String get vendorAllDay;
+  /// **'Choose options'**
+  String get itemChooseOptions;
 
-  /// Vendor page: a holiday or one-off closure running now
+  /// Item page: the price shown before a required choice is made
   ///
   /// In en, this message translates to:
-  /// **'Closed today until {time}'**
-  String vendorClosedUntil(String time);
+  /// **'from {price}'**
+  String itemPriceFrom(Object price);
 
-  /// Vendor page: the vendor's own reason for a closure
+  /// Item page: label beside the quantity stepper
   ///
   /// In en, this message translates to:
-  /// **'Reason: {reason}'**
-  String vendorClosedReason(String reason);
+  /// **'Quantity'**
+  String get itemQuantity;
 
-  /// Times: the morning marker
+  /// Item page: the price read failed
   ///
   /// In en, this message translates to:
-  /// **'AM'**
-  String get timeAm;
+  /// **'We could not price this just now. Try again.'**
+  String get itemPriceFailed;
 
-  /// Times: the evening marker
+  /// Item page: the server says this selection is off sale
   ///
   /// In en, this message translates to:
-  /// **'PM'**
-  String get timePm;
+  /// **'Not available right now'**
+  String get itemUnavailable;
 
-  /// Weekday name, the server's day 0
+  /// Item page: the group still waiting for an answer
   ///
   /// In en, this message translates to:
-  /// **'Sunday'**
-  String get vendorDaySun;
+  /// **'Pick one to continue'**
+  String get itemPickOneFirst;
 
-  /// Weekday name, the server's day 1
+  /// Item page: a choice the vendor switched off
   ///
   /// In en, this message translates to:
-  /// **'Monday'**
-  String get vendorDayMon;
+  /// **'Sold out'**
+  String get itemSoldOutOption;
 
-  /// Weekday name, the server's day 2
+  /// Item page: a single-answer group that already has its answer
   ///
   /// In en, this message translates to:
-  /// **'Tuesday'**
-  String get vendorDayTue;
+  /// **'One only'**
+  String get itemOneAnswer;
 
-  /// Weekday name, the server's day 3
+  /// Item page: an option's add-on, e.g. +5 EGP
   ///
   /// In en, this message translates to:
-  /// **'Wednesday'**
-  String get vendorDayWed;
-
-  /// Weekday name, the server's day 4
-  ///
-  /// In en, this message translates to:
-  /// **'Thursday'**
-  String get vendorDayThu;
-
-  /// Weekday name, the server's day 5
-  ///
-  /// In en, this message translates to:
-  /// **'Friday'**
-  String get vendorDayFri;
-
-  /// Weekday name, the server's day 6
-  ///
-  /// In en, this message translates to:
-  /// **'Saturday'**
-  String get vendorDaySat;
-
-  /// Vendor page: the Call button when the page lists more than one number, so it names the one it dials
-  ///
-  /// In en, this message translates to:
-  /// **'Call {number}'**
-  String callNumber(String number);
-
-  /// Vendor page: the WhatsApp button when the page lists more than one number
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp {number}'**
-  String whatsappNumber(String number);
-
-  /// Vendor page: a closure that ends tomorrow
-  ///
-  /// In en, this message translates to:
-  /// **'Closed until tomorrow {time}'**
-  String vendorClosedTomorrow(String time);
-
-  /// Vendor page: a closure that ends on a later day
-  ///
-  /// In en, this message translates to:
-  /// **'Closed until {day} {time}'**
-  String vendorClosedOn(String day, String time);
-
-  /// Vendor page: the hours heading names the branch when the vendor has more than one
-  ///
-  /// In en, this message translates to:
-  /// **'Opening hours · {branch}'**
-  String vendorHoursTitleBranch(String branch);
-
-  /// Vendor page: the days of the week the branch has no hours
-  ///
-  /// In en, this message translates to:
-  /// **'Closed: {days}'**
-  String vendorClosedDays(String days);
-
-  /// Vendor page: between day names in the closed-days line
-  ///
-  /// In en, this message translates to:
-  /// **', '**
-  String get vendorDaySeparator;
+  /// **'+{price} {currency}'**
+  String itemOptionPrice(Object currency, Object price);
 }
 
 class _CatalogLocalizationsDelegate

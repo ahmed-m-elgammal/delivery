@@ -118,6 +118,11 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get vendorFleetMarketak => 'التوصيل بعربيات ماركتك';
 
   @override
+  String vendorAddressLine(String address, String phone) {
+    return '$address · $phone';
+  }
+
+  @override
   String get menuAll => 'الكل';
 
   @override
@@ -215,102 +220,58 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get searchRetry => 'جرّب تاني';
 
   @override
-  String get vendorNoContact => 'لا يوجد رقم تواصل لهذا المتجر';
+  String get itemOptionsTitle => 'الاختيارات';
 
   @override
-  String get vendorHoursTitle => 'ساعات العمل';
+  String get itemChooseOne => 'اختار واحد';
 
   @override
-  String vendorHoursLine(String days, String windows) {
-    return '$days: $windows';
+  String itemChooseUpTo(int count) {
+    return 'اختار لحد $count';
   }
 
   @override
-  String vendorDayRange(String from, String to) {
-    return '$from - $to';
+  String itemChooseAtLeast(int count) {
+    return 'اختار $count';
   }
 
   @override
-  String vendorWindow(String opens, String closes) {
-    return '$opens - $closes';
+  String get itemOptional => 'اختياري';
+
+  @override
+  String get itemRequired => 'مطلوب';
+
+  @override
+  String get itemAddToCart => 'أضف للسلة';
+
+  @override
+  String get itemChooseOptions => 'اختار الاختيارات';
+
+  @override
+  String itemPriceFrom(Object price) {
+    return 'من $price';
   }
 
   @override
-  String get vendorWindowSeparator => '، ';
+  String get itemQuantity => 'الكمية';
 
   @override
-  String get vendorNextDay => ' (اليوم التالي)';
+  String get itemPriceFailed => 'معرفناش نحسب السعر دلوقتي. جرّب تاني.';
 
   @override
-  String get vendorAllDay => '٢٤ ساعة';
+  String get itemUnavailable => 'مش متاح دلوقتي';
 
   @override
-  String vendorClosedUntil(String time) {
-    return 'مغلق اليوم حتى $time';
+  String get itemPickOneFirst => 'اختار واحد عشان تكمّل';
+
+  @override
+  String get itemSoldOutOption => 'خلص';
+
+  @override
+  String get itemOneAnswer => 'واحد بس';
+
+  @override
+  String itemOptionPrice(Object currency, Object price) {
+    return '+$price $currency';
   }
-
-  @override
-  String vendorClosedReason(String reason) {
-    return 'السبب: $reason';
-  }
-
-  @override
-  String get timeAm => 'ص';
-
-  @override
-  String get timePm => 'م';
-
-  @override
-  String get vendorDaySun => 'الأحد';
-
-  @override
-  String get vendorDayMon => 'الاثنين';
-
-  @override
-  String get vendorDayTue => 'الثلاثاء';
-
-  @override
-  String get vendorDayWed => 'الأربعاء';
-
-  @override
-  String get vendorDayThu => 'الخميس';
-
-  @override
-  String get vendorDayFri => 'الجمعة';
-
-  @override
-  String get vendorDaySat => 'السبت';
-
-  @override
-  String callNumber(String number) {
-    return 'اتصل $number';
-  }
-
-  @override
-  String whatsappNumber(String number) {
-    return 'واتساب $number';
-  }
-
-  @override
-  String vendorClosedTomorrow(String time) {
-    return 'مغلق حتى الغد $time';
-  }
-
-  @override
-  String vendorClosedOn(String day, String time) {
-    return 'مغلق حتى $day $time';
-  }
-
-  @override
-  String vendorHoursTitleBranch(String branch) {
-    return 'ساعات العمل · $branch';
-  }
-
-  @override
-  String vendorClosedDays(String days) {
-    return 'مغلق: $days';
-  }
-
-  @override
-  String get vendorDaySeparator => '، ';
 }

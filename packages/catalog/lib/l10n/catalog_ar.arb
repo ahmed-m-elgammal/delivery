@@ -302,5 +302,21 @@
   "vendorDaySeparator": "، ",
   "@vendorDaySeparator": {
     "description": "Vendor page: between day names in the closed-days line"
-  }
+  },
+  "itemOptionsTitle": "الاختيارات",
+  "itemChooseOne": "اختار واحد",
+  "itemChooseUpTo": "اختار لحد {count}",
+  "itemChooseAtLeast": "اختار {count}",
+  "itemOptional": "اختياري",
+  "itemRequired": "مطلوب",
+  "itemAddToCart": "أضف للسلة",
+  "itemChooseOptions": "اختار الاختيارات",
+  "itemPriceFrom": "من {price}",
+  "itemQuantity": "الكمية",
+  "itemPriceFailed": "معرفناش نحسب السعر دلوقتي. جرّب تاني.",
+  "itemUnavailable": "مش متاح دلوقتي",
+  "itemPickOneFirst": "اختار واحد عشان تكمّل",
+  "itemSoldOutOption": "خلص",
+  "itemOneAnswer": "واحد بس",
+  "itemOptionPrice": "+{price} {currency}"
 }

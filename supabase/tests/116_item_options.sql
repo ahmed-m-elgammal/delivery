@@ -4,6 +4,21 @@
 --
 -- Runs as the authenticated role, flat fee mode, and rolls back.
 begin;
+-- the scratch database's auth.uid() answers null; make it read the claims the
+-- way the real one does, so these assertions run as a signed-in customer
+do $fn$ begin
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    grant usage on schema auth to authenticated;
+  end if;
+  create or replace function auth.uid() returns uuid language sql stable as $body$
+    select coalesce(
+      nullif(current_setting('request.jwt.claim.sub', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+  $body$;
+exception when insufficient_privilege then
+  null;
+end $fn$;
+
 grant select, insert, update, delete on all tables in schema public to authenticated;
 update settings set value = '"flat"' where key = 'delivery_fee_mode';
 update settings set value = '2500' where key = 'base_delivery_fee';

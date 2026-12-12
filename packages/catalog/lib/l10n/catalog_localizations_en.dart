@@ -118,6 +118,11 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorFleetMarketak => 'Delivered by Marketak riders';
 
   @override
+  String vendorAddressLine(String address, String phone) {
+    return '$address · $phone';
+  }
+
+  @override
   String get menuAll => 'All';
 
   @override
@@ -214,102 +219,58 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get searchRetry => 'Try again';
 
   @override
-  String get vendorNoContact => 'This vendor has no contact number';
+  String get itemOptionsTitle => 'Options';
 
   @override
-  String get vendorHoursTitle => 'Opening hours';
+  String get itemChooseOne => 'Choose one';
 
   @override
-  String vendorHoursLine(String days, String windows) {
-    return '$days: $windows';
+  String itemChooseUpTo(int count) {
+    return 'Choose up to $count';
   }
 
   @override
-  String vendorDayRange(String from, String to) {
-    return '$from - $to';
+  String itemChooseAtLeast(int count) {
+    return 'Choose $count';
   }
 
   @override
-  String vendorWindow(String opens, String closes) {
-    return '$opens - $closes';
+  String get itemOptional => 'Optional';
+
+  @override
+  String get itemRequired => 'Required';
+
+  @override
+  String get itemAddToCart => 'Add to cart';
+
+  @override
+  String get itemChooseOptions => 'Choose options';
+
+  @override
+  String itemPriceFrom(Object price) {
+    return 'from $price';
   }
 
   @override
-  String get vendorWindowSeparator => ', ';
+  String get itemQuantity => 'Quantity';
 
   @override
-  String get vendorNextDay => ' (next day)';
+  String get itemPriceFailed => 'We could not price this just now. Try again.';
 
   @override
-  String get vendorAllDay => '24 hours';
+  String get itemUnavailable => 'Not available right now';
 
   @override
-  String vendorClosedUntil(String time) {
-    return 'Closed today until $time';
+  String get itemPickOneFirst => 'Pick one to continue';
+
+  @override
+  String get itemSoldOutOption => 'Sold out';
+
+  @override
+  String get itemOneAnswer => 'One only';
+
+  @override
+  String itemOptionPrice(Object currency, Object price) {
+    return '+$price $currency';
   }
-
-  @override
-  String vendorClosedReason(String reason) {
-    return 'Reason: $reason';
-  }
-
-  @override
-  String get timeAm => 'AM';
-
-  @override
-  String get timePm => 'PM';
-
-  @override
-  String get vendorDaySun => 'Sunday';
-
-  @override
-  String get vendorDayMon => 'Monday';
-
-  @override
-  String get vendorDayTue => 'Tuesday';
-
-  @override
-  String get vendorDayWed => 'Wednesday';
-
-  @override
-  String get vendorDayThu => 'Thursday';
-
-  @override
-  String get vendorDayFri => 'Friday';
-
-  @override
-  String get vendorDaySat => 'Saturday';
-
-  @override
-  String callNumber(String number) {
-    return 'Call $number';
-  }
-
-  @override
-  String whatsappNumber(String number) {
-    return 'WhatsApp $number';
-  }
-
-  @override
-  String vendorClosedTomorrow(String time) {
-    return 'Closed until tomorrow $time';
-  }
-
-  @override
-  String vendorClosedOn(String day, String time) {
-    return 'Closed until $day $time';
-  }
-
-  @override
-  String vendorHoursTitleBranch(String branch) {
-    return 'Opening hours · $branch';
-  }
-
-  @override
-  String vendorClosedDays(String days) {
-    return 'Closed: $days';
-  }
-
-  @override
-  String get vendorDaySeparator => ', ';
 }
