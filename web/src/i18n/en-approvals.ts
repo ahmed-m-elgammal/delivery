@@ -40,4 +40,13 @@ export const enApprovals: Record<string, string> = {
   'approvals.preparation': 'Needs preparation',
   'approvals.preparationOn': 'yes',
   'approvals.preparationOff': 'no',
+  'approvals.optionsUnreadableKind': 'Choices proposal, not readable',
+  'approvals.optionsKind': 'Choices change',
+  'approvals.options': 'Proposed choices',
+  'approvals.optionsHint': 'Approving publishes these choices and the add-on on each one.',
+  'approvals.optionsCleared': 'This removes every choice from the item.',
+  'approvals.optionOff': 'Off',
+  'approvals.optionsShort': 'Asks for more choices than are switched on, so the item could not be ordered',
+  'approvals.optionsUnreadable': 'The choices in this proposal could not be read, so it cannot be approved. Ask the vendor to send them again.',
+  'approvals.optionsIncomplete': 'A proposed group is missing its name or its options, so this proposal cannot be approved.',
 };

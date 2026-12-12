@@ -21,6 +21,27 @@ export interface LiveChange {
   available: boolean | null;
 }
 
+/**
+ * A group an item's choices proposal adds. Options carry prices, so the queue
+ * has to show them before anyone approves: an approval publishes them, and a
+ * proposal read only as "name, variants, availability" would go through blind
+ * (0169 applies option_groups in the same live edit as a price).
+ */
+export interface PendingOption {
+  name: LocalizedText;
+  /** The add-on this option costs, in piasters. */
+  pricePiasters: number;
+  available: boolean;
+}
+
+export interface PendingOptionGroup {
+  name: LocalizedText;
+  kind: 'choice' | 'extra';
+  minSelect: number;
+  maxSelect: number | null;
+  options: PendingOption[];
+}
+
 export interface PendingEdit {
   id: string;
   /** new: an item the vendor wants added. change: an edit of a live item (0052). */
@@ -34,6 +55,18 @@ export interface PendingEdit {
   archive: boolean;
   /** The preparation switch the vendor proposes, or null when the edit does not touch it. */
   preparation: boolean | null;
+  /**
+   * The choices the proposal would leave the item with, or null when it does
+   * not touch them. An empty array means "this item has no choices", which
+   * unlinks every group it has (0168 replaces the set).
+   */
+  optionGroups: PendingOptionGroup[] | null;
+  /**
+   * Why the proposed choices cannot be approved as read, or null when they can:
+   * a proposal whose option_groups is not a list, or a group with no name or no
+   * options, would fail at 0168 after the admin had already approved it.
+   */
+  optionsProblem?: 'unreadable' | 'incomplete' | null;
   vendorName: LocalizedText;
   name: LocalizedText;
   category: LocalizedText;
@@ -82,6 +115,12 @@ export function matchesApprovalQuery(edit: PendingEdit, query: string): boolean 
   // price is worth matching when the phone says the number
   for (const variant of edit.variants) {
     texts.push(variant.label?.en ?? '', variant.label?.ar ?? '', String(variant.pricePiasters / 100));
+  }
+  for (const group of edit.optionGroups ?? []) {
+    texts.push(group.name.en ?? '', group.name.ar ?? '');
+    for (const option of group.options) {
+      texts.push(option.name.en ?? '', option.name.ar ?? '', String(option.pricePiasters / 100));
+    }
   }
   for (const change of edit.changes) {
     texts.push(change.label?.en ?? '', change.label?.ar ?? '');
@@ -135,6 +174,8 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
     archive: isChange && proposed.archive === true,
     preparation:
       isChange && typeof proposed.needs_preparation === 'boolean' ? proposed.needs_preparation : null,
+    optionGroups: readOptions(proposed).groups,
+    optionsProblem: readOptions(proposed).problem,
     vendorName: text(vendor?.name),
     name: text(isChange ? live?.name : proposed.name),
     category: text(proposed.category),
@@ -150,6 +191,45 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
       };
     }),
   };
+}
+
+/**
+ * The choices a proposal carries, in the vendor's order, or the reason they
+ * cannot be read. A proposal with no option_groups key does not touch choices.
+ */
+function readOptions(proposed: Record<string, unknown>): {
+  groups: PendingOptionGroup[] | null;
+  problem: 'unreadable' | 'incomplete' | null;
+} {
+  if (!('option_groups' in proposed)) return { groups: null, problem: null };
+  const raw = proposed.option_groups;
+  if (!Array.isArray(raw)) return { groups: null, problem: 'unreadable' };
+  const groups = parseOptionGroups(raw);
+  const incomplete = groups.some(
+    (group) => group.options.length === 0 || (!group.name.ar && !group.name.en),
+  );
+  return { groups, problem: incomplete ? 'incomplete' : null };
+}
+
+function parseOptionGroups(raw: unknown[]): PendingOptionGroup[] {
+  return raw.map((entry): PendingOptionGroup => {
+    const group = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>;
+    const options = Array.isArray(group.options) ? group.options : [];
+    return {
+      name: text(group.name),
+      kind: group.kind === 'extra' ? 'extra' : 'choice',
+      minSelect: typeof group.min_select === 'number' ? group.min_select : 0,
+      maxSelect: typeof group.max_select === 'number' ? group.max_select : null,
+      options: options.map((option): PendingOption => {
+        const row = (typeof option === 'object' && option !== null ? option : {}) as Record<string, unknown>;
+        return {
+          name: text(row.name),
+          pricePiasters: typeof row.price === 'number' ? row.price : 0,
+          available: row.is_available !== false,
+        };
+      }),
+    };
+  });
 }
 
 function liveChanges(proposed: Record<string, unknown>, live: LiveItemRow | null | undefined): LiveChange[] {

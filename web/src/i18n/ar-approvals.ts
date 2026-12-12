@@ -40,4 +40,13 @@ export const arApprovals: Record<string, string> = {
   'approvals.preparation': 'محتاج تحضير',
   'approvals.preparationOn': 'آه',
   'approvals.preparationOff': 'لأ',
+  'approvals.optionsUnreadableKind': 'طلب اختيارات غير مقروء',
+  'approvals.optionsKind': 'تغيير اختيارات',
+  'approvals.options': 'الاختيارات المقترحة',
+  'approvals.optionsHint': 'الموافقة تنشر هذه الاختيارات والإضافة على كل واحد منها.',
+  'approvals.optionsCleared': 'هذا يحذف كل اختيارات الصنف.',
+  'approvals.optionOff': 'موقوف',
+  'approvals.optionsShort': 'يطلب اختيارات أكثر من المتاح، فلن يمكن طلب الصنف',
+  'approvals.optionsUnreadable': 'لم تُقرأ اختيارات هذا الطلب، فلا يمكن الموافقة عليه. اطلب من التاجر إرسالها مرة أخرى.',
+  'approvals.optionsIncomplete': 'مجموعة في الطلب بلا اسم أو بلا اختيارات، فلا يمكن الموافقة على الطلب.',
 };

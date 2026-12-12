@@ -7,6 +7,7 @@ import {
   type MenuItem,
   type ItemEdit,
 } from '../domain/menu';
+import type { ItemOptionGroup } from '../domain/itemOptions';
 import { MenuError, type MenuRepository } from './menu-repository';
 
 const CATEGORIES: MenuCategory[] = [
@@ -36,12 +37,58 @@ const ITEMS: Array<Omit<MenuItem, 'needsPreparation'>> = [
   { id: 'ds-1', categoryId: 'desserts', nameAr: 'أم علي', nameEn: 'Om Ali', available: true, pendingEdit: false, sortOrder: 14, variants: [{ id: 'ds-1-v', labelAr: '', labelEn: '', pricePiasters: 4000 }] },
 ];
 
+// Choices for two demo items, so the choices editor opens on something real:
+// one add-on group with an option switched off, and one group that is a single
+// answer with a minimum, which is the shape a size would take if it were not a
+// variant.
+const OPTION_SEED: Record<string, ItemOptionGroup[]> = {
+  'sh-2': [
+    {
+      nameAr: 'إضافات',
+      nameEn: 'Add-ons',
+      kind: 'extra',
+      minSelect: 0,
+      maxSelect: 3,
+      options: [
+        { nameAr: 'جبنة زيادة', nameEn: 'Extra cheese', pricePiasters: 500, available: true },
+        { nameAr: 'طحينة زيادة', nameEn: 'Extra tahini', pricePiasters: 300, available: false },
+        { nameAr: 'بطاطس جوه', nameEn: 'Fries inside', pricePiasters: 700, available: true },
+      ],
+    },
+    {
+      nameAr: 'العيش',
+      nameEn: 'Bread',
+      kind: 'choice',
+      minSelect: 1,
+      maxSelect: 1,
+      options: [
+        { nameAr: 'عيش بلدي', nameEn: 'Baladi bread', pricePiasters: 0, available: true },
+        { nameAr: 'عيش صاج', nameEn: 'Saj bread', pricePiasters: 200, available: true },
+      ],
+    },
+  ],
+  'gr-2': [
+    {
+      nameAr: 'الصوص',
+      nameEn: 'Sauce',
+      kind: 'choice',
+      minSelect: 0,
+      maxSelect: 1,
+      options: [
+        { nameAr: 'صوص حار', nameEn: 'Hot sauce', pricePiasters: 0, available: true },
+        { nameAr: 'صوص ثوم', nameEn: 'Garlic sauce', pricePiasters: 0, available: true },
+      ],
+    },
+  ],
+};
+
 function fold(text: string): string {
   return text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
 
 export function createFixtureMenuRepository(): MenuRepository {
   let items: MenuItem[] = ITEMS.map((item) => ({ ...item, needsPreparation: true }));
+  const options: Record<string, ItemOptionGroup[]> = JSON.parse(JSON.stringify(OPTION_SEED));
   return {
     async categories() {
       return CATEGORIES;
@@ -73,6 +120,22 @@ export function createFixtureMenuRepository(): MenuRepository {
             }
           : item,
       );
+    },
+    async itemOptions(itemId) {
+      return options[itemId] ?? [];
+    },
+    async optionsEditState(itemId) {
+      return items.some((item) => item.id === itemId && item.pendingEdit) ? 'pending' : 'none';
+    },
+    async submitItemOptions(itemId, groups, expected) {
+      void expected;
+      if (items.some((item) => item.id === itemId && item.pendingEdit)) {
+        throw new MenuError('alreadyPending');
+      }
+      // the demo waits for an approval exactly as the real queue does: the live
+      // choices stay as they are and the item shows a change waiting
+      void groups;
+      items = items.map((item) => (item.id === itemId ? { ...item, pendingEdit: true } : item));
     },
   };
 }

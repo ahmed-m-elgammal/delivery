@@ -255,6 +255,7 @@ export function MenuBoardView({ state }: { state: MenuBoardState }) {
           onSend={state.submitSheet}
           onRemove={state.askArchive.bind(null, state.sheet.item)}
           onClose={state.closeSheet}
+          onQueued={state.reload}
         />
       ) : null}
 

@@ -1,12 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { TextField } from '@/components/ui/TextField';
 import { Toggle } from '@/components/ui/Toggle';
 import { useI18n } from '@/i18n';
 import { hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import type { SheetState } from '../useMenuBoard';
 import type { SheetDraft } from '../../domain/itemSheet';
+import { OptionsSection } from './OptionsSection';
 import { Sheet } from './Sheet';
 import styles from './board.module.css';
 
@@ -23,6 +26,7 @@ export function ItemSheet({
   onSend,
   onRemove,
   onClose,
+  onQueued,
 }: {
   sheet: SheetState;
   busy: boolean;
@@ -32,13 +36,23 @@ export function ItemSheet({
   onSend: () => void;
   onRemove: () => void;
   onClose: () => void;
+  /** The board re-reads the item after its choices were queued. */
+  onQueued: () => void;
 }) {
   const { t, locale } = useI18n();
   const name = itemName(sheet.item, locale);
+  // choices typed but not sent: closing the sheet would drop them, so it asks
+  const [dirty, setDirty] = useState(false);
+  // the choices were queued from this sheet: the item is pending from now, even
+  // before the board's re-read comes back, or Send would contradict the notice
+  const [queued, setQueued] = useState(false);
+  const [askLeave, setAskLeave] = useState(false);
+  const requestClose = () => (dirty ? setAskLeave(true) : onClose());
+  const isPending = pending || queued;
   const problem = sheet.problem;
-  const blocked = busy || pending;
+  const blocked = busy || isPending;
   return (
-    <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={onClose}>
+    <Sheet open title={t('menuBoard.sheetTitle', { item: name })} onClose={requestClose}>
       <div className={styles.sheetFields}>
         <TextField
           label={t('details.nameAr')}
@@ -74,7 +88,16 @@ export function ItemSheet({
           onChange={() => onEdit((draft) => ({ ...draft, needsPreparation: !draft.needsPreparation }))}
         />
       </div>
-      {pending ? <p className={styles.hintSoft}>{t('details.alreadyPending')}</p> : null}
+      {isPending ? <p className={styles.hintSoft}>{t('details.alreadyPending')}</p> : null}
+      <OptionsSection
+        item={sheet.item}
+        pending={isPending}
+        onQueued={() => {
+          setQueued(true);
+          onQueued();
+        }}
+        onDirtyChange={setDirty}
+      />
       {problem ? (
         <p className={styles.sheetProblem} role="alert">
           {t(problem === 'blankName' ? 'menuBoard.problemName' : problem === 'badPrice' ? 'menuBoard.problemPrice' : 'menuBoard.problemNoChange')}
@@ -84,13 +107,23 @@ export function ItemSheet({
         <Button onClick={onSend} disabled={blocked}>
           {busy ? t('menuBoard.sending') : t('details.send')}
         </Button>
-        <Button variant="secondary" onClick={onClose} disabled={busy}>
+        <Button variant="secondary" onClick={requestClose} disabled={busy}>
           {t('details.cancel')}
         </Button>
         <Button variant="ghost" onClick={onRemove} disabled={blocked}>
           {t('details.remove')}
         </Button>
       </div>
+      <ConfirmSheet
+        open={askLeave}
+        title={t('opt.leaveTitle')}
+        body={t('opt.leaveBody')}
+        confirmLabel={t('opt.leaveConfirm')}
+        cancelLabel={t('opt.keepEditing')}
+        confirmTone="danger"
+        onConfirm={onClose}
+        onCancel={() => setAskLeave(false)}
+      />
     </Sheet>
   );
 }
