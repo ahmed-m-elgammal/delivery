@@ -1,0 +1,210 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/cart_repository.dart';
+import '../domain/item_options.dart';
+import '../domain/item_pricing.dart';
+import '../domain/product.dart';
+import '../domain/vendor.dart';
+
+/// The item page's state: what the customer has chosen, and what the server
+/// says that costs (flow 1.4).
+///
+/// The one rule this class exists to keep: the price on the page is the
+/// server's. Every change to the choices or the quantity asks the server again
+/// (price_item_line, 0163), and an answer that arrives after a newer one is
+/// dropped, so a fast tapper never sees an older figure win.
+class ItemViewModel extends ChangeNotifier {
+  ItemViewModel({
+    required this.vendor,
+    required this.product,
+    required this.cartRepository,
+    this.pricing,
+  }) {
+    _readPrice();
+  }
+
+  /// The vendor the item belongs to; the cart part it lands in.
+  final Vendor vendor;
+
+  /// The variant as the menu sold it. Its id is the variant id.
+  final Product product;
+
+  /// Where Add to cart writes.
+  final CartRepository cartRepository;
+
+  /// The server's pricing seam; null on a build with no backend (the demo and
+  /// the previews), where the page shows the menu's own price.
+  final ItemPricing? pricing;
+
+  /// The quantity the page starts at.
+  static const int maxQuantity = 99;
+
+  final Map<String, Set<String>> _chosen = {};
+  int _quantity = 1;
+  ItemLinePrice? _price;
+  bool _pricing = false;
+  bool _priceFailed = false;
+  String? _priceError;
+  int _token = 0;
+  bool _disposed = false;
+
+  /// The groups this item is sold with, in the order the vendor sorted them.
+  List<ItemOptionGroup> get groups => product.optionGroups;
+
+  int get quantity => _quantity;
+
+  /// True while a price is being read; the button keeps the last figure it had
+  /// rather than flashing an empty one.
+  bool get priceReading => _pricing;
+
+  /// True when the last read failed for a reason that is not "answer this group
+  /// first" (a dead connection, a refused selection).
+  bool get priceFailed => _priceFailed;
+
+  /// The server's own code for the last refusal, so the screen can say what
+  /// happened without printing server prose.
+  String? get priceErrorCode => _priceError;
+
+  /// The server's answer for the current configuration, or null while a
+  /// required group is unanswered or the last read failed.
+  ItemLinePrice? get price => _price;
+
+  /// True when [price] is the server's figure for exactly this configuration.
+  bool get priceIsExact => _price != null;
+
+  /// What one unit costs: the server's price when it answered, else the
+  /// variant's own price from the live menu. The second is a floor, and the
+  /// screen says "from" when it shows it.
+  int get unitPricePiasters => _price?.unitPricePiasters ?? product.pricePiasters;
+
+  /// What the whole line costs at this quantity, as the server multiplied it,
+  /// or null when the selection is not priced yet.
+  int? get lineTotalPiasters => _price?.lineTotalPiasters;
+
+  /// The choices made, in group order, as the server listed them.
+  List<String> get optionIds => [
+    for (final group in groups) ...?_chosen[group.id],
+  ];
+
+  /// The chosen options with the add-on the server resolved for this variant.
+  List<ChosenOption> get chosenOptions => _price?.options ?? const [];
+
+  /// How many of [group] are chosen right now.
+  int chosenCount(ItemOptionGroup group) => _chosen[group.id]?.length ?? 0;
+
+  /// True when [option] is one of the customer's choices.
+  bool isChosen(ItemOptionGroup group, ItemOption option) =>
+      _chosen[group.id]?.contains(option.id) ?? false;
+
+  /// A group the customer still has to answer, or null when every required
+  /// group has one.
+  ItemOptionGroup? get unansweredGroup {
+    for (final group in groups) {
+      if (chosenCount(group) < group.minSelect) return group;
+    }
+    return null;
+  }
+
+  /// True when the item can go in the cart: it is on sale, every required group
+  /// is answered, and the server did not say the selection is unavailable.
+  bool get canAdd =>
+      !product.soldOut &&
+      !product.optionsUnsellable &&
+      unansweredGroup == null &&
+      (_price?.available ?? true);
+
+  /// Picks or unpicks one choice. A single-answer group swaps its answer; a
+  /// multiple-answer group stops at its limit instead of silently dropping
+  /// someone else's pick.
+  void toggle(ItemOptionGroup group, ItemOption option) {
+    if (!option.isAvailable) return;
+    final chosen = _chosen.putIfAbsent(group.id, () => <String>{});
+    if (chosen.contains(option.id)) {
+      chosen.remove(option.id);
+    } else if (group.kind == ItemOptionKind.single) {
+      chosen
+        ..clear()
+        ..add(option.id);
+    } else if (!group.isFull(chosen.length)) {
+      chosen.add(option.id);
+    } else {
+      return;
+    }
+    _emit();
+    _readPrice();
+  }
+
+  /// The quantity stepper; 1..[maxQuantity].
+  void setQuantity(int value) {
+    final next = value.clamp(1, maxQuantity);
+    if (next == _quantity) return;
+    _quantity = next;
+    _emit();
+    _readPrice();
+  }
+
+  /// Writes the line to the cart with the choices and the server's price. The
+  /// price is for display only: checkout prices the order again.
+  void addToCart() {
+    if (!canAdd) return;
+    cartRepository.addItem(
+      vendor,
+      product,
+      options: chosenOptions,
+      unitPricePiasters: _price?.unitPricePiasters,
+    );
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _emit() {
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Asks the server what this configuration costs. No pricing seam (a demo or
+  /// a preview build) leaves the menu's price in place.
+  Future<void> _readPrice() async {
+    final seam = pricing;
+    if (seam == null) return;
+    final token = ++_token;
+    _pricing = true;
+    _priceFailed = false;
+    _priceError = null;
+    _emit();
+    try {
+      final answer = await seam.priceLine(
+        variantId: product.id,
+        optionIds: optionIds,
+        quantity: _quantity,
+      );
+      if (token != _token) return;
+      _price = answer;
+    } on ItemPriceFailure catch (failure) {
+      if (token != _token) return;
+      _price = null;
+      // a required group with no answer yet is the page asking, not a fault
+      if (!failure.code.endsWith('group_min')) {
+        _priceFailed = true;
+        _priceError = failure.code;
+      }
+    } on Object {
+      if (token != _token) return;
+      _price = null;
+      _priceFailed = true;
+    }
+    if (token != _token) return;
+    _pricing = false;
+    _emit();
+  }
+
+  /// The error-state retry: read the price again for what is on screen.
+  Future<void> retry() async {
+    _priceFailed = false;
+    _emit();
+    await _readPrice();
+  }
+}

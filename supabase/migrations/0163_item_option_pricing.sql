@@ -165,7 +165,8 @@ end $$;
 -- The item and variant names ride along so the screen needs one call, not two.
 create or replace function price_item_line(
   p_variant_id uuid,
-  p_option_ids uuid[] default '{}'
+  p_option_ids uuid[] default '{}',
+  p_quantity int default 1
 ) returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
@@ -191,24 +192,28 @@ begin
     into v_name, v_label, v_sold_by_weight
     from item_variants iv join items i on i.id = iv.item_id
    where iv.id = p_variant_id;
+  -- the quantity is the server's too: the screen shows what the line costs, and
+  -- multiplying is the server's job, not the app's
   return v || jsonb_build_object(
     'item_name', v_name,
     'variant_label', v_label,
-    'sold_by_weight', v_sold_by_weight);
+    'sold_by_weight', v_sold_by_weight,
+    'quantity', greatest(coalesce(p_quantity, 1), 1),
+    'line_total', (v ->> 'unit_price')::bigint * greatest(coalesce(p_quantity, 1), 1));
 end $$;
 
 revoke all on function option_ids_of(jsonb) from public;
 revoke all on function option_selection(uuid, uuid[]) from public;
-revoke all on function price_item_line(uuid, uuid[]) from public;
+revoke all on function price_item_line(uuid, uuid[], int) from public;
 do $grants$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on function option_ids_of(jsonb) from anon;
     revoke all on function option_selection(uuid, uuid[]) from anon;
-    grant execute on function price_item_line(uuid, uuid[]) to anon;
+    grant execute on function price_item_line(uuid, uuid[], int) to anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
     revoke all on function option_ids_of(jsonb) from authenticated;
     revoke all on function option_selection(uuid, uuid[]) from authenticated;
-    grant execute on function price_item_line(uuid, uuid[]) to authenticated;
+    grant execute on function price_item_line(uuid, uuid[], int) to authenticated;
   end if;
 end $grants$;

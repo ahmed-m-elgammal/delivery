@@ -6,9 +6,12 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/item_pricing.dart';
+import '../domain/menu_photo.dart';
 import '../domain/product.dart';
 import '../domain/vendor_page_data.dart';
 import 'vendor_view_model.dart';
+import 'item_screen.dart';
 import 'widgets/cart_bar.dart';
 import 'widgets/menu_item_row.dart';
 import 'widgets/vendor_chips_header.dart';
@@ -32,6 +35,7 @@ class VendorScreen extends StatefulWidget {
     this.onViewCart,
     this.onCall,
     this.onWhatsApp,
+    this.pricing,
     super.key,
   }) : assert(
          (repository != null && cartRepository != null) || viewModel != null,
@@ -62,6 +66,11 @@ class VendorScreen extends StatefulWidget {
   /// `wa.me`. Null leaves the button out.
   final ValueChanged<String>? onWhatsApp;
 
+  /// The server's pricing seam, threaded to the item page so the price a
+  /// customer reads there is the server's (flow 1.4).
+  final ItemPricing? pricing;
+
+
   @override
   State<VendorScreen> createState() => _VendorScreenState();
 }
@@ -82,6 +91,24 @@ class _VendorScreenState extends State<VendorScreen> {
   /// branch with no phone shows no dead button.
   VoidCallback? _contact(ValueChanged<String>? action, String phone) =>
       action == null || phone.trim().isEmpty ? null : () => action(phone);
+
+
+  /// Opens the item page for one product: a photo, the description, the
+  /// choices, a quantity, and one button that says what the line costs.
+  void _openItem(BuildContext context, VendorPageData data, Product product) {
+    Navigator.of(context).push(
+      AppPageRoute<void>(
+        builder: (_) => ItemScreen(
+          vendor: data.vendor,
+          product: product,
+          cartRepository: widget.cartRepository!,
+          pricing: widget.pricing,
+          photoUrl: menuPhotoUrl(product.imageKey),
+          onViewCart: widget.onViewCart,
+        ),
+      ),
+    );
+  }
 
   final ScrollController _scroll = ScrollController();
 
@@ -260,6 +287,8 @@ class _VendorScreenState extends State<VendorScreen> {
                           quantityOf: _vm.quantityOf,
                           onAdd: _vm.addToCart,
                           onQuantity: _vm.setQuantity,
+                          onOpen: (product) =>
+                              _openItem(context, data, product),
                         );
                       },
                     ),
@@ -284,6 +313,7 @@ class _MenuRowWithQuantity extends StatelessWidget {
     required this.quantityOf,
     required this.onAdd,
     required this.onQuantity,
+    required this.onOpen,
   });
 
   final Product product;
@@ -292,17 +322,30 @@ class _MenuRowWithQuantity extends StatelessWidget {
   final ValueChanged<Product> onAdd;
   final void Function(Product, int) onQuantity;
 
+  /// Opens the item page; the row's own button uses it when the item is sold
+  /// with choices.
+  final ValueChanged<Product> onOpen;
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<List<CartVendorPart>>(
       valueListenable: parts,
       builder: (context, cartParts, _) {
-        final quantity = quantityOf(cartParts, product.id);
+        // an item sold with choices has no row stepper: its lines can hold
+        // different choices, so its quantity is set on the item page
+        final quantity = product.hasOptions
+            ? 0
+            : quantityOf(cartParts, product.id);
         return MenuItemRow(
           product: product,
-          onAdd: () => onAdd(product),
+          hasOptions: product.hasOptions,
+          onAdd: product.hasOptions
+              ? () => onOpen(product)
+              : () => onAdd(product),
           quantity: quantity,
-          onQuantityChanged: (value) => onQuantity(product, value),
+          onQuantityChanged: product.hasOptions
+              ? null
+              : (value) => onQuantity(product, value),
         );
       },
     );

@@ -84,6 +84,7 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
+  static const double none = 0;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
@@ -182,6 +183,11 @@ abstract final class AppSize {
 
   /// Vendor page: side of a menu item photo block.
   static const double menuPhoto = 84;
+
+  /// Item page: height of the photo block at the top of the page. Wide enough
+  /// to be the first thing read, short enough that the name, the price and the
+  /// first choice are already on a phone screen without scrolling.
+  static const double itemPhoto = 232;
 
   /// Vendor page: circular add-to-cart button side.
   static const double addButton = 32;

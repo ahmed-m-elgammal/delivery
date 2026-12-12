@@ -217,4 +217,60 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get searchRetry => 'Try again';
+
+  @override
+  String get itemOptionsTitle => 'Options';
+
+  @override
+  String get itemChooseOne => 'Choose one';
+
+  @override
+  String itemChooseUpTo(int count) {
+    return 'Choose up to $count';
+  }
+
+  @override
+  String itemChooseAtLeast(int count) {
+    return 'Choose $count';
+  }
+
+  @override
+  String get itemOptional => 'Optional';
+
+  @override
+  String get itemRequired => 'Required';
+
+  @override
+  String get itemAddToCart => 'Add to cart';
+
+  @override
+  String get itemChooseOptions => 'Choose options';
+
+  @override
+  String itemPriceFrom(Object price) {
+    return 'from $price';
+  }
+
+  @override
+  String get itemQuantity => 'Quantity';
+
+  @override
+  String get itemPriceFailed => 'We could not price this just now. Try again.';
+
+  @override
+  String get itemUnavailable => 'Not available right now';
+
+  @override
+  String get itemPickOneFirst => 'Pick one to continue';
+
+  @override
+  String get itemSoldOutOption => 'Sold out';
+
+  @override
+  String get itemOneAnswer => 'One only';
+
+  @override
+  String itemOptionPrice(Object currency, Object price) {
+    return '+$price $currency';
+  }
 }

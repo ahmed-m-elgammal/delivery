@@ -218,4 +218,60 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get searchRetry => 'جرّب تاني';
+
+  @override
+  String get itemOptionsTitle => 'الاختيارات';
+
+  @override
+  String get itemChooseOne => 'اختار واحد';
+
+  @override
+  String itemChooseUpTo(int count) {
+    return 'اختار لحد $count';
+  }
+
+  @override
+  String itemChooseAtLeast(int count) {
+    return 'اختار $count';
+  }
+
+  @override
+  String get itemOptional => 'اختياري';
+
+  @override
+  String get itemRequired => 'مطلوب';
+
+  @override
+  String get itemAddToCart => 'أضف للسلة';
+
+  @override
+  String get itemChooseOptions => 'اختار الاختيارات';
+
+  @override
+  String itemPriceFrom(Object price) {
+    return 'من $price';
+  }
+
+  @override
+  String get itemQuantity => 'الكمية';
+
+  @override
+  String get itemPriceFailed => 'معرفناش نحسب السعر دلوقتي. جرّب تاني.';
+
+  @override
+  String get itemUnavailable => 'مش متاح دلوقتي';
+
+  @override
+  String get itemPickOneFirst => 'اختار واحد عشان تكمّل';
+
+  @override
+  String get itemSoldOutOption => 'خلص';
+
+  @override
+  String get itemOneAnswer => 'واحد بس';
+
+  @override
+  String itemOptionPrice(Object currency, Object price) {
+    return '+$price $currency';
+  }
 }

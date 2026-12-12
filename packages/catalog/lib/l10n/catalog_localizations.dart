@@ -456,6 +456,102 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get searchRetry;
+
+  /// Item page: heading above the choice groups
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get itemOptionsTitle;
+
+  /// Item page: a single-answer group's hint
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get itemChooseOne;
+
+  /// Item page: a multiple-answer group's limit
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to {count}'**
+  String itemChooseUpTo(int count);
+
+  /// Item page: a group that needs a number of answers
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {count}'**
+  String itemChooseAtLeast(int count);
+
+  /// Item page: a group that needs no answer
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get itemOptional;
+
+  /// Item page: a group that must be answered
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get itemRequired;
+
+  /// Item page: the primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get itemAddToCart;
+
+  /// Menu row: this item is sold with choices
+  ///
+  /// In en, this message translates to:
+  /// **'Choose options'**
+  String get itemChooseOptions;
+
+  /// Item page: the price shown before a required choice is made
+  ///
+  /// In en, this message translates to:
+  /// **'from {price}'**
+  String itemPriceFrom(Object price);
+
+  /// Item page: label beside the quantity stepper
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get itemQuantity;
+
+  /// Item page: the price read failed
+  ///
+  /// In en, this message translates to:
+  /// **'We could not price this just now. Try again.'**
+  String get itemPriceFailed;
+
+  /// Item page: the server says this selection is off sale
+  ///
+  /// In en, this message translates to:
+  /// **'Not available right now'**
+  String get itemUnavailable;
+
+  /// Item page: the group still waiting for an answer
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one to continue'**
+  String get itemPickOneFirst;
+
+  /// Item page: a choice the vendor switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get itemSoldOutOption;
+
+  /// Item page: a single-answer group that already has its answer
+  ///
+  /// In en, this message translates to:
+  /// **'One only'**
+  String get itemOneAnswer;
+
+  /// Item page: an option's add-on, e.g. +5 EGP
+  ///
+  /// In en, this message translates to:
+  /// **'+{price} {currency}'**
+  String itemOptionPrice(Object currency, Object price);
 }
 
 class _CatalogLocalizationsDelegate
