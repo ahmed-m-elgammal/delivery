@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
@@ -5,30 +6,62 @@ import '../../../l10n/catalog_localizations.dart';
 
 /// Call and WhatsApp actions under the vendor info card (wireframe 2-vendor).
 ///
+/// One row per number the app can dial, and each row acts on the number it
+/// names: a page that lists two numbers and dials one of them silently is a
+/// page that calls the wrong shop. When the branch lists a single number the
+/// buttons keep their plain labels, because the number directly above them is
+/// the only one there is; with more than one number on the page every button
+/// carries the number it dials.
+///
 /// Each button is drawn only when the composition root gave an action for it:
 /// the catalog package holds no platform call, so the app opens the `tel:` and
 /// `wa.me` links (see `contact_links.dart` for the number normalization). A
-/// branch with a phone and no WhatsApp gets Call alone, not a Call button and a
-/// dead second one, and a branch with no phone draws no row at all rather than
-/// a disabled pair. The row itself is `shared_ui`'s, the same one the order
-/// screens use for support (AGENTS.md rule 3).
+/// branch with no number at all draws nothing here, and the screen says so in
+/// one line instead.
 class VendorContactButtons extends StatelessWidget {
-  const VendorContactButtons({this.onCall, this.onWhatsApp, super.key});
+  const VendorContactButtons({
+    required this.numbers,
+    this.labelWithNumber = false,
+    this.onCall,
+    this.onWhatsApp,
+    super.key,
+  });
 
-  /// Opens the branch's number in the dialer; null disables the button.
-  final VoidCallback? onCall;
+  /// The numbers a button may act on, in the order the page lists them.
+  final List<String> numbers;
 
-  /// Opens the branch's number in WhatsApp; null disables the button.
-  final VoidCallback? onWhatsApp;
+  /// True when the page lists more than one number, so every button names the
+  /// number it dials.
+  final bool labelWithNumber;
+
+  /// Opens a number in the dialer; null leaves the Call button out.
+  final ValueChanged<String>? onCall;
+
+  /// Opens a number in WhatsApp; null leaves the WhatsApp button out.
+  final ValueChanged<String>? onWhatsApp;
 
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
-    return AppContactActions(
-      callLabel: l10n.call,
-      whatsAppLabel: l10n.whatsapp,
-      onCall: onCall,
-      onWhatsApp: onWhatsApp,
+    if (numbers.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: [
+        for (var i = 0; i < numbers.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          AppContactActions(
+            callLabel: labelWithNumber
+                ? l10n.callNumber(numbers[i])
+                : l10n.call,
+            whatsAppLabel: labelWithNumber
+                ? l10n.whatsappNumber(numbers[i])
+                : l10n.whatsapp,
+            onCall: onCall == null ? null : () => onCall!(numbers[i]),
+            onWhatsApp: onWhatsApp == null
+                ? null
+                : () => onWhatsApp!(numbers[i]),
+          ),
+        ],
+      ],
     );
   }
 }

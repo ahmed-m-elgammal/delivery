@@ -25,6 +25,7 @@ class VendorViewModel extends ChangeNotifier {
   String? _selectedSectionId;
   List<Product> _products = const [];
   List<MenuSectionGroup> _groups = const [];
+  List<MenuSection> _sections = const [];
   bool _failed = false;
   bool _offline = false;
   bool _disposed = false;
@@ -79,13 +80,28 @@ class VendorViewModel extends ChangeNotifier {
   /// renders (MVVM audit A2). Empty sections drop out.
   List<MenuSectionGroup> get groups => _groups;
 
+  /// The sections the page can show, in menu order: a section whose products
+  /// are all hidden (weight items, an item with no variants) would be a chip
+  /// that opens an empty page, so it is left out (gap list 1.1).
+  List<MenuSection> get sections => _sections;
+
   void _refilter() {
     final data = _data;
-    final id = _selectedSectionId;
+    var id = _selectedSectionId;
     if (data == null) {
       _products = const [];
       _groups = const [];
+      _sections = const [];
       return;
+    }
+    _sections = [
+      for (final section in data.sections)
+        if (data.products.any((p) => p.sectionId == section.id)) section,
+    ];
+    // a refresh can empty the section the customer is looking at
+    if (id != null && !_sections.any((s) => s.id == id)) {
+      _selectedSectionId = null;
+      id = null;
     }
     _products = id == null
         ? data.products

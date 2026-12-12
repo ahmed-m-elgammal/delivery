@@ -118,11 +118,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get vendorFleetMarketak => 'Delivered by Marketak riders';
 
   @override
-  String vendorAddressLine(String address, String phone) {
-    return '$address · $phone';
-  }
-
-  @override
   String get menuAll => 'All';
 
   @override
@@ -217,4 +212,101 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get searchRetry => 'Try again';
+
+  @override
+  String get vendorNoContact => 'This vendor has no contact number';
+
+  @override
+  String get vendorHoursTitle => 'Opening hours';
+
+  @override
+  String vendorHoursLine(String days, String windows) {
+    return '$days: $windows';
+  }
+
+  @override
+  String vendorDayRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String vendorWindow(String opens, String closes) {
+    return '$opens - $closes';
+  }
+
+  @override
+  String get vendorWindowSeparator => ', ';
+
+  @override
+  String get vendorNextDay => ' (next day)';
+
+  @override
+  String vendorClosedUntil(String time) {
+    return 'Closed today until $time';
+  }
+
+  @override
+  String vendorClosedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String get vendorDaySun => 'Sunday';
+
+  @override
+  String get vendorDayMon => 'Monday';
+
+  @override
+  String get vendorDayTue => 'Tuesday';
+
+  @override
+  String get vendorDayWed => 'Wednesday';
+
+  @override
+  String get vendorDayThu => 'Thursday';
+
+  @override
+  String get vendorDayFri => 'Friday';
+
+  @override
+  String get vendorDaySat => 'Saturday';
+
+  @override
+  String callNumber(String number) {
+    return 'Call $number';
+  }
+
+  @override
+  String whatsappNumber(String number) {
+    return 'WhatsApp $number';
+  }
+
+  @override
+  String vendorClosedTomorrow(String time) {
+    return 'Closed until tomorrow $time';
+  }
+
+  @override
+  String vendorClosedOn(String day, String time) {
+    return 'Closed until $day $time';
+  }
+
+  @override
+  String vendorHoursTitleBranch(String branch) {
+    return 'Opening hours · $branch';
+  }
+
+  @override
+  String vendorClosedDays(String days) {
+    return 'Closed: $days';
+  }
+
+  @override
+  String get vendorDaySeparator => ', ';
 }

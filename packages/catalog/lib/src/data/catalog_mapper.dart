@@ -1,3 +1,4 @@
+import '../domain/branch_hours.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
 
@@ -99,6 +100,40 @@ abstract final class CatalogMapper {
   }
 
   static int _order(Map m) => (m['sort_order'] as num?)?.toInt() ?? 0;
+
+  /// The week from a `vendor_page_hours` row: weekday plus 'HH:MM' strings, as
+  /// the server sent them. A row missing a field is skipped rather than
+  /// crashing the page.
+  static List<OpeningWindow> hours(Object? json) {
+    final out = <OpeningWindow>[];
+    for (final row in (json as List?) ?? const []) {
+      if (row is! Map) continue;
+      final weekday = (row['weekday'] as num?)?.toInt();
+      final opens = row['opens'] as String?;
+      final closes = row['closes'] as String?;
+      if (weekday == null || opens == null || closes == null) continue;
+      out.add(OpeningWindow(weekday: weekday, opens: opens, closes: closes));
+    }
+    return out;
+  }
+
+  /// The closure covering now, when the server sent one. Its ending time is
+  /// Cairo wall clock, parsed as is, the way `next_open_local` is.
+  static BranchClosure? closure(Object? json) {
+    if (json is! Map) return null;
+    final ends = DateTime.tryParse('${json['ends_local'] ?? ''}');
+    if (ends == null) return null;
+    final reason = json['reason'];
+    // a closure written before 0042 kept its reason as a JSON string rather
+    // than a bilingual object; it still reads, in both languages
+    final plain = reason is String ? reason.trim() : '';
+    return BranchClosure(
+      endsLocal: ends,
+      dayOffset: (json['ends_day_offset'] as num?)?.toInt() ?? 0,
+      reasonEn: plain.isNotEmpty ? plain : text(reason, 'en'),
+      reasonAr: plain.isNotEmpty ? plain : text(reason, 'ar'),
+    );
+  }
 
   static String _variantName(Object? name, Object? label, String lang) {
     final base = text(name, lang);

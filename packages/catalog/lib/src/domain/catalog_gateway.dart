@@ -12,6 +12,10 @@ abstract interface class CatalogGateway {
 
   /// One vendor's live menu.
   Future<VendorMenuRows> vendorMenu(String vendorId);
+
+  /// Rows from `vendor_page_hours()` (0163): one per active branch, each with
+  /// the week in Cairo wall-clock times and the closure covering now.
+  Future<List<Map<String, dynamic>>> vendorHours(String vendorId);
 }
 
 /// The rows of one vendor page.

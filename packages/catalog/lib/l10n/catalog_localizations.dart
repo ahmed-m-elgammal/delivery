@@ -290,12 +290,6 @@ abstract class CatalogLocalizations {
   /// **'Delivered by Marketak riders'**
   String get vendorFleetMarketak;
 
-  /// Vendor page address and phone line
-  ///
-  /// In en, this message translates to:
-  /// **'{address} · {phone}'**
-  String vendorAddressLine(String address, String phone);
-
   /// Menu sections tab
   ///
   /// In en, this message translates to:
@@ -456,6 +450,156 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get searchRetry;
+
+  /// Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial
+  ///
+  /// In en, this message translates to:
+  /// **'This vendor has no contact number'**
+  String get vendorNoContact;
+
+  /// Vendor page: heading over the week's opening hours
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get vendorHoursTitle;
+
+  /// Vendor page: one line of opening hours, e.g. 'Sun - Thu: 9:00 AM - 11:00 PM'
+  ///
+  /// In en, this message translates to:
+  /// **'{days}: {windows}'**
+  String vendorHoursLine(String days, String windows);
+
+  /// Vendor page: a run of days that open the same way
+  ///
+  /// In en, this message translates to:
+  /// **'{from} - {to}'**
+  String vendorDayRange(String from, String to);
+
+  /// Vendor page: one opening window
+  ///
+  /// In en, this message translates to:
+  /// **'{opens} - {closes}'**
+  String vendorWindow(String opens, String closes);
+
+  /// Vendor page: between two windows of a split shift
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get vendorWindowSeparator;
+
+  /// Vendor page: a window that closes after midnight
+  ///
+  /// In en, this message translates to:
+  /// **' (next day)'**
+  String get vendorNextDay;
+
+  /// Vendor page: a holiday or one-off closure running now
+  ///
+  /// In en, this message translates to:
+  /// **'Closed today until {time}'**
+  String vendorClosedUntil(String time);
+
+  /// Vendor page: the vendor's own reason for a closure
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String vendorClosedReason(String reason);
+
+  /// Times: the morning marker
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get timeAm;
+
+  /// Times: the evening marker
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get timePm;
+
+  /// Weekday name, the server's day 0
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get vendorDaySun;
+
+  /// Weekday name, the server's day 1
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get vendorDayMon;
+
+  /// Weekday name, the server's day 2
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get vendorDayTue;
+
+  /// Weekday name, the server's day 3
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get vendorDayWed;
+
+  /// Weekday name, the server's day 4
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get vendorDayThu;
+
+  /// Weekday name, the server's day 5
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get vendorDayFri;
+
+  /// Weekday name, the server's day 6
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get vendorDaySat;
+
+  /// Vendor page: the Call button when the page lists more than one number, so it names the one it dials
+  ///
+  /// In en, this message translates to:
+  /// **'Call {number}'**
+  String callNumber(String number);
+
+  /// Vendor page: the WhatsApp button when the page lists more than one number
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp {number}'**
+  String whatsappNumber(String number);
+
+  /// Vendor page: a closure that ends tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'Closed until tomorrow {time}'**
+  String vendorClosedTomorrow(String time);
+
+  /// Vendor page: a closure that ends on a later day
+  ///
+  /// In en, this message translates to:
+  /// **'Closed until {day} {time}'**
+  String vendorClosedOn(String day, String time);
+
+  /// Vendor page: the hours heading names the branch when the vendor has more than one
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours · {branch}'**
+  String vendorHoursTitleBranch(String branch);
+
+  /// Vendor page: the days of the week the branch has no hours
+  ///
+  /// In en, this message translates to:
+  /// **'Closed: {days}'**
+  String vendorClosedDays(String days);
+
+  /// Vendor page: between day names in the closed-days line
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get vendorDaySeparator;
 }
 
 class _CatalogLocalizationsDelegate
