@@ -18,12 +18,14 @@ enum Fulfilment {
   final String wire;
 }
 
-/// One line of the order: what the customer picked and how many.
+/// One line of the order: what the customer picked, which choices they made,
+/// and how many.
 class OrderLine {
   const OrderLine({
     required this.variantId,
     required this.quantity,
     this.note = '',
+    this.optionIds = const [],
   });
 
   /// The item variant id. The catalog's product id IS the variant id, which is
@@ -34,10 +36,16 @@ class OrderLine {
   /// The customer's words for this line; empty when they left it blank.
   final String note;
 
+  /// The choices made for this line (flow 1.4). The server prices them: the app
+  /// sends which options, never what they cost. Empty for a plain line, and an
+  /// old payload without the key is a plain line to the server.
+  final List<String> optionIds;
+
   Map<String, dynamic> toJson() => {
     'variant_id': variantId,
     'quantity': quantity,
     if (note.trim().isNotEmpty) 'note': note.trim(),
+    if (optionIds.isNotEmpty) 'options': optionIds,
   };
 }
 

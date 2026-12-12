@@ -63,6 +63,7 @@ class CartQuoteReader {
               OrderLine(
                 variantId: line.product.id,
                 quantity: line.quantity,
+                optionIds: [for (final option in line.options) option.id],
               ),
         ],
         fulfilment: fulfilment,

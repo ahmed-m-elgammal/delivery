@@ -37,11 +37,25 @@ class CartLineTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+                // what was chosen, so two lines of one item read differently
+                if (line.options.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    [for (final option in line.options) option.name(lang)].join(' · '),
+                    style: theme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xs),
                 Text(
+                  // the unit price the server gave this configuration; a plain
+                  // line's own price is that same number
                   CartLocalizations.of(context).moneyAmount(
                     AppNumberFormat.egpFromPiasters(
-                      line.product.pricePiasters,
+                      line.unitPricePiasters,
                       lang,
                     ),
                     CartLocalizations.of(context).currencyEgp,

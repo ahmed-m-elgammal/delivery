@@ -25,7 +25,10 @@ class VendorMenuRows {
   /// `categories`: id, name, sort_order.
   final List<Map<String, dynamic>> categories;
 
-  /// `items` with embedded `item_variants`.
+  /// `items` with embedded `item_variants` and `item_option_groups`, whose
+  /// `option_groups` carry their `options` and each option's per-variant price
+  /// override. One read, so the menu row and the item page never disagree about
+  /// what an item offers.
   final List<Map<String, dynamic>> items;
 
   /// Active `vendor_branches`: address, phones.

@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/catalog_localizations.dart';
 import '../domain/cart_repository.dart';
+import '../domain/item_pricing.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/dish_search_repository.dart';
 import 'home_view_model.dart';
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
     this.ordersRepository,
     this.viewModel,
     this.cartRepository,
+    this.itemPricing,
     this.isGuest = false,
     this.onSignIn,
     this.onViewCart,
@@ -63,6 +65,9 @@ class HomeScreen extends StatefulWidget {
   /// Cart seam threaded to the vendor page (A11); the composition
   /// root owns the shared instance. Required with [repository].
   final CartRepository? cartRepository;
+
+  /// The server's pricing seam for the item page (flow 1.4).
+  final ItemPricing? itemPricing;
 
   /// Cart entry action; guests are routed to sign-in first.
   final VoidCallback? onViewCart;
@@ -182,6 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 vm: _vm,
                 repository: widget.repository!,
                 cartRepository: widget.cartRepository,
+                itemPricing: widget.itemPricing,
                 onViewCart: widget.onViewCart,
                 onTrackOrder: widget.onTrackOrder,
                 onApplyPromoCode: widget.onApplyPromoCode,

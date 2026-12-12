@@ -331,3 +331,18 @@ test('the translate route is dark until it is switched on, and reserves nothing 
   assert.deepEqual(rpcCalls, [], 'a dark route still reserved the day');
   assert.deepEqual(aiPaths, [], 'a dark route still called the model');
 });
+
+test('anyone can read a stored menu photo at /menu, and only a key the gateway wrote', async () => {
+  await post('good', new Uint8Array([1, 2, 3]));
+  const key = [...stored.keys()][0]!;
+  const path = `/menu/${key.replace(/^menus\//, '')}`;
+  const read = await worker.fetch(new Request(`https://w.test${path}`), env());
+  assert.equal(read.status, 200);
+  assert.equal(read.headers.get('content-type'), 'image/jpeg');
+  assert.equal(read.headers.get('cache-control'), 'public, max-age=86400');
+  assert.deepEqual(new Uint8Array(await read.arrayBuffer()), new Uint8Array([1, 2, 3]));
+  // no token was sent: a menu photo is public content
+  assert.equal((await worker.fetch(new Request('https://w.test/menu/../secrets'), env())).status, 404);
+  assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/not-a-key`), env())).status, 404);
+  assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${'0'.repeat(36)}.jpg`), env())).status, 404);
+});

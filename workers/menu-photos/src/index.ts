@@ -1,12 +1,14 @@
 // POST /photos        a signed-in vendor uploads one menu photo, gets a draft
 // GET  /photos/<key>  the owning vendor or an admin reads the photo back
+// GET  /menu/<vendor>/<file>  anyone reads a menu photo: the customer app's item
+//                     page, so it carries no token and no allowance
 // POST /translate     a signed-in vendor translates one menu line
 // Nothing here publishes: the draft goes through the import queue and an admin.
 // Both model routes reserve the vendor's daily allowance before the call, so
 // neither is a way around the other.
 
 import { corsHeaders, fail, type Env } from './http.ts';
-import { read, upload } from './photos.ts';
+import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
 
 export default {
@@ -21,6 +23,12 @@ export default {
     if (request.method === 'POST' && path === '/translate') {
       if (env.TRANSLATE_ROUTE !== 'on') return fail(env, 'translate_not_enabled', 501);
       return translate(env, request);
+    }
+    // the customer app's read of a menu photo: /menu/<vendor>/<file> is the
+    // stored object menus/<vendor>/<file>, and only a key the gateway itself
+    // would have written is served (photos.ts)
+    if (request.method === 'GET' && path.startsWith('/menu/')) {
+      return readPublic(env, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
     }
     if (request.method === 'GET' && path.startsWith('/photos/')) {
       return read(env, request, decodeURIComponent(path.slice('/photos/'.length)));

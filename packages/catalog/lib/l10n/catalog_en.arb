@@ -282,5 +282,83 @@
   "searchRetry": "Try again",
   "@searchRetry": {
     "description": "Dish search screen."
+  },
+  "itemOptionsTitle": "Options",
+  "@itemOptionsTitle": {
+    "description": "Item page: heading above the choice groups"
+  },
+  "itemChooseOne": "Choose one",
+  "@itemChooseOne": {
+    "description": "Item page: a single-answer group's hint"
+  },
+  "itemChooseUpTo": "Choose up to {count}",
+  "@itemChooseUpTo": {
+    "description": "Item page: a multiple-answer group's limit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemChooseAtLeast": "Choose {count}",
+  "@itemChooseAtLeast": {
+    "description": "Item page: a group that needs a number of answers",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemOptional": "Optional",
+  "@itemOptional": {
+    "description": "Item page: a group that needs no answer"
+  },
+  "itemRequired": "Required",
+  "@itemRequired": {
+    "description": "Item page: a group that must be answered"
+  },
+  "itemAddToCart": "Add to cart",
+  "@itemAddToCart": {
+    "description": "Item page: the primary action"
+  },
+  "itemChooseOptions": "Choose options",
+  "@itemChooseOptions": {
+    "description": "Menu row: this item is sold with choices"
+  },
+  "itemPriceFrom": "from {amount} {currency}",
+  "@itemPriceFrom": {
+    "description": "Item page: the price shown before a required choice is made",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "itemQuantity": "Quantity",
+  "@itemQuantity": {
+    "description": "Item page: label beside the quantity stepper"
+  },
+  "itemPriceFailed": "We could not price this just now. Try again.",
+  "@itemPriceFailed": {
+    "description": "Item page: the price read failed"
+  },
+  "itemUnavailable": "Not available right now",
+  "@itemUnavailable": {
+    "description": "Item page: the server says this selection is off sale"
+  },
+  "itemPickOneFirst": "Pick one to continue",
+  "@itemPickOneFirst": {
+    "description": "Item page: the group still waiting for an answer"
+  },
+  "itemSoldOutOption": "Sold out",
+  "@itemSoldOutOption": {
+    "description": "Item page: a choice the vendor switched off"
+  },
+  "itemOptionPrice": "+{price} {currency}",
+  "@itemOptionPrice": {
+    "description": "Item page: an option's add-on, e.g. +5 EGP"
   }
 }

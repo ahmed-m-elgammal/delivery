@@ -5,9 +5,40 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/cart_repository.dart';
 import '../domain/catalog_repository.dart';
+import '../domain/item_options.dart';
 import '../domain/product.dart';
 import '../domain/vendor.dart';
 import 'in_memory_cart_repository.dart';
+
+/// One line as the device keeps it between launches. Only the identity and the
+/// quantity are trusted: names and prices are read again from the live menu
+/// (a line with choices keeps the server's unit price it was added at, and the
+/// server prices it again at checkout).
+class _SavedLine {
+  const _SavedLine({
+    required this.vendorId,
+    required this.productId,
+    required this.quantity,
+    this.optionIds = const [],
+    this.unitPricePiasters,
+  });
+
+  final String vendorId;
+  final String productId;
+  final int quantity;
+  final List<String> optionIds;
+  final int? unitPricePiasters;
+}
+
+/// The option with [id] on [product], or null when the menu no longer has it.
+ItemOption? _optionById(Product product, String id) {
+  for (final group in product.optionGroups) {
+    for (final option in group.options) {
+      if (option.id == id) return option;
+    }
+  }
+  return null;
+}
 
 /// Where the cart's lines are kept between launches: a JSON string.
 abstract interface class CartStore {
@@ -54,12 +85,21 @@ class PersistentCartRepository implements CartRepository {
   ValueListenable<List<CartVendorPart>> get parts => _inner.parts;
 
   @override
-  void addItem(Vendor vendor, Product product) =>
-      _inner.addItem(vendor, product);
+  void addItem(
+    Vendor vendor,
+    Product product, {
+    List<ChosenOption> options = const [],
+    int? unitPricePiasters,
+  }) => _inner.addItem(
+    vendor,
+    product,
+    options: options,
+    unitPricePiasters: unitPricePiasters,
+  );
 
   @override
-  void setQuantity(String vendorId, String productId, int quantity) =>
-      _inner.setQuantity(vendorId, productId, quantity);
+  void setQuantity(String vendorId, String lineKey, int quantity) =>
+      _inner.setQuantity(vendorId, lineKey, quantity);
 
   @override
   void clear() => _inner.clear();
@@ -78,18 +118,43 @@ class PersistentCartRepository implements CartRepository {
     _restoring = true;
     try {
       final saved = await _read();
-      final byVendor = <String, Map<String, int>>{};
+      final byVendor = <String, List<_SavedLine>>{};
       for (final line in saved) {
-        (byVendor[line.vendorId] ??= {})[line.productId] = line.quantity;
+        (byVendor[line.vendorId] ??= []).add(line);
       }
       for (final entry in byVendor.entries) {
         try {
           final page = await catalog.fetchVendor(entry.key);
-          for (final product in page.products) {
-            final quantity = entry.value[product.id];
-            if (quantity == null || product.soldOut) continue;
-            for (var i = 0; i < quantity; i++) {
-              _inner.addItem(page.vendor, product);
+          final byId = {for (final product in page.products) product.id: product};
+          for (final line in entry.value) {
+            final product = byId[line.productId];
+            if (product == null || product.soldOut) continue;
+            // the choices come back from the saved row, matched against the
+            // live menu: a choice the vendor removed drops the line
+            final chosen = <ChosenOption>[];
+            for (final id in line.optionIds) {
+              final option = _optionById(product, id);
+              if (option == null || !option.isAvailable) {
+                chosen.clear();
+                break;
+              }
+              chosen.add(
+                ChosenOption(
+                  id: option.id,
+                  nameEn: option.nameEn,
+                  nameAr: option.nameAr,
+                  pricePiasters: option.pricePiasters,
+                ),
+              );
+            }
+            if (chosen.length != line.optionIds.length) continue;
+            for (var i = 0; i < line.quantity; i++) {
+              _inner.addItem(
+                page.vendor,
+                product,
+                options: chosen,
+                unitPricePiasters: chosen.isEmpty ? null : line.unitPricePiasters,
+              );
             }
           }
         } on Object {
@@ -102,8 +167,7 @@ class PersistentCartRepository implements CartRepository {
     await _save();
   }
 
-  Future<List<({String vendorId, String productId, int quantity})>>
-  _read() async {
+  Future<List<_SavedLine>> _read() async {
     try {
       final json = await store.read();
       if (json == null) return const [];
@@ -113,10 +177,16 @@ class PersistentCartRepository implements CartRepository {
               row['p'] is String &&
               row['q'] is int &&
               (row['q'] as int) > 0)
-            (
+            _SavedLine(
               vendorId: row['v'] as String,
               productId: row['p'] as String,
               quantity: row['q'] as int,
+              // a cart saved before options existed has no 'o' key
+              optionIds: [
+                for (final id in (row['o'] as List?) ?? const [])
+                  if (id is String) id,
+              ],
+              unitPricePiasters: (row['u'] as num?)?.toInt(),
             ),
       ];
     } on Object {
@@ -129,7 +199,14 @@ class PersistentCartRepository implements CartRepository {
     final rows = [
       for (final part in _inner.parts.value)
         for (final line in part.lines)
-          {'v': part.vendor.id, 'p': line.product.id, 'q': line.quantity},
+          {
+            'v': part.vendor.id,
+            'p': line.product.id,
+            'q': line.quantity,
+            if (line.options.isNotEmpty)
+              'o': [for (final option in line.options) option.id],
+            if (line.options.isNotEmpty) 'u': line.unitPricePiasters,
+          },
     ];
     try {
       await store.write(rows.isEmpty ? null : jsonEncode(rows));

@@ -5,6 +5,19 @@ import '../domain/catalog_gateway.dart';
 /// The only catalog code that talks to Supabase. Every read runs on the
 /// signed-in session, so row level security decides what a customer sees
 /// (active vendors, live items). No secret key is used here.
+/// The item columns the customer app needs, with the choices attached: an
+/// item's groups, each group's options, and each option's price for a variant
+/// where the vendor set one (option_variant_prices, 0004). Read through row
+/// level security, which already limits options to a live vendor's items
+/// (0022).
+const _itemColumns =
+    'id, category_id, name, description, is_available, sold_by_weight, '
+    'image_key, sort_order, '
+    'item_variants(id, label, price, is_available, sort_order), '
+    'item_option_groups(sort_order, option_groups(id, name, kind, min_select, '
+    'max_select, sort_order, options(id, name, price, is_available, sort_order, '
+    'option_variant_prices(variant_id, price))))';
+
 class SupabaseCatalogGateway implements CatalogGateway {
   const SupabaseCatalogGateway(this._client);
 
@@ -43,11 +56,7 @@ class SupabaseCatalogGateway implements CatalogGateway {
         .order('sort_order');
     final items = await _client
         .from('items')
-        .select(
-          'id, category_id, name, description, is_available, sold_by_weight, '
-          'sort_order, item_variants(id, label, price, is_available, '
-          'sort_order)',
-        )
+        .select(_itemColumns)
         .eq('vendor_id', vendorId)
         .order('sort_order');
     final branches = await _client

@@ -455,5 +455,13 @@
   "orderErrorAddressNotFound": "The address you picked is no longer saved. Choose another one.",
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
+  },
+  "orderErrorOptionsInvalid": "This item's choices changed. Check the item and try again.",
+  "@orderErrorOptionsInvalid": {
+    "description": "Checkout refusal: the chosen options are no longer valid"
+  },
+  "orderErrorOptionUnavailable": "One of the choices on this item is sold out.",
+  "@orderErrorOptionUnavailable": {
+    "description": "Checkout refusal: a chosen option is unavailable"
   }
 }

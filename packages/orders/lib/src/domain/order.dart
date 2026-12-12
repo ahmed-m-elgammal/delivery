@@ -158,11 +158,15 @@ class ReorderLine {
     required this.vendorId,
     required this.variantId,
     required this.quantity,
+    this.optionIds = const [],
   });
 
   final String vendorId;
   final String variantId;
   final int quantity;
+
+  /// The choices the past line was bought with (order_items.options, 0163).
+  final List<String> optionIds;
 }
 
 class PastOrderSummary {
