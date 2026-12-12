@@ -70,7 +70,7 @@ const item = (pendingEdit = false): MenuItem => ({
 
 test('the group editor shows both names, both kinds, the bounds and the options', () => {
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state(), locked: false }),
     'en',
   );
   assert.match(english, /Group name in Arabic/);
@@ -84,7 +84,7 @@ test('the group editor shows both names, both kinds, the bounds and the options'
   assert.match(english, /Remove group/);
 
   const arabic = renderScreen(
-    createElement(OptionGroupEditor, { group, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state(), locked: false }),
     'ar',
   );
   assert.match(arabic, /اسم المجموعة بالعربي/);
@@ -96,13 +96,13 @@ test('the group editor shows both names, both kinds, the bounds and the options'
 
 test('a one-answer group does not ask for a maximum, because it is one answer', () => {
   const one = { ...group, kind: 'choice' as const, maxSelect: '' };
-  const english = renderScreen(createElement(OptionGroupEditor, { group: one, state: state() }), 'en');
+  const english = renderScreen(createElement(OptionGroupEditor, { group: one, state: state(), locked: false }), 'en');
   assert.doesNotMatch(english, /Most the customer picks/);
 });
 
 test('a switched-off option is shown as off without being deleted', () => {
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, state: state() }),
+    createElement(OptionGroupEditor, { group, state: state(), locked: false }),
     'en',
   );
   // one option on, one off: the switch says which, and neither is deleted
@@ -117,7 +117,7 @@ test('every refusal is a sentence the vendor can act on, in both languages', () 
     { code: 'priceNegative', groupKey: 'g1', optionKey: 'o1' },
   ];
   const english = renderScreen(
-    createElement(OptionGroupEditor, { group, state: state({ problems }) }),
+    createElement(OptionGroupEditor, { group, state: state({ problems }), locked: false }),
     'en',
   );
   assert.match(english, /Add the group name in Arabic or English\./);
@@ -125,7 +125,7 @@ test('every refusal is a sentence the vendor can act on, in both languages', () 
   assert.match(english, /An add-on cannot be below zero\./);
 
   const arabic = renderScreen(
-    createElement(OptionGroupEditor, { group, state: state({ problems }) }),
+    createElement(OptionGroupEditor, { group, state: state({ problems }), locked: false }),
     'ar',
   );
   assert.match(arabic, /أضف اسم المجموعة بالعربي أو الإنجليزي\./);

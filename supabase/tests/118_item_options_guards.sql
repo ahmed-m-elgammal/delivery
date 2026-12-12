@@ -74,7 +74,7 @@ select t_assert((select count(*) from item_edits
 -- a shape the form allows still queues
 select submit_item_options_edit('fdc00000-0000-4000-8000-000000000002',
   '[{"name":{"en":"Bread"},"kind":"choice","min_select":1,"max_select":1,
-     "options":[{"name":{"en":"Baladi"},"price":0},{"name":{"en":"Saj"},"price":0}]}]'::jsonb)
+     "options":[{"name":{"en":"Baladi"},"price":0},{"name":{"en":"Saj"},"price":0}]}]'::jsonb);
 select t_assert((select count(*) from item_edits
                   where item_id = 'fdc00000-0000-4000-8000-000000000002' and status = 'pending') = 1,
   'a good set still queues for approval');
@@ -102,7 +102,10 @@ select t_assert((select submit_item_options_edit('fdc00000-0000-4000-8000-000000
   'a set built on the live choices is queued');
 
 -- the writer itself: a row that reached the queue by another route (a replay, a
--- script, an older client) must not land a group nobody can answer either
+-- script, an older client) must not land a group nobody can answer either.
+-- The queue keeps one pending row per item, so the one the step above left is
+-- cleared first: this is about the writer, not about the queue's index.
+delete from item_edits where item_id = 'fdc00000-0000-4000-8000-000000000002';
 insert into item_edits (vendor_id, item_id, proposed, status) values
   ('fdb00000-0000-4000-8000-000000000002', 'fdc00000-0000-4000-8000-000000000002',
    '{"option_groups":[{"name":{"en":"Sauce"},"kind":"choice","min_select":2,"max_select":null,

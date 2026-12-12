@@ -24,6 +24,7 @@ export const OptionRow = memo(function OptionRow({
   option,
   nameProblem,
   priceProblem,
+  locked,
   changeOption,
   reorderOption,
   removeOption,
@@ -32,6 +33,8 @@ export const OptionRow = memo(function OptionRow({
   option: OptionDraft;
   nameProblem?: string;
   priceProblem?: string;
+  /** A change is already waiting for this item, so the form cannot send. */
+  locked?: boolean;
   changeOption: (groupKey: string, optionKey: string, change: (draft: OptionDraft) => OptionDraft) => void;
   reorderOption: (groupKey: string, fromKey: string, toKey: string) => void;
   removeOption: (groupKey: string, optionKey: string) => void;
@@ -53,6 +56,7 @@ export const OptionRow = memo(function OptionRow({
           label={t('opt.optionNameAr')}
           dir="rtl"
           value={option.nameAr}
+          disabled={locked}
           error={nameProblem}
           onChange={(event) => change((draft) => ({ ...draft, nameAr: event.target.value }))}
         />
@@ -60,6 +64,7 @@ export const OptionRow = memo(function OptionRow({
           label={t('opt.optionNameEn')}
           dir="ltr"
           value={option.nameEn}
+          disabled={locked}
           onChange={(event) => change((draft) => ({ ...draft, nameEn: event.target.value }))}
         />
         <TextField
@@ -67,6 +72,7 @@ export const OptionRow = memo(function OptionRow({
           inputMode="decimal"
           dir="ltr"
           value={option.price}
+          disabled={locked}
           error={priceProblem}
           onChange={(event) => change((draft) => ({ ...draft, price: event.target.value }))}
         />
@@ -77,7 +83,8 @@ export const OptionRow = memo(function OptionRow({
           role="button"
           tabIndex={0}
           aria-label={t('opt.reorder')}
-          draggable
+          draggable={!locked}
+          aria-disabled={locked}
           onDragStart={(event) => {
             event.dataTransfer.setData('text/plain', option.key);
             event.dataTransfer.effectAllowed = 'move';
@@ -88,9 +95,10 @@ export const OptionRow = memo(function OptionRow({
         <Toggle
           checked={option.available}
           label={t(option.available ? 'opt.availableOn' : 'opt.availableOff')}
+          disabled={locked}
           onChange={() => change((draft) => ({ ...draft, available: !draft.available }))}
         />
-        <Button variant="ghost" onClick={() => removeOption(groupKey, option.key)}>
+        <Button variant="ghost" onClick={() => removeOption(groupKey, option.key)} disabled={locked}>
           {t('opt.removeOption')}
         </Button>
       </div>

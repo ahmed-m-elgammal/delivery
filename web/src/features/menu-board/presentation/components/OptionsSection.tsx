@@ -134,10 +134,10 @@ export function OptionsSection({
         <>
           <div hidden={!editing}>
             {options.groups.map((group) => (
-              <OptionGroupEditor key={group.key} group={group} state={options} />
+              <OptionGroupEditor key={group.key} group={group} state={options} locked={pending} />
             ))}
             <div className={styles.actions}>
-              <Button variant="secondary" onClick={options.addGroup}>
+              <Button variant="secondary" onClick={options.addGroup} disabled={pending}>
                 {t('opt.addGroup')}
               </Button>
             </div>

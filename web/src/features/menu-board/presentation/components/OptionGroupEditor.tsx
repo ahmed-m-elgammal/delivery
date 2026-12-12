@@ -20,9 +20,12 @@ import styles from './options.module.css';
 export function OptionGroupEditor({
   group,
   state,
+  locked,
 }: {
   group: OptionGroupDraft;
   state: ItemOptionsState;
+  /** A change is already waiting for this item, so nothing here can be sent. */
+  locked: boolean;
 }) {
   const { t } = useI18n();
   const problems = state.problems;
@@ -55,7 +58,8 @@ export function OptionGroupEditor({
           role="button"
           tabIndex={0}
           aria-label={t('opt.reorder')}
-          draggable
+          draggable={!locked}
+          aria-disabled={locked}
           onDragStart={(event) => {
             event.dataTransfer.setData('application/x-option-group', group.key);
             event.dataTransfer.effectAllowed = 'move';
@@ -63,7 +67,7 @@ export function OptionGroupEditor({
         >
           ⋮⋮
         </span>
-        <Button variant="ghost" onClick={() => state.removeGroup(group.key)}>
+        <Button variant="ghost" onClick={() => state.removeGroup(group.key)} disabled={locked}>
           {t('opt.removeGroup')}
         </Button>
       </div>
@@ -72,6 +76,7 @@ export function OptionGroupEditor({
           label={t('opt.groupNameAr')}
           dir="rtl"
           value={group.nameAr}
+          disabled={locked}
           error={fieldProblem(t, problems, group.key, ['groupNameMissing'])}
           onChange={(event) => change((draft) => ({ ...draft, nameAr: event.target.value }))}
         />
@@ -79,6 +84,7 @@ export function OptionGroupEditor({
           label={t('opt.groupNameEn')}
           dir="ltr"
           value={group.nameEn}
+          disabled={locked}
           onChange={(event) => change((draft) => ({ ...draft, nameEn: event.target.value }))}
         />
       </div>
@@ -86,6 +92,7 @@ export function OptionGroupEditor({
         <Button
           variant={group.kind === 'choice' ? 'tonal' : 'secondary'}
           aria-pressed={group.kind === 'choice'}
+          disabled={locked}
           onClick={() =>
             change((draft) => ({
               ...draft,
@@ -100,6 +107,7 @@ export function OptionGroupEditor({
         <Button
           variant={group.kind === 'extra' ? 'tonal' : 'secondary'}
           aria-pressed={group.kind === 'extra'}
+          disabled={locked}
           onClick={() => change((draft) => ({ ...draft, kind: 'extra' }))}
         >
           {t('opt.kindExtra')}
@@ -111,6 +119,7 @@ export function OptionGroupEditor({
           inputMode="numeric"
           dir="ltr"
           value={group.minSelect}
+          disabled={locked}
           error={fieldProblem(t, problems, group.key, minCodes)}
           onChange={(event) => change((draft) => ({ ...draft, minSelect: event.target.value }))}
         />
@@ -121,6 +130,7 @@ export function OptionGroupEditor({
             inputMode="numeric"
             dir="ltr"
             value={group.maxSelect}
+            disabled={locked}
             error={fieldProblem(t, problems, group.key, maxCodes)}
             onChange={(event) => change((draft) => ({ ...draft, maxSelect: event.target.value }))}
           />
@@ -138,13 +148,14 @@ export function OptionGroupEditor({
           option={option}
           nameProblem={fieldProblem(t, problems, group.key, optionCodes, option.key)}
           priceProblem={fieldProblem(t, problems, group.key, ['priceBad', 'priceNegative'], option.key)}
+          locked={locked}
           changeOption={state.changeOption}
           reorderOption={state.reorderOption}
           removeOption={state.removeOption}
         />
       ))}
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={() => state.addOption(group.key)}>
+        <Button variant="secondary" onClick={() => state.addOption(group.key)} disabled={locked}>
           {t('opt.addOption')}
         </Button>
       </div>
