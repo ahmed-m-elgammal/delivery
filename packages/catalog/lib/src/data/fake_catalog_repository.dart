@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:orders/orders.dart';
 
+import '../domain/branch_hours.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/home_data.dart';
 
@@ -242,9 +243,20 @@ class FakeCatalogRepository implements CatalogRepository {
       vendor: _abuTarek,
       addressEn: 'El Salam St',
       addressAr: 'شارع السلام',
-      phone: '0100 123 4567',
+      phones: ['0100 123 4567'],
       sections: _sections,
       products: _products,
+      // Sunday to Thursday the same, a late Friday, a normal Saturday: what a
+      // restaurant week looks like, so the block reads as it will in the wild
+      hours: [
+        OpeningWindow(weekday: 0, opens: '09:00', closes: '23:00'),
+        OpeningWindow(weekday: 1, opens: '09:00', closes: '23:00'),
+        OpeningWindow(weekday: 2, opens: '09:00', closes: '23:00'),
+        OpeningWindow(weekday: 3, opens: '09:00', closes: '23:00'),
+        OpeningWindow(weekday: 4, opens: '09:00', closes: '23:00'),
+        OpeningWindow(weekday: 5, opens: '14:00', closes: '23:00'),
+        OpeningWindow(weekday: 6, opens: '09:00', closes: '23:00'),
+      ],
     ),
   );
 }

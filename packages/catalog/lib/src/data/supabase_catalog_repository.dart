@@ -34,19 +34,36 @@ class SupabaseCatalogRepository implements CatalogRepository {
 
   @override
   Future<VendorPageData> fetchVendor(String vendorId) async {
-    // only this vendor's card, category names, branch and items are read
+    // only this vendor's card, category names, branch and items are read. The
+    // card comes first because an unlisted vendor fails here; the other three
+    // reads then go out together, so a cold open pays for the slowest of them
+    // rather than for their sum (the hours read was a fourth serial trip)
     final cards = await _gateway.vendorCards(vendorId: vendorId);
     if (cards.isEmpty) throw StateError('vendor $vendorId is not listed');
-    final types = await _gateway.vendorTypes();
-    final rows = await _gateway.vendorMenu(vendorId);
+    final typesFuture = _gateway.vendorTypes();
+    final menuFuture = _gateway.vendorMenu(vendorId);
+    final hoursFuture = _gateway.vendorHours(vendorId);
+    final types = await typesFuture;
+    final rows = await menuFuture;
+    // the same branch whose address and phone the page shows; every read orders
+    // by creation then id, the rule place_order picks a pickup branch by (0035)
+    final hoursRows = await hoursFuture;
+    final hoursRow = hoursRows.isEmpty ? null : hoursRows.first;
     final branch = rows.branches.isEmpty ? null : rows.branches.first;
-    final address = (branch?['address'] as String?) ?? '';
-    final phones = (branch?['phones'] as List?)?.cast<String>() ?? const [];
+    // address_i18n holds the vendor's own Arabic and English lines (0051); the
+    // single `address` column is the fallback for a branch written before it
+    final plainAddress = (branch?['address'] as String?)?.trim() ?? '';
+    final addressEn = CatalogMapper.text(branch?['address_i18n'], 'en');
+    final addressAr = CatalogMapper.text(branch?['address_i18n'], 'ar');
+    final phones = [
+      for (final phone in (branch?['phones'] as List?) ?? const [])
+        if (phone is String && phone.trim().isNotEmpty) phone.trim(),
+    ];
     return VendorPageData(
       vendor: _vendors(cards, types).first,
-      addressEn: address,
-      addressAr: address,
-      phone: phones.isEmpty ? '' : phones.first,
+      addressEn: addressEn.isEmpty ? plainAddress : addressEn,
+      addressAr: addressAr.isEmpty ? plainAddress : addressAr,
+      phones: phones,
       sections: [
         for (final c in rows.categories)
           MenuSection(
@@ -56,6 +73,13 @@ class SupabaseCatalogRepository implements CatalogRepository {
           ),
       ],
       products: CatalogMapper.products(rows.items),
+      hours: CatalogMapper.hours(hoursRow?['hours']),
+      closure: CatalogMapper.closure(hoursRow?['closure']),
+      // a vendor with more than one branch shows which branch these hours and
+      // this number belong to
+      showBranchName: hoursRows.length > 1,
+      branchNameEn: CatalogMapper.text(hoursRow?['branch_name'], 'en'),
+      branchNameAr: CatalogMapper.text(hoursRow?['branch_name'], 'ar'),
     );
   }
 

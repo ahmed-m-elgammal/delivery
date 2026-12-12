@@ -3,10 +3,11 @@ import 'package:catalog/src/data/catalog_mapper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Gateway implements CatalogGateway {
-  _Gateway({this.cards = const [], this.menu});
+  _Gateway({this.cards = const [], this.menu, this.hours = const []});
 
   final List<Map<String, dynamic>> cards;
   final VendorMenuRows? menu;
+  final List<Map<String, dynamic>> hours;
   final List<String?> cardRequests = [];
 
   @override
@@ -28,6 +29,10 @@ class _Gateway implements CatalogGateway {
 
   @override
   Future<VendorMenuRows> vendorMenu(String vendorId) async => menu!;
+
+  @override
+  Future<List<Map<String, dynamic>>> vendorHours(String vendorId) async =>
+      hours;
 }
 
 Map<String, dynamic> _card({
@@ -178,6 +183,81 @@ void main() {
       expect(page.products.single.id, 'v1');
     },
   );
+
+  test('the week, every number and a running closure reach the page', () async {
+    final repo = SupabaseCatalogRepository(
+      _Gateway(
+        cards: [_card()],
+        menu: const VendorMenuRows(
+          categories: [],
+          items: [],
+          branches: [
+            {
+              'address': 'El Salam St',
+              'address_i18n': {'ar': 'شارع السلام', 'en': 'El Salam St'},
+              'phones': ['0100 123 4567', '068 333 4444'],
+            },
+          ],
+        ),
+        hours: [
+          {
+            'branch_id': 'b1',
+            'branch_name': {'ar': 'الفرع', 'en': 'Main'},
+            'hours': [
+              {'weekday': 0, 'opens': '09:00', 'closes': '14:00'},
+              {'weekday': 0, 'opens': '17:00', 'closes': '23:00'},
+            ],
+            'closure': {
+              'ends_local': '2026-12-12T18:30:00',
+              'reason': {'ar': 'عيد', 'en': 'Holiday'},
+            },
+          },
+        ],
+      ),
+    );
+    final page = await repo.fetchVendor('v1');
+    // the Arabic line the vendor wrote, not the one `address` column
+    expect(page.addressAr, 'شارع السلام');
+    expect(page.addressEn, 'El Salam St');
+    expect(page.phones, ['0100 123 4567', '068 333 4444']);
+    expect(page.hours, hasLength(2));
+    expect(page.closure?.endsAt, '18:30');
+    expect(page.closure?.reason('ar'), 'عيد');
+    expect(page.closure?.reason('en'), 'Holiday');
+  });
+
+  test('a vendor with two branches names the one the page shows', () async {
+    Map<String, dynamic> row(String id, String en, String ar) => {
+      'branch_id': id,
+      'branch_name': {'ar': ar, 'en': en},
+      'hours': [
+        {'weekday': 0, 'opens': '09:00', 'closes': '23:00'},
+      ],
+      'closure': null,
+    };
+    final repo = SupabaseCatalogRepository(
+      _Gateway(
+        cards: [_card()],
+        menu: const VendorMenuRows(categories: [], items: [], branches: []),
+        hours: [row('b1', 'Main', 'الفرع'), row('b2', 'Corniche', 'الكورنيش')],
+      ),
+    );
+    final page = await repo.fetchVendor('v1');
+    expect(page.showBranchName, isTrue);
+    expect(page.branchNameEn, 'Main');
+    expect(page.branchNameAr, 'الفرع');
+  });
+
+  test('a closure whose reason is still a JSON string keeps it', () async {
+    // 0042 converted branch_closures.reason from text to jsonb keeping the
+    // text as a JSON string, so an old closure must not lose its reason
+    final closure = CatalogMapper.closure({
+      'ends_local': '2026-12-12T18:30:00',
+      'reason': 'Holiday',
+    });
+    expect(closure?.reasonEn, 'Holiday');
+    expect(closure?.reasonAr, 'Holiday');
+  });
 
   test('a vendor page asks for its own card, not the whole catalog', () async {
     final gateway = _Gateway(

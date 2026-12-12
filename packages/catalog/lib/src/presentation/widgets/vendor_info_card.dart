@@ -4,6 +4,7 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
 import '../../domain/vendor_page_data.dart';
+import 'vendor_hours_block.dart';
 import 'vendor_logo_block.dart';
 import 'vendor_pill.dart';
 import 'vendor_status_pill.dart';
@@ -84,12 +85,31 @@ class VendorInfoCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          AppBidiText(
-            l10n.vendorAddressLine(data.address(languageCode), data.phone),
-            style: textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+          if (data.address(languageCode).trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppBidiText(
+              data.address(languageCode),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
+          ],
+          if (data.phones.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppBidiText(
+              data.phones.join(VendorPageData.phoneSeparator),
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          // the week, and a holiday named when one is running (0163)
+          VendorHoursBlock(
+            hours: data.hours,
+            closure: data.closure,
+            branchName: data.showBranchName
+                ? data.branchName(languageCode)
+                : null,
           ),
         ],
       ),
