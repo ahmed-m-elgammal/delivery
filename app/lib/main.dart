@@ -75,6 +75,10 @@ PushService? _push;
 
 final _navigatorKey = GlobalKey<NavigatorState>();
 
+/// The server's price for a configured line (flow 1.4). Null on a demo build,
+/// where the item page shows the menu's own price.
+ItemPricing? _itemPricing;
+
 /// Saved addresses behind one seam (B12 rule): fixtures on a demo build.
 AddressRepository _addressRepository = addressRepository(configured: false);
 
@@ -118,6 +122,8 @@ void main() async {
       _catalogRepository = SupabaseCatalogRepository(
         SupabaseCatalogGateway.initialized(),
       );
+      // an item's choices are priced by the server, never by the app
+      _itemPricing = SupabaseItemPricing.initialized();
       _dishSearch = SupabaseDishSearchRepository.initialized();
       // the cart starts empty and is kept on the device; prices come from
       // the live menu each launch
@@ -208,6 +214,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     dishSearch: _dishSearch,
     orders: _ordersRepository,
     cart: _cartRepository,
+    itemPricing: _itemPricing,
     settings: _settingsRepository,
     addresses: _addressRepository,
     login: _login,

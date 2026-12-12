@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../../l10n/catalog_localizations.dart';
+import '../../domain/menu_photo.dart';
 import '../../domain/product.dart';
 
 /// Section header above its menu rows (Ali 52413705's reference: bold
@@ -44,6 +45,8 @@ class MenuItemRow extends StatelessWidget {
     required this.onAdd,
     this.quantity = 0,
     this.onQuantityChanged,
+    this.hasOptions = false,
+    this.onTap,
     super.key,
   });
 
@@ -60,6 +63,14 @@ class MenuItemRow extends StatelessWidget {
   /// at a time.
   final ValueChanged<int>? onQuantityChanged;
 
+  /// True when the item is sold with choices: the row then says so and its
+  /// button opens the item, because a customer cannot pick from a row.
+  final bool hasOptions;
+
+  /// Row tap: opens the item in place under the row (flow 1.4). Null leaves
+  /// the row inert, so only the add button acts.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final l10n = CatalogLocalizations.of(context);
@@ -67,7 +78,11 @@ class MenuItemRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final onQuantityChanged = this.onQuantityChanged;
     final showStepper = quantity > 0 && onQuantityChanged != null;
-    return Padding(
+    final onTap = this.onTap;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,6 +122,13 @@ class MenuItemRow extends StatelessWidget {
                       ),
                       currency: l10n.currencyEgp,
                     ),
+                    if (hasOptions) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      AppStatusPill(
+                        label: l10n.itemChooseOptions,
+                        tone: AppStatusTone.inProgress,
+                      ),
+                    ],
                     const Spacer(),
                     // The stepper grows in from the row's end while the add
                     // button on the photo shrinks away, so an add reads as
@@ -146,6 +168,7 @@ class MenuItemRow extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -174,7 +197,16 @@ class _MenuPhoto extends StatelessWidget {
       height: AppSize.menuPhoto,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppPhotoPlaceholder()),
+          // the vendor's own photo when the menu has one; the designed empty
+          // slot otherwise, so a vendor with no photo still looks finished
+          Positioned.fill(
+            child: menuPhotoUrl(product.imageKey) == null
+                ? const AppPhotoPlaceholder()
+                : AppImage.network(
+                    menuPhotoUrl(product.imageKey)!,
+                    fit: BoxFit.cover,
+                  ),
+          ),
           if (product.soldOut)
             Align(
               alignment: Alignment.topCenter,

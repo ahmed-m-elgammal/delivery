@@ -118,6 +118,7 @@ Widget customerHome(
     dishSearchRepository: w.dishSearch,
     ordersRepository: w.orders,
     cartRepository: w.cart,
+    itemPricing: w.itemPricing,
     isGuest: isGuest,
     onSignIn: signIn,
     onTrackOrder: trackOrder,
@@ -230,6 +231,7 @@ class CustomerHomeWiring {
     required this.dishSearch,
     required this.orders,
     required this.cart,
+    required this.itemPricing,
     required this.settings,
     required this.addresses,
     required this.login,
@@ -249,6 +251,10 @@ class CustomerHomeWiring {
   final DishSearchRepository dishSearch;
   final OrdersRepository orders;
   final CartRepository cart;
+
+  /// The server's price for a configured line (flow 1.4). Null on a build with
+  /// no backend, where the item page shows the menu's own price.
+  final ItemPricing? itemPricing;
   final SettingsRepository settings;
   final AddressRepository addresses;
   final PromoRepository promo;

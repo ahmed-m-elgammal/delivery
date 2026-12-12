@@ -165,6 +165,16 @@ abstract final class OrdersMapper {
               vendorId: part['vendor_id'] as String,
               variantId: item['variant_id'] as String,
               quantity: (item['quantity'] as num).toInt(),
+              // what the line was bought with, so Order again asks for the
+              // same thing instead of the bare variant
+              optionIds: [
+                for (final option in (item['options'] as List?) ?? const [])
+                  if (option is Map && option['id'] is String)
+                    option['id'] as String,
+              ],
+              // what the line cost, so a configured line does not come back at
+              // the bare variant's price
+              unitPricePiasters: (item['unit_price'] as num?)?.toInt(),
             ),
     ];
   }

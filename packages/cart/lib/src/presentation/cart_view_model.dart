@@ -41,7 +41,12 @@ class CartViewModel extends ChangeNotifier {
     _promo = CartPromo(repository: _promoRepository, onChanged: _emit);
     _address = CheckoutAddressViewModel(book: addressBook);
     _address.addListener(_onAddressChanged);
-    _quoteReader = CartQuoteReader(source: quoteSource, onChanged: _emit);
+    _quoteReader = CartQuoteReader(
+      source: quoteSource,
+      onChanged: _emit,
+      cart: _cartRepository,
+      onPricesMoved: (_) => _refresher.noteLinesMoved(),
+    );
     _quoteReader.read(
       _cartRepository.parts.value,
       _fulfilment,

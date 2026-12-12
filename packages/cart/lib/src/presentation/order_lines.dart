@@ -15,6 +15,9 @@ List<OrderLine> orderLinesFor(List<CartVendorPart> parts, String note) {
           variantId: line.product.id,
           quantity: line.quantity,
           note: i == 0 ? note : '',
+          // the choices this line made, so two selections of one variant reach
+          // the server as two different lines (flow 1.4)
+          optionIds: [for (final option in line.options) option.id],
         ),
       );
     }

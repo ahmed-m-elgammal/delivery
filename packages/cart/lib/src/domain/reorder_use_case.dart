@@ -43,6 +43,30 @@ class ReorderResult {
 /// Two things can keep a line out, and the customer is told which: the item is
 /// gone from the menu or sold out ([ReorderResult.skipped]), or its vendor is
 /// past the cart's limit ([ReorderResult.skippedVendors]).
+/// The chosen options of a past line, matched against the live menu, or null
+/// when the menu no longer sells one of them.
+List<ChosenOption>? _chosenOptions(Product product, List<String> optionIds) {
+  if (optionIds.isEmpty) return const [];
+  final offered = <String, ItemOption>{
+    for (final group in product.optionGroups)
+      for (final option in group.selectable) option.id: option,
+  };
+  final chosen = <ChosenOption>[];
+  for (final id in optionIds) {
+    final option = offered[id];
+    if (option == null) return null;
+    chosen.add(
+      ChosenOption(
+        id: option.id,
+        nameEn: option.nameEn,
+        nameAr: option.nameAr,
+        pricePiasters: option.pricePiasters,
+      ),
+    );
+  }
+  return chosen;
+}
+
 class ReorderUseCase {
   const ReorderUseCase({
     required this.catalog,
@@ -79,7 +103,7 @@ class ReorderUseCase {
       }
     }
 
-    final buyable = <(Vendor, Product, int)>[];
+    final buyable = <(Vendor, Product, int, List<ChosenOption>, int?)>[];
     var skipped = 0;
     var skippedVendors = 0;
     for (final entry in byVendor.entries) {
@@ -94,10 +118,21 @@ class ReorderUseCase {
         final product = menu?.products
             .where((p) => p.id == line.variantId && !p.soldOut)
             .firstOrNull;
-        if (menu == null || product == null) {
+        final chosen = product == null
+            ? const <ChosenOption>[]
+            : _chosenOptions(product, line.optionIds);
+        // a choice the menu no longer sells is a line that cannot come back:
+        // re-adding it without the choice would be a different item
+        if (menu == null || product == null || chosen == null) {
           skipped += line.quantity;
         } else {
-          buyable.add((menu.vendor, product, line.quantity));
+          buyable.add((
+            menu.vendor,
+            product,
+            line.quantity,
+            chosen,
+            line.unitPricePiasters,
+          ));
         }
       }
     }
@@ -110,10 +145,17 @@ class ReorderUseCase {
     }
     cart.clear();
     var added = 0;
-    for (final (vendor, product, quantity) in buyable) {
-      for (var i = 0; i < quantity; i++) {
-        cart.addItem(vendor, product);
-      }
+    for (final (vendor, product, quantity, chosen, unitPrice) in buyable) {
+      // the price is the server's to give: the cart re-reads it when it opens,
+      // and what the past line cost keeps a configured line from coming back at
+      // the bare variant's price in the meantime
+      cart.addItem(
+        vendor,
+        product,
+        options: chosen,
+        unitPricePiasters: chosen.isEmpty ? null : unitPrice,
+        quantity: quantity,
+      );
       added += quantity;
     }
     return ReorderResult(

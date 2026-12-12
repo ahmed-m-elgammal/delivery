@@ -110,6 +110,36 @@ void main() {
     expect(cart.cart.value.totalPiasters, first.pricePiasters * 2);
   });
 
+  test('a configured line comes back at the price it was bought for', () async {
+    // a menu that sells the shawarma with a required bread choice
+    const menus = _VendorMenus({
+      'v1': VendorPageData(
+        vendor: _vendorOne,
+        addressEn: '1 Street',
+        addressAr: 'شارع ١',
+        phones: ['0100'],
+        sections: [MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر')],
+        products: [previewShawarma],
+      ),
+    });
+    final cart = InMemoryCartRepository();
+    await ReorderUseCase(catalog: menus, cart: cart)(
+      _order([
+        ReorderLine(
+          vendorId: 'v1',
+          variantId: previewShawarma.id,
+          quantity: 2,
+          optionIds: const ['preview-baladi'],
+          unitPricePiasters: 7500,
+        ),
+      ]),
+    );
+    // the cart shows what the server charged for that line, not the variant's
+    // own 7000
+    expect(cart.cart.value.totalPiasters, 15000);
+    expect(cart.parts.value.single.lines.single.quantity, 2);
+  });
+
   test('replaces what was in the cart', () async {
     final data = await catalog.fetchVendor('v1');
     final cart = InMemoryCartRepository()

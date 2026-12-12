@@ -20,7 +20,10 @@ class CheckoutLines extends StatelessWidget {
   final List<CartVendorPart> parts;
 
   /// A quantity stepper moved; 0 removes the line.
-  final void Function(String vendorId, String productId, int quantity)
+  /// A quantity stepper moved; 0 removes the line. The second argument is the
+  /// line's own key, not the product id: two selections of one item are two
+  /// lines (flow 1.4).
+  final void Function(String vendorId, String lineKey, int quantity)
   onQuantity;
 
   /// "Add more items": back to where the customer came from.
@@ -44,7 +47,7 @@ class CheckoutLines extends StatelessWidget {
             CartLineTile(
               line: line,
               onChanged: (quantity) =>
-                  onQuantity(part.vendor.id, line.product.id, quantity),
+                  onQuantity(part.vendor.id, line.key, quantity),
             ),
         ],
         TextButton(onPressed: onAddMore, child: Text(l10n.addMoreItems)),

@@ -158,11 +158,21 @@ class ReorderLine {
     required this.vendorId,
     required this.variantId,
     required this.quantity,
+    this.optionIds = const [],
+    this.unitPricePiasters,
   });
 
   final String vendorId;
   final String variantId;
   final int quantity;
+
+  /// The choices the past line was bought with (order_items.options, 0164).
+  final List<String> optionIds;
+
+  /// What the line cost then (order_items.unit_price). The cart shows the menu
+  /// as it is now, and the server prices the order again at checkout; this is
+  /// only so a configured line does not go in at the bare variant's price.
+  final int? unitPricePiasters;
 }
 
 class PastOrderSummary {
