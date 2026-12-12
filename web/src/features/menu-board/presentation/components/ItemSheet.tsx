@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { hasSizes, itemName, variantLabel } from '@/features/menu/domain/menu';
 import type { SheetState } from '../useMenuBoard';
 import type { SheetDraft } from '../../domain/itemSheet';
+import { OptionsSection } from './OptionsSection';
 import { Sheet } from './Sheet';
 import styles from './board.module.css';
 
@@ -23,6 +24,7 @@ export function ItemSheet({
   onSend,
   onRemove,
   onClose,
+  onQueued,
 }: {
   sheet: SheetState;
   busy: boolean;
@@ -32,6 +34,8 @@ export function ItemSheet({
   onSend: () => void;
   onRemove: () => void;
   onClose: () => void;
+  /** The board re-reads the item after its choices were queued. */
+  onQueued: () => void;
 }) {
   const { t, locale } = useI18n();
   const name = itemName(sheet.item, locale);
@@ -75,6 +79,7 @@ export function ItemSheet({
         />
       </div>
       {pending ? <p className={styles.hintSoft}>{t('details.alreadyPending')}</p> : null}
+      <OptionsSection item={sheet.item} pending={pending} onQueued={onQueued} />
       {problem ? (
         <p className={styles.sheetProblem} role="alert">
           {t(problem === 'blankName' ? 'menuBoard.problemName' : problem === 'badPrice' ? 'menuBoard.problemPrice' : 'menuBoard.problemNoChange')}

@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n';
 import { matchesApprovalQuery, pick, type PendingEdit } from '../../domain/approvals';
 import type { MenuApprovalsState } from '../useMenuApprovals';
 import { MenuPhoto } from './MenuPhoto';
+import { OptionProposal } from './OptionProposal';
 import styles from './approvals.module.css';
 
 function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
@@ -80,6 +81,7 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           </span>
         ))}
       </div>
+      <OptionProposal groups={edit.optionGroups} />
       {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
       <div className={styles.actions}>
         <Button onClick={() => void state.approve(edit.id)} disabled={state.busyId !== null}>

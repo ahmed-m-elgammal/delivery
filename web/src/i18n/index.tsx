@@ -76,7 +76,9 @@ import { enRefusal } from './en-refusal';
 import { enBasis } from './en-basis';
 import { enSettings } from './en-settings';
 import { enLists } from './en-lists';
+import { enOptions } from './en-options';
 import { arLists } from './ar-lists';
+import { arOptions } from './ar-options';
 
 import {
   DEFAULT_LOCALE,
@@ -125,6 +127,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...arCountsPlural,
     ...arRefresh,
     ...arLists,
+    ...arOptions,
   },
   en: {
     ...en,
@@ -161,6 +164,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...enCountsPlural,
     ...enRefresh,
     ...enLists,
+    ...enOptions,
   },
 };
 interface I18nValue {

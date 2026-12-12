@@ -9,6 +9,11 @@ import {
   type ItemEdit,
   itemEditProposal,
 } from '../domain/menu.ts';
+import {
+  parseItemOptionGroups,
+  type ItemOptionGroup,
+  type ItemOptionGroupRow,
+} from '../domain/itemOptions.ts';
 
 export type MenuFailure = 'noSession' | 'notAllowed' | 'alreadyPending' | 'failed';
 
@@ -41,6 +46,10 @@ export interface MenuRepository {
   setAvailability(itemId: string, available: boolean): Promise<void>;
   /** Queues a rename, category move or removal for admin approval. Removal is an archive. */
   submitItemEdit(vendorId: string, edit: ItemEdit): Promise<void>;
+  /** The item's choices as they are live now, in the order the vendor put them in. */
+  itemOptions(itemId: string): Promise<ItemOptionGroup[]>;
+  /** Queues a whole group set for admin approval, through the vendor's door (0171). */
+  submitItemOptions(itemId: string, groups: Array<Record<string, unknown>>): Promise<void>;
 }
 
 interface CategoryRow {
@@ -56,6 +65,21 @@ function text(value: unknown): string {
 function failureFor(error: { code?: string }): MenuError {
   if (error.code === '42501') return new MenuError('notAllowed');
   if (error.code === '23505') return new MenuError('alreadyPending');
+  return new MenuError('failed');
+}
+
+/**
+ * The choices door's refusals: 0171 raises one errcode for every shape it
+ * refuses and says which in the message, so the message is what tells a second
+ * pending row (which the vendor can do nothing about until the admin decides)
+ * from a malformed proposal (which the form should have caught).
+ */
+function optionsFailureFor(error: { code?: string; message?: string }): MenuError {
+  if (error.code === '42501') return new MenuError('notAllowed');
+  if (error.code === '23505') return new MenuError('alreadyPending');
+  const message = error.message ?? '';
+  if (message.includes('already_pending')) return new MenuError('alreadyPending');
+  if (message.includes('not_allowed')) return new MenuError('notAllowed');
   return new MenuError('failed');
 }
 
@@ -118,6 +142,32 @@ export function createSupabaseMenuRepository(client: SupabaseClient): MenuReposi
         submitted_by: userId,
       });
       if (error) throw failureFor(error);
+    },
+
+    async itemOptions(itemId) {
+      // the shape the customer app reads (catalog_gateway), so the editor opens
+      // on the same groups a customer would be offered
+      const { data, error } = await client
+        .from('items')
+        .select(
+          'id, item_option_groups(sort_order, option_groups(name, kind, min_select, max_select, ' +
+            'options(name, price, is_available, sort_order)))',
+        )
+        .eq('id', itemId)
+        .maybeSingle();
+      if (error) throw failureFor(error);
+      const row = data as { item_option_groups?: ItemOptionGroupRow[] | null } | null;
+      return parseItemOptionGroups(row?.item_option_groups ?? []);
+    },
+
+    async submitItemOptions(itemId, groups) {
+      // the vendor's door, not an insert: the policy cannot read inside
+      // `proposed`, so 0171 checks the shape before the row is queued
+      const { error } = await client.rpc('submit_item_options_edit', {
+        p_item_id: itemId,
+        p_groups: groups,
+      });
+      if (error) throw optionsFailureFor(error);
     },
   };
 }

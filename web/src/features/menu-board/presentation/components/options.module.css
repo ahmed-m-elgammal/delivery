@@ -1,0 +1,122 @@
+/* The choices editor inside the item sheet. Sizes, colors and radii come from
+   tokens only (AGENTS.md rule 2, checked by tools/check_web_tokens.sh). */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--hairline) solid var(--color-border);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-bold);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.hintSoft {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.groupCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-quiet-surface);
+}
+
+.groupTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--settings-field-min-width), 1fr));
+  gap: var(--space-sm);
+}
+
+.optionRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.optionTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+  font-weight: var(--weight-bold);
+}
+
+.problem {
+  color: var(--color-error);
+  font-size: var(--text-caption);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: var(--hairline) dashed var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.name {
+  font-weight: var(--weight-bold);
+}
