@@ -138,10 +138,15 @@ class _ItemScreenState extends State<ItemScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _AddBar(
-        viewModel: _vm,
-        languageCode: languageCode,
-        onAdded: widget.onViewCart,
+      // its own listener: the bar shows the price, and a rebuild of the body
+      // does not reach a Scaffold slot
+      bottomNavigationBar: ListenableBuilder(
+        listenable: _vm,
+        builder: (context, _) => _AddBar(
+          viewModel: _vm,
+          languageCode: languageCode,
+          onAdded: widget.onViewCart,
+        ),
       ),
     );
   }
@@ -277,21 +282,27 @@ class _AddBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // the server's line total for exactly what is selected; it
-                    // is absent only while a required choice is unanswered
-                    PriceLabel(
-                      amount: total == null
-                          ? AppNumberFormat.egpFromPiasters(
-                              viewModel.unitPricePiasters,
-                              languageCode,
-                            )
-                          : AppNumberFormat.egpFromPiasters(
-                              total,
-                              languageCode,
-                            ),
-                      currency: l10n.currencyEgp,
-                      large: true,
-                    ),
+                    // the server's line total for exactly what is selected; a
+                    // required choice with no answer shows the menu's own price
+                    // as a floor, said as "from"
+                    if (total == null)
+                      Text(
+                        l10n.itemPriceFrom(
+                          '${AppNumberFormat.egpFromPiasters(viewModel.unitPricePiasters, languageCode)} ${l10n.currencyEgp}',
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      )
+                    else
+                      PriceLabel(
+                        amount: AppNumberFormat.egpFromPiasters(
+                          total,
+                          languageCode,
+                        ),
+                        currency: l10n.currencyEgp,
+                        large: true,
+                      ),
                     if (viewModel.quantity > 1)
                       Text(
                         AppNumberFormat.integer(
