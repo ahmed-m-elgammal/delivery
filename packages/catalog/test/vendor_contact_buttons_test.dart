@@ -7,14 +7,18 @@ import 'package:test_harness/test_harness.dart';
 /// The pair under the vendor info card. A branch can have a phone and no
 /// WhatsApp, and the row used to draw both buttons whenever either action was
 /// there, leaving a second button that does nothing. A golden would not catch
-/// that, because the fixture has the full pair.
+/// that, because the fixture has the full pair. The row now draws one pair per
+/// number, and each button names the number it dials when the page lists more
+/// than one.
 void main() {
   setUpAll(loadBrandFonts);
 
   Future<void> frame(
     WidgetTester tester, {
-    VoidCallback? onCall,
-    VoidCallback? onWhatsApp,
+    List<String> numbers = const ['0100 123 4567'],
+    bool labelWithNumber = false,
+    ValueChanged<String>? onCall,
+    ValueChanged<String>? onWhatsApp,
   }) async {
     tester.view.physicalSize = const Size(1170, 420);
     tester.view.devicePixelRatio = 3.0;
@@ -31,6 +35,8 @@ void main() {
         home: Scaffold(
           body: Center(
             child: VendorContactButtons(
+              numbers: numbers,
+              labelWithNumber: labelWithNumber,
               onCall: onCall,
               onWhatsApp: onWhatsApp,
             ),
@@ -41,27 +47,42 @@ void main() {
   }
 
   testWidgets('a branch with both actions draws both buttons', (tester) async {
-    await frame(tester, onCall: () {}, onWhatsApp: () {});
+    await frame(tester, onCall: (_) {}, onWhatsApp: (_) {});
     expect(find.text('Call'), findsOneWidget);
     expect(find.text('WhatsApp'), findsOneWidget);
   });
 
   testWidgets('a phone and no WhatsApp draws Call alone', (tester) async {
-    await frame(tester, onCall: () {});
+    await frame(tester, onCall: (_) {});
     expect(find.text('Call'), findsOneWidget);
     expect(find.text('WhatsApp'), findsNothing);
   });
 
   testWidgets('WhatsApp and no phone draws WhatsApp alone', (tester) async {
-    await frame(tester, onWhatsApp: () {});
+    await frame(tester, onWhatsApp: (_) {});
     expect(find.text('Call'), findsNothing);
     expect(find.text('WhatsApp'), findsOneWidget);
   });
 
   testWidgets('a branch with no number draws no row at all', (tester) async {
-    await frame(tester);
+    await frame(tester, numbers: const []);
     expect(find.text('Call'), findsNothing);
     expect(find.text('WhatsApp'), findsNothing);
     expect(find.byType(Row), findsNothing);
+  });
+
+  testWidgets('every button dials the number it names', (tester) async {
+    final dialled = <String>[];
+    await frame(
+      tester,
+      numbers: const ['0100 123 4567', '068 333 4444'],
+      labelWithNumber: true,
+      onCall: dialled.add,
+      onWhatsApp: (_) {},
+    );
+    expect(find.text('Call 0100 123 4567'), findsOneWidget);
+    expect(find.text('Call 068 333 4444'), findsOneWidget);
+    await tester.tap(find.text('Call 068 333 4444'));
+    expect(dialled, ['068 333 4444']);
   });
 }

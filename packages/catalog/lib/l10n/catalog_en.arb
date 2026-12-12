@@ -148,18 +148,6 @@
   "@vendorFleetMarketak": {
     "description": "Vendor page info card: Marketak fleet delivers."
   },
-  "vendorAddressLine": "{address} · {phone}",
-  "@vendorAddressLine": {
-    "description": "Vendor page address and phone line",
-    "placeholders": {
-      "address": {
-        "type": "String"
-      },
-      "phone": {
-        "type": "String"
-      }
-    }
-  },
   "menuAll": "All",
   "@menuAll": {
     "description": "Menu sections tab"
@@ -282,5 +270,172 @@
   "searchRetry": "Try again",
   "@searchRetry": {
     "description": "Dish search screen."
+  },
+  "vendorNoContact": "This vendor has no contact number",
+  "@vendorNoContact": {
+    "description": "Vendor page: shown where Call and WhatsApp would be, for a branch with no number the app can dial"
+  },
+  "vendorHoursTitle": "Opening hours",
+  "@vendorHoursTitle": {
+    "description": "Vendor page: heading over the week's opening hours"
+  },
+  "vendorHoursLine": "{days}: {windows}",
+  "@vendorHoursLine": {
+    "description": "Vendor page: one line of opening hours, e.g. 'Sun - Thu: 9:00 AM - 11:00 PM'",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "windows": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorDayRange": "{from} - {to}",
+  "@vendorDayRange": {
+    "description": "Vendor page: a run of days that open the same way",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorWindow": "{opens} - {closes}",
+  "@vendorWindow": {
+    "description": "Vendor page: one opening window",
+    "placeholders": {
+      "opens": {
+        "type": "String"
+      },
+      "closes": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorWindowSeparator": ", ",
+  "@vendorWindowSeparator": {
+    "description": "Vendor page: between two windows of a split shift"
+  },
+  "vendorNextDay": " (next day)",
+  "@vendorNextDay": {
+    "description": "Vendor page: a window that closes after midnight"
+  },
+  "vendorClosedUntil": "Closed today until {time}",
+  "@vendorClosedUntil": {
+    "description": "Vendor page: a holiday or one-off closure running now",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorClosedReason": "Reason: {reason}",
+  "@vendorClosedReason": {
+    "description": "Vendor page: the vendor's own reason for a closure",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAm": "AM",
+  "@timeAm": {
+    "description": "Times: the morning marker"
+  },
+  "timePm": "PM",
+  "@timePm": {
+    "description": "Times: the evening marker"
+  },
+  "vendorDaySun": "Sunday",
+  "@vendorDaySun": {
+    "description": "Weekday name, the server's day 0"
+  },
+  "vendorDayMon": "Monday",
+  "@vendorDayMon": {
+    "description": "Weekday name, the server's day 1"
+  },
+  "vendorDayTue": "Tuesday",
+  "@vendorDayTue": {
+    "description": "Weekday name, the server's day 2"
+  },
+  "vendorDayWed": "Wednesday",
+  "@vendorDayWed": {
+    "description": "Weekday name, the server's day 3"
+  },
+  "vendorDayThu": "Thursday",
+  "@vendorDayThu": {
+    "description": "Weekday name, the server's day 4"
+  },
+  "vendorDayFri": "Friday",
+  "@vendorDayFri": {
+    "description": "Weekday name, the server's day 5"
+  },
+  "vendorDaySat": "Saturday",
+  "@vendorDaySat": {
+    "description": "Weekday name, the server's day 6"
+  },
+  "callNumber": "Call {number}",
+  "@callNumber": {
+    "description": "Vendor page: the Call button when the page lists more than one number, so it names the one it dials",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsappNumber": "WhatsApp {number}",
+  "@whatsappNumber": {
+    "description": "Vendor page: the WhatsApp button when the page lists more than one number",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorClosedTomorrow": "Closed until tomorrow {time}",
+  "@vendorClosedTomorrow": {
+    "description": "Vendor page: a closure that ends tomorrow",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorClosedOn": "Closed until {day} {time}",
+  "@vendorClosedOn": {
+    "description": "Vendor page: a closure that ends on a later day",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorHoursTitleBranch": "Opening hours · {branch}",
+  "@vendorHoursTitleBranch": {
+    "description": "Vendor page: the hours heading names the branch when the vendor has more than one",
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorClosedDays": "Closed: {days}",
+  "@vendorClosedDays": {
+    "description": "Vendor page: the days of the week the branch has no hours",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "vendorDaySeparator": ", ",
+  "@vendorDaySeparator": {
+    "description": "Vendor page: between day names in the closed-days line"
   }
 }

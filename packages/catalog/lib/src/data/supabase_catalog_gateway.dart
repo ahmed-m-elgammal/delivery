@@ -50,15 +50,28 @@ class SupabaseCatalogGateway implements CatalogGateway {
         )
         .eq('vendor_id', vendorId)
         .order('sort_order');
+    // oldest branch first, the order place_order picks a pickup branch in
+    // (0046), so the page and the order cannot name different branches
     final branches = await _client
         .from('vendor_branches')
-        .select('address, phones')
+        .select('address, address_i18n, phones')
         .eq('vendor_id', vendorId)
-        .eq('is_active', true);
+        .eq('is_active', true)
+        .order('created_at')
+        .order('id');
     return VendorMenuRows(
       categories: categories,
       items: items,
       branches: branches,
     );
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> vendorHours(String vendorId) async {
+    final rows = await _client.rpc(
+      'vendor_page_hours',
+      params: {'p_vendor_id': vendorId},
+    );
+    return (rows as List).cast<Map<String, dynamic>>();
   }
 }

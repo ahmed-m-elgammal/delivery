@@ -78,11 +78,6 @@ class _VendorScreenState extends State<VendorScreen> {
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
 
-  /// A contact action is live only when there is a number to act on, so a
-  /// branch with no phone shows no dead button.
-  VoidCallback? _contact(ValueChanged<String>? action, String phone) =>
-      action == null || phone.trim().isEmpty ? null : () => action(phone);
-
   final ScrollController _scroll = ScrollController();
 
   /// Cover zoom, fed by the scroll offset through its own notifier so a
@@ -199,10 +194,21 @@ class _VendorScreenState extends State<VendorScreen> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                       ),
-                      child: VendorContactButtons(
-                        onCall: _contact(widget.onCall, data.phone),
-                        onWhatsApp: _contact(widget.onWhatsApp, data.phone),
-                      ),
+                      // A branch with no number, or only a number this app
+                      // cannot dial, gets one plain line where the buttons
+                      // were, never a button that does nothing (gap list 5.1).
+                      child: data.dialablePhones.isEmpty
+                          ? AppBidiText(
+                              l10n.vendorNoContact,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.textSecondary),
+                            )
+                          : VendorContactButtons(
+                              numbers: data.dialablePhones,
+                              labelWithNumber: data.phones.length > 1,
+                              onCall: widget.onCall,
+                              onWhatsApp: widget.onWhatsApp,
+                            ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -211,7 +217,7 @@ class _VendorScreenState extends State<VendorScreen> {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: VendorChipsHeader(
-                  sections: data.sections,
+                  sections: _vm.sections,
                   selectedId: _vm.selectedSectionId,
                   onSelect: _vm.selectSection,
                 ),
