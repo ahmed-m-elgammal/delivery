@@ -169,6 +169,7 @@ test('an item with a change already waiting says so instead of offering the edit
     }),
     'en',
   );
-  assert.match(english, /already waiting for approval/);
+  // the sheet says it once; the section only stops offering the editor
   assert.doesNotMatch(english, /Edit choices/);
+  assert.doesNotMatch(english, /already waiting for approval/);
 });

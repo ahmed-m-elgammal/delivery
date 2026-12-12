@@ -115,7 +115,7 @@ export function OptionsSection({
         )}
       </div>
       <p className={styles.hint}>{t('opt.hint')}</p>
-      {pending ? <p className={styles.hintSoft}>{t('opt.pending')}</p> : null}
+      {/* the sheet above already says a change is waiting: once is enough */}
       {!pending && options.rejected ? (
         <p className={styles.hintSoft} role="status">
           {t('opt.rejected')}
