@@ -1,4 +1,4 @@
--- 0164: the line resolver learns options.
+-- 0165: the line resolver learns options.
 --
 -- place_order_lines is the one place a client line becomes a live catalog row
 -- with its price (0035). quote_cart and place_order both resolve through it, so

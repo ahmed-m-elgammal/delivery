@@ -3,7 +3,7 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The cart's re-read now carries what the server charged for each line
-/// (quote_cart's `lines`, 0166). A line with choices shows the server's price
+/// (quote_cart's `lines`, 0167). A line with choices shows the server's price
 /// for exactly those choices, a price that moved is reported, and a line the
 /// quote refused leaves the cart. Display only: checkout prices it again.
 void main() {

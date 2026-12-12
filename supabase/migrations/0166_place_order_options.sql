@@ -1,4 +1,4 @@
--- 0165: place_order prices the choices and remembers them.
+-- 0166: place_order prices the choices and remembers them.
 --
 -- Replaces the version in 0119 (auto-accept of a part with nothing to
 -- prepare); every one of its rules is kept. Same signature as 0108, so an old

@@ -1,4 +1,4 @@
--- 0169: an approved new item keeps its photo and its choices.
+-- 0170: an approved new item keeps its photo and its choices.
 --
 -- The import flow already sends photo_ref in item_edits.proposed (0032
 -- documents the key, web/src/features/menu-import writes it), and this function

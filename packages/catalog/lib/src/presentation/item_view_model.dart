@@ -11,7 +11,7 @@ import '../domain/vendor.dart';
 ///
 /// The one rule this class exists to keep: the price on the page is the
 /// server's. Every change to the choices or the quantity asks the server again
-/// (price_item_line, 0163), and an answer that arrives after a newer one is
+/// (price_item_line, 0164), and an answer that arrives after a newer one is
 /// dropped, so a fast tapper never sees an older figure win.
 class ItemViewModel extends ChangeNotifier {
   ItemViewModel({

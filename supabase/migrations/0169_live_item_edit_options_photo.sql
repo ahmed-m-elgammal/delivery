@@ -1,4 +1,4 @@
--- 0168: a live item can be given choices and a photo, through the same
+-- 0169: a live item can be given choices and a photo, through the same
 -- approval queue as a price.
 --
 -- Extends the live-edit path from 0118 (which added needs_preparation to

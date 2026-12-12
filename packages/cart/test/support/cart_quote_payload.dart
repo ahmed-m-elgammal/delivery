@@ -13,7 +13,7 @@
 /// nothing here is invented: it is the payload the app parses in the field.
 library;
 
-/// `quote_cart(...)` for a two-vendor cart in flat fee mode. 0166 added
+/// `quote_cart(...)` for a two-vendor cart in flat fee mode. 0167 added
 /// `lines`, the same resolution the total is summed from, one entry per
 /// selection; these two are plain lines with no options.
 ///: 14000 of food,

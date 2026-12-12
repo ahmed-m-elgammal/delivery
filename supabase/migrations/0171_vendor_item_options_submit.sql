@@ -1,4 +1,4 @@
--- 0170: the vendor's door for item choices.
+-- 0171: the vendor's door for item choices.
 --
 -- Options are menu content with prices in them, so they go live the way every
 -- other menu change does: the vendor queues a pending item_edits row (0031) and

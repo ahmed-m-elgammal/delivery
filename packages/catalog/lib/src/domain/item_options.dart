@@ -78,7 +78,7 @@ class ItemOptionGroup {
   bool get isRequired => minSelect > 0;
 
   /// The most this group accepts, with a single-answer group capped at one even
-  /// when the vendor left max_select open (the server does the same, 0163).
+  /// when the vendor left max_select open (the server does the same, 0164).
   int get limit {
     if (kind == ItemOptionKind.single) return 1;
     return maxSelect ?? options.length;

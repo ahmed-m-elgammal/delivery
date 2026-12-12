@@ -25,7 +25,7 @@ class CartQuote {
   /// True when the address is outside the delivery range.
   final bool outOfRange;
 
-  /// What the server charged for each line (0166). Empty on a quote that
+  /// What the server charged for each line (0167). Empty on a quote that
   /// carries no lines, which is the shape a cart that does not read them gets.
   final List<CartQuoteLine> lines;
 

@@ -1,4 +1,4 @@
--- 0166: quote_cart answers per line, and refuses a selection the item does not
+-- 0167: quote_cart answers per line, and refuses a selection the item does not
 -- sell.
 --
 -- Same signature and the same order-level numbers as 0079. Two additions:

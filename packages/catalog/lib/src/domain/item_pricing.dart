@@ -21,7 +21,7 @@ class ItemLinePrice {
     required this.lineTotalPiasters,
   });
 
-  /// `price_item_line` (0163). A missing `unit_price` throws instead of reading
+  /// `price_item_line` (0164). A missing `unit_price` throws instead of reading
   /// as zero: a price the server did not send is not a free item.
   factory ItemLinePrice.fromJson(Map<String, dynamic> json) {
     final unit = (json['unit_price'] as num?)?.toInt();

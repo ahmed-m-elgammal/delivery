@@ -166,7 +166,7 @@ class ReorderLine {
   final String variantId;
   final int quantity;
 
-  /// The choices the past line was bought with (order_items.options, 0163).
+  /// The choices the past line was bought with (order_items.options, 0164).
   final List<String> optionIds;
 
   /// What the line cost then (order_items.unit_price). The cart shows the menu

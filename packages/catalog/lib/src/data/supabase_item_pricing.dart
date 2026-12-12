@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/item_pricing.dart';
 
-/// The item page's price, from the one resolver on the server (0163).
+/// The item page's price, from the one resolver on the server (0164).
 class SupabaseItemPricing implements ItemPricing {
   const SupabaseItemPricing(this._client);
 

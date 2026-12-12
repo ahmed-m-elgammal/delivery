@@ -91,7 +91,7 @@ class _MenuWithOptions implements CatalogRepository {
       vendor: base.vendor,
       addressEn: base.addressEn,
       addressAr: base.addressAr,
-      phone: base.phone,
+      phones: base.phones,
       sections: base.sections,
       products: [previewShawarma, ...base.products],
     );

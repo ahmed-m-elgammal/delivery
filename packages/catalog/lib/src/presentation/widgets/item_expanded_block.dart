@@ -15,7 +15,7 @@ import 'item_option_group_card.dart';
 /// one more tap folds it back into a plain row, and the items around it stay on
 /// screen while the customer picks.
 ///
-/// The number beside the add button is the server's (price_item_line, 0163) for
+/// The number beside the add button is the server's (price_item_line, 0164) for
 /// the exact configuration on screen. Nothing here adds an option to a price.
 class ItemExpandedBlock extends StatefulWidget {
   const ItemExpandedBlock({

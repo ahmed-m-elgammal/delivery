@@ -117,7 +117,7 @@ void main() {
         vendor: _vendorOne,
         addressEn: '1 Street',
         addressAr: 'شارع ١',
-        phone: '0100',
+        phones: ['0100'],
         sections: [MenuSection(id: 'popular', nameEn: 'Popular', nameAr: 'الأكثر')],
         products: [previewShawarma],
       ),

@@ -1,4 +1,4 @@
--- 0163: a menu item can be sold with choices, and the server prices them.
+-- 0164: a menu item can be sold with choices, and the server prices them.
 --
 -- Flow 1.4 (Ali, 12 Dec 2026). The option tables have existed since 0004 and
 -- nothing read them; there was no product detail screen and a menu row added

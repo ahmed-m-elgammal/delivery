@@ -43,7 +43,7 @@ class _Menu implements CatalogRepository {
     vendor: FakeCatalogRepository.fixtureVendor,
     addressEn: '',
     addressAr: '',
-    phone: '',
+    phones: const [],
     sections: const [],
     products: [_plain(), previewShawarma],
   );

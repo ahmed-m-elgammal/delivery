@@ -87,12 +87,6 @@ class _VendorScreenState extends State<VendorScreen> {
   /// Dispose only a self-created view model, never an injected one.
   late final bool _ownsVm = widget.viewModel == null;
 
-  /// A contact action is live only when there is a number to act on, so a
-  /// branch with no phone shows no dead button.
-  VoidCallback? _contact(ValueChanged<String>? action, String phone) =>
-      action == null || phone.trim().isEmpty ? null : () => action(phone);
-
-
   /// The one product opened in place in the menu list (Ali: no item page). Null
   /// leaves every row closed.
   String? _openProductId;

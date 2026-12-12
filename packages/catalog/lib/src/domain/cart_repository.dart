@@ -123,7 +123,7 @@ class CartLine {
   }
 }
 
-/// One line's price as the server charged it (quote_cart's `lines`, 0166), in
+/// One line's price as the server charged it (quote_cart's `lines`, 0167), in
 /// the shape the cart seam takes. The app never works one out itself.
 @immutable
 class QuotedLinePrice {

@@ -1,4 +1,4 @@
--- 0167: the one writer of an item's option groups.
+-- 0168: the one writer of an item's option groups.
 --
 -- Options could not exist before this: the tables have been there since 0004
 -- and nothing wrote them. The vendor authoring door is 0170 (a pending

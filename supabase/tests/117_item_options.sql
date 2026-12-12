@@ -1,4 +1,4 @@
--- 0163-0170: item options. The server prices a configured line in one place,
+-- 0164-0171: item options. The server prices a configured line in one place,
 -- refuses a selection the item does not sell, records what was chosen, and lets
 -- a vendor propose choices through the approval queue.
 --
@@ -212,7 +212,7 @@ select t_assert(t_ms($q$select place_order(
     null, 'delivery', 'fca00000-0000-4000-8000-0000000000e4')$q$)
   = 'place_order:invalid_lines', 'options that are not a list of ids are refused as a bad line');
 
--- 6. a vendor proposes choices and an admin approves them (0167, 0168, 0170)
+-- 6. a vendor proposes choices and an admin approves them (0168, 0169, 0171)
 select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000002"}', false);
 create temp table io_edit as
   select submit_item_options_edit('fcc00000-0000-4000-8000-000000000002',
@@ -238,7 +238,7 @@ select t_assert((price_item_line('fcd00000-0000-4000-8000-000000000003',
       where g.name ->> 'en' = 'Size' and o.name ->> 'en' = 'Big')) ->> 'unit_price')::bigint = 2500,
   'the approved choice prices through the same resolver');
 
--- 7. a photo rides the same approval and lands on the item (0167, 0169)
+-- 7. a photo rides the same approval and lands on the item (0168, 0170)
 select set_config('request.jwt.claims', '{"sub":"fc300000-0000-4000-8000-000000000003"}', false);
 insert into item_edits (vendor_id, proposed, status) values
   ('fcb00000-0000-4000-8000-000000000001',
