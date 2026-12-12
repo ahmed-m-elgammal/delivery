@@ -31,7 +31,7 @@ insert into users (id, auth_provider, profile_complete) values
 insert into user_roles (user_id, role, status) values
   ('fd300000-0000-4000-8000-000000000003', 'admin', 'approved');
 insert into vendors (id, type_code, slug, name, status, delivery_mode) values
-  ('fdb00000-0000-4000-8000-000000000002', 'restaurant', 'guard-a',
+  ('fdb00000-0000-4000-8000-000000000002', 'restaurant', 'options-guard-0172',
    '{"ar": "حارس", "en": "Guard"}', 'active', 'platform_riders');
 insert into vendor_branches (id, vendor_id, name, prep_time_min) values
   ('fdb10000-0000-4000-8000-000000000002', 'fdb00000-0000-4000-8000-000000000002', 'main', 20);
@@ -100,5 +100,19 @@ select t_assert((select submit_item_options_edit('fdc00000-0000-4000-8000-000000
      "options":[{"name":{"en":"Cheese"},"price":500}]}]'::jsonb,
   item_option_groups_json('fdc00000-0000-4000-8000-000000000002')) is not null),
   'a set built on the live choices is queued');
+
+-- the writer itself: a row that reached the queue by another route (a replay, a
+-- script, an older client) must not land a group nobody can answer either
+insert into item_edits (vendor_id, item_id, proposed, status) values
+  ('fdb00000-0000-4000-8000-000000000002', 'fdc00000-0000-4000-8000-000000000002',
+   '{"option_groups":[{"name":{"en":"Sauce"},"kind":"choice","min_select":2,"max_select":null,
+     "options":[{"name":{"en":"Hot"},"price":0},{"name":{"en":"Garlic"},"price":0}]}]}', 'pending');
+select set_config('request.jwt.claims', '{"sub":"fd300000-0000-4000-8000-000000000003"}', false);
+select t_assert(t_ms($q$select approve_item_edit((select id from item_edits
+                   where item_id = 'fdc00000-0000-4000-8000-000000000002'
+                     and status = 'pending' order by submitted_at desc limit 1))$q$)
+  = 'a choice group is one answer, so min_select is at most 1',
+  'approval refuses a one-answer group that asks for two, whatever route queued it');
+select set_config('request.jwt.claims', '{"sub":"fd300000-0000-4000-8000-000000000002"}', false);
 
 rollback;
