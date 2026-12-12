@@ -68,7 +68,7 @@ VendorPageData _menu(Vendor vendor, Product product) => VendorPageData(
   vendor: vendor,
   addressEn: 'El Salam St',
   addressAr: 'شارع السلام',
-  phone: '0100 123 4567',
+  phones: const ['0100 123 4567'],
   sections: const [],
   products: [product],
 );
