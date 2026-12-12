@@ -56,6 +56,29 @@ export async function upload(env: Env, request: Request): Promise<Response> {
   return json(env, { photo_key: key, published: false, usage_neurons: cost, draft: extraction.draft });
 }
 
+/**
+ * A menu photo, for anybody: the customer app's item page. A menu photo is
+ * public content - the vendor took it to sell the dish with - so this route
+ * carries no token, no vendor check and no allowance. It serves only a key the
+ * upload route could have written, so it cannot read anything else out of the
+ * bucket, and there is no listing.
+ *
+ * Cached for a day: the key carries a fresh uuid per upload, so a replaced
+ * photo is a new address and this never serves a stale picture.
+ */
+export async function readPublic(env: Env, key: string): Promise<Response> {
+  if (!KEY_PATTERN.test(key)) return fail(env, 'not_found', 404);
+  const object = await env.MENU_PHOTOS.get(key);
+  if (!object?.body) return fail(env, 'not_found', 404);
+  return new Response(object.body, {
+    headers: {
+      'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      'cache-control': 'public, max-age=86400',
+      'access-control-allow-origin': '*',
+    },
+  });
+}
+
 export async function read(env: Env, request: Request, key: string): Promise<Response> {
   const match = KEY_PATTERN.exec(key);
   if (!match) return fail(env, 'not_found', 404);

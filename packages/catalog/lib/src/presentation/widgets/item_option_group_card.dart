@@ -68,8 +68,13 @@ class ItemOptionGroupCard extends StatelessWidget {
               // a full multiple-answer group stops taking picks, and a
               // single-answer group only ever has one, so the rest are
               // dimmed rather than removed: nothing moves under the finger
+              // a full multiple-answer group stops taking picks; the rest are
+              // dimmed rather than removed, so nothing moves under the finger.
+              // A single-answer group is never dimmed: tapping another answer
+              // is how a customer changes their mind.
               dimmed: !option.isAvailable ||
-                  (!viewModel.isChosen(group, option) &&
+                  (group.kind == ItemOptionKind.multiple &&
+                      !viewModel.isChosen(group, option) &&
                       group.isFull(chosen)),
               onTap: () => viewModel.toggle(group, option),
               languageCode: languageCode,
@@ -162,12 +167,14 @@ class _OptionRow extends StatelessWidget {
                   // the server's add-on for this variant, formatted; the app
                   // never adds it to anything
                   Text(
+                    // gen-l10n orders the arguments by placeholder name, so
+                    // currency comes before price here
                     l10n.itemOptionPrice(
+                      l10n.currencyEgp,
                       AppNumberFormat.egpFromPiasters(
                         option.pricePiasters,
                         languageCode,
                       ),
-                      l10n.currencyEgp,
                     ),
                     style: theme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
