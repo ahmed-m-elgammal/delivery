@@ -248,5 +248,7 @@
   "orderErrorAddressNotFound": "العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.",
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
-  }
+  },
+  "orderErrorOptionsInvalid": "اختيارات الصنف اتغيرت. راجع الصنف وجرّب تاني.",
+  "orderErrorOptionUnavailable": "في اختيار من اختيارات الصنف خلص."
 }

@@ -508,8 +508,8 @@ abstract class CatalogLocalizations {
   /// Item page: the price shown before a required choice is made
   ///
   /// In en, this message translates to:
-  /// **'from {price}'**
-  String itemPriceFrom(Object price);
+  /// **'from {amount} {currency}'**
+  String itemPriceFrom(String amount, String currency);
 
   /// Item page: label beside the quantity stepper
   ///
@@ -540,12 +540,6 @@ abstract class CatalogLocalizations {
   /// In en, this message translates to:
   /// **'Sold out'**
   String get itemSoldOutOption;
-
-  /// Item page: a single-answer group that already has its answer
-  ///
-  /// In en, this message translates to:
-  /// **'One only'**
-  String get itemOneAnswer;
 
   /// Item page: an option's add-on, e.g. +5 EGP
   ///

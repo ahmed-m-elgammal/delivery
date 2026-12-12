@@ -45,8 +45,13 @@ begin
   end if;
 
   -- the same resolution place_order uses: one row per variant, with the live
-  -- price, whether it can be sold, and its vendor
-  for v_r in select * from place_order_lines(p_lines) loop
+  -- price, whether it can be sold, and its vendor. A malformed line is the
+  -- cart's own refusal, not place_order's: the resolver raises
+  -- place_order:invalid_lines for a shape it cannot read, and a quote that
+  -- answered with another function's code would send the customer to the wrong
+  -- sentence.
+  begin
+    for v_r in select * from place_order_lines(p_lines) loop
     if not v_r.found or not v_r.available or not v_r.vendor_active then
       raise exception using errcode = 'P0001', message = 'quote_cart:item_unavailable';
     end if;
@@ -60,7 +65,13 @@ begin
     if not (v_r.vendor_id = any (v_vendors)) then
       v_vendors := v_vendors || v_r.vendor_id;
     end if;
-  end loop;
+    end loop;
+  exception when others then
+    if sqlerrm like 'place_order:%' then
+      raise exception using errcode = 'P0001', message = 'quote_cart:invalid_lines';
+    end if;
+    raise;
+  end;
 
   if not v_pickup then
     -- the address the order will go to: the one asked for, else the customer's

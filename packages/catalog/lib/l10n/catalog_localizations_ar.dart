@@ -248,8 +248,8 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get itemChooseOptions => 'اختار الاختيارات';
 
   @override
-  String itemPriceFrom(Object price) {
-    return 'من $price';
+  String itemPriceFrom(String amount, String currency) {
+    return 'من $amount $currency';
   }
 
   @override
@@ -266,9 +266,6 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
 
   @override
   String get itemSoldOutOption => 'خلص';
-
-  @override
-  String get itemOneAnswer => 'واحد بس';
 
   @override
   String itemOptionPrice(Object currency, Object price) {

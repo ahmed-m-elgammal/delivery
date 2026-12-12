@@ -724,6 +724,18 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'The address you picked is no longer saved. Choose another one.'**
   String get orderErrorAddressNotFound;
+
+  /// Checkout refusal: the chosen options are no longer valid
+  ///
+  /// In en, this message translates to:
+  /// **'This item\'s choices changed. Check the item and try again.'**
+  String get orderErrorOptionsInvalid;
+
+  /// Checkout refusal: a chosen option is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'One of the choices on this item is sold out.'**
+  String get orderErrorOptionUnavailable;
 }
 
 class _CartLocalizationsDelegate

@@ -247,8 +247,8 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
   String get itemChooseOptions => 'Choose options';
 
   @override
-  String itemPriceFrom(Object price) {
-    return 'from $price';
+  String itemPriceFrom(String amount, String currency) {
+    return 'from $amount $currency';
   }
 
   @override
@@ -265,9 +265,6 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get itemSoldOutOption => 'Sold out';
-
-  @override
-  String get itemOneAnswer => 'One only';
 
   @override
   String itemOptionPrice(Object currency, Object price) {

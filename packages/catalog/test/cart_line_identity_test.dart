@@ -118,7 +118,7 @@ void main() {
 
   test('the choices and the price survive a restart', () async {
     final store = _MemoryStore();
-    final catalog = const FakeCatalogRepository();
+
     final first = PersistentCartRepository(store: store);
     // the item has to offer the choice, or the restore drops the line on
     // purpose (a selection the menu no longer sells)

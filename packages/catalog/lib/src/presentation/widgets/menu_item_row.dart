@@ -45,6 +45,7 @@ class MenuItemRow extends StatelessWidget {
     this.quantity = 0,
     this.onQuantityChanged,
     this.hasOptions = false,
+    this.onTap,
     super.key,
   });
 
@@ -62,8 +63,12 @@ class MenuItemRow extends StatelessWidget {
   final ValueChanged<int>? onQuantityChanged;
 
   /// True when the item is sold with choices: the row then says so and its
-  /// button opens the item page, because a customer cannot pick from a row.
+  /// button opens the item, because a customer cannot pick from a row.
   final bool hasOptions;
+
+  /// Row tap: opens the item in place under the row (flow 1.4). Null leaves
+  /// the row inert, so only the add button acts.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +77,11 @@ class MenuItemRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final onQuantityChanged = this.onQuantityChanged;
     final showStepper = quantity > 0 && onQuantityChanged != null;
-    return Padding(
+    final onTap = this.onTap;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,6 +166,7 @@ class MenuItemRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

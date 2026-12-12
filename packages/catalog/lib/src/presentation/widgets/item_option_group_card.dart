@@ -50,7 +50,7 @@ class ItemOptionGroupCard extends StatelessWidget {
               ),
             ],
           ),
-          if (waiting) ...[
+          if (waiting && group.selectable.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.itemPickOneFirst,
@@ -84,8 +84,11 @@ class ItemOptionGroupCard extends StatelessWidget {
     );
   }
 
-  /// What the customer has to do with this group, in four words or fewer.
+  /// What the customer has to do with this group, in four words or fewer. A
+  /// group with nothing left to pick says that instead of asking for a choice
+  /// the customer cannot make.
   String _hint(CatalogLocalizations l10n) {
+    if (group.selectable.isEmpty) return l10n.itemUnavailable;
     if (group.kind == ItemOptionKind.single) {
       return group.isRequired ? l10n.itemChooseOne : l10n.itemOptional;
     }
