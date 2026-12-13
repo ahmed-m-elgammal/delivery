@@ -28,7 +28,7 @@ insert into vendor_staff (vendor_id, user_id, staff_role) values
   ('fd610000-0000-4000-8000-00000000000b', 'fd600000-0000-4000-8000-000000000002', 'owner');
 -- one open branch for A, so the customer card can read the vendor
 insert into branch_hours (branch_id, weekday, opens, closes)
-  select 'fd620000-0000-4000-8000-00000000000a', n, '00:00', '23:59'
+  select 'fd620000-0000-4000-8000-00000000000a', n, '00:00', '00:00'
     from generate_series(0, 6) n;
 insert into orders (id, customer_id, address_line, address_phone) values
   ('fd630000-0000-4000-8000-000000000001', 'fd600000-0000-4000-8000-000000000003', 'Busy St', '01099999981');

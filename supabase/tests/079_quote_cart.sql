@@ -20,7 +20,7 @@ insert into vendor_branches (id, vendor_id, name, is_active, location) values
 -- the vendor has to be open when place_order runs below, or it refuses with
 -- vendor_closed: open around the clock, like the demo seed's branch
 insert into branch_hours (branch_id, weekday, opens, closes)
-  select '9f3c0000-0000-4000-8000-000000000001', d, time '00:00', time '23:59'
+  select '9f3c0000-0000-4000-8000-000000000001', d, time '00:00', time '00:00'
     from generate_series(0, 6) d;
 insert into items (id, vendor_id, name, is_available) values
   ('9f3d0000-0000-4000-8000-000000000001', '9f3b0000-0000-4000-8000-000000000001',
