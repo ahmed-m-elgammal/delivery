@@ -66,8 +66,9 @@ void main() {
     WidgetTester tester,
     Locale locale, {
     bool guest = false,
+    Size size = phone,
   }) async {
-    tester.view.physicalSize = phone;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final orders = _PreviewOrders(
@@ -134,6 +135,30 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, 120));
     await tester.pumpAndSettle();
+  }
+
+  /// One frame tall enough to hold the whole page. The list is asked for its
+  /// scroll extent first: if it still scrolls, the frame is cropping the page
+  /// and the test fails rather than shipping a cut screen.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final code = locale.languageCode;
+    testWidgets('profile redesign $code full page', (tester) async {
+      await pumpProfile(tester, locale, size: const Size(1170, 3240));
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      expect(
+        position.maxScrollExtent,
+        0,
+        reason: 'the whole page fits in the frame, nothing is cut off',
+      );
+      await shot(tester, 'profile_redesign_${code}_full');
+    });
   }
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
