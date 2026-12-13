@@ -173,6 +173,34 @@ void main() {
     expect(deleted, isTrue);
   });
 
+  testWidgets('a delete the server refuses keeps the screen and the session', (
+    tester,
+  ) async {
+    // The phone only clears its local state (cart, session, navigation) after
+    // the server says the login is gone. A refusal - an order still on the way,
+    // a login delete that failed - must leave the customer where they are, with
+    // an error they can retry, not signed out of an account that still exists.
+    final repo = InMemorySettingsRepository();
+    var deleted = false;
+    await tester.pumpWidget(app(repo, onDeleted: () => deleted = true));
+    await tester.pumpAndSettle();
+    repo.failActions = true;
+    await tester.scrollUntilVisible(find.text('Delete account'), 250);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete account'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(deleted, isFalse);
+    expect(repo.signOutCount, 0);
+  });
+
   testWidgets('a failed write shows the error and does not navigate', (
     tester,
   ) async {
