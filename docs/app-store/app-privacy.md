@@ -71,19 +71,19 @@ code. What is in this build:
 
 ### State today
 
-`main` at `3b951a6` has no `PrivacyInfo.xcprivacy`. **PR #617 ("Add the app-level
-privacy manifest") is open and adds one** at `app/ios/Runner/PrivacyInfo.xcprivacy`,
-wired into the Runner target. Read that PR as the manifest's source of truth; this
-section says how it and the App Privacy label have to line up before submission.
+The app-level manifest landed in **#617**, at
+`app/ios/Runner/PrivacyInfo.xcprivacy`, wired into the Runner target. That file is
+the source of truth for what the bundle declares; this section says how it and the
+App Privacy label have to line up before submission.
 
-### What #617 declares
+### What the manifest declares
 
 Seven collected data types, all linked, none tracking, all for app functionality:
 Name, Email Address, Phone Number, Physical Address, Precise Location, Purchase
 History, Device ID.
 
 Its `NSPrivacyAccessedAPITypes` array is empty, on purpose, and the reasoning is
-worth keeping: the app's own Swift and Dart code calls no required-reason API;
+worth keeping (it is in the file's own comments): the app's own Swift and Dart code calls no required-reason API;
 `NSUserDefaults` is reached only through `shared_preferences_foundation`, which
 ships its own manifest declaring `NSPrivacyAccessedAPICategoryUserDefaults`
 (`1C8F.1`), and `firebase_messaging` ships one declaring `CA92.1`; `dart:io`'s
@@ -91,8 +91,8 @@ file and boot-time calls live in `Flutter.framework`, which declares its own.
 
 ### Where the label and the manifest differ
 
-This file's label declares ten data types. #617 declares seven. The three it does
-not:
+This file's label declares ten data types. The manifest declares seven. The three
+it does not:
 
 | Label entry | Manifest key | Grounded in | Recommendation |
 | --- | --- | --- | --- |
