@@ -47,7 +47,7 @@ class SettingsAccountHeader extends StatelessWidget {
             child: const Icon(
               Icons.person_rounded,
               size: AppIconSize.headerAction,
-              color: AppColors.textSecondary,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(width: AppSpacing.md),

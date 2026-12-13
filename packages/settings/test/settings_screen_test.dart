@@ -156,7 +156,7 @@ void main() {
     await tester.pumpWidget(app(repo, onDeleted: () => deleted = true));
     await tester.pumpAndSettle();
     // delete account is its own group at the very bottom of the screen now
-    await tester.ensureVisible(find.text('Delete account'));
+    await tester.scrollUntilVisible(find.text('Delete account'), 250);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
@@ -222,7 +222,7 @@ void main() {
   ) async {
     await tester.pumpWidget(app(InMemorySettingsRepository()));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Delete account'));
+    await tester.scrollUntilVisible(find.text('Delete account'), 250);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();

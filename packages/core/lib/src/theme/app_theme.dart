@@ -44,8 +44,10 @@ abstract final class AppColors {
   static const Color quietSurface = Color(0xFFF6E7E0);
 
   /// Soft neutral tint behind a row's leading icon: a tint, not the brand
-  /// crimson, so crimson stays for the toggle and primary actions.
-  static const Color neutralTint = Color(0xFFEFEDEA);
+  /// crimson, so crimson stays for the toggle and primary actions. Warm
+  /// neutral rather than near-white, so the circle reads as a fill on a white
+  /// card (1.31:1; the previous near-white was 1.17:1 and vanished).
+  static const Color neutralTint = Color(0xFFE7E0DA);
 
   /// Decorative dividers and card outlines (not a control boundary).
   static const Color border = Color(0xFFF5E4E1);
@@ -123,7 +125,7 @@ abstract final class AppSize {
   static const double profileAvatar = 72;
 
   /// Profile: side of the soft tinted circle behind a row's leading icon.
-  static const double iconBadge = 36;
+  static const double iconBadge = 40;
 
   /// Profile header: side of the avatar circle beside the customer's name.
   static const double profileAvatarSmall = 48;
@@ -236,8 +238,9 @@ abstract final class AppIconSize {
   /// Icon inside a cover overlay button.
   static const double overlayIcon = 20;
 
-  /// The icon inside a row's leading tinted circle (settings rows).
-  static const double rowLeading = 20;
+  /// The icon inside a row's leading tinted circle (settings rows): more than
+  /// half the circle, so the glyph reads at phone size.
+  static const double rowLeading = 22;
 
   /// Header action icons (home header cart), Material's default 24.
   static const double headerAction = 24;
