@@ -56,8 +56,11 @@ select t_assert((select line is null and phone is null and label is null and del
   'the saved address is anonymized and soft-deleted');
 select t_assert(not exists (select 1 from device_tokens where user_id = 'de000000-0000-4000-8000-000000000001'),
   'push tokens are removed');
-select t_assert(t_del('select delete_my_account()') = 'delete_my_account:profile_missing',
-  'a second delete finds no live profile');
+-- 0174: a repeat is the retry path. The profile is already anonymous and only
+-- the login delete is left, so the call succeeds instead of answering
+-- 'profile_missing' and stranding a half-deleted account.
+select t_assert(t_del('select delete_my_account()') = 'ok',
+  'a second delete repeats the sweep instead of refusing');
 
 select set_config('request.jwt.claims', '{"sub":"de000000-0000-4000-8000-000000000003"}', false);
 select t_assert(t_del('select delete_my_account()') = 'delete_my_account:active_order',

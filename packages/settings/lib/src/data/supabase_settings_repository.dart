@@ -176,9 +176,32 @@ class SupabaseSettingsRepository implements SettingsRepository {
     await _client.auth.signOut();
   }
 
+  /// Deletes the account on the server: the `delete-account` function
+  /// anonymizes the profile and then removes the Google or Apple login, so the
+  /// person cannot sign in again and the order and ledger rows the business
+  /// keeps still have a profile to point at. The phone keeps its session until
+  /// that answer arrives, so a failure leaves the customer signed in and the
+  /// screen as it was: they can try again instead of being dropped with the
+  /// account still alive.
   @override
   Future<void> deleteAccount() async {
-    await _client.rpc('delete_my_account');
+    try {
+      await _client.functions.invoke('delete-account');
+    } on FunctionException catch (error) {
+      // A 401 is the one answer that means this session's login is already gone
+      // (the phone retrying an answer it never received) or the session has
+      // ended. Either way there is no session left to keep; the screen still
+      // reports that the delete was not confirmed. A sign-out that cannot reach
+      // the auth server must not replace that answer with its own error.
+      if (error.status == 401) {
+        try {
+          await signOut();
+        } on Object {
+          // the session is unusable either way
+        }
+      }
+      rethrow;
+    }
     await signOut();
   }
 }

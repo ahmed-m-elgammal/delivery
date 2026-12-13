@@ -82,7 +82,7 @@ Your saved addresses are cleared completely: the label, the address text, the ph
 
 Past orders stay in our records, for the accounting and legal reasons in section 9, and each order keeps the delivery address, the phone number and the floor, apartment, landmark and note it was sent with at the time it was placed. That copy is what the vendor's and the rider's records of the delivery read from, so it is not emptied when the account is.
 
-The sign-in record itself, the Google or Apple identity the account was opened with, is not deleted by the app: removing it is a separate administrative step, and we do it when you ask for it through support.
+The sign-in record itself, the Google or Apple identity the account was opened with, is deleted with the account, so it cannot be used to sign in again. Signing up again with the same mobile number opens a new account, with none of the old profile.
 
 ## 12. Children
 
