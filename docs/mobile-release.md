@@ -61,9 +61,17 @@ signing and store metadata, both of which need the Apple Developer Program.
 
 `app/ios/Runner/PrivacyInfo.xcprivacy` is the app's own manifest, and the Runner
 target's Resources phase copies it into the bundle root. It declares no
-tracking, no required-reason API, and the data section 2 of the privacy policy
-lists: name, email address, phone number, physical address, precise location,
-purchase history, and the push token as a device ID.
+tracking, no required-reason API, and the data the app itself collects: name,
+email address, phone number, physical address, precise location, purchase
+history, the push token as a device ID, the text the customer types (the note on
+an order line, and the floor, flat, landmark and note on an address) as other
+user content, and the account id every call is made under.
+
+Customer support is not declared, and that is a decision, not an omission: the
+Help controls on an order build a `tel:` or `https://wa.me` link and hand it to
+the phone's dialler or to WhatsApp (`packages/help/src/domain/support_contacts.dart`,
+opened through `url_launcher`). The app sends and stores nothing, so it collects
+no support data. An in-app support form would put the entry back.
 
 - `NSPrivacyAccessedAPITypes` is empty because the app's own code calls none of
 the covered APIs. `AppDelegate.swift` and `SceneDelegate.swift` touch no

@@ -22,11 +22,19 @@
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array/>
 	<!--
-	  What the app itself collects, one entry per bullet in section 2 of the
-	  privacy policy: the name, email and phone on the account, the saved
-	  addresses, the map point, the orders, and the push token registered for
-	  the phone. Every entry is linked to the account and none is used for
-	  tracking.
+	  What the app itself collects: the name, email and phone on the account,
+	  the saved addresses, the map point, the orders, the push token registered
+	  for the phone, the text the customer types (the note on an order line,
+	  and the floor, flat, landmark and note on an address), and the account id
+	  every call is made under. Every entry is linked to the
+	  account and none is used for tracking.
+
+	  Customer Support is deliberately absent. The Help controls on an order
+	  build a tel: or https://wa.me link and hand it to the phone's dialler or
+	  to WhatsApp (packages/help/lib/src/domain/support_contacts.dart, opened
+	  through url_launcher); the app sends and stores nothing, so there is no
+	  support data for it to declare. An in-app support form, or a support
+	  request posted to the backend, would put the entry back.
 	-->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
@@ -105,6 +113,30 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
