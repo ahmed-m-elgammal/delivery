@@ -200,41 +200,35 @@ abstract class NotificationsLocalizations {
   /// **'The food is ready for pickup'**
   String get pushStatusRiderReady;
 
-  /// Sheet title when the rider side asks for the permission.
+  /// Sheet title on the rider side. It names what the permission is for and promises nothing (5.1.1(iv)).
   ///
   /// In en, this message translates to:
-  /// **'Stay on top of the orders you carry'**
+  /// **'Order updates'**
   String get riderPushPromptTitle;
 
-  /// Sheet body for the rider side.
+  /// Sheet body for the rider side: why the app asks, and that the answer can be changed later.
   ///
   /// In en, this message translates to:
-  /// **'We will tell you when a second bag lands on an order you are carrying.'**
+  /// **'Marketak asks for notifications so it can tell you when a second bag lands on an order you are carrying. You can change this any time in your phone\'s settings.'**
   String get riderPushPromptBody;
 
-  /// No description provided for @pushPromptTitle.
+  /// Sheet title before the system prompt: what the permission is for, not a pitch for it.
   ///
   /// In en, this message translates to:
-  /// **'Get order updates'**
+  /// **'Order updates'**
   String get pushPromptTitle;
 
-  /// No description provided for @pushPromptBody.
+  /// Sheet body: why the app asks, and that the answer can be changed later.
   ///
   /// In en, this message translates to:
-  /// **'We will tell you when your order is accepted, on the way and delivered.'**
+  /// **'Marketak asks for notifications so it can tell you when your order is accepted, on the way and delivered. You can change this any time in your phone\'s settings.'**
   String get pushPromptBody;
 
-  /// No description provided for @pushPromptAllow.
+  /// The sheet's only button. It goes on to the system prompt; it does not ask for the grant itself, so it names no permission and promises nothing (5.1.1(iv)).
   ///
   /// In en, this message translates to:
-  /// **'Turn on notifications'**
+  /// **'Continue'**
   String get pushPromptAllow;
-
-  /// No description provided for @pushPromptLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get pushPromptLater;
 }
 
 class _NotificationsLocalizationsDelegate

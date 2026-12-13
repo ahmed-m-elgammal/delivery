@@ -58,12 +58,14 @@ Future<String?> defaultAddressLine(AddressRepository repository) async {
 }
 
 /// The Profile tab: account, name and phone editing, language, notifications,
-/// order history, sign out and delete account.
+/// order history, terms and privacy, sign out and delete account.
 Widget profileTab({
   required SettingsRepository repository,
   required VoidCallback openOrders,
   required VoidCallback openAddresses,
   required Future<bool?> Function() openProfileEditor,
+  required VoidCallback openTerms,
+  required VoidCallback openPrivacy,
   required VoidCallback onSignedOut,
 }) => SettingsScreen(
   repository: repository,
@@ -71,6 +73,8 @@ Widget profileTab({
   onOrderHistory: openOrders,
   onSavedAddresses: openAddresses,
   onEditProfile: openProfileEditor,
+  onOpenTerms: openTerms,
+  onOpenPrivacy: openPrivacy,
   onLanguageChanged: (code) => appLocale.value = Locale(code),
   onSignedOut: onSignedOut,
   onAccountDeleted: onSignedOut,

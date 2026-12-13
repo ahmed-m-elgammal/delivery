@@ -182,12 +182,6 @@ abstract class SettingsLocalizations {
   /// **'Delete account'**
   String get deleteAccountLabel;
 
-  /// Delete account helper text
-  ///
-  /// In en, this message translates to:
-  /// **'Removes your account. Past orders stay for accounting.'**
-  String get deleteAccountHint;
-
   /// Delete dialog title
   ///
   /// In en, this message translates to:
@@ -197,7 +191,7 @@ abstract class SettingsLocalizations {
   /// Delete dialog body
   ///
   /// In en, this message translates to:
-  /// **'Your personal details are removed and this cannot be undone. Past orders stay for accounting.'**
+  /// **'Your personal details are removed and this cannot be undone.'**
   String get deleteConfirmBody;
 
   /// Dialog dismiss button
@@ -307,6 +301,24 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'We could not load your profile.'**
   String get profileLoadFailed;
+
+  /// Legal section header on Profile and Settings, above the Terms and Privacy rows
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legalSection;
+
+  /// Row that opens the bundled Terms of Service
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsLabel;
+
+  /// Row that opens the bundled Privacy Policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyLabel;
 }
 
 class _SettingsLocalizationsDelegate

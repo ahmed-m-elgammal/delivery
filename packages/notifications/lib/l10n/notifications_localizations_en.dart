@@ -62,22 +62,19 @@ class NotificationsLocalizationsEn extends NotificationsLocalizations {
   String get pushStatusRiderReady => 'The food is ready for pickup';
 
   @override
-  String get riderPushPromptTitle => 'Stay on top of the orders you carry';
+  String get riderPushPromptTitle => 'Order updates';
 
   @override
   String get riderPushPromptBody =>
-      'We will tell you when a second bag lands on an order you are carrying.';
+      'Marketak asks for notifications so it can tell you when a second bag lands on an order you are carrying. You can change this any time in your phone\'s settings.';
 
   @override
-  String get pushPromptTitle => 'Get order updates';
+  String get pushPromptTitle => 'Order updates';
 
   @override
   String get pushPromptBody =>
-      'We will tell you when your order is accepted, on the way and delivered.';
+      'Marketak asks for notifications so it can tell you when your order is accepted, on the way and delivered. You can change this any time in your phone\'s settings.';
 
   @override
-  String get pushPromptAllow => 'Turn on notifications';
-
-  @override
-  String get pushPromptLater => 'Not now';
+  String get pushPromptAllow => 'Continue';
 }

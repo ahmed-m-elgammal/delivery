@@ -6,11 +6,12 @@ import '../../l10n/settings_localizations.dart';
 import '../domain/settings_data.dart';
 import '../domain/settings_repository.dart';
 import 'settings_view_model.dart';
+import 'widgets/settings_legal_section.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/settings_section.dart';
 
 /// Settings screen (tasks 1.19): language, order-update notifications,
-/// account, sign out and delete account. Light-only, so no theme row
+/// account, legal, sign out and delete account. Light-only, so no theme row
 /// (Ali 52079461). The composition root owns the app locale and the
 /// navigation after sign out or deletion, through the callbacks.
 class SettingsScreen extends StatefulWidget {
@@ -23,6 +24,8 @@ class SettingsScreen extends StatefulWidget {
     this.onOrderHistory,
     this.onSavedAddresses,
     this.onEditProfile,
+    this.onOpenTerms,
+    this.onOpenPrivacy,
     this.extraAccountRows = const [],
     this.embedded = false,
     this.viewModel,
@@ -52,10 +55,21 @@ class SettingsScreen extends StatefulWidget {
   /// re-read only when something changed.
   final Future<bool?> Function()? onEditProfile;
 
+  /// Opens the bundled Terms of Service. Null hides the row.
+  ///
+  /// The documents live in the legal module, which this screen does not
+  /// depend on: the composition root opens them the same way the login footer
+  /// does (App Store review 1: a signed-in customer has to be able to find
+  /// the policy without signing out first).
+  final VoidCallback? onOpenTerms;
+
+  /// Opens the bundled Privacy Policy. Null hides the row.
+  final VoidCallback? onOpenPrivacy;
+
   /// Rows the app adds to the Account section, above sign out. Empty on every
-  /// build that has nothing to add, which is why the goldens did not move: the
-  /// rider module's mode row is the first one, and it exists only for an
-  /// approved rider (a rider who can open the rider app).
+  /// build that has nothing to add: the rider module's mode row is the first
+  /// one, and it exists only for an approved rider (a rider who can open the
+  /// rider app).
   final List<Widget> extraAccountRows;
 
   /// True when the screen is the Profile tab: it then reads Profile, not
@@ -281,13 +295,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             SettingsRow(
               title: l10n.deleteAccountLabel,
-              hint: l10n.deleteAccountHint,
               destructive: true,
               onTap: busy ? null : () => _delete(l10n),
             ),
           ],
         ],
       ),
+      // Its own section, for a guest as much as for a customer: the policy is
+      // about the app, not about the account, and a reviewer who is signed in
+      // must find it here rather than only on the login screen.
+      if (widget.onOpenTerms != null || widget.onOpenPrivacy != null) ...[
+        gap,
+        SettingsLegalSection(
+          onOpenTerms: widget.onOpenTerms,
+          onOpenPrivacy: widget.onOpenPrivacy,
+        ),
+      ],
     ];
   }
 }

@@ -16,10 +16,9 @@
   "pushStatusRiderSecondBag": "شنطة تانية جاهزة في نفس الطلب",
   "pushStatusRiderAssigned": "فيه طلب جديد عليك",
   "pushStatusRiderReady": "الأكل جاهز للاستلام",
-  "riderPushPromptTitle": "خليك عارف الشغل اللي معاك",
-  "riderPushPromptBody": "هنقولك لما تيجي لك شنطة تانية على نفس الطلب.",
-  "pushPromptTitle": "خليك عارف حالة طلبك",
-  "pushPromptBody": "هنقولك لما طلبك يتقبل ويبقى في الطريق ويوصل.",
-  "pushPromptAllow": "فعّل الإشعارات",
-  "pushPromptLater": "مش دلوقتي"
+  "riderPushPromptTitle": "تحديثات الطلب",
+  "riderPushPromptBody": "ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما تيجي لك شنطة تانية على نفس الطلب. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.",
+  "pushPromptTitle": "تحديثات الطلب",
+  "pushPromptBody": "ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما طلبك يتقبل ويبقى في الطريق ويوصل. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.",
+  "pushPromptAllow": "متابعة"
 }

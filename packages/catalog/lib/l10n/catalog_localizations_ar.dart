@@ -158,7 +158,7 @@ class CatalogLocalizationsAr extends CatalogLocalizations {
   String get guestProfileTitle => 'سجّل الدخول عشان تشوف حسابك';
 
   @override
-  String get guestProfileMessage => 'عناوينك وطرق الدفع والإعدادات بتظهر هنا';
+  String get guestProfileMessage => 'عناوينك وطلباتك والإعدادات بتظهر هنا';
 
   @override
   String get signIn => 'تسجيل الدخول';

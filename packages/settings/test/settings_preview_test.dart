@@ -14,6 +14,7 @@ void main() {
     String name,
     Size size, {
     bool guest = false,
+    bool scrolled = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
@@ -37,12 +38,19 @@ void main() {
           onAccountDeleted: () {},
           onSignIn: () {},
           onOrderHistory: () {},
+          onOpenTerms: () {},
+          onOpenPrivacy: () {},
           onEditProfile: () async => false,
           embedded: true,
         ),
       ),
     );
     await tester.pumpAndSettle();
+    if (scrolled) {
+      // the legal rows sit under the account rows, past the first screenful
+      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+    }
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/$name.png'),
@@ -77,5 +85,28 @@ void main() {
     'settings guest en',
     (t) =>
         preview(t, const Locale('en'), 'settings_guest_en', phone, guest: true),
+  );
+
+  // The same screen scrolled to the bottom, so the Terms and Privacy rows are
+  // in the review screenshot and not only above the fold.
+  testWidgets(
+    'settings legal en',
+    (t) => preview(
+      t,
+      const Locale('en'),
+      'settings_legal_en',
+      phone,
+      scrolled: true,
+    ),
+  );
+  testWidgets(
+    'settings legal ar',
+    (t) => preview(
+      t,
+      const Locale('ar'),
+      'settings_legal_ar',
+      phone,
+      scrolled: true,
+    ),
   );
 }

@@ -35,6 +35,19 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<!-- The two schemes the app passes to canLaunchUrl, and nothing else.
+		     tel: is the rider's call buttons and the customer's Call row;
+		     https is the https://wa.me support link the rider's WhatsApp row
+		     probes. iOS answers false for any scheme missing from this list
+		     (UIApplication.canOpenURL), which hides the row instead of
+		     drawing one that cannot open, so both entries are load-bearing.
+		     There is no whatsapp entry on purpose: every WhatsApp link is
+		     https://wa.me, and nothing in the app queries whatsapp://. -->
+		<string>tel</string>
+		<string>https</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

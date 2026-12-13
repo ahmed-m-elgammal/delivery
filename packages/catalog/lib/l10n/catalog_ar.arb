@@ -78,7 +78,7 @@
   "@guestProfileTitle": {
     "description": "Guest-state title on the profile tab (Ali 52467270)"
   },
-  "guestProfileMessage": "عناوينك وطرق الدفع والإعدادات بتظهر هنا",
+  "guestProfileMessage": "عناوينك وطلباتك والإعدادات بتظهر هنا",
   "@guestProfileMessage": {
     "description": "Guest-state message on the profile tab"
   },

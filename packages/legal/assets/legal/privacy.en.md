@@ -1,115 +1,107 @@
 # Privacy Policy
 
-Last updated: September 30, 2026
+Last updated: December 13, 2026
 
-Marketak ("we", "us", or "our") respects your privacy. This Privacy Policy explains what personal data we collect when you use the Marketak mobile application and related services (the "Service"), why we collect it, how we use and share it, and the rights you have over it. It applies to customers, merchants, and courier drivers who use the Service within the Arab Republic of Egypt.
+Marketak ("we", "us", "our") respects your privacy. This policy explains what the Marketak customer app collects, why, who it is shared with, how long it is kept, how you delete it, and how to reach us. It describes the customer app only. Approved riders use a rider side of the same app, which shows them the orders assigned to them and uses the same account data described here.
 
-We process personal data in accordance with Egypt's Personal Data Protection Law No. 151 of 2020 ("PDPL") and its executive regulations, and with good-practice data-protection standards. By using the Service, you acknowledge the data practices described in this Policy. Where we rely on your consent for a processing activity, you may withdraw that consent at any time without affecting the lawfulness of processing carried out before withdrawal.
+We process personal data under Egypt's Personal Data Protection Law No. 151 of 2020 and its executive regulations. Where we rely on your consent, you can withdraw it at any time, and what we did before the withdrawal stays lawful.
 
-## 1. Who Is Responsible for Your Data
+## 1. Who is responsible for your data
 
-Marketak is the controller of the personal data described in this Policy in relation to the Service. For driver onboarding and identity-verification processing performed on behalf of delivery operations, we act as controller for the verification decision and handle verification documents with strict access controls. Contact details for privacy inquiries are in the final section of this Policy.
+Marketak is the controller of the personal data described in this policy. Our contact details are in the last section.
 
-## 2. What Data We Collect
+## 2. What we collect
 
-Depending on how you use the Service, we collect the following categories of personal data:
-- Account data: name, email address, phone number, password (stored only as a cryptographic hash), profile photo, preferred language, and app settings (theme, notifications).
-- Address data: delivery addresses you save, including textual address, area, and map coordinates of the address point.
-- Order data: items ordered, merchant, order value, delivery instructions, scheduled time, order status and history, ratings and reviews you submit.
-- Location data: precise device location (foreground only) when you grant permission, used to find nearby merchants, set your delivery address, and track active deliveries.
-- Payment data: payment-method metadata and transaction records; when paying by card, full card numbers are handled by a licensed payment processor and are never stored on our servers. Cash-on-delivery amounts are recorded for reconciliation.
-- Wallet data: wallet balance, top-ups, credits, and spending history.
-- Driver data (drivers only): National ID, driving licence, vehicle licence documents, photos uploaded for verification, vehicle details, earnings and payout records, and location history generated while performing deliveries.
-- Device and technical data: device model, operating system version, app version, language, push-notification token, and crash or error logs.
-- Support data: messages and attachments you send to our support channels.
+- Account data: the name and email address your Google or Apple sign-in returns, the mobile number you type in your profile, and the language you choose. Sign-in is Google or Apple only, so the app never receives or stores a password.
+- Address data: the delivery addresses you save, which are a label, the address text, a contact phone number, and the map point you place for it. You can also add a floor, an apartment, a landmark and a note for the rider; all four are optional and are saved with the address.
+- Order data: what you order, from which vendor, the total, the note you type at checkout, whether you collect the order or have it delivered, and the order's status history.
+- Notification data: the push token Firebase assigns to this phone, and whether you have order updates on.
+- Location data: read only when you tap "use my current location" on the address screen, only while the app is open, and only to place the pin. There is no background location, and the app reads your position at no other time.
+- Support messages: what you write to us through the support link. WhatsApp opens outside the app, and what you send there is also handled under WhatsApp's own terms.
+- What the app does not collect: no card or wallet data, because payment is cash; no camera or photo access; no contacts; no advertising identifier; and no crash-reporting or analytics data sent anywhere. Your cart, your language and your notification switch are kept on the phone.
 
-## 3. Why We Use Your Data
+## 3. Why we use your data
 
-We use personal data for the following purposes:
-- To create and manage your account and authenticate you securely.
-- To present nearby merchants, accept and transmit orders to merchants, calculate fees, and process payments, including Wallet transactions.
-- To dispatch orders to drivers, enable live order tracking, and let drivers navigate to pickup and delivery points.
-- To verify driver identity and eligibility to provide delivery services, as required for the safety of customers, merchants, and drivers.
-- To send service notifications (order status, delivery updates) and, with your consent, marketing and promotional notifications.
-- To provide customer support and handle complaints and refunds.
-- To detect and prevent fraud, abuse, money-laundering, and security incidents, and to enforce our Terms of Service.
-- To comply with legal and regulatory obligations, including tax, accounting, and requests from competent authorities.
-- To measure and improve the performance, reliability, and features of the Service.
+- To create your account and sign you in.
+- To show vendors and menus, take your order, and send it to the vendor.
+- To hand the order to a rider and show you its status.
+- To send order status notifications, when you allow them.
+- To answer your support requests and complaints.
+- To keep the records Egyptian tax and accounting law requires.
+- To detect abuse and fraud and keep the service secure.
 
-## 4. Location Data — Details
+We do not use your data for advertising, we do not sell it, and we do not share it with data brokers.
 
-We request precise location permission only while the app is in use (foreground). We never collect your location in the background. Your device will always ask for your explicit permission before any location data is shared, and you can change or revoke this permission at any time in your device settings.
+## 4. Location
 
-Customers: location is used when you open the home screen (to find nearby merchants), when you set a delivery address ("use my current location"), and when an active order is being delivered (to show tracking). Drivers: location is used while you are performing a delivery to transmit your position for order tracking and to calculate completed deliveries.
+Location is asked for one thing: placing the pin for a delivery address. You tap "use my current location" and the phone asks for your permission; nothing is read before that tap, and nothing is read while the app is closed. On iOS the app asks for "while using the app" only.
 
-If you deny or revoke location permission, features that depend on it (nearby merchants, address auto-detection, live tracking) will not function, but you can still browse merchants and manually enter addresses.
+If you refuse, everything else still works: you can type the address and drop the pin by hand on the map.
 
-## 5. Driver Verification Documents
+## 5. Notifications
 
-Driver verification requires uploading identity and vehicle documents, including National ID and licences. These documents are collected for identity verification, legal compliance, and the safety of everyone using the Service. Access to verification documents is restricted to authorised personnel involved in onboarding and compliance, is protected by encryption in transit and at rest, and is retained only for as long as needed for verification, legal obligations, or disputes (see Section 10). We do not use verification documents for marketing.
+Order updates are the only push the app sends, and a push exists because an order changed state. You turn them on with the switch in your profile, which shows the phone's own permission prompt. Turning them off in the app or in your phone's settings stops them. The push token is stored with your account so the server knows which phone to reach.
 
-## 6. Notifications and Device Permissions
+## 6. Who we share your data with
 
-With your permission, we send push notifications about order status, delivery updates, and account security. On Android 13 and later, notification permission is requested explicitly. The app also requests permission to use the camera (to capture verification documents and profile photos) and, on older versions of Android, to read photos you select from your gallery. You can change permissions at any time in device settings; declining a permission only limits the related feature.
+- The vendor: the items, the total, and the delivery address and phone number needed to prepare and hand over the order.
+- The rider: the delivery address, the map point, the note you typed, and the phone number to reach you, so the order can be delivered.
+- Supabase: the database and sign-in behind the service, under contractual confidentiality and security terms.
+- Firebase Cloud Messaging (Google): delivery of the order status notifications to your phone.
+- Our own map service: the map is drawn from map files Marketak serves itself, so your address and position are not sent to a third-party map provider.
+- The authorities: where the law, a court order, or the protection of someone's safety requires it.
+- A successor: if the service is sold or merged, the recipient takes on the same obligations as this policy.
 
-## 7. How We Share Your Data
+## 7. Payment
 
-We do not sell your personal data. We share data only as described below:
-- With merchants: the data needed to fulfil your order (order items, delivery address for the order, phone number where needed for handover).
-- With drivers: the delivery address, delivery instructions, and — during an active delivery — the information needed to complete and track the delivery.
-- With payment processors: transaction data needed to process card payments and payouts (Marketak does not store full card numbers).
-- With cloud infrastructure providers (such as Supabase/PostgreSQL hosting and Firebase for notifications): hosting, storage, and message-delivery services under contractual confidentiality and security terms.
-- With delivery and mapping providers: address and coordinate data needed to display maps and routing.
-- With authorities: where required by law, court order, or to protect vital interests, or to establish, exercise, or defend legal claims.
-- In connection with a corporate transaction (merger or sale of assets) where the recipient assumes obligations equivalent to this Policy.
+Payment is cash on delivery, or cash at the branch when you collect the order. The app does not take, send or store card details, and there is no in-app wallet or credit balance.
 
-## 8. Payment Processing
+## 8. Where your data is held
 
-Card payments are processed by a licensed payment service provider. When you enter card details, they are transmitted directly to the processor over encrypted connections; Marketak receives only a masked reference to the transaction, never the full card number. If you pay cash on delivery, we record the amount and collection status for accounting and reconciliation purposes.
+Our infrastructure providers may store or process data outside Egypt. Where that happens we rely on contractual safeguards, encryption in transit, and access limited to what the service needs.
 
-## 9. International Data Transfers
+## 9. How long we keep it
 
-Our infrastructure and service providers may store or process data outside the Arab Republic of Egypt. Where personal data is transferred abroad, we take steps to ensure an adequate level of protection, including contractual safeguards, encryption in transit and at rest, and limiting transfers to what is necessary to provide the Service.
+- Account data: while your account is open.
+- Saved addresses: until you delete them or delete your account.
+- Orders and their records: for the periods Egyptian tax, accounting and commercial law require. These records stay after an account is deleted, and each order keeps the delivery address, the phone number and any floor, apartment, landmark and note it was sent with when it was placed.
+- Push tokens: until you sign out, delete your account, or the token is replaced.
+- Support conversations: for as long as needed to answer them.
 
-## 10. Data Retention
+When data is no longer needed it is deleted or anonymised. Backups may hold a copy for a limited period, then it is deleted on the backup schedule.
 
-We keep personal data only as long as necessary for the purposes described in this Policy: account data for as long as your account is active; order and payment records for the retention periods required by Egyptian tax, accounting, and commercial law; verification documents for the duration of the driver relationship plus any period required for legal obligations or disputes; location traces of completed deliveries for a limited operational period; and technical logs for short, defined periods needed for security and debugging.
+## 10. Your rights
 
-When data is no longer required, it is deleted or irreversibly anonymised. Some data may be retained in backups for a limited period, after which it is permanently deleted according to our backup-retention schedule.
+Under the PDPL you can ask for access to your data and a copy of it; correction of data that is wrong or incomplete; deletion where no legal obligation requires us to keep it; restriction of, or objection to, processing; a portable copy; withdrawal of a consent you gave; and you can complain to Egypt's data protection authority. We will not treat you worse for using any of these. Write to us at the address in the last section.
 
-## 11. Your Rights and Choices
+## 11. Deleting your account
 
-Under the PDPL and good-practice standards, you have the following rights over your personal data, which you can exercise by contacting us using the details in the final section:
-- Access: obtain confirmation of whether we process your data and a copy of it.
-- Rectification: correct inaccurate or incomplete data.
-- Erasure: request deletion of your data where no overriding legal obligation requires retention.
-- Restriction and objection: request restriction of, or object to, certain processing, including processing based on legitimate interests.
-- Portability: receive your data in a structured, commonly used, machine-readable format.
-- Withdraw consent: for processing based on consent, such as marketing notifications.
-- Non-discrimination: we will not degrade your experience for exercising your rights, although certain features require data they cannot function without (see Section 4).
+Use Delete account in your profile, or write to support. Deleting your account clears the name, email address and phone number on your profile, removes the push tokens registered to your phones, and closes the account. An account with an order still in progress cannot be deleted until that order is finished.
 
-## 12. Account Deletion
+Your saved addresses are cleared completely: the label, the address text, the phone number, the map point you placed, and the floor, apartment, landmark and note if you filled them in. Nothing that says where you live stays on them.
 
-You can request account deletion from the app (from your Profile, choose Delete Account) or through support. Deleting your account removes or anonymises your profile and personal data. We retain records that we are legally required to keep (for example financial records of completed orders) only for the mandated period and only for those purposes. Wallet balances should be spent or refunded before deletion; remaining balances are handled per our Terms of Service.
+Past orders stay in our records, for the accounting and legal reasons in section 9, and each order keeps the delivery address, the phone number and the floor, apartment, landmark and note it was sent with at the time it was placed. That copy is what the vendor's and the rider's records of the delivery read from, so it is not emptied when the account is.
 
-## 13. Children’s Privacy
+The sign-in record itself, the Google or Apple identity the account was opened with, is not deleted by the app: removing it is a separate administrative step, and we do it when you ask for it through support.
 
-The Service is not directed to children under the age of 13, and accounts require users to be at least 18 years old. We do not knowingly collect personal data from children. If we learn that a child’s personal data has been collected without appropriate consent, we will delete it promptly. Parents or guardians who believe a child has provided us data may contact us using the details below.
+## 12. Children
 
-## 14. Data Security
+The service is not for children. Accounts are for people aged 18 or over, and we do not knowingly collect data from children. If we learn that a child's data reached us, we delete it.
 
-We apply technical and organisational measures appropriate to the risk, including encrypted connections (TLS) for data in transit, encryption at rest for sensitive storage, password hashing, role-based access controls, audit logging of sensitive data access, and least-privilege access for staff and contractors. No system is completely secure; if a personal-data breach is likely to result in a risk to your rights, we will notify you and the competent authority as required by law.
+## 13. Security
 
-## 15. Cookies and Tracking
+Data travels over encrypted connections (TLS). The database applies row-level rules, so an account can read only its own rows, staff access is limited to what the job needs, and data at rest sits on storage encrypted by our database provider. No system is perfectly secure, and if a breach is likely to put your rights at risk we tell you and the competent authority as the law requires.
 
-The mobile app does not use advertising cookies or cross-app advertising trackers. We store app preferences (such as language and theme) on your device and use local analytics and crash reporting to keep the Service stable. You can reset advertising identifiers in your device settings at any time.
+## 14. Cookies and tracking
 
-## 16. Changes to This Policy
+The app sets no advertising cookies, carries no advertising or cross-app tracker, and includes no third-party analytics. Your language, your cart and your notification switch are kept on the phone. There is no advertising identifier for you to reset.
 
-We may update this Privacy Policy to reflect changes in the Service or in law. The current version is always available in the app. For material changes, we will notify you through the Service before they take effect. Continued use of the Service after the effective date constitutes acknowledgement of the updated Policy.
+## 15. Changes to this policy
 
-## 17. Contact Us and Data Protection Requests
+We update this policy when the service or the law changes. The current version is always in the app, under Profile, Privacy Policy. For a material change we tell you in the app before it takes effect.
 
-For any privacy question, request, or complaint — including exercising your rights under Section 11 — contact us at privacy@marketak.com or through in-app support. You also have the right to lodge a complaint with the competent data-protection authority in Egypt. We respond to verified requests within the timelines required by applicable law.
+## 16. Contact us
+
+For any privacy question, request or complaint, including the rights in section 10, write to privacy@marketak.com or use the support link in the app. You can also complain to the competent data-protection authority in Egypt. We answer verified requests within the periods the law sets.
 
 © 2026 Marketak. All rights reserved.
