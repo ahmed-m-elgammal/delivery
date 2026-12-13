@@ -18,6 +18,19 @@ Written against `main` at `4de785b`, and against the static audit in
 `marketak-appstore-audit-37a5969c.md` (which describes commit `03258e1`). Where
 the audit and the code disagree today, the code wins and this folder says so.
 
+## Where each field lives
+
+| App Store Connect field | File |
+| --- | --- |
+| App Information → Name, Subtitle (per language) | `listing-en.md`, `listing-ar.md` |
+| App Information → Privacy Policy URL, Category, Age Rating, Content Rights, License Agreement, Primary Language | `app-information.md` |
+| App Information → Bundle ID, SKU, version, availability, export compliance | `app-information.md` |
+| App Privacy → all questions | `app-privacy.md` |
+| Version → Description, Keywords, Promotional Text, Support URL, Marketing URL, What's New | `listing-en.md`, `listing-ar.md` |
+| Version → Screenshots | `screenshots.md` |
+| App Review Information → contact, Sign-in required, demo account, Notes | `review-notes.md` |
+| Anything still missing | `placeholders.md` |
+
 ## The rules this copy follows
 
 1. **No pricing words in metadata or screenshot copy** (guideline 2.3.7: metadata

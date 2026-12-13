@@ -17,7 +17,7 @@ is visible to customers, and it can be edited at any time.
 
 **Why "Sign-in required" is No.** App Store Connect requires a demo account only
 "if your app requires a login to use it". Marketak does not: the first screen
-offers **Explore as a guest**, and a guest can browse shops, open menus, search
+offers **Explore as guest**, and a guest can browse shops, open menus, search
 and fill a basket without an account (5.1.1(v), `packages/auth` login screen,
 `app/lib/features/customer/home_wiring.dart:196`). Ordering needs an account,
 which the Notes explain, and a reviewer opens one with their own Apple ID.
@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3917` bytes as written,
+The field takes up to 4000 bytes. The text below is `3915` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -40,7 +40,7 @@ the app.
 
 GETTING IN
 - You can use most of the app without an account: on the first screen tap
-  "Explore as a guest". A guest can browse shops, open menus, search and fill a
+  "Explore as guest". A guest can browse shops, open menus, search and fill a
   basket. Ordering needs an account, so the basket asks you to sign in first.
 - There is no email and password sign-in. Sign in with Apple (or Google) is the
   only way in, and your own Apple ID is the right account: it creates an ordinary
@@ -123,7 +123,7 @@ No feature is added or changed this way.
 | Paragraph | Guideline | Grounded in |
 | --- | --- | --- |
 | What the app is, one city, cash only | 2.3.1(a) features described with specificity | `README.md`, `docs/spec-v3.1.md`, `supabase/migrations/0010_settings.sql` (cash-only constraint on `orders.payment_method`) |
-| Guest browsing | 5.1.1(v) usable without login | `Explore as a guest` on the login screen; `home_wiring.dart:196` sends a guest to sign-in only from the basket |
+| Guest browsing | 5.1.1(v) usable without login | `Explore as guest` on the login screen; `home_wiring.dart:196` sends a guest to sign-in only from the basket |
 | Sign-in with Apple only | 4.8, and 2.3.1 | `packages/auth/lib/src/data/supabase_auth_gateway.dart` (`_oauth(SocialProvider.apple)`), `login_screen.dart` |
 | No demo account | App Review Information rules | no password sign-in exists to demo |
 | Map opens on El Arish, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/domain/launch_city.dart` (31.1316, 33.7984), `pin_map_canvas.dart:100`, `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
