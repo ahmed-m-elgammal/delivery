@@ -58,11 +58,10 @@ problems and this folder cannot fix them:
 
 1. Apple Developer Program, team id, App Store provisioning profile, App Store
    Connect app record (audit P1).
-2. One build on a Mac, and `Podfile` / `Podfile.lock` committed (there is no
-   Podfile in the repo).
-3. The privacy manifest question settled by inspecting the built IPA
-   (audit P25), then the app-level manifest added if the SDKs' own manifests do
-   not cover what the app calls.
+2. One build on a Mac. PR #615 commits the `Podfile` and lets the lane take the
+   team from variables; the build itself still has to happen.
+3. The privacy manifest reconciled with PR #617 and settled by inspecting the
+   built IPA (audit P25).
 4. Host the privacy policy and terms at public URLs, then fill the placeholders
    in `app-information.md` and the listing files.
 5. Answer the rider-side question in `review-notes.md`: a route App Review can
@@ -92,20 +91,31 @@ nobody should spend a day on them again:
   home-screen location.** Fixed in `privacy.en.md` / `privacy.ar.md` (13 December
   2026). The policy now describes this app: cash only, no card, no camera, and
   location read only when the customer taps "use my current location".
+- **L7, "account deletion does not delete the account."** Fixed in PR #616, which
+  merged while this folder was being written. A `delete-account` edge function
+  anonymises the profile and then removes the `auth.users` login
+  (`supabase/migrations/0174_account_deletion_removes_login.sql`), the profile row
+  stays as a tombstone for the orders and the ledger, and signing up again with
+  the same number opens a new account. Policy section 11 was updated with it, and
+  the review notes now describe the deletion as it behaves.
 
-Still open, and listed below: L7, P1, P19, P25.
+Two more are in flight and are not in `main` yet: PR #615 (a committed `Podfile`
+and a signing lane that fills from variables) and PR #617 (the app-level privacy
+manifest). Read them before believing the audit on P1 and P25.
+
+Still open, and listed below: P1, P19, P25.
 
 ## What this folder cannot make true
 
 Each of these is a real submission risk that better copy cannot remove. They are
 listed here so nobody reads the notes as a fix:
 
-- **Account deletion does not delete the sign-in record** (5.1.1(v), audit L7).
-  `delete_my_account` anonymises the profile and erases the addresses; the
-  `auth.users` row survives, and the bundled policy says so in section 11. The
-  notes describe what happens instead of claiming a full deletion.
-- **The privacy manifest does not exist** (audit P25). `app-privacy.md` states
-  what it must declare; the file itself is still owed.
+- **The privacy manifest is in flight, not landed** (audit P25). PR #617 adds one
+  declaring seven data types; this folder's label declares ten, and
+  `app-privacy.md` names the three to reconcile and which way to go.
+- **No signed build exists yet** (audit P1). PR #615 adds a `Podfile` and lets the
+  lane take the team from variables, but the team, the provisioning profile and
+  the App Store Connect record are still Ali's to create.
 - **The rider side is behind an operator approval** (2.5.19 / 2.3.1). The notes
   disclose it, but a reviewer can only reach it if Ali arranges a route.
 - **Shorebird's patch policy allows new screens and business logic**

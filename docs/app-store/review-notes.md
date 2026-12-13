@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3915` bytes as written,
+The field takes up to 4000 bytes. The text below is `3904` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -44,7 +44,7 @@ GETTING IN
   basket. Ordering needs an account, so the basket asks you to sign in first.
 - There is no email and password sign-in. Sign in with Apple (or Google) is the
   only way in, and your own Apple ID is the right account: it creates an ordinary
-  customer account with no history, which is what a new customer sees.
+  customer account with no history.
 - We cannot supply a demo account: there is no password to supply. Nothing on
   the account is pre-filled.
 
@@ -56,8 +56,8 @@ SERVICE AREA, ADDRESS, AND PLACING AN ORDER
   type is accepted.
 - Choose a shop shown as Open. Opening hours are El Arish time (EET, UTC+2). A
   closed shop cannot be ordered from, and the app says so.
-- At checkout the app asks for your name and mobile number if they are missing.
-  Fill them in and the order goes through.
+- At checkout the app asks for your name and mobile number if missing; fill them
+  in and the order goes through.
 - Payment is cash only: no card entry, no wallet, no in-app purchase anywhere.
 - Please note: an order you place is a real order and reaches a real shop in El
   Arish. You can cancel it from the order screen until the shop accepts it, or
@@ -88,14 +88,14 @@ WHAT THE APP DOES NOT DO
 
 NOTIFICATIONS
 The app explains in its own words what notifications are for before the system
-prompt appears, and the only push it sends is an order status change.
+prompt appears. The only push is an order status change.
 
 ACCOUNT DELETION
-Profile, then Delete account. This clears the name, email and phone number,
-removes the push tokens, erases every saved address, and closes the account. Past
-orders are kept because Egyptian tax and accounting law requires it. The Apple or
-Google sign-in record behind the account is removed by our team on request
-through support.
+Profile, then Delete account. It clears the name, email and phone number, removes
+the push tokens, erases every saved address, and deletes the Apple or Google
+sign-in, so it cannot be used to sign in again. Past orders are kept, as tax and
+accounting law requires, and the profile they point at no longer names anyone.
+Signing up again with the same number opens a new account.
 
 IPHONE AND IPAD
 The app is universal: the same layout on iPhone and iPad, rotating with the
@@ -133,7 +133,7 @@ No feature is added or changed this way.
 | No out-of-range refusal | 2.3.1 accuracy | `calc_delivery_fee` (0013) flags out-of-range and raises the fee, never errors; `place_order` has no distance guard |
 | Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider) |
 | No ratings, no live map, no chat, no ads, no tracking | 2.3.1 accuracy; 5.1.2(i) no ATT | `docs/spec-v3.1.md` non-goals; `GoogleService-Info.plist` analytics off; no IDFA in the app |
-| Account deletion, what it keeps | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, policy section 11 |
+| Account deletion, what it keeps | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, `0174_account_deletion_removes_login.sql` and the `delete-account` edge function (the login is deleted, not only the profile), policy section 11 |
 
 ## The rider route: what Ali has to decide
 
