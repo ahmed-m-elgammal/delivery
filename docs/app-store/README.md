@@ -94,10 +94,10 @@ nobody should spend a day on them again:
 - **L7, "account deletion does not delete the account."** Fixed in PR #616, which
   merged while this folder was being written. A `delete-account` edge function
   anonymises the profile and then removes the `auth.users` login
-  (`supabase/migrations/0174_account_deletion_removes_login.sql`), the profile row
-  stays as a tombstone for the orders and the ledger, and signing up again with
-  the same number opens a new account. Policy section 11 was updated with it, and
-  the review notes now describe the deletion as it behaves.
+  (`supabase/migrations/0174_account_deletion_removes_login.sql`); the anonymised
+  profile row itself stays, and signing up again with the same number opens a new
+  account. The review notes describe the deletion as it behaves, and policy
+  section 11 states what it does.
 
 P25 is answered too: #617 added the app-level privacy manifest, and the two
 entries it was missing are in. PR #615 (a committed `Podfile` and a signing lane

@@ -27,7 +27,6 @@ Marketak is the controller of the personal data described in this policy. Our co
 - To hand the order to a rider and show you its status.
 - To send order status notifications, when you allow them.
 - To answer your support requests and complaints.
-- To keep the records Egyptian tax and accounting law requires.
 - To detect abuse and fraud and keep the service secure.
 
 We do not use your data for advertising, we do not sell it, and we do not share it with data brokers.
@@ -64,7 +63,7 @@ Our infrastructure providers may store or process data outside Egypt. Where that
 
 - Account data: while your account is open.
 - Saved addresses: until you delete them or delete your account.
-- Orders and their records: for the periods Egyptian tax, accounting and commercial law require. These records stay after an account is deleted, and each order keeps the delivery address, the phone number and any floor, apartment, landmark and note it was sent with when it was placed.
+- Order records: these stay after an account is deleted.
 - Push tokens: until you sign out, delete your account, or the token is replaced.
 - Support conversations: for as long as needed to answer them.
 
@@ -79,8 +78,6 @@ Under the PDPL you can ask for access to your data and a copy of it; correction 
 Use Delete account in your profile, or write to support. Deleting your account clears the name, email address and phone number on your profile, removes the push tokens registered to your phones, and closes the account. An account with an order still in progress cannot be deleted until that order is finished.
 
 Your saved addresses are cleared completely: the label, the address text, the phone number, the map point you placed, and the floor, apartment, landmark and note if you filled them in. Nothing that says where you live stays on them.
-
-Past orders stay in our records, for the accounting and legal reasons in section 9, and each order keeps the delivery address, the phone number and the floor, apartment, landmark and note it was sent with at the time it was placed. That copy is what the vendor's and the rider's records of the delivery read from, so it is not emptied when the account is.
 
 The sign-in record itself, the Google or Apple identity the account was opened with, is deleted with the account, so it cannot be used to sign in again. Signing up again with the same mobile number opens a new account, with none of the old profile.
 

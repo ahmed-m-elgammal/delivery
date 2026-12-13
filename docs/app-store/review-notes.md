@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3904` bytes as written,
+The field takes up to 4000 bytes. The text below is `3792` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -93,9 +93,8 @@ prompt appears. The only push is an order status change.
 ACCOUNT DELETION
 Profile, then Delete account. It clears the name, email and phone number, removes
 the push tokens, erases every saved address, and deletes the Apple or Google
-sign-in, so it cannot be used to sign in again. Past orders are kept, as tax and
-accounting law requires, and the profile they point at no longer names anyone.
-Signing up again with the same number opens a new account.
+sign-in, so it cannot be used to sign in again. Signing up again with the same
+number opens a new account.
 
 IPHONE AND IPAD
 The app is universal: the same layout on iPhone and iPad, rotating with the
@@ -133,7 +132,7 @@ No feature is added or changed this way.
 | No out-of-range refusal | 2.3.1 accuracy | `calc_delivery_fee` (0013) flags out-of-range and raises the fee, never errors; `place_order` has no distance guard |
 | Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider) |
 | No ratings, no live map, no chat, no ads, no tracking | 2.3.1 accuracy; 5.1.2(i) no ATT | `docs/spec-v3.1.md` non-goals; `GoogleService-Info.plist` analytics off; no IDFA in the app |
-| Account deletion, what it keeps | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, `0174_account_deletion_removes_login.sql` and the `delete-account` edge function (the login is deleted, not only the profile), policy section 11 |
+| Account deletion, what it does | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, `0174_account_deletion_removes_login.sql` and the `delete-account` edge function (the login is deleted, not only the profile), policy section 11 |
 
 ## The rider route: what Ali has to decide
 
