@@ -6,6 +6,7 @@ import '../../l10n/settings_localizations.dart';
 import '../domain/settings_data.dart';
 import '../domain/settings_repository.dart';
 import 'settings_view_model.dart';
+import 'widgets/settings_legal_section.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/settings_section.dart';
 
@@ -306,22 +307,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // must find it here rather than only on the login screen.
       if (widget.onOpenTerms != null || widget.onOpenPrivacy != null) ...[
         gap,
-        SettingsSection(
-          title: l10n.legalSection,
-          rows: [
-            if (widget.onOpenTerms != null)
-              SettingsRow(
-                title: l10n.termsLabel,
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: widget.onOpenTerms,
-              ),
-            if (widget.onOpenPrivacy != null)
-              SettingsRow(
-                title: l10n.privacyLabel,
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: widget.onOpenPrivacy,
-              ),
-          ],
+        SettingsLegalSection(
+          onOpenTerms: widget.onOpenTerms,
+          onOpenPrivacy: widget.onOpenPrivacy,
         ),
       ],
     ];

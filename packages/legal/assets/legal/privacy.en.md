@@ -13,7 +13,7 @@ Marketak is the controller of the personal data described in this policy. Our co
 ## 2. What we collect
 
 - Account data: the name and email address your Google or Apple sign-in returns, the mobile number you type in your profile, and the language you choose. Sign-in is Google or Apple only, so the app never receives or stores a password.
-- Address data: the delivery addresses you save, which are a label, the address text, a contact phone number, and the map point you place for it.
+- Address data: the delivery addresses you save, which are a label, the address text, a contact phone number, and the map point you place for it. You can also add a floor, an apartment, a landmark and a note for the rider; all four are optional and are saved with the address.
 - Order data: what you order, from which vendor, the total, the note you type at checkout, whether you collect the order or have it delivered, and the order's status history.
 - Notification data: the push token Firebase assigns to this phone, and whether you have order updates on.
 - Location data: read only when you tap "use my current location" on the address screen, only while the app is open, and only to place the pin. There is no background location, and the app reads your position at no other time.
@@ -64,7 +64,7 @@ Our infrastructure providers may store or process data outside Egypt. Where that
 
 - Account data: while your account is open.
 - Saved addresses: until you delete them or delete your account.
-- Orders and their records: for the periods Egyptian tax, accounting and commercial law require. These records stay after an account is deleted, without your name, phone number or email.
+- Orders and their records: for the periods Egyptian tax, accounting and commercial law require. These records stay after an account is deleted, and each order keeps the delivery address and phone number it was sent to when it was placed.
 - Push tokens: until you sign out, delete your account, or the token is replaced.
 - Support conversations: for as long as needed to answer them.
 
@@ -76,7 +76,11 @@ Under the PDPL you can ask for access to your data and a copy of it; correction 
 
 ## 11. Deleting your account
 
-Use Delete account in your profile, or write to support. Deleting your account clears your name, email address, phone number, saved addresses and push tokens, and closes the account. Orders you completed stay in our records for accounting, without your name, phone number or email. An account with an order still in progress cannot be deleted until that order is finished.
+Use Delete account in your profile, or write to support. Deleting your account clears the name, email address and phone number on your profile, clears your saved addresses, removes the push tokens registered to your phones, and closes the account. An account with an order still in progress cannot be deleted until that order is finished.
+
+Past orders stay in our records, for the accounting and legal reasons in section 9, and each order keeps the delivery address and phone number it was sent to at the time it was placed. That copy is what the vendor's and the rider's records of the delivery read from, so it is not emptied when the account is.
+
+The sign-in record itself, the Google or Apple identity the account was opened with, is not deleted by the app: removing it is a separate administrative step, and we do it when you ask for it through support.
 
 ## 12. Children
 
@@ -84,7 +88,7 @@ The service is not for children. Accounts are for people aged 18 or over, and we
 
 ## 13. Security
 
-Data travels over encrypted connections (TLS). The database applies row-level rules, so an account can read only its own rows; staff access is limited to what the job needs; and sensitive fields are stored encrypted. No system is perfectly secure, and if a breach is likely to put your rights at risk we tell you and the competent authority as the law requires.
+Data travels over encrypted connections (TLS). The database applies row-level rules, so an account can read only its own rows, staff access is limited to what the job needs, and data at rest sits on storage encrypted by our database provider. No system is perfectly secure, and if a breach is likely to put your rights at risk we tell you and the competent authority as the law requires.
 
 ## 14. Cookies and tracking
 

@@ -36,13 +36,13 @@ Future<List<LegalBlock>> _blocks(LegalDocument d, LegalLanguage l) async =>
 
 void main() {
   test('every document keeps all its sections, bullets and paragraphs', () async {
-    // section and bullet counts of the bundled pages. Terms is still the
-    // published text; Privacy was rewritten on 13 Dec 2026 to describe what
-    // the customer app does (cash only, no wallet or card, no camera, location
-    // on the customer's tap), so its counts moved with it.
+    // section and bullet counts of the bundled pages. Both documents were
+    // corrected on 13 Dec 2026 to describe what the customer app does (cash
+    // only, no wallet or card, no camera, location on the customer's tap), so
+    // the counts moved with the text: Terms lost the Wallet definition.
     const expected = {
-      (LegalDocument.terms, LegalLanguage.en): (21, 13),
-      (LegalDocument.terms, LegalLanguage.ar): (21, 13),
+      (LegalDocument.terms, LegalLanguage.en): (21, 12),
+      (LegalDocument.terms, LegalLanguage.ar): (21, 12),
       (LegalDocument.privacy, LegalLanguage.en): (16, 26),
       (LegalDocument.privacy, LegalLanguage.ar): (16, 26),
     };

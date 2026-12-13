@@ -1,22 +1,21 @@
 # Terms of Service
 
-Last updated: September 30, 2026
+Last updated: December 13, 2026
 
-These Terms of Service ("Terms") constitute a legally binding agreement between you and Marketak ("Marketak", "we", "us", or "our"), governing your access to and use of the Marketak mobile application, website, and related services (collectively, the "Service"), which connect customers with independent merchants (restaurants, pharmacies, and other vendors) and independent courier drivers for the ordering, preparation, and delivery of goods within the Arab Republic of Egypt.
+These Terms of Service ("Terms") constitute a legally binding agreement between you and Marketak ("Marketak", "we", "us", or "our"), governing your access to and use of the Marketak mobile application, website, and related services (collectively, the "Service"), which connect customers with independent merchants (restaurants and other shops) and independent courier drivers for the ordering, preparation, and delivery of goods within the Arab Republic of Egypt.
 
 By creating an account, accessing, or using the Service, you confirm that you have read, understood, and agree to be bound by these Terms, our Privacy Policy, and any additional guidelines, policies, or terms incorporated by reference. If you do not agree with any part of these Terms, you must not access or use the Service.
 
 ## 1. Who We Are
 
-Marketak operates a technology platform that facilitates commerce between three independent parties: customers who place orders, merchants who prepare and hand over those orders, and independent courier drivers who deliver them. We are not a restaurant, pharmacy, retailer, courier, or carrier. Unless explicitly stated otherwise, we do not ourselves prepare, sell, manufacture, store, or handle any goods.
+Marketak operates a technology platform that facilitates commerce between three independent parties: customers who place orders, merchants who prepare and hand over those orders, and independent courier drivers who deliver them. We are not a restaurant, shop, courier, or carrier. Unless explicitly stated otherwise, we do not ourselves prepare, sell, manufacture, store, or handle any goods.
 
 When you place an order through the Service, you are entering into a direct purchase contract with the relevant merchant, and a direct service contract with the relevant delivery driver for the transportation of your order. Marketak acts solely as an intermediary and agent for the collection of payments on behalf of merchants and drivers.
 
 ## 2. Definitions
 - "Customer" — a user who places orders for goods through the Service.
-- "Merchant" — an independent vendor (such as a restaurant or pharmacy) that lists products and fulfils orders through the Service.
+- "Merchant" — an independent vendor (such as a restaurant or shop) that lists products and fulfils orders through the Service.
 - "Driver" — an independent courier engaged in the collection and delivery of orders.
-- "Wallet" — the in-app prepaid store-credit balance that may be used to pay for eligible orders.
 - "Content" — all text, images, logos, trademarks, software, and other material made available through the Service.
 
 ## 3. Eligibility and Account Registration
@@ -31,7 +30,7 @@ Drivers are subject to additional eligibility requirements, including submission
 
 You agree to use the Service only for lawful purposes and in accordance with these Terms. You must not misuse the Service in any way that could harm us, merchants, drivers, or other users. Without limiting the foregoing, you agree that you will not:
 - place fraudulent, duplicated, or bad-faith orders, or orders you do not intend to receive;
-- misrepresent your identity, age, address, or payment information;
+- misrepresent your identity, age, or delivery address;
 - interfere with, disrupt, or attempt to gain unauthorised access to the Service, its servers, or related infrastructure;
 - scrape, harvest, or collect data about other users, merchants, or drivers without their consent;
 - use the Service to transport prohibited, illegal, hazardous, or restricted items;
@@ -43,33 +42,33 @@ You agree to use the Service only for lawful purposes and in accordance with the
 
 All prices shown on the Service are displayed and payable in Egyptian Pounds (EGP) unless expressly stated otherwise. Prices for goods are set by merchants and may differ from in-store prices. Delivery fees, service fees, surge or area-based adjustments, taxes, and tips (where applicable) are displayed before you confirm an order. We may update fees and pricing at any time; the fees applicable to your order are those displayed at the moment you confirm it.
 
-The Service supports cash on delivery where offered, card payments through a licensed third-party payment processor, and payment from your Wallet. When you use a card, the payment processor handles your payment details in accordance with its own terms and applicable security standards; we do not store your full card number on our servers.
+The Service takes payment in cash only: cash on delivery, or cash at the branch when you collect the order. We do not take card payments, we do not operate a wallet or any stored balance, and the app never asks for card details.
 
-By placing an order, you authorise us (as agent for the merchant and driver) to charge the total displayed amount, including any applicable fees and taxes, using your selected payment method. Your order is an offer to purchase; a contract with the merchant is formed when the merchant accepts your order. If an item becomes unavailable or a merchant cannot fulfil your order, we or the merchant will cancel the affected item or order and refund any amounts already charged in accordance with Section 8.
+By placing an order, you agree to pay the total displayed amount, including any applicable fees and taxes, in cash to the rider on delivery or to the branch when you collect. Your order is an offer to purchase; a contract with the merchant is formed when the merchant accepts your order. If an item becomes unavailable or a merchant cannot fulfil your order, we or the merchant will cancel the affected item or order, and any amount you already paid in cash is handled as set out in Section 8.
 
-## 6. Wallet and Store Credit
+## 6. Cash Payment and No Stored Balance
 
-Your Wallet is a prepaid store-credit balance held and operated by Marketak for convenience; it is not a bank account, deposit, or electronic money instrument, it does not accrue interest, and it is not covered by any deposit-protection scheme. Wallet credit may be used only to pay for eligible orders through the Service and may not be transferred between users, redeemed for cash, or used outside the Service, except where required by applicable law.
+Every order is paid in cash: to the rider when it is delivered, or at the branch when you collect it. The app holds no wallet, no prepaid credit and no stored balance, and there is nothing to top up. The rider or the branch collects the cash on our behalf, as agent for the merchant and the driver.
 
-Wallet top-ups are processed through the payment methods available in the Service. Refunds for orders paid with Wallet credit are, at our discretion and subject to Section 8, returned to your Wallet or to the original payment method. We may investigate and suspend a Wallet balance in cases of suspected fraud, chargeback abuse, or other unlawful activity until the investigation is complete, and may deduct credit erroneously credited to you.
+Because no payment is taken in the app, there is nothing to charge later and no card on file. If you are asked to pay an amount that does not match what the app showed you, contact support before you pay.
 
 ## 7. Promotions and Promo Codes
 
 From time to time we, merchants, or sponsors may offer promotional codes, discounts, cashback, loyalty rewards, or other offers ("Promotions"). Promotions are subject to their specific terms as displayed at the time of the offer, including eligibility, minimum order value, geographic area, usage limits, stackability, and expiry dates.
 
-Promotions have no cash value, may not be exchanged for cash or Wallet credit unless expressly stated, are non-transferable, and may be revoked, corrected, or discontinued at any time if obtained fraudulently, in error, or in breach of these Terms. We reserve the right to cancel orders and reverse Promotional benefits obtained through abuse, including the creation of multiple accounts.
+Promotions have no cash value, may not be exchanged for cash unless expressly stated, are non-transferable, and may be revoked, corrected, or discontinued at any time if obtained fraudulently, in error, or in breach of these Terms. We reserve the right to cancel orders and reverse Promotional benefits obtained through abuse, including the creation of multiple accounts.
 
 ## 8. Cancellations, Refunds, and Failed Deliveries
 
 You may cancel an order through the Service, provided the merchant has not yet prepared and dispatched it; the moment at which cancellation is no longer possible is displayed in the app and depends on the order status. Orders that cannot be cancelled in the app remain payable where the goods have been specially prepared.
 
-If an order arrives damaged, incomplete, incorrect, or does not arrive, please contact us through the app as soon as possible. Where the complaint is valid, we will work with the merchant to offer, at our discretion and subject to applicable law: a redelivery, a replacement, a refund to your original payment method, or a refund to your Wallet. Approved refunds are typically processed within five to fourteen business days depending on the payment provider.
+If an order arrives damaged, incomplete, incorrect, or does not arrive, please contact us through the app as soon as possible. Where the complaint is valid, we will work with the merchant to offer, at our discretion and subject to applicable law: a redelivery, a replacement, or a refund of the cash you paid. Because orders are paid in cash, a refund is arranged with you through support.
 
-If a driver is unable to complete a delivery because you are unreachable at the delivery address, refuse delivery without valid reason, or provide an incorrect address, the order may be treated as completed for payment purposes at the discretion of the merchant and us. We may suspend or restrict accounts with a pattern of unjustified cancellations, refused deliveries, or payment chargebacks.
+If a driver is unable to complete a delivery because you are unreachable at the delivery address, refuse delivery without valid reason, or provide an incorrect address, the order may be treated as completed for payment purposes at the discretion of the merchant and us. We may suspend or restrict accounts with a pattern of unjustified cancellations, refused deliveries, or unpaid orders.
 
 ## 9. Merchant Obligations
 
-Merchants are solely responsible for the quality, safety, legality, preparation, packaging, and accuracy of their listings and products, for compliance with all applicable food-safety, pharmaceutical, and consumer-protection laws, and for honouring the prices and availability they publish. Complaints about the products themselves should be directed to us and will be forwarded to the relevant merchant; Marketak facilitates resolution but is not the seller of the goods.
+Merchants are solely responsible for the quality, safety, legality, preparation, packaging, and accuracy of their listings and products, for compliance with all applicable food-safety and consumer-protection laws, and for honouring the prices and availability they publish. Complaints about the products themselves should be directed to us and will be forwarded to the relevant merchant; Marketak facilitates resolution but is not the seller of the goods.
 
 ## 10. Driver Obligations and Independent Contractor Status
 
@@ -89,7 +88,7 @@ You retain ownership of content you submit (such as reviews and profile photos) 
 
 ## 13. Third-Party Services
 
-The Service relies on third parties, including cloud hosting providers, a licensed payment processor, mapping and location providers, and push-notification services, and may contain links to third-party websites or applications. We do not control third parties and are not responsible for their content, availability, or practices. Your dealings with third parties are solely between you and them, and their own terms and privacy policies apply.
+The Service relies on third parties, including cloud hosting providers, map-tile hosting, and push-notification services, and may contain links to third-party websites or applications. We do not control third parties and are not responsible for their content, availability, or practices. Your dealings with third parties are solely between you and them, and their own terms and privacy policies apply.
 
 ## 14. Availability and Changes to the Service
 
@@ -115,7 +114,7 @@ You agree to indemnify, defend, and hold harmless Marketak, its affiliates, and 
 
 You may stop using the Service and delete your account at any time through the app or by contacting support. We may, with or without notice, suspend or terminate your access to the Service if you materially breach these Terms, if we are required to do so by law, if we suspect fraud or unlawful activity, or for legitimate operational or security reasons.
 
-Upon termination, the licence granted to you ends immediately, and remaining Wallet credit will be handled in accordance with applicable law and, where no fraud or breach is involved, refunded to you through reasonable means. Sections that by their nature should survive termination (including intellectual property, disclaimers, liability, indemnity, and governing law) will survive.
+Upon termination, the licence granted to you ends immediately. Sections that by their nature should survive termination (including intellectual property, disclaimers, liability, indemnity, and governing law) will survive.
 
 ## 19. Governing Law and Dispute Resolution
 

@@ -12,4 +12,5 @@ export 'src/presentation/profile_edit_screen.dart';
 export 'src/presentation/profile_edit_view_model.dart';
 export 'src/presentation/settings_screen.dart';
 export 'src/presentation/settings_view_model.dart';
+export 'src/presentation/widgets/settings_legal_section.dart';
 export 'src/presentation/widgets/settings_row.dart';

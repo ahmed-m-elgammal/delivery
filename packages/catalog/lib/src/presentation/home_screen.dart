@@ -33,6 +33,7 @@ class HomeScreen extends StatefulWidget {
     this.onApplyPromoCode,
     this.offerPopup,
     this.profileTabBuilder,
+    this.guestLegal,
     this.dishSearchRepository,
     this.onCall,
     this.onWhatsApp,
@@ -115,6 +116,13 @@ class HomeScreen extends StatefulWidget {
   /// (the profile screen lives in another module). It gets a callback that
   /// switches to the Orders tab. Null keeps the placeholder.
   final Widget Function(VoidCallback openOrders)? profileTabBuilder;
+
+  /// What the guest Profile tab shows under its sign-in prompt, built by the
+  /// composition root (the rows live in the settings module). A guest cannot
+  /// reach the Profile tab's own screen, so without this the legal documents
+  /// are a sign-in away, and App Store review needs them a tap away for
+  /// anyone in the app. Null leaves the tab as the prompt alone.
+  final Widget? guestLegal;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -204,11 +212,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 onOrderAgain: widget.onOrderAgain,
               ),
               if (widget.isGuest)
-                AppEmptyState(
-                  title: l10n.guestProfileTitle,
-                  message: l10n.guestProfileMessage,
-                  actionLabel: l10n.signIn,
-                  onAction: widget.onSignIn,
+                Column(
+                  children: [
+                    Expanded(
+                      child: AppEmptyState(
+                        title: l10n.guestProfileTitle,
+                        message: l10n.guestProfileMessage,
+                        actionLabel: l10n.signIn,
+                        onAction: widget.onSignIn,
+                      ),
+                    ),
+                    if (widget.guestLegal != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          0,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                        ),
+                        child: widget.guestLegal!,
+                      ),
+                  ],
                 )
               else
                 widget.profileTabBuilder?.call(() => _vm.selectTab(1)) ??

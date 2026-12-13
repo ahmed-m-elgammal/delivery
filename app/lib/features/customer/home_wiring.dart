@@ -129,6 +129,13 @@ Widget customerHome(
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
     addressPicker: () => pickHomeAddress(homeContext, w),
+    // a guest never reaches the Profile screen, so the two legal rows sit
+    // under its sign-in prompt: same section, same seam, one tap to the
+    // bundled documents
+    guestLegal: SettingsLegalSection(
+      onOpenTerms: () => openLegal(homeContext, LegalDocument.terms),
+      onOpenPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
+    ),
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(
         catalog: w.catalog,
