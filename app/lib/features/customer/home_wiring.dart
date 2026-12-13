@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../checkout/pending_promo.dart';
 import '../legal/legal_wiring.dart';
+import '../profile/last_order_date.dart';
 import '../profile/profile_wiring.dart';
 
 /// Opens the branch's number in the dialer. The vendor page only offers the
@@ -148,37 +149,43 @@ Widget customerHome(
       // vendor cap must not be reported as a menu that lost the items.
       final told = reorderMessage(result, w.reorderLimits.vendorLimit, l10n);
       if (told != null) {
-        ScaffoldMessenger.of(
-          homeContext,
-        ).showSnackBar(SnackBar(content: Text(told)));
+        ScaffoldMessenger.of(homeContext)
+            .showSnackBar(SnackBar(content: Text(told)));
       }
       if (result.isEmpty) return;
       homeRef?.onViewCart?.call();
     },
     offerPopup: w.offerPopup,
-    profileTabBuilder: (openOrders) => profileTab(
-      repository: w.settings,
-      openOrders: openOrders,
-      openAddresses: () => Navigator.of(homeContext).push(
-        AppPageRoute<void>(
-          builder: (_) => SavedAddressesScreen(repository: w.addresses),
+    // the Order history subtitle needs the customer's newest past order; the
+    // read is the orders module's, the row is the settings module's, so the
+    // composition root joins them here
+    profileTabBuilder: (openOrders) => LastOrderDate(
+      repository: w.orders,
+      builder: (lastOrder) => profileTab(
+        repository: w.settings,
+        openOrders: openOrders,
+        lastOrder: lastOrder,
+        openAddresses: () => Navigator.of(homeContext).push(
+          AppPageRoute<void>(
+            builder: (_) => SavedAddressesScreen(repository: w.addresses),
+          ),
         ),
-      ),
-      openProfileEditor: () => Navigator.of(homeContext).push<bool>(
-        AppPageRoute<bool>(
-          builder: (_) => ProfileEditScreen(repository: w.settings),
+        openProfileEditor: () => Navigator.of(homeContext).push<bool>(
+          AppPageRoute<bool>(
+            builder: (_) => ProfileEditScreen(repository: w.settings),
+          ),
         ),
+        openTerms: () => openLegal(homeContext, LegalDocument.terms),
+        openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
+        onSignedOut: () {
+          // the next person to sign in must not find this cart
+          w.cart.clear();
+          Navigator.of(homeContext).pushAndRemoveUntil(
+            AppPageRoute<void>(builder: (_) => w.login()),
+            (_) => false,
+          );
+        },
       ),
-      openTerms: () => openLegal(homeContext, LegalDocument.terms),
-      openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
-      onSignedOut: () {
-        // the next person to sign in must not find this cart
-        w.cart.clear();
-        Navigator.of(homeContext).pushAndRemoveUntil(
-          AppPageRoute<void>(builder: (_) => w.login()),
-          (_) => false,
-        );
-      },
     ),
     onViewCart: () async {
       // Ali 52467270: every cart entry routes guests to

@@ -147,5 +147,48 @@
   "privacyLabel": "Privacy Policy",
   "@privacyLabel": {
     "description": "Row that opens the bundled Privacy Policy"
+  },
+  "lastOrderToday": "Last order: today",
+  "@lastOrderToday": {
+    "description": "Order history subtitle when the newest past order was placed today"
+  },
+  "lastOrderYesterday": "Last order: yesterday",
+  "@lastOrderYesterday": {
+    "description": "Order history subtitle when the newest past order was placed yesterday"
+  },
+  "lastOrderTwoDaysAgo": "Last order: 2 days ago",
+  "@lastOrderTwoDaysAgo": {
+    "description": "Order history subtitle, two days; Arabic keeps its dual form"
+  },
+  "lastOrderDaysAgo": "Last order: {days} days ago",
+  "@lastOrderDaysAgo": {
+    "description": "Order history subtitle, 3 to 10 days ago",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOrderManyDaysAgo": "Last order: {days} days ago",
+  "@lastOrderManyDaysAgo": {
+    "description": "Order history subtitle, 11 days or more",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOrderNone": "No orders yet",
+  "@lastOrderNone": {
+    "description": "Order history subtitle when the customer has never ordered"
+  },
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "description": "App version under the footer links",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

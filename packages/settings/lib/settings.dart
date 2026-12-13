@@ -5,6 +5,7 @@ library;
 export 'l10n/settings_localizations.dart';
 export 'src/data/supabase_settings_repository.dart';
 export 'src/domain/account_profile.dart';
+export 'src/domain/last_order_info.dart';
 export 'src/domain/profile_save_failure.dart';
 export 'src/domain/settings_data.dart';
 export 'src/domain/settings_repository.dart';

@@ -319,6 +319,48 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'Privacy Policy'**
   String get privacyLabel;
+
+  /// Order history subtitle when the newest past order was placed today
+  ///
+  /// In en, this message translates to:
+  /// **'Last order: today'**
+  String get lastOrderToday;
+
+  /// Order history subtitle when the newest past order was placed yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Last order: yesterday'**
+  String get lastOrderYesterday;
+
+  /// Order history subtitle, two days; Arabic keeps its dual form
+  ///
+  /// In en, this message translates to:
+  /// **'Last order: 2 days ago'**
+  String get lastOrderTwoDaysAgo;
+
+  /// Order history subtitle, 3 to 10 days ago
+  ///
+  /// In en, this message translates to:
+  /// **'Last order: {days} days ago'**
+  String lastOrderDaysAgo(String days);
+
+  /// Order history subtitle, 11 days or more
+  ///
+  /// In en, this message translates to:
+  /// **'Last order: {days} days ago'**
+  String lastOrderManyDaysAgo(String days);
+
+  /// Order history subtitle when the customer has never ordered
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get lastOrderNone;
+
+  /// App version under the footer links
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
 }
 
 class _SettingsLocalizationsDelegate

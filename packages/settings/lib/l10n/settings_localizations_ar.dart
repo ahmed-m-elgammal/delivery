@@ -120,4 +120,31 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get privacyLabel => 'سياسة الخصوصية';
+
+  @override
+  String get lastOrderToday => 'آخر طلب: النهارده';
+
+  @override
+  String get lastOrderYesterday => 'آخر طلب: امبارح';
+
+  @override
+  String get lastOrderTwoDaysAgo => 'آخر طلب: من يومين';
+
+  @override
+  String lastOrderDaysAgo(String days) {
+    return 'آخر طلب: من $days أيام';
+  }
+
+  @override
+  String lastOrderManyDaysAgo(String days) {
+    return 'آخر طلب: من $days يوم';
+  }
+
+  @override
+  String get lastOrderNone => 'مفيش طلبات لسه';
+
+  @override
+  String versionLabel(String version) {
+    return 'الإصدار $version';
+  }
 }

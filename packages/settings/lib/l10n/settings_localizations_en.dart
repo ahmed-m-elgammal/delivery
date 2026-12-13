@@ -123,4 +123,31 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get privacyLabel => 'Privacy Policy';
+
+  @override
+  String get lastOrderToday => 'Last order: today';
+
+  @override
+  String get lastOrderYesterday => 'Last order: yesterday';
+
+  @override
+  String get lastOrderTwoDaysAgo => 'Last order: 2 days ago';
+
+  @override
+  String lastOrderDaysAgo(String days) {
+    return 'Last order: $days days ago';
+  }
+
+  @override
+  String lastOrderManyDaysAgo(String days) {
+    return 'Last order: $days days ago';
+  }
+
+  @override
+  String get lastOrderNone => 'No orders yet';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
 }

@@ -1,11 +1,12 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One settings row: title, optional hint, optional trailing widget.
-/// Tapping is optional; a null [onTap] renders a static row.
+/// One settings row: optional leading icon, title, optional hint, optional
+/// trailing widget. Tapping is optional; a null [onTap] renders a static row.
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
     required this.title,
+    this.leading,
     this.hint,
     this.trailing,
     this.onTap,
@@ -15,6 +16,10 @@ class SettingsRow extends StatelessWidget {
   });
 
   final String title;
+
+  /// The soft tinted circle in front of the title, usually a
+  /// [SettingsIconBadge]. Null draws no leading element.
+  final Widget? leading;
   final String? hint;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -31,6 +36,7 @@ class SettingsRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final hint = this.hint;
     final trailing = this.trailing;
+    final leading = this.leading;
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
@@ -42,6 +48,10 @@ class SettingsRow extends StatelessWidget {
           ),
           child: Row(
             children: [
+              if (leading != null) ...[
+                leading,
+                const SizedBox(width: AppSpacing.md),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
