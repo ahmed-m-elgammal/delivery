@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orders/orders.dart';
 import 'package:settings/settings.dart';
 
-/// Reads the customer's newest past order once and hands it to the Profile
-/// tab's Order history subtitle.
+/// Reads the customer's newest past order and hands it to the Profile tab's
+/// Order history subtitle.
 ///
 /// The read belongs to the orders module and the row belongs to the settings
 /// module; neither imports the other (AGENTS.md rule 1), so the composition
@@ -12,6 +12,11 @@ import 'package:settings/settings.dart';
 /// subtitle is optional, and a slow network must not hold the screen. If the
 /// read fails or runs out of time the subtitle is simply absent, which is
 /// true; the screen never claims an order that is not there.
+///
+/// It re-reads whenever the orders repository's revision moves, the way the
+/// orders screens do: the profile tab is kept alive across tab switches, so a
+/// single read in initState would still say "No orders yet" to a customer who
+/// ordered after opening it.
 class LastOrderDate extends StatefulWidget {
   const LastOrderDate({
     required this.repository,
@@ -32,7 +37,24 @@ class _LastOrderDateState extends State<LastOrderDate> {
   @override
   void initState() {
     super.initState();
+    widget.repository.revision.addListener(_read);
     _read();
+  }
+
+  @override
+  void didUpdateWidget(LastOrderDate oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.repository != widget.repository) {
+      oldWidget.repository.revision.removeListener(_read);
+      widget.repository.revision.addListener(_read);
+      _read();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.repository.revision.removeListener(_read);
+    super.dispose();
   }
 
   Future<void> _read() async {
