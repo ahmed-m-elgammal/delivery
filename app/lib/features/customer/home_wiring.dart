@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../checkout/pending_promo.dart';
 import '../legal/legal_wiring.dart';
+import '../profile/app_version.dart';
 import '../profile/last_order_date.dart';
 import '../profile/profile_wiring.dart';
 
@@ -130,12 +131,14 @@ Widget customerHome(
     onWhatsApp: messageNumber,
     addressLoader: () => defaultAddressLine(w.addresses),
     addressPicker: () => pickHomeAddress(homeContext, w),
-    // a guest never reaches the Profile screen, so the two legal rows sit
-    // under its sign-in prompt: same section, same seam, one tap to the
-    // bundled documents
-    guestLegal: SettingsLegalSection(
+    // a guest never reaches the Profile screen, so the same footer the
+    // signed-in screen ends with sits under its sign-in prompt: the two legal
+    // links and the version, one tap from the bundled documents, and one legal
+    // treatment in the app instead of a card here and links there
+    guestLegal: SettingsFooter(
       onOpenTerms: () => openLegal(homeContext, LegalDocument.terms),
       onOpenPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
+      version: appVersion,
     ),
     onOrderAgain: (order) async {
       final result = await ReorderUseCase(

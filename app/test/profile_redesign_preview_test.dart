@@ -3,6 +3,7 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/features/profile/app_version.dart';
 import 'package:mobile/features/profile/last_order_date.dart';
 import 'package:mobile/features/profile/profile_wiring.dart';
 import 'package:orders/orders.dart';
@@ -92,9 +93,10 @@ void main() {
           cartRepository: InMemoryCartRepository.fixture(),
           isGuest: guest,
           onSignIn: () {},
-          guestLegal: SettingsLegalSection(
+          guestLegal: SettingsFooter(
             onOpenTerms: () {},
             onOpenPrivacy: () {},
+            version: appVersion,
           ),
           profileTabBuilder: guest
               ? null
@@ -140,6 +142,22 @@ void main() {
   /// One frame tall enough to hold the whole page. The list is asked for its
   /// scroll extent first: if it still scrolls, the frame is cropping the page
   /// and the test fails rather than shipping a cut screen.
+  /// The guest Profile tab: the sign-in prompt with the same footer the
+  /// signed-in screen ends with, in place of the big Legal card it used to
+  /// carry.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final code = locale.languageCode;
+    testWidgets('profile redesign guest $code', (tester) async {
+      await pumpProfile(
+        tester,
+        locale,
+        guest: true,
+        size: const Size(1170, 2400),
+      );
+      await shot(tester, 'profile_redesign_guest_$code');
+    });
+  }
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final code = locale.languageCode;
     testWidgets('profile redesign $code full page', (tester) async {
