@@ -32,9 +32,15 @@ insert into branch_hours (branch_id, weekday, opens, closes) values
   ('f163b000-0000-4000-8000-000000000002', 0, '09:00', '14:00'),
   ('f163b000-0000-4000-8000-000000000003', 0, '09:00', '14:00');
 
--- a holiday that is running right now, and one that already ended
+-- a holiday that is running right now, and one that already ended. The
+-- running one ends tomorrow at 10:00 Cairo wall clock, built from the Cairo
+-- date rather than from now() + 2 hours: that expression crosses midnight
+-- whenever the suite runs after 22:00 Cairo, and the day-offset assertion
+-- below then failed on a clean tree (the offset was 1, not 0).
 insert into branch_closures (branch_id, starts_at, ends_at, reason) values
-  ('f163b000-0000-4000-8000-000000000001', now() - interval '1 hour', now() + interval '2 hours',
+  ('f163b000-0000-4000-8000-000000000001', now() - interval '1 hour',
+   (date_trunc('day', now() at time zone 'Africa/Cairo') + interval '1 day'
+      + interval '10 hours') at time zone 'Africa/Cairo',
    '{"ar": "عيد", "en": "Holiday"}'),
   ('f163b000-0000-4000-8000-000000000001', now() - interval '3 days', now() - interval '2 days',
    '{"ar": "قديم", "en": "Past"}');
@@ -75,24 +81,26 @@ select t_assert(
 
 select t_assert(
   (select (closure ->> 'ends_local')::timestamp from vendor_page_hours('f1630000-0000-4000-8000-000000000001'))
-    between (now() at time zone 'Africa/Cairo') + interval '1 hour'
-        and (now() at time zone 'Africa/Cairo') + interval '3 hours',
+    = date_trunc('day', now() at time zone 'Africa/Cairo') + interval '1 day' + interval '10 hours',
   'the closure ends at Cairo wall-clock time, not UTC');
 
 select t_assert(
-  (select (closure ->> 'ends_day_offset')::int from vendor_page_hours('f1630000-0000-4000-8000-000000000001')) = 0,
-  'a closure ending today carries day offset 0');
-
--- a closure that runs into tomorrow says so by offset, not by the phone's clock
-insert into branch_closures (branch_id, starts_at, ends_at, reason) values
-  ('f163b000-0000-4000-8000-000000000001', now() - interval '1 hour', now() + interval '1 day',
-   '{"ar": "غدًا", "en": "Tomorrow"}');
-select t_assert(
   (select (closure ->> 'ends_day_offset')::int from vendor_page_hours('f1630000-0000-4000-8000-000000000001')) = 1,
+  'a closure ending tomorrow carries day offset 1');
+
+-- a closure that runs further out says so by offset, not by the phone's clock,
+-- and the one that ends last is the one reported
+insert into branch_closures (branch_id, starts_at, ends_at, reason) values
+  ('f163b000-0000-4000-8000-000000000001', now() - interval '1 hour',
+   (date_trunc('day', now() at time zone 'Africa/Cairo') + interval '2 days'
+      + interval '10 hours') at time zone 'Africa/Cairo',
+   '{"ar": "لاحقًا", "en": "Later"}');
+select t_assert(
+  (select (closure ->> 'ends_day_offset')::int from vendor_page_hours('f1630000-0000-4000-8000-000000000001')) = 2,
   'the closure that ends latest decides the day offset');
 delete from branch_closures
  where branch_id = 'f163b000-0000-4000-8000-000000000001'
-   and reason ->> 'en' = 'Tomorrow';
+   and reason ->> 'en' = 'Later';
 
 -- a branch that only ever had the plain text name: the read still has to hand
 -- back a bilingual object, or the app shows an unnamed heading
