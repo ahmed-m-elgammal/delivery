@@ -121,7 +121,7 @@ void main() {
     expect(
       find.text(
         "Notifications are off for Marketak in your phone's settings. "
-        'Allow them there and order updates will arrive.',
+        'Allow them there and they will arrive.',
       ),
       findsOneWidget,
     );
@@ -154,6 +154,9 @@ void main() {
     final repo = InMemorySettingsRepository();
     var deleted = false;
     await tester.pumpWidget(app(repo, onDeleted: () => deleted = true));
+    await tester.pumpAndSettle();
+    // delete account is its own group at the very bottom of the screen now
+    await tester.scrollUntilVisible(find.text('Delete account'), 250);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
@@ -219,6 +222,8 @@ void main() {
   ) async {
     await tester.pumpWidget(app(InMemorySettingsRepository()));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Delete account'), 250);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
     Color? colorOf(String label) {
@@ -251,18 +256,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Legal'), findsOneWidget);
+    // the two documents are small footer links now, not a card of their own,
+    // and the footer sits under the delete-account group at the bottom of the
+    // screen: a person scrolls to it
+    expect(find.text('Legal'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Terms of Service'), 300);
+    await tester.pumpAndSettle();
     expect(find.text('Terms of Service'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
-
-    // the legal section sits under the account rows, past the test viewport
-    await tester.ensureVisible(find.text('Terms of Service'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Terms of Service'));
     await tester.pumpAndSettle();
     expect(terms, 1);
-    await tester.ensureVisible(find.text('Privacy Policy'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy Policy'));
     await tester.pumpAndSettle();
     expect(privacy, 1);

@@ -20,17 +20,17 @@
   "@notificationsSection": {
     "description": "Notifications section header"
   },
-  "notificationsLabel": "تحديثات الطلب",
+  "notificationsLabel": "إشعارات الموبايل",
   "@notificationsLabel": {
-    "description": "Notifications switch label"
+    "description": "Notifications switch label: the master switch for every alert this app sends to this phone"
   },
-  "notificationsHint": "استلم إشعارًا عند تغيّر حالة طلبك",
-  "notificationsBlockedHint": "الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.",
+  "notificationsHint": "تنبيهات من ماركتك على الموبايل ده.",
+  "notificationsBlockedHint": "الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وهتوصلك.",
   "@notificationsBlockedHint": {
     "description": "Notifications switch helper text when the phone refuses the permission"
   },
   "@notificationsHint": {
-    "description": "Notifications switch helper text"
+    "description": "Notifications switch helper text: what the switch does, without naming one kind of alert"
   },
   "accountSection": "الحساب",
   "@accountSection": {
@@ -62,7 +62,7 @@
   },
   "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها.",
   "@deleteConfirmBody": {
-    "description": "Delete dialog body"
+    "description": "Delete dialog body: what deletion does, with no retention explanation"
   },
   "confirmCancel": "إلغاء",
   "@confirmCancel": {
@@ -147,5 +147,48 @@
   "privacyLabel": "سياسة الخصوصية",
   "@privacyLabel": {
     "description": "Row that opens the bundled Privacy Policy"
+  },
+  "lastOrderToday": "آخر طلب: النهارده",
+  "@lastOrderToday": {
+    "description": "Order history subtitle when the newest past order was placed today"
+  },
+  "lastOrderYesterday": "آخر طلب: امبارح",
+  "@lastOrderYesterday": {
+    "description": "Order history subtitle when the newest past order was placed yesterday"
+  },
+  "lastOrderTwoDaysAgo": "آخر طلب: من يومين",
+  "@lastOrderTwoDaysAgo": {
+    "description": "Order history subtitle, two days; Arabic keeps its dual form"
+  },
+  "lastOrderDaysAgo": "آخر طلب: من {days} أيام",
+  "@lastOrderDaysAgo": {
+    "description": "Order history subtitle, 3 to 10 days ago",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOrderManyDaysAgo": "آخر طلب: من {days} يوم",
+  "@lastOrderManyDaysAgo": {
+    "description": "Order history subtitle, 11 days or more",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOrderNone": "مفيش طلبات لسه",
+  "@lastOrderNone": {
+    "description": "Order history subtitle when the customer has never ordered"
+  },
+  "versionLabel": "الإصدار {version}",
+  "@versionLabel": {
+    "description": "App version under the footer links",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -28,6 +28,11 @@ abstract final class AppColors {
   /// App background, warm light base.
   static const Color background = Color(0xFFFAF6F5);
 
+  /// Neutral off-white page background for grouped settings-style screens
+  /// (profile preview): tonal cards on a neutral base, no borders and no
+  /// shadows.
+  static const Color neutralBackground = Color(0xFFF5F5F4);
+
   /// Cards, sheets, dialogs.
   static const Color surface = Color(0xFFFFFFFF);
 
@@ -37,6 +42,12 @@ abstract final class AppColors {
   /// Resting surface with no signal (docs/design/tokens.json quietSurface):
   /// warm sand, not pink. The profile avatar placeholder.
   static const Color quietSurface = Color(0xFFF6E7E0);
+
+  /// Soft neutral tint behind a row's leading icon: a tint, not the brand
+  /// crimson, so crimson stays for the toggle and primary actions. Warm
+  /// neutral rather than near-white, so the circle reads as a fill on a white
+  /// card (1.31:1; the previous near-white was 1.17:1 and vanished).
+  static const Color neutralTint = Color(0xFFE7E0DA);
 
   /// Decorative dividers and card outlines (not a control boundary).
   static const Color border = Color(0xFFF5E4E1);
@@ -112,6 +123,12 @@ abstract final class AppSize {
 
   /// Profile: side of the avatar circle.
   static const double profileAvatar = 72;
+
+  /// Profile: side of the soft tinted circle behind a row's leading icon.
+  static const double iconBadge = 40;
+
+  /// Profile header: side of the avatar circle beside the customer's name.
+  static const double profileAvatarSmall = 48;
 
   /// Divider line between list rows.
   static const double hairline = 1;
@@ -221,6 +238,10 @@ abstract final class AppIconSize {
   /// Icon inside a cover overlay button.
   static const double overlayIcon = 20;
 
+  /// The icon inside a row's leading tinted circle (settings rows): more than
+  /// half the circle, so the glyph reads at phone size.
+  static const double rowLeading = 22;
+
   /// Header action icons (home header cart), Material's default 24.
   static const double headerAction = 24;
 
@@ -228,86 +249,10 @@ abstract final class AppIconSize {
   static const double categoryTile = 24;
 }
 
-abstract final class AppDuration {
-  static const Duration short = Duration(milliseconds: 150);
-  static const Duration medium = Duration(milliseconds: 300);
-  static const Duration long = Duration(milliseconds: 500);
-
-  /// How long the splash screen holds before navigating on.
-  static const Duration splash = Duration(milliseconds: 2200);
-
-  /// How long a screen waits for optional metadata before it paints what it
-  /// already has. Bounded on purpose: a screen's main content never sits
-  /// behind a request it can live without, and the optional part either makes
-  /// this window or is dropped rather than inserted under a reader.
-  static const Duration optionalRead = Duration(milliseconds: 400);
-
-  /// How long a sign-in waits for the browser round trip.
-  static const Duration signInWait = Duration(minutes: 2);
-
-  /// How long a GPS fix may take before the screen offers the text fields
-  /// alone (technical guard, not a business value).
-  static const Duration locationFixWait = Duration(seconds: 20);
-
-  /// How often a list that has no push re-reads the backend (the rider's
-  /// deliveries): how soon a new assignment shows up.
-  static const Duration listRefresh = Duration(seconds: 30);
-
-  /// How often the map picker's draw probe samples the map's own pixels while
-  /// it waits for the first tile (technical guard, not a business value: it is
-  /// the probe's cost per second, and the probe is capped by sample count).
-  static const Duration mapProbe = Duration(milliseconds: 180);
-
-  /// The longest the spinner over an undrawn map can stay once a fetch is
-  /// outstanding: a phone with no usable network ends with a spinner that went
-  /// away, not one that stays for the session. The spinner itself appears only
-  /// when a request has gone out and no bytes have come back, which needs no
-  /// timing constant of its own.
-  ///
-  /// Twenty seconds, so that it can only ever be the no-bytes-at-all case and
-  /// never the exit for a map that is still loading. It clears on the FIRST
-  /// arrival, so the number it has to stay clear of is the first arrival, which
-  /// has been 1875 to 5283 ms across the runs that recorded one: this is about
-  /// four times the slowest. It is also twice the worst last arrival this lane
-  /// has recorded on an unthrottled link, 10.3 s, which is the spread the
-  /// reviewer sized it against.
-  static const Duration mapIndicatorBound = Duration(seconds: 20);
-
-  /// How long one connection step in the bench's open probe may take. A probe,
-  /// not app behaviour: a socket that has not answered in twenty seconds has
-  /// not answered, and the run says so rather than hanging the scenario.
-  static const Duration mapNetTimeout = Duration(seconds: 20);
-
-  /// How long the picker waits for the archive to open before it says so.
-  ///
-  /// The open is one range request, and it is not one number. On this emulator
-  /// the same call has measured 578 and 661 ms at full speed and 728 ms first
-  /// thing on a fresh boot; behind a 500 ms delay, 2731 and 2779 ms, 3512 ms
-  /// first thing on a fresh boot, and 2764 ms in a process that opened it
-  /// mid-boot. The spread is the connection and the boot, not the archive: on
-  /// the delayed run the map appears 11 ms after the archive opens.
-  ///
-  /// Fifteen seconds is four times the slowest of those, so it can only ever be
-  /// a request that is not coming back rather than a slow one still working,
-  /// and it is deliberately shorter than the spinner's twenty-second backstop:
-  /// the screen ends on a notice that says something, not on a spinner that
-  /// vanishes.
-  static const Duration mapOpenBound = Duration(seconds: 15);
-
-  /// How long a rider's statement stays fresh enough to show again without a
-  /// new read. Entering the money tab re-reads only past this window, so
-  /// flicking between the two tabs is not a round trip per tap, while a figure
-  /// that could have moved refreshes the moment the tab is opened.
-  static const Duration moneyFresh = Duration(seconds: 60);
-
-  /// How long one read of such a list may take before it counts as failed.
-  /// Shorter than [listRefresh], so a hung connection reaches the stale path
-  /// before the next poll.
-  static const Duration listReadTimeout = Duration(seconds: 10);
-
-  /// How long a downloaded image stays on disk before it counts as a miss and
-  /// is fetched again (the image disk cache TTL).
-  static const Duration imageCacheTtl = Duration(days: 14);
+/// Elevation tokens.
+abstract final class AppElevation {
+  /// A tonal card: told apart by its fill alone, with no shadow edge.
+  static const double flat = 0;
 }
 
 /// Opacity tokens.

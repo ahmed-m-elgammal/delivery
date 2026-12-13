@@ -25,14 +25,14 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get notificationsSection => 'الإشعارات';
 
   @override
-  String get notificationsLabel => 'تحديثات الطلب';
+  String get notificationsLabel => 'إشعارات الموبايل';
 
   @override
-  String get notificationsHint => 'استلم إشعارًا عند تغيّر حالة طلبك';
+  String get notificationsHint => 'تنبيهات من ماركتك على الموبايل ده.';
 
   @override
   String get notificationsBlockedHint =>
-      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.';
+      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وهتوصلك.';
 
   @override
   String get accountSection => 'الحساب';
@@ -120,4 +120,31 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get privacyLabel => 'سياسة الخصوصية';
+
+  @override
+  String get lastOrderToday => 'آخر طلب: النهارده';
+
+  @override
+  String get lastOrderYesterday => 'آخر طلب: امبارح';
+
+  @override
+  String get lastOrderTwoDaysAgo => 'آخر طلب: من يومين';
+
+  @override
+  String lastOrderDaysAgo(String days) {
+    return 'آخر طلب: من $days أيام';
+  }
+
+  @override
+  String lastOrderManyDaysAgo(String days) {
+    return 'آخر طلب: من $days يوم';
+  }
+
+  @override
+  String get lastOrderNone => 'مفيش طلبات لسه';
+
+  @override
+  String versionLabel(String version) {
+    return 'الإصدار $version';
+  }
 }

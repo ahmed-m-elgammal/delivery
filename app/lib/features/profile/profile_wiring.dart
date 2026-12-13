@@ -7,6 +7,7 @@ import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
 import '../rider/rider_mode_row.dart';
+import 'app_version.dart';
 
 /// The app language the customer picked. Null follows the device. The app
 /// root listens, so a change in Settings switches every screen at once.
@@ -59,9 +60,14 @@ Future<String?> defaultAddressLine(AddressRepository repository) async {
 
 /// The Profile tab: account, name and phone editing, language, notifications,
 /// order history, terms and privacy, sign out and delete account.
+///
+/// [lastOrder] is the customer's newest past order, read by the composition
+/// root ([LastOrderDate]) and shown as the Order history subtitle; null draws
+/// the row without one.
 Widget profileTab({
   required SettingsRepository repository,
   required VoidCallback openOrders,
+  LastOrderInfo? lastOrder,
   required VoidCallback openAddresses,
   required Future<bool?> Function() openProfileEditor,
   required VoidCallback openTerms,
@@ -71,6 +77,8 @@ Widget profileTab({
   repository: repository,
   embedded: true,
   onOrderHistory: openOrders,
+  lastOrder: lastOrder,
+  appVersion: appVersion,
   onSavedAddresses: openAddresses,
   onEditProfile: openProfileEditor,
   onOpenTerms: openTerms,

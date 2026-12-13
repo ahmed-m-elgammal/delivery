@@ -2,6 +2,7 @@
 library;
 
 export 'src/theme/app_theme.dart';
+export 'src/theme/app_duration.dart';
 export 'src/theme/app_motion.dart';
 export 'src/format/app_instant.dart';
 export 'src/format/date_format.dart';

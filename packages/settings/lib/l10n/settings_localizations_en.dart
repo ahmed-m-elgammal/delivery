@@ -25,15 +25,14 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
   String get notificationsSection => 'Notifications';
 
   @override
-  String get notificationsLabel => 'Order updates';
+  String get notificationsLabel => 'Push notifications';
 
   @override
-  String get notificationsHint =>
-      'Get a notification when your order status changes';
+  String get notificationsHint => 'Alerts from Marketak on this phone.';
 
   @override
   String get notificationsBlockedHint =>
-      'Notifications are off for Marketak in your phone\'s settings. Allow them there and order updates will arrive.';
+      'Notifications are off for Marketak in your phone\'s settings. Allow them there and they will arrive.';
 
   @override
   String get accountSection => 'Account';
@@ -123,4 +122,31 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get privacyLabel => 'Privacy Policy';
+
+  @override
+  String get lastOrderToday => 'Last order: today';
+
+  @override
+  String get lastOrderYesterday => 'Last order: yesterday';
+
+  @override
+  String get lastOrderTwoDaysAgo => 'Last order: 2 days ago';
+
+  @override
+  String lastOrderDaysAgo(String days) {
+    return 'Last order: $days days ago';
+  }
+
+  @override
+  String lastOrderManyDaysAgo(String days) {
+    return 'Last order: $days days ago';
+  }
+
+  @override
+  String get lastOrderNone => 'No orders yet';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
 }

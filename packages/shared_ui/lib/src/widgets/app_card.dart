@@ -8,6 +8,7 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding,
     this.color,
+    this.elevation,
     this.clipBehavior = Clip.none,
     super.key,
   });
@@ -18,6 +19,11 @@ class AppCard extends StatelessWidget {
 
   /// Card background; null uses the theme card color.
   final Color? color;
+
+  /// Null keeps the theme's elevation. Pass 0 for a tonal card that is told
+  /// apart by its fill alone, with no shadow edge (the profile redesign: no
+  /// black borders, tonal filled cards).
+  final double? elevation;
 
   /// Defaults to Clip.none (perf audit 5); pass Clip.antiAlias where a
   /// child actually bleeds past the rounded corners.
@@ -32,6 +38,7 @@ class AppCard extends StatelessWidget {
     return Card(
       clipBehavior: clipBehavior,
       color: color,
+      elevation: elevation,
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }

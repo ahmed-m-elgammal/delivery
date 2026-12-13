@@ -3,16 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/settings_localizations.dart';
+import '../domain/last_order_info.dart';
 import '../domain/settings_data.dart';
 import '../domain/settings_repository.dart';
+import 'last_order_label.dart';
 import 'settings_view_model.dart';
-import 'widgets/settings_legal_section.dart';
+import 'widgets/settings_account_header.dart';
+import 'widgets/settings_account_section.dart';
+import 'widgets/settings_footer.dart';
+import 'widgets/settings_icon_badge.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/settings_section.dart';
 
-/// Settings screen (tasks 1.19): language, order-update notifications,
-/// account, legal, sign out and delete account. Light-only, so no theme row
-/// (Ali 52079461). The composition root owns the app locale and the
+/// Settings screen (tasks 1.19): account, language, order-update
+/// notifications, legal, sign out and delete account. Light-only, so no theme
+/// row (Ali 52079461). The composition root owns the app locale and the
 /// navigation after sign out or deletion, through the callbacks.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -26,9 +31,12 @@ class SettingsScreen extends StatefulWidget {
     this.onEditProfile,
     this.onOpenTerms,
     this.onOpenPrivacy,
+    this.lastOrder,
+    this.appVersion,
     this.extraAccountRows = const [],
     this.embedded = false,
     this.viewModel,
+    this.now,
     super.key,
   });
 
@@ -55,7 +63,7 @@ class SettingsScreen extends StatefulWidget {
   /// re-read only when something changed.
   final Future<bool?> Function()? onEditProfile;
 
-  /// Opens the bundled Terms of Service. Null hides the row.
+  /// Opens the bundled Terms of Service. Null hides the footer link.
   ///
   /// The documents live in the legal module, which this screen does not
   /// depend on: the composition root opens them the same way the login footer
@@ -63,8 +71,19 @@ class SettingsScreen extends StatefulWidget {
   /// the policy without signing out first).
   final VoidCallback? onOpenTerms;
 
-  /// Opens the bundled Privacy Policy. Null hides the row.
+  /// Opens the bundled Privacy Policy. Null hides the footer link.
   final VoidCallback? onOpenPrivacy;
+
+  /// The customer's newest past order, for the Order history subtitle. Null
+  /// draws the row with no subtitle at all, which is what a screen whose
+  /// composition root does not read orders gets: this screen does not depend
+  /// on the orders module, so the date is handed down (the same seam as
+  /// [onOrderHistory]).
+  final LastOrderInfo? lastOrder;
+
+  /// The app's version, printed under the footer links. Null draws no version
+  /// line.
+  final String? appVersion;
 
   /// Rows the app adds to the Account section, above sign out. Empty on every
   /// build that has nothing to add: the rider module's mode row is the first
@@ -78,6 +97,10 @@ class SettingsScreen extends StatefulWidget {
 
   /// Test hook; null creates the real view model.
   final SettingsViewModel? viewModel;
+
+  /// Test hook for the Order history subtitle's clock; null reads the device
+  /// clock.
+  final DateTime Function()? now;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -177,8 +200,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = SettingsLocalizations.of(context);
     return Scaffold(
+      backgroundColor: AppColors.neutralBackground,
       appBar: AppAppBar(
         title: widget.embedded ? l10n.profileTitle : l10n.settingsTitle,
+        // no crimson wash over the bar when the list scrolls under it: on
+        // this screen the crimson belongs to the toggle
+        surfaceTintColor: Colors.transparent,
       ),
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -213,33 +240,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _check(SettingsData data, String code) => _current(data) == code
-      ? const Icon(Icons.check_rounded, color: AppColors.primary)
+      ? const Icon(Icons.check_rounded, color: AppColors.textPrimary)
       : const SizedBox.shrink();
+
+  /// "Last order: 3 days ago" under Order history, when the composition root
+  /// knows the date. A customer with no orders says so; an unknown date (the
+  /// read did not finish or is not wired) draws no subtitle at all, because
+  /// the screen will not claim something it does not know.
+  String? _orderSubtitle(SettingsLocalizations l10n) {
+    final lastOrder = widget.lastOrder;
+    if (lastOrder == null) return null;
+    final placedOn = lastOrder.placedOn;
+    if (placedOn == null) return l10n.lastOrderNone;
+    final now = widget.now?.call() ?? DateTime.now();
+    return lastOrderLabel(l10n, placedOn, now: now);
+  }
 
   List<Widget> _sections(SettingsLocalizations l10n, SettingsData data) {
     final busy = _viewModel.busy;
     const gap = SizedBox(height: AppSpacing.lg);
+    final isCustomer = !data.isGuest;
     return [
-      SettingsSection(
-        title: l10n.languageSection,
-        rows: [
-          SettingsRow(
-            title: l10n.languageEnglish,
-            trailing: _check(data, 'en'),
-            onTap: busy ? null : () => _pickLanguage('en'),
-          ),
-          SettingsRow(
-            title: l10n.languageArabic,
-            trailing: _check(data, 'ar'),
-            onTap: busy ? null : () => _pickLanguage('ar'),
-          ),
-        ],
+      SettingsAccountHeader(
+        name: data.accountName ?? l10n.guestAccount,
+        contact: data.accountContact,
+        onSignIn: data.isGuest ? widget.onSignIn : null,
       ),
+      if (isCustomer) ...[
+        gap,
+        SettingsAccountSection(
+          orderSubtitle: _orderSubtitle(l10n),
+          onOrderHistory: widget.onOrderHistory,
+          onSavedAddresses: widget.onSavedAddresses,
+          onEditProfile: widget.onEditProfile == null ? null : _editProfile,
+          onSignOut: () => _signOut(l10n),
+          extraRows: widget.extraAccountRows,
+          busy: busy,
+        ),
+      ],
       gap,
       SettingsSection(
         title: l10n.notificationsSection,
         rows: [
           SettingsRow(
+            leading: const SettingsIconBadge(
+              icon: Icons.notifications_active_rounded,
+            ),
             title: l10n.notificationsLabel,
             hint: _viewModel.notificationsBlocked
                 ? l10n.notificationsBlockedHint
@@ -255,62 +301,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       gap,
       SettingsSection(
-        title: l10n.accountSection,
+        title: l10n.languageSection,
         rows: [
           SettingsRow(
-            title: data.accountName ?? l10n.guestAccount,
-            hint: data.accountContact,
-            hintLtr: true,
-            trailing: data.isGuest && widget.onSignIn != null
-                ? AppButton(
-                    label: l10n.signInLabel,
-                    kind: AppButtonKind.secondary,
-                    onPressed: widget.onSignIn,
-                  )
-                : null,
+            leading: const SettingsIconBadge(icon: Icons.translate_rounded),
+            title: l10n.languageEnglish,
+            trailing: _check(data, 'en'),
+            onTap: busy ? null : () => _pickLanguage('en'),
           ),
-          if (!data.isGuest && widget.onEditProfile != null)
+          SettingsRow(
+            leading: const SettingsIconBadge(icon: Icons.translate_rounded),
+            title: l10n.languageArabic,
+            trailing: _check(data, 'ar'),
+            onTap: busy ? null : () => _pickLanguage('ar'),
+          ),
+        ],
+      ),
+      // Delete account lives alone at the bottom, past the ordinary rows, in
+      // the destructive red (Ali 123035249): it is not one more thing in the
+      // account list.
+      if (isCustomer) ...[
+        gap,
+        SettingsSection(
+          rows: [
             SettingsRow(
-              title: l10n.editProfileLabel,
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: busy ? null : _editProfile,
-            ),
-          if (!data.isGuest && widget.onSavedAddresses != null)
-            SettingsRow(
-              title: l10n.savedAddressesLabel,
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: widget.onSavedAddresses,
-            ),
-          if (!data.isGuest && widget.onOrderHistory != null)
-            SettingsRow(
-              title: l10n.orderHistoryLabel,
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: widget.onOrderHistory,
-            ),
-          ...widget.extraAccountRows,
-          if (!data.isGuest) ...[
-            SettingsRow(
-              title: l10n.signOutLabel,
-              onTap: busy ? null : () => _signOut(l10n),
-            ),
-            SettingsRow(
+              leading: const SettingsIconBadge(
+                icon: Icons.delete_forever_rounded,
+                tint: AppColors.errorSoft,
+                iconColor: AppColors.error,
+              ),
               title: l10n.deleteAccountLabel,
               destructive: true,
               onTap: busy ? null : () => _delete(l10n),
             ),
           ],
-        ],
-      ),
-      // Its own section, for a guest as much as for a customer: the policy is
-      // about the app, not about the account, and a reviewer who is signed in
-      // must find it here rather than only on the login screen.
-      if (widget.onOpenTerms != null || widget.onOpenPrivacy != null) ...[
-        gap,
-        SettingsLegalSection(
-          onOpenTerms: widget.onOpenTerms,
-          onOpenPrivacy: widget.onOpenPrivacy,
         ),
       ],
+      gap,
+      SettingsFooter(
+        onOpenTerms: widget.onOpenTerms,
+        onOpenPrivacy: widget.onOpenPrivacy,
+        version: widget.appVersion,
+      ),
     ];
   }
 }

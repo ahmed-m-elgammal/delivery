@@ -9,9 +9,11 @@
   --color-accent: #F43F5E;
   --color-accent-soft: #FECDD3;
   --color-background: #FAF6F5;
+  --color-neutral-background: #F5F5F4;
   --color-surface: #FFFFFF;
   --color-surface-alt: #FFE4E6;
   --color-quiet-surface: #F6E7E0;
+  --color-neutral-tint: #E7E0DA;
   --color-alert-surface: #FFC0CB;
   --color-border: #F5E4E1;
   --color-control-border: #E11D48;
