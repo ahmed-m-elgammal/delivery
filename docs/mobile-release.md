@@ -57,6 +57,31 @@ target.
 So the iOS side needs no change for the current rules. What is left there is
 signing and store metadata, both of which need the Apple Developer Program.
 
+### Privacy manifest
+
+`app/ios/Runner/PrivacyInfo.xcprivacy` is the app's own manifest, and the Runner
+target's Resources phase copies it into the bundle root. It declares no
+tracking, no required-reason API, and the data section 2 of the privacy policy
+lists: name, email address, phone number, physical address, precise location,
+purchase history, and the push token as a device ID.
+
+- `NSPrivacyAccessedAPITypes` is empty because the app's own code calls none of
+the covered APIs. `AppDelegate.swift` and `SceneDelegate.swift` touch no
+  UserDefaults, file timestamp, disk space, boot time or keyboard API, and the
+  Dart code's file access goes through `dart:io`, whose native side lives in
+  `Flutter.framework` - a bundle that ships its own manifest (the engine's
+  `shell/platform/darwin/ios/framework/PrivacyInfo.xcprivacy` declares file
+  timestamps and system boot time).
+- The plugins that do call these APIs ship their own manifest and bundle it:
+  `shared_preferences_foundation` (user defaults, `1C8F.1`) and
+  `firebase_messaging` (user defaults, `CA92.1`). Apple's rule is per bundle:
+  "For each executable or dynamic library in an app that uses a required reason
+  API, the bundle that includes the executable or dynamic library needs to
+  include a privacy manifest file that reports the API."
+- Re-check this before a release that adds a plugin or native code. Apple's list
+  of covered APIs is the source of truth:
+  <https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api>
+
 ## Size levers, in the order they move the number
 
 1. **R8 code shrinking and resource shrinking.** On in every release build. The
