@@ -25,14 +25,14 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get notificationsSection => 'الإشعارات';
 
   @override
-  String get notificationsLabel => 'تحديثات الطلب';
+  String get notificationsLabel => 'إشعارات الموبايل';
 
   @override
-  String get notificationsHint => 'استلم إشعارًا عند تغيّر حالة طلبك';
+  String get notificationsHint => 'تنبيهات من ماركتك على الموبايل ده.';
 
   @override
   String get notificationsBlockedHint =>
-      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وتوصلك تحديثات الطلب.';
+      'الإشعارات مقفولة لتطبيق ماركتك من إعدادات الموبايل. افتحها من هناك وهتوصلك.';
 
   @override
   String get accountSection => 'الحساب';

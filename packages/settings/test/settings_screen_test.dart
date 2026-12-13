@@ -121,7 +121,7 @@ void main() {
     expect(
       find.text(
         "Notifications are off for Marketak in your phone's settings. "
-        'Allow them there and order updates will arrive.',
+        'Allow them there and they will arrive.',
       ),
       findsOneWidget,
     );

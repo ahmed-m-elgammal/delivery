@@ -27,6 +27,9 @@ class RiderModeRow extends StatelessWidget {
         if (!approved) return const SizedBox.shrink();
         final l10n = RiderLocalizations.of(context);
         return SettingsRow(
+          // every row on this screen carries one, and this row is built here
+          // rather than in the settings module, so the icon comes from here
+          leading: const SettingsIconBadge(icon: Icons.two_wheeler_rounded),
           title: l10n.riderModeLabel,
           hint: l10n.riderModeHint,
           trailing: const Icon(Icons.chevron_right_rounded),

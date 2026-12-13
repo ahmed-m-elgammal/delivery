@@ -11,9 +11,9 @@ import 'package:settings/settings_testing.dart';
 import 'package:test_harness/test_harness.dart';
 
 /// Rendered previews of the Profile tab for Ali's approval (Telegram
-/// 123035249): the real HomeScreen shell, the real profileTab wiring, the real
-/// brand theme and fonts, at a phone surface, in English and in Arabic, with
-/// the delete-account confirm dialog open in one shot.
+/// 123035249 and 123313493): the real HomeScreen shell, the real profileTab
+/// wiring, the real brand theme and fonts, at a phone surface, in English and
+/// in Arabic.
 ///
 /// The only fixture is the data: the demo settings repository and an orders
 /// fake whose newest past order is three days old, which is what the Order
@@ -56,10 +56,6 @@ class _PreviewOrders implements OrdersRepository {
         payment: PaymentMethod.cashOnDelivery,
       );
 }
-
-/// The delete-account row label, so the same tap works in both languages.
-String deleteLabel(Locale locale) =>
-    locale.languageCode == 'ar' ? 'حذف الحساب' : 'Delete account';
 
 void main() {
   setUpAll(loadBrandFonts);
@@ -124,46 +120,57 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The whole shell, bottom navigation included: that is what a person
-  /// sees when the Profile tab is open.
   /// The app's one Overlay: the shell plus whatever route is on top of it,
-  /// which is what catches the delete dialog in the same kind of shot.
+  /// which is what catches a confirm dialog in the same kind of shot.
   Future<void> shot(WidgetTester tester, String name) => expectLater(
     find.byType(Overlay).first,
     matchesGoldenFile('goldens/$name.png'),
   );
 
-  Future<void> scrollToBottom(WidgetTester tester) async {
-    await tester.drag(find.byType(ListView), const Offset(0, -700));
+  /// Scrolls the profile list until [finder] is in view and then lifts it a
+  /// little off the bottom edge, so the card around it is in the picture.
+  Future<void> bringIntoView(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(finder, 250);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 120));
     await tester.pumpAndSettle();
   }
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final code = locale.languageCode;
+    final ar = code == 'ar';
+    final notifications = ar ? 'إشعارات الموبايل' : 'Push notifications';
+    final signOut = ar ? 'اخرج من الحساب' : 'Sign out';
+    final delete = ar ? 'حذف الحساب' : 'Delete account';
+
     testWidgets('profile redesign $code top', (tester) async {
       await pumpProfile(tester, locale);
       await shot(tester, 'profile_redesign_${code}_top');
     });
 
-    testWidgets('profile redesign $code bottom', (tester) async {
+    testWidgets('profile redesign $code notifications', (tester) async {
       await pumpProfile(tester, locale);
-      await scrollToBottom(tester);
-      await shot(tester, 'profile_redesign_${code}_bottom');
+      await bringIntoView(tester, find.text(notifications));
+      await shot(tester, 'profile_redesign_${code}_notifications');
     });
 
-    testWidgets('profile redesign $code delete confirm', (tester) async {
+    testWidgets('profile redesign $code sign out confirm', (tester) async {
       await pumpProfile(tester, locale);
-      await scrollToBottom(tester);
-      await tester.ensureVisible(find.text(deleteLabel(locale)));
+      await bringIntoView(tester, find.text(signOut));
+      await tester.tap(find.text(signOut));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(deleteLabel(locale)));
+      await shot(tester, 'profile_redesign_${code}_signout');
+    });
+
+    testWidgets('profile redesign $code delete row and confirm', (
+      tester,
+    ) async {
+      await pumpProfile(tester, locale);
+      await bringIntoView(tester, find.text(delete));
+      await shot(tester, 'profile_redesign_${code}_delete_row');
+      await tester.tap(find.text(delete));
       await tester.pumpAndSettle();
       await shot(tester, 'profile_redesign_${code}_delete');
     });
   }
-
-  testWidgets('profile redesign guest en', (tester) async {
-    await pumpProfile(tester, const Locale('en'), guest: true);
-    await shot(tester, 'profile_redesign_guest_en');
-  });
 }

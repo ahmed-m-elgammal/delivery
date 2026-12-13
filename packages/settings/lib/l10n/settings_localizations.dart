@@ -128,22 +128,22 @@ abstract class SettingsLocalizations {
   /// **'Notifications'**
   String get notificationsSection;
 
-  /// Notifications switch label
+  /// Notifications switch label: the master switch for every alert this app sends to this phone
   ///
   /// In en, this message translates to:
-  /// **'Order updates'**
+  /// **'Push notifications'**
   String get notificationsLabel;
 
-  /// Notifications switch helper text
+  /// Notifications switch helper text: what the switch does, without naming one kind of alert
   ///
   /// In en, this message translates to:
-  /// **'Get a notification when your order status changes'**
+  /// **'Alerts from Marketak on this phone.'**
   String get notificationsHint;
 
   /// Notifications switch helper text when the phone refuses the permission
   ///
   /// In en, this message translates to:
-  /// **'Notifications are off for Marketak in your phone\'s settings. Allow them there and order updates will arrive.'**
+  /// **'Notifications are off for Marketak in your phone\'s settings. Allow them there and they will arrive.'**
   String get notificationsBlockedHint;
 
   /// Account section header
@@ -188,7 +188,7 @@ abstract class SettingsLocalizations {
   /// **'Delete your account?'**
   String get deleteConfirmTitle;
 
-  /// Delete dialog body
+  /// Delete dialog body: what deletion does, with no retention explanation
   ///
   /// In en, this message translates to:
   /// **'Your personal details are removed and this cannot be undone.'**
