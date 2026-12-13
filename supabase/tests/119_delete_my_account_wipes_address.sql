@@ -31,15 +31,21 @@ insert into addresses (id, user_id, label, line, phone, location, is_default,
    '1', '4', 'next to the pharmacy', 'leave at the door');
 
 -- an order placed from the customer's address: no parts, so nothing is in
--- progress and the delete is allowed. The snapshot trigger (0156) copies the
--- door details from the address at insert.
+-- progress and the delete is allowed. The four door columns are left out on
+-- purpose: the snapshot trigger (0156:69-76) reads them from the address, so a
+-- trigger that stopped copying would leave them null and this file would fail.
 insert into orders (id, customer_id, address_id, address_line, address_phone,
-                    address_location, address_floor, address_apartment,
-                    address_landmark, address_note) values
+                    address_location) values
   ('e1730000-0000-4000-8000-0000000000c1', 'e1730000-0000-4000-8000-000000000001',
    'e1730000-0000-4000-8000-0000000000a1', '12 Street 9, Arish', '01000000099',
-   ST_GeogFromText('SRID=4326;POINT(33.8 31.1)'), '3', '12',
-   'beside the bakery', 'call when you arrive');
+   ST_GeogFromText('SRID=4326;POINT(33.8 31.1)'));
+
+select t_assert(
+  (select address_floor = '3' and address_apartment = '12'
+          and address_landmark = 'beside the bakery'
+          and address_note = 'call when you arrive'
+     from orders where id = 'e1730000-0000-4000-8000-0000000000c1'),
+  'the snapshot trigger copies the door details from the address at insert');
 
 insert into device_tokens (user_id, fcm_token, platform) values
   ('e1730000-0000-4000-8000-000000000001', 'tok-wipe-1', 'android');
@@ -89,6 +95,35 @@ select t_assert(
      from information_schema.columns
     where table_schema = 'public' and table_name = 'addresses' and column_name = 'location'),
   'the saved address point can be null, so a deleted address can be emptied');
+
+-- the guard the dropped not null used to give: a live address still needs a
+-- point, and a client writes its own rows (addresses_owner, 0017:80)
+create or replace function t_try(p_sql text) returns text
+language plpgsql as $f$
+begin
+  execute p_sql;
+  return 'ok';
+exception when check_violation then
+  return 'check_violation';
+when others then
+  return 'error:' || sqlstate;
+end $f$;
+
+select t_assert(
+  t_try($q$insert into addresses (id, user_id, label, line, phone, is_default)
+            values ('e1730000-0000-4000-8000-0000000000a9',
+                    'e1730000-0000-4000-8000-000000000002',
+                    'No point', '12 Street 9, Arish', '01000000097', false)$q$)
+    = 'check_violation',
+  'a live address with no point is refused, as it was before the column allowed null');
+
+select t_assert(
+  t_try($q$insert into addresses (id, user_id, label, line, phone, is_default, deleted_at)
+            values ('e1730000-0000-4000-8000-0000000000a8',
+                    'e1730000-0000-4000-8000-000000000002',
+                    'Gone', '12 Street 9, Arish', '01000000096', false, now())$q$)
+    = 'ok',
+  'a deleted address with no point is allowed, which is what a tombstone is');
 
 select '119: all assertions passed' as result;
 

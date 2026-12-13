@@ -21,8 +21,20 @@
 -- go with it. Everything else delete_my_account does is unchanged: the profile
 -- fields, the device tokens, the in-progress order block, the rider cash guard
 -- and the soft delete itself.
+--
+-- Dropping the not null would also drop the only guard against a live address
+-- with no point, and a client can write its own rows through PostgREST
+-- (addresses_owner, 0017:80, recreated at 0023:60-61), while the fee engine
+-- measures from that column. So the guard comes back as a constraint that says
+-- what was meant: a live address needs a point, a tombstone does not. Both
+-- halves of delete_my_account's UPDATE satisfy it, and so does an ordinary
+-- soft delete that keeps the point.
 
 alter table addresses alter column location drop not null;
+
+alter table addresses
+  add constraint addresses_point_when_live
+  check (location is not null or deleted_at is not null);
 
 create or replace function delete_my_account() returns void
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
