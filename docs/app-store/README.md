@@ -60,8 +60,8 @@ problems and this folder cannot fix them:
    Connect app record (audit P1).
 2. One build on a Mac. PR #615 commits the `Podfile` and lets the lane take the
    team from variables; the build itself still has to happen.
-3. The privacy manifest reconciled with PR #617 and settled by inspecting the
-   built IPA (audit P25).
+3. The privacy manifest reconciled (see `app-privacy.md`) and settled by
+   inspecting the built IPA (audit P25).
 4. Host the privacy policy and terms at public URLs, then fill the placeholders
    in `app-information.md` and the listing files.
 5. Answer the rider-side question in `review-notes.md`: a route App Review can
@@ -99,9 +99,9 @@ nobody should spend a day on them again:
   the same number opens a new account. Policy section 11 was updated with it, and
   the review notes now describe the deletion as it behaves.
 
-Two more are in flight and are not in `main` yet: PR #615 (a committed `Podfile`
-and a signing lane that fills from variables) and PR #617 (the app-level privacy
-manifest). Read them before believing the audit on P1 and P25.
+P25 is answered too: #617 added the app-level privacy manifest. PR #615 (a
+committed `Podfile` and a signing lane that fills from variables) is still open,
+so read it before believing the audit on P1.
 
 Still open, and listed below: P1, P19, P25.
 
@@ -110,9 +110,10 @@ Still open, and listed below: P1, P19, P25.
 Each of these is a real submission risk that better copy cannot remove. They are
 listed here so nobody reads the notes as a fix:
 
-- **The privacy manifest is in flight, not landed** (audit P25). PR #617 adds one
-  declaring seven data types; this folder's label declares ten, and
-  `app-privacy.md` names the three to reconcile and which way to go.
+- **The manifest declares seven data types and this label declares ten**
+  (audit P25). The manifest itself landed in #617 and is fine; the gap is the
+  three entries `app-privacy.md` names, with the policy section behind each and
+  which way to reconcile.
 - **No signed build exists yet** (audit P1). PR #615 adds a `Podfile` and lets the
   lane take the team from variables, but the team, the provisioning profile and
   the App Store Connect record are still Ali's to create.
