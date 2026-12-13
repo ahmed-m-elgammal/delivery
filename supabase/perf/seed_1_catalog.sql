@@ -176,9 +176,12 @@ select ('f1000000-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid,
   from generate_series(1, 40) g;
 
 -- every branch open all day, every day: place_order refuses a closed vendor and
--- the measured paths must not depend on the hour the job runs
+-- the measured paths must not depend on the hour the job runs. 00:00 to 00:00
+-- is the suite's around-the-clock window (closes <= opens runs to midnight and
+-- on); 00:00 to 23:59 left the last minute of the day closed, and the hour the
+-- clocks go back left a whole repeated hour closed.
 insert into branch_hours (branch_id, weekday, opens, closes)
-select ('f1000000-0000-0000-0000-' || lpad(b::text, 12, '0'))::uuid, d, '00:00', '23:59'
+select ('f1000000-0000-0000-0000-' || lpad(b::text, 12, '0'))::uuid, d, '00:00', '00:00'
   from generate_series(1, 40) b, generate_series(0, 6) d;
 
 insert into categories (id, vendor_id, name, sort_order)
