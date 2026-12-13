@@ -54,15 +54,11 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
   String get deleteAccountLabel => 'Delete account';
 
   @override
-  String get deleteAccountHint =>
-      'Removes your account. Past orders stay for accounting.';
-
-  @override
   String get deleteConfirmTitle => 'Delete your account?';
 
   @override
   String get deleteConfirmBody =>
-      'Your personal details are removed and this cannot be undone. Past orders stay for accounting.';
+      'Your personal details are removed and this cannot be undone.';
 
   @override
   String get confirmCancel => 'Cancel';

@@ -56,15 +56,11 @@
   "@deleteAccountLabel": {
     "description": "Delete account row"
   },
-  "deleteAccountHint": "Removes your account. Past orders stay for accounting.",
-  "@deleteAccountHint": {
-    "description": "Delete account helper text"
-  },
   "deleteConfirmTitle": "Delete your account?",
   "@deleteConfirmTitle": {
     "description": "Delete dialog title"
   },
-  "deleteConfirmBody": "Your personal details are removed and this cannot be undone. Past orders stay for accounting.",
+  "deleteConfirmBody": "Your personal details are removed and this cannot be undone.",
   "@deleteConfirmBody": {
     "description": "Delete dialog body"
   },

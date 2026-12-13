@@ -68,10 +68,9 @@ insert into order_items (part_id, item_name, quantity, unit_price, line_total) v
 insert into order_events (order_id, part_id, status_code, actor_role) values
   ('d3000000-0000-0000-0000-00000000000a', 'd4000000-0000-0000-0000-00000000000a', 'placed', 'system'),
   ('d3000000-0000-0000-0000-00000000000b', 'd4000000-0000-0000-0000-00000000000b', 'placed', 'system');
-alter table addresses alter column location drop not null; -- fixture only, avoids a postgis-only literal
-insert into addresses (user_id, label, line, phone) values
-  ('d1000000-0000-0000-0000-00000000000a', 'home', 'A street', '01000000001'),
-  ('d1000000-0000-0000-0000-00000000000b', 'home', 'B street', '01000000002');
+insert into addresses (user_id, label, line, phone, location) values
+  ('d1000000-0000-0000-0000-00000000000a', 'home', 'A street', '01000000001', ST_GeogFromText('SRID=4326;POINT(31.21 30.00)')),
+  ('d1000000-0000-0000-0000-00000000000b', 'home', 'B street', '01000000002', ST_GeogFromText('SRID=4326;POINT(31.22 30.01)'));
 insert into notifications (user_id, type) values
   ('d1000000-0000-0000-0000-00000000000a', 'status'), ('d1000000-0000-0000-0000-00000000000b', 'status');
 insert into ledger_entries (account_type, account_id, order_id, entry_type, amount) values

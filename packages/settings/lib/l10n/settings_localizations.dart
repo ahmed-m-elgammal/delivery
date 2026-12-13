@@ -182,12 +182,6 @@ abstract class SettingsLocalizations {
   /// **'Delete account'**
   String get deleteAccountLabel;
 
-  /// Delete account helper text
-  ///
-  /// In en, this message translates to:
-  /// **'Removes your account. Past orders stay for accounting.'**
-  String get deleteAccountHint;
-
   /// Delete dialog title
   ///
   /// In en, this message translates to:
@@ -197,7 +191,7 @@ abstract class SettingsLocalizations {
   /// Delete dialog body
   ///
   /// In en, this message translates to:
-  /// **'Your personal details are removed and this cannot be undone. Past orders stay for accounting.'**
+  /// **'Your personal details are removed and this cannot be undone.'**
   String get deleteConfirmBody;
 
   /// Dialog dismiss button

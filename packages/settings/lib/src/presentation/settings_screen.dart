@@ -295,7 +295,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             SettingsRow(
               title: l10n.deleteAccountLabel,
-              hint: l10n.deleteAccountHint,
               destructive: true,
               onTap: busy ? null : () => _delete(l10n),
             ),

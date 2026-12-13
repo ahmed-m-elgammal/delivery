@@ -56,15 +56,11 @@
   "@deleteAccountLabel": {
     "description": "Delete account row"
   },
-  "deleteAccountHint": "بيمسح حسابك. الطلبات السابقة بتفضل للمحاسبة.",
-  "@deleteAccountHint": {
-    "description": "Delete account helper text"
-  },
   "deleteConfirmTitle": "تحذف حسابك؟",
   "@deleteConfirmTitle": {
     "description": "Delete dialog title"
   },
-  "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها. الطلبات السابقة بتفضل للمحاسبة.",
+  "deleteConfirmBody": "هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها.",
   "@deleteConfirmBody": {
     "description": "Delete dialog body"
   },

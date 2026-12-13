@@ -53,15 +53,10 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
   String get deleteAccountLabel => 'حذف الحساب';
 
   @override
-  String get deleteAccountHint =>
-      'بيمسح حسابك. الطلبات السابقة بتفضل للمحاسبة.';
-
-  @override
   String get deleteConfirmTitle => 'تحذف حسابك؟';
 
   @override
-  String get deleteConfirmBody =>
-      'هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها. الطلبات السابقة بتفضل للمحاسبة.';
+  String get deleteConfirmBody => 'هنمسح بياناتك الشخصية ومش هتقدر ترجع فيها.';
 
   @override
   String get confirmCancel => 'إلغاء';
