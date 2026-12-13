@@ -13,9 +13,12 @@ insert into vendors (id, type_code, slug, name, status, delivery_mode) values
 insert into vendor_branches (id, vendor_id, name, is_active) values
   ('5ea00000-0000-4000-8000-0000000000a1', '5ea00000-0000-4000-8000-0000000000b1', 'Main', true),
   ('5ea00000-0000-4000-8000-0000000000a2', '5ea00000-0000-4000-8000-0000000000b2', 'Main', true);
--- open all day, every day, for the first vendor; no hours for the second
+-- open all day, every day, for the first vendor; no hours for the second.
+-- 00:00 to 00:00 is the suite's idiom for around the clock: closes <= opens
+-- runs to midnight and on, where 23:59 left a one-minute hole that made this
+-- file fail whenever the suite ran in it.
 insert into branch_hours (branch_id, weekday, opens, closes)
-  select '5ea00000-0000-4000-8000-0000000000a1', d, time '00:00', time '23:59' from generate_series(0, 6) d;
+  select '5ea00000-0000-4000-8000-0000000000a1', d, time '00:00', time '00:00' from generate_series(0, 6) d;
 
 insert into items (id, vendor_id, name, is_available) values
   ('5ea00000-0000-4000-8000-0000000000c1', '5ea00000-0000-4000-8000-0000000000b1', '{"en": "Zorbakoshari", "ar": "كشري زوربا"}', true),

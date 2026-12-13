@@ -14,7 +14,7 @@ insert into vendor_branches (id, vendor_id, name, is_active) values
   ('c1150000-0000-4000-8000-0000000000a2', 'c1150000-0000-4000-8000-0000000000b2', 'Main', true);
 -- both open all day, every day: only the flag can keep one of them out
 insert into branch_hours (branch_id, weekday, opens, closes)
-  select b.id, d, time '00:00', time '23:59'
+  select b.id, d, time '00:00', time '00:00'
     from vendor_branches b
     cross join generate_series(0, 6) d
    where b.id in ('c1150000-0000-4000-8000-0000000000a1',
