@@ -1,0 +1,201 @@
+# App Review Information
+
+App Store Connect → your app version → **App Review Information**. Nothing here
+is visible to customers, and it can be edited at any time.
+
+## The fields
+
+| Field | Value |
+| --- | --- |
+| Contact: first and last name | `<PLACEHOLDER: review contact name>` |
+| Contact: phone number | `<PLACEHOLDER: review contact phone, international format, with the + and country code>` |
+| Contact: email | `<PLACEHOLDER: review contact email>` |
+| Sign-in required | **No** (see below) |
+| Demo account: user name | *leave empty* |
+| Demo account: password | *leave empty* |
+| Notes | the text in the next section |
+
+**Why "Sign-in required" is No.** App Store Connect requires a demo account only
+"if your app requires a login to use it". Marketak does not: the first screen
+offers **Explore as guest**, and a guest can browse shops, open menus, search
+and fill a basket without an account (5.1.1(v), `packages/auth` login screen,
+`app/lib/features/customer/home_wiring.dart:196`). Ordering needs an account,
+which the Notes explain, and a reviewer opens one with their own Apple ID.
+
+**Why there is no demo account.** Sign-in is Google or Apple only, by Ali's
+decision: no email and password sign-in exists and none is being added. There is
+therefore no password to hand over, and inventing one is not possible. The
+reviewer arrives as a brand-new customer, which is the real first-run experience.
+
+## Notes for Review
+
+The field takes up to 4000 bytes. The text below is `3915` bytes as written,
+including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
+
+```
+Marketak is a delivery app for one city: El Arish (Arish), North Sinai, Egypt.
+It is the customer app and the rider app in one binary, and it is cash only: you
+pay the rider at the door, or the branch when you collect. Nothing is charged in
+the app.
+
+GETTING IN
+- You can use most of the app without an account: on the first screen tap
+  "Explore as guest". A guest can browse shops, open menus, search and fill a
+  basket. Ordering needs an account, so the basket asks you to sign in first.
+- There is no email and password sign-in. Sign in with Apple (or Google) is the
+  only way in, and your own Apple ID is the right account: it creates an ordinary
+  customer account with no history, which is what a new customer sees.
+- We cannot supply a demo account: there is no password to supply. Nothing on
+  the account is pre-filled.
+
+SERVICE AREA, ADDRESS, AND PLACING AN ORDER
+- The service area is the city of El Arish. The map opens centred on El Arish
+  wherever you are: move the map until the pin sits on a street in El Arish and
+  confirm. The address line needs at least one letter (a street or building
+  name), and the phone number can be any 7 to 15 digits, so any number you can
+  type is accepted.
+- Choose a shop shown as Open. Opening hours are El Arish time (EET, UTC+2). A
+  closed shop cannot be ordered from, and the app says so.
+- At checkout the app asks for your name and mobile number if they are missing.
+  Fill them in and the order goes through.
+- Payment is cash only: no card entry, no wallet, no in-app purchase anywhere.
+- Please note: an order you place is a real order and reaches a real shop in El
+  Arish. You can cancel it from the order screen until the shop accepts it, or
+  within the first five minutes. If you would rather not place a live order,
+  everything up to the Place order button can be reviewed without one.
+- The delivery fee, including a higher fee for a far address, is on screen before
+  you order. No address is refused for being out of range.
+
+THE RIDER SIDE (disclosed under 2.3.1 and 2.5.19)
+The rider app is not a separate download and it is not hidden: it is this app,
+behind a role. A rider signs in like a customer, and the operator approves that
+account as a rider. Only then does a "Rider mode" row appear in Profile, and
+tapping it opens the rider side. A customer account never sees that row. A rider
+can go online or offline, see the orders waiting for a rider, accept one, call or
+message the shop and the customer, move the order through its steps, see the cash
+to collect, and open his statement and delivery history. No customer data is
+reachable from it beyond the orders that rider is carrying.
+To review the rider side: <PLACEHOLDER: the route, see review-notes.md>
+
+WHAT THE APP DOES NOT DO
+- No online payment, no wallet, no stored balance and nothing to top up.
+- No ratings, reviews, comments or user-published content.
+- No live rider map. Tracking is a list of status steps, and every change is a
+  push notification.
+- No in-app chat. The Call and WhatsApp buttons open the phone's own dialer and
+  WhatsApp, outside the app.
+- No advertising, no analytics, no tracking of any kind, and no ATT prompt.
+
+NOTIFICATIONS
+The app explains in its own words what notifications are for before the system
+prompt appears, and the only push it sends is an order status change.
+
+ACCOUNT DELETION
+Profile, then Delete account. This clears the name, email and phone number,
+removes the push tokens, erases every saved address, and closes the account. Past
+orders are kept because Egyptian tax and accounting law requires it. The Apple or
+Google sign-in record behind the account is removed by our team on request
+through support.
+
+IPHONE AND IPAD
+The app is universal: the same layout on iPhone and iPad, rotating with the
+device.
+
+CONTACT
+<PLACEHOLDER: review contact name>, <PLACEHOLDER: review contact email>,
+<PLACEHOLDER: review contact phone>
+```
+
+### Optional paragraph: over-the-air updates
+
+Paste this only after `docs/ota-updates.md` and the Shorebird patch workflows are
+narrowed to fixes. As the repo stands, the patch policy allows new screens and
+business logic, so a sentence promising "fixes only" would be false.
+
+```
+UPDATES
+The app uses Shorebird to deliver fixes to its Dart code without a store update.
+No feature is added or changed this way.
+```
+
+## Why each paragraph is in the notes
+
+| Paragraph | Guideline | Grounded in |
+| --- | --- | --- |
+| What the app is, one city, cash only | 2.3.1(a) features described with specificity | `README.md`, `docs/spec-v3.1.md`, `supabase/migrations/0010_settings.sql` (cash-only constraint on `orders.payment_method`) |
+| Guest browsing | 5.1.1(v) usable without login | `Explore as guest` on the login screen; `home_wiring.dart:196` sends a guest to sign-in only from the basket |
+| Sign-in with Apple only | 4.8, and 2.3.1 | `packages/auth/lib/src/data/supabase_auth_gateway.dart` (`_oauth(SocialProvider.apple)`), `login_screen.dart` |
+| No demo account | App Review Information rules | no password sign-in exists to demo |
+| Map opens on El Arish, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/domain/launch_city.dart` (31.1316, 33.7984), `pin_map_canvas.dart:100`, `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
+| Shop must be Open | 2.1(a) | `place_order` raises `vendor_closed` (`supabase/migrations/0045_pickup.sql:123`), `vendor_is_open` (0034) |
+| Profile gate at checkout | 2.1(a) | `place_order` raises `profile_incomplete`; `cart_en.arb` "Complete your details" |
+| Real order, cancel until accepted or 5 minutes | 2.1(a), 2.3.1 | `cancel_window` setting (5 min); `freeCancelNote` describes the same rule in the app |
+| No out-of-range refusal | 2.3.1 accuracy | `calc_delivery_fee` (0013) flags out-of-range and raises the fee, never errors; `place_order` has no distance guard |
+| Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider) |
+| No ratings, no live map, no chat, no ads, no tracking | 2.3.1 accuracy; 5.1.2(i) no ATT | `docs/spec-v3.1.md` non-goals; `GoogleService-Info.plist` analytics off; no IDFA in the app |
+| Account deletion, what it keeps | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, policy section 11 |
+
+## The rider route: what Ali has to decide
+
+The reviewer cannot reach the rider side on their own. Two routes exist, and one
+of them has to be chosen:
+
+1. **A demo video (no coordination needed).** Record the rider side on a phone
+   (sign-in, Rider mode row, order list, accept, steps, cash, statement) and put
+   it at a URL. `<PLACEHOLDER: rider demo video URL>`. The notes then say the
+   rider side is shown in the video, and that a live walkthrough can be arranged
+   on request.
+2. **Approving the reviewer's account as a rider.** The reviewer signs in with
+   Apple, tells us the email, and the account is approved in the admin dashboard;
+   the Rider mode row then appears. This needs someone watching for that email
+   during review, and it means a stranger's account is granted rider access for a
+   few days. If Ali wants this, the notes line becomes: "Sign in with Apple, then
+   email <PLACEHOLDER: review contact email> with the address you used and we
+   will approve rider access for that account."
+
+Route 1 is the one to use unless Ali says otherwise: it asks nothing of the
+reviewer and nothing of Ali during review.
+
+## What a fresh account can and cannot do from outside Egypt
+
+Checked in the code, not assumed:
+
+**It can.** A brand-new account created in Cairo, London or Cupertino can set an
+address inside El Arish and place an order end to end, because nothing in the
+flow is gated on where the phone is:
+
+- The pin picker opens on El Arish itself (`launchCity`, 31.1316 / 33.7984, used
+  as the map camera start at `pin_map_canvas.dart:100`). The pin is the centre of
+  the map, so the reviewer pans to a street and confirms. "Use my location" is
+  offered but never required.
+- `add_address` (0156) accepts any line of 1–200 characters containing a letter,
+  and any phone of 7–15 digits once spaces, dashes and a plus are removed. No
+  Egyptian number and no Egyptian address format is required.
+- `place_order` (0045, latest 0165) checks: signed in, profile complete, not
+  blocked, no outstanding rider debt, address exists and has a point, lines
+  valid, item available, vendor active and open, vendor count, fulfilment mode,
+  promo. **There is no service-area check, no distance check and no geo check
+  anywhere in it.** `calc_delivery_fee` (0013) marks an out-of-range leg and
+  raises the fee; it never raises an error. This is deliberate: the spec says no
+  order is ever blocked for being out of range.
+
+**The two things that can stop it**, both of which the notes tell the reviewer
+about:
+
+- **A closed shop.** `place_order` refuses with `vendor_closed` and the app shows
+  the reason. Opening hours are El Arish time, so a review in the Egyptian
+  evening works and an early-morning one may not.
+- **The map has to draw.** The address cannot be saved without a point
+  (`address_view_model.dart` `canSave` needs a fix, and `place_order` answers
+  `address_no_location`), and the map is drawn from tiles Marketak serves itself
+  (`MapEndpoints.tilesUrl`, pmtiles). If those tiles fail on the review network,
+  the address step cannot be completed. That is worth one test from outside Egypt
+  before submitting.
+
+**The consequence nobody has decided yet:** an order placed in review is a real
+order, dispatched to a real shop in El Arish, with a rider going to a stranger's
+address. The reviewer can cancel it from the order screen until the shop accepts
+it, but a shop that accepts in seconds closes that door. `placeholders.md` carries
+this as a decision for Ali: either a review-day arrangement on the admin live
+board, or the notes tell the reviewer to stop at the Place order button (the
+current text offers both, and the reviewer chooses).
