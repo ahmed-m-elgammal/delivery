@@ -34,7 +34,7 @@ class SettingsAccountHeader extends StatelessWidget {
     final onSignIn = this.onSignIn;
     return AppCard(
       color: AppColors.surface,
-      elevation: 0,
+      elevation: AppElevation.flat,
       child: Row(
         children: [
           Container(
