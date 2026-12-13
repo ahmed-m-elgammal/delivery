@@ -203,6 +203,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: AppColors.neutralBackground,
       appBar: AppAppBar(
         title: widget.embedded ? l10n.profileTitle : l10n.settingsTitle,
+        // no crimson wash over the bar when the list scrolls under it: on
+        // this screen the crimson belongs to the toggle
+        surfaceTintColor: Colors.transparent,
       ),
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -237,7 +240,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _check(SettingsData data, String code) => _current(data) == code
-      ? const Icon(Icons.check_rounded, color: AppColors.primary)
+      ? const Icon(Icons.check_rounded, color: AppColors.textPrimary)
       : const SizedBox.shrink();
 
   /// "Last order: 3 days ago" under Order history, when the composition root
