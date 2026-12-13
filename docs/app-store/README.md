@@ -1,0 +1,84 @@
+# App Store submission: Marketak (iOS)
+
+Everything App Store Connect asks for, in the order it asks for it, written to
+be pasted field by field. One file per part of the submission; the field name in
+each heading is the field name in App Store Connect.
+
+| File | What it holds | State |
+| --- | --- | --- |
+| `review-notes.md` | App Review Information: contact, sign-in answer, demo account answer, and the Notes text for Review | Notes written; contact details and the rider route need Ali |
+| `app-information.md` | App-level fields: privacy policy URL, category, age rating answers, content rights, copyright, primary language, availability, version | Answers written; URLs and legal entity need Ali |
+| `listing-en.md` | English listing: name, subtitle, keywords, description, promotional text, what's new, support and marketing URLs | Written |
+| `listing-ar.md` | Arabic listing, the same fields | Written |
+| `app-privacy.md` | App Privacy questionnaire answers, mapped to the code and to the in-app policy, plus what the privacy manifest must declare | Answers written; the manifest itself does not exist yet |
+| `screenshots.md` | Screenshot plan: required sizes for a universal app, the shot list in both languages, the overlay copy, and the strings that must not appear | Written; the shots themselves are not taken |
+| `placeholders.md` | Every value Ali has to supply, in one list, with where it is used | Open |
+
+Written against `main` at `4de785b`, and against the static audit in
+`marketak-appstore-audit-37a5969c.md` (which describes commit `03258e1`). Where
+the audit and the code disagree today, the code wins and this folder says so.
+
+## The rules this copy follows
+
+1. **No pricing words in metadata or screenshot copy** (guideline 2.3.7: metadata
+   "should not include prices, terms, or descriptions that are not specific to
+   the metadata type"). No "free", no "discount", no amount, no "cheapest", in
+   either language. The in-app string `freeCancelNote` ("Free cancel for 5
+   minutes, or until the vendor accepts.", `packages/cart/lib/l10n/cart_en.arb:59`)
+   must not be in frame in any screenshot. `screenshots.md` carries the exact
+   check.
+2. **Nothing is claimed that the app does not do.** Every feature in the listing
+   copy is traced to code in the file that uses it. Scheduled orders, weight
+   items, ratings, a live rider map and online payment are all in the spec and
+   are **not** built, so none of them appears in any copy here.
+3. **No invented URL, address, phone number or password.** Every value Ali has to
+   supply is written as `<PLACEHOLDER: what it is>` and collected in
+   `placeholders.md`.
+4. **No credential in this repo.** There is no demo password, because there is no
+   password sign-in at all.
+
+## Order of work
+
+Metadata can be typed into App Store Connect before a build exists, but nothing
+can be submitted until the first five steps are done. These are not documentation
+problems and this folder cannot fix them:
+
+1. Apple Developer Program, team id, App Store provisioning profile, App Store
+   Connect app record (audit P1).
+2. One build on a Mac, and `Podfile` / `Podfile.lock` committed (there is no
+   Podfile in the repo).
+3. The privacy manifest question settled by inspecting the built IPA
+   (audit P25), then the app-level manifest added if the SDKs' own manifests do
+   not cover what the app calls.
+4. Host the privacy policy and terms at public URLs, then fill the placeholders
+   in `app-information.md` and the listing files.
+5. Answer the rider-side question in `review-notes.md`: a route App Review can
+   follow into the rider side, which needs Ali's decision.
+
+Then: listing copy, screenshots, App Privacy, age rating, submit.
+
+## What this folder cannot make true
+
+Each of these is a real submission risk that better copy cannot remove. They are
+listed here so nobody reads the notes as a fix:
+
+- **Account deletion does not delete the sign-in record** (5.1.1(v), audit L7).
+  `delete_my_account` anonymises the profile and erases the addresses; the
+  `auth.users` row survives, and the bundled policy says so in section 11. The
+  notes describe what happens instead of claiming a full deletion.
+- **The privacy manifest does not exist** (audit P25). `app-privacy.md` states
+  what it must declare; the file itself is still owed.
+- **The rider side is behind an operator approval** (2.5.19 / 2.3.1). The notes
+  disclose it, but a reviewer can only reach it if Ali arranges a route.
+- **Shorebird's patch policy allows new screens and business logic**
+  (`docs/ota-updates.md`, audit P19). The notes' update paragraph may only be
+  pasted after that policy is narrowed to fixes.
+- **No signed build, no team, the iOS release lane is off** (audit P1).
+- **iPad is untested** while `TARGETED_DEVICE_FAMILY = "1,2"` (audit P6), and the
+  iPad screenshots are required.
+- **Sign in with Apple is Supabase web OAuth with a drawn Apple glyph**, not
+  `ASAuthorizationAppleIDButton` (audit D2, `apple_logo.dart`,
+  `supabase_auth_gateway.dart`). No copy here calls it a native Apple button.
+- **"What's New" cannot be filled for a first version.** App Store Connect does
+  not offer the field on 1.0. `listing-en.md` says so and carries a template for
+  the first update.
