@@ -3,8 +3,18 @@
 <plist version="1.0">
 <!--
   Export options for `shorebird release ios` and `shorebird patch ios`
-  (docs/ota-updates.md). Fill in YOUR_TEAM_ID and the App Store provisioning
-  profile name once the Apple Developer Program account exists.
+  (docs/ota-updates.md).
+
+  teamID and the provisioning profile name belong to Ali's Apple Developer
+  account, so they are not written here: the iOS release lane substitutes them
+  on the runner from the repository variables IOS_DEVELOPMENT_TEAM and
+  IOS_PROVISIONING_PROFILE_NAME, and stops with the variable's name if either
+  is unset. The placeholders stay in the committed file on purpose, so a build
+  that skips that step fails loudly instead of shipping an unsigned IPA.
+
+  The profile name below has to be the profile's exact name in the Apple
+  Developer portal, and that profile has to cover com.jaylak.mobile with push
+  enabled (Runner.entitlements asks for aps-environment).
 
   manageAppVersionAndBuildNumber must stay false: Shorebird refuses a file
   that sets it to true, because Xcode would then change the build number of
@@ -20,7 +30,7 @@
   <key>provisioningProfiles</key>
   <dict>
     <key>com.jaylak.mobile</key>
-    <string>Marketak App Store</string>
+    <string>YOUR_PROFILE_NAME</string>
   </dict>
   <key>manageAppVersionAndBuildNumber</key>
   <false/>

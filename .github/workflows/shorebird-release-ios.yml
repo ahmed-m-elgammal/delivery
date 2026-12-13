@@ -1,9 +1,17 @@
 name: Shorebird release and patch (iOS)
 # Ready, and switched off on purpose. Nothing here can run until Ali has the
-# Apple Developer Program and an App Store Connect API key, and until the
-# signing secrets exist. Turn it on by setting the repository variable
+# Apple Developer Program, the two repository variables below and the signing
+# secrets. Turn it on last, by setting the repository variable
 # IOS_RELEASE_ENABLED to true (Settings -> Secrets and variables -> Actions ->
-# Variables). See docs/ota-updates.md.
+# Variables). See docs/ota-updates.md for the order.
+#
+# Variables this lane reads, both Ali's: IOS_DEVELOPMENT_TEAM (the 10-character
+# team id) and IOS_PROVISIONING_PROFILE_NAME (the App Store profile's exact
+# name in the Apple Developer portal). The lane writes them into
+# app/ios/Flutter/Signing.xcconfig and app/ios/ExportOptions.plist on the
+# runner, so no team id is ever committed and no Xcode edit is needed. The
+# first step names everything that is missing instead of failing at
+# xcodebuild's signing check.
 #
 # iOS needs Xcode, so both jobs run on a macOS runner: no Mac of our own is
 # needed. A release and every patch to it must be built with the same Xcode on
@@ -62,6 +70,79 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      - name: refuse to build before the app is initialized with Shorebird
+        run: |
+          ID=$(sed -n 's/^app_id:[[:space:]]*//p' app/shorebird.yaml | head -1 | tr -d '[:space:]')
+          if [ -z "$ID" ] || [ "$ID" = "00000000-0000-4000-8000-000000000000" ]; then
+            echo "::error::app/shorebird.yaml still holds the placeholder app_id. Run 'shorebird init' in app/ once, commit the real file, then release. See docs/ota-updates.md."
+            exit 1
+          fi
+
+      - name: check the lane has everything it needs, by name
+        env:
+          TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
+          PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+          SHOREBIRD: ${{ secrets.SHOREBIRD_TOKEN }}
+          CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE_FILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          # An unset secret or variable reaches the runner as an empty string and
+          # nothing warns about it, so every input is checked here, in one pass,
+          # and the message names what to add and where.
+          missing=""
+          [ -n "$TEAM" ] || missing="$missing\n  variable IOS_DEVELOPMENT_TEAM - the 10-character Apple team id"
+          [ -n "$PROFILE" ] || missing="$missing\n  variable IOS_PROVISIONING_PROFILE_NAME - the App Store profile's name in the Apple Developer portal"
+          [ -n "$SHOREBIRD" ] || missing="$missing\n  secret SHOREBIRD_TOKEN"
+          [ -n "$CERT" ] || missing="$missing\n  secret IOS_CERTIFICATE_BASE64 - the distribution certificate, base64"
+          [ -n "$CERT_PASSWORD" ] || missing="$missing\n  secret IOS_CERTIFICATE_PASSWORD"
+          [ -n "$PROFILE_FILE" ] || missing="$missing\n  secret IOS_PROVISION_PROFILE_BASE64 - the App Store profile, base64"
+          [ -n "$KEYCHAIN_PASSWORD" ] || missing="$missing\n  secret IOS_KEYCHAIN_PASSWORD - any value, it only unlocks the runner's temporary keychain"
+          [ -n "$SUPABASE_URL" ] || missing="$missing\n  secret SUPABASE_URL"
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || missing="$missing\n  secret SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::The iOS lane is on but some of its inputs are not set. The list is below and in docs/ota-updates.md."
+            printf 'missing:%b\n' "$missing"
+            printf '\nAdd them under Settings -> Secrets and variables -> Actions, then run this again. A build without the Supabase pair would be a demo app, so it is refused too.\n'
+            exit 1
+          fi
+          if [ "${#TEAM}" -ne 10 ]; then
+            echo "::error::IOS_DEVELOPMENT_TEAM is ${#TEAM} characters; an Apple team id is 10 (Apple Developer account -> Membership details)."
+            exit 1
+          fi
+          echo "all iOS inputs are set" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: sign for the App Store from the repository variables
+        env:
+          TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
+          PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+        run: |
+          # DEVELOPMENT_TEAM, CODE_SIGN_STYLE and the profile specifier reach
+          # Xcode through Flutter/Release.xcconfig, which includes this file
+          # optionally; the committed copy is empty. CODE_SIGN_IDENTITY is
+          # overridden here because the project sets the legacy
+          # "iPhone Developer" for the iphoneos SDK, which does not match an
+          # App Store profile.
+          cat > app/ios/Flutter/Signing.xcconfig <<XCCONFIG
+          // Written on the runner by shorebird-release-ios.yml. Not a secret.
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          DEVELOPMENT_TEAM = $TEAM
+          PROVISIONING_PROFILE_SPECIFIER = $PROFILE
+          XCCONFIG
+
+          /usr/libexec/PlistBuddy -c "Set :teamID $TEAM" app/ios/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.jaylak.mobile $PROFILE" app/ios/ExportOptions.plist
+          plutil -lint app/ios/ExportOptions.plist
+          if grep -q 'YOUR_TEAM_ID\|YOUR_PROFILE_NAME' app/ios/ExportOptions.plist; then
+            echo "::error::ExportOptions.plist still holds a placeholder after the substitution; the export would fail."
+            exit 1
+          fi
+          echo "signing with team $TEAM and profile \"$PROFILE\"" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: select Xcode
         env:

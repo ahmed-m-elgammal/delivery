@@ -72,6 +72,23 @@ physical iPhone only, never the simulator.
 | `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64`, `IOS_KEYCHAIN_PASSWORD` | iOS signing, only for the iOS lane |
 | `APPSTORE_CONNECT_KEY_ID`, `APPSTORE_CONNECT_ISSUER_ID`, `APPSTORE_CONNECT_KEY_P8_BASE64` | optional: uploads the IPA to App Store Connect instead of keeping it as an artifact |
 
+### Repository variables for the iOS lane
+
+These are variables (Settings -> Secrets and variables -> Actions -> Variables
+tab), not secrets: they are account identifiers, not credentials.
+
+| Variable | What it is |
+| --- | --- |
+| `IOS_RELEASE_ENABLED` | `true` turns the iOS lane on. Set it last, once everything below exists |
+| `IOS_DEVELOPMENT_TEAM` | Ali's Apple team id, 10 characters (Apple Developer account -> Membership details) |
+| `IOS_PROVISIONING_PROFILE_NAME` | the App Store provisioning profile's exact name in the Apple Developer portal, for `com.jaylak.mobile` with push enabled |
+
+They are not written into the repo: the lane writes them into
+`app/ios/Flutter/Signing.xcconfig` and `app/ios/ExportOptions.plist` on the
+runner, so no team id is committed and nobody has to edit the Xcode project.
+The committed copies keep `YOUR_TEAM_ID` / `YOUR_PROFILE_NAME` placeholders,
+which the lane replaces and then checks.
+
 An unset secret reaches the runner as an empty string and nothing warns about
 it, so both Android workflows check the four signing secrets by name before
 they build, and then run `keytool -list -alias "$ANDROID_KEY_ALIAS"` against
@@ -175,16 +192,46 @@ check. That is the policy this repo follows.
 
 ## The iOS lane
 
-`.github/workflows/shorebird-release-ios.yml` is written and switched off. Set
-the repository variable `IOS_RELEASE_ENABLED` to `true` to turn it on, once the
-Apple Developer Program, the App Store Connect API key and the iOS signing
-secrets exist. Before that, `app/ios/ExportOptions.plist` also needs Ali's team
-id and the App Store provisioning profile name.
+`.github/workflows/shorebird-release-ios.yml` is written and switched off. It
+runs on `macos-26`, so no Mac of our own is needed for a release. A release and
+every patch to it must use the same Xcode on the same runner image, or
+Shorebird can report asset or native changes that were never made; the workflow
+takes the Xcode path as an input so both can be kept identical.
 
-It runs on `macos-26`, so no Mac of our own is needed. A release and every
-patch to it must use the same Xcode on the same runner image, or Shorebird can
-report asset or native changes that were never made; the workflow takes the
-Xcode path as an input so both can be kept identical.
+What the repo already has, so Ali's steps below are the only ones left: the
+`ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
+entitlement, the ar/en strings and the `Podfile`. The `Podfile` is committed
+and pins `platform :ios, '15.0'` to match `IPHONEOS_DEPLOYMENT_TARGET`;
+`Podfile.lock` cannot be written by hand, so the first run produces it on the
+runner and it is committed from that run.
+
+What only Ali can supply, in the order it blocks a build:
+
+1. **The Apple Developer Program and the team id.** Then set the variable
+   `IOS_DEVELOPMENT_TEAM` (Membership details, 10 characters). Without it
+   xcodebuild stops at "Signing for Runner requires a development team".
+2. **A distribution certificate and an App Store provisioning profile for
+   `com.jaylak.mobile`,** with push enabled. Base64 both into
+   `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD` and
+   `IOS_PROVISION_PROFILE_BASE64`, and set `IOS_PROVISIONING_PROFILE_NAME` to
+   the profile's exact name in the portal.
+3. **An App Store Connect API key** (key id, issuer id, `.p8`) into the three
+   `APPSTORE_CONNECT_*` secrets. Without it the IPA stays an artifact and
+   nothing is uploaded; with it the run uploads the build.
+4. **The app record in App Store Connect** for `com.jaylak.mobile`. Apple needs
+   it before any build can be attached to an app, and it cannot be created
+   without the API key above.
+5. **`IOS_RELEASE_ENABLED` = `true`**, set last. Until then the lane does not
+   run at all.
+
+Run Actions -> **Shorebird release and patch (iOS)** -> Run workflow, mode
+`release`, a version like `1.0.0+1`. The first step lists, by name, every
+variable and secret that is still missing, so a run does not stop at the first
+one; a run that has everything prints `all iOS inputs are set`.
+
+The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
+other way to get the first signed IPA and the `Podfile.lock`, and needs the
+same team id, certificate and profile installed locally.
 
 ## Not built here
 
