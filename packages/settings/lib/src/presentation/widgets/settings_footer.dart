@@ -30,15 +30,20 @@ class SettingsFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = SettingsLocalizations.of(context);
     final onOpenTerms = this.onOpenTerms;
     final onOpenPrivacy = this.onOpenPrivacy;
     final version = this.version;
+    // before the lookup, as the legal section it replaces did: an instance
+    // with nothing to show needs no settings localizations, and a preview or
+    // a test that passes none must not crash (App Store review 1)
+    if (onOpenTerms == null && onOpenPrivacy == null && version == null) {
+      return const SizedBox.shrink();
+    }
+    final l10n = SettingsLocalizations.of(context);
     final links = <Widget>[
       if (onOpenTerms != null) _FooterLink(l10n.termsLabel, onOpenTerms),
       if (onOpenPrivacy != null) _FooterLink(l10n.privacyLabel, onOpenPrivacy),
     ];
-    if (links.isEmpty && version == null) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
     return Column(
       children: [
