@@ -71,171 +71,39 @@ code. What is in this build:
 
 ### State today
 
-There is **no `PrivacyInfo.xcprivacy` in the repo**. The audit (P25) says the same,
-and whether one is required for the app itself depends on which SDK manifests come
-in with the IPA and which required-reason APIs the app calls directly. That
-question is settled by inspecting a built IPA, not by reading the repo.
+`main` at `3b951a6` has no `PrivacyInfo.xcprivacy`. **PR #617 ("Add the app-level
+privacy manifest") is open and adds one** at `app/ios/Runner/PrivacyInfo.xcprivacy`,
+wired into the Runner target. Read that PR as the manifest's source of truth; this
+section says how it and the App Privacy label have to line up before submission.
 
-### What the app's own manifest must say
+### What #617 declares
 
-The app calls `NSUserDefaults` through `shared_preferences` (the saved cart,
-`PrefsCartStore`, the language choice, the seen-offer flag, the notification
-switch). That is a required-reason API and it is the app's own call, not an SDK's,
-so it has to be declared by the app.
+Seven collected data types, all linked, none tracking, all for app functionality:
+Name, Email Address, Phone Number, Physical Address, Precise Location, Purchase
+History, Device ID.
 
-Add `app/ios/Runner/PrivacyInfo.xcprivacy`, and add it to the Runner target's
-Copy Bundle Resources, with this content:
+Its `NSPrivacyAccessedAPITypes` array is empty, on purpose, and the reasoning is
+worth keeping: the app's own Swift and Dart code calls no required-reason API;
+`NSUserDefaults` is reached only through `shared_preferences_foundation`, which
+ships its own manifest declaring `NSPrivacyAccessedAPICategoryUserDefaults`
+(`1C8F.1`), and `firebase_messaging` ships one declaring `CA92.1`; `dart:io`'s
+file and boot-time calls live in `Flutter.framework`, which declares its own.
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>NSPrivacyTracking</key>
-	<false/>
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
-	<key>NSPrivacyCollectedDataTypes</key>
-	<array>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeName</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypePhoneNumber</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypePhysicalAddress</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypePreciseLocation</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeUserID</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeDeviceID</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-	</array>
-	<key>NSPrivacyAccessedAPITypes</key>
-	<array>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>CA92.1</string>
-			</array>
-		</dict>
-	</array>
-</dict>
-</plist>
-```
+### Where the label and the manifest differ
 
-`CA92.1` is the reason for reading and writing your own app's user defaults, which
-is exactly what this is: the cart, the language and the switch are the app's own
-state and nothing else reads them.
+This file's label declares ten data types. #617 declares seven. The three it does
+not:
+
+| Label entry | Manifest key | Grounded in | Recommendation |
+| --- | --- | --- | --- |
+| Other User Content | `NSPrivacyCollectedDataTypeOtherUserContent` | the order note and the address note, floor, flat and landmark; policy section 2 | **add it to the manifest** — it is collected and kept with the order |
+| Customer Support | `NSPrivacyCollectedDataTypeCustomerSupport` | what the customer writes through the support link; policy sections 2 and 9 | **add it** — it is kept to answer the request |
+| User ID | `NSPrivacyCollectedDataTypeUserID` | the account id the app is built around; policy section 2 | either add it, or drop it from the label and say why. It is the one of the three that can honestly go: nothing reads the id back to the person. |
+
+The rule that settles it: the manifest records what the app collects, the label
+tells the customer, and both have to match the policy. When they disagree, add to
+the manifest rather than trim the label, because the data is really being
+collected either way.
 
 ### The check that settles the rest
 
@@ -243,21 +111,19 @@ Before submitting, on a Mac, with the built IPA:
 
 1. Unzip the IPA and list every `PrivacyInfo.xcprivacy` in `Payload/Runner.app` and
    in every framework under `Payload/Runner.app/Frameworks`.
-2. Confirm the SDKs that are required to ship one do: Firebase, Google Sign-In,
-   the geolocator, path_provider, url_launcher and sqflite plugins.
-3. Confirm nothing in the app calls a required-reason API the manifest does not
-   name. The four categories to check against the Dart code and the plugins:
-   UserDefaults, file timestamp, disk space, system boot time. The app's own code
-   reads no file timestamps, no disk space and no boot time; if a plugin does, its
-   own manifest declares it.
+2. Confirm the SDKs that must ship one do: Firebase, Google Sign-In, the
+   geolocator, path_provider, url_launcher and sqflite plugins.
+3. Confirm nothing in the app calls a required-reason API that no manifest in the
+   bundle names. The four categories: UserDefaults, file timestamp, disk space,
+   system boot time.
 4. In Xcode: Product → Archive → Generate Privacy Report. That report is the
    answer sheet for this whole file. If it disagrees with the table above, the
    report wins.
 
 ### Keeping the three in step
 
-The App Privacy label, this manifest and the in-app policy have to say the same
-thing. They do, because all three come from the same list: name, email, phone,
-address, precise location, notes, support messages, orders, account id, push
-token. Change the app, and change all three; the policy's section 2 and 9 are the
-paragraphs that go stale first.
+The App Privacy label, the manifest and the in-app policy have to say the same
+thing. They do, once the three entries above are added, because all three come
+from the same list: name, email, phone, address, precise location, notes, support
+messages, orders, account id, push token. Change the app, and change all three;
+the policy's sections 2 and 9 are the paragraphs that go stale first.
