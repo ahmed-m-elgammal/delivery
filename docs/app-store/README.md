@@ -70,6 +70,31 @@ problems and this folder cannot fix them:
 
 Then: listing copy, screenshots, App Privacy, age rating, submit.
 
+## What the audit lists that is already fixed on main
+
+The audit is a snapshot of `03258e1`. Four of its findings no longer hold, so
+nobody should spend a day on them again:
+
+- **L2, "the policy is only reachable from the login footer."** Fixed. Profile
+  and Settings end in a footer with Terms of Service and Privacy Policy rows
+  (`packages/settings/lib/src/presentation/widgets/settings_footer.dart`, wired at
+  `settings_screen.dart:342` and from `home_wiring.dart`), and a guest's home
+  carries the same footer under its sign-in prompt.
+- **L6, "the pre-permission screen asks for the grant and offers an escape."**
+  Fixed. The sheet's only button is "Continue" (`pushPromptAllow`), its body says
+  what notifications are for and that the setting can be changed later, and the
+  system prompt follows.
+- **Fix list item 12, `LSApplicationQueriesSchemes` for `whatsapp`.** Resolved,
+  and not by adding the scheme: `Info.plist` declares `tel` and `https`, because
+  every WhatsApp link in the app is an `https://wa.me` URL and nothing queries
+  `whatsapp://`. Adding it would have declared a scheme the app never opens.
+- **Fix list item 13, a policy describing a wallet, card payments, camera use and
+  home-screen location.** Fixed in `privacy.en.md` / `privacy.ar.md` (13 December
+  2026). The policy now describes this app: cash only, no card, no camera, and
+  location read only when the customer taps "use my current location".
+
+Still open, and listed below: L7, P1, P19, P25.
+
 ## What this folder cannot make true
 
 Each of these is a real submission risk that better copy cannot remove. They are
