@@ -139,5 +139,17 @@
   "profileLoadFailed": "ماقدرناش نحمّل بياناتك.",
   "@profileLoadFailed": {
     "description": "Profile editor could not read the current values"
+  },
+  "legalSection": "الشروط والسياسات",
+  "@legalSection": {
+    "description": "Legal section header on Profile and Settings, above the Terms and Privacy rows"
+  },
+  "termsLabel": "شروط الخدمة",
+  "@termsLabel": {
+    "description": "Row that opens the bundled Terms of Service"
+  },
+  "privacyLabel": "سياسة الخصوصية",
+  "@privacyLabel": {
+    "description": "Row that opens the bundled Privacy Policy"
   }
 }

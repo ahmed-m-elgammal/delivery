@@ -139,5 +139,17 @@
   "profileLoadFailed": "We could not load your profile.",
   "@profileLoadFailed": {
     "description": "Profile editor could not read the current values"
+  },
+  "legalSection": "Legal",
+  "@legalSection": {
+    "description": "Legal section header on Profile and Settings, above the Terms and Privacy rows"
+  },
+  "termsLabel": "Terms of Service",
+  "@termsLabel": {
+    "description": "Row that opens the bundled Terms of Service"
+  },
+  "privacyLabel": "Privacy Policy",
+  "@privacyLabel": {
+    "description": "Row that opens the bundled Privacy Policy"
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:notifications/notifications_testing.dart';
+import 'package:shared_ui/shared_ui.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -39,18 +40,45 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Get order updates'), findsOneWidget);
+    expect(find.text('Order updates'), findsOneWidget);
     expect(gateway.requests, 0, reason: 'our words come before the system ask');
 
-    await tester.tap(find.text('Turn on notifications'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(gateway.requests, 1);
     expect(registry.registered, ['android:token-1']);
-    expect(find.text('Get order updates'), findsNothing);
+    expect(find.text('Order updates'), findsNothing);
   });
 
-  testWidgets('the rider side asks in the rider\'s words', (tester) async {
+  testWidgets('the sheet asks for nothing itself: one button, no promise', (
+    tester,
+  ) async {
+    // App Store 5.1.1(iv): a pre-prompt may explain the reason, but it must
+    // not solicit the grant or lean on the customer. The grant is the system
+    // prompt's to ask, behind this one neutral button.
+    await _pump(
+      tester,
+      PushPromptHost(
+        service: _service(FakePushGateway(), FakeDeviceTokenRegistry()),
+        child: const Text('tracking'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppButton), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Not now'), findsNothing);
+    expect(
+      find.textContaining('notifications so it can tell you'),
+      findsOneWidget,
+      reason: 'the sheet says why the app asks',
+    );
+  });
+
+  testWidgets('the rider side explains the same permission in its words', (
+    tester,
+  ) async {
     final gateway = FakePushGateway();
     await _pump(
       tester,
@@ -62,11 +90,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Stay on top of the orders you carry'), findsOneWidget);
-    expect(find.text('Get order updates'), findsNothing);
+    expect(find.text('Order updates'), findsOneWidget);
+    expect(
+      find.textContaining('a second bag lands on an order you are carrying'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('Not now asks nothing and registers nothing', (tester) async {
+  testWidgets('dismissing the sheet asks nothing and registers nothing', (
+    tester,
+  ) async {
     final gateway = FakePushGateway();
     final registry = FakeDeviceTokenRegistry();
     await _pump(
@@ -77,9 +110,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Not now'));
+    // the sheet has one button, so leaving it is a drag or a tap outside it
+    await tester.tapAt(const Offset(400, 40));
     await tester.pumpAndSettle();
 
+    expect(find.text('Order updates'), findsNothing);
     expect(gateway.requests, 0);
     expect(registry.registered, isEmpty);
   });
@@ -99,7 +134,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Get order updates'), findsNothing);
+      expect(find.text('Order updates'), findsNothing);
     }
   });
 
@@ -113,8 +148,9 @@ void main() {
       locale: const Locale('ar'),
     );
     await tester.pumpAndSettle();
-    expect(find.text('خليك عارف حالة طلبك'), findsOneWidget);
-    expect(find.text('مش دلوقتي'), findsOneWidget);
+    expect(find.text('تحديثات الطلب'), findsOneWidget);
+    expect(find.text('متابعة'), findsOneWidget);
+    expect(find.text('مش دلوقتي'), findsNothing);
   });
 
   testWidgets('no service (demo build) shows the child and nothing else', (

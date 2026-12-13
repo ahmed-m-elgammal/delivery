@@ -116,4 +116,13 @@ class SettingsLocalizationsAr extends SettingsLocalizations {
 
   @override
   String get profileLoadFailed => 'ماقدرناش نحمّل بياناتك.';
+
+  @override
+  String get legalSection => 'الشروط والسياسات';
+
+  @override
+  String get termsLabel => 'شروط الخدمة';
+
+  @override
+  String get privacyLabel => 'سياسة الخصوصية';
 }

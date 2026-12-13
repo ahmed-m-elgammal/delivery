@@ -2,6 +2,7 @@ import 'package:catalog/catalog.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:help/help.dart';
+import 'package:legal/legal.dart';
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
@@ -13,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../checkout/pending_promo.dart';
+import '../legal/legal_wiring.dart';
 import '../profile/profile_wiring.dart';
 
 /// Opens the branch's number in the dialer. The vendor page only offers the
@@ -160,6 +162,8 @@ Widget customerHome(
           builder: (_) => ProfileEditScreen(repository: w.settings),
         ),
       ),
+      openTerms: () => openLegal(homeContext, LegalDocument.terms),
+      openPrivacy: () => openLegal(homeContext, LegalDocument.privacy),
       onSignedOut: () {
         // the next person to sign in must not find this cart
         w.cart.clear();

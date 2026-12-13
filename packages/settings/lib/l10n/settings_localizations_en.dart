@@ -118,4 +118,13 @@ class SettingsLocalizationsEn extends SettingsLocalizations {
 
   @override
   String get profileLoadFailed => 'We could not load your profile.';
+
+  @override
+  String get legalSection => 'Legal';
+
+  @override
+  String get termsLabel => 'Terms of Service';
+
+  @override
+  String get privacyLabel => 'Privacy Policy';
 }

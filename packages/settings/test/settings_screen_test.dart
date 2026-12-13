@@ -10,6 +10,8 @@ Widget app(
   VoidCallback? onSignedOut,
   VoidCallback? onDeleted,
   VoidCallback? onSignIn,
+  VoidCallback? onTerms,
+  VoidCallback? onPrivacy,
   Locale locale = const Locale('en'),
 }) => MaterialApp(
   locale: locale,
@@ -24,6 +26,8 @@ Widget app(
     onSignedOut: onSignedOut ?? () {},
     onAccountDeleted: onDeleted ?? () {},
     onSignIn: onSignIn,
+    onOpenTerms: onTerms,
+    onOpenPrivacy: onPrivacy,
   ),
 );
 
@@ -232,5 +236,62 @@ void main() {
 
     expect(colorOf('Delete account'), AppColors.error);
     expect(colorOf('Cancel'), isNull);
+  });
+
+  testWidgets('Terms and Privacy are on the screen and open the documents', (
+    tester,
+  ) async {
+    var terms = 0;
+    var privacy = 0;
+    await tester.pumpWidget(
+      app(
+        InMemorySettingsRepository(),
+        onTerms: () => terms++,
+        onPrivacy: () => privacy++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Legal'), findsOneWidget);
+    expect(find.text('Terms of Service'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
+
+    // the legal section sits under the account rows, past the test viewport
+    await tester.ensureVisible(find.text('Terms of Service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terms of Service'));
+    await tester.pumpAndSettle();
+    expect(terms, 1);
+    await tester.ensureVisible(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    expect(privacy, 1);
+  });
+
+  testWidgets('a guest finds them too, in Arabic as well as English', (
+    tester,
+  ) async {
+    // the policy is about the app, not the account: a guest who cannot sign
+    // out still has to be able to read it, and the same rows carry the Arabic
+    await tester.pumpWidget(
+      app(
+        InMemorySettingsRepository(guest: true),
+        onTerms: () {},
+        onPrivacy: () {},
+        locale: const Locale('ar'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('شروط الخدمة'), findsOneWidget);
+    expect(find.text('سياسة الخصوصية'), findsOneWidget);
+  });
+
+  testWidgets('no legal rows without the callbacks that open them', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(InMemorySettingsRepository()));
+    await tester.pumpAndSettle();
+    expect(find.text('Terms of Service'), findsNothing);
+    expect(find.text('Privacy Policy'), findsNothing);
   });
 }

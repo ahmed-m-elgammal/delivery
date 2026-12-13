@@ -12,9 +12,13 @@ import 'push_prompt_view_model.dart';
 enum PushAudience { customer, rider }
 
 /// Wraps the screen where push has an obvious use. The first time someone who
-/// was never asked lands there, a short sheet explains what push is for;
-/// "Turn on" then shows the system prompt. With no [service] (a demo build) it
-/// shows the child untouched.
+/// was never asked lands there, a short sheet explains why the app asks for
+/// notifications; its one button goes on to the system prompt. With no
+/// [service] (a demo build) it shows the child untouched.
+///
+/// The sheet is not a pre-permission pitch (App Store 5.1.1(iv)): it names the
+/// reason, offers no reward, plays on nothing, and has no "not now" button that
+/// makes saying yes the price of getting on with the order.
 class PushPromptHost extends StatefulWidget {
   const PushPromptHost({
     required this.child,
@@ -86,11 +90,6 @@ class _PromptSheet extends StatelessWidget {
         AppButton(
           label: l10n.pushPromptAllow,
           onPressed: () => Navigator.of(context).pop(true),
-        ),
-        AppButton(
-          label: l10n.pushPromptLater,
-          kind: AppButtonKind.text,
-          onPressed: () => Navigator.of(context).pop(false),
         ),
       ],
     );

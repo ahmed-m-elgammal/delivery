@@ -61,21 +61,19 @@ class NotificationsLocalizationsAr extends NotificationsLocalizations {
   String get pushStatusRiderReady => 'الأكل جاهز للاستلام';
 
   @override
-  String get riderPushPromptTitle => 'خليك عارف الشغل اللي معاك';
+  String get riderPushPromptTitle => 'تحديثات الطلب';
 
   @override
   String get riderPushPromptBody =>
-      'هنقولك لما تيجي لك شنطة تانية على نفس الطلب.';
+      'ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما تيجي لك شنطة تانية على نفس الطلب. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.';
 
   @override
-  String get pushPromptTitle => 'خليك عارف حالة طلبك';
+  String get pushPromptTitle => 'تحديثات الطلب';
 
   @override
-  String get pushPromptBody => 'هنقولك لما طلبك يتقبل ويبقى في الطريق ويوصل.';
+  String get pushPromptBody =>
+      'ماركتك بيطلب إذن الإشعارات عشان يبلّغك لما طلبك يتقبل ويبقى في الطريق ويوصل. تقدر تغيّر الإذن في أي وقت من إعدادات الموبايل.';
 
   @override
-  String get pushPromptAllow => 'فعّل الإشعارات';
-
-  @override
-  String get pushPromptLater => 'مش دلوقتي';
+  String get pushPromptAllow => 'متابعة';
 }

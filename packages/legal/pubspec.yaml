@@ -18,11 +18,14 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 flutter:
   uses-material-design: true
-  # TODO(legal): the published text is ahead of the build. Terms s5 (card
+  # Privacy was rewritten on 13 Dec 2026 to describe what the customer app
+  # actually does: cash only (no card, no Wallet), no camera or photo access,
+  # location only on the customer's own tap. It therefore no longer mirrors the
+  # published page word for word, and the published page still needs the same
+  # correction (Ali, 5 Dec 2026: fix the site first, then copy it here).
+  # Terms is still the published text and still needs the site fixed: s5 (card
   # payments, Wallet), s2 and s6 (Wallet) and s1, s2 and s9 (pharmacies)
-  # and the matching Privacy lines describe card payments, a Wallet and
-  # pharmacies; v1 is cash on delivery only, no Wallet, no medicine
-  # (AGENTS.md rule 6). Bundled as published on purpose (Ali, 5 Dec 2026).
-  # Fix the site first, then copy the corrected pages into assets/legal.
+  # describe card payments, a Wallet and pharmacies, while v1 is cash on
+  # delivery only, no Wallet, no medicine (AGENTS.md rule 6).
   assets:
     - assets/legal/

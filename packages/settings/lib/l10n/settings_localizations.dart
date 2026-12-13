@@ -307,6 +307,24 @@ abstract class SettingsLocalizations {
   /// In en, this message translates to:
   /// **'We could not load your profile.'**
   String get profileLoadFailed;
+
+  /// Legal section header on Profile and Settings, above the Terms and Privacy rows
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legalSection;
+
+  /// Row that opens the bundled Terms of Service
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsLabel;
+
+  /// Row that opens the bundled Privacy Policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyLabel;
 }
 
 class _SettingsLocalizationsDelegate
