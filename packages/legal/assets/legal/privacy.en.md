@@ -78,7 +78,7 @@ Under the PDPL you can ask for access to your data and a copy of it; correction 
 
 Use Delete account in your profile, or write to support. Deleting your account clears the name, email address and phone number on your profile, removes the push tokens registered to your phones, and closes the account. An account with an order still in progress cannot be deleted until that order is finished.
 
-Your saved addresses stop being used, and their label, address text and phone number are cleared. The map point you placed, and the floor, apartment, landmark and note if you filled them in, stay on the address record: the map point cannot be blanked without a change to the database, and the deletion step does not clear the other four. The app no longer reads them, but they are still stored.
+Your saved addresses are cleared completely: the label, the address text, the phone number, the map point you placed, and the floor, apartment, landmark and note if you filled them in. Nothing that says where you live stays on them.
 
 Past orders stay in our records, for the accounting and legal reasons in section 9, and each order keeps the delivery address, the phone number and the floor, apartment, landmark and note it was sent with at the time it was placed. That copy is what the vendor's and the rider's records of the delivery read from, so it is not emptied when the account is.
 
