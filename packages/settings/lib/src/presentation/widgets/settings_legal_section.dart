@@ -25,10 +25,12 @@ class SettingsLegalSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = SettingsLocalizations.of(context);
+    // before the lookup: an instance with nothing to show needs no settings
+    // localizations, and a preview or a test that passes none must not crash
     if (onOpenTerms == null && onOpenPrivacy == null) {
       return const SizedBox.shrink();
     }
+    final l10n = SettingsLocalizations.of(context);
     return SettingsSection(
       title: l10n.legalSection,
       rows: [

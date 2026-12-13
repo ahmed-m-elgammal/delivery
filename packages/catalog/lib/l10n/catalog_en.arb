@@ -196,7 +196,7 @@
   "@guestProfileTitle": {
     "description": "Guest-state title on the profile tab (Ali 52467270)"
   },
-  "guestProfileMessage": "Your addresses, payment methods and settings live here",
+  "guestProfileMessage": "Your addresses, orders and settings live here",
   "@guestProfileMessage": {
     "description": "Guest-state message on the profile tab"
   },

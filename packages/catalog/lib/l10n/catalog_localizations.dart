@@ -346,7 +346,7 @@ abstract class CatalogLocalizations {
   /// Guest-state message on the profile tab
   ///
   /// In en, this message translates to:
-  /// **'Your addresses, payment methods and settings live here'**
+  /// **'Your addresses, orders and settings live here'**
   String get guestProfileMessage;
 
   /// Sign-in call to action on guest states

@@ -156,7 +156,7 @@ class CatalogLocalizationsEn extends CatalogLocalizations {
 
   @override
   String get guestProfileMessage =>
-      'Your addresses, payment methods and settings live here';
+      'Your addresses, orders and settings live here';
 
   @override
   String get signIn => 'Sign in';
