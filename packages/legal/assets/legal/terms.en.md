@@ -76,57 +76,53 @@ Drivers are independent contractors, not employees, agents, partners, or joint v
 
 Drivers must maintain valid identity documents, driving licences, and vehicle documentation, must keep them current while using the Service, and must conduct themselves professionally and lawfully when collecting and delivering orders. Drivers must deliver orders within a reasonable time of collection and must not open, tamper with, or consume order contents.
 
-## 11. Ratings and Reviews
-
-Ratings and reviews reflect the opinions of the users who submitted them and do not represent the views of Marketak. You may only submit reviews based on genuine experience with an order. We may remove content that is unlawful, defamatory, fraudulent, discriminatory, obscene, or that discloses another person's personal information, and we may suspend accounts that repeatedly abuse the review system.
-
-## 12. Intellectual Property
+## 11. Intellectual Property
 
 The Service, including its name, logo, design, software, algorithms, and all related Content, is owned by Marketak or its licensors and is protected by intellectual-property laws. Subject to your compliance with these Terms, we grant you a limited, revocable, non-exclusive, non-transferable licence to access and use the Service for its intended purpose on devices you own or control. Nothing in these Terms transfers any ownership rights to you.
 
-You retain ownership of content you submit (such as reviews and profile photos) but grant Marketak a worldwide, royalty-free, sublicensable licence to host, reproduce, adapt, display, and use that content solely as necessary to operate, improve, secure, and promote the Service.
+You retain ownership of the content you send us, such as the note you type at checkout or a message to support, and you grant Marketak a worldwide, royalty-free licence to use that content only as needed to run the Service and to answer you.
 
-## 13. Third-Party Services
+## 12. Third-Party Services
 
 The Service relies on third parties, including cloud hosting providers, map-tile hosting, and push-notification services, and may contain links to third-party websites or applications. We do not control third parties and are not responsible for their content, availability, or practices. Your dealings with third parties are solely between you and them, and their own terms and privacy policies apply.
 
-## 14. Availability and Changes to the Service
+## 13. Availability and Changes to the Service
 
 We aim to provide a reliable Service but do not guarantee that it will be uninterrupted, timely, or error-free. We may add, modify, suspend, or discontinue any part of the Service, including features, merchants, delivery areas, and operating hours, at any time and without liability. Maintenance windows or outages may temporarily limit functionality.
 
-## 15. Disclaimers
+## 14. Disclaimers
 
 The Service is provided "as is" and "as available" without warranties of any kind, whether express or implied, to the fullest extent permitted by law. We do not warrant that the Service will be uninterrupted or free of errors, that defects will be corrected, or that the Service is free of harmful components.
 
 We do not make any warranties about the quality, safety, authenticity, or legality of the goods offered by merchants or about the acts and omissions of drivers, and we do not guarantee that delivery will occur within any estimated time, which is indicative only.
 
-## 16. Limitation of Liability
+## 15. Limitation of Liability
 
 To the fullest extent permitted by applicable law, Marketak and its officers, employees, and agents will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of profits, revenue, data, or goodwill, arising from or related to your use of the Service.
 
 Our total aggregate liability for all claims arising out of or in connection with the Service or these Terms will not exceed the greater of: (a) the total value of the order or orders giving rise to the claim; or (b) five hundred Egyptian Pounds (EGP 500). Nothing in these Terms limits liability for death or personal injury caused by negligence, for fraud, or for any liability that cannot be excluded under Egyptian law.
 
-## 17. Indemnification
+## 16. Indemnification
 
 You agree to indemnify, defend, and hold harmless Marketak, its affiliates, and their respective officers, employees, and agents from and against any claims, liabilities, damages, losses, costs, and expenses (including reasonable legal fees) arising out of or in any way connected with your breach of these Terms, your violation of applicable law, or your misuse of the Service.
 
-## 18. Termination and Suspension
+## 17. Termination and Suspension
 
 You may stop using the Service and delete your account at any time through the app or by contacting support. We may, with or without notice, suspend or terminate your access to the Service if you materially breach these Terms, if we are required to do so by law, if we suspect fraud or unlawful activity, or for legitimate operational or security reasons.
 
 Upon termination, the licence granted to you ends immediately. Sections that by their nature should survive termination (including intellectual property, disclaimers, liability, indemnity, and governing law) will survive.
 
-## 19. Governing Law and Dispute Resolution
+## 18. Governing Law and Dispute Resolution
 
 These Terms and any dispute arising out of or in connection with them or the Service are governed by the laws of the Arab Republic of Egypt, without regard to conflict-of-law rules.
 
 We will always try to resolve concerns informally first — contact us through the app or at the address in the Contact section. If a dispute cannot be resolved amicably within thirty (30) days, it shall be submitted to the competent courts of Cairo, Arab Republic of Egypt, unless mandatory consumer-protection law provides otherwise.
 
-## 20. Changes to These Terms
+## 19. Changes to These Terms
 
 We may amend these Terms from time to time to reflect changes in our Service, technology, or legal requirements. The current version is always available in the app. For material changes we will provide notice through the Service (for example via in-app notification) or by other reasonable means before the changes take effect. Continued use of the Service after the effective date of the amended Terms constitutes acceptance of the amended Terms.
 
-## 21. Contact Us
+## 20. Contact Us
 
 Questions, complaints, and notices about these Terms may be directed to Marketak through in-app support or by email at support@marketak.com. Postal inquiries can be sent to our registered address, available on request from support.
 

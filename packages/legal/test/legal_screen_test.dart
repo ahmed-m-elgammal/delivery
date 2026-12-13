@@ -39,10 +39,11 @@ void main() {
     // section and bullet counts of the bundled pages. Both documents were
     // corrected on 13 Dec 2026 to describe what the customer app does (cash
     // only, no wallet or card, no camera, location on the customer's tap), so
-    // the counts moved with the text: Terms lost the Wallet definition.
+    // the counts moved with the text: Terms lost the Wallet definition and the
+    // Ratings and Reviews section, which the customer app has no screen for.
     const expected = {
-      (LegalDocument.terms, LegalLanguage.en): (21, 12),
-      (LegalDocument.terms, LegalLanguage.ar): (21, 12),
+      (LegalDocument.terms, LegalLanguage.en): (20, 12),
+      (LegalDocument.terms, LegalLanguage.ar): (20, 12),
       (LegalDocument.privacy, LegalLanguage.en): (16, 26),
       (LegalDocument.privacy, LegalLanguage.ar): (16, 26),
     };
