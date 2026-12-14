@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -8,17 +9,27 @@ import 'auth_config.dart';
 /// Android account picker; tests use a fake.
 abstract interface class GoogleIdTokenSource {
   /// Opens the native account picker and returns the ID token. Throws
-  /// [AuthCancelled] when the user closes it and [AuthFailed] otherwise.
+  /// [AuthCancelled] when the user closed it and [AuthFailed] otherwise,
+  /// including a cancel that arrived before the picker could be drawn.
   Future<String> idToken();
 }
 
-/// A closed picker is the only outcome the login screen stays quiet about.
-/// Every other failure has to reach the screen, including the one Google
-/// answers when it does not know this build: staying silent about that hid a
-/// sign-in that could never work (docs/google-sign-in.md). Pure, so the rule
-/// is tested without a device (test/google_sign_in_failure_test.dart).
-bool googleSignInWasCanceled(GoogleSignInExceptionCode code) =>
-    code == GoogleSignInExceptionCode.canceled;
+/// What a plugin failure means for the sign-in, given how long the picker had
+/// to be on screen.
+///
+/// A cancellation is the one outcome the login screen stays quiet about, so a
+/// cancellation that arrives before any picker could have been drawn must not
+/// count as one: Google answers a misconfigured Android client that way, and
+/// staying silent about it hid every such mistake (docs/google-sign-in.md).
+/// Pure, so the rule is tested without a device
+/// (test/google_sign_in_failure_test.dart).
+Exception googleSignInFailure(GoogleSignInException e, Duration pickerOpen) {
+  final isCancel = e.code == GoogleSignInExceptionCode.canceled;
+  if (isCancel && pickerOpen >= AppDuration.googlePickerCancelFloor) {
+    return const AuthCancelled();
+  }
+  return const AuthFailed();
+}
 
 /// Native Google sign-in (google_sign_in 7): the system account picker, so
 /// no browser page and no Supabase address on screen. Needs the OAuth web
@@ -31,24 +42,33 @@ class NativeGoogleIdTokenSource implements GoogleIdTokenSource {
 
   @override
   Future<String> idToken() async {
+    // counts the picker only, not the one-time initialize: a cancel has to be
+    // measured against the moment the picker was asked to appear
+    final picker = Stopwatch();
     try {
       // initialize runs once per process
       await (_ready ??= GoogleSignIn.instance.initialize(
         serverClientId: serverClientId,
       ));
+      picker.start();
       final account = await GoogleSignIn.instance.authenticate();
+      picker.stop();
       final token = account.authentication.idToken;
       if (token == null) throw const AuthFailed();
       return token;
     } on GoogleSignInException catch (e) {
+      picker.stop();
       // The device log is the only place the real reason exists: no OAuth
       // client for this package and the certificate the installed app is
       // signed with, a web client from another Cloud project, or no usable
-      // account. Android never falls back to a browser page, so this line is
-      // what says which one it was.
-      debugPrint('Google sign-in failed: ${e.code.name} ${e.description}');
-      if (googleSignInWasCanceled(e.code)) throw const AuthCancelled();
-      throw const AuthFailed();
+      // account. A cancel is logged too, because Google reports the first of
+      // those as one. Android never falls back to a browser page, so this
+      // line is what says which it was.
+      debugPrint(
+        'Google sign-in: ${e.code.name} after ${picker.elapsedMilliseconds}ms '
+        '(${e.description})',
+      );
+      throw googleSignInFailure(e, picker.elapsed);
     }
   }
 }

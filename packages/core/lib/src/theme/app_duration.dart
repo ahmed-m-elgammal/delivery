@@ -26,6 +26,16 @@ abstract final class AppDuration {
   /// sign-in, so a slow answer must not become the reason nothing happens.
   static const Duration providerCheck = Duration(seconds: 4);
 
+  /// How long the Android account picker has to be on screen before a cancel
+  /// can be the user changing their mind.
+  ///
+  /// A misconfigured Android client comes back from Google as a cancellation
+  /// in a few milliseconds, before any picker could have been drawn, and a
+  /// cancellation is the one sign-in outcome the login screen stays quiet
+  /// about. Anything that fast is treated as a failure so the screen and the
+  /// device log say so (docs/google-sign-in.md).
+  static const Duration googlePickerCancelFloor = Duration(seconds: 1);
+
   /// How long a GPS fix may take before the screen offers the text fields
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
