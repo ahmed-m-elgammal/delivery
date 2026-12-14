@@ -136,10 +136,12 @@ Play Console after an upload; before that, `bundletool` gives a close estimate.
 
 ## The size budget in CI
 
-The Android APK workflow fails a build when any split goes over 23,000,000
-bytes. The number came from the largest split on 82f41d5, x86_64 at 21,165,048
+The Android APK workflow fails a build when any split goes over 25,000,000
+bytes. The number came from the largest split on 1c412d6c, x86_64 at 23,024,735
 bytes, rounded up to the next 100,000 and given 8 percent for a routine Flutter
-or AGP upgrade to land in.
+or AGP upgrade to land in. It rose from 23,000,000 because Crashlytics 6.2.0
+brought its Android SDK and native crash libraries, about 1.9 MB on that split;
+the earlier number was the same calculation on 82f41d5 (21,165,048 bytes).
 
 Note which split set it: x86_64 is the emulator split, and no phone downloads
 it. So the budget protects the build from bloat rather than describing what a
