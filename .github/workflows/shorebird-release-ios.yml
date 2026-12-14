@@ -191,6 +191,10 @@ jobs:
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ inputs.release_version }}
         run: |
+          # Without pipefail the tee below hands back its own exit status, so a
+          # failed Xcode build reports success and the failure surfaces one
+          # step later as a missing IPA.
+          set -o pipefail
           case "$V" in
             *+*) ;;
             *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
@@ -231,6 +235,9 @@ jobs:
           V: ${{ inputs.release_version }}
           TRACK: ${{ inputs.track }}
         run: |
+          # Without pipefail the tee below hands back its own exit status, so a
+          # failed patch build reports success.
+          set -o pipefail
           shorebird patch ios \
             --release-version "$V" \
             --track "$TRACK" \
