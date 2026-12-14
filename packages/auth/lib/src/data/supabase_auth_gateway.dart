@@ -58,8 +58,12 @@ class SupabaseAuthGateway implements AuthGateway {
     } on TimeoutException {
       // a deep link that landed just after the wait still counts
       if (_backend.currentSession != null) return;
-      // the browser was closed or abandoned: same as a dismissed sheet
-      throw const AuthCancelled();
+      // Nothing came back for the whole wait. That is not the same as the
+      // user closing the sheet: a callback the app never receives looks
+      // exactly like this, and staying quiet hid a sign-in that could never
+      // work (docs/google-sign-in.md). Say it failed, so the screen offers a
+      // retry instead of going still.
+      throw const AuthFailed();
     } on AuthFailed {
       rethrow;
     } on AuthCancelled {

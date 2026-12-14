@@ -67,6 +67,8 @@ class SupabaseAuthBackend implements AuthBackend {
   Future<bool> launchOAuth(SocialProvider provider) async {
     final native = googleNative;
     if (provider == SocialProvider.google && native != null) {
+      // Android signs in through the picker or not at all: Ali's call on
+      // 14 Dec 2026, no browser page on that platform (docs/google-sign-in.md).
       return _signInWithGoogleToken(native);
     }
     // a browser page for a provider the project has switched off would answer
@@ -74,10 +76,18 @@ class SupabaseAuthBackend implements AuthBackend {
     final gate = providerGate;
     if (gate != null) await gate.check(provider);
     try {
-      return await _auth.signInWithOAuth(switch (provider) {
-        SocialProvider.apple => sb.OAuthProvider.apple,
-        SocialProvider.google => sb.OAuthProvider.google,
-      }, redirectTo: AuthConfig.redirectUrl);
+      return await _auth.signInWithOAuth(
+        switch (provider) {
+          SocialProvider.apple => sb.OAuthProvider.apple,
+          SocialProvider.google => sb.OAuthProvider.google,
+        },
+        redirectTo: AuthConfig.redirectUrl,
+        // The in-app browser is a Safari view that cannot hand a custom
+        // scheme back to the app, so the deep link carrying the code never
+        // arrives and the wait ends in silence. The system browser hands it
+        // back (docs/google-sign-in.md).
+        authScreenLaunchMode: sb.LaunchMode.externalApplication,
+      );
     } on sb.AuthException {
       throw const AuthFailed();
     }

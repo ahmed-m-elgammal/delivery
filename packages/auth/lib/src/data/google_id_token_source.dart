@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../domain/auth_exceptions.dart';
@@ -10,6 +11,14 @@ abstract interface class GoogleIdTokenSource {
   /// [AuthCancelled] when the user closes it and [AuthFailed] otherwise.
   Future<String> idToken();
 }
+
+/// A closed picker is the only outcome the login screen stays quiet about.
+/// Every other failure has to reach the screen, including the one Google
+/// answers when it does not know this build: staying silent about that hid a
+/// sign-in that could never work (docs/google-sign-in.md). Pure, so the rule
+/// is tested without a device (test/google_sign_in_failure_test.dart).
+bool googleSignInWasCanceled(GoogleSignInExceptionCode code) =>
+    code == GoogleSignInExceptionCode.canceled;
 
 /// Native Google sign-in (google_sign_in 7): the system account picker, so
 /// no browser page and no Supabase address on screen. Needs the OAuth web
@@ -32,9 +41,13 @@ class NativeGoogleIdTokenSource implements GoogleIdTokenSource {
       if (token == null) throw const AuthFailed();
       return token;
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const AuthCancelled();
-      }
+      // The device log is the only place the real reason exists: no OAuth
+      // client for this package and the certificate the installed app is
+      // signed with, a web client from another Cloud project, or no usable
+      // account. Android never falls back to a browser page, so this line is
+      // what says which one it was.
+      debugPrint('Google sign-in failed: ${e.code.name} ${e.description}');
+      if (googleSignInWasCanceled(e.code)) throw const AuthCancelled();
       throw const AuthFailed();
     }
   }
