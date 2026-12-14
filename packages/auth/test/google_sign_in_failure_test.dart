@@ -1,17 +1,55 @@
 import 'package:auth/auth.dart';
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// A closed picker and a picker Google refuses must not look the same. The
-/// first is the user changing their mind; the second is a build Google does
-/// not know, and Android has no browser page to fall back to, so it has to
-/// reach the screen as a failure (docs/google-sign-in.md).
+/// A closed picker and a picker that Google refused must not look the same.
+/// Google answers a misconfigured Android client as a cancellation, and a
+/// cancellation is the one outcome the login screen stays quiet about, so a
+/// cancel that arrives before any picker could have been drawn is a failure
+/// (docs/google-sign-in.md).
 void main() {
-  test('a closed picker is the only quiet outcome', () {
-    expect(googleSignInWasCanceled(GoogleSignInExceptionCode.canceled), isTrue);
+  const closed = GoogleSignInException(
+    code: GoogleSignInExceptionCode.canceled,
+    description: 'user closed the picker',
+  );
+
+  test('a cancel after the picker was up is the user changing their mind', () {
+    expect(
+      googleSignInFailure(closed, const Duration(seconds: 3)),
+      isA<AuthCancelled>(),
+    );
   });
 
-  test('every other failure is shown, never swallowed', () {
+  test('a cancel that arrives before a picker could be drawn is a failure', () {
+    // this is the shape a wrong fingerprint or a missing Android client takes
+    for (final waited in [
+      Duration.zero,
+      const Duration(milliseconds: 40),
+      const Duration(milliseconds: 300),
+    ]) {
+      expect(
+        googleSignInFailure(closed, waited),
+        isA<AuthFailed>(),
+        reason: '${waited.inMilliseconds}ms',
+      );
+    }
+  });
+
+  test('the floor itself is the boundary, and it is a real second', () {
+    const floor = AppDuration.googlePickerCancelFloor;
+    expect(floor, const Duration(seconds: 1));
+    expect(googleSignInFailure(closed, floor), isA<AuthCancelled>());
+    expect(
+      googleSignInFailure(
+        closed,
+        floor - const Duration(milliseconds: 1),
+      ),
+      isA<AuthFailed>(),
+    );
+  });
+
+  test('every non-cancel code is a failure however long it took', () {
     for (final code in [
       GoogleSignInExceptionCode.clientConfigurationError,
       GoogleSignInExceptionCode.providerConfigurationError,
@@ -20,7 +58,16 @@ void main() {
       GoogleSignInExceptionCode.uiUnavailable,
       GoogleSignInExceptionCode.userMismatch,
     ]) {
-      expect(googleSignInWasCanceled(code), isFalse, reason: code.name);
+      for (final waited in [
+        Duration.zero,
+        const Duration(seconds: 5),
+      ]) {
+        expect(
+          googleSignInFailure(GoogleSignInException(code: code), waited),
+          isA<AuthFailed>(),
+          reason: '${code.name} after ${waited.inSeconds}s',
+        );
+      }
     }
   });
 }

@@ -126,6 +126,15 @@ before the round-trip wait starts, so nothing spins for two minutes first.
 The reason itself is in the log line, because the screen cannot say more
 without leaking a developer message to a customer.
 
+One trap sits under all of that. Google reports a misconfigured Android
+client as a **cancellation**, and a cancellation is the one outcome the login
+screen deliberately stays quiet about, so the worst mistakes were invisible
+twice over. The app now measures how long the picker had to be on screen:
+a cancel that arrives in under a second, before any picker could have been
+drawn, is a failure, and it is logged with its code and description like
+everything else. A cancel after that is the user closing the picker, and
+stays quiet. `AppDuration.googlePickerCancelFloor` holds the boundary.
+
 ## 7. The trap: Play re-signs the app
 
 An Android OAuth client is bound to the package name and to the SHA-1 of the
@@ -177,6 +186,8 @@ register, which is exactly this trap; it now says both.
 - The certificate the installed app carries: `keytool -printcert -jarfile` on
   the APK from Play, or the Play Console page named in section 8.
 - What the picker said on a real device: `adb logcat | grep 'Google sign-in'`.
-  `No credential available` and the provider configuration message both mean
-  the Android client does not match the installed app; the console page in
-  section 8 is where that is fixed.
+  Every plugin failure prints its code, how long the picker was up, and its
+  description, cancellations included. `No credential available`, the
+  provider configuration message, or a `canceled` that came back in a few
+  milliseconds all mean the Android client does not match the installed app;
+  the console page in section 8 is where that is fixed.
