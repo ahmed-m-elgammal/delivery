@@ -209,10 +209,33 @@ In the Supabase dashboard, Authentication:
    it the app's Google sign-in comes back to a page Supabase refuses
    (`docs/decisions-log.md`, the mobile auth row). The same web client id goes
    into the repo variable `GOOGLE_WEB_CLIENT_ID`.
-4. The app's Google sign-in is native only when the Android OAuth client's
+4. Providers, Apple: on, with the Services ID as the client id, the Team ID,
+   the Key ID and the `.p8` key. The Services ID is created under the app's
+   primary App ID `com.jaylak.mobile`, which needs the Sign in with Apple
+   capability before a Services ID can exist at all, and the Services ID's
+   return URL in the Apple developer portal must be
+   `https://<ref>.supabase.co/auth/v1/callback`. While this switch is off the
+   app's Apple button opens a browser page that answers 400 "provider is not
+   enabled", the deep link never comes back, and the app refuses the attempt
+   before it opens the page (see the Apple row in `docs/decisions-log.md`).
+   Nothing in the repo can turn it on.
+5. The app's Google sign-in is native only when the Android OAuth client's
    SHA-1 matches the key the APK is signed with, which is the `8B:66` upload
    key (part 3). A build signed with anything else falls back to the browser
    redirect and fails without the allow-list entry above.
+
+Either provider switch can be read without the dashboard, using the
+publishable key that ships in the app:
+
+    curl -s -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$SUPABASE_URL/auth/v1/settings" | jq .external
+    curl -s -o /dev/null -w '%{http_code}\n' -G "$SUPABASE_URL/auth/v1/authorize" \
+      --data-urlencode "provider=apple" \
+      --data-urlencode "redirect_to=com.jaylak.mobile://login-callback/" \
+      -H "apikey: $SUPABASE_PUBLISHABLE_KEY"
+
+A switched-on provider answers 302 to the provider; a switched-off one answers
+400 `{"code":400,"error_code":"validation_failed","msg":"Unsupported provider:
+provider is not enabled"}`.
 
 Check it without touching anything: Actions, "Supabase verify", Run workflow.
 It prints the project name, status and the auth switches, and no secrets
