@@ -3,13 +3,17 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/features/profile/app_version.dart';
 import 'package:mobile/features/profile/last_order_date.dart';
 import 'package:mobile/features/profile/profile_wiring.dart';
 import 'package:orders/orders.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 import 'package:test_harness/test_harness.dart';
+
+/// The version the previews draw. Pinned, not the real app version, so a
+/// release that raises the build number does not invalidate every golden that
+/// shows the footer.
+const _previewVersion = '1.0.0';
 
 /// Rendered previews of the Profile tab for Ali's approval (Telegram
 /// 123035249 and 123313493): the real HomeScreen shell, the real profileTab
@@ -96,7 +100,7 @@ void main() {
           guestLegal: SettingsFooter(
             onOpenTerms: () {},
             onOpenPrivacy: () {},
-            version: appVersion,
+            version: _previewVersion,
           ),
           profileTabBuilder: guest
               ? null
@@ -111,6 +115,7 @@ void main() {
                     openTerms: () {},
                     openPrivacy: () {},
                     onSignedOut: () {},
+                    version: _previewVersion,
                   ),
                 ),
         ),
