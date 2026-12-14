@@ -221,9 +221,16 @@ What only Ali can supply, in the order it blocks a build:
    run at all.
 
 Run Actions -> **Shorebird release and patch (iOS)** -> Run workflow, mode
-`release`, a version like `1.0.0+1`. The first step lists, by name, every
+`release`, a version like `1.0.0+2`. The first step lists, by name, every
 variable and secret that is still missing, so a run does not stop at the first
 one; a run that has everything prints `all iOS inputs are set`.
+
+**A build number is spent the moment it is uploaded.** App Store Connect
+refuses a second upload of the same version and build number, so a build that
+has to be repeated gets the next number, not the same one: `1.0.0+1` was
+uploaded on 14 Dec 2026, so the next one is `1.0.0+2`. Shorebird keys a release
+to its full version as well, so a patch targets the number that was actually
+uploaded. Play is the same: a `versionCode` can never be reused.
 
 The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
 other way to get the first signed IPA, and needs the same team id, certificate

@@ -27,7 +27,7 @@ on:
         options: [release, patch]
         default: release
       release_version:
-        description: 'Version, build name and number, e.g. 1.0.0+1'
+        description: 'Version, build name and number, e.g. 1.0.0+2 (a build number is spent once it is uploaded)'
         required: true
       description:
         description: 'What this patch fixes, one line (patch only)'
@@ -225,7 +225,7 @@ jobs:
           set -o pipefail
           case "$V" in
             *+*) ;;
-            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+2"; exit 1 ;;
           esac
           shorebird release ios \
             --flutter-version='${{ inputs.flutter_version }}' \
@@ -274,7 +274,7 @@ jobs:
           # needs its build number for the same reason a release does.
           case "$V" in
             *+*) ;;
-            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+2"; exit 1 ;;
           esac
           shorebird patch ios \
             --release-version "$V" \
