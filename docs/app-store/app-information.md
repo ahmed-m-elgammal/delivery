@@ -115,7 +115,7 @@ Ali's call; `placeholders.md` lists it.
 | --- | --- |
 | Content Rights | **Yes, the app contains third-party content.** Menus, prices and shop photos come from the shops; the map is drawn from OpenStreetMap data under ODbL with the credit in `packages/location/lib/src/presentation/map_credit.dart`; fonts are Noto under the OFL, shipped with their licences. What has to exist behind this answer: written permission from each launch shop to use its name, menu and photos. That is a business document, not a repo file. |
 | License Agreement | Apple's standard EULA. The app's own Terms of Service are bundled and reachable in-app (Profile → Legal → Terms of Service), and they carry the 18+ term the rating override rests on. |
-| Export compliance (`ITSAppUsesNonExemptEncryption`) | **No** — the app uses HTTPS/TLS only, which is exempt. Add `ITSAppUsesNonExemptEncryption = false` to `app/ios/Runner/Info.plist`; it is not there today, and without it App Store Connect asks the question on every upload. |
+| Export compliance (`ITSAppUsesNonExemptEncryption`) | **No** — the app uses HTTPS/TLS only, which is exempt. `app/ios/Runner/Info.plist` already carries `ITSAppUsesNonExemptEncryption = false` (#615), so App Store Connect will not ask the question on every upload. |
 | DSA trader status | Only asked if the app is distributed in the EU. Availability is Egypt only for v1 (see below), so it does not arise. |
 
 ## Version and release
