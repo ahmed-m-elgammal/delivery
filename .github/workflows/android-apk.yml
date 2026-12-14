@@ -127,13 +127,16 @@ jobs:
       - name: check each split is inside the size budget
         env:
           # What a phone downloads is one split, so the budget is per split and not
-          # on the artifact total. 23,000,000 is the largest split on 82f41d5
-          # (x86_64, 21,165,048 bytes) rounded up to the next 100,000 plus 8 percent
-          # for a routine Flutter or AGP upgrade. x86_64 is the emulator split and no
-          # phone downloads it, so this guards the build against bloat rather than
-          # describing what a phone gets; arm64 and armeabi sit below it. One budget
-          # for all three on purpose. docs/mobile-release.md says how to raise it.
-          MAX_SPLIT_BYTES: '23000000'
+          # on the artifact total. 25,000,000 is the largest split on 1c412d6c
+          # (x86_64, 23,024,735 bytes) rounded up to the next 100,000 plus 8 percent
+          # for a routine Flutter or AGP upgrade: 23,100,000 * 1.08 is 24.95M. The
+          # rise from 23,000,000 is Crashlytics 6.2.0 and the Android SDK and native
+          # crash libraries it brings, about 1.9 MB on this split. x86_64 is the
+          # emulator split and no phone downloads it, so this guards the build
+          # against bloat rather than describing what a phone gets; arm64 and
+          # armeabi sit below it. One budget for all three on purpose.
+          # docs/mobile-release.md says how to raise it.
+          MAX_SPLIT_BYTES: '25000000'
         run: |
           {
             echo "| split | bytes | budget |"

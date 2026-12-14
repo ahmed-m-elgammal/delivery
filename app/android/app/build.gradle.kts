@@ -5,6 +5,9 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
+    // Uploads mapping.txt for every release build, so Crashlytics can retrace
+    // R8 frames (docs/crashlytics.md).
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing comes from android/key.properties (gitignored). CI writes

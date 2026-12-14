@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3792` bytes as written,
+The field takes up to 4000 bytes. The text below is `3990` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -86,6 +86,11 @@ WHAT THE APP DOES NOT DO
   WhatsApp, outside the app.
 - No advertising, no analytics, no tracking of any kind, and no ATT prompt.
 
+CRASH REPORTS
+Crash reports go to Firebase Crashlytics (Google) to find and fix faults.
+They carry the stack trace, phone model, and OS and app versions, and no name,
+phone, address or order text.
+
 NOTIFICATIONS
 The app explains in its own words what notifications are for before the system
 prompt appears. The only push is an order status change.
@@ -132,6 +137,7 @@ No feature is added or changed this way.
 | No out-of-range refusal | 2.3.1 accuracy | `calc_delivery_fee` (0013) flags out-of-range and raises the fee, never errors; `place_order` has no distance guard |
 | Rider side, role, how it is reached | **2.3.1(a)** and **2.5.19** | `packages/rider/lib/src/presentation/role_gate_view_model.dart` (a fresh sign-in always lands on the customer home; the profile row is the only way across), `app/lib/features/rider/rider_mode_row.dart` (the row exists only for an approved rider) |
 | No ratings, no live map, no chat, no ads, no tracking | 2.3.1 accuracy; 5.1.2(i) no ATT | `docs/spec-v3.1.md` non-goals; `GoogleService-Info.plist` analytics off; no IDFA in the app |
+| Crash reports, no customer details | 5.1.1 privacy label consistency | `docs/crashlytics.md` (D1–D3); `app/lib/main.dart` release-only hooks |
 | Account deletion, what it does | 5.1.1(v) | `supabase/migrations/0075_delete_my_account.sql`, `0173_delete_my_account_wipes_address.sql`, `0174_account_deletion_removes_login.sql` and the `delete-account` edge function (the login is deleted, not only the profile), policy section 11 |
 
 ## The rider route: what Ali has to decide

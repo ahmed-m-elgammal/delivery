@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 13, 2026
+Last updated: December 14, 2026
 
 Marketak ("we", "us", "our") respects your privacy. This policy explains what the Marketak customer app collects, why, who it is shared with, how long it is kept, how you delete it, and how to reach us. It describes the customer app only. Approved riders use a rider side of the same app, which shows them the orders assigned to them and uses the same account data described here.
 
@@ -17,8 +17,9 @@ Marketak is the controller of the personal data described in this policy. Our co
 - Order data: what you order, from which vendor, the total, the note you type at checkout, whether you collect the order or have it delivered, and the order's status history.
 - Notification data: the push token Firebase assigns to this phone, and whether you have order updates on.
 - Location data: read only when you tap "use my current location" on the address screen, only while the app is open, and only to place the pin. There is no background location, and the app reads your position at no other time.
+- Crash diagnostics: if the app crashes, it sends a report to Firebase Crashlytics (Google) with the technical details of the fault: the stack trace, your phone's model, and the operating system and app version. The report carries no name, phone number, address or order text, and it is not linked to your account.
 - Support messages: what you write to us through the support link. WhatsApp opens outside the app, and what you send there is also handled under WhatsApp's own terms.
-- What the app does not collect: no card or wallet data, because payment is cash; no camera or photo access; no contacts; no advertising identifier; and no crash-reporting or analytics data sent anywhere. Your cart, your language and your notification switch are kept on the phone.
+- What the app does not collect: no card or wallet data, because payment is cash; no camera or photo access; no contacts; no advertising identifier; and no analytics data sent anywhere. Your cart, your language and your notification switch are kept on the phone.
 
 ## 3. Why we use your data
 
@@ -28,6 +29,7 @@ Marketak is the controller of the personal data described in this policy. Our co
 - To send order status notifications, when you allow them.
 - To answer your support requests and complaints.
 - To detect abuse and fraud and keep the service secure.
+- To find and fix faults in the app.
 
 We do not use your data for advertising, we do not sell it, and we do not share it with data brokers.
 
@@ -47,6 +49,7 @@ Order updates are the only push the app sends, and a push exists because an orde
 - The rider: the delivery address, the map point, the note you typed, and the phone number to reach you, so the order can be delivered.
 - Supabase: the database and sign-in behind the service, under contractual confidentiality and security terms.
 - Firebase Cloud Messaging (Google): delivery of the order status notifications to your phone.
+- Firebase Crashlytics (Google): the crash diagnostics described in section 2, when the app crashes. The report is not linked to your account and carries no name, phone number, address or order text.
 - Our own map service: the map is drawn from map files Marketak serves itself, so your address and position are not sent to a third-party map provider.
 - The authorities: where the law, a court order, or the protection of someone's safety requires it.
 - A successor: if the service is sold or merged, the recipient takes on the same obligations as this policy.
