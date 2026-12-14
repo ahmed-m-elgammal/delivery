@@ -151,3 +151,46 @@ a time until none of them meant anything.
 
 Raising the budget is a decision with a reason. A change that needs more room
 says what it added and why, in the PR that raises it.
+
+## The menu photo service address
+
+A vendor's item photos are served by the gateway in `workers/menu-photos`, at
+`https://marketak-menu-photos.<account subdomain>.workers.dev`. The app reads it
+from a build value, `MENU_PHOTO_BASE_URL`, because the address differs between
+the test project and production.
+
+Nobody pastes that address. Each lane that compiles a release resolves it the
+same way the dashboard build does: the repository variable `MENU_PHOTOS_URL`
+when it is set, otherwise `tools/cf_worker_url.sh marketak-menu-photos`, which
+asks Cloudflare for the account's workers.dev subdomain and builds the address
+from the worker's name.
+
+    # the five lanes that pass it
+    .github/workflows/android-apk.yml
+    .github/workflows/android-aab.yml
+    .github/workflows/shorebird-release-android.yml
+    .github/workflows/shorebird-release-ios.yml   (the release and the patch step)
+    .github/workflows/shorebird-patch.yml
+
+Each of them fails the build when neither resolves, rather than passing an empty
+string. That is not belt-and-braces: the empty string is a working build. The
+app compiles `''`, `menuPhotoUrl()` answers null for every item, and every photo
+slot draws the shop placeholder, so a release with no photo service is
+indistinguishable from a menu where no vendor uploaded a photo. That is how all
+five lanes shipped without it. `tools/check_release_defines.sh` runs on every
+pull request and fails a lane that drops the flag, and the AAB lane reads the
+address back out of the compiled bundle, so a define that does not reach the
+build fails there too.
+
+A patch must carry the release's defines. A patch built without this one does
+not add photos to a release that had them: it takes them away.
+
+Running the app against the real gateway on a phone or emulator:
+
+    cd app
+    flutter run \
+      --dart-define=MENU_PHOTO_BASE_URL=https://marketak-menu-photos.<subdomain>.workers.dev
+
+and `tools/check_menu_photo_define.sh` runs the catalog tests with the value set,
+so the branch a release takes is executed in CI and not only the "no photo
+service" one.

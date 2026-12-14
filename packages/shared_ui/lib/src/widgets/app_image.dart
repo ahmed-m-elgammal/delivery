@@ -18,6 +18,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.fallback,
     super.key,
   }) : url = null;
 
@@ -26,6 +27,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.fallback,
     super.key,
   }) : image = null;
 
@@ -35,10 +37,18 @@ class AppImage extends StatelessWidget {
   final double? height;
   final BoxFit fit;
 
+  /// What a failed load draws. Null keeps the shared broken-image tile.
+  ///
+  /// A slot with a designed empty state passes that instead: a menu photo the
+  /// gateway no longer has is a photo that is not there, not a fault, and the
+  /// shop tile reads the same as the slot an item with no photo already draws.
+  final Widget? fallback;
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.sm);
     final url = this.url;
+    final failed = fallback;
     return ClipRRect(
       borderRadius: radius,
       child: url == null
@@ -54,20 +64,40 @@ class AppImage extends StatelessWidget {
                 return _ImagePlaceholder(width: width, height: height);
               },
               errorBuilder: (context, error, stack) =>
-                  _ImageFallback(width: width, height: height),
+                  failed ?? _ImageFallback(width: width, height: height),
             )
-          : CachedNetworkImage(
-              imageUrl: url,
-              cacheManager: AppImageCache.manager,
-              width: width,
-              height: height,
-              fit: fit,
-              placeholder: (context, url) =>
-                  _ImagePlaceholder(width: width, height: height),
-              errorWidget: (context, url, error) =>
-                  _ImageFallback(width: width, height: height),
+          : LayoutBuilder(
+              builder: (context, constraints) => CachedNetworkImage(
+                imageUrl: url,
+                cacheManager: AppImageCache.manager,
+                width: width,
+                height: height,
+                fit: fit,
+                // A vendor's photo arrives at camera resolution and lands in a
+                // slot 84 logical px wide, so decoding it whole holds twelve
+                // megapixels of bitmap to paint a thumbnail. Decode at the
+                // slot's own size instead. The disk cache keeps the original
+                // bytes, so a larger slot still gets the full picture, and a
+                // replaced photo still arrives as a new address.
+                memCacheWidth: _decodeWidth(context, constraints),
+                placeholder: (context, url) =>
+                    _ImagePlaceholder(width: width, height: height),
+                errorWidget: (context, url, error) =>
+                    failed ?? _ImageFallback(width: width, height: height),
+              ),
             ),
     );
+  }
+
+  /// The slot's width in device pixels, or null when the slot has no width to
+  /// read (an unbounded box), in which case the image decodes at its own size.
+  int? _decodeWidth(BuildContext context, BoxConstraints constraints) {
+    final slot =
+        width ?? (constraints.hasBoundedWidth ? constraints.maxWidth : null);
+    if (slot == null || !slot.isFinite || slot <= 0) return null;
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final pixels = (slot * ratio).round();
+    return pixels > 0 ? pixels : null;
   }
 }
 

@@ -51,6 +51,11 @@ jobs:
         run: python3 tools/check_module_deps.py
       - name: no hardcoded user-visible strings or colors
         run: tools/check_hardcoded_strings.sh
+      - name: every release lane passes the defines the app reads
+        # A lane that drops one of these compiles the empty fallback into the
+        # app, and a release lane can go days without running, so this is
+        # checked on the pull request instead of on the day of the release.
+        run: tools/check_release_defines.sh
       - name: no duplicated widgets
         run: python3 tools/check_duplicate_widgets.py
       - name: brand colors pass WCAG AA contrast
@@ -444,6 +449,8 @@ jobs:
           run_check 'packages/rider layout, pool and stop frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_screen_frames.sh
 
           run_check 'packages/orders Cairo order time' "$log_dir/packages_orders.log" bash tools/check_order_display_time_cairo.sh
+
+          run_check 'packages/catalog menu photo address with the release define' "$log_dir/packages_catalog.log" bash tools/check_menu_photo_define.sh
 
       - name: upload Flutter test logs
         if: always()

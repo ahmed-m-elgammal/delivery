@@ -152,6 +152,32 @@ jobs:
             echo "Paste this into Google Cloud -> APIs and Services -> Credentials -> the Android OAuth client."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: the menu photo gateway address
+        id: photos
+        # Item photos come from workers/menu-photos, and its address follows from
+        # its name and the account's workers.dev subdomain: tools/cf_worker_url.sh
+        # derives it, the same way the dashboard build gets it. The repository
+        # variable MENU_PHOTOS_URL overrides it. With neither, MENU_PHOTO_BASE_URL
+        # compiles empty and every item photo in this build is the placeholder.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OVERRIDE: ${{ vars.MENU_PHOTOS_URL }}
+        run: |
+          url="${OVERRIDE:-}"
+          if [ -z "$url" ]; then url=$(tools/cf_worker_url.sh marketak-menu-photos); fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "MENU_PHOTO_BASE_URL=$url" >> "$GITHUB_ENV"
+
+      - name: refuse to build when every item photo would be a placeholder
+        run: |
+          if [ -n "${MENU_PHOTO_BASE_URL:-}" ]; then
+            echo "item photos: $MENU_PHOTO_BASE_URL" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::error::MENU_PHOTO_BASE_URL resolved to nothing, so this build would draw the placeholder for every item photo. Set the repository variable MENU_PHOTOS_URL to the gateway's address (https://marketak-menu-photos.<subdomain>.workers.dev), or give this job CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID so tools/cf_worker_url.sh can derive it."
+          exit 1
+
       - name: shorebird release android
         working-directory: app
         env:
@@ -177,6 +203,7 @@ jobs:
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
             --dart-define=APP_VERSION="$V" \
+            --dart-define=MENU_PHOTO_BASE_URL="$MENU_PHOTO_BASE_URL" \
             | tee release-out.txt
 
       - name: keep the artifacts and the release log

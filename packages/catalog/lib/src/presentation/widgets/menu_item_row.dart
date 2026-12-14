@@ -205,6 +205,9 @@ class _MenuPhoto extends StatelessWidget {
                 : AppImage.network(
                     menuPhotoUrl(product.imageKey)!,
                     fit: BoxFit.cover,
+                    // a photo the gateway no longer has reads as the same
+                    // empty slot an item with no photo draws, not as a fault
+                    fallback: const AppPhotoPlaceholder(),
                   ),
           ),
           if (product.soldOut)

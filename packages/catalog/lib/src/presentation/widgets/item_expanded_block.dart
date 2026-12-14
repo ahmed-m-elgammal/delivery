@@ -194,7 +194,11 @@ class _Summary extends StatelessWidget {
                   // the app's own empty slot, the same one the row draws, so an
                   // item with no photo still looks finished
                   ? const AppPhotoPlaceholder()
-                  : AppImage.network(url, fit: BoxFit.cover),
+                  : AppImage.network(
+                      url,
+                      fit: BoxFit.cover,
+                      fallback: const AppPhotoPlaceholder(),
+                    ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
