@@ -58,9 +58,8 @@ problems and this folder cannot fix them:
 
 1. Apple Developer Program, team id, App Store provisioning profile, App Store
    Connect app record (audit P1).
-2. One build on a Mac. #615 committed the `Podfile` and lets the lane take the
-   team from variables; the build itself still has to happen, and nobody has run
-   one.
+2. One build. #615 landed the lane and it takes the team from the repository
+   variables; the build itself still has to succeed end to end.
 3. The privacy manifest reconciled (see `app-privacy.md`) and settled by
    inspecting the built IPA (audit P25).
 4. Host the privacy policy and terms at public URLs, then fill the placeholders
@@ -101,9 +100,10 @@ nobody should spend a day on them again:
   section 11 states what it does.
 
 P25 is answered too: #617 added the app-level privacy manifest, and the two
-entries it was missing are in. #615 answered the two code items this folder had
-listed for Ali: the `Podfile` is committed, and `ITSAppUsesNonExemptEncryption`
-is now `false` in `Info.plist`.
+entries it was missing are in. #615 answered the code items this folder had
+listed for Ali: the lane takes the team from repository variables and needs no
+`Podfile`, because every plugin is a Swift Package, and
+`ITSAppUsesNonExemptEncryption` is now `false` in `Info.plist`.
 
 Still open, and listed below: P1, P19.
 
@@ -117,10 +117,10 @@ listed here so nobody reads the notes as a fix:
   Content, User ID) were added, and Customer Support came out of the label
   because the app sends no support data. `app-privacy.md` carries the sending
   code behind each call.
-- **No signed build exists yet** (audit P1). #615 landed the `Podfile` and a lane
-  that can take the team from variables, but the team, the provisioning profile
-  and the App Store Connect record are still Ali's to create, and no build has
-  been run.
+- **No signed build exists yet** (audit P1). #615 landed a lane that can take
+  the team from variables, but the team, the provisioning profile and the App
+  Store Connect record are still Ali's to create, and no build has succeeded
+  yet.
 - **The rider side is behind an operator approval** (2.5.19 / 2.3.1). The notes
   disclose it, but a reviewer can only reach it if Ali arranges a route.
 - **Shorebird's patch policy allows new screens and business logic**
