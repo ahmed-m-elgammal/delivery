@@ -34,7 +34,6 @@ everything here exists to deliver an order to a person.
 | Contact Info → **Physical Address** | Yes | No | App Functionality | Saved delivery addresses: label, address text, floor, flat, landmark, note | §2, §9 |
 | Location → **Precise Location** | Yes | No | App Functionality | The map pin of a delivery address, and the device position read once when the customer taps "use my current location" | §2, §4 |
 | User Content → **Other User Content** | Yes | No | App Functionality | The order note, and the note and landmark on an address | §2 |
-| User Content → **Customer Support** | Yes | No | App Functionality | What the customer writes when they use the support link; it arrives by WhatsApp and is kept to answer it | §2, §9 |
 | Purchases → **Purchase History** | Yes | No | App Functionality | Orders, their items, totals and status history | §2, §9 |
 | Identifiers → **User ID** | Yes | No | App Functionality | The account id, and the Apple or Google subject behind it | §2 |
 | Identifiers → **Device ID** | Yes | No | App Functionality | The Firebase Cloud Messaging token registered for the phone, so a status change can reach it | §2, §5 |
@@ -48,6 +47,7 @@ everything here exists to deliver an order to a person.
 | Contacts | Not collected | No contacts API is linked or called |
 | Photos or Videos, Audio Data | Not collected | No camera, no picker, no microphone. `Info.plist` carries no camera, photo or microphone usage string, which matches the code. |
 | Browsing History | Not collected | No browser and no web view |
+| User Content → **Customer Support** | Not collected by the app | The Help controls build a `tel:` or `https://wa.me` link and hand it to the phone's dialler or to WhatsApp (`packages/help/lib/src/domain/support_contacts.dart`, opened through `url_launcher`). The app composes the message text locally and sends nothing itself, so there is no support data for it to declare. What the customer then sends is theirs, in WhatsApp, under WhatsApp's terms. An in-app support form, or a support request posted to the backend, would put this entry back. |
 | Search History | Not collected | The search text is sent to answer that one search and is not stored, not shown back and not used to build a profile. **Check before submitting:** if the Supabase project keeps statement logs long enough to read a query back, declare Search History instead; the answer follows the retention, not the intent. |
 | Diagnostics (crash, performance, other) | Not collected | No crash reporter and no analytics SDK. The app has no diagnostics upload path. |
 | Usage Data (product interaction, advertising data, other) | Not collected | No event logging. The cart, the language and the notification switch stay on the phone. |
@@ -78,32 +78,35 @@ App Privacy label have to line up before submission.
 
 ### What the manifest declares
 
-Seven collected data types, all linked, none tracking, all for app functionality:
+Nine collected data types, all linked, none tracking, all for app functionality:
 Name, Email Address, Phone Number, Physical Address, Precise Location, Purchase
-History, Device ID.
+History, Device ID, Other User Content and User ID. That is the same nine this
+label declares, in the same order of reasoning.
 
 Its `NSPrivacyAccessedAPITypes` array is empty, on purpose, and the reasoning is
-worth keeping (it is in the file's own comments): the app's own Swift and Dart code calls no required-reason API;
-`NSUserDefaults` is reached only through `shared_preferences_foundation`, which
-ships its own manifest declaring `NSPrivacyAccessedAPICategoryUserDefaults`
-(`1C8F.1`), and `firebase_messaging` ships one declaring `CA92.1`; `dart:io`'s
-file and boot-time calls live in `Flutter.framework`, which declares its own.
+worth keeping (it is in the file's own comments): the app's own Swift and Dart
+code calls no required-reason API; `NSUserDefaults` is reached only through
+`shared_preferences_foundation`, which ships its own manifest declaring
+`NSPrivacyAccessedAPICategoryUserDefaults` (`1C8F.1`), and `firebase_messaging`
+ships one declaring `CA92.1`; `dart:io`'s file and boot-time calls live in
+`Flutter.framework`, which declares its own.
 
-### Where the label and the manifest differ
+### The two entries added, and the one taken out
 
-This file's label declares ten data types. The manifest declares seven. The three
-it does not:
+The manifest landed in #617 with seven types. Two belonged in it and one did not
+belong in either file. Each call was made from the sending code, not from what the
+policy says in general terms:
 
-| Label entry | Manifest key | Grounded in | Recommendation |
-| --- | --- | --- | --- |
-| Other User Content | `NSPrivacyCollectedDataTypeOtherUserContent` | the order note and the address note, floor, flat and landmark; policy section 2 | **add it to the manifest** — it is collected and kept with the order |
-| Customer Support | `NSPrivacyCollectedDataTypeCustomerSupport` | what the customer writes through the support link; policy sections 2 and 9 | **add it** — it is kept to answer the request |
-| User ID | `NSPrivacyCollectedDataTypeUserID` | the account id the app is built around; policy section 2 | either add it, or drop it from the label and say why. It is the one of the three that can honestly go: nothing reads the id back to the person. |
+| Change | Where the data leaves the app |
+| --- | --- |
+| **Other User Content added** | The note on an order line (`p_lines[].note`, resolved by `place_order_lines`, migration 0165) and the address line's `p_floor`, `p_apartment`, `p_landmark` and `p_note` (`supabase_orders_gateway.dart:66-79`, migration 0156). Both are typed by the customer and stored with the order. `cancel_order` also takes a `p_reason`, but the app sends none today: the tracking screen calls it with no argument, so a cancel reason is not counted here. |
+| **User ID added** | Every call the app makes is made under the session's account id: `auth.uid()` is the first thing `place_order`, `add_address`, `save_profile`, `request_my_account_deletion` and the rest read, and the push token is registered against it (`supabase_device_token_registry.dart:18`). An account id that is stored and sent is a User ID. |
+| **Customer Support removed from the label** | Nothing to point at. The support route is `supportActions` in `packages/help/lib/src/domain/support_contacts.dart`: it builds a `tel:` URI and a `https://wa.me` URI with the order number prefilled, and `url_launcher` opens them. The app composes text and sends none. The one "contact the team" action that does reach the backend, the rider's deletion request, stores a timestamp and no text (`request_my_account_deletion`, 0090), so it is not support data either. |
 
-The rule that settles it: the manifest records what the app collects, the label
-tells the customer, and both have to match the policy. When they disagree, add to
-the manifest rather than trim the label, because the data is really being
-collected either way.
+The policy keeps its support paragraph (section 2, "Support messages"). That is
+correct and stays: the business does receive those messages, in WhatsApp. It is
+the App Store label that describes what the app collects, and the app collects
+none of it.
 
 ### The check that settles the rest
 
@@ -123,7 +126,9 @@ Before submitting, on a Mac, with the built IPA:
 ### Keeping the three in step
 
 The App Privacy label, the manifest and the in-app policy have to say the same
-thing. They do, once the three entries above are added, because all three come
-from the same list: name, email, phone, address, precise location, notes, support
-messages, orders, account id, push token. Change the app, and change all three;
+thing. They do now, because both lists come from the same place: name, email,
+phone, address, precise location, orders, push token, the text the customer types,
+and the account id. The policy is wider than the label on purpose in one place:
+it describes the support messages the business answers in WhatsApp, which the app
+never touches. Change the app, and change all three;
 the policy's sections 2 and 9 are the paragraphs that go stale first.

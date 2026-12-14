@@ -94,14 +94,15 @@ nobody should spend a day on them again:
 - **L7, "account deletion does not delete the account."** Fixed in PR #616, which
   merged while this folder was being written. A `delete-account` edge function
   anonymises the profile and then removes the `auth.users` login
-  (`supabase/migrations/0174_account_deletion_removes_login.sql`), the profile row
-  stays as a tombstone for the orders and the ledger, and signing up again with
-  the same number opens a new account. Policy section 11 was updated with it, and
-  the review notes now describe the deletion as it behaves.
+  (`supabase/migrations/0174_account_deletion_removes_login.sql`); the anonymised
+  profile row itself stays, and signing up again with the same number opens a new
+  account. The review notes describe the deletion as it behaves, and policy
+  section 11 states what it does.
 
-P25 is answered too: #617 added the app-level privacy manifest. PR #615 (a
-committed `Podfile` and a signing lane that fills from variables) is still open,
-so read it before believing the audit on P1.
+P25 is answered too: #617 added the app-level privacy manifest, and the two
+entries it was missing are in. PR #615 (a committed `Podfile` and a signing lane
+that fills from variables) is still open, so read it before believing the audit
+on P1.
 
 Still open, and listed below: P1, P19, P25.
 
@@ -110,10 +111,11 @@ Still open, and listed below: P1, P19, P25.
 Each of these is a real submission risk that better copy cannot remove. They are
 listed here so nobody reads the notes as a fix:
 
-- **The manifest declares seven data types and this label declares ten**
-  (audit P25). The manifest itself landed in #617 and is fine; the gap is the
-  three entries `app-privacy.md` names, with the policy section behind each and
-  which way to reconcile.
+- **Nothing here waits on the manifest any more** (audit P25). It declares the
+  same nine data types this label does; the two that #617 lacked (Other User
+  Content, User ID) were added, and Customer Support came out of the label
+  because the app sends no support data. `app-privacy.md` carries the sending
+  code behind each call.
 - **No signed build exists yet** (audit P1). PR #615 adds a `Podfile` and lets the
   lane take the team from variables, but the team, the provisioning profile and
   the App Store Connect record are still Ali's to create.
