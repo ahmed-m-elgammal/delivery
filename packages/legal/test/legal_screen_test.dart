@@ -41,11 +41,18 @@ void main() {
     // only, no wallet or card, no camera, location on the customer's tap), so
     // the counts moved with the text: Terms lost the Wallet definition and the
     // Ratings and Reviews section, which the customer app has no screen for.
+    //
+    // Privacy lost one bullet on 14 Dec 2026, in both languages: section 3's
+    // purpose about keeping records the tax and accounting law requires came
+    // out, with the retention rationale in sections 9 and 11 (Ali's decision,
+    // copy only). Section 9 keeps a single order-records line, so the bullet
+    // count falls by one and not two, and section 11's paragraph went without
+    // changing the heading count.
     const expected = {
       (LegalDocument.terms, LegalLanguage.en): (20, 12),
       (LegalDocument.terms, LegalLanguage.ar): (20, 12),
-      (LegalDocument.privacy, LegalLanguage.en): (16, 26),
-      (LegalDocument.privacy, LegalLanguage.ar): (16, 26),
+      (LegalDocument.privacy, LegalLanguage.en): (16, 25),
+      (LegalDocument.privacy, LegalLanguage.ar): (16, 25),
     };
     for (final entry in expected.entries) {
       final blocks = await _blocks(entry.key.$1, entry.key.$2);
