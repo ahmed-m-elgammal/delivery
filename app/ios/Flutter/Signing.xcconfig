@@ -1,0 +1,12 @@
+// Signing for a store build, kept in its own file so the values that belong to
+// Ali's Apple account are never committed and never have to be invented.
+//
+// Empty on purpose. `.github/workflows/shorebird-release-ios.yml` writes this
+// file on the macOS runner, from the repository variables IOS_DEVELOPMENT_TEAM
+// and IOS_PROVISIONING_PROFILE_NAME, before it builds. Nothing written here is
+// a secret: the certificate and the provisioning profile stay in repository
+// secrets.
+//
+// It is included with `#include?` from Debug.xcconfig and Release.xcconfig, so
+// a checkout without these values builds exactly as it did before this file
+// existed. docs/ota-updates.md has the setup order.

@@ -35,6 +35,13 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- False because the app encrypts nothing itself: every request is
+	     HTTPS through dart:io and the platform's TLS, Firebase and Supabase
+	     included, and no cipher and no crypto package is imported anywhere in
+	     app/ or packages/. Answers App Store Connect's export-compliance
+	     question at upload time instead of leaving the build in processing. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<!-- The two schemes the app passes to canLaunchUrl, and nothing else.
