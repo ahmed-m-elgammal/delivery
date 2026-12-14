@@ -200,10 +200,10 @@ takes the Xcode path as an input so both can be kept identical.
 
 What the repo already has, so Ali's steps below are the only ones left: the
 `ios/` project with bundle id `com.jaylak.mobile`, the app icon set, the push
-entitlement, the ar/en strings and the `Podfile`. The `Podfile` is committed
-and pins `platform :ios, '15.0'` to match `IPHONEOS_DEPLOYMENT_TARGET`;
-`Podfile.lock` cannot be written by hand, so the first run produces it on the
-runner and it is committed from that run.
+entitlement and the ar/en strings. The Xcode project takes its Flutter plugins
+as Swift Packages, so there is deliberately no `Podfile`. Adding one makes
+Flutter run `pod install` against an empty pod set, and the archive then stops
+at "The sandbox is not in sync with the Podfile.lock".
 
 What only Ali can supply, in the order it blocks a build:
 
@@ -230,8 +230,8 @@ variable and secret that is still missing, so a run does not stop at the first
 one; a run that has everything prints `all iOS inputs are set`.
 
 The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
-other way to get the first signed IPA and the `Podfile.lock`, and needs the
-same team id, certificate and profile installed locally.
+other way to get the first signed IPA, and needs the same team id, certificate
+and profile installed locally.
 
 ## Not built here
 
