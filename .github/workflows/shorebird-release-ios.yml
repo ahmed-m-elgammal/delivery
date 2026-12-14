@@ -191,6 +191,8 @@ jobs:
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           V: ${{ inputs.release_version }}
         run: |
+          # without pipefail the step would report success when the build fails and only tee succeeds
+          set -o pipefail
           case "$V" in
             *+*) ;;
             *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
@@ -231,6 +233,7 @@ jobs:
           V: ${{ inputs.release_version }}
           TRACK: ${{ inputs.track }}
         run: |
+          set -o pipefail
           shorebird patch ios \
             --release-version "$V" \
             --track "$TRACK" \
