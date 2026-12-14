@@ -66,5 +66,5 @@ Not a placeholder, but it belongs in the same round:
 - `app/pubspec.yaml` is at `version: 0.0.1`. `CFBundleShortVersionString` comes
   from `FLUTTER_BUILD_NAME`, so the version in App Store Connect and the version
   in the binary are the same number, and today that number is not a 1.0.
-- `ITSAppUsesNonExemptEncryption = false` is not in `Info.plist`. Adding it stops
-  App Store Connect asking the export-compliance question on every upload.
+- ~~`ITSAppUsesNonExemptEncryption` is missing from `Info.plist`.~~ Done in #615:
+  it is `false` there now.

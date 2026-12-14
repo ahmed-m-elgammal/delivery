@@ -58,8 +58,9 @@ problems and this folder cannot fix them:
 
 1. Apple Developer Program, team id, App Store provisioning profile, App Store
    Connect app record (audit P1).
-2. One build on a Mac. PR #615 commits the `Podfile` and lets the lane take the
-   team from variables; the build itself still has to happen.
+2. One build on a Mac. #615 committed the `Podfile` and lets the lane take the
+   team from variables; the build itself still has to happen, and nobody has run
+   one.
 3. The privacy manifest reconciled (see `app-privacy.md`) and settled by
    inspecting the built IPA (audit P25).
 4. Host the privacy policy and terms at public URLs, then fill the placeholders
@@ -100,11 +101,11 @@ nobody should spend a day on them again:
   section 11 states what it does.
 
 P25 is answered too: #617 added the app-level privacy manifest, and the two
-entries it was missing are in. PR #615 (a committed `Podfile` and a signing lane
-that fills from variables) is still open, so read it before believing the audit
-on P1.
+entries it was missing are in. #615 answered the two code items this folder had
+listed for Ali: the `Podfile` is committed, and `ITSAppUsesNonExemptEncryption`
+is now `false` in `Info.plist`.
 
-Still open, and listed below: P1, P19, P25.
+Still open, and listed below: P1, P19.
 
 ## What this folder cannot make true
 
@@ -116,9 +117,10 @@ listed here so nobody reads the notes as a fix:
   Content, User ID) were added, and Customer Support came out of the label
   because the app sends no support data. `app-privacy.md` carries the sending
   code behind each call.
-- **No signed build exists yet** (audit P1). PR #615 adds a `Podfile` and lets the
-  lane take the team from variables, but the team, the provisioning profile and
-  the App Store Connect record are still Ali's to create.
+- **No signed build exists yet** (audit P1). #615 landed the `Podfile` and a lane
+  that can take the team from variables, but the team, the provisioning profile
+  and the App Store Connect record are still Ali's to create, and no build has
+  been run.
 - **The rider side is behind an operator approval** (2.5.19 / 2.3.1). The notes
   disclose it, but a reviewer can only reach it if Ali arranges a route.
 - **Shorebird's patch policy allows new screens and business logic**
