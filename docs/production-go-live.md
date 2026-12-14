@@ -219,10 +219,25 @@ In the Supabase dashboard, Authentication:
    enabled", the deep link never comes back, and the app refuses the attempt
    before it opens the page (see the Apple row in `docs/decisions-log.md`).
    Nothing in the repo can turn it on.
-5. The app's Google sign-in is native only when the Android OAuth client's
-   SHA-1 matches the key the APK is signed with, which is the `8B:66` upload
-   key (part 3). A build signed with anything else falls back to the browser
-   redirect and fails without the allow-list entry above.
+5. The app's Google sign-in is native only when the Android OAuth client
+   matches both the package name and the SHA-1 of the certificate the
+   **installed** app is signed with. There are two certificates, not one:
+
+   - the `8B:66` upload key (part 3), which is what `android-apk.yml` and the
+     Shorebird builds sign with, so a CI APK works with its SHA-1 registered;
+   - the **Play App Signing** certificate, which is what a customer's install
+     from Play actually carries. Play re-signs every upload, so the `8B:66`
+     fingerprint is not the one a Play install has, and a client registered
+     only against it fails for every real customer while working on a test
+     device with a sideloaded APK.
+
+   Add the Play SHA-1 (Play Console, Test and release, Setup, App signing) to
+   the same Android OAuth client, and make sure that client lives in the Cloud
+   project that owns the web client id, not in the app's Firebase project.
+   Until both are right the picker refuses on every Play install and the login
+   screen shows its failure line: Android does not fall back to a browser page
+   (Ali, 14 Dec 2026). `docs/google-sign-in.md` has the whole flow, the ids
+   and the checks.
 
 Either provider switch can be read without the dashboard, using the
 publishable key that ships in the app:

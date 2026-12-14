@@ -67,9 +67,34 @@ void main() {
     expect(backend.launched, SocialProvider.apple);
   });
 
-  test('a sign-in that never comes back counts as dismissed', () async {
-    expect(gateway.signInWithGoogle(), throwsA(isA<AuthCancelled>()));
-  });
+  test(
+    'a sign-in that never comes back is a failure, not a dismissal',
+    () async {
+      // A callback the app never receives looks exactly like this. Staying
+      // quiet about it hid a sign-in that could never work.
+      expect(gateway.signInWithGoogle(), throwsA(isA<AuthFailed>()));
+    },
+  );
+
+  test(
+    'a picker Google refuses shows the failure line at once',
+    () async {
+      // Android has no browser page to fall back to, so the picker's refusal
+      // is the whole answer: it must not wait out the round trip and then go
+      // quiet.
+      final slow = SupabaseAuthGateway(
+        backend,
+        timeout: const Duration(seconds: 30),
+      );
+      backend.launchError = const AuthFailed();
+      final watch = Stopwatch()..start();
+      final vm = LoginViewModel(gateway: slow);
+      await vm.signInWithGoogle();
+      expect(vm.failed, isTrue);
+      expect(vm.outcome, isNull);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    },
+  );
 
   test('a page that could not open is a failure', () async {
     backend.launchResult = false;
@@ -102,12 +127,12 @@ void main() {
   });
 
   test(
-    'the view model stays quiet on timeout and shows failure on error',
+    'the view model shows the failure line when nothing comes back',
     () async {
-      final quiet = LoginViewModel(gateway: gateway);
-      await quiet.signInWithGoogle();
-      expect(quiet.failed, isFalse);
-      expect(quiet.outcome, isNull);
+      final silent = LoginViewModel(gateway: gateway);
+      await silent.signInWithGoogle();
+      expect(silent.failed, isTrue);
+      expect(silent.outcome, isNull);
 
       backend.launchResult = false;
       final failing = LoginViewModel(gateway: gateway);
@@ -115,6 +140,14 @@ void main() {
       expect(failing.failed, isTrue);
     },
   );
+
+  test('a closed sheet stays quiet on the view model', () async {
+    backend.launchError = const AuthCancelled();
+    final vm = LoginViewModel(gateway: gateway);
+    await vm.signInWithGoogle();
+    expect(vm.failed, isFalse);
+    expect(vm.outcome, isNull);
+  });
 
   test(
     'a deep link that stored without an event still signs in at the timeout',
