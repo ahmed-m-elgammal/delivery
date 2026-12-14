@@ -18,13 +18,24 @@ class CartLineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     final lang = Localizations.localeOf(context).languageCode;
+    // the vendor's own photo when the menu has one, the same address and the
+    // same empty slot as the menu row it was added from: a line that shows the
+    // photo on the menu and a grey shop tile in the cart reads as a bug
+    final photoUrl = menuPhotoUrl(line.product.imageKey);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         children: [
-          const AppPhotoPlaceholder(
+          SizedBox(
             width: AppSize.menuPhoto,
             height: AppSize.menuPhoto,
+            child: photoUrl == null
+                ? const AppPhotoPlaceholder()
+                : AppImage.network(
+                    photoUrl,
+                    fit: BoxFit.cover,
+                    fallback: const AppPhotoPlaceholder(),
+                  ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

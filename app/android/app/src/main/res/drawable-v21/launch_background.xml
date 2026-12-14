@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- The window the OS paints before the Flutter engine draws its first frame:
+     the brand crimson with the Speed M mark, the same pair the splash screen
+     shows, so a cold start does not flash white first. The mark is
+     drawable-*dpi/launch_mark.png, the white glyph from
+     docs/design/logo/final/marketak_icon_foreground.png. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <item android:drawable="@color/launch_background" />
+    <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:src="@drawable/launch_mark" />
+    </item>
 </layer-list>

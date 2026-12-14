@@ -108,6 +108,20 @@ check('the owning vendor reads the stored photo back, byte for byte', vendorGet.
 check('an admin can read it too', (await fetchPhoto(body.photo_key, adminToken)).status === 200);
 check('no token cannot read it', (await fetchPhoto(body.photo_key, null)).status === 401);
 
+// The customer app does not use that route. It builds the public one from the
+// stored key (packages/catalog/lib/src/domain/menu_photo.dart:
+// `<base>/menu/<vendor>/<file>`, the key with its `menus/` prefix dropped), and
+// it carries no token, so this is the read a customer's phone makes.
+const publicPath = body.photo_key.replace(/^menus\//, '');
+const publicGet = await fetch(`${GATEWAY}/menu/${publicPath}`);
+const publicBody = publicGet.ok ? Buffer.from(await publicGet.arrayBuffer()) : Buffer.alloc(0);
+check('the customer app reads the photo with no token, at the route it builds', publicGet.status === 200
+  && (publicGet.headers.get('content-type') ?? '').startsWith('image/')
+  && publicBody.equals(readFileSync(IMAGE)),
+  `${publicGet.status} ${publicGet.headers.get('content-type')} ${publicBody.byteLength} bytes`);
+const missingGet = await fetch(`${GATEWAY}/menu/${publicPath.replace(/[^/]+$/, 'gone.png')}`);
+check('a photo that is not there answers 404, so the app can draw its placeholder', missingGet.status === 404, `${missingGet.status}`);
+
 // what the review screen shows
 const { rows, unreadable } = rowsFromDraft(body.draft);
 const blocked = rows.filter((row) => problemsOf(row).length > 0);

@@ -50,6 +50,7 @@ side.
 
 Creating the bucket needs the token permission **Workers R2 Storage: Edit**.
 The worker's address is `https://marketak-menu-photos.<account subdomain>.workers.dev`; `tools/cf_worker_url.sh` derives it in CI and the dashboard build picks it up, nobody pastes it.
+The customer app takes the same address as its `MENU_PHOTO_BASE_URL` build value (docs/mobile-release.md); every lane that compiles a release passes it and refuses to build without it.
 Deploy runs from `main` only (`.github/workflows/menu-photos.yml`); pull
 requests run typecheck and tests.
 
