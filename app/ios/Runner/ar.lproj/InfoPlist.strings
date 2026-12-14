@@ -1,2 +1,8 @@
 /* The home screen name in Arabic. English is CFBundleDisplayName in Info.plist. */
 "CFBundleDisplayName" = "ماركتك";
+
+/* The location purpose strings. Apple's upload check wants both keys because
+   geolocator references the Always API; the app itself only asks for
+   when-in-use, so the two sentences say the same thing. */
+"NSLocationWhenInUseUsageDescription" = "يستخدم ماركتك موقعك لحفظ عنوان التوصيل الذي تختاره.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم ماركتك موقعك لحفظ عنوان التوصيل الذي تختاره.";

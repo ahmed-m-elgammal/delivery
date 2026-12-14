@@ -27,8 +27,8 @@ on:
         options: [release, patch]
         default: release
       release_version:
-        description: 'Version, build name and number, e.g. 1.0.0+1'
-        required: true
+        description: 'Patch only: the release phones are on, e.g. 1.0.0+4. A release takes its version from app/pubspec.yaml.'
+        required: false
       description:
         description: 'What this patch fixes, one line (patch only)'
         required: false
@@ -70,6 +70,35 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      - name: resolve the version
+        id: version
+        env:
+          MODE: ${{ inputs.mode }}
+          ASKED: ${{ inputs.release_version }}
+        run: |
+          # app/pubspec.yaml is the one place a release version is set, so the
+          # App Store build, the Play builds and the number on the profile
+          # screen cannot drift apart. A patch names the release it belongs to.
+          if [ "$MODE" = 'patch' ]; then
+            V="$ASKED"
+            case "$V" in
+              *+*) ;;
+              *) echo "::error::a patch needs the release it belongs to, like 1.0.0+4"; exit 1 ;;
+            esac
+          else
+            V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
+            case "$V" in
+              *+*) ;;
+              *) echo "::error::app/pubspec.yaml must carry a build number, like 1.0.0+4 (it is '$V')"; exit 1 ;;
+            esac
+            if [ -n "$ASKED" ] && [ "$ASKED" != "$V" ]; then
+              echo "::error::release_version is '$ASKED' but app/pubspec.yaml is '$V'. Bump the build number in app/pubspec.yaml for a release and leave this input empty."
+              exit 1
+            fi
+          fi
+          echo "value=$V" >> "$GITHUB_OUTPUT"
+          echo "version: $V" >> "$GITHUB_STEP_SUMMARY"
 
       - name: refuse to build before the app is initialized with Shorebird
         run: |
@@ -189,16 +218,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
-          V: ${{ inputs.release_version }}
+          V: ${{ steps.version.outputs.value }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
           # failed Xcode build reports success and the failure surfaces one
           # step later as a missing IPA.
           set -o pipefail
-          case "$V" in
-            *+*) ;;
-            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
-          esac
           shorebird release ios \
             --flutter-version='${{ inputs.flutter_version }}' \
             --build-name "${V%%+*}" \
@@ -207,6 +232,7 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=APP_VERSION="$V" \
             | tee ios-release-out.txt
 
       - name: upload the build to App Store Connect
@@ -232,7 +258,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
-          V: ${{ inputs.release_version }}
+          V: ${{ steps.version.outputs.value }}
           TRACK: ${{ inputs.track }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
@@ -251,7 +277,7 @@ jobs:
 
       - name: record what happened
         env:
-          V: ${{ inputs.release_version }}
+          V: ${{ steps.version.outputs.value }}
           DESCRIPTION: ${{ inputs.description }}
         run: |
           {
@@ -263,7 +289,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: shorebird-ios-${{ inputs.mode }}-${{ inputs.release_version }}
+          name: shorebird-ios-${{ inputs.mode }}-${{ steps.version.outputs.value }}
           path: |
             app/build/ios/ipa/*.ipa
             app/ios-release-out.txt
