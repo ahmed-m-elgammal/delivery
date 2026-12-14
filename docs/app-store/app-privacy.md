@@ -23,8 +23,9 @@ customer's words.
 ## Data types
 
 Every row is "collected": transmitted off the device and kept beyond the request
-that carried it. "Linked" means tied to the account, which all of it is, because
-everything here exists to deliver an order to a person.
+that carried it. "Linked" means tied to the account: nine of the ten rows are,
+because they exist to deliver an order to a person. Crash Data is the exception:
+it carries no account identifier.
 
 | Data type | Linked | Tracking | Purpose | What it is in this app | Policy |
 | --- | --- | --- | --- | --- | --- |
@@ -37,6 +38,7 @@ everything here exists to deliver an order to a person.
 | Purchases → **Purchase History** | Yes | No | App Functionality | Orders, their items, totals and status history | §2, §9 |
 | Identifiers → **User ID** | Yes | No | App Functionality | The account id, and the Apple or Google subject behind it | §2 |
 | Identifiers → **Device ID** | Yes | No | App Functionality | The Firebase Cloud Messaging token registered for the phone, so a status change can reach it | §2, §5 |
+| Diagnostics → **Crash Data** | No | No | App Functionality | Crash reports: the stack trace, device model, and OS and app version from an uncaught error in a release build. No name, phone, address, order text or account id goes with it | §2 |
 
 ### Data types that are not collected, and why
 
@@ -49,7 +51,7 @@ everything here exists to deliver an order to a person.
 | Browsing History | Not collected | No browser and no web view |
 | User Content → **Customer Support** | Not collected by the app | The Help controls build a `tel:` or `https://wa.me` link and hand it to the phone's dialler or to WhatsApp (`packages/help/lib/src/domain/support_contacts.dart`, opened through `url_launcher`). The app composes the message text locally and sends nothing itself, so there is no support data for it to declare. What the customer then sends is theirs, in WhatsApp, under WhatsApp's terms. An in-app support form, or a support request posted to the backend, would put this entry back. |
 | Search History | Not collected | The search text is sent to answer that one search and is not stored, not shown back and not used to build a profile. **Check before submitting:** if the Supabase project keeps statement logs long enough to read a query back, declare Search History instead; the answer follows the retention, not the intent. |
-| Diagnostics (crash, performance, other) | Not collected | No crash reporter and no analytics SDK. The app has no diagnostics upload path. |
+| Diagnostics → **Performance Data** and **Other Diagnostic Data** | Not collected | No performance data and no usage log are sent. Crash data is the exception and is in the collected table above: release-build crashes only. |
 | Usage Data (product interaction, advertising data, other) | Not collected | No event logging. The cart, the language and the notification switch stay on the phone. |
 | Sensitive Info | Not collected | Nothing of the kind is asked for or stored |
 | Surroundings, Body | Not collected | No AR, no motion or hand tracking |
@@ -62,10 +64,28 @@ code. What is in this build:
 | Partner | Why | What it means for the label |
 | --- | --- | --- |
 | **Supabase** | database, sign-in, the orders and catalog functions | Everything in the table above lands here. It is the app's own backend, so it is already described by these answers. |
-| **Firebase Cloud Messaging** (Google) | order status pushes | The FCM installation and token are the **Device ID** row. Firebase Analytics, Crashlytics and Performance are not enabled (`GoogleService-Info.plist`). |
+| **Firebase Cloud Messaging** (Google) | order status pushes | The FCM installation and token are the **Device ID** row. Firebase Analytics is switched off and Firebase Performance is not enabled (`GoogleService-Info.plist`). |
+| **Firebase Crashlytics** (Google) | crash reports, release builds only | The **Crash Data** row. The report is the stack trace and the device and app versions, with no account id, name, phone, address or order text (`docs/crashlytics.md`, decisions D1–D3). |
 | **Sign in with Apple** (Apple) | sign-in | Returns the name and email in the first two rows. Apple's own handling is Apple's to declare, not this app's. |
 | **Google Sign-In** | the alternative sign-in | Returns the same name and email. Its SDK ships its own privacy manifest, which declares the data it collects. |
 | **No one else** | | No ad network, no attribution SDK, no map provider (the map is drawn from tiles Marketak serves itself), no analytics |
+
+## Google Play Data safety
+
+The Play Console form is filled from these same answers. Where Play asks
+something App Store Connect does not:
+
+| Question | Answer |
+| --- | --- |
+| Does the app collect or share data? | Yes, it collects; nothing is shared with third parties for their own use |
+| Is data encrypted in transit? | Yes, over TLS |
+| Can users ask for their data to be deleted? | Yes: Delete account in Profile, or privacy@marketak.com |
+| Diagnostics → **Crash logs** | Collected, not shared, not optional, not linked to the account: the stack trace, device model, and OS and app version from an uncaught error in a release build |
+| Diagnostics → **Performance data**, **Other diagnostic data** | Not collected |
+| Data used for advertising or tracking | None |
+
+"Not optional" is the honest answer: crash reporting is switched on in every
+release build and there is no in-app switch (`docs/crashlytics.md`, D5).
 
 ## The privacy manifest
 
@@ -78,10 +98,12 @@ App Privacy label have to line up before submission.
 
 ### What the manifest declares
 
-Nine collected data types, all linked, none tracking, all for app functionality:
-Name, Email Address, Phone Number, Physical Address, Precise Location, Purchase
-History, Device ID, Other User Content and User ID. That is the same nine this
-label declares, in the same order of reasoning.
+Ten collected data types, all for app functionality and none tracking. Nine are
+linked to the account; Crash Data is not: Name, Email Address, Phone Number,
+Physical Address, Precise Location, Purchase History, Device ID, Other User
+Content, User ID and Crash Data. That is the same ten this label declares.
+Crash Data came with the Crashlytics PR (`docs/crashlytics.md`); it is the only
+entry not linked to the account.
 
 Its `NSPrivacyAccessedAPITypes` array is empty, on purpose, and the reasoning is
 worth keeping (it is in the file's own comments): the app's own Swift and Dart
@@ -127,8 +149,9 @@ Before submitting, on a Mac, with the built IPA:
 
 The App Privacy label, the manifest and the in-app policy have to say the same
 thing. They do now, because both lists come from the same place: name, email,
-phone, address, precise location, orders, push token, the text the customer types,
-and the account id. The policy is wider than the label on purpose in one place:
+phone, address, precise location, orders, push token, the text the customer
+types, and the account id; and crash diagnostics, which carry none of those and
+are not linked. The policy is wider than the label on purpose in one place:
 it describes the support messages the business answers in WhatsApp, which the app
 never touches. Change the app, and change all three;
-the policy's sections 2 and 9 are the paragraphs that go stale first.
+the policy's sections 2, 6 and 9 are the paragraphs that go stale first.

@@ -48,11 +48,16 @@ void main() {
     // copy only). Section 9 keeps a single order-records line, so the bullet
     // count falls by one and not two, and section 11's paragraph went without
     // changing the heading count.
+    //
+    // Privacy also gained three bullets on 14 Dec 2026, both languages, when
+    // Crashlytics shipped (docs/crashlytics.md): crash diagnostics in section 2,
+    // finding and fixing faults in section 3, and the Crashlytics partner in
+    // section 6. Same headings.
     const expected = {
       (LegalDocument.terms, LegalLanguage.en): (20, 12),
       (LegalDocument.terms, LegalLanguage.ar): (20, 12),
-      (LegalDocument.privacy, LegalLanguage.en): (16, 25),
-      (LegalDocument.privacy, LegalLanguage.ar): (16, 25),
+      (LegalDocument.privacy, LegalLanguage.en): (16, 28),
+      (LegalDocument.privacy, LegalLanguage.ar): (16, 28),
     };
     for (final entry in expected.entries) {
       final blocks = await _blocks(entry.key.$1, entry.key.$2);

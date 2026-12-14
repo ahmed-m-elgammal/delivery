@@ -64,7 +64,9 @@ must not be mixed in the app.
 
 1. `app/pubspec.yaml`: add `firebase_crashlytics: ^6.2.0`. It requires Flutter
    >= 3.44 / Dart ^3.12 and `firebase_core ^5.1`, which fits the pinned
-   `>=5.2.0 <5.3.0`. `app/pubspec.lock` is regenerated with Flutter 3.50.2.
+   `>=5.2.0 <5.3.0`. `app/pubspec.lock` takes the two new entries from pub.dev's
+   published versions and hashes, because this checkout's Flutter cannot run
+   `pub get` (section 1); CI's `flutter pub get` is the confirmation.
 2. `app/lib/main.dart`, after `Firebase.initializeApp` and before `runApp`:
 
    ```dart

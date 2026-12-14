@@ -4,8 +4,9 @@ import 'package:catalog/catalog_testing.dart';
 import 'package:cart/cart.dart';
 import 'package:core/core.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show kReleaseMode, TargetPlatform, defaultTargetPlatform;
 import 'package:help/help.dart';
 import 'package:legal/legal.dart';
 import 'package:location/location.dart';
@@ -99,6 +100,26 @@ RestoredSession? _restoredSession;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Uncaught Dart errors go to Crashlytics, release builds only, so a dev run
+  // never fills the dashboard (docs/crashlytics.md). The key is the only thing
+  // sent about the build: test, live and demo builds share one Firebase app.
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+    kReleaseMode,
+  );
+  if (kReleaseMode) {
+    FirebaseCrashlytics.instance.setCustomKey(
+      'backend',
+      _supabaseUrl.isEmpty ? 'demo' : 'live',
+    );
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    };
+    WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  }
   if (_supabaseUrl.isNotEmpty && _supabasePublishableKey.isNotEmpty) {
     try {
       final gateway = await SupabaseAuthBackend.connect(

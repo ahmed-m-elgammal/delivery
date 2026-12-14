@@ -25,9 +25,11 @@
 	  What the app itself collects: the name, email and phone on the account,
 	  the saved addresses, the map point, the orders, the push token registered
 	  for the phone, the text the customer types (the note on an order line,
-	  and the floor, flat, landmark and note on an address), and the account id
-	  every call is made under. Every entry is linked to the
-	  account and none is used for tracking.
+	  and the floor, flat, landmark and note on an address), the account id
+	  every call is made under, and crash diagnostics (Crashlytics: the
+	  stack trace, device model, and OS and app version; no name, phone,
+	  address or order text). Everything but the crash diagnostics is
+	  linked to the account; nothing is used for tracking.
 
 	  Customer Support is deliberately absent. The Help controls on an order
 	  build a tel: or https://wa.me link and hand it to the phone's dialler or
@@ -139,6 +141,18 @@
 			<string>NSPrivacyCollectedDataTypeUserID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

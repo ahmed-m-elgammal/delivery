@@ -22,7 +22,10 @@ Questions that must be answered by Ali before the tasks that need them are in "O
 - [ ] 0.10 Row Level Security policies and tests (policies written for every table and role in 0017; role-based behavior tests still to write) for every table and every role (customer, rider, vendor, admin).
 - [ ] 0.11 Settings table seeded (done: 0010 seeds all defaults, typed server readers; the app-side typed client is still open) with all spec defaults (see AGENTS.md Rule 5) and a typed settings client.
 - [ ] 0.12 Auth [SUPERSEDED, Ali 56516301: Supabase Auth directly, no Firebase link; Firebase is for push only; see decisions-log]: Firebase Auth for Google and Apple linked to Supabase (verify the link works before building on it; fallback is Supabase Auth). Role claims (customer, rider, vendor, admin). Riders sign in like anyone else. Sign in with Apple setup (Apple developer account, Apple's rule on offering it next to Google sign-in checked).
-- [ ] 0.13 Firebase project, FCM, Crashlytics setup; Sentry for web.
+- [ ] 0.13 Firebase project, FCM, Crashlytics setup; Sentry for web. Crashlytics is
+in the app (`docs/crashlytics.md`; a release-build crash is still to confirm on a
+phone) and Sentry for the web dashboards is open, so the box stays unticked until
+Sentry lands.
 - [ ] 0.14 Nightly database backup to Cloudflare R2, with a tested restore. Confirm if R2 needs a card at signup.
 - [ ] 0.15 Map spike (R2 setup as in 0.8): North Sinai Protomaps file on R2 plus the Flutter vector map plugin; confirm PMTiles support works, otherwise pick the paid tile fallback. Test the pin-drop with real addresses from the launch city early. Name the city in this task once Ali gives it (launch is one city in North Sinai, exact city and service boundary deferred).
 - [x] 0.16 (rules in docs/rules-v1.md) Server-side fee engine (flat and per-distance, straight-line x1.3, multi-vendor additive and compounding, out-of-range rule) with unit tests from the spec examples.
