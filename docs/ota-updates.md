@@ -122,10 +122,16 @@ in the file.
 
 ## Running a release
 
+The version is not typed into a workflow. `app/pubspec.yaml` holds it, as
+`version: 1.0.0+4`. Everything on the name side is what users see; the number
+after the `+` is the Android versionCode, the App Store build number and the
+number on the profile screen. **Raise that build number by one for every
+build** (now `1.0.0+4`, next `1.0.0+5`): Play and App Store Connect both
+refuse a number they have already received, and the release lanes read the
+pubspec, so the stores cannot drift apart.
+
 Actions -> **Shorebird release (Android)** -> Run workflow.
 
-- `release_version`: build name and number together, e.g. `1.0.0+1`. This is
-  the version users see and the version a patch later targets.
 - `artifact`: `aab` for Google Play, `apk` for a rehearsal on a real phone.
 - `flutter_version`: `latest`, or a version from
   `shorebird flutter versions list`. Keep the same version for later releases
@@ -135,9 +141,9 @@ The workflow keeps the `.aab` (or `.apk`) and the release log as artifacts.
 Upload the `.aab` to Play Console by hand for now; automating that needs a Play
 service account, which is not set up.
 
-A rehearsal on a real phone is its own release: build it as an `apk` with its
-own version (say `0.0.1+10`), install it, patch it, and confirm the patch
-lands. Then the store release is a separate version (`1.0.0+1`) built as an
+A rehearsal on a real phone is its own release: raise the build number in
+`app/pubspec.yaml`, build it as an `apk`, install it, patch it, and confirm the
+patch lands. Then raise the number again and build the store release as an
 `aab`.
 
 ## Running a patch
@@ -228,9 +234,12 @@ What only Ali can supply, in the order it blocks a build:
    run at all.
 
 Run Actions -> **Shorebird release and patch (iOS)** -> Run workflow, mode
-`release`, a version like `1.0.0+1`. The first step lists, by name, every
-variable and secret that is still missing, so a run does not stop at the first
-one; a run that has everything prints `all iOS inputs are set`.
+`release`. The version comes from `app/pubspec.yaml`, the same place the
+Android lanes take it, so raise its build number for every build (see
+"Running a release" above). `release_version` is only for a patch, where it
+names the release phones are on. The first step lists, by name, every variable
+and secret that is still missing, so a run does not stop at the first one; a
+run that has everything prints `all iOS inputs are set`.
 
 The lane needs no Mac of its own. A build off CI, on a Mac with Xcode, is the
 other way to get the first signed IPA, and needs the same team id, certificate

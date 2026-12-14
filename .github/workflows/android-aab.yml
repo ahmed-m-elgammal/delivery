@@ -182,7 +182,8 @@ jobs:
             --dart-define=SUPABASE_URL="$BACKEND_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$BACKEND_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
-            --dart-define=MAP_TILES_URL="$MAP_TILES_URL"
+            --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=APP_VERSION="$VERSION_NAME+$VERSION_CODE"
 
       - name: prove what Play will receive
         env:

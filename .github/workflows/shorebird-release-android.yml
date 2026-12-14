@@ -8,9 +8,6 @@ name: Shorebird release (Android)
 on:
   workflow_dispatch:
     inputs:
-      release_version:
-        description: 'Version users will see, build name and number, e.g. 1.0.0+1'
-        required: true
       artifact:
         description: 'aab for Google Play, apk for a rehearsal on a real phone'
         type: choice
@@ -44,14 +41,18 @@ jobs:
             exit 1
           fi
 
-      - name: check the version input
-        env:
-          V: ${{ inputs.release_version }}
+      - name: resolve the version from app/pubspec.yaml
+        id: version
         run: |
+          # app/pubspec.yaml is the one place a release version is set. Its
+          # build number is the versionCode, so raise it for every build:
+          # Play rejects a code it has already received.
+          V="$(sed -n 's/^version:[[:space:]]*//p' app/pubspec.yaml | head -1 | tr -d '[:space:]')"
           case "$V" in
             *+*) ;;
-            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+            *) echo "::error::app/pubspec.yaml must carry a build number, like 1.0.0+4 (it is '$V')"; exit 1 ;;
           esac
+          echo "value=$V" >> "$GITHUB_OUTPUT"
           echo "release version: $V" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: a store release must carry the real backend config
@@ -158,7 +159,7 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
-          V: ${{ inputs.release_version }}
+          V: ${{ steps.version.outputs.value }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
           # failed Gradle build reports success and the failure surfaces one
@@ -175,12 +176,13 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=APP_VERSION="$V" \
             | tee release-out.txt
 
       - name: keep the artifacts and the release log
         env:
           WANT: ${{ inputs.artifact }}
-          V: ${{ inputs.release_version }}
+          V: ${{ steps.version.outputs.value }}
         run: |
           # `--artifact apk` makes Shorebird build the bundle and then also the
           # apk, so an apk release leaves both files behind; take what is there
@@ -214,9 +216,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shorebird-android-${{ inputs.artifact }}-${{ inputs.release_version }}
+          name: shorebird-android-${{ inputs.artifact }}-${{ steps.version.outputs.value }}
           path: |
-            marketak-${{ inputs.release_version }}.*
+            marketak-${{ steps.version.outputs.value }}.*
             app/release-out.txt
           if-no-files-found: warn
           retention-days: 30
