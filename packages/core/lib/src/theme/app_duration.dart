@@ -16,6 +16,16 @@ abstract final class AppDuration {
   /// How long a sign-in waits for the browser round trip.
   static const Duration signInWait = Duration(minutes: 2);
 
+  /// How long the app waits for the auth server to say whether a provider is
+  /// switched on, before it opens the provider's page without that answer.
+  ///
+  /// One settings read on the tap, before any page opens: a few hundred bytes
+  /// and one round trip. It is bounded so that a phone with no usable network
+  /// opens the page it would have opened anyway instead of leaving the tap
+  /// waiting: the check exists to refuse a switched-off provider, never a
+  /// sign-in, so a slow answer must not become the reason nothing happens.
+  static const Duration providerCheck = Duration(seconds: 4);
+
   /// How long a GPS fix may take before the screen offers the text fields
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);

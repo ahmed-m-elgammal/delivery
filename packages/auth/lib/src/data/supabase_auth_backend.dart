@@ -5,18 +5,28 @@ import '../domain/auth_exceptions.dart';
 import 'auth_backend.dart';
 import 'auth_config.dart';
 import 'google_id_token_source.dart';
+import 'provider_availability.dart';
 import 'restored_session.dart';
 import 'supabase_auth_gateway.dart';
 
 /// Thin adapter from the Supabase client to [AuthBackend]. Holds no
 /// rules; those live in [SupabaseAuthGateway] and are unit tested.
+///
+/// The one exception is [providerGate]: only this adapter knows which path a
+/// provider takes (a native picker or a browser page), and only the browser
+/// path needs the project's switch read first. The rule itself is
+/// [ProviderGate], unit tested on its own.
 class SupabaseAuthBackend implements AuthBackend {
-  SupabaseAuthBackend(this._auth, {this.googleNative});
+  SupabaseAuthBackend(this._auth, {this.googleNative, this.providerGate});
 
   final sb.GoTrueClient _auth;
 
   /// Native Google sign-in; null falls back to the browser page.
   final GoogleIdTokenSource? googleNative;
+
+  /// Refuses a provider page the project has switched off, so that failure
+  /// shows on the login screen instead of looking like a dismissed sheet.
+  final ProviderGate? providerGate;
 
   /// Starts the Supabase client with the public URL and publishable
   /// key (never a service-role key) and returns the real gateway.
@@ -35,6 +45,9 @@ class SupabaseAuthBackend implements AuthBackend {
       SupabaseAuthBackend(
         sb.Supabase.instance.client.auth,
         googleNative: native,
+        providerGate: ProviderGate(
+          SupabaseProviderAvailability(url: url, publishableKey: publishableKey),
+        ),
       ),
     );
   }
@@ -56,6 +69,10 @@ class SupabaseAuthBackend implements AuthBackend {
     if (provider == SocialProvider.google && native != null) {
       return _signInWithGoogleToken(native);
     }
+    // a browser page for a provider the project has switched off would answer
+    // 400 in the tab and never come back, so it is refused here instead
+    final gate = providerGate;
+    if (gate != null) await gate.check(provider);
     try {
       return await _auth.signInWithOAuth(switch (provider) {
         SocialProvider.apple => sb.OAuthProvider.apple,
