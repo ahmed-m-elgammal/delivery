@@ -98,27 +98,18 @@ the secret's name in the message, instead of a Gradle build failing at
 fails that way, the missing secret is `ANDROID_KEY_ALIAS` (the alias passed to
 `keytool -genkeypair`, usually `upload`), not a damaged keystore.
 
-### Initialize the app once
+### The app is already initialized
 
-`app/shorebird.yaml` is committed with a placeholder `app_id` so the app builds
-and the asset is wired. Replace it once, with the CLI signed in as Ali's
-account:
+`app/shorebird.yaml` holds the real app id, `2eb774e4-8bb0-4557-a1b7-33d0afff5186`,
+and is committed. It is the one thing in this folder that must not be redone:
+`shorebird init` creates a **new** app with a new id, and every build already on
+a phone keeps asking the old id for patches, so those builds would never take
+another patch. Do not delete or regenerate the file, and do not run
+`shorebird init` or `shorebird init --force` in `app/`.
 
-```
-cd app
-rm shorebird.yaml          # init stops if a file is already there
-shorebird init --display-name Marketak
-git add shorebird.yaml pubspec.yaml && git commit -m "ota: the real Shorebird app id"
-```
-
-`init` writes the real `app_id`, keeps `shorebird.yaml` in `pubspec` assets and
-checks that the app is ready (INTERNET permission, no legacy
-`keepDebugSymbols`). Do not run `shorebird init --force` after the first
-release: it creates new apps and the builds already on phones keep asking the
-old id for patches.
-
-The release and patch workflows refuse to run while the placeholder is still
-in the file.
+The release and patch workflows refuse to run while the file still holds the
+placeholder id, so a lane that was never initialized fails in seconds instead of
+releasing an app no device will patch.
 
 ## Running a release
 
@@ -222,8 +213,10 @@ What only Ali can supply, in the order it blocks a build:
    `APPSTORE_CONNECT_*` secrets. Without it the IPA stays an artifact and
    nothing is uploaded; with it the run uploads the build.
 4. **The app record in App Store Connect** for `com.jaylak.mobile`. Apple needs
-   it before any build can be attached to an app, and it cannot be created
-   without the API key above.
+   it before any build can be attached to an app. Create it in the web UI
+   (App Store Connect -> Apps -> + -> New App) once the bundle id is registered
+   in the developer portal; the API key above is needed to upload a build, not
+   to create the record.
 5. **`IOS_RELEASE_ENABLED` = `true`**, set last. Until then the lane does not
    run at all.
 
