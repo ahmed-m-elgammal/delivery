@@ -10,11 +10,11 @@ each heading is the field name in App Store Connect.
 | `app-information.md` | App-level fields: privacy policy URL, category, age rating answers, content rights, copyright, primary language, availability, version | Answers written; URLs and legal entity need Ali |
 | `listing-en.md` | English listing: name, subtitle, keywords, description, promotional text, what's new, support and marketing URLs | Written |
 | `listing-ar.md` | Arabic listing, the same fields | Written |
-| `app-privacy.md` | App Privacy questionnaire answers, mapped to the code and to the in-app policy, plus what the privacy manifest must declare | Answers written; the manifest itself does not exist yet |
+| `app-privacy.md` | App Privacy questionnaire answers, mapped to the code and to the in-app policy, plus what the privacy manifest must declare | Answers written; the manifest is in the app since #617 |
 | `screenshots.md` | Screenshot plan: required sizes for a universal app, the shot list in both languages, the overlay copy, and the strings that must not appear | Written; the shots themselves are not taken |
 | `placeholders.md` | Every value Ali has to supply, in one list, with where it is used | Open |
 
-Written against `main` at `4de785b`, and against the static audit in
+Written against `main` at `0292ea56`, and against the static audit in
 `marketak-appstore-audit-37a5969c.md` (which describes commit `03258e1`). Where
 the audit and the code disagree today, the code wins and this folder says so.
 

@@ -27,7 +27,7 @@ on:
         options: [release, patch]
         default: release
       release_version:
-        description: 'Version, build name and number, e.g. 1.0.0+1'
+        description: 'Version, build name and number, e.g. 1.0.0+2 (a build number is spent once it is uploaded)'
         required: true
       description:
         description: 'What this patch fixes, one line (patch only)'
@@ -39,7 +39,9 @@ on:
         default: staging
       flutter_version:
         description: 'Flutter version for a release (patch uses the release version)'
-        default: latest
+        # Pinned like ci.yml and the Android lanes, so a release and its patches
+        # cannot land on different Flutter versions by accident.
+        default: 3.50.2
       xcode:
         description: 'Xcode to build with, as installed on the runner image'
         default: /Applications/Xcode_26.6.app
@@ -65,7 +67,10 @@ jobs:
 
   ios:
     needs: gate
-    if: vars.IOS_RELEASE_ENABLED == 'true'
+    # Only main. A dispatch from a branch would upload unmerged code to App
+    # Store Connect, which happened four times on 14 Dec while the lane was
+    # being fixed.
+    if: vars.IOS_RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -83,6 +88,11 @@ jobs:
         env:
           TEAM: ${{ vars.IOS_DEVELOPMENT_TEAM }}
           PROFILE: ${{ vars.IOS_PROVISIONING_PROFILE_NAME }}
+          TILES: ${{ vars.MAP_TILES_URL }}
+          GOOGLE_CLIENT: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          ASC_KEY_ID: ${{ secrets.APPSTORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APPSTORE_CONNECT_KEY_P8_BASE64 }}
           SHOREBIRD: ${{ secrets.SHOREBIRD_TOKEN }}
           CERT: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
@@ -104,6 +114,16 @@ jobs:
           [ -n "$KEYCHAIN_PASSWORD" ] || missing="$missing\n  secret IOS_KEYCHAIN_PASSWORD - any value, it only unlocks the runner's temporary keychain"
           [ -n "$SUPABASE_URL" ] || missing="$missing\n  secret SUPABASE_URL"
           [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || missing="$missing\n  secret SUPABASE_PUBLISHABLE_KEY"
+          [ -n "$TILES" ] || missing="$missing\n  variable MAP_TILES_URL - the map tile set the app draws addresses on; without it the map draws nothing and no address can be pinned"
+          [ -n "$GOOGLE_CLIENT" ] || missing="$missing\n  variable GOOGLE_WEB_CLIENT_ID - the Google web client id the in-app browser sign-in uses"
+          # The upload itself is optional: with no App Store Connect key the IPA
+          # stays an artifact. A half-set key is not optional - altool would
+          # fail on whichever piece is missing, after the whole build.
+          if [ -n "$ASC_KEY_ID$ASC_ISSUER_ID$ASC_KEY_P8" ]; then
+            [ -n "$ASC_KEY_ID" ] || missing="$missing\n  secret APPSTORE_CONNECT_KEY_ID"
+            [ -n "$ASC_ISSUER_ID" ] || missing="$missing\n  secret APPSTORE_CONNECT_ISSUER_ID"
+            [ -n "$ASC_KEY_P8" ] || missing="$missing\n  secret APPSTORE_CONNECT_KEY_P8_BASE64"
+          fi
           if [ -n "$missing" ]; then
             echo "::error::The iOS lane is on but some of its inputs are not set. The list is below and in docs/ota-updates.md."
             printf 'missing:%b\n' "$missing"
@@ -114,6 +134,10 @@ jobs:
             echo "::error::IOS_DEVELOPMENT_TEAM is ${#TEAM} characters; an Apple team id is 10 (Apple Developer account -> Membership details)."
             exit 1
           fi
+          case "$GOOGLE_CLIENT" in
+            *.apps.googleusercontent.com) ;;
+            *) echo "::error::GOOGLE_WEB_CLIENT_ID does not look like a Google web client id: it should end in .apps.googleusercontent.com."; exit 1 ;;
+          esac
           echo "all iOS inputs are set" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: sign for the App Store from the repository variables
@@ -189,7 +213,11 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           V: ${{ inputs.release_version }}
+          # The profile footer reads this (app/lib/features/profile/app_version.dart);
+          # without it a 1.0.0 build shows the 0.0.1 default.
+          APP_VERSION: ${{ inputs.release_version }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
           # failed Xcode build reports success and the failure surfaces one
@@ -197,7 +225,7 @@ jobs:
           set -o pipefail
           case "$V" in
             *+*) ;;
-            *) echo "::error::release_version must carry a build number, like 1.0.0+1"; exit 1 ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+2"; exit 1 ;;
           esac
           shorebird release ios \
             --flutter-version='${{ inputs.flutter_version }}' \
@@ -207,6 +235,8 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=APP_VERSION="$APP_VERSION" \
             | tee ios-release-out.txt
 
       - name: upload the build to App Store Connect
@@ -232,12 +262,20 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           V: ${{ inputs.release_version }}
+          APP_VERSION: ${{ inputs.release_version }}
           TRACK: ${{ inputs.track }}
         run: |
           # Without pipefail the tee below hands back its own exit status, so a
           # failed patch build reports success.
           set -o pipefail
+          # A patch is addressed to a build that already exists, so the version
+          # needs its build number for the same reason a release does.
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::release_version must carry a build number, like 1.0.0+2"; exit 1 ;;
+          esac
           shorebird patch ios \
             --release-version "$V" \
             --track "$TRACK" \
@@ -247,6 +285,8 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
+            --dart-define=APP_VERSION="$APP_VERSION" \
             | tee ios-patch-out.txt
 
       - name: record what happened
