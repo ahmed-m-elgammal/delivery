@@ -30,6 +30,9 @@ export type AdminFailure =
   | 'grantFailed'
   | 'changed'
   | 'neverSignedIn'
+  /** The project's own mailer refused: its hourly limit, or an address it will not send to. */
+  | 'rateLimited'
+  | 'addressNotAuthorized'
   | 'failed';
 
 /**
@@ -85,6 +88,8 @@ export function inviteFailureFrom(status: number, body: { error?: string }): Adm
   if (body.error === 'no_login') return 'noLogin';
   if (body.error === 'changed') return 'changed';
   if (body.error === 'never_signed_in') return 'neverSignedIn';
+  if (body.error === 'invite_rate_limited') return 'rateLimited';
+  if (body.error === 'invite_address_not_authorized') return 'addressNotAuthorized';
   if (body.error === 'invite_failed') return 'inviteFailed';
   if (body.error === 'grant_failed') return 'grantFailed';
   return 'failed';
