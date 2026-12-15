@@ -193,6 +193,24 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
+  String riderDoorFlat(String flat) {
+    return 'Flat $flat';
+  }
+
+  @override
+  String riderDoorFloor(String floor) {
+    return 'Floor $floor';
+  }
+
+  @override
+  String riderDoorLandmark(String landmark) {
+    return 'Landmark: $landmark';
+  }
+
+  @override
+  String get riderDoorNote => 'Customer\'s note';
+
+  @override
   String get riderDropAction => 'Can\'t take it';
 
   @override

@@ -200,6 +200,33 @@
       }
     }
   },
+  "@riderDoorFlat": {
+    "description": "The door: the flat number the customer typed at checkout (0156)",
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderDoorFloor": {
+    "description": "The door: the floor the customer typed at checkout (0156)",
+    "placeholders": {
+      "floor": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderDoorLandmark": {
+    "description": "The door: the building or shop the customer said it is beside (0156)",
+    "placeholders": {
+      "landmark": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderDoorNote": {
+    "description": "Label over the customer's own note to the rider (0156), above the note itself"
+  },
   "@riderDropAction": {
     "description": "The quiet button under the step, before pickup: hands the order back to the pool (0155)."
   },
@@ -675,6 +702,10 @@
   "riderDoneTabNow": "Live",
   "riderDoneTitle": "My money",
   "riderDoneWhen": "{day} at {time}",
+  "riderDoorFlat": "Flat {flat}",
+  "riderDoorFloor": "Floor {floor}",
+  "riderDoorLandmark": "Landmark: {landmark}",
+  "riderDoorNote": "Customer's note",
   "riderDropAction": "Can't take it",
   "riderDropBody": "It goes back to the pool for another rider. Once you have picked the food up you cannot hand it back, so call support instead.",
   "riderDropCallSupport": "Call support to hand this order back.",

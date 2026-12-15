@@ -425,6 +425,30 @@ abstract class RiderLocalizations {
   /// **'{day} at {time}'**
   String riderDoneWhen(String day, String time);
 
+  /// The door: the flat number the customer typed at checkout (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Flat {flat}'**
+  String riderDoorFlat(String flat);
+
+  /// The door: the floor the customer typed at checkout (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {floor}'**
+  String riderDoorFloor(String floor);
+
+  /// The door: the building or shop the customer said it is beside (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark: {landmark}'**
+  String riderDoorLandmark(String landmark);
+
+  /// Label over the customer's own note to the rider (0156), above the note itself
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s note'**
+  String get riderDoorNote;
+
   /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
   ///
   /// In en, this message translates to:

@@ -79,6 +79,64 @@ void main() {
     expect(find.text('Directions'), findsNothing);
   });
 
+  testWidgets('WhatsApp is a second square beside the call', (t) async {
+    var calls = 0;
+    var chats = 0;
+    await t.pumpWidget(
+      _scene(
+        AppMapActions(
+          directionsLabel: 'Directions',
+          callLabel: 'Call customer',
+          whatsAppLabel: 'WhatsApp',
+          onDirections: () {},
+          onCall: () => calls++,
+          onWhatsApp: () => chats++,
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    expect(find.text('Directions'), findsOneWidget);
+    // two icons, one name each: neither square is the only thing naming it
+    expect(find.byTooltip('Call customer'), findsOneWidget);
+    expect(find.byTooltip('WhatsApp'), findsOneWidget);
+    await t.tap(find.byTooltip('Call customer'));
+    await t.tap(find.byTooltip('WhatsApp'));
+    expect(calls, 1);
+    expect(chats, 1);
+    // no number, no button: the same rule the call side already follows
+    await t.pumpWidget(
+      _scene(
+        AppMapActions(
+          directionsLabel: 'Directions',
+          callLabel: 'Call customer',
+          whatsAppLabel: 'WhatsApp',
+          onDirections: () {},
+          onCall: () {},
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    expect(find.byTooltip('WhatsApp'), findsNothing);
+  });
+
+  testWidgets('with no route, each action keeps its word', (t) async {
+    await t.pumpWidget(
+      _scene(
+        AppMapActions(
+          directionsLabel: 'Directions',
+          callLabel: 'Call customer',
+          whatsAppLabel: 'WhatsApp',
+          onCall: () {},
+          onWhatsApp: () {},
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    expect(find.text('Call customer'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.byTooltip('WhatsApp'), findsNothing);
+  });
+
   testWidgets('goldens', (t) async {
     for (final lang in {
       'en': TextDirection.ltr,
