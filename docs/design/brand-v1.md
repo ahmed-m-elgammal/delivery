@@ -51,7 +51,7 @@ pair breaks the rule (4.5:1 body text, 3:1 large text, icons and control boundar
 | --- | --- | --- |
 | primary | #BE123C | crimson primary: buttons, links, active states (white text, 6.3:1) |
 | primaryDeep | #9F1239 | pressed/hover, accent headings |
-| primarySoft | #FFE4E6 | selected containers, chips |
+| primarySoft | #FFE4E6 | selected containers only: a choice, never a resting fill |
 | accent | #F43F5E | decorative only (gradients), never text or a lone control cue |
 | background | #FAF6F5 | app background, warm light base |
 | surface | #FFFFFF | cards, sheets |

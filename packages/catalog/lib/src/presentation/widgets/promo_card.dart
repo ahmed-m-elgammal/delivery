@@ -19,7 +19,7 @@ class PromoCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final languageCode = Localizations.localeOf(context).languageCode;
     return AppCard(
-      color: AppColors.primarySoft,
+      color: AppColors.quietSurface,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

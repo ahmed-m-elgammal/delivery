@@ -1,15 +1,16 @@
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Soft-crimson placeholder tile for a picture that has not arrived yet
+/// Warm-neutral placeholder tile for a picture that has not arrived yet
 /// (MVVM audit A8: one place instead of five hand-built copies).
 ///
 /// The glyph is a shop, not a picture frame: a broken-image icon reads as
 /// something that failed to load, and these tiles are the first thing a
 /// customer sees on the home screen and the menu. Every tile that has no
 /// photo - vendor logo, vendor cover, menu row, cart row - draws this same
-/// shop on the same soft crimson, so an empty photo slot looks designed
-/// rather than missing.
+/// shop on the same neutral tint, so an empty photo slot looks designed
+/// rather than missing. It carried the brand tint until the neutral-surface
+/// pass: a page of pink tiles read as a pink app.
 class AppPhotoPlaceholder extends StatelessWidget {
   const AppPhotoPlaceholder({
     this.width,
@@ -42,7 +43,7 @@ class AppPhotoPlaceholder extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: muted ? AppColors.background : AppColors.primarySoft,
+        color: muted ? AppColors.background : AppColors.neutralTint,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Center(
