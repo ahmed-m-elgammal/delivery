@@ -1,4 +1,4 @@
--- 0176: a signed-in customer asks to become a rider, Ali still decides, and the
+-- 0178: a signed-in customer asks to become a rider, Ali still decides, and the
 -- person can take the request back.
 --
 -- What is checked, as the RPC's permission shape:

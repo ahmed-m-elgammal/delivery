@@ -1,4 +1,4 @@
--- 0176: a customer asks to become a rider, from inside the app, and Ali decides.
+-- 0178: a customer asks to become a rider, from inside the app, and Ali decides.
 --
 -- What was missing: the only way into a rider role was admin_create_rider
 -- (0059:83-99), which needs the person's email and a users row that already
