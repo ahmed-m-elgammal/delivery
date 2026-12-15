@@ -3,7 +3,7 @@
 
 import { identify, isAdmin, bearer } from './auth.ts';
 import { neuronsFor, refine, reserve } from './budget.ts';
-import { IMAGE_TYPES, KEY_PATTERN, LIMITS, WORST_PHOTO_NEURONS } from './config.ts';
+import { IMAGE_TYPES, KEY_PATTERN, LIMITS, WORST_PHOTO_NEURONS, isPublicKey } from './config.ts';
 import { extractDraft } from './extract.ts';
 import { allowedOrigin, fail, json, type Env } from './http.ts';
 
@@ -57,17 +57,18 @@ export async function upload(env: Env, request: Request): Promise<Response> {
 }
 
 /**
- * A menu photo, for anybody: the customer app's item page. A menu photo is
- * public content - the vendor took it to sell the dish with - so this route
- * carries no token, no vendor check and no allowance. It serves only a key the
- * upload route could have written, so it cannot read anything else out of the
- * bucket, and there is no listing.
+ * A menu photo or a vendor's logo or cover, for anybody: the customer app's item
+ * page, home card and vendor page. These are public content - the vendor took
+ * the photo to sell the dish with, and the logo to be known by - so this route
+ * carries no token, no vendor check and no allowance. It serves only a key an
+ * upload route could have written (isPublicKey), so it cannot read anything else
+ * out of the bucket, and there is no listing.
  *
  * Cached for a day: the key carries a fresh uuid per upload, so a replaced
  * photo is a new address and this never serves a stale picture.
  */
 export async function readPublic(env: Env, key: string): Promise<Response> {
-  if (!KEY_PATTERN.test(key)) return fail(env, 'not_found', 404);
+  if (!isPublicKey(key)) return fail(env, 'not_found', 404);
   const object = await env.MENU_PHOTOS.get(key);
   if (!object?.body) return fail(env, 'not_found', 404);
   return new Response(object.body, {
