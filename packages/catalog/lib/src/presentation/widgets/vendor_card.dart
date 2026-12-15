@@ -47,6 +47,7 @@ class VendorCard extends StatelessWidget {
             size: AppSize.vendorTile,
             iconSize: AppIconSize.vendorTile,
             icon: _logoIcon(vendor.typeCode),
+            logoKey: vendor.logoKey,
             dimmed: closed,
             cornerBadge: true,
           ),

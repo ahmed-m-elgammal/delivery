@@ -27,6 +27,7 @@ export const VENDOR_NAV: NavSpec[] = [
   { key: 'promos', labelKey: 'nav.promos', href: '/promos/', ready: true },
   { key: 'history', labelKey: 'nav.history', href: '/history/', ready: true },
   { key: 'branch', labelKey: 'nav.branch', href: '/branch/', ready: true },
+  { key: 'branding', labelKey: 'nav.branding', href: '/branding/', ready: true },
   { key: 'insights', labelKey: 'nav.insights', href: '/insights/', ready: true },
   { key: 'payouts', labelKey: 'nav.payouts', href: '/payouts/', ready: true },
 ];

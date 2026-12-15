@@ -45,10 +45,14 @@ Map<String, dynamic> _card({
     {'ar': 'مشروبات'},
   ],
   String mode = 'platform_riders',
+  String? logo,
+  String? cover,
 }) => {
   'vendor_id': 'v1',
   'type_code': 'restaurant',
   'name': {'ar': 'أبو طارق'},
+  'logo_key': logo,
+  'cover_key': cover,
   'is_busy': busy,
   'is_open': open,
   'next_open_local': next,
@@ -82,6 +86,24 @@ void main() {
     // Cairo wall-clock time, parsed with no zone conversion
     expect(closed.opensAt, DateTime(2026, 12, 5, 7));
     expect(closed.fleet, DeliveryFleet.vendor);
+  });
+
+  test('the vendor\'s own logo and cover come from the card row', () {
+    // a vendor that uploaded both, from the dashboard (0189)
+    final branded = CatalogMapper.vendor(
+      _card(
+        logo: 'brands/v1/logo.jpg',
+        cover: 'brands/v1/cover.jpg',
+      ),
+    );
+    expect(branded.logoKey, 'brands/v1/logo.jpg');
+    expect(branded.coverKey, 'brands/v1/cover.jpg');
+
+    // a vendor that uploaded nothing keeps both slots empty, which is what
+    // every card drew before vendor uploads existed
+    final plain = CatalogMapper.vendor(_card());
+    expect(plain.logoKey, isNull);
+    expect(plain.coverKey, isNull);
   });
 
   test('one product per variant, id is the variant id, price in piasters', () {

@@ -28,8 +28,8 @@ function ruleBody(selector: string): string {
   return css.slice(start, css.indexOf('}', brace));
 }
 
-test('the vendor menu keeps all eight destinations and unique keys', () => {
-  assert.equal(VENDOR_NAV.length, 8);
+test('the vendor menu keeps all nine destinations and unique keys', () => {
+  assert.equal(VENDOR_NAV.length, 9);
   const keys = VENDOR_NAV.map((item) => item.key);
   assert.equal(new Set(keys).size, keys.length, 'duplicate nav key');
   for (const item of VENDOR_NAV) {
@@ -67,7 +67,7 @@ test('the tabs keep the order the role uses them, the drawer keeps sidebar order
   );
   assert.deepEqual(
     rest.map((item) => item.key),
-    ['promos', 'history', 'branch', 'insights'],
+    ['promos', 'history', 'branch', 'branding', 'insights'],
   );
   assert.equal(primary.length + rest.length, VENDOR_NAV.length);
   for (const item of primary) {

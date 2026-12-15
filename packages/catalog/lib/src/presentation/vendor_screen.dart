@@ -199,6 +199,7 @@ class _VendorScreenState extends State<VendorScreen> {
                         cart: _vm.cart,
                         scale: scale,
                         onViewCart: widget.onViewCart,
+                        coverKey: data.vendor.coverKey,
                       ),
                     ),
                     Padding(

@@ -34,6 +34,8 @@ class Vendor {
     this.branchName,
     this.branchAddress,
     this.branchPhones = const [],
+    this.logoKey,
+    this.coverKey,
   });
 
   final String id;
@@ -99,6 +101,14 @@ class Vendor {
 
   /// The branch's phone numbers, when it has them.
   final List<String> branchPhones;
+
+  /// vendors.logo_key: the logo the vendor uploaded from its dashboard, or null
+  /// when it has none and the block draws the vendor type's glyph instead.
+  final String? logoKey;
+
+  /// vendors.cover_key: the wide picture behind the vendor page header, or null
+  /// when the page draws the placeholder there.
+  final String? coverKey;
 
   /// True when the customer can collect from this vendor.
   bool get hasBranch => (branchName ?? '').isNotEmpty;

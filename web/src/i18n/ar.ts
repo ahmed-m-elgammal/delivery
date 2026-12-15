@@ -11,6 +11,7 @@ import { arSettlements } from './ar-settlements.ts';
 import { arVendorPromos } from './ar-vendor-promos.ts';
 // Arabic UI copy. Every user-visible string in the dashboard lives here
 // (AGENTS.md rule 2); the English set mirrors these keys in en.ts.
+import { arBranding } from './ar-branding.ts';
 export const ar: Record<string, string> = {
   'brand.name': 'ماركتك',
   'brand.vendorArea': 'لوحة التاجر',
@@ -309,5 +310,6 @@ export const ar: Record<string, string> = {
   ...arInsights,
   ...arSettlements,
   ...arVendorPromos,
+  ...arBranding,
   'menu.noPrep': 'من غير تحضير',
 };

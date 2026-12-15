@@ -283,6 +283,16 @@ export function IconChart(props: IconProps) {
   );
 }
 
+export function IconPhoto(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 17 5-5 4 4 2-2 5 5" />
+    </Glyph>
+  );
+}
+
 export function IconTag(props: IconProps) {
   return (
     <Glyph {...props}>

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../domain/cart_repository.dart';
+import '../../domain/vendor_branding.dart';
 
 /// Full-bleed cover with circular white overlay buttons: back on the
 /// start side, the cart with its badge on the end side.
@@ -16,6 +17,7 @@ class VendorCoverHeader extends StatelessWidget {
     required this.cart,
     this.scale = 1,
     this.onViewCart,
+    this.coverKey,
     super.key,
   });
 
@@ -27,8 +29,17 @@ class VendorCoverHeader extends StatelessWidget {
   /// Cart entry action; the shell routes guests to sign-in first.
   final VoidCallback? onViewCart;
 
+  /// vendors.cover_key: the wide picture the vendor uploaded. Null (or a build
+  /// with no photo service) draws the placeholder band this header always had.
+  final String? coverKey;
+
   @override
   Widget build(BuildContext context) {
+    final cover = brandingPhotoUrl(coverKey);
+    const placeholder = AppPhotoPlaceholder(
+      radius: 0,
+      iconSize: AppIconSize.stateScreen,
+    );
     return SizedBox(
       height: AppSize.vendorCover,
       child: ClipRect(
@@ -37,11 +48,15 @@ class VendorCoverHeader extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: Stack(
             children: [
-              const Positioned.fill(
-                child: AppPhotoPlaceholder(
-                  radius: 0,
-                  iconSize: AppIconSize.stateScreen,
-                ),
+              Positioned.fill(
+                child: cover == null
+                    ? placeholder
+                    : AppImage.network(
+                        cover,
+                        fit: BoxFit.cover,
+                        radius: 0,
+                        fallback: placeholder,
+                      ),
               ),
               SafeArea(
                 child: Padding(
