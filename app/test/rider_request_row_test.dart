@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/features/rider/rider_request_row.dart';
+import 'package:mobile/features/profile/profile_wiring.dart';
 import 'package:mobile/features/rider/rider_wiring.dart';
 import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
@@ -8,10 +8,10 @@ import 'package:settings/settings_testing.dart';
 import 'package:test_harness/test_harness.dart';
 
 class _Requests implements RiderRequestRepository {
-  _Requests({this.state = RiderRequestState.none, this.phone = '01000000001'});
+  _Requests({this.state = RiderRequestState.none});
 
   RiderRequestState state;
-  String? phone;
+  final String phone = '01000000001';
   int asks = 0;
 
   @override
@@ -62,19 +62,16 @@ void main() {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: SettingsLocalizations.supportedLocales,
-        home: SettingsScreen(
+        home: profileTab(
           repository: InMemorySettingsRepository(
             languageCode: locale.languageCode,
           ),
-          embedded: true,
-          onLanguageChanged: (_) {},
+          openOrders: () {},
+          openAddresses: () {},
+          openProfileEditor: () async => false,
+          openTerms: () {},
+          openPrivacy: () {},
           onSignedOut: () {},
-          onAccountDeleted: () {},
-          onOrderHistory: () {},
-          onSavedAddresses: () {},
-          extraAccountRows: [
-            RiderRequestRow(onAddPhone: () async {}),
-          ],
         ),
       ),
     );
@@ -82,10 +79,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
+  int accountDividers(WidgetTester tester) {
+    final cardRows = tester
+        .widgetList<Column>(
+          find.ancestor(
+            of: find.widgetWithText(SettingsRow, 'Sign out'),
+            matching: find.byType(Column),
+          ),
+        )
+        .singleWhere((column) => column.children.any((it) => it is Divider));
+    return cardRows.children.whereType<Divider>().length;
+  }
+
   testWidgets('a customer who never asked sees the way in', (tester) async {
     await pump(tester, const Locale('en'), requests: _Requests());
     expect(find.text('Deliver with Marketak'), findsOneWidget);
     expect(find.text('Deliver orders in your city'), findsOneWidget);
+    expect(find.text('Rider mode'), findsNothing);
+    expect(accountDividers(tester), 4);
   });
 
   testWidgets('the same row in Arabic', (tester) async {
@@ -94,28 +105,18 @@ void main() {
     expect(find.text('وصّل طلبات في مدينتك'), findsOneWidget);
   });
 
-  testWidgets('the line says where a request stands', (tester) async {
-    await pump(
+  for (final (state, hint) in [
+    (RiderRequestState.requested, 'Request sent, waiting for review'),
+    (RiderRequestState.rejected, 'Not approved this time'),
+    (RiderRequestState.revoked, 'Your rider access is off'),
+  ]) {
+    testWidgets('the line says where a ${state.name} request stands', (
       tester,
-      const Locale('en'),
-      requests: _Requests(state: RiderRequestState.requested),
-    );
-    expect(find.text('Request sent, waiting for review'), findsOneWidget);
-
-    await pump(
-      tester,
-      const Locale('en'),
-      requests: _Requests(state: RiderRequestState.rejected),
-    );
-    expect(find.text('Not approved this time'), findsOneWidget);
-
-    await pump(
-      tester,
-      const Locale('en'),
-      requests: _Requests(state: RiderRequestState.revoked),
-    );
-    expect(find.text('Your rider access is off'), findsOneWidget);
-  });
+    ) async {
+      await pump(tester, const Locale('en'), requests: _Requests(state: state));
+      expect(find.text(hint), findsOneWidget);
+    });
+  }
 
   testWidgets('an approved rider sees the rider row instead, never both', (
     tester,
@@ -126,12 +127,16 @@ void main() {
       approved: true,
       requests: _Requests(state: RiderRequestState.approved),
     );
+    expect(find.text('Rider mode'), findsOneWidget);
     expect(find.text('Deliver with Marketak'), findsNothing);
+    expect(accountDividers(tester), 4);
   });
 
   testWidgets('a demo build with no backend draws nothing', (tester) async {
     await pump(tester, const Locale('en'));
     expect(find.text('Deliver with Marketak'), findsNothing);
+    expect(find.text('Rider mode'), findsNothing);
+    expect(accountDividers(tester), 3);
   });
 
   testWidgets('tapping it opens the request screen, which can send', (

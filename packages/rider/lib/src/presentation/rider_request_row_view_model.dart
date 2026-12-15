@@ -11,8 +11,7 @@ import '../domain/rider_request.dart';
 /// screen: the widget renders what it holds and asks it to read, and never
 /// calls the repository itself (AGENTS.md rule 1).
 class RiderRequestRowViewModel extends ChangeNotifier {
-  RiderRequestRowViewModel({required RiderRequestRepository requests})
-    : _requests = requests;
+  RiderRequestRowViewModel({required this._requests});
 
   final RiderRequestRepository _requests;
 
