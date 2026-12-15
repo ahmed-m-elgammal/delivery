@@ -354,9 +354,13 @@
   "@profileSaveFailed": {
     "description": "Shown when a profile save is refused"
   },
-  "addressLocationHint": "The rider follows your current location, so type the address and then tap Use my current location.",
+  "addressLocationHint": "The rider drives to the map point. Type the address, then tap Use my current location.",
   "@addressLocationHint": {
     "description": "Hint under the address field on the profile gate"
+  },
+  "addressNoPointNote": "No map point on this address. The rider can't route to your door and will call you when they arrive.",
+  "@addressNoPointNote": {
+    "description": "Said above the save button when the address will be saved without a point (0175): the save goes through, and this is what it costs"
   },
   "profileNeedsName": "Enter your name to continue.",
   "@profileNeedsName": {
@@ -368,10 +372,6 @@
   },
   "profileNeedsAddress": "Enter the address to continue.",
   "@profileNeedsAddress": {
-    "description": "Why the gate's save button is disabled"
-  },
-  "profileNeedsLocation": "Add your current location to continue.",
-  "@profileNeedsLocation": {
     "description": "Why the gate's save button is disabled"
   },
   "promoDiscountLine": "{amount} EGP off your order",
@@ -455,6 +455,10 @@
   "orderErrorAddressNotFound": "The address you picked is no longer saved. Choose another one.",
   "@orderErrorAddressNotFound": {
     "description": "Checkout refusal: place_order could not find the picked address"
+  },
+  "orderErrorAddressNoPoint": "This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.",
+  "@orderErrorAddressNoPoint": {
+    "description": "Checkout refusal: place_order:address_no_location / quote_cart:no_location, the address was saved without a point (0175)"
   },
   "orderErrorOptionsInvalid": "This item's choices changed. Check the item and try again.",
   "@orderErrorOptionsInvalid": {

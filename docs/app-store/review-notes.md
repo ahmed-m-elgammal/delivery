@@ -190,12 +190,13 @@ about:
 - **A closed shop.** `place_order` refuses with `vendor_closed` and the app shows
   the reason. Opening hours are El Arish time, so a review in the Egyptian
   evening works and an early-morning one may not.
-- **The map has to draw.** The address cannot be saved without a point
-  (`address_view_model.dart` `canSave` needs a fix, and `place_order` answers
-  `address_no_location`), and the map is drawn from tiles Marketak serves itself
-  (`MapEndpoints.tilesUrl`, pmtiles). If those tiles fail on the review network,
-  the address step cannot be completed. That is worth one test from outside Egypt
-  before submitting.
+- ~~**The map has to draw.**~~ Since 0175 (Ali, 15 Dec 2026) the address step no
+  longer depends on the map: a typed address saves with no point, the screen
+  says the rider will call on arrival, and in the seeded flat fee mode the fee is
+  the same. The map is still the normal path and is drawn from tiles Marketak
+  serves itself (`MapEndpoints.tilesUrl`, pmtiles), so a failure there costs the
+  pin and nothing else. Worth one test from outside Egypt before submitting, for
+  the pin rather than for the order.
 
 **The consequence nobody has decided yet:** an order placed in review is a real
 order, dispatched to a real shop in El Arish, with a rider going to a stranger's

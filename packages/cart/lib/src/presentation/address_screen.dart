@@ -12,6 +12,11 @@ import 'pin_picker_screen.dart';
 /// address to deliver to. The point comes from the device or from the pin
 /// picker (a full-screen map), and the backend saves it through `add_address`,
 /// which owns the point and which address is the default.
+///
+/// The pin is the normal path and stays first on the screen. A customer who
+/// gives no point is the exception (0175): the form still saves the typed
+/// address, and the line above the button says what that costs them before they
+/// tap it, because a rider with no pin drives to a phone call instead of a door.
 class AddressScreen extends StatefulWidget {
   const AddressScreen({
     required this.placement,
@@ -202,6 +207,18 @@ class _AddressScreenState extends State<AddressScreen> {
                       color: AppColors.error,
                     ),
                   ),
+                // no point is a save that goes through, so it is said in the
+                // ordinary colour next to the button it applies to, not as an
+                // error the customer has to work out how to clear
+                if (_viewModel.savesWithoutPoint) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.addressNoPointNote,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 if (_viewModel.failureCode != null) ...[
                   Text(

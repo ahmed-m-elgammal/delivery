@@ -290,7 +290,11 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get addressLocationHint =>
-      'الطيار بيوصل على موقعك الحالي، فاكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+      'الطيار بيمشي على نقطة الخريطة. اكتب العنوان وبعدها اضغط «استخدم موقعي الحالي».';
+
+  @override
+  String get addressNoPointNote =>
+      'العنوان ده من غير نقطة على الخريطة. الطيار مش هيقدر يحدد بابك وهيتصل بيك لما يوصل.';
 
   @override
   String get profileNeedsName => 'اكتب اسمك عشان تكمّل.';
@@ -300,9 +304,6 @@ class CartLocalizationsAr extends CartLocalizations {
 
   @override
   String get profileNeedsAddress => 'اكتب العنوان عشان تكمّل.';
-
-  @override
-  String get profileNeedsLocation => 'حدد موقعك الحالي عشان تكمّل.';
 
   @override
   String promoDiscountLine(String amount) {
@@ -378,6 +379,10 @@ class CartLocalizationsAr extends CartLocalizations {
   @override
   String get orderErrorAddressNotFound =>
       'العنوان اللي اخترته مش محفوظ خلاص. اختر عنوان تاني.';
+
+  @override
+  String get orderErrorAddressNoPoint =>
+      'العنوان ده من غير نقطة على الخريطة، والتوصيل هنا محسوب بالمسافة. حدد نقطة على الخريطة وجرب تاني.';
 
   @override
   String get orderErrorOptionsInvalid =>

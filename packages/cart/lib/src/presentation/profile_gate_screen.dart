@@ -79,7 +79,6 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
         ProfileGateBlock.name => l10n.profileNeedsName,
         ProfileGateBlock.phone => l10n.profileNeedsPhone,
         ProfileGateBlock.addressLine => l10n.profileNeedsAddress,
-        ProfileGateBlock.location => l10n.profileNeedsLocation,
       };
 
   @override
@@ -158,6 +157,17 @@ class _ProfileGateScreenState extends State<ProfileGateScreen> {
                         color: AppColors.error,
                       ),
                     ),
+                  // the save goes through without a point (0175), so the note
+                  // says what that means rather than reading as a refusal
+                  if (_viewModel.savesWithoutPoint) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.addressNoPointNote,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
                 if (_viewModel.failureCode != null) ...[
                   const SizedBox(height: AppSpacing.sm),

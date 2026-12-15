@@ -8,9 +8,10 @@ import '../../l10n/cart_localizations.dart';
 
 /// The line checkout shows when placement was refused.
 ///
-/// [code] is the backend's own (`place_order:<code>`), or null when the failure
-/// never reached the server. [needsAddress] keeps the missing-address case on
-/// its own line, because the screen offers the address screen next to it.
+/// [code] is the backend's own (`place_order:<code>`, or `quote_cart:<code>`),
+/// or null when the failure never reached the server. [needsAddress] keeps the
+/// missing-address case on its own line, because the screen offers the address
+/// screen next to it.
 String checkoutFailureText(
   CartLocalizations l10n, {
   required String? code,
@@ -24,6 +25,15 @@ String checkoutFailureText(
     'place_order:item_unavailable' => l10n.orderErrorItemUnavailable,
     'place_order:item_not_found' => l10n.orderErrorItemNotFound,
     'place_order:address_not_found' => l10n.orderErrorAddressNotFound,
+    // The address saved without a point (0175) and this delivery is priced by
+    // distance, so there is nothing honest to charge. The customer's way out is
+    // the map, which is why the line says so instead of failing generically.
+    'place_order:address_no_location' => l10n.orderErrorAddressNoPoint,
+    // The quote says the same thing a step earlier (0167:126). The cart reader
+    // stays silent on a quote refusal and falls back to the card's fee, so this
+    // arm is here for the day a caller hands the code over, not because the
+    // screen sees it today.
+    'quote_cart:no_location' => l10n.orderErrorAddressNoPoint,
     'place_order:weight_item_not_supported' => l10n.orderErrorWeightItem,
     'place_order:options_invalid' => l10n.orderErrorOptionsInvalid,
     'place_order:option_unavailable' => l10n.orderErrorOptionUnavailable,
