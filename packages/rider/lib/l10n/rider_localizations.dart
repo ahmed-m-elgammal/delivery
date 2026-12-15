@@ -491,7 +491,10 @@ abstract class RiderLocalizations {
   /// **'Find address'**
   String get riderFindAddress;
 
-  /// The card's line when the address carries no map point (0175).
+  /// The card's line when the address carries no map point (0175): there is no door to route to, so the rider calls on arrival
+  ///
+  /// In en, this message translates to:
+  /// **'No map point for this address. Call the customer when you arrive.'**
   String get riderNoPinCall;
 
   /// Label above the food cash when the server cannot name the total yet

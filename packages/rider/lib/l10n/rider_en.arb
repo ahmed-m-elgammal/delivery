@@ -349,6 +349,9 @@
   "@riderModeLabel": {
     "description": "Row label: the switch that opens the rider app"
   },
+  "@riderNoPinCall": {
+    "description": "The card's line when the address carries no map point (0175): there is no door to route to, so the rider calls on arrival"
+  },
   "@riderNotARiderAction": {
     "description": "Button on the not-a-rider screen"
   },
