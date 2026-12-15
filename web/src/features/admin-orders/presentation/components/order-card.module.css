@@ -97,9 +97,12 @@
   border-radius: var(--radius-sm);
 }
 
+/* A slot waiting for a rider is a hole, not an alert: neutral surface with a
+   dashed edge. The rose is reserved for a real failure (Ali, 15 Dec). */
 .personAlert {
-  background: var(--color-error-soft);
-  border-color: var(--color-error-soft);
+  background: var(--color-chrome-card);
+  border-style: dashed;
+  border-color: var(--color-chrome-line-strong);
 }
 
 .label {

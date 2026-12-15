@@ -1,6 +1,5 @@
 'use client';
 
-import { BarList } from '@/components/charts/BarList';
 import { InsightCard } from '@/components/insight/Insight';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
@@ -77,11 +76,14 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
           }
         >
           {state.rows.length === 0 ? null : (
-            <BarList
-              items={bars}
-              formatValue={(value) => formatCount(value, locale)}
-              emptyLabel={t('admin.plain.orders.leadEmpty')}
-            />
+            <ul className={styles.countRows}>
+              {bars.map((bar) => (
+                <li key={bar.id} className={styles.countRow}>
+                  <span className={styles.countLabel}>{bar.label}</span>
+                  <span className={styles.countValue}>{formatCount(bar.value, locale)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </InsightCard>
       )}
