@@ -66,10 +66,15 @@ class FakeDeviceTokenRegistry implements DeviceTokenRegistry {
   final unregistered = <String>[];
   bool failing = false;
 
+  /// False stands for a session with no customer to register the token for,
+  /// such as a guest.
+  bool registers = true;
+
   @override
-  Future<void> register(String token, String platform) async {
+  Future<bool> register(String token, String platform) async {
     if (failing) throw Exception('offline');
     registered.add('$platform:$token');
+    return registers;
   }
 
   @override

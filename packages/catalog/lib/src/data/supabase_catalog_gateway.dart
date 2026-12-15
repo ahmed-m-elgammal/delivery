@@ -10,12 +10,19 @@ import '../domain/catalog_gateway.dart';
 /// where the vendor set one (option_variant_prices, 0004). Read through row
 /// level security, which already limits options to a live vendor's items
 /// (0022).
-const _itemColumns =
+///
+/// Every column named here has to exist in the table it is embedded under, or
+/// PostgREST refuses the whole read ("column ... does not exist") and the menu
+/// page has no items at all. An item's group order lives on the link row,
+/// item_option_groups.sort_order (0004:75-80); option_groups itself has no
+/// sort_order (0004:62-71), so the group embed never names one.
+/// packages/catalog/test/item_columns_test.dart pins both halves of that.
+const itemColumns =
     'id, category_id, name, description, is_available, sold_by_weight, '
     'image_key, sort_order, '
     'item_variants(id, label, price, is_available, sort_order), '
     'item_option_groups(sort_order, option_groups(id, name, kind, min_select, '
-    'max_select, sort_order, options(id, name, price, is_available, sort_order, '
+    'max_select, options(id, name, price, is_available, sort_order, '
     'option_variant_prices(variant_id, price))))';
 
 class SupabaseCatalogGateway implements CatalogGateway {
@@ -56,7 +63,7 @@ class SupabaseCatalogGateway implements CatalogGateway {
         .order('sort_order');
     final items = await _client
         .from('items')
-        .select(_itemColumns)
+        .select(itemColumns)
         .eq('vendor_id', vendorId)
         .order('sort_order');
     // oldest branch first, the order place_order picks a pickup branch in

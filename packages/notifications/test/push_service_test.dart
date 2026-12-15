@@ -36,6 +36,24 @@ void main() {
     expect(registry.registered, hasLength(1));
   });
 
+  test('a token the server did not store is tried again after sign-in', () async {
+    final gateway = FakePushGateway(current: PushPermission.granted);
+    // a guest session: there is no customer to register this phone for
+    final registry = FakeDeviceTokenRegistry()..registers = false;
+    final service = _service(gateway, registry);
+    await service.start();
+    expect(registry.registered, hasLength(1));
+
+    registry.registers = true;
+    await service.start();
+    expect(
+      registry.registered,
+      hasLength(2),
+      reason: 'the guest session must not count as registered, or the '
+          'customer who signs in on this phone gets no push',
+    );
+  });
+
   test('enable shows the system prompt and registers on yes', () async {
     final gateway = FakePushGateway();
     final registry = FakeDeviceTokenRegistry();
