@@ -77,7 +77,17 @@ begin
     raise exception using errcode = 'P0001', message = 'rider:no_phone';
   end if;
 
-  -- one row per account: the lock keeps two taps from racing the insert
+  -- one row per account. This lock only helps when the row is already there:
+  -- with no row yet there is nothing to lock, so two taps at once can both fall
+  -- through to the insert. That race is settled by the on conflict do update
+  -- below, which rewrites the one row instead of adding a second.
+  --
+  -- The two paths then differ in one way worth knowing. The conflict path takes
+  -- requested_at = now(), so a racing second tap moves the request to the front
+  -- of the queue; the early return for a row already 'requested' leaves
+  -- requested_at alone, so a settled second tap keeps its place. Both are the
+  -- same person asking again within one gesture, so the difference is the gap
+  -- between two taps and nothing more.
   select ur.status into v_status
     from user_roles ur
    where ur.user_id = v_uid and ur.role = 'rider'

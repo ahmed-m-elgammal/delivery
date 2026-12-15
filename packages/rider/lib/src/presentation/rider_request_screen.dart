@@ -5,6 +5,7 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_request.dart';
 import 'rider_notice.dart';
+import 'rider_stacked_dialog.dart';
 import 'rider_request_view_model.dart';
 
 /// Asks to become a rider, from the customer side of the app.
@@ -82,21 +83,13 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
 
   Future<void> _confirmCancel() async {
     final l10n = RiderLocalizations.of(context);
-    final yes = await AppDialog.show<bool>(
+    // the module's own confirmation shape: filled primary, outlined second
+    final yes = await showRiderStackedDialog(
       context,
       title: l10n.riderRequestCancelTitle,
       body: l10n.riderRequestCancelBody,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.riderBackAction),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(foregroundColor: AppColors.error),
-          child: Text(l10n.riderRequestCancel),
-        ),
-      ],
+      primaryLabel: l10n.riderRequestCancel,
+      secondaryLabel: l10n.riderBackAction,
     );
     if (yes ?? false) await _viewModel.cancel();
   }

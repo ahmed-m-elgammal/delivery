@@ -2,7 +2,7 @@
 /// sees it: one row in `user_roles` with role 'rider' (0002:20-29).
 ///
 /// [none] is no row at all, a customer who never asked (or who took the request
-/// back). [requested] is the row this app writes (0176) and the one Ali
+/// back). [requested] is the row this app writes (0178) and the one Ali
 /// decides. [approved] is his yes, and the only state that opens the rider
 /// home. [rejected] and [revoked] are his no, and both may ask again: the queue
 /// is his, so asking again costs him one tap, and a permanent no would need an
@@ -49,7 +49,7 @@ class RiderRequestSnapshot {
   bool get canSend => state.canAsk && hasPhone;
 }
 
-/// The refusals `request_rider_role` and `cancel_rider_request` (0176) answer
+/// The refusals `request_rider_role` and `cancel_rider_request` (0178) answer
 /// with, as their `rider:<code>` errors spell them.
 enum RiderRequestRefusalCode { notSignedIn, noPhone, alreadyARider, noRequest }
 

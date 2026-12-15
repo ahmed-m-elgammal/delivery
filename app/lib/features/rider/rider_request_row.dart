@@ -14,7 +14,8 @@ import 'rider_wiring.dart';
 ///
 /// The title stays the same in every state; the line under it says where the
 /// request stands, so the person can see it from the Profile screen without
-/// opening anything. A failed read leaves the plain line, which is still true.
+/// opening anything. That line comes from [RiderRequestRowViewModel]: the widget
+/// renders what the model holds and never reads the backend itself.
 class RiderRequestRow extends StatefulWidget {
   const RiderRequestRow({required this.onAddPhone, super.key});
 
@@ -27,35 +28,36 @@ class RiderRequestRow extends StatefulWidget {
 }
 
 class _RiderRequestRowState extends State<RiderRequestRow> {
-  RiderRequestSnapshot? _snapshot;
+  /// Null on a build with no backend to ask through: the row is not drawn.
+  RiderRequestRowViewModel? _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _read();
-  }
-
-  Future<void> _read() async {
     final requests = riderRequests;
-    if (requests == null) return;
-    try {
-      final snapshot = await requests.read();
-      if (mounted) setState(() => _snapshot = snapshot);
-    } on Object {
-      // the plain line stays; the screen behind the row reads again
+    if (requests != null) {
+      _viewModel = RiderRequestRowViewModel(requests: requests)..load();
     }
   }
 
-  String _hint(RiderLocalizations l10n) => switch (_snapshot?.state) {
-    RiderRequestState.requested => l10n.riderRequestSentWaiting,
-    RiderRequestState.rejected => l10n.riderRequestNotApproved,
-    RiderRequestState.revoked => l10n.riderAccessOff,
-    _ => l10n.riderRequestRowHint,
-  };
+  @override
+  void dispose() {
+    _viewModel?.dispose();
+    super.dispose();
+  }
+
+  String _hint(RiderLocalizations l10n, RiderRequestState? state) =>
+      switch (state) {
+        RiderRequestState.requested => l10n.riderRequestSentWaiting,
+        RiderRequestState.rejected => l10n.riderRequestNotApproved,
+        RiderRequestState.revoked => l10n.riderAccessOff,
+        _ => l10n.riderRequestRowHint,
+      };
 
   Future<void> _open() async {
     final requests = riderRequests;
-    if (requests == null) return;
+    final viewModel = _viewModel;
+    if (requests == null || viewModel == null) return;
     await Navigator.of(context).push(
       AppPageRoute<void>(
         builder: (_) => RiderRequestScreen(
@@ -65,25 +67,34 @@ class _RiderRequestRowState extends State<RiderRequestRow> {
       ),
     );
     if (!mounted) return;
-    await _read();
+    // a request sent or cancelled on that screen changes this row's line
+    await viewModel.load();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (riderRequests == null) return const SizedBox.shrink();
+    final viewModel = _viewModel;
+    if (viewModel == null) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(
       valueListenable: riderApproved,
       builder: (context, approved, _) {
         if (approved) return const SizedBox.shrink();
-        final l10n = RiderLocalizations.of(context);
-        return SettingsRow(
-          // every row on this screen carries one, and this row is built here
-          // rather than in the settings module, so the icon comes from here
-          leading: const SettingsIconBadge(icon: Icons.two_wheeler_rounded),
-          title: l10n.riderRequestRowTitle,
-          hint: _hint(l10n),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: _open,
+        return ListenableBuilder(
+          listenable: viewModel,
+          builder: (context, _) {
+            final l10n = RiderLocalizations.of(context);
+            return SettingsRow(
+              // every row on this screen carries one, and this row is built
+              // here rather than in the settings module, so the icon is here
+              leading: const SettingsIconBadge(
+                icon: Icons.two_wheeler_rounded,
+              ),
+              title: l10n.riderRequestRowTitle,
+              hint: _hint(l10n, viewModel.state),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: _open,
+            );
+          },
         );
       },
     );

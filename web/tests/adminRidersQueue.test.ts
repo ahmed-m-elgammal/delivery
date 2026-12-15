@@ -2,7 +2,7 @@
 // opens to decide on a driver-mode request.
 //
 // The hole this covers: nothing in the app could write a 'requested' row until
-// 0176, so the 'requested' filter, its tile and the two decision buttons were
+// 0178, so the 'requested' filter, its tile and the two decision buttons were
 // never seen with a real request behind them. A request is not a rider: the row
 // must show it as waiting, with Approve and Reject, and no vendor picker (a
 // vendor is linked after approval).

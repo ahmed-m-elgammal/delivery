@@ -48,8 +48,8 @@ insert into user_roles (user_id, role, status, decided_by, decided_at) values
   ('e1760000-0000-4000-8000-00000000000a', 'admin', 'approved', null, null);
 insert into riders (user_id) values ('e1760000-0000-4000-8000-000000000002');
 
-create temp table asked_176 (user_id uuid, requested_at timestamptz);
-grant all on asked_176 to authenticated;
+create temp table asked_178 (user_id uuid, requested_at timestamptz);
+grant all on asked_178 to authenticated;
 
 -- 1. a request without a phone is refused, and writes nothing
 set role authenticated;
@@ -88,7 +88,7 @@ select t_assert(
   (select count(*) from user_roles
     where user_id = 'e1760000-0000-4000-8000-000000000001') = 1,
   'asking writes one row, not a second role');
-insert into asked_176
+insert into asked_178
   select user_id, requested_at from user_roles
    where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider';
 select t_assert(t_ms('select request_rider_role()') = 'ok',
@@ -96,7 +96,7 @@ select t_assert(t_ms('select request_rider_role()') = 'ok',
 select t_assert(
   (select requested_at from user_roles
     where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider')
-  = (select requested_at from asked_176),
+  = (select requested_at from asked_178),
   'a second ask keeps its place in the queue instead of going to the back');
 
 -- 4. a guest can neither ask nor cancel
@@ -231,6 +231,6 @@ select t_assert(
 select t_assert(t_ms('select request_rider_role()') = 'rider:already_a_rider',
   'a rider approved this way cannot ask again either');
 
-select '176: all assertions passed' as result;
+select '178: all assertions passed' as result;
 
 rollback;

@@ -179,6 +179,26 @@ void main() {
     expect(requests.reads, 2);
   });
 
+  test('the Account row says where the request stands', () async {
+    final requests = _Requests(state: RiderRequestState.rejected);
+    final row = RiderRequestRowViewModel(requests: requests);
+    expect(row.state, isNull);
+    await row.load();
+    expect(row.state, RiderRequestState.rejected);
+    requests.state = RiderRequestState.requested;
+    await row.load();
+    expect(row.state, RiderRequestState.requested);
+  });
+
+  test('a failed read leaves the row saying what it said', () async {
+    final requests = _Requests(state: RiderRequestState.revoked);
+    final row = RiderRequestRowViewModel(requests: requests);
+    await row.load();
+    requests.readError = Exception('offline');
+    await row.load();
+    expect(row.state, RiderRequestState.revoked);
+  });
+
   test('every status the server holds maps to one state', () {
     expect(riderRequestStateOf(null), RiderRequestState.none);
     expect(riderRequestStateOf('requested'), RiderRequestState.requested);
