@@ -34,6 +34,9 @@ test("the invite function's answers become the sentences the screen shows", () =
   assert.equal(inviteFailureFrom(409, { error: 'no_login' }), 'noLogin');
   assert.equal(inviteFailureFrom(502, { error: 'invite_failed' }), 'inviteFailed');
   assert.equal(inviteFailureFrom(502, { error: 'grant_failed' }), 'grantFailed');
+  // the project's own mailer has answers of its own, and they are not "try again"
+  assert.equal(inviteFailureFrom(429, { error: 'invite_rate_limited' }), 'rateLimited');
+  assert.equal(inviteFailureFrom(422, { error: 'invite_address_not_authorized' }), 'addressNotAuthorized');
   // anything unread is a plain failure, never a quiet success
   assert.equal(inviteFailureFrom(500, {}), 'failed');
 });

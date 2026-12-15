@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { bearerToken, CORS_HEADERS, inviteAdmin, looksLikeEmail } from "./invite.ts";
+import { CORS_HEADERS, inviteAdmin } from "./invite.ts";
 import { ADMIN, EXISTING, fakeDeps, NEW_LOGIN, request } from "./test_deps.ts";
 
 Deno.test("the browser's preflight is answered, and every reply can be read cross-origin", async () => {
