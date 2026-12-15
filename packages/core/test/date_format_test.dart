@@ -16,6 +16,18 @@ void main() {
     expect(AppDateFormat.dayMonth(at, 'en'), '28 Nov');
   });
 
+  test('dayMonth keeps Western digits in Arabic (Ali, 4 Dec)', () {
+    // intl answers Arabic with Arabic-Indic digits, and the ٥ of "٥ ديسمبر"
+    // reads as a ٠ at phone size: the month looked like the tenth.
+    final at = DateTime(2025, 12, 5);
+    final text = AppDateFormat.dayMonth(at, 'ar');
+    expect(text, contains('5'));
+    expect(text, contains('ديسمبر'));
+    for (final digit in '٠١٢٣٤٥٦٧٨٩'.split('')) {
+      expect(text, isNot(contains(digit)));
+    }
+  });
+
   test('the formatter never converts: a UTC value prints its own clock', () {
     // Order times arrive on the device clock via AppInstant.parse, and
     // next_open_local is a Cairo wall clock with no offset. Adding toLocal()

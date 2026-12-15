@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import 'rider_location_caption.dart';
+import 'rider_location_scope.dart';
 import 'rider_notice.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_refusal_text.dart';
@@ -93,6 +95,12 @@ class RiderOnlineHeader extends StatelessWidget {
                 busy: viewModel.busy,
                 onTap: () => _tap(context),
               ),
+              // what the app does with the position, under the pill, only
+              // while there is a position to send
+              if (online)
+                RiderLocationCaption(
+                  consent: RiderLocationScope.consentOf(context),
+                ),
               if (notice != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 RiderNotice(message: notice),

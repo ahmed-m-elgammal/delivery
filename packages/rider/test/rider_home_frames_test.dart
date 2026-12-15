@@ -20,8 +20,9 @@ import 'support/fake_statement.dart';
 /// here and a frame there cannot show one order at two times or one order
 /// earning in one and cancelled in the other.
 ///
-/// These are frames for a person to look at, not a gate: the run is behind its
-/// own define and ci.yml does not pass it.
+/// These are frames for a person to look at, and the gate runs them: the run is
+/// behind its own define, and tools/check_rider_screen_frames.sh passes it and
+/// counts the frames, so a group that silently skipped cannot pass.
 const _frames = bool.fromEnvironment('RIDER_HOME_FRAMES');
 
 void main() {

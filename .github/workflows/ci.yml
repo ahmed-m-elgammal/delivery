@@ -447,7 +447,7 @@ jobs:
 
           run_check 'packages/rider done frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_done_frames.sh
 
-          run_check 'packages/rider layout, pool and stop frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_screen_frames.sh
+          run_check 'packages/rider layout, pool, home and stop frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_screen_frames.sh
 
           run_check 'packages/rider request frame goldens' "$log_dir/packages_rider.log" bash tools/check_rider_request_frames.sh
 

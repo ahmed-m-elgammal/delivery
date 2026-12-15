@@ -131,6 +131,17 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDirections => 'الاتجاهات';
 
   @override
+  String riderMoneySince(String day) {
+    return 'من $day';
+  }
+
+  @override
+  String get riderMoneyToday => 'النهارده';
+
+  @override
+  String get riderMoneyTodaySoFar => 'النهارده لحد دلوقتي';
+
+  @override
   String get riderDoneColCollected => 'حصّلت';
 
   @override
@@ -280,6 +291,29 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderFindAddress => 'دوّر على العنوان';
 
   @override
+  String get riderLocationDenied =>
+      'الموقع مقفول، فالطلبات مش هتترتب حسب الأقرب. شغّله من إعدادات الموبايل';
+
+  @override
+  String get riderLocationOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get riderLocationSharing => 'بنبعت موقعك';
+
+  @override
+  String get riderLocationSharingOpen => 'بنبعت موقعك والتطبيق مفتوح';
+
+  @override
+  String get riderLocationSheetBody =>
+      'وإنت شغّال والتطبيق مفتوح، بنبعت موقعك للفريق. كده القائمة بتحط أقرب الطلبات الأول، والفريق بيعرف مين بره. بيقف لما تقفل الشغل. وتقدر تغيّره في أي وقت من إعدادات الموبايل';
+
+  @override
+  String get riderLocationSheetContinue => 'متابعة';
+
+  @override
+  String get riderLocationSheetTitle => 'شارك موقعك وإنت شغّال';
+
+  @override
   String get riderNoPinCall =>
       'العنوان ده من غير نقطة على الخريطة. اتصل بالعميل لما توصل.';
 
@@ -401,7 +435,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderOffline => 'مش شغّال';
 
   @override
-  String get riderOfflineBody => 'مش هتستلم طلبات جديدة';
+  String get riderOfflineBody =>
+      'مش هتستلم طلبات جديدة، وهنبطل ناخد موقعك كمان';
 
   @override
   String get riderOfflineTitle => 'تبقى مش شغّال؟';
@@ -449,7 +484,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'منها $amount توصيل';
+    return 'منها $amount رسوم توصيل للشركة';
   }
 
   @override
@@ -465,7 +500,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolOpen(int count) {
-    return '$count متاح';
+    return '$count طلب متاح';
   }
 
   @override
@@ -643,10 +678,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderStatusOnTheWay => 'في الطريق';
 
   @override
-  String get riderStatusOther => 'شغّال';
+  String get riderStatusOther => 'في التنفيذ';
 
   @override
-  String get riderStatusPickedUp => 'اتسلّم';
+  String get riderStatusPickedUp => 'استلمته';
 
   @override
   String get riderStatusReady => 'جاهز تستلمه';

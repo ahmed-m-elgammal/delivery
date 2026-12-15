@@ -40,6 +40,19 @@ abstract final class AppDuration {
   /// alone (technical guard, not a business value).
   static const Duration locationFixWait = Duration(seconds: 20);
 
+  /// How often the rider app asks the device for a position before the server
+  /// has named a cadence (0176 answers the interval the setting holds). A
+  /// technical guard, not a business value: the setting is the cadence, and
+  /// this only covers the first round trip failing, or a device with no fix
+  /// yet, so the loop never has to guess a number of its own.
+  static const Duration riderLocationProbe = Duration(seconds: 30);
+
+  /// A duration in whole seconds, for a number the server sent (the rider's
+  /// location interval, 0176) rather than a token. Not a value: the caller's
+  /// number is the value, and this only keeps `Duration(seconds:)` out of a
+  /// file that has no business naming a duration.
+  static Duration seconds(int value) => Duration(seconds: value);
+
   /// How often a list that has no push re-reads the backend (the rider's
   /// deliveries): how soon a new assignment shows up.
   static const Duration listRefresh = Duration(seconds: 30);

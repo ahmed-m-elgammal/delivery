@@ -136,6 +136,17 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDirections => 'Directions';
 
   @override
+  String riderMoneySince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String get riderMoneyToday => 'Today';
+
+  @override
+  String get riderMoneyTodaySoFar => 'Today so far';
+
+  @override
   String get riderDoneColCollected => 'Collected';
 
   @override
@@ -279,6 +290,30 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderFindAddress => 'Find address';
 
   @override
+  String get riderLocationDenied =>
+      'Location is off, so orders can\'t be sorted by who\'s nearest. Turn it on in your phone\'s settings';
+
+  @override
+  String get riderLocationOpenSettings => 'Open settings';
+
+  @override
+  String get riderLocationSharing => 'Sharing your location';
+
+  @override
+  String get riderLocationSharingOpen =>
+      'Sharing your location while the app is open';
+
+  @override
+  String get riderLocationSheetBody =>
+      'While you\'re online and the app is open, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline. You can change this any time in your phone\'s settings';
+
+  @override
+  String get riderLocationSheetContinue => 'Continue';
+
+  @override
+  String get riderLocationSheetTitle => 'Share your location while you work';
+
+  @override
   String get riderNoPinCall =>
       'No map point for this address. Call the customer when you arrive.';
 
@@ -400,7 +435,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderOffline => 'Offline';
 
   @override
-  String get riderOfflineBody => 'You won\'t get new orders';
+  String get riderOfflineBody =>
+      'You won\'t get new orders. Location sharing stops too';
 
   @override
   String get riderOfflineTitle => 'Go offline?';
@@ -448,7 +484,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'Includes $amount delivery fee';
+    return 'Includes $amount delivery fee to the company';
   }
 
   @override

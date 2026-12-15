@@ -94,4 +94,4 @@ void main() {
 
 /// Identifiers matched by the regex that are members of other classes
 /// (for example `RiderLocalizations.delegate` style names), not string keys.
-const _notStrings = <String>{'riderHome'};
+const _notStrings = <String>{'riderHome', 'riderLocationProbe'};
