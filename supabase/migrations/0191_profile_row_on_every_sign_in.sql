@@ -16,18 +16,45 @@
 -- and save_profile answers 'save_profile:profile_missing' (0039).
 --
 -- The fix is the same trigger on the sign-in that already happens: GoTrue
--- updates auth.users.last_sign_in_at on every sign-in, so an AFTER INSERT OR
--- UPDATE trigger reaches an existing auth user the next time they sign in.
--- The function keeps its shape: insert when missing, never overwrite.
+-- writes auth.users on every sign-in, so an AFTER INSERT OR UPDATE trigger
+-- reaches an existing auth user the next time they sign in. The function keeps
+-- its shape: insert when missing, never overwrite.
 --
--- Deliberately unchanged: the provider gate. An email-and-password login still
--- gets no row, because users.auth_provider only accepts google and apple
--- (0002_users.sql:15) and which side of that fork to take is item J in
--- docs/production-go-live.md part 12, a decision Ali has not made. This
--- migration repairs accounts that sign in with Google or Apple; it does not
--- decide J. supabase/tests/191_profile_row_on_every_sign_in.sql pins that, so
--- the day the gate changes a test says so.
+-- Email and password is a supported provider from today. Ali, 15 Dec 2026
+-- (Signal 1797337211142): staff sign in to the dashboards with an email
+-- address, so 0002's provider check accepts 'email' and the trigger creates the
+-- row for an email sign-in the way it already did for Google and Apple. Until
+-- this migration an email login could never have a profile row at all, which
+-- is what blocked the first admin and the first vendor owner
+-- (docs/production-go-live.md part 6, item J).
+--
+-- What this migration does not do: the @marketak.com rule for admin addresses
+-- is a role and a domain check on top of the role, not a provider rule, and it
+-- is not built here. Guests are still excluded: an anonymous sign-in gets no
+-- row, because a guest browses and cannot order (rules-v1 section 6).
 
+-- 1. email becomes a legal provider ------------------------------------------
+-- 0002 wrote the check inline, so its name is whatever Postgres chose. Drop
+-- every check that names auth_provider, then add the relaxed one under a name
+-- of our own. Re-running this drops and re-adds the same constraint.
+do $$
+declare c record;
+begin
+  for c in
+    select conname
+      from pg_constraint
+     where conrelid = 'users'::regclass
+       and contype = 'c'
+       and pg_get_constraintdef(oid) ilike '%auth_provider%'
+  loop
+    execute format('alter table users drop constraint %I', c.conname);
+  end loop;
+end $$;
+
+alter table users add constraint users_auth_provider_check
+  check (auth_provider in ('google', 'apple', 'email'));
+
+-- 2. the shell row at every sign-in ------------------------------------------
 create or replace function create_user_shell() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
@@ -37,18 +64,27 @@ declare
   v_name text;
   v_email text;
 begin
-  -- a linked identity names its providers in a list, and the app only signs in
-  -- with Google or Apple: either one is a real customer
-  if v_provider not in ('google', 'apple') then
+  -- A linked identity names its providers in a list rather than a name. Google
+  -- or Apple wins over email there, because that is the account the customer
+  -- actually signed in with, and it is what this trigger recorded before email
+  -- was a legal provider.
+  if v_provider not in ('google', 'apple', 'email') then
     select t.p into v_provider
       from jsonb_array_elements_text(
              coalesce(v_meta -> 'providers', '[]'::jsonb)) as t(p)
      where t.p in ('google', 'apple')
      limit 1;
+    if v_provider is null then
+      select t.p into v_provider
+        from jsonb_array_elements_text(
+               coalesce(v_meta -> 'providers', '[]'::jsonb)) as t(p)
+       where t.p = 'email'
+       limit 1;
+    end if;
   end if;
 
   -- guests have no profile and cannot order (rules-v1 section 6)
-  if v_provider is null or v_provider not in ('google', 'apple') then
+  if v_provider is null or v_provider not in ('google', 'apple', 'email') then
     return new;
   end if;
 
@@ -67,20 +103,27 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert or update on auth.users
   for each row execute function create_user_shell();
 
--- The one-time backfill repairs the accounts already in this state, so nobody
--- waits for their next sign-in. Same rule as 0039: insert only, never
--- overwrite a saved name or phone, and skip guests.
+-- 3. the accounts already in this state --------------------------------------
+-- Nobody waits for their next sign-in. Same rule as 0039: insert only, never
+-- overwrite a saved name or phone, and skip guests. On a fresh project this
+-- inserts nothing.
 with pending as (
   select u.id,
          coalesce(
            case when to_jsonb(u) -> 'raw_app_meta_data' ->> 'provider'
-                     in ('google', 'apple')
+                     in ('google', 'apple', 'email')
                 then to_jsonb(u) -> 'raw_app_meta_data' ->> 'provider' end,
            (select t.p
               from jsonb_array_elements_text(
                      coalesce(to_jsonb(u) -> 'raw_app_meta_data' -> 'providers',
                               '[]'::jsonb)) as t(p)
              where t.p in ('google', 'apple')
+             limit 1),
+           (select t.p
+              from jsonb_array_elements_text(
+                     coalesce(to_jsonb(u) -> 'raw_app_meta_data' -> 'providers',
+                              '[]'::jsonb)) as t(p)
+             where t.p = 'email'
              limit 1)
          ) as provider,
          left(nullif(btrim(coalesce(
