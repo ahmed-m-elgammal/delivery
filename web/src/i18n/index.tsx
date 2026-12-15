@@ -13,6 +13,7 @@ import { ar } from './ar';
 import { arRefresh } from './ar-refresh';
 import { arShell } from './ar-shell';
 import { arAdmin } from './ar-admin';
+import { arAdmins } from './ar-admins';
 import { arAnalytics } from './ar-analytics';
 import { arGrowth } from './ar-growth';
 import { arAdminOrderSearch } from './ar-adminordersearch';
@@ -46,6 +47,7 @@ import { en } from './en';
 import { enRefresh } from './en-refresh';
 import { enShell } from './en-shell';
 import { enAdmin } from './en-admin';
+import { enAdmins } from './en-admins';
 import { enAnalytics } from './en-analytics';
 import { enGrowth } from './en-growth';
 import { enAdminOrderSearch } from './en-adminordersearch';
@@ -96,6 +98,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...ar,
     ...arShell,
     ...arAdmin,
+    ...arAdmins,
     ...arSettings,
     ...arRefusal,
     ...arBasis,
@@ -133,6 +136,7 @@ const dictionaries: Record<Locale, Record<string, string>> = {
     ...en,
     ...enShell,
     ...enAdmin,
+    ...enAdmins,
     ...enSettings,
     ...enRefusal,
     ...enBasis,

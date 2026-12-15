@@ -8,8 +8,8 @@ import {
   splitNav,
 } from '../src/components/ui/nav-model.ts';
 
-test('the admin menu keeps all seventeen destinations in their order', () => {
-  assert.equal(ADMIN_NAV.length, 17);
+test('the admin menu keeps all eighteen destinations in their order', () => {
+  assert.equal(ADMIN_NAV.length, 18);
   assert.deepEqual(
     ADMIN_NAV.map((item) => item.key),
     [
@@ -28,6 +28,7 @@ test('the admin menu keeps all seventeen destinations in their order', () => {
       'dispatch',
       'stuck',
       'growth',
+      'admins',
       'audit',
       'settings',
     ],
@@ -41,7 +42,7 @@ test('every destination sits under one of the five groups, in the declared order
     [...ADMIN_NAV_GROUPS],
   );
   assert.ok(sections.every((section) => section.items.length > 0));
-  assert.equal(sections.flatMap((section) => section.items).length, 17);
+  assert.equal(sections.flatMap((section) => section.items).length, 18);
 });
 
 test('each heading takes its copy from the admin file', () => {

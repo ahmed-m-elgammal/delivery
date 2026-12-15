@@ -13,6 +13,7 @@ import {
   IconPercent,
   IconPin,
   IconReceipt,
+  IconShield,
   IconSliders,
   IconStore,
   IconTag,
@@ -41,6 +42,7 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   stuck: <IconPin />,
   growth: <IconGlobe />,
   audit: <IconHistory />,
+  admins: <IconShield />,
   settings: <IconSliders />,
 };
 

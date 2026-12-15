@@ -1,0 +1,127 @@
+/* Admin admins screen: the list and the invite panel. Tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.heading {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.form {
+  max-width: var(--form-panel-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.inviteRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.emailField {
+  flex: 1 1 var(--form-max-width);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--text-body);
+}
+
+.success {
+  color: var(--color-success);
+  font-size: var(--text-body);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  flex: 1 1 var(--form-max-width);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.facts {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.fact dt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: var(--text-body);
+}

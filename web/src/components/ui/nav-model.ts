@@ -55,11 +55,12 @@ export const ADMIN_NAV: NavSpec[] = [
   { key: 'dispatch', labelKey: 'admin.nav.dispatch', href: '/admin/dispatch/', group: 'ops' },
   { key: 'stuck', labelKey: 'admin.nav.stuck', href: '/admin/stuck/', group: 'ops' },
   { key: 'growth', labelKey: 'admin.nav.growth', href: '/admin/growth/', group: 'ops' },
+  { key: 'admins', labelKey: 'admin.nav.admins', href: '/admin/admins/', group: 'admin' },
   { key: 'audit', labelKey: 'admin.nav.audit', href: '/admin/audit/', group: 'admin' },
   { key: 'settings', labelKey: 'admin.nav.settings', href: '/admin/settings/', group: 'admin' },
 ];
 
-/** The four an admin checks on a phone; the other thirteen live in the drawer. */
+/** The four an admin checks on a phone; the other fourteen live in the drawer. */
 export const ADMIN_PRIMARY_KEYS = ['overview', 'board', 'orders', 'vendors'] as const;
 
 /**

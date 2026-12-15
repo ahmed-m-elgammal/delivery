@@ -310,6 +310,20 @@ With 0191 applied, the steps are:
    twice, and prints the role row it ended with.
 3. Sign in at `https://<dashboard>/login/` and check you land on `/admin/`.
    A signed-in non-admin is sent to the vendor area instead
+
+**Admins 2, 3 and 4 do not need step 2.** From `0192_admin_invite.sql` an
+existing admin opens `/admin/admins/` on the dashboard, types the address and
+presses Send the invite: the address gets an invite email, and the admin role is
+granted at once. The browser never holds a service key. The button calls the
+`invite-admin` edge function, which asks the auth server who is signed in, then
+asks `user_roles` whether that person holds an approved admin role (the same
+question `is_admin()` asks), and refuses everyone else with a 403 before it
+creates anything. Both the button and "Grant admin" write the role through the
+same function, `grant_admin()`, so there is one writer and two callers.
+
+Step 2 above is still the way to make the **first** admin, because the button
+needs an admin to press it. What is still Ali's: the first login (step 1) and one
+Grant admin run (step 2), on whichever project the dashboards point at.
    (`web/src/features/auth/presentation/components/SessionGate.tsx`).
 
 Every later admin is made the same way: create the login, then run the
