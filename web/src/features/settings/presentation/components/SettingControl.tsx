@@ -42,7 +42,9 @@ export function SettingControl({ def, draft, error, disabled, onChange }: Settin
         {def.options?.map((option) => (
           <Button
             key={option}
-            variant={String(option) === draft ? 'primary' : 'secondary'}
+            // the chosen option is a soft brand surface, so the crimson fill on
+            // this screen keeps one meaning: the save
+            variant={String(option) === draft ? 'tonal' : 'secondary'}
             aria-pressed={String(option) === draft}
             disabled={disabled}
             onClick={() => onChange(String(option))}

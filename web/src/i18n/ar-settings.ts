@@ -144,4 +144,12 @@ export const arSettings: Record<string, string> = {
   'admin.settings.tab.discovery': 'تقديرات الوصول',
   'admin.settings.tab.limits': 'حدود الاستخدام',
   'admin.settings.tab.history': 'سجل التغييرات',
+  'admin.settings.history.changes.one': 'تغيير واحد',
+  'admin.settings.history.changes.two': 'تغييران',
+  'admin.settings.history.changes.few': '{count} تغييرات',
+  'admin.settings.history.changes.many': '{count} تغييرًا',
+  'admin.settings.history.tableWhen': 'متى',
+  'admin.settings.history.tableSetting': 'الإعداد',
+  'admin.settings.history.tableChange': 'التغيير',
+  'admin.settings.history.tableWho': 'بواسطة',
 };

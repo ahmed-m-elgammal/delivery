@@ -1,11 +1,18 @@
 'use client';
 
+// Who holds the admin role: three counts that say how the access stands, then
+// one table of the people. The invite lives in a sheet, so the list keeps its
+// place while an address is typed.
+import { Avatar } from '@/components/ui/Avatar';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
+import { Callout } from '@/components/ui/Callout';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconShield } from '@/components/ui/icons';
 import { Pill, type Tone } from '@/components/ui/Pill';
+import { Sheet } from '@/components/ui/Sheet';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { StatRow, StatTile } from '@/components/ui/StatTile';
 import {
   Table,
   TableBody,
@@ -16,7 +23,7 @@ import {
 } from '@/components/ui/Table';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatDate, localDay } from '@/lib/format';
+import { formatCount, formatDate, localDay } from '@/lib/format';
 import { invitePending, type AdminRow, type AdminStatus } from '../../domain/admins';
 import type { AdminAdminsState } from '../useAdminAdmins';
 import { InviteAdminForm } from './InviteAdminForm';
@@ -29,15 +36,32 @@ const STATUS_TONE: Record<AdminStatus, Tone> = {
   revoked: 'neutral',
 };
 
-/** Who holds the admin role, and the panel that adds the next one. */
-export function AdminsView({ state }: { state: AdminAdminsState }) {
+/** What the last invite did, in one sentence under a heading that names it. */
+function sentBody(state: AdminAdminsState): string | null {
+  if (!state.invited) return null;
+  if (state.invited.alreadyAdmin) return 'admin.admins.alreadyAdminBody';
+  return state.invited.invited ? 'admin.admins.sentBody' : 'admin.admins.sentExistingBody';
+}
+
+/** Who holds the admin role, and the sheet that adds the next one. */
+export function AdminsView({
+  state,
+  inviting,
+  onCloseInvite,
+}: {
+  state: AdminAdminsState;
+  /** The invite sheet is open. Its button lives in the header, the sheet here. */
+  inviting: boolean;
+  onCloseInvite: () => void;
+}) {
   const { t, locale } = useI18n();
+  const count = (value: number) => formatCount(value, locale);
 
   if (state.status === 'loading') {
     return (
       <div className={layout.page}>
         <Skeleton lines={2} />
-        <Skeleton lines={4} title={false} />
+        <Skeleton lines={5} title={false} />
       </div>
     );
   }
@@ -47,10 +71,7 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
     return (
       <div className={layout.page}>
         {state.refused ? (
-          <EmptyState
-            title={t('admin.admins.refusedTitle')}
-            hint={t('admin.admins.refusedHint')}
-          />
+          <EmptyState title={t('admin.admins.refusedTitle')} hint={t('admin.admins.refusedHint')} />
         ) : (
           <EmptyState
             title={t('admin.admins.error')}
@@ -66,13 +87,41 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
     );
   }
 
+  const withRole = state.admins.filter((admin) => admin.status === 'approved').length;
+  const pending = state.admins.filter(invitePending).length;
+  const withoutAccess = state.admins.length - withRole;
   const nameOf = (admin: AdminRow) => admin.displayName ?? admin.email ?? t('admin.admins.noName');
+  const body = sentBody(state);
 
   return (
     <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
-      <InviteAdminForm state={state} />
+      {body && state.invited ? (
+        <Callout tone="success" title={t('admin.admins.sentTitle')}>
+          <bdi>{state.invited.email}</bdi> — {t(body)}
+        </Callout>
+      ) : null}
+
+      <StatRow columns={3}>
+        <StatTile
+          label={t('admin.admins.stat.withRole')}
+          value={count(withRole)}
+          tone="lead"
+          hint={t('admin.admins.stat.withRoleHint')}
+        />
+        <StatTile
+          label={t('admin.admins.stat.pending')}
+          value={count(pending)}
+          tone={pending > 0 ? 'alert' : 'default'}
+          hint={t('admin.admins.stat.pendingHint')}
+        />
+        <StatTile
+          label={t('admin.admins.stat.noAccess')}
+          value={count(withoutAccess)}
+          hint={t('admin.admins.stat.noAccessHint')}
+        />
+      </StatRow>
 
       {state.admins.length === 0 ? (
         <EmptyState
@@ -81,30 +130,44 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
           hint={t('admin.admins.emptyHint')}
         />
       ) : (
-        <section className={styles.listSection}>
-          <h2 className={styles.heading}>{t('admin.admins.listTitle')}</h2>
+        <section className={layout.section}>
+          <div className={layout.sectionHead}>
+            <div className={layout.sectionTitleWrap}>
+              <h2 className={layout.sectionTitle}>{t('admin.admins.listTitle')}</h2>
+              <span className={layout.sectionMeta}>
+                {t('admin.admins.listMeta', { count: count(state.admins.length) })}
+              </span>
+            </div>
+          </div>
           <Table plain label={t('admin.admins.listTitle')}>
             <TableHead>
               <TableRow>
                 <TableHeaderCell>{t('admin.admins.tableWho')}</TableHeaderCell>
                 <TableHeaderCell>{t('admin.admins.tableStatus')}</TableHeaderCell>
                 <TableHeaderCell>{t('admin.admins.since')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.admins.tableSignedIn')}</TableHeaderCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {state.admins.map((admin) => (
                 <TableRow key={admin.userId}>
                   <TableCell wrap>
-                    <span className={styles.identity}>
-                      <span className={styles.name}>{nameOf(admin)}</span>
-                      {admin.displayName && admin.email ? (
-                        // the address keeps its own left-to-right reading, and the
-                        // outer span keeps it on the row's start side in Arabic
-                        <span className={styles.meta}>
-                          <span dir="ltr">{admin.email}</span>
-                        </span>
-                      ) : null}
-                    </span>
+                    <div className={styles.identity}>
+                      <Avatar
+                        label={nameOf(admin)}
+                        name={nameOf(admin)}
+                        seed={admin.userId}
+                        size="sm"
+                      />
+                      <span className={styles.identityText}>
+                        <span className={styles.name}>{nameOf(admin)}</span>
+                        {admin.displayName && admin.email ? (
+                          <span className={styles.meta}>
+                            <bdi dir="ltr">{admin.email}</bdi>
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <span className={styles.pills}>
@@ -112,7 +175,9 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
                         {t(`admin.admins.status.${admin.status}`)}
                       </Pill>
                       {invitePending(admin) ? (
-                        <Pill tone="warning" dot>{t('admin.admins.pending')}</Pill>
+                        <Pill tone="warning" dot>
+                          {t('admin.admins.pending')}
+                        </Pill>
                       ) : null}
                     </span>
                   </TableCell>
@@ -121,12 +186,27 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
                       ? formatDate(localDay(admin.decidedAt), locale)
                       : t('admin.admins.notDecided')}
                   </TableCell>
+                  <TableCell muted>
+                    {admin.lastSignInAt
+                      ? formatDate(localDay(admin.lastSignInAt), locale)
+                      : t('admin.admins.neverSignedIn')}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </section>
       )}
+
+      {inviting ? (
+        <Sheet
+          title={t('admin.admins.inviteTitle')}
+          description={t('admin.admins.inviteHint')}
+          onClose={onCloseInvite}
+        >
+          <InviteAdminForm state={state} onDone={onCloseInvite} />
+        </Sheet>
+      ) : null}
     </div>
   );
 }

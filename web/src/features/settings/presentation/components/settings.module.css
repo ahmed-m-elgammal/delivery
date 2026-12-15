@@ -1,169 +1,24 @@
-/* Admin settings. Sizes, colors and radii come from tokens only. */
+/* Admin settings: the group strip, the rows of one group, and the change log.
+   Sizes, colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
-.note {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
-  max-width: var(--content-max-width);
-}
-
-.layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.tabsFrame {
-  position: relative;
-  align-self: flex-start;
-  max-width: 100%;
-}
-
-.tabs {
-  display: flex;
-  flex-direction: row;
-  max-width: 100%;
-  overflow-x: auto;
-  gap: var(--space-xs);
-  padding: var(--space-sm);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-/* A quiet fade on whichever side still has tabs behind it, so a label that
-   stops at the edge reads as "there is more that way" rather than as a cut.
-   Mirrored by the [dir='rtl'] rules below, since the strip starts on the
-   right in Arabic. */
-.tabsFade {
-  position: absolute;
-  inset-block: var(--hairline);
-  width: var(--space-lg);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-
-.tabsFade[data-on='true'] {
-  opacity: 1;
-}
-
-.tabsFadeStart {
-  inset-inline-start: var(--hairline);
-  border-start-start-radius: var(--radius-lg);
-  border-end-start-radius: var(--radius-lg);
-  background-image: linear-gradient(to right, var(--color-surface), transparent);
-}
-
-.tabsFadeEnd {
-  inset-inline-end: var(--hairline);
-  border-start-end-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-  background-image: linear-gradient(to left, var(--color-surface), transparent);
-}
-
-[dir='rtl'] .tabsFadeStart {
-  background-image: linear-gradient(to left, var(--color-surface), transparent);
-}
-
-[dir='rtl'] .tabsFadeEnd {
-  background-image: linear-gradient(to right, var(--color-surface), transparent);
-}
-
-.tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2xs);
-  flex: 0 0 auto;
-  min-width: var(--tap-target);
-  min-height: var(--tap-target);
-  padding-inline: var(--space-sm);
-  padding-block: var(--space-xs);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--weight-medium);
-  text-align: start;
-  cursor: pointer;
-}
-
-.tab:focus-visible {
-  outline: var(--focus-outline) solid var(--color-control-border);
-  outline-offset: var(--focus-outline-offset);
-}
-
-.tabLabel {
-  font-size: var(--text-caption);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-}
-
-.tabActive {
-  background: var(--color-primary-soft);
-  color: var(--color-on-primary-soft);
-}
-
+/* An unsaved change waiting in another group: a dot beside the label, never a
+   colour on its own, because the mark also has to read to a screen reader. */
 .tabDot {
-  position: absolute;
-  inset-block-start: var(--space-xs);
-  inset-inline-end: var(--space-xs);
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-primary);
-}
-
-.panel {
-  min-width: 0;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  flex: none;
 }
 
 .cardHead {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
 }
 
-.cardTitle {
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-}
-
-.cardHint {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
-}
-
+/* One row per setting: what it is on the start side, its control on the end
+   side, on one height so the column of fields lines up. */
 .rows {
   display: flex;
   flex-direction: column;
@@ -177,9 +32,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
+  gap: var(--space-sm) var(--space-lg);
   padding-block: var(--space-md);
-  border-top: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.row:first-child {
+  border-block-start: none;
 }
 
 .rowText {
@@ -191,12 +50,13 @@
 }
 
 .rowLabel {
-  font-size: var(--text-body-lg);
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
 }
 
 .rowHint {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   line-height: var(--leading-body);
 }
@@ -207,7 +67,7 @@
 }
 
 .unit {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-body);
 }
 
@@ -221,10 +81,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-sm) var(--space-md);
-  padding-top: var(--space-md);
-  border-top: var(--hairline) solid var(--color-border);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.saved {
+  color: var(--color-success);
+  font-size: var(--text-body);
 }
 
 .actions {
@@ -233,26 +97,29 @@
   margin-inline-start: auto;
 }
 
-.noticeOk,
-.noticeError {
-  flex: 1 1 var(--settings-text-min-width);
-  margin: 0;
-  font-size: var(--text-body);
-}
-
-.noticeOk {
-  color: var(--color-success);
-}
-
-.noticeError {
-  color: var(--color-error);
-}
-
-.historyMeta {
+/* The change log: when, stacked as a day over its clock so the column stays one
+   line wide and every row keeps the same height. */
+.when {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+  gap: var(--space-2xs);
   font-variant-numeric: tabular-nums;
+}
+
+.change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Before and after read in the writing direction, so the arrow points with it. */
+.arrow {
+  color: var(--color-chrome-text-muted);
+}
+
+[dir='rtl'] .arrow {
+  display: inline-block;
+  transform: scaleX(-1);
 }

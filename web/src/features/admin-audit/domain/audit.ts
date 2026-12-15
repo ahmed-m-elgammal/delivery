@@ -60,6 +60,41 @@ export const AUDIT_ACTIONS = [
   'rider_account_deleted',
 ] as const;
 
+/**
+ * The actions grouped the way the work is grouped: an order problem, a rider,
+ * money handed over, or the rules themselves. The filter offers these families
+ * instead of fourteen loose codes, and the row says which one it belongs to.
+ */
+export type AuditFamily = 'orders' | 'riders' | 'money' | 'settings';
+
+export const AUDIT_FAMILIES: ReadonlyArray<{
+  family: AuditFamily;
+  actions: ReadonlyArray<string>;
+}> = [
+  { family: 'orders', actions: ['admin_cancel_order', 'admin_record_refusal'] },
+  {
+    family: 'riders',
+    actions: [
+      'admin_assign_rider',
+      'rider_requested',
+      'rider_request_cancelled',
+      'rider_approved',
+      'rider_rejected',
+      'rider_revoked',
+      'rider_restored',
+      'rider_added_by_admin',
+      'rider_account_deleted',
+    ],
+  },
+  { family: 'money', actions: ['admin_settle', 'admin_payout'] },
+  { family: 'settings', actions: ['settings_changed'] },
+];
+
+/** Which family an action belongs to, or null for a code this build does not know. */
+export function actionFamily(action: string): AuditFamily | null {
+  return AUDIT_FAMILIES.find((group) => group.actions.includes(action))?.family ?? null;
+}
+
 export const AUDIT_PAGE_SIZE = 50;
 
 /** How many actor suggestions the picker shows. */
