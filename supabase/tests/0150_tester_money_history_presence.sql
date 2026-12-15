@@ -209,6 +209,13 @@ select t_assert((select (r ->> 'ended_at')::timestamptz <> (r ->> 'created_at'):
 select t_assert((select set_rider_online(false)) = false, 'with every part terminal he can go offline');
 select t_assert((select (j ->> 'is_online')::boolean from (select rider_statement(1) as j) s) = false,
   'and the statement reports him offline');
+-- a period to be online in: 0180 refuses the flag with no open shift, and this
+-- fixture is about the money, not the shift, so he gets a plain open period
+reset role;
+insert into shifts (rider_id, started_at)
+  values ('ff080000-0000-4000-8000-000000000002', now() - interval '4 hours');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"ff080000-0000-4000-8000-000000000002"}', false);
 select set_rider_online(true);
 
 -- ===== 3. the balance, with a hand-in, a credit and a payout in one ledger =====

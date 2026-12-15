@@ -253,6 +253,11 @@ declare
 begin
   perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
   if p_online then
+    -- 0090's first refusal stays first: a user with no riders row is told that,
+    -- not that he has no period to be online in
+    if not exists (select 1 from riders where user_id = v_uid) then
+      raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
+    end if;
     if rider_open_shift_id(v_uid) is null then
       raise exception using errcode = 'P0001', message = 'rider:no_open_shift';
     end if;
@@ -272,7 +277,7 @@ comment on function set_rider_online(boolean) is
   'The rider''s own online flag (0090): whether work is coming to him now. It '
   'never opens or closes a shift (0180) - going offline is a break inside the '
   'day - and it is refused when there is no open shift to be online in. '
-  'Refusals: not_signed_in, not_a_rider, no_open_shift, active_part, no_rider_row.';
+  'Refusals: not_signed_in, not_a_rider, no_rider_row, no_open_shift, active_part.';
 
 -- admin_decide_rider closes a shift (0059:127) without the lock the rider's own
 -- three doors take, so a revoke racing a start could commit a revoked rider

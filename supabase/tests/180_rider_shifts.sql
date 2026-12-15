@@ -244,6 +244,15 @@ reset role;
 select t_assert((select count(*) from shifts
                   where rider_id = 'fe170000-0000-4000-8000-000000000002' and ended_at is null) = 0,
   'the period is closed');
+-- and the other half of the invariant: with the day closed there is no period
+-- to be online in, so the flag is refused instead of being set alone
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000002"}', false);
+select t_assert(t_act_180($q$select set_rider_online(true)$q$) = 'rider:no_open_shift',
+  'going online with the day closed is refused: the flag needs a period');
+reset role;
+select t_assert((select not is_online from riders where user_id = 'fe170000-0000-4000-8000-000000000002'),
+  'and the refusal left the flag off');
 
 -- ===== 10. someone else's shift is not an empty answer =====
 set role authenticated;
