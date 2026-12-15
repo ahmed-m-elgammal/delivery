@@ -290,8 +290,8 @@ select t_assert(t063_err($q$select admin_refusal_cost('30d', 'area')$q$) = 'admi
   'an unknown group is refused');
 
 -- dispatch: the unassigned part, and the hour it took to assign one
-select t_assert(admin_dispatch_gaps('7d')->'riders_available' = 'null'::jsonb,
-  'rider supply stays null until the rider app writes shifts');
+-- 0177: a live count now, so a number, not the dash. Still no shift history.
+select t_assert(jsonb_typeof(admin_dispatch_gaps('7d')->'riders_available') = 'number', 'rider supply is a live count, not the dash 0069 left');
 select t_assert((select (e->>'age_min')::numeric between 24 and 26 and e->>'status' = 'ready'
                         and e->'vendor'->>'en' = 'Gamma'
                         and e->>'order_code' = order_code('fe633000-0000-4000-8000-00000000000d')
