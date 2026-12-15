@@ -11,6 +11,7 @@ import { enSettlements } from './en-settlements.ts';
 import { enVendorPromos } from './en-vendor-promos.ts';
 // English UI copy. Mirrors the keys in ar.ts; both sets ship in the same commit
 // (AGENTS.md rule 2).
+import { enBranding } from './en-branding.ts';
 export const en: Record<string, string> = {
   'brand.name': 'Marketak',
   'brand.vendorArea': 'Vendor dashboard',
@@ -309,5 +310,6 @@ export const en: Record<string, string> = {
   ...enInsights,
   ...enSettlements,
   ...enVendorPromos,
+  ...enBranding,
   'menu.noPrep': 'No prep',
 };

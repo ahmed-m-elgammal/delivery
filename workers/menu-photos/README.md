@@ -8,10 +8,19 @@ between them and publishes nothing.
 |---|---|---|
 | `POST /photos` | a signed-in vendor (`Authorization: Bearer <Supabase access token>`), body is the image (`image/jpeg`, `png`, `webp`, up to 2 MB) | stores the photo in R2, asks the menu worker for a draft, answers `{photo_key, published:false, draft}` |
 | `GET /photos/<photo_key>` | the owning vendor, or an admin | the stored photo |
+| `POST /branding?kind=logo\|cover` | a signed-in vendor, body is the image, same types and cap | stores the vendor's logo or cover at `brands/<vendor id>/<uuid>.<ext>`, answers `{kind, key}`. No draft, no approval queue, no neurons: the key is what the dashboard writes to `vendors.logo_key` or `cover_key` through `set_vendor_branding` (0189) |
+| `GET /brand/<vendor>/<file>` | anybody | a stored logo or cover, the way `/menu/...` serves a menu photo |
 
 The caller is checked on their own token against Supabase: `auth/v1/user`, then
 their `vendor_staff` rows. No restaurant, or two restaurants, is a `403`. Photos
-live at `menus/<vendor id>/<uuid>.<ext>` and the bucket is private.
+live at `menus/<vendor id>/<uuid>.<ext>`, a vendor's logo and cover at
+`brands/<vendor id>/<uuid>.<ext>`, and the bucket is private.
+
+Both public routes serve only a key this worker could have written itself
+(`isPublicKey` in `src/config.ts`), so the two prefixes are not interchangeable:
+a logo is not served by `/photos/`, and a menu photo is not served by `/brand/`.
+Each object is cached for a day and carries a fresh uuid per upload, so a
+replaced picture is a new address and nothing serves the old one.
 
 The draft is the menu worker's `/extract` answer unchanged (`workers/menu-ai`).
 It goes to the import screen, the vendor fixes it, it is queued as pending

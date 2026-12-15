@@ -35,6 +35,7 @@ export const DEMO_SETTINGS: Readonly<Record<string, SettingValue>> = {
   new_vendor_days: 14,
   max_saved_addresses: 10,
   max_branch_closures: 200,
+  branding_uploads_per_day: 10,
   help_whatsapp_number: null,
 };
 

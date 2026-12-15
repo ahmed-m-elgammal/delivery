@@ -8,6 +8,7 @@ export 'src/presentation/item_view_model.dart';
 export 'src/presentation/widgets/item_expanded_block.dart';
 export 'src/data/supabase_item_pricing.dart';
 export 'src/domain/menu_photo.dart';
+export 'src/domain/vendor_branding.dart';
 export 'src/domain/item_pricing.dart';
 export 'src/domain/item_options.dart';
 export 'src/data/persistent_cart_repository.dart';

@@ -18,6 +18,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.radius = AppRadius.sm,
     this.fallback,
     super.key,
   }) : url = null;
@@ -27,6 +28,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.radius = AppRadius.sm,
     this.fallback,
     super.key,
   }) : image = null;
@@ -37,6 +39,11 @@ class AppImage extends StatelessWidget {
   final double? height;
   final BoxFit fit;
 
+  /// Corner radius of the clip. The menu row and the cart line take the
+  /// default; the vendor logo block passes the radius its placeholder draws,
+  /// so a picture and the tile it replaces have the same corners.
+  final double radius;
+
   /// What a failed load draws. Null keeps the shared broken-image tile.
   ///
   /// A slot with a designed empty state passes that instead: a menu photo the
@@ -46,11 +53,11 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.sm);
+    final corners = BorderRadius.circular(radius);
     final url = this.url;
     final failed = fallback;
     return ClipRRect(
-      borderRadius: radius,
+      borderRadius: corners,
       child: url == null
           ? Image(
               image: image!,

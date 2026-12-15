@@ -56,7 +56,10 @@ class VendorInfoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              VendorLogoBlock(status: vendor.status),
+              VendorLogoBlock(
+                status: vendor.status,
+                logoKey: vendor.logoKey,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

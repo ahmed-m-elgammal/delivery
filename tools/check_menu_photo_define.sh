@@ -13,4 +13,6 @@ cd "$(dirname "$0")/../packages/catalog"
 flutter test \
   test/menu_photo_test.dart \
   test/menu_photo_row_test.dart \
+  test/vendor_branding_test.dart \
+  test/vendor_branding_row_test.dart \
   --dart-define=MENU_PHOTO_BASE_URL=https://photos.example.test

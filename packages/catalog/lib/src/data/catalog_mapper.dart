@@ -38,6 +38,8 @@ abstract final class CatalogMapper {
       typeEn: text(typeName, 'en'),
       typeAr: text(typeName, 'ar'),
       typeCode: row['type_code'] as String?,
+      logoKey: row['logo_key'] as String?,
+      coverKey: row['cover_key'] as String?,
       // No address yet: prep time is both bounds (decided with main on
       // the 0034 PR; no travel allowance is invented).
       etaMinMinutes: prep,

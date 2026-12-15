@@ -19,6 +19,23 @@ export const KEY_PATTERN =
   /^menus\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 /**
+ * A vendor's logo or cover: brands/<vendor uuid>/<uuid>.<ext>, the same shape a
+ * menu photo has under menus/. Kept apart from KEY_PATTERN because the two are
+ * not interchangeable: /photos/<key> only ever answers a menu photo, and the
+ * key a vendor writes to vendors.logo_key (0189) must be one of these.
+ */
+export const BRAND_KEY_PATTERN =
+  /^brands\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+
+/**
+ * True for a key this gateway could have written itself, which is all the two
+ * public read routes serve: they carry no token, so the pattern is the fence.
+ */
+export function isPublicKey(key: string): boolean {
+  return KEY_PATTERN.test(key) || BRAND_KEY_PATTERN.test(key);
+}
+
+/**
  * Neurons per token, published by Cloudflare for mistral-small-3.1-24b-instruct:
  * 31,876 per million input tokens and 50,488 per million output tokens
  * (developers.cloudflare.com/workers-ai/platform/pricing/, read 2026-12-06).

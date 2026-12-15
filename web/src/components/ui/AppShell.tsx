@@ -6,6 +6,7 @@ import {
   IconClock,
   IconHistory,
   IconPercent,
+  IconPhoto,
   IconPin,
   IconReceipt,
   IconStore,
@@ -22,6 +23,7 @@ const VENDOR_ICONS: Record<string, ReactNode> = {
   promos: <IconPercent />,
   history: <IconHistory />,
   branch: <IconPin />,
+  branding: <IconPhoto />,
   insights: <IconChart />,
   payouts: <IconWallet />,
 };

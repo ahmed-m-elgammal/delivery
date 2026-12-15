@@ -2,11 +2,26 @@
 // GET  /photos/<key>  the owning vendor or an admin reads the photo back
 // GET  /menu/<vendor>/<file>  anyone reads a menu photo: the customer app's item
 //                     page, so it carries no token and no allowance
+// POST /branding?kind=logo|cover  a signed-in vendor uploads its logo or cover,
+//                     gets the key to save on its own row (0189); no model call
+// GET  /brand/<vendor>/<file>  anyone reads a logo or cover, same as /menu/
+// GET  /branding/<key>  the owning vendor reads its own picture back, which is
+//                     how the dashboard checks one really landed before it
+//                     writes the key to its row
+// DELETE /branding/<key>  the owning vendor removes a picture its row has
+//                     stopped pointing at
 // POST /translate     a signed-in vendor translates one menu line
 // Nothing here publishes: the draft goes through the import queue and an admin.
 // Both model routes reserve the vendor's daily allowance before the call, so
 // neither is a way around the other.
 
+import {
+  BRANDING_KINDS,
+  brandingKind,
+  deleteBranding,
+  readBranding,
+  uploadBranding,
+} from './branding.ts';
 import { corsHeaders, fail, type Env } from './http.ts';
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
@@ -16,6 +31,13 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env) });
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
     if (request.method === 'POST' && path === '/photos') return upload(env, request);
+    // the vendor's own logo or cover: stored like a menu photo, but with no
+    // draft, no approval queue and no neurons spent
+    if (request.method === 'POST' && path === '/branding') {
+      const kind = brandingKind(new URL(request.url).searchParams.get('kind'));
+      if (!kind) return fail(env, 'invalid_kind', 400, { accepted: BRANDING_KINDS });
+      return uploadBranding(env, request, kind);
+    }
     // Held back until Ali has read the Arabic refusal this route answers with: a
     // route whose only refusal sentence is English must not ship. Setting
     // TRANSLATE_ROUTE=on in wrangler.toml is the whole of turning it on, and
@@ -29,6 +51,19 @@ export default {
     // would have written is served (photos.ts)
     if (request.method === 'GET' && path.startsWith('/menu/')) {
       return readPublic(env, `menus/${decodeURIComponent(path.slice('/menu/'.length))}`);
+    }
+    // the customer app's read of a logo or cover: /brand/<vendor>/<file> is the
+    // stored object brands/<vendor>/<file>
+    if (request.method === 'GET' && path.startsWith('/brand/')) {
+      return readPublic(env, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
+    }
+    // the owner's own picture, for the confirm and cleanup steps of the
+    // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
+    if (request.method === 'GET' && path.startsWith('/branding/')) {
+      return readBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
+    }
+    if (request.method === 'DELETE' && path.startsWith('/branding/')) {
+      return deleteBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
     }
     if (request.method === 'GET' && path.startsWith('/photos/')) {
       return read(env, request, decodeURIComponent(path.slice('/photos/'.length)));

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../domain/vendor.dart';
+import '../../domain/vendor_branding.dart';
 import 'vendor_status_pill.dart';
 
 /// Rounded vendor logo block with the Open/Closed badge over its
@@ -16,6 +17,7 @@ class VendorLogoBlock extends StatelessWidget {
     this.dimmed = false,
     this.cornerBadge = false,
     this.icon = Icons.storefront_rounded,
+    this.logoKey,
     super.key,
   });
 
@@ -30,6 +32,11 @@ class VendorLogoBlock extends StatelessWidget {
   /// The glyph for a vendor with no logo yet, by vendor type.
   final IconData icon;
 
+  /// vendors.logo_key: the picture the vendor uploaded from its dashboard.
+  /// Null (or a build with no photo service) keeps the type glyph, which is
+  /// what every vendor showed before uploads existed.
+  final String? logoKey;
+
   /// Draws the badge on the block's top corner instead of its bottom edge,
   /// which is where a home card carries it (Ali 84213502's mockups). The
   /// info card keeps the bottom edge it always had.
@@ -41,6 +48,12 @@ class VendorLogoBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final address = brandingPhotoUrl(logoKey);
+    final placeholder = AppPhotoPlaceholder(
+      iconSize: iconSize,
+      icon: icon,
+      muted: dimmed,
+    );
     return SizedBox(
       width: size,
       height: size,
@@ -49,11 +62,17 @@ class VendorLogoBlock extends StatelessWidget {
           Positioned.fill(
             child: Opacity(
               opacity: dimmed ? AppOpacity.dimmed : 1,
-              child: AppPhotoPlaceholder(
-                iconSize: iconSize,
-                icon: icon,
-                muted: dimmed,
-              ),
+              // the vendor's own logo when it has one, the type glyph otherwise;
+              // a picture the gateway no longer has reads as the same tile an
+              // empty slot draws, not as a fault
+              child: address == null
+                  ? placeholder
+                  : AppImage.network(
+                      address,
+                      fit: BoxFit.cover,
+                      radius: AppRadius.md,
+                      fallback: placeholder,
+                    ),
             ),
           ),
           Align(

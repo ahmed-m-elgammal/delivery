@@ -93,6 +93,11 @@
   --photo-preview-max-height: 480px;
   --photo-thumbnail-width: 48px;
   --photo-thumbnail-height: 56px;
+  /* the vendor's logo block and the cover band, as the customer app draws
+     them on the home card and the vendor page */
+  --brand-logo-size: 72px;
+  --brand-cover-width: 360px;
+  --brand-cover-height: 140px;
   --photo-modal-max-width: 1024px;
   --photo-modal-vertical-padding: 128px;
   --photo-modal-image-height: 700px;
