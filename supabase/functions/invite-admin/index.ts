@@ -18,9 +18,11 @@ function reply(status: number, body: unknown): Response {
 
 /** The three values Supabase puts in every function's environment, or null. */
 function project(): Project | null {
-  const url = Deno.env.get("SUPABASE_URL") ?? "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  // Trimmed here as well as at the header: a secret pasted with a trailing
+  // newline must not turn into a mystery failure later.
+  const url = (Deno.env.get("SUPABASE_URL") ?? "").trim();
+  const anonKey = (Deno.env.get("SUPABASE_ANON_KEY") ?? "").trim();
+  const serviceKey = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "").trim();
   if (url === "" || anonKey === "" || serviceKey === "") return null;
   return { url, anonKey, serviceKey };
 }

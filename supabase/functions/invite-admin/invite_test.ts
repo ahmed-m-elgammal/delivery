@@ -103,6 +103,18 @@ Deno.test("no token is refused before anything is read", async () => {
   assertEquals(log.calls, []);
 });
 
+Deno.test("a call that cannot reach the auth server is not reported as a bad session", async () => {
+  const { deps } = fakeDeps({});
+  deps.caller = () => Promise.reject(new Error("dns error"));
+  const lines: string[] = [];
+  const answer = await inviteAdmin(request(), deps, (line) => lines.push(line));
+  assertEquals(answer.status, 502);
+  assertEquals(answer.body.error, "auth_unreachable");
+  // and the reason is in the log, where the next run can read it
+  assertEquals(lines.length, 1);
+  assertEquals(lines[0].includes("dns error"), true);
+});
+
 Deno.test("a token the auth server will not confirm is refused", async () => {
   const { deps, log } = fakeDeps({ caller: null });
   const answer = await inviteAdmin(request(), deps);
@@ -259,11 +271,30 @@ Deno.test("the second step with no login at all grants nothing", async () => {
 });
 
 Deno.test("a failed invite stops there: no role is granted", async () => {
-  const { deps, log } = fakeDeps({ invite: { state: "failed" } });
+  const { deps, log } = fakeDeps({ invite: { state: "failed", cause: "invite answered 429" } });
   const answer = await inviteAdmin(request(), deps);
   assertEquals(answer.status, 502);
   assertEquals(answer.body.error, "invite_failed");
   assertEquals(log.calls.filter((call) => call.startsWith("grant:")), []);
+});
+
+Deno.test("the invite's cause goes to the log, not to the browser", async () => {
+  const { deps } = fakeDeps({ invite: { state: "failed", cause: "invite answered 429" } });
+  const lines: string[] = [];
+  const answer = await inviteAdmin(request(), deps, (line) => lines.push(line));
+  assertEquals(answer.body.error, "invite_failed");
+  assertEquals(lines.some((line) => line.includes("invite answered 429")), true);
+});
+
+Deno.test("the grant's cause goes to the log too", async () => {
+  const { deps } = fakeDeps({
+    grant: { ok: false, code: "failed", cause: "grant_admin answered 500: boom" },
+  });
+  const lines: string[] = [];
+  const answer = await inviteAdmin(request(), deps, (line) => lines.push(line));
+  assertEquals(answer.status, 502);
+  assertEquals(answer.body.error, "grant_failed");
+  assertEquals(lines.some((line) => line.includes("grant_admin answered 500")), true);
 });
 
 Deno.test("a login that appeared mid-flight is reported as the account it is", async () => {

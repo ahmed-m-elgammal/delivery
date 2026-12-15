@@ -86,7 +86,10 @@ Deno.test("the invite goes to GoTrue on the service key and answers with the log
 });
 
 Deno.test("an invite answer with no id is a failure: there would be nothing to grant", async () => {
-  assertEquals(await httpDeps(project, answering(200, {})).invite("a@b.co"), { state: "failed" });
+  assertEquals(await httpDeps(project, answering(200, {})).invite("a@b.co"), {
+    state: "failed",
+    cause: "invite answered with no id",
+  });
 });
 
 Deno.test("an address that already has a login is not a failure", async () => {
@@ -97,10 +100,20 @@ Deno.test("an address that already has a login is not a failure", async () => {
 });
 
 Deno.test("a rate limit or a broken mailer is a failure, not a sent invite", async () => {
-  assertEquals(await httpDeps(project, answering(429)).invite("a@b.co"), { state: "failed" });
-  assertEquals(await httpDeps(project, answering(500)).invite("a@b.co"), { state: "failed" });
+  // the cause names the status, so the next run's log says what went wrong
+  assertEquals(await httpDeps(project, answering(429)).invite("a@b.co"), {
+    state: "failed",
+    cause: "invite answered 429",
+  });
+  assertEquals(await httpDeps(project, answering(500)).invite("a@b.co"), {
+    state: "failed",
+    cause: "invite answered 500",
+  });
   const down = (() => Promise.reject(new Error("offline"))) as typeof fetch;
-  assertEquals(await httpDeps(project, down).invite("a@b.co"), { state: "failed" });
+  assertEquals(await httpDeps(project, down).invite("a@b.co"), {
+    state: "failed",
+    cause: "invite threw: offline",
+  });
 });
 
 Deno.test("the grant calls grant_admin by login id, on the service key", async () => {
@@ -117,16 +130,23 @@ Deno.test("the grant calls grant_admin by login id, on the service key", async (
 
 Deno.test("a missing login and a revoked caller are told apart from a real failure", async () => {
   const noLogin = answering(400, { code: "P0001", message: "grant_admin:no_login" });
-  assertEquals(await httpDeps(project, noLogin).grant("u", "a"), { ok: false, code: "no_login" });
+  const noLoginAnswer = await httpDeps(project, noLogin).grant("u", "a");
+  assertEquals(noLoginAnswer.ok === false && noLoginAnswer.code, "no_login");
   const notAdmin = answering(403, { code: "42501", message: "grant_admin:not_admin" });
-  assertEquals(await httpDeps(project, notAdmin).grant("u", "a"), { ok: false, code: "not_admin" });
+  const notAdminAnswer = await httpDeps(project, notAdmin).grant("u", "a");
+  assertEquals(notAdminAnswer.ok === false && notAdminAnswer.code, "not_admin");
   const broken = answering(500, { message: "boom" });
-  assertEquals(await httpDeps(project, broken).grant("u", "a"), { ok: false, code: "failed" });
+  assertEquals(await httpDeps(project, broken).grant("u", "a"), {
+    ok: false,
+    code: "failed",
+    cause: "grant_admin answered 500: boom",
+  });
 });
 
 Deno.test("a grant answer with no status is a failure, not a granted role", async () => {
   assertEquals(await httpDeps(project, answering(200, {})).grant("u", "a"), {
     ok: false,
     code: "failed",
+    cause: "grant_admin answered with no status",
   });
 });

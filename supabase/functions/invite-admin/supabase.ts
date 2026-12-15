@@ -12,10 +12,15 @@ export interface Project {
 }
 
 export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
-  const base = project.url.replace(/\/$/, "");
+  // Trimmed before they reach a header: a stray space in a secret makes the
+  // Headers constructor throw, and that surfaces as a mystery failure on the
+  // first call that needs a header rather than as anything about the value.
+  const base = project.url.trim().replace(/\/$/, "");
+  const anonKey = project.anonKey.trim();
+  const serviceKey = project.serviceKey.trim();
   const service = {
-    apikey: project.serviceKey,
-    Authorization: `Bearer ${project.serviceKey}`,
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
   };
 
   /** Whether this login holds the admin role right now, on the service key. */
@@ -40,7 +45,7 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
   return {
     async caller(jwt) {
       const res = await send(`${base}/auth/v1/user`, {
-        headers: { apikey: project.anonKey, Authorization: `Bearer ${jwt}` },
+        headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` },
       });
       if (!res.ok) return null;
       const body = (await res.json()) as { id?: unknown };
@@ -59,7 +64,7 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
       });
       try {
         const res = await send(`${base}/rest/v1/user_roles?${query}`, {
-          headers: { apikey: project.anonKey, Authorization: `Bearer ${jwt}` },
+          headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` },
         });
         if (!res.ok) return false;
         const rows = (await res.json()) as unknown;
@@ -106,7 +111,7 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
         const res = await send(`${base}/rest/v1/rpc/admin_login_state`, {
           method: "POST",
           headers: {
-            apikey: project.anonKey,
+            apikey: anonKey,
             Authorization: `Bearer ${jwt}`,
             "Content-Type": "application/json",
           },
@@ -142,15 +147,17 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
           // the id is the whole point: the grant is keyed by it, not by address
           const body = (await res.json()) as { id?: unknown };
           const userId = typeof body.id === "string" ? body.id : "";
-          return userId === "" ? { state: "failed" } : { state: "invited", userId };
+          return userId === ""
+            ? { state: "failed", cause: "invite answered with no id" }
+            : { state: "invited", userId };
         }
         // 422 is GoTrue's "this address already has a login" (email_exists).
         // Anything else - a rate limit, a broken mailer - is a real failure and
         // must not be reported to the admin as a sent invite.
         if (res.status === 422 || res.status === 409) return { state: "exists" };
-        return { state: "failed" };
-      } catch {
-        return { state: "failed" };
+        return { state: "failed", cause: `invite answered ${res.status}` };
+      } catch (e) {
+        return { state: "failed", cause: `invite threw: ${(e as Error).message}` };
       }
     },
 
@@ -168,14 +175,17 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
           return {
             ok: false,
             code: message.includes("grant_admin:no_login") ? "no_login" : "failed",
+            cause: `grant_admin answered ${res.status}: ${message || "no message"}`,
           };
         }
         const row = (await res.json()) as { status?: unknown; already_admin?: unknown };
         const status = typeof row.status === "string" ? row.status : "";
-        if (status === "") return { ok: false, code: "failed" };
+        if (status === "") {
+          return { ok: false, code: "failed", cause: "grant_admin answered with no status" };
+        }
         return { ok: true, status, alreadyAdmin: row.already_admin === true };
-      } catch {
-        return { ok: false, code: "failed" };
+      } catch (e) {
+        return { ok: false, code: "failed", cause: `grant_admin threw: ${(e as Error).message}` };
       }
     },
   };

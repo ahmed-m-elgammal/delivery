@@ -49,11 +49,13 @@ export type InviteAnswer =
   | { state: "invited"; userId: string }
   /** The address already has a login, so no invite was sent. */
   | { state: "exists" }
-  | { state: "failed" };
+  /** `cause` goes to the function log, never to the browser. */
+  | { state: "failed"; cause: string };
 
 export type GrantAnswer =
   | { ok: true; status: string; alreadyAdmin: boolean }
-  | { ok: false; code: "no_login" | "not_admin" | "failed" };
+  /** `cause` goes to the function log, never to the browser. */
+  | { ok: false; code: "no_login" | "not_admin" | "failed"; cause?: string };
 
 /** Every call leaves a line naming the caller and the address: enumeration has to leave a trail. */
 export type Log = (line: string) => void;
@@ -100,8 +102,10 @@ function grantReply(
   email: string,
   granted: GrantAnswer,
   invited: boolean,
+  log: Log,
 ): Answer {
   if (!granted.ok) {
+    if (granted.cause) log(`invite-admin: the grant call failed: ${granted.cause}`);
     if (granted.code === "not_admin") return { status: 403, body: { error: "not_admin" } };
     return {
       status: granted.code === "no_login" ? 409 : 502,
@@ -142,7 +146,19 @@ export async function inviteAdmin(
 
   // Who is asking. The auth server verifies the signature; nothing in the body
   // says who the caller is, and nothing in the body is believed about it.
-  const caller = await deps.caller(jwt);
+  //
+  // A call that fails is not the same as a token that is refused, and it must not
+  // be reported as either: 401 would tell the admin their session is bad when the
+  // function could not reach the auth server at all. The first deployed run of
+  // this function answered a generic 502 here and it took a second look to tell
+  // the two apart, which is what this branch is for.
+  let caller: string | null;
+  try {
+    caller = await deps.caller(jwt);
+  } catch (e) {
+    log(`invite-admin: the auth server call failed: ${(e as Error).message}`);
+    return { status: 502, body: { error: "auth_unreachable" } };
+  }
   if (!caller) return { status: 401, body: { error: "bad_session" } };
 
   // The one gate. Not an admin means nothing else happens: no invite, no role.
@@ -180,7 +196,7 @@ export async function inviteAdmin(
       log(`invite-admin: refused a never-used login for ${email} by ${caller}`);
       return { status: 409, body: { error: "never_signed_in" } };
     }
-    return grantReply(email, await deps.grant(found.userId, caller), false);
+    return grantReply(email, await deps.grant(found.userId, caller), false, log);
   }
 
   // Step 1: a login that already holds this address is not an invite.
@@ -203,7 +219,11 @@ export async function inviteAdmin(
 
   log(`invite-admin: invite for ${email} by ${caller}`);
   const sent = await deps.invite(email);
-  if (sent.state === "failed") return { status: 502, body: { error: "invite_failed" } };
+  if (sent.state === "failed") {
+    // the body stays generic; the cause is for whoever reads the function log
+    log(`invite-admin: the invite call failed for ${email}: ${sent.cause}`);
+    return { status: 502, body: { error: "invite_failed" } };
+  }
   if (sent.state === "exists") {
     // a login appeared between the lookup and the invite: same answer as above,
     // resolved again so the screen can still ask about the right account
@@ -224,5 +244,5 @@ export async function inviteAdmin(
   }
 
   // The id GoTrue answered with, never an address: two logins can share one.
-  return grantReply(email, await deps.grant(sent.userId, caller), true);
+  return grantReply(email, await deps.grant(sent.userId, caller), true, log);
 }
