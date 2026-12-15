@@ -177,8 +177,12 @@ select t_assert((select count(*) from rider_locations
   'an admin reads it, which is what the board does');
 select set_config('request.jwt.claims', '{"sub":"fc200000-0000-4000-8000-000000000002"}', false);
 select t_assert(t_rows_0176($q$update rider_locations set accuracy_m = 5
-                              where rider_id = 'fc200000-0000-4000-8000-000000000002'$q$) = 1,
-  'the rider''s own row is writable through the policy (0017), which the function does not need but the table allows');
+                              where rider_id = 'fc200000-0000-4000-8000-000000000002'$q$) = 0,
+  'the policy is select only: a client cannot move its own pin around the function');
+select t_assert(t_rows_0176($q$insert into rider_locations (rider_id, location)
+                              values ('fc200000-0000-4000-8000-000000000003',
+                                      ST_GeogFromText('SRID=4326;POINT(31.2 30.0)'))$q$) = -1,
+  'and cannot write a row at all: there is no insert policy, so the database refuses it');
 
 -- ===== the payoff: rider_pool sorts by a distance that now exists =====
 reset role;

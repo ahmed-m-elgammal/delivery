@@ -156,6 +156,17 @@ begin
   return rider_location_answer(true, null, v_interval_s);
 end $$;
 
+-- The policy the table has had since 0023 is for all: a client can upsert its own
+-- row through PostgREST, at any accuracy, at any cadence, which is the hole this
+-- function exists to close. The write now goes through the function (security
+-- definer, so it needs no policy of its own) and the client keeps only the read
+-- it already had, its own row and the admin's for the board. Same shape the shift
+-- work chose for shifts: a select-only policy, writes through a function that
+-- checks. rider_locations_admin_read (0023) is untouched.
+drop policy rider_locations_self on rider_locations;
+create policy rider_locations_self on rider_locations for select
+  using (rider_id = (select auth.uid()) and has_role('rider'));
+
 revoke execute on function rider_report_location(double precision, double precision, numeric, timestamptz)
   from public, anon;
 grant execute on function rider_report_location(double precision, double precision, numeric, timestamptz)

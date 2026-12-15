@@ -19,9 +19,11 @@
 -- history is tasks.md 2.3, not this file.
 --
 -- The function is re-created rather than patched, the way 0085, 0087, 0088,
--- 0089 and 0095 each re-created it: one jsonb literal, and only one line
--- changes. Everything else is 0095 verbatim, including its comment on the
--- waiting part with no ready event.
+-- 0089, 0095, 0124 and 0135 each re-created it: one jsonb literal, and only one
+-- line changes. Everything else is 0135 verbatim, which is the live definition
+-- (0124 brought the no-prep part in, 0135 added unassigned_total), so this file
+-- cannot quietly take the board back to a predicate or a clock an older file
+-- left behind.
 
 create or replace function admin_dispatch_gaps(p_period text default '7d')
 returns jsonb
@@ -71,14 +73,20 @@ begin
       -- created_at; that is true of the primary clock only, and the fallback
       -- survived here until now. `live.packed_at` above already answers the same
       -- question the same way: an unpacked part has no packed-to-assigned wait.
+      -- The clock is the event that made the part dispatchable: ready for a part
+      -- that needed preparation, accepted for one the system accepted at
+      -- placement because nothing in it did (0119). A no-prep part has no ready
+      -- event and would otherwise have no wait we can measure.
       select p.id, p.order_id, p.vendor_id, p.status_code, p.created_at,
              (select max(e.at) from order_events e
-               where e.part_id = p.id and e.status_code = 'ready') as since
+               where e.part_id = p.id
+                 and e.status_code in ('ready', 'accepted')) as since
         from order_parts p
         join status_steps s on s.flow_code = p.flow_code and s.code = p.status_code
        where p.fulfilment = 'delivery' and p.delivery_mode = 'platform_riders'
-         and p.status_code = 'ready'
-         and p.rider_id is null and not s.is_terminal and not p.is_held
+         and part_waiting_for_rider(p.fulfilment, p.delivery_mode, p.status_code,
+                                    p.rider_id, p.is_held, p.needs_preparation)
+         and not s.is_terminal and not p.is_held
          and p.created_at >= v_from and p.created_at <= v_to
     ), hr_wait as (
       -- The same set the list renders, grouped by the hour each part became
@@ -100,6 +108,9 @@ begin
     select jsonb_build_object(
       'period', p_period, 'from_at', v_from, 'to_at', v_to, 'days', v_days, 'as_of', now(),
       'held', (select count(*) from need where is_held),
+      -- how many parts wait in the window, so the screen can say '200 of 340'
+      -- instead of guessing at the cap it was written with
+      'unassigned_total', (select count(*) from open),
       'riders_available', (select count(*) from riders r
                             where r.is_online and r.vendor_id is null),
       'by_hour', coalesce((select jsonb_agg(to_jsonb(h) order by h.dow, h.hour) from hr h), '[]'::jsonb),

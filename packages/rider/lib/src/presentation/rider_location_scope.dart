@@ -54,8 +54,12 @@ class _RiderLocationScopeState extends State<RiderLocationScope>
     // No writer, no surface: a build with no reporter sends nothing, so there
     // is nothing to explain and nothing to ask. That is also every widget test
     // that builds the rider home without location wiring.
+    //
+    // The loop is not started here: RiderLocationWatcher starts it on the pill's
+    // move to online, whatever moved it. Starting it here as well would send one
+    // position for a rider who is offline and then stop, which is a call for
+    // nothing.
     if (widget.reporter != null) _consent.load();
-    widget.reporter?.start();
   }
 
   @override
