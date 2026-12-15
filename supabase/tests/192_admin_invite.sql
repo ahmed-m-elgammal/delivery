@@ -63,8 +63,10 @@ select t_assert(
   t_ms($$select grant_admin('7a000000-0000-4000-8000-000000000004', '7a000000-0000-4000-8000-000000000002')$$)
     = 'grant_admin:no_login',
   'a deleted account is not granted');
+-- 42501, so t_192_err and not t_ms: t_ms reads P0001 and would let the refusal
+-- abort the whole file
 select t_assert(
-  t_ms($$select grant_admin('7a000000-0000-4000-8000-000000000001', '7a000000-0000-4000-8000-000000000003')$$)
+  t_192_err($$select grant_admin('7a000000-0000-4000-8000-000000000001', '7a000000-0000-4000-8000-000000000003')$$)
     like '42501%',
   'a decider who does not hold the admin role is refused at write time');
 
