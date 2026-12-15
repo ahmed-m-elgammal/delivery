@@ -32,7 +32,6 @@ export function SettingsView({ state }: { state: AdminSettingsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.settings.subtitle')}</p>
       <div className={styles.layout}>
         <SettingsTabs state={state} />
         <div className={styles.panel} id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${state.tab}`}>

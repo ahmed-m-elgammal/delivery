@@ -1,11 +1,14 @@
 'use client';
 
 import { BarList } from '@/components/charts/BarList';
-import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { InsightCard } from '@/components/insight/Insight';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconReceipt } from '@/components/ui/icons';
 import { LinkButton } from '@/components/ui/LinkButton';
+import { Skeleton } from '@/components/ui/Skeleton';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatCount, minutesSince } from '@/lib/format';
 import { useNow } from '@/features/orders/presentation/useNow';
@@ -26,11 +29,16 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
 
   if (state.status === 'error') {
     return (
-      <div className={styles.page}>
-        <EmptyState title={t('admin.orders.error')} hint={t('admin.orders.errorHint')} />
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.retry')}
-        </Button>
+      <div className={layout.page}>
+        <EmptyState
+          title={t('admin.orders.error')}
+          hint={t('admin.orders.errorHint')}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -52,37 +60,30 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
   const emptyStateShown = state.status === 'ready' && !state.reversed && state.rows.length === 0;
 
   return (
-    <div className={styles.page}>
-      <p className={styles.note}>{t('admin.orders.subtitle')}</p>
-
+    <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
       {emptyStateShown ? null : (
-      <InsightCard title={t('admin.plain.orders.summaryTitle')}>
-        <InsightLead
-          lead={t(parts ? 'admin.plain.orders.lead' : 'admin.plain.orders.leadEmpty', { parts })}
-          names={
+        <InsightCard
+          title={t('admin.plain.orders.summaryTitle')}
+          meta={
             oldest
               ? t('admin.plain.orders.oldest', {
                   code: oldest.code,
                   vendor: vendorLabel(oldest, locale),
                   minutes: formatCount(minutesSince(oldest.placedAt, now), locale),
                 })
-              : null
+              : t(parts ? 'admin.plain.orders.lead' : 'admin.plain.orders.leadEmpty', { parts })
           }
-          means={t('admin.plain.orders.means')}
-        />
-        {state.rows.length === 0 ? null : (
-          <>
-            <h3 className={styles.subTitle}>{t('admin.plain.orders.byStatus')}</h3>
+        >
+          {state.rows.length === 0 ? null : (
             <BarList
               items={bars}
               formatValue={(value) => formatCount(value, locale)}
               emptyLabel={t('admin.plain.orders.leadEmpty')}
             />
-          </>
-        )}
-      </InsightCard>
+          )}
+        </InsightCard>
       )}
 
       <OrdersFilterBar state={state} hideClear={emptyStateShown} />
@@ -97,9 +98,10 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
           {t('admin.ordersearch.reversed')}
         </p>
       ) : state.status === 'loading' ? (
-        <p className={styles.note}>{t('common.loading')}</p>
+        <Skeleton lines={4} />
       ) : state.rows.length === 0 ? (
         <EmptyState
+          icon={<IconReceipt size="md" />}
           title={state.searching ? t('admin.ordersearch.noMatch') : t('admin.orders.empty')}
           hint={
             state.searching
@@ -114,7 +116,9 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
                 {t('admin.orders.clearFilters')}
               </Button>
             ) : (
-              <LinkButton href="/admin/board/">{t('admin.orders.emptyAction')}</LinkButton>
+              <LinkButton variant="secondary" href="/admin/board/">
+                {t('admin.orders.emptyAction')}
+              </LinkButton>
             )
           }
         />
@@ -150,9 +154,11 @@ export function OrdersListView({ state }: { state: AdminOrdersState }) {
               </Button>
             </p>
           ) : state.hasMore ? (
-            <Button variant="secondary" onClick={state.loadMore} disabled={state.loadingMore}>
-              {t('admin.orders.loadMore')}
-            </Button>
+            <div className={styles.moreRow}>
+              <Button variant="secondary" onClick={state.loadMore} disabled={state.loadingMore}>
+                {t('admin.orders.loadMore')}
+              </Button>
+            </div>
           ) : (
             <p className={styles.note}>{t('admin.orders.allShown')}</p>
           )}

@@ -29,8 +29,8 @@
   gap: var(--space-sm);
   padding: var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
 }
 
 .hero {
@@ -87,7 +87,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding-block: var(--space-sm);
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .breakdownRow:first-child {
@@ -114,7 +114,7 @@
 }
 
 .breakdownTotal {
-  border-block-start: var(--border-strong) solid var(--color-border);
+  border-block-start: var(--border-strong) solid var(--color-chrome-line);
 }
 
 .breakdownTotal .breakdownLabel,
@@ -139,7 +139,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding-block: var(--space-sm);
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .settlementRow:first-child {
@@ -163,7 +163,7 @@
   align-items: center;
   gap: var(--space-md);
   padding-block: var(--space-md);
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .row:first-child {
@@ -212,7 +212,7 @@
   gap: var(--space-md);
   flex-wrap: wrap;
   padding-block-start: var(--space-md);
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .footerHint {

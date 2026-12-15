@@ -21,9 +21,9 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
 }
 
 .cardHead {
@@ -60,7 +60,7 @@
   gap: var(--space-2xs);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-error-soft);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .riskLabel {
@@ -101,7 +101,7 @@
   flex-direction: column;
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill-soft);
   border-radius: var(--radius-md);
 }
 
@@ -135,7 +135,7 @@
   flex-direction: column;
   gap: var(--space-2xs);
   padding: var(--space-sm) var(--space-md);
-  border: var(--hairline) dashed var(--color-border);
+  border: var(--hairline) dashed var(--color-chrome-line);
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
@@ -164,7 +164,7 @@
 .table td {
   padding: var(--space-sm) var(--space-md);
   text-align: start;
-  border-block-end: var(--hairline) solid var(--color-border);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
   white-space: nowrap;
 }
 

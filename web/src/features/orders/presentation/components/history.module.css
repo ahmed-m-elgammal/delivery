@@ -40,16 +40,14 @@
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
 }
 
 .tileLabel {
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
   color: var(--color-text-secondary);
 }
 
@@ -66,9 +64,9 @@
 .tableWrap {
   overflow-x: auto;
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
 }
 
 .table {
@@ -81,16 +79,14 @@
   text-align: start;
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
   color: var(--color-text-secondary);
   padding: var(--space-sm) var(--space-md);
-  border-block-end: var(--hairline) solid var(--color-border);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
 }
 
 .table td {
   padding: var(--space-sm) var(--space-md);
-  border-block-end: var(--hairline) solid var(--color-border);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
   vertical-align: middle;
 }
 

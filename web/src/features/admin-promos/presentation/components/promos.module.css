@@ -46,8 +46,8 @@
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
 }
 
 .identity {
@@ -81,8 +81,8 @@
   max-width: var(--form-panel-max-width);
   padding: var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
 }
 
 .formTitle {
@@ -113,7 +113,7 @@
   font: inherit;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
 }
 

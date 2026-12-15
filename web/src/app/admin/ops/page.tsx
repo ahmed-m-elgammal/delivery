@@ -15,7 +15,8 @@ export default function AdminOpsPage() {
 
   return (
     <AdminShell activeKey="ops" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.ops.title')} session={session} />
+      <AdminTopBar title={t('admin.ops.title')}
+        subtitle={t('admin.ops.subtitle')} session={session} />
       <OpsView state={state} />
     </AdminShell>
   );

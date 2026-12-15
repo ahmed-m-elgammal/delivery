@@ -6,43 +6,61 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  min-width: 0;
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
 }
 
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
 .title {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-section);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
 }
 
 .meta {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* The lead is one sentence in the reader's words. It is an inset, not a
+   banner: the brand crimson stays for what needs acting on. */
 .leadBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-md);
+  gap: var(--space-2xs);
+  padding: 0;
 }
 
 .lead {
   margin: 0;
   font-size: var(--text-body-lg);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-body);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
 }
 
 .leadNames {
@@ -53,13 +71,14 @@
 
 .leadMeans {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
+  line-height: var(--leading-body);
 }
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--menu-min-width), 1fr));
   gap: var(--space-md);
 }
 
@@ -67,43 +86,50 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface-alt);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
+  min-width: 0;
 }
 
 .tileQuiet {
-  background: var(--color-quiet-surface);
+  background: var(--color-surface);
 }
 
 .tileAlert {
-  background: var(--color-alert-surface);
+  background: var(--color-error-soft);
+  border-color: var(--color-error-soft);
+}
+
+.tileAlert .tileLabel,
+.tileAlert .tileValue,
+.tileAlert .tileHint {
+  color: var(--color-on-error-soft);
 }
 
 .tileLead {
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-primary-soft);
+  border-color: var(--color-primary-soft);
 }
 
 .tileLead .tileValue {
-  font-size: var(--text-headline);
-}
-
-.tileLead .tileLabel {
-  color: var(--color-primary-deep);
+  font-size: var(--text-metric-lead);
 }
 
 .tileLabel {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
+  color: var(--color-chrome-text-secondary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
 }
 
 .tileValue {
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  font-size: var(--text-metric);
+  font-weight: var(--weight-strong);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
 }
 
 .tileDelta {
@@ -113,8 +139,9 @@
 }
 
 .tileHint {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
+  line-height: var(--leading-body);
 }
 
 .chartGrid {
@@ -124,7 +151,7 @@
 }
 
 .details {
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
   padding-block-start: var(--space-sm);
 }
 
@@ -133,6 +160,7 @@
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
+  min-height: var(--control-height-sm);
 }
 
 .tableWrap {
@@ -143,24 +171,30 @@
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
 }
 
 .table th,
 .table td {
   padding: var(--space-sm) var(--space-md);
   text-align: start;
-  border-block-end: var(--hairline) solid var(--color-border);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
   white-space: nowrap;
 }
 
 .table thead th {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
+  color: var(--color-chrome-text-secondary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
+  background: var(--color-chrome-fill-soft);
 }
 
 .table tbody th {
   font-weight: var(--weight-medium);
+}
+
+.table tbody tr:hover td {
+  background: var(--color-chrome-fill-soft);
 }
 
 /* mirrors --board-breakpoint */
@@ -178,5 +212,9 @@
 @media (max-width: 719px) {
   .tiles {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: var(--space-md);
   }
 }

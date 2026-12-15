@@ -16,6 +16,8 @@ export const enAdmins: Record<string, string> = {
   'admin.admins.sent': 'Invite sent to {email}, and the admin role is on.',
   'admin.admins.sentExisting': '{email} already had a login, so no invite was needed. The admin role is on.',
 
+  'admin.admins.tableWho': 'Admin',
+  'admin.admins.tableStatus': 'Status',
   'admin.admins.listTitle': 'Who is an admin',
   'admin.admins.empty': 'No admins yet.',
   'admin.admins.emptyHint': 'The first one is made by hand; every one after that is invited here.',

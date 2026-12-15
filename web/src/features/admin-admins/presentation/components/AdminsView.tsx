@@ -3,7 +3,18 @@
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { IconShield } from '@/components/ui/icons';
 import { Pill, type Tone } from '@/components/ui/Pill';
+import { Skeleton } from '@/components/ui/Skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/ui/Table';
+import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
 import { formatDate, localDay } from '@/lib/format';
 import { invitePending, type AdminRow, type AdminStatus } from '../../domain/admins';
@@ -24,8 +35,9 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={styles.page}>
-        <p className={styles.note}>{t('common.loading')}</p>
+      <div className={layout.page}>
+        <Skeleton lines={2} />
+        <Skeleton lines={4} title={false} />
       </div>
     );
   }
@@ -33,19 +45,22 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
     // A session that is not an admin's cannot be fixed by trying again, so it
     // gets its own sentence and no Retry button.
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         {state.refused ? (
           <EmptyState
             title={t('admin.admins.refusedTitle')}
             hint={t('admin.admins.refusedHint')}
           />
         ) : (
-          <>
-            <EmptyState title={t('admin.admins.error')} hint={t('admin.admins.errorHint')} />
-            <Button variant="secondary" onClick={state.reload}>
-              {t('common.retry')}
-            </Button>
-          </>
+          <EmptyState
+            title={t('admin.admins.error')}
+            hint={t('admin.admins.errorHint')}
+            action={
+              <Button variant="secondary" onClick={state.reload}>
+                {t('common.retry')}
+              </Button>
+            }
+          />
         )}
       </div>
     );
@@ -54,56 +69,63 @@ export function AdminsView({ state }: { state: AdminAdminsState }) {
   const nameOf = (admin: AdminRow) => admin.displayName ?? admin.email ?? t('admin.admins.noName');
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerRow}>
-        <p className={styles.note}>{t('admin.admins.subtitle')}</p>
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.refresh')}
-        </Button>
-      </div>
-
+    <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
       <InviteAdminForm state={state} />
 
-      <h2 className={styles.heading}>{t('admin.admins.listTitle')}</h2>
       {state.admins.length === 0 ? (
-        <EmptyState title={t('admin.admins.empty')} hint={t('admin.admins.emptyHint')} />
+        <EmptyState
+          icon={<IconShield size="md" />}
+          title={t('admin.admins.empty')}
+          hint={t('admin.admins.emptyHint')}
+        />
       ) : (
-        <ul className={styles.list}>
-          {state.admins.map((admin) => (
-            <li key={admin.userId} className={styles.row}>
-              <div className={styles.identity}>
-                <span className={styles.name}>{nameOf(admin)}</span>
-                {admin.displayName && admin.email ? (
-                  // the address keeps its own left-to-right reading, and the
-                  // outer span keeps it on the row's start side in Arabic
-                  <span className={styles.meta}>
-                    <span dir="ltr">{admin.email}</span>
-                  </span>
-                ) : null}
-              </div>
-              <div className={styles.pills}>
-                <Pill tone={STATUS_TONE[admin.status]}>
-                  {t(`admin.admins.status.${admin.status}`)}
-                </Pill>
-                {invitePending(admin) ? (
-                  <Pill tone="warning">{t('admin.admins.pending')}</Pill>
-                ) : null}
-              </div>
-              <dl className={styles.facts}>
-                <div className={styles.fact}>
-                  <dt>{t('admin.admins.since')}</dt>
-                  <dd>
+        <section className={styles.listSection}>
+          <h2 className={styles.heading}>{t('admin.admins.listTitle')}</h2>
+          <Table plain label={t('admin.admins.listTitle')}>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>{t('admin.admins.tableWho')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.admins.tableStatus')}</TableHeaderCell>
+                <TableHeaderCell>{t('admin.admins.since')}</TableHeaderCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {state.admins.map((admin) => (
+                <TableRow key={admin.userId}>
+                  <TableCell wrap>
+                    <span className={styles.identity}>
+                      <span className={styles.name}>{nameOf(admin)}</span>
+                      {admin.displayName && admin.email ? (
+                        // the address keeps its own left-to-right reading, and the
+                        // outer span keeps it on the row's start side in Arabic
+                        <span className={styles.meta}>
+                          <span dir="ltr">{admin.email}</span>
+                        </span>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span className={styles.pills}>
+                      <Pill tone={STATUS_TONE[admin.status]} dot>
+                        {t(`admin.admins.status.${admin.status}`)}
+                      </Pill>
+                      {invitePending(admin) ? (
+                        <Pill tone="warning" dot>{t('admin.admins.pending')}</Pill>
+                      ) : null}
+                    </span>
+                  </TableCell>
+                  <TableCell muted>
                     {admin.decidedAt
                       ? formatDate(localDay(admin.decidedAt), locale)
                       : t('admin.admins.notDecided')}
-                  </dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ul>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
       )}
     </div>
   );

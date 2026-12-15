@@ -1,0 +1,542 @@
+/* Console layout and data primitives: the pieces every admin screen is built
+   from, so 19 screens share one rhythm instead of each inventing its own.
+   Sizes, colors and radii come from tokens only. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl) var(--space-2xl);
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* A screen whose body is one column of reading, not a dashboard. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.rowWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* A card: the one container a screen puts content in. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--control-height-sm);
+}
+
+.sectionTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-size: var(--text-section);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+}
+
+.sectionMeta {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.sectionNote {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+  line-height: var(--leading-body);
+}
+
+/* Stat tiles: one row of the numbers that matter, each reading the same way:
+   a quiet label, one big tabular figure, and the sentence that explains it. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--menu-min-width), 1fr));
+  gap: var(--space-md);
+}
+
+.statsTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.statsThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.statsFour {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* mirrors --board-breakpoint */
+@media (max-width: 1119px) {
+  .statsFour {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .statsTwo,
+  .statsThree,
+  .statsFour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.statLead {
+  border-color: var(--color-primary-soft);
+}
+
+.statAlert {
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+}
+
+.statLabel {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
+  color: var(--color-chrome-text-secondary);
+}
+
+.statValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  white-space: nowrap;
+  font-size: var(--text-metric);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text);
+}
+
+.statLead .statValue {
+  font-size: var(--text-metric-lead);
+}
+
+.statAlert .statValue {
+  color: var(--color-error);
+}
+
+.statUnit {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-chrome-text-muted);
+}
+
+.statHint {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+  line-height: var(--leading-body);
+}
+
+.statFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+/* A callout is a signal, not decoration: it appears only where something
+   needs the reader, and it says one thing plus, at most, one action. */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  border-inline-start: var(--border-strong) solid var(--color-chrome-line-strong);
+  background: var(--color-chrome-fill-soft);
+  color: var(--color-text-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.calloutInfo {
+  background: var(--color-chrome-fill-soft);
+}
+
+.calloutSuccess {
+  background: var(--color-success-soft);
+  border-inline-start-color: var(--color-success);
+  color: var(--color-on-success-soft);
+}
+
+.calloutWarning {
+  background: var(--color-warning-soft);
+  border-inline-start-color: var(--color-warning);
+  color: var(--color-on-warning-soft);
+}
+
+.calloutDanger {
+  background: var(--color-error-soft);
+  border-inline-start-color: var(--color-error);
+  color: var(--color-on-error-soft);
+}
+
+.calloutIcon {
+  display: inline-flex;
+  align-items: center;
+  padding-block-start: var(--space-2xs);
+  color: currentColor;
+  flex: none;
+}
+
+.calloutText {
+  flex: 1;
+  min-width: 0;
+}
+
+.calloutTitle {
+  font-weight: var(--weight-bold);
+}
+
+.calloutAction {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-weight: var(--weight-bold);
+  color: currentColor;
+  text-decoration: underline;
+}
+
+/* Tables: a header row that names the columns, hairline rows, numbers in
+   tabular figures and end-aligned so a column can be read down. */
+.tableWrap {
+  overflow-x: auto;
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+}
+
+/* Inside a card the table needs no frame of its own. */
+.tableWrapPlain {
+  border: none;
+  border-radius: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+}
+
+.table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-chrome-fill-soft);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+  color: var(--color-chrome-text-secondary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-sm) var(--space-md);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.table tbody tr:hover td {
+  background: var(--color-chrome-fill-soft);
+}
+
+.table tbody th {
+  padding: var(--space-sm) var(--space-md);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.tableNumeric {
+  text-align: end;
+}
+
+.tableCellMuted {
+  color: var(--color-chrome-text-muted);
+}
+
+.tableCellWrap {
+  white-space: normal;
+  min-width: var(--chart-label-width);
+}
+
+/* Toolbar: search, filters and the screen's one action, on one line. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.toolbarSearch {
+  flex: 1 1 var(--menu-min-width);
+  min-width: 0;
+}
+
+.toolbarFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.toolbarEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-inline-start: auto;
+}
+
+/* Tabs: one row of destinations inside a screen, under a rule. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-2xs);
+  border: none;
+  border-block-end: var(--border-strong) solid transparent;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  margin-block-end: calc(-1 * var(--hairline));
+}
+
+.tab:hover {
+  color: var(--color-text-primary);
+}
+
+.tabActive {
+  color: var(--color-primary-deep);
+  border-block-end-color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+/* Loading: the shape of the thing that is coming, not the word "loading". */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-chrome-fill);
+}
+
+.skeletonLine {
+  height: var(--space-md);
+}
+
+.skeletonTitle {
+  height: var(--space-lg);
+  width: 40%;
+}
+
+.skeletonBlock {
+  height: var(--chart-height);
+}
+
+/* A quiet eyebrow above a page title or a group. */
+.eyebrow {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
+  color: var(--color-chrome-text-secondary);
+}
+
+.muted {
+  color: var(--color-chrome-text-muted);
+}
+
+/* Two columns of cards, the wide one first, for a screen with a main story
+   and a side rail. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  align-items: start;
+}
+
+/* mirrors --board-breakpoint */
+@media (max-width: 1119px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .page {
+    padding: var(--space-md) var(--space-md) var(--space-2xl);
+    gap: var(--space-md);
+  }
+
+  .section {
+    padding: var(--space-md);
+  }
+}
+
+/* ---- side sheet -------------------------------------------------------
+   A form lives here instead of opening inline in the middle of a list: the
+   list keeps its place, and the sheet says what it is for. */
+.drawerScrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  border: none;
+  background: color-mix(in srgb, var(--color-text-primary) 32%, transparent);
+}
+
+.drawerPanel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: calc(var(--z-sheet) + 1);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--sheet-width), 100%);
+  max-width: 100%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.drawerHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-block-end: var(--hairline) solid var(--color-chrome-line);
+}
+
+.drawerTitleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.drawerTitle {
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.drawerDescription {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+  line-height: var(--leading-body);
+}
+
+.drawerClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  flex: none;
+}
+
+.drawerClose:hover {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.drawerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+  background: var(--color-chrome-fill-soft);
+}
+
+/* mirrors --phone-breakpoint: a phone gets the sheet full width */
+@media (max-width: 719px) {
+  .drawerPanel {
+    inset-inline-start: 0;
+    width: 100%;
+  }
+}

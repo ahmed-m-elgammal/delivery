@@ -16,7 +16,8 @@ export default function AdminOffersPage() {
 
   return (
     <AdminShell activeKey="offers" onSignOut={session.signOut}>
-      <AdminTopBar title={t('offers.title')} session={session} />
+      <AdminTopBar title={t('offers.title')}
+        subtitle={t('offers.subtitle')} session={session} />
       <OffersView state={state} />
     </AdminShell>
   );

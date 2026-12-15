@@ -43,7 +43,6 @@ export function GrowthView({ state }: { state: AdminGrowthState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.growth.subtitle')}</p>
       <div className={styles.periodRow}>
         <h2 className={styles.cardTitle}>{t('admin.growth.periodTitle')}</h2>
         <PeriodSwitch period={state.period} onChange={state.setPeriod} />

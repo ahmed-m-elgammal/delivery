@@ -46,7 +46,6 @@ export function AnalyticsView({ state }: { state: AdminAnalyticsState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.analytics.subtitle')}</p>
       {state.cash ? <CashCard cash={state.cash} /> : null}
       <div className={styles.periodRow}>
         <h2 className={styles.cardTitle}>{t('admin.analytics.periodTitle')}</h2>

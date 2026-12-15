@@ -6,9 +6,9 @@
   gap: var(--space-xs);
   padding: var(--space-sm);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-panel);
   cursor: pointer;
 }
 
@@ -35,7 +35,7 @@
 
 .code {
   font-size: var(--text-caption);
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -84,7 +84,7 @@
 .rider,
 .noRider {
   font-size: var(--text-caption);
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -110,7 +110,7 @@
 
 .meta {
   font-size: var(--text-caption);
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-muted);
   font-variant-numeric: tabular-nums;
 }
 

@@ -15,7 +15,8 @@ export default function AdminAnalyticsPage() {
 
   return (
     <AdminShell activeKey="analytics" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.analytics.title')} session={session} />
+      <AdminTopBar title={t('admin.analytics.title')}
+        subtitle={t('admin.analytics.subtitle')} session={session} />
       <AnalyticsView state={state} />
     </AdminShell>
   );

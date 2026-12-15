@@ -16,6 +16,8 @@ export const arAdmins: Record<string, string> = {
   'admin.admins.sent': 'أُرسلت الدعوة إلى {email}، والصلاحية مفعّلة.',
   'admin.admins.sentExisting': '{email} لديه حساب بالفعل، فلا حاجة لدعوة. والصلاحية مفعّلة.',
 
+  'admin.admins.tableWho': 'المسؤول',
+  'admin.admins.tableStatus': 'الحالة',
   'admin.admins.listTitle': 'من هو مشرف',
   'admin.admins.empty': 'لا مشرفين بعد.',
   'admin.admins.emptyHint': 'أول مشرف يُضاف يدويًا، وكل من بعده من هنا.',

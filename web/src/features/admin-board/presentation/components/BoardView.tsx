@@ -1,7 +1,7 @@
 'use client';
 
 import { BarList } from '@/components/charts/BarList';
-import { InsightCard, InsightLead } from '@/components/insight/Insight';
+import { InsightCard } from '@/components/insight/Insight';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -21,6 +21,8 @@ import {
 
 import { useState, type CSSProperties } from 'react';
 import { boardLead } from '../../../admin-ops/domain/counts-copy';
+import { Skeleton } from '@/components/ui/Skeleton';
+import layout from '@/components/ui/layout.module.css';
 import { BoardCard } from './BoardCard';
 import { BoardDetail } from './BoardDetail';
 import type { AdminBoardState } from '../useAdminBoard';
@@ -36,18 +38,24 @@ export function BoardView({ state }: { state: AdminBoardState }) {
 
   if (state.status === 'error') {
     return (
-      <div className={styles.page}>
-        <EmptyState title={t('admin.board.error')} hint={t('admin.board.errorHint')} />
-        <Button variant="secondary" onClick={state.reload}>
-          {t('common.retry')}
-        </Button>
+      <div className={layout.page}>
+        <EmptyState
+          title={t('admin.board.error')}
+          hint={t('admin.board.errorHint')}
+          action={
+            <Button variant="secondary" onClick={state.reload}>
+              {t('common.retry')}
+            </Button>
+          }
+        />
       </div>
     );
   }
   if (state.status === 'loading') {
     return (
-      <div className={styles.page}>
-        <p className={styles.note}>{t('common.loading')}</p>
+      <div className={layout.page}>
+        <Skeleton lines={2} />
+        <Skeleton lines={4} title={false} />
       </div>
     );
   }
@@ -72,33 +80,27 @@ export function BoardView({ state }: { state: AdminBoardState }) {
   const connectionKey = `admin.board.connection.${state.connection}`;
 
   return (
-    <div className={styles.page}>
-      <div className={styles.topline}>
-        <p className={styles.note}>{t('admin.board.subtitle')}</p>
-        <Pill tone={state.connection === 'live' ? 'success' : 'warning'}>{t(connectionKey)}</Pill>
-      </div>
-
+    <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
-      <InsightCard title={t('admin.plain.board.summaryTitle')}>
-        <InsightLead
-          lead={
-            lateLine
-              ? `${boardLead(t, locale, state.openCount, stages)} ${lateLine}`
-              : boardLead(t, locale, state.openCount, stages)
-          }
-          names={
-            longest
-              ? t('admin.plain.board.longest', {
-                  code: longest.code,
-                  vendor: vendorLabel(longest, locale),
-                  minutes: formatCount(minutesSince(longest.placedAt, now), locale),
-                })
-              : null
-          }
-          means={t('admin.plain.board.means')}
-        />
-        <h3 className={styles.subTitle}>{t('admin.plain.board.byStage')}</h3>
+      <InsightCard
+        title={t('admin.plain.board.summaryTitle')}
+        meta={
+          lateLine
+            ? `${boardLead(t, locale, state.openCount, stages)} ${lateLine}`
+            : boardLead(t, locale, state.openCount, stages)
+        }
+        actions={<Pill tone={state.connection === 'live' ? 'success' : 'warning'} dot>{t(connectionKey)}</Pill>}
+      >
+        {longest ? (
+          <p className={styles.longest}>
+            {t('admin.plain.board.longest', {
+              code: longest.code,
+              vendor: vendorLabel(longest, locale),
+              minutes: formatCount(minutesSince(longest.placedAt, now), locale),
+            })}
+          </p>
+        ) : null}
         <BarList
           items={stageBars}
           formatValue={(value) => formatCount(value, locale)}

@@ -4,7 +4,7 @@
   height: 60vh;
   min-height: calc(var(--tap-target) * 6);
   border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   overflow: hidden;
   background: var(--color-surface-alt);
 }
@@ -83,7 +83,7 @@
   padding: 0 var(--space-md);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
 }
 
 .distance {

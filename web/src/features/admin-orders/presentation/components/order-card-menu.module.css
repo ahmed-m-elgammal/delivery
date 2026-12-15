@@ -27,7 +27,7 @@
   padding: var(--space-xs);
   list-style: none;
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-raised);
 }
@@ -50,7 +50,7 @@
 
 .item:hover,
 .item:focus-visible {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill-soft);
 }
 
 .danger {

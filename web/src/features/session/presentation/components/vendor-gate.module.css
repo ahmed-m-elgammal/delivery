@@ -15,8 +15,8 @@
   max-width: var(--form-max-width);
   width: 100%;
   padding: var(--space-xl);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: center;
 }

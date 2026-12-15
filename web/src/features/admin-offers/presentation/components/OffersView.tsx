@@ -100,7 +100,6 @@ export function OffersView({ state }: { state: AdminOffersState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('offers.subtitle')}</p>
       {state.draft ? (
         <OfferForm state={state} />
       ) : (

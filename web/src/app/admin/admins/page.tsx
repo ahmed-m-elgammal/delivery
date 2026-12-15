@@ -19,7 +19,8 @@ export default function AdminAdminsPage() {
 
   return (
     <AdminShell activeKey="admins" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.admins.title')} session={session} />
+      <AdminTopBar title={t('admin.admins.title')}
+        subtitle={t('admin.admins.subtitle')} session={session} />
       {adminInviteEnabled ? (
         <AdminsView state={state} />
       ) : (

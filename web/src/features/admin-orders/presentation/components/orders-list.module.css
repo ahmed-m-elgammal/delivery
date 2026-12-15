@@ -1,18 +1,8 @@
 /* Admin orders list. Sizes, colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
 .note {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
 }
 
 .list {
@@ -22,16 +12,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  align-items: start;
 }
 
-/* mirrors --phone-breakpoint */
-@media (max-width: 719px) {
-  .page {
-    padding-inline: var(--space-md);
-  }
-}
-
-.subTitle {
-  font-size: var(--text-body);
-  font-weight: var(--weight-medium);
+.moreRow {
+  display: flex;
+  justify-content: center;
 }

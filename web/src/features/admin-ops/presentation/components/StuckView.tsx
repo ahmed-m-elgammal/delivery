@@ -63,8 +63,7 @@ export function StuckView({ state }: { state: AdminStuckState }) {
   return (
     <div className={styles.page}>
       <div className={styles.periodRow}>
-        <p className={styles.note}>{t('admin.stuck.subtitle')}</p>
-        <div className={styles.periodSwitch}>
+          <div className={styles.periodSwitch}>
           <span className={styles.cardMeta}>{t('admin.stuck.asOf', { time: formatClock(asOf, locale) })}</span>
           <Button variant="secondary" onClick={state.reload}>
             {t('admin.stuck.refresh')}

@@ -12,18 +12,21 @@
   flex: none;
 }
 
-/* Button */
+/* Button. One filled crimson action per screen; everything else is a quiet
+   control, so colour keeps meaning "this is the thing to do". */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  min-height: var(--tap-target);
-  padding-inline: var(--space-lg);
-  border-radius: var(--radius-md);
-  border: var(--border-strong) solid transparent;
-  font-weight: var(--weight-bold);
+  gap: var(--space-xs);
+  min-height: var(--control-height);
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-sm);
+  border: var(--hairline) solid transparent;
+  font-weight: var(--weight-medium);
   font-size: var(--text-body);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
@@ -42,46 +45,51 @@
 .buttonSecondary {
   background: var(--color-surface);
   color: var(--color-text-primary);
-  border-color: var(--color-text-primary);
+  border-color: var(--color-chrome-line-strong);
 }
 
 .buttonSecondary:hover:not(:disabled) {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill-soft);
+  border-color: var(--color-chrome-text-muted);
 }
 
 /* A tab or filter chip: quiet in every state, so it never competes with the
-   screen's one filled action. Pressed keeps the same weight and only tints. */
+   screen's one filled action. Pressed tints the container, which is what
+   primarySoft means in the brand file. */
 .buttonQuiet {
   background: transparent;
   color: var(--color-text-secondary);
-  border-color: var(--color-border);
+  border-color: transparent;
   font-weight: var(--weight-medium);
 }
 
 .buttonQuiet:hover:not(:disabled) {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
 }
 
 .buttonQuiet[aria-pressed='true'] {
-  background: var(--color-quiet-surface);
-  color: var(--color-text-primary);
-  font-weight: var(--weight-bold);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-weight: var(--weight-strong);
 }
 
 .buttonGhost {
   background: transparent;
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  border-color: transparent;
 }
 
 .buttonGhost:hover:not(:disabled) {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
 }
 
 .buttonTonal {
   background: var(--color-primary-soft);
   color: var(--color-on-primary-soft);
   border-color: var(--color-primary-soft);
+  font-weight: var(--weight-bold);
 }
 
 .buttonTonal:hover:not(:disabled) {
@@ -106,14 +114,29 @@
   filter: brightness(0.92);
 }
 
+/* A control that cannot be pressed yet reads as inert: no brand colour at all,
+   a neutral surface and muted text, so brand colour keeps meaning "live". */
+.button:disabled {
+  background: var(--color-chrome-fill);
+  border-color: transparent;
+  color: var(--color-chrome-text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.buttonBlock {
+  width: 100%;
+}
+
 /* RowAction: an action that stays quiet until it is used */
 .rowAction {
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap-target);
+  gap: var(--space-xs);
+  min-height: var(--control-height-sm);
   padding-inline: var(--space-sm);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-secondary);
   font-size: var(--text-body);
@@ -123,7 +146,7 @@
 
 .rowAction:hover:not(:disabled) {
   color: var(--color-text-primary);
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill);
 }
 
 .rowAction:disabled {
@@ -137,7 +160,7 @@
 
 .rowActionDanger:hover:not(:disabled) {
   color: var(--color-error);
-  background: var(--color-alert-surface);
+  background: var(--color-error-soft);
 }
 
 /* ConfirmSheet: the shared confirmation for a destructive action */
@@ -176,6 +199,7 @@
 .sheetTitle {
   font-size: var(--text-title);
   font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
 }
 
 .sheetBody {
@@ -206,42 +230,39 @@
   }
 }
 
-/* A control that cannot be pressed yet reads as inert: no brand colour at all,
-   a neutral surface and muted text, so brand colour keeps meaning "live". */
-.button:disabled {
-  background: var(--color-background);
-  border-color: var(--color-border);
-  color: var(--color-text-secondary);
-  opacity: 1;
-  cursor: not-allowed;
-}
-
-.buttonBlock {
-  width: 100%;
-}
-
-/* Pill / chip */
+/* Pill / chip. A status pill carries a dot, so the state reads before the
+   word does and colour is never the only cue. */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-sm);
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-sm);
   border-radius: var(--radius-pill);
   font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-regular);
   line-height: var(--leading-tight);
   white-space: nowrap;
 }
 
+.pillDot::before {
+  content: '';
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  flex: none;
+}
+
 .pillNeutral {
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line-strong);
   background: var(--color-surface);
   color: var(--color-text-secondary);
 }
 
 .pillPrimary {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
 }
 
 .pillSuccess {
@@ -264,8 +285,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  min-height: var(--tap-target);
-  padding-inline: var(--space-sm);
+  min-height: var(--control-height);
+  padding-inline: var(--space-xs);
   border: none;
   background: none;
   color: var(--color-text-secondary);
@@ -282,7 +303,7 @@
   width: var(--toggle-width);
   height: var(--toggle-height);
   border-radius: var(--radius-pill);
-  background: var(--color-border);
+  background: var(--color-chrome-line-strong);
   transition: background-color var(--duration-base) var(--ease-standard);
   flex: none;
 }
@@ -315,9 +336,9 @@
 }
 
 .fieldLabel {
-  font-size: var(--text-body);
+  font-size: var(--text-caption);
   font-weight: var(--weight-medium);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
 }
 
 .fieldControl {
@@ -328,22 +349,21 @@
 
 .input {
   width: 100%;
-  min-height: var(--tap-target);
-  padding-inline: var(--space-md);
-  border: var(--border-strong) solid var(--color-field-border);
-  border-radius: var(--radius-md);
+  min-height: var(--control-height);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) solid var(--color-field-border);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-size: var(--text-body-lg);
+  font-size: var(--text-body);
 }
 
 .input::placeholder {
-  color: var(--color-text-secondary);
-  opacity: 0.8;
+  color: var(--color-chrome-text-muted);
 }
 
 .inputWithTrailing {
-  padding-inline-end: calc(var(--space-md) + var(--icon-button-size));
+  padding-inline-end: calc(var(--space-sm) + var(--icon-button-size));
 }
 
 .input[aria-invalid='true'] {
@@ -363,7 +383,7 @@
 
 .fieldTrailing {
   position: absolute;
-  inset-inline-end: var(--space-sm);
+  inset-inline-end: var(--space-2xs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -376,7 +396,7 @@
 }
 
 .fieldTrailing:hover {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill);
 }
 
 /* Avatar */
@@ -387,8 +407,8 @@
   width: var(--avatar-size);
   height: var(--avatar-size);
   border-radius: 50%;
-  background: var(--color-surface-alt);
-  color: var(--color-on-primary-soft);
+  background: var(--color-chrome-fill);
+  color: var(--color-text-primary);
   font-weight: var(--weight-bold);
   flex: none;
 }
@@ -416,30 +436,54 @@
 }
 
 .avatarHue4 {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill);
   color: var(--color-text-primary);
 }
 
-/* Empty state */
+/* Empty state: a framed panel, not a sentence floating in the page. It says
+   what is missing and offers the one next step, or nothing at all. */
 .emptyState {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-xl) var(--space-md);
+  padding: var(--space-2xl) var(--space-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   text-align: center;
   color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--empty-icon-size);
+  height: var(--empty-icon-size);
+  margin-block-end: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome-fill);
+  color: var(--color-chrome-text-muted);
 }
 
 .emptyTitle {
-  font-weight: var(--weight-bold);
+  font-size: var(--text-section);
+  font-weight: var(--weight-strong);
   color: var(--color-text-primary);
+}
+
+.emptyHint {
+  max-width: var(--form-panel-max-width);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .emptyAction {
   display: flex;
   justify-content: center;
-  margin-block-start: var(--space-xs);
+  margin-block-start: var(--space-sm);
 }
 
 /* Brand mark */
@@ -460,4 +504,13 @@
   color: var(--color-primary);
   text-decoration: underline;
   font: inherit;
+}
+
+/* mirrors --phone-breakpoint: a finger gets the full tap target */
+@media (max-width: 719px) {
+  .button,
+  .input,
+  .toggle {
+    min-height: var(--tap-target);
+  }
 }

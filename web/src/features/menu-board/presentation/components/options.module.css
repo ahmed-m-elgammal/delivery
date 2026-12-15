@@ -6,7 +6,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding-top: var(--space-sm);
-  border-top: var(--hairline) solid var(--color-border);
+  border-top: var(--hairline) solid var(--color-chrome-line);
 }
 
 .sectionHead {
@@ -37,7 +37,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
   background: var(--color-quiet-surface);
 }
@@ -59,7 +59,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
 }
@@ -71,7 +71,7 @@
   min-width: var(--tap-target);
   min-height: var(--tap-target);
   border-radius: var(--radius-sm);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: var(--text-body);
@@ -99,7 +99,7 @@
   padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   font-weight: var(--weight-bold);
 }
 
@@ -116,7 +116,7 @@
   padding: var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  border: var(--hairline) dashed var(--color-border);
+  border: var(--hairline) dashed var(--color-chrome-line);
   color: var(--color-text-secondary);
   font-size: var(--text-body);
 }

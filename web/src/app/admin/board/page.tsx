@@ -15,7 +15,11 @@ export default function AdminBoardPage() {
 
   return (
     <AdminShell activeKey="board" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.board.title')} session={session} />
+      <AdminTopBar
+        title={t('admin.board.title')}
+        subtitle={t('admin.board.subtitle')}
+        session={session}
+      />
       <BoardView state={state} />
     </AdminShell>
   );

@@ -47,8 +47,8 @@
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
 }
 
 .identity {
@@ -80,7 +80,7 @@
   flex-direction: column;
   gap: var(--space-md);
   padding-top: var(--space-md);
-  border-top: var(--hairline) solid var(--color-border);
+  border-top: var(--hairline) solid var(--color-chrome-line);
 }
 
 .detailTitle {
@@ -133,7 +133,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding-block: var(--space-xs);
-  border-bottom: var(--hairline) solid var(--color-border);
+  border-bottom: var(--hairline) solid var(--color-chrome-line);
 }
 
 .entryHead {

@@ -55,7 +55,6 @@ export function RidersView({ state }: { state: AdminRidersState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.riders.subtitle')}</p>
 
       <InsightCard title={t('admin.plain.riders.summaryTitle')}>
         <InsightLead lead={t(lead.key, lead.vars)} means={t('admin.plain.riders.means')} />

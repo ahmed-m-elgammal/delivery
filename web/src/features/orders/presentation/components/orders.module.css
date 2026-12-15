@@ -40,16 +40,14 @@
   gap: var(--space-xs);
   padding: var(--space-md) var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
 }
 
 .statLabel {
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
   color: var(--color-text-secondary);
 }
 
@@ -82,8 +80,8 @@
   gap: var(--space-sm);
   min-height: var(--board-column-min-height);
   padding: var(--space-md);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
@@ -94,8 +92,6 @@
   padding-block-end: var(--space-xs);
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
   color: var(--color-text-secondary);
 }
 
@@ -112,9 +108,9 @@
 /* Order card */
 .card {
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-panel);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);

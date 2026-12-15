@@ -15,7 +15,8 @@ export default function AdminSettlementsPage() {
 
   return (
     <AdminShell activeKey="settlements" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.settlements.title')} session={session} />
+      <AdminTopBar title={t('admin.settlements.title')}
+        subtitle={t('admin.settlements.subtitle')} session={session} />
       <SettlementsView state={state} />
     </AdminShell>
   );

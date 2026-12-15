@@ -21,8 +21,7 @@ export function SettlementsView({ state }: { state: SettlementsState }) {
   return (
     <div className={styles.page}>
       <div className={styles.headerRow}>
-        <p className={styles.note}>{t('admin.settlements.subtitle')}</p>
-        {/* the same secondary Refresh the other money screens carry: without it a
+          {/* the same secondary Refresh the other money screens carry: without it a
             stale state on this screen can never be entered or cleared by hand */}
         {state.status === 'error' ? null : (
           <Button variant="secondary" onClick={state.reload}>

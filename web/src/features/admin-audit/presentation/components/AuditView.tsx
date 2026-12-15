@@ -36,7 +36,6 @@ export function AuditView({ state }: { state: AdminAuditState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.audit.subtitle')}</p>
       <AuditFilters state={state} />
       {state.failure ? (
         <p className={styles.error} role="alert">{t(`admin.audit.failure.${state.failure}`)}</p>

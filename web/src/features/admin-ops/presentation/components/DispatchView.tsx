@@ -81,7 +81,6 @@ export function DispatchView({ state }: { state: AdminDispatchState }) {
 
   return (
     <div className={styles.page}>
-      <p className={styles.note}>{t('admin.dispatch.subtitle')}</p>
       <div className={styles.periodRow}>
         <h2 className={styles.cardTitle}>{t('admin.dispatch.periodTitle')}</h2>
         <OpsPeriodSwitch period={state.period} onChange={state.setPeriod} />

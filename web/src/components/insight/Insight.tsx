@@ -10,17 +10,23 @@ import styles from './insight.module.css';
 export function InsightCard({
   title,
   meta,
+  actions,
   children,
 }: {
   title: string;
   meta?: string;
+  /** The one control this card owns, on the same line as its title. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className={styles.card}>
       <header className={styles.head}>
-        <h2 className={styles.title}>{title}</h2>
-        {meta ? <span className={styles.meta}>{meta}</span> : null}
+        <div className={styles.headText}>
+          <h2 className={styles.title}>{title}</h2>
+          {meta ? <span className={styles.meta}>{meta}</span> : null}
+        </div>
+        {actions ? <div className={styles.headActions}>{actions}</div> : null}
       </header>
       {children}
     </section>

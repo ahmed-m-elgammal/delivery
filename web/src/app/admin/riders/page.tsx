@@ -15,7 +15,8 @@ export default function AdminRidersPage() {
 
   return (
     <AdminShell activeKey="riders" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.riders.title')} session={session} />
+      <AdminTopBar title={t('admin.riders.title')}
+        subtitle={t('admin.riders.subtitle')} session={session} />
       <RidersView state={state} />
     </AdminShell>
   );

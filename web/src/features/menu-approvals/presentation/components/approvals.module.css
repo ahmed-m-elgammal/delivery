@@ -32,7 +32,7 @@
   gap: var(--space-sm);
   padding: var(--space-md);
   border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
   background: var(--color-surface);
 }
 
@@ -58,8 +58,8 @@
   gap: var(--space-sm);
   padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-  border: var(--hairline) solid var(--color-border);
+  background: var(--color-chrome-fill-soft);
+  border: var(--hairline) solid var(--color-chrome-line);
   font-weight: var(--weight-bold);
 }
 
@@ -75,8 +75,8 @@
   gap: var(--space-sm);
   padding: var(--space-sm);
   border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-border);
-  background: var(--color-surface-alt);
+  border: var(--hairline) solid var(--color-chrome-line);
+  background: var(--color-chrome-fill-soft);
 }
 
 .optionGroup {
@@ -90,7 +90,7 @@
   max-height: var(--photo-preview-max-height);
   object-fit: contain;
   border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-border);
+  border: var(--hairline) solid var(--color-chrome-line);
 }
 
 .oldPrice {

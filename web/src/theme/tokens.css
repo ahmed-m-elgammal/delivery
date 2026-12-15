@@ -58,6 +58,7 @@
   --insights-chart-height: 140px;
   --insights-stat-min-width: 140px;
   --letter-spacing-caps: 0.08em;
+  --letter-spacing-none: 0;
   --letter-spacing-tight: 0.02em;
   --alert-pulse-spread: 6px;
   --focus-ring: 3px;
@@ -68,7 +69,7 @@
   /* type */
   --font-ui: var(--font-cairo-arabic), var(--font-cairo-latin-ext),
     var(--font-cairo-latin), system-ui, sans-serif;
-  --text-caption: 12px;
+  --text-caption: 13px;
   --text-body: 14px;
   --text-body-lg: 16px;
   --text-title: 20px;
@@ -79,7 +80,8 @@
   --leading-body: 1.6;
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-bold: 700;
+  --weight-bold: 600;
+  --weight-strong: 500;
 
   /* elevation */
   --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.04);
@@ -114,12 +116,64 @@
   /* scrim behind the phone drawer */
   --color-scrim: rgb(28 25 23 / 0.45);
 
+  /* Arabic reads smaller than Latin at the same size, and its dots and marks
+     need more room above and below the line (rtl.md). */
+  --leading-arabic: 1.7;
+
   /* motion */
-  --duration-fast: 120ms;
+  --duration-fast: 140ms;
   --duration-pulse: 1600ms;
   --duration-base: 200ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* decorative brand gradient (accent -> primary, brand-v1.md) */
   --gradient-brand: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+
+  /* ---- dashboard chrome (this dashboard only) --------------------------
+     The console is neutral-first: white surfaces, neutral hairlines, and
+     brand crimson kept for actions, the active row and the one signal that
+     needs acting on. These four neutrals belong to the dashboard alone:
+     docs/design/tokens.json and the Flutter app keep their palette
+     (Ali, 15 Dec 2026: dashboard only). Every text token here still clears
+     WCAG AA on the surfaces it is used on: chromeTextMuted is 5.2:1 on the
+     softest of them. */
+  /* A warm grey ramp, not cream paper: the app chose neutral surfaces and the
+     console keeps that, only warmed enough to belong with the crimson. The
+     hairlines are the ink at 8%, which is what a hairline is. */
+  --color-chrome-bg: #F5F4F2;
+  --color-chrome-card: #FFFFFF;
+  --color-chrome-line: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  --color-chrome-line-strong: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  --color-chrome-fill: #ECEAE6;
+  --color-chrome-fill-soft: #F7F6F4;
+  --color-chrome-text: #1C1917;
+  --color-chrome-text-secondary: #57534E;
+  --color-chrome-text-muted: #6E6862;
+
+  /* ---- console sizes and type scale ---------------------------------- */
+  --text-page: 28px;
+  --text-section: 15px;
+  --text-section-lg: 17px;
+  --text-metric: 30px;
+  --text-metric-lead: 34px;
+  --text-micro: 12px;
+  --leading-snug: 1.35;
+  --control-height: 40px;
+  --control-height-sm: 32px;
+  --nav-row-height: 34px;
+  --sheet-width: 440px;
+  --empty-icon-size: 44px;
+  --shadow-panel: 0 1px 2px rgba(28, 25, 23, 0.04), 0 1px 1px rgba(28, 25, 23, 0.03);
+  --shadow-sticky: 0 1px 0 rgba(28, 25, 23, 0.06);
+}
+
+/* Right to left: the same scale, one step up in size and leading, and no
+   tracking at all, because tracking pulls Arabic's joined letters apart. */
+[dir='rtl'] {
+  --text-body: 15px;
+  --text-body-lg: 17px;
+  --text-caption: 13px;
+  --leading-body: var(--leading-arabic);
+  --letter-spacing-caps: 0;
+  --letter-spacing-tight: 0;
 }

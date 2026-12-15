@@ -65,8 +65,8 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -76,7 +76,7 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
-  border-block-start: var(--hairline) solid var(--color-border);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .row:first-child {
@@ -84,7 +84,7 @@
 }
 
 .rowOff {
-  background: var(--color-surface-alt);
+  background: var(--color-chrome-fill-soft);
 }
 
 .code {
@@ -178,8 +178,8 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--color-chrome-line);
+  border-radius: var(--radius-md);
 }
 
 .formTitle {
