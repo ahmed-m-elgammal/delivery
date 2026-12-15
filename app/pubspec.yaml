@@ -15,6 +15,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   lottie: ^3.3.2
+  # the rider's position and permission seams are answered here (0176), over the
+  # same plugin version packages/location uses
+  geolocator: ^13.0.1
   url_launcher: ^6.3.0
   auth:
     path: ../packages/auth

@@ -113,7 +113,7 @@ export const enSettings: Record<string, string> = {
   'admin.settings.s.pickup_hold_min.hint': 'Minutes after ready before a pickup is marked as not collected.',
 
   'admin.settings.s.rider_location_interval_s.label': 'Rider location interval',
-  'admin.settings.s.rider_location_interval_s.hint': 'Seconds between rider position updates. Empty until the map test is done.',
+  'admin.settings.s.rider_location_interval_s.hint': 'Seconds between rider position updates. 30 to start; the app sends only while the rider is online and the app is open.',
   'admin.settings.s.eta_speed_kmh.label': 'Speed for delivery estimates',
   'admin.settings.s.eta_speed_kmh.hint': 'Kilometers per hour used to estimate delivery time.',
   'admin.settings.s.popular_window_days.label': 'Popular vendors window',

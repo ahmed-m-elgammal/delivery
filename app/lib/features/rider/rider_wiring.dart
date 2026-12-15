@@ -6,6 +6,7 @@ import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
 import 'rider_account_wiring.dart';
+import 'rider_geolocator.dart';
 import 'rider_push_line.dart';
 
 /// Where the rider role is read, set once at startup (B12 rule). Null on a demo
@@ -74,6 +75,11 @@ String? _saidPush;
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
 
+/// Sends the rider's position while they are online (0176), so the pool can
+/// sort by distance and the dispatch board can count riders. Null on a build
+/// without a backend: nothing reports, and the pool keeps its ready-time order.
+RiderLocationReporter? riderLocation;
+
 /// Takes a rider's next step on an order, set with [riderOrders].
 RiderOrderActions? riderActions;
 
@@ -116,6 +122,10 @@ void connectRider() {
   riderStatement = SupabaseRiderStatement.initialized();
   riderHistory = SupabaseRiderHistory.initialized();
   riderPool = SupabaseRiderPool.initialized();
+  riderLocation = RiderLocationReporter(
+    reports: SupabaseRiderLocation.initialized(),
+    device: const GeolocatorRiderPositions(),
+  );
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -181,36 +191,40 @@ Widget afterSignIn(
       audience: PushAudience.rider,
       child: RiderPushLine(
         pushed: riderPushedOnOpen,
-        child: RiderHomeScreen(
-          orders: riderOrders ?? const _NoRiderOrders(),
-          actions: riderActions,
-          services: riderAccountServices(settings),
-          statements: riderStatement,
-          history: riderHistory,
-          pool: riderPool,
-          pushPart: riderFocusPartId,
-          links: RiderOrderLinks(
-            call: riderOpenLink == null
-                ? null
-                : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
-            // A map link does not ride on the dialler probe: a phone with no
-            // dialler is still a phone with a maps app, and an https link
-            // always has a handler. No probe, because the one that answers
-            // false for tel: would take the rider's route away for no reason.
-            open: (link) =>
-                launchUrl(link, mode: LaunchMode.externalApplication),
+        child: RiderLocationScope(
+          gate: const GeolocatorRiderPermission(),
+          reporter: riderLocation,
+          child: RiderHomeScreen(
+            orders: riderOrders ?? const _NoRiderOrders(),
+            actions: riderActions,
+            services: riderAccountServices(settings),
+            statements: riderStatement,
+            history: riderHistory,
+            pool: riderPool,
+            pushPart: riderFocusPartId,
+            links: RiderOrderLinks(
+              call: riderOpenLink == null
+                  ? null
+                  : (phone) => riderOpenLink!(Uri(scheme: 'tel', path: phone)),
+              // A map link does not ride on the dialler probe: a phone with no
+              // dialler is still a phone with a maps app, and an https link
+              // always has a handler. No probe, because the one that answers
+              // false for tel: would take the rider's route away for no reason.
+              open: (link) =>
+                  launchUrl(link, mode: LaunchMode.externalApplication),
+            ),
+            // the gate is listening: choosing the customer side puts the customer
+            // home in place of this one, with no relaunch and nothing to pop
+            onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
+            onSignOut: () async {
+              await settings.signOut();
+              if (!context.mounted) return;
+              await Navigator.of(context).pushAndRemoveUntil(
+                AppPageRoute<void>(builder: (_) => login()),
+                (_) => false,
+              );
+            },
           ),
-          // the gate is listening: choosing the customer side puts the customer
-          // home in place of this one, with no relaunch and nothing to pop
-          onShopAsCustomer: () => riderSide.choose(RiderSide.customer),
-          onSignOut: () async {
-            await settings.signOut();
-            if (!context.mounted) return;
-            await Navigator.of(context).pushAndRemoveUntil(
-              AppPageRoute<void>(builder: (_) => login()),
-              (_) => false,
-            );
-          },
         ),
       ),
     ),

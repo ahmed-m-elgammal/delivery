@@ -86,7 +86,7 @@ Rules: whole-order cancel only, within `cancel_window_min` or until the vendor a
 ## 6. Riders, shifts and dispatch (tasks 0.22, 0.23, 0.24, 2.3 to 2.12)
 
 **riders**: `user_id` (pk), `vendor_id` null (linked vendor, see vendor_riders), `is_online` bool, `current_shift_id`, `created_at`. A rider exists only for an approved `rider` role [AGREED].
-**rider_locations**: `rider_id` (pk), `location` geography, `accuracy_m`, `updated_at`. One row per rider, updated in place, latest only [MY PICK]. No history. Not published through realtime.
+**rider_locations**: `rider_id` (pk), `location` geography, `accuracy_m`, `updated_at`. One row per rider, updated in place, latest only [MY PICK]. No history. Not published through realtime. Written only through `rider_report_location` (0176), which writes the caller's own row while `riders.is_online`, and drops a fix that is worse than the accuracy gate or older than three intervals.
 **shifts** [AGREED: the ledger needs them]: `id`, `rider_id`, `started_at`, `ended_at`. Shift switch is separate from the online switch (wireframe).
 **dispatch_offers**: `id`, `part_id`, `rider_id`, `offered_at`, `answer` (accepted, declined), `answered_at`. No offer timer, no steps and no radius: every online rider sees every order, nearest first [AGREED, Ali 51969145, 51973730]. The table only records which rider took or declined a part; whether it is needed at all waits on rules-v1 Q52. Own-rider vendor parts skip the offers and go to linked riders [AGREED]. Pickup parts never get offers.
 **alerts** (scheduled jobs, pg_cron): `id`, `kind` (vendor_not_accepted), `part_id`, `due_at`, `fired_at`, `resolved_at`. Vendor alert after 2 minutes from settings [AGREED]. There is no no-rider alert (Ali 51973730, rules-v1 Q50). For scheduled orders the clock starts at `release_at`.
@@ -113,7 +113,7 @@ Written by a server function on delivery and on refusal:
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
 **vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
 **settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
-Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (25, range 20 to 30 [SPEC PICK, delegated by Ali 51984192]), `out_of_range_rule` (per_distance), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_min_lead_min` (60), `scheduled_vendor_release_min` (60), `delivery_range_km` (no value, Q3 deferred by Ali), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) [all SPEC PICK, delegated by Ali 51996583], `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (25, range 20 to 30 [SPEC PICK, delegated by Ali 51984192]), `out_of_range_rule` (per_distance), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_min_lead_min` (60), `scheduled_vendor_release_min` (60), `delivery_range_km` (no value, Q3 deferred by Ali), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) [all SPEC PICK, delegated by Ali 51996583], `rider_location_interval_s` (30 seconds, Ali 15 Dec 2026, 0176; still a setting, 5 to 300), `help_whatsapp_number`.
 
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 
@@ -154,4 +154,4 @@ RLS is on for every table. Role is taken from `user_roles` through a security-de
 4. Q-N closed (rules-v1 Q38 to Q40, SPEC PICK delegated by Ali 51996583).
 5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.
 6. Service area: one city boundary as a polygon in settings, or per branch.
-7. Rider location send interval (set after the map and battery test).
+7. Rider location send interval: closed 15 Dec 2026, Ali set 30 seconds (0176).
