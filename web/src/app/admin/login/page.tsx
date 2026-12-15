@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   const state = useVendorLogin();
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-brand="flat">
       <BrandPanel variant="admin" />
       <LoginForm state={state} variant="admin" />
     </main>

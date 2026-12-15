@@ -477,7 +477,7 @@
    below re-applies the console look under [data-surface='admin'], the
    attribute the admin shell sets and no other screen does. */
 
-:global([data-surface='admin']) :global([data-surface='admin']) .button {
+:global([data-surface='admin']) .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -496,54 +496,54 @@
   color var(--duration-fast) var(--ease-standard);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonSecondary {
+:global([data-surface='admin']) .buttonSecondary {
   background: var(--color-surface);
   color: var(--color-text-primary);
   border-color: var(--color-chrome-line-strong);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonSecondary:hover:not(:disabled) {
+:global([data-surface='admin']) .buttonSecondary:hover:not(:disabled) {
   background: var(--color-chrome-fill-soft);
   border-color: var(--color-chrome-text-muted);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonQuiet {
+:global([data-surface='admin']) .buttonQuiet {
   background: transparent;
   color: var(--color-text-secondary);
   border-color: transparent;
   font-weight: var(--weight-medium);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonQuiet:hover:not(:disabled) {
+:global([data-surface='admin']) .buttonQuiet:hover:not(:disabled) {
   background: var(--color-chrome-fill);
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonQuiet[aria-pressed='true'] {
+:global([data-surface='admin']) .buttonQuiet[aria-pressed='true'] {
   background: var(--color-primary-soft);
   color: var(--color-on-primary-soft);
   font-weight: var(--weight-strong);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonGhost {
+:global([data-surface='admin']) .buttonGhost {
   background: transparent;
   color: var(--color-text-secondary);
   border-color: transparent;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonGhost:hover:not(:disabled) {
+:global([data-surface='admin']) .buttonGhost:hover:not(:disabled) {
   background: var(--color-chrome-fill);
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .buttonTonal {
+:global([data-surface='admin']) .buttonTonal {
   background: var(--color-primary-soft);
   color: var(--color-on-primary-soft);
   border-color: var(--color-primary-soft);
   font-weight: var(--weight-bold);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .button:disabled {
+:global([data-surface='admin']) .button:disabled {
   background: var(--color-chrome-fill);
   border-color: transparent;
   color: var(--color-chrome-text-muted);
@@ -551,7 +551,7 @@
   cursor: not-allowed;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .rowAction {
+:global([data-surface='admin']) .rowAction {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -566,23 +566,23 @@
   cursor: pointer;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .rowAction:hover:not(:disabled) {
+:global([data-surface='admin']) .rowAction:hover:not(:disabled) {
   color: var(--color-text-primary);
   background: var(--color-chrome-fill);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .rowActionDanger:hover:not(:disabled) {
+:global([data-surface='admin']) .rowActionDanger:hover:not(:disabled) {
   color: var(--color-error);
   background: var(--color-error-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .sheetTitle {
+:global([data-surface='admin']) .sheetTitle {
   font-size: var(--text-title);
   font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .pill {
+:global([data-surface='admin']) .pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -595,7 +595,7 @@
   white-space: nowrap;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .pillDot::before {
+:global([data-surface='admin']) .pillDot::before {
   content: '';
   width: var(--space-xs);
   height: var(--space-xs);
@@ -604,18 +604,18 @@
   flex: none;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .pillNeutral {
+:global([data-surface='admin']) .pillNeutral {
   border: var(--hairline) solid var(--color-chrome-line-strong);
   background: var(--color-surface);
   color: var(--color-text-secondary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .pillPrimary {
+:global([data-surface='admin']) .pillPrimary {
   background: var(--color-primary-soft);
   color: var(--color-on-primary-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .toggle {
+:global([data-surface='admin']) .toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -627,7 +627,7 @@
   font-weight: var(--weight-medium);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .toggleTrack {
+:global([data-surface='admin']) .toggleTrack {
   position: relative;
   width: var(--toggle-width);
   height: var(--toggle-height);
@@ -637,13 +637,13 @@
   flex: none;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .fieldLabel {
+:global([data-surface='admin']) .fieldLabel {
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
   color: var(--color-text-secondary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .input {
+:global([data-surface='admin']) .input {
   width: 100%;
   min-height: var(--control-height);
   padding-inline: var(--space-sm);
@@ -654,15 +654,15 @@
   font-size: var(--text-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .input::placeholder {
+:global([data-surface='admin']) .input::placeholder {
   color: var(--color-chrome-text-muted);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .inputWithTrailing {
+:global([data-surface='admin']) .inputWithTrailing {
   padding-inline-end: calc(var(--space-sm) + var(--icon-button-size));
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .fieldTrailing {
+:global([data-surface='admin']) .fieldTrailing {
   position: absolute;
   inset-inline-end: var(--space-2xs);
   display: inline-flex;
@@ -676,11 +676,11 @@
   color: var(--color-text-secondary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .fieldTrailing:hover {
+:global([data-surface='admin']) .fieldTrailing:hover {
   background: var(--color-chrome-fill);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .avatar {
+:global([data-surface='admin']) .avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -693,12 +693,12 @@
   flex: none;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .avatarHue4 {
+:global([data-surface='admin']) .avatarHue4 {
   background: var(--color-chrome-fill);
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .emptyState {
+:global([data-surface='admin']) .emptyState {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -712,7 +712,7 @@
   font-size: var(--text-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .emptyIcon {
+:global([data-surface='admin']) .emptyIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -724,25 +724,25 @@
   color: var(--color-chrome-text-muted);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .emptyTitle {
+:global([data-surface='admin']) .emptyTitle {
   font-size: var(--text-section);
   font-weight: var(--weight-strong);
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .emptyHint {
+:global([data-surface='admin']) .emptyHint {
   max-width: var(--form-panel-max-width);
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .emptyAction {
+:global([data-surface='admin']) .emptyAction {
   display: flex;
   justify-content: center;
   margin-block-start: var(--space-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) @media (max-width: 719px) {
+:global([data-surface='admin']) @media (max-width: 719px) {
   .button,
   .input,
   .toggle {

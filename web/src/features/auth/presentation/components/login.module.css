@@ -245,3 +245,24 @@
     padding-block: var(--space-lg);
   }
 }
+
+/* ---- the admin sign-in's brand field -------------------------------
+   Flat brand color, the wordmark and the three-line promise. No gradient,
+   no decorative circle behind the mark (Ali, 15 Dec). Scoped by the
+   attribute the admin page sets, so the vendor login keeps its own panel. */
+.page[data-brand='flat'] .brandPanel {
+  background: var(--color-primary);
+}
+
+.page[data-brand='flat'] .brandPanel::after {
+  content: none;
+}
+
+.page[data-brand='flat'] .brandMarkWrap {
+  padding: 0;
+  background: none;
+}
+
+.page[data-brand='flat'] .tagline {
+  display: none;
+}

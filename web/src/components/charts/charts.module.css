@@ -333,29 +333,29 @@
    below re-applies the console look under [data-surface='admin'], the
    attribute the admin shell sets and no other screen does. */
 
-:global([data-surface='admin']) :global([data-surface='admin']) .figureMain {
+:global([data-surface='admin']) .figureMain {
   --chart-height: var(--chart-height-main);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .grid {
+:global([data-surface='admin']) .grid {
   stroke: var(--color-chrome-line);
   stroke-width: var(--hairline);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .area {
+:global([data-surface='admin']) .area {
   fill: var(--color-primary);
   fill-opacity: 0.07;
   stroke: none;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .summary {
+:global([data-surface='admin']) .summary {
   margin: 0;
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .gridValues {
+:global([data-surface='admin']) .gridValues {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -366,7 +366,7 @@
   text-align: end;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .axis {
+:global([data-surface='admin']) .axis {
   position: absolute;
   top: 100%;
   left: 0;
@@ -377,7 +377,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .legend {
+:global([data-surface='admin']) .legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
@@ -385,13 +385,13 @@
   font-size: var(--text-caption);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .swatch {
+:global([data-surface='admin']) .swatch {
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: var(--radius-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .barRow {
+:global([data-surface='admin']) .barRow {
   display: grid;
   grid-template-columns: minmax(0, var(--chart-label-width)) minmax(0, 1fr) auto auto;
   align-items: center;
@@ -400,7 +400,7 @@
   min-height: var(--control-height-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .barTrack {
+:global([data-surface='admin']) .barTrack {
   display: block;
   height: var(--space-xs);
   background: var(--color-chrome-fill);
@@ -408,19 +408,41 @@
   overflow: hidden;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .barValue {
+/* A ranking has one leader: the largest row carries the accent, the rest step
+   down through the neutral inks so the order reads without 12 accents. */
+:global([data-surface='admin']) .barFill {
+  background: var(--color-chrome-text-muted);
+}
+
+:global([data-surface='admin']) .barRow[data-rank='1'] .barFill {
+  background: var(--color-chrome-line-strong);
+}
+
+:global([data-surface='admin']) .barRow[data-rank='2'] .barFill {
+  background: var(--color-chrome-line);
+}
+
+:global([data-surface='admin']) .barRow[data-lead='true'] .barFill {
+  background: var(--color-primary);
+}
+
+:global([data-surface='admin']) .barRow[data-lead='true'] .barValue {
+  color: var(--color-primary);
+}
+
+:global([data-surface='admin']) .barValue {
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .barNote {
+:global([data-surface='admin']) .barNote {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .delta {
+:global([data-surface='admin']) .delta {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
@@ -431,17 +453,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .deltaWindow {
+:global([data-surface='admin']) .deltaWindow {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .deltaFlat {
+:global([data-surface='admin']) .deltaFlat {
   background: var(--color-chrome-fill);
   color: var(--color-text-secondary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .empty {
+:global([data-surface='admin']) .empty {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
 }

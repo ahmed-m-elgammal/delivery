@@ -186,7 +186,7 @@
    below re-applies the console look under [data-surface='admin'], the
    attribute the admin shell sets and no other screen does. */
 
-:global([data-surface='admin']) :global([data-surface='admin']) .card {
+:global([data-surface='admin']) .card {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -198,7 +198,7 @@
   min-width: 0;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .head {
+:global([data-surface='admin']) .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -206,40 +206,40 @@
   gap: var(--space-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .headText {
+:global([data-surface='admin']) .headText {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
   min-width: 0;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .title {
+:global([data-surface='admin']) .title {
   font-size: var(--text-section);
   font-weight: var(--weight-strong);
   line-height: var(--leading-snug);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .meta {
+:global([data-surface='admin']) .meta {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .headActions {
+:global([data-surface='admin']) .headActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .leadBlock {
+:global([data-surface='admin']) .leadBlock {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
   padding: 0;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .lead {
+:global([data-surface='admin']) .lead {
   margin: 0;
   font-size: var(--text-body-lg);
   font-weight: var(--weight-medium);
@@ -247,20 +247,20 @@
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .leadMeans {
+:global([data-surface='admin']) .leadMeans {
   margin: 0;
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   line-height: var(--leading-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tiles {
+:global([data-surface='admin']) .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--menu-min-width), 1fr));
   gap: var(--space-md);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tile {
+:global([data-surface='admin']) .tile {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
@@ -271,35 +271,35 @@
   min-width: 0;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileQuiet {
+:global([data-surface='admin']) .tileQuiet {
   background: var(--color-surface);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileAlert {
+:global([data-surface='admin']) .tileAlert {
   background: var(--color-error-soft);
   border-color: var(--color-error-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileAlert .tileLabel, .tileAlert .tileValue, .tileAlert .tileHint {
+:global([data-surface='admin']) .tileAlert .tileLabel, .tileAlert .tileValue, .tileAlert .tileHint {
   color: var(--color-on-error-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileLead {
+:global([data-surface='admin']) .tileLead {
   background: var(--color-surface);
   border-color: var(--color-primary-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileLead .tileValue {
+:global([data-surface='admin']) .tileLead .tileValue {
   font-size: var(--text-metric-lead);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileLabel {
+:global([data-surface='admin']) .tileLabel {
   color: var(--color-chrome-text-secondary);
   font-size: var(--text-micro);
   font-weight: var(--weight-regular);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileValue {
+:global([data-surface='admin']) .tileValue {
   white-space: nowrap;
   font-size: var(--text-metric);
   font-weight: var(--weight-strong);
@@ -308,18 +308,18 @@
   color: var(--color-text-primary);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .tileHint {
+:global([data-surface='admin']) .tileHint {
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
   line-height: var(--leading-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .details {
+:global([data-surface='admin']) .details {
   border-block-start: var(--hairline) solid var(--color-chrome-line);
   padding-block-start: var(--space-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .detailsSummary {
+:global([data-surface='admin']) .detailsSummary {
   cursor: pointer;
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
@@ -327,32 +327,32 @@
   min-height: var(--control-height-sm);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .table {
+:global([data-surface='admin']) .table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
   font-size: var(--text-body);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .table th, .table td {
+:global([data-surface='admin']) .table th, .table td {
   padding: var(--space-sm) var(--space-md);
   text-align: start;
   border-block-end: var(--hairline) solid var(--color-chrome-line);
   white-space: nowrap;
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .table thead th {
+:global([data-surface='admin']) .table thead th {
   color: var(--color-chrome-text-secondary);
   font-size: var(--text-micro);
   font-weight: var(--weight-regular);
   background: var(--color-chrome-fill-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) .table tbody tr:hover td {
+:global([data-surface='admin']) .table tbody tr:hover td {
   background: var(--color-chrome-fill-soft);
 }
 
-:global([data-surface='admin']) :global([data-surface='admin']) @media (max-width: 719px) {
+:global([data-surface='admin']) @media (max-width: 719px) {
   .tiles {
   grid-template-columns: minmax(0, 1fr);
   }
