@@ -10,9 +10,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   RiderLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get riderAccessOff => 'وضع المندوب اتقفل';
-
-  @override
   String get riderAccountEntry => 'حسابي';
 
   @override
@@ -31,6 +28,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String riderAmountEgp(String amount) {
     return '$amount جنيه';
   }
+
+  @override
+  String get riderAccessOff => 'وضع المندوب اتقفل';
 
   @override
   String get riderBackAction => 'رجوع';

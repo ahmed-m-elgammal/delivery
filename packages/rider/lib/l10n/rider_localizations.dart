@@ -95,12 +95,6 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
-  /// The Account row when rider mode was turned off, and the notice on the rider home.
-  ///
-  /// In en, this message translates to:
-  /// **'Your rider access is off'**
-  String get riderAccessOff;
-
   /// Orders app bar entry to the profile, next to a person icon
   ///
   /// In en, this message translates to:
@@ -136,6 +130,12 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'{amount} EGP'**
   String riderAmountEgp(String amount);
+
+  /// The Account row when rider mode was turned off, and the notice on the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rider access is off'**
+  String get riderAccessOff;
 
   /// Names the back arrow in the app bar, on a long press and for a screen reader.
   ///
@@ -694,12 +694,6 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Ask the team to turn it back on'**
   String get riderNotARiderMessage;
-
-  /// Shown to a non-rider that reaches the rider home
-  ///
-  /// In en, this message translates to:
-  /// **'This account isn\'t a rider'**
-  String get riderNotARiderTitle;
 
   /// Under the switch after the phone refused the permission.
   ///

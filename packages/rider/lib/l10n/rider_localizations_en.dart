@@ -10,9 +10,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get riderAccessOff => 'Your rider access is off';
-
-  @override
   String get riderAccountEntry => 'Account';
 
   @override
@@ -32,6 +29,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderAmountEgp(String amount) {
     return '$amount EGP';
   }
+
+  @override
+  String get riderAccessOff => 'Your rider access is off';
 
   @override
   String get riderBackAction => 'Back';
