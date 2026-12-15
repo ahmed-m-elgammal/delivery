@@ -40,3 +40,6 @@ export 'src/data/supabase_rider_history.dart';
 export 'src/domain/rider_history.dart';
 export 'src/domain/rider_account.dart';
 export 'src/domain/rider_notifications.dart';
+export 'src/domain/rider_location.dart';
+export 'src/data/supabase_rider_location.dart';
+export 'src/presentation/rider_location_reporter.dart';

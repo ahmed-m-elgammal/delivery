@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -74,6 +75,11 @@ String? _saidPush;
 /// The open pool a rider claims from (0109). Null: assigned deliveries only.
 RiderPoolRepository? riderPool;
 
+/// Sends the rider's position while they are online (0176), so the pool can
+/// sort by distance and the dispatch board can count riders. Null on a build
+/// without a backend: nothing reports, and the pool keeps its ready-time order.
+RiderLocationReporter? riderLocation;
+
 /// Takes a rider's next step on an order, set with [riderOrders].
 RiderOrderActions? riderActions;
 
@@ -116,6 +122,10 @@ void connectRider() {
   riderStatement = SupabaseRiderStatement.initialized();
   riderHistory = SupabaseRiderHistory.initialized();
   riderPool = SupabaseRiderPool.initialized();
+  riderLocation = RiderLocationReporter(
+    reports: SupabaseRiderLocation.initialized(),
+    device: const GeolocatorPositionSource(),
+  );
 }
 
 /// The rider module's text, for the app's localization delegates.
@@ -188,6 +198,7 @@ Widget afterSignIn(
           statements: riderStatement,
           history: riderHistory,
           pool: riderPool,
+          location: riderLocation,
           pushPart: riderFocusPartId,
           links: RiderOrderLinks(
             call: riderOpenLink == null

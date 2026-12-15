@@ -4,8 +4,11 @@ library;
 
 export 'l10n/location_localizations.dart';
 export 'src/data/geolocator_location_service.dart';
+export 'src/data/geolocator_position_source.dart';
 export 'src/domain/location_fix.dart';
 export 'src/domain/location_service.dart';
+export 'src/domain/position_fix.dart';
+export 'src/domain/position_source.dart';
 export 'src/data/map_bench.dart';
 export 'src/data/map_bench_open.dart';
 export 'src/data/map_band_reader.dart';
