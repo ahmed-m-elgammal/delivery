@@ -15,7 +15,6 @@ import 'rider_history_view.dart';
 import 'rider_home_list.dart';
 import 'rider_home_tabs.dart';
 import 'rider_home_view_model.dart';
-import 'rider_location_reporter.dart';
 import 'rider_presence_bar.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_profile_screen.dart';
@@ -40,7 +39,6 @@ class RiderHomeScreen extends StatefulWidget {
     this.statementFreshFor = AppDuration.moneyFresh,
     this.pool,
     this.pushPart,
-    this.location,
     super.key,
   });
 
@@ -76,11 +74,6 @@ class RiderHomeScreen extends StatefulWidget {
 
   /// The bag a tapped push named, opened once the list has it (0133, 0149).
   final ValueNotifier<String?>? pushPart;
-
-  /// Sends the rider's position while they are online (0176). Null on a build
-  /// without a device or a backend: nothing reports, and the pool keeps sorting
-  /// by ready time with no distance on the cards.
-  final RiderLocationReporter? location;
 
   @override
   State<RiderHomeScreen> createState() => _RiderHomeScreenState();
@@ -122,17 +115,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   void initState() {
     super.initState();
     _presence?.load();
-    _presence?.addListener(_followPresence);
     WidgetsBinding.instance.addObserver(this);
     _viewModel.start();
-    widget.location?.start();
-  }
-
-  /// The pill went online, so the position loop starts with it. The other
-  /// direction needs no listener: the reporter stops on the server's own
-  /// "offline" answer, which is the authority the pill reads too.
-  void _followPresence() {
-    if (_presence?.online == true) widget.location?.start();
   }
 
   /// Opens one order over the bar; a change inside pops with true, so the list
@@ -176,8 +160,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     if (state == AppLifecycleState.resumed) {
       // ops can clear the flag, so the pill is read again on resume
       _presence?.load();
-      // and the position loop comes back with the app, if it was reporting
-      widget.location?.resume();
       // the poll restarts on whichever tab is showing, so a delivery assigned
       // while the app was away is not hidden behind the money screen
       _viewModel.resume();
@@ -187,11 +169,8 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       }
       if (_tab == 2) setState(() => _historyToken++);
     } else {
-      // backgrounded or covered: nothing to poll for, and nothing to send.
-      // The GPS stops here, which is the whole battery answer (0176): a rider
-      // who is not looking at the app costs nothing.
+      // backgrounded or covered: nothing to poll for
       _viewModel.pause();
-      widget.location?.pause();
     }
   }
 
@@ -199,8 +178,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _viewModel.dispose();
-    _presence?.removeListener(_followPresence);
-    widget.location?.stop();
     _presence?.dispose();
     super.dispose();
   }

@@ -515,6 +515,48 @@ abstract class RiderLocalizations {
   /// **'Find address'**
   String get riderFindAddress;
 
+  /// What the rider loses with the location permission off, said without a threat
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off, so orders can\'t be sorted by who\'s nearest. Turn it on in your phone\'s settings'**
+  String get riderLocationDenied;
+
+  /// Button that opens the phone settings so location can be turned on
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get riderLocationOpenSettings;
+
+  /// Title of the line under the online pill that says where the position goes
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location'**
+  String get riderLocationSharing;
+
+  /// Line under the online pill: the position is only sent while the app is in front
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your location while the app is open'**
+  String get riderLocationSharingOpen;
+
+  /// The one sentence shown before the system location prompt
+  ///
+  /// In en, this message translates to:
+  /// **'While you\'re online, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline or end your shift. You can change this any time in your phone\'s settings'**
+  String get riderLocationSheetBody;
+
+  /// The one button on the sheet, which goes on to the system prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get riderLocationSheetContinue;
+
+  /// Title of the sheet shown before the system location prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location while you work'**
+  String get riderLocationSheetTitle;
+
   /// The card's line when the address carries no map point (0175): there is no door to route to, so the rider calls on arrival
   ///
   /// In en, this message translates to:
@@ -722,7 +764,7 @@ abstract class RiderLocalizations {
   /// Go offline confirmation body
   ///
   /// In en, this message translates to:
-  /// **'You won\'t get new orders'**
+  /// **'You won\'t get new orders. Location sharing stops too'**
   String get riderOfflineBody;
 
   /// Go offline confirmation title

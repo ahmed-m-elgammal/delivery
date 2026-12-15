@@ -648,6 +648,27 @@
     "description": "Profile button that opens a WhatsApp chat with support"
   },
   "@riderWriteFailed": {
+  "@riderLocationDenied": {
+    "description": "What the rider loses with the location permission off, said without a threat"
+  },
+  "@riderLocationOpenSettings": {
+    "description": "Button that opens the phone settings so location can be turned on"
+  },
+  "@riderLocationSheetBody": {
+    "description": "The one sentence shown before the system location prompt"
+  },
+  "@riderLocationSheetContinue": {
+    "description": "The sheet's one button, which goes on to the system prompt"
+  },
+  "@riderLocationSheetTitle": {
+    "description": "Title of the sheet shown before the system location prompt"
+  },
+  "@riderLocationSharing": {
+    "description": "Title of the line under the online pill that says where the position goes"
+  },
+  "@riderLocationSharingOpen": {
+    "description": "Line under the online pill: the position is only sent while the app is in front"
+  },
     "description": "A write did not go through, the screen kept its old state"
   },
   "riderAccountEntry": "Account",
@@ -720,6 +741,13 @@
   "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
   "riderFindAddress": "Find address",
+  "riderLocationDenied": "Location is off, so orders can't be sorted by who's nearest. Turn it on in your phone's settings",
+  "riderLocationOpenSettings": "Open settings",
+  "riderLocationSharing": "Sharing your location",
+  "riderLocationSharingOpen": "Sharing your location while the app is open",
+  "riderLocationSheetBody": "While you're online, we send your position to the team. That's how the list puts the nearest orders first, and how the team knows who's out. It stops when you go offline or end your shift. You can change this any time in your phone's settings",
+  "riderLocationSheetContinue": "Continue",
+  "riderLocationSheetTitle": "Share your location while you work",
   "riderNoPinCall": "No map point for this address. Call the customer when you arrive.",
   "riderFoodCash": "Food cash",
   "riderFoodLine": "Food {amount}",
@@ -754,7 +782,7 @@
   "riderNotificationsLabel": "Order notifications",
   "riderNotificationsSection": "Notifications",
   "riderOffline": "Offline",
-  "riderOfflineBody": "You won't get new orders",
+  "riderOfflineBody": "You won't get new orders. Location sharing stops too",
   "riderOfflineTitle": "Go offline?",
   "riderOk": "OK",
   "riderOnline": "Online",

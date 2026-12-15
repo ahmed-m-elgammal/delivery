@@ -164,5 +164,5 @@ class RiderLocationReporter {
   }
 
   static Duration? _cadence(int? seconds) =>
-      seconds == null || seconds <= 0 ? null : Duration(seconds: seconds);
+      seconds == null || seconds <= 0 ? null : AppDuration.seconds(seconds);
 }

@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import 'rider_location_caption.dart';
+import 'rider_location_consent_view_model.dart';
+import 'rider_location_scope.dart';
+import 'rider_location_sheet.dart';
 import 'rider_notice.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_refusal_text.dart';
@@ -23,7 +27,16 @@ class RiderOnlineHeader extends StatelessWidget {
   Future<void> _tap(BuildContext context) async {
     final vm = viewModel;
     if (vm.busy || vm.online == null) return;
-    if (vm.online == false) return vm.goOnline();
+    if (vm.online == false) {
+      // the sheet first, then the system prompt, then online. Going online is
+      // what starts the position loop, so the two are one tap.
+      final consent = RiderLocationScope.consentOf(context);
+      final reporter = RiderLocationScope.reporterOf(context);
+      await _askLocation(context, consent);
+      await vm.goOnline();
+      if (vm.online == true) await reporter?.start();
+      return;
+    }
     if (!vm.needsConfirmToGoOffline) return vm.goOffline();
     final l10n = RiderLocalizations.of(context);
     final stay = await showRiderStackedDialog(
@@ -35,6 +48,22 @@ class RiderOnlineHeader extends StatelessWidget {
     );
     // false is "Yes, take a break"; null (outside tap, back) changes nothing
     if (stay == false) await vm.goOffline();
+  }
+
+  /// The one sheet, then the phone's own dialog. Nothing is asked when the
+  /// phone can no longer be asked: the caption says what is off instead.
+  Future<void> _askLocation(
+    BuildContext context,
+    RiderLocationConsentViewModel? consent,
+  ) async {
+    if (consent == null) return;
+    await consent.load();
+    if (!context.mounted || !consent.canAsk) return;
+    final go = await AppBottomSheet.show<bool>(
+      context,
+      child: const RiderLocationSheet(),
+    );
+    if (go ?? false) await consent.ask();
   }
 
   @override
@@ -93,6 +122,12 @@ class RiderOnlineHeader extends StatelessWidget {
                 busy: viewModel.busy,
                 onTap: () => _tap(context),
               ),
+              // what the app does with the position, under the pill, only
+              // while there is a position to send
+              if (online)
+                RiderLocationCaption(
+                  consent: RiderLocationScope.consentOf(context),
+                ),
               if (notice != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 RiderNotice(message: notice),

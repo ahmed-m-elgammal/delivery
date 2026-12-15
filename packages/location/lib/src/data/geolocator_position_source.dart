@@ -17,13 +17,10 @@ class GeolocatorPositionSource implements PositionSource {
   Future<PositionFix?> position() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        // asked once, here, on the rider going online. A refused permission is
-        // a "no fix" answer: the pool still works, it just has no distance.
-        permission = await Geolocator.requestPermission()
-            .timeout(AppDuration.locationFixWait);
-      }
+      // read, never asked: the ask is the sheet's (RiderLocationSheet), shown
+      // once on the rider's tap on Go online. A system dialog appearing under a
+      // rider mid-delivery, because a tick came round, is not a question.
+      final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         return null;
