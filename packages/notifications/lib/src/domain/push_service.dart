@@ -88,8 +88,9 @@ class PushService {
   Future<void> _register(String token) async {
     if (token == _registered) return;
     try {
-      await _registry.register(token, platform);
-      _registered = token;
+      // only a token the server actually stored counts as registered, so a
+      // guest session does not swallow the token the next real sign-in needs
+      if (await _registry.register(token, platform)) _registered = token;
     } on Exception {
       // offline or signed out: tried again on the next start or refresh
     }
