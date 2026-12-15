@@ -95,6 +95,18 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
+  /// Said when a refused request asks again before the server's cooldown since the decision has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask again a day after the team\'s answer'**
+  String get riderRequestCooldown;
+
+  /// Said when driver mode was taken away and only the team puts it back.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rider access is off. Contact support to turn it back on'**
+  String get riderRequestNotEligible;
+
   /// Orders app bar entry to the profile, next to a person icon
   ///
   /// In en, this message translates to:
@@ -941,12 +953,6 @@ abstract class RiderLocalizations {
   /// **'Ask again'**
   String get riderRequestAskAgain;
 
-  /// The button when rider mode was turned off: ask for it back.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask to turn it back on'**
-  String get riderRequestAskBackOn;
-
   /// What the work is, first line.
   ///
   /// In en, this message translates to:
@@ -1040,7 +1046,7 @@ abstract class RiderLocalizations {
   /// Rider mode was turned off; the account may ask for it back.
   ///
   /// In en, this message translates to:
-  /// **'You can ask the team to turn it back on'**
+  /// **'Only the team can turn it back on. Contact support'**
   String get riderRequestRevokedBody;
 
   /// The line under the Account row for an account that never asked.

@@ -10,6 +10,12 @@ class RiderLocalizationsAr extends RiderLocalizations {
   RiderLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get riderRequestCooldown => 'تقدر تطلب تاني بعد يوم من رد الفريق';
+
+  @override
+  String get riderRequestNotEligible => 'وضع المندوب متقفل. كلّم الدعم يرجّعوه';
+
+  @override
   String get riderAccountEntry => 'حسابي';
 
   @override
@@ -520,9 +526,6 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestAskAgain => 'اطلب تاني';
 
   @override
-  String get riderRequestAskBackOn => 'اطلب رجوعه';
-
-  @override
   String get riderRequestBulletCash => 'بتلم الكاش من العميل وبتسلّمه';
 
   @override
@@ -573,7 +576,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestRejectedTitle => 'طلبك ما اتوافقش عليه';
 
   @override
-  String get riderRequestRevokedBody => 'تقدر تطلب من الفريق يرجعوه';
+  String get riderRequestRevokedBody =>
+      'الفريق بس اللي يقدر يرجّعه. كلّم الدعم';
 
   @override
   String get riderRequestRowHint => 'وصّل طلبات في مدينتك';

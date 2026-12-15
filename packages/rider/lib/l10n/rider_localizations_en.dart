@@ -10,6 +10,14 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get riderRequestCooldown =>
+      'You can ask again a day after the team\'s answer';
+
+  @override
+  String get riderRequestNotEligible =>
+      'Your rider access is off. Contact support to turn it back on';
+
+  @override
   String get riderAccountEntry => 'Account';
 
   @override
@@ -521,9 +529,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderRequestAskAgain => 'Ask again';
 
   @override
-  String get riderRequestAskBackOn => 'Ask to turn it back on';
-
-  @override
   String get riderRequestBulletCash =>
       'You collect cash at the door and hand it in';
 
@@ -579,7 +584,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderRequestRevokedBody =>
-      'You can ask the team to turn it back on';
+      'Only the team can turn it back on. Contact support';
 
   @override
   String get riderRequestRowHint => 'Deliver orders in your city';
