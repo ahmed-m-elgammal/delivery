@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider/rider.dart';
 import 'package:test_harness/test_harness.dart';
