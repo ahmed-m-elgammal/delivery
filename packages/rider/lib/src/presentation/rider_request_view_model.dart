@@ -81,7 +81,7 @@ class RiderRequestViewModel extends ChangeNotifier {
   /// number for Ali to ring.
   Future<void> send() async {
     final snapshot = _snapshot;
-    if (busy || snapshot == null || not snapshot.canSend) return;
+    if (busy || snapshot == null || !snapshot.canSend) return;
     _sending = true;
     clearFailure();
     _emit();

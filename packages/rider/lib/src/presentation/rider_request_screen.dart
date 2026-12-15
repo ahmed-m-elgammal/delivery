@@ -165,11 +165,11 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
         children: [
           Text(l10n.riderRequestRowHint, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.md),
-          _bullet(theme, l10n.riderRequestBulletCash),
+          _bullet(theme.textTheme, l10n.riderRequestBulletCash),
           const SizedBox(height: AppSpacing.sm),
-          _bullet(theme, l10n.riderRequestBulletPick),
+          _bullet(theme.textTheme, l10n.riderRequestBulletPick),
           const SizedBox(height: AppSpacing.sm),
-          _bullet(theme, l10n.riderRequestBulletShift),
+          _bullet(theme.textTheme, l10n.riderRequestBulletShift),
           const SizedBox(height: AppSpacing.lg),
           if (!snapshot.hasPhone) ..._phoneNotice(l10n),
           AppButton(
@@ -281,7 +281,7 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
         color: AppColors.success,
       ),
       const SizedBox(width: AppSpacing.sm),
-      Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+      Expanded(child: Text(text, style: theme.bodyLarge)),
     ],
   );
 
