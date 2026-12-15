@@ -70,16 +70,20 @@ export function AdminShell({
   children: ReactNode;
 }) {
   return (
-    <NavShell
-      activeKey={activeKey}
-      onSignOut={onSignOut}
-      fixture={fixture}
-      items={NAV_ITEMS}
-      primaryKeys={ADMIN_PRIMARY_KEYS}
-      subtitleKey="admin.brandArea"
-      compactAt={ADMIN_COMPACT_AT}
-    >
-      {children}
-    </NavShell>
+    // The design layer's console rules live under [data-surface='admin'] so the
+    // vendor dashboard keeps its own tokens and CSS untouched (Ali's scope rule).
+    <div data-surface="admin">
+      <NavShell
+        activeKey={activeKey}
+        onSignOut={onSignOut}
+        fixture={fixture}
+        items={NAV_ITEMS}
+        primaryKeys={ADMIN_PRIMARY_KEYS}
+        subtitleKey="admin.brandArea"
+        compactAt={ADMIN_COMPACT_AT}
+      >
+        {children}
+      </NavShell>
+    </div>
   );
 }

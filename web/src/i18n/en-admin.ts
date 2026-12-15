@@ -3,6 +3,13 @@ import { enOffers } from './en-offers.ts';
 // English copy for the admin area. Mirrors ar-admin.ts (AGENTS.md rule 2).
 export const enAdmin: Record<string, string> = {
   'admin.brandArea': 'Admin dashboard',
+  // Admin sign-in (app/admin/login). The vendor login keeps its own wording;
+  // an admin is never told "Vendor sign-in" (Ali, 15 Dec).
+  'admin.login.title': 'Sign in',
+  'admin.login.subtitle': 'Use your Marketak admin account.',
+  'admin.login.brandTitle': 'Admin console',
+  'admin.login.brandSubtitle': 'Orders, vendors, money and settings in one place.',
+  'admin.login.accountNote': 'Marketak creates admin accounts. Need one? Ask the owner.',
   'admin.nav.vendors': 'Vendors',
   'admin.nav.orders': 'Orders',
   'admin.nav.board': 'Live board',

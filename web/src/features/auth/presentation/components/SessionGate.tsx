@@ -52,7 +52,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (signedIn === null) return;
     const decision = gateDecision(pathname, signedIn);
-    if (decision === 'toLogin') router.replace('/login/');
+    if (decision === 'toLogin') router.replace(isAdminPath(pathname) ? '/admin/login/' : '/login/');
     else if (decision === 'toHome') {
       // an admin signing in lands on the admin home, everyone else on the vendor board
       void authRepository.isAdmin().then((found) => router.replace(found ? '/admin/' : '/'));

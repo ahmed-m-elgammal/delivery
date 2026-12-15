@@ -3,6 +3,11 @@ import { arOffers } from './ar-offers.ts';
 // Arabic copy for the admin area. Mirrors en-admin.ts (AGENTS.md rule 2).
 export const arAdmin: Record<string, string> = {
   'admin.brandArea': 'لوحة الإدارة',
+  'admin.login.title': 'تسجيل الدخول',
+  'admin.login.subtitle': 'ادخل بحساب المسؤول بتاعك في ماركتك.',
+  'admin.login.brandTitle': 'لوحة الإدارة',
+  'admin.login.brandSubtitle': 'الطلبات والتجار والفلوس والإعدادات في مكان واحد.',
+  'admin.login.accountNote': 'الحسابات بتعملها ماركتك. لو محتاج حساب، كلم صاحب الحساب.',
   'admin.nav.vendors': 'المحلات',
   'admin.nav.orders': 'الطلبات',
   'admin.nav.board': 'لوحة الطلبات',

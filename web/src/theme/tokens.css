@@ -188,7 +188,14 @@
   --control-height-sm: 32px;
   --control-radius: var(--radius-sm);
   --control-padding: var(--space-md);
-  --nav-row-height: 34px;
+  /* Rail density: all 18 destinations fit at 900px, and the fade says so
+     when a shorter window cannot (Ali, 15 Dec). */
+  --nav-row-height: 30px;
+  --nav-row-gap: 1px;
+  --nav-group-pad-top: 8px;
+  --nav-group-pad-bottom: 2px;
+  --nav-group-size: 11px;
+  --rail-fade: 18px;
   --brand-mark-size: var(--icon-button-size);
   --weight-bold: 600;
   --weight-strong: 500;

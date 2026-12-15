@@ -33,6 +33,8 @@ export interface AuthRepository {
 export type GateDecision = 'allow' | 'toLogin' | 'toHome';
 
 const LOGIN_PATH = '/login';
+/** The admin sign-in: same form, its own wording (see login-copy.ts). */
+const ADMIN_LOGIN_PATH = '/admin/login';
 const RESET_PATH = '/reset-password';
 
 /** The page the reset email links to. It works from the session that link opens. */
@@ -46,7 +48,8 @@ export function isResetPath(pathname: string): boolean {
  * database rules, not by this check.
  */
 export function isLoginPath(pathname: string): boolean {
-  return pathname.replace(/\/+$/, '') === LOGIN_PATH;
+  const clean = pathname.replace(/\/+$/, '');
+  return clean === LOGIN_PATH || clean === ADMIN_LOGIN_PATH;
 }
 
 export function gateDecision(pathname: string, signedIn: boolean): GateDecision {
