@@ -118,17 +118,13 @@ void main() {
   });
 
   testWidgets('no number, no WhatsApp button', (t) async {
-    // The fixture's branch and customer both have a number; the launcher is
-    // what is missing here, and that hides the button rather than leaving a
-    // control that does nothing.
-    await order(t, locale: const Locale('en'), onCall: (_) {});
-    expect(find.byIcon(Icons.chat_rounded), findsNothing);
-  });
-
-  testWidgets('a number that cannot be opened hides the button too', (t) async {
+    // A card with no number on either stop, and a launcher that could open one:
+    // the button is missing because the number is, not because the launcher is.
+    // The same launcher draws two buttons on the normal card, so this test
+    // fails if the feature is deleted as well as if the guard is dropped.
     final json = card();
-    json['customer_phone'] = '12345';
-    json['branch_phones'] = ['n/a'];
+    json['customer_phone'] = null;
+    json['branch_phones'] = <String>[];
     await order(
       t,
       locale: const Locale('en'),
@@ -138,6 +134,30 @@ void main() {
       height: 1600,
     );
     expect(find.byIcon(Icons.chat_rounded), findsNothing);
+    // The premise of the fixture, so this cannot pass on a card that simply has
+    // no numbers to call either: no call button is drawn for the same reason.
+    // The positive control is the test above, where the same launcher and a
+    // card with numbers draws two.
+    expect(find.byIcon(Icons.call_rounded), findsNothing);
+  });
+
+  testWidgets('a number that cannot be opened hides only its own button', (
+    t,
+  ) async {
+    // The customer's number is unusable and the branch's is fine: one chat, on
+    // the branch. Asserting the count and not just the absence is what proves
+    // the guard is selective rather than the control being gone.
+    final json = card();
+    json['customer_phone'] = '12345';
+    await order(
+      t,
+      locale: const Locale('en'),
+      json: json,
+      onCall: (_) {},
+      onOpenMaps: (_) {},
+      height: 1600,
+    );
+    expect(find.byIcon(Icons.chat_rounded), findsOneWidget);
     // the call button is untouched: it dials whatever the card carries
     expect(find.byIcon(Icons.call_rounded), findsNWidgets(2));
   });

@@ -135,27 +135,47 @@ class AppMapActions extends StatelessWidget {
         ],
       );
     }
-    return Row(
+    final squares = <Widget>[?call, ?whatsApp];
+    if (squares.length == 1) {
+      // One icon beside the filled button: the row that has always shipped, and
+      // the label keeps the room it needs.
+      return Row(
+        children: [
+          Expanded(
+            child: SizedBox(height: AppSize.primaryAction, child: route),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          SizedBox(
+            width: AppSize.primaryAction,
+            height: AppSize.primaryAction,
+            child: squares.single,
+          ),
+        ],
+      );
+    }
+    // Two icons cannot share the row with the filled button on a 320-point
+    // phone at text scale 1.3: "Find address" was cut to "Find addre" and
+    // "دوّر على العنوان" lost its last word. The route keeps the full width it
+    // needs and the two contacts sit under it, at the end of the line, in the
+    // order the reader's direction puts them.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(height: AppSize.primaryAction, child: route),
+        SizedBox(height: AppSize.primaryAction, child: route),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            for (var i = 0; i < squares.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.sm),
+              SizedBox(
+                width: AppSize.primaryAction,
+                height: AppSize.primaryAction,
+                child: squares[i],
+              ),
+            ],
+          ],
         ),
-        if (call != null) ...[
-          const SizedBox(width: AppSpacing.sm),
-          SizedBox(
-            width: AppSize.primaryAction,
-            height: AppSize.primaryAction,
-            child: call,
-          ),
-        ],
-        if (whatsApp != null) ...[
-          const SizedBox(width: AppSpacing.sm),
-          SizedBox(
-            width: AppSize.primaryAction,
-            height: AppSize.primaryAction,
-            child: whatsApp,
-          ),
-        ],
       ],
     );
   }

@@ -20,10 +20,12 @@ void main() {
         riderWhatsAppLink('+201012345678'),
         Uri.parse('https://wa.me/201012345678'),
       );
-      // A country code with neither a plus nor a 00 in front is read as a
-      // national number, and no Egyptian mobile looks like that: the button
-      // stays away rather than guessing.
-      expect(riderWhatsAppLink('201012345678'), isNull);
+      // A country code with neither a plus nor a 00 in front still works when
+      // what follows is a mobile: the digits are the same number either way.
+      expect(
+        riderWhatsAppLink('201012345678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
       // 00 is the international prefix a landline form still uses
       expect(
         riderWhatsAppLink('00201012345678'),
@@ -70,6 +72,49 @@ void main() {
           Uri.parse('https://wa.me/20${prefix}12345678'),
         );
       }
+    });
+
+    test('an extension is not glued onto the number', () {
+      expect(
+        riderWhatsAppLink('01012345678 ext 42'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+      expect(
+        riderWhatsAppLink('0101 234 5678 x42'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+      expect(
+        riderWhatsAppLink('01012345678#42'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+      expect(
+        riderWhatsAppLink('+20 10 1234 5678 extension 42'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+    });
+
+    test('a trunk zero in brackets after the country code is dropped', () {
+      expect(
+        riderWhatsAppLink('+20 (0)10 1234 5678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+      expect(
+        riderWhatsAppLink('+20(0)1012345678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+    });
+
+    test('a Cairo landline has no chat, so it has no link', () {
+      // A branch phone can be a landline. +20 2 ... in Cairo, +20 3 ... in
+      // Giza: wa.me would open a chat nobody reads, so the button stays away.
+      expect(riderWhatsAppLink('+20223456789'), isNull);
+      expect(riderWhatsAppLink('0223456789'), isNull);
+      expect(riderWhatsAppLink('+2033456789'), isNull);
+      // and a mobile beside it still works
+      expect(
+        riderWhatsAppLink('+201012345678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
     });
 
     test('nothing to open is null, never a dead link', () {
