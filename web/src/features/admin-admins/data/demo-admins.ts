@@ -8,7 +8,9 @@ export const DEMO_ADMINS: ReadonlyArray<AdminRow> = [
   {
     userId: 'demo-admin',
     email: 'owner@marketak.test',
-    displayName: 'Ali Max',
+    // A neutral owner name: this row ends up in screenshots, and the account
+    // owner's own name does not belong on a fabricated admin list.
+    displayName: 'Nour Hassan',
     status: 'approved',
     requestedAt: '2026-12-01T09:00:00.000Z',
     decidedAt: '2026-12-01T09:00:00.000Z',
