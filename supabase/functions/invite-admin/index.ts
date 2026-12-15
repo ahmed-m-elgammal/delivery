@@ -35,8 +35,13 @@ Deno.serve(async (req) => {
     );
     return reply(500, { error: "not_configured" });
   }
+  // Every call leaves one line with the caller and the address: this endpoint can
+  // map the customer base one address at a time, so it has to leave a trail. A
+  // durable per-caller throttle would need a counter in the database; this is the
+  // trail that makes an attempt visible without one.
+  const log = (line: string) => console.log(line);
   try {
-    const answer = await inviteAdmin(req, httpDeps(config));
+    const answer = await inviteAdmin(req, httpDeps(config), log);
     return reply(answer.status, answer.body);
   } catch (e) {
     // nothing here carries a token or an address

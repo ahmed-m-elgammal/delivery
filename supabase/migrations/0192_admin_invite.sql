@@ -173,6 +173,32 @@ end $$;
 revoke execute on function admin_admins_list() from public, anon;
 grant execute on function admin_admins_list() to authenticated;
 
+-- What the confirmation dialog needs before it promotes an account that already
+-- exists: when it was created, and whether it has ever been used. A login that
+-- has never been confirmed and never signed in is not the colleague the admin
+-- meant, it is an address someone registered first.
+create or replace function admin_login_state(p_user_id uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare
+  v_row jsonb;
+begin
+  if not is_admin() then
+    raise exception 'admin only' using errcode = '42501';
+  end if;
+  select jsonb_build_object(
+           'created_at', to_jsonb(au) ->> 'created_at',
+           'email_confirmed_at', to_jsonb(au) ->> 'email_confirmed_at',
+           'last_sign_in_at', to_jsonb(au) ->> 'last_sign_in_at')
+    into v_row
+    from auth.users au
+   where au.id = p_user_id;
+  return coalesce(v_row, '{}'::jsonb);
+end $$;
+
+revoke execute on function admin_login_state(uuid) from public, anon;
+grant execute on function admin_login_state(uuid) to authenticated;
+
 -- The list is one partial scan of the admin rows, and is_admin() already reads
 -- the (user_id, role) primary key. This is the index for the list itself.
 create index if not exists user_roles_admin_idx

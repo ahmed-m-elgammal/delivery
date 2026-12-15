@@ -142,6 +142,11 @@
   color: var(--color-text-primary);
 }
 
+.confirmMeta {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
 .confirmBody {
   font-size: var(--text-body);
   color: var(--color-text-primary);

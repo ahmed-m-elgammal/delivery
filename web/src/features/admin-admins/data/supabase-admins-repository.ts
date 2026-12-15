@@ -25,6 +25,8 @@ interface InviteWire {
   already_admin?: unknown;
   user_id?: unknown;
   name?: unknown;
+  created_at?: unknown;
+  never_signed_in?: unknown;
   error?: unknown;
 }
 
@@ -74,6 +76,9 @@ export function createSupabaseAdminsRepository(client: SupabaseClient): AdminAdm
                 ? answer.body.name
                 : null,
             alreadyAdmin: answer.body.already_admin === true,
+            createdAt:
+              typeof answer.body.created_at === 'string' ? answer.body.created_at : null,
+            neverSignedIn: answer.body.never_signed_in === true,
           };
         }
         throw new AdminsError(inviteFailureFrom(answer.status, { error: String(answer.body.error ?? '') }));

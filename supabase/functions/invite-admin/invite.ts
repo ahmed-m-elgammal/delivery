@@ -30,10 +30,19 @@ export interface Deps {
   findLogin(email: string): Promise<{ userId: string; name: string | null } | null>;
   /** Whether that login already holds the admin role, on the service key. */
   isAdminUser(userId: string): Promise<boolean>;
+  /** When the login was created and whether it has ever been confirmed or used. */
+  loginState(jwt: string, userId: string): Promise<LoginState>;
   /** Sends the GoTrue invite and answers with the login it created. */
   invite(email: string): Promise<InviteAnswer>;
   /** grant_admin() in the database, on the service key. */
   grant(userId: string, decidedBy: string): Promise<GrantAnswer>;
+}
+
+/** The auth server's own record of a login, read on the caller's token. */
+export interface LoginState {
+  createdAt: string | null;
+  /** True when the login has never been confirmed and never been signed in. */
+  neverSignedIn: boolean;
 }
 
 export type InviteAnswer =
@@ -45,6 +54,9 @@ export type InviteAnswer =
 export type GrantAnswer =
   | { ok: true; status: string; alreadyAdmin: boolean }
   | { ok: false; code: "no_login" | "not_admin" | "failed" };
+
+/** Every call leaves a line naming the caller and the address: enumeration has to leave a trail. */
+export type Log = (line: string) => void;
 
 export interface Answer {
   status: number;
@@ -117,7 +129,11 @@ function grantReply(
   };
 }
 
-export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
+export async function inviteAdmin(
+  req: Request,
+  deps: Deps,
+  log: Log = () => {},
+): Promise<Answer> {
   if (req.method === "OPTIONS") return { status: 204, body: {} };
   if (req.method !== "POST") return { status: 405, body: { error: "method_not_allowed" } };
 
@@ -156,12 +172,22 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
       // created or removed between the two steps
       return { status: 409, body: { error: "changed" } };
     }
+    // A login that was never confirmed and never used is not a colleague whose
+    // account the admin recognised: it is an address someone registered first,
+    // and the name on it is a name they chose.
+    const state = await deps.loginState(jwt, found.userId);
+    if (state.neverSignedIn) {
+      log(`invite-admin: refused a never-used login for ${email} by ${caller}`);
+      return { status: 409, body: { error: "never_signed_in" } };
+    }
     return grantReply(email, await deps.grant(found.userId, caller), false);
   }
 
   // Step 1: a login that already holds this address is not an invite.
   const existing = await deps.findLogin(email);
   if (existing) {
+    const state = await deps.loginState(jwt, existing.userId);
+    log(`invite-admin: asked about an existing login for ${email} by ${caller}`);
     return {
       status: 409,
       body: {
@@ -169,10 +195,13 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
         user_id: existing.userId,
         name: existing.name,
         already_admin: await deps.isAdminUser(existing.userId),
+        created_at: state.createdAt,
+        never_signed_in: state.neverSignedIn,
       },
     };
   }
 
+  log(`invite-admin: invite for ${email} by ${caller}`);
   const sent = await deps.invite(email);
   if (sent.state === "failed") return { status: 502, body: { error: "invite_failed" } };
   if (sent.state === "exists") {
@@ -180,6 +209,7 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
     // resolved again so the screen can still ask about the right account
     const raced = await deps.findLogin(email);
     if (!raced) return { status: 409, body: { error: "no_login" } };
+    const state = await deps.loginState(jwt, raced.userId);
     return {
       status: 409,
       body: {
@@ -187,6 +217,8 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
         user_id: raced.userId,
         name: raced.name,
         already_admin: await deps.isAdminUser(raced.userId),
+        created_at: state.createdAt,
+        never_signed_in: state.neverSignedIn,
       },
     };
   }

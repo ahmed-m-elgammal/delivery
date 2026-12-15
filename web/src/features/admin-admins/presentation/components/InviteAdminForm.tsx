@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
+import { formatDate, localDay } from '@/lib/format';
 import type { AdminAdminsState } from '../useAdminAdmins';
 import styles from './admins.module.css';
 
@@ -16,7 +17,7 @@ import styles from './admins.module.css';
  * one click away from making them an admin.
  */
 export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
 
   const submit = async (event: FormEvent) => {
@@ -74,6 +75,16 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
           <h3 className={styles.confirmTitle} id="admin-confirm-title">
             {t('admin.admins.confirmTitle')}
           </h3>
+          {confirm.neverSignedIn || confirm.createdAt ? (
+            <p className={styles.confirmMeta}>
+              {t(
+                confirm.neverSignedIn
+                  ? 'admin.admins.confirmNeverUsed'
+                  : 'admin.admins.confirmCreated',
+                { date: confirm.createdAt ? formatDate(localDay(confirm.createdAt), locale) : '-' },
+              )}
+            </p>
+          ) : null}
           <p className={styles.confirmBody} id="admin-confirm-body">
             {t(
               confirm.alreadyAdmin

@@ -29,6 +29,7 @@ export type AdminFailure =
   | 'noLogin'
   | 'grantFailed'
   | 'changed'
+  | 'neverSignedIn'
   | 'failed';
 
 /**
@@ -43,6 +44,10 @@ export type InviteOutcome =
       userId: string;
       name: string | null;
       alreadyAdmin: boolean;
+      /** When the login was made, so the dialog can show it beside the name. */
+      createdAt: string | null;
+      /** True when that login has never been confirmed or used: not a colleague's account. */
+      neverSignedIn: boolean;
     };
 
 export class AdminsError extends Error {
@@ -79,6 +84,7 @@ export function inviteFailureFrom(status: number, body: { error?: string }): Adm
   if (status === 400) return 'badEmail';
   if (body.error === 'no_login') return 'noLogin';
   if (body.error === 'changed') return 'changed';
+  if (body.error === 'never_signed_in') return 'neverSignedIn';
   if (body.error === 'invite_failed') return 'inviteFailed';
   if (body.error === 'grant_failed') return 'grantFailed';
   return 'failed';

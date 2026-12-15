@@ -37,6 +37,8 @@ export const adminAdminsRepository: AdminAdminsRepository = {
         userId: known.userId,
         name: known.displayName,
         alreadyAdmin: known.status === 'approved',
+        createdAt: known.requestedAt,
+        neverSignedIn: known.lastSignInAt === null,
       });
     }
     return Promise.resolve({ kind: 'granted', email, invited: true, alreadyAdmin: false });

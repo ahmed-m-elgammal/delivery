@@ -3,7 +3,7 @@
 // lookups and the grant. The service key lives inside the function's own
 // environment and never reaches a browser.
 
-import type { Deps, GrantAnswer, InviteAnswer } from "./invite.ts";
+import type { Deps, GrantAnswer, InviteAnswer, LoginState } from "./invite.ts";
 
 export interface Project {
   url: string;
@@ -96,6 +96,39 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
 
     isAdminUser(userId) {
       return holdsAdmin(userId);
+    },
+
+    // Read on the caller's own token: admin_login_state is admin-only, so the
+    // person asking is the person the database checked.
+    async loginState(jwt, userId): Promise<LoginState> {
+      const never: LoginState = { createdAt: null, neverSignedIn: false };
+      try {
+        const res = await send(`${base}/rest/v1/rpc/admin_login_state`, {
+          method: "POST",
+          headers: {
+            apikey: project.anonKey,
+            Authorization: `Bearer ${jwt}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_user_id: userId }),
+        });
+        if (!res.ok) return never;
+        const row = (await res.json()) as {
+          created_at?: unknown;
+          email_confirmed_at?: unknown;
+          last_sign_in_at?: unknown;
+        };
+        const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
+        // a login that has neither a confirmation nor a sign-in has never been used
+        const neverSignedIn = text(row.email_confirmed_at) === null &&
+          text(row.last_sign_in_at) === null;
+        return { createdAt: text(row.created_at), neverSignedIn };
+      } catch {
+        // an unreachable database must not read as "this login was never used",
+        // which would block a real invite: the check fails open on purpose here
+        // and the second step still requires the admin to name the account
+        return never;
+      }
     },
 
     async invite(email): Promise<InviteAnswer> {

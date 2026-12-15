@@ -14,6 +14,8 @@ function fakeDeps(options: {
   admin?: boolean;
   existing?: { userId: string; name: string | null } | null;
   existingIsAdmin?: boolean;
+  /** True when the login that holds the address was never confirmed or used. */
+  neverSignedIn?: boolean;
   invite?: Awaited<ReturnType<Deps["invite"]>>;
   grant?: Awaited<ReturnType<Deps["grant"]>>;
 }): { deps: Deps; log: Log } {
@@ -34,6 +36,13 @@ function fakeDeps(options: {
     isAdminUser: (userId) => {
       log.calls.push(`isAdminUser:${userId}`);
       return Promise.resolve(options.existingIsAdmin ?? false);
+    },
+    loginState: (_jwt, userId) => {
+      log.calls.push(`loginState:${userId}`);
+      return Promise.resolve({
+        createdAt: "2026-12-01T09:00:00.000Z",
+        neverSignedIn: options.neverSignedIn ?? false,
+      });
     },
     invite: (email) => {
       log.calls.push(`invite:${email}`);
@@ -187,6 +196,44 @@ Deno.test("the second step grants the account the admin was shown", async () => 
   assertEquals(log.calls.includes(`grant:${EXISTING}:${ADMIN}`), true);
   // no invite is sent to an address that already has a login
   assertEquals(log.calls.filter((call) => call.startsWith("invite:")), []);
+});
+
+Deno.test("a login nobody has ever used is not promoted, even when the admin confirms it", async () => {
+  const { deps, log } = fakeDeps({
+    existing: { userId: EXISTING, name: "Somebody Who Registered First" },
+    neverSignedIn: true,
+  });
+  const answer = await inviteAdmin(
+    request({ body: { email: "new.hire@marketak.test", confirm_user_id: EXISTING } }),
+    deps,
+  );
+  assertEquals(answer.status, 409);
+  assertEquals(answer.body.error, "never_signed_in");
+  assertEquals(log.calls.filter((call) => call.startsWith("grant:")), []);
+});
+
+Deno.test("the question about an existing login says when it was made and that it was never used", async () => {
+  const { deps } = fakeDeps({
+    existing: { userId: EXISTING, name: "Somebody" },
+    neverSignedIn: true,
+  });
+  const answer = await inviteAdmin(request({ body: { email: "x@marketak.test" } }), deps);
+  assertEquals(answer.status, 409);
+  assertEquals(answer.body.never_signed_in, true);
+  assertEquals(answer.body.created_at, "2026-12-01T09:00:00.000Z");
+});
+
+Deno.test("every call leaves a line naming the caller and the address", async () => {
+  const { deps } = fakeDeps({});
+  const lines: string[] = [];
+  await inviteAdmin(
+    request({ body: { email: "logged@marketak.test" } }),
+    deps,
+    (line) => lines.push(line),
+  );
+  assertEquals(lines.length, 1);
+  assertEquals(lines[0].includes("logged@marketak.test"), true);
+  assertEquals(lines[0].includes(ADMIN), true);
 });
 
 Deno.test("the second step refuses when the address and the account no longer agree", async () => {
