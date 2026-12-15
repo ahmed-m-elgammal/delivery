@@ -32,13 +32,12 @@ import '../domain/rider_position_source.dart';
 /// [AppDuration.riderLocationProbe], used only until the first answer arrives.
 class RiderLocationReporter {
   RiderLocationReporter({
-    required RiderLocationRepository reports,
-    required RiderPositionSource device,
-  })  : _reports = reports,
-        _device = device;
+    required this.reports,
+    required this.device,
+  });
 
-  final RiderLocationRepository _reports;
-  final RiderPositionSource _device;
+  final RiderLocationRepository reports;
+  final RiderPositionSource device;
 
   Timer? _timer;
   bool _wanted = false;
@@ -88,7 +87,7 @@ class RiderLocationReporter {
     _timer?.cancel();
     _timer = null;
     try {
-      final fix = await _device.position();
+      final fix = await device.position();
       // no permission, location switched off, or no signal: a normal answer.
       // The next tick asks the device again, which is one local call, and the
       // rider loses nothing but the distance on the cards.
@@ -111,7 +110,7 @@ class RiderLocationReporter {
         return;
       }
       try {
-        final answer = await _reports.report(
+        final answer = await reports.report(
           latitude: fix.latitude,
           longitude: fix.longitude,
           accuracyM: accuracy,
