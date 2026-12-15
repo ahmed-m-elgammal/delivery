@@ -31,8 +31,13 @@ grant execute on function t_denied_0190(text) to authenticated;
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
 
--- a small ceiling, so the test does not need eleven calls
+-- A small ceiling, so the test does not need eleven calls. Written as the
+-- owner: settings has a read policy only, so an update under the client role
+-- matches no row and the ceiling would stay at the seeded 10.
+reset role;
 update settings set value = '2'::jsonb where key = 'branding_uploads_per_day';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
 
 select t_assert((branding_reserve_upload() ->> 'allowed') = 'true', 'the first upload is allowed');
 select t_assert((branding_reserve_upload() ->> 'used') = '2', 'the second upload counts as two');
@@ -74,6 +79,9 @@ select t_assert((select count(*) from branding_uploads) = 0,
 select t_assert(t_denied_0190($q$insert into branding_uploads (account, day, uploads)
   values ('fba00000-0000-4000-8000-000000000001', current_date, 99)$q$) = 'denied',
   'a client insert is refused by row level security');
+-- the setting goes back to what the seed holds, so nothing after this file
+-- leans on a ceiling of two
 reset role;
+update settings set value = '10'::jsonb where key = 'branding_uploads_per_day';
 drop function t_denied_0190(text);
 rollback;
