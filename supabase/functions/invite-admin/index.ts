@@ -27,6 +27,16 @@ function project(): Project | null {
   return { url, anonKey, serviceKey };
 }
 
+/**
+ * The cause of a failure, in the body, only when DEBUG_ERRORS=1 is set in the
+ * function's own environment. It is never set on a project that is not the test
+ * one; without it the body stays generic and the cause goes to the log.
+ */
+function withCause(body: Record<string, unknown>, cause: string): Record<string, unknown> {
+  if ((Deno.env.get("DEBUG_ERRORS") ?? "") !== "1") return body;
+  return { ...body, cause: cause.slice(0, 200) };
+}
+
 Deno.serve(async (req) => {
   const config = project();
   if (!config) {
@@ -44,10 +54,18 @@ Deno.serve(async (req) => {
   const log = (line: string) => console.log(line);
   try {
     const answer = await inviteAdmin(req, httpDeps(config), log);
+    // the debug cause rides on a 502 only: it is the answer nobody can explain
+    if (answer.status === 502 && typeof answer.body.error === "string") {
+      return reply(
+        answer.status,
+        withCause(answer.body, String(answer.body.cause ?? answer.body.error)),
+      );
+    }
     return reply(answer.status, answer.body);
   } catch (e) {
     // nothing here carries a token or an address
-    console.error("invite-admin failed:", (e as Error).message);
-    return reply(500, { error: "invite_failed" });
+    const message = (e as Error).message;
+    console.error("invite-admin failed:", message);
+    return reply(502, withCause({ error: "invite_failed" }, message));
   }
 });

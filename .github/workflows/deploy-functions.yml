@@ -71,6 +71,11 @@ jobs:
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
         with:
           version: 3.5.0
+      - name: expose a failure's cause on the test project only
+        # DEBUG_INVITE_ERRORS is a repository variable and unset by default. This
+        # workflow never deploys to production, so the flag cannot reach it.
+        if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && vars.DEBUG_INVITE_ERRORS == 'true'
+        run: supabase secrets set DEBUG_ERRORS=1 --remote="$SUPABASE_PROJECT_REF" --yes
       - name: deploy invite-admin with the JWT check on
         if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
         run: supabase functions deploy invite-admin --remote="$SUPABASE_PROJECT_REF" --yes --use-api

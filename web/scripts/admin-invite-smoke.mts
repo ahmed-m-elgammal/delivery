@@ -89,11 +89,15 @@ const refused = await fetch(functionUrl, {
   headers: { apikey: key, Authorization: `Bearer ${vendorJwt}`, 'Content-Type': 'application/json' },
   body: JSON.stringify({ email: invitee }),
 });
-const refusedBody = (await refused.json().catch(() => ({}))) as { error?: string };
+const refusedBody = (await refused.json().catch(() => ({}))) as {
+  error?: string;
+  cause?: string;
+};
 report(
   'a vendor who is not an admin is refused by the deployed function',
   refused.status === 403,
-  `status ${refused.status}, error ${refusedBody.error ?? 'none'}`,
+  // the whole body, because a 502 here is the one answer that needs a reason
+  `status ${refused.status}, body ${JSON.stringify(refusedBody)}`,
 );
 
 const anon = await fetch(functionUrl, {
