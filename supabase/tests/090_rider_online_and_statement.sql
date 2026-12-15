@@ -83,7 +83,16 @@ select t_assert((select (j ->> 'balance')::bigint from st_a) = 16000, 'balance i
 select t_assert((select (j ->> 'handed_in')::bigint from st_a) = 0, 'nothing handed in yet');
 select t_assert((select (j ->> 'is_online')::boolean from st_a), 'the statement carries the flag');
 select t_assert((select jsonb_array_length(j -> 'rows') from st_a) = 2, 'A sees exactly their two rows');
-select t_assert(not ((select j::text from st_a) like '%777%'), 'a customer row never reaches a rider');
+-- The customer row above carries the amount 777, and that is the mark of it:
+-- a rider's statement must never hold it. Read the amount, not the serialised
+-- JSON, because every row also carries timestamps and one of them is enough to
+-- make a text search match by accident (15 Dec 2026: the clock's microseconds
+-- read 563777 and the text search failed on rider A's own row).
+select t_assert(not exists (
+  select 1
+    from jsonb_array_elements((select j -> 'rows' from st_a)) as r
+   where (r ->> 'amount')::bigint = 777
+), 'a customer row never reaches a rider');
 
 -- ===== rider B: empty, not someone else's =====
 select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-000000000003"}', false);
