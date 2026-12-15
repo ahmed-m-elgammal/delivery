@@ -6,6 +6,7 @@ import { ridersRepository } from '../data';
 import {
   countRiders,
   filterRiders,
+  stoppedRiderFor,
   type AdminRider,
   type RiderDecision,
   type RiderFilter,
@@ -26,9 +27,12 @@ export interface AdminRidersState {
   error: MoneyFailure | null;
   setFilter: (filter: RiderFilter) => void;
   setQuery: (query: string) => void;
-  decide: (userId: string, decision: RiderDecision) => Promise<void>;
+  decide: (userId: string, decision: RiderDecision, generation: string | null) => Promise<void>;
   link: (userId: string, vendorId: string | null) => Promise<void>;
   create: (email: string, vendorId: string | null) => Promise<boolean>;
+  /** The stopped rider that email belongs to, if any: Add Rider would lift their
+   * refusal or their revoke, so the form says so before the click. */
+  stoppedFor: (email: string) => AdminRider | null;
   reload: () => void;
 }
 
@@ -70,7 +74,18 @@ export function useAdminRiders(): AdminRidersState {
       setRiders(await ridersRepository.list());
       return true;
     } catch (caught) {
-      setError(failureFromUnknown(caught));
+      const failure = failureFromUnknown(caught);
+      setError(failure);
+      // The queue moved under this click: the request was cancelled, asked
+      // again, or decided somewhere else. Read it again so the screen shows the
+      // rows as they really are instead of the list the click was made on.
+      if (failure === 'requestChanged') {
+        try {
+          setRiders(await ridersRepository.list());
+        } catch {
+          // the failure already says what happened
+        }
+      }
       return false;
     }
   }, []);
@@ -108,9 +123,23 @@ export function useAdminRiders(): AdminRidersState {
     error,
     setFilter,
     setQuery,
-    decide: (userId, decision) => guarded(userId, () => ridersRepository.decide(userId, decision)),
+    decide: async (userId, decision, generation) => {
+      // No token, no decision: a row that arrived without its generation is one
+      // this screen cannot safely act on, so the queue is read again instead.
+      if (!generation) {
+        setError('requestChanged');
+        try {
+          setRiders(await ridersRepository.list());
+        } catch {
+          // the failure already says what happened
+        }
+        return;
+      }
+      await guarded(userId, () => ridersRepository.decide(userId, decision, generation));
+    },
     link: (userId, vendorId) => guarded(userId, () => ridersRepository.link(userId, vendorId)),
     create,
+    stoppedFor: (email) => stoppedRiderFor(riders, email),
     reload,
   };
 }

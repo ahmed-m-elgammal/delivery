@@ -67,9 +67,15 @@ select t_assert(t_ms($q$select admin_link_rider('fe580000-0000-4000-8000-0000000
 -- driver mode request: approve, revoke
 select t_assert((select (e ->> 'status') from jsonb_array_elements(admin_riders_list()) e
   where e ->> 'user_id' = 'fe580000-0000-4000-8000-000000000005') = 'requested', 'the request shows as requested');
-select t_assert(t_ms($q$select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'maybe')$q$) = 'admin_money:invalid_decision',
+select t_assert(t_ms($q$select admin_decide_rider(
+    'fe580000-0000-4000-8000-000000000005', 'maybe',
+    (select decision_revision from user_roles
+      where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'))$q$)
+  = 'admin_money:invalid_decision',
   'unknown decision refused');
-select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'approve');
+select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'approve',
+  (select decision_revision from user_roles
+    where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'));
 reset role;
 select t_assert((select status from user_roles where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider') = 'approved',
   'approve sets the role approved');
@@ -77,7 +83,9 @@ select t_assert(exists (select 1 from riders where user_id = 'fe580000-0000-4000
 update riders set is_online = true where user_id = 'fe580000-0000-4000-8000-000000000005';
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
-select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'revoke');
+select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'revoke',
+  (select decision_revision from user_roles
+    where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'));
 reset role;
 select t_assert((select status from user_roles where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider') = 'revoked',
   'revoke sets the role revoked');

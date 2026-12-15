@@ -1,7 +1,7 @@
 // Admin riders list: who has asked for or holds driver mode, which vendor
 // they are linked to and the cash they still owe Marketak (integer piasters).
 export type RiderStatus = 'requested' | 'approved' | 'rejected' | 'revoked';
-export type RiderDecision = 'approve' | 'reject' | 'revoke';
+export type RiderDecision = 'approve' | 'reject' | 'revoke' | 'restore';
 export type RiderFilter = 'all' | RiderStatus;
 export const RIDER_FILTERS: RiderFilter[] = ['all', 'requested', 'approved', 'rejected', 'revoked'];
 
@@ -11,6 +11,18 @@ export interface AdminRider {
   email: string;
   phone: string;
   status: RiderStatus;
+  /** `user_roles.requested_at`: when this row's request was sent, for display. */
+  requestedAt?: string;
+  /** `user_roles.request_generation`: the identity of the application that led
+   * here, for the record. It does not move on a decision, so it is not what a
+   * click is bound to. */
+  requestGeneration?: string;
+  /** `user_roles.decision_revision`: the identity of the row's current state,
+   * sent back with every decision so a click that belongs to a state the admin
+   * no longer sees is refused. New on every transition, so a stale restore or a
+   * stale revoke stays stale even after the row returns to an eligible status.
+   * Empty only when the server sent none, and then no decision may be sent. */
+  decisionRevision?: string;
   vendorId: string | null;
   vendorNameAr: string;
   vendorNameEn: string;
@@ -30,6 +42,9 @@ export interface RiderRow {
   email: string | null;
   phone: string | null;
   status: string;
+  requested_at?: string | null;
+  request_generation?: string | null;
+  decision_revision?: string | null;
   vendor_id: string | null;
   vendor_name: { ar?: unknown; en?: unknown } | null;
   is_online: boolean | null;
@@ -48,6 +63,9 @@ export function parseRider(row: RiderRow): AdminRider {
     email: str(row.email),
     phone: str(row.phone),
     status,
+    requestedAt: str(row.requested_at),
+    requestGeneration: str(row.request_generation),
+    decisionRevision: str(row.decision_revision),
     vendorId: row.vendor_id,
     vendorNameAr: str(row.vendor_name?.ar) || str(row.vendor_name?.en),
     vendorNameEn: str(row.vendor_name?.en) || str(row.vendor_name?.ar),
@@ -71,9 +89,28 @@ export function countRiders(riders: AdminRider[]): Record<RiderFilter, number> {
   return counts;
 }
 
-/** The decisions that make sense for a status, in button order. */
+/**
+ * The stopped rider an email belongs to, if any. Add Rider can lift a refusal or
+ * a revoke, which is a different act from making a rider for the first time, so
+ * the form names it before the click.
+ */
+export function stoppedRiderFor(riders: AdminRider[], email: string): AdminRider | null {
+  const needle = email.trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    riders.find(
+      (rider) =>
+        rider.email.toLowerCase() === needle &&
+        (rider.status === 'rejected' || rider.status === 'revoked'),
+    ) ?? null
+  );
+}
+
+/** The decisions that make sense for a status, in button order. A decided row
+ * is restored, never approved again: approve is a decision on a pending
+ * request, and the server refuses it on anything else. */
 export function decisionsFor(status: RiderStatus): RiderDecision[] {
   if (status === 'requested') return ['approve', 'reject'];
   if (status === 'approved') return ['revoke'];
-  return ['approve'];
+  return ['restore'];
 }

@@ -10,6 +10,15 @@ class RiderLocalizationsAr extends RiderLocalizations {
   RiderLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get riderRequestCooldown => 'تقدر تطلب تاني بعد يوم من رد الفريق';
+
+  @override
+  String get riderRequestNotEligible => 'وضع المندوب متقفل. كلّم الدعم يرجّعوه';
+
+  @override
+  String get riderRequestRefresh => 'اتأكد تاني';
+
+  @override
   String get riderAccountEntry => 'حسابي';
 
   @override
@@ -28,6 +37,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String riderAmountEgp(String amount) {
     return '$amount جنيه';
   }
+
+  @override
+  String get riderAccessOff => 'وضع المندوب اتقفل';
 
   @override
   String get riderBackAction => 'رجوع';
@@ -401,11 +413,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderNotARiderAction => 'اخرج من الحساب';
 
   @override
-  String get riderNotARiderMessage =>
-      'سجّل الخروج وادخل بحساب مندوب. لو ده غلط، كلّم دعم ماركتك.';
+  String get riderNotARiderContact => 'كلّم الدعم';
 
   @override
-  String get riderNotARiderTitle => 'الحساب ده مش حساب مندوب';
+  String get riderNotARiderMessage => 'اطلب من الفريق يرجعوه';
 
   @override
   String get riderNotificationsBlockedHint =>
@@ -545,6 +556,86 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderReportTitle => 'في إيه؟';
+
+  @override
+  String get riderRequestAddPhone => 'ضيف رقمك';
+
+  @override
+  String get riderRequestAskAgain => 'اطلب تاني';
+
+  @override
+  String get riderRequestBulletCash => 'بتلم الكاش من العميل وبتسلّمه';
+
+  @override
+  String get riderRequestBulletPick =>
+      'إنت اللي بتختار الطلبات من القائمة المتاحة';
+
+  @override
+  String get riderRequestBulletShift =>
+      'بتفتح وردية لما تكون جاهز، وبتخلّصها لما تحب';
+
+  @override
+  String get riderRequestCancel => 'الغي الطلب';
+
+  @override
+  String get riderRequestCancelBody => 'تقدر تبعته تاني في أي وقت';
+
+  @override
+  String get riderRequestCancelTitle => 'تلغي الطلب؟';
+
+  @override
+  String riderRequestDecidedOn(String date) {
+    return 'اتقرر $date';
+  }
+
+  @override
+  String get riderRequestLoadError => 'مقدرناش نحمّل طلبك';
+
+  @override
+  String get riderRequestLoadErrorHint => 'اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get riderRequestNotApproved => 'ما اتوافقش على طلبك المرة دي';
+
+  @override
+  String get riderRequestPendingBody =>
+      'الفريق بيراجع كل طلب. هنقولك أول ما يقرروا';
+
+  @override
+  String get riderRequestPendingTitle => 'طلبك عند الفريق';
+
+  @override
+  String get riderRequestPhoneNeeded => 'محتاجين رقم تليفون نكلمك عليه';
+
+  @override
+  String get riderRequestRejectedBody => 'لو الظروف اتغيرت، تقدر تطلب تاني';
+
+  @override
+  String get riderRequestRejectedTitle => 'طلبك ما اتوافقش عليه';
+
+  @override
+  String get riderRequestRevokedBody =>
+      'الفريق بس اللي يقدر يرجّعه. كلّم الدعم';
+
+  @override
+  String get riderRequestRowHint => 'وصّل طلبات في مدينتك';
+
+  @override
+  String get riderRequestRowTitle => 'وصّل مع ماركتك';
+
+  @override
+  String get riderRequestSend => 'ابعت الطلب';
+
+  @override
+  String get riderRequestSendFailed => 'ما اتبعتش. جرّب تاني';
+
+  @override
+  String riderRequestSentOn(String date) {
+    return 'اتبعت $date';
+  }
+
+  @override
+  String get riderRequestSentWaiting => 'الطلب اتبعت، مستني المراجعة';
 
   @override
   String get riderRetry => 'جرّب تاني';

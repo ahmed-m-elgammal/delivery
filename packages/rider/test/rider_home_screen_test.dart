@@ -62,7 +62,8 @@ void main() {
 
   testWidgets('a non-rider sees no orders and a clear message', (t) async {
     await show(t, FakeOrders([const NotARiderException()]), const Locale('en'));
-    expect(find.text("This account isn't a rider"), findsOneWidget);
+    expect(find.text('Your rider access is off'), findsOneWidget);
+    expect(find.text('Ask the team to turn it back on'), findsOneWidget);
     expect(find.textContaining('Order '), findsNothing);
     await t.pumpWidget(const SizedBox());
   });

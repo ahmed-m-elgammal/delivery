@@ -7,6 +7,8 @@ import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
 import '../rider/rider_mode_row.dart';
+import '../rider/rider_request_row.dart';
+import '../rider/rider_wiring.dart';
 import 'app_version.dart';
 
 /// The app language the customer picked. Null follows the device. The app
@@ -74,18 +76,30 @@ Widget profileTab({
   required VoidCallback openPrivacy,
   required VoidCallback onSignedOut,
   String version = appVersion,
-}) => SettingsScreen(
-  repository: repository,
-  embedded: true,
-  onOrderHistory: openOrders,
-  lastOrder: lastOrder,
-  appVersion: version,
-  onSavedAddresses: openAddresses,
-  onEditProfile: openProfileEditor,
-  onOpenTerms: openTerms,
-  onOpenPrivacy: openPrivacy,
-  onLanguageChanged: (code) => appLocale.value = Locale(code),
-  onSignedOut: onSignedOut,
-  onAccountDeleted: onSignedOut,
-  extraAccountRows: const [RiderModeRow()],
+}) => ValueListenableBuilder<bool>(
+  valueListenable: riderApproved,
+  builder: (context, approved, _) => SettingsScreen(
+    repository: repository,
+    embedded: true,
+    onOrderHistory: openOrders,
+    lastOrder: lastOrder,
+    appVersion: version,
+    onSavedAddresses: openAddresses,
+    onEditProfile: openProfileEditor,
+    onOpenTerms: openTerms,
+    onOpenPrivacy: openPrivacy,
+    onLanguageChanged: (code) => appLocale.value = Locale(code),
+    onSignedOut: onSignedOut,
+    onAccountDeleted: onSignedOut,
+    extraAccountRows: [
+      if (approved)
+        const RiderModeRow()
+      else if (riderRequests != null)
+        RiderRequestRow(
+          onAddPhone: () async {
+            await openProfileEditor();
+          },
+        ),
+    ],
+  ),
 );

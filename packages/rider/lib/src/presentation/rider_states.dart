@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import '../domain/rider_account.dart';
 
 /// The rider has no open deliveries. Normal: wait for the next one.
 class RiderNoOrdersState extends StatelessWidget {
@@ -18,24 +19,48 @@ class RiderNoOrdersState extends StatelessWidget {
   }
 }
 
-/// The backend refused this account as a rider. Not the same as no orders:
-/// this one means the account is wrong and someone has to be called. It looks
-/// different (error art) and offers the way out: sign out and use another
-/// account.
+/// The support chat behind the not-a-rider notice, or null when this build has
+/// no launcher or the dashboard configured no number. Null keeps sign out as
+/// the notice's one action instead of drawing a button that opens nothing.
+VoidCallback? riderSupportChat(RiderAccountServices? services) {
+  final open = services?.onOpenLink;
+  final link = services?.support.whatsappLink('');
+  if (open == null || link == null) return null;
+  return () => open(link);
+}
+
+/// The backend refused this account as a rider: rider mode is off for it. Not
+/// the same as no orders, so it looks different (error art).
+///
+/// The way out is the team, not another account: the same person asks for
+/// driver mode again from their Account screen and Ali decides. Sign out stays
+/// the action only on a build with no support link to offer, because a button
+/// that opens nothing is worse than the one action that always works.
 class RiderNotARiderState extends StatelessWidget {
-  const RiderNotARiderState({required this.onSignOut, super.key});
+  const RiderNotARiderState({
+    required this.onSignOut,
+    this.onContactSupport,
+    super.key,
+  });
 
   final VoidCallback onSignOut;
+
+  /// Opens a chat with support; null (no launcher, or no number configured in
+  /// the dashboard) leaves sign out as the only action.
+  final VoidCallback? onContactSupport;
 
   @override
   Widget build(BuildContext context) {
     final l10n = RiderLocalizations.of(context);
+    final contact = onContactSupport;
     return AppEmptyState(
       art: AppStateArt.error,
-      title: l10n.riderNotARiderTitle,
+      title: l10n.riderAccessOff,
       message: l10n.riderNotARiderMessage,
-      actionLabel: l10n.riderNotARiderAction,
-      onAction: onSignOut,
+      actionLabel: contact == null
+          ? l10n.riderNotARiderAction
+          : l10n.riderNotARiderContact,
+      onAction: contact ?? onSignOut,
       primaryAction: true,
     );
   }

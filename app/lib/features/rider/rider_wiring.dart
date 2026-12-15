@@ -30,6 +30,11 @@ void useRiderSide(RiderSideChoice choice) => riderSide = choice;
 /// the gate would not route to the rider home.
 final riderApproved = ValueNotifier<bool>(false);
 
+/// Where the customer asks to become a rider, set with [riderAccess]. Null on a
+/// demo build, which has no backend to ask through: the request row in the
+/// Account section is not drawn there.
+RiderRequestRepository? riderRequests;
+
 /// Where the rider's orders are read, set with [riderAccess]. The home only
 /// builds behind the role gate, so a build without it never reads orders.
 RiderOrdersRepository? riderOrders;
@@ -117,6 +122,7 @@ Future<void Function(Uri)?> riderDialer() async {
 /// client is up.
 void connectRider() {
   riderAccess = CachedRiderAccess.initialized();
+  riderRequests = SupabaseRiderRequest.initialized();
   riderOrders = SupabaseRiderOrders.initialized();
   riderActions = SupabaseRiderOrderActions.initialized();
   riderStatement = SupabaseRiderStatement.initialized();
@@ -142,6 +148,7 @@ void useRiderAccess(
   RiderStatementRepository? statement,
   RiderHistoryRepository? history,
   RiderPoolRepository? pool,
+  RiderRequestRepository? requests,
 }) {
   riderAccess = access;
   riderOrders = orders;
@@ -149,6 +156,7 @@ void useRiderAccess(
   riderStatement = statement;
   riderHistory = history;
   riderPool = pool;
+  riderRequests = requests;
   riderOpenLink = openLink;
   riderAccountOverride = account;
   resetRiderAccountServices();

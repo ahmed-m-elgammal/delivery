@@ -12,6 +12,8 @@ export type MoneyFailure =
   | 'invalidEmail'
   | 'vendorNotFound'
   | 'notARider'
+  | 'useRestore'
+  | 'requestChanged'
   | 'nothingOwed'
   | 'invalidMethod'
   | 'failed';
@@ -27,6 +29,10 @@ const CODES: Record<string, MoneyFailure> = {
   invalid_email: 'invalidEmail',
   vendor_not_found: 'vendorNotFound',
   not_a_rider: 'notARider',
+  // 0185: Add Rider cannot override a refusal or a revoke
+  use_restore: 'useRestore',
+  // 0178: the queue decision no longer matches the request on screen
+  request_changed: 'requestChanged',
   // 0103, the payout direction
   nothing_owed: 'nothingOwed',
   invalid_method: 'invalidMethod',
