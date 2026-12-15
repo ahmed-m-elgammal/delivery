@@ -1,5 +1,5 @@
-// 0192: an admin invites an admin from the dashboard, and the role lands on the
-// spot.
+-- 0192: an admin invites an admin from the dashboard, and the role lands on the
+-- spot.
 --
 -- Why this file exists. Until today the only way to give anyone the admin role
 -- was the do-block in .github/workflows/grant-admin.yml: the database password,
