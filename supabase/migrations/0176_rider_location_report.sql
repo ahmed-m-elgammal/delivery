@@ -28,11 +28,11 @@
 --   * the interval comes from rider_location_interval_s and is clamped here to
 --     the same 5..300 the admin screen and setting_rules (0049) enforce, so a
 --     value written around the screen cannot make a phone send every second;
---   * an unset interval answers not_configured and writes nothing. The setting
---     is Ali's to fill ("set after the map test", 0010) and a writer that
---     invented a default would be a business value in code (AGENTS.md rule 5).
---     The chain below this file is complete without it: the day the setting has
---     a value the pool sorts by distance and the cards carry one;
+--   * an unset interval answers not_configured and writes nothing, which is the
+--     state this file starts from and then ends: the value below is set here
+--     (30 seconds, Ali's number). A writer that invented a default in code
+--     would be a business value outside the settings (AGENTS.md rule 5), and a
+--     value Ali can clear is a case the answer still has to cover;
 --   * a fix whose accuracy is worse than rider_location_max_accuracy_m() is
 --     dropped, not stored. A 2 km accuracy circle puts a rider on the wrong side
 --     of the city and would sort the pool by noise;
@@ -55,6 +55,23 @@
 --     rider_locations and takes no lock this function could contend with. The
 --     write is one row, upserted;
 --   * no realtime, no history, no customer ever reads it (docs/schema-v1.md).
+
+-- The interval, set here because nothing else could: the key was seeded empty in
+-- 0010 ("set after the map test") and a writer that invented a default in code
+-- would be a business value outside the settings (AGENTS.md rule 5). Ali
+-- delegated the number on 15 Dec 2026: 30 seconds, which keeps "nearest first"
+-- honest (a rider moves a street's width in 30 seconds, not a neighbourhood's)
+-- and still leaves a phone able to last a shift with the app open. It stays a
+-- setting, so he can change it on the Settings screen with no release; the
+-- function below holds whatever it says to 5..300 either way.
+--
+-- Guarded on an empty value: re-applying this file, or a value Ali has since
+-- changed, is left alone.
+update settings
+   set value = '30'::jsonb,
+       description = 'Seconds between rider position updates (Ali, 15 Dec 2026)'
+ where key = 'rider_location_interval_s'
+   and value is null;
 
 -- The accuracy a fix must beat to be stored, in metres. A technical guard, not a
 -- business value: it measures GPS noise, and the pool's distance is only as good

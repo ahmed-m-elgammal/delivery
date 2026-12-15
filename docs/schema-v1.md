@@ -113,7 +113,7 @@ Written by a server function on delivery and on refusal:
 **settings**: `key` (pk), `value` jsonb, `description`, `updated_by`, `updated_at`.
 **vendor_settings**: `vendor_id`, `key`, `value` (overrides where the spec says per vendor).
 **settings_history** (append only): `key`, `old_value`, `new_value`, `changed_by`, `at`.
-Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (25, range 20 to 30 [SPEC PICK, delegated by Ali 51984192]), `out_of_range_rule` (per_distance), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_min_lead_min` (60), `scheduled_vendor_release_min` (60), `delivery_range_km` (no value, Q3 deferred by Ali), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) [all SPEC PICK, delegated by Ali 51996583], `rider_location_interval_s` (OPEN, set when the map is tested), `help_whatsapp_number`.
+Seed keys: `multi_vendor_cart_enabled` (true), `max_vendors_per_cart` (3), `extra_vendor_fee_pct` (25), `fee_formula` (additive), `commission_pct` (25, range 20 to 30 [SPEC PICK, delegated by Ali 51984192]), `out_of_range_rule` (per_distance), `distance_factor` (1.3), `unavailable_item_cancel_min` (3), `vendor_alert_min` (2), `refusal_flag_count` (2), `refusal_window_days` (90), `cancel_window_min` (5), `scheduled_dispatch_lead_min` (30), `scheduled_free_cancel_before_min` (60), `scheduled_min_lead_min` (60), `scheduled_vendor_release_min` (60), `delivery_range_km` (no value, Q3 deferred by Ali), `out_of_range_per_km_rate` (defaults to `per_km_rate`), `pickup_hold_min` (60), `pickup_multi_vendor_enabled` (off), `vendor_alert_repeat_min` (2) [all SPEC PICK, delegated by Ali 51996583], `rider_location_interval_s` (30 seconds, Ali 15 Dec 2026, 0176; still a setting, 5 to 300), `help_whatsapp_number`.
 
 ## 10. Notifications and audit (tasks 0.17, 1.20)
 
@@ -154,4 +154,4 @@ RLS is on for every table. Role is taken from `user_roles` through a security-de
 4. Q-N closed (rules-v1 Q38 to Q40, SPEC PICK delegated by Ali 51996583).
 5. Q-L: pickup step names, cancel rule, pickup in multi-vendor carts.
 6. Service area: one city boundary as a polygon in settings, or per branch.
-7. Rider location send interval (set after the map and battery test).
+7. Rider location send interval: closed 15 Dec 2026, Ali set 30 seconds (0176).

@@ -58,6 +58,12 @@ language sql security definer set search_path = public, pg_temp as $f$
   update riders set is_online = p_online where user_id = p_user
 $f$;
 
+-- what the setting held when this file started, so it goes back exactly
+create temp table interval_was_0176 as
+  select value as v from settings where key = 'rider_location_interval_s';
+select t_assert((select v #>> '{}' from interval_was_0176) = '30',
+  '0176 seeds the interval Ali set: 30 seconds, not an empty key');
+
 -- ===== the permission shape: what is refused, and with which code =====
 set role authenticated;
 select set_config('request.jwt.claims', '', false);
@@ -255,6 +261,9 @@ select t_assert((select j -> 'orders' -> 0 ->> 'order_id' from pool_gone)
   'with the row gone the pool is ordered by ready time again and the distances are null again');
 
 -- ===== the setting goes back where it was found =====
-select pg_temp.set_interval_0176('null'::jsonb);
+-- as the owner: the temp table was created before the role switch, and a temp
+-- schema is not readable from another role
+reset role;
+select pg_temp.set_interval_0176((select v from interval_was_0176));
 
 rollback;
