@@ -1,0 +1,65 @@
+name: admin invite smoke
+
+# Manual only. Proves the admin invite end to end on the Supabase TEST project
+# and the deployed dashboard it is built for: a non-admin is refused, an admin
+# invites a fresh address from /admin/admins/, the role row lands, and the new
+# admin signs in and passes an admin-only call.
+#
+# It seeds the cycle test logins (tools/seed_cycle_test.sh, the same ones the
+# role smoke uses) and writes nothing else. The one password it sets is on the
+# login it just invited, because nobody can read an invite email here; that is
+# how the seed makes its own logins, and the script refuses any project but the
+# test one.
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Dashboard address to test
+        default: https://marketak-dashboard.pages.dev
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # serialised with every other job on the test project (see ci.yml)
+    concurrency:
+      group: marketak-test
+      cancel-in-progress: false
+    env:
+      CYCLE_TEST_OK: yes
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SMOKE_SITE: ${{ inputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: seed the cycle admin and vendor logins
+        run: tools/seed_cycle_test.sh
+      - name: install web dependencies and a browser
+        working-directory: web
+        run: |
+          npm ci
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: prove which project the site talks to
+        run: |
+          echo "seeded project: ${SUPABASE_PROJECT_REF}"
+          echo "site under test: ${SMOKE_SITE}"
+      - name: run the admin invite smoke
+        working-directory: web
+        run: node scripts/admin-invite-smoke.mts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-invite-smoke-screens
+          path: web/smoke-*.png
+          retention-days: 3
