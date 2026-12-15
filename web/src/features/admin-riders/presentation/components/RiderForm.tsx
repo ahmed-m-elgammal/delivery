@@ -22,9 +22,9 @@ export function RiderForm({
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
   const [vendorId, setVendorId] = useState('');
-  // Add Rider can lift a refusal or a revoke. That is a different act from
-  // making a rider for the first time, so the form says which one it is doing.
-  const overriding = stoppedFor?.(email) ?? null;
+  // Add Rider cannot lift a refusal or a revoke: Restore does that, and it names
+  // the revision the admin saw. The form says so and keeps the button off.
+  const stopped = stoppedFor?.(email) ?? null;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -57,15 +57,12 @@ export function RiderForm({
           ))}
         </select>
       </label>
-      {overriding ? <p className={styles.note}>{t('admin.riders.create.override')}</p> : null}
-      <Button type="submit" disabled={busy || email.trim() === ''}>
-        {busy
-          ? t('common.working')
-          : t(
-              overriding
-                ? 'admin.riders.create.submitOverride'
-                : 'admin.riders.create.submit',
-            )}
+      {stopped ? <p className={styles.note}>{t('admin.riders.create.stopped')}</p> : null}
+      <Button
+        type="submit"
+        disabled={busy || email.trim() === '' || stopped !== null}
+      >
+        {busy ? t('common.working') : t('admin.riders.create.submit')}
       </Button>
     </form>
   );

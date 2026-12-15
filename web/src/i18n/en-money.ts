@@ -9,9 +9,8 @@ export const enMoney: Record<string, string> = {
   'admin.riders.create.email': 'Rider email',
   'admin.riders.create.vendor': 'Link to a vendor (optional)',
   'admin.riders.create.submit': 'Make rider',
-  'admin.riders.create.submitOverride': 'Put driver mode back',
-  'admin.riders.create.override':
-    'This person was refused or had driver mode taken away. Making them a rider puts it back on, and the override is recorded.',
+  'admin.riders.create.stopped':
+    'This person was refused or had driver mode taken away. Use Restore on their row to put it back: making them a rider from here would override that decision.',
   'admin.riders.noVendor': 'Marketak rider, no vendor',
   'admin.riders.status.requested': 'Waiting for approval',
   'admin.riders.status.approved': 'Approved',
@@ -109,6 +108,8 @@ export const enMoney: Record<string, string> = {
   'admin.riders.error.vendorNotFound': 'This vendor no longer exists.',
   'admin.settlements.error.vendorNotFound': 'This vendor no longer exists.',
   'admin.riders.error.notARider': 'This person is not a rider.',
+  'admin.riders.error.useRestore':
+    'This person was refused or had driver mode taken away. Use Restore on their row instead.',
   'admin.riders.error.requestChanged':
     'This request changed since you opened the page. The list was refreshed, so check it again before deciding.',
   'admin.settlements.error.notARider': 'This person is not a rider.',

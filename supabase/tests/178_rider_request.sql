@@ -237,9 +237,9 @@ select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-00000000000a"}', false);
 select t_assert(t_ms($q$select admin_decide_rider(
     'e1760000-0000-4000-8000-000000000001', 'approve',
-    (select request_generation from user_roles
+    (select decision_revision from user_roles
       where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider'))$q$) = 'ok',
-  'Ali approves the request from the queue, naming the application he saw');
+  'Ali approves the request from the queue, naming the state he saw');
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000001"}', false);
 select t_assert(has_role('rider'),

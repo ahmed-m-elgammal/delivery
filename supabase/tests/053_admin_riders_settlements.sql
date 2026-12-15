@@ -69,12 +69,12 @@ select t_assert((select (e ->> 'status') from jsonb_array_elements(admin_riders_
   where e ->> 'user_id' = 'fe580000-0000-4000-8000-000000000005') = 'requested', 'the request shows as requested');
 select t_assert(t_ms($q$select admin_decide_rider(
     'fe580000-0000-4000-8000-000000000005', 'maybe',
-    (select request_generation from user_roles
+    (select decision_revision from user_roles
       where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'))$q$)
   = 'admin_money:invalid_decision',
   'unknown decision refused');
 select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'approve',
-  (select request_generation from user_roles
+  (select decision_revision from user_roles
     where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'));
 reset role;
 select t_assert((select status from user_roles where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider') = 'approved',
@@ -84,7 +84,7 @@ update riders set is_online = true where user_id = 'fe580000-0000-4000-8000-0000
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe580000-0000-4000-8000-000000000001"}', false);
 select admin_decide_rider('fe580000-0000-4000-8000-000000000005', 'revoke',
-  (select request_generation from user_roles
+  (select decision_revision from user_roles
     where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider'));
 reset role;
 select t_assert((select status from user_roles where user_id = 'fe580000-0000-4000-8000-000000000005' and role = 'rider') = 'revoked',

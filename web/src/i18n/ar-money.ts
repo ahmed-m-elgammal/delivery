@@ -9,9 +9,8 @@ export const arMoney: Record<string, string> = {
   'admin.riders.create.email': 'إيميل الطيار',
   'admin.riders.create.vendor': 'اربطه بمتجر (اختياري)',
   'admin.riders.create.submit': 'اعمله طيار',
-  'admin.riders.create.submitOverride': 'رجّع وضع السواقة',
-  'admin.riders.create.override':
-    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. لو عملته طيار، هيرجع يوصّل، والتغيير ده بيتسجل.',
+  'admin.riders.create.stopped':
+    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. استخدم «رجّع وضع السواقة» من صفه: لو عملته طيار من هنا هتلغي القرار اللي اتاخد.',
   'admin.riders.noVendor': 'طيار ماركتك، من غير متجر',
   'admin.riders.status.requested': 'مستني الموافقة',
   'admin.riders.status.approved': 'موافق عليه',
@@ -109,6 +108,8 @@ export const arMoney: Record<string, string> = {
   'admin.riders.error.vendorNotFound': 'المتجر ده مبقاش موجود.',
   'admin.settlements.error.vendorNotFound': 'المتجر ده مبقاش موجود.',
   'admin.riders.error.notARider': 'الشخص ده مش طيار.',
+  'admin.riders.error.useRestore':
+    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. استخدم «رجّع وضع السواقة» من صفه بدل كده.',
   'admin.riders.error.requestChanged':
     'الطلب اتغيّر من ساعة ما فتحت الصفحة. حدّثنا القائمة، بص عليها تاني قبل ما تقرر.',
   'admin.settlements.error.notARider': 'الشخص ده مش طيار.',

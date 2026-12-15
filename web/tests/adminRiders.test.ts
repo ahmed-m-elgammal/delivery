@@ -106,6 +106,11 @@ test('Add Rider names the stopped rider whose refusal it would lift', () => {
   assert.equal(stoppedRiderFor(riders, ''), null);
 });
 
+test('Add Rider that would override a decision comes back as its own refusal', () => {
+  assert.equal(failureOf({ message: 'admin_money:use_restore' }), 'useRestore');
+  assert.equal(failureOf({ message: 'admin_money:no_account' }), 'noAccount');
+});
+
 test('a refused stale decision comes back from the repository as that failure', async () => {
   const client = {
     rpc: async () => ({ data: null, error: { message: 'admin_money:request_changed' } }),
