@@ -36,6 +36,11 @@
 -- No address rule lives here, and none is added anywhere else. Admins and
 -- vendors are staff, not customers: any address is fine.
 
+-- The first draft of this file keyed the writer by address. A database that
+-- applied it keeps that overload through create or replace, and a stale body
+-- that grants by address is worse than a missing function, so it is dropped here.
+drop function if exists grant_admin(text, uuid);
+
 create or replace function grant_admin(p_user_id uuid, p_decided_by uuid default null)
 returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
@@ -83,9 +88,9 @@ begin
   insert into audit_log (actor_id, action, table_name, row_id, diff)
     values (p_decided_by, 'admin_granted', 'user_roles', p_user_id::text,
             jsonb_build_object(
-              'status_from', case when v_was_approved then 'approved' else 'not_admin' end,
+              'previous_status', case when v_was_approved then 'approved' else 'none' end,
               'status_to', 'approved',
-              'by_email', p_decided_by is null));
+              'by', case when p_decided_by is null then 'workflow' else 'invite' end));
 
   select jsonb_build_object(
            'user_id', r.user_id,

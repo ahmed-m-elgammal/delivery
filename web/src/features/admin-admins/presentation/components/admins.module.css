@@ -136,6 +136,12 @@
   background: var(--color-warning-soft);
 }
 
+.confirmTitle {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
 .confirmBody {
   font-size: var(--text-body);
   color: var(--color-text-primary);

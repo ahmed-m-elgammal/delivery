@@ -74,6 +74,9 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
         select: "id,display_name,email",
         email: `eq.${email}`,
         deleted_at: "is.null",
+        // the same order the SQL path uses: two logins on one address must not
+        // name one row here and another in grant_admin_by_email
+        order: "created_at.asc",
         limit: "1",
       });
       try {

@@ -78,7 +78,7 @@ jobs:
             end if;
           end $$;
           -- the answer: the email, the role, its status and when it was decided
-          select grant_admin(:'email') as granted;
+          select grant_admin_by_email(:'email') as granted;
           SQL
 
       - name: record it in the run summary

@@ -140,7 +140,10 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
   } catch {
     return { status: 400, body: { error: "bad_body" } };
   }
-  const email = typeof body.email === "string" ? body.email.trim() : "";
+  // Lowercased once, here: the profile row stores the address lowercased, and a
+  // lookup that kept the case would find nothing, invite a login that already
+  // exists, and then fail to resolve the one it just heard about.
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!looksLikeEmail(email)) return { status: 400, body: { error: "bad_email" } };
   const confirm = typeof body.confirm_user_id === "string" ? body.confirm_user_id : "";
 

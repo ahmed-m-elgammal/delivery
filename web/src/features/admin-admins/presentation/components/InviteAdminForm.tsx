@@ -24,6 +24,10 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
     if (await state.invite(email)) setEmail('');
   };
 
+  const confirmGrant = async () => {
+    if (await state.confirmInvite()) setEmail('');
+  };
+
   const badEmail = state.failure === 'badEmail';
   const otherFailure = state.failure && !badEmail ? state.failure : null;
   const confirm = state.confirm;
@@ -61,8 +65,16 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
       </div>
 
       {confirm ? (
-        <div className={styles.confirm} role="alert">
-          <p className={styles.confirmBody}>
+        <div
+          className={styles.confirm}
+          role="alertdialog"
+          aria-labelledby="admin-confirm-title"
+          aria-describedby="admin-confirm-body"
+        >
+          <h3 className={styles.confirmTitle} id="admin-confirm-title">
+            {t('admin.admins.confirmTitle')}
+          </h3>
+          <p className={styles.confirmBody} id="admin-confirm-body">
             {t(
               confirm.alreadyAdmin
                 ? 'admin.admins.confirmAlreadyAdmin'
@@ -71,7 +83,7 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
             )}
           </p>
           <div className={styles.confirmActions}>
-            <Button type="button" disabled={state.working} onClick={state.confirmInvite}>
+            <Button type="button" disabled={state.working} onClick={confirmGrant}>
               {t('admin.admins.confirmAction')}
             </Button>
             <Button type="button" variant="secondary" onClick={state.cancelConfirm}>

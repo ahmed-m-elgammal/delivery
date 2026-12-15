@@ -98,7 +98,11 @@ export function useAdminAdmins(): AdminAdminsState {
         setReloadKey((key) => key + 1);
         return true;
       } catch (error) {
-        setFailure(error instanceof AdminsError ? error.code : 'failed');
+        const code = error instanceof AdminsError ? error.code : 'failed';
+        setFailure(code);
+        // a dead end: the account this question was about is gone or has moved,
+        // so the question itself is stale
+        if (code === 'changed' || code === 'noLogin') setConfirm(null);
         return false;
       } finally {
         inFlight.current = false;

@@ -148,6 +148,16 @@ Deno.test("a new address is invited, and the grant is keyed by the login GoTrue 
   assertEquals(log.calls.includes(`grant:${NEW_LOGIN}:${ADMIN}`), true);
 });
 
+Deno.test("a mixed-case address is lowercased before anything looks it up", async () => {
+  const { deps, log } = fakeDeps({});
+  const answer = await inviteAdmin(request({ body: { email: " New.Admin@Marketak.Test " } }), deps);
+  assertEquals(answer.status, 200);
+  assertEquals(answer.body.email, "new.admin@marketak.test");
+  // the lookup, the invite and the grant all see one spelling of it
+  assertEquals(log.calls.includes("findLogin:new.admin@marketak.test"), true);
+  assertEquals(log.calls.includes("invite:new.admin@marketak.test"), true);
+});
+
 Deno.test("an address that already has a login is not promoted from one click", async () => {
   const { deps, log } = fakeDeps({
     existing: { userId: EXISTING, name: "A Customer" },

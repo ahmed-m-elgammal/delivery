@@ -69,19 +69,22 @@ select t_assert(
   'a decider who does not hold the admin role is refused at write time');
 
 -- 2. the grant, keyed by the login ------------------------------------------
+-- the first grant's answer is kept: already_admin has to be read from the call
+-- that granted, not from a later one, where the row is approved by definition
+create temporary table t192_first as
+  select grant_admin('7a000000-0000-4000-8000-000000000001',
+                     '7a000000-0000-4000-8000-000000000002') as answer;
 select t_assert(
-  (grant_admin('7a000000-0000-4000-8000-000000000001', '7a000000-0000-4000-8000-000000000002')
-     ->> 'status') = 'approved',
+  (select answer ->> 'status' from t192_first) = 'approved',
   'a revoked admin is put back to approved');
+select t_assert(
+  (select answer ->> 'already_admin' from t192_first) = 'false',
+  'a first grant says the role was not held before');
 select t_assert(
   (select decided_by from user_roles
     where user_id = '7a000000-0000-4000-8000-000000000001' and role = 'admin')
     = '7a000000-0000-4000-8000-000000000002'::uuid,
   'the admin who invited is recorded as the decider');
-select t_assert(
-  (grant_admin('7a000000-0000-4000-8000-000000000001', '7a000000-0000-4000-8000-000000000002')
-     ->> 'already_admin') = 'false',
-  'a first grant says the role was not held before');
 select t_assert(
   (select count(*) from user_roles
     where user_id = '7a000000-0000-4000-8000-000000000001' and role = 'admin') = 1,
