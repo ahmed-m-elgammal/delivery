@@ -284,23 +284,29 @@ export function AreaChart({
       </div>
       {/* The dots are decorative, so the figures they draw live here: a
           screen reader gets one line per day with its date and count, and
-          nobody tabs through seven controls that change nothing. */}
+          nobody tabs through seven controls that change nothing. Two series
+          are named once at the top rather than on all seven lines, so a
+          listener hears the order once and then just the numbers. */}
       {readout === 'none' ? (
-        <ul className="visually-hidden" aria-label={unit === 'hour' ? t('admin.charts.pointListHours') : t('admin.charts.pointListDays')}>
+        <ul
+          className="visually-hidden"
+          aria-label={unit === 'hour' ? t('admin.charts.pointListHours') : t('admin.charts.pointListDays')}
+        >
+          {hasSecondary && secondaryName ? (
+            <li>{t('admin.charts.pointListOrder', { primary: primaryName, secondary: secondaryName })}</li>
+          ) : null}
           {ordered.map((point, index) => (
             <li key={`readout-${point.label}-${index}`}>
-              {hasSecondary && secondaryName
-                ? t('admin.charts.pointReadoutPair', {
-                    primary: t('admin.charts.pointReadout', {
-                      label: point.label,
-                      value: formatValue(point.value),
-                    }),
-                    secondary: t('admin.charts.pointReadout', {
-                      label: secondaryName,
-                      value: formatValue(point.secondary ?? 0),
-                    }),
-                  })
-                : t('admin.charts.pointReadout', { label: point.label, value: formatValue(point.value) })}
+              {t('admin.charts.pointReadout', {
+                label: point.label,
+                value:
+                  hasSecondary && secondaryName
+                    ? t('admin.charts.pointReadoutPair', {
+                        primary: formatValue(point.value),
+                        secondary: formatValue(point.secondary ?? 0),
+                      })
+                    : formatValue(point.value),
+              })}
             </li>
           ))}
         </ul>
