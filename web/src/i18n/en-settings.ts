@@ -122,6 +122,8 @@ export const enSettings: Record<string, string> = {
   'admin.settings.s.new_vendor_days.hint': 'Days after joining that the New label shows.',
 
   'admin.settings.s.max_saved_addresses.label': 'Saved addresses per customer',
+  'admin.settings.s.branding_uploads_per_day.label': 'Logo and cover uploads a day',
+  'admin.settings.s.branding_uploads_per_day.hint': 'How many pictures one vendor account may upload in a day. Ten covers a replaced logo and cover with room to spare.',
   'admin.settings.s.max_saved_addresses.hint': 'The most addresses one customer can keep.',
   'admin.settings.s.max_branch_closures.label': 'Closures per branch',
   'admin.settings.s.max_branch_closures.hint': 'The most closures one branch can keep at the same time.',

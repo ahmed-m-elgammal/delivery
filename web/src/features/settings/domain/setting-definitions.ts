@@ -90,6 +90,7 @@ export const SETTING_DEFINITIONS: ReadonlyArray<SettingDefinition> = [
 
   def('max_saved_addresses', 'limits', 'int', 'none', { min: 1, max: 50 }),
   def('max_branch_closures', 'limits', 'int', 'none', { min: 1, max: 1000 }),
+  def('branding_uploads_per_day', 'limits', 'int', 'none', { min: 1, max: 100 }),
   def('help_whatsapp_number', 'limits', 'phone', 'none', { nullable: true }),
 ];
 

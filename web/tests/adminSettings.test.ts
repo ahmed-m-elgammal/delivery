@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createMockSettingsRepository, DEMO_SETTINGS } from '../src/features/settings/data/mock-settings-repository.ts';
 import {
@@ -73,8 +73,16 @@ test('server errors map to typed failures with the key the server named', () => 
   assert.equal(failureFor({ message: 'boom' }).code, 'failed');
 });
 
-test('every setting on the screen has a rule in migration 0049, with the same bounds', () => {
-  const sql = readFileSync(new URL('../../supabase/migrations/0049_admin_settings.sql', import.meta.url), 'utf8');
+test('every setting on the screen has a rule in a migration, with the same bounds', () => {
+  // rules are seeded by more than one migration: 0049 seeds most of them,
+  // 0061 adds the branch prep-time pair and 0190 the branding allowance, so the
+  // check reads every file that inserts one instead of only the first
+  const migrations = new URL('../../supabase/migrations/', import.meta.url);
+  const sql = readdirSync(migrations)
+    .filter((file) => file.endsWith('.sql'))
+    .map((file) => readFileSync(new URL(file, migrations), 'utf8'))
+    .filter((text) => text.includes('insert into setting_rules'))
+    .join('\n');
   for (const item of SETTING_DEFINITIONS) {
     const row = new RegExp(`\\('${item.key}', '(\\w+)', (\\S+), (\\S+), (null|'[^']*'), (true|false)\\)`).exec(sql);
     assert.ok(row, `${item.key} has no rule row`);

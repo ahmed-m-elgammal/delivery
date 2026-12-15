@@ -122,6 +122,8 @@ export const arSettings: Record<string, string> = {
   'admin.settings.s.new_vendor_days.hint': 'أيام بعد الانضمام تظهر فيها علامة جديد.',
 
   'admin.settings.s.max_saved_addresses.label': 'عناوين محفوظة لكل عميل',
+  'admin.settings.s.branding_uploads_per_day.label': 'رفع اللوجو والغلاف في اليوم',
+  'admin.settings.s.branding_uploads_per_day.hint': 'أقصى عدد صور يرفعها حساب متجر واحد في اليوم. عشرة تكفي لتغيير اللوجو والغلاف ومعاها مساحة.',
   'admin.settings.s.max_saved_addresses.hint': 'أقصى عدد عناوين يحتفظ بها العميل.',
   'admin.settings.s.max_branch_closures.label': 'حالات الإغلاق لكل فرع',
   'admin.settings.s.max_branch_closures.hint': 'أقصى عدد إغلاقات يحتفظ بها الفرع في وقت واحد.',

@@ -23,6 +23,13 @@ insert into settings (key, value, description) values
   ('branding_uploads_per_day', '10'::jsonb, 'Logo and cover uploads one account may make per UTC day')
 on conflict (key) do nothing;
 
+-- every seeded setting needs a rule, or update_settings refuses it as an
+-- unknown_setting and the admin screen cannot edit it (0049, and the suite's
+-- 042_admin_settings). Bounds approved by Ali through main, 15 Dec 2026.
+insert into setting_rules (key, kind, min_value, max_value, options, nullable) values
+  ('branding_uploads_per_day', 'int', 1, 100, null, false)
+on conflict (key) do nothing;
+
 create table if not exists branding_uploads (
   account uuid not null,
   day date not null,
