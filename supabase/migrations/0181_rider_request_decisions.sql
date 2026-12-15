@@ -1,5 +1,5 @@
--- 0181: the decision half of the rider request, as review and Ali's policy
--- settled it. 0178 (this branch, unmerged) wrote the request and left the
+-- 0181: the decision half of the rider request, as the review and the policy
+-- call of 15 Dec 2026 settled it (set by main under Ali's delegation). 0178 (this branch, unmerged) wrote the request and left the
 -- admin's decide function as 0059 had it; this migration replaces all four
 -- functions with the versions the dashboard and the app are built against.
 --
@@ -7,7 +7,8 @@
 -- run anywhere is never re-applied (tools/check_migration_immutability.sh), so
 -- the change has to arrive as its own file. Where a rule below contradicts
 -- 0178's header comment, this file is the rule: 0178's text described the
--- behaviour before Ali's policy call of 15 Dec 2026.
+-- behaviour before the policy call of 15 Dec 2026 (main, under Ali's
+-- delegation, correctable).
 --
 -- request_rider_role()
 --   * writes the caller's own row only. There is no argument naming a user, so
@@ -31,12 +32,12 @@
 --     off the board mid-shift with the cash ledger still open.
 --   * a rejected applicant may ask again, but not at once: the refusal stands
 --     for rider_request_cooldown() (24 hours, one named constant below), and
---     inside that window the call answers 'rider:request_cooldown'. Ali's call,
---     relayed by main on 15 Dec 2026: a refused applicant may re-apply, with a
---     short cooldown enforced here.
+--     inside that window the call answers 'rider:request_cooldown'. Set by
+--     main under Ali's delegation on 15 Dec 2026, correctable: a refused
+--     applicant may re-apply, with a short cooldown enforced here.
 --   * a revoked rider may NOT ask on their own ('rider:not_eligible'). Their
 --     screen says rider access is off and offers support, and bringing them
---     back is the admin's explicit restore in admin_decide_rider. Also Ali's
+--     back is the admin's explicit restore in admin_decide_rider. The same
 --     call, same day. So the conflict path is restricted to a 'rejected' row
 --     that is past its cooldown: nothing can be written over a row an admin
 --     approved while the call was in flight, which an unconditional
