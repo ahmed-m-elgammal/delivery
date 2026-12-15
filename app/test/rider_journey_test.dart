@@ -28,6 +28,7 @@ Future<void> _open(WidgetTester t, String language, JourneyLedger ledger) async 
     orders: JourneyOrders(),
     account: JourneyAccount(),
     statement: ledger,
+    shifts: JourneyShifts(),
   );
   final choice = RiderSideChoice(store: JourneyStore(), userId: () => 'qa-rider');
   await choice.load();

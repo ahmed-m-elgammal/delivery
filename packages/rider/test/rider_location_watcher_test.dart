@@ -5,6 +5,7 @@ import 'package:rider/src/presentation/rider_location_watcher.dart';
 import 'package:rider/src/presentation/rider_presence_view_model.dart';
 
 import 'support/fake_account.dart';
+import 'support/fake_shift.dart';
 
 /// A device with no fix: the loop is what is under test, not the round trip.
 class _Source implements RiderPositionSource {
@@ -76,6 +77,7 @@ void main() {
     final account = FakeAccount(online: false);
     final presence = RiderPresenceViewModel(
       account: account,
+      shifts: FakeShifts(shift: FakeShifts.open(online: false)),
       hasUnfinished: () => false,
       isHidden: () => false,
     );
@@ -103,6 +105,7 @@ void main() {
     final account = FakeAccount(online: false);
     final presence = RiderPresenceViewModel(
       account: account,
+      shifts: FakeShifts(shift: FakeShifts.open(online: false)),
       hasUnfinished: () => false,
       isHidden: () => false,
     );
@@ -128,6 +131,7 @@ void main() {
     final account = FakeAccount(online: false);
     final presence = RiderPresenceViewModel(
       account: account,
+      shifts: FakeShifts(shift: FakeShifts.open(online: false)),
       hasUnfinished: () => false,
       isHidden: () => false,
     );

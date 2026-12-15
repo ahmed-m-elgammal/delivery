@@ -496,7 +496,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderPoolNoPrep => 'Nothing to prepare, collect it now';
 
   @override
-  String get riderPoolOffline => 'Go online to see open orders.';
+  String get riderPoolOffline => 'Start a shift to see open orders';
 
   @override
   String riderPoolOpen(int count) {
@@ -653,6 +653,77 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderSectionSupport => 'Support';
+
+  @override
+  String get riderShiftAlreadyOpen => 'You\'re already on a shift';
+
+  @override
+  String get riderShiftCollected => 'Collected';
+
+  @override
+  String get riderShiftDeliveries => 'Deliveries';
+
+  @override
+  String get riderShiftEarned => 'Earned';
+
+  @override
+  String get riderShiftEnd => 'End shift';
+
+  @override
+  String get riderShiftEndActivePart =>
+      'You can\'t end your shift while you have an unfinished order.';
+
+  @override
+  String riderShiftEndBody(String cash) {
+    return 'You collected $cash in cash on this shift. Hand it in when the team settles with you';
+  }
+
+  @override
+  String get riderShiftEndTitle => 'End your shift?';
+
+  @override
+  String riderShiftEndedAt(String time) {
+    return 'Shift ended $time';
+  }
+
+  @override
+  String riderShiftEndedCash(String cash) {
+    return 'Shift ended. Cash you collected: $cash';
+  }
+
+  @override
+  String get riderShiftError => 'We couldn\'t load your shift. Try again';
+
+  @override
+  String get riderShiftNotOn => 'Not on shift';
+
+  @override
+  String get riderShiftNotOpen => 'You\'re not on a shift';
+
+  @override
+  String get riderShiftNotYours => 'That shift isn\'t yours';
+
+  @override
+  String get riderShiftOpenMoney => 'Open my money';
+
+  @override
+  String riderShiftRange(String start, String duration) {
+    return '$start to now, $duration';
+  }
+
+  @override
+  String riderShiftSince(String time) {
+    return 'On shift since $time';
+  }
+
+  @override
+  String get riderShiftStart => 'Start shift';
+
+  @override
+  String get riderShiftStay => 'Stay on shift';
+
+  @override
+  String get riderShiftTitle => 'This shift';
 
   @override
   String get riderShopAsCustomer => 'Shop as a customer';

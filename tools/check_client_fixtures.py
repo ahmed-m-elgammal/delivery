@@ -60,6 +60,11 @@ SPECS = [
         [('$', 'quote_cart')],
     ),
     (
+        'packages/rider/test/support/rider_wire_payloads.dart',
+        'riderShiftPayload',
+        [('$', 'rider_shift_summary')],
+    ),
+    (
         'packages/cart/test/support/cart_quote_payload.dart',
         'cartQuotePayload',
         [('$', 'quote_cart')],

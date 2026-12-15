@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:rider/rider.dart';
 
+import 'fake_shift.dart';
+
 /// The rider's account from a script. [nextWrite] is what the next write does:
 /// null accepts, a [RiderRefusal] refuses, anything else fails like a dropped
 /// connection. [gate], when set, holds a write until the test completes it.
@@ -16,8 +18,6 @@ class FakeAccount implements RiderAccountRepository {
   RiderProfile profile;
   bool online;
 
-  /// False: the server has no riders row for this user.
-  bool hasRiderRow = true;
   RiderSupport support;
   bool loadFails;
   Object? nextWrite;
@@ -30,9 +30,6 @@ class FakeAccount implements RiderAccountRepository {
     if (loadFails) throw Exception('offline');
     return profile;
   }
-
-  @override
-  Future<bool?> isOnline() async => hasRiderRow ? online : null;
 
   @override
   Future<bool> setOnline({required bool online}) async {
@@ -63,12 +60,16 @@ class FakeAccount implements RiderAccountRepository {
 
 RiderAccountServices servicesFor(
   FakeAccount account, {
+  FakeShifts? shifts,
   List<String>? languages,
   void Function(String phone)? onCall,
   void Function(Uri link)? onOpenLink,
   String? versionLabel,
 }) => RiderAccountServices(
   account: account,
+  // the presence bar reads the shift, so a test that names none gets a running
+  // shift carrying the account's own flag: the pill it has always shown
+  shifts: shifts ?? FakeShifts(shift: FakeShifts.open(online: account.online)),
   onLanguageSelected: (code) async => languages?.add(code),
   onCall: onCall,
   onOpenLink: onOpenLink,

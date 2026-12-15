@@ -8,19 +8,39 @@ import 'rider_location_scope.dart';
 import 'rider_notice.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_refusal_text.dart';
+import 'rider_shift_caption.dart';
 import 'rider_stacked_dialog.dart';
 
-/// The online pill and the line under it. The pill only ever shows state the
+/// The presence control: the shift, and the online pill inside it.
+///
+/// Three states, and the words are the point (designer's read of the app, 15
+/// Dec 2026):
+///
+///   no period     "Not on shift" and the one action, "Start shift". No Online
+///                 and no Offline anywhere, because neither is true yet. This is
+///                 also what a closed shift leaves behind: the payload carries
+///                 the last period, so the bar reads `is_open` and never "there
+///                 is a row".
+///   on shift      the pill as it was, and under it the period: "On shift since
+///                 9:12 AM" with a chevron into the shift's own screen.
+///
+/// A shift is the day and online is whether work is coming now, so the two are
+/// drawn as two facts rather than one. The pill only ever shows state the
 /// server accepted; a refusal or a failed write shows its sentence and one OK.
 class RiderOnlineHeader extends StatelessWidget {
   const RiderOnlineHeader({
     required this.viewModel,
     required this.canCallSupport,
+    this.onOpenShift,
     super.key,
   });
 
   final RiderPresenceViewModel viewModel;
   final bool canCallSupport;
+
+  /// Opens the shift's screen. Null on a build without one: the caption line
+  /// is then absent rather than a tap that goes nowhere.
+  final VoidCallback? onOpenShift;
 
   Future<void> _tap(BuildContext context) async {
     final vm = viewModel;
@@ -35,7 +55,8 @@ class RiderOnlineHeader extends StatelessWidget {
       primaryLabel: l10n.riderStayOnline,
       secondaryLabel: l10n.riderTakeBreak,
     );
-    // false is "Yes, take a break"; null (outside tap, back) changes nothing
+    // false is "Yes, take a break"; null (outside tap, back) changes nothing.
+    // The break leaves the period open: the end is its own call (0188).
     if (stay == false) await vm.goOffline();
   }
 
@@ -44,7 +65,7 @@ class RiderOnlineHeader extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
-        final online = viewModel.online;
+        final shift = viewModel.shift;
         final l10n = RiderLocalizations.of(context);
         if (viewModel.noRiderRow) {
           return Padding(
@@ -56,7 +77,7 @@ class RiderOnlineHeader extends StatelessWidget {
             ),
           );
         }
-        if (online == null && viewModel.loadFailed) {
+        if (shift == null && viewModel.loadFailed) {
           return Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: _UnknownPill(
@@ -65,7 +86,9 @@ class RiderOnlineHeader extends StatelessWidget {
             ),
           );
         }
-        if (online == null) return const SizedBox.shrink();
+        if (shift == null) return const SizedBox.shrink();
+        final online = viewModel.online ?? false;
+        final open = onOpenShift;
         final refusal = viewModel.refusal;
         final notice = refusal != null
             ? riderRefusalText(
@@ -90,17 +113,29 @@ class RiderOnlineHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Pill(
-                online: online,
-                busy: viewModel.busy,
-                onTap: () => _tap(context),
-              ),
-              // what the app does with the position, under the pill, only
-              // while there is a position to send
-              if (online)
-                RiderLocationCaption(
-                  consent: RiderLocationScope.consentOf(context),
+              // no period running: the day has not started, or it has closed.
+              // Either way the only true thing to say is that it is not on
+              if (!shift.isOpen)
+                _StartLine(busy: viewModel.busy, onTap: viewModel.startShift)
+              else ...[
+                _Pill(
+                  online: online,
+                  busy: viewModel.busy,
+                  onTap: () => _tap(context),
                 ),
+                if (open != null)
+                  RiderShiftCaption(
+                    startedAt: shift.startedAt,
+                    locale: Localizations.localeOf(context).languageCode,
+                    onTap: open,
+                  ),
+                // what the app does with the position, under the pill, only
+                // while there is a position to send
+                if (online)
+                  RiderLocationCaption(
+                    consent: RiderLocationScope.consentOf(context),
+                  ),
+              ],
               if (notice != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 RiderNotice(message: notice),
@@ -126,6 +161,63 @@ class RiderOnlineHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// "Not on shift" and the action that starts the day. The whole line is the tap
+/// target, the same shape as the pill under it, so the control does not change
+/// size or place between the two states.
+class _StartLine extends StatelessWidget {
+  const _StartLine({required this.busy, required this.onTap});
+
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RiderLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.tapTarget),
+          child: Row(
+            children: [
+              if (busy)
+                const AppSpinner()
+              else
+                const Icon(
+                  Icons.play_circle_outline,
+                  color: AppColors.textPrimary,
+                ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.riderShiftNotOn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: AppFontWeights.emphasis,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.riderShiftStart,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -234,9 +326,8 @@ class _UnknownPill extends StatelessWidget {
                     child: Text(
                       l10n.riderPresenceUnknown,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: AppFontWeights.emphasis,
-                      ),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(fontWeight: AppFontWeights.emphasis),
                     ),
                   ),
                 ],

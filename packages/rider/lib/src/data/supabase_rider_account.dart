@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/rider_account.dart';
+import 'rider_refusal_from_error.dart';
 
 /// The rider's account on the real backend: reads on the rider's own rows,
 /// writes only through `set_rider_online` and `request_my_account_deletion`
@@ -36,17 +36,6 @@ class SupabaseRiderAccount implements RiderAccountRepository {
   }
 
   @override
-  Future<bool?> isOnline() async {
-    final row = await _client
-        .from('riders')
-        .select('is_online')
-        .eq('user_id', _uid)
-        .maybeSingle();
-    if (row == null) return null;
-    return row['is_online'] == true;
-  }
-
-  @override
   Future<bool> setOnline({required bool online}) async {
     try {
       final result = await _client.rpc<dynamic>(
@@ -71,10 +60,10 @@ class SupabaseRiderAccount implements RiderAccountRepository {
 
   @override
   Future<RiderSupport> loadSupport() async {
-    final rows = await _client
-        .from('settings')
-        .select('key, value')
-        .inFilter('key', ['help_whatsapp_number']);
+    final rows = await _client.from('settings').select('key, value').inFilter(
+      'key',
+      ['help_whatsapp_number'],
+    );
     // One configured number, two ways to reach it: the WhatsApp row opens a
     // chat and the settle line on the Done tab dials it. Leaving `phone` empty
     // made the settle line impossible to reach, in either direction.
@@ -88,20 +77,4 @@ class SupabaseRiderAccount implements RiderAccountRepository {
     }
     return RiderSupport(phone: number, whatsapp: number);
   }
-}
-
-/// The refusal a `rider:<code>` server error stands for, or null for any other
-/// error. Public so it can be tested without a client.
-@visibleForTesting
-RiderRefusal? riderRefusalFromError(PostgrestException e) {
-  const codes = {
-    'rider:active_part': RiderRefusalCode.activePart,
-    'rider:cash_unsettled': RiderRefusalCode.cashUnsettled,
-    'rider:no_rider_row': RiderRefusalCode.noRiderRow,
-    'rider:not_a_rider': RiderRefusalCode.notARider,
-  };
-  for (final entry in codes.entries) {
-    if (e.message.contains(entry.key)) return RiderRefusal(entry.value);
-  }
-  return null;
 }
