@@ -21,6 +21,7 @@ void main() {
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     Size size = const Size(1170, 4200),
+    double textScale = 1.0,
   }) async {
     // taller than a phone so address card, map, items, fees, promo,
     // payment and the place-order button all fit one capture
@@ -33,6 +34,7 @@ void main() {
       // WhatsApp row a configured build draws
       support: const SupportContacts('+201025846123'),
       onOpenLink: (_) {},
+      textScale: textScale,
     );
     await expectLater(
       find.byType(Scaffold),
@@ -59,6 +61,18 @@ void main() {
 
   testWidgets('cart preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'cart_ar');
+  });
+
+  // The Arabic cart at 1.3: fees, totals and the place-order button, the
+  // screen where a larger type has the least room.
+  testWidgets('cart preview Arabic at 1.3 scale', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'cart_ar_13',
+      size: const Size(1170, 5460),
+      textScale: 1.3,
+    );
   });
 
   Future<void> notePreview(

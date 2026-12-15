@@ -20,6 +20,7 @@ void main() {
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     Size size = const Size(1170, 6900),
+    double textScale = 1.0,
   }) async {
     // taller than a phone so the full scrolled home fits one capture
     tester.view.physicalSize = size;
@@ -32,6 +33,7 @@ void main() {
         MaterialApp(
           locale: locale,
           theme: brandTestTheme(),
+          builder: textScaleBuilder(textScale),
           localizationsDelegates: const [
             ...CatalogLocalizations.localizationsDelegates,
             ...OrdersLocalizations.localizationsDelegates,
@@ -70,6 +72,19 @@ void main() {
 
   testWidgets('home preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'home_ar');
+  });
+
+  // The same Arabic home at 1.3, the largest text scale the app promises to
+  // hold: the typeface review needs to see the cards at that size, not only
+  // at the default one.
+  testWidgets('home preview Arabic at 1.3 scale', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'home_ar_13',
+      size: const Size(1170, 8970),
+      textScale: 1.3,
+    );
   });
 
   Future<void> guestProfilePreview(

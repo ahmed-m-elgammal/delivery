@@ -41,6 +41,20 @@ Future<void> loadBrandFonts() async {
   _fontsLoaded = true;
 }
 
+/// A [MaterialApp.builder] that renders every text run at [scale].
+///
+/// MaterialApp builds its own MediaQuery from the view, so a text-scale
+/// override has to sit inside its builder rather than around the app. 1.3 is
+/// the largest scale the app promises to hold (AGENTS.md rule 2), so the
+/// previews that prove a screen still reads at that size pass it here.
+TransitionBuilder textScaleBuilder(double scale) => (context, child) =>
+    MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(scale),
+      ),
+      child: child!,
+    );
+
 /// The brand light theme with real font families: Roboto first, Noto
 /// Sans Arabic as the fallback for Arabic glyphs.
 ThemeData brandTestTheme() {

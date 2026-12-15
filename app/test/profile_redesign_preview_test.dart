@@ -72,6 +72,7 @@ void main() {
     Locale locale, {
     bool guest = false,
     Size size = phone,
+    double textScale = 1.0,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
@@ -83,6 +84,7 @@ void main() {
       MaterialApp(
         locale: locale,
         theme: brandTestTheme(),
+        builder: textScaleBuilder(textScale),
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [
           ...SettingsLocalizations.localizationsDelegates,
@@ -183,6 +185,19 @@ void main() {
       await shot(tester, 'profile_redesign_${code}_full');
     });
   }
+
+  // The Arabic Profile tab at 1.3, the largest scale the app promises to
+  // hold: rows, subtitles and the version footer at the size a phone set to
+  // large type draws them.
+  testWidgets('profile redesign Arabic at 1.3 scale', (tester) async {
+    await pumpProfile(
+      tester,
+      const Locale('ar'),
+      size: const Size(1170, 4212),
+      textScale: 1.3,
+    );
+    await shot(tester, 'profile_redesign_ar_13');
+  });
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final code = locale.languageCode;

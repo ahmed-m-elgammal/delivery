@@ -21,6 +21,7 @@ void main() {
     String name, {
     // tablet previews pass 2502 px wide (834 logical, Ali 52780749)
     Size size = const Size(1170, 4800),
+    double textScale = 1.0,
   }) async {
     // taller than a phone so cover, info card, grid and cart bar all
     // fit one capture
@@ -36,6 +37,7 @@ void main() {
         MaterialApp(
           locale: locale,
           theme: brandTestTheme(),
+          builder: textScaleBuilder(textScale),
           localizationsDelegates: const [
             ...CatalogLocalizations.localizationsDelegates,
             ...OrdersLocalizations.localizationsDelegates,
@@ -72,6 +74,18 @@ void main() {
 
   testWidgets('vendor preview Arabic', (tester) async {
     await preview(tester, const Locale('ar'), 'vendor_ar');
+  });
+
+  // The Arabic vendor page at 1.3: the menu rows and the cart bar are the
+  // densest text in the app, so the typeface review needs this size too.
+  testWidgets('vendor preview Arabic at 1.3 scale', (tester) async {
+    await preview(
+      tester,
+      const Locale('ar'),
+      'vendor_ar_13',
+      size: const Size(1170, 6240),
+      textScale: 1.3,
+    );
   });
 
   Future<void> emptySectionPreview(

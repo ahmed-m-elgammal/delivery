@@ -31,6 +31,7 @@ Future<void> pumpCart(
   AddressBook? addressBook,
   SupportContacts support = const SupportContacts.none(),
   void Function(Uri link)? onOpenLink,
+  double textScale = 1.0,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3.0;
@@ -42,6 +43,7 @@ Future<void> pumpCart(
       // capture would otherwise carry it into the review screenshots
       debugShowCheckedModeBanner: false,
       theme: brandTestTheme(),
+      builder: textScaleBuilder(textScale),
       localizationsDelegates: const [
         ...CartLocalizations.localizationsDelegates,
         ...CatalogLocalizations.localizationsDelegates,
