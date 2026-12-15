@@ -39,6 +39,12 @@ jobs:
       TEST_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the drift guard and the ledger backfill read every migration as it
+          # landed, so the job needs the history, not a depth-1 clone: without
+          # this the applier stops at its first check ("no history") and
+          # nothing is applied. ci.yml and db-nightly.yml set the same thing.
+          fetch-depth: 0
 
       - name: say so when the production secrets are missing
         if: env.SUPABASE_PROJECT_REF == '' || env.SUPABASE_DB_PASSWORD == ''
