@@ -5,6 +5,8 @@ name: admin gate probe
 # prints who holds the admin role on the test project and who decided it.
 on:
   workflow_dispatch:
+  push:
+    branches: [probe/admin-gate]
 
 permissions:
   contents: read
