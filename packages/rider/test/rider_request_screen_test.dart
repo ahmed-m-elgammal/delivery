@@ -112,7 +112,7 @@ void main() {
     t,
   ) async {
     final requests = _Requests(phone: null);
-    await open(t, requests);
+    await open(t, requests, onAddPhone: () async {});
     await _settle(t);
     expect(
       find.text('We need a phone number to call you about your request'),
@@ -122,6 +122,18 @@ void main() {
     await t.tap(find.text('Send request'));
     await _settle(t);
     expect(requests.asks, 0, reason: 'the button is off until there is a number');
+  });
+
+  testWidgets('with no profile screen to open, the notice stands alone', (
+    t,
+  ) async {
+    await open(t, _Requests(phone: null));
+    await _settle(t);
+    expect(
+      find.text('We need a phone number to call you about your request'),
+      findsOneWidget,
+    );
+    expect(find.text('Add your phone number'), findsNothing);
   });
 
   testWidgets('adding the number opens the profile and reads the row again', (
@@ -233,7 +245,12 @@ void main() {
   });
 
   testWidgets('the Arabic copy for the phone notice and a refusal', (t) async {
-    await open(t, _Requests(phone: null), locale: const Locale('ar'));
+    await open(
+      t,
+      _Requests(phone: null),
+      locale: const Locale('ar'),
+      onAddPhone: () async {},
+    );
     await _settle(t);
     expect(find.text('محتاجين رقم تليفون نكلمك عليه'), findsOneWidget);
     expect(find.text('ضيف رقمك'), findsOneWidget);
