@@ -1,0 +1,223 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rider/rider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The driver-mode request as a script: [state] is the row the account holds,
+/// [phone] the number Ali would ring, [error] what the next write does (null
+/// accepts), and the counters say how many writes reached the server.
+class _Requests implements RiderRequestRepository {
+  _Requests({this.state = RiderRequestState.none, this.phone = '01000000001'});
+
+  RiderRequestState state;
+  String? phone;
+  DateTime? requestedAt;
+  DateTime? decidedAt;
+  Object? error;
+  Object? readError;
+  int asks = 0;
+  int cancels = 0;
+  int reads = 0;
+
+  @override
+  Future<RiderRequestSnapshot> read() async {
+    reads++;
+    final fail = readError;
+    if (fail != null) throw fail;
+    return RiderRequestSnapshot(
+      state: state,
+      phone: phone,
+      requestedAt: requestedAt,
+      decidedAt: decidedAt,
+    );
+  }
+
+  @override
+  Future<RiderRequestState> request() async {
+    asks++;
+    final fail = error;
+    if (fail != null) throw fail;
+    requestedAt = DateTime(2026, 12, 15);
+    decidedAt = null;
+    return state = RiderRequestState.requested;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    final fail = error;
+    if (fail != null) throw fail;
+    state = RiderRequestState.none;
+    requestedAt = null;
+  }
+}
+
+void main() {
+  test('the screen reads the row and the phone Ali would ring', () async {
+    final requests = _Requests();
+    final vm = RiderRequestViewModel(repository: requests);
+    expect(vm.snapshot, isNull);
+    await vm.load();
+    expect(vm.state, RiderRequestState.none);
+    expect(vm.snapshot!.phone, '01000000001');
+    expect(vm.snapshot!.canSend, isTrue);
+    expect(vm.failed, isFalse);
+  });
+
+  test('a request writes the row and the screen shows it waiting', () async {
+    final requests = _Requests();
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.send();
+    expect(requests.asks, 1);
+    expect(vm.state, RiderRequestState.requested);
+    expect(vm.hasFailure, isFalse);
+    expect(vm.sending, isFalse);
+  });
+
+  test('a request without a phone is not sent at all', () async {
+    final requests = _Requests(phone: null);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    expect(vm.snapshot!.canSend, isFalse);
+    await vm.send();
+    expect(requests.asks, 0);
+    expect(vm.state, RiderRequestState.none);
+  });
+
+  test('two taps send one request', () async {
+    final requests = _Requests();
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await Future.wait([vm.send(), vm.send()]);
+    expect(requests.asks, 1);
+    expect(vm.state, RiderRequestState.requested);
+  });
+
+  test('an approved rider cannot ask, so cannot drop their own role', () async {
+    final requests = _Requests(state: RiderRequestState.approved);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.send();
+    expect(requests.asks, 0);
+    expect(vm.state, RiderRequestState.approved);
+  });
+
+  test('a refused account may ask again', () async {
+    final requests = _Requests(state: RiderRequestState.rejected);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    expect(vm.state!.canAsk, isTrue);
+    await vm.send();
+    expect(requests.asks, 1);
+    expect(vm.state, RiderRequestState.requested);
+  });
+
+  test('a stopped rider may ask to come back', () async {
+    final requests = _Requests(state: RiderRequestState.revoked);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    expect(vm.state!.canAsk, isTrue);
+    await vm.send();
+    expect(vm.state, RiderRequestState.requested);
+  });
+
+  test('cancelling takes a pending request back and reads the row again', () async {
+    final requests = _Requests(state: RiderRequestState.requested);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.cancel();
+    expect(requests.cancels, 1);
+    expect(vm.state, RiderRequestState.none);
+    expect(requests.reads, 2);
+  });
+
+  test('the server saying already a rider turns the screen into approved', () async {
+    final requests = _Requests()
+      ..error = const RiderRequestRefusal(RiderRequestRefusalCode.alreadyARider);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.send();
+    expect(vm.state, RiderRequestState.approved);
+    expect(vm.refusal, RiderRequestRefusalCode.alreadyARider);
+    expect(vm.hasFailure, isTrue);
+    vm.clearFailure();
+    expect(vm.hasFailure, isFalse);
+  });
+
+  test('a refused cancel leaves the row as the server has it', () async {
+    final requests = _Requests(state: RiderRequestState.approved)
+      ..error = const RiderRequestRefusal(RiderRequestRefusalCode.noRequest);
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.cancel();
+    expect(vm.refusal, RiderRequestRefusalCode.noRequest);
+    expect(vm.state, RiderRequestState.approved);
+    expect(requests.reads, 2);
+  });
+
+  test('a write that never reached the server is flagged once', () async {
+    final requests = _Requests()..error = Exception('offline');
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.send();
+    expect(vm.hasFailure, isTrue);
+    expect(vm.refusal, isNull);
+    expect(vm.state, RiderRequestState.none);
+    vm.clearFailure();
+    expect(vm.hasFailure, isFalse);
+  });
+
+  test('a failed read shows the error state, and a retry reads again', () async {
+    final requests = _Requests()..readError = Exception('offline');
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    expect(vm.failed, isTrue);
+    requests.readError = null;
+    await vm.load();
+    expect(vm.failed, isFalse);
+    expect(vm.state, RiderRequestState.none);
+    expect(requests.reads, 2);
+  });
+
+  test('every status the server holds maps to one state', () {
+    expect(riderRequestStateOf(null), RiderRequestState.none);
+    expect(riderRequestStateOf('requested'), RiderRequestState.requested);
+    expect(riderRequestStateOf('rejected'), RiderRequestState.rejected);
+    expect(riderRequestStateOf('revoked'), RiderRequestState.revoked);
+    expect(riderRequestStateOf('approved'), RiderRequestState.approved);
+    expect(riderRequestStateOf('something new'), RiderRequestState.none);
+    expect(RiderRequestState.none.canAsk, isTrue);
+    expect(RiderRequestState.requested.canAsk, isFalse);
+    expect(RiderRequestState.approved.canAsk, isFalse);
+    expect(RiderRequestState.approved.isRider, isTrue);
+  });
+
+  test('a row time is read as a local moment, and junk as none', () {
+    final at = riderRequestTimeOf('2026-12-15T09:00:00+00:00');
+    expect(at, isNotNull);
+    expect(at!.isUtc, isFalse);
+    expect(at.toUtc(), DateTime.utc(2026, 12, 15, 9));
+    expect(riderRequestTimeOf(null), isNull);
+    expect(riderRequestTimeOf(''), isNull);
+    expect(riderRequestTimeOf('yesterday'), isNull);
+    expect(riderRequestTimeOf(12), isNull);
+  });
+
+  test('the four refusals are read from the server codes', () {
+    for (final (text, code) in [
+      ('rider:not_signed_in', RiderRequestRefusalCode.notSignedIn),
+      ('rider:no_phone', RiderRequestRefusalCode.noPhone),
+      ('rider:already_a_rider', RiderRequestRefusalCode.alreadyARider),
+      ('rider:no_request', RiderRequestRefusalCode.noRequest),
+    ]) {
+      final refusal = riderRequestRefusalFromError(PostgrestException(message: text));
+      expect(refusal?.code, code, reason: text);
+    }
+    expect(
+      riderRequestRefusalFromError(
+        PostgrestException(message: 'permission denied'),
+      ),
+      isNull,
+    );
+  });
+}

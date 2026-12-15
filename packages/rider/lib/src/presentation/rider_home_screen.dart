@@ -182,8 +182,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     super.dispose();
   }
 
-  /// Nothing to deliver and nothing to retry: the way out is then the only
-  /// thing to do, so it takes the primary style; otherwise it stays quiet.
+  /// The way out takes the primary style only when nothing is left to do.
   bool get _nothingToDo =>
       _viewModel.status != RiderHomeStatus.loading &&
       _viewModel.status != RiderHomeStatus.error &&
@@ -194,6 +193,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     return switch (vm.status) {
       RiderHomeStatus.notARider => RiderNotARiderState(
         onSignOut: widget.onSignOut,
+        onContactSupport: riderSupportChat(widget.services),
       ),
       RiderHomeStatus.signedOut => RiderSignedOutState(
         onReturnToLogin: widget.onSignOut,

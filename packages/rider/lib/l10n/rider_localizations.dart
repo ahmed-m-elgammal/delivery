@@ -95,6 +95,12 @@ abstract class RiderLocalizations {
     Locale('en'),
   ];
 
+  /// The Account row when rider mode was turned off, and the notice on the rider home.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rider access is off'**
+  String get riderAccessOff;
+
   /// Orders app bar entry to the profile, next to a person icon
   ///
   /// In en, this message translates to:
@@ -677,10 +683,16 @@ abstract class RiderLocalizations {
   /// **'Sign out'**
   String get riderNotARiderAction;
 
+  /// Button: open a chat with support.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get riderNotARiderContact;
+
   /// Hint for a non-rider
   ///
   /// In en, this message translates to:
-  /// **'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.'**
+  /// **'Ask the team to turn it back on'**
   String get riderNotARiderMessage;
 
   /// Shown to a non-rider that reaches the rider home
@@ -922,6 +934,156 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'What\'s wrong?'**
   String get riderReportTitle;
+
+  /// The button that opens the profile phone field.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone number'**
+  String get riderRequestAddPhone;
+
+  /// The button after a no: ask a second time.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get riderRequestAskAgain;
+
+  /// The button when rider mode was turned off: ask for it back.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to turn it back on'**
+  String get riderRequestAskBackOn;
+
+  /// What the work is, first line.
+  ///
+  /// In en, this message translates to:
+  /// **'You collect cash at the door and hand it in'**
+  String get riderRequestBulletCash;
+
+  /// What the work is, second line.
+  ///
+  /// In en, this message translates to:
+  /// **'You pick the orders you take from the open list'**
+  String get riderRequestBulletPick;
+
+  /// What the work is, third line.
+  ///
+  /// In en, this message translates to:
+  /// **'You start a shift when you\'re ready and finish it when you want'**
+  String get riderRequestBulletShift;
+
+  /// The button that takes a pending request back, and the dialog button that does it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get riderRequestCancel;
+
+  /// Second line of the cancel dialog: nothing is lost by cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send it again any time'**
+  String get riderRequestCancelBody;
+
+  /// Title of the cancel dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your request?'**
+  String get riderRequestCancelTitle;
+
+  /// When Ali decided, on a rejected or revoked row.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided {date}'**
+  String riderRequestDecidedOn(String date);
+
+  /// The read of the account own row failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your request'**
+  String get riderRequestLoadError;
+
+  /// Second line under the load error.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get riderRequestLoadErrorHint;
+
+  /// The Account row when the last request was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved this time'**
+  String get riderRequestNotApproved;
+
+  /// What happens to a request that is waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The team reviews every request. We\'ll tell you when it\'s decided'**
+  String get riderRequestPendingBody;
+
+  /// Headline once the request is waiting for Ali.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is with the team'**
+  String get riderRequestPendingTitle;
+
+  /// The amber notice: a request needs a number Ali can ring.
+  ///
+  /// In en, this message translates to:
+  /// **'We need a phone number to call you about your request'**
+  String get riderRequestPhoneNeeded;
+
+  /// A refused request may be sent again.
+  ///
+  /// In en, this message translates to:
+  /// **'If something changes, you can ask again'**
+  String get riderRequestRejectedBody;
+
+  /// Headline for an account whose request was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request wasn\'t approved'**
+  String get riderRequestRejectedTitle;
+
+  /// Rider mode was turned off; the account may ask for it back.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask the team to turn it back on'**
+  String get riderRequestRevokedBody;
+
+  /// The line under the Account row for an account that never asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver orders in your city'**
+  String get riderRequestRowHint;
+
+  /// The Account row, and the title of the screen behind it.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with Marketak'**
+  String get riderRequestRowTitle;
+
+  /// The button that sends the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get riderRequestSend;
+
+  /// The request did not reach the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t send. Try again'**
+  String get riderRequestSendFailed;
+
+  /// When the request was sent, on the waiting screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String riderRequestSentOn(String date);
+
+  /// The Account row while the request waits for Ali.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent, waiting for review'**
+  String get riderRequestSentWaiting;
 
   /// Retry button
   ///
