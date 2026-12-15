@@ -63,6 +63,20 @@ flutter:
   # own font family ("Noto Sans Regular"), so the family has to exist in the
   # app or the map draws no names at all. Noto Sans is OFL (assets/fonts).
   fonts:
+    # The UI family: one face for both scripts. The wordmark is set in Cairo
+    # Bold and the web dashboards already self-host Cairo, so the app reads as
+    # the same family instead of the platform default (Roboto on Android, with
+    # Arabic left to whatever fallback the device happens to carry). Three
+    # weights are all the theme asks for: 400 body, 500 for the M3 label and
+    # title styles, 700 for emphasis. Cairo is OFL (assets/fonts).
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
     - family: Noto Sans Regular
       fonts:
         - asset: assets/fonts/NotoSans-Regular.ttf

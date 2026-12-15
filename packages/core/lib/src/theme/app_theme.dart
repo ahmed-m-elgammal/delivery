@@ -278,6 +278,12 @@ abstract final class AppTheme {
   /// so components land on the verified contrast pairs.
   static ThemeData light() => ThemeData(
     useMaterial3: true,
+    // The brand family, for Arabic and English alike (docs/design/brand-v1.md
+    // typography): the app bundles Cairo at 400/500/700, so a screen and the
+    // wordmark above it are drawn in one face. The map is the exception and
+    // stays on its own families, which vector_tile_renderer asks for by name
+    // from the style JSON.
+    fontFamily: 'Cairo',
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: const ColorScheme.light(
       primary: AppColors.primary,

@@ -81,8 +81,15 @@ Flutter (`Icons.*_rounded`) and for the web dashboards (Google Fonts SVGs).
 
 ## Typography
 
-Wordmark: Cairo Bold (both scripts). Suggested UI font: Cairo for Arabic and
-English UI text so app and wordmark feel like one family (decision for Ali).
+Wordmark: Cairo Bold (both scripts). The UI family is the same Cairo (OFL,
+`app/assets/fonts`, weights 400/500/700), for Arabic and English in the app and
+self-hosted on the web dashboards, so a screen and the wordmark above it read
+as one family. It replaces the platform default the app used to inherit, which
+was Roboto on Android with Arabic left to the device's own fallback.
+
+The map is the exception: its labels are drawn by vector_tile_renderer under
+the families its style JSON names ("Noto Sans Regular" and "Noto Sans Arabic
+Regular"), not under the theme's family, so map labels do not change.
 
 ## References
 

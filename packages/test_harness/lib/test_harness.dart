@@ -14,7 +14,9 @@ import 'package:material_ui/material_ui.dart';
 
 bool _fontsLoaded = false;
 
-/// Loads Roboto (Latin) and Noto Sans Arabic from this package's fonts.
+/// Loads the fonts the previews render in from this package's fonts: Cairo,
+/// the brand UI family the theme names, Noto Sans Arabic as the fallback for a
+/// glyph Cairo has no shape for, and Roboto.
 /// Call once per test file (setUpAll) before pumping themed widgets.
 Future<void> loadBrandFonts() async {
   if (_fontsLoaded) return;
@@ -35,6 +37,9 @@ Future<void> loadBrandFonts() async {
   await add('Roboto', 'Roboto-Regular.ttf');
   await add('Roboto', 'Roboto-Medium.ttf');
   await add('Roboto', 'Roboto-Bold.ttf');
+  await add('Cairo', 'Cairo-Regular.ttf');
+  await add('Cairo', 'Cairo-Medium.ttf');
+  await add('Cairo', 'Cairo-Bold.ttf');
   await add('NotoSansArabic', 'NotoSansArabic-Regular.ttf');
   await add('NotoSansArabic', 'NotoSansArabic-Bold.ttf');
   await add('MaterialIcons', 'MaterialIcons-Regular.otf');
@@ -55,20 +60,15 @@ TransitionBuilder textScaleBuilder(double scale) => (context, child) =>
       child: child!,
     );
 
-/// The brand light theme with real font families: Roboto first, Noto
-/// Sans Arabic as the fallback for Arabic glyphs.
+/// The brand light theme with real fonts: the family comes from
+/// [AppTheme.light] (Cairo), and this adds Noto Sans Arabic as the fallback
+/// for a glyph the family has no shape for.
 ThemeData brandTestTheme() {
   final base = AppTheme.light();
   const fallback = ['NotoSansArabic'];
   return base.copyWith(
-    textTheme: base.textTheme.apply(
-      fontFamily: 'Roboto',
-      fontFamilyFallback: fallback,
-    ),
-    primaryTextTheme: base.primaryTextTheme.apply(
-      fontFamily: 'Roboto',
-      fontFamilyFallback: fallback,
-    ),
+    textTheme: base.textTheme.apply(fontFamilyFallback: fallback),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamilyFallback: fallback),
   );
 }
 
