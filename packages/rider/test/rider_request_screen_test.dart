@@ -244,7 +244,7 @@ void main() {
     expect(requests.asks, 1);
   });
 
-  testWidgets('the Arabic copy for the phone notice and a refusal', (t) async {
+  testWidgets('the Arabic phone notice and its button', (t) async {
     await open(
       t,
       _Requests(phone: null),
@@ -254,9 +254,19 @@ void main() {
     await _settle(t);
     expect(find.text('محتاجين رقم تليفون نكلمك عليه'), findsOneWidget);
     expect(find.text('ضيف رقمك'), findsOneWidget);
+  });
 
-    await open(t, _Requests(state: RiderRequestState.rejected),
-        locale: const Locale('ar'));
+  // One screen per test on purpose: a second pumpWidget of the same widget
+  // type in the same slot keeps the State it already built, so initState never
+  // runs again and the screen goes on showing the first repository's row. A
+  // refused row in the same test as the empty one asked for the refusal copy
+  // and found nothing, which is this, not a missing title.
+  testWidgets('the Arabic copy for a refused request', (t) async {
+    await open(
+      t,
+      _Requests(state: RiderRequestState.rejected),
+      locale: const Locale('ar'),
+    );
     await _settle(t);
     expect(find.text('طلبك ما اتوافقش عليه'), findsOneWidget);
     expect(find.text('اطلب تاني'), findsOneWidget);
