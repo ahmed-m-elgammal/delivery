@@ -16,6 +16,8 @@ void main() {
     void Function(String)? onCall,
     bool totalUnknown = false,
   }) async {
+    // The WhatsApp chat beside the call, when the build has a launcher: the
+    // card's two contacts, drawn from the numbers the server sent.
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
@@ -53,6 +55,7 @@ void main() {
           order: RiderOrder.fromJson(json),
           actions: FakeActions([card()]),
           onCall: onCall,
+          onOpenMaps: onCall == null ? null : (_) {},
         ),
       ),
     );

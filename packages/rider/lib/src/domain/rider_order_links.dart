@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'rider_account.dart';
 
-/// What an order screen can open: the dialler, and the device's maps app.
+/// What an order screen can open: the dialler, and any link the device can
+/// open - a stop's route in its maps app, or a WhatsApp chat.
 ///
 /// One object rather than two parameters, because a build either has a launcher
 /// or it does not: a side that is null hides that control, so no button is
@@ -13,7 +14,8 @@ class RiderOrderLinks {
   /// Dials a phone number.
   final void Function(String phone)? call;
 
-  /// Opens a link in the device's maps app.
+  /// Opens a link in the device: a maps route, or the `wa.me` chat beside the
+  /// call button.
   final void Function(Uri link)? open;
 
   /// The action behind the order screen's help button: a chat with support

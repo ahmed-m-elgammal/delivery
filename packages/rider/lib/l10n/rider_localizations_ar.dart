@@ -190,6 +190,24 @@ class RiderLocalizationsAr extends RiderLocalizations {
   }
 
   @override
+  String riderDoorFlat(String flat) {
+    return 'شقة $flat';
+  }
+
+  @override
+  String riderDoorFloor(String floor) {
+    return 'دور $floor';
+  }
+
+  @override
+  String riderDoorLandmark(String landmark) {
+    return 'علامة مميزة: $landmark';
+  }
+
+  @override
+  String get riderDoorNote => 'ملاحظة العميل';
+
+  @override
   String get riderDropAction => 'مش هقدر آخده';
 
   @override

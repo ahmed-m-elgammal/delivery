@@ -4,6 +4,8 @@ import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_order.dart';
+import '../domain/rider_whatsapp.dart';
+import 'rider_door_details.dart';
 
 /// One block of the order, in the one card the screen uses.
 ///
@@ -58,8 +60,8 @@ class PickupSection extends StatelessWidget {
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the route button (no
-  /// launcher in this build).
+  /// Opens a link in the device: the stop's route, and the `wa.me` chat beside
+  /// the call button. Null hides both (no launcher in this build).
   final void Function(Uri link)? onOpenMaps;
 
   @override
@@ -69,6 +71,7 @@ class PickupSection extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final phone = order.branchPhones.isEmpty ? null : order.branchPhones.first;
     final maps = order.branchMapsLink;
+    final whatsApp = phone == null ? null : riderWhatsAppLink(phone);
     // Which button it is comes from the payload, not from the address text: a
     // pin routes to the door, an address is only searched for.
     final pinned = order.branchLocation != null;
@@ -86,13 +89,23 @@ class PickupSection extends StatelessWidget {
         if (order.branchAddress != null) AppBidiText(order.branchAddress!),
         const SizedBox(height: AppSpacing.sm),
         AppMapActions(
-          directionsLabel: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+          directionsLabel: pinned
+              ? l10n.riderDirections
+              : l10n.riderFindAddress,
           callLabel: l10n.riderCallBranch,
+          whatsAppLabel: l10n.riderWhatsapp,
           pinned: pinned,
           onDirections: maps == null || onOpenMaps == null
               ? null
               : () => onOpenMaps!(maps),
           onCall: phone == null || onCall == null ? null : () => onCall!(phone),
+          // The chat goes through the same opener the route does, and a
+          // number that cannot be put in international form draws no button:
+          // the rule the call button already follows, no control that opens
+          // nothing.
+          onWhatsApp: whatsApp == null || onOpenMaps == null
+              ? null
+              : () => onOpenMaps!(whatsApp),
         ),
       ],
     );
@@ -113,7 +126,8 @@ class CustomerSection extends StatelessWidget {
   /// Null hides the call button (no launcher in this build).
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the route button.
+  /// Opens a link in the device: the stop's route, and the `wa.me` chat beside
+  /// the call button. Null hides both.
   final void Function(Uri link)? onOpenMaps;
 
   @override
@@ -122,6 +136,7 @@ class CustomerSection extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final phone = order.customerPhone;
     final maps = order.customerMapsLink;
+    final whatsApp = phone == null ? null : riderWhatsAppLink(phone);
     final pinned = order.customerLocation != null;
     return OrderSection(
       title: l10n.riderCustomerSection,
@@ -130,8 +145,14 @@ class CustomerSection extends StatelessWidget {
         // direction whatever the screen's language is.
         if (order.customerName != null)
           AppBidiText(order.customerName!, style: text.titleMedium),
-        if (phone != null) Text(phone, textDirection: TextDirection.ltr),
+        // The digits are a left-to-right run in both languages, and the line
+        // still sits at the column's start: a bare Text with a forced ltr
+        // direction aligned to the left of an Arabic column, so the phone sat
+        // under the name's right edge and far from it, on its own.
+        if (phone != null) AppBidiText(phone),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
+        // The door: floor, flat, landmark and the customer's note (0156).
+        DoorDetails(order: order),
         // An address saved without a map point (0175) is the one case where the
         // rider has no door to route to. The card says so in words and points
         // him at the phone, rather than leaving him to work it out from a
@@ -145,13 +166,23 @@ class CustomerSection extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.sm),
         AppMapActions(
-          directionsLabel: pinned ? l10n.riderDirections : l10n.riderFindAddress,
+          directionsLabel: pinned
+              ? l10n.riderDirections
+              : l10n.riderFindAddress,
           callLabel: l10n.riderCallCustomer,
+          whatsAppLabel: l10n.riderWhatsapp,
           pinned: pinned,
           onDirections: maps == null || onOpenMaps == null
               ? null
               : () => onOpenMaps!(maps),
           onCall: phone == null || onCall == null ? null : () => onCall!(phone),
+          // The chat goes through the same opener the route does, and a
+          // number that cannot be put in international form draws no button:
+          // the rule the call button already follows, no control that opens
+          // nothing.
+          onWhatsApp: whatsApp == null || onOpenMaps == null
+              ? null
+              : () => onOpenMaps!(whatsApp),
         ),
       ],
     );
