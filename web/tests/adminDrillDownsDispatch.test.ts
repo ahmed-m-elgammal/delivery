@@ -49,7 +49,7 @@ test('a dispatch list the server capped says so, in both languages, and the tile
   // the chart says 200 here and this assertion is what catches that
   assert.match(
     en,
-    /Parts waiting for a rider<\/span><span class="tileValue">340</,
+    /Parts waiting for a rider<\/span><span class="statValue">340</,
     'the tile does not read the server count of waiting parts',
   );
 
