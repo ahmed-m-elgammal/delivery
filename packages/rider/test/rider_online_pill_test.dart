@@ -101,8 +101,17 @@ void main() {
   testWidgets(
     'no riders row: the banner is there on load and there is no pill',
     (t) async {
-      final a = FakeAccount()..hasRiderRow = false;
-      await pumpRider(t, riderHome(a, orders(active: false)));
+      final a = FakeAccount();
+      await pumpRider(
+        t,
+        riderHome(
+          a,
+          orders(active: false),
+          shifts: FakeShifts(
+            shift: FakeShifts.open(hasRiderRow: false, online: false),
+          ),
+        ),
+      );
       expect(
         find.text("Your account isn't set up as a rider yet."),
         findsOneWidget,

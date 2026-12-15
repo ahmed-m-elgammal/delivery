@@ -122,9 +122,9 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('an offline rider is told to go online', (t) async {
+  testWidgets('a rider with no shift is told to start one', (t) async {
     await show(t, FakePool([poolPayload(online: false, orders: [])]), const Locale('en'));
-    expect(find.text('Go online to see open orders.'), findsOneWidget);
+    expect(find.text('Start a shift to see open orders'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

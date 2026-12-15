@@ -18,8 +18,6 @@ class FakeAccount implements RiderAccountRepository {
   RiderProfile profile;
   bool online;
 
-  /// False: the server has no riders row for this user.
-  bool hasRiderRow = true;
   RiderSupport support;
   bool loadFails;
   Object? nextWrite;
@@ -70,8 +68,8 @@ RiderAccountServices servicesFor(
 }) => RiderAccountServices(
   account: account,
   // the presence bar reads the shift, so a test that names none gets a running
-  // shift and the pill it has always shown
-  shifts: shifts ?? FakeShifts(),
+  // shift carrying the account's own flag: the pill it has always shown
+  shifts: shifts ?? FakeShifts(shift: FakeShifts.open(online: account.online)),
   onLanguageSelected: (code) async => languages?.add(code),
   onCall: onCall,
   onOpenLink: onOpenLink,
