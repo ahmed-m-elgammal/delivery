@@ -54,7 +54,7 @@ class ActiveOrderCard extends StatelessWidget {
               width: AppSize.headerLogo,
               height: AppSize.headerLogo,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: AppColors.neutralTint,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Icon(

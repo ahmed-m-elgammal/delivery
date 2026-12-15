@@ -100,7 +100,7 @@ class _CategoryTile extends StatelessWidget {
             width: AppSize.categoryIcon,
             height: AppSize.categoryIcon,
             decoration: BoxDecoration(
-              color: selected ? AppColors.surface : AppColors.primarySoft,
+              color: selected ? AppColors.surface : AppColors.neutralTint,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(

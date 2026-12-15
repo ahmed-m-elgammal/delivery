@@ -12,7 +12,10 @@ abstract final class AppColors {
   /// Pressed/hover state, headings accent.
   static const Color primaryDeep = Color(0xFF9F1239);
 
-  /// Selected container, chip and badge background.
+  /// Selected container background, and only that: the tint marks a choice
+  /// (a selected chip, sheet option or category tile). Resting fills use
+  /// [neutralTint] or [quietSurface] so the brand tint never becomes the
+  /// default surface of a screen.
   static const Color primarySoft = Color(0xFFFFE4E6);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
@@ -288,7 +291,7 @@ abstract final class AppTheme {
       onSurfaceVariant: AppColors.textSecondary,
       outline: AppColors.controlBorder,
       outlineVariant: AppColors.border,
-      surfaceContainerHighest: AppColors.surfaceAlt,
+      surfaceContainerHighest: AppColors.neutralTint,
     ),
   );
 }

@@ -26,9 +26,10 @@ class AppStatusPill extends StatelessWidget {
   Color _background(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.surfaceContainerHighest,
     AppStatusTone.inProgress => Colors.transparent,
-    AppStatusTone.success => scheme.primaryContainer,
-    // The design tokens carry the amber pair the warning state was drawn
-    // with; the scheme has no tertiary, so the pill reads them directly.
+    AppStatusTone.success => AppColors.successSoft,
+    // Success and warning read the token pairs directly: the scheme's
+    // primaryContainer is the brand tint, and a delivered order must not look
+    // like a selected chip or a cancelled one.
     AppStatusTone.warning => AppColors.warningSoft,
     AppStatusTone.danger => scheme.errorContainer,
   };
@@ -36,7 +37,7 @@ class AppStatusPill extends StatelessWidget {
   Color _foreground(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.onSurfaceVariant,
     AppStatusTone.inProgress => scheme.primary,
-    AppStatusTone.success => scheme.onPrimaryContainer,
+    AppStatusTone.success => AppColors.onSuccessSoft,
     AppStatusTone.warning => AppColors.onWarningSoft,
     AppStatusTone.danger => scheme.onErrorContainer,
   };
@@ -46,7 +47,7 @@ class AppStatusPill extends StatelessWidget {
   Color _filledBackground(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.surfaceContainerHighest,
     AppStatusTone.inProgress => scheme.primary,
-    AppStatusTone.success => scheme.primaryContainer,
+    AppStatusTone.success => AppColors.success,
     AppStatusTone.warning => AppColors.warningSoft,
     AppStatusTone.danger => scheme.errorContainer,
   };
@@ -54,7 +55,7 @@ class AppStatusPill extends StatelessWidget {
   Color _filledForeground(ColorScheme scheme) => switch (tone) {
     AppStatusTone.neutral => scheme.onSurfaceVariant,
     AppStatusTone.inProgress => scheme.onPrimary,
-    AppStatusTone.success => scheme.onPrimaryContainer,
+    AppStatusTone.success => AppColors.onSuccess,
     AppStatusTone.warning => AppColors.onWarningSoft,
     AppStatusTone.danger => scheme.onErrorContainer,
   };
