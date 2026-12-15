@@ -374,9 +374,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-@media (max-width: 719px) {
-  :global([data-surface='admin']) .tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

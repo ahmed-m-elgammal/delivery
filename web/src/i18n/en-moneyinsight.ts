@@ -10,7 +10,7 @@ export const enMoneyInsight: Record<string, string> = {
   'admin.money.split.title': "Where today's money goes",
   'admin.money.split.vendors': 'Owed to vendors (food)',
   'admin.money.split.riders': 'Kept by riders',
-  'admin.money.split.marketak': 'Marketak income',
+  'admin.money.split.marketak': 'Marketak, after promos',
   'admin.money.split.empty': 'Nothing delivered yet today.',
   'admin.money.chart.orders': 'Orders, last days',
   'admin.money.chart.placed': 'Orders placed',

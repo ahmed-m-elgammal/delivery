@@ -268,6 +268,11 @@
 /* Tables: a header row that names the columns, hairline rows, numbers in
    tabular figures and end-aligned so a column can be read down. */
 .tableWrap {
+  /* position: relative so the scroll box is the containing block for anything
+     absolutely positioned inside a wide table - a visually-hidden label, for
+     one. Without it those boxes are placed against the document, escape this
+     clip, and the whole page scrolls sideways on a phone. */
+  position: relative;
   overflow-x: auto;
   border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);

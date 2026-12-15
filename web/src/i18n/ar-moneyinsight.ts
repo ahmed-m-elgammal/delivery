@@ -10,7 +10,7 @@ export const arMoneyInsight: Record<string, string> = {
   'admin.money.split.title': 'فلوس النهارده رايحة فين',
   'admin.money.split.vendors': 'حق المحلات (الأكل)',
   'admin.money.split.riders': 'مع الطيارين',
-  'admin.money.split.marketak': 'دخل ماركتك',
+  'admin.money.split.marketak': 'ماركتك بعد البرومو',
   'admin.money.split.empty': 'لسه مفيش طلب اتسلّم النهارده.',
   'admin.money.chart.orders': 'الطلبات في آخر أيام',
   'admin.money.chart.placed': 'طلبات جت',
