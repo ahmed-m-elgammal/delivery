@@ -86,11 +86,11 @@ test('the flagged tile hint states the same rule as the lead, at every boundary'
       days: countNoun(nouns, locale, at === 1 ? 1 : 90, 'lastDays'),
     });
   };
-  assert.equal(hint(arTile, 'ar', 1), 'رفضوا طلب واحد أو أكتر في آخر يوم');
-  assert.equal(hint(arTile, 'ar', 2), 'رفضوا طلبين أو أكتر في آخر 90 يوم');
-  assert.equal(hint(arTile, 'ar', 11), 'رفضوا 11 طلب أو أكتر في آخر 90 يوم');
-  assert.equal(hint(enTile, 'en', 1), 'Refused 1 order or more in the last day');
-  assert.equal(hint(enTile, 'en', 2), 'Refused 2 orders or more in the last 90 days');
+  assert.equal(hint(arTile, 'ar', 1), 'على الصفحة دي، رفضوا طلب واحد أو أكتر في آخر يوم');
+  assert.equal(hint(arTile, 'ar', 2), 'على الصفحة دي، رفضوا طلبين أو أكتر في آخر 90 يوم');
+  assert.equal(hint(arTile, 'ar', 11), 'على الصفحة دي، رفضوا 11 طلب أو أكتر في آخر 90 يوم');
+  assert.equal(hint(enTile, 'en', 1), 'On this page, refused 1 order or more in the last day');
+  assert.equal(hint(enTile, 'en', 2), 'On this page, refused 2 orders or more in the last 90 days');
 });
 
 // The rule the row badge used to spell out is now stated once, in the refusals

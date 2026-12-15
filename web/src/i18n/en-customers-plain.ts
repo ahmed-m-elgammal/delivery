@@ -2,11 +2,11 @@
 // strings in index.tsx.
 export const enCustomersPlain: Record<string, string> = {
   'admin.plain.customers.tileTotal': 'Customers',
-  'admin.plain.customers.tileTotalHint': 'Matching your search or filter',
-  'admin.plain.customers.tileFlagged': 'Flagged here',
-  'admin.plain.customers.tileFlaggedHint': 'Refused {countOrders} or more in {days}',
-  'admin.plain.customers.tileBlocked': 'Blocked here',
-  'admin.plain.customers.tileBlockedHint': 'Cannot order again until unblocked',
+  'admin.plain.customers.tileTotalHint': 'Matching your search, across every page',
+  'admin.plain.customers.tileFlagged': 'Flagged',
+  'admin.plain.customers.tileFlaggedHint': 'On this page, refused {countOrders} or more in {days}',
+  'admin.plain.customers.tileBlocked': 'Blocked',
+  'admin.plain.customers.tileBlockedHint': 'On this page, cannot order again until unblocked',
   'admin.plain.customers.topTitle': 'Who refused the most',
   'admin.plain.customers.topEmpty': 'No refusals on this page.',
   'admin.plain.customers.hint.blocked': 'Blocked, cannot order again.',

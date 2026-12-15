@@ -70,7 +70,6 @@ export function RidersView({ state }: { state: AdminRidersState }) {
   const count = (value: number) => formatCount(value, locale);
   const money = (piasters: number) => formatMoney(piasters, locale, t('common.egp'));
   const nameOf = (rider: AdminRider) => rider.name || rider.email || rider.userId;
-  const holding = state.visible.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0);
   const owing = ridersOwing(state.visible, nameOf);
   const empty = state.counts.all === 0;
 
@@ -89,7 +88,7 @@ export function RidersView({ state }: { state: AdminRidersState }) {
         <StatRow columns={4}>
           <StatTile
             label={t('admin.riders.tileOwed')}
-            value={money(holding)}
+            value={money(state.holding)}
             hint={t('admin.riders.tileOwedHint')}
             tone="lead"
           />

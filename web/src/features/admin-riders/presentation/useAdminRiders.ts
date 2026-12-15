@@ -21,6 +21,8 @@ export interface AdminRidersState {
   visible: AdminRider[];
   vendors: RiderVendorOption[];
   counts: Record<RiderFilter, number>;
+  /** Every rider's cash for Marketak, added up: a total, never the filter's. */
+  holding: number;
   filter: RiderFilter;
   query: string;
   /** The rider being changed right now; one change at a time. */
@@ -128,6 +130,10 @@ export function useAdminRiders(): AdminRidersState {
     visible: useMemo(() => filterRiders(riders, filter, query), [riders, filter, query]),
     vendors,
     counts: useMemo(() => countRiders(riders), [riders]),
+    holding: useMemo(
+      () => riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
+      [riders],
+    ),
     filter,
     query,
     busyId,

@@ -41,6 +41,7 @@ function state(riders: AdminRider[]): AdminRidersState {
     visible: riders,
     vendors: [],
     counts,
+    holding: riders.reduce((total, rider) => total + Math.max(0, rider.owesPiasters), 0),
     filter: 'requested',
     query: '',
     busyId: null,

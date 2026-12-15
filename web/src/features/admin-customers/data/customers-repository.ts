@@ -36,7 +36,7 @@ export function createSupabaseCustomersRepository(client: SupabaseClient): Custo
 /** Demo build, no backend: nobody to list. */
 export const emptyCustomersRepository: CustomersRepository = {
   async list(query) {
-    return { flagAt: 2, windowDays: 90, total: DEMO_TOTAL, limit: query.limit, offset: 0, rows: DEMO_ROWS };
+    return { flagAt: 2, windowDays: 90, total: DEMO_TOTAL, limit: query.limit, offset: 0, rows: demoRows() };
   },
 };
 
@@ -49,7 +49,9 @@ const DEMO_TOTAL = 57;
 /** A last order some days back, so the column shows a real day instead of a dash. */
 const demoDaysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
 
-const DEMO_ROWS: AdminCustomer[] = [
+/** Built on every read, so the days are counted from now and the server render
+ *  and the browser agree. */
+const demoRows = (): AdminCustomer[] => [
   { id: 'c1', name: 'هدى مصطفى', email: 'hoda@example.test', phone: '+201000000021', orders: 14, delivered: 11, lost: 2, open: 1, lastOrderAt: demoDaysAgo(1), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
   { id: 'c2', name: 'كريم فتحي', email: 'karim@example.test', phone: '+201000000022', orders: 9, delivered: 7, lost: 2, open: 0, lastOrderAt: demoDaysAgo(3), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
   { id: 'c3', name: 'سلمى عادل', email: 'salma@example.test', phone: '+201000000023', orders: 22, delivered: 19, lost: 2, open: 1, lastOrderAt: demoDaysAgo(6), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
