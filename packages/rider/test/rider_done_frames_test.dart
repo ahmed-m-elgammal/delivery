@@ -56,10 +56,17 @@ void main() {
   final locales = {'en': const Locale('en'), 'ar': const Locale('ar')};
   final scales = {'1_0': 1.0, '1_3': 1.3};
 
+  // The day the frames' fixtures were written on, pinned as the clock: the
+  // "today" figure is read from the phone's calendar, and a frame rendered on
+  // another day would show a rider who earned nothing today beside a ledger of
+  // the afternoon he did.
+  DateTime clock() => DateTime(2026, 12, 5, 21);
+
   Widget done(RiderStatement s, {VoidCallback? call}) => Scaffold(
     body: RiderDoneView(
       statements: FakeStatement(first: s),
       onCallSupport: call,
+      clock: clock,
     ),
   );
 

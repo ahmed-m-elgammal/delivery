@@ -37,9 +37,13 @@ void main() {
       expect(AppNumberFormat.digitsOf('1,250.50', 'en'), '1,250.50');
     });
 
-    test('Arabic-Indic text handed in already is left as it is', () {
-      const arabic = '١٢٣';
-      expect(AppNumberFormat.digitsOf(arabic, 'ar'), arabic);
+    test('Arabic-Indic digits become Western ones', () {
+      expect(AppNumberFormat.digitsOf('١٢٣', 'ar'), '123');
+      expect(AppNumberFormat.digitsOf('١٬٢٥٠٫٥٠', 'ar'), '1٬250٫50');
+      // the extended range some Persian-influenced locales use
+      expect(AppNumberFormat.digitsOf('۱۲۳', 'ar'), '123');
+      // the separators the caller chose are never touched
+      expect(AppNumberFormat.digitsOf('٥ ديسمبر', 'ar'), '5 ديسمبر');
     });
 
     test('an empty locale string is fine', () {

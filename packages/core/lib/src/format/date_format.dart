@@ -14,13 +14,18 @@ import 'number_format.dart';
 /// opening time on a phone set to another zone. Converting here would break
 /// the second kind; converting at the parse site fixes the first.
 abstract final class AppDateFormat {
-  /// Short day-month, e.g. "28 Nov" / "28 نوفمبر".
+  /// Short day-month, e.g. "28 Nov" / "28 نوفمبر". Arabic comes back from
+  /// `intl` in Arabic-Indic digits ("٢٨ نوفمبر"), so it goes through digitsOf:
+  /// Western digits in both languages (Ali, 4 Dec).
   static String dayMonth(DateTime date, String languageCode) =>
-      DateFormat('d MMM', languageCode).format(date);
+      AppNumberFormat.digitsOf(
+        DateFormat('d MMM', languageCode).format(date),
+        languageCode,
+      );
 
   /// Clock time, e.g. "8:02 PM" / "8:02 م" (order tracking step
-  /// times, tasks 5.12). Both languages render Western digits (Ali,
-  /// 4 Dec), so the result passes through digitsOf and stays as it is.
+  /// times, tasks 5.12). Both languages render Western digits (Ali, 4 Dec),
+  /// which digitsOf enforces whatever the locale hands back.
   static String time(DateTime date, String languageCode) =>
       AppNumberFormat.digitsOf(
         DateFormat.jm(languageCode).format(date),

@@ -123,6 +123,20 @@
   "@riderDirections": {
     "description": "Button: open the stop's own pin in the device maps app"
   },
+  "@riderMoneySince": {
+    "description": "The period figure's label: the earnings over every ledger entry the app has loaded, dated from the oldest of them",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderMoneyToday": {
+    "description": "The earnings figure for today, from midnight on the phone's own calendar"
+  },
+  "@riderMoneyTodaySoFar": {
+    "description": "The today figure when the ledger did not page back past midnight: it is a floor, not the whole day"
+  },
   "@riderDoneColCollected": {
     "description": "Column on an order's ledger row: the cash he took on that order"
   },
@@ -682,6 +696,9 @@
   "riderDeliveryFeeCollected": "The delivery fee was already collected on this order.",
   "riderDeliveryFeeNote": "Not your money. You collect it once per order.",
   "riderDirections": "Directions",
+  "riderMoneySince": "Since {day}",
+  "riderMoneyToday": "Today",
+  "riderMoneyTodaySoFar": "Today so far",
   "riderDoneColCollected": "Collected",
   "riderDoneColEarned": "Earned",
   "riderDoneColOwes": "Owes",
@@ -767,7 +784,7 @@
   "riderPoolDistanceKm": "{km} km away",
   "riderPoolEmpty": "No orders waiting right now. New ones appear here.",
   "riderPoolFailed": "Couldn't take the order. Try again.",
-  "riderPoolFeeIncluded": "Includes {amount} delivery fee",
+  "riderPoolFeeIncluded": "Includes {amount} delivery fee to the company",
   "riderPoolItems": "{count} items",
   "riderPoolNoPrep": "Nothing to prepare, collect it now",
   "riderPoolOffline": "Go online to see open orders.",

@@ -5,15 +5,22 @@ import 'package:shared_ui/shared_ui.dart';
 import '../../l10n/rider_localizations.dart';
 import '../domain/rider_account.dart';
 import '../domain/rider_statement.dart';
+import 'rider_done_column_heading.dart';
 import 'rider_done_view_model.dart';
 import 'rider_ledger_tile.dart';
 import 'rider_net_header.dart';
 import 'rider_skeleton.dart';
 
-/// The Done tab of the rider home: what is between him and the company, and the
-/// ledger under it, grouped by day. The only figure is `balance`; there is no
-/// earnings total, no cash figure and no period, because the statement has no
-/// window argument and the plan cut those figures on purpose (spec 8, 10).
+/// The Done tab of the rider home: what is between him and the company, what he
+/// made, and the ledger under it, grouped by day.
+///
+/// The net position is the server's `balance`. The two earnings figures are the
+/// ledger's own per-order numbers, added over the entries on screen: today,
+/// from midnight on the phone's calendar, and the period the loaded ledger
+/// covers, dated from its oldest entry. There is no all-time earnings total and
+/// no cash-in-hand figure: the statement's own aggregates are all-time with no
+/// window, and a windowed one from the server is the change that would make a
+/// fixed "this week" possible (docs/rider-earnings.md, 8).
 ///
 /// Grouping uses the phone's calendar day. The app carries no time zone
 /// database (no `timezone` package, and the tech stack does not allow one
@@ -30,6 +37,7 @@ class RiderDoneView extends StatefulWidget {
     this.refreshToken = 0,
     this.reloadToken = 0,
     this.freshFor = AppDuration.moneyFresh,
+    this.clock,
     super.key,
   });
 
@@ -52,6 +60,11 @@ class RiderDoneView extends StatefulWidget {
   /// How old the figures may be before entering the tab reads them again.
   final Duration freshFor;
 
+  /// The clock the today figure's midnight is read from. Null is the phone's
+  /// own, which is what ships; a test pins it so a frame's "today" does not
+  /// depend on the day the frame was rendered.
+  final DateTime Function()? clock;
+
   /// Dial support; null hides the settle line, so the screen never offers a tap
   /// that does nothing.
   final VoidCallback? onCallSupport;
@@ -65,6 +78,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
     statements: widget.statements,
     services: widget.services,
     freshFor: widget.freshFor,
+    clock: widget.clock,
   );
 
   @override
@@ -172,10 +186,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
   /// heading's height has to be measured here rather than left to the row.
   double _headingExtent(BuildContext context) {
     final painter = TextPainter(
-      text: TextSpan(
-        text: 'X',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+      text: TextSpan(text: 'X', style: Theme.of(context).textTheme.bodySmall),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -214,6 +225,10 @@ class _RiderDoneViewState extends State<RiderDoneView> {
                       locale: locale,
                       onCallSupport:
                           widget.onCallSupport ?? _viewModel.callSupport,
+                      todayEarnedPiasters: vm.todayEarnedPiasters,
+                      periodEarnedPiasters: vm.periodEarnedPiasters,
+                      periodStart: vm.periodStart,
+                      todayComplete: vm.todayComplete,
                     ),
                     if (vm.rows.isEmpty)
                       Padding(
@@ -231,7 +246,7 @@ class _RiderDoneViewState extends State<RiderDoneView> {
             if (vm.rows.isNotEmpty)
               SliverPersistentHeader(
                 pinned: true,
-                delegate: _ColumnHeadingBar(
+                delegate: RiderDoneColumnHeadingBar(
                   child: _columnHeadings(l10n),
                   extent: _headingExtent(context),
                   color: Theme.of(context).scaffoldBackgroundColor,
@@ -306,44 +321,4 @@ class _RiderDoneViewState extends State<RiderDoneView> {
       },
     );
   }
-}
-
-/// The column words, held at the top of the list while it scrolls. It paints the
-/// screen's own background, so a day line or a row passing under it is covered
-/// instead of showing through.
-class _ColumnHeadingBar extends SliverPersistentHeaderDelegate {
-  _ColumnHeadingBar({
-    required this.child,
-    required this.extent,
-    required this.color,
-  });
-
-  final Widget child;
-  final double extent;
-  final Color color;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      ColoredBox(
-        color: color,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            AppSpacing.xs,
-          ),
-          child: child,
-        ),
-      );
-
-  @override
-  bool shouldRebuild(covariant _ColumnHeadingBar old) =>
-      old.extent != extent || old.color != color || old.child != child;
 }

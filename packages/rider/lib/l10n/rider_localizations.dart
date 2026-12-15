@@ -287,6 +287,24 @@ abstract class RiderLocalizations {
   /// **'Directions'**
   String get riderDirections;
 
+  /// The period figure's label: the earnings over every ledger entry the app has loaded, dated from the oldest of them
+  ///
+  /// In en, this message translates to:
+  /// **'Since {day}'**
+  String riderMoneySince(String day);
+
+  /// The earnings figure for today, from midnight on the phone's own calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get riderMoneyToday;
+
+  /// The today figure when the ledger did not page back past midnight: it is a floor, not the whole day
+  ///
+  /// In en, this message translates to:
+  /// **'Today so far'**
+  String get riderMoneyTodaySoFar;
+
   /// Column on an order's ledger row: the cash he took on that order
   ///
   /// In en, this message translates to:
@@ -800,7 +818,7 @@ abstract class RiderLocalizations {
   /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
   ///
   /// In en, this message translates to:
-  /// **'Includes {amount} delivery fee'**
+  /// **'Includes {amount} delivery fee to the company'**
   String riderPoolFeeIncluded(String amount);
 
   /// Items in the bag(s).
