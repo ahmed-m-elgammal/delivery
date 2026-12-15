@@ -72,6 +72,9 @@ export const enAdmins: Record<string, string> = {
   'admin.admins.stat.noAccessHint': 'Asked for the role, refused, or taken back',
   'admin.admins.tableSignedIn': 'Last sign-in',
   'admin.admins.neverSignedIn': 'Never',
-  'admin.admins.listMeta': '{count} in total',
+  'admin.admins.listMeta.one': '1 in total',
+  'admin.admins.listMeta.two': '2 in total',
+  'admin.admins.listMeta.few': '{count} in total',
+  'admin.admins.listMeta.many': '{count} in total',
   'admin.admins.demoRows': 'The rows below are demo data.',
 };

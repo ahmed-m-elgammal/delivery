@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/Table';
 import layout from '@/components/ui/layout.module.css';
 import { useI18n } from '@/i18n';
-import { formatCount, formatDate, localDay } from '@/lib/format';
+import { formatCount, formatDate, formatPlural, localDay } from '@/lib/format';
 import { invitePending, type AdminRow, type AdminStatus } from '../../domain/admins';
 import type { AdminAdminsState } from '../useAdminAdmins';
 import { InviteAdminForm } from './InviteAdminForm';
@@ -138,7 +138,12 @@ export function AdminsView({
             <div className={layout.sectionTitleWrap}>
               <h2 className={layout.sectionTitle}>{t('admin.admins.listTitle')}</h2>
               <span className={layout.sectionMeta}>
-                {t('admin.admins.listMeta', { count: count(state.admins.length) })}
+                {formatPlural(state.admins.length, locale, t, {
+                  one: 'admin.admins.listMeta.one',
+                  two: 'admin.admins.listMeta.two',
+                  few: 'admin.admins.listMeta.few',
+                  many: 'admin.admins.listMeta.many',
+                })}
               </span>
             </div>
           </div>

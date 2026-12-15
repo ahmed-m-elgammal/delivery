@@ -70,6 +70,9 @@ export const arAdmins: Record<string, string> = {
   'admin.admins.stat.noAccessHint': 'طلبوا الصلاحية أو رُفضوا أو سُحبت',
   'admin.admins.tableSignedIn': 'آخر دخول',
   'admin.admins.neverSignedIn': 'لم يدخل بعد',
-  'admin.admins.listMeta': '{count} إجمالًا',
+  'admin.admins.listMeta.one': 'واحد إجمالًا',
+  'admin.admins.listMeta.two': 'اتنين إجمالًا',
+  'admin.admins.listMeta.few': '{count} إجمالًا',
+  'admin.admins.listMeta.many': '{count} إجمالًا',
   'admin.admins.demoRows': 'الصفوف أدناه بيانات تجريبية.',
 };
