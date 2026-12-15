@@ -47,14 +47,3 @@ export function createSupabaseRidersRepository(client: SupabaseClient): RidersRe
 }
 
 /** Demo build, no backend: nobody to manage. */
-export const emptyRidersRepository: RidersRepository = {
-  async list() {
-    return [];
-  },
-  async vendors() {
-    return [];
-  },
-  async create() {},
-  async decide() {},
-  async link() {},
-};

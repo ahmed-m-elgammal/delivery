@@ -57,66 +57,6 @@
   font-size: var(--text-caption);
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface-alt);
-  border-radius: var(--radius-md);
-}
-
-.tileQuiet {
-  background: var(--color-quiet-surface);
-}
-
-.tileAlert {
-  background: var(--color-alert-surface);
-}
-
-.tileLead {
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-primary-soft);
-}
-
-.tileLead .tileValue {
-  font-size: var(--text-headline);
-}
-
-.tileLead .tileLabel {
-  color: var(--color-primary-deep);
-}
-
-.tileLabel {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-}
-
-.tileValue {
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-.tileDelta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.tileHint {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-}
-
 .chartGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -165,9 +105,6 @@
 
 /* mirrors --board-breakpoint */
 @media (max-width: 1119px) {
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   .chartGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -176,9 +113,6 @@
 
 /* mirrors --phone-breakpoint */
 @media (max-width: 719px) {
-  .tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---- admin surface only --------------------------------------------
@@ -255,66 +189,6 @@
   line-height: var(--leading-body);
 }
 
-:global([data-surface='admin']) .tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--menu-min-width), 1fr));
-  gap: var(--space-md);
-}
-
-:global([data-surface='admin']) .tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-chrome-line);
-  border-radius: var(--radius-md);
-  min-width: 0;
-}
-
-:global([data-surface='admin']) .tileQuiet {
-  background: var(--color-surface);
-}
-
-:global([data-surface='admin']) .tileAlert {
-  background: var(--color-error-soft);
-  border-color: var(--color-error-soft);
-}
-
-:global([data-surface='admin']) .tileAlert .tileLabel, .tileAlert .tileValue, .tileAlert .tileHint {
-  color: var(--color-on-error-soft);
-}
-
-:global([data-surface='admin']) .tileLead {
-  background: var(--color-surface);
-  border-color: var(--color-primary-soft);
-}
-
-:global([data-surface='admin']) .tileLead .tileValue {
-  font-size: var(--text-metric-lead);
-}
-
-:global([data-surface='admin']) .tileLabel {
-  color: var(--color-chrome-text-secondary);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-regular);
-}
-
-:global([data-surface='admin']) .tileValue {
-  white-space: nowrap;
-  font-size: var(--text-metric);
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-primary);
-}
-
-:global([data-surface='admin']) .tileHint {
-  color: var(--color-chrome-text-muted);
-  font-size: var(--text-caption);
-  line-height: var(--leading-body);
-}
-
 :global([data-surface='admin']) .details {
   border-block-start: var(--hairline) solid var(--color-chrome-line);
   padding-block-start: var(--space-sm);
@@ -356,9 +230,6 @@
 /* The phone block: the media query wraps the selector. Written the other way
    round it is not CSS and the browser drops the whole block. */
 @media (max-width: 719px) {
-  :global([data-surface='admin']) .tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   :global([data-surface='admin']) .card {
     padding: var(--space-md);
@@ -366,9 +237,6 @@
 }
 
 @media (max-width: 1119px) {
-  :global([data-surface='admin']) .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   :global([data-surface='admin']) .chartGrid {
     grid-template-columns: minmax(0, 1fr);

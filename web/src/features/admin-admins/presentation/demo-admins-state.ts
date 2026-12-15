@@ -2,7 +2,7 @@
 // demo rows, ready, with the writes doing nothing. The view is the same one the
 // live screen uses, so the demo shows the real layout and the real counts.
 import type { AdminRow } from '../domain/admins';
-import { DEMO_ADMINS } from '../data/demo-admins';
+import { DEMO_ADMINS } from '../data/demo-admins.ts';
 import type { AdminAdminsState } from './useAdminAdmins';
 
 const refusedWrite = async () => false;

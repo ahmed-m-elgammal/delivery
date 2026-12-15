@@ -90,11 +90,6 @@ export const AUDIT_FAMILIES: ReadonlyArray<{
   { family: 'settings', actions: ['settings_changed'] },
 ];
 
-/** Which family an action belongs to, or null for a code this build does not know. */
-export function actionFamily(action: string): AuditFamily | null {
-  return AUDIT_FAMILIES.find((group) => group.actions.includes(action))?.family ?? null;
-}
-
 export const AUDIT_PAGE_SIZE = 50;
 
 /** How many actor suggestions the picker shows. */
