@@ -75,14 +75,19 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
           <h3 className={styles.confirmTitle} id="admin-confirm-title">
             {t('admin.admins.confirmTitle')}
           </h3>
-          {confirm.neverSignedIn || confirm.createdAt ? (
+          {confirm.neverSignedIn ? (
             <p className={styles.confirmMeta}>
-              {t(
-                confirm.neverSignedIn
-                  ? 'admin.admins.confirmNeverUsed'
-                  : 'admin.admins.confirmCreated',
-                { date: confirm.createdAt ? formatDate(localDay(confirm.createdAt), locale) : '-' },
-              )}
+              {confirm.createdAt
+                ? t('admin.admins.confirmNeverUsed', {
+                    date: formatDate(localDay(confirm.createdAt), locale),
+                  })
+                : t('admin.admins.confirmNeverUsedNoDate')}
+            </p>
+          ) : confirm.createdAt ? (
+            <p className={styles.confirmMeta}>
+              {t('admin.admins.confirmCreated', {
+                date: formatDate(localDay(confirm.createdAt), locale),
+              })}
             </p>
           ) : null}
           <p className={styles.confirmBody} id="admin-confirm-body">
@@ -94,9 +99,14 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
             )}
           </p>
           <div className={styles.confirmActions}>
-            <Button type="button" disabled={state.working} onClick={confirmGrant}>
-              {t('admin.admins.confirmAction')}
-            </Button>
+            {/* a login nobody has ever used cannot be granted from here, so the
+                button that would try is not shown: the way forward is the invite
+                that is already out */}
+            {confirm.neverSignedIn ? null : (
+              <Button type="button" disabled={state.working} onClick={confirmGrant}>
+                {t('admin.admins.confirmAction')}
+              </Button>
+            )}
             <Button type="button" variant="secondary" onClick={state.cancelConfirm}>
               {t('admin.admins.confirmCancel')}
             </Button>

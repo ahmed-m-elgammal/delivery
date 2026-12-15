@@ -34,9 +34,10 @@ export const arAdmins: Record<string, string> = {
   'admin.admins.failure.notAllowed': 'دعوة مشرف تحتاج حساب مشرف معتمد.',
   'admin.admins.failure.inviteFailed': 'لم تُرسل الدعوة ولم يتغير شيء. حاول مرة أخرى.',
   'admin.admins.failure.noLogin':
-    'الدعوة أُرسلت، لكن لا ملف شخصي لهذا البريد بعد. اطلب منه تسجيل الدخول مرة، ثم أعد الدعوة.',
+    'الدعوة أُرسلت، لكن الصلاحية لم تُمنح: هذا الحساب لم يُستخدم بعد. اطلب منه تسجيل الدخول مرة، ثم أعد الدعوة.',
   'admin.admins.failure.grantFailed': 'الدعوة أُرسلت لكن الصلاحية لم تُمنح. حاول مرة أخرى.',
   'admin.admins.failure.failed': 'حدث خطأ. حاول مرة أخرى.',
+  'admin.admins.confirmNeverUsedNoDate': 'هذا الحساب لم يُستخدم قط. هذا ليس حسابًا لهذا البريد بعد.',
   'admin.admins.failure.neverSignedIn': 'هذا الحساب لم يُستخدم قط. اطلب منه تسجيل الدخول مرة، ثم أعد الدعوة.',
   'admin.admins.confirmNeverUsed': 'أُنشئ في {date} ولم يسجّل الدخول قط. هذا ليس حسابًا استُخدم من قبل.',
   'admin.admins.confirmCreated': 'أُنشئ في {date}.',

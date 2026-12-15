@@ -554,14 +554,20 @@ summary line that says the object was read back and matched.
     added**, because a check against a domain nobody controls is a hole rather
     than a lock - whoever registers that domain later owns every address that
     would pass it. The role exists (`user_roles.role = 'admin'`,
-    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`), but the only way to
-    grant it today is the "Grant admin" workflow
-    (`.github/workflows/grant-admin.yml`), which runs as the project owner and
-    therefore accepts any address with a `public.users` row. So the rule is
-    held by who can run that workflow, not by the database. The smallest change
-    that moves it into the database is a `grant_admin(p_email)` function that
-    refuses a caller who is not an admin, granted to `authenticated`, with the
-    workflow calling it; `user_roles` needs no change for that.
+    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`). Two paths grant it,
+    and both write through one function, `grant_admin(p_user_id, p_decided_by)`
+    in `0192_admin_invite.sql`:
+    - the "Grant admin" workflow (`.github/workflows/grant-admin.yml`), which
+      resolves an address with `grant_admin_by_email` and runs as the project
+      owner, so it accepts any address with a live `public.users` row;
+    - the dashboard's `/admin/admins/` screen, through the `invite-admin` edge
+      function, which checks the caller's own approved admin row before it
+      creates anything and passes that caller as the decider.
+    `grant_admin` is executable by the service role and the database owner and by
+    nobody else: it is deliberately **not** granted to `authenticated`, so a
+    browser cannot reach it even if the person is an admin. The role is also
+    re-checked inside the writer at the moment of the write, and every grant
+    leaves an `admin_granted` row in `audit_log`.
   - **How a vendor's login is created.** Ali described a generated password
     with an optional change on the first sign-in. The recommendation is a
     one-time invite link: no secret sits in a mailbox and the vendor sets their

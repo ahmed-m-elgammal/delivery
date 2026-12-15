@@ -34,9 +34,10 @@ export const enAdmins: Record<string, string> = {
   'admin.admins.failure.notAllowed': 'Inviting an admin needs an approved admin account.',
   'admin.admins.failure.inviteFailed': 'The invite did not go, and nothing changed. Try again.',
   'admin.admins.failure.noLogin':
-    'The invite is out, but that address has no profile yet. Ask them to sign in once, then invite again.',
+    'The invite went out, but the role is not on: that login has not been used yet. Ask them to sign in once, then invite again.',
   'admin.admins.failure.grantFailed': 'The invite is out but the role was not granted. Try again.',
   'admin.admins.failure.failed': 'Something went wrong. Try again.',
+  'admin.admins.confirmNeverUsedNoDate': 'That login has never been used. That is not someone who has this address yet.',
   'admin.admins.failure.neverSignedIn': 'That login has never been used. Ask them to sign in once, then invite again.',
   'admin.admins.confirmNeverUsed': 'Created {date} and never signed in. That is not someone who has used this address yet.',
   'admin.admins.confirmCreated': 'Created {date}.',
