@@ -73,4 +73,5 @@ export const enAdmins: Record<string, string> = {
   'admin.admins.tableSignedIn': 'Last sign-in',
   'admin.admins.neverSignedIn': 'Never',
   'admin.admins.listMeta': '{count} in total',
+  'admin.admins.demoRows': 'The rows below are demo data.',
 };

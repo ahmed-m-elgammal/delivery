@@ -3,6 +3,7 @@
 // Who holds the admin role: three counts that say how the access stands, then
 // one table of the people. The invite lives in a sheet, so the list keeps its
 // place while an address is typed.
+import type { ReactNode } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
@@ -48,11 +49,14 @@ export function AdminsView({
   state,
   inviting,
   onCloseInvite,
+  notice,
 }: {
   state: AdminAdminsState;
   /** The invite sheet is open. Its button lives in the header, the sheet here. */
   inviting: boolean;
   onCloseInvite: () => void;
+  /** One line above the counts, for a build that shows the demo list. */
+  notice?: ReactNode;
 }) {
   const { t, locale } = useI18n();
   const count = (value: number) => formatCount(value, locale);
@@ -96,6 +100,7 @@ export function AdminsView({
   return (
     <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
+      {notice}
 
       {body && state.invited ? (
         <Callout tone="success" title={t('admin.admins.sentTitle')}>
@@ -107,13 +112,11 @@ export function AdminsView({
         <StatTile
           label={t('admin.admins.stat.withRole')}
           value={count(withRole)}
-          tone="lead"
           hint={t('admin.admins.stat.withRoleHint')}
         />
         <StatTile
           label={t('admin.admins.stat.pending')}
           value={count(pending)}
-          tone={pending > 0 ? 'alert' : 'default'}
           hint={t('admin.admins.stat.pendingHint')}
         />
         <StatTile
@@ -175,7 +178,7 @@ export function AdminsView({
                         {t(`admin.admins.status.${admin.status}`)}
                       </Pill>
                       {invitePending(admin) ? (
-                        <Pill tone="warning" dot>
+                        <Pill tone="neutral" dot>
                           {t('admin.admins.pending')}
                         </Pill>
                       ) : null}
@@ -187,9 +190,13 @@ export function AdminsView({
                       : t('admin.admins.notDecided')}
                   </TableCell>
                   <TableCell muted>
-                    {admin.lastSignInAt
-                      ? formatDate(localDay(admin.lastSignInAt), locale)
-                      : t('admin.admins.neverSignedIn')}
+                    {admin.lastSignInAt ? (
+                      formatDate(localDay(admin.lastSignInAt), locale)
+                    ) : (
+                      // a slot that has never been filled reads as a hole, not
+                      // as a warning: neutral, dashed, and the same size as a day
+                      <span className={styles.emptySlot}>{t('admin.admins.neverSignedIn')}</span>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

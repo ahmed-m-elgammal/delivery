@@ -71,4 +71,5 @@ export const arAdmins: Record<string, string> = {
   'admin.admins.tableSignedIn': 'آخر دخول',
   'admin.admins.neverSignedIn': 'لم يدخل بعد',
   'admin.admins.listMeta': '{count} إجمالًا',
+  'admin.admins.demoRows': 'الصفوف أدناه بيانات تجريبية.',
 };

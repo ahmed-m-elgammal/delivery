@@ -34,8 +34,12 @@ export interface AdminAdminsState {
   cancelConfirm: () => void;
 }
 
-/** All admins-screen logic; the view renders it. */
-export function useAdminAdmins(): AdminAdminsState {
+/**
+ * All admins-screen logic; the view renders it. `enabled` is false in a build
+ * whose project has no invite function: the screen then renders the demo list
+ * instead, so there is nothing to read and nothing to write.
+ */
+export function useAdminAdmins(enabled = true): AdminAdminsState {
   const [admins, setAdmins] = useState<AdminRow[]>([]);
   const [status, setStatus] = useState<AdminAdminsState['status']>('loading');
   const [reloadKey, setReloadKey] = useState(0);
@@ -52,6 +56,7 @@ export function useAdminAdmins(): AdminAdminsState {
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     if (!listShown.current) setStatus('loading');
     adminAdminsRepository
@@ -77,7 +82,7 @@ export function useAdminAdmins(): AdminAdminsState {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, enabled]);
 
   /** Run one write, then reload so the screen shows what the database holds. */
   const run = useCallback(

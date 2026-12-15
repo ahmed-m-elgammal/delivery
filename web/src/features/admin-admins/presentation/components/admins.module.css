@@ -40,6 +40,19 @@
   gap: var(--space-2xs);
 }
 
+/* A slot that has never been filled: the neutral dashed hole the console uses
+   for anything still waiting, never a rose tint. */
+.emptySlot {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-sm);
+  border: var(--hairline) dashed var(--color-chrome-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
 /* The question the sheet asks before it promotes a login that already exists:
    the sentence, then when that login was made, then the two answers. */
 .confirmBody,
