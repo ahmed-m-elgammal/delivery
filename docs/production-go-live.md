@@ -10,7 +10,9 @@ Two rules for this document: it names secrets and variables but never holds
 their values, and nothing here is pasted into chat, a PR or an issue.
 
 Read part 0 first: it says who does each part. Part 12 lists what the repo
-cannot do yet, and **item J blocks the first staff account** (parts 6 and 8).
+cannot do yet, and **item J is decided** (Ali, 15 Dec 2026: email and password
+is a supported provider, shipped by `0191_profile_row_on_every_sign_in.sql`),
+so parts 6 and 8 work once that migration is on the project.
 
 ## 0. Who does what
 
@@ -256,7 +258,15 @@ Check it without touching anything: Actions, "Supabase verify", Run workflow.
 It prints the project name, status and the auth switches, and no secrets
 (`tools/verify_supabase_project.sh`).
 
-## 6. Create the first admin account [blocked: read part 12 J]
+## 6. Create the first admin account [decided 15 Dec 2026, migration 0191]
+
+**Ali decided this on 15 Dec 2026: email and password is a supported provider**
+(Signal 1797337211142), so an email login gets its `public.users` row the way
+a Google one does. The migration is
+`supabase/migrations/0191_profile_row_on_every_sign_in.sql`: it accepts
+`email` as a provider, makes the trigger fire on the sign-in as well as on
+the insert, and backfills the accounts already in this state. None of part 6
+works until that migration is on the project (part 4).
 
 **The first version of this document was wrong here, and it matters.** It said
 that Authentication, Users, Add user creates the matching `public.users` row
@@ -288,9 +298,8 @@ Checked on the test project on 10 Dec 2026:
   `vendor:user_not_found`, which the dashboard shows as "No login found with
   that email." (`admin_assign_vendor_staff_by_email`, migration 0077).
 
-So do not create the first admin with Add user today: the login will exist and
-nothing will be able to grant it a role. The fix is an open decision with a
-migration on each side (part 12 J). Once either side ships, the steps are:
+Before 0191 that login existed with no row and nothing could grant it a role.
+With 0191 applied, the steps are:
 
 1. Authentication, Users, Add user: your email, a password, and tick the box
    that confirms the address. The migration makes the trigger write the
@@ -514,33 +523,36 @@ summary line that says the object was read back and matched.
   which vendor is asking, and a code is products-only (part 8 says why).
   `promos` has no minimum-order column, so the screen no longer shows a
   minimum-order line.
-- **J. An email and password login never gets a `public.users` row, so no
-  staff account can be created without SQL.** This blocks parts 6 and 8, which
-  means it blocks the first admin and the first vendor on production. Two
-  halves: `create_user_shell` in `supabase/migrations/0039_profile.sql` returns
-  early unless the provider is `google` or `apple`, and `users.auth_provider`
-  only accepts those two values (`supabase/migrations/0002_users.sql`), so the
-  row cannot be written by hand for an email login either. The seed's habit of
-  writing `auth_provider = 'google'` for a password login stays a fixture and
-  must not become the production procedure.
+- ~~J. An email and password login never gets a `public.users` row, so no
+  staff account can be created without SQL.~~ **Decided 15 Dec 2026** (Signal
+  1797337211142): Ali wants four admin accounts created with an email address
+  and a password, and no vendors yet, so email is a supported provider.
+  `supabase/migrations/0191_profile_row_on_every_sign_in.sql` relaxes the
+  `users.auth_provider` check to accept `email`, makes `create_user_shell` fire
+  on the sign-in as well as on the insert, and backfills the accounts already
+  in this state. The seed's habit of writing `auth_provider = 'google'` for a
+  password login stays a fixture and is no longer a stand-in for a procedure.
 
-  This is a fork, not a fix waiting to be applied. Ali has not picked a side.
-  Each side is a different migration, and parts 6 and 8 stay blocked until one
-  of them ships:
+  Two things are **not** built, and neither belongs in that migration:
 
-  - **Staff keep email and password on the dashboard** (today's screens). The
-    migration relaxes the `users.auth_provider` check to accept `email`,
-    extends `create_user_shell` to write the shell row for every provider
-    except the anonymous one, and backfills the logins already created (the
-    insert-only backfill 0039 ran for Google, extended to `email`), with a SQL
-    test that signs an email user in and asserts the row and the admin grant.
-    AGENTS.md rule 6 stays an app rule.
-  - **Staff move to Google sign-in.** The trigger already covers `google`, so
-    the migration is the backfill only, for logins already made with a
-    password. The rest is dashboard work: a Google sign-in path next to the
-    email form (`web/src/features/auth/data/supabase-auth.ts`), and AGENTS.md
-    rule 6 becomes true for staff as well as customers. No change to
-    `users.auth_provider` is needed.
+  - **"Only an existing admin can create another admin."** Ali's rule, and it
+    stands alone: there is **no email-domain rule for admins and none should be
+    added**, because a check against a domain nobody controls is a hole rather
+    than a lock - whoever registers that domain later owns every address that
+    would pass it. The role exists (`user_roles.role = 'admin'`,
+    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`), but the only way to
+    grant it today is the "Grant admin" workflow
+    (`.github/workflows/grant-admin.yml`), which runs as the project owner and
+    therefore accepts any address with a `public.users` row. So the rule is
+    held by who can run that workflow, not by the database. The smallest change
+    that moves it into the database is a `grant_admin(p_email)` function that
+    refuses a caller who is not an admin, granted to `authenticated`, with the
+    workflow calling it; `user_roles` needs no change for that.
+  - **How a vendor's login is created.** Ali described a generated password
+    with an optional change on the first sign-in. The recommendation is a
+    one-time invite link: no secret sits in a mailbox and the vendor sets their
+    own password. Still an open question for him, and nothing is built either
+    way.
 
 ## 13. Play Console and the testers [Ali]
 
