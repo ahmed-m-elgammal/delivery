@@ -8,6 +8,7 @@ import 'package:test_harness/test_harness.dart';
 
 import 'support/account_harness.dart';
 import 'support/fake_account.dart';
+import 'support/fake_shift.dart';
 import 'support/fake_orders.dart';
 import 'support/money_frames.dart';
 
@@ -48,6 +49,7 @@ void main() {
   }) => RiderProfileScreen(
     services: RiderAccountServices(
       account: a,
+      shifts: FakeShifts(),
       onLanguageSelected: (_) async {},
       support: RiderSupport(phone: call ? '+20100' : null),
       onCall: call ? (_) {} : null,

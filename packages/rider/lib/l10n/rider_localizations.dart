@@ -794,7 +794,7 @@ abstract class RiderLocalizations {
   /// The pool is closed while offline.
   ///
   /// In en, this message translates to:
-  /// **'Go online to see open orders.'**
+  /// **'Start a shift to see open orders'**
   String get riderPoolOffline;
 
   /// How many orders wait in the pool.
@@ -916,6 +916,120 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Support'**
   String get riderSectionSupport;
+
+  /// Refusal: a start while a shift is already running
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already on a shift'**
+  String get riderShiftAlreadyOpen;
+
+  /// Shift screen figure: the customers' cash taken in the period
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get riderShiftCollected;
+
+  /// Shift screen figure: orders finished in the period
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get riderShiftDeliveries;
+
+  /// Shift screen figure: his cut of the delivery fees in the period
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get riderShiftEarned;
+
+  /// The action that closes the shift
+  ///
+  /// In en, this message translates to:
+  /// **'End shift'**
+  String get riderShiftEnd;
+
+  /// End dialog: the cash he is holding, and when to hand it in
+  ///
+  /// In en, this message translates to:
+  /// **'You collected {cash} in cash on this shift. Hand it in when the team settles with you'**
+  String riderShiftEndBody(String cash);
+
+  /// End dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'End your shift?'**
+  String get riderShiftEndTitle;
+
+  /// Shift screen: when the period closed
+  ///
+  /// In en, this message translates to:
+  /// **'Shift ended {time}'**
+  String riderShiftEndedAt(String time);
+
+  /// Shift screen after the end: what the period collected
+  ///
+  /// In en, this message translates to:
+  /// **'Shift ended. Cash you collected: {cash}'**
+  String riderShiftEndedCash(String cash);
+
+  /// The shift could not be read and there is nothing to show
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your shift. Try again'**
+  String get riderShiftError;
+
+  /// Presence line: no shift is running
+  ///
+  /// In en, this message translates to:
+  /// **'Not on shift'**
+  String get riderShiftNotOn;
+
+  /// Refusal: an end with no shift running
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not on a shift'**
+  String get riderShiftNotOpen;
+
+  /// Refusal: a shift id that is not the caller's
+  ///
+  /// In en, this message translates to:
+  /// **'That shift isn\'t yours'**
+  String get riderShiftNotYours;
+
+  /// Shift screen: the way to the money tab
+  ///
+  /// In en, this message translates to:
+  /// **'Open my money'**
+  String get riderShiftOpenMoney;
+
+  /// Shift screen: when the period started, and how long it has run
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to now, {duration}'**
+  String riderShiftRange(String start, String duration);
+
+  /// Presence caption: when the running shift started
+  ///
+  /// In en, this message translates to:
+  /// **'On shift since {time}'**
+  String riderShiftSince(String time);
+
+  /// Presence action: opens a shift
+  ///
+  /// In en, this message translates to:
+  /// **'Start shift'**
+  String get riderShiftStart;
+
+  /// End dialog: keep the shift running
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on shift'**
+  String get riderShiftStay;
+
+  /// The shift screen's title
+  ///
+  /// In en, this message translates to:
+  /// **'This shift'**
+  String get riderShiftTitle;
 
   /// Row on the rider home: open the customer app
   ///

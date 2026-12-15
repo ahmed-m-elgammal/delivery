@@ -522,6 +522,91 @@
   "@riderSectionSupport": {
     "description": "Profile section title over the ways to reach support"
   },
+  "@riderShiftAlreadyOpen": {
+    "description": "Refusal: a start while a shift is already running"
+  },
+  "@riderShiftCollected": {
+    "description": "Shift screen figure: the customers' cash taken in the period"
+  },
+  "@riderShiftDeliveries": {
+    "description": "Shift screen figure: orders finished in the period"
+  },
+  "@riderShiftEarned": {
+    "description": "Shift screen figure: his cut of the delivery fees in the period"
+  },
+  "@riderShiftEnd": {
+    "description": "The action that closes the shift"
+  },
+  "@riderShiftEndBody": {
+    "description": "End dialog: the cash he is holding, and when to hand it in",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftEndTitle": {
+    "description": "End dialog title"
+  },
+  "@riderShiftEndedAt": {
+    "description": "Shift screen: when the period closed",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftEndedCash": {
+    "description": "Shift screen after the end: what the period collected",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftError": {
+    "description": "The shift could not be read and there is nothing to show"
+  },
+  "@riderShiftNotOn": {
+    "description": "Presence line: no shift is running"
+  },
+  "@riderShiftNotOpen": {
+    "description": "Refusal: an end with no shift running"
+  },
+  "@riderShiftNotYours": {
+    "description": "Refusal: a shift id that is not the caller's"
+  },
+  "@riderShiftOpenMoney": {
+    "description": "Shift screen: the way to the money tab"
+  },
+  "@riderShiftRange": {
+    "description": "Shift screen: when the period started, and how long it has run",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftSince": {
+    "description": "Presence caption: when the running shift started",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftStart": {
+    "description": "Presence action: opens a shift"
+  },
+  "@riderShiftStay": {
+    "description": "End dialog: keep the shift running"
+  },
+  "@riderShiftTitle": {
+    "description": "The shift screen's title"
+  },
   "@riderShopAsCustomer": {
     "description": "Row on the rider home: open the customer app"
   },
@@ -739,7 +824,7 @@
   "riderPoolFeeIncluded": "Includes {amount} delivery fee",
   "riderPoolItems": "{count} items",
   "riderPoolNoPrep": "Nothing to prepare, collect it now",
-  "riderPoolOffline": "Go online to see open orders.",
+  "riderPoolOffline": "Start a shift to see open orders",
   "riderPoolOpen": "{count} open",
   "riderPoolTaken": "Another rider took this order.",
   "riderPoolTitle": "Open orders",
@@ -760,6 +845,25 @@
   "riderRetry": "Try again",
   "riderSectionAccount": "Account",
   "riderSectionSupport": "Support",
+  "riderShiftAlreadyOpen": "You're already on a shift",
+  "riderShiftCollected": "Collected",
+  "riderShiftDeliveries": "Deliveries",
+  "riderShiftEarned": "Earned",
+  "riderShiftEnd": "End shift",
+  "riderShiftEndBody": "You collected {cash} in cash on this shift. Hand it in when the team settles with you",
+  "riderShiftEndTitle": "End your shift?",
+  "riderShiftEndedAt": "Shift ended {time}",
+  "riderShiftEndedCash": "Shift ended. Cash you collected: {cash}",
+  "riderShiftError": "We couldn't load your shift. Try again",
+  "riderShiftNotOn": "Not on shift",
+  "riderShiftNotOpen": "You're not on a shift",
+  "riderShiftNotYours": "That shift isn't yours",
+  "riderShiftOpenMoney": "Open my money",
+  "riderShiftRange": "{start} to now, {duration}",
+  "riderShiftSince": "On shift since {time}",
+  "riderShiftStart": "Start shift",
+  "riderShiftStay": "Stay on shift",
+  "riderShiftTitle": "This shift",
   "riderShopAsCustomer": "Shop as a customer",
   "riderSignOut": "Sign out",
   "riderSignedOutAction": "Sign in",

@@ -432,7 +432,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderPoolNoPrep => 'مفيش حاجة تتحضّر، استلم على طول';
 
   @override
-  String get riderPoolOffline => 'خلّيك متاح عشان تشوف الطلبات المتاحة.';
+  String get riderPoolOffline => 'ابدأ وردية عشان تشوف الطلبات المتاحة';
 
   @override
   String riderPoolOpen(int count) {
@@ -501,6 +501,73 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String get riderSectionSupport => 'الدعم';
+
+  @override
+  String get riderShiftAlreadyOpen => 'انت في وردية بالفعل';
+
+  @override
+  String get riderShiftCollected => 'حصّلت';
+
+  @override
+  String get riderShiftDeliveries => 'توصيلات';
+
+  @override
+  String get riderShiftEarned => 'كسبت';
+
+  @override
+  String get riderShiftEnd => 'خلّص الوردية';
+
+  @override
+  String riderShiftEndBody(String cash) {
+    return 'حصّلت $cash كاش في الوردية دي. سلّمها لما الفريق يحاسبك';
+  }
+
+  @override
+  String get riderShiftEndTitle => 'تخلّص الوردية؟';
+
+  @override
+  String riderShiftEndedAt(String time) {
+    return 'الوردية خلصت $time';
+  }
+
+  @override
+  String riderShiftEndedCash(String cash) {
+    return 'الوردية خلصت. حصّلت $cash';
+  }
+
+  @override
+  String get riderShiftError => 'معرفناش نجيب الوردية. جرّب تاني';
+
+  @override
+  String get riderShiftNotOn => 'مش في وردية';
+
+  @override
+  String get riderShiftNotOpen => 'انت مش في وردية';
+
+  @override
+  String get riderShiftNotYours => 'الوردية دي مش بتاعتك';
+
+  @override
+  String get riderShiftOpenMoney => 'افتح فلوسي';
+
+  @override
+  String riderShiftRange(String start, String duration) {
+    return '$start لحد دلوقتي، $duration';
+  }
+
+  @override
+  String riderShiftSince(String time) {
+    return 'في وردية من $time';
+  }
+
+  @override
+  String get riderShiftStart => 'ابدأ وردية';
+
+  @override
+  String get riderShiftStay => 'لأ، كمّل';
+
+  @override
+  String get riderShiftTitle => 'الوردية دي';
 
   @override
   String get riderShopAsCustomer => 'اطلب كعميل';

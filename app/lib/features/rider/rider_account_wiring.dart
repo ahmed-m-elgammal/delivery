@@ -18,13 +18,15 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
   final dial = riderOpenLink;
   final services = RiderAccountServices(
     account: riderAccountOverride ?? SupabaseRiderAccount.initialized(),
+    // the shift is the presence control's state (0180), so it rides the same
+    // seam the pill reads
+    shifts: SupabaseRiderShift.initialized(),
     // the device preference first, the profile best effort, then the app
     onLanguageSelected: riderLanguageSelected(settings, appLocale),
     onCall: dial == null
         ? null
         : (phone) => dial(Uri(scheme: 'tel', path: phone)),
-    onOpenLink: (link) =>
-        launchUrl(link, mode: LaunchMode.externalApplication),
+    onOpenLink: (link) => launchUrl(link, mode: LaunchMode.externalApplication),
     canOpenLink: (link) async {
       try {
         return await canLaunchUrl(link);

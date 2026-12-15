@@ -1,4 +1,5 @@
 import 'rider_notifications.dart';
+import 'rider_shift.dart';
 
 /// The rider's own profile row: what the header shows and whether a deletion
 /// request is already in. There is no photo column on `users`, so the header
@@ -26,7 +27,20 @@ String? _clean(String? value) {
 /// errors spell them. The screen shows the sentence of whichever code came
 /// back, never the client's own guess at which one matters more: the server
 /// checks the codes in its own order and the two can overlap.
-enum RiderRefusalCode { activePart, cashUnsettled, noRiderRow, notARider }
+///
+/// [shiftOpen], [noOpenShift] and [noShift] are 0180's three. They exist
+/// because a start and an end are asked for by name: a second start is refused
+/// rather than quietly given a second period, and an end with nothing running
+/// is refused rather than reported as done.
+enum RiderRefusalCode {
+  activePart,
+  cashUnsettled,
+  noRiderRow,
+  notARider,
+  shiftOpen,
+  noOpenShift,
+  noShift,
+}
 
 /// The server said no, with one of [RiderRefusalCode].
 class RiderRefusal implements Exception {
@@ -35,14 +49,14 @@ class RiderRefusal implements Exception {
   final RiderRefusalCode code;
 }
 
-/// Reads and writes the rider's own account: profile, online flag and the
-/// deletion request. Writes go through the server's functions only.
+/// Reads and writes the rider's own account: profile, the online toggle and
+/// the deletion request. Writes go through the server's functions only.
+///
+/// There is no read of `is_online` here any more (0180): the flag and the shift
+/// are one fact, so it arrives with the shift ([RiderShift.isOnline]) in one
+/// call rather than as a second read that could straddle a write.
 abstract interface class RiderAccountRepository {
   Future<RiderProfile> loadProfile();
-
-  /// `riders.is_online`, as the server holds it. Null when this user has no
-  /// riders row at all: that is not "offline", there is nobody to be offline.
-  Future<bool?> isOnline();
 
   /// `set_rider_online`. Returns the state the server accepted. Throws
   /// [RiderRefusal] when the server refuses.
@@ -82,6 +96,7 @@ class RiderSupport {
 class RiderAccountServices {
   const RiderAccountServices({
     required this.account,
+    required this.shifts,
     required this.onLanguageSelected,
     this.support = const RiderSupport(),
     this.onCall,
@@ -92,6 +107,11 @@ class RiderAccountServices {
   });
 
   final RiderAccountRepository account;
+
+  /// The rider's own shift (0180). It rides this seam because the presence
+  /// control reads it and that control belongs to the rider's own account
+  /// surface, not because a profile row needs it.
+  final RiderShiftRepository shifts;
 
   /// Saves the language and applies it to the running app.
   final Future<void> Function(String languageCode) onLanguageSelected;

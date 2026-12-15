@@ -10,6 +10,7 @@ import '../domain/rider_order_actions.dart';
 import '../domain/rider_pool.dart';
 import '../domain/rider_history.dart';
 import '../domain/rider_statement.dart';
+import 'rider_account_action.dart';
 import 'rider_done_view.dart';
 import 'rider_history_view.dart';
 import 'rider_home_list.dart';
@@ -90,6 +91,7 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
   late final RiderPresenceViewModel? _presence = widget.services == null
       ? null
       : RiderPresenceViewModel(
+          shifts: widget.services!.shifts,
           account: widget.services!.account,
           hasUnfinished: () => _viewModel.unfinished,
           isHidden: () => _viewModel.unfinishedIsHidden,
@@ -224,25 +226,6 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
     };
   }
 
-  Widget _accountAction(RiderLocalizations l10n) {
-    final services = widget.services;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-      child: services == null
-          ? AppButton(
-              label: l10n.riderSignOut,
-              kind: AppButtonKind.text,
-              onPressed: widget.onSignOut,
-            )
-          : AppButton(
-              label: l10n.riderAccountEntry,
-              kind: AppButtonKind.text,
-              leading: const Icon(Icons.person_rounded),
-              onPressed: () => _openAccount(services),
-            ),
-    );
-  }
-
   void _selectTab(int tab) {
     if (tab == _tab) return;
     AppHaptic.selection.fire();
@@ -312,13 +295,24 @@ class _RiderHomeScreenState extends State<RiderHomeScreen>
       orderFor: _viewModel.cardFor,
       onOpen: (order) => _open(order, widget.actions!),
       child: Scaffold(
-        appBar: AppAppBar(title: title, actions: [_accountAction(l10n)]),
+        appBar: AppAppBar(
+          title: title,
+          actions: [
+            RiderAccountAction(
+              services: widget.services,
+              onSignOut: widget.onSignOut,
+              onOpenAccount: () => _openAccount(widget.services!),
+            ),
+          ],
+        ),
         body: Column(
           children: [
             RiderPresenceBar(
               viewModel: _viewModel,
               presence: _presence,
               canCallSupport: widget.services?.canCall ?? false,
+              shifts: widget.services?.shifts,
+              onOpenMoney: statements == null ? null : () => _selectTab(1),
             ),
             Expanded(
               child: statements == null

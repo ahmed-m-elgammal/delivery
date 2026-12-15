@@ -20,4 +20,9 @@ String riderRefusalText(
     canCallSupport
         ? l10n.riderRefusedNoRiderRowSupport
         : l10n.riderRefusedNoRiderRow,
+  // the shift's three (0180): a start while one runs, an end when none is,
+  // and an id that is not the caller's
+  RiderRefusalCode.shiftOpen => l10n.riderShiftAlreadyOpen,
+  RiderRefusalCode.noOpenShift => l10n.riderShiftNotOpen,
+  RiderRefusalCode.noShift => l10n.riderShiftNotYours,
 };

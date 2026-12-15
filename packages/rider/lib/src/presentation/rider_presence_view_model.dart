@@ -1,11 +1,23 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_account.dart';
+import '../domain/rider_shift.dart';
 
-/// The online pill: shows only what the server holds. A write that fails or is
-/// refused leaves the state as it was and says why.
+/// The presence control: the rider's shift, and - while one is open - whether
+/// he is taking work.
+///
+/// Two questions, one source. A shift is the day: when it started, what the
+/// period came to. Online is whether work is coming to him right now. The
+/// server writes the two together (0180) and cannot hold an online rider with
+/// no shift, so one read of the shift carries both and the control can never
+/// show the flag and the period out of step.
+///
+/// Nothing here is guessed: a failed read leaves an unknown state with a
+/// retry, a refused write shows the server's own code, and a write that fails
+/// without one says it did not change.
 class RiderPresenceViewModel extends ChangeNotifier {
   RiderPresenceViewModel({
+    required this._shifts,
     required this._account,
     required this._hasUnfinished,
     this._isHidden = _never,
@@ -13,6 +25,7 @@ class RiderPresenceViewModel extends ChangeNotifier {
 
   static bool _never() => false;
 
+  final RiderShiftRepository _shifts;
   final RiderAccountRepository _account;
 
   /// The one "unfinished" answer ([RiderOrdersSnapshot.unfinished]): true,
@@ -22,6 +35,7 @@ class RiderPresenceViewModel extends ChangeNotifier {
   /// True when the server counts an unfinished order the list does not show.
   final bool Function() _isHidden;
 
+  RiderShift? _shift;
   bool? _online;
   bool _noRiderRow = false;
   bool _loadFailed = false;
@@ -31,17 +45,22 @@ class RiderPresenceViewModel extends ChangeNotifier {
   bool _writeFailed = false;
   bool _disposed = false;
 
-  /// Null until the server has answered; the pill is hidden until then.
+  /// The rider's shift as the server holds it. Null until the first read; a
+  /// payload with no shift id means he has never had one, which is "Not on
+  /// shift" and not an error.
+  RiderShift? get shift => _shift;
+
+  /// Whether he is taking work right now. Null until the server has answered.
   bool? get online => _online;
   bool get busy => _busy;
 
-  /// The server has no riders row for this user. The pill stays hidden and the
-  /// screen says so on load, instead of showing Offline and failing on a tap.
+  /// The server has no riders row for this user. The control says so on load
+  /// instead of offering a start that cannot work.
   bool get noRiderRow => _noRiderRow;
 
-  /// The first read threw, so the state is not known. The pill then shows an
+  /// The first read threw, so nothing is known. The control then shows an
   /// explicit unknown state with a retry, never nothing.
-  bool get loadFailed => _loadFailed && _online == null && !_noRiderRow;
+  bool get loadFailed => _loadFailed && _shift == null && !_noRiderRow;
 
   /// A read is in flight.
   bool get reading => _reading;
@@ -63,16 +82,14 @@ class RiderPresenceViewModel extends ChangeNotifier {
   bool get needsConfirmToGoOffline =>
       _online == true && _hasUnfinished() != true;
 
-  /// Reads the server's flag. A read during a write is skipped: the write's
-  /// own answer is newer.
+  /// Reads the shift and, with it, the flag. A read during a write is skipped:
+  /// the write's own answer is newer.
   Future<void> load() async {
     if (_busy || _reading) return;
     _reading = true;
     _notify();
     try {
-      final state = await _account.isOnline();
-      _noRiderRow = state == null;
-      _online = state;
+      _read(await _shifts.load());
       _loadFailed = false;
     } on Object {
       // never guessed: a known state stays, an unknown one shows the retry
@@ -88,11 +105,42 @@ class RiderPresenceViewModel extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> goOnline() => _write(online: true);
+  /// Opens a shift. The presence control offers this instead of a pill when
+  /// there is no period running, because neither "online" nor "offline" is
+  /// true before one starts.
+  Future<void> startShift() => _writeShift(_shifts.start);
 
-  Future<void> goOffline() => _write(online: false);
+  Future<void> goOnline() => _writeOnline(online: true);
 
-  Future<void> _write({required bool online}) async {
+  Future<void> goOffline() => _writeOnline(online: false);
+
+  void _read(RiderShift shift) {
+    _shift = shift;
+    _online = shift.isOnline;
+    _noRiderRow = !shift.hasRiderRow;
+  }
+
+  Future<void> _writeShift(Future<RiderShift> Function() call) async {
+    if (_busy) return;
+    _busy = true;
+    _refusal = null;
+    _writeFailed = false;
+    _notify();
+    try {
+      _read(await call());
+    } on RiderRefusal catch (e) {
+      _refusal = e.code;
+    } on Object {
+      _writeFailed = true;
+    }
+    _busy = false;
+    _notify();
+  }
+
+  /// The toggle, while a shift is open. It never opens or closes a shift: the
+  /// start and the end are their own call, so a tap here cannot change the
+  /// period the money is settled against.
+  Future<void> _writeOnline({required bool online}) async {
     if (_busy) return;
     _busy = true;
     _refusal = null;

@@ -115,6 +115,91 @@
   "@riderReportTitle": {
     "description": "Arabic: Egyptian, the rider is spoken to."
   },
+  "@riderShiftAlreadyOpen": {
+    "description": "Refusal: a start while a shift is already running"
+  },
+  "@riderShiftCollected": {
+    "description": "Shift screen figure: the customers' cash taken in the period"
+  },
+  "@riderShiftDeliveries": {
+    "description": "Shift screen figure: orders finished in the period"
+  },
+  "@riderShiftEarned": {
+    "description": "Shift screen figure: his cut of the delivery fees in the period"
+  },
+  "@riderShiftEnd": {
+    "description": "The action that closes the shift"
+  },
+  "@riderShiftEndBody": {
+    "description": "End dialog: the cash he is holding, and when to hand it in",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftEndTitle": {
+    "description": "End dialog title"
+  },
+  "@riderShiftEndedAt": {
+    "description": "Shift screen: when the period closed",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftEndedCash": {
+    "description": "Shift screen after the end: what the period collected",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftError": {
+    "description": "The shift could not be read and there is nothing to show"
+  },
+  "@riderShiftNotOn": {
+    "description": "Presence line: no shift is running"
+  },
+  "@riderShiftNotOpen": {
+    "description": "Refusal: an end with no shift running"
+  },
+  "@riderShiftNotYours": {
+    "description": "Refusal: a shift id that is not the caller's"
+  },
+  "@riderShiftOpenMoney": {
+    "description": "Shift screen: the way to the money tab"
+  },
+  "@riderShiftRange": {
+    "description": "Shift screen: when the period started, and how long it has run",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftSince": {
+    "description": "Presence caption: when the running shift started",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@riderShiftStart": {
+    "description": "Presence action: opens a shift"
+  },
+  "@riderShiftStay": {
+    "description": "End dialog: keep the shift running"
+  },
+  "@riderShiftTitle": {
+    "description": "The shift screen's title"
+  },
   "@riderStepDelivered": {
     "description": "Arabic: Egyptian, the rider is spoken to."
   },
@@ -249,7 +334,7 @@
   "riderPoolFeeIncluded": "منها {amount} توصيل",
   "riderPoolItems": "{count} صنف",
   "riderPoolNoPrep": "مفيش حاجة تتحضّر، استلم على طول",
-  "riderPoolOffline": "خلّيك متاح عشان تشوف الطلبات المتاحة.",
+  "riderPoolOffline": "ابدأ وردية عشان تشوف الطلبات المتاحة",
   "riderPoolOpen": "{count} متاح",
   "riderPoolTaken": "مندوب تاني خد الطلب ده.",
   "riderPoolTitle": "الطلبات المتاحة",
@@ -270,6 +355,25 @@
   "riderRetry": "جرّب تاني",
   "riderSectionAccount": "الحساب",
   "riderSectionSupport": "الدعم",
+  "riderShiftAlreadyOpen": "انت في وردية بالفعل",
+  "riderShiftCollected": "حصّلت",
+  "riderShiftDeliveries": "توصيلات",
+  "riderShiftEarned": "كسبت",
+  "riderShiftEnd": "خلّص الوردية",
+  "riderShiftEndBody": "حصّلت {cash} كاش في الوردية دي. سلّمها لما الفريق يحاسبك",
+  "riderShiftEndTitle": "تخلّص الوردية؟",
+  "riderShiftEndedAt": "الوردية خلصت {time}",
+  "riderShiftEndedCash": "الوردية خلصت. حصّلت {cash}",
+  "riderShiftError": "معرفناش نجيب الوردية. جرّب تاني",
+  "riderShiftNotOn": "مش في وردية",
+  "riderShiftNotOpen": "انت مش في وردية",
+  "riderShiftNotYours": "الوردية دي مش بتاعتك",
+  "riderShiftOpenMoney": "افتح فلوسي",
+  "riderShiftRange": "{start} لحد دلوقتي، {duration}",
+  "riderShiftSince": "في وردية من {time}",
+  "riderShiftStart": "ابدأ وردية",
+  "riderShiftStay": "لأ، كمّل",
+  "riderShiftTitle": "الوردية دي",
   "riderShopAsCustomer": "اطلب كعميل",
   "riderSignOut": "اخرج من الحساب",
   "riderSignedOutAction": "ادخل بحسابك",
