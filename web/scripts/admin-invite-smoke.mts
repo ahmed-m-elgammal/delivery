@@ -89,8 +89,11 @@ async function serviceKey(): Promise<string> {
 const service = await serviceKey();
 const stamp = Date.now().toString(36);
 
-/** A login this script owns: created, confirmed, signed in once, and holding no role. */
-async function makeLogin(label: string): Promise<{ email: string; password: string }> {
+/**
+ * A login this script owns: created, confirmed, given a users row, signed in once,
+ * and holding no role. Its own account every run, so nothing shared is touched.
+ */
+async function makeLogin(label: string): Promise<{ id: string; email: string; password: string }> {
   const email = `${label}-${stamp}@marketak.test`;
   const password = `inv${stamp}Aa1`;
   const res = await fetch(`${url}/auth/v1/admin/users`, {
@@ -100,8 +103,36 @@ async function makeLogin(label: string): Promise<{ email: string; password: stri
   });
   const body = (await res.json().catch(() => ({}))) as { id?: string };
   if (!res.ok || !body.id) throw new Error(`could not make the ${label} login (${res.status})`);
+  const profile = await fetch(`${url}/rest/v1/users`, {
+    method: 'POST',
+    headers: {
+      apikey: service,
+      Authorization: `Bearer ${service}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates',
+    },
+    body: JSON.stringify({ id: body.id, auth_provider: 'google', display_name: label, email }),
+  });
+  if (!profile.ok) throw new Error(`could not make the ${label} profile row (${profile.status})`);
   await signIn(email, password);
-  return { email, password };
+  return { id: body.id, email, password };
+}
+
+/** The smoke's own admin: made here, granted here, never a fixture another run resets. */
+async function makeAdmin(): Promise<{ email: string; password: string }> {
+  const admin = await makeLogin('smoke-admin');
+  const granted = await fetch(`${url}/rest/v1/user_roles`, {
+    method: 'POST',
+    headers: {
+      apikey: service,
+      Authorization: `Bearer ${service}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates',
+    },
+    body: JSON.stringify({ user_id: admin.id, role: 'admin', status: 'approved', decided_at: new Date().toISOString() }),
+  });
+  if (!granted.ok) throw new Error(`could not grant the smoke's own admin (${granted.status})`);
+  return admin;
 }
 
 // 1. no session --------------------------------------------------------------
@@ -138,8 +169,9 @@ report(
 );
 
 // 4. the admin signs in on the deployed site ---------------------------------
-const adminEmail = need('CYCLE_ADMIN_EMAIL');
-const adminPassword = need('CYCLE_ADMIN_PASSWORD');
+const own = await makeAdmin();
+const adminEmail = own.email;
+const adminPassword = own.password;
 const admin = await signIn(adminEmail, adminPassword);
 const browser = await chromium.launch();
 const page: Page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
@@ -150,7 +182,7 @@ await page.locator('input[autocomplete="username"]').fill(adminEmail);
 await page.locator('input[autocomplete="current-password"]').fill(adminPassword);
 await page.locator('button[type="submit"]').click();
 await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 }).catch(() => undefined);
-report('the seeded admin signs in on the deployed site', !page.url().includes('/login'), page.url());
+report('the smoke\'s own admin signs in on the deployed site', !page.url().includes('/login'), page.url());
 
 await page.goto(`${site}/admin/admins/?lang=en`, { waitUntil: 'networkidle' });
 report('the admins screen opens for an admin', (await bodyText()).includes('Who is an admin'), page.url());
