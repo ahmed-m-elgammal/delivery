@@ -136,6 +136,11 @@ class AppMapActions extends StatelessWidget {
       );
     }
     final squares = <Widget>[?call, ?whatsApp];
+    if (squares.isEmpty) {
+      // A stop with no number at all: the route alone, with no gap and no
+      // empty row under it.
+      return SizedBox(height: AppSize.primaryAction, child: route);
+    }
     if (squares.length == 1) {
       // One icon beside the filled button: the row that has always shipped, and
       // the label keeps the room it needs.

@@ -40,8 +40,15 @@ Uri? riderWhatsAppLink(String? phone, {String countryCode = _egypt}) {
   final carriesCountryCode = raw.startsWith('+') || digits.startsWith('00');
   if (digits.startsWith('00')) digits = digits.substring(2);
   if (countryCode == _egypt && digits.startsWith(_egypt)) {
-    final national = digits.substring(_egypt.length);
+    // "+20 010 1234 5678" keeps the trunk zero after the country code, which
+    // WhatsApp tolerates and which is the same number: drop it before the
+    // mobile check rather than hiding a number that used to open the chat.
+    var national = digits.substring(_egypt.length);
+    if (national.startsWith('0')) national = national.substring(1);
     if (!_egyptianMobile.hasMatch(national)) return null;
+    // The link carries the canonical form, so the chat opens the same number
+    // however it was typed.
+    digits = '$_egypt$national';
   } else if (!carriesCountryCode) {
     final national = digits.startsWith('0') ? digits.substring(1) : digits;
     if (!_egyptianMobile.hasMatch(national)) return null;

@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -117,6 +118,32 @@ void main() {
       ),
     );
     expect(find.byTooltip('WhatsApp'), findsNothing);
+  });
+
+  testWidgets('a route with no contacts is the route alone, with no gap', (
+    t,
+  ) async {
+    // A stop with no number: the empty squares list must not leave a gap and
+    // an empty row under the filled button.
+    await t.pumpWidget(
+      _scene(
+        AppMapActions(
+          directionsLabel: 'Directions',
+          callLabel: 'Call customer',
+          whatsAppLabel: 'WhatsApp',
+          onDirections: () {},
+        ),
+        TextDirection.ltr,
+      ),
+    );
+    expect(find.text('Directions'), findsOneWidget);
+    final heights = t
+        .widgetList<SizedBox>(find.byType(SizedBox))
+        .map((s) => s.height)
+        .where((h) => h != null)
+        .toList();
+    // one row of the primary-action height and nothing else
+    expect(heights.where((h) => h == AppSize.primaryAction).length, 1);
   });
 
   testWidgets('with no route, each action keeps its word', (t) async {

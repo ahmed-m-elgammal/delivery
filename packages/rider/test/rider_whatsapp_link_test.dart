@@ -98,6 +98,16 @@ void main() {
         riderWhatsAppLink('+20 (0)10 1234 5678'),
         Uri.parse('https://wa.me/201012345678'),
       );
+      // and the same number with the zero written without brackets, which
+      // WhatsApp tolerates: it used to open the right chat, so it still does
+      expect(
+        riderWhatsAppLink('+20 010 1234 5678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
+      expect(
+        riderWhatsAppLink('+2001012345678'),
+        Uri.parse('https://wa.me/201012345678'),
+      );
       expect(
         riderWhatsAppLink('+20(0)1012345678'),
         Uri.parse('https://wa.me/201012345678'),
