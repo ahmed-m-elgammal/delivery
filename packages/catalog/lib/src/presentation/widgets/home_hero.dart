@@ -36,7 +36,7 @@ class HomeHero extends StatelessWidget {
       HomeHeroKind.lastOrder => LastOrderCard(order: data.lastOrder!),
       HomeHeroKind.promo => SizedBox(
         width: double.infinity,
-        height: AppSize.promoCard,
+        height: AppSize.promoCardFor(context),
         child: PromoCard(
           promo: data.promos.first,
           onTap: promoTap?.call(data.promos.first),

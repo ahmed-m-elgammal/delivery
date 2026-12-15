@@ -185,6 +185,13 @@ abstract final class AppSize {
   /// Home: height of a promo carousel card.
   static const double promoCard = 112;
 
+  /// The promo card's height at the device's text scale: [promoCard] at the
+  /// default size, taller when the phone is set larger, so the badge, title
+  /// and subtitle are not clipped. At 1.3 the fixed 112 left the card's
+  /// column 14 px short and the overflow bar was drawn over the subtitle.
+  static double promoCardFor(BuildContext context) =>
+      promoCard * MediaQuery.textScalerOf(context).scale(1.0);
+
   /// Home: side of the icon tile inside a category tile.
   static const double categoryIcon = 40;
 
