@@ -310,6 +310,20 @@ With 0191 applied, the steps are:
    twice, and prints the role row it ended with.
 3. Sign in at `https://<dashboard>/login/` and check you land on `/admin/`.
    A signed-in non-admin is sent to the vendor area instead
+
+**Admins 2, 3 and 4 do not need step 2.** From `0192_admin_invite.sql` an
+existing admin opens `/admin/admins/` on the dashboard, types the address and
+presses Send the invite: the address gets an invite email, and the admin role is
+granted at once. The browser never holds a service key. The button calls the
+`invite-admin` edge function, which asks the auth server who is signed in, then
+asks `user_roles` whether that person holds an approved admin role (the same
+question `is_admin()` asks), and refuses everyone else with a 403 before it
+creates anything. Both the button and "Grant admin" write the role through the
+same function, `grant_admin()`, so there is one writer and two callers.
+
+Step 2 above is still the way to make the **first** admin, because the button
+needs an admin to press it. What is still Ali's: the first login (step 1) and one
+Grant admin run (step 2), on whichever project the dashboards point at.
    (`web/src/features/auth/presentation/components/SessionGate.tsx`).
 
 Every later admin is made the same way: create the login, then run the
@@ -540,14 +554,20 @@ summary line that says the object was read back and matched.
     added**, because a check against a domain nobody controls is a hole rather
     than a lock - whoever registers that domain later owns every address that
     would pass it. The role exists (`user_roles.role = 'admin'`,
-    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`), but the only way to
-    grant it today is the "Grant admin" workflow
-    (`.github/workflows/grant-admin.yml`), which runs as the project owner and
-    therefore accepts any address with a `public.users` row. So the rule is
-    held by who can run that workflow, not by the database. The smallest change
-    that moves it into the database is a `grant_admin(p_email)` function that
-    refuses a caller who is not an admin, granted to `authenticated`, with the
-    workflow calling it; `user_roles` needs no change for that.
+    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`). Two paths grant it,
+    and both write through one function, `grant_admin(p_user_id, p_decided_by)`
+    in `0192_admin_invite.sql`:
+    - the "Grant admin" workflow (`.github/workflows/grant-admin.yml`), which
+      resolves an address with `grant_admin_by_email` and runs as the project
+      owner, so it accepts any address with a live `public.users` row;
+    - the dashboard's `/admin/admins/` screen, through the `invite-admin` edge
+      function, which checks the caller's own approved admin row before it
+      creates anything and passes that caller as the decider.
+    `grant_admin` is executable by the service role and the database owner and by
+    nobody else: it is deliberately **not** granted to `authenticated`, so a
+    browser cannot reach it even if the person is an admin. The role is also
+    re-checked inside the writer at the moment of the write, and every grant
+    leaves an `admin_granted` row in `audit_log`.
   - **How a vendor's login is created.** Ali described a generated password
     with an optional change on the first sign-in. The recommendation is a
     one-time invite link: no secret sits in a mailbox and the vendor sets their

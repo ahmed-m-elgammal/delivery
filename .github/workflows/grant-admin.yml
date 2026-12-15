@@ -8,6 +8,10 @@ name: Grant admin
 # and a password, confirmed. Then run this with the same email. Running it twice
 # is harmless, and it prints the role row it ended with.
 #
+# The write is grant_admin() in supabase/migrations/0192_admin_invite.sql, the
+# same function the dashboard's invite screen calls through the invite-admin
+# edge function. One writer for the admin role, two callers.
+#
 # Secrets: SUPABASE_PROD_PROJECT_REF, SUPABASE_PROD_DB_PASSWORD.
 # Variable: SUPABASE_PROD_DB_HOST (optional host:port; empty means probe).
 # docs/production-go-live.md part 6 is the step-by-step for Ali.
@@ -49,39 +53,32 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
 
       - name: grant the admin role to that email
+        # The write itself is grant_admin() (0192), the same function the
+        # dashboard's invite calls, so the role has one writer and this workflow
+        # is a caller of it rather than a second copy of the upsert. The address
+        # is handed to the block through a session setting because psql fills
+        # :'email' in a plain statement but not inside a dollar quoted one.
         run: |
           export PGPASSWORD="$SUPABASE_DB_PASSWORD"
           CONN="$(source tools/supabase_conn.sh)"
-          # psql fills :'email' in a plain statement, but not inside a dollar
-          # quoted block, so the address is handed to the block through the
-          # session setting instead. One session, one transaction's worth of
-          # work: a missing login raises and grants nothing.
           psql "$CONN" -v ON_ERROR_STOP=1 -q -v email="$EMAIL" <<'SQL'
           select set_config('marketak.grant_email', :'email', false);
+          -- a missing login is the one refusal worth spelling out for whoever
+          -- ran this: grant_admin() says 'grant_admin:no_login', this says what
+          -- to do about it. Nothing is granted either way.
           do $$
           declare
-            v_id uuid;
             v_email text := lower(btrim(coalesce(current_setting('marketak.grant_email', true), '')));
           begin
             if v_email = '' then
               raise exception 'an email is required';
             end if;
-            select id into v_id from public.users where lower(btrim(email)) = v_email
-             order by created_at limit 1;
-            if v_id is null then
+            if not exists (select 1 from public.users where lower(btrim(email)) = v_email) then
               raise exception 'no login with that email yet: create it under Authentication, Users, Add user, then run this again';
             end if;
-            insert into public.user_roles (user_id, role, status, decided_at)
-              values (v_id, 'admin', 'approved', now())
-            on conflict (user_id, role) do update
-              set status = 'approved', decided_at = now();
           end $$;
-          -- the answer: the email, the role and its status
-          select u.email, r.role, r.status, r.decided_at
-            from public.user_roles r
-            join public.users u on u.id = r.user_id
-           where r.role = 'admin'
-             and lower(btrim(u.email)) = lower(btrim(current_setting('marketak.grant_email', true)));
+          -- the answer: the email, the role, its status and when it was decided
+          select grant_admin_by_email(:'email') as granted;
           SQL
 
       - name: record it in the run summary

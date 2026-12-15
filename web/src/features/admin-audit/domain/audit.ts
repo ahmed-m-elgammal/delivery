@@ -95,13 +95,12 @@ export function dayEnd(day: string): string | null {
   return new Date(year, month - 1, date, 23, 59, 59, 999).toISOString();
 }
 
-/** The local calendar day of a timestamp, as 'YYYY-MM-DD', for the shared date formatter. */
-export function localDay(iso: string): string {
-  const date = new Date(iso);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
+/**
+ * The local calendar day of a timestamp: one definition, in the shared formatter.
+ * A relative path, not the '@/' alias: the node test runner reads these files
+ * directly and does not know the alias.
+ */
+export { localDay } from '../../../lib/format.ts';
 
 /** A filter is on when it would narrow the list. */
 export function hasFilters(query: Pick<AuditQuery, 'actorId' | 'action' | 'from' | 'to'>): boolean {

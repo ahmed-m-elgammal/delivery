@@ -66,6 +66,11 @@ jobs:
           # repo variables, set from the map-tiles workflow summary. Empty: local defaults.
           NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           NEXT_PUBLIC_MAP_ASSETS_URL: ${{ vars.MAP_ASSETS_URL }}
+          # The admin invite screen, switched on for this project only: this is
+          # the project deploy-functions.yml deploys invite-admin to. The
+          # production workflow leaves it unset, so the production build has no
+          # button whose function is not there.
+          NEXT_PUBLIC_ADMIN_INVITE: '1'
         run: npm run build
 
       - name: create the Pages project (no-op when it exists)
