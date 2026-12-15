@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_account.dart';
+import '../domain/rider_money_window.dart';
 import '../domain/rider_statement.dart';
 
 enum RiderDoneStatus { loading, ready, error }
@@ -214,7 +215,7 @@ class RiderDoneViewModel extends ChangeNotifier {
     try {
       while (_hasMore && pages < _todayPageCap) {
         final oldest = _entries.isEmpty ? null : _entries.last.displayAt;
-        if (oldest == null || oldest.isBefore(startOfToday)) break;
+        if (oldest == null || oldest.isBefore(startOfRiderDay(_clock()))) break;
         final page = await statements.load(
           limit: pageSize,
           before: _rows.last.id,
@@ -245,43 +246,18 @@ class RiderDoneViewModel extends ChangeNotifier {
     if (read) _notify();
   }
 
-  /// Today's earnings and the period's, off the entries on screen.
-  ///
-  /// The boundary of "today" is midnight on the phone's own calendar, the same
-  /// boundary the day headers under this figure use: the app carries no time
-  /// zone database, so the OS gives a rider in Egypt the Cairo day and the
-  /// server's `ended_at` arrives on the device clock (AppInstant.parse). A
-  /// server-side Cairo wall clock is the fix if this screen ever needs the day
-  /// to be the company's rather than the phone's.
-  ///
-  /// Each entry is one order and carries its order's own `earned`, summed in
-  /// SQL over the whole ledger (0147), so this adds one order once. A row that
-  /// belongs to no order - a hand-in, a credit, a payout - carries no earning
-  /// and adds nothing. Nothing here touches the ledger: it is a read of what
-  /// the server already said.
+  /// Today's earnings and the period's, off the entries on screen. The rules
+  /// for both, and for where "today" starts, live in [RiderMoneyWindow].
   void _sumEarnings() {
-    final from = startOfToday;
-    var today = 0;
-    var period = 0;
-    DateTime? oldest;
-    for (final entry in _entries) {
-      final at = entry.displayAt;
-      final earned = entry.earnedPiasters ?? 0;
-      if (at == null) continue;
-      period += earned;
-      if (oldest == null || at.isBefore(oldest)) oldest = at;
-      if (!at.isBefore(from)) today += earned;
-    }
-    _todayEarned = today;
-    _periodEarned = period;
-    _periodStart = oldest;
-    _todayComplete = !_hasMore || (oldest != null && oldest.isBefore(from));
-  }
-
-  /// Midnight today, on the phone's calendar.
-  DateTime get startOfToday {
-    final now = _clock();
-    return DateTime(now.year, now.month, now.day);
+    final window = RiderMoneyWindow.of(
+      _entries,
+      from: startOfRiderDay(_clock()),
+      hasMore: _hasMore,
+    );
+    _todayEarned = window.today;
+    _periodEarned = window.period;
+    _periodStart = window.start;
+    _todayComplete = window.todayComplete;
   }
 
   /// Read once per view model, best effort, and never in the way of the money
