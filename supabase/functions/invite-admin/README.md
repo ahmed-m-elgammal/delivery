@@ -32,19 +32,20 @@ the key stays in this function's environment.
 
 ## Answers
 
-| Situation                                 | Answer                                                    | What the screen says                                         |
-| ----------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------ |
-| preflight                                 | `204`, CORS headers                                       | nothing: the browser proceeds                                |
-| not signed in / bad token                 | `401 missing_session` / `401 bad_session`                 | your session ended, sign in again                            |
-| signed in, not an approved admin          | `403 not_admin`                                           | you are not an admin                                         |
-| no address, or not an address             | `400 bad_email`                                           | check the address                                            |
-| invited and granted                       | `200 {email, role, status, already_admin, invited: true}` | invite sent, role is on                                      |
-| the address already has a login           | `409 exists` + the account                                | "X already has a login. Make that account an admin?"         |
-| confirmed, and that account was granted   | `200 {invited: false}`                                    | the role is on                                               |
-| the account changed between the two steps | `409 changed`                                             | start again                                                  |
-| the invite failed (rate limit, mailer)    | `502 invite_failed`                                       | the invite did not go, nothing changed                       |
-| a login with no profile row               | `409 no_login`                                            | the invite is out; they must sign in once, then invite again |
-| the database refused the grant            | `502 grant_failed`                                        | the role was not granted                                     |
+| Situation                                  | Answer                                                    | What the screen says                                                                      |
+| ------------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| preflight                                  | `204`, CORS headers                                       | nothing: the browser proceeds                                                             |
+| not signed in / bad token                  | `401 missing_session` / `401 bad_session`                 | your session ended, sign in again                                                         |
+| signed in, not an approved admin           | `403 not_admin`                                           | you are not an admin                                                                      |
+| no address, or not an address              | `400 bad_email`                                           | check the address                                                                         |
+| invited and granted                        | `200 {email, role, status, already_admin, invited: true}` | invite sent, role is on                                                                   |
+| the address already has a login            | `409 exists` + the account                                | "X already has a login. Make that account an admin?"                                      |
+| confirmed, and that account was granted    | `200 {invited: false}`                                    | the role is on                                                                            |
+| the account changed between the two steps  | `409 changed`                                             | start again                                                                               |
+| the login has never been confirmed or used | `409 never_signed_in`                                     | that is not someone who has this address yet; ask them to sign in once, then invite again |
+| the invite failed (rate limit, mailer)     | `502 invite_failed`                                       | the invite did not go, nothing changed                                                    |
+| a login with no profile row                | `409 no_login`                                            | the invite is out; they must sign in once, then invite again                              |
+| the database refused the grant             | `502 grant_failed`                                        | the role was not granted                                                                  |
 
 The last one matters: the invite is already in the world, so the answer says so instead of claiming
 nothing happened.
