@@ -69,16 +69,21 @@ select t_assert(not has_function_privilege('anon', 'branding_reserve_upload()', 
 -- counts invisible and unwritable
 select t_assert(has_table_privilege('authenticated', 'branding_uploads', 'select'),
   'a client may select, and sees nothing');
+select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
+select t_assert((select count(*) from branding_uploads) = 0,
+  'a client select answers no rows, though the function counted two');
+-- with the suite's blanket grant in force, so what refuses this write is the
+-- missing policy and not a missing privilege
+select t_assert(t_denied_0190($q$insert into branding_uploads (account, day, uploads)
+  values ('fba00000-0000-4000-8000-000000000001', current_date, 99)$q$) = 'denied',
+  'a client insert is refused by row level security');
+-- and with the blanket grant taken back, the migration's own state: only select
+-- is granted to a client
+revoke insert, update, delete on table branding_uploads from authenticated;
 select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'insert'),
   'a client may not insert a count');
 select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'update'),
   'a client may not update a count');
-select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
-select t_assert((select count(*) from branding_uploads) = 0,
-  'a client select answers no rows, though the function counted two');
-select t_assert(t_denied_0190($q$insert into branding_uploads (account, day, uploads)
-  values ('fba00000-0000-4000-8000-000000000001', current_date, 99)$q$) = 'denied',
-  'a client insert is refused by row level security');
 -- the setting goes back to what the seed holds, so nothing after this file
 -- leans on a ceiling of two
 reset role;
