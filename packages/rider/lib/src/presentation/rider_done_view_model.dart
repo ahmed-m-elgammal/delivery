@@ -181,7 +181,22 @@ class RiderDoneViewModel extends ChangeNotifier {
     // busy day must not hold the screen - or the spinner - behind six
     // sequential statement calls. [paging] is how a caller that really needs
     // the whole day waits for it.
-    _paging = _readToday(generation);
+    _paging = _readToday(generation).catchError((
+      Object error,
+      StackTrace stack,
+    ) {
+      // A failure out here - the sum, the notify, anything the paging path
+      // does after its own catch - must not become an unhandled future error
+      // that only the zone sees. It is reported the way a real fault is, and
+      // the figure stays the floor the first page painted.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'rider money tab',
+        ),
+      );
+    });
   }
 
   /// Pages back until the loaded ledger reaches yesterday, so "today" is the
