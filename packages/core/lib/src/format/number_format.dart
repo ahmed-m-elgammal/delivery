@@ -26,32 +26,35 @@ abstract final class AppNumberFormat {
     return digitsOf(text, locale);
   }
 
-  /// Pre-formatted decimal text such as money amounts or a clock time: keeps
-  /// the caller's separators, precision and AM/PM marker, and rewrites the
-  /// digits to Western. `DateFormat.jm('ar')` hands back «٧:١٢ م», which is the
-  /// Arabic-Indic pair this exists to flatten, so a line that mixes a time with
-  /// money cannot mix digit styles (Ali, 4 Dec).
-  static String digitsOf(String formatted, String locale) =>
-      _digits(formatted, locale);
-
-  static const _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
-  static const _extendedArabicIndic = '۰۱۲۳۴۵۶۷۸۹';
-
-  static String _digits(String text, String locale) {
-    if (!text.runes.any(_isEasternDigit)) return text;
-    final out = StringBuffer();
-    for (final rune in text.runes) {
-      final i = _arabicIndic.indexOf(String.fromCharCode(rune));
-      if (i >= 0) {
-        out.write(i);
-        continue;
-      }
-      final j = _extendedArabicIndic.indexOf(String.fromCharCode(rune));
-      out.write(j >= 0 ? j : String.fromCharCode(rune));
-    }
-    return out.toString();
+  /// Pre-formatted text such as a money amount or a localized date: keeps the
+  /// caller's separators and precision, and turns Arabic-Indic digits into
+  /// Western ones.
+  ///
+  /// This is not a no-op, and it used to be one. `intl` formats Arabic with
+  /// the digits its locale asks for, so a date came out as "٥ ديسمبر" - where
+  /// ٥ and ٠ are one dot apart at phone size, and a rider reads the fifth of
+  /// the month as the tenth. Western digits in both languages is Ali's rule
+  /// (4 Dec); applying it here is what makes a formatter that builds its
+  /// string from `intl` come out right, instead of every screen remembering.
+  static String digitsOf(String formatted, String locale) {
+    if (formatted.isEmpty) return formatted;
+    return formatted.replaceAllMapped(_arabicIndic, (match) {
+      final code = match.group(0)!.codeUnitAt(0);
+      final zero = code >= _extendedArabicZero
+          ? _extendedArabicZero
+          : _arabicZero;
+      return String.fromCharCode(_westernZero + (code - zero));
+    });
   }
 
-  static bool _isEasternDigit(int rune) =>
-      (rune >= 0x0660 && rune <= 0x0669) || (rune >= 0x06F0 && rune <= 0x06F9);
+  static String _digits(String text, String locale) => digitsOf(text, locale);
 }
+
+/// Arabic-Indic (U+0660-U+0669) and Extended Arabic-Indic (U+06F0-U+06F9)
+/// digits. Both ranges run in order, so each digit's Western value is its
+/// distance from its own range's zero.
+final _arabicIndic = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
+
+const _arabicZero = 0x0660;
+const _extendedArabicZero = 0x06F0;
+const _westernZero = 0x30;

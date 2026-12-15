@@ -287,6 +287,24 @@ abstract class RiderLocalizations {
   /// **'Directions'**
   String get riderDirections;
 
+  /// The period figure's label: the earnings over every ledger entry the app has loaded, dated from the oldest of them
+  ///
+  /// In en, this message translates to:
+  /// **'Since {day}'**
+  String riderMoneySince(String day);
+
+  /// The earnings figure for today, from midnight on the phone's own calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get riderMoneyToday;
+
+  /// The today figure when the ledger did not page back past midnight: it is a floor, not the whole day
+  ///
+  /// In en, this message translates to:
+  /// **'Today so far'**
+  String get riderMoneyTodaySoFar;
+
   /// Column on an order's ledger row: the cash he took on that order
   ///
   /// In en, this message translates to:
@@ -424,6 +442,30 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'{day} at {time}'**
   String riderDoneWhen(String day, String time);
+
+  /// The door: the flat number the customer typed at checkout (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Flat {flat}'**
+  String riderDoorFlat(String flat);
+
+  /// The door: the floor the customer typed at checkout (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {floor}'**
+  String riderDoorFloor(String floor);
+
+  /// The door: the building or shop the customer said it is beside (0156)
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark: {landmark}'**
+  String riderDoorLandmark(String landmark);
+
+  /// Label over the customer's own note to the rider (0156), above the note itself
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s note'**
+  String get riderDoorNote;
 
   /// The quiet button under the step, before pickup: hands the order back to the pool (0155).
   ///
@@ -776,7 +818,7 @@ abstract class RiderLocalizations {
   /// The pool card's collect figure already contains the order's delivery fee, so the rider must not add it
   ///
   /// In en, this message translates to:
-  /// **'Includes {amount} delivery fee'**
+  /// **'Includes {amount} delivery fee to the company'**
   String riderPoolFeeIncluded(String amount);
 
   /// Items in the bag(s).

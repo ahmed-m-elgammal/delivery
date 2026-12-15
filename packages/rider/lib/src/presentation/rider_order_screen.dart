@@ -30,8 +30,9 @@ class RiderOrderScreen extends StatefulWidget {
   /// Dials a phone number; null hides the call buttons.
   final void Function(String phone)? onCall;
 
-  /// Opens a link in the device's maps app; null hides the route buttons, so a
-  /// build with no launcher shows the address as text only.
+  /// Opens a link in the device: the stop's route in its maps app, and the
+  /// `wa.me` chat beside the call button. Null hides the route and WhatsApp
+  /// buttons, so a build with no launcher shows the address as text only.
   final void Function(Uri link)? onOpenMaps;
 
   /// Opens a chat with support about this order; null hides the help button in
@@ -188,9 +189,8 @@ class _RiderOrderScreenState extends State<RiderOrderScreen> {
         final problem = _problem(l10n);
         // Past the line, handing the order back is a support call: the action
         // is not drawn at all, so nothing here can only fail.
-        final supportLine = !_viewModel.canDrop &&
-                _viewModel.pastPickup &&
-                problem == null
+        final supportLine =
+            !_viewModel.canDrop && _viewModel.pastPickup && problem == null
             ? l10n.riderDropCallSupport
             : null;
         return PopScope<bool>(

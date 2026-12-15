@@ -40,7 +40,10 @@ class AppStepTracker extends StatelessWidget {
       return Container(
         width: _marker,
         height: _marker,
-        decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          shape: BoxShape.circle,
+        ),
         child: Icon(
           Icons.check_rounded,
           size: _marker * 0.6,
@@ -120,23 +123,60 @@ class AppStepTracker extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         // The labels sit in the same slot pattern as the markers above them,
         // so each word stays under its own circle in both directions.
-        Row(
-          children: [
-            for (var i = 0; i <= last; i++) ...[
-              if (i > 0) const Expanded(flex: _gapFlex, child: SizedBox()),
-              Expanded(
-                flex: _stepFlex,
-                child: Text(
-                  steps[i],
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: _labelStyle(context, i),
-                ),
-              ),
-            ],
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // The share of the row one label gets, which is the width a word
+            // has to fit into.
+            final flexes = last * (_stepFlex + _gapFlex) + _stepFlex;
+            final cell = constraints.maxWidth * _stepFlex / flexes;
+            return _labels(context, last, cell);
+          },
         ),
       ],
+    );
+  }
+
+  /// The words, one per step, each under its own marker.
+  Widget _labels(BuildContext context, int last, double cell) {
+    return Row(
+      children: [
+        for (var i = 0; i <= last; i++) ...[
+          if (i > 0) const Expanded(flex: _gapFlex, child: SizedBox()),
+          Expanded(flex: _stepFlex, child: _label(context, i, cell)),
+        ],
+      ],
+    );
+  }
+
+  /// One label, wrapped at its words and never inside one.
+  ///
+  /// A word longer than its own column - "restaurant" at 320 points and text
+  /// scale 1.3 - used to be cut in half ("To resta / urant"), because a Text
+  /// that cannot fit a word breaks it. The label now wraps to as many as three
+  /// lines and, only when a single word is still wider than the column, caps
+  /// the text scale just enough for that word: every word stays whole, the
+  /// words stay under their own circle, and the size only shrinks on the
+  /// narrowest phone at the largest scale.
+  Widget _label(BuildContext context, int i, double cell) {
+    final style = _labelStyle(context, i);
+    final scaler = MediaQuery.textScalerOf(context);
+    var longest = 0.0;
+    for (final word in steps[i].split(' ')) {
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > longest) longest = painter.width;
+    }
+    final cap = longest <= cell || longest == 0 ? 1.0 : cell / longest;
+    return Text(
+      steps[i],
+      textAlign: TextAlign.center,
+      maxLines: 3,
+      textScaler: scaler.clamp(maxScaleFactor: cap),
+      style: style,
     );
   }
 }

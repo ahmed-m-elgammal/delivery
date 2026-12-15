@@ -122,6 +122,17 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderDirections => 'Directions';
 
   @override
+  String riderMoneySince(String day) {
+    return 'Since $day';
+  }
+
+  @override
+  String get riderMoneyToday => 'Today';
+
+  @override
+  String get riderMoneyTodaySoFar => 'Today so far';
+
+  @override
   String get riderDoneColCollected => 'Collected';
 
   @override
@@ -191,6 +202,24 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderDoneWhen(String day, String time) {
     return '$day at $time';
   }
+
+  @override
+  String riderDoorFlat(String flat) {
+    return 'Flat $flat';
+  }
+
+  @override
+  String riderDoorFloor(String floor) {
+    return 'Floor $floor';
+  }
+
+  @override
+  String riderDoorLandmark(String landmark) {
+    return 'Landmark: $landmark';
+  }
+
+  @override
+  String get riderDoorNote => 'Customer\'s note';
 
   @override
   String get riderDropAction => 'Can\'t take it';
@@ -417,7 +446,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'Includes $amount delivery fee';
+    return 'Includes $amount delivery fee to the company';
   }
 
   @override

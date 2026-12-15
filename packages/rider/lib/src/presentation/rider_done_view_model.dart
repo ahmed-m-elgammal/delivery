@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/rider_account.dart';
+import '../domain/rider_money_window.dart';
 import '../domain/rider_statement.dart';
 
 enum RiderDoneStatus { loading, ready, error }
@@ -33,6 +36,11 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// Rows asked for per page (spec 4: thirty). The server clamps to 1..100.
   final int pageSize;
 
+  /// How many pages [load] may read to reach back past midnight for the today
+  /// figure. Six is 180 rows, about ninety deliveries: a day that does not fit
+  /// is a day the screen reports as a floor rather than page through forever.
+  static const int _todayPageCap = 6;
+
   /// How old the figures may be before entering the tab reads them again.
   final Duration freshFor;
 
@@ -48,6 +56,17 @@ class RiderDoneViewModel extends ChangeNotifier {
   bool _hasMore = false;
   bool _moreFailed = false;
   bool _disposed = false;
+
+  /// What he earned today, and over every entry the app has loaded, both read
+  /// off the same ledger the rows come from.
+  int _todayEarned = 0;
+  int _periodEarned = 0;
+  DateTime? _periodStart;
+  bool _todayComplete = true;
+
+  /// The pages read behind the first one, while they are being read. Exposed
+  /// so a test can wait for the whole day instead of guessing at a delay.
+  Future<void>? _paging;
 
   /// Bumped by every [load]. A page in flight belongs to the generation that
   /// asked for it, so a refresh that lands first voids it. Without this, three
@@ -84,6 +103,28 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// The last "see older" failed. The button stays, so a tap tries again.
   bool get moreFailed => _moreFailed;
 
+  /// The pages behind the first one. [load] returns after the first paint, so
+  /// this is how anything that needs the whole day waits for it.
+  Future<void> get paging => _paging ?? Future<void>.value();
+
+  /// What he made today: the sum of the orders' own earned figures on the
+  /// entries dated today, never the ledger's all-time `earned`, which answers a
+  /// different question.
+  int get todayEarnedPiasters => _todayEarned;
+
+  /// What he made over the entries the app has loaded. Its start is
+  /// [periodStart], printed beside it, because a window with no edges on screen
+  /// is a number a rider cannot check.
+  int get periodEarnedPiasters => _periodEarned;
+
+  /// The first day [periodEarnedPiasters] covers: the oldest entry loaded.
+  DateTime? get periodStart => _periodStart;
+
+  /// False when the pages loaded do not reach back past midnight, so today's
+  /// figure is a floor rather than the whole day. Only a ledger with more rows
+  /// in it than [_todayPageCap] pages can do that.
+  bool get todayComplete => _todayComplete;
+
   /// The support line the profile also reads, once it has been read.
   RiderSupport get support =>
       _support ?? services?.support ?? const RiderSupport();
@@ -104,6 +145,8 @@ class RiderDoneViewModel extends ChangeNotifier {
     final generation = ++_generation;
     try {
       final page = await statements.load(limit: pageSize);
+      // a load that lost its generation stamps nothing: not the rows, not the
+      // freshness, not the figure. The load that replaced it owns this state.
       if (generation != _generation) return;
       _statement = page;
       _rows = page.rows;
@@ -115,7 +158,13 @@ class RiderDoneViewModel extends ChangeNotifier {
       // the list was replaced, so any page in flight has nothing to append to
       _loadingMore = false;
       _status = RiderDoneStatus.ready;
-    } on Object {
+      // What the first page supports, which is the whole day on an ordinary
+      // one and a floor on a busy one. Painted before the pages behind it are
+      // read: on a long day the rider would otherwise wait through six
+      // sequential statement calls, each recomputing the all-time aggregates,
+      // before anything appeared.
+      _sumEarnings();
+    } on Exception {
       if (generation != _generation) return;
       _loadingMore = false;
       if (_statement == null) {
@@ -128,6 +177,87 @@ class RiderDoneViewModel extends ChangeNotifier {
     // read and must never hold up the number this screen exists to show.
     _notify();
     _loadSupport();
+    // Then page back for the rest of today and paint again when it lands. Not
+    // awaited: a pull to refresh stops its spinner at the first paint, and a
+    // busy day must not hold the screen - or the spinner - behind six
+    // sequential statement calls. [paging] is how a caller that really needs
+    // the whole day waits for it.
+    _paging = _readToday(generation).catchError((
+      Object error,
+      StackTrace stack,
+    ) {
+      // A failure out here - the sum, the notify, anything the paging path
+      // does after its own catch - must not become an unhandled future error
+      // that only the zone sees. It is reported the way a real fault is, and
+      // the figure stays the floor the first page painted.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'rider money tab',
+        ),
+      );
+    });
+  }
+
+  /// Pages back until the loaded ledger reaches yesterday, so "today" is the
+  /// whole day and not the part of it that fitted on the first page.
+  ///
+  /// A rider's day writes about two ledger rows per delivery, so thirty rows
+  /// can be one busy afternoon. The loop stops the moment the oldest loaded
+  /// entry is dated before today, which is the usual case after one or two
+  /// pages, and never asks for more than [_todayPageCap] pages: a day that does
+  /// not fit in that many leaves [todayComplete] false and the screen says the
+  /// figure is a floor instead of printing a wrong number as a fact.
+  Future<void> _readToday(int generation) async {
+    var pages = 0;
+    var read = false;
+    try {
+      while (_hasMore && pages < _todayPageCap) {
+        final oldest = _entries.isEmpty ? null : _entries.last.displayAt;
+        if (oldest == null || oldest.isBefore(startOfRiderDay(_clock()))) break;
+        final page = await statements.load(
+          limit: pageSize,
+          before: _rows.last.id,
+        );
+        // a refresh landed while this page was in flight: the list it would
+        // append to is gone, and the refresh computes the figures itself, so
+        // this read writes nothing at all
+        if (generation != _generation) return;
+        if (page.rows.isEmpty) {
+          _hasMore = false;
+          break;
+        }
+        _rows = [..._rows, ...page.rows];
+        _rebuildEntries();
+        _hasMore = page.rows.length >= pageSize;
+        pages++;
+        read = true;
+      }
+    } on Exception {
+      // The first page is in hand and the figure it holds is right: a page
+      // that fails on the way back to midnight leaves today a floor, not the
+      // whole screen an error. Only a failure the repository can raise is
+      // caught here - an Error is a bug and must still surface.
+    }
+    if (generation != _generation) return;
+    _sumEarnings();
+    // Nothing came back: the first paint already showed this figure.
+    if (read) _notify();
+  }
+
+  /// Today's earnings and the period's, off the entries on screen. The rules
+  /// for both, and for where "today" starts, live in [RiderMoneyWindow].
+  void _sumEarnings() {
+    final window = RiderMoneyWindow.of(
+      _entries,
+      from: startOfRiderDay(_clock()),
+      hasMore: _hasMore,
+    );
+    _todayEarned = window.today;
+    _periodEarned = window.period;
+    _periodStart = window.start;
+    _todayComplete = window.todayComplete;
   }
 
   /// Read once per view model, best effort, and never in the way of the money
@@ -184,6 +314,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       if (generation != _generation) return;
       _rows = [..._rows, ...page.rows];
       _rebuildEntries();
+      _sumEarnings();
       // a page shorter than asked for is the last one
       _hasMore = page.rows.length >= pageSize;
     } on Object {

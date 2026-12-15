@@ -11,9 +11,6 @@ import 'rider_pool_view_model.dart';
 /// rider, nearest first. Owns its view model so a failed pool read never takes
 /// the assigned list down; a claim that lands calls [onClaimed] so the home
 /// list re-reads.
-///
-/// The Arabic strings (riderPool* in rider_ar.arb) are DRAFT: Ali reads every
-/// Arabic string before it goes to production.
 class RiderPoolSection extends StatefulWidget {
   const RiderPoolSection({
     required this.pool,
