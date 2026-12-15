@@ -32,7 +32,9 @@ class RiderOnlineHeader extends StatelessWidget {
       // what starts the position loop, so the two are one tap.
       final consent = RiderLocationScope.consentOf(context);
       final reporter = RiderLocationScope.reporterOf(context);
-      await _askLocation(context, consent);
+      // nothing is asked on a build with no writer: there would be nothing to
+      // explain and no position to send
+      if (reporter != null) await _askLocation(context, consent);
       await vm.goOnline();
       if (vm.online == true) await reporter?.start();
       return;

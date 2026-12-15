@@ -51,10 +51,10 @@ class _RiderLocationScopeState extends State<RiderLocationScope>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // the first read, so the caption is right the first time the pill draws.
-    // One position is sent too: an offline rider is answered offline and the
-    // loop stops, which is one call and no GPS once it has stopped.
-    _consent.load();
+    // No writer, no surface: a build with no reporter sends nothing, so there
+    // is nothing to explain and nothing to ask. That is also every widget test
+    // that builds the rider home without location wiring.
+    if (widget.reporter != null) _consent.load();
     widget.reporter?.start();
   }
 
@@ -71,7 +71,7 @@ class _RiderLocationScopeState extends State<RiderLocationScope>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // the rider can change the permission in the settings and come back
-      _consent.load();
+      if (widget.reporter != null) _consent.load();
       widget.reporter?.resume();
     } else {
       // backgrounded or covered: the GPS stops here, which is the whole
