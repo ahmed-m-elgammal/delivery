@@ -353,13 +353,16 @@
   background: var(--color-chrome-fill-soft);
 }
 
-:global([data-surface='admin']) @media (max-width: 719px) {
-  .tiles {
-  grid-template-columns: minmax(0, 1fr);
+/* The phone block: the media query wraps the selector. Written the other way
+   round it is not CSS and the browser drops the whole block. */
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .tiles {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .card {
-  padding: var(--space-md);
-  };
+
+  :global([data-surface='admin']) .card {
+    padding: var(--space-md);
+  }
 }
 
 @media (max-width: 1119px) {

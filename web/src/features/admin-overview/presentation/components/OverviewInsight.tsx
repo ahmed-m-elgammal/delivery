@@ -32,6 +32,9 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
     secondary: day.delivered,
   }));
   const split = moneySplit(today);
+  // Any money at all on the day, in either direction: a negative platform
+  // take still has figures worth printing.
+  const hasSplitFigures = split.vendors !== 0 || split.riders !== 0 || split.marketak !== 0;
   const splitRows = [
     { id: 'vendors', label: t('admin.money.split.vendors'), value: split.vendors },
     { id: 'riders', label: t('admin.money.split.riders'), value: split.riders },
@@ -117,41 +120,48 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
         </InsightCard>
 
         <InsightCard title={t('admin.money.split.title')}>
-          {split.total > 0 ? (
-            <>
-              {/* One stacked bar for the shares, then plain rows. A bar mirrors
-                  on its own in Arabic and says the split faster than a legend
-                  strung along a rule (Ali, 15 Dec). */}
-              <div className={styles.splitBar} aria-hidden="true">
-                {splitRows.map((stop) => (
+          {/* The bar only when every segment is a real share of what customers
+              paid. A negative platform take is a real day - promos can cost
+              more than the commission - and drawing it would need a made-up
+              width, so that day gets the rows and a sentence instead. The
+              numbers never disagree with the picture because there is no
+              picture to disagree with. */}
+          {hasSplitFigures && split.total > 0 && split.marketak >= 0 ? (
+            <div className={styles.splitBar} aria-hidden="true">
+              {splitRows.map((stop) => (
+                <span
+                  key={stop.id}
+                  className={
+                    stop.id === 'marketak' ? `${styles.splitSeg} ${styles.splitSegLead}` : styles.splitSeg
+                  }
+                  style={{ flexGrow: Math.max(stop.value, 0) }}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className={layout.sectionNote}>
+              {t(split.marketak < 0 ? 'admin.money.split.negative' : 'admin.money.split.empty')}
+            </p>
+          )}
+          {hasSplitFigures ? (
+            <ul className={styles.splitRows}>
+              {splitRows.map((stop) => (
+                <li key={stop.id} className={styles.splitRow}>
                   <span
-                    key={stop.id}
-                    className={
-                      stop.id === 'marketak' ? `${styles.splitSeg} ${styles.splitSegLead}` : styles.splitSeg
-                    }
-                    style={{ flexGrow: Math.max(stop.value, 0) }}
+                    className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
+                    aria-hidden="true"
                   />
-                ))}
-              </div>
-              <ul className={styles.splitRows}>
-                {splitRows.map((stop) => (
-                  <li key={stop.id} className={styles.splitRow}>
-                    <span
-                      className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
-                      aria-hidden="true"
-                    />
-                    <span className={styles.splitLabel}>{stop.label}</span>
-                    <span className={styles.splitValue}>{money(stop.value)}</span>
+                  <span className={styles.splitLabel}>{stop.label}</span>
+                  <span className={styles.splitValue}>{money(stop.value)}</span>
+                  {split.marketak >= 0 ? (
                     <span className={styles.splitShare}>
                       {percent(Math.round((stop.value / split.total) * 100))}
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className={layout.sectionNote}>{t('admin.money.split.empty')}</p>
-          )}
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </InsightCard>
       </div>
     </>

@@ -24,7 +24,7 @@ export const arAdmin: Record<string, string> = {
   'admin.overview.lost': 'ملغية أو مرفوضة',
   'admin.overview.lostHint': 'اتعملت النهاردة ومااكتملتش',
   'admin.overview.sales': 'مبيعات الأكل',
-  'admin.overview.salesHint': 'إجمالي الأكل في الطلبات المسلّمة. ده حق المحلات.',
+  'admin.overview.salesHint': 'إجمالي الأكل في الطلبات المسلّمة، قبل أي خصم على المحل.',
   'admin.overview.fees': 'رسوم التوصيل',
   'admin.overview.feesHint': 'اللي وصّلها طيارين ماركتك. الاستلام من الفرع وطيارين المحل مالهمش رسوم.',
   'admin.overview.income': 'دخل ماركتك',

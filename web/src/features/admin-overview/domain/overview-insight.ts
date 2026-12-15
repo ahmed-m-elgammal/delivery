@@ -13,8 +13,18 @@ export function vendorDue(day: DayFigures): number {
   return Math.max(0, day.salesPiasters - day.vendorDiscountPiasters);
 }
 
-/** What the platform keeps: commission on the fees less what it funded in
- *  promos, which is how settlements and analytics already net it. */
+/**
+ * What the platform keeps: commission on the fees less what it funded in
+ * promos, which is how settlements and analytics already net it.
+ *
+ * The promo figure here comes from the order columns (0193: the parts'
+ * promo_discount plus orders.delivery_discount), while analytics reads the
+ * ledger's promo_cost entry (0068). The two agree on every fixture in the
+ * repo, including an own-rider order carrying a platform promo and a
+ * vendor-funded promo on the delivery fee. Where they ever disagree the
+ * ledger wins, because the ledger is what was actually paid out; this screen
+ * reads the order columns only because it is one aggregate over the day and
+ * should not need the ledger to render. */
 export function platformTake(day: DayFigures): number {
   return day.incomePiasters - day.promoCostPiasters;
 }

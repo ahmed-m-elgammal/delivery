@@ -26,7 +26,7 @@ export const enAdmin: Record<string, string> = {
   'admin.overview.lost': 'Cancelled or refused',
   'admin.overview.lostHint': 'Placed today, did not complete',
   'admin.overview.sales': 'Food sales',
-  'admin.overview.salesHint': 'Food total of delivered orders. The vendors are owed this.',
+  'admin.overview.salesHint': 'Food total of delivered orders, before any discount the vendor funded.',
   'admin.overview.fees': 'Delivery fees',
   'admin.overview.feesHint': 'Delivered by Marketak riders. Pickup and own-rider orders add none.',
   'admin.overview.income': 'Marketak income',
