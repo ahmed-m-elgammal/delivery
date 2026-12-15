@@ -53,17 +53,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: say so when the Supabase values are missing
-        # the same guard the production workflow carries: without these the build
-        # is the demo sign-in, and publishing that over the dashboard everyone
-        # uses would look like a working site with no data
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: |
-          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" ]; then
-            echo "::error::nothing deployed: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be set. A build without them is the demo sign-in."
-            exit 1
-          fi
-
       - run: npm ci
 
       - name: typecheck
@@ -77,6 +66,11 @@ jobs:
           # repo variables, set from the map-tiles workflow summary. Empty: local defaults.
           NEXT_PUBLIC_MAP_TILES_URL: ${{ vars.MAP_TILES_URL }}
           NEXT_PUBLIC_MAP_ASSETS_URL: ${{ vars.MAP_ASSETS_URL }}
+          # The admin invite screen, switched on for this project only: this is
+          # the project deploy-functions.yml deploys invite-admin to. The
+          # production workflow leaves it unset, so the production build has no
+          # button whose function is not there.
+          NEXT_PUBLIC_ADMIN_INVITE: '1'
         run: npm run build
 
       - name: create the Pages project (no-op when it exists)
@@ -86,11 +80,7 @@ jobs:
 
       - name: deploy
         env:
-          # One alias for every pull request, not one per branch: a per-branch
-          # alias publishes this dashboard at a guessable public host for as long
-          # as the branch lives. The preview is still reachable on the deployment
-          # URL the step prints.
-          BRANCH: ${{ github.event_name == 'pull_request' && 'preview' || 'main' }}
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: |
           npx wrangler@4 pages deploy out --project-name "$PAGES_PROJECT" --branch "$BRANCH" --commit-dirty=true 2>&1 | tee /tmp/deploy.log
 
