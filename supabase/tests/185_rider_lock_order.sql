@@ -24,12 +24,12 @@ insert into auth.users (id) values
   ('f1850000-0000-4000-8000-000000000005'),
   ('f1850000-0000-4000-8000-00000000000a');
 insert into users (id, auth_provider, display_name, email, phone, profile_complete, deleted_at) values
-  ('f1850000-0000-4000-8000-000000000001', 'google', 'Asks', 'asks@example.com', '01000001851', true, null),
-  ('f1850000-0000-4000-8000-000000000002', 'google', 'Rides', 'rides@example.com', '01000001852', true, null),
-  ('f1850000-0000-4000-8000-000000000003', 'google', 'Refused', 'refused@example.com', '01000001853', true, null),
-  ('f1850000-0000-4000-8000-000000000004', 'google', 'Stopped', 'stopped@example.com', '01000001854', true, null),
-  ('f1850000-0000-4000-8000-000000000005', 'google', 'Gone', 'gone@example.com', '01000001855', true, now()),
-  ('f1850000-0000-4000-8000-00000000000a', 'google', 'Ali', 'ali@example.com', '01000001850', true, null);
+  ('f1850000-0000-4000-8000-000000000001', 'google', 'Asks', 'asks185@example.com', '01000001851', true, null),
+  ('f1850000-0000-4000-8000-000000000002', 'google', 'Rides', 'rides185@example.com', '01000001852', true, null),
+  ('f1850000-0000-4000-8000-000000000003', 'google', 'Refused', 'refused185@example.com', '01000001853', true, null),
+  ('f1850000-0000-4000-8000-000000000004', 'google', 'Stopped', 'stopped185@example.com', '01000001854', true, null),
+  ('f1850000-0000-4000-8000-000000000005', 'google', 'Gone', 'gone185@example.com', '01000001855', true, now()),
+  ('f1850000-0000-4000-8000-00000000000a', 'google', 'Ali', 'ali185@example.com', '01000001850', true, null);
 insert into user_roles (user_id, role, status, decided_by, decided_at) values
   ('f1850000-0000-4000-8000-000000000001', 'rider', 'requested', null, null),
   ('f1850000-0000-4000-8000-000000000002', 'rider', 'approved',
@@ -73,13 +73,13 @@ select set_config('request.jwt.claims',
   '{"sub":"f1850000-0000-4000-8000-00000000000a"}', false);
 -- admin_create_rider looks the person up among live accounts, so a deleted one
 -- is not found; money_make_rider checks deleted_at again as the backstop
-select t_assert(t_ms($q$select admin_create_rider('gone@example.com', null)$q$)
+select t_assert(t_ms($q$select admin_create_rider('gone185@example.com', null)$q$)
   = 'admin_money:user_not_found',
   'a deleted account cannot be made a rider');
-select t_assert(t_ms($q$select admin_create_rider('refused@example.com', null)$q$)
+select t_assert(t_ms($q$select admin_create_rider('refused185@example.com', null)$q$)
   = 'admin_money:use_restore',
   'a refused account is refused, and told to use Restore');
-select t_assert(t_ms($q$select admin_create_rider('stopped@example.com', null)$q$)
+select t_assert(t_ms($q$select admin_create_rider('stopped185@example.com', null)$q$)
   = 'admin_money:use_restore',
   'and so is one whose driver mode was taken away');
 reset role;

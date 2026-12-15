@@ -33,19 +33,21 @@ insert into auth.users (id) values
   ('f1810000-0000-4000-8000-000000000008'),
   ('f1810000-0000-4000-8000-000000000009'),
   ('f1810000-0000-4000-8000-00000000000a'),
-  ('f1810000-0000-4000-8000-00000000000b');
+  ('f1810000-0000-4000-8000-00000000000b'),
+  ('f1810000-0000-4000-8000-00000000000c');
 insert into users (id, auth_provider, display_name, email, phone, profile_complete, deleted_at) values
-  ('f1810000-0000-4000-8000-000000000001', 'google', 'Asks Twice', 'asks@example.com', '01000001811', true, null),
-  ('f1810000-0000-4000-8000-000000000002', 'google', 'Rider', 'rider2@example.com', '01000001812', true, null),
-  ('f1810000-0000-4000-8000-000000000003', 'google', 'Was Refused', 'refused2@example.com', '01000001813', true, null),
-  ('f1810000-0000-4000-8000-000000000004', 'google', 'Was Stopped', 'stopped2@example.com', '01000001814', true, null),
-  ('f1810000-0000-4000-8000-000000000005', 'google', 'Waiting', 'waiting@example.com', '01000001815', true, null),
-  ('f1810000-0000-4000-8000-000000000006', 'google', 'Half A Number', 'half2@example.com', '12345', false, null),
-  ('f1810000-0000-4000-8000-000000000007', 'google', 'Gone', 'gone@example.com', '01000001817', true, now()),
-  ('f1810000-0000-4000-8000-000000000008', 'google', 'Gone Too', 'gone2@example.com', '01000001818', true, now()),
-  ('f1810000-0000-4000-8000-000000000009', 'google', 'Leaves', 'leaves@example.com', '01000001819', true, null),
-  ('f1810000-0000-4000-8000-00000000000a', 'google', 'Ali', 'ali2@example.com', '01000001810', true, null),
-  ('f1810000-0000-4000-8000-00000000000b', 'google', 'Fresh', 'fresh@example.com', '01000001820', true, null);
+  ('f1810000-0000-4000-8000-000000000001', 'google', 'Asks Twice', 'asks181@example.com', '01000001811', true, null),
+  ('f1810000-0000-4000-8000-000000000002', 'google', 'Rider', 'rider181@example.com', '01000001812', true, null),
+  ('f1810000-0000-4000-8000-000000000003', 'google', 'Was Refused', 'refused181@example.com', '01000001813', true, null),
+  ('f1810000-0000-4000-8000-000000000004', 'google', 'Was Stopped', 'stopped181@example.com', '01000001814', true, null),
+  ('f1810000-0000-4000-8000-000000000005', 'google', 'Waiting', 'waiting181@example.com', '01000001815', true, null),
+  ('f1810000-0000-4000-8000-000000000006', 'google', 'Half A Number', 'half181@example.com', '12345', false, null),
+  ('f1810000-0000-4000-8000-000000000007', 'google', 'Gone', 'gone181@example.com', '01000001817', true, now()),
+  ('f1810000-0000-4000-8000-000000000008', 'google', 'Gone Too', 'gone2181@example.com', '01000001818', true, now()),
+  ('f1810000-0000-4000-8000-000000000009', 'google', 'Leaves', 'leaves181@example.com', '01000001819', true, null),
+  ('f1810000-0000-4000-8000-00000000000a', 'google', 'Ali', 'ali181@example.com', '01000001810', true, null),
+  ('f1810000-0000-4000-8000-00000000000b', 'google', 'Fresh', 'fresh181@example.com', '01000001820', true, null),
+  ('f1810000-0000-4000-8000-00000000000c', 'google', 'Still Stopped', 'stillstopped181@example.com', '01000001830', true, null);
 -- requested_at is NOT NULL (0002:24), so the admin row takes the default
 insert into user_roles (user_id, role, status, requested_at, decided_by, decided_at) values
   ('f1810000-0000-4000-8000-000000000002', 'rider', 'approved', now() - interval '10 days',
@@ -61,7 +63,9 @@ insert into user_roles (user_id, role, status, requested_at, decided_by, decided
   ('f1810000-0000-4000-8000-000000000008', 'rider', 'revoked', now() - interval '7 days',
    'f1810000-0000-4000-8000-00000000000a', now() - interval '6 days'),
   ('f1810000-0000-4000-8000-000000000009', 'rider', 'approved', now() - interval '8 days',
-   'f1810000-0000-4000-8000-00000000000a', now() - interval '7 days');
+   'f1810000-0000-4000-8000-00000000000a', now() - interval '7 days'),
+  ('f1810000-0000-4000-8000-00000000000c', 'rider', 'revoked', now() - interval '9 days',
+   'f1810000-0000-4000-8000-00000000000a', now() - interval '8 days');
 insert into user_roles (user_id, role, status) values
   ('f1810000-0000-4000-8000-00000000000a', 'admin', 'approved');
 insert into riders (user_id) values
@@ -265,13 +269,14 @@ select t_assert(t_ms('select request_rider_role()') = 'rider:no_phone',
 -- override a decision: Restore is the way back for a stopped account
 select set_config('request.jwt.claims',
   '{"sub":"f1810000-0000-4000-8000-00000000000a"}', false);
-select t_assert(t_ms($q$select admin_create_rider('refused2@example.com', null)$q$)
+select t_assert(t_ms($q$select admin_create_rider('refused181@example.com', null)$q$)
   = 'admin_money:use_restore',
   'Add Rider refuses an account that was refused: Restore is the way back');
-select t_assert(t_ms($q$select admin_create_rider('stopped2@example.com', null)$q$)
+-- its own fixture, still revoked: stopped181 was restored in section 3 above
+select t_assert(t_ms($q$select admin_create_rider('stillstopped181@example.com', null)$q$)
   = 'admin_money:use_restore',
   'and an account whose driver mode was taken away');
-select admin_create_rider('fresh@example.com', null);
+select admin_create_rider('fresh181@example.com', null);
 reset role;
 select t_assert(
   (select status from user_roles
