@@ -186,7 +186,8 @@ language sql stable security definer set search_path = public, pg_temp as $$
     left join next_open n on n.vendor_id = v.id
     left join prep pr on pr.vendor_id = v.id
     left join popular po on po.vendor_id = v.id
-   where v.status = 'active' and (p_vendor_id is null or v.id = p_vendor_id)
+   where v.status = 'active' and not v.is_test
+     and (p_vendor_id is null or v.id = p_vendor_id)
    order by v.created_at, v.id
 $$;
 
