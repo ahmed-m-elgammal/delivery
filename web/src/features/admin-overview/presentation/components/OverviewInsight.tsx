@@ -35,6 +35,10 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
   // Any money at all on the day, in either direction: a negative platform
   // take still has figures worth printing.
   const hasSplitFigures = split.vendors !== 0 || split.riders !== 0 || split.marketak !== 0;
+  // The dots are the bar's legend: they only mean something while the bar is
+  // drawn. On a negative day the bar is gone, so the accent moves onto the
+  // figure that needs the eye instead of marking a legend that is not there.
+  const showsBar = hasSplitFigures && split.total > 0 && split.marketak >= 0;
   const splitRows = [
     { id: 'vendors', label: t('admin.money.split.vendors'), value: split.vendors },
     { id: 'riders', label: t('admin.money.split.riders'), value: split.riders },
@@ -126,7 +130,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
               width, so that day gets the rows and a sentence instead. The
               numbers never disagree with the picture because there is no
               picture to disagree with. */}
-          {hasSplitFigures && split.total > 0 && split.marketak >= 0 ? (
+          {showsBar ? (
             <div className={styles.splitBar} aria-hidden="true">
               {splitRows.map((stop) => (
                 <span
@@ -147,12 +151,20 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
             <ul className={styles.splitRows}>
               {splitRows.map((stop) => (
                 <li key={stop.id} className={styles.splitRow}>
-                  <span
-                    className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
-                    aria-hidden="true"
-                  />
+                  {showsBar ? (
+                    <span
+                      className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   <span className={styles.splitLabel}>{stop.label}</span>
-                  <span className={styles.splitValue}>{money(stop.value)}</span>
+                  <span
+                    className={
+                      !showsBar && stop.id === 'marketak' ? styles.splitValueLead : styles.splitValue
+                    }
+                  >
+                    {money(stop.value)}
+                  </span>
                   {split.marketak >= 0 ? (
                     <span className={styles.splitShare}>
                       {percent(Math.round((stop.value / split.total) * 100))}

@@ -70,9 +70,10 @@
   list-style: none;
 }
 
+/* Flex, not grid: the row reads the same with the legend dot and without it,
+   and the figure stays on the far edge in both states. */
 .splitRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: baseline;
   gap: var(--space-sm);
   padding-block: var(--space-2xs);
@@ -97,6 +98,8 @@
 }
 
 .splitLabel {
+  flex: 1;
+  min-width: 0;
   color: var(--color-text-secondary);
 }
 
@@ -112,4 +115,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
+}
+
+/* No legend without a bar: on a day the bar cannot be drawn, the figure that
+   needs the eye carries the accent instead. */
+.splitValueLead {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--color-primary);
 }
