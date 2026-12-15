@@ -26,9 +26,32 @@ abstract final class AppNumberFormat {
     return digitsOf(text, locale);
   }
 
-  /// Pre-formatted decimal text such as money amounts: keeps the caller's
-  /// separators and precision.
-  static String digitsOf(String formatted, String locale) => formatted;
+  /// Pre-formatted decimal text such as money amounts or a clock time: keeps
+  /// the caller's separators, precision and AM/PM marker, and rewrites the
+  /// digits to Western. `DateFormat.jm('ar')` hands back «٧:١٢ م», which is the
+  /// Arabic-Indic pair this exists to flatten, so a line that mixes a time with
+  /// money cannot mix digit styles (Ali, 4 Dec).
+  static String digitsOf(String formatted, String locale) =>
+      _digits(formatted, locale);
 
-  static String _digits(String text, String locale) => text;
+  static const _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+  static const _extendedArabicIndic = '۰۱۲۳۴۵۶۷۸۹';
+
+  static String _digits(String text, String locale) {
+    if (!text.runes.any(_isEasternDigit)) return text;
+    final out = StringBuffer();
+    for (final rune in text.runes) {
+      final i = _arabicIndic.indexOf(String.fromCharCode(rune));
+      if (i >= 0) {
+        out.write(i);
+        continue;
+      }
+      final j = _extendedArabicIndic.indexOf(String.fromCharCode(rune));
+      out.write(j >= 0 ? j : String.fromCharCode(rune));
+    }
+    return out.toString();
+  }
+
+  static bool _isEasternDigit(int rune) =>
+      (rune >= 0x0660 && rune <= 0x0669) || (rune >= 0x06F0 && rune <= 0x06F9);
 }

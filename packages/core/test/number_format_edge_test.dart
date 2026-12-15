@@ -37,9 +37,13 @@ void main() {
       expect(AppNumberFormat.digitsOf('1,250.50', 'en'), '1,250.50');
     });
 
-    test('Arabic-Indic text handed in already is left as it is', () {
-      const arabic = '١٢٣';
-      expect(AppNumberFormat.digitsOf(arabic, 'ar'), arabic);
+    // Ali, 4 Dec: digits are Western in both languages, and a clock time is
+    // where the rule was being broken - DateFormat.jm('ar') hands back «٧:١٢ م»
+    // - so the one shared formatter flattens them rather than passing them on.
+    test('Arabic-Indic digits handed in are rewritten to Western', () {
+      expect(AppNumberFormat.digitsOf('١٢٣', 'ar'), '123');
+      expect(AppNumberFormat.digitsOf('٧:١٢ م', 'ar'), '7:12 م');
+      expect(AppNumberFormat.digitsOf('۱۲۳', 'ar'), '123');
     });
 
     test('an empty locale string is fine', () {
