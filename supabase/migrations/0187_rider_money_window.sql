@@ -1,9 +1,9 @@
--- 0179: the rider statement's five sums, written once, over a window.
+-- 0187: the rider statement's five sums, written once, over a window.
 --
 -- 0113 answered the cost question (one scan, five filtered aggregates) and
 -- 0147 added the per-order figures, but the five sums themselves are a
 -- paragraph of SQL that a second reader of the same ledger would have to copy.
--- A shift (0180) is exactly that second reader: the money one period of work
+-- A shift (0188) is exactly that second reader: the money one period of work
 -- moved, read off the same rows. Copying the filters would let the shift card
 -- and the money tab disagree about the same entry, which is the one thing a
 -- rider's own money must never do.
@@ -110,7 +110,7 @@ comment on function rider_statement(int, bigint) is
   'The rider''s own ledger: five all-time aggregates, plus one page of rows. '
   'Each row also carries its order''s collected, earned, net and the time he '
   'finished it (0147). The aggregates are rider_money_window over the whole '
-  'account (0179), so a shift and this statement cannot disagree about the '
+  'account (0187), so a shift and this statement cannot disagree about the '
   'same rows.';
 
 -- internal: the statement and the shift read it, no client calls it

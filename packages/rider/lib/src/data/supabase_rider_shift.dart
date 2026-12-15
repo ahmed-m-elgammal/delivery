@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/rider_shift.dart';
 import 'rider_refusal_from_error.dart';
 
-/// Reads and writes the rider's shift through 0180's three functions. Each one
+/// Reads and writes the rider's shift through 0188's three functions. Each one
 /// scopes itself to the caller with `rider_uid()`, so this class passes no
 /// account and cannot touch anyone else's day. The refusals are the
 /// `rider:<code>` family 0090 started; the mapping lives with the account's.

@@ -56,7 +56,7 @@ class RiderOnlineHeader extends StatelessWidget {
       secondaryLabel: l10n.riderTakeBreak,
     );
     // false is "Yes, take a break"; null (outside tap, back) changes nothing.
-    // The break leaves the period open: the end is its own call (0180).
+    // The break leaves the period open: the end is its own call (0188).
     if (stay == false) await vm.goOffline();
   }
 

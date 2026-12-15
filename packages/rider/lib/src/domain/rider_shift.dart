@@ -1,10 +1,10 @@
 import 'package:core/core.dart';
 
-/// One shift, as `rider_shift_summary` returns it (0180): the period the rider
+/// One shift, as `rider_shift_summary` returns it (0188): the period the rider
 /// worked, the orders it finished, and the money the ledger wrote inside it.
 ///
 /// Every figure is the server's, summed from the same ledger rows the money tab
-/// reads (0179), so the shift and the statement cannot disagree about the same
+/// reads (0187), so the shift and the statement cannot disagree about the same
 /// entry. The only arithmetic here is the duration, and it is two times the
 /// server sent.
 ///
@@ -57,7 +57,7 @@ class RiderShift {
 
   /// `riders.is_online`: whether he is taking work right now. Only meaningful
   /// while [isOpen], because the server writes the flag and the shift together
-  /// (0180) and cannot be online without one.
+  /// (0188) and cannot be online without one.
   final bool isOnline;
 
   /// False for an approved rider whose riders row is missing: the presence bar
@@ -96,7 +96,7 @@ class RiderShift {
 }
 
 /// Reads the rider's shift, starts one and ends one. All three are the server's
-/// (0180) and scope themselves to the caller, so there is no account to pass.
+/// (0188) and scope themselves to the caller, so there is no account to pass.
 abstract interface class RiderShiftRepository {
   /// The open shift, or the last one that closed; a payload with no shift when
   /// he has never had one.

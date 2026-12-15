@@ -60,7 +60,7 @@ const String riderRefusalNotOnline = 'rider_order:not_online';
 const String riderRefusalVendorRider = 'rider_order:vendor_rider';
 const String riderRefusalNotYourOrder = 'rider_order:not_your_order';
 
-/// `rider_shift_summary()` as 0180 builds it: the open shift of the rider the
+/// `rider_shift_summary()` as 0188 builds it: the open shift of the rider the
 /// other fixtures belong to, three deliveries into the day.
 ///
 /// Written from the migration's own jsonb_build_object rather than recorded

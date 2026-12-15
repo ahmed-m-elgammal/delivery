@@ -1,4 +1,4 @@
--- 0180: a rider's shift is written, and it is the period the money is settled
+-- 0188: a rider's shift is written, and it is the period the money is settled
 -- against.
 --
 -- The hole this closes: `shifts` exists (0007:22-30), admin_decide_rider closes
@@ -9,22 +9,29 @@
 -- (063:294), and 0069 returns null for the same reason.
 --
 -- Spec 3.1, "Rider flow and dispatch": "Riders go online or offline and start
--- or end a shift. The cash ledger needs this." One act, two rows - so the flag
--- and the shift are written together, in one function and one transaction, and
--- neither can be true without the other:
+-- or end a shift. The cash ledger needs this." Two switches, and
+-- docs/schema-v1.md:90 (AGREED) keeps them apart:
 --
---   set_rider_online(p_online)  keeps its signature, its answer and its
---                               refusals (0090) and now opens or closes the
---                               shift with the flag. Going online with a shift
---                               already running is a no-op, not a second row;
---                               going offline closes the one that is open.
---   rider_start_shift()         the named start. Refused with shift_open when
---                               one is already running: a rider who taps start
+--   rider_start_shift()         opens a period and turns the flag on, in one
+--                               transaction. Refused with shift_open when one
+--                               is already running: a rider who taps start
 --                               twice is told, not handed two periods.
---   rider_end_shift()           the named end. Refused with active_part while a
---                               delivery is unfinished, the same refusal going
---                               offline has, and with no_open_shift when there
---                               is nothing to close.
+--   rider_end_shift()           closes the period and turns the flag off. It is
+--                               the only thing that closes one. Refused with
+--                               active_part while a delivery is unfinished, and
+--                               with no_open_shift when there is nothing to
+--                               close.
+--   set_rider_online(p_online)  is 0090's, as 0186 now defines it. It opens and
+--                               closes nothing: going offline is a break inside
+--                               the period. It refuses the flag with no open
+--                               shift (no_open_shift), so online implies an
+--                               open period; an open period does not imply
+--                               online.
+--
+-- Both doors take the users row first (FOR NO KEY UPDATE) and recheck that the
+-- account is live and the role approved under it, then the rider_shift advisory
+-- key: the order 0186 and the account deletion use, so no path waits on users
+-- while holding the key.
 --
 -- Ending a shift is NOT refused while cash is unsettled, and that is a
 -- decision rather than an omission. A rider's balance is settled at the counter
@@ -41,7 +48,7 @@
 -- refusal on the toggle, which 0090 deliberately keeps to two.)
 --
 -- The figures are the ledger's, never a second arithmetic: rider_money_window
--- (0179) is the one place the sums are written, the money tab reads the whole
+-- (0187) is the one place the sums are written, the money tab reads the whole
 -- account through it, and a shift reads its own window through it.
 --
 -- Errors stay P0001 with 'rider:<code>': the four 0090 has, plus shift_open,
@@ -189,12 +196,38 @@ comment on function rider_shift_summary(uuid) is
   'it, plus his online flag and whether he has a riders row. A rider with no '
   'shift gets a payload with no shift_id and zeroes.';
 
+-- Takes the caller's users row (FOR NO KEY UPDATE) and refuses unless the
+-- account is live and the rider role approved under that lock. Internal: the
+-- first lock every rider writer takes (0186), so the order is the same
+-- everywhere and nothing waits on users while holding the shift key.
+create or replace function rider_lock_live_approved(p_uid uuid) returns void
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  v_deleted timestamptz;
+  v_status text;
+begin
+  select u.deleted_at into v_deleted from users u where u.id = p_uid for no key update;
+  if not found then
+    raise exception using errcode = 'P0001', message = 'rider:not_signed_in';
+  end if;
+  select ur.status into v_status
+    from user_roles ur where ur.user_id = p_uid and ur.role = 'rider';
+  if v_deleted is not null or v_status is distinct from 'approved' then
+    raise exception using errcode = 'P0001', message = 'rider:not_a_rider';
+  end if;
+end $$;
+
 create or replace function rider_start_shift() returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
   v_uid uuid := rider_uid();
   v_shift uuid;
 begin
+  -- lock order, the one 0186 and the account deletion use: the users row
+  -- first, the advisory key second, so a start never waits on users while
+  -- holding the key. Live and approved is asked under that lock, so a revoke
+  -- or a deletion that committed first is seen here.
+  perform rider_lock_live_approved(v_uid);
   -- one start at a time per rider: two taps queue here instead of both passing
   -- the "is one open" check
   perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
@@ -202,11 +235,13 @@ begin
   if v_shift is not null then
     raise exception using errcode = 'P0001', message = 'rider:shift_open';
   end if;
-  insert into shifts (rider_id) values (v_uid) returning id into v_shift;
-  update riders set is_online = true, current_shift_id = v_shift where user_id = v_uid;
-  if not found then
+  if not exists (select 1 from riders where user_id = v_uid) then
     raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
   end if;
+  -- the new row cannot be contended, so it goes first and the flag, which
+  -- points at it, second
+  insert into shifts (rider_id) values (v_uid) returning id into v_shift;
+  update riders set is_online = true, current_shift_id = v_shift where user_id = v_uid;
   return rider_shift_summary(v_shift);
 end $$;
 
@@ -221,6 +256,8 @@ declare
   v_uid uuid := rider_uid();
   v_shift uuid;
 begin
+  -- users row first, advisory key second (see rider_start_shift)
+  perform rider_lock_live_approved(v_uid);
   perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
   -- the same refusal going offline has, checked first and in the same order
   if rider_has_active_part(v_uid) then
@@ -230,94 +267,35 @@ begin
   if v_shift is null then
     raise exception using errcode = 'P0001', message = 'rider:no_open_shift';
   end if;
-  update shifts set ended_at = now() where id = v_shift;
+  -- riders, then shifts: the order the deletion path writes them in
   update riders set is_online = false, current_shift_id = null where user_id = v_uid;
   if not found then
     raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
   end if;
+  update shifts set ended_at = now() where id = v_shift;
   return rider_shift_summary(v_shift);
 end $$;
 
 comment on function rider_end_shift() is
   'Closes the caller''s open shift and takes him offline in one transaction. '
   'Refused with active_part while a delivery is unfinished, and no_open_shift '
-  'when nothing is running. Cash is not a refusal (0180). Returns the closed '
+  'when nothing is running. Cash is not a refusal (0188). Returns the closed '
   'shift''s summary, which is what he hands cash in against.';
 
--- The toggle: the other switch, and only the other switch (docs/schema-v1.md:90,
--- AGREED: the shift switch is separate from the online switch). It keeps its
--- signature, its answer and its refusals, and it no longer opens or closes a
--- period: going offline is a break inside the day, not the end of it, and a
--- break must not split one day into two settlement periods.
---
--- What it gains is the other half of the invariant: the flag cannot be on with
--- no period to be on in. Going online with no open shift is refused with
--- no_open_shift, so the two facts cannot diverge from either side.
-create or replace function set_rider_online(p_online boolean) returns boolean
-language plpgsql volatile security definer set search_path = public, pg_temp as $$
-declare
-  v_uid uuid := rider_uid();
-begin
-  perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
-  if p_online then
-    -- 0090's first refusal stays first: a user with no riders row is told that,
-    -- not that he has no period to be online in
-    if not exists (select 1 from riders where user_id = v_uid) then
-      raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
-    end if;
-    if rider_open_shift_id(v_uid) is null then
-      raise exception using errcode = 'P0001', message = 'rider:no_open_shift';
-    end if;
-  elsif rider_has_active_part(v_uid) then
-    -- 0090's refusal, in 0090's order: an unfinished part is the reason he
-    -- cannot stop, and it is checked before anything is written
-    raise exception using errcode = 'P0001', message = 'rider:active_part';
-  end if;
-  update riders set is_online = p_online where user_id = v_uid;
-  if not found then
-    raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
-  end if;
-  return p_online;
-end $$;
-
-comment on function set_rider_online(boolean) is
-  'The rider''s own online flag (0090): whether work is coming to him now. It '
-  'never opens or closes a shift (0180) - going offline is a break inside the '
-  'day - and it is refused when there is no open shift to be online in. '
-  'Refusals: not_signed_in, not_a_rider, no_rider_row, no_open_shift, active_part.';
-
--- admin_decide_rider closes a shift (0059:127) without the lock the rider's own
--- three doors take, so a revoke racing a start could commit a revoked rider
--- online with an open shift. Same function, one lock.
-create or replace function admin_decide_rider(p_user uuid, p_decision text) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  perform money_require_admin();
-  if p_decision not in ('approve', 'reject', 'revoke') then perform money_fail('invalid_decision'); end if;
-  if not exists (select 1 from user_roles where user_id = p_user and role = 'rider') then
-    perform money_fail('not_a_rider');
-  end if;
-  if p_decision = 'approve' then
-    perform money_make_rider(p_user, null);
-    return;
-  end if;
-  -- the same key a start, an end and the toggle take, so a revoke cannot land
-  -- between a start's insert and its flag write
-  perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || p_user::text, 0));
-  update user_roles
-     set status = case p_decision when 'reject' then 'rejected' else 'revoked' end,
-         decided_by = auth.uid(), decided_at = now()
-   where user_id = p_user and role = 'rider';
-  -- driver mode goes off at once: no shift, not online
-  update riders set is_online = false, current_shift_id = null where user_id = p_user;
-  update shifts set ended_at = now() where rider_id = p_user and ended_at is null;
-end $$;
+-- set_rider_online and admin_decide_rider are NOT redefined here. 0186 owns
+-- both (users row first, live-and-approved recheck, the revision-bound four
+-- decisions) and already carries what this migration needs of them: it refuses
+-- the flag with no open shift once rider_open_shift_id exists (defined above),
+-- never opens or closes a shift itself, and its revoke takes the rider_shift
+-- key and closes the open period. Re-creating either from here would put an
+-- older body on top of 0186 on any database that applies the files out of
+-- order, so the one place each lives is 0186.
 
 -- clients call the three doors and the read; the helpers stay internal
 do $$
 declare f text;
 begin
-  foreach f in array array['rider_open_shift_id(uuid)'] loop
+  foreach f in array array['rider_open_shift_id(uuid)', 'rider_lock_live_approved(uuid)'] loop
     execute format('revoke all on function %s from public', f);
     if exists (select 1 from pg_roles where rolname = 'authenticated') then
       execute format('revoke all on function %s from authenticated', f);

@@ -22,7 +22,7 @@ import 'rider_shift_view_model.dart';
 ///
 /// Ending asks first and names the cash, because that is what the rider hands
 /// in when the team settles with him. The end is never refused for that cash
-/// (0180): only an unfinished delivery refuses it, exactly as going offline
+/// (0188): only an unfinished delivery refuses it, exactly as going offline
 /// does. When it lands, the same screen shows the closing state from the
 /// payload the end returned, and the presence bar behind it goes back to "Not
 /// on shift".
@@ -213,7 +213,7 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
 
 /// The period's three figures in the money tab's column shape: a small word
 /// over the number it names, so a rider reads the same layout in both places.
-/// Every figure is the server's (0180), and none is derived here.
+/// Every figure is the server's (0188), and none is derived here.
 class _ShiftFigures extends StatelessWidget {
   const _ShiftFigures({required this.shift, required this.locale});
 

@@ -28,7 +28,7 @@ String? _clean(String? value) {
 /// back, never the client's own guess at which one matters more: the server
 /// checks the codes in its own order and the two can overlap.
 ///
-/// [shiftOpen], [noOpenShift] and [noShift] are 0180's three. They exist
+/// [shiftOpen], [noOpenShift] and [noShift] are 0188's three. They exist
 /// because a start and an end are asked for by name: a second start is refused
 /// rather than quietly given a second period, and an end with nothing running
 /// is refused rather than reported as done.
@@ -52,7 +52,7 @@ class RiderRefusal implements Exception {
 /// Reads and writes the rider's own account: profile, the online toggle and
 /// the deletion request. Writes go through the server's functions only.
 ///
-/// There is no read of `is_online` here any more (0180): the flag and the shift
+/// There is no read of `is_online` here any more (0188): the flag and the shift
 /// are one fact, so it arrives with the shift ([RiderShift.isOnline]) in one
 /// call rather than as a second read that could straddle a write.
 abstract interface class RiderAccountRepository {
@@ -108,7 +108,7 @@ class RiderAccountServices {
 
   final RiderAccountRepository account;
 
-  /// The rider's own shift (0180). It rides this seam because the presence
+  /// The rider's own shift (0188). It rides this seam because the presence
   /// control reads it and that control belongs to the rider's own account
   /// surface, not because a profile row needs it.
   final RiderShiftRepository shifts;

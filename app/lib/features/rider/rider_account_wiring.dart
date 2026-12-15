@@ -18,7 +18,7 @@ RiderAccountServices? riderAccountServices(SettingsRepository settings) {
   final dial = riderOpenLink;
   final services = RiderAccountServices(
     account: riderAccountOverride ?? SupabaseRiderAccount.initialized(),
-    // the shift is the presence control's state (0180), so it rides the same
+    // the shift is the presence control's state (0188), so it rides the same
     // seam the pill reads. Lazy: SupabaseRiderShift.initialized() touches
     // Supabase.instance, and a widget test that builds the app has no
     // instance, so the client is built on the first read, not here.

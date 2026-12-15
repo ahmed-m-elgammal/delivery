@@ -8,7 +8,7 @@ import '../domain/rider_shift.dart';
 ///
 /// Two questions, one source. A shift is the day: when it started, what the
 /// period came to. Online is whether work is coming to him right now. The
-/// server writes the two together (0180) and cannot hold an online rider with
+/// server writes the two together (0188) and cannot hold an online rider with
 /// no shift, so one read of the shift carries both and the control can never
 /// show the flag and the period out of step.
 ///
@@ -138,7 +138,7 @@ class RiderPresenceViewModel extends ChangeNotifier {
   }
 
   /// The toggle, while a shift is open. It never opens or closes a shift
-  /// (0180): the start and the end are their own call, and going offline is a
+  /// (0188): the start and the end are their own call, and going offline is a
   /// break inside the period, so a tap here cannot change the period the money
   /// is settled against.
   Future<void> _writeOnline({required bool online}) async {
