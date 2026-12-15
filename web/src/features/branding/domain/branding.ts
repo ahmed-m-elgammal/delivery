@@ -41,6 +41,7 @@ export type BrandingFailure =
   | 'notAllowed'
   | 'invalidKey'
   | 'invalidKind'
+  | 'notStored'
   | 'vendorNotFound'
   | 'notConnected'
   | 'noSession'

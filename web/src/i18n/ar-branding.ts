@@ -23,6 +23,7 @@ export const arBranding: Record<string, string> = {
   'branding.error.notAllowed': 'المحل ده مش بتاعك.',
   'branding.error.invalidKey': 'الصورة دي مش متسجلة للمحل ده. ارفعها تاني.',
   'branding.error.invalidKind': 'المكان ده مش موجود.',
+  'branding.error.notStored': 'الصورة موصلتش. ارفعها تاني.',
   'branding.error.vendorNotFound': 'الحساب ده لسه مش مربوط بمحل.',
   'branding.error.notConnected': 'رفع الصور مش متظبط في النسخة دي.',
   'branding.error.noSession': 'انت مش مسجل دخول. سجّل الدخول وجرّب تاني.',

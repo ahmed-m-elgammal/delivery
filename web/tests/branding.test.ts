@@ -175,3 +175,33 @@ test('a refused save keeps the server code so the screen can name it', async () 
     (error: unknown) => error instanceof BrandingError && error.code === 'notAllowed',
   );
 });
+
+test('a key is confirmed only when the worker still has the picture', async () => {
+  const calls: Array<{ url: string; method: string }> = [];
+  const answer = (status: number) =>
+    createBrandingGateway('https://photos.test', async () => 'token', (async (url, init) => {
+      calls.push({ url: String(url), method: (init?.method as string) ?? 'GET' });
+      return new Response(null, { status });
+    }) as typeof fetch);
+
+  assert.equal(await answer(200).confirm(KEY), true);
+  assert.equal(calls[0].url, `https://photos.test/branding/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.jpg`);
+  assert.equal(await answer(404).confirm(KEY), false);
+  assert.equal(await answer(500).confirm(KEY), false);
+  await assert.rejects(
+    () => createBrandingGateway('https://photos.test', async () => null).confirm(KEY),
+    (error: unknown) => error instanceof BrandingGatewayError && error.code === 'noSession',
+  );
+});
+
+test('a replaced picture is dropped at the owner route, and a failure there is swallowed', async () => {
+  const calls: Array<{ url: string; method: string }> = [];
+  const gateway = createBrandingGateway('https://photos.test', async () => 'token', (async (url, init) => {
+    calls.push({ url: String(url), method: (init?.method as string) ?? 'GET' });
+    throw new Error('network down');
+  }) as typeof fetch);
+
+  await gateway.discard(KEY);
+  assert.equal(calls[0].method, 'DELETE');
+  assert.equal(calls[0].url, `https://photos.test/branding/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.jpg`);
+});

@@ -5,6 +5,7 @@ import { BrandingError, BrandingGatewayError, brandingGateway, brandingRepositor
 import { shrinkPicture } from '../data/shrink-picture';
 import {
   MAX_PICTURE_BYTES,
+  keyOf,
   pictureProblem,
   withKey,
   type Branding,
@@ -24,15 +25,19 @@ export interface BrandingState {
   /** True after the server accepted a change, until the next one. */
   saved: boolean;
   choose: (kind: BrandingKind, file: File) => Promise<void>;
-  /** Puts the slot back to the placeholder. The stored bytes are left in the bucket. */
+  /** Puts the slot back to the placeholder and removes the stored picture. */
   remove: (kind: BrandingKind) => Promise<void>;
   reload: () => Promise<void>;
 }
 
 /**
- * The signed-in vendor's logo and cover. A picture is shrunk in the browser,
- * stored by the gateway and only then written to the vendor's own row, so a
- * failed upload never leaves a key pointing at nothing.
+ * The signed-in vendor's logo and cover.
+ *
+ * The order matters and is the whole of the safety here: shrink, upload, ask the
+ * worker whether the picture is really there, and only then write the key to the
+ * vendor's row. A row therefore never points at a picture the bucket does not
+ * hold, and the picture the row stopped pointing at is removed last, best
+ * effort, once the row has moved.
  */
 export function useBranding(vendorId: string): BrandingState {
   const [loading, setLoading] = useState(true);
@@ -59,22 +64,27 @@ export function useBranding(vendorId: string): BrandingState {
     void load();
   }, [load]);
 
+  /** Writes one slot, then drops the picture it replaced. Answers whether it landed. */
   const store = useCallback(
-    async (kind: BrandingKind, key: string | null) => {
+    async (kind: BrandingKind, key: string | null): Promise<boolean> => {
       setSaving(kind);
       setSaved(false);
       setError(null);
+      const previous = branding ? keyOf(branding, kind) : '';
       try {
         const stored = await brandingRepository.save(vendorId, kind, key);
         setBranding((current) => (current ? withKey(current, kind, stored) : current));
         setSaved(true);
+        if (previous !== '' && previous !== stored) void brandingGateway?.discard(previous);
+        return true;
       } catch (caught) {
         setError(caught instanceof BrandingError ? caught.code : 'failed');
+        return false;
       } finally {
         setSaving(null);
       }
     },
-    [vendorId],
+    [branding, vendorId],
   );
 
   const choose = useCallback(
@@ -84,7 +94,8 @@ export function useBranding(vendorId: string): BrandingState {
         setError(problem);
         return;
       }
-      if (!brandingGateway) {
+      const gateway = brandingGateway;
+      if (!gateway) {
         setError('notConnected');
         return;
       }
@@ -97,12 +108,14 @@ export function useBranding(vendorId: string): BrandingState {
           setError('tooLarge');
           return;
         }
-        const key = await brandingGateway.upload(kind, picture);
-        // the key is written only after the picture is stored: a row never
-        // points at a picture the bucket does not hold
-        const stored = await brandingRepository.save(vendorId, kind, key);
-        setBranding((current) => (current ? withKey(current, kind, stored) : current));
-        setSaved(true);
+        const key = await gateway.upload(kind, picture);
+        // the worker is the only writer of the bucket, so it is the only thing
+        // that can say the picture landed; the key is written only after it does
+        if (!(await gateway.confirm(key))) {
+          setError('notStored');
+          return;
+        }
+        await store(kind, key);
       } catch (caught) {
         setError(
           caught instanceof BrandingError || caught instanceof BrandingGatewayError
@@ -113,10 +126,15 @@ export function useBranding(vendorId: string): BrandingState {
         setSaving(null);
       }
     },
-    [vendorId],
+    [store],
   );
 
-  const remove = useCallback((kind: BrandingKind) => store(kind, null), [store]);
+  const remove = useCallback(
+    async (kind: BrandingKind) => {
+      await store(kind, null);
+    },
+    [store],
+  );
 
   return useMemo(
     () => ({

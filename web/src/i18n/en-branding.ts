@@ -24,6 +24,7 @@ export const enBranding: Record<string, string> = {
   'branding.error.notAllowed': 'This store is not yours to change.',
   'branding.error.invalidKey': 'That picture was not stored for this store. Upload it again.',
   'branding.error.invalidKind': 'That slot does not exist.',
+  'branding.error.notStored': 'The picture did not arrive. Upload it again.',
   'branding.error.vendorNotFound': 'This login is not linked to a store yet.',
   'branding.error.notConnected': 'Picture uploads are not set up in this build.',
   'branding.error.noSession': 'You are signed out. Sign in again, then try.',

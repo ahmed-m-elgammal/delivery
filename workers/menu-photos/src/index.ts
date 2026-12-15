@@ -5,12 +5,23 @@
 // POST /branding?kind=logo|cover  a signed-in vendor uploads its logo or cover,
 //                     gets the key to save on its own row (0189); no model call
 // GET  /brand/<vendor>/<file>  anyone reads a logo or cover, same as /menu/
+// GET  /branding/<key>  the owning vendor reads its own picture back, which is
+//                     how the dashboard checks one really landed before it
+//                     writes the key to its row
+// DELETE /branding/<key>  the owning vendor removes a picture its row has
+//                     stopped pointing at
 // POST /translate     a signed-in vendor translates one menu line
 // Nothing here publishes: the draft goes through the import queue and an admin.
 // Both model routes reserve the vendor's daily allowance before the call, so
 // neither is a way around the other.
 
-import { BRANDING_KINDS, brandingKind, uploadBranding } from './branding.ts';
+import {
+  BRANDING_KINDS,
+  brandingKind,
+  deleteBranding,
+  readBranding,
+  uploadBranding,
+} from './branding.ts';
 import { corsHeaders, fail, type Env } from './http.ts';
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
@@ -45,6 +56,14 @@ export default {
     // stored object brands/<vendor>/<file>
     if (request.method === 'GET' && path.startsWith('/brand/')) {
       return readPublic(env, `brands/${decodeURIComponent(path.slice('/brand/'.length))}`);
+    }
+    // the owner's own picture, for the confirm and cleanup steps of the
+    // dashboard: /branding/<key> is the stored object brands/<vendor>/<file>
+    if (request.method === 'GET' && path.startsWith('/branding/')) {
+      return readBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
+    }
+    if (request.method === 'DELETE' && path.startsWith('/branding/')) {
+      return deleteBranding(env, request, `brands/${decodeURIComponent(path.slice('/branding/'.length))}`);
     }
     if (request.method === 'GET' && path.startsWith('/photos/')) {
       return read(env, request, decodeURIComponent(path.slice('/photos/'.length)));
