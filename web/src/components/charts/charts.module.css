@@ -411,17 +411,18 @@
 }
 
 /* A ranking has one leader: the largest row carries the accent, the rest step
-   down through the neutral inks so the order reads without 12 accents. */
+   down through the neutral inks, each lighter than the row above it, so the
+   order reads without a dozen accents. */
 :global([data-surface='admin']) .barFill {
-  background: var(--color-chrome-text-muted);
+  background: var(--color-chrome-line);
 }
 
 :global([data-surface='admin']) .barRow[data-rank='1'] .barFill {
-  background: var(--color-chrome-line-strong);
+  background: var(--color-chrome-text-muted);
 }
 
 :global([data-surface='admin']) .barRow[data-rank='2'] .barFill {
-  background: var(--color-chrome-line);
+  background: var(--color-chrome-line-strong);
 }
 
 :global([data-surface='admin']) .barRow[data-lead='true'] .barFill {

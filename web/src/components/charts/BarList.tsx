@@ -31,7 +31,10 @@ export function BarList({
   // accent, the rest are neutral steps (Ali, 15 Dec). No leader when there is
   // nothing to rank.
   const leadId = max > 0 ? items.find((item) => item.value === max)?.id : undefined;
-  const ranked = [...items].sort((a, b) => b.value - a.value).map((item) => item.id);
+  // Rank follows the order the rows are rendered in, not a sorted copy: the
+  // colour has to match the row the reader sees. Three steps below the leader,
+  // each lighter than the one above it.
+  const rank = (index: number) => Math.min(index, 3);
 
   return (
     <ul className={styles.bars}>
@@ -40,7 +43,7 @@ export function BarList({
           key={item.id}
           className={styles.barRow}
           data-lead={item.id === leadId ? 'true' : undefined}
-          data-rank={Math.min(ranked.indexOf(item.id), 2)}
+          data-rank={rank(items.indexOf(item))}
         >
           <span className={styles.barLabel} title={item.label}>
             {item.label}

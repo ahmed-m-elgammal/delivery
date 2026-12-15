@@ -742,12 +742,15 @@
   margin-block-start: var(--space-sm);
 }
 
-:global([data-surface='admin']) @media (max-width: 719px) {
-  .button,
-  .input,
-  .toggle {
-  min-height: var(--tap-target);
-  };
+/* A phone keeps the full tap target: the console's smaller control height is a
+   desk size. The media query wraps the selector; the other way round is not CSS
+   and the browser drops the whole block. */
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .button,
+  :global([data-surface='admin']) .input,
+  :global([data-surface='admin']) .toggle {
+    min-height: var(--tap-target);
+  }
 }
 
 @media (max-width: 719px) {

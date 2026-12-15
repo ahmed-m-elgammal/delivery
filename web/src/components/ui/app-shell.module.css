@@ -636,11 +636,11 @@
     pointer-events: auto;
   }
 
-  :global([data-surface='admin']) :global([dir='rtl']) .shell[data-compact-at] > .drawer {
+  :global([dir='rtl']) :global([data-surface='admin']) .shell[data-compact-at] > .drawer {
     transform: translateX(100%);
   }
 
-  :global([data-surface='admin']) :global([dir='rtl']) .shell[data-compact-at] > .drawer[data-open='true'] {
+  :global([dir='rtl']) :global([data-surface='admin']) .shell[data-compact-at] > .drawer[data-open='true'] {
     transform: translateX(0);
   }
 
