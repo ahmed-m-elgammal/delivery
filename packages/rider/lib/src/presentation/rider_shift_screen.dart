@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
 
 import '../../l10n/rider_localizations.dart';
+import '../domain/rider_account.dart';
 import '../domain/rider_shift.dart';
 import 'rider_net_header.dart';
 import 'rider_notice.dart';
@@ -89,6 +90,11 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
   String? _notice(RiderLocalizations l10n) {
     final refusal = _viewModel.refusal;
     if (refusal != null) {
+      // an unfinished order refuses the end here, and the end has its own
+      // sentence: the go-offline one is about a break this screen does not take
+      if (refusal == RiderRefusalCode.activePart) {
+        return l10n.riderShiftEndActivePart;
+      }
       return riderRefusalText(
         l10n,
         refusal,

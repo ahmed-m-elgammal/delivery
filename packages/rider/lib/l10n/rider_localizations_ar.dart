@@ -518,6 +518,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderShiftEnd => 'خلّص الوردية';
 
   @override
+  String get riderShiftEndActivePart =>
+      'مش هتقدر تخلّص الوردية وفي أوردر لسه مخلصش.';
+
+  @override
   String riderShiftEndBody(String cash) {
     return 'حصّلت $cash كاش في الوردية دي. سلّمها لما الفريق يحاسبك';
   }

@@ -110,7 +110,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.text("You can't go offline while you have an unfinished order."),
+      find.text("You can't end your shift while you have an unfinished order."),
       findsOneWidget,
     );
     expect(find.text('This shift'), findsOneWidget);

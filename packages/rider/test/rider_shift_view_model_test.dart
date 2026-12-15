@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_shift_view_model.dart';
 
 import 'support/fake_shift.dart';
+import 'support/rider_wire_payloads.dart';
 
 void main() {
   RiderShiftViewModel vm(FakeShifts shifts) =>
@@ -113,6 +115,26 @@ void main() {
     v.clearNotice();
     expect(v.refusal, isNull);
     expect(v.shift, isNotNull);
+  });
+
+  test('the recorded payload parses into every field the screen prints', () {
+    // the one gate on RiderShift.fromJson: the fixture's keys are the keys the
+    // migration builds (tools/check_client_fixtures.py), so a renamed field
+    // fails here rather than on a phone
+    final shift = RiderShift.fromJson(
+      (jsonDecode(riderShiftPayload) as Map).cast<String, dynamic>(),
+    );
+    expect(shift.hasShift, isTrue);
+    expect(shift.isOpen, isTrue);
+    expect(shift.isOnline, isTrue);
+    expect(shift.hasRiderRow, isTrue);
+    expect(shift.orders, 3);
+    expect(shift.collectedPiasters, 12400);
+    expect(shift.earnedPiasters, 2500);
+    expect(shift.netPiasters, 9900);
+    expect(shift.balancePiasters, 9900);
+    expect(shift.startedAt, isNotNull);
+    expect(shift.endedAt, isNull);
   });
 
   test('the duration is two times the server sent, never negative', () {

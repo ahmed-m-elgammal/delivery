@@ -14,8 +14,11 @@ import 'rider_stacked_dialog.dart';
 /// Three states, and the words are the point (designer's read of the app, 15
 /// Dec 2026):
 ///
-///   no shift      "Not on shift" and the one action, "Start shift". No Online
-///                 and no Offline anywhere, because neither is true yet.
+///   no period     "Not on shift" and the one action, "Start shift". No Online
+///                 and no Offline anywhere, because neither is true yet. This is
+///                 also what a closed shift leaves behind: the payload carries
+///                 the last period, so the bar reads `is_open` and never "there
+///                 is a row".
 ///   on shift      the pill as it was, and under it the period: "On shift since
 ///                 9:12 AM" with a chevron into the shift's own screen.
 ///
@@ -50,7 +53,8 @@ class RiderOnlineHeader extends StatelessWidget {
       primaryLabel: l10n.riderStayOnline,
       secondaryLabel: l10n.riderTakeBreak,
     );
-    // false is "Yes, take a break"; null (outside tap, back) changes nothing
+    // false is "Yes, take a break"; null (outside tap, back) changes nothing.
+    // The break leaves the period open: the end is its own call (0180).
     if (stay == false) await vm.goOffline();
   }
 
@@ -107,9 +111,9 @@ class RiderOnlineHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // no shift: the day has not started, and the only true thing to
-              // say is that it has not
-              if (!shift.hasShift)
+              // no period running: the day has not started, or it has closed.
+              // Either way the only true thing to say is that it is not on
+              if (!shift.isOpen)
                 _StartLine(busy: viewModel.busy, onTap: viewModel.startShift)
               else ...[
                 _Pill(

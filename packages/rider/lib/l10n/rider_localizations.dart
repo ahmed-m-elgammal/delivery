@@ -947,6 +947,12 @@ abstract class RiderLocalizations {
   /// **'End shift'**
   String get riderShiftEnd;
 
+  /// Refusal: the shift cannot end while a delivery is unfinished
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t end your shift while you have an unfinished order.'**
+  String get riderShiftEndActivePart;
+
   /// End dialog: the cash he is holding, and when to hand it in
   ///
   /// In en, this message translates to:

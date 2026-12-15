@@ -537,6 +537,9 @@
   "@riderShiftEnd": {
     "description": "The action that closes the shift"
   },
+  "@riderShiftEndActivePart": {
+    "description": "Refusal: the shift cannot end while a delivery is unfinished"
+  },
   "@riderShiftEndBody": {
     "description": "End dialog: the cash he is holding, and when to hand it in",
     "placeholders": {
@@ -850,6 +853,7 @@
   "riderShiftDeliveries": "Deliveries",
   "riderShiftEarned": "Earned",
   "riderShiftEnd": "End shift",
+  "riderShiftEndActivePart": "You can't end your shift while you have an unfinished order.",
   "riderShiftEndBody": "You collected {cash} in cash on this shift. Hand it in when the team settles with you",
   "riderShiftEndTitle": "End your shift?",
   "riderShiftEndedAt": "Shift ended {time}",

@@ -519,6 +519,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderShiftEnd => 'End shift';
 
   @override
+  String get riderShiftEndActivePart =>
+      'You can\'t end your shift while you have an unfinished order.';
+
+  @override
   String riderShiftEndBody(String cash) {
     return 'You collected $cash in cash on this shift. Hand it in when the team settles with you';
   }

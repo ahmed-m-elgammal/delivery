@@ -130,6 +130,9 @@
   "@riderShiftEnd": {
     "description": "The action that closes the shift"
   },
+  "@riderShiftEndActivePart": {
+    "description": "Refusal: the shift cannot end while a delivery is unfinished"
+  },
   "@riderShiftEndBody": {
     "description": "End dialog: the cash he is holding, and when to hand it in",
     "placeholders": {
@@ -360,6 +363,7 @@
   "riderShiftDeliveries": "توصيلات",
   "riderShiftEarned": "كسبت",
   "riderShiftEnd": "خلّص الوردية",
+  "riderShiftEndActivePart": "مش هتقدر تخلّص الوردية وفي أوردر لسه مخلصش.",
   "riderShiftEndBody": "حصّلت {cash} كاش في الوردية دي. سلّمها لما الفريق يحاسبك",
   "riderShiftEndTitle": "تخلّص الوردية؟",
   "riderShiftEndedAt": "الوردية خلصت {time}",

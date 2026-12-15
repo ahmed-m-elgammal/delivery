@@ -168,9 +168,10 @@ export function weekOrder(rows: DispatchHourRow[]): DispatchHourRow[] {
   return [...rows].sort((a, b) => a.dow - b.dow || a.hour - b.hour);
 }
 
-/** Riders online is a figure the app cannot know yet, because rider shifts and
- *  online time have no history. It is either a number or nothing at all, and
- *  nothing is shown as a dash, never as a zero that would read as a shortage. */
+/** Riders online is a figure this board cannot know yet: the app writes shifts
+ *  from 0180 on, keeps no history of the online flag, and nothing here reads
+ *  either. It is either a number or nothing at all, and nothing is shown as a
+ *  dash, never as a zero that would read as a shortage. */
 export type RidersSupply = { known: true; value: number } | { known: false };
 
 export function ridersSupply(gaps: DispatchGaps): RidersSupply {

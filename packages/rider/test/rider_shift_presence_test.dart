@@ -101,6 +101,26 @@ void main() {
     expect(find.textContaining('في وردية من'), findsOneWidget);
   });
 
+  testWidgets('a closed period is Not on shift, never the old caption', (
+    t,
+  ) async {
+    // every rider lands here after their first end: the payload still carries
+    // the last period, so the bar must read is_open and not "there is a row"
+    await pumpRider(
+      t,
+      riderHome(
+        FakeAccount(),
+        orders(),
+        shifts: FakeShifts(shift: FakeShifts.closed(collected: 12400)),
+      ),
+    );
+    expect(find.text('Not on shift'), findsOneWidget);
+    expect(find.text('Start shift'), findsOneWidget);
+    expect(find.textContaining('On shift since'), findsNothing);
+    expect(find.text('Online'), findsNothing);
+    expect(find.text('Offline'), findsNothing);
+  });
+
   test('the pool line asks for a shift, not for going online', () {
     // the word changed with the model: there is no "go online" before a shift
     // exists, so the line that told a rider to go online asks for the shift

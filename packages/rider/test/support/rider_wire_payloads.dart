@@ -59,3 +59,15 @@ const String riderRefusalTooManyActive = 'rider_order:too_many_active';
 const String riderRefusalNotOnline = 'rider_order:not_online';
 const String riderRefusalVendorRider = 'rider_order:vendor_rider';
 const String riderRefusalNotYourOrder = 'rider_order:not_your_order';
+
+/// `rider_shift_summary()` as 0180 builds it: the open shift of the rider the
+/// other fixtures belong to, three deliveries into the day.
+///
+/// Written from the migration's own jsonb_build_object rather than recorded
+/// from a database, because this environment has no Postgres server - the same
+/// exception, and for the same reason, as the 0161 fields above. The gate it
+/// feeds is `tools/check_client_fixtures.py`, which compares these keys with
+/// the keys the last definition of the function builds, so a renamed field
+/// fails there before it reaches a phone.
+const String riderShiftPayload =
+    r'''{"shift_id": "9a0e0000-0000-4000-8000-000000000001", "started_at": "2026-12-15T05:12:00+00:00", "ended_at": null, "is_open": true, "is_online": true, "has_rider_row": true, "orders": 3, "collected": 12400, "earned": 2500, "net": 9900, "balance": 9900}''';

@@ -62,19 +62,30 @@ create index if not exists shifts_rider_started_idx
 -- inherit it - so he is closed offline here, once, and it costs him one tap to
 -- start again (the designer's pick, 15 Dec 2026). Idempotent: a rider whose
 -- current shift is open is left exactly as he is.
+-- A rider with a delivery in flight is left online: closing him would take the
+-- bag off the board with the food in his hand. He is closed the next time he
+-- goes offline (set_rider_online(false) needs no shift to close), and the next
+-- start gives him one.
 update riders r
    set is_online = false, current_shift_id = null
  where r.is_online
    and not exists (select 1 from shifts s
-                    where s.id = r.current_shift_id and s.ended_at is null);
+                    where s.id = r.current_shift_id and s.ended_at is null)
+   and not rider_has_active_part(r.user_id);
 
 -- A rider reads his own shifts and no longer writes one. Until now shifts_self
--- was `for all` (0017:133), so a client could insert a shift row behind the flag
--- and the two could disagree - the state this migration exists to end. The row
--- is written by the functions below, as the table's owner.
+-- was `for all` (0023:116-119), so a client could insert or update a shift row
+-- behind the flag and the two could disagree - the state this migration exists
+-- to end. The row is written by the functions below, as the table's owner.
+--
+-- The predicate is 0023's, role check included: has_role('rider') is true only
+-- for an approved rider, and dropping it would let a pending or revoked account
+-- read its own shift rows (013 asserts the opposite). The admin's own read
+-- policy (shifts_admin_read, 0023:120) is untouched, so this one needs no
+-- is_admin() of its own.
 drop policy if exists shifts_self on shifts;
-create policy shifts_self_read on shifts
-  for select using (rider_id = auth.uid() or is_admin());
+create policy shifts_self_read on shifts for select
+  using (rider_id = (select auth.uid()) and has_role('rider'));
 
 -- The caller's open shift, or null. Internal: a shift id is never the client's
 -- to name when it starts or ends one.
@@ -84,38 +95,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
    where s.rider_id = p_rider and s.ended_at is null
    order by s.started_at desc
    limit 1
-$$;
-
--- How many of the rider's orders finished inside the window. One row per order,
--- and an order counts only when every part he carries is terminal, dated by the
--- last of those parts - the predicate rider_order_history (0148) and the money
--- tab's per-order line (0147) read, so a two-bag order is one order here as it
--- is on both of those screens.
-create or replace function rider_orders_done_between(p_rider uuid, p_from timestamptz, p_to timestamptz)
-returns int
-language sql stable security definer set search_path = public, pg_temp as $$
-  with his_parts as (
-    select p.id, p.order_id, p.status_code, ss.is_terminal
-      from order_parts p
-      join status_steps ss on ss.flow_code = p.flow_code and ss.code = p.status_code
-     where p.rider_id = p_rider
-       and p.fulfilment = 'delivery'
-       and p.delivery_mode = 'platform_riders'),
-  done_orders as (
-    select hp.order_id from his_parts hp
-     group by hp.order_id
-    having bool_and(hp.is_terminal)),
-  finished as (
-    select distinct on (hp.order_id) hp.order_id, ev.at
-      from his_parts hp
-      join order_events ev on ev.part_id = hp.id and ev.status_code = hp.status_code
-     where hp.is_terminal
-       and hp.order_id in (select d.order_id from done_orders d)
-     order by hp.order_id, ev.at desc, ev.id desc)
-  select count(*)::int
-    from finished f
-   where (p_from is null or f.at >= p_from)
-     and (p_to is null or f.at < p_to)
 $$;
 
 -- One shift, with its figures, and the two facts the presence bar needs to
@@ -174,14 +153,28 @@ begin
     'is_open', v_shift.ended_at is null,
     'is_online', v_online,
     'has_rider_row', v_row,
-    'orders', rider_orders_done_between(v_uid, v_shift.started_at, v_shift.ended_at),
+    -- deliveries, counted off the same rows the money is summed from and with
+    -- the same clock: one distinct order per order paid for inside the period.
+    -- Counting order_events.at instead put the two on different clocks (the
+    -- ledger row's created_at is its own moment, and a delivery's earning can
+    -- land minutes after the event), so one order could be counted in one shift
+    -- and paid in the next. A cancelled or refused order writes neither of these
+    -- entry types, so it is not a delivery here.
+    'orders', (select count(distinct e.order_id)
+                 from ledger_entries e
+                where e.account_type = 'rider' and e.account_id = v_uid
+                  and e.entry_type in ('cash_collected', 'rider_earning')
+                  and e.order_id is not null
+                  and e.created_at >= v_shift.started_at
+                  and (v_shift.ended_at is null or e.created_at < v_shift.ended_at)),
     'collected', v_sum.collected,
     'earned', v_sum.earned,
     'net', v_sum.net,
     -- what the whole account still owes, so the screen can print the balance
     -- the settlement walks back to zero without a second call
     'balance', (select w.balance from rider_money_window(v_uid, null, null) w));
-end $$;
+end
+$$;
 
 comment on function rider_shift_summary(uuid) is
   'One of the caller''s shifts - the open one, the last closed one, or the id '
@@ -244,50 +237,75 @@ comment on function rider_end_shift() is
   'when nothing is running. Cash is not a refusal (0180). Returns the closed '
   'shift''s summary, which is what he hands cash in against.';
 
--- The toggle: unchanged signature and refusals, now the shift's second door.
+-- The toggle: the other switch, and only the other switch (docs/schema-v1.md:90,
+-- AGREED: the shift switch is separate from the online switch). It keeps its
+-- signature, its answer and its refusals, and it no longer opens or closes a
+-- period: going offline is a break inside the day, not the end of it, and a
+-- break must not split one day into two settlement periods.
+--
+-- What it gains is the other half of the invariant: the flag cannot be on with
+-- no period to be on in. Going online with no open shift is refused with
+-- no_open_shift, so the two facts cannot diverge from either side.
 create or replace function set_rider_online(p_online boolean) returns boolean
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
   v_uid uuid := rider_uid();
-  v_shift uuid;
 begin
+  perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
   if p_online then
-    perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
-    v_shift := rider_open_shift_id(v_uid);
-    if v_shift is null then
-      insert into shifts (rider_id) values (v_uid) returning id into v_shift;
+    if rider_open_shift_id(v_uid) is null then
+      raise exception using errcode = 'P0001', message = 'rider:no_open_shift';
     end if;
-    update riders set is_online = true, current_shift_id = v_shift where user_id = v_uid;
-    if not found then
-      raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
-    end if;
-    return true;
-  end if;
-  -- 0090's refusal, in 0090's order: an unfinished part is the reason he cannot
-  -- stop, and it is checked before anything is written
-  if rider_has_active_part(v_uid) then
+  elsif rider_has_active_part(v_uid) then
+    -- 0090's refusal, in 0090's order: an unfinished part is the reason he
+    -- cannot stop, and it is checked before anything is written
     raise exception using errcode = 'P0001', message = 'rider:active_part';
   end if;
-  perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || v_uid::text, 0));
-  update shifts set ended_at = now() where rider_id = v_uid and ended_at is null;
-  update riders set is_online = false, current_shift_id = null where user_id = v_uid;
+  update riders set is_online = p_online where user_id = v_uid;
   if not found then
     raise exception using errcode = 'P0001', message = 'rider:no_rider_row';
   end if;
-  return false;
+  return p_online;
 end $$;
 
 comment on function set_rider_online(boolean) is
-  'The rider''s own online flag (0090), which is also his shift (0180): going '
-  'online opens one if none is running, going offline closes the one that is. '
-  'Refusals unchanged: not_signed_in, not_a_rider, active_part, no_rider_row.';
+  'The rider''s own online flag (0090): whether work is coming to him now. It '
+  'never opens or closes a shift (0180) - going offline is a break inside the '
+  'day - and it is refused when there is no open shift to be online in. '
+  'Refusals: not_signed_in, not_a_rider, no_open_shift, active_part, no_rider_row.';
+
+-- admin_decide_rider closes a shift (0059:127) without the lock the rider's own
+-- three doors take, so a revoke racing a start could commit a revoked rider
+-- online with an open shift. Same function, one lock.
+create or replace function admin_decide_rider(p_user uuid, p_decision text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform money_require_admin();
+  if p_decision not in ('approve', 'reject', 'revoke') then perform money_fail('invalid_decision'); end if;
+  if not exists (select 1 from user_roles where user_id = p_user and role = 'rider') then
+    perform money_fail('not_a_rider');
+  end if;
+  if p_decision = 'approve' then
+    perform money_make_rider(p_user, null);
+    return;
+  end if;
+  -- the same key a start, an end and the toggle take, so a revoke cannot land
+  -- between a start's insert and its flag write
+  perform pg_advisory_xact_lock(hashtextextended('rider_shift:' || p_user::text, 0));
+  update user_roles
+     set status = case p_decision when 'reject' then 'rejected' else 'revoked' end,
+         decided_by = auth.uid(), decided_at = now()
+   where user_id = p_user and role = 'rider';
+  -- driver mode goes off at once: no shift, not online
+  update riders set is_online = false, current_shift_id = null where user_id = p_user;
+  update shifts set ended_at = now() where rider_id = p_user and ended_at is null;
+end $$;
 
 -- clients call the three doors and the read; the helpers stay internal
 do $$
 declare f text;
 begin
-  foreach f in array array[
-    'rider_open_shift_id(uuid)', 'rider_orders_done_between(uuid, timestamptz, timestamptz)'] loop
+  foreach f in array array['rider_open_shift_id(uuid)'] loop
     execute format('revoke all on function %s from public', f);
     if exists (select 1 from pg_roles where rolname = 'authenticated') then
       execute format('revoke all on function %s from authenticated', f);

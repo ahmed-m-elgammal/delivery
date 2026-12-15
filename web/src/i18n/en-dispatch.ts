@@ -10,8 +10,8 @@ export const enDispatch: Record<string, string> = {
   'admin.dispatch.parts': 'Parts',
   'admin.dispatch.unassignedInWindow': 'Parts waiting for a rider',
   'admin.dispatch.ridersAvailable': 'Riders online',
-  'admin.dispatch.ridersWhy': 'The app does not record shifts or online time yet, so this is a dash, not a zero.',
-  'admin.dispatch.ridersWhyLong': 'This figure needs data the app does not record yet: rider shifts and online time have no history. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
+  'admin.dispatch.ridersWhy': 'The app records shifts now, but this board does not read them yet, so this is a dash, not a zero.',
+  'admin.dispatch.ridersWhyLong': 'This figure needs the rider shifts in the window. The app started writing them (0180) and keeps no history of the online flag, and this board does not read either yet. The tile stays a dash rather than a zero, because a zero would read as a shortage.',
   // the two series count different moments, so the chart says which is which
   'admin.dispatch.chartBases':
     'Parts are counted by the hour they came in; waiting is counted by the hour the part was ready. A part that never went ready is listed below but not charted, because nobody can say when its wait started.',

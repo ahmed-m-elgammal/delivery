@@ -137,9 +137,10 @@ class RiderPresenceViewModel extends ChangeNotifier {
     _notify();
   }
 
-  /// The toggle, while a shift is open. It never opens or closes a shift: the
-  /// start and the end are their own call, so a tap here cannot change the
-  /// period the money is settled against.
+  /// The toggle, while a shift is open. It never opens or closes a shift
+  /// (0180): the start and the end are their own call, and going offline is a
+  /// break inside the period, so a tap here cannot change the period the money
+  /// is settled against.
   Future<void> _writeOnline({required bool online}) async {
     if (_busy) return;
     _busy = true;

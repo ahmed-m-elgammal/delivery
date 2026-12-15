@@ -164,17 +164,17 @@ select t_assert((select is_online from riders where user_id = 'fe170000-0000-400
   'and he is still online, so the board still has him');
 
 -- ===== 7. deliver it: the shift's figures, from the ledger =====
+-- the delivery: the part is finished (which is what refuses the end), and the
+-- two ledger rows above are on the order, which is where the summary counts it
+-- from - the same rows it sums the money from, on the same clock
 update order_parts set status_code = 'delivered'
  where id = 'fe174000-0000-4000-8000-000000000001';
-insert into order_events (order_id, part_id, status_code, at) values
-  ('fe173000-0000-4000-8000-000000000001', 'fe174000-0000-4000-8000-000000000001',
-   'delivered', now() - interval '1 hour');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000002"}', false);
 drop table if exists sh180_sum1; create temp table sh180_sum1 as select rider_shift_summary() as j;
 grant all on sh180_sum1 to authenticated;
 select t_assert((select (j ->> 'orders')::int from sh180_sum1) = 1,
-  'one delivery finished inside the shift');
+  'one delivery inside the shift: one order paid for in the period, not the row before it');
 select t_assert((select (j ->> 'collected')::bigint from sh180_sum1) = 18500,
   'the cash taken inside it, and not the row written before it started');
 select t_assert((select (j ->> 'earned')::bigint from sh180_sum1) = 2500, 'the cut earned inside it');
@@ -226,12 +226,24 @@ select t_assert((select (j ->> 'shift_id') from sh180_start2) is distinct from (
 select t_assert((select (j ->> 'collected')::bigint from sh180_start2) = 0,
   'and the closed period''s money is not in it');
 select t_assert((select (j ->> 'orders')::int from sh180_start2) = 0, 'nor its deliveries');
--- the toggle closes this one
+-- the toggle is the other switch: it takes him off the board and leaves the
+-- period running, because a break is not the end of the day
 select t_assert(t_act_180($q$select set_rider_online(false)$q$) = 'ok',
-  'going offline closes the open shift');
+  'going offline is accepted while a shift runs');
 reset role;
 select t_assert((select not is_online from riders where user_id = 'fe170000-0000-4000-8000-000000000002'),
   'and the flag is off');
+select t_assert((select count(*) from shifts
+                  where rider_id = 'fe170000-0000-4000-8000-000000000002' and ended_at is null) = 1,
+  'the period is still open: a break does not end the day');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000002"}', false);
+select t_assert(t_act_180($q$select rider_end_shift()$q$) = 'ok',
+  'and the end is what closes the day, offline or not');
+reset role;
+select t_assert((select count(*) from shifts
+                  where rider_id = 'fe170000-0000-4000-8000-000000000002' and ended_at is null) = 0,
+  'the period is closed');
 
 -- ===== 10. someone else's shift is not an empty answer =====
 set role authenticated;

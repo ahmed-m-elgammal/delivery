@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
 import 'package:rider/src/presentation/rider_deletion_screen.dart';
-import 'package:rider/src/presentation/rider_profile_screen.dart';
 import 'package:shared_ui/shared_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
@@ -11,6 +10,7 @@ import 'support/fake_account.dart';
 import 'support/fake_shift.dart';
 import 'support/fake_orders.dart';
 import 'support/money_frames.dart';
+import 'support/profile_frame.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
 /// and 1.3. The baselines in goldens/ are committed and CI runs this file with
@@ -41,25 +41,6 @@ void main() {
   final locales = {'en': const Locale('en'), 'ar': const Locale('ar')};
   final scales = {'1_0': 1.0, '1_3': 1.3};
 
-  Widget profile(
-    FakeAccount a, {
-    RiderOrdersRepository? orders,
-    bool call = false,
-    String? version = '1.4.0',
-  }) => RiderProfileScreen(
-    services: RiderAccountServices(
-      account: a,
-      shifts: FakeShifts(),
-      onLanguageSelected: (_) async {},
-      support: RiderSupport(phone: call ? '+20100' : null),
-      onCall: call ? (_) {} : null,
-      onOpenLink: (_) {},
-      versionLabel: version,
-    ),
-    orders: orders ?? FakeOrders([payload([], hasActivePart: false)]),
-    onSignOut: () {},
-  );
-
   // An order screen built from a card payload. Every case below that shows the
   // order screen goes through this, so a new money state is one line and the
   // fixture stays the only thing that differs between them.
@@ -87,7 +68,7 @@ void main() {
   final cases = <String, Future<void> Function(WidgetTester, Locale, double)>{
     'profile_full': (t, l, s) async => pumpRider(
       t,
-      profile(
+      profileFrame(
         FakeAccount(support: const RiderSupport(whatsapp: '201000000001')),
         call: true,
       ),
@@ -97,28 +78,30 @@ void main() {
     ),
     'profile_no_name': (t, l, s) async => pumpRider(
       t,
-      profile(FakeAccount(profile: const RiderProfile(phone: '+201000000009'))),
+      profileFrame(
+        FakeAccount(profile: const RiderProfile(phone: '+201000000009')),
+      ),
       locale: l,
       scale: s,
       banner: false,
     ),
     'profile_no_phone': (t, l, s) async => pumpRider(
       t,
-      profile(FakeAccount(profile: const RiderProfile(name: 'Mona Ali'))),
+      profileFrame(FakeAccount(profile: const RiderProfile(name: 'Mona Ali'))),
       locale: l,
       scale: s,
       banner: false,
     ),
     'profile_no_support': (t, l, s) async => pumpRider(
       t,
-      profile(FakeAccount(), version: null),
+      profileFrame(FakeAccount(), version: null),
       locale: l,
       scale: s,
       banner: false,
     ),
     'profile_error': (t, l, s) async => pumpRider(
       t,
-      profile(FakeAccount(loadFails: true)),
+      profileFrame(FakeAccount(loadFails: true)),
       locale: l,
       scale: s,
       banner: false,
@@ -126,7 +109,7 @@ void main() {
     'logout_dialog': (t, l, s) async {
       await pumpRider(
         t,
-        profile(FakeAccount()),
+        profileFrame(FakeAccount()),
         locale: l,
         scale: s,
         banner: false,
@@ -137,7 +120,7 @@ void main() {
     'logout_blocked': (t, l, s) async {
       await pumpRider(
         t,
-        profile(
+        profileFrame(
           FakeAccount(),
           orders: FakeOrders([
             payload([card()], hasActivePart: true),
@@ -228,10 +211,16 @@ void main() {
     },
     'no_rider_row': (t, l, s) async {
       // the server read says there is no riders row: banner on load, no pill
-      final a = FakeAccount()..hasRiderRow = false;
+      final a = FakeAccount();
       await pumpRider(
         t,
-        riderHome(a, FakeOrders([payload([], hasActivePart: false)])),
+        riderHome(
+          a,
+          FakeOrders([payload([], hasActivePart: false)]),
+          shifts: FakeShifts(
+            shift: FakeShifts.open(hasRiderRow: false, online: false),
+          ),
+        ),
         locale: l,
         scale: s,
         banner: false,
@@ -301,7 +290,7 @@ void main() {
     // it is how Egyptian riders write their names.
     'profile_ar_name': (t, l, s) async => pumpRider(
       t,
-      profile(
+      profileFrame(
         FakeAccount(
           profile: const RiderProfile(name: 'منى Ali', phone: '+201000000009'),
         ),
