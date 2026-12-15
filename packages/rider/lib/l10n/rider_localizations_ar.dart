@@ -119,6 +119,17 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderDirections => 'الاتجاهات';
 
   @override
+  String riderMoneySince(String day) {
+    return 'من $day';
+  }
+
+  @override
+  String get riderMoneyToday => 'النهارده';
+
+  @override
+  String get riderMoneyTodaySoFar => 'النهارده لحد دلوقتي';
+
+  @override
   String get riderDoneColCollected => 'حصّلت';
 
   @override
@@ -438,7 +449,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolFeeIncluded(String amount) {
-    return 'منها $amount توصيل';
+    return 'منها $amount رسوم توصيل للشركة';
   }
 
   @override
@@ -454,7 +465,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
 
   @override
   String riderPoolOpen(int count) {
-    return '$count متاح';
+    return '$count طلب متاح';
   }
 
   @override
@@ -552,10 +563,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderStatusOnTheWay => 'في الطريق';
 
   @override
-  String get riderStatusOther => 'شغّال';
+  String get riderStatusOther => 'في التنفيذ';
 
   @override
-  String get riderStatusPickedUp => 'اتسلّم';
+  String get riderStatusPickedUp => 'استلمته';
 
   @override
   String get riderStatusReady => 'جاهز تستلمه';

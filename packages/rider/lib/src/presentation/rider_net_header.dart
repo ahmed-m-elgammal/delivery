@@ -16,6 +16,10 @@ class RiderNetHeader extends StatelessWidget {
     required this.balancePiasters,
     required this.locale,
     this.onCallSupport,
+    this.todayEarnedPiasters = 0,
+    this.periodEarnedPiasters = 0,
+    this.periodStart,
+    this.todayComplete = true,
     super.key,
   });
 
@@ -23,6 +27,21 @@ class RiderNetHeader extends StatelessWidget {
   final int balancePiasters;
 
   final String locale;
+
+  /// What he made today, from the ledger's own per-order figures.
+  final int todayEarnedPiasters;
+
+  /// What he made over the entries loaded, whose first day is [periodStart].
+  final int periodEarnedPiasters;
+
+  /// The first day the period figure covers, printed beside it: a window with
+  /// no edges on screen is a number a rider cannot check. Null on a statement
+  /// with no entries, which draws no earnings row at all.
+  final DateTime? periodStart;
+
+  /// False when the ledger did not page back past midnight, so the today figure
+  /// is a floor and says so instead of passing for the whole day.
+  final bool todayComplete;
 
   /// Dial support; null when no number is configured or no dialler is wired,
   /// which hides the line rather than offering a tap that does nothing. The
@@ -90,6 +109,47 @@ class RiderNetHeader extends StatelessWidget {
               ),
             ],
           ),
+          // What he made, beside what he owes: the question this tab is opened
+          // with, answered from the same ledger the rows below come from. Two
+          // cells, today first, each a label over its figure (R3).
+          if (periodStart != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _EarnedCell(
+                      label: todayComplete
+                          ? l10n.riderMoneyToday
+                          : l10n.riderMoneyTodaySoFar,
+                      amount: l10n.riderAmountEgp(
+                        AppNumberFormat.egpFromPiasters(
+                          todayEarnedPiasters,
+                          locale,
+                        ),
+                      ),
+                      valueKey: const Key('rider_money_today'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _EarnedCell(
+                      label: l10n.riderMoneySince(
+                        AppDateFormat.dayMonth(periodStart!, locale),
+                      ),
+                      amount: l10n.riderAmountEgp(
+                        AppNumberFormat.egpFromPiasters(
+                          periodEarnedPiasters,
+                          locale,
+                        ),
+                      ),
+                      valueKey: const Key('rider_money_period'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           // Spec 2, "No button on the header": this line is body text (R6:
           // body 18, targets 56px) with a phone icon, no fill, no border and no
           // accent colour, because crimson on this screen means the one action
@@ -134,6 +194,48 @@ class RiderNetHeader extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// One of the two earnings figures: its label above it, the amount in the
+/// weight a figure carries (R3), and the currency already in the string the
+/// amount was formatted with.
+class _EarnedCell extends StatelessWidget {
+  const _EarnedCell({
+    required this.label,
+    required this.amount,
+    required this.valueKey,
+  });
+
+  final String label;
+  final String amount;
+  final Key valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: text.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            amount,
+            key: valueKey,
+            style: text.titleMedium?.copyWith(
+              fontWeight: AppFontWeights.emphasis,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -39,19 +39,19 @@
     "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolAtCap": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolCash": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolClaim": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolClaiming": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolDistance": {
-    "description": "DRAFT Arabic, pending Ali's review before production",
+    "description": "Arabic: Egyptian, the rider is spoken to.",
     "placeholders": {
       "metres": {
         "type": "int"
@@ -59,7 +59,7 @@
     }
   },
   "@riderPoolDistanceKm": {
-    "description": "DRAFT Arabic, pending Ali's review before production",
+    "description": "Arabic: Egyptian, the rider is spoken to.",
     "placeholders": {
       "km": {
         "type": "String"
@@ -67,16 +67,16 @@
     }
   },
   "@riderPoolEmpty": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolFailed": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolFeeIncluded": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolItems": {
-    "description": "DRAFT Arabic, pending Ali's review before production",
+    "description": "Arabic: Egyptian, the rider is spoken to.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -87,10 +87,10 @@
     "description": "Pool card line for a bag with nothing to prepare."
   },
   "@riderPoolOffline": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolOpen": {
-    "description": "DRAFT Arabic, pending Ali's review before production",
+    "description": "Arabic: Egyptian, the rider is spoken to.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -98,13 +98,13 @@
     }
   },
   "@riderPoolTaken": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolTitle": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderPoolVendorRider": {
-    "description": "DRAFT Arabic, pending Ali's review before production"
+    "description": "Arabic: Egyptian, the rider is spoken to."
   },
   "@riderReportAction": {
     "description": "Arabic: Egyptian, the rider is spoken to."
@@ -165,6 +165,9 @@
   "riderDeliveryFeeCollected": "رسوم التوصيل اتلمت خلاص على الطلب ده.",
   "riderDeliveryFeeNote": "مش من فلوسك، وبتتلم مرة واحدة للطلب.",
   "riderDirections": "الاتجاهات",
+  "riderMoneySince": "من {day}",
+  "riderMoneyToday": "النهارده",
+  "riderMoneyTodaySoFar": "النهارده لحد دلوقتي",
   "riderDoneColCollected": "حصّلت",
   "riderDoneColEarned": "كسبت",
   "riderDoneColOwes": "عليك",
@@ -250,11 +253,11 @@
   "riderPoolDistanceKm": "على بعد {km} كم",
   "riderPoolEmpty": "مفيش طلبات متاحة دلوقتي. الطلبات الجديدة هتظهر هنا.",
   "riderPoolFailed": "مقدرناش ناخد الطلب. جرّب تاني.",
-  "riderPoolFeeIncluded": "منها {amount} توصيل",
+  "riderPoolFeeIncluded": "منها {amount} رسوم توصيل للشركة",
   "riderPoolItems": "{count} صنف",
   "riderPoolNoPrep": "مفيش حاجة تتحضّر، استلم على طول",
   "riderPoolOffline": "خلّيك متاح عشان تشوف الطلبات المتاحة.",
-  "riderPoolOpen": "{count} متاح",
+  "riderPoolOpen": "{count} طلب متاح",
   "riderPoolTaken": "مندوب تاني خد الطلب ده.",
   "riderPoolTitle": "الطلبات المتاحة",
   "riderPoolVendorRider": "طلبات المطعم بتاعتك بتيجي عن طريق المطعم، مش من القائمة دي.",
@@ -284,8 +287,8 @@
   "riderStatusCancelled": "اتلغى",
   "riderStatusDelivered": "اتسلّم",
   "riderStatusOnTheWay": "في الطريق",
-  "riderStatusOther": "شغّال",
-  "riderStatusPickedUp": "اتسلّم",
+  "riderStatusOther": "في التنفيذ",
+  "riderStatusPickedUp": "استلمته",
   "riderStatusReady": "جاهز تستلمه",
   "riderStatusRejected": "مرفوض",
   "riderStayOnline": "لأ، خليك شغّال",

@@ -26,9 +26,35 @@ abstract final class AppNumberFormat {
     return digitsOf(text, locale);
   }
 
-  /// Pre-formatted decimal text such as money amounts: keeps the caller's
-  /// separators and precision.
-  static String digitsOf(String formatted, String locale) => formatted;
+  /// Pre-formatted text such as a money amount or a localized date: keeps the
+  /// caller's separators and precision, and turns Arabic-Indic digits into
+  /// Western ones.
+  ///
+  /// This is not a no-op, and it used to be one. `intl` formats Arabic with
+  /// the digits its locale asks for, so a date came out as "٥ ديسمبر" - where
+  /// ٥ and ٠ are one dot apart at phone size, and a rider reads the fifth of
+  /// the month as the tenth. Western digits in both languages is Ali's rule
+  /// (4 Dec); applying it here is what makes a formatter that builds its
+  /// string from `intl` come out right, instead of every screen remembering.
+  static String digitsOf(String formatted, String locale) {
+    if (formatted.isEmpty) return formatted;
+    return formatted.replaceAllMapped(_arabicIndic, (match) {
+      final code = match.group(0)!.codeUnitAt(0);
+      final zero = code >= _extendedArabicZero
+          ? _extendedArabicZero
+          : _arabicZero;
+      return String.fromCharCode(_westernZero + (code - zero));
+    });
+  }
 
-  static String _digits(String text, String locale) => text;
+  static String _digits(String text, String locale) => digitsOf(text, locale);
 }
+
+/// Arabic-Indic (U+0660-U+0669) and Extended Arabic-Indic (U+06F0-U+06F9)
+/// digits. Both ranges run in order, so each digit's Western value is its
+/// distance from its own range's zero.
+final _arabicIndic = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
+
+const _arabicZero = 0x0660;
+const _extendedArabicZero = 0x06F0;
+const _westernZero = 0x30;

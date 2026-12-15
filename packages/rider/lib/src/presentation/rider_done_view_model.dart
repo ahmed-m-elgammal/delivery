@@ -33,6 +33,11 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// Rows asked for per page (spec 4: thirty). The server clamps to 1..100.
   final int pageSize;
 
+  /// How many pages [load] may read to reach back past midnight for the today
+  /// figure. Six is 180 rows, about ninety deliveries: a day that does not fit
+  /// is a day the screen reports as a floor rather than page through forever.
+  static const int _todayPageCap = 6;
+
   /// How old the figures may be before entering the tab reads them again.
   final Duration freshFor;
 
@@ -48,6 +53,13 @@ class RiderDoneViewModel extends ChangeNotifier {
   bool _hasMore = false;
   bool _moreFailed = false;
   bool _disposed = false;
+
+  /// What he earned today, and over every entry the app has loaded, both read
+  /// off the same ledger the rows come from.
+  int _todayEarned = 0;
+  int _periodEarned = 0;
+  DateTime? _periodStart;
+  bool _todayComplete = true;
 
   /// Bumped by every [load]. A page in flight belongs to the generation that
   /// asked for it, so a refresh that lands first voids it. Without this, three
@@ -84,6 +96,24 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// The last "see older" failed. The button stays, so a tap tries again.
   bool get moreFailed => _moreFailed;
 
+  /// What he made today: the sum of the orders' own earned figures on the
+  /// entries dated today, never the ledger's all-time `earned`, which answers a
+  /// different question.
+  int get todayEarnedPiasters => _todayEarned;
+
+  /// What he made over the entries the app has loaded. Its start is
+  /// [periodStart], printed beside it, because a window with no edges on screen
+  /// is a number a rider cannot check.
+  int get periodEarnedPiasters => _periodEarned;
+
+  /// The first day [periodEarnedPiasters] covers: the oldest entry loaded.
+  DateTime? get periodStart => _periodStart;
+
+  /// False when the pages loaded do not reach back past midnight, so today's
+  /// figure is a floor rather than the whole day. Only a ledger with more rows
+  /// in it than [_todayPageCap] pages can do that.
+  bool get todayComplete => _todayComplete;
+
   /// The support line the profile also reads, once it has been read.
   RiderSupport get support =>
       _support ?? services?.support ?? const RiderSupport();
@@ -110,6 +140,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       _rebuildEntries();
       _hasMore = page.rows.length >= pageSize;
       _moreFailed = false;
+      await _readToday(generation);
       _stale = false;
       _loadedAt = _clock();
       // the list was replaced, so any page in flight has nothing to append to
@@ -128,6 +159,84 @@ class RiderDoneViewModel extends ChangeNotifier {
     // read and must never hold up the number this screen exists to show.
     _notify();
     _loadSupport();
+  }
+
+  /// Pages back until the loaded ledger reaches yesterday, so "today" is the
+  /// whole day and not the part of it that fitted on the first page.
+  ///
+  /// A rider's day writes about two ledger rows per delivery, so thirty rows
+  /// can be one busy afternoon. The loop stops the moment the oldest loaded
+  /// entry is dated before today, which is the usual case after one or two
+  /// pages, and never asks for more than [_todayPageCap] pages: a day that does
+  /// not fit in that many leaves [todayComplete] false and the screen says the
+  /// figure is a floor instead of printing a wrong number as a fact.
+  Future<void> _readToday(int generation) async {
+    var pages = 0;
+    try {
+      while (_hasMore && pages < _todayPageCap) {
+        final oldest = _entries.isEmpty ? null : _entries.last.displayAt;
+        if (oldest == null || oldest.isBefore(startOfToday)) break;
+        final page = await statements.load(
+          limit: pageSize,
+          before: _rows.last.id,
+        );
+        // a refresh landed while this page was in flight: the list it would
+        // append to is gone, and the refresh computes the figures itself
+        if (generation != _generation) return;
+        if (page.rows.isEmpty) {
+          _hasMore = false;
+          break;
+        }
+        _rows = [..._rows, ...page.rows];
+        _rebuildEntries();
+        _hasMore = page.rows.length >= pageSize;
+        pages++;
+      }
+    } on Object {
+      // The first page is in hand and the figure it holds is right: a page
+      // that fails on the way back to midnight leaves today a floor, not the
+      // whole screen an error.
+    }
+    _sumEarnings();
+  }
+
+  /// Today's earnings and the period's, off the entries on screen.
+  ///
+  /// The boundary of "today" is midnight on the phone's own calendar, the same
+  /// boundary the day headers under this figure use: the app carries no time
+  /// zone database, so the OS gives a rider in Egypt the Cairo day and the
+  /// server's `ended_at` arrives on the device clock (AppInstant.parse). A
+  /// server-side Cairo wall clock is the fix if this screen ever needs the day
+  /// to be the company's rather than the phone's.
+  ///
+  /// Each entry is one order and carries its order's own `earned`, summed in
+  /// SQL over the whole ledger (0147), so this adds one order once. A row that
+  /// belongs to no order - a hand-in, a credit, a payout - carries no earning
+  /// and adds nothing. Nothing here touches the ledger: it is a read of what
+  /// the server already said.
+  void _sumEarnings() {
+    final from = startOfToday;
+    var today = 0;
+    var period = 0;
+    DateTime? oldest;
+    for (final entry in _entries) {
+      final at = entry.displayAt;
+      final earned = entry.earnedPiasters ?? 0;
+      if (at == null) continue;
+      period += earned;
+      if (oldest == null || at.isBefore(oldest)) oldest = at;
+      if (!at.isBefore(from)) today += earned;
+    }
+    _todayEarned = today;
+    _periodEarned = period;
+    _periodStart = oldest;
+    _todayComplete = !_hasMore || (oldest != null && oldest.isBefore(from));
+  }
+
+  /// Midnight today, on the phone's calendar.
+  DateTime get startOfToday {
+    final now = _clock();
+    return DateTime(now.year, now.month, now.day);
   }
 
   /// Read once per view model, best effort, and never in the way of the money
@@ -184,6 +293,7 @@ class RiderDoneViewModel extends ChangeNotifier {
       if (generation != _generation) return;
       _rows = [..._rows, ...page.rows];
       _rebuildEntries();
+      _sumEarnings();
       // a page shorter than asked for is the last one
       _hasMore = page.rows.length >= pageSize;
     } on Object {
