@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
@@ -22,7 +24,10 @@ void main() {
   // A fixed clock: the figures must not depend on the day the test runs.
   final now = DateTime(2026, 12, 15, 12);
 
-  RiderDoneViewModel viewModel(FakeStatement repo, {DateTime? clock}) =>
+  RiderDoneViewModel viewModel(
+    RiderStatementRepository repo, {
+    DateTime? clock,
+  }) =>
       RiderDoneViewModel(
         statements: repo,
         pageSize: 30,
@@ -141,6 +146,52 @@ void main() {
     },
   );
 
+  test('the first page paints before the pages behind it are read', () async {
+    // A busy day: thirty rows all from today, so the reader has to page back.
+    // The screen must show the figure the first page supports, and say it is a
+    // floor, while the pages behind it are still in flight.
+    final today = [
+      for (var i = 0; i < 30; i++)
+        order(id: 100 - i, earned: 100, endedAt: DateTime(2026, 12, 15, 10)),
+    ];
+    final gate = Completer<void>();
+    final repo = _GatedStatement(
+      first: statement(balance: 3000, rows: today),
+      gate: gate,
+    );
+    final vm = viewModel(repo);
+    final loading = vm.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(vm.status, RiderDoneStatus.ready);
+    expect(vm.todayEarnedPiasters, 3000);
+    expect(vm.todayComplete, isFalse, reason: 'the floor is on screen first');
+    expect(repo.cursorCalls, 1, reason: 'and the second page is still coming');
+    gate.complete();
+    await loading;
+    expect(vm.todayComplete, isFalse);
+  });
+
+  test('a load that lost its generation stamps nothing', () async {
+    final gate = Completer<void>();
+    final repo = _GatedStatement(
+      first: statement(balance: 100),
+      then: statement(balance: 900),
+      gate: gate,
+    );
+    final vm = viewModel(repo);
+    final losing = vm.load();
+    final winning = vm.load();
+    await winning;
+    expect(vm.statement!.balancePiasters, 900);
+    gate.complete();
+    await losing;
+    expect(
+      vm.statement!.balancePiasters,
+      900,
+      reason: 'the late page does not overwrite the load that replaced it',
+    );
+  });
+
   testWidgets('the header prints both figures, today first', (t) async {
     final repo = FakeStatement(
       first: statement(
@@ -208,4 +259,29 @@ void main() {
     expect(find.byKey(const Key('rider_money_today')), findsNothing);
     expect(find.byKey(const Key('rider_money_period')), findsNothing);
   });
+}
+
+/// A statement whose cursor pages wait on a gate, so a test can look at the
+/// screen between the first page and the pages behind it, and a second opening
+/// call that answers [then].
+class _GatedStatement implements RiderStatementRepository {
+  _GatedStatement({required this.first, this.then, required this.gate});
+
+  final RiderStatement first;
+  final RiderStatement? then;
+  final Completer<void> gate;
+  int opens = 0;
+  int cursorCalls = 0;
+
+  @override
+  Future<RiderStatement> load({int limit = 20, int? before}) async {
+    if (before == null) {
+      opens++;
+      if (opens == 1) return first;
+      return then ?? first;
+    }
+    cursorCalls++;
+    await gate.future;
+    return first;
+  }
 }

@@ -134,19 +134,26 @@ class RiderDoneViewModel extends ChangeNotifier {
     final generation = ++_generation;
     try {
       final page = await statements.load(limit: pageSize);
+      // a load that lost its generation stamps nothing: not the rows, not the
+      // freshness, not the figure. The load that replaced it owns this state.
       if (generation != _generation) return;
       _statement = page;
       _rows = page.rows;
       _rebuildEntries();
       _hasMore = page.rows.length >= pageSize;
       _moreFailed = false;
-      await _readToday(generation);
       _stale = false;
       _loadedAt = _clock();
       // the list was replaced, so any page in flight has nothing to append to
       _loadingMore = false;
       _status = RiderDoneStatus.ready;
-    } on Object {
+      // What the first page supports, which is the whole day on an ordinary
+      // one and a floor on a busy one. Painted before the pages behind it are
+      // read: on a long day the rider would otherwise wait through six
+      // sequential statement calls, each recomputing the all-time aggregates,
+      // before anything appeared.
+      _sumEarnings();
+    } on Exception {
       if (generation != _generation) return;
       _loadingMore = false;
       if (_statement == null) {
@@ -159,6 +166,8 @@ class RiderDoneViewModel extends ChangeNotifier {
     // read and must never hold up the number this screen exists to show.
     _notify();
     _loadSupport();
+    // Then page back for the rest of today and paint again when it lands.
+    await _readToday(generation);
   }
 
   /// Pages back until the loaded ledger reaches yesterday, so "today" is the
@@ -172,6 +181,7 @@ class RiderDoneViewModel extends ChangeNotifier {
   /// figure is a floor instead of printing a wrong number as a fact.
   Future<void> _readToday(int generation) async {
     var pages = 0;
+    var read = false;
     try {
       while (_hasMore && pages < _todayPageCap) {
         final oldest = _entries.isEmpty ? null : _entries.last.displayAt;
@@ -181,7 +191,8 @@ class RiderDoneViewModel extends ChangeNotifier {
           before: _rows.last.id,
         );
         // a refresh landed while this page was in flight: the list it would
-        // append to is gone, and the refresh computes the figures itself
+        // append to is gone, and the refresh computes the figures itself, so
+        // this read writes nothing at all
         if (generation != _generation) return;
         if (page.rows.isEmpty) {
           _hasMore = false;
@@ -191,13 +202,18 @@ class RiderDoneViewModel extends ChangeNotifier {
         _rebuildEntries();
         _hasMore = page.rows.length >= pageSize;
         pages++;
+        read = true;
       }
-    } on Object {
+    } on Exception {
       // The first page is in hand and the figure it holds is right: a page
       // that fails on the way back to midnight leaves today a floor, not the
-      // whole screen an error.
+      // whole screen an error. Only a failure the repository can raise is
+      // caught here - an Error is a bug and must still surface.
     }
+    if (generation != _generation) return;
     _sumEarnings();
+    // Nothing came back: the first paint already showed this figure.
+    if (read) _notify();
   }
 
   /// Today's earnings and the period's, off the entries on screen.
