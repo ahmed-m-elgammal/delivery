@@ -7,6 +7,34 @@ export function riderShare(day: DayFigures): number {
   return Math.max(0, day.feesPiasters - day.incomePiasters);
 }
 
+/** What the vendors are owed: the food total less the discounts they funded
+ *  (0028: vendor_food_due = items_total - vendor_discount). */
+export function vendorDue(day: DayFigures): number {
+  return Math.max(0, day.salesPiasters - day.vendorDiscountPiasters);
+}
+
+/** What the platform keeps: commission on the fees less what it funded in
+ *  promos, which is how settlements and analytics already net it. */
+export function platformTake(day: DayFigures): number {
+  return day.incomePiasters - day.promoCostPiasters;
+}
+
+/** The three parties the money splits into, in the order the screen shows them. */
+export interface MoneySplit {
+  vendors: number;
+  riders: number;
+  marketak: number;
+  /** Everything the three add up to: what customers actually paid. */
+  total: number;
+}
+
+export function moneySplit(day: DayFigures): MoneySplit {
+  const vendors = vendorDue(day);
+  const riders = riderShare(day);
+  const marketak = platformTake(day);
+  return { vendors, riders, marketak, total: vendors + riders + marketak };
+}
+
 /** Oldest day first, the order a chart reads. */
 export function chronological(overview: AdminOverview): DayFigures[] {
   return [...overview.recentDays].reverse();

@@ -11,9 +11,9 @@ import { countNoun } from '../../../admin-ops/domain/counts-copy';
 import { formatCount, formatDay, formatDecimal, formatMoney } from '@/lib/format';
 import {
   changeVsEarlier,
+  moneySplit,
   chronological,
   earlierDayCount,
-  riderShare,
 } from '../../domain/overview-insight';
 import type { AdminOverview } from '../../domain/overview';
 import styles from './overview.module.css';
@@ -31,19 +31,18 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
     value: day.placed,
     secondary: day.delivered,
   }));
-  const rider = riderShare(today);
+  const split = moneySplit(today);
+  const splitRows = [
+    { id: 'vendors', label: t('admin.money.split.vendors'), value: split.vendors },
+    { id: 'riders', label: t('admin.money.split.riders'), value: split.riders },
+    { id: 'marketak', label: t('admin.money.split.marketak'), value: split.marketak },
+  ];
   const windowDays = earlierDayCount(overview);
   // a percentage with no window says nothing, so the deltas name what they
   // are measured against; with a single day shown there is nothing to name
   const deltaWindow =
     windowDays >= 2 ? t('admin.overview.deltaWindow', { days: countNoun(t, locale, windowDays, 'lastDays') }) : undefined;
-  const kept = [
-    { id: 'vendors', label: t('admin.money.split.vendors'), value: today.salesPiasters },
-    { id: 'riders', label: t('admin.money.split.riders'), value: rider },
-    { id: 'marketak', label: t('admin.money.split.marketak'), value: today.incomePiasters },
-  ];
 
-  const keptTotal = kept.reduce((sum, stop) => sum + Math.max(stop.value, 0), 0);
 
   return (
     <>
@@ -118,24 +117,24 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
         </InsightCard>
 
         <InsightCard title={t('admin.money.split.title')}>
-          {keptTotal > 0 ? (
+          {split.total > 0 ? (
             <>
               {/* One stacked bar for the shares, then plain rows. A bar mirrors
                   on its own in Arabic and says the split faster than a legend
                   strung along a rule (Ali, 15 Dec). */}
               <div className={styles.splitBar} aria-hidden="true">
-                {kept.map((stop) => (
+                {splitRows.map((stop) => (
                   <span
                     key={stop.id}
                     className={
                       stop.id === 'marketak' ? `${styles.splitSeg} ${styles.splitSegLead}` : styles.splitSeg
                     }
-                    style={{ flexGrow: stop.value }}
+                    style={{ flexGrow: Math.max(stop.value, 0) }}
                   />
                 ))}
               </div>
               <ul className={styles.splitRows}>
-                {kept.map((stop) => (
+                {splitRows.map((stop) => (
                   <li key={stop.id} className={styles.splitRow}>
                     <span
                       className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
@@ -144,7 +143,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
                     <span className={styles.splitLabel}>{stop.label}</span>
                     <span className={styles.splitValue}>{money(stop.value)}</span>
                     <span className={styles.splitShare}>
-                      {percent(Math.round((stop.value / keptTotal) * 100))}
+                      {percent(Math.round((stop.value / split.total) * 100))}
                     </span>
                   </li>
                 ))}
