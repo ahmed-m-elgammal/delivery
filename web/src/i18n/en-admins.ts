@@ -37,6 +37,10 @@ export const enAdmins: Record<string, string> = {
     'The invite went out, but the role is not on: that login has not been used yet. Ask them to sign in once, then invite again.',
   'admin.admins.failure.grantFailed': 'The invite is out but the role was not granted. Try again.',
   'admin.admins.failure.failed': 'Something went wrong. Try again.',
+  'admin.admins.failure.rateLimited':
+    'The mail service on this project refused to send: it allows a couple of invites an hour. Nothing was granted. Try later, or use an address that already has a login.',
+  'admin.admins.failure.addressNotAuthorized':
+    'The mail service on this project will not deliver to that address at all. Until it can send anywhere, only addresses on the project team can be invited.',
   'admin.admins.confirmNeverUsedNoDate': 'That login has never been used. That is not someone who has this address yet.',
   'admin.admins.failure.neverSignedIn': 'That login has never been used. Ask them to sign in once, then invite again.',
   'admin.admins.confirmNeverUsed': 'Created {date} and never signed in. That is not someone who has used this address yet.',

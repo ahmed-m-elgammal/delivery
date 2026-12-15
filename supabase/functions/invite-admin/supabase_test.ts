@@ -99,12 +99,27 @@ Deno.test("an address that already has a login is not a failure", async () => {
   assertEquals(await httpDeps(project, answering(409)).invite("a@b.co"), { state: "exists" });
 });
 
-Deno.test("a rate limit or a broken mailer is a failure, not a sent invite", async () => {
-  // the cause names the status, so the next run's log says what went wrong
+Deno.test("the project's own mailer has its own answers", async () => {
+  // 429, or GoTrue's own code for it: the built-in mailer's hourly limit
   assertEquals(await httpDeps(project, answering(429)).invite("a@b.co"), {
-    state: "failed",
-    cause: "invite answered 429",
+    state: "rate_limited",
   });
+  assertEquals(
+    await httpDeps(project, answering(422, { code: "over_email_send_rate_limit" })).invite(
+      "a@b.co",
+    ),
+    { state: "rate_limited" },
+  );
+  // an address the built-in mailer will not send to at all
+  assertEquals(
+    await httpDeps(project, answering(422, { code: "email_address_not_authorized" })).invite(
+      "a@b.co",
+    ),
+    { state: "address_not_authorized" },
+  );
+});
+
+Deno.test("anything else that goes wrong is a failure, not a sent invite", async () => {
   assertEquals(await httpDeps(project, answering(500)).invite("a@b.co"), {
     state: "failed",
     cause: "invite answered 500",

@@ -151,11 +151,19 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
             ? { state: "failed", cause: "invite answered with no id" }
             : { state: "invited", userId };
         }
-        // 422 is GoTrue's "this address already has a login" (email_exists).
-        // Anything else - a rate limit, a broken mailer - is a real failure and
-        // must not be reported to the admin as a sent invite.
-        if (res.status === 422 || res.status === 409) return { state: "exists" };
-        return { state: "failed", cause: `invite answered ${res.status}` };
+        // GoTrue names its refusals in the body, so read the code as well as the
+        // status: 422 covers both "already registered" and a mailer refusal, and
+        // the admin's screen says something different for each.
+        const body = (await res.json().catch(() => ({}))) as { code?: unknown };
+        const code = typeof body.code === "string" ? body.code : "";
+        if (code === "over_email_send_rate_limit" || res.status === 429) {
+          return { state: "rate_limited" };
+        }
+        if (code === "email_address_not_authorized") return { state: "address_not_authorized" };
+        if (code === "email_exists" || res.status === 422 || res.status === 409) {
+          return { state: "exists" };
+        }
+        return { state: "failed", cause: `invite answered ${res.status} ${code}`.trim() };
       } catch (e) {
         return { state: "failed", cause: `invite threw: ${(e as Error).message}` };
       }

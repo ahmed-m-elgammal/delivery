@@ -49,6 +49,9 @@ export type InviteAnswer =
   | { state: "invited"; userId: string }
   /** The address already has a login, so no invite was sent. */
   | { state: "exists" }
+  /** The project's own mailer refused: its per-hour limit, or an address it will not send to. */
+  | { state: "rate_limited" }
+  | { state: "address_not_authorized" }
   /** `cause` goes to the function log, never to the browser. */
   | { state: "failed"; cause: string };
 
@@ -219,6 +222,18 @@ export async function inviteAdmin(
 
   log(`invite-admin: invite for ${email} by ${caller}`);
   const sent = await deps.invite(email);
+  if (sent.state === "rate_limited") {
+    // Not "try again": the project sends on Supabase's built-in mailer, which
+    // allows a couple of messages an hour, so a retry in a minute fails the same
+    // way. The screen says whose limit it is.
+    log(`invite-admin: the project's mailer rate-limited the invite for ${email}`);
+    return { status: 429, body: { error: "invite_rate_limited" } };
+  }
+  if (sent.state === "address_not_authorized") {
+    // the built-in mailer only delivers to the project's own team addresses
+    log(`invite-admin: the project's mailer refused the address ${email}`);
+    return { status: 422, body: { error: "invite_address_not_authorized" } };
+  }
   if (sent.state === "failed") {
     // the body stays generic; the cause is for whoever reads the function log
     log(`invite-admin: the invite call failed for ${email}: ${sent.cause}`);
