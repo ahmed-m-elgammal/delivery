@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # The rider screen frames that sit behind their own define: the layout frames at
-# 320 wide, the pool frames, and the four stop frames that decide whether a
-# rider can find a door. Each group runs with the define that turns it on and is
-# counted, so a group that silently skipped fails instead of passing.
+# 320 wide, the pool frames, the home frames (the three tabs at 320 wide in both
+# languages, and the three order-card shapes), and the four stop frames that
+# decide whether a rider can find a door. Each group runs with the define that
+# turns it on and is counted, so a group that silently skipped fails instead of
+# passing.
 #
 # The stop frames run on every `flutter test` already; they are repeated here so
 # that the count catches a frame that was dropped from the file.
@@ -59,6 +61,7 @@ run_group() {
 
 run_group layout rider_layout_frames_test.dart RIDER_LAYOUT_FRAMES=true 14
 run_group pool rider_pool_frames_test.dart RIDER_POOL_FRAMES=true 12
+run_group home rider_home_frames_test.dart RIDER_HOME_FRAMES=true 16
 run_group stop rider_stop_frames_test.dart "" 4
 
 exit "$status"

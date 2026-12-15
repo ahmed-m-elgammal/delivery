@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/rider_shift.dart';
 import 'rider_home_view_model.dart';
+import 'rider_location_watcher.dart';
 import 'rider_online_pill.dart';
 import 'rider_presence_view_model.dart';
 import 'rider_shift_screen.dart';
@@ -72,10 +73,13 @@ class RiderPresenceBar extends StatelessWidget {
       builder: (context, _) => switch (viewModel.status) {
         RiderHomeStatus.notARider ||
         RiderHomeStatus.signedOut => const SizedBox.shrink(),
-        _ => RiderOnlineHeader(
-          viewModel: presence,
-          canCallSupport: canCallSupport,
-          onOpenShift: shifts == null ? null : () => _openShift(context),
+        _ => RiderLocationWatcher(
+          presence: presence,
+          child: RiderOnlineHeader(
+            viewModel: presence,
+            canCallSupport: canCallSupport,
+            onOpenShift: shifts == null ? null : () => _openShift(context),
+          ),
         ),
       },
     );

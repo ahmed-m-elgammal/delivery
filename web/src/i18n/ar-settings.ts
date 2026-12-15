@@ -113,7 +113,7 @@ export const arSettings: Record<string, string> = {
   'admin.settings.s.pickup_hold_min.hint': 'دقائق بعد جاهزية الطلب قبل تسجيله كطلب لم يُستلم.',
 
   'admin.settings.s.rider_location_interval_s.label': 'فاصل موقع الطيار',
-  'admin.settings.s.rider_location_interval_s.hint': 'ثوانٍ بين تحديثات موقع الطيار. فارغ حتى انتهاء اختبار الخريطة.',
+  'admin.settings.s.rider_location_interval_s.hint': 'ثوانٍ بين تحديثات موقع الطيار. والتطبيق بيبعت بس والتطبيق مفتوح والطيار متصل.',
   'admin.settings.s.eta_speed_kmh.label': 'السرعة لتقدير التوصيل',
   'admin.settings.s.eta_speed_kmh.hint': 'كيلومترات في الساعة تُستخدم لتقدير وقت التوصيل.',
   'admin.settings.s.popular_window_days.label': 'مدة قائمة الأكثر طلبًا',
