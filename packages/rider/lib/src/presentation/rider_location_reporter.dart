@@ -33,12 +33,12 @@ import '../domain/rider_position_source.dart';
 class RiderLocationReporter {
   RiderLocationReporter({
     required RiderLocationRepository reports,
-    required PositionSource device,
+    required RiderPositionSource device,
   })  : _reports = reports,
         _device = device;
 
   final RiderLocationRepository _reports;
-  final PositionSource _device;
+  final RiderPositionSource _device;
 
   Timer? _timer;
   bool _wanted = false;

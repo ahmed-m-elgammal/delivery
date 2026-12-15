@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
+import 'package:rider/src/presentation/rider_location_watcher.dart';
+import 'package:rider/src/presentation/rider_presence_view_model.dart';
 
 import 'support/fake_account.dart';
 
