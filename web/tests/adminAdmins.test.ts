@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   adminsFailureFor,
   inviteFailureFrom,
+  invitePending,
   looksLikeEmail,
   parseAdminRow,
   validateInvite,
@@ -26,7 +27,9 @@ test('any domain is fine: the rule is not a domain rule', () => {
 
 test("the invite function's answers become the sentences the screen shows", () => {
   assert.equal(inviteFailureFrom(403, { error: 'not_admin' }), 'notAllowed');
-  assert.equal(inviteFailureFrom(401, { error: 'bad_session' }), 'notAllowed');
+  // a session that ended is its own sentence: asking for permission is the wrong advice
+  assert.equal(inviteFailureFrom(401, { error: 'bad_session' }), 'sessionExpired');
+  assert.equal(inviteFailureFrom(409, { error: 'changed' }), 'changed');
   assert.equal(inviteFailureFrom(400, { error: 'bad_email' }), 'badEmail');
   assert.equal(inviteFailureFrom(409, { error: 'no_login' }), 'noLogin');
   assert.equal(inviteFailureFrom(502, { error: 'invite_failed' }), 'inviteFailed');
@@ -62,6 +65,25 @@ test('a list row becomes an admin, and a missing name or address stays null', ()
   assert.equal(bare.decidedAt, null);
 });
 
-test('a status the screen does not know reads as approved, never as blank', () => {
-  assert.equal(parseAdminRow({ user_id: 'u3', status: 'something_new' }).status, 'approved');
+test('a status the screen does not know never reads as approved', () => {
+  assert.equal(parseAdminRow({ user_id: 'u3', status: 'something_new' }).status, 'requested');
+});
+
+test('an approved admin who has never signed in is a pending invite', () => {
+  const pending = parseAdminRow({
+    user_id: 'u4',
+    status: 'approved',
+    decided_at: '2026-12-15T09:00:00.000Z',
+    last_sign_in_at: null,
+  });
+  assert.equal(invitePending(pending), true);
+  const signedIn = parseAdminRow({
+    user_id: 'u5',
+    status: 'approved',
+    last_sign_in_at: '2026-12-15T10:00:00.000Z',
+  });
+  assert.equal(invitePending(signedIn), false);
+  assert.equal(signedIn.lastSignInAt, '2026-12-15T10:00:00.000Z');
+  // a revoked row is not a pending invite either
+  assert.equal(invitePending(parseAdminRow({ user_id: 'u6', status: 'revoked' })), false);
 });

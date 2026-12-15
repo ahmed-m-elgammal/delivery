@@ -16,16 +16,34 @@ export interface AdminRow {
   status: AdminStatus;
   requestedAt: string | null;
   decidedAt: string | null;
+  /** Null until the person has signed in once: an approved row with no sign-in is a pending invite. */
+  lastSignInAt: string | null;
 }
 
 /** Why an invite failed, as far as the screen cares. */
 export type AdminFailure =
   | 'notAllowed'
+  | 'sessionExpired'
   | 'badEmail'
   | 'inviteFailed'
   | 'noLogin'
   | 'grantFailed'
+  | 'changed'
   | 'failed';
+
+/**
+ * What one call to the invite function produced: a role that is now on, or the
+ * question the screen has to ask because the address already belongs to someone.
+ */
+export type InviteOutcome =
+  | { kind: 'granted'; email: string; invited: boolean; alreadyAdmin: boolean }
+  | {
+      kind: 'confirm';
+      email: string;
+      userId: string;
+      name: string | null;
+      alreadyAdmin: boolean;
+    };
 
 export class AdminsError extends Error {
   readonly code: AdminFailure;
@@ -35,7 +53,10 @@ export class AdminsError extends Error {
   }
 }
 
-/** An @ with something on both sides. No domain rule follows it. */
+/**
+ * Something before the @, something after it, and a dot in the domain. No domain
+ * rule follows it: any address is fine for staff.
+ */
 export function looksLikeEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
@@ -46,14 +67,18 @@ export function validateInvite(email: string): AdminFailure | null {
 }
 
 /**
- * The edge function's own answers, worded. It names the failure in the body, so
+ * The invite function's own answers, worded. It names the failure in the body, so
  * the screen shows the same sentence whether the check failed here or there.
+ *
+ * A 401 is its own failure and not "you are not an admin": the session ended, and
+ * telling a signed-out admin to ask for permission sends them to the wrong place.
  */
 export function inviteFailureFrom(status: number, body: { error?: string }): AdminFailure {
+  if (status === 401) return 'sessionExpired';
   if (status === 403) return 'notAllowed';
-  if (status === 401) return 'notAllowed';
   if (status === 400) return 'badEmail';
   if (body.error === 'no_login') return 'noLogin';
+  if (body.error === 'changed') return 'changed';
   if (body.error === 'invite_failed') return 'inviteFailed';
   if (body.error === 'grant_failed') return 'grantFailed';
   return 'failed';
@@ -72,11 +97,18 @@ interface RowWire {
   status?: unknown;
   requested_at?: unknown;
   decided_at?: unknown;
+  last_sign_in_at?: unknown;
 }
 
-/** One row of admin_admins_list(). A missing name stays null; the screen shows the address. */
+const STATUSES: AdminStatus[] = ['requested', 'approved', 'rejected', 'revoked'];
+
+/**
+ * One row of admin_admins_list(). A status the screen does not know is never
+ * read as approved: an unknown state falls back to 'requested', which claims
+ * nothing.
+ */
 export function parseAdminRow(row: RowWire): AdminRow {
-  const status = typeof row.status === 'string' ? row.status : 'approved';
+  const raw = typeof row.status === 'string' ? row.status : '';
   return {
     userId: typeof row.user_id === 'string' ? row.user_id : '',
     email: typeof row.email === 'string' && row.email.trim() !== '' ? row.email : null,
@@ -84,10 +116,14 @@ export function parseAdminRow(row: RowWire): AdminRow {
       typeof row.display_name === 'string' && row.display_name.trim() !== ''
         ? row.display_name
         : null,
-    status: (['requested', 'approved', 'rejected', 'revoked'].includes(status)
-      ? status
-      : 'approved') as AdminStatus,
+    status: (STATUSES as string[]).includes(raw) ? (raw as AdminStatus) : 'requested',
     requestedAt: typeof row.requested_at === 'string' ? row.requested_at : null,
     decidedAt: typeof row.decided_at === 'string' ? row.decided_at : null,
+    lastSignInAt: typeof row.last_sign_in_at === 'string' ? row.last_sign_in_at : null,
   };
+}
+
+/** An approved row whose login has never signed in: the invite is still pending. */
+export function invitePending(row: AdminRow): boolean {
+  return row.status === 'approved' && row.lastSignInAt === null;
 }

@@ -10,6 +10,10 @@ import styles from './admins.module.css';
 /**
  * The invite: one address and a button. The edge function does the work, so this
  * form never needs a key and never creates anything itself.
+ *
+ * When the address already belongs to a login, the same panel asks before it
+ * promotes that account: a typo that lands on a customer's address must not be
+ * one click away from making them an admin.
  */
 export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
   const { t } = useI18n();
@@ -22,6 +26,8 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
 
   const badEmail = state.failure === 'badEmail';
   const otherFailure = state.failure && !badEmail ? state.failure : null;
+  const confirm = state.confirm;
+  const who = confirm ? (confirm.name ?? confirm.email) : '';
 
   return (
     <form
@@ -49,10 +55,32 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <Button type="submit" disabled={state.working}>
+        <Button type="submit" disabled={state.working || confirm !== null}>
           {state.working ? t('admin.admins.inviting') : t('admin.admins.inviteAction')}
         </Button>
       </div>
+
+      {confirm ? (
+        <div className={styles.confirm} role="alert">
+          <p className={styles.confirmBody}>
+            {t(
+              confirm.alreadyAdmin
+                ? 'admin.admins.confirmAlreadyAdmin'
+                : 'admin.admins.confirmBody',
+              { name: who, email: confirm.email },
+            )}
+          </p>
+          <div className={styles.confirmActions}>
+            <Button type="button" disabled={state.working} onClick={state.confirmInvite}>
+              {t('admin.admins.confirmAction')}
+            </Button>
+            <Button type="button" variant="secondary" onClick={state.cancelConfirm}>
+              {t('admin.admins.confirmCancel')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {otherFailure ? (
         <p className={styles.error} role="alert">
           {t(`admin.admins.failure.${otherFailure}`)}
@@ -60,9 +88,14 @@ export function InviteAdminForm({ state }: { state: AdminAdminsState }) {
       ) : null}
       {state.invited ? (
         <p className={styles.success} role="status">
-          {t(state.invited.invited ? 'admin.admins.sent' : 'admin.admins.sentExisting', {
-            email: state.invited.email,
-          })}
+          {t(
+            state.invited.alreadyAdmin
+              ? 'admin.admins.alreadyAdmin'
+              : state.invited.invited
+                ? 'admin.admins.sent'
+                : 'admin.admins.sentExisting',
+            { email: state.invited.email },
+          )}
         </p>
       ) : null}
     </form>

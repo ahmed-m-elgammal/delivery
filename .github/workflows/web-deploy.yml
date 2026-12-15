@@ -53,6 +53,17 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: say so when the Supabase values are missing
+        # the same guard the production workflow carries: without these the build
+        # is the demo sign-in, and publishing that over the dashboard everyone
+        # uses would look like a working site with no data
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" ]; then
+            echo "::error::nothing deployed: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be set. A build without them is the demo sign-in."
+            exit 1
+          fi
+
       - run: npm ci
 
       - name: typecheck
@@ -75,7 +86,11 @@ jobs:
 
       - name: deploy
         env:
-          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+          # One alias for every pull request, not one per branch: a per-branch
+          # alias publishes this dashboard at a guessable public host for as long
+          # as the branch lives. The preview is still reachable on the deployment
+          # URL the step prints.
+          BRANCH: ${{ github.event_name == 'pull_request' && 'preview' || 'main' }}
         run: |
           npx wrangler@4 pages deploy out --project-name "$PAGES_PROJECT" --branch "$BRANCH" --commit-dirty=true 2>&1 | tee /tmp/deploy.log
 

@@ -1,0 +1,3 @@
+# The dashboards are for staff, not for search engines.
+User-agent: *
+Disallow: /

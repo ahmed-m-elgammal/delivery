@@ -170,3 +170,15 @@ export function formatDay(dayIso: string, locale: Locale): string {
 export function formatDecimal(value: number, locale: Locale): string {
   return toLocaleDigits(String(value), locale);
 }
+
+/**
+ * The local calendar day of a timestamp, as 'YYYY-MM-DD', for formatDate. A date
+ * sliced out of a UTC string can land on the wrong day for anyone east or west
+ * of Greenwich, so a screen that shows a day asks for it here.
+ */
+export function localDay(iso: string): string {
+  const date = new Date(iso);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}

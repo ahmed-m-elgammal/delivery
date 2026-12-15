@@ -1,9 +1,9 @@
 // The real calls behind invite-admin: the auth server, PostgREST on the caller's
 // own session for the admin check, and the database with the service key for the
-// grant. The service key lives inside the function's own environment and never
-// reaches a browser.
+// lookups and the grant. The service key lives inside the function's own
+// environment and never reaches a browser.
 
-import type { Deps, GrantAnswer } from "./invite.ts";
+import type { Deps, GrantAnswer, InviteAnswer } from "./invite.ts";
 
 export interface Project {
   url: string;
@@ -17,6 +17,26 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
     apikey: project.serviceKey,
     Authorization: `Bearer ${project.serviceKey}`,
   };
+
+  /** Whether this login holds the admin role right now, on the service key. */
+  async function holdsAdmin(userId: string): Promise<boolean> {
+    const query = new URLSearchParams({
+      select: "status",
+      user_id: `eq.${userId}`,
+      role: "eq.admin",
+      status: "eq.approved",
+    });
+    try {
+      const res = await send(`${base}/rest/v1/user_roles?${query}`, { headers: service });
+      if (!res.ok) return false;
+      const rows = (await res.json()) as unknown;
+      return Array.isArray(rows) && rows.length > 0;
+    } catch {
+      // an unreachable database must not read as "this person is an admin"
+      return false;
+    }
+  }
+
   return {
     async caller(jwt) {
       const res = await send(`${base}/auth/v1/user`, {
@@ -45,49 +65,79 @@ export function httpDeps(project: Project, send: typeof fetch = fetch): Deps {
         const rows = (await res.json()) as unknown;
         return Array.isArray(rows) && rows.length > 0;
       } catch {
-        // an unreachable database must not read as "this person is an admin"
         return false;
       }
     },
 
-    async invite(email) {
+    async findLogin(email) {
+      const query = new URLSearchParams({
+        select: "id,display_name,email",
+        email: `eq.${email}`,
+        deleted_at: "is.null",
+        limit: "1",
+      });
+      try {
+        const res = await send(`${base}/rest/v1/users?${query}`, { headers: service });
+        if (!res.ok) return null;
+        const rows = (await res.json()) as { id?: unknown; display_name?: unknown }[];
+        const row = Array.isArray(rows) ? rows[0] : undefined;
+        if (!row || typeof row.id !== "string" || row.id === "") return null;
+        const name = typeof row.display_name === "string" && row.display_name.trim() !== ""
+          ? row.display_name
+          : null;
+        return { userId: row.id, name };
+      } catch {
+        return null;
+      }
+    },
+
+    isAdminUser(userId) {
+      return holdsAdmin(userId);
+    },
+
+    async invite(email): Promise<InviteAnswer> {
       try {
         const res = await send(`${base}/auth/v1/invite`, {
           method: "POST",
           headers: { ...service, "Content-Type": "application/json" },
           body: JSON.stringify({ email }),
         });
-        if (res.ok) return "invited";
+        if (res.ok) {
+          // the id is the whole point: the grant is keyed by it, not by address
+          const body = (await res.json()) as { id?: unknown };
+          const userId = typeof body.id === "string" ? body.id : "";
+          return userId === "" ? { state: "failed" } : { state: "invited", userId };
+        }
         // 422 is GoTrue's "this address already has a login" (email_exists).
         // Anything else - a rate limit, a broken mailer - is a real failure and
         // must not be reported to the admin as a sent invite.
-        if (res.status === 422 || res.status === 409) return "exists";
-        return "failed";
+        if (res.status === 422 || res.status === 409) return { state: "exists" };
+        return { state: "failed" };
       } catch {
-        return "failed";
+        return { state: "failed" };
       }
     },
 
-    async grant(email, decidedBy): Promise<GrantAnswer> {
+    async grant(userId, decidedBy): Promise<GrantAnswer> {
       try {
         const res = await send(`${base}/rest/v1/rpc/grant_admin`, {
           method: "POST",
           headers: { ...service, "Content-Type": "application/json" },
-          body: JSON.stringify({ p_email: email, p_decided_by: decidedBy }),
+          body: JSON.stringify({ p_user_id: userId, p_decided_by: decidedBy }),
         });
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as { message?: unknown };
           const message = typeof body.message === "string" ? body.message : "";
+          if (message.includes("grant_admin:not_admin")) return { ok: false, code: "not_admin" };
           return {
             ok: false,
             code: message.includes("grant_admin:no_login") ? "no_login" : "failed",
           };
         }
-        const row = (await res.json()) as { user_id?: unknown; status?: unknown };
-        const userId = typeof row.user_id === "string" ? row.user_id : "";
+        const row = (await res.json()) as { status?: unknown; already_admin?: unknown };
         const status = typeof row.status === "string" ? row.status : "";
-        if (userId === "") return { ok: false, code: "failed" };
-        return { ok: true, userId, status };
+        if (status === "") return { ok: false, code: "failed" };
+        return { ok: true, status, alreadyAdmin: row.already_admin === true };
       } catch {
         return { ok: false, code: "failed" };
       }

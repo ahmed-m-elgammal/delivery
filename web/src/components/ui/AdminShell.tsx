@@ -22,6 +22,7 @@ import {
   IconWallet,
 } from './icons';
 import { NavShell, type NavEntry } from './NavShell';
+import { adminInviteEnabled } from '@/features/admin-admins/domain/feature-flag';
 import { ADMIN_COMPACT_AT, ADMIN_NAV, ADMIN_PRIMARY_KEYS } from './nav-model';
 
 /** One icon per admin destination, keyed like ADMIN_NAV. */
@@ -46,7 +47,11 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   settings: <IconSliders />,
 };
 
-const NAV_ITEMS: NavEntry[] = ADMIN_NAV.map((spec) => ({
+// A row whose screen needs something this build does not have (the invite needs
+// its edge function deployed) is left out rather than shown and broken.
+const VISIBLE_NAV = ADMIN_NAV.filter((spec) => spec.key !== 'admins' || adminInviteEnabled);
+
+const NAV_ITEMS: NavEntry[] = VISIBLE_NAV.map((spec) => ({
   ...spec,
   icon: ADMIN_ICONS[spec.key],
 }));

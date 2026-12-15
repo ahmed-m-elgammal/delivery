@@ -8,6 +8,15 @@
 // only then does it invite and grant. Everyone else is refused before anything
 // is created.
 //
+// Two steps, because an address that already has a login is not an invite:
+//   1. POST {email}            - a new address is invited and granted.
+//                                An address that already has a login answers 409
+//                                with that account's name, and nothing is written.
+//   2. POST {email, confirm_user_id}
+//                              - the admin has seen whose account it is and said
+//                                yes; that account is granted.
+// A typo that matches a customer therefore cannot promote anyone from one click.
+//
 // The logic lives here with its calls injected, so the whole order can be tested
 // without a network (invite_test.ts). supabase.ts is the real thing.
 
@@ -17,28 +26,54 @@ export interface Deps {
   caller(jwt: string): Promise<string | null>;
   /** Whether user_roles says this uid holds an approved admin role. */
   isAdmin(jwt: string, uid: string): Promise<boolean>;
-  /**
-   * Sends the GoTrue invite. `exists` means the address already has a login,
-   * which is not a failure: the role is granted either way.
-   */
-  invite(email: string): Promise<"invited" | "exists" | "failed">;
+  /** The login that holds this address, if one does: for the second-step question. */
+  findLogin(email: string): Promise<{ userId: string; name: string | null } | null>;
+  /** Whether that login already holds the admin role, on the service key. */
+  isAdminUser(userId: string): Promise<boolean>;
+  /** Sends the GoTrue invite and answers with the login it created. */
+  invite(email: string): Promise<InviteAnswer>;
   /** grant_admin() in the database, on the service key. */
-  grant(email: string, decidedBy: string): Promise<GrantAnswer>;
+  grant(userId: string, decidedBy: string): Promise<GrantAnswer>;
 }
 
+export type InviteAnswer =
+  | { state: "invited"; userId: string }
+  /** The address already has a login, so no invite was sent. */
+  | { state: "exists" }
+  | { state: "failed" };
+
 export type GrantAnswer =
-  | { ok: true; userId: string; status: string }
-  | { ok: false; code: "no_login" | "failed" };
+  | { ok: true; status: string; alreadyAdmin: boolean }
+  | { ok: false; code: "no_login" | "not_admin" | "failed" };
 
 export interface Answer {
   status: number;
   body: Record<string, unknown>;
 }
 
-/** The address rule this feature has: an @ with something on both sides. No domain rule. */
+/**
+ * The dashboard is served from Cloudflare Pages, the function from Supabase, so
+ * every call is cross-origin and the browser's preflight must be answered.
+ *
+ * `*` is deliberate and safe here: this endpoint reads no cookie, so there is no
+ * ambient credential a hostile page could ride. The credential is the
+ * Authorization header, which a page can only hold if the person signed in
+ * there, and the second gate (user_roles says admin) runs server-side.
+ */
+export const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+};
+
+/**
+ * The address rule this feature has: something before the @, something after it,
+ * and a dot in the domain. No domain rule - admins and vendors are staff, not
+ * customers, and marketak.com is not ours.
+ */
 export function looksLikeEmail(value: string): boolean {
-  const email = value.trim();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
 /** The token in an Authorization header, or null when there is none. */
@@ -48,7 +83,42 @@ export function bearerToken(req: Request): string | null {
   return match ? match[1].trim() : null;
 }
 
+/** The grant's answer, turned into the reply the screen words. */
+function grantReply(
+  email: string,
+  granted: GrantAnswer,
+  invited: boolean,
+): Answer {
+  if (!granted.ok) {
+    if (granted.code === "not_admin") return { status: 403, body: { error: "not_admin" } };
+    return {
+      status: granted.code === "no_login" ? 409 : 502,
+      body: {
+        error: granted.code === "no_login" ? "no_login" : "grant_failed",
+        invited,
+      },
+    };
+  }
+  // The row came back from the database: if it is not approved, the grant did
+  // not do what it says, and the screen must not be told it did.
+  if (granted.status !== "approved") {
+    return { status: 502, body: { error: "grant_failed", invited } };
+  }
+  return {
+    status: 200,
+    body: {
+      email,
+      role: "admin",
+      status: granted.status,
+      already_admin: granted.alreadyAdmin,
+      // false means the address already had a login, so no email was sent
+      invited,
+    },
+  };
+}
+
 export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
+  if (req.method === "OPTIONS") return { status: 204, body: {} };
   if (req.method !== "POST") return { status: 405, body: { error: "method_not_allowed" } };
 
   const jwt = bearerToken(req);
@@ -64,40 +134,60 @@ export async function inviteAdmin(req: Request, deps: Deps): Promise<Answer> {
     return { status: 403, body: { error: "not_admin" } };
   }
 
-  let body: { email?: unknown };
+  let body: { email?: unknown; confirm_user_id?: unknown };
   try {
-    body = (await req.json()) as { email?: unknown };
+    body = (await req.json()) as { email?: unknown; confirm_user_id?: unknown };
   } catch {
     return { status: 400, body: { error: "bad_body" } };
   }
   const email = typeof body.email === "string" ? body.email.trim() : "";
   if (!looksLikeEmail(email)) return { status: 400, body: { error: "bad_email" } };
+  const confirm = typeof body.confirm_user_id === "string" ? body.confirm_user_id : "";
 
-  const sent = await deps.invite(email);
-  if (sent === "failed") return { status: 502, body: { error: "invite_failed" } };
+  // Step 2: the admin has seen the account this address belongs to and said yes.
+  if (confirm !== "") {
+    const found = await deps.findLogin(email);
+    if (!found) return { status: 409, body: { error: "no_login" } };
+    if (found.userId !== confirm) {
+      // the address and the account no longer agree: someone else's row was
+      // created or removed between the two steps
+      return { status: 409, body: { error: "changed" } };
+    }
+    return grantReply(email, await deps.grant(found.userId, caller), false);
+  }
 
-  const granted = await deps.grant(email, caller);
-  if (!granted.ok) {
-    // The invite is already out; saying so keeps the screen honest instead of
-    // claiming nothing happened.
+  // Step 1: a login that already holds this address is not an invite.
+  const existing = await deps.findLogin(email);
+  if (existing) {
     return {
-      status: granted.code === "no_login" ? 409 : 502,
+      status: 409,
       body: {
-        error: granted.code === "no_login" ? "no_login" : "grant_failed",
-        invited: sent === "invited",
+        error: "exists",
+        user_id: existing.userId,
+        name: existing.name,
+        already_admin: await deps.isAdminUser(existing.userId),
       },
     };
   }
 
-  return {
-    status: 200,
-    body: {
-      email,
-      user_id: granted.userId,
-      role: "admin",
-      status: granted.status,
-      // false means the address already had a login, so no email was sent
-      invited: sent === "invited",
-    },
-  };
+  const sent = await deps.invite(email);
+  if (sent.state === "failed") return { status: 502, body: { error: "invite_failed" } };
+  if (sent.state === "exists") {
+    // a login appeared between the lookup and the invite: same answer as above,
+    // resolved again so the screen can still ask about the right account
+    const raced = await deps.findLogin(email);
+    if (!raced) return { status: 409, body: { error: "no_login" } };
+    return {
+      status: 409,
+      body: {
+        error: "exists",
+        user_id: raced.userId,
+        name: raced.name,
+        already_admin: await deps.isAdminUser(raced.userId),
+      },
+    };
+  }
+
+  // The id GoTrue answered with, never an address: two logins can share one.
+  return grantReply(email, await deps.grant(sent.userId, caller), true);
 }
