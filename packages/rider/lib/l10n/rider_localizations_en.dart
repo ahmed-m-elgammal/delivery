@@ -265,7 +265,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderFindAddress => 'Find address';
 
   @override
-  String get riderLocationDenied => 'Location is off, so orders can\'t be sorted by who\'s nearest. Turn it on in your phone\'s settings';
+  String get riderLocationDenied =>
+      'Location is off, so orders can\'t be sorted by who\'s nearest. Turn it on in your phone\'s settings';
 
   @override
   String get riderLocationOpenSettings => 'Open settings';
@@ -274,10 +275,12 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderLocationSharing => 'Sharing your location';
 
   @override
-  String get riderLocationSharingOpen => 'Sharing your location while the app is open';
+  String get riderLocationSharingOpen =>
+      'Sharing your location while the app is open';
 
   @override
-  String get riderLocationSheetBody => 'While you\'re online and the app is open, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline. You can change this any time in your phone\'s settings';
+  String get riderLocationSheetBody =>
+      'While you\'re online and the app is open, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline. You can change this any time in your phone\'s settings';
 
   @override
   String get riderLocationSheetContinue => 'Continue';
@@ -408,7 +411,8 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderOffline => 'Offline';
 
   @override
-  String get riderOfflineBody => 'You won\'t get new orders. Location sharing stops too';
+  String get riderOfflineBody =>
+      'You won\'t get new orders. Location sharing stops too';
 
   @override
   String get riderOfflineTitle => 'Go offline?';

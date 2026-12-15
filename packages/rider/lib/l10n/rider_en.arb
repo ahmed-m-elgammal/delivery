@@ -742,12 +742,33 @@
   "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
   "riderFindAddress": "Find address",
   "riderLocationDenied": "Location is off, so orders can't be sorted by who's nearest. Turn it on in your phone's settings",
+  "@riderLocationDenied": {
+    "description": "What the rider loses with the location permission off, said without a threat"
+  },
   "riderLocationOpenSettings": "Open settings",
+  "@riderLocationOpenSettings": {
+    "description": "Button that opens the phone settings so location can be turned on"
+  },
   "riderLocationSharing": "Sharing your location",
+  "@riderLocationSharing": {
+    "description": "Title of the line under the online pill that says where the position goes"
+  },
   "riderLocationSharingOpen": "Sharing your location while the app is open",
+  "@riderLocationSharingOpen": {
+    "description": "Line under the online pill: the position is only sent while the app is in front"
+  },
   "riderLocationSheetBody": "While you're online and the app is open, we send your position to the team. That's how the list puts the nearest orders first, and how the team knows who's out. It stops when you go offline. You can change this any time in your phone's settings",
+  "@riderLocationSheetBody": {
+    "description": "The one sentence shown before the system location prompt"
+  },
   "riderLocationSheetContinue": "Continue",
+  "@riderLocationSheetContinue": {
+    "description": "The one button on the sheet, which goes on to the system prompt"
+  },
   "riderLocationSheetTitle": "Share your location while you work",
+  "@riderLocationSheetTitle": {
+    "description": "Title of the sheet shown before the system location prompt"
+  },
   "riderNoPinCall": "No map point for this address. Call the customer when you arrive.",
   "riderFoodCash": "Food cash",
   "riderFoodLine": "Food {amount}",

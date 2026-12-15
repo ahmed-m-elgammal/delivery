@@ -268,7 +268,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderFindAddress => 'دوّر على العنوان';
 
   @override
-  String get riderLocationDenied => 'الموقع مقفول، فالطلبات مش هتترتب حسب الأقرب. شغّله من إعدادات الموبايل';
+  String get riderLocationDenied =>
+      'الموقع مقفول، فالطلبات مش هتترتب حسب الأقرب. شغّله من إعدادات الموبايل';
 
   @override
   String get riderLocationOpenSettings => 'افتح الإعدادات';
@@ -280,7 +281,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderLocationSharingOpen => 'بنبعت موقعك والتطبيق مفتوح';
 
   @override
-  String get riderLocationSheetBody => 'وإنت شغّال والتطبيق مفتوح، بنبعت موقعك للفريق. كده القائمة بتحط أقرب الطلبات الأول، والفريق بيعرف مين بره. بيقف لما تقفل الشغل. وتقدر تغيّره في أي وقت من إعدادات الموبايل';
+  String get riderLocationSheetBody =>
+      'وإنت شغّال والتطبيق مفتوح، بنبعت موقعك للفريق. كده القائمة بتحط أقرب الطلبات الأول، والفريق بيعرف مين بره. بيقف لما تقفل الشغل. وتقدر تغيّره في أي وقت من إعدادات الموبايل';
 
   @override
   String get riderLocationSheetContinue => 'متابعة';
@@ -411,7 +413,8 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderOffline => 'مش شغّال';
 
   @override
-  String get riderOfflineBody => 'مش هتستلم طلبات جديدة، وهنبطل ناخد موقعك كمان';
+  String get riderOfflineBody =>
+      'مش هتستلم طلبات جديدة، وهنبطل ناخد موقعك كمان';
 
   @override
   String get riderOfflineTitle => 'تبقى مش شغّال؟';
