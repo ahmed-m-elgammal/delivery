@@ -75,9 +75,9 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-chrome-line);
+  border: var(--hairline) solid var(--color-border);
   background: var(--color-surface);
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-card);
 }
 
 .cardHead {
@@ -104,7 +104,7 @@
   max-width: 100%;
   min-height: var(--tap-target);
   padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
-  border: var(--hairline) solid var(--color-chrome-line);
+  border: var(--hairline) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-primary);
@@ -112,7 +112,7 @@
   font-weight: var(--weight-bold);
   text-align: start;
   cursor: pointer;
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-card);
 }
 
 .photoPreview img {

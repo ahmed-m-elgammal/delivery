@@ -10,6 +10,20 @@
   max-width: var(--content-max-width);
   width: 100%;
   margin-inline: auto;
+  /* the one entrance a screen gets: a short fade and rise */
+  animation: page-in var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-xs));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* A screen whose body is one column of reading, not a dashboard. */
@@ -539,4 +553,155 @@
     inset-inline-start: 0;
     width: 100%;
   }
+}
+
+
+/* A screen with one main reading and a side rail beside it: the chart leads,
+   the list beside it is a different kind of thing, never a second chart of the
+   same size. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+/* mirrors --board-breakpoint */
+@media (max-width: 1119px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- route ------------------------------------------------------------
+   The signature detail: a hairline with a round node at every stop, used
+   wherever something moves from one party to the next (the money on its way
+   out, the stages of an order). It marks movement, so it appears nowhere
+   else. */
+.route {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routeVertical {
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.routeHorizontal {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm) var(--space-xs);
+}
+
+.routeStop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.routeVertical .routeStop {
+  padding-inline-start: var(--space-lg);
+}
+
+.routeHorizontal .routeStop {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  padding-block-start: var(--space-md);
+}
+
+/* the line itself, drawn behind the nodes */
+.routeStop::before {
+  content: '';
+  position: absolute;
+  background: var(--color-chrome-line-strong);
+}
+
+.routeVertical .routeStop::before {
+  inset-block: 0;
+  inset-inline-start: var(--space-xs);
+  width: var(--space-2xs);
+}
+
+.routeVertical .routeStop:not(:last-child)::before {
+  inset-block-end: calc(-1 * var(--space-md));
+}
+
+.routeVertical .routeStop:first-child::before {
+  inset-block-start: 50%;
+}
+
+.routeVertical .routeStop:last-child::before {
+  inset-block-end: 50%;
+}
+
+.routeHorizontal .routeStop::before {
+  inset-block-start: var(--space-2xs);
+  inset-inline: 0;
+  height: var(--space-2xs);
+}
+
+.routeHorizontal .routeStop:first-child::before {
+  inset-inline-start: 50%;
+}
+
+.routeHorizontal .routeStop:last-child::before {
+  inset-inline-end: 50%;
+}
+
+/* the node */
+.routeNode {
+  position: absolute;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: var(--border-strong) solid var(--color-chrome-text-muted);
+}
+
+.routeVertical .routeNode {
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.routeHorizontal .routeNode {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.routeStopLead .routeNode {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.routeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.routeLabel {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-secondary);
+}
+
+.routeValue {
+  font-size: var(--text-section-lg);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text);
+}
+
+.routeNote {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
 }

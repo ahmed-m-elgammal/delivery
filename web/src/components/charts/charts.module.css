@@ -18,8 +18,9 @@
 }
 
 .grid {
-  stroke: var(--color-chrome-line);
+  stroke: var(--color-border);
   stroke-width: var(--hairline);
+  stroke-dasharray: var(--space-xs);
 }
 
 .line {
@@ -51,13 +52,13 @@
 
 .area {
   fill: var(--color-primary);
-  fill-opacity: 0.07;
+  fill-opacity: 0.12;
   stroke: none;
 }
 
 .summary {
   margin: 0;
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
@@ -76,7 +77,7 @@
   flex-direction: column;
   justify-content: space-between;
   height: var(--chart-height);
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -172,7 +173,7 @@
   left: 0;
   right: 0;
   height: 0;
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
@@ -200,7 +201,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
 }
 
@@ -219,7 +220,7 @@
 .swatch {
   width: var(--space-sm);
   height: var(--space-sm);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
 .swatchPrimary {
@@ -245,7 +246,6 @@
   align-items: center;
   gap: var(--space-sm);
   font-size: var(--text-body);
-  min-height: var(--control-height-sm);
 }
 
 .barLabel {
@@ -257,8 +257,8 @@
 
 .barTrack {
   display: block;
-  height: var(--space-xs);
-  background: var(--color-chrome-fill);
+  height: var(--space-sm);
+  background: var(--color-surface-alt);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -271,13 +271,12 @@
 }
 
 .barValue {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-primary);
 }
 
 .barNote {
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
@@ -286,10 +285,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-pill);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
@@ -305,17 +304,17 @@
 
 /* What a delta is measured against, when the card can name it. */
 .deltaWindow {
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
 }
 
 .deltaFlat {
-  background: var(--color-chrome-fill);
+  background: var(--color-surface-alt);
   color: var(--color-text-secondary);
 }
 
 .empty {
-  color: var(--color-chrome-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--text-caption);
 }
 
@@ -325,6 +324,134 @@
   }
 
   .barTrack {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- admin surface only --------------------------------------------
+   The rules above are the vendor dashboard's, untouched. Everything
+   below re-applies the console look under [data-surface='admin'], the
+   attribute the admin shell sets and no other screen does. */
+
+:global([data-surface='admin']) :global([data-surface='admin']) .figureMain {
+  --chart-height: var(--chart-height-main);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .grid {
+  stroke: var(--color-chrome-line);
+  stroke-width: var(--hairline);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .area {
+  fill: var(--color-primary);
+  fill-opacity: 0.07;
+  stroke: none;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .summary {
+  margin: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .gridValues {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--chart-height);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .axis {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 0;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .swatch {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .barRow {
+  display: grid;
+  grid-template-columns: minmax(0, var(--chart-label-width)) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body);
+  min-height: var(--control-height-sm);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .barTrack {
+  display: block;
+  height: var(--space-xs);
+  background: var(--color-chrome-fill);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .barValue {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .barNote {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .deltaWindow {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .deltaFlat {
+  background: var(--color-chrome-fill);
+  color: var(--color-text-secondary);
+}
+
+:global([data-surface='admin']) :global([data-surface='admin']) .empty {
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}
+
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .barRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :global([data-surface='admin']) .barTrack {
     grid-column: 1 / -1;
   }
 }

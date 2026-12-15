@@ -1,9 +1,10 @@
 'use client';
 
 import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
-import { BarList } from '@/components/charts/BarList';
 import { DeltaBadge } from '@/components/charts/DeltaBadge';
-import { InsightCard, InsightCharts } from '@/components/insight/Insight';
+import { InsightCard } from '@/components/insight/Insight';
+import { Route } from '@/components/ui/Route';
+import layout from '@/components/ui/layout.module.css';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { StatRow, StatTile } from '@/components/ui/StatTile';
 import { useI18n } from '@/i18n';
@@ -29,10 +30,6 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
     label: formatDay(day.day, locale),
     value: day.placed,
     secondary: day.delivered,
-  }));
-  const incomePoints: ChartPoint[] = days.map((day) => ({
-    label: formatDay(day.day, locale),
-    value: day.incomePiasters,
   }));
   const rider = riderShare(today);
   const windowDays = earlierDayCount(overview);
@@ -107,23 +104,33 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
         />
       </StatRow>
 
-      <InsightCard title={t('admin.money.split.title')}>
-        <BarList items={kept} formatValue={money} emptyLabel={t('admin.money.split.empty')} />
-      </InsightCard>
-
-      <InsightCharts>
+      <div className={layout.split}>
         <InsightCard title={t('admin.money.chart.orders')}>
           <AreaChart
             points={orderPoints}
             primaryName={t('admin.money.chart.placed')}
             secondaryName={t('admin.money.chart.delivered')}
             formatValue={count}
+            size="main"
           />
         </InsightCard>
-        <InsightCard title={t('admin.money.chart.income')}>
-          <AreaChart points={incomePoints} primaryName={t('admin.money.chart.incomeName')} formatValue={money} />
+
+        <InsightCard title={t('admin.money.split.title')}>
+          {kept.some((stop) => stop.value > 0) ? (
+            <Route
+              label={t('admin.money.split.title')}
+              stops={kept.map((stop) => ({
+                id: stop.id,
+                label: stop.label,
+                value: money(stop.value),
+                lead: stop.id === 'marketak',
+              }))}
+            />
+          ) : (
+            <p className={layout.sectionNote}>{t('admin.money.split.empty')}</p>
+          )}
         </InsightCard>
-      </InsightCharts>
+      </div>
     </>
   );
 }

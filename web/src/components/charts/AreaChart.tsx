@@ -52,6 +52,7 @@ export function AreaChart({
   secondaryName,
   unit = 'day',
   peakSentence,
+  size = 'default',
 }: {
   points: ChartPoint[];
   /** How one value reads in words: used for the gridlines, the readouts and the sentence. */
@@ -63,6 +64,8 @@ export function AreaChart({
   /** The busiest-hour sentence, written by the caller that owns the wording, so
    *  the chart does not keep a second copy of a sentence the page already has. */
   peakSentence?: (hour: string, count: number) => string;
+  /** `main` is the one chart a screen leads with; everything else is smaller. */
+  size?: 'default' | 'main';
 }) {
   const { t, locale, dir } = useI18n();
   const [active, setActive] = useState<number | null>(null);
@@ -139,7 +142,7 @@ export function AreaChart({
   const yShare = (y: number) => (y / HEIGHT) * 100;
 
   return (
-    <figure className={styles.figure}>
+    <figure className={size === 'main' ? `${styles.figure} ${styles.figureMain}` : styles.figure}>
       {sentence ? <p className={styles.summary}>{sentence}</p> : null}
       <div className={styles.plot}>
         <div

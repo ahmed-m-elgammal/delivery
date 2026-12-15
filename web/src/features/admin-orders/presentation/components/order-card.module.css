@@ -62,9 +62,29 @@
    a quiet label, the name, the number to call, and where it goes. */
 .people {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) var(--space-md) minmax(0, 1fr);
   align-items: stretch;
   gap: var(--space-sm);
+}
+
+/* The handover between the two stops, drawn as the route tick. */
+.routeJoin {
+  position: relative;
+  align-self: center;
+  height: var(--space-2xs);
+  background: var(--color-chrome-line-strong);
+}
+
+.routeJoin::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
 }
 
 .person {
@@ -282,6 +302,10 @@
 @media (max-width: 719px) {
   .people {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .routeJoin {
+    display: none;
   }
 
   .actions > * {

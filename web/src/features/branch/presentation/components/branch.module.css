@@ -23,8 +23,8 @@
   flex-direction: column;
   gap: var(--space-md);
   padding: var(--space-lg);
-  border: var(--hairline) solid var(--color-chrome-line);
-  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -107,7 +107,7 @@
   gap: var(--space-md);
   flex-wrap: wrap;
   padding: var(--space-sm) 0;
-  border-top: var(--hairline) solid var(--color-chrome-line);
+  border-top: var(--hairline) solid var(--color-border);
 }
 
 .phoneNumber {
@@ -179,8 +179,8 @@ button.phoneAction {
   gap: var(--space-md);
   flex-wrap: wrap;
   padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--color-chrome-fill-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
 }
 
 .closureRange {

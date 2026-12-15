@@ -1,7 +1,7 @@
 'use client';
 
-import { BarList } from '@/components/charts/BarList';
 import { InsightCard } from '@/components/insight/Insight';
+import { Route } from '@/components/ui/Route';
 import { AppStaleBanner } from '@/components/ui/AppStaleBanner';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -101,10 +101,16 @@ export function BoardView({ state }: { state: AdminBoardState }) {
             })}
           </p>
         ) : null}
-        <BarList
-          items={stageBars}
-          formatValue={(value) => formatCount(value, locale)}
-          emptyLabel={t('admin.board.empty')}
+        {/* the stages an order passes through, as the route they are: the count
+            at each stop rides on the line instead of sitting in a bar chart */}
+        <Route
+          orientation="horizontal"
+          label={t('admin.plain.board.byStage')}
+          stops={stageBars.map((stage) => ({
+            id: stage.id,
+            label: stage.label,
+            value: formatCount(stage.value, locale),
+          }))}
         />
       </InsightCard>
 
