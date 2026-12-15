@@ -99,6 +99,23 @@ void main() {
     expect(opened.last.queryParameters['query'], '12 Street 9');
   });
 
+  testWidgets('an address saved without a point says to call on arrival', (
+    t,
+  ) async {
+    // the branch has its pin and the customer's door does not (0175): the card
+    // says so in words, so the rider is not left to notice a search button
+    const en =
+        'No map point for this address. Call the customer when you arrive.';
+    await show(t, card(status: 'picked_up', branchPin: branchPin));
+    await t.scrollUntilVisible(find.text(en), 120);
+    expect(find.text(en), findsOneWidget);
+
+    const ar = 'العنوان ده من غير نقطة على الخريطة. اتصل بالعميل لما توصل.';
+    await show(t, card(status: 'picked_up'), locale: const Locale('ar'));
+    await t.scrollUntilVisible(find.text(ar), 120);
+    expect(find.text(ar), findsOneWidget);
+  });
+
   testWidgets('a stop with no pin and no address draws no button', (
     t,
   ) async {

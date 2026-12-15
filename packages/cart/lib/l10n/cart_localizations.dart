@@ -602,8 +602,14 @@ abstract class CartLocalizations {
   /// Hint under the address field on the profile gate
   ///
   /// In en, this message translates to:
-  /// **'The rider follows your current location, so type the address and then tap Use my current location.'**
+  /// **'The rider drives to the map point. Type the address, then tap Use my current location.'**
   String get addressLocationHint;
+
+  /// Said above the save button when the address will save without a point.
+  ///
+  /// In en, this message translates to:
+  /// **'No map point on this address. The rider can\'t route to your door and will call you when they arrive.'**
+  String get addressNoPointNote;
 
   /// Why the gate's save button is disabled
   ///
@@ -622,12 +628,6 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'Enter the address to continue.'**
   String get profileNeedsAddress;
-
-  /// Why the gate's save button is disabled
-  ///
-  /// In en, this message translates to:
-  /// **'Add your current location to continue.'**
-  String get profileNeedsLocation;
 
   /// Line under an applied promo code, showing the backend's discount
   ///
@@ -724,6 +724,12 @@ abstract class CartLocalizations {
   /// In en, this message translates to:
   /// **'The address you picked is no longer saved. Choose another one.'**
   String get orderErrorAddressNotFound;
+
+  /// Checkout refusal: the address has no map point and the fee needs one.
+  ///
+  /// In en, this message translates to:
+  /// **'This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.'**
+  String get orderErrorAddressNoPoint;
 
   /// Checkout refusal: the chosen options are no longer valid
   ///

@@ -60,11 +60,19 @@ class AddressViewModel extends ChangeNotifier {
   CustomerAddress? get saved => _saved;
 
   /// True when the form has enough to try a save: a line that can be an
-  /// address, a phone, and a location fix. The line rule is the database's
-  /// (migration 0086), so the button does not enable on `25-` and then send
-  /// the customer to the server to be told no.
-  bool get canSave =>
-      looksLikeAnAddress(_line) && _phone.trim().isNotEmpty && _fix != null;
+  /// address and a phone. The line rule is the database's (migration 0086), so
+  /// the button does not enable on `25-` and then send the customer to the
+  /// server to be told no.
+  ///
+  /// The point is not part of this (0175): a customer who gives no fix still
+  /// saves a typed address, and [savesWithoutPoint] is what the view says about
+  /// it before they do.
+  bool get canSave => looksLikeAnAddress(_line) && _phone.trim().isNotEmpty;
+
+  /// True when this save will carry no point, so the view can say what that
+  /// means while the button is still in front of the customer: the rider has no
+  /// pin to route to and will call on arrival.
+  bool get savesWithoutPoint => canSave && _fix == null;
 
   void setLine(String value) {
     if (value == _line) return;
@@ -140,9 +148,11 @@ class AddressViewModel extends ChangeNotifier {
   }
 
   /// Saves through the backend and keeps the result for the view to pop with.
+  /// A save with no fix sends no coordinates (0175): the address is the typed
+  /// line, and the missing point is what marks it for the rider.
   Future<void> save() async {
     final fix = _fix;
-    if (_saving || fix == null) return;
+    if (_saving) return;
     _saving = true;
     _failureCode = null;
     _emit();
@@ -150,8 +160,8 @@ class AddressViewModel extends ChangeNotifier {
       _saved = await _placement.addAddress(
         line: _line.trim(),
         phone: _phone.trim(),
-        latitude: fix.latitude,
-        longitude: fix.longitude,
+        latitude: fix?.latitude,
+        longitude: fix?.longitude,
         label: _label.trim().isEmpty ? null : _label.trim(),
         floor: _blankToNull(_floor),
         apartment: _blankToNull(_apartment),

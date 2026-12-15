@@ -491,6 +491,9 @@ abstract class RiderLocalizations {
   /// **'Find address'**
   String get riderFindAddress;
 
+  /// The card's line when the address carries no map point (0175).
+  String get riderNoPinCall;
+
   /// Label above the food cash when the server cannot name the total yet
   ///
   /// In en, this message translates to:

@@ -52,7 +52,7 @@ Sentry lands.
 - [ ] 1.1 Splash, language choice, onboarding (short).
 - [ ] 1.2 Guest browsing: home, vendors, search, no ordering. Ordering prompts sign-in.
 - [ ] 1.3 Google and Apple sign-in; Apple sign-in must work on iOS.
-- [ ] 1.4 Profile completion gate: name, phone, location pin. Cannot order until complete.
+- [ ] 1.4 Profile completion gate: name, phone, address. Cannot order until complete. The map point is the normal path, not a condition of the address since 15 Dec 2026 (Ali, option 3): a typed address saves without one, the address screen and the gate say what that costs, and the rider card says there is no pin and to call on arrival (0175).
 - [ ] 1.5 Location: map pin drop, saved address(es), distance calculation via the server fee engine.
 - [ ] 1.6 Home: vendor types (restaurants, markets, supermarkets, other stores), vendor list sorted by open now, busy and closed states.
 - [ ] 1.7 Search by vendor name, catalog and product name (Arabic and English, tolerant of spelling and Arabic letter variants).

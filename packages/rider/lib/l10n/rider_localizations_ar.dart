@@ -250,6 +250,10 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderFindAddress => 'دوّر على العنوان';
 
   @override
+  String get riderNoPinCall =>
+      'العنوان ده من غير نقطة على الخريطة. اتصل بالعميل لما توصل.';
+
+  @override
   String get riderFoodCash => 'كاش الأكل';
 
   @override

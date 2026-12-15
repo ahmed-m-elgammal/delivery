@@ -9,13 +9,15 @@ abstract interface class OrdersGateway {
   /// default first.
   Future<List<Map<String, dynamic>>> addresses();
 
-  /// `add_address` (0037): saves the customer's address and returns its id.
-  /// The server builds the point and owns which address is the default.
+  /// `add_address` (0037, 0175): saves the customer's address and returns its
+  /// id. The server builds the point and owns which address is the default.
+  /// Both coordinates null is a typed address with no point, which 0175 allows;
+  /// one of them alone is refused as `add_address:invalid_location`.
   Future<String> addAddress({
     required String line,
     required String phone,
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
     String? label,
     String? floor,
     String? apartment,

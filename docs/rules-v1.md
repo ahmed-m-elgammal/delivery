@@ -109,6 +109,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
    - Base when fees differ: not needed, the base is global (Q4, Q46). The fee is not split over parts (Q5, SPEC PICK, delegated by Ali 51996583). Out of range inside a multi-vendor cart: the extra is added once for the part that is out of range (Q6).
 7. A cart cannot mix a platform-rider vendor and an own-rider vendor [SPEC PICK, version one].
 8. The delivery fee, the formula used and the out-of-range flag are saved on the order [AGREED].
+9. An address with no map point [AGREED, Ali 15 Dec 2026, option 3]: a customer may save a typed address without a pin, so there is no distance to measure. In flat mode the fee is the base, exactly as for a pinned address. In per-distance mode, and once `delivery_range_km` is set (Q3), the order is refused with `place_order:address_no_location` instead of being priced off a point nobody gave; the customer's way out is the map. Ali can revisit this if he would rather a point-less address paid some other way.
 
 ## 2. Promos and order total
 

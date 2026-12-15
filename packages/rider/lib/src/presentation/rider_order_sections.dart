@@ -132,6 +132,17 @@ class CustomerSection extends StatelessWidget {
           AppBidiText(order.customerName!, style: text.titleMedium),
         if (phone != null) Text(phone, textDirection: TextDirection.ltr),
         if (order.addressLine != null) AppBidiText(order.addressLine!),
+        // An address saved without a map point (0175) is the one case where the
+        // rider has no door to route to. The card says so in words and points
+        // him at the phone, rather than leaving him to work it out from a
+        // search button he has never had to use before.
+        if (!pinned) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.riderNoPinCall,
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         AppMapActions(
           directionsLabel: pinned ? l10n.riderDirections : l10n.riderFindAddress,

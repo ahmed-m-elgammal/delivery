@@ -27,8 +27,8 @@ class _NoFixPlacement implements OrderPlacement {
   Future<CustomerAddress> addAddress({
     required String line,
     required String phone,
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
     String? label,
     String? floor,
     String? apartment,
@@ -45,13 +45,14 @@ class _NoFix implements LocationService {
   Future<LocationFix?> currentFix() async => null;
 }
 
-/// The address needs coordinates, so a typed address with no location cannot
-/// be saved. The screen has to say that, both under the field and under the
-/// disabled button (main, 4 Dec 06:08).
+/// A typed address with no point is the exception that still saves (0175). The
+/// screen has to say what that costs before the customer taps save, instead of
+/// holding the button off until a fix arrives (which was the rule before
+/// Ali's decision of 15 Dec 2026).
 void main() {
   setUpAll(loadBrandFonts);
 
-  testWidgets('a typed address with no location says what is missing', (
+  testWidgets('a typed address with no location saves and says what it costs', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -71,16 +72,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // the field says why the location matters, before the customer types
+    // the field says where the point comes from, before the customer types
     expect(find.textContaining('Use my current location'), findsWidgets);
 
     await tester.enterText(find.byType(TextField).first, '12 Nile street');
     await tester.pumpAndSettle();
 
-    // the disabled button explains itself instead of just being grey
-    expect(find.text('Add your current location to continue.'), findsOneWidget);
-
+    // nothing holds the button off any more: the typed address is enough
     final button = tester.widget<AppButton>(find.byType(AppButton).last);
-    expect(button.onPressed, isNull);
+    expect(button.onPressed, isNotNull);
+
+    // and the cost of saving without a point is said before the tap, not after
+    expect(
+      find.text(
+        "No map point on this address. The rider can't route to your door and "
+        'will call you when they arrive.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Add your current location to continue.'), findsNothing);
   });
 }

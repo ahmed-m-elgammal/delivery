@@ -148,6 +148,31 @@ void main() {
       expect(checkoutFailureMovesMenu(null), isFalse);
     });
 
+    test('an address with no map point says what to do, in both languages', () async {
+      final en = await load('en');
+      final ar = await load('ar');
+      for (final code in [
+        'place_order:address_no_location',
+        'quote_cart:no_location',
+      ]) {
+        expect(
+          checkoutFailureText(en, code: code, needsAddress: false),
+          en.orderErrorAddressNoPoint,
+          reason: 'en $code',
+        );
+        expect(
+          checkoutFailureText(ar, code: code, needsAddress: false),
+          ar.orderErrorAddressNoPoint,
+          reason: 'ar $code',
+        );
+      }
+      expect(
+        en.orderErrorAddressNoPoint,
+        isNot(en.orderPlaceFailed),
+        reason: 'the customer is told which way out, not that it failed',
+      );
+    });
+
     test('a missing address keeps its own line', () async {
       final en = await load('en');
       expect(

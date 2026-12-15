@@ -247,6 +247,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderFindAddress => 'Find address';
 
   @override
+  String get riderNoPinCall =>
+      'No map point for this address. Call the customer when you arrive.';
+
+  @override
   String get riderFoodCash => 'Food cash';
 
   @override

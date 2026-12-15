@@ -686,6 +686,7 @@
   "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
   "riderFindAddress": "Find address",
+  "riderNoPinCall": "No map point for this address. Call the customer when you arrive.",
   "riderFoodCash": "Food cash",
   "riderFoodLine": "Food {amount}",
   "riderGoOffline": "Go offline",

@@ -199,6 +199,7 @@
   "riderDurationMinutes": "{count, plural, =1{دقيقة} =2{دقيقتين} few{{count} دقايق} many{{count} دقيقة} other{{count} دقيقة}}",
   "riderFeeWithFirst": "رسوم التوصيل للشركة {amount} بتتلم مع أول جزء يتسلّم.",
   "riderFindAddress": "دوّر على العنوان",
+  "riderNoPinCall": "العنوان ده من غير نقطة على الخريطة. اتصل بالعميل لما توصل.",
   "riderFoodCash": "كاش الأكل",
   "riderFoodLine": "الأكل {amount}",
   "riderGoOffline": "اقفل الشغل",
