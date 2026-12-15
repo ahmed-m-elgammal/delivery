@@ -138,8 +138,6 @@ export const arCountsPlural: Record<string, string> = {
   'admin.counts.noun.lastDays.two': 'آخر يومين',
   'admin.counts.noun.lastDays.few': 'آخر {count} أيام',
   'admin.counts.noun.lastDays.many': 'آخر {count} يوم',
-  'admin.plain.customers.lead': 'الصفحة دي فيها {shown} من {totalCustomers}. {flagged} {countOrders} أو أكتر في {days}.',
-  'admin.plain.customers.leadNone': 'الصفحة دي فيها {shown} من {totalCustomers}. مفيش حد فيهم متعلم عليه بسبب الرفض دلوقتي.',
   'admin.counts.noun.delivery.one': 'توصيلة واحدة',
   'admin.counts.noun.delivery.two': 'توصيلتين',
   'admin.counts.noun.delivery.few': '{count} توصيلات',

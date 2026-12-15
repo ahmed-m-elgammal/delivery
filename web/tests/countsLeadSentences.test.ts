@@ -7,7 +7,6 @@ import { arCustomers } from '../src/i18n/ar-customers.ts';
 import { arCustomersPlain } from '../src/i18n/ar-customers-plain.ts';
 import { enCustomers } from '../src/i18n/en-customers.ts';
 import { enCustomersPlain } from '../src/i18n/en-customers-plain.ts';
-import { customersLead, type CustomerNoun } from '../src/features/admin-customers/presentation/plain-customers.ts';
 import { ridersLead } from '../src/features/admin-analytics/presentation/plain-analytics.ts';
 
 type Vars = Record<string, string | number>;
@@ -20,55 +19,6 @@ const arCustomersText = reader(arCustomers);
 const arTile = reader(arCustomersPlain);
 const enCustomersText = reader(enCustomers);
 const enTile = reader(enCustomersPlain);
-
-const customersFmt = (t: (key: string, vars?: Vars) => string, locale: 'ar' | 'en') => ({
-  count: (value: number) => String(value),
-  countNoun: (value: number, noun: CustomerNoun) =>
-    countNoun(t, locale, value, noun),
-});
-
-const customersPage = (flagged: number, shown: number, total: number) =>
-  ({
-    flagAt: 3,
-    windowDays: 30,
-    total,
-    limit: 20,
-    offset: 0,
-    rows: Array.from({ length: shown }, (_, i) => ({ id: `c${i}`, flagged: i < flagged })),
-  }) as never;
-
-test('the customers lead reads right at every plural boundary in Arabic', () => {
-  const cases: Array<[number, number, string]> = [
-    [1, 1, 'الصفحة دي فيها 1 من 57 عميل. واحد منهم رفض 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [2, 2, 'الصفحة دي فيها 2 من 57 عميل. اتنين منهم رفضوا 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [3, 3, 'الصفحة دي فيها 3 من 57 عميل. 3 منهم رفضوا 3 طلبات أو أكتر في آخر 30 يوم.'],
-    [11, 11, 'الصفحة دي فيها 11 من 57 عميل. 11 منهم رفض 3 طلبات أو أكتر في آخر 30 يوم.'],
-  ];
-  for (const [flagged, shown, want] of cases) {
-    const lead = customersLead(customersPage(flagged, shown, 57), customersFmt(ar, 'ar'));
-    assert.equal(ar(lead.key, lead.vars), want, `customers lead at ${flagged}`);
-  }
-});
-
-test('the customers lead keeps the flagged group out of the sentence when nobody is flagged', () => {
-  const lead = customersLead(customersPage(0, 2, 12), customersFmt(ar, 'ar'));
-  assert.equal(
-    ar(lead.key, lead.vars),
-    'الصفحة دي فيها 2 من 12 عميل. مفيش حد فيهم متعلم عليه بسبب الرفض دلوقتي.',
-  );
-});
-
-test('the customers lead reads right in English at one, two and eleven flagged', () => {
-  const cases: Array<[number, string]> = [
-    [1, 'This page shows 1 of 57 customers. 1 of them refused 3 orders or more in the last 30 days.'],
-    [2, 'This page shows 2 of 57 customers. 2 of them refused 3 orders or more in the last 30 days.'],
-    [11, 'This page shows 11 of 57 customers. 11 of them refused 3 orders or more in the last 30 days.'],
-  ];
-  for (const [flagged, want] of cases) {
-    const lead = customersLead(customersPage(flagged, flagged, 57), customersFmt(en, 'en'));
-    assert.equal(en(lead.key, lead.vars), want, `customers lead at ${flagged}`);
-  }
-});
 
 const economicsOf = (riders: number, each: number) =>
   ({

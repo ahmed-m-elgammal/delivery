@@ -1,15 +1,6 @@
 // Plain-language layer for the riders list (en); merged with the admin strings
 // in index.tsx.
 export const enRidersPlain: Record<string, string> = {
-  'admin.plain.riders.summaryTitle': 'Where you stand today',
-  'admin.plain.riders.lead.one': 'You have 1 rider on this page.',
-  'admin.plain.riders.lead.two': 'You have {total} riders on this page.',
-  'admin.plain.riders.lead.few': 'You have {total} riders on this page.',
-  'admin.plain.riders.lead.many': 'You have {total} riders on this page.',
-  'admin.plain.riders.lead.other': 'You have {total} riders on this page.',
-  'admin.plain.riders.leadNone': 'No riders on this page right now.',
-  'admin.plain.riders.means':
-    'Only an approved rider can take deliveries. A request waits until you approve it, and revoking takes riding away.',
   'admin.plain.riders.tileApproved': 'Approved',
   'admin.plain.riders.tileApprovedHint': 'Can take deliveries',
   'admin.plain.riders.tileRequested': 'Waiting for you',

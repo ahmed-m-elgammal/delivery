@@ -1,9 +1,5 @@
 // Plain-language layer for the customers list (ar).
 export const arCustomersPlain: Record<string, string> = {
-  'admin.plain.customers.summaryTitle': 'وضعك النهاردة',
-  'admin.plain.customers.leadEmpty': 'مفيش عملاء على الصفحة دي دلوقتي.',
-  'admin.plain.customers.means':
-    'العميل بيتعلم عليه لما يرفض طلبات كتير في الفترة، والحجب بيمنعه يطلب تاني.',
   'admin.plain.customers.tileTotal': 'العملاء',
   'admin.plain.customers.tileTotalHint': 'مطابقين للبحث أو الفلتر',
   'admin.plain.customers.tileFlagged': 'متعلم عليهم هنا',
