@@ -36,3 +36,80 @@
     display: block;
   }
 }
+
+/* Where today's money goes: one stacked bar for the shares, then plain rows.
+   The bar carries the proportion, the rows carry the numbers. */
+.splitBar {
+  display: flex;
+  gap: var(--space-2xs);
+  height: var(--space-sm);
+  margin-block-end: var(--space-sm);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.splitSeg {
+  display: block;
+  min-width: var(--space-xs);
+  background: var(--color-chrome-line-strong);
+}
+
+.splitSeg + .splitSeg {
+  background: var(--color-chrome-fill);
+}
+
+.splitSeg.splitSegLead {
+  background: var(--color-primary);
+}
+
+.splitRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.splitRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding-block: var(--space-2xs);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+  font-size: var(--text-body);
+}
+
+.splitRow:first-child {
+  border-block-start: none;
+}
+
+.splitDot,
+.splitDotLead {
+  width: var(--space-xs);
+  height: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-chrome-line-strong);
+}
+
+.splitDotLead {
+  background: var(--color-primary);
+}
+
+.splitLabel {
+  color: var(--color-text-secondary);
+}
+
+.splitValue {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+.splitShare {
+  min-width: var(--space-xl);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-muted);
+  font-size: var(--text-caption);
+}

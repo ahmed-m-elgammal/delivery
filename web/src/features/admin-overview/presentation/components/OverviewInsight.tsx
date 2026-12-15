@@ -3,7 +3,6 @@
 import { AreaChart, type ChartPoint } from '@/components/charts/AreaChart';
 import { DeltaBadge } from '@/components/charts/DeltaBadge';
 import { InsightCard } from '@/components/insight/Insight';
-import { Route } from '@/components/ui/Route';
 import layout from '@/components/ui/layout.module.css';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { StatRow, StatTile } from '@/components/ui/StatTile';
@@ -17,6 +16,7 @@ import {
   riderShare,
 } from '../../domain/overview-insight';
 import type { AdminOverview } from '../../domain/overview';
+import styles from './overview.module.css';
 
 /** The top of the overview: today's figures, where the money goes, and the last days. */
 export function OverviewInsight({ overview }: { overview: AdminOverview }) {
@@ -42,6 +42,8 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
     { id: 'riders', label: t('admin.money.split.riders'), value: rider },
     { id: 'marketak', label: t('admin.money.split.marketak'), value: today.incomePiasters },
   ];
+
+  const keptTotal = kept.reduce((sum, stop) => sum + Math.max(stop.value, 0), 0);
 
   return (
     <>
@@ -116,16 +118,38 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
         </InsightCard>
 
         <InsightCard title={t('admin.money.split.title')}>
-          {kept.some((stop) => stop.value > 0) ? (
-            <Route
-              label={t('admin.money.split.title')}
-              stops={kept.map((stop) => ({
-                id: stop.id,
-                label: stop.label,
-                value: money(stop.value),
-                lead: stop.id === 'marketak',
-              }))}
-            />
+          {keptTotal > 0 ? (
+            <>
+              {/* One stacked bar for the shares, then plain rows. A bar mirrors
+                  on its own in Arabic and says the split faster than a legend
+                  strung along a rule (Ali, 15 Dec). */}
+              <div className={styles.splitBar} aria-hidden="true">
+                {kept.map((stop) => (
+                  <span
+                    key={stop.id}
+                    className={
+                      stop.id === 'marketak' ? `${styles.splitSeg} ${styles.splitSegLead}` : styles.splitSeg
+                    }
+                    style={{ flexGrow: stop.value }}
+                  />
+                ))}
+              </div>
+              <ul className={styles.splitRows}>
+                {kept.map((stop) => (
+                  <li key={stop.id} className={styles.splitRow}>
+                    <span
+                      className={stop.id === 'marketak' ? styles.splitDotLead : styles.splitDot}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.splitLabel}>{stop.label}</span>
+                    <span className={styles.splitValue}>{money(stop.value)}</span>
+                    <span className={styles.splitShare}>
+                      {percent(Math.round((stop.value / keptTotal) * 100))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <p className={layout.sectionNote}>{t('admin.money.split.empty')}</p>
           )}
