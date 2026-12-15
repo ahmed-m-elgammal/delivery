@@ -107,10 +107,14 @@ select t_assert(
   has_function_privilege('authenticated', 'admin_admins_list()', 'execute'),
   'the dashboard can call admin_admins_list');
 
+-- Session-level settings and `set role`, not `set local`: the plain-Postgres
+-- runner pipes each file with no outer transaction, where `set local` warns and
+-- its setting dies with the statement. Both runners reset the claims afterwards.
+
 -- a plain customer, signed in
 select set_config('request.jwt.claims',
-  '{"sub": "7a000000-0000-4000-8000-000000000003", "role": "authenticated"}', true);
-set local role authenticated;
+  '{"sub": "7a000000-0000-4000-8000-000000000003", "role": "authenticated"}', false);
+set role authenticated;
 select t_assert(
   t_192_err($$select admin_admins_list()$$) like '42501%',
   'a customer who is not an admin is refused the admins list');
@@ -118,8 +122,8 @@ reset role;
 
 -- the admin, signed in
 select set_config('request.jwt.claims',
-  '{"sub": "7a000000-0000-4000-8000-000000000002", "role": "authenticated"}', true);
-set local role authenticated;
+  '{"sub": "7a000000-0000-4000-8000-000000000002", "role": "authenticated"}', false);
+set role authenticated;
 select t_assert(
   t_192_err($$select admin_admins_list()$$) = 'ok',
   'an approved admin gets the admins list');
@@ -133,5 +137,5 @@ select t_assert(
   'the granted admin is on the list the screen shows');
 reset role;
 
-select set_config('request.jwt.claims', '', true);
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claims', '', false);
+select set_config('request.jwt.claim.sub', '', false);
