@@ -16,6 +16,18 @@ insert into users (id, auth_provider, profile_complete, phone) values
   ('fba00000-0000-4000-8000-000000000001', 'google', true, '01000090001'),
   ('fba00000-0000-4000-8000-000000000002', 'google', true, '01000090002');
 
+-- 'denied' when row level security refuses the statement, 'allowed' otherwise.
+-- t_ms only names a P0001 guard, and a missing policy answers 42501 instead.
+create or replace function t_denied_0190(p_sql text) returns text
+language plpgsql as $f$
+begin
+  execute p_sql;
+  return 'allowed';
+exception when insufficient_privilege then
+  return 'denied';
+end $f$;
+grant execute on function t_denied_0190(text) to authenticated;
+
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
 
@@ -27,9 +39,14 @@ select t_assert((branding_reserve_upload() ->> 'used') = '2', 'the second upload
 select t_assert((branding_reserve_upload() ->> 'ceiling') = '2', 'the ceiling comes from the setting');
 select t_assert((branding_reserve_upload() ->> 'allowed') = 'false', 'past the ceiling the upload is refused');
 select t_assert((branding_reserve_upload() ->> 'used') = '2', 'a refusal does not count as an upload');
+-- the stored count is read as the owner: a client select sees no row at all,
+-- which is the point of the missing policies
+reset role;
 select t_assert(
   (select uploads from branding_uploads where account = 'fba00000-0000-4000-8000-000000000001') = 2,
   'the stored count is the ceiling, not the attempts');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
 
 -- the allowance is per account, so a second person still has their own day
 select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000002"}', false);
@@ -42,7 +59,21 @@ select t_assert(t_ms($q$select branding_reserve_upload()$q$) = 'branding_upload:
   'a signed-out call is refused');
 select t_assert(not has_function_privilege('anon', 'branding_reserve_upload()', 'execute'),
   'anon cannot call it');
-select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'select'),
-  'no client reads the counts');
+-- readable as empty, writable only via the function: select is granted because
+-- 007z requires it on every table, and the missing policies are what keeps the
+-- counts invisible and unwritable
+select t_assert(has_table_privilege('authenticated', 'branding_uploads', 'select'),
+  'a client may select, and sees nothing');
+select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'insert'),
+  'a client may not insert a count');
+select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'update'),
+  'a client may not update a count');
+select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
+select t_assert((select count(*) from branding_uploads) = 0,
+  'a client select answers no rows, though the function counted two');
+select t_assert(t_denied_0190($q$insert into branding_uploads (account, day, uploads)
+  values ('fba00000-0000-4000-8000-000000000001', current_date, 99)$q$) = 'denied',
+  'a client insert is refused by row level security');
 reset role;
+drop function t_denied_0190(text);
 rollback;

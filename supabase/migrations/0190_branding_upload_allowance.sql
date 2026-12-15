@@ -13,9 +13,12 @@
 -- count is put back, so a vendor who hits the ceiling is not also locked out of
 -- the next day's first attempt.
 --
--- The table has row level security on and no policies at all: only the security
--- definer function below reads or writes it, and no client can see another
--- account's count.
+-- The table is readable as empty, writable only via the function. Row level
+-- security is on with no policies at all, so a client select answers zero rows
+-- and a client insert is refused; select stays granted because the API role
+-- grant test requires it on every table (007z), and insert, update and delete
+-- stay revoked so nothing but the security definer function below writes a
+-- count.
 --
 -- Errors are P0001 with 'branding_upload:<code>': not_signed_in.
 
@@ -38,6 +41,9 @@ create table if not exists branding_uploads (
 );
 alter table branding_uploads enable row level security;
 revoke all on table branding_uploads from public, anon, authenticated;
+-- readable as empty, never writable: no policy means no row is visible and no
+-- row can be written, whatever the grant says
+grant select on table branding_uploads to anon, authenticated, service_role;
 
 create or replace function branding_reserve_upload() returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
