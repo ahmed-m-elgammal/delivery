@@ -113,3 +113,20 @@ const adminCount = await fetch(`${url}/rest/v1/user_roles?role=eq.admin&status=e
 console.log(
   `Q6 logins in users: ${peopleCount.headers.get('content-range')}, approved admin rows: ${adminCount.headers.get('content-range')}`,
 );
+
+// 7. the logins a human could actually use: provider and whether one was ever set up
+const authUsers = await fetch(`${url}/auth/v1/admin/users?per_page=200`, {
+  headers: { apikey: service, Authorization: `Bearer ${service}` },
+});
+const listed = (await authUsers.json().catch(() => ({}))) as {
+  users?: { id: string; email?: string; created_at?: string; last_sign_in_at?: string; app_metadata?: { provider?: string; providers?: string[] }; identities?: unknown[] }[];
+};
+console.log(`Q7 auth logins: ${(listed.users ?? []).length}`);
+for (const user of listed.users ?? []) {
+  const provider = user.app_metadata?.provider ?? '?';
+  const providers = (user.app_metadata?.providers ?? []).join('+');
+  const identities = Array.isArray(user.identities) ? user.identities.length : 0;
+  console.log(
+    `   ${user.email} | provider ${provider} | providers ${providers} | identities ${identities} | last sign-in ${user.last_sign_in_at ?? 'never'}`,
+  );
+}
