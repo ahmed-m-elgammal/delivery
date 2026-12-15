@@ -67,9 +67,9 @@ insert into order_parts (id, order_id, vendor_id, branch_id, flow_code, delivery
    null, 20, false);
 insert into order_events (order_id, part_id, status_code, actor_role, at) values
   ('fc303000-0000-4000-8000-000000000001', 'fc304000-0000-4000-8000-000000000001',
-   'ready', 'vendor', now() - interval '6 minutes'),
+   'ready', 'vendor_staff', now() - interval '6 minutes'),
   ('fc303000-0000-4000-8000-000000000002', 'fc304000-0000-4000-8000-000000000002',
-   'accepted', 'system', now() - interval '3 minutes');
+   'accepted', 'vendor_staff', now() - interval '3 minutes');
 
 create or replace function pg_temp.mine_0177(p_j jsonb) returns jsonb language sql as $$
   select coalesce((select jsonb_agg(e order by ord)
