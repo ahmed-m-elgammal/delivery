@@ -72,7 +72,10 @@ class AppMapActions extends StatelessWidget {
             kind: AppButtonKind.secondary,
             onPressed: onCall,
           );
-    final whatsApp = onWhatsApp == null
+    // Gated on the label as well as the callback: the assert below catches a
+    // caller that passes one without the other in debug, and this keeps the
+    // same mistake from drawing a button with no name in release.
+    final whatsApp = onWhatsApp == null || whatsAppLabel == null
         ? null
         : AppButton(
             // The same bubble the profile's WhatsApp row uses. The filled
@@ -102,10 +105,7 @@ class AppMapActions extends StatelessWidget {
         if (whatsApp != null)
           AppButton(
             label: whatsAppLabel,
-            leading: const Icon(
-              Icons.chat_bubble_rounded,
-              size: AppIconSize.meta,
-            ),
+            leading: const Icon(Icons.chat_rounded, size: AppIconSize.meta),
             kind: AppButtonKind.secondary,
             onPressed: onWhatsApp,
           ),

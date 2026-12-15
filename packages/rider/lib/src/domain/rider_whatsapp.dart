@@ -6,13 +6,18 @@
 /// vendor's on its branch. Neither is guaranteed to carry a country code, and
 /// `01012345678` and `+201012345678` are the same phone. `wa.me` wants digits
 /// only, country code first, no plus and no trunk zero, so a national number is
-/// turned into the international one here. Egypt is the only market the app
-/// serves (spec v3.1), so a national number is read as Egyptian; a number that
-/// already carries a country code is left as it is.
+/// turned into the international one here.
 ///
-/// Null when there is no number to open - blank, or too short to be a phone
-/// once the punctuation is gone. The screens draw no WhatsApp control then,
-/// the same rule the call button follows.
+/// A number with no country code is read as Egyptian, and only as the mobile
+/// form Egypt actually has (`010`, `011`, `012`, `015`, then eight digits).
+/// Egypt is the only market the app serves (spec v3.1), so anything else - a
+/// foreign national number, a landline, a string of eleven digits that is not a
+/// mobile - is not a number this screen can reach, and wa.me would take it and
+/// answer "phone number shared via url is invalid" at the other end. A number
+/// that does carry a country code (`+...` or `00...`) is trusted as it is.
+///
+/// Null when there is no number to open. The screens draw no WhatsApp control
+/// then, the same rule the call button follows.
 Uri? riderWhatsAppLink(String? phone, {String countryCode = _egypt}) {
   final raw = (phone ?? '').trim();
   if (raw.isEmpty) return null;
@@ -23,19 +28,19 @@ Uri? riderWhatsAppLink(String? phone, {String countryCode = _egypt}) {
   final carriesCountryCode = raw.startsWith('+') || digits.startsWith('00');
   if (digits.startsWith('00')) {
     digits = digits.substring(2);
-  } else if (!carriesCountryCode && digits.startsWith('0')) {
-    digits = '$countryCode${digits.substring(1)}';
-  } else if (!carriesCountryCode &&
-      digits.length == 10 &&
-      digits.startsWith('1')) {
-    // the mobile number with its trunk zero already dropped
-    digits = '$countryCode$digits';
+  } else if (!carriesCountryCode) {
+    final national = digits.startsWith('0') ? digits.substring(1) : digits;
+    if (!_egyptianMobile.hasMatch(national)) return null;
+    digits = '$countryCode$national';
   }
   // E.164 holds at most 15 digits, and nothing shorter than 10 is a phone this
-  // screen could reach: wa.me answers "phone number shared via url is invalid"
-  // for both, which is a dead button with extra steps.
+  // screen could reach.
   if (digits.length < 10 || digits.length > 15) return null;
   return Uri.https('wa.me', '/$digits');
 }
 
 const _egypt = '20';
+
+/// An Egyptian mobile without its trunk zero: one of the four mobile prefixes
+/// and eight digits. 010, 011, 012 and 015 are the prefixes the networks issue.
+final _egyptianMobile = RegExp('^(10|11|12|15)[0-9]{8}\$');
