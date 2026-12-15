@@ -28,10 +28,11 @@
 -- is what blocked the first admin and the first vendor owner
 -- (docs/production-go-live.md part 6, item J).
 --
--- What this migration does not do: the @marketak.com rule for admin addresses
--- is a role and a domain check on top of the role, not a provider rule, and it
--- is not built here. Guests are still excluded: an anonymous sign-in gets no
--- row, because a guest browses and cannot order (rules-v1 section 6).
+-- What this migration does not do: it says nothing about who may be an admin.
+-- Admin identity is a row in user_roles; no email address decides it, and no
+-- address rule is added here or anywhere else. Guests are still excluded: an
+-- anonymous sign-in gets no row, because a guest browses and cannot order
+-- (rules-v1 section 6).
 
 -- 1. email becomes a legal provider ------------------------------------------
 -- 0002 wrote the check inline, so its name is whatever Postgres chose. Drop

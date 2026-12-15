@@ -533,23 +533,26 @@ summary line that says the object was read back and matched.
   in this state. The seed's habit of writing `auth_provider = 'google'` for a
   password login stays a fixture and is no longer a stand-in for a procedure.
 
-  Two pieces of Ali's policy are **not** built, and neither belongs in that
-  migration:
+  Two things are **not** built, and neither belongs in that migration:
 
-  - **Admin addresses end in `@marketak.com`; a vendor may use any address.**
-    The domain is a second lock on top of the role, so it belongs where the
-    role is granted. The role itself already exists (`user_roles.role =
-    'admin'`, `0002_users.sql:23`, and `is_admin()` at `0017_rls.sql:15`), and
-    "Grant admin" takes any address that has a `public.users` row
-    (`.github/workflows/grant-admin.yml`, the `do $$` block). The smallest
-    change is a domain refusal in that block plus the same refusal in whatever
-    screen grants an admin later: a few lines of SQL and one message, no schema
-    change.
+  - **"Only an existing admin can create another admin."** Ali's rule, and it
+    stands alone: there is **no email-domain rule for admins and none should be
+    added**, because a check against a domain nobody controls is a hole rather
+    than a lock - whoever registers that domain later owns every address that
+    would pass it. The role exists (`user_roles.role = 'admin'`,
+    `0002_users.sql:23`, `is_admin()` at `0017_rls.sql:15`), but the only way to
+    grant it today is the "Grant admin" workflow
+    (`.github/workflows/grant-admin.yml`), which runs as the project owner and
+    therefore accepts any address with a `public.users` row. So the rule is
+    held by who can run that workflow, not by the database. The smallest change
+    that moves it into the database is a `grant_admin(p_email)` function that
+    refuses a caller who is not an admin, granted to `authenticated`, with the
+    workflow calling it; `user_roles` needs no change for that.
   - **How a vendor's login is created.** Ali described a generated password
-    with an optional change on the first sign-in. A one-time invite link is the
-    safer shape, because no secret then sits in a mailbox, and the vendor sets
-    their own password. Still an open question for him, and nothing is built
-    either way.
+    with an optional change on the first sign-in. The recommendation is a
+    one-time invite link: no secret sits in a mailbox and the vendor sets their
+    own password. Still an open question for him, and nothing is built either
+    way.
 
 ## 13. Play Console and the testers [Ali]
 

@@ -95,7 +95,7 @@ select t_assert((select display_name from users where id = 'fbb00000-0000-4000-8
 -- 4. an email sign-in gets its profile row, which is the whole point of the
 --    provider change: staff sign in to the dashboards with an email address
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('fbb00000-0000-4000-8000-000000000005', 'staff@marketak.com',
+  ('fbb00000-0000-4000-8000-000000000005', 'admin@example.com',
    '{"provider":"email"}', '{"full_name":"Staff Person"}'),
   ('fbb00000-0000-4000-8000-000000000006', 'owner@example.com',
    '{"provider":"email"}', '{}');
