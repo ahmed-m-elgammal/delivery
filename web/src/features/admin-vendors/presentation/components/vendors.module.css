@@ -101,21 +101,3 @@
   justify-content: flex-end;
   gap: var(--space-sm);
 }
-
-/* The layer's page entrance animates transform with a filled animation, which
-   makes the wrapper a containing block: the fixed side sheet inside it sizes to
-   the page instead of the window, and its foot cuts through the last rows. An
-   opacity-only entrance keeps the fade and leaves the sheet on the viewport. */
-.host.host {
-  animation: host-in var(--duration-base) var(--ease-standard) both;
-}
-
-@keyframes host-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}

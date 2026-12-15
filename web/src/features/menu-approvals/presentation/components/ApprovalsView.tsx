@@ -54,7 +54,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
 
   if (state.loading) {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <Skeleton lines={1} />
         <Skeleton lines={6} title={false} />
       </div>
@@ -63,7 +63,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
 
   if (state.edits.length === 0) {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <EmptyState
           title={t('approvals.empty.title')}
           hint={t('approvals.empty.hint')}
@@ -74,7 +74,7 @@ export function ApprovalsView({ state }: { state: MenuApprovalsState }) {
   }
 
   return (
-    <div className={`${layout.page} ${styles.host}`}>
+    <div className={layout.page}>
       {state.error ? (
         <Callout tone="danger">{t(`approvals.error.${state.error}`)}</Callout>
       ) : null}

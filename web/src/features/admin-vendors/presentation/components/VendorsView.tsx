@@ -60,7 +60,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <Skeleton lines={2} />
         <Skeleton lines={5} title={false} />
       </div>
@@ -68,7 +68,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   }
   if (state.status === 'error') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <EmptyState
           title={t('admin.vendors.error')}
           hint={t('admin.vendors.errorHint')}
@@ -83,7 +83,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   }
   if (state.counts.all === 0) {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <EmptyState
           icon={<IconStore size="md" />}
           title={t('admin.vendors.empty')}
@@ -109,7 +109,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   const busy = busiestVendors(state.vendors, nameOf);
 
   return (
-    <div className={`${layout.page} ${styles.host}`}>
+    <div className={layout.page}>
       {state.stale ? <AppStaleBanner /> : null}
 
       <StatRow columns={3}>

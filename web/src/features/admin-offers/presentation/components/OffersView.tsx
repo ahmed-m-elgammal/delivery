@@ -38,7 +38,7 @@ export function OffersView({ state }: { state: AdminOffersState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <Skeleton lines={1} />
         <Skeleton lines={5} title={false} />
       </div>
@@ -46,7 +46,7 @@ export function OffersView({ state }: { state: AdminOffersState }) {
   }
   if (state.status === 'error') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <EmptyState
           title={t('offers.loadError')}
           hint={t('offers.loadErrorHint')}
@@ -134,7 +134,7 @@ export function OffersView({ state }: { state: AdminOffersState }) {
   };
 
   return (
-    <div className={`${layout.page} ${styles.host}`}>
+    <div className={layout.page}>
       {state.failure && !state.draft ? (
         <Callout tone="danger">{t(`offers.error.${state.failure}`)}</Callout>
       ) : null}

@@ -55,7 +55,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <Skeleton lines={1} />
         <Skeleton lines={5} title={false} />
       </div>
@@ -63,7 +63,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
   }
   if (state.status === 'error') {
     return (
-      <div className={`${layout.page} ${styles.host}`}>
+      <div className={layout.page}>
         <EmptyState
           title={t('adminPromos.loadError')}
           hint={t('adminPromos.loadErrorHint')}
@@ -207,7 +207,7 @@ export function PromosView({ state }: { state: AdminPromosState }) {
   const visible = filterPromos(state.promos, state.filter);
 
   return (
-    <div className={`${layout.page} ${styles.host}`}>
+    <div className={layout.page}>
       {state.failure && !state.draft ? (
         <Callout tone="danger">{t(`adminPromos.error.${state.failure}`)}</Callout>
       ) : null}
