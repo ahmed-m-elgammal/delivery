@@ -77,9 +77,14 @@ select t_assert((select count(*) from branding_uploads) = 0,
 select t_assert(t_denied_0190($q$insert into branding_uploads (account, day, uploads)
   values ('fba00000-0000-4000-8000-000000000001', current_date, 99)$q$) = 'denied',
   'a client insert is refused by row level security');
--- and with the blanket grant taken back, the migration's own state: only select
--- is granted to a client
+-- And with the blanket grant taken back, the migration's own state: only select
+-- is granted to a client. The revoke has to run as the owner: authenticated does
+-- not own the table, so a revoke from that role is a silent no-op and the
+-- assertion below would fail on the suite's own grant.
+reset role;
 revoke insert, update, delete on table branding_uploads from authenticated;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"fba00000-0000-4000-8000-000000000001"}', false);
 select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'insert'),
   'a client may not insert a count');
 select t_assert(not has_table_privilege('authenticated', 'branding_uploads', 'update'),
