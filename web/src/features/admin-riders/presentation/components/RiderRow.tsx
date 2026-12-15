@@ -30,9 +30,9 @@ export function RiderRow({
 }) {
   const { t, locale } = useI18n();
   const name = rider.name || rider.email || rider.userId;
-  // every decision names the application it was taken on; without that token
-  // the buttons stay off rather than sending a decision the server must refuse
-  const token = riderDecisionToken(rider.requestGeneration);
+  // every decision names the state it was taken on; without that token the
+  // buttons stay off rather than sending a decision the server must refuse
+  const token = riderDecisionToken(rider.decisionRevision);
   return (
     <li className={styles.row}>
       <div className={styles.identity}>

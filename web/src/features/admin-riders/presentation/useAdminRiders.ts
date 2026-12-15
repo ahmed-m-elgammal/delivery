@@ -6,6 +6,7 @@ import { ridersRepository } from '../data';
 import {
   countRiders,
   filterRiders,
+  stoppedRiderFor,
   type AdminRider,
   type RiderDecision,
   type RiderFilter,
@@ -29,6 +30,9 @@ export interface AdminRidersState {
   decide: (userId: string, decision: RiderDecision, generation: string | null) => Promise<void>;
   link: (userId: string, vendorId: string | null) => Promise<void>;
   create: (email: string, vendorId: string | null) => Promise<boolean>;
+  /** The stopped rider that email belongs to, if any: Add Rider would lift their
+   * refusal or their revoke, so the form says so before the click. */
+  stoppedFor: (email: string) => AdminRider | null;
   reload: () => void;
 }
 
@@ -135,6 +139,7 @@ export function useAdminRiders(): AdminRidersState {
     },
     link: (userId, vendorId) => guarded(userId, () => ridersRepository.link(userId, vendorId)),
     create,
+    stoppedFor: (email) => stoppedRiderFor(riders, email),
     reload,
   };
 }

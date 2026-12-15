@@ -24,6 +24,7 @@ const asked: AdminRider = {
   status: 'requested',
   requestedAt: '2026-12-15T09:00:00+00:00',
   requestGeneration: 'gen-0001',
+  decisionRevision: 'rev-0001',
   vendorId: null,
   vendorNameAr: '',
   vendorNameEn: '',
@@ -49,6 +50,7 @@ function state(riders: AdminRider[]): AdminRidersState {
     decide: async () => {},
     link: async () => {},
     create: async () => false,
+    stoppedFor: () => null,
     reload: () => {},
   };
 }

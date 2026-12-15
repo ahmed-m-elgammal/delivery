@@ -50,14 +50,15 @@ export function riderDecisionLabelKey(decision: RiderDecision): string {
 }
 
 /**
- * The application a decision is taken on: `user_roles.request_generation`, sent
- * back with every decision so a click on a stale list is refused instead of
- * applied to a row the applicant has since cancelled and asked again, or that
- * was decided on another screen. Every decision needs one, so a row that
- * arrived without it fails closed rather than sending null.
+ * The state a decision is taken on: `user_roles.decision_revision`, sent back
+ * with every decision so a click on a stale list is refused instead of applied
+ * to a row that was decided on another screen. The revision moves on every
+ * transition, so an old restore or revoke cannot match the row again once it is
+ * back in an eligible status. Every decision needs one, so a row that arrived
+ * without it fails closed rather than sending null.
  */
-export function riderDecisionToken(generation?: string | null): string | null {
-  return generation && generation.trim() ? generation.trim() : null;
+export function riderDecisionToken(revision?: string | null): string | null {
+  return revision && revision.trim() ? revision.trim() : null;
 }
 
 /** The riders on this list who still owe money, largest first. */

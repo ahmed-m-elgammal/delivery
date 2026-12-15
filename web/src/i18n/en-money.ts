@@ -9,6 +9,9 @@ export const enMoney: Record<string, string> = {
   'admin.riders.create.email': 'Rider email',
   'admin.riders.create.vendor': 'Link to a vendor (optional)',
   'admin.riders.create.submit': 'Make rider',
+  'admin.riders.create.submitOverride': 'Put driver mode back',
+  'admin.riders.create.override':
+    'This person was refused or had driver mode taken away. Making them a rider puts it back on, and the override is recorded.',
   'admin.riders.noVendor': 'Marketak rider, no vendor',
   'admin.riders.status.requested': 'Waiting for approval',
   'admin.riders.status.approved': 'Approved',

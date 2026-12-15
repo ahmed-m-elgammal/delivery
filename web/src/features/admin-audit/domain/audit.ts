@@ -57,6 +57,7 @@ export const AUDIT_ACTIONS = [
   'rider_revoked',
   'rider_restored',
   'rider_added_by_admin',
+  'rider_account_deleted',
 ] as const;
 
 export const AUDIT_PAGE_SIZE = 50;

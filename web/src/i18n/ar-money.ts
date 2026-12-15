@@ -9,6 +9,9 @@ export const arMoney: Record<string, string> = {
   'admin.riders.create.email': 'إيميل الطيار',
   'admin.riders.create.vendor': 'اربطه بمتجر (اختياري)',
   'admin.riders.create.submit': 'اعمله طيار',
+  'admin.riders.create.submitOverride': 'رجّع وضع السواقة',
+  'admin.riders.create.override':
+    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. لو عملته طيار، هيرجع يوصّل، والتغيير ده بيتسجل.',
   'admin.riders.noVendor': 'طيار ماركتك، من غير متجر',
   'admin.riders.status.requested': 'مستني الموافقة',
   'admin.riders.status.approved': 'موافق عليه',
