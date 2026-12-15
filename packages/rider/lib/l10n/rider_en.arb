@@ -349,6 +349,9 @@
   "@riderModeLabel": {
     "description": "Row label: the switch that opens the rider app"
   },
+  "@riderNoPinCall": {
+    "description": "The card's line when the address carries no map point (0175): there is no door to route to, so the rider calls on arrival"
+  },
   "@riderNotARiderAction": {
     "description": "Button on the not-a-rider screen"
   },
@@ -686,6 +689,7 @@
   "riderDurationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "riderFeeWithFirst": "Delivery fee to the company {amount}, collected with the first part delivered.",
   "riderFindAddress": "Find address",
+  "riderNoPinCall": "No map point for this address. Call the customer when you arrive.",
   "riderFoodCash": "Food cash",
   "riderFoodLine": "Food {amount}",
   "riderGoOffline": "Go offline",

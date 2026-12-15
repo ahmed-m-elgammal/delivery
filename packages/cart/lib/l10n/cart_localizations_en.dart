@@ -295,7 +295,11 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get addressLocationHint =>
-      'The rider follows your current location, so type the address and then tap Use my current location.';
+      'The rider drives to the map point. Type the address, then tap Use my current location.';
+
+  @override
+  String get addressNoPointNote =>
+      'No map point on this address. The rider can\'t route to your door and will call you when they arrive.';
 
   @override
   String get profileNeedsName => 'Enter your name to continue.';
@@ -305,9 +309,6 @@ class CartLocalizationsEn extends CartLocalizations {
 
   @override
   String get profileNeedsAddress => 'Enter the address to continue.';
-
-  @override
-  String get profileNeedsLocation => 'Add your current location to continue.';
 
   @override
   String promoDiscountLine(String amount) {
@@ -384,6 +385,10 @@ class CartLocalizationsEn extends CartLocalizations {
   @override
   String get orderErrorAddressNotFound =>
       'The address you picked is no longer saved. Choose another one.';
+
+  @override
+  String get orderErrorAddressNoPoint =>
+      'This address has no map point, and this delivery is priced by distance. Pick a point on the map and try again.';
 
   @override
   String get orderErrorOptionsInvalid =>

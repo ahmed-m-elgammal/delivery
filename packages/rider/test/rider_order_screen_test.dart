@@ -56,6 +56,9 @@ void main() {
     await show(t, FakeActions([card()]));
     expect(find.text('Nile Grill'), findsOneWidget);
     expect(find.text('Mona'), findsOneWidget);
+    // the customer block carries one more line since 0175 (no pin, call on
+    // arrival), so what follows it is reached by scrolling rather than assumed
+    await t.scrollUntilVisible(find.text('2 × Kofta'), 120);
     expect(find.text('2 × Kofta'), findsOneWidget);
     // What he asks for at the door: the food plus the fee while the fee is
     // still uncollected on this order (0084, 0028: the rider's cash entry

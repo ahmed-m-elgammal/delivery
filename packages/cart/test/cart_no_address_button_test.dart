@@ -28,8 +28,8 @@ class _NeedsAddressPlacement implements OrderPlacement {
   Future<CustomerAddress> addAddress({
     required String line,
     required String phone,
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
     String? label,
     String? floor,
     String? apartment,

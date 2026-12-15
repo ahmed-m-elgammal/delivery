@@ -62,15 +62,16 @@ class ProfileGateViewModel extends ChangeNotifier {
 
   /// Why the save button is disabled, so the screen can say it in words
   /// instead of showing a grey button the customer has to guess about.
+  ///
+  /// No point is not one of the reasons (0175): a customer who gives no fix
+  /// still saves the typed address, and [savesWithoutPoint] is what the screen
+  /// says about that instead of holding the button off.
   ProfileGateBlock? get block {
     if (_saving || _loading) return null;
     if (needsName && _name.trim().isEmpty) return ProfileGateBlock.name;
     if (needsPhone && _phone.trim().isEmpty) return ProfileGateBlock.phone;
     if (needsAddress && _line.trim().isEmpty) {
       return ProfileGateBlock.addressLine;
-    }
-    if (needsAddress && _fix == null) {
-      return ProfileGateBlock.location;
     }
     return null;
   }
@@ -80,9 +81,16 @@ class ProfileGateViewModel extends ChangeNotifier {
     if (_saving || _loading) return false;
     if (needsName && _name.trim().isEmpty) return false;
     if (needsPhone && _phone.trim().isEmpty) return false;
-    if (needsAddress && (_line.trim().isEmpty || _fix == null)) return false;
+    if (needsAddress && _line.trim().isEmpty) return false;
     return needsName || needsPhone || needsAddress;
   }
+
+  /// True when the address this save writes will carry no point (0175), so the
+  /// screen can say what that means while the button is still in front of the
+  /// customer. Nothing is said before a line is typed: a warning over an empty
+  /// field is noise, not a choice.
+  bool get savesWithoutPoint =>
+      needsAddress && _fix == null && _line.trim().isNotEmpty;
 
   /// One answer for the whole gate, asked once when the screen opens.
   Future<void> load() async {
@@ -166,7 +174,7 @@ class ProfileGateViewModel extends ChangeNotifier {
         );
       }
       final fix = _fix;
-      if (needsAddress && fix != null) {
+      if (needsAddress) {
         // the address carries the number a rider dials: the one on the profile
         final addressPhone = _phone.trim().isNotEmpty
             ? _phone.trim()
@@ -174,8 +182,8 @@ class ProfileGateViewModel extends ChangeNotifier {
         await _placement.addAddress(
           line: _line.trim(),
           phone: addressPhone,
-          latitude: fix.latitude,
-          longitude: fix.longitude,
+          latitude: fix?.latitude,
+          longitude: fix?.longitude,
           label: _label.trim().isEmpty ? defaultLabel : _label.trim(),
         );
         _status = await _placement.profileStatus();
@@ -205,5 +213,6 @@ class ProfileGateViewModel extends ChangeNotifier {
   }
 }
 
-/// What is still stopping the save, one reason at a time.
-enum ProfileGateBlock { name, phone, addressLine, location }
+/// What is still stopping the save, one reason at a time. A missing point is
+/// not one of them since 0175.
+enum ProfileGateBlock { name, phone, addressLine }

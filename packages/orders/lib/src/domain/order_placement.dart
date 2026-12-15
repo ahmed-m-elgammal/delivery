@@ -200,11 +200,15 @@ abstract interface class OrderPlacement {
   /// Saves an address for the customer and returns it. The server builds the
   /// point from the coordinates and keeps one default; the app never writes the
   /// table itself.
+  ///
+  /// The point is optional (0175). A customer who gives no fix saves a typed
+  /// address with both coordinates null, and the absent point is the mark the
+  /// rider's card reads as "no pin": send both numbers or neither, never one.
   Future<CustomerAddress> addAddress({
     required String line,
     required String phone,
-    required double latitude,
-    required double longitude,
+    double? latitude,
+    double? longitude,
     String? label,
     String? floor,
     String? apartment,

@@ -22,7 +22,7 @@ Delete account anonymizes personal fields and keeps order rows for accounting [M
 
 **user_roles**: `user_id`, `role` (customer, rider, vendor_staff, admin), `status` (requested, approved, rejected, revoked), `requested_at`, `decided_by`, `decided_at`. Primary key (user_id, role). Everyone gets `customer` approved on sign-up. Driver mode is a `rider` row with status `requested` until Ali approves [AGREED]. Vendor staff and admin rows are created by admin only.
 
-**addresses**: `id`, `user_id`, `label`, `line`, `phone`, `location` (geography, required [AGREED: pin drop]), `floor`, `apartment`, `landmark`, `note` (all optional, 0156: what a street line cannot hold and a rider needs at the door), `is_default`, `deleted_at`.
+**addresses**: `id`, `user_id`, `label`, `line`, `phone`, `location` (geography, **optional since 15 Dec 2026** [AGREED: pin drop is the normal path; Ali chose option 3, so a typed address saves with no point and the absent point is the mark the rider's card reads as "no pin, call on arrival", 0175]), `floor`, `apartment`, `landmark`, `note` (all optional, 0156: what a street line cannot hold and a rider needs at the door), `is_default`, `deleted_at`.
 
 **device_tokens**: `id`, `user_id`, `fcm_token` (unique), `platform`, `last_seen_at`.
 

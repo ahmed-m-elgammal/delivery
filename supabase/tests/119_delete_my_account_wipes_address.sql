@@ -96,8 +96,11 @@ select t_assert(
     where table_schema = 'public' and table_name = 'addresses' and column_name = 'location'),
   'the saved address point can be null, so a deleted address can be emptied');
 
--- the guard the dropped not null used to give: a live address still needs a
--- point, and a client writes its own rows (addresses_owner, 0017:80)
+-- The guard the dropped not null used to give. It said a live address needs a
+-- point until 0175; since Ali's decision of 15 Dec 2026 it says a live address
+-- needs a line or a point, never neither. A client writes its own rows
+-- (addresses_owner, 0017:80), so the guard still has to exist, and this file
+-- keeps checking the tombstone half of it.
 create or replace function t_try(p_sql text) returns text
 language plpgsql as $f$
 begin
@@ -114,8 +117,16 @@ select t_assert(
             values ('e1730000-0000-4000-8000-0000000000a9',
                     'e1730000-0000-4000-8000-000000000002',
                     'No point', '12 Street 9, Arish', '01000000097', false)$q$)
+    = 'ok',
+  'a live address with a line and no point is allowed since 0175: a typed address is an address');
+
+select t_assert(
+  t_try($q$insert into addresses (id, user_id, label, line, phone, is_default)
+            values ('e1730000-0000-4000-8000-0000000000a7',
+                    'e1730000-0000-4000-8000-000000000002',
+                    'Nothing', null, '01000000095', false)$q$)
     = 'check_violation',
-  'a live address with no point is refused, as it was before the column allowed null');
+  'a live address with neither a line nor a point is still refused');
 
 select t_assert(
   t_try($q$insert into addresses (id, user_id, label, line, phone, is_default, deleted_at)

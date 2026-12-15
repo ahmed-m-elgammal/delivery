@@ -56,7 +56,7 @@ lands, and why it cannot be guessed.
 | --- | --- | --- |
 | 22 | The `service_area_city` setting holds `Arish` / `العريش` in the production project | The listing says El Arish, the map opens on it, and the notes tell the reviewer to order there. The default in `0054_service_area.sql` is already Arish. |
 | 23 | At least one shop is live, open, and has a full menu during the review window | A reviewer who finds every shop closed cannot place an order, and `place_order` refuses with `vendor_closed` |
-| 24 | The map tiles load from outside Egypt | The address step cannot complete without a pin (`address_no_location`) |
+| 24 | The map tiles load from outside Egypt | Since 0175 (15 Dec 2026) the address step completes without a pin: a typed address saves and the seeded flat fee is unchanged. Check it anyway, so the reviewer sees the pin and not the fallback |
 | 25 | `docs/ota-updates.md` and the Shorebird patch workflows are narrowed to fixes | The notes' update paragraph may only be pasted after that |
 
 ## One thing to fix before submitting, in code
