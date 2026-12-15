@@ -83,23 +83,23 @@ grant execute on function t_state_180(text) to authenticated;
 -- ===== 1. no shift yet: an answer, not an error =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000002"}', false);
-create temp table s0 as select rider_shift_summary() as j;
-grant all on s0 to authenticated;
-select t_assert((select j ->> 'shift_id' from s0) is null,
+drop table if exists sh180_sum0; create temp table sh180_sum0 as select rider_shift_summary() as j;
+grant all on sh180_sum0 to authenticated;
+select t_assert((select j ->> 'shift_id' from sh180_sum0) is null,
   'a rider who has never had a shift gets a payload with no shift id');
-select t_assert((select (j ->> 'is_open')::boolean from s0) = false, 'and no open shift');
-select t_assert((select (j ->> 'has_rider_row')::boolean from s0),
+select t_assert((select (j ->> 'is_open')::boolean from sh180_sum0) = false, 'and no open shift');
+select t_assert((select (j ->> 'has_rider_row')::boolean from sh180_sum0),
   'and is told he has a riders row, so the bar can offer him a start');
-select t_assert((select (j ->> 'is_online')::boolean from s0) = false, 'and that he is not online');
-select t_assert((select (j ->> 'balance')::bigint from s0) = 0, 'and his balance');
+select t_assert((select (j ->> 'is_online')::boolean from sh180_sum0) = false, 'and that he is not online');
+select t_assert((select (j ->> 'balance')::bigint from sh180_sum0) = 0, 'and his balance');
 
 -- ===== 2. a start: one shift, the flag and the pointer with it =====
-create temp table st1 as select rider_start_shift() as j;
-grant all on st1 to authenticated;
-select t_assert((select j ->> 'shift_id' from st1) is not null, 'start answers with the shift it opened');
-select t_assert((select (j ->> 'is_open')::boolean from st1), 'and says it is open');
-select t_assert((select (j ->> 'is_online')::boolean from st1), 'and that he is online with it');
-select t_assert((select (j ->> 'orders')::int from st1) = 0, 'with nothing done in it yet');
+drop table if exists sh180_start1; create temp table sh180_start1 as select rider_start_shift() as j;
+grant all on sh180_start1 to authenticated;
+select t_assert((select j ->> 'shift_id' from sh180_start1) is not null, 'start answers with the shift it opened');
+select t_assert((select (j ->> 'is_open')::boolean from sh180_start1), 'and says it is open');
+select t_assert((select (j ->> 'is_online')::boolean from sh180_start1), 'and that he is online with it');
+select t_assert((select (j ->> 'orders')::int from sh180_start1) = 0, 'with nothing done in it yet');
 reset role;
 select t_assert((select count(*) from shifts
                   where rider_id = 'fe170000-0000-4000-8000-000000000002' and ended_at is null) = 1,
@@ -171,36 +171,36 @@ insert into order_events (order_id, part_id, status_code, at) values
    'delivered', now() - interval '1 hour');
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000002"}', false);
-create temp table s1 as select rider_shift_summary() as j;
-grant all on s1 to authenticated;
-select t_assert((select (j ->> 'orders')::int from s1) = 1,
+drop table if exists sh180_sum1; create temp table sh180_sum1 as select rider_shift_summary() as j;
+grant all on sh180_sum1 to authenticated;
+select t_assert((select (j ->> 'orders')::int from sh180_sum1) = 1,
   'one delivery finished inside the shift');
-select t_assert((select (j ->> 'collected')::bigint from s1) = 18500,
+select t_assert((select (j ->> 'collected')::bigint from sh180_sum1) = 18500,
   'the cash taken inside it, and not the row written before it started');
-select t_assert((select (j ->> 'earned')::bigint from s1) = 2500, 'the cut earned inside it');
-select t_assert((select (j ->> 'net')::bigint from s1) = 16000,
+select t_assert((select (j ->> 'earned')::bigint from sh180_sum1) = 2500, 'the cut earned inside it');
+select t_assert((select (j ->> 'net')::bigint from sh180_sum1) = 16000,
   'net is the period''s own effect on the balance');
-select t_assert((select (j ->> 'balance')::bigint from s1) = 21000,
+select t_assert((select (j ->> 'balance')::bigint from sh180_sum1) = 21000,
   'the balance is the whole account, the row before the shift included');
-select t_assert((select (j ->> 'collected')::bigint + 5000 from s1)
+select t_assert((select (j ->> 'collected')::bigint + 5000 from sh180_sum1)
                  = (rider_statement() ->> 'collected')::bigint,
   'the shift plus the row before it is the money tab''s collected: one arithmetic');
-select t_assert((select (j ->> 'earned')::bigint from s1) = (rider_statement() ->> 'earned')::bigint,
+select t_assert((select (j ->> 'earned')::bigint from sh180_sum1) = (rider_statement() ->> 'earned')::bigint,
   'and the earned figure is the same number the money tab prints');
 select t_assert((select (r2 ->> 'collected')::bigint
                    from rider_statement() s2, jsonb_array_elements(s2 -> 'rows') r2
                   where (r2 ->> 'order_code') = order_code('fe173000-0000-4000-8000-000000000001')
-                  limit 1) = (select (j ->> 'collected')::bigint from s1),
+                  limit 1) = (select (j ->> 'collected')::bigint from sh180_sum1),
   'and the money tab''s line for that order carries the shift''s collected');
 
 -- ===== 8. cash does not refuse the end =====
-create temp table end1 as select rider_end_shift() as j;
-grant all on end1 to authenticated;
-select t_assert((select j ->> 'shift_id' from end1) is not null, 'the end answers with the shift it closed');
-select t_assert((select (j ->> 'is_open')::boolean from end1) = false, 'closed');
-select t_assert((select (j ->> 'collected')::bigint from end1) = 18500,
+drop table if exists sh180_end; create temp table sh180_end as select rider_end_shift() as j;
+grant all on sh180_end to authenticated;
+select t_assert((select j ->> 'shift_id' from sh180_end) is not null, 'the end answers with the shift it closed');
+select t_assert((select (j ->> 'is_open')::boolean from sh180_end) = false, 'closed');
+select t_assert((select (j ->> 'collected')::bigint from sh180_end) = 18500,
   'and carries the cash it collected, which is what he hands in against');
-select t_assert((select (j ->> 'balance')::bigint from end1) = 21000,
+select t_assert((select (j ->> 'balance')::bigint from sh180_end) = 21000,
   'and what the account still owes, unsettled and allowed to be');
 reset role;
 select t_assert((select count(*) from shifts
@@ -219,13 +219,13 @@ select t_assert(t_act_180($q$select rider_end_shift()$q$) = 'rider:no_open_shift
   'ending a shift that is not running is refused');
 
 -- ===== 9. a new shift is a new period =====
-create temp table st2 as select rider_start_shift() as j;
-grant all on st2 to authenticated;
-select t_assert((select (j ->> 'shift_id') from st2) is distinct from (select (j ->> 'shift_id') from st1),
+drop table if exists sh180_start2; create temp table sh180_start2 as select rider_start_shift() as j;
+grant all on sh180_start2 to authenticated;
+select t_assert((select (j ->> 'shift_id') from sh180_start2) is distinct from (select (j ->> 'shift_id') from sh180_start1),
   'the second shift is a new row, not the closed one reopened');
-select t_assert((select (j ->> 'collected')::bigint from st2) = 0,
+select t_assert((select (j ->> 'collected')::bigint from sh180_start2) = 0,
   'and the closed period''s money is not in it');
-select t_assert((select (j ->> 'orders')::int from st2) = 0, 'nor its deliveries');
+select t_assert((select (j ->> 'orders')::int from sh180_start2) = 0, 'nor its deliveries');
 -- the toggle closes this one
 select t_assert(t_act_180($q$select set_rider_online(false)$q$) = 'ok',
   'going offline closes the open shift');
@@ -237,7 +237,7 @@ select t_assert((select not is_online from riders where user_id = 'fe170000-0000
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fe170000-0000-4000-8000-000000000003"}', false);
 select t_assert(t_act_180(format('select rider_shift_summary(%L)',
-                                  (select (j ->> 'shift_id') from st1))) = 'rider:no_shift',
+                                  (select (j ->> 'shift_id') from sh180_start1))) = 'rider:no_shift',
   'a rider asking for another rider''s shift is refused');
 
 -- ===== 11. a role with no riders row cannot start =====
