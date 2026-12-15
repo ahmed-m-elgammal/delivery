@@ -23,7 +23,7 @@ export default function MenuBoardPage() {
         session={session}
         onToggleSound={() => session.toggleSound(() => undefined)}
       />
-      <MenuBoardView state={board} />
+      <MenuBoardView state={board} vendorId={session.vendor?.id ?? null} />
     </AppShell>
   );
 }

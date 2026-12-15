@@ -64,6 +64,9 @@ const item = (pendingEdit = false): MenuItem => ({
   needsPreparation: true,
   pendingEdit,
   pendingCategoryId: null,
+  imageKey: '',
+  pendingPhotoKey: '',
+  pendingPhotoRemoved: false,
   sortOrder: 1,
   variants: [{ id: 'v1', labelAr: '', labelEn: '', pricePiasters: 14000 }],
 });

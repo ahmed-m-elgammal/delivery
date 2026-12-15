@@ -517,3 +517,96 @@
     transition: none;
   }
 }
+
+/* The item's own picture on its card: only drawn when the item has one, so a
+   card without a thumbnail is an item still to photograph. */
+.cardPhoto {
+  flex: 0 0 auto;
+  inline-size: var(--item-photo-thumb);
+  block-size: var(--item-photo-thumb);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-surface-alt);
+}
+
+/* One item's picture in its sheet: the preview, then set, replace or remove. */
+.photoField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block-end: var(--space-sm);
+  border-block-end: var(--hairline) solid var(--color-border);
+}
+
+.photoLabel {
+  font-weight: var(--weight-medium);
+  font-size: var(--text-body);
+}
+
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.photoBox {
+  flex: 0 0 auto;
+  inline-size: var(--item-photo-size);
+  block-size: var(--item-photo-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+}
+
+.photoImage {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.photoEmpty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  text-align: center;
+  padding-inline: var(--space-2xs);
+}
+
+.photoActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* The picker is a label that reads like a button, with the input itself out of
+   sight but still focusable, the way the logo screen does it. */
+.photoPick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--border-strong) solid var(--color-text-primary);
+  background: var(--color-surface);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.photoPickOff {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.photoInput {
+  position: absolute;
+  opacity: 0;
+  width: var(--hairline);
+  height: var(--hairline);
+}

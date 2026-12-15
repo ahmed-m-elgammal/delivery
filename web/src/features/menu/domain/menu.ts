@@ -45,6 +45,16 @@ export interface MenuItem {
   pendingEdit: boolean;
   /** The section that waiting change moves the item to, when it is a move (0152). */
   pendingCategoryId?: string | null;
+  /**
+   * The item's own picture, as the gateway stored it (menus/<vendor>/<file>),
+   * or '' when it has none yet. Set by hand from the item (0193), and live only
+   * after an admin approves the proposal that carries it.
+   */
+  imageKey: string;
+  /** The picture a waiting proposal would give the item, or '' when none is waiting. */
+  pendingPhotoKey: string;
+  /** True when the waiting proposal takes the item's picture away. */
+  pendingPhotoRemoved: boolean;
   /** Keyset order, with the id as tie-breaker. */
   sortOrder: number;
   variants: MenuVariant[];
@@ -138,6 +148,9 @@ export interface MenuRow {
   sort_order: number;
   has_pending_edit: boolean;
   pending_category_id?: string | null;
+  image_key?: string | null;
+  pending_photo_key?: string | null;
+  pending_photo_removed?: boolean;
   variants: Array<{ id: string; label: Localized; price: number }> | null;
 }
 
@@ -151,6 +164,11 @@ export interface MenuRow {
  * size. `move` carries the section alone, so the admin's queue reads "move"
  * and not a rename to the name the item already has. `archive` stands alone by
  * rule (0116 refuses it beside any other key).
+ *
+ * `photo` carries the item's own picture (0193): the key the gateway answered,
+ * or null to take the picture away. It is its own proposal because a picture is
+ * not a price: a vendor sets photos one item at a time and sends nothing else
+ * with them.
  */
 export type ItemEdit =
   | {
@@ -164,12 +182,15 @@ export type ItemEdit =
       variants: Array<{ id: string; price: number }>;
     }
   | { kind: 'move'; itemId: string; categoryId: string }
-  | { kind: 'archive'; itemId: string };
+  | { kind: 'archive'; itemId: string }
+  | { kind: 'photo'; itemId: string; photoRef: string | null };
 
 /** The proposed jsonb for an item edit; names are trimmed and a blank language is left out. */
 export function itemEditProposal(edit: ItemEdit): Record<string, unknown> {
   if (edit.kind === 'archive') return { archive: true };
   if (edit.kind === 'move') return { category_id: edit.categoryId };
+  // a null photo_ref is how the vendor takes the picture away (0169)
+  if (edit.kind === 'photo') return { photo_ref: edit.photoRef };
   const proposed: Record<string, unknown> = {};
   if (edit.name) {
     const name: Record<string, string> = {};
@@ -199,6 +220,9 @@ export function parseMenuRow(row: MenuRow): MenuItem {
     needsPreparation: row.needs_preparation !== false,
     pendingEdit: row.has_pending_edit,
     pendingCategoryId: typeof row.pending_category_id === 'string' ? row.pending_category_id : null,
+    imageKey: text(row.image_key),
+    pendingPhotoKey: text(row.pending_photo_key),
+    pendingPhotoRemoved: row.pending_photo_removed === true,
     sortOrder: row.sort_order,
     variants: (row.variants ?? []).map((variant) => ({
       id: variant.id,

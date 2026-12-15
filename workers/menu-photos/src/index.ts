@@ -1,4 +1,7 @@
 // POST /photos        a signed-in vendor uploads one menu photo, gets a draft
+// POST /photos/item   a signed-in vendor uploads one item's own picture, and
+//                     gets its key with no draft and no neurons: the reader is
+//                     for reading a printed menu, not for picturing a dish
 // GET  /photos/<key>  the owning vendor or an admin reads the photo back
 // GET  /menu/<vendor>/<file>  anyone reads a menu photo: the customer app's item
 //                     page, so it carries no token and no allowance
@@ -23,6 +26,7 @@ import {
   uploadBranding,
 } from './branding.ts';
 import { corsHeaders, fail, type Env } from './http.ts';
+import { uploadItemPhoto } from './item-photos.ts';
 import { read, readPublic, upload } from './photos.ts';
 import { translate } from './translate.ts';
 
@@ -30,6 +34,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env) });
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
+    // one item's own picture, set by hand: stored like a menu photo, with no
+    // draft, no model call and no neurons
+    if (request.method === 'POST' && path === '/photos/item') return uploadItemPhoto(env, request);
     if (request.method === 'POST' && path === '/photos') return upload(env, request);
     // the vendor's own logo or cover: stored like a menu photo, but with no
     // draft, no approval queue and no neurons spent

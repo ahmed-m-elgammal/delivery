@@ -18,6 +18,16 @@ import styles from './approvals.module.css';
 function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsState }) {
   const { t, locale } = useI18n();
   const busy = state.busyId === edit.id;
+  // what kind of change this is, in the one word the admin reads first
+  const kind = edit.optionsProblem
+    ? 'approvals.optionsUnreadableKind'
+    : edit.archive
+      ? 'approvals.archiveKind'
+      : edit.photoChanged && edit.optionGroups === null
+        ? 'approvals.photoKind'
+        : edit.optionGroups !== null
+          ? 'approvals.optionsKind'
+          : 'approvals.changeKind';
   return (
     <article className={styles.card}>
       <span className={styles.name}>
@@ -31,17 +41,7 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
           {t('approvals.category')}: <bdi>{pick(edit.category, locale) || t('approvals.noCategory')}</bdi>
         </span>
       ) : (
-        <Pill tone={edit.optionsProblem ? 'neutral' : 'primary'}>
-          {t(
-            edit.optionsProblem
-              ? 'approvals.optionsUnreadableKind'
-              : edit.archive
-                ? 'approvals.archiveKind'
-                : edit.optionGroups !== null
-                  ? 'approvals.optionsKind'
-                  : 'approvals.changeKind',
-          )}
-        </Pill>
+        <Pill tone={edit.optionsProblem ? 'neutral' : 'primary'}>{t(kind)}</Pill>
       )}
       {edit.renameTo ? (
         <span className={styles.meta}>
@@ -92,6 +92,11 @@ function EditCard({ edit, state }: { edit: PendingEdit; state: MenuApprovalsStat
         ))}
       </div>
       <OptionProposal groups={edit.optionGroups} problem={edit.optionsProblem ?? null} />
+      {edit.photoChanged ? (
+        <span className={styles.meta}>
+          {t('approvals.photo')}: {edit.photoKey ? t('approvals.photoNew') : t('approvals.photoRemoved')}
+        </span>
+      ) : null}
       {edit.photoKey ? <MenuPhoto photoKey={edit.photoKey} /> : null}
       <div className={styles.actions}>
         {/* a proposal whose choices cannot be read must not be approved blind */}

@@ -19,8 +19,9 @@ const CATEGORIES: MenuCategory[] = [
 ];
 
 
-// needsPreparation is added below, so the demo rows do not repeat it
-const ITEMS: Array<Omit<MenuItem, 'needsPreparation'>> = [
+// needsPreparation and the picture keys are added below, so the demo rows do
+// not repeat them
+const ITEMS: Array<Omit<MenuItem, 'needsPreparation' | 'imageKey' | 'pendingPhotoKey' | 'pendingPhotoRemoved'>> = [
   { id: 'sh-1', categoryId: 'sandwiches', nameAr: 'شاورما فراخ', nameEn: 'Chicken shawarma', available: true, pendingEdit: false, sortOrder: 1, variants: [{ id: 'sh-1-v', labelAr: '', labelEn: '', pricePiasters: 4500 }] },
   { id: 'sh-2', categoryId: 'sandwiches', nameAr: 'شاورما لحمة', nameEn: 'Beef shawarma', available: true, pendingEdit: false, sortOrder: 2, variants: [{ id: 'sh-2-s', labelAr: 'وسط', labelEn: 'Medium', pricePiasters: 5500 }, { id: 'sh-2-l', labelAr: 'كبير', labelEn: 'Large', pricePiasters: 7500 }] },
   { id: 'sh-3', categoryId: 'sandwiches', nameAr: 'فاهيتا فراخ', nameEn: 'Chicken fajita', available: false, pendingEdit: false, sortOrder: 3, variants: [{ id: 'sh-3-v', labelAr: '', labelEn: '', pricePiasters: 6000 }] },
@@ -87,7 +88,13 @@ function fold(text: string): string {
 }
 
 export function createFixtureMenuRepository(): MenuRepository {
-  let items: MenuItem[] = ITEMS.map((item) => ({ ...item, needsPreparation: true }));
+  let items: MenuItem[] = ITEMS.map((item) => ({
+    ...item,
+    needsPreparation: true,
+    imageKey: '',
+    pendingPhotoKey: '',
+    pendingPhotoRemoved: false,
+  }));
   const options: Record<string, ItemOptionGroup[]> = JSON.parse(JSON.stringify(OPTION_SEED));
   return {
     async categories() {
@@ -117,6 +124,10 @@ export function createFixtureMenuRepository(): MenuRepository {
               ...item,
               pendingEdit: true,
               pendingCategoryId: edit.kind === 'move' ? edit.categoryId : null,
+              // the demo holds the proposed picture the way the real queue does:
+              // the live one stays until the approval
+              pendingPhotoKey: edit.kind === 'photo' ? edit.photoRef ?? '' : item.pendingPhotoKey,
+              pendingPhotoRemoved: edit.kind === 'photo' && edit.photoRef === null,
             }
           : item,
       );

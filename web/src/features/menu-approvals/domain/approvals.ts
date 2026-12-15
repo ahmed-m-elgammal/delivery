@@ -73,6 +73,13 @@ export interface PendingEdit {
   variants: PendingVariant[];
   /** R2 key of the menu photo this came from (photo import), or null. */
   photoKey: string | null;
+  /**
+   * True when the proposal changes a live item's own picture (0193): the photo
+   * it names, or the removal of the one it has. A new item from the import also
+   * carries a photo_ref, but that is the page it was read from and the card
+   * already offers it, so it is not a picture change.
+   */
+  photoChanged: boolean;
   submittedAt: string;
 }
 
@@ -181,6 +188,7 @@ export function parseEdit(row: PendingEditRow, categories: CategoryNames = new M
     category: text(proposed.category),
     submittedAt: row.submitted_at,
     photoKey: typeof proposed.photo_ref === 'string' && proposed.photo_ref.startsWith('menus/') ? proposed.photo_ref : null,
+    photoChanged: isChange && 'photo_ref' in proposed,
     variants: rawVariants.map((raw) => {
       const variant = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
       const label = text(variant.label);
