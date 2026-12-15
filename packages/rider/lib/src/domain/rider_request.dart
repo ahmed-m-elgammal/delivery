@@ -33,6 +33,7 @@ class RiderRequestSnapshot {
     this.phone,
     this.requestedAt,
     this.decidedAt,
+    this.generation,
   });
 
   final RiderRequestState state;
@@ -47,7 +48,22 @@ class RiderRequestSnapshot {
   /// `user_roles.decided_at`: when Ali approved or refused it.
   final DateTime? decidedAt;
 
-  bool get hasPhone => (phone ?? '').trim().isNotEmpty;
+  /// `user_roles.request_generation`: the identity of this application. A
+  /// cancel names it, so a phone still showing an older request cannot take
+  /// back the newer one.
+  final String? generation;
+
+  /// The number as the server accepts it (0181): digits and the separators
+  /// people type, at most 24 characters as stored, and 7 to 15 digits to ring.
+  /// A stored value that fails any of those is not a number Ali can call, so
+  /// the screen keeps the button off rather than letting the server refuse it.
+  bool get hasPhone {
+    final raw = (phone ?? '').trim();
+    if (raw.isEmpty || raw.length > 24) return false;
+    if (!RegExp(r'^[0-9 +().-]+$').hasMatch(raw)) return false;
+    final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
 
   /// How long a refused request waits before it may be asked again. The server
   /// keeps the same window (0181, `rider_request_cooldown`) and refuses
@@ -78,6 +94,10 @@ enum RiderRequestRefusalCode {
   alreadyARider,
   noRequest,
 
+  /// The row moved under this screen: it was cancelled, asked again, or decided
+  /// somewhere else, so the application this screen names is not the one there.
+  requestChanged,
+
   /// Driver mode was taken away and only the team puts it back.
   notEligible,
 
@@ -107,7 +127,12 @@ abstract interface class RiderRequestRepository {
   /// [RiderRequestRefusal] when the server refuses the request itself.
   Future<RiderRequestState> request();
 
-  /// Takes a pending request back. Throws [RiderRequestRefusal] when there is
-  /// nothing to cancel, or the row is not the caller's own pending one.
-  Future<void> cancel();
+  /// Takes a pending request back, naming the application this screen shows.
+  /// Throws [RiderRequestRefusal] when there is nothing to cancel, when the
+  /// application has moved on, or the row is not the caller's own pending one.
+  Future<void> cancel({required String generation});
+
+  /// The account's own status only, for the Account row: one column read, no
+  /// phone and no dates, because the row only needs to know where it stands.
+  Future<RiderRequestState> readRole();
 }

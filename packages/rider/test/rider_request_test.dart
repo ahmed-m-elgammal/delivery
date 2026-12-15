@@ -12,11 +12,14 @@ class _Requests implements RiderRequestRepository {
   String? phone;
   DateTime? requestedAt;
   DateTime? decidedAt;
+  String? generation = 'gen-0001';
   Object? error;
   Object? readError;
   int asks = 0;
   int cancels = 0;
   int reads = 0;
+  int roleReads = 0;
+  String? cancelledGeneration;
 
   @override
   Future<RiderRequestSnapshot> read() async {
@@ -28,7 +31,16 @@ class _Requests implements RiderRequestRepository {
       phone: phone,
       requestedAt: requestedAt,
       decidedAt: decidedAt,
+      generation: generation,
     );
+  }
+
+  @override
+  Future<RiderRequestState> readRole() async {
+    roleReads++;
+    final fail = readError;
+    if (fail != null) throw fail;
+    return state;
   }
 
   @override
@@ -42,8 +54,9 @@ class _Requests implements RiderRequestRepository {
   }
 
   @override
-  Future<void> cancel() async {
+  Future<void> cancel({required String generation}) async {
     cancels++;
+    cancelledGeneration = generation;
     final fail = error;
     if (fail != null) throw fail;
     state = RiderRequestState.none;
@@ -157,6 +170,8 @@ void main() {
     await vm.load();
     await vm.cancel();
     expect(requests.cancels, 1);
+    expect(requests.cancelledGeneration, 'gen-0001',
+        reason: 'the cancel names the application the screen showed');
     expect(vm.state, RiderRequestState.none);
     expect(requests.reads, 2);
   });
@@ -218,6 +233,43 @@ void main() {
     requests.state = RiderRequestState.requested;
     await row.load();
     expect(row.state, RiderRequestState.requested);
+  });
+
+  test('the Account row reads the status alone, never the phone', () async {
+    final requests = _Requests(state: RiderRequestState.requested);
+    final row = RiderRequestRowViewModel(requests: requests);
+    await row.load();
+    expect(row.state, RiderRequestState.requested);
+    expect(requests.roleReads, 1);
+    expect(requests.reads, 0, reason: 'one column, not the whole snapshot');
+  });
+
+  test('a cancel with no application named changes nothing', () async {
+    final requests = _Requests(state: RiderRequestState.requested)
+      ..generation = null;
+    final vm = RiderRequestViewModel(repository: requests);
+    await vm.load();
+    await vm.cancel();
+    expect(requests.cancels, 0, reason: 'nothing to name, so nothing is sent');
+    expect(vm.refusal, RiderRequestRefusalCode.requestChanged);
+  });
+
+  test('a phone is only a phone when the server would accept it', () {
+    RiderRequestSnapshot withPhone(String? phone) =>
+        RiderRequestSnapshot(state: RiderRequestState.none, phone: phone);
+    expect(withPhone('01000000001').hasPhone, isTrue);
+    expect(withPhone('+20 100 000 0001').hasPhone, isTrue);
+    expect(withPhone('(010) 0000-0001').hasPhone, isTrue);
+    expect(withPhone('12345').hasPhone, isFalse, reason: 'too few digits');
+    expect(withPhone('').hasPhone, isFalse);
+    expect(withPhone(null).hasPhone, isFalse);
+    expect(withPhone('0100abc0001').hasPhone, isFalse, reason: 'not a number');
+    expect(
+      withPhone('0100000000000000000000000001').hasPhone,
+      isFalse,
+      reason: 'longer than the server stores',
+    );
+    expect(withPhone('01000000000000001').hasPhone, isFalse, reason: 'too many digits');
   });
 
   test('a failed read leaves the row saying what it said', () async {

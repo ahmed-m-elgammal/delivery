@@ -27,7 +27,7 @@ class SupabaseRiderRequest implements RiderRequestRepository {
     }
     final role = await _client
         .from('user_roles')
-        .select('status, requested_at, decided_at')
+        .select('status, requested_at, decided_at, request_generation')
         .eq('user_id', user.id)
         .eq('role', 'rider')
         .maybeSingle();
@@ -41,7 +41,22 @@ class SupabaseRiderRequest implements RiderRequestRepository {
       phone: profile?['phone'] as String?,
       requestedAt: riderRequestTimeOf(role?['requested_at']),
       decidedAt: riderRequestTimeOf(role?['decided_at']),
+      generation: role?['request_generation'] as String?,
     );
+  }
+
+  /// The Account row's read: the status column and nothing else.
+  @override
+  Future<RiderRequestState> readRole() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return RiderRequestState.none;
+    final role = await _client
+        .from('user_roles')
+        .select('status')
+        .eq('user_id', user.id)
+        .eq('role', 'rider')
+        .maybeSingle();
+    return riderRequestStateOf(role?['status'] as String?);
   }
 
   @override
@@ -55,9 +70,10 @@ class SupabaseRiderRequest implements RiderRequestRepository {
   }
 
   @override
-  Future<void> cancel() async {
+  Future<void> cancel({required String generation}) async {
     try {
-      await _client.rpc<dynamic>('cancel_rider_request');
+      await _client.rpc<dynamic>('cancel_rider_request',
+          params: {'p_expected_generation': generation});
     } on PostgrestException catch (e) {
       throw riderRequestRefusalFromError(e) ?? e;
     }
@@ -93,6 +109,7 @@ RiderRequestRefusal? riderRequestRefusalFromError(PostgrestException e) {
     'rider:no_phone': RiderRequestRefusalCode.noPhone,
     'rider:already_a_rider': RiderRequestRefusalCode.alreadyARider,
     'rider:no_request': RiderRequestRefusalCode.noRequest,
+    'rider:request_changed': RiderRequestRefusalCode.requestChanged,
     'rider:not_eligible': RiderRequestRefusalCode.notEligible,
     'rider:request_cooldown': RiderRequestRefusalCode.requestCooldown,
   };

@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../domain/rider_request.dart';
 
 /// The Account row's state: where the account's request stands, read once when
-/// the row appears and again when the request screen closes.
+/// the row appears and again when the request screen closes. The read is the
+/// status column alone (`readRole`), because that is all the row needs: no
+/// phone, no dates, one column.
 ///
 /// The row is a door rather than a screen, so this is a view model without a
 /// screen: the widget renders what it holds and asks it to read, and never
@@ -32,9 +34,9 @@ class RiderRequestRowViewModel extends ChangeNotifier {
   /// screen behind it reads for itself.
   Future<void> load() async {
     try {
-      final snapshot = await _requests.read();
+      final state = await _requests.readRole();
       if (_disposed) return;
-      _state = snapshot.state;
+      _state = state;
       notifyListeners();
     } on Object {
       // keep what the row already said

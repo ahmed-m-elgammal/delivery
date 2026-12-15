@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_ui/shared_ui.dart';
@@ -24,6 +26,7 @@ class RiderRequestScreen extends StatefulWidget {
     required this.repository,
     this.onAddPhone,
     this.viewModel,
+    this.now = DateTime.now,
     super.key,
   });
 
@@ -33,6 +36,11 @@ class RiderRequestScreen extends StatefulWidget {
   /// Test hook; null creates the real view model.
   final RiderRequestViewModel? viewModel;
 
+  /// The clock the cooldown is measured against: the timer that brings the
+  /// button back, and the moment it reads. A frame of a refusal inside the
+  /// window is then the same frame tomorrow. The server is what refuses.
+  final DateTime Function() now;
+
   @override
   State<RiderRequestScreen> createState() => _RiderRequestScreenState();
 }
@@ -40,6 +48,12 @@ class RiderRequestScreen extends StatefulWidget {
 class _RiderRequestScreenState extends State<RiderRequestScreen> {
   late final RiderRequestViewModel _viewModel;
   late final bool _ownsViewModel;
+
+  /// When the cooldown this screen is showing runs out. A timer redraws the row
+  /// at that moment, so the button comes back without the person tapping a dead
+  /// button or reopening the screen.
+  Timer? _cooldownEnd;
+  DateTime? _cooldownTarget;
 
   @override
   void initState() {
@@ -54,9 +68,24 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
 
   @override
   void dispose() {
+    _cooldownEnd?.cancel();
     _viewModel.removeListener(_showFailure);
     if (_ownsViewModel) _viewModel.dispose();
     super.dispose();
+  }
+
+  /// Redraw once, when a cooldown ends. Nothing is fetched: the row has not
+  /// changed, only the clock has.
+  void _scheduleCooldownEnd(DateTime at) {
+    if (_cooldownTarget == at) return;
+    _cooldownTarget = at;
+    _cooldownEnd?.cancel();
+    final wait = at.difference(widget.now());
+    if (wait.isNegative) return;
+    _cooldownEnd = Timer(wait, () {
+      _cooldownTarget = null;
+      if (mounted) setState(() {});
+    });
   }
 
   /// One sentence for a write that failed. A refusal the refreshed row already
@@ -214,6 +243,14 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
+          // a request Ali has just decided shows here as soon as the row is read
+          // again, so the person can look without leaving the screen
+          AppButton(
+            label: l10n.riderRequestRefresh,
+            kind: AppButtonKind.secondary,
+            onPressed: _viewModel.busy ? null : _viewModel.load,
+          ),
+          const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: l10n.riderRequestCancel,
             kind: AppButtonKind.secondary,
@@ -238,7 +275,11 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
     final theme = Theme.of(context);
     final decided = snapshot.decidedAt;
     // a refusal is too fresh to ask again: say when, and hold the button
-    final cooling = snapshot.coolingDown(DateTime.now());
+    final cooling = snapshot.coolingDown(widget.now());
+    if (cooling) {
+      final at = snapshot.askAgainAt;
+      if (at != null) _scheduleCooldownEnd(at);
+    }
     return AppContentWidth(
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),

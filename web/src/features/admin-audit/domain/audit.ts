@@ -50,6 +50,13 @@ export const AUDIT_ACTIONS = [
   'admin_settle',
   'admin_payout',
   'settings_changed',
+  'rider_requested',
+  'rider_request_cancelled',
+  'rider_approved',
+  'rider_rejected',
+  'rider_revoked',
+  'rider_restored',
+  'rider_added_by_admin',
 ] as const;
 
 export const AUDIT_PAGE_SIZE = 50;

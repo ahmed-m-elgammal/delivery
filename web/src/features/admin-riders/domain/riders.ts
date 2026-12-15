@@ -1,7 +1,7 @@
 // Admin riders list: who has asked for or holds driver mode, which vendor
 // they are linked to and the cash they still owe Marketak (integer piasters).
 export type RiderStatus = 'requested' | 'approved' | 'rejected' | 'revoked';
-export type RiderDecision = 'approve' | 'reject' | 'revoke';
+export type RiderDecision = 'approve' | 'reject' | 'revoke' | 'restore';
 export type RiderFilter = 'all' | RiderStatus;
 export const RIDER_FILTERS: RiderFilter[] = ['all', 'requested', 'approved', 'rejected', 'revoked'];
 
@@ -11,10 +11,14 @@ export interface AdminRider {
   email: string;
   phone: string;
   status: RiderStatus;
-  /** The pending request's stamp, sent back with a decision so the server
-   * refuses a click that belongs to a request the applicant has since
-   * cancelled or asked again. Empty when there is no pending request. */
+  /** `user_roles.requested_at`: when this row's request was sent, for display. */
   requestedAt?: string;
+  /** `user_roles.request_generation`: the identity of this application, sent
+   * back with every decision so the server refuses a click that belongs to a
+   * row the applicant has since cancelled, asked again, or had decided
+   * elsewhere. Empty only when the server sent none, and then no decision may
+   * be sent at all. */
+  requestGeneration?: string;
   vendorId: string | null;
   vendorNameAr: string;
   vendorNameEn: string;
@@ -35,6 +39,7 @@ export interface RiderRow {
   phone: string | null;
   status: string;
   requested_at?: string | null;
+  request_generation?: string | null;
   vendor_id: string | null;
   vendor_name: { ar?: unknown; en?: unknown } | null;
   is_online: boolean | null;
@@ -54,6 +59,7 @@ export function parseRider(row: RiderRow): AdminRider {
     phone: str(row.phone),
     status,
     requestedAt: str(row.requested_at),
+    requestGeneration: str(row.request_generation),
     vendorId: row.vendor_id,
     vendorNameAr: str(row.vendor_name?.ar) || str(row.vendor_name?.en),
     vendorNameEn: str(row.vendor_name?.en) || str(row.vendor_name?.ar),
@@ -77,9 +83,11 @@ export function countRiders(riders: AdminRider[]): Record<RiderFilter, number> {
   return counts;
 }
 
-/** The decisions that make sense for a status, in button order. */
+/** The decisions that make sense for a status, in button order. A decided row
+ * is restored, never approved again: approve is a decision on a pending
+ * request, and the server refuses it on anything else. */
 export function decisionsFor(status: RiderStatus): RiderDecision[] {
   if (status === 'requested') return ['approve', 'reject'];
   if (status === 'approved') return ['revoke'];
-  return ['approve'];
+  return ['restore'];
 }

@@ -105,11 +105,20 @@ class RiderRequestViewModel extends ChangeNotifier {
   /// shows no row at once and then reads what the server holds.
   Future<void> cancel() async {
     if (busy) return;
+    final generation = _snapshot?.generation;
+    if (generation == null) {
+      // nothing names the application this screen shows, so cancelling would be
+      // a guess: read the row again instead
+      _refusal = RiderRequestRefusalCode.requestChanged;
+      await _reread();
+      _emit();
+      return;
+    }
     _cancelling = true;
     clearFailure();
     _emit();
     try {
-      await _repository.cancel();
+      await _repository.cancel(generation: generation);
       _snapshot = RiderRequestSnapshot(
         state: RiderRequestState.none,
         phone: _snapshot?.phone,

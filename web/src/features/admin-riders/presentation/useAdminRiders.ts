@@ -26,7 +26,7 @@ export interface AdminRidersState {
   error: MoneyFailure | null;
   setFilter: (filter: RiderFilter) => void;
   setQuery: (query: string) => void;
-  decide: (userId: string, decision: RiderDecision, requestedAt: string | null) => Promise<void>;
+  decide: (userId: string, decision: RiderDecision, generation: string | null) => Promise<void>;
   link: (userId: string, vendorId: string | null) => Promise<void>;
   create: (email: string, vendorId: string | null) => Promise<boolean>;
   reload: () => void;
@@ -119,8 +119,20 @@ export function useAdminRiders(): AdminRidersState {
     error,
     setFilter,
     setQuery,
-    decide: (userId, decision, requestedAt) =>
-      guarded(userId, () => ridersRepository.decide(userId, decision, requestedAt)),
+    decide: async (userId, decision, generation) => {
+      // No token, no decision: a row that arrived without its generation is one
+      // this screen cannot safely act on, so the queue is read again instead.
+      if (!generation) {
+        setError('requestChanged');
+        try {
+          setRiders(await ridersRepository.list());
+        } catch {
+          // the failure already says what happened
+        }
+        return;
+      }
+      await guarded(userId, () => ridersRepository.decide(userId, decision, generation));
+    },
     link: (userId, vendorId) => guarded(userId, () => ridersRepository.link(userId, vendorId)),
     create,
     reload,

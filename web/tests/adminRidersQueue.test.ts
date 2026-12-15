@@ -23,6 +23,7 @@ const asked: AdminRider = {
   phone: '01000000001',
   status: 'requested',
   requestedAt: '2026-12-15T09:00:00+00:00',
+  requestGeneration: 'gen-0001',
   vendorId: null,
   vendorNameAr: '',
   vendorNameEn: '',
@@ -95,7 +96,7 @@ test('and in Arabic', () => {
 
 test('a refused or a stopped rider is restored, not approved', () => {
   for (const status of ['rejected', 'revoked'] as const) {
-    const rider: AdminRider = { ...asked, userId: `u-${status}`, status, requestedAt: undefined };
+    const rider: AdminRider = { ...asked, userId: `u-${status}`, status };
     const text = renderScreen(createElement(RidersView, { state: state([rider]) }), 'en');
     assert.ok(text.includes('Restore driver mode'), `${status}: the one action puts driver mode back`);
     // the status tabs say "Approved", so the button word is matched on its own
@@ -105,7 +106,7 @@ test('a refused or a stopped rider is restored, not approved', () => {
 });
 
 test('the restore reads in Arabic too', () => {
-  const rider: AdminRider = { ...asked, status: 'revoked', requestedAt: undefined };
+  const rider: AdminRider = { ...asked, status: 'revoked' };
   const text = renderScreen(createElement(RidersView, { state: state([rider]) }), 'ar');
   assert.ok(text.includes('رجّع وضع السواقة'), 'Ali sees the restore in his own words');
   assert.ok(!text.includes('موافقة'), 'and not the queue word for approving a request');

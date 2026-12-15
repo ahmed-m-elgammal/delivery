@@ -22,6 +22,7 @@ class _Requests implements RiderRequestRepository {
   String? phone;
   DateTime? requestedAt;
   DateTime? decidedAt;
+  String? generation = 'gen-0001';
   Object? error;
   Object? readError;
   int asks = 0;
@@ -36,7 +37,15 @@ class _Requests implements RiderRequestRepository {
       phone: phone,
       requestedAt: requestedAt,
       decidedAt: decidedAt,
+      generation: generation,
     );
+  }
+
+  @override
+  Future<RiderRequestState> readRole() async {
+    final fail = readError;
+    if (fail != null) throw fail;
+    return state;
   }
 
   @override
@@ -49,7 +58,7 @@ class _Requests implements RiderRequestRepository {
   }
 
   @override
-  Future<void> cancel() async {
+  Future<void> cancel({required String generation}) async {
     cancels++;
     final fail = error;
     if (fail != null) throw fail;

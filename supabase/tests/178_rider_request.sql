@@ -110,7 +110,7 @@ select set_config('request.jwt.claims', '{}', false);
 set role authenticated;
 select t_assert(t_ms('select request_rider_role()') = 'rider:not_signed_in',
   'a guest is refused with rider:not_signed_in');
-select t_assert(t_ms('select cancel_rider_request()') = 'rider:not_signed_in',
+select t_assert(t_ms('select cancel_rider_request(null)') = 'rider:not_signed_in',
   'a guest cannot cancel either');
 reset role;
 select t_assert(
@@ -118,7 +118,7 @@ select t_assert(
   'the refused guest wrote no row');
 select t_assert(
   has_function_privilege('authenticated', 'request_rider_role()', 'execute')
-  and has_function_privilege('authenticated', 'cancel_rider_request()', 'execute'),
+  and has_function_privilege('authenticated', 'cancel_rider_request(uuid)', 'execute'),
   'a signed-in account can call both');
 select t_assert(
   not has_function_privilege('authenticated', 'rider_request_phone(uuid)', 'execute'),
@@ -130,7 +130,7 @@ begin
       not has_function_privilege('anon', 'request_rider_role()', 'execute'),
       'a guest cannot call the request at all');
     perform t_assert(
-      not has_function_privilege('anon', 'cancel_rider_request()', 'execute'),
+      not has_function_privilege('anon', 'cancel_rider_request(uuid)', 'execute'),
       'a guest cannot call the cancel at all');
   end if;
 end $anon$;
@@ -209,20 +209,22 @@ select t_assert(t_ms('select set_rider_online(true)') = 'rider:not_a_rider',
   'and the rider functions still refuse the account that asked');
 
 -- 9. the person can take the request back, and only a pending one
-select t_assert(t_ms('select cancel_rider_request()') = 'ok',
-  'a pending request can be cancelled');
+select t_assert(t_ms($q$select cancel_rider_request(
+    (select request_generation from user_roles
+      where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider'))$q$) = 'ok',
+  'a pending request can be cancelled, naming the application it cancels');
 select t_assert(
   not exists (select 1 from user_roles
                where user_id = 'e1760000-0000-4000-8000-000000000001'),
   'cancelling removes the row, so the queue no longer holds it');
-select t_assert(t_ms('select cancel_rider_request()') = 'rider:no_request',
+select t_assert(t_ms('select cancel_rider_request(null)') = 'rider:no_request',
   'cancelling twice says there is nothing to cancel');
 select t_assert(t_ms('select request_rider_role()') = 'ok',
   'after cancelling, the person can ask again');
 
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000002"}', false);
-select t_assert(t_ms('select cancel_rider_request()') = 'rider:no_request',
+select t_assert(t_ms('select cancel_rider_request(null)') = 'rider:no_request',
   'an approved rider cannot cancel driver mode away');
 select t_assert(
   (select status from user_roles
@@ -235,9 +237,9 @@ select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-00000000000a"}', false);
 select t_assert(t_ms($q$select admin_decide_rider(
     'e1760000-0000-4000-8000-000000000001', 'approve',
-    (select requested_at from user_roles
+    (select request_generation from user_roles
       where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider'))$q$) = 'ok',
-  'Ali approves the request from the queue, naming the request he saw');
+  'Ali approves the request from the queue, naming the application he saw');
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000001"}', false);
 select t_assert(has_role('rider'),

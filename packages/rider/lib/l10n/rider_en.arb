@@ -606,6 +606,10 @@
   "@riderRequestRevokedBody": {
     "description": "Rider mode was turned off; the account may ask for it back."
   },
+  "@riderRequestRefresh": {
+    "description": "Button on a waiting request that reads the row again, in case the team has just decided."
+  },
+  "riderRequestRefresh": "Check again",
   "@riderRequestRowHint": {
     "description": "The line under the Account row for an account that never asked."
   },

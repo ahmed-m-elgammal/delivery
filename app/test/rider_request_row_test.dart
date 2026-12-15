@@ -25,7 +25,11 @@ class _Requests implements RiderRequestRepository {
   }
 
   @override
-  Future<void> cancel() async => state = RiderRequestState.none;
+  Future<void> cancel({required String generation}) async =>
+      state = RiderRequestState.none;
+
+  @override
+  Future<RiderRequestState> readRole() async => state;
 }
 
 /// The row in the customer's Account section that asks to become a rider: who
