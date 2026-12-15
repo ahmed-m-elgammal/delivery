@@ -99,4 +99,10 @@ abstract final class AppDuration {
   /// How long a downloaded image stays on disk before it counts as a miss and
   /// is fetched again (the image disk cache TTL).
   static const Duration imageCacheTtl = Duration(days: 14);
+
+  /// How long a refused rider request waits before it may be asked again. The
+  /// server keeps the same window (0181, rider_request_cooldown) and refuses
+  /// anything sooner: this copy only lets the screen say so before the tap
+  /// instead of after it.
+  static const Duration riderRequestCooldown = Duration(hours: 24);
 }

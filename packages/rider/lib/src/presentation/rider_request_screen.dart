@@ -67,10 +67,22 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
     final refusal = _viewModel.refusal;
     final l10n = RiderLocalizations.of(context);
     _viewModel.clearFailure();
-    if (refusal != null && refusal != RiderRequestRefusalCode.notSignedIn) {
-      return;
-    }
-    AppSnackBar.show(context, l10n.riderRequestSendFailed, isError: true);
+    // The row explains most refusals by itself: the phone is gone, the row
+    // moved, the request is no longer there. Two it cannot explain, because
+    // nothing on the screen knows the cooldown or that driver mode is off, so
+    // they say their own sentence.
+    final sentence = switch (refusal) {
+      RiderRequestRefusalCode.requestCooldown => l10n.riderRequestCooldown,
+      RiderRequestRefusalCode.notEligible => l10n.riderRequestNotEligible,
+      RiderRequestRefusalCode.notSignedIn => l10n.riderRequestSendFailed,
+      _ => null,
+    };
+    if (refusal != null && sentence == null) return;
+    AppSnackBar.show(
+      context,
+      sentence ?? l10n.riderRequestSendFailed,
+      isError: true,
+    );
   }
 
   Future<void> _addPhone() async {
@@ -123,13 +135,14 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
               body: l10n.riderRequestRejectedBody,
               action: l10n.riderRequestAskAgain,
             ),
+            // Driver mode was taken away: the team puts it back, so there is
+            // no button here and no phone notice, only what to do.
             RiderRequestState.revoked => _decided(
               context,
               l10n,
               snapshot,
               title: l10n.riderAccessOff,
               body: l10n.riderRequestRevokedBody,
-              action: l10n.riderRequestAskBackOn,
             ),
             // An approved rider never reaches this screen: the Account row that
             // opens it is the rider row instead. The state is here for the one
@@ -212,17 +225,20 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
     );
   }
 
-  /// A decided row: what Ali said, when, and the way to ask again.
+  /// A decided row: what Ali said, when, and, when asking again is possible,
+  /// the way to do it. A revoked rider has no action: the team restores it.
   Widget _decided(
     BuildContext context,
     RiderLocalizations l10n,
     RiderRequestSnapshot snapshot, {
     required String title,
     required String body,
-    required String action,
+    String? action,
   }) {
     final theme = Theme.of(context);
     final decided = snapshot.decidedAt;
+    // a refusal is too fresh to ask again: say when, and hold the button
+    final cooling = snapshot.coolingDown(DateTime.now());
     return AppContentWidth(
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -237,15 +253,21 @@ class _RiderRequestScreenState extends State<RiderRequestScreen> {
               style: theme.textTheme.bodySmall,
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          if (!snapshot.hasPhone) ..._phoneNotice(l10n),
-          AppButton(
-            label: action,
-            loading: _viewModel.sending,
-            onPressed: snapshot.canSend && !_viewModel.busy
-                ? _viewModel.send
-                : null,
-          ),
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            if (cooling) ...[
+              RiderNotice(message: l10n.riderRequestCooldown),
+              const SizedBox(height: AppSpacing.lg),
+            ] else if (!snapshot.hasPhone)
+              ..._phoneNotice(l10n),
+            AppButton(
+              label: action,
+              loading: _viewModel.sending,
+              onPressed: snapshot.canSend && !cooling && !_viewModel.busy
+                  ? _viewModel.send
+                  : null,
+            ),
+          ],
         ],
       ),
     );

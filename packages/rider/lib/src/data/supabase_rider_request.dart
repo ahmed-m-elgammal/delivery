@@ -93,6 +93,8 @@ RiderRequestRefusal? riderRequestRefusalFromError(PostgrestException e) {
     'rider:no_phone': RiderRequestRefusalCode.noPhone,
     'rider:already_a_rider': RiderRequestRefusalCode.alreadyARider,
     'rider:no_request': RiderRequestRefusalCode.noRequest,
+    'rider:not_eligible': RiderRequestRefusalCode.notEligible,
+    'rider:request_cooldown': RiderRequestRefusalCode.requestCooldown,
   };
   for (final entry in codes.entries) {
     if (e.message.contains(entry.key)) return RiderRequestRefusal(entry.value);

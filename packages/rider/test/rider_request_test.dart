@@ -112,13 +112,43 @@ void main() {
     expect(vm.state, RiderRequestState.requested);
   });
 
-  test('a stopped rider may ask to come back', () async {
+  test('a stopped rider cannot ask on their own', () async {
     final requests = _Requests(state: RiderRequestState.revoked);
     final vm = RiderRequestViewModel(repository: requests);
     await vm.load();
-    expect(vm.state!.canAsk, isTrue);
+    expect(vm.state!.canAsk, isFalse);
     await vm.send();
-    expect(vm.state, RiderRequestState.requested);
+    expect(requests.asks, 0);
+    expect(vm.state, RiderRequestState.revoked);
+  });
+
+  test('a fresh refusal waits out the cooldown before it may ask again', () {
+    final now = DateTime(2026, 12, 15, 12);
+    final fresh = RiderRequestSnapshot(
+      state: RiderRequestState.rejected,
+      phone: '01000000001',
+      decidedAt: now.subtract(const Duration(hours: 2)),
+    );
+    expect(fresh.coolingDown(now), isTrue);
+    expect(fresh.askAgainAt, now.subtract(const Duration(hours: 2)).add(const Duration(hours: 24)));
+    final past = RiderRequestSnapshot(
+      state: RiderRequestState.rejected,
+      phone: '01000000001',
+      decidedAt: now.subtract(const Duration(hours: 25)),
+    );
+    expect(past.coolingDown(now), isFalse);
+    // nothing to count from, and a stopped rider never asks at all
+    expect(
+      const RiderRequestSnapshot(state: RiderRequestState.rejected).coolingDown(now),
+      isFalse,
+    );
+    expect(
+      RiderRequestSnapshot(
+        state: RiderRequestState.revoked,
+        decidedAt: now.subtract(const Duration(hours: 2)),
+      ).coolingDown(now),
+      isFalse,
+    );
   });
 
   test('cancelling takes a pending request back and reads the row again', () async {
@@ -207,6 +237,8 @@ void main() {
     expect(riderRequestStateOf('approved'), RiderRequestState.approved);
     expect(riderRequestStateOf('something new'), RiderRequestState.none);
     expect(RiderRequestState.none.canAsk, isTrue);
+    expect(RiderRequestState.rejected.canAsk, isTrue);
+    expect(RiderRequestState.revoked.canAsk, isFalse);
     expect(RiderRequestState.requested.canAsk, isFalse);
     expect(RiderRequestState.approved.canAsk, isFalse);
     expect(RiderRequestState.approved.isRider, isTrue);
@@ -223,12 +255,14 @@ void main() {
     expect(riderRequestTimeOf(12), isNull);
   });
 
-  test('the four refusals are read from the server codes', () {
+  test('every refusal is read from the server codes', () {
     for (final (text, code) in [
       ('rider:not_signed_in', RiderRequestRefusalCode.notSignedIn),
       ('rider:no_phone', RiderRequestRefusalCode.noPhone),
       ('rider:already_a_rider', RiderRequestRefusalCode.alreadyARider),
       ('rider:no_request', RiderRequestRefusalCode.noRequest),
+      ('rider:not_eligible', RiderRequestRefusalCode.notEligible),
+      ('rider:request_cooldown', RiderRequestRefusalCode.requestCooldown),
     ]) {
       final refusal = riderRequestRefusalFromError(PostgrestException(message: text));
       expect(refusal?.code, code, reason: text);

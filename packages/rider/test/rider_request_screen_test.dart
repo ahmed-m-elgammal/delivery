@@ -188,7 +188,7 @@ void main() {
   testWidgets('a refused request can be sent again', (t) async {
     final requests = _Requests(
       state: RiderRequestState.rejected,
-      decidedAt: DateTime(2026, 12, 10),
+      decidedAt: DateTime.now().subtract(const Duration(days: 3)),
     );
     await open(t, requests);
     await _settle(t);
@@ -201,15 +201,38 @@ void main() {
     expect(find.text('Your request is with the team'), findsOneWidget);
   });
 
-  testWidgets('a stopped rider may ask to turn it back on', (t) async {
+  testWidgets('a stopped rider is told the team turns it back on, with no way to ask', (
+    t,
+  ) async {
     final requests = _Requests(state: RiderRequestState.revoked);
     await open(t, requests);
     await _settle(t);
     expect(find.text('Your rider access is off'), findsOneWidget);
-    expect(find.text('You can ask the team to turn it back on'), findsOneWidget);
-    await t.tap(find.text('Ask to turn it back on'));
+    expect(
+      find.text('Only the team can turn it back on. Contact support'),
+      findsOneWidget,
+    );
+    expect(find.text('Ask to turn it back on'), findsNothing);
+    expect(find.text('Send request'), findsNothing);
+    expect(requests.asks, 0);
+  });
+
+  testWidgets('a fresh refusal says when it may ask again and holds the button', (
+    t,
+  ) async {
+    final requests = _Requests(
+      state: RiderRequestState.rejected,
+      decidedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    );
+    await open(t, requests);
     await _settle(t);
-    expect(requests.asks, 1);
+    expect(
+      find.text("You can ask again a day after the team's answer"),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Ask again'));
+    await _settle(t);
+    expect(requests.asks, 0, reason: 'the cooldown holds the button');
   });
 
   testWidgets('an approved rider has nothing to ask', (t) async {

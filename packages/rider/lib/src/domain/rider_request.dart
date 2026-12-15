@@ -1,21 +1,25 @@
+import 'package:core/core.dart';
+
 /// Where a signed-in account stands on driver mode, as the person who asked
 /// sees it: one row in `user_roles` with role 'rider' (0002:20-29).
 ///
 /// [none] is no row at all, a customer who never asked (or who took the request
 /// back). [requested] is the row this app writes (0178) and the one Ali
 /// decides. [approved] is his yes, and the only state that opens the rider
-/// home. [rejected] and [revoked] are his no, and both may ask again: the queue
-/// is his, so asking again costs him one tap, and a permanent no would need an
-/// appeal the app does not have.
+/// home. [rejected] is his no on a request: the person may ask again, after the
+/// cooldown the server keeps (0178), because a no that could never be asked
+/// again would need an appeal the app does not have. [revoked] is a no on the
+/// person, not on a request: driver mode was taken away, and only the team puts
+/// it back, so the screen says that and offers no button.
 enum RiderRequestState { none, requested, rejected, revoked, approved }
 
 /// What the person can do from the request screen.
 extension RiderRequestStateAsk on RiderRequestState {
-  /// A request is worth sending: no row yet, or a no that may be asked again.
+  /// A request is worth sending: no row yet, or a refusal that may be asked
+  /// again. A revoked rider cannot: the team turns driver mode back on from the
+  /// queue, so there is no button to press here.
   bool get canAsk =>
-      this == RiderRequestState.none ||
-      this == RiderRequestState.rejected ||
-      this == RiderRequestState.revoked;
+      this == RiderRequestState.none || this == RiderRequestState.rejected;
 
   /// Ali's answer is already in: driver mode is on for this account.
   bool get isRider => this == RiderRequestState.approved;
@@ -45,13 +49,41 @@ class RiderRequestSnapshot {
 
   bool get hasPhone => (phone ?? '').trim().isNotEmpty;
 
+  /// How long a refused request waits before it may be asked again. The server
+  /// keeps the same window (0181, `rider_request_cooldown`) and refuses
+  /// anything sooner; this copy only says so before the tap.
+  static const Duration askAgainAfter = AppDuration.riderRequestCooldown;
+
+  /// When a refused request may be asked again, or null with no decision to
+  /// count from.
+  DateTime? get askAgainAt => decidedAt?.add(askAgainAfter);
+
+  /// True while a refusal is still too fresh to ask again. The button waits,
+  /// and the screen says why, so a tap is not spent on a refusal the server
+  /// was always going to make.
+  bool coolingDown(DateTime now) {
+    final at = askAgainAt;
+    return state == RiderRequestState.rejected && at != null && now.isBefore(at);
+  }
+
   /// The request may be sent: a state that may ask, and a number to ring.
   bool get canSend => state.canAsk && hasPhone;
 }
 
 /// The refusals `request_rider_role` and `cancel_rider_request` (0178) answer
 /// with, as their `rider:<code>` errors spell them.
-enum RiderRequestRefusalCode { notSignedIn, noPhone, alreadyARider, noRequest }
+enum RiderRequestRefusalCode {
+  notSignedIn,
+  noPhone,
+  alreadyARider,
+  noRequest,
+
+  /// Driver mode was taken away and only the team puts it back.
+  notEligible,
+
+  /// A refused request asked again before the cooldown since the decision.
+  requestCooldown,
+}
 
 /// The server said no to the request itself, with one of
 /// [RiderRequestRefusalCode]. Anything else the server can answer with (a

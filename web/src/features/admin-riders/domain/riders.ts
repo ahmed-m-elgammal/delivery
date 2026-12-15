@@ -11,6 +11,10 @@ export interface AdminRider {
   email: string;
   phone: string;
   status: RiderStatus;
+  /** The pending request's stamp, sent back with a decision so the server
+   * refuses a click that belongs to a request the applicant has since
+   * cancelled or asked again. Empty when there is no pending request. */
+  requestedAt?: string;
   vendorId: string | null;
   vendorNameAr: string;
   vendorNameEn: string;
@@ -30,6 +34,7 @@ export interface RiderRow {
   email: string | null;
   phone: string | null;
   status: string;
+  requested_at?: string | null;
   vendor_id: string | null;
   vendor_name: { ar?: unknown; en?: unknown } | null;
   is_online: boolean | null;
@@ -48,6 +53,7 @@ export function parseRider(row: RiderRow): AdminRider {
     email: str(row.email),
     phone: str(row.phone),
     status,
+    requestedAt: str(row.requested_at),
     vendorId: row.vendor_id,
     vendorNameAr: str(row.vendor_name?.ar) || str(row.vendor_name?.en),
     vendorNameEn: str(row.vendor_name?.en) || str(row.vendor_name?.ar),

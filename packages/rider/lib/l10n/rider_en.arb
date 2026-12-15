@@ -549,9 +549,6 @@
   "@riderRequestAskAgain": {
     "description": "The button after a no: ask a second time."
   },
-  "@riderRequestAskBackOn": {
-    "description": "The button when rider mode was turned off: ask for it back."
-  },
   "@riderRequestBulletCash": {
     "description": "What the work is, first line."
   },
@@ -570,6 +567,10 @@
   "@riderRequestCancelTitle": {
     "description": "Title of the cancel dialog."
   },
+  "@riderRequestCooldown": {
+    "description": "Said when a refused request asks again before the server's cooldown since the decision has passed."
+  },
+  "riderRequestCooldown": "You can ask again a day after the team's answer",
   "@riderRequestDecidedOn": {
     "description": "When Ali decided, on a rejected or revoked row.",
     "placeholders": {"date": {"type": "String"}}
@@ -583,6 +584,10 @@
   "@riderRequestNotApproved": {
     "description": "The Account row when the last request was refused."
   },
+  "@riderRequestNotEligible": {
+    "description": "Said when driver mode was taken away and only the team puts it back."
+  },
+  "riderRequestNotEligible": "Your rider access is off. Contact support to turn it back on",
   "@riderRequestPendingBody": {
     "description": "What happens to a request that is waiting."
   },
@@ -871,7 +876,6 @@
   "riderReportTitle": "What's wrong?",
   "riderRequestAddPhone": "Add your phone number",
   "riderRequestAskAgain": "Ask again",
-  "riderRequestAskBackOn": "Ask to turn it back on",
   "riderRequestBulletCash": "You collect cash at the door and hand it in",
   "riderRequestBulletPick": "You pick the orders you take from the open list",
   "riderRequestBulletShift": "You start a shift when you're ready and finish it when you want",
@@ -887,7 +891,7 @@
   "riderRequestPhoneNeeded": "We need a phone number to call you about your request",
   "riderRequestRejectedBody": "If something changes, you can ask again",
   "riderRequestRejectedTitle": "Your request wasn't approved",
-  "riderRequestRevokedBody": "You can ask the team to turn it back on",
+  "riderRequestRevokedBody": "Only the team can turn it back on. Contact support",
   "riderRequestRowHint": "Deliver orders in your city",
   "riderRequestRowTitle": "Deliver with Marketak",
   "riderRequestSend": "Send request",

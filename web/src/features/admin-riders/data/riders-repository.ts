@@ -6,7 +6,7 @@ export interface RidersRepository {
   list(): Promise<AdminRider[]>;
   vendors(): Promise<RiderVendorOption[]>;
   create(email: string, vendorId: string | null): Promise<void>;
-  decide(userId: string, decision: RiderDecision): Promise<void>;
+  decide(userId: string, decision: RiderDecision, requestedAt: string | null): Promise<void>;
   link(userId: string, vendorId: string | null): Promise<void>;
 }
 
@@ -31,8 +31,12 @@ export function createSupabaseRidersRepository(client: SupabaseClient): RidersRe
       const { error } = await client.rpc('admin_create_rider', { p_email: email, p_vendor: vendorId });
       if (error) fail(error);
     },
-    async decide(userId, decision) {
-      const { error } = await client.rpc('admin_decide_rider', { p_user: userId, p_decision: decision });
+    async decide(userId, decision, requestedAt) {
+      const { error } = await client.rpc('admin_decide_rider', {
+        p_user: userId,
+        p_decision: decision,
+        p_expected_requested_at: requestedAt,
+      });
       if (error) fail(error);
     },
     async link(userId, vendorId) {

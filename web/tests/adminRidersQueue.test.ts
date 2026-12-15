@@ -22,6 +22,7 @@ const asked: AdminRider = {
   email: 'mahmoud@example.com',
   phone: '01000000001',
   status: 'requested',
+  requestedAt: '2026-12-15T09:00:00+00:00',
   vendorId: null,
   vendorNameAr: '',
   vendorNameEn: '',
@@ -76,4 +77,36 @@ test('an approved rider keeps the revoke, and is never rejected from here', () =
   const text = renderScreen(createElement(RidersView, { state: state([approved]) }), 'en');
   assert.ok(text.includes('Turn driver mode off'), 'driver mode is switched off from here');
   assert.ok(!text.includes('Approve Reject'), 'an approved rider is stopped, not rejected');
+});
+
+test('the queue row carries the name, email and phone Ali decides with, in English', () => {
+  const text = renderScreen(createElement(RidersView, { state: state([asked]) }), 'en');
+  assert.ok(text.includes('Mahmoud Salem'), 'the name');
+  assert.ok(text.includes('mahmoud@example.com'), 'the email');
+  assert.ok(text.includes('01000000001'), 'the phone, so he can ring back before approving');
+});
+
+test('and in Arabic', () => {
+  const text = renderScreen(createElement(RidersView, { state: state([asked]) }), 'ar');
+  assert.ok(text.includes('Mahmoud Salem'), 'the name');
+  assert.ok(text.includes('mahmoud@example.com'), 'the email');
+  assert.ok(text.includes('01000000001'), 'the phone');
+});
+
+test('a refused or a stopped rider is restored, not approved', () => {
+  for (const status of ['rejected', 'revoked'] as const) {
+    const rider: AdminRider = { ...asked, userId: `u-${status}`, status, requestedAt: undefined };
+    const text = renderScreen(createElement(RidersView, { state: state([rider]) }), 'en');
+    assert.ok(text.includes('Restore driver mode'), `${status}: the one action puts driver mode back`);
+    // the status tabs say "Approved", so the button word is matched on its own
+    assert.ok(!/\bApprove\b/.test(text), `${status}: nothing to approve, there is no request waiting`);
+    assert.ok(!/\bReject\b/.test(text), `${status}: and nothing to reject either`);
+  }
+});
+
+test('the restore reads in Arabic too', () => {
+  const rider: AdminRider = { ...asked, status: 'revoked', requestedAt: undefined };
+  const text = renderScreen(createElement(RidersView, { state: state([rider]) }), 'ar');
+  assert.ok(text.includes('رجّع وضع السواقة'), 'Ali sees the restore in his own words');
+  assert.ok(!text.includes('موافقة'), 'and not the queue word for approving a request');
 });

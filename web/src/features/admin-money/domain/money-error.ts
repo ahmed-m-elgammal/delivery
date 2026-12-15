@@ -12,6 +12,7 @@ export type MoneyFailure =
   | 'invalidEmail'
   | 'vendorNotFound'
   | 'notARider'
+  | 'requestChanged'
   | 'nothingOwed'
   | 'invalidMethod'
   | 'failed';
@@ -27,6 +28,8 @@ const CODES: Record<string, MoneyFailure> = {
   invalid_email: 'invalidEmail',
   vendor_not_found: 'vendorNotFound',
   not_a_rider: 'notARider',
+  // 0178: the queue decision no longer matches the request on screen
+  request_changed: 'requestChanged',
   // 0103, the payout direction
   nothing_owed: 'nothingOwed',
   invalid_method: 'invalidMethod',

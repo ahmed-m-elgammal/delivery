@@ -21,6 +21,7 @@ export const enMoney: Record<string, string> = {
   'admin.riders.decision.approve': 'Approve',
   'admin.riders.decision.reject': 'Reject',
   'admin.riders.decision.revoke': 'Turn driver mode off',
+  'admin.riders.decision.restore': 'Restore driver mode',
   'admin.riders.search': 'Search',
   'admin.riders.searchHint': 'Name, email or phone',
   'admin.riders.filterLabel': 'Filter by status',
@@ -105,6 +106,8 @@ export const enMoney: Record<string, string> = {
   'admin.riders.error.vendorNotFound': 'This vendor no longer exists.',
   'admin.settlements.error.vendorNotFound': 'This vendor no longer exists.',
   'admin.riders.error.notARider': 'This person is not a rider.',
+  'admin.riders.error.requestChanged':
+    'This request changed since you opened the page. The list was refreshed, so check it again before deciding.',
   'admin.settlements.error.notARider': 'This person is not a rider.',
   'admin.settlements.error.nothingOwed': 'Nothing is owed on this account, so there is nothing to pay out. The balance was refreshed.',
   'admin.settlements.error.invalidMethod': 'Choose how the money went: cash or wallet.',

@@ -26,7 +26,7 @@ export interface AdminRidersState {
   error: MoneyFailure | null;
   setFilter: (filter: RiderFilter) => void;
   setQuery: (query: string) => void;
-  decide: (userId: string, decision: RiderDecision) => Promise<void>;
+  decide: (userId: string, decision: RiderDecision, requestedAt: string | null) => Promise<void>;
   link: (userId: string, vendorId: string | null) => Promise<void>;
   create: (email: string, vendorId: string | null) => Promise<boolean>;
   reload: () => void;
@@ -70,7 +70,18 @@ export function useAdminRiders(): AdminRidersState {
       setRiders(await ridersRepository.list());
       return true;
     } catch (caught) {
-      setError(failureFromUnknown(caught));
+      const failure = failureFromUnknown(caught);
+      setError(failure);
+      // The queue moved under this click: the request was cancelled, asked
+      // again, or decided somewhere else. Read it again so the screen shows the
+      // rows as they really are instead of the list the click was made on.
+      if (failure === 'requestChanged') {
+        try {
+          setRiders(await ridersRepository.list());
+        } catch {
+          // the failure already says what happened
+        }
+      }
       return false;
     }
   }, []);
@@ -108,7 +119,8 @@ export function useAdminRiders(): AdminRidersState {
     error,
     setFilter,
     setQuery,
-    decide: (userId, decision) => guarded(userId, () => ridersRepository.decide(userId, decision)),
+    decide: (userId, decision, requestedAt) =>
+      guarded(userId, () => ridersRepository.decide(userId, decision, requestedAt)),
     link: (userId, vendorId) => guarded(userId, () => ridersRepository.link(userId, vendorId)),
     create,
     reload,

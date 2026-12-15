@@ -1,7 +1,7 @@
 // The plain-language layer for the riders list: one sentence for the whole
 // list, a plain line under each rider, and who owes money as ranked bars. Pure
 // functions, so the wording rules are tested without a browser.
-import type { AdminRider } from '../domain/riders.ts';
+import type { AdminRider, RiderDecision, RiderStatus } from '../domain/riders.ts';
 
 export type Plain = { key: string; vars: Record<string, string | number> };
 
@@ -42,6 +42,27 @@ export function riderHintKey(rider: Pick<AdminRider, 'status' | 'isOnline'>): st
   if (rider.status === 'revoked') return 'admin.plain.riders.hint.revoked';
   if (rider.isOnline) return 'admin.plain.riders.hint.online';
   return 'admin.plain.riders.hint.offline';
+}
+
+/**
+ * What each decision button says. Approving a rejected or a revoked row is not
+ * a decision on a request: it puts driver mode back for someone who lost it, so
+ * it says so instead of borrowing the queue's word for it.
+ */
+export function riderDecisionLabelKey(status: RiderStatus, decision: RiderDecision): string {
+  if (decision === 'approve' && status !== 'requested') return 'admin.riders.decision.restore';
+  return `admin.riders.decision.${decision}`;
+}
+
+/**
+ * The request a decision is taken on, sent to the server so a click on a stale
+ * list is refused instead of applied to a request the applicant has since
+ * cancelled and asked again. Only a waiting request has one: a revoke or a
+ * restore acts on the row itself.
+ */
+export function riderDecisionVersion(status: RiderStatus, requestedAt?: string | null): string | null {
+  if (status !== 'requested') return null;
+  return requestedAt && requestedAt.trim() ? requestedAt : null;
 }
 
 /** The riders on this list who still owe money, largest first. */

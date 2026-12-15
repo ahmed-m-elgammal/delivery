@@ -1,5 +1,7 @@
--- 0178: a signed-in customer asks to become a rider, Ali still decides, and the
--- person can take the request back.
+-- 0178 and 0181: a signed-in customer asks to become a rider, Ali still
+-- decides, and the person can take the request back. The request is 0178's; the
+-- rules about asking again, the cooldown and the revoked row are 0181's, and
+-- the decision the queue takes is checked in 181_rider_request_decisions.sql.
 --
 -- What is checked, as the RPC's permission shape:
 --   1. an account with no phone cannot ask: Ali decides from name, email and
@@ -11,8 +13,9 @@
 --   4. a guest can neither ask nor cancel;
 --   5. an approved rider cannot ask, so a rider cannot take themselves off the
 --      board by writing 'requested' over 'approved';
---   6. a rejected account and a revoked one may ask again, and the new request
---      clears the old decision;
+--   6. a refused applicant cannot ask again inside the cooldown and can once it
+--      has passed, while a revoked rider cannot ask at all and keeps the row
+--      the admin left;
 --   7. the admin queue lists the request, requested rows first;
 --   8. nothing about the request approves it: the account is still not a rider
 --      until Ali decides, and the rider functions still refuse it;
@@ -33,6 +36,7 @@ insert into auth.users (id) values
   ('e1760000-0000-4000-8000-000000000003'),
   ('e1760000-0000-4000-8000-000000000004'),
   ('e1760000-0000-4000-8000-000000000005'),
+  ('e1760000-0000-4000-8000-000000000006'),
   ('e1760000-0000-4000-8000-00000000000a');
 insert into users (id, auth_provider, display_name, email, phone, profile_complete) values
   ('e1760000-0000-4000-8000-000000000001', 'google', 'Wants Work', 'wants@example.com', '01000001761', true),
@@ -40,6 +44,7 @@ insert into users (id, auth_provider, display_name, email, phone, profile_comple
   ('e1760000-0000-4000-8000-000000000003', 'google', 'Was Refused', 'refused@example.com', '01000001763', true),
   ('e1760000-0000-4000-8000-000000000004', 'google', 'Was Stopped', 'stopped@example.com', '01000001764', true),
   ('e1760000-0000-4000-8000-000000000005', 'google', 'No Number', 'nonumber@example.com', null, false),
+  ('e1760000-0000-4000-8000-000000000006', 'google', 'Half A Number', 'half@example.com', '12345', false),
   ('e1760000-0000-4000-8000-00000000000a', 'google', 'Ali', 'ali@example.com', '01000001760', true);
 insert into user_roles (user_id, role, status, decided_by, decided_at) values
   ('e1760000-0000-4000-8000-000000000002', 'rider', 'approved', 'e1760000-0000-4000-8000-00000000000a', now()),
@@ -146,26 +151,37 @@ select t_assert(
            where user_id = 'e1760000-0000-4000-8000-000000000002'),
   'the refused rider keeps their riders row');
 
--- 6. a rejected account and a revoked one may ask again
+-- 6. a refusal stands for the cooldown; a revoked rider cannot ask at all
+select set_config('request.jwt.claims',
+  '{"sub":"e1760000-0000-4000-8000-000000000003"}', false);
+select t_assert(t_ms('select request_rider_role()') = 'rider:request_cooldown',
+  'a refused applicant cannot ask again inside the cooldown');
+select t_assert(
+  (select status = 'rejected' from user_roles
+    where user_id = 'e1760000-0000-4000-8000-000000000003' and role = 'rider'),
+  'and the refusal is untouched by the refused request');
+reset role;
+update user_roles set decided_at = now() - interval '25 hours'
+ where user_id = 'e1760000-0000-4000-8000-000000000003' and role = 'rider';
+set role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000003"}', false);
 select t_assert(t_ms('select request_rider_role()') = 'ok',
-  'a rejected account can ask again');
+  'past the cooldown the same account may ask again');
 select t_assert(
   (select status = 'requested' and decided_by is null and decided_at is null
      from user_roles
     where user_id = 'e1760000-0000-4000-8000-000000000003' and role = 'rider'),
-  'the new request clears the old rejection');
+  'and the new request clears the old rejection');
 
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000004"}', false);
-select t_assert(t_ms('select request_rider_role()') = 'ok',
-  'a rider whose mode was turned off can ask to come back');
+select t_assert(t_ms('select request_rider_role()') = 'rider:not_eligible',
+  'a revoked rider cannot ask on their own: only the admin restore brings them back');
 select t_assert(
-  (select status = 'requested' and decided_by is null and decided_at is null
-     from user_roles
+  (select status = 'revoked' from user_roles
     where user_id = 'e1760000-0000-4000-8000-000000000004' and role = 'rider'),
-  'the new request clears the old revocation');
+  'and the revoked row is left exactly as it was');
 
 -- 7. the admin queue reads it
 select set_config('request.jwt.claims',
@@ -218,8 +234,10 @@ select t_assert(
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-00000000000a"}', false);
 select t_assert(t_ms($q$select admin_decide_rider(
-    'e1760000-0000-4000-8000-000000000001', 'approve')$q$) = 'ok',
-  'Ali approves the request from the queue');
+    'e1760000-0000-4000-8000-000000000001', 'approve',
+    (select requested_at from user_roles
+      where user_id = 'e1760000-0000-4000-8000-000000000001' and role = 'rider'))$q$) = 'ok',
+  'Ali approves the request from the queue, naming the request he saw');
 select set_config('request.jwt.claims',
   '{"sub":"e1760000-0000-4000-8000-000000000001"}', false);
 select t_assert(has_role('rider'),
