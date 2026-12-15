@@ -107,6 +107,12 @@ abstract class RiderLocalizations {
   /// **'Your rider access is off. Contact support to turn it back on'**
   String get riderRequestNotEligible;
 
+  /// Button on a waiting request that reads the row again, in case the team has just decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get riderRequestRefresh;
+
   /// Orders app bar entry to the profile, next to a person icon
   ///
   /// In en, this message translates to:

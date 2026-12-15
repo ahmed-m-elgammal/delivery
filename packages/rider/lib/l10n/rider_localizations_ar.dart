@@ -16,6 +16,9 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderRequestNotEligible => 'وضع المندوب متقفل. كلّم الدعم يرجّعوه';
 
   @override
+  String get riderRequestRefresh => 'اتأكد تاني';
+
+  @override
   String get riderAccountEntry => 'حسابي';
 
   @override

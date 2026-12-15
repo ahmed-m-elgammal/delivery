@@ -18,6 +18,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
       'Your rider access is off. Contact support to turn it back on';
 
   @override
+  String get riderRequestRefresh => 'Check again';
+
+  @override
   String get riderAccountEntry => 'Account';
 
   @override
