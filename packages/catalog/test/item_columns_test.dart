@@ -10,9 +10,10 @@ void main() {
     // option_groups is id, vendor_id, name, kind, min_select, max_select,
     // created_at, updated_at (supabase/migrations/0004_catalog.sql:62-71)
     const columns = 'id, name, kind, min_select, max_select';
-    final start = itemColumns.indexOf('option_groups(');
-    expect(start, greaterThan(-1), reason: 'the item select embeds option_groups');
-    final rest = itemColumns.substring(start + 'option_groups('.length);
+    // the group embed follows the link row, item_option_groups(...)
+    final start = itemColumns.indexOf(' option_groups(');
+    expect(start, greaterThan(-1), reason: 'the item select embeds its groups');
+    final rest = itemColumns.substring(start + ' option_groups('.length);
     final end = rest.indexOf('options(');
     expect(end, greaterThan(-1), reason: 'the group embed carries its options');
     expect(rest.substring(0, end), startsWith(columns));
