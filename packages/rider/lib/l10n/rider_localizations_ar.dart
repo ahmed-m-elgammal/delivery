@@ -280,7 +280,7 @@ class RiderLocalizationsAr extends RiderLocalizations {
   String get riderLocationSharingOpen => 'بنبعت موقعك والتطبيق مفتوح';
 
   @override
-  String get riderLocationSheetBody => 'وإنت شغّال، بنبعت موقعك للفريق. كده القائمة بتحط أقرب الطلبات الأول، والفريق بيعرف مين بره. بيقف لما تقفل الشغل أو تخلّص الوردية. وتقدر تغيّره في أي وقت من إعدادات الموبايل';
+  String get riderLocationSheetBody => 'وإنت شغّال والتطبيق مفتوح، بنبعت موقعك للفريق. كده القائمة بتحط أقرب الطلبات الأول، والفريق بيعرف مين بره. بيقف لما تقفل الشغل. وتقدر تغيّره في أي وقت من إعدادات الموبايل';
 
   @override
   String get riderLocationSheetContinue => 'متابعة';

@@ -277,7 +277,7 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderLocationSharingOpen => 'Sharing your location while the app is open';
 
   @override
-  String get riderLocationSheetBody => 'While you\'re online, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline or end your shift. You can change this any time in your phone\'s settings';
+  String get riderLocationSheetBody => 'While you\'re online and the app is open, we send your position to the team. That\'s how the list puts the nearest orders first, and how the team knows who\'s out. It stops when you go offline. You can change this any time in your phone\'s settings';
 
   @override
   String get riderLocationSheetContinue => 'Continue';
