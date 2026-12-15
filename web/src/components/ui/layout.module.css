@@ -727,6 +727,12 @@
     mask-image: linear-gradient(to right, #000 calc(100% - var(--space-2xl)), transparent 100%);
   }
 
+  /* Arabic reads the other way, so the columns still to come sit at the other
+     edge: the fade follows the direction, or it dims the column already read. */
+  :global([dir='rtl']) :global([data-surface='admin']) .tableWrap[data-scroll='more'] {
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--space-2xl)), transparent 100%);
+  }
+
   :global([data-surface='admin']) .tableWrap::-webkit-scrollbar {
     height: var(--space-xs);
   }

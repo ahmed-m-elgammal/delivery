@@ -79,7 +79,7 @@ export const enAdmin: Record<string, string> = {
   'admin.vendors.emptyHint': 'Vendors show up here once they are added.',
   'admin.vendors.noMatch': 'No vendor matches',
   'admin.vendors.noMatchHint': 'Try another name or pick All.',
-  'admin.vendors.noMatchClear': 'Clear the search',
+  'admin.vendors.noMatchClear': 'Clear the search and filters',
   'admin.vendors.error': 'Could not load the vendors',
   'admin.vendors.errorHint': 'Check the connection and try again.',
   'admin.vendors.add': 'Add a vendor',

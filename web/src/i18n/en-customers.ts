@@ -34,7 +34,7 @@ export const enCustomers: Record<string, string> = {
   'admin.customers.emptyAction': 'Open orders',
   'admin.customers.noMatch': 'No customer matches',
   'admin.customers.noMatchHint': 'Try another name, or turn off Flagged only.',
-  'admin.customers.noMatchClear': 'Clear the search',
+  'admin.customers.noMatchClear': 'Clear the search and filters',
   'admin.customers.error': 'Could not load the customers',
   'admin.customers.errorHint': 'Check the connection and try again.',
 };

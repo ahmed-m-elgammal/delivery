@@ -282,6 +282,29 @@ export function AreaChart({
         </div>
         </div>
       </div>
+      {/* The dots are decorative, so the figures they draw live here: a
+          screen reader gets one line per day with its date and count, and
+          nobody tabs through seven controls that change nothing. */}
+      {readout === 'none' ? (
+        <ul className="visually-hidden" aria-label={unit === 'hour' ? t('admin.charts.pointListHours') : t('admin.charts.pointListDays')}>
+          {ordered.map((point, index) => (
+            <li key={`readout-${point.label}-${index}`}>
+              {hasSecondary && secondaryName
+                ? t('admin.charts.pointReadoutPair', {
+                    primary: t('admin.charts.pointReadout', {
+                      label: point.label,
+                      value: formatValue(point.value),
+                    }),
+                    secondary: t('admin.charts.pointReadout', {
+                      label: secondaryName,
+                      value: formatValue(point.secondary ?? 0),
+                    }),
+                  })
+                : t('admin.charts.pointReadout', { label: point.label, value: formatValue(point.value) })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <figcaption className={styles.legend}>
         <span className={styles.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchPrimary}`} aria-hidden="true" />

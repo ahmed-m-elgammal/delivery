@@ -37,7 +37,7 @@ export const arMoney: Record<string, string> = {
   'admin.riders.emptyAction': 'ضيف أول طيار',
   'admin.riders.noMatch': 'مفيش طيار مطابق',
   'admin.riders.noMatchHint': 'جرّب اسم تاني أو اختار الكل.',
-  'admin.riders.noMatchClear': 'امسح البحث',
+  'admin.riders.noMatchClear': 'امسح البحث والفلاتر',
   'admin.riders.error': 'مقدرناش نحمّل الطيارين',
   'admin.riders.errorHint': 'اتأكد من النت وجرّب تاني.',
   'admin.settlements.title': 'تسوية الكاش',

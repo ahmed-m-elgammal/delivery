@@ -19,16 +19,20 @@ export function Table({
 }) {
   // On a phone a wide table scrolls sideways, and a cut-off column with
   // nothing to show for it reads as a broken table. data-scroll="more" marks
-  // the box while columns remain out of sight to the right, so the shared
-  // stylesheet can fade that edge. It is set only while something is actually
-  // hidden, so a table that fits keeps its full width.
+  // the box while columns remain out of sight on the side the reader has not
+  // reached, so the shared stylesheet can fade that edge. It is set only while
+  // something is actually hidden, so a table that fits keeps its full width.
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = wrap.current;
     if (!box) return;
     const sync = () => {
-      const hidden = box.scrollWidth - box.clientWidth - box.scrollLeft > 1;
-      if (hidden) box.setAttribute('data-scroll', 'more');
+      // Arabic runs the other way: Chrome reports scrollLeft from 0 at the
+      // start down to minus the overflow at the far end, so the distance
+      // still to travel is the overflow minus its magnitude, either direction.
+      const overflow = box.scrollWidth - box.clientWidth;
+      const hidden = overflow - Math.abs(box.scrollLeft);
+      if (hidden > 1) box.setAttribute('data-scroll', 'more');
       else box.removeAttribute('data-scroll');
     };
     sync();
@@ -38,10 +42,23 @@ export function Table({
     // needs the scroll and resize listeners above.
     const watched = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
     watched?.observe(box);
+    // A language switch rewrites every cell, so the table's own width changes
+    // while the box's does not: watch the table too, or a table masked in
+    // English keeps its mask in Arabic.
+    const grid = box.firstElementChild;
+    if (grid) watched?.observe(grid);
+    // A switch that keeps the width (English to another left-to-right locale)
+    // still changes the direction, so re-read on that too.
+    const flipped =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver(sync);
+    flipped?.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
     return () => {
       box.removeEventListener('scroll', sync);
       window.removeEventListener('resize', sync);
       watched?.disconnect();
+      flipped?.disconnect();
     };
   }, []);
 

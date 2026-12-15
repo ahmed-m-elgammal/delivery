@@ -10,6 +10,9 @@ export const enCharts: Record<string, string> = {
   'admin.charts.summaryFew': 'From {from} to {to} over {days} days',
   'admin.charts.summaryMany': 'From {from} to {to} over {days} days',
   'admin.charts.pointReadout': '{label}: {value}',
+  'admin.charts.pointReadoutPair': '{primary}, {secondary}',
+  'admin.charts.pointListDays': 'Day by day',
+  'admin.charts.pointListHours': 'Hour by hour',
   'admin.charts.seriesLabel': '{series}: {summary}',
   'admin.charts.twoSeries': '{primary} and {secondary}',
 
