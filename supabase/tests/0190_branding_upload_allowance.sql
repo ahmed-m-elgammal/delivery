@@ -8,11 +8,6 @@
 reset role;
 begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
--- that blanket grant is for this file's own fixtures (users, settings); the
--- privilege assertions below are about what the migrations leave on
--- branding_uploads, so put that one table back to the migration's surface:
--- select only. Row level security is what refuses the write either way.
-revoke insert, update, delete on table branding_uploads from authenticated;
 
 insert into auth.users (id) values
   ('fba00000-0000-4000-8000-000000000001'),
