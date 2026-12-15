@@ -98,5 +98,18 @@ for (const row of adminRows as { user_id: string; status: string; decided_by: st
 }
 
 // 5. the trace, if this project keeps one for those grants
-const audit = await rest('audit_log?table_name=eq.user_roles&select=*&order=created_at.desc&limit=10');
-console.log(`Q5 audit_log rows for user_roles: ${JSON.stringify(audit.body).slice(0, 1500)}`);
+const audit = await rest(
+  'audit_log?table_name=eq.user_roles&select=actor_id,action,row_id,diff,at&order=at.desc&limit=20',
+);
+console.log(`Q5 audit_log rows for user_roles: ${JSON.stringify(audit.body).slice(0, 2000)}`);
+
+// 6. how wide the 5 Dec grant was: how many logins exist, and how many hold admin
+const peopleCount = await fetch(`${url}/rest/v1/users?select=id&limit=1`, {
+  headers: { apikey: service, Authorization: `Bearer ${service}`, Prefer: 'count=exact' },
+});
+const adminCount = await fetch(`${url}/rest/v1/user_roles?role=eq.admin&status=eq.approved&select=user_id`, {
+  headers: { apikey: service, Authorization: `Bearer ${service}`, Prefer: 'count=exact' },
+});
+console.log(
+  `Q6 logins in users: ${peopleCount.headers.get('content-range')}, approved admin rows: ${adminCount.headers.get('content-range')}`,
+);
