@@ -88,7 +88,12 @@ export function RidersView({ state }: { state: AdminRidersState }) {
         )}
       </InsightCard>
 
-      <RiderForm vendors={state.vendors} busy={state.creating} onCreate={state.create} />
+      <RiderForm
+        vendors={state.vendors}
+        busy={state.creating}
+        onCreate={state.create}
+        stoppedFor={state.stoppedFor}
+      />
       {state.error ? (
         <p className={styles.error} role="alert">
           {t(`admin.riders.error.${state.error}`)}

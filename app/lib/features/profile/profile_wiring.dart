@@ -7,6 +7,7 @@ import 'package:settings/settings.dart';
 import 'package:settings/settings_testing.dart';
 
 import '../rider/rider_mode_row.dart';
+import '../rider/rider_request_row.dart';
 import 'app_version.dart';
 
 /// The app language the customer picked. Null follows the device. The app
@@ -87,5 +88,12 @@ Widget profileTab({
   onLanguageChanged: (code) => appLocale.value = Locale(code),
   onSignedOut: onSignedOut,
   onAccountDeleted: onSignedOut,
-  extraAccountRows: const [RiderModeRow()],
+  extraAccountRows: [
+    RiderRequestRow(
+      onAddPhone: () async {
+        await openProfileEditor();
+      },
+    ),
+    const RiderModeRow(),
+  ],
 );

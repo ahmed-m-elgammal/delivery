@@ -9,6 +9,8 @@ export const arMoney: Record<string, string> = {
   'admin.riders.create.email': 'إيميل الطيار',
   'admin.riders.create.vendor': 'اربطه بمتجر (اختياري)',
   'admin.riders.create.submit': 'اعمله طيار',
+  'admin.riders.create.stopped':
+    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. استخدم «رجّع وضع السواقة» من صفه: لو عملته طيار من هنا هتلغي القرار اللي اتاخد.',
   'admin.riders.noVendor': 'طيار ماركتك، من غير متجر',
   'admin.riders.status.requested': 'مستني الموافقة',
   'admin.riders.status.approved': 'موافق عليه',
@@ -21,6 +23,7 @@ export const arMoney: Record<string, string> = {
   'admin.riders.decision.approve': 'موافقة',
   'admin.riders.decision.reject': 'رفض',
   'admin.riders.decision.revoke': 'اقفل وضع السواقة',
+  'admin.riders.decision.restore': 'رجّع وضع السواقة',
   'admin.riders.search': 'بحث',
   'admin.riders.searchHint': 'الاسم أو الإيميل أو التليفون',
   'admin.riders.filterLabel': 'فلتر بالحالة',
@@ -105,6 +108,10 @@ export const arMoney: Record<string, string> = {
   'admin.riders.error.vendorNotFound': 'المتجر ده مبقاش موجود.',
   'admin.settlements.error.vendorNotFound': 'المتجر ده مبقاش موجود.',
   'admin.riders.error.notARider': 'الشخص ده مش طيار.',
+  'admin.riders.error.useRestore':
+    'الشخص ده طلبه اترفض أو وضع السواقة اتقفل منه. استخدم «رجّع وضع السواقة» من صفه بدل كده.',
+  'admin.riders.error.requestChanged':
+    'الطلب اتغيّر من ساعة ما فتحت الصفحة. حدّثنا القائمة، بص عليها تاني قبل ما تقرر.',
   'admin.settlements.error.notARider': 'الشخص ده مش طيار.',
   'admin.settlements.error.nothingOwed': 'مفيش حاجة على الحساب ده، يعني مفيش حاجة تتدفع. الرصيد اتحدّث.',
   'admin.settlements.error.invalidMethod': 'اختار الفلوس خرجت إزاي: كاش ولا محفظة.',

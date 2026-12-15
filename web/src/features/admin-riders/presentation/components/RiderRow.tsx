@@ -5,7 +5,7 @@ import { Pill, type Tone } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { decisionsFor, type AdminRider, type RiderDecision, type RiderStatus, type RiderVendorOption } from '../../domain/riders';
-import { riderHintKey } from '../plain-riders';
+import { riderDecisionLabelKey, riderDecisionToken, riderHintKey } from '../plain-riders';
 import styles from './riders.module.css';
 
 const STATUS_TONE: Record<RiderStatus, Tone> = {
@@ -25,11 +25,14 @@ export function RiderRow({
   rider: AdminRider;
   vendors: RiderVendorOption[];
   busy: boolean;
-  onDecide: (userId: string, decision: RiderDecision) => void;
+  onDecide: (userId: string, decision: RiderDecision, generation: string | null) => void;
   onLink: (userId: string, vendorId: string | null) => void;
 }) {
   const { t, locale } = useI18n();
   const name = rider.name || rider.email || rider.userId;
+  // every decision names the state it was taken on; without that token the
+  // buttons stay off rather than sending a decision the server must refuse
+  const token = riderDecisionToken(rider.decisionRevision);
   return (
     <li className={styles.row}>
       <div className={styles.identity}>
@@ -78,10 +81,10 @@ export function RiderRow({
           <Button
             key={decision}
             variant={decision === 'approve' ? 'primary' : 'secondary'}
-            disabled={busy}
-            onClick={() => onDecide(rider.userId, decision)}
+            disabled={busy || token === null}
+            onClick={() => onDecide(rider.userId, decision, token)}
           >
-            {busy ? t('common.working') : t(`admin.riders.decision.${decision}`)}
+            {busy ? t('common.working') : t(riderDecisionLabelKey(decision))}
           </Button>
         ))}
       </div>

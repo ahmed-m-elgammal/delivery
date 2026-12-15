@@ -66,6 +66,7 @@ jobs:
                 'rider_done_frames_test.dart RIDER_EARNINGS_FRAMES=true' \
                 'rider_layout_frames_test.dart RIDER_LAYOUT_FRAMES=true' \
                 'rider_pool_frames_test.dart RIDER_POOL_FRAMES=true' \
+                'rider_request_frames_test.dart RIDER_REQUEST_FRAMES=true' \
                 'rider_home_frames_test.dart RIDER_HOME_FRAMES=true'
               do
                 file=${pair%% *}

@@ -22,6 +22,9 @@
       }
     }
   },
+  "@riderAccessOff": {
+    "description": "The Account row when rider mode was turned off, and the notice on the rider home."
+  },
   "@riderBackAction": {
     "description": "Names the back arrow in the app bar, on a long press and for a screen reader."
   },
@@ -396,11 +399,11 @@
   "@riderNotARiderAction": {
     "description": "Button on the not-a-rider screen"
   },
+  "@riderNotARiderContact": {
+    "description": "Button: open a chat with support."
+  },
   "@riderNotARiderMessage": {
     "description": "Hint for a non-rider"
-  },
-  "@riderNotARiderTitle": {
-    "description": "Shown to a non-rider that reaches the rider home"
   },
   "@riderNotificationsBlockedHint": {
     "description": "Under the switch after the phone refused the permission."
@@ -553,6 +556,92 @@
   },
   "@riderReportTitle": {
     "description": "Title of the sheet behind the flag."
+  },
+  "@riderRequestAddPhone": {
+    "description": "The button that opens the profile phone field."
+  },
+  "@riderRequestAskAgain": {
+    "description": "The button after a no: ask a second time."
+  },
+  "@riderRequestBulletCash": {
+    "description": "What the work is, first line."
+  },
+  "@riderRequestBulletPick": {
+    "description": "What the work is, second line."
+  },
+  "@riderRequestBulletShift": {
+    "description": "What the work is, third line."
+  },
+  "@riderRequestCancel": {
+    "description": "The button that takes a pending request back, and the dialog button that does it."
+  },
+  "@riderRequestCancelBody": {
+    "description": "Second line of the cancel dialog: nothing is lost by cancelling."
+  },
+  "@riderRequestCancelTitle": {
+    "description": "Title of the cancel dialog."
+  },
+  "@riderRequestCooldown": {
+    "description": "Said when a refused request asks again before the server's cooldown since the decision has passed."
+  },
+  "riderRequestCooldown": "You can ask again a day after the team's answer",
+  "@riderRequestDecidedOn": {
+    "description": "When Ali decided, on a rejected or revoked row.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "@riderRequestLoadError": {
+    "description": "The read of the account own row failed."
+  },
+  "@riderRequestLoadErrorHint": {
+    "description": "Second line under the load error."
+  },
+  "@riderRequestNotApproved": {
+    "description": "The Account row when the last request was refused."
+  },
+  "@riderRequestNotEligible": {
+    "description": "Said when driver mode was taken away and only the team puts it back."
+  },
+  "riderRequestNotEligible": "Your rider access is off. Contact support to turn it back on",
+  "@riderRequestPendingBody": {
+    "description": "What happens to a request that is waiting."
+  },
+  "@riderRequestPendingTitle": {
+    "description": "Headline once the request is waiting for Ali."
+  },
+  "@riderRequestPhoneNeeded": {
+    "description": "The amber notice: a request needs a number Ali can ring."
+  },
+  "@riderRequestRejectedBody": {
+    "description": "A refused request may be sent again."
+  },
+  "@riderRequestRejectedTitle": {
+    "description": "Headline for an account whose request was refused."
+  },
+  "@riderRequestRevokedBody": {
+    "description": "Rider mode was turned off; the account may ask for it back."
+  },
+  "@riderRequestRefresh": {
+    "description": "Button on a waiting request that reads the row again, in case the team has just decided."
+  },
+  "riderRequestRefresh": "Check again",
+  "@riderRequestRowHint": {
+    "description": "The line under the Account row for an account that never asked."
+  },
+  "@riderRequestRowTitle": {
+    "description": "The Account row, and the title of the screen behind it."
+  },
+  "@riderRequestSend": {
+    "description": "The button that sends the request."
+  },
+  "@riderRequestSendFailed": {
+    "description": "The request did not reach the server."
+  },
+  "@riderRequestSentOn": {
+    "description": "When the request was sent, on the waiting screen.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "@riderRequestSentWaiting": {
+    "description": "The Account row while the request waits for Ali."
   },
   "@riderRetry": {
     "description": "Retry button"
@@ -779,6 +868,7 @@
   "riderActionOnTheWay": "Mark as on the way",
   "riderActionPickedUp": "Mark as picked up",
   "riderAmountEgp": "{amount} EGP",
+  "riderAccessOff": "Your rider access is off",
   "riderBackAction": "Back",
   "riderCallBranch": "Call branch",
   "riderCallCustomer": "Call customer",
@@ -901,8 +991,8 @@
   "riderModeHint": "Open your rider app",
   "riderModeLabel": "Rider mode",
   "riderNotARiderAction": "Sign out",
-  "riderNotARiderMessage": "Sign out and sign in with a rider account. If that's wrong, contact Marketak support.",
-  "riderNotARiderTitle": "This account isn't a rider",
+  "riderNotARiderContact": "Contact support",
+  "riderNotARiderMessage": "Ask the team to turn it back on",
   "riderNotificationsBlockedHint": "Notifications are off in the phone's settings",
   "riderNotificationsHint": "We will tell you when something new happens on an order you carry",
   "riderNotificationsLabel": "Order notifications",
@@ -942,6 +1032,30 @@
   "riderReportAction": "Report a problem",
   "riderReportBody": "Pick what happened and we'll send it to support with the order.",
   "riderReportTitle": "What's wrong?",
+  "riderRequestAddPhone": "Add your phone number",
+  "riderRequestAskAgain": "Ask again",
+  "riderRequestBulletCash": "You collect cash at the door and hand it in",
+  "riderRequestBulletPick": "You pick the orders you take from the open list",
+  "riderRequestBulletShift": "You start a shift when you're ready and finish it when you want",
+  "riderRequestCancel": "Cancel request",
+  "riderRequestCancelBody": "You can send it again any time",
+  "riderRequestCancelTitle": "Cancel your request?",
+  "riderRequestDecidedOn": "Decided {date}",
+  "riderRequestLoadError": "Couldn't load your request",
+  "riderRequestLoadErrorHint": "Check your connection and try again.",
+  "riderRequestNotApproved": "Not approved this time",
+  "riderRequestPendingBody": "The team reviews every request. We'll tell you when it's decided",
+  "riderRequestPendingTitle": "Your request is with the team",
+  "riderRequestPhoneNeeded": "We need a phone number to call you about your request",
+  "riderRequestRejectedBody": "If something changes, you can ask again",
+  "riderRequestRejectedTitle": "Your request wasn't approved",
+  "riderRequestRevokedBody": "Only the team can turn it back on. Contact support",
+  "riderRequestRowHint": "Deliver orders in your city",
+  "riderRequestRowTitle": "Deliver with Marketak",
+  "riderRequestSend": "Send request",
+  "riderRequestSendFailed": "Didn't send. Try again",
+  "riderRequestSentOn": "Sent {date}",
+  "riderRequestSentWaiting": "Request sent, waiting for review",
   "riderRetry": "Try again",
   "riderSectionAccount": "Account",
   "riderSectionSupport": "Support",
