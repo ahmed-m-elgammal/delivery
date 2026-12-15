@@ -11,11 +11,11 @@ begin;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
 insert into auth.users (id) values
-  ('fb900000-0000-4000-8000-000000000001'),
-  ('fb900000-0000-4000-8000-000000000002');
+  ('f1890000-0000-4000-8000-000000000001'),
+  ('f1890000-0000-4000-8000-000000000002');
 insert into users (id, auth_provider, profile_complete, phone) values
-  ('fb900000-0000-4000-8000-000000000001', 'google', true, '01000089001'),
-  ('fb900000-0000-4000-8000-000000000002', 'google', true, '01000089002');
+  ('f1890000-0000-4000-8000-000000000001', 'google', true, '01000089001'),
+  ('f1890000-0000-4000-8000-000000000002', 'google', true, '01000089002');
 insert into vendors (id, type_code, slug, name, status) values
   ('fb910000-0000-4000-8000-00000000000a', 'restaurant', 'br-a', '{"ar": "أ", "en": "A"}', 'active'),
   ('fb910000-0000-4000-8000-00000000000b', 'restaurant', 'br-b', '{"ar": "ب", "en": "B"}', 'active');
@@ -23,8 +23,8 @@ insert into vendor_branches (id, vendor_id, name, address, prep_time_min) values
   ('fb920000-0000-4000-8000-00000000000a', 'fb910000-0000-4000-8000-00000000000a', 'Main', 'Main St', 20),
   ('fb920000-0000-4000-8000-00000000000b', 'fb910000-0000-4000-8000-00000000000b', 'Other', 'Other St', 20);
 insert into vendor_staff (vendor_id, user_id, staff_role) values
-  ('fb910000-0000-4000-8000-00000000000a', 'fb900000-0000-4000-8000-000000000001', 'owner'),
-  ('fb910000-0000-4000-8000-00000000000b', 'fb900000-0000-4000-8000-000000000002', 'owner');
+  ('fb910000-0000-4000-8000-00000000000a', 'f1890000-0000-4000-8000-000000000001', 'owner'),
+  ('fb910000-0000-4000-8000-00000000000b', 'f1890000-0000-4000-8000-000000000002', 'owner');
 
 -- the error message a call answers with, or 'ok'
 create or replace function t_vb_0189(p_sql text) returns text
@@ -38,7 +38,7 @@ end $f$;
 grant execute on function t_vb_0189(text) to authenticated;
 
 set role authenticated;
-select set_config('request.jwt.claims', '{"sub":"fb900000-0000-4000-8000-000000000001"}', false);
+select set_config('request.jwt.claims', '{"sub":"f1890000-0000-4000-8000-000000000001"}', false);
 
 -- the vendor's own logo, in the one shape the gateway writes
 select t_assert(set_vendor_branding('fb910000-0000-4000-8000-00000000000a', 'logo',
