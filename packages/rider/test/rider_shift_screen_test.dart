@@ -96,6 +96,26 @@ void main() {
     );
   });
 
+  testWidgets('a period the server has closed draws closed, with no End shift', (
+    t,
+  ) async {
+    // Loaded fresh, not ended on this screen: the view model's own flag is
+    // false and only the payload says so. The screen must not offer an end that
+    // the server answers rider:no_open_shift, nor call the period "to now".
+    final shifts = FakeShifts(shift: FakeShifts.closed(collected: 12400));
+    await pumpRider(t, RiderShiftScreen(shifts: shifts));
+    final period = t
+        .widget<Text>(find.byKey(const Key('rider_shift_period')))
+        .data!;
+    expect(period, contains('ended'));
+    expect(period, isNot(contains('to now')));
+    expect(find.text('End shift'), findsNothing);
+    expect(
+      t.widget<Text>(find.byKey(const Key('rider_shift_closing'))).data,
+      contains('124'),
+    );
+  });
+
   testWidgets('a refusal from the server is shown in its own words', (t) async {
     final shifts = FakeShifts()
       ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);

@@ -134,6 +134,11 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
     final text = Theme.of(context).textTheme;
     final started = shift.startedAt;
     final ended = shift.endedAt;
+    // A payload read fresh says is_open false; the view model's own flag only
+    // covers an end this screen performed. Both mean the same thing, and the
+    // screen has to draw the closed state for either: a period the server has
+    // closed is not a period that can be ended again.
+    final closed = _viewModel.ended || !shift.isOpen;
     final notice = _notice(l10n);
     return AppContentWidth(
       child: SingleChildScrollView(
@@ -145,7 +150,7 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
             // instant it closed once it has
             if (started != null)
               Text(
-                _viewModel.ended && ended != null
+                closed && ended != null
                     ? l10n.riderShiftEndedAt(AppDateFormat.time(ended, locale))
                     : l10n.riderShiftRange(
                         AppDateFormat.time(started, locale),
@@ -160,7 +165,7 @@ class _RiderShiftScreenState extends State<RiderShiftScreen> {
             const SizedBox(height: AppSpacing.md),
             _ShiftFigures(shift: shift, locale: locale),
             const SizedBox(height: AppSpacing.lg),
-            if (_viewModel.ended) ...[
+            if (closed) ...[
               Text(
                 l10n.riderShiftEndedCash(
                   _cash(l10n, locale, shift.collectedPiasters),

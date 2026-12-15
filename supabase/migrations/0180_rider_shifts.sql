@@ -59,19 +59,26 @@ create index if not exists shifts_rider_started_idx
 -- At deploy: until now is_online was the only sign a rider was working, so a
 -- rider can be online with no shift behind him. This model cannot describe
 -- that state - and location writing (spec: only while online in a shift) would
--- inherit it - so he is closed offline here, once, and it costs him one tap to
--- start again (the designer's pick, 15 Dec 2026). Idempotent: a rider whose
--- current shift is open is left exactly as he is.
--- A rider with a delivery in flight is left online: closing him would take the
--- bag off the board with the food in his hand. He is closed the next time he
--- goes offline (set_rider_online(false) needs no shift to close), and the next
--- start gives him one.
-update riders r
-   set is_online = false, current_shift_id = null
+-- inherit it - so every online rider is given the period he is already in,
+-- once, here. Opening it rather than closing him is what keeps the build on
+-- his phone working: the only online call that build has is
+-- set_rider_online(true), which this migration refuses without a period, and
+-- nothing on that build can open one. Idempotent: a rider whose shift is
+-- already open is left exactly as he is, and the guard is the same one the
+-- unique index holds.
+insert into shifts (rider_id, started_at)
+select r.user_id, now()
+  from riders r
  where r.is_online
    and not exists (select 1 from shifts s
-                    where s.id = r.current_shift_id and s.ended_at is null)
-   and not rider_has_active_part(r.user_id);
+                    where s.id = r.current_shift_id and s.ended_at is null);
+update riders r
+   set current_shift_id = s.id
+  from shifts s
+ where s.rider_id = r.user_id
+   and s.ended_at is null
+   and r.is_online
+   and r.current_shift_id is distinct from s.id;
 
 -- A rider reads his own shifts and no longer writes one. Until now shifts_self
 -- was `for all` (0023:116-119), so a client could insert or update a shift row

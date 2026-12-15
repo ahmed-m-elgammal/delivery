@@ -27,7 +27,7 @@ insert into riders (user_id, is_online) values
   ('fb900000-0000-4000-8000-000000000003', true);
 -- 0180: the flag cannot be on with no period to be on in, so B has an open
 -- shift before the test asks him to go online. A's row above is the state the
--- deploy close exists for (online, no shift); this file only reads it.
+-- deploy open exists for (online, no shift); this file only reads it.
 insert into shifts (id, rider_id, started_at) values
   ('fb905000-0000-4000-8000-000000000001', 'fb900000-0000-4000-8000-000000000003', now());
 
