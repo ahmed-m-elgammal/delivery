@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notifications/notifications.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +6,7 @@ import 'package:rider/rider.dart';
 import 'package:settings/settings.dart';
 
 import 'rider_account_wiring.dart';
+import 'rider_geolocator.dart';
 import 'rider_push_line.dart';
 
 /// Where the rider role is read, set once at startup (B12 rule). Null on a demo
@@ -124,7 +124,7 @@ void connectRider() {
   riderPool = SupabaseRiderPool.initialized();
   riderLocation = RiderLocationReporter(
     reports: SupabaseRiderLocation.initialized(),
-    device: const GeolocatorPositionSource(),
+    device: const GeolocatorRiderPositions(),
   );
 }
 
@@ -192,7 +192,7 @@ Widget afterSignIn(
       child: RiderPushLine(
         pushed: riderPushedOnOpen,
         child: RiderLocationScope(
-          gate: const GeolocatorLocationPermission(),
+          gate: const GeolocatorRiderPermission(),
           reporter: riderLocation,
           child: RiderHomeScreen(
             orders: riderOrders ?? const _NoRiderOrders(),

@@ -1,16 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/rider.dart';
 
 import 'support/fake_account.dart';
 
 /// A device with no fix: the loop is what is under test, not the round trip.
-class _Source implements PositionSource {
+class _Source implements RiderPositionSource {
   int calls = 0;
 
   @override
-  Future<PositionFix?> position() async {
+  Future<RiderPosition?> position() async {
     calls++;
     return null;
   }
@@ -31,30 +30,30 @@ class _Reports implements RiderLocationRepository {
   }
 }
 
-class _Gate implements LocationPermissionGate {
+class _Gate implements RiderPermissionGate {
   _Gate(this.state_);
 
-  LocationPermissionState state_;
+  RiderLocationPermission state_;
   int requests = 0;
 
   @override
-  Future<LocationPermissionState> state() async => state_;
+  Future<RiderLocationPermission> state() async => state_;
 
   @override
-  Future<LocationPermissionState> request() async {
+  Future<RiderLocationPermission> request() async {
     requests++;
-    state_ = LocationPermissionState.granted;
+    state_ = RiderLocationPermission.granted;
     return state_;
   }
 
   @override
-  Future<void> openSettings(LocationPermissionState state) async {}
+  Future<void> openSettings(RiderLocationPermission state) async {}
 }
 
 Widget _app({
   required RiderPresenceViewModel presence,
   required RiderLocationReporter reporter,
-  required LocationPermissionGate gate,
+  required RiderPermissionGate gate,
 }) =>
     MaterialApp(
       localizationsDelegates: RiderLocalizations.localizationsDelegates,
@@ -83,7 +82,7 @@ void main() {
     await tester.pumpWidget(_app(
       presence: presence,
       reporter: reporter,
-      gate: _Gate(LocationPermissionState.granted),
+      gate: _Gate(RiderLocationPermission.granted),
     ));
     expect(reporter.running, isFalse, reason: 'offline: nothing to send');
 
@@ -105,7 +104,7 @@ void main() {
       hasUnfinished: () => false,
       isHidden: () => false,
     );
-    final gate = _Gate(LocationPermissionState.granted);
+    final gate = _Gate(RiderLocationPermission.granted);
     final reporter = RiderLocationReporter(reports: _Reports(), device: _Source());
     await tester.pumpWidget(_app(
       presence: presence,
@@ -130,7 +129,7 @@ void main() {
       hasUnfinished: () => false,
       isHidden: () => false,
     );
-    final gate = _Gate(LocationPermissionState.denied);
+    final gate = _Gate(RiderLocationPermission.denied);
     final reporter = RiderLocationReporter(reports: _Reports(), device: _Source());
     await tester.pumpWidget(_app(
       presence: presence,

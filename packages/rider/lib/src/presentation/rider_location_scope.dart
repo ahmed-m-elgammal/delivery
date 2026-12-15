@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:location/location.dart';
+import '../domain/rider_location_permission.dart';
 
 import 'rider_location_consent_view_model.dart';
 import 'rider_location_reporter.dart';
@@ -22,7 +22,7 @@ class RiderLocationScope extends StatefulWidget {
     super.key,
   });
 
-  final LocationPermissionGate gate;
+  final RiderPermissionGate gate;
   final Widget child;
 
   /// Null on a build without a device or a backend: the sheet and the caption

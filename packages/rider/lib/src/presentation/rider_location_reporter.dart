@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
-import 'package:location/location.dart';
 
 import '../domain/rider_location.dart';
 import '../domain/rider_order.dart';
+import '../domain/rider_position_source.dart';
 
 /// Sends the rider's position while they are online (0176).
 ///
@@ -112,8 +112,8 @@ class RiderLocationReporter {
       }
       try {
         final answer = await _reports.report(
-          latitude: fix.point.latitude,
-          longitude: fix.point.longitude,
+          latitude: fix.latitude,
+          longitude: fix.longitude,
           accuracyM: accuracy,
           takenAt: at,
         );

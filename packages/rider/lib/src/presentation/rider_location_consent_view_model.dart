@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:location/location.dart';
+import '../domain/rider_location_permission.dart';
 
 /// Whether the rider's position may be sent, as the pill and the caption draw
 /// it. Never guessed: [unknown] until the phone has been asked.
@@ -29,7 +29,7 @@ enum RiderLocationConsent {
 class RiderLocationConsentViewModel extends ChangeNotifier {
   RiderLocationConsentViewModel({required this.gate});
 
-  final LocationPermissionGate gate;
+  final RiderPermissionGate gate;
 
   RiderLocationConsent _state = RiderLocationConsent.unknown;
   bool _busy = false;
@@ -93,21 +93,21 @@ class RiderLocationConsentViewModel extends ChangeNotifier {
     _notify();
   }
 
-  LocationPermissionState _mappedState() => switch (_state) {
-        RiderLocationConsent.granted => LocationPermissionState.granted,
-        RiderLocationConsent.blocked => LocationPermissionState.deniedForever,
-        RiderLocationConsent.servicesOff => LocationPermissionState.servicesOff,
+  RiderLocationPermission _mappedState() => switch (_state) {
+        RiderLocationConsent.granted => RiderLocationPermission.granted,
+        RiderLocationConsent.blocked => RiderLocationPermission.deniedForever,
+        RiderLocationConsent.servicesOff => RiderLocationPermission.servicesOff,
         RiderLocationConsent.off ||
         RiderLocationConsent.unknown =>
-          LocationPermissionState.denied,
+          RiderLocationPermission.denied,
       };
 
-  static RiderLocationConsent _map(LocationPermissionState state) =>
+  static RiderLocationConsent _map(RiderLocationPermission state) =>
       switch (state) {
-        LocationPermissionState.granted => RiderLocationConsent.granted,
-        LocationPermissionState.denied => RiderLocationConsent.off,
-        LocationPermissionState.deniedForever => RiderLocationConsent.blocked,
-        LocationPermissionState.servicesOff => RiderLocationConsent.servicesOff,
+        RiderLocationPermission.granted => RiderLocationConsent.granted,
+        RiderLocationPermission.denied => RiderLocationConsent.off,
+        RiderLocationPermission.deniedForever => RiderLocationConsent.blocked,
+        RiderLocationPermission.servicesOff => RiderLocationConsent.servicesOff,
       };
 
   void _notify() {

@@ -1,17 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:location/location.dart';
 import 'package:rider/rider.dart';
 
 /// A device that answers with the fixes it was given, then repeats the last
 /// one, so a steady state is expressible in one line.
-class _Source implements PositionSource {
+class _Source implements RiderPositionSource {
   _Source(this._fixes);
 
-  final List<PositionFix?> _fixes;
+  final List<RiderPosition?> _fixes;
   int calls = 0;
 
   @override
-  Future<PositionFix?> position() async {
+  Future<RiderPosition?> position() async {
     calls++;
     if (_fixes.isEmpty) return null;
     return _fixes.length == 1 ? _fixes.first : _fixes.removeAt(0);
@@ -47,14 +46,15 @@ class _Reports implements RiderLocationRepository {
   }
 }
 
-PositionFix _fix({
+RiderPosition _fix({
   double lat = 30.0,
   double lng = 31.2,
   double? accuracy = 20,
   DateTime? at,
 }) =>
-    PositionFix(
-      point: LocationFix(latitude: lat, longitude: lng),
+    RiderPosition(
+      latitude: lat,
+      longitude: lng,
       accuracyM: accuracy,
       takenAt: at,
     );

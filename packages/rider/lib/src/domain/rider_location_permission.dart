@@ -4,7 +4,7 @@
 /// [servicesOff] is separate from the permission on purpose: the switch is the
 /// phone's, the permission is the app's, and the sentence a rider needs and the
 /// screen that fixes it are different for each.
-enum LocationPermissionState {
+enum RiderLocationPermission {
   /// Allowed, now or always.
   granted,
 
@@ -19,16 +19,17 @@ enum LocationPermissionState {
 }
 
 /// The permission behind a seam, so the sheet and the caption can be tested
-/// without a device and without a system dialog.
-abstract interface class LocationPermissionGate {
+/// without a device and without a system dialog. Implemented where the device
+/// is, the same way as [RiderPositionSource].
+abstract interface class RiderPermissionGate {
   /// The state now. Never asks.
-  Future<LocationPermissionState> state();
+  Future<RiderLocationPermission> state();
 
   /// Asks the system, once, and answers what it said.
-  Future<LocationPermissionState> request();
+  Future<RiderLocationPermission> request();
 
   /// Opens the screen that can change [state]: the app's settings when the
   /// permission was refused for good, the phone's location switch when the
   /// service itself is off.
-  Future<void> openSettings(LocationPermissionState state);
+  Future<void> openSettings(RiderLocationPermission state);
 }

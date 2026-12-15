@@ -12,9 +12,6 @@ dependencies:
     path: ../core
   shared_ui:
     path: ../shared_ui
-  # the device's position, behind location's own seam (0176)
-  location:
-    path: ../location
   shared_preferences: ^2.5.0
   supabase_flutter: ^2.8.0
 dev_dependencies:
