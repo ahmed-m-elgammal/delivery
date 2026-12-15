@@ -10,6 +10,17 @@ class RiderLocalizationsEn extends RiderLocalizations {
   RiderLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get riderRequestCooldown =>
+      'You can ask again a day after the team\'s answer';
+
+  @override
+  String get riderRequestNotEligible =>
+      'Your rider access is off. Contact support to turn it back on';
+
+  @override
+  String get riderRequestRefresh => 'Check again';
+
+  @override
   String get riderAccountEntry => 'Account';
 
   @override
@@ -29,6 +40,9 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String riderAmountEgp(String amount) {
     return '$amount EGP';
   }
+
+  @override
+  String get riderAccessOff => 'Your rider access is off';
 
   @override
   String get riderBackAction => 'Back';
@@ -398,11 +412,10 @@ class RiderLocalizationsEn extends RiderLocalizations {
   String get riderNotARiderAction => 'Sign out';
 
   @override
-  String get riderNotARiderMessage =>
-      'Sign out and sign in with a rider account. If that\'s wrong, contact Marketak support.';
+  String get riderNotARiderContact => 'Contact support';
 
   @override
-  String get riderNotARiderTitle => 'This account isn\'t a rider';
+  String get riderNotARiderMessage => 'Ask the team to turn it back on';
 
   @override
   String get riderNotificationsBlockedHint =>
@@ -547,6 +560,90 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderReportTitle => 'What\'s wrong?';
+
+  @override
+  String get riderRequestAddPhone => 'Add your phone number';
+
+  @override
+  String get riderRequestAskAgain => 'Ask again';
+
+  @override
+  String get riderRequestBulletCash =>
+      'You collect cash at the door and hand it in';
+
+  @override
+  String get riderRequestBulletPick =>
+      'You pick the orders you take from the open list';
+
+  @override
+  String get riderRequestBulletShift =>
+      'You start a shift when you\'re ready and finish it when you want';
+
+  @override
+  String get riderRequestCancel => 'Cancel request';
+
+  @override
+  String get riderRequestCancelBody => 'You can send it again any time';
+
+  @override
+  String get riderRequestCancelTitle => 'Cancel your request?';
+
+  @override
+  String riderRequestDecidedOn(String date) {
+    return 'Decided $date';
+  }
+
+  @override
+  String get riderRequestLoadError => 'Couldn\'t load your request';
+
+  @override
+  String get riderRequestLoadErrorHint =>
+      'Check your connection and try again.';
+
+  @override
+  String get riderRequestNotApproved => 'Not approved this time';
+
+  @override
+  String get riderRequestPendingBody =>
+      'The team reviews every request. We\'ll tell you when it\'s decided';
+
+  @override
+  String get riderRequestPendingTitle => 'Your request is with the team';
+
+  @override
+  String get riderRequestPhoneNeeded =>
+      'We need a phone number to call you about your request';
+
+  @override
+  String get riderRequestRejectedBody =>
+      'If something changes, you can ask again';
+
+  @override
+  String get riderRequestRejectedTitle => 'Your request wasn\'t approved';
+
+  @override
+  String get riderRequestRevokedBody =>
+      'Only the team can turn it back on. Contact support';
+
+  @override
+  String get riderRequestRowHint => 'Deliver orders in your city';
+
+  @override
+  String get riderRequestRowTitle => 'Deliver with Marketak';
+
+  @override
+  String get riderRequestSend => 'Send request';
+
+  @override
+  String get riderRequestSendFailed => 'Didn\'t send. Try again';
+
+  @override
+  String riderRequestSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get riderRequestSentWaiting => 'Request sent, waiting for review';
 
   @override
   String get riderRetry => 'Try again';
