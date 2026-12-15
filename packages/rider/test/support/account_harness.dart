@@ -4,6 +4,7 @@ import 'package:rider/rider.dart';
 import 'package:test_harness/test_harness.dart';
 
 import 'fake_account.dart';
+import 'fake_shift.dart';
 
 /// Pumps [home] under the brand theme in [locale]. [scale] is the text scale.
 Future<void> pumpRider(
@@ -31,9 +32,8 @@ Future<void> pumpRider(
       ],
       supportedLocales: RiderLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(scale),
-        ),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
       ),
       home: home,
@@ -47,12 +47,15 @@ Future<void> pumpRider(
 Widget riderHome(
   FakeAccount account,
   RiderOrdersRepository orders, {
+  FakeShifts? shifts,
   void Function()? onSignOut,
   void Function(String phone)? onCall,
+  RiderStatementRepository? statements,
 }) => RiderHomeScreen(
   orders: orders,
   onSignOut: onSignOut ?? () {},
-  services: servicesFor(account, onCall: onCall),
+  services: servicesFor(account, shifts: shifts, onCall: onCall),
+  statements: statements,
 );
 
 RiderLocalizations l10nOf(WidgetTester t, Type screen) =>

@@ -26,13 +26,31 @@ class JourneyAccount implements RiderAccountRepository {
   Future<RiderProfile> loadProfile() async =>
       const RiderProfile(name: 'QA Rider Ali', phone: '+201000000099');
   @override
-  Future<bool?> isOnline() async => false;
-  @override
   Future<bool> setOnline({required bool online}) async => online;
   @override
   Future<DateTime> requestDeletion() => throw StateError('not authorized');
   @override
   Future<RiderSupport> loadSupport() async => const RiderSupport();
+}
+
+/// No shift yet: the presence bar draws "Not on shift" from it, and it never
+/// touches Supabase, which a widget test has no instance of.
+class JourneyShifts implements RiderShiftRepository {
+  @override
+  Future<RiderShift> load() async => const RiderShift(
+    isOpen: false,
+    isOnline: false,
+    hasRiderRow: true,
+    orders: 0,
+    collectedPiasters: 0,
+    earnedPiasters: 0,
+    netPiasters: 0,
+    balancePiasters: 0,
+  );
+  @override
+  Future<RiderShift> start() => load();
+  @override
+  Future<RiderShift> end() => load();
 }
 
 class JourneyStore implements RiderSideStore {

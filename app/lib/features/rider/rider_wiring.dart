@@ -148,6 +148,7 @@ void useRiderAccess(
   RiderStatementRepository? statement,
   RiderHistoryRepository? history,
   RiderPoolRepository? pool,
+  RiderShiftRepository? shifts,
   RiderRequestRepository? requests,
 }) {
   riderAccess = access;
@@ -159,6 +160,7 @@ void useRiderAccess(
   riderRequests = requests;
   riderOpenLink = openLink;
   riderAccountOverride = account;
+  riderShiftOverride = shifts;
   resetRiderAccountServices();
 }
 

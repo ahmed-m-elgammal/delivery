@@ -13,6 +13,7 @@ import 'package:rider/src/presentation/rider_presence_view_model.dart';
 
 import 'support/account_harness.dart';
 import 'support/fake_account.dart';
+import 'support/fake_shift.dart';
 import 'support/rider_e2e_payloads.dart';
 
 /// The three tabs against the server's own answers.
@@ -25,8 +26,9 @@ import 'support/rider_e2e_payloads.dart';
 /// 22625. Nothing here invents a figure, and nothing here derives one from
 /// another: every number asserted below is a string the database sent.
 void main() {
-  RiderStatement statement(String json) =>
-      RiderStatement.fromJson((jsonDecode(json) as Map).cast<String, dynamic>());
+  RiderStatement statement(String json) => RiderStatement.fromJson(
+    (jsonDecode(json) as Map).cast<String, dynamic>(),
+  );
 
   RiderHistoryPage history(String json) => RiderHistoryPage.fromJson(
     (jsonDecode(json) as Map).cast<String, dynamic>(),
@@ -88,31 +90,38 @@ void main() {
     );
   });
 
-  test('across a page boundary the order stays one line, same figures', () async {
-    final repo = _Pages(
-      statement(statementPageOne),
-      next: statement(statementPageTwo),
-    );
-    final vm = RiderDoneViewModel(statements: repo, pageSize: 2);
-    await vm.load();
-    expect(
-      vm.rows,
-      hasLength(2),
-      reason: 'page one holds two of the three rows',
-    );
-    expect(vm.hasMore, isTrue);
-    await vm.loadMore();
-    expect(vm.rows, hasLength(3), reason: 'page two adds the third row');
-    expect(vm.entries, hasLength(1), reason: 'one line per order, across the cut');
-    expect(vm.entries.single.collectedPiasters, 25125);
-    expect(vm.entries.single.earnedPiasters, 2500);
-    expect(vm.entries.single.netPiasters, 22625);
-    expect(
-      vm.entries.single.id,
-      vm.rows.first.id,
-      reason: 'the line is the newest row of the order',
-    );
-  });
+  test(
+    'across a page boundary the order stays one line, same figures',
+    () async {
+      final repo = _Pages(
+        statement(statementPageOne),
+        next: statement(statementPageTwo),
+      );
+      final vm = RiderDoneViewModel(statements: repo, pageSize: 2);
+      await vm.load();
+      expect(
+        vm.rows,
+        hasLength(2),
+        reason: 'page one holds two of the three rows',
+      );
+      expect(vm.hasMore, isTrue);
+      await vm.loadMore();
+      expect(vm.rows, hasLength(3), reason: 'page two adds the third row');
+      expect(
+        vm.entries,
+        hasLength(1),
+        reason: 'one line per order, across the cut',
+      );
+      expect(vm.entries.single.collectedPiasters, 25125);
+      expect(vm.entries.single.earnedPiasters, 2500);
+      expect(vm.entries.single.netPiasters, 22625);
+      expect(
+        vm.entries.single.id,
+        vm.rows.first.id,
+        reason: 'the line is the newest row of the order',
+      );
+    },
+  );
 
   testWidgets('the balance is the sum of the lines the screen draws', (
     t,
@@ -167,11 +176,7 @@ void main() {
     t,
   ) async {
     final done = history(historyWhenDone);
-    expect(
-      done.rows,
-      hasLength(1),
-      reason: 'one line per order, not per part',
-    );
+    expect(done.rows, hasLength(1), reason: 'one line per order, not per part');
     final entry = done.rows.single;
     final order = statement(statementPageOne).rows.first;
     expect(entry.orderCode, order.orderCode);
@@ -181,7 +186,10 @@ void main() {
       Scaffold(body: RiderHistoryView(history: _HistoryPages(done))),
     );
     expect(find.text(entry.orderCode!), findsOneWidget);
-    expect(find.text(l10nOf(t, RiderHistoryView).riderStatusDelivered), findsOneWidget);
+    expect(
+      find.text(l10nOf(t, RiderHistoryView).riderStatusDelivered),
+      findsOneWidget,
+    );
   });
 
   testWidgets('one order, one time, on both tabs', (t) async {
@@ -212,7 +220,9 @@ void main() {
     await pumpRider(
       t,
       Scaffold(
-        body: RiderHistoryView(history: _HistoryPages(history(historyWhenDone))),
+        body: RiderHistoryView(
+          history: _HistoryPages(history(historyWhenDone)),
+        ),
       ),
     );
     final past = stamp(l10nOf(t, RiderHistoryView), entry.at!);
@@ -226,6 +236,7 @@ void main() {
     final account = FakeAccount(online: true)
       ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);
     final vm = RiderPresenceViewModel(
+      shifts: FakeShifts(shift: FakeShifts.open(online: true)),
       account: account,
       hasUnfinished: () => true,
     );
@@ -252,10 +263,7 @@ void main() {
     final row = page.rows.single;
     expect(row.orderEndedAt, isNull, reason: 'the server sends no end yet');
     expect(row.orderId, isNotNull, reason: 'order_id is a uuid, so it parses');
-    await pumpRider(
-      t,
-      Scaffold(body: RiderDoneView(statements: _Pages(page))),
-    );
+    await pumpRider(t, Scaffold(body: RiderDoneView(statements: _Pages(page))));
     expect(
       t.widget<Text>(find.byKey(const Key('rider_done_balance'))).data,
       '166.25',

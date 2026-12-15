@@ -8,6 +8,7 @@ import 'package:test_harness/test_harness.dart';
 import 'support/account_harness.dart';
 import 'support/fake_account.dart';
 import 'support/fake_orders.dart';
+import 'support/fake_shift.dart';
 
 void main() {
   setUpAll(loadBrandFonts);
@@ -51,27 +52,25 @@ void main() {
     expect(find.text('Offline'), findsOneWidget);
   });
 
-  testWidgets('with an unfinished order there is no dialog, the server answers', (
-    t,
-  ) async {
-    final a = FakeAccount(online: true)
-      ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);
-    await pumpRider(
-      t,
-      riderHome(a, orders(active: true, list: [card()])),
-    );
-    await t.tap(find.text('Online'));
-    await t.pumpAndSettle();
-    expect(find.text('Go offline?'), findsNothing);
-    expect(
-      find.text("You can't go offline while you have an unfinished order."),
-      findsOneWidget,
-    );
-    expect(find.text('Online'), findsOneWidget);
-    await t.tap(find.text('OK'));
-    await t.pump();
-    expect(find.textContaining("can't go offline"), findsNothing);
-  });
+  testWidgets(
+    'with an unfinished order there is no dialog, the server answers',
+    (t) async {
+      final a = FakeAccount(online: true)
+        ..nextWrite = const RiderRefusal(RiderRefusalCode.activePart);
+      await pumpRider(t, riderHome(a, orders(active: true, list: [card()])));
+      await t.tap(find.text('Online'));
+      await t.pumpAndSettle();
+      expect(find.text('Go offline?'), findsNothing);
+      expect(
+        find.text("You can't go offline while you have an unfinished order."),
+        findsOneWidget,
+      );
+      expect(find.text('Online'), findsOneWidget);
+      await t.tap(find.text('OK'));
+      await t.pump();
+      expect(find.textContaining("can't go offline"), findsNothing);
+    },
+  );
 
   testWidgets('a refusal for an order the list cannot show is explained', (
     t,
@@ -84,29 +83,48 @@ void main() {
     expect(find.text("One of your orders isn't in the list."), findsOneWidget);
   });
 
-  testWidgets('no rider row shows its banner and the pill stays put', (t) async {
+  testWidgets('no rider row shows its banner and the pill stays put', (
+    t,
+  ) async {
     final a = FakeAccount()
       ..nextWrite = const RiderRefusal(RiderRefusalCode.noRiderRow);
     await pumpRider(t, riderHome(a, orders(active: false)));
     await t.tap(find.text('Offline'));
     await t.pumpAndSettle();
-    expect(find.text("Your account isn't set up as a rider yet."),
-        findsOneWidget);
+    expect(
+      find.text("Your account isn't set up as a rider yet."),
+      findsOneWidget,
+    );
     expect(find.text('Offline'), findsOneWidget);
   });
 
-  testWidgets('no riders row: the banner is there on load and there is no pill',
-      (t) async {
-    final a = FakeAccount()..hasRiderRow = false;
-    await pumpRider(t, riderHome(a, orders(active: false)));
-    expect(find.text("Your account isn't set up as a rider yet."),
-        findsOneWidget);
-    expect(find.text('Offline'), findsNothing);
-    expect(find.text('Online'), findsNothing);
-    expect(a.onlineWrites, isEmpty);
-  });
+  testWidgets(
+    'no riders row: the banner is there on load and there is no pill',
+    (t) async {
+      final a = FakeAccount();
+      await pumpRider(
+        t,
+        riderHome(
+          a,
+          orders(active: false),
+          shifts: FakeShifts(
+            shift: FakeShifts.open(hasRiderRow: false, online: false),
+          ),
+        ),
+      );
+      expect(
+        find.text("Your account isn't set up as a rider yet."),
+        findsOneWidget,
+      );
+      expect(find.text('Offline'), findsNothing);
+      expect(find.text('Online'), findsNothing);
+      expect(a.onlineWrites, isEmpty);
+    },
+  );
 
-  testWidgets('a failed write restores the pill with the retry line', (t) async {
+  testWidgets('a failed write restores the pill with the retry line', (
+    t,
+  ) async {
     final a = FakeAccount()..nextWrite = Exception('offline');
     await pumpRider(t, riderHome(a, orders(active: false)));
     await t.tap(find.text('Offline'));
@@ -133,10 +151,7 @@ void main() {
   testWidgets('without account services there is no pill and sign out stays', (
     t,
   ) async {
-    await pumpRider(
-      t,
-      RiderHomeScreen(orders: orders(), onSignOut: () {}),
-    );
+    await pumpRider(t, RiderHomeScreen(orders: orders(), onSignOut: () {}));
     expect(find.text('Offline'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Account'), findsNothing);
@@ -155,36 +170,40 @@ void main() {
 
   testWidgets('the pill stays when the orders read fails', (t) async {
     final a = FakeAccount(online: true);
-    await pumpRider(
-      t,
-      riderHome(a, FakeOrders([Exception('offline')])),
-    );
+    await pumpRider(t, riderHome(a, FakeOrders([Exception('offline')])));
     expect(find.text('Online'), findsOneWidget);
   });
 
   testWidgets('a failed presence read shows the unknown pill and a retry', (
     t,
   ) async {
-    final a = _FlakyLoad(online: true);
-    await pumpRider(t, riderHome(a, orders(active: false)));
-    expect(find.text("Couldn't check your status. Tap to try again"),
-        findsOneWidget);
+    final shifts = _FlakyShifts();
+    await pumpRider(
+      t,
+      riderHome(
+        FakeAccount(online: true),
+        orders(active: false),
+        shifts: shifts,
+      ),
+    );
+    expect(
+      find.text("Couldn't check your status. Tap to try again"),
+      findsOneWidget,
+    );
     expect(find.text('Online'), findsNothing);
-    a.failing = false;
+    shifts.failing = false;
     await t.tap(find.byIcon(Icons.cloud_off_rounded));
     await t.pumpAndSettle();
     expect(find.text('Online'), findsOneWidget);
   });
 }
 
-class _FlakyLoad extends FakeAccount {
-  _FlakyLoad({super.online});
-
+class _FlakyShifts extends FakeShifts {
   bool failing = true;
 
   @override
-  Future<bool> isOnline() async {
+  Future<RiderShift> load() async {
     if (failing) throw Exception('offline');
-    return online;
+    return shift;
   }
 }

@@ -18,9 +18,6 @@ class _Account implements RiderAccountRepository {
   Future<RiderProfile> loadProfile() async => const RiderProfile();
 
   @override
-  Future<bool?> isOnline() async => false;
-
-  @override
   Future<bool> setOnline({required bool online}) async => online;
 
   @override
@@ -28,6 +25,26 @@ class _Account implements RiderAccountRepository {
 
   @override
   Future<RiderSupport> loadSupport() async => const RiderSupport();
+}
+
+class _Shifts implements RiderShiftRepository {
+  @override
+  Future<RiderShift> load() async => const RiderShift(
+    isOpen: false,
+    isOnline: false,
+    hasRiderRow: true,
+    orders: 0,
+    collectedPiasters: 0,
+    earnedPiasters: 0,
+    netPiasters: 0,
+    balancePiasters: 0,
+  );
+
+  @override
+  Future<RiderShift> start() => load();
+
+  @override
+  Future<RiderShift> end() => load();
 }
 
 class _Access implements RiderAccessRepository {
@@ -97,6 +114,7 @@ void main() {
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
       account: _Account(),
+      shifts: _Shifts(),
     );
     await side(RiderSide.customer);
     await signIn(tester, const Locale('en'));
@@ -112,6 +130,7 @@ void main() {
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
       account: _Account(),
+      shifts: _Shifts(),
     );
     await side(null);
     await signIn(tester, const Locale('en'));
@@ -143,6 +162,7 @@ void main() {
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
       account: _Account(),
+      shifts: _Shifts(),
     );
     await side(RiderSide.rider);
     await signIn(tester, const Locale('en'));
@@ -159,6 +179,7 @@ void main() {
       _Access(() async => RiderAccess.approved),
       orders: _NoOrders(),
       account: _Account(),
+      shifts: _Shifts(),
     );
     await side(RiderSide.customer);
     await signIn(tester, const Locale('en'));
