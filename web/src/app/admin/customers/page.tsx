@@ -1,6 +1,6 @@
 'use client';
 
-// Admin customers: order counts and refusal flags per customer.
+// Admin customers: order counts and refusal flags per customer, in one table.
 import { AdminShell } from '@/components/ui/AdminShell';
 import { AdminTopBar } from '@/features/admin-shell/presentation/components/AdminTopBar';
 import { useAdminSession } from '@/features/admin-shell/presentation/useAdminSession';
@@ -15,7 +15,11 @@ export default function AdminCustomersPage() {
 
   return (
     <AdminShell activeKey="customers" onSignOut={session.signOut}>
-      <AdminTopBar title={t('admin.customers.title')} session={session} />
+      <AdminTopBar
+        title={t('admin.customers.title')}
+        subtitle={t('admin.customers.subtitle')}
+        session={session}
+      />
       <CustomersView state={state} />
     </AdminShell>
   );

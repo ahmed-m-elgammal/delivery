@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { DateField } from '@/components/ui/DateField';
 import { PriceLabel } from '@/components/ui/PriceLabel';
 import { useI18n } from '@/i18n';
 import { formatDate, formatDayInWords } from '@/lib/format';
@@ -18,18 +19,14 @@ export function AccountStatementList({ state }: { state: SettlementsState }) {
   // the day control stays on screen whatever the read returned, or an empty day
   // would leave no way back to the whole history
   const dayControl = (
-    <div className={styles.note}>
-      <label>
-        {t('admin.settlements.dayLabel')}{' '}
-        <input type="date" value={state.day} onChange={(event) => state.setDay(event.target.value)} />
-      </label>
+    <div className={styles.dayRow}>
+      <div className={styles.dayField}>
+        <DateField label={t('admin.settlements.dayLabel')} value={state.day ?? ''} onChange={state.setDay} />
+      </div>
       {state.day !== '' ? (
-        <>
-          {' '}
-          <Button variant="ghost" onClick={() => state.setDay('')}>
-            {t('admin.settlements.dayAll')}
-          </Button>
-        </>
+        <Button variant="ghost" onClick={() => state.setDay('')}>
+          {t('admin.settlements.dayAll')}
+        </Button>
       ) : null}
     </div>
   );

@@ -1,113 +1,76 @@
 /* Admin customers. Sizes, colors and radii come from tokens only. */
 
-.page {
+/* The list keeps the table and its toolbar on one surface, so the screen has
+   two objects: the numbers above, and the work below. */
+.listSection {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
-.note {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
   gap: var(--space-md);
-}
-
-.search {
-  flex: 1 1 var(--form-max-width);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-md) var(--space-md) var(--space-2xs);
   background: var(--color-surface);
   border: var(--hairline) solid var(--color-chrome-line);
   border-radius: var(--radius-md);
-}
-
-.rowFlagged {
-  border-color: var(--color-error);
+  box-shadow: var(--shadow-panel);
 }
 
 .identity {
   display: flex;
-  flex: 1 1 var(--form-max-width);
   flex-direction: column;
   gap: var(--space-2xs);
+  min-width: 0;
+}
+
+/* A customer who needs the admin: the rule sits in the cell's own padding, so
+   the name still starts on the same line as every other row's. */
+.identityFlagged {
+  margin-inline-start: calc(-1 * var(--space-sm));
+  padding-inline-start: var(--space-sm);
+  border-inline-start: var(--border-strong) solid var(--color-error);
 }
 
 .name {
-  font-size: var(--text-body-lg);
   font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
 }
 
 .meta {
-  color: var(--color-text-secondary);
   font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.rowHint {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
 }
 
 .pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
-/* The badge states the whole rule, so it may take two lines rather than clip:
-   a badge reading "in the last 90" without its unit is the bug this fixes. */
-.pills span {
-  white-space: normal;
-}
-
-.facts {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: var(--space-lg);
-  margin: 0;
-}
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2xs);
-}
-
-.fact dt {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  white-space: normal;
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
 }
 
 .refusalsFlagged {
   color: var(--color-error);
+  font-weight: var(--weight-bold);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-muted);
+  margin-inline-start: var(--space-sm);
+}
+
+.filterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.note {
+  color: var(--color-chrome-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .pager {
@@ -116,25 +79,26 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-sm);
+  padding-block-end: var(--space-sm);
 }
 
 .pager .note {
   margin-inline-end: auto;
 }
 
-/* mirrors --phone-breakpoint */
+/* mirrors --phone-breakpoint: a phone gets the columns a refusal is judged on,
+   not a sideways scroll through the rest of the record */
 @media (max-width: 719px) {
-  .page {
-    padding-inline: var(--space-md);
+  .listSection {
+    padding: var(--space-sm);
   }
-}
 
-.subTitle {
-  font-size: var(--text-body);
-  font-weight: var(--weight-medium);
-}
-
-.rowHint {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+  .listSection table th:nth-child(3),
+  .listSection table td:nth-child(3),
+  .listSection table th:nth-child(4),
+  .listSection table td:nth-child(4),
+  .listSection table th:nth-child(6),
+  .listSection table td:nth-child(6) {
+    display: none;
+  }
 }

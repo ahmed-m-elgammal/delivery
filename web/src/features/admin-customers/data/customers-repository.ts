@@ -45,11 +45,15 @@ export const emptyCustomersRepository: CustomersRepository = {
  *  refused orders in the window (0092), so no row shows more refusals than
  *  orders it could have refused. */
 const DEMO_TOTAL = 57;
+
+/** A last order some days back, so the column shows a real day instead of a dash. */
+const demoDaysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
+
 const DEMO_ROWS: AdminCustomer[] = [
-  { id: 'c1', name: 'هدى مصطفى', email: 'hoda@example.test', phone: '+201000000021', orders: 14, delivered: 11, lost: 2, open: 1, lastOrderAt: null, refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
-  { id: 'c2', name: 'كريم فتحي', email: 'karim@example.test', phone: '+201000000022', orders: 9, delivered: 7, lost: 2, open: 0, lastOrderAt: null, refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
-  { id: 'c3', name: 'سلمى عادل', email: 'salma@example.test', phone: '+201000000023', orders: 22, delivered: 19, lost: 2, open: 1, lastOrderAt: null, refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
-  { id: 'c4', name: 'أحمد سمير', email: 'ahmed@example.test', phone: '+201000000024', orders: 6, delivered: 5, lost: 1, open: 0, lastOrderAt: null, refusals: 1, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: true },
-  { id: 'c5', name: 'نورهان حسن', email: 'nour@example.test', phone: '+201000000025', orders: 31, delivered: 28, lost: 1, open: 2, lastOrderAt: null, refusals: 0, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: false },
-  { id: 'c6', name: 'مصطفى رمضان', email: 'mostafa@example.test', phone: '+201000000026', orders: 18, delivered: 16, lost: 1, open: 1, lastOrderAt: null, refusals: 1, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: false },
+  { id: 'c1', name: 'هدى مصطفى', email: 'hoda@example.test', phone: '+201000000021', orders: 14, delivered: 11, lost: 2, open: 1, lastOrderAt: demoDaysAgo(1), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c2', name: 'كريم فتحي', email: 'karim@example.test', phone: '+201000000022', orders: 9, delivered: 7, lost: 2, open: 0, lastOrderAt: demoDaysAgo(3), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c3', name: 'سلمى عادل', email: 'salma@example.test', phone: '+201000000023', orders: 22, delivered: 19, lost: 2, open: 1, lastOrderAt: demoDaysAgo(6), refusals: 2, refusalsTotal: 2, lastRefusalAt: null, flagged: true, isBlocked: false },
+  { id: 'c4', name: 'أحمد سمير', email: 'ahmed@example.test', phone: '+201000000024', orders: 6, delivered: 5, lost: 1, open: 0, lastOrderAt: demoDaysAgo(12), refusals: 1, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: true },
+  { id: 'c5', name: 'نورهان حسن', email: 'nour@example.test', phone: '+201000000025', orders: 31, delivered: 28, lost: 1, open: 2, lastOrderAt: demoDaysAgo(2), refusals: 0, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: false },
+  { id: 'c6', name: 'مصطفى رمضان', email: 'mostafa@example.test', phone: '+201000000026', orders: 18, delivered: 16, lost: 1, open: 1, lastOrderAt: demoDaysAgo(21), refusals: 1, refusalsTotal: 1, lastRefusalAt: null, flagged: false, isBlocked: false },
 ];

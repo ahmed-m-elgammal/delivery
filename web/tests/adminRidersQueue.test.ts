@@ -37,6 +37,7 @@ function state(riders: AdminRider[]): AdminRidersState {
   for (const rider of riders) counts[rider.status] += 1;
   return {
     status: 'ready',
+    stale: false,
     visible: riders,
     vendors: [],
     counts,
