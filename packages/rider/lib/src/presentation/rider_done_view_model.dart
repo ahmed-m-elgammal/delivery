@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -61,6 +63,10 @@ class RiderDoneViewModel extends ChangeNotifier {
   DateTime? _periodStart;
   bool _todayComplete = true;
 
+  /// The pages read behind the first one, while they are being read. Exposed
+  /// so a test can wait for the whole day instead of guessing at a delay.
+  Future<void>? _paging;
+
   /// Bumped by every [load]. A page in flight belongs to the generation that
   /// asked for it, so a refresh that lands first voids it. Without this, three
   /// entries arriving while "see older" is open leave 98, 97 and 96 missing
@@ -95,6 +101,10 @@ class RiderDoneViewModel extends ChangeNotifier {
 
   /// The last "see older" failed. The button stays, so a tap tries again.
   bool get moreFailed => _moreFailed;
+
+  /// The pages behind the first one. [load] returns after the first paint, so
+  /// this is how anything that needs the whole day waits for it.
+  Future<void> get paging => _paging ?? Future<void>.value();
 
   /// What he made today: the sum of the orders' own earned figures on the
   /// entries dated today, never the ledger's all-time `earned`, which answers a
@@ -166,8 +176,12 @@ class RiderDoneViewModel extends ChangeNotifier {
     // read and must never hold up the number this screen exists to show.
     _notify();
     _loadSupport();
-    // Then page back for the rest of today and paint again when it lands.
-    await _readToday(generation);
+    // Then page back for the rest of today and paint again when it lands. Not
+    // awaited: a pull to refresh stops its spinner at the first paint, and a
+    // busy day must not hold the screen - or the spinner - behind six
+    // sequential statement calls. [paging] is how a caller that really needs
+    // the whole day waits for it.
+    _paging = _readToday(generation);
   }
 
   /// Pages back until the loaded ledger reaches yesterday, so "today" is the

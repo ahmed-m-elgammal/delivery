@@ -27,12 +27,11 @@ void main() {
   RiderDoneViewModel viewModel(
     RiderStatementRepository repo, {
     DateTime? clock,
-  }) =>
-      RiderDoneViewModel(
-        statements: repo,
-        pageSize: 30,
-        clock: () => clock ?? now,
-      );
+  }) => RiderDoneViewModel(
+    statements: repo,
+    pageSize: 30,
+    clock: () => clock ?? now,
+  );
 
   RiderLedgerRow order({
     required int id,
@@ -123,6 +122,8 @@ void main() {
     );
     final vm = viewModel(repo);
     await vm.load();
+    // load returns after the first paint; the pages behind it are still coming
+    await vm.paging;
     expect(vm.todayComplete, isFalse);
     // 180 rows read, deduped to the 30 distinct orders in the fixture
     expect(vm.todayEarnedPiasters, 3000);
@@ -140,6 +141,7 @@ void main() {
       final repo = FakeStatement(first: statement(balance: 3000, rows: today));
       final vm = viewModel(repo);
       await vm.load();
+      await vm.paging;
       expect(vm.status, RiderDoneStatus.ready);
       expect(vm.todayEarnedPiasters, 3000);
       expect(vm.todayComplete, isFalse);
@@ -168,6 +170,7 @@ void main() {
     expect(repo.cursorCalls, 1, reason: 'and the second page is still coming');
     gate.complete();
     await loading;
+    await vm.paging;
     expect(vm.todayComplete, isFalse);
   });
 
