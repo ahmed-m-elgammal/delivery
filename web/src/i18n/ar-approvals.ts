@@ -24,7 +24,7 @@ export const arApprovals: Record<string, string> = {
   'approvals.searchLabel': 'دوّر على صنف أو محل',
   'approvals.noMatch.title': 'مفيش حاجة مطابقة',
   'approvals.noMatch.hint': 'الطلبات اللي بتدوّر عليها لسه في القائمة. امسح البحث عشان تشوفها كلها.',
-  'approvals.noMatch.clear': 'امسح البحث',
+  'approvals.noMatch.clear': 'امسح البحث والفلاتر',
   'approvals.photo.show': 'اعرض صورة المنيو',
   'approvals.photo.hide': 'اخفي الصورة',
   'approvals.photo.loading': 'بنحمّل الصورة...',

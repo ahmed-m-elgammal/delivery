@@ -24,7 +24,7 @@ export const enApprovals: Record<string, string> = {
   'approvals.searchLabel': 'Find an item or a store',
   'approvals.noMatch.title': 'Nothing matches',
   'approvals.noMatch.hint': 'The queue still holds what you were looking for. Clear the search to see all of it.',
-  'approvals.noMatch.clear': 'Clear the search',
+  'approvals.noMatch.clear': 'Clear the search and filters',
   'approvals.photo.show': 'Show the menu photo',
   'approvals.photo.hide': 'Hide the photo',
   'approvals.photo.loading': 'Loading the photo...',
