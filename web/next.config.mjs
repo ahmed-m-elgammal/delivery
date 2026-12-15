@@ -5,6 +5,8 @@ const nextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // The dev overlay badge has no place in a screenshot of the product.
+  devIndicators: false,
 };
 
 export default nextConfig;
