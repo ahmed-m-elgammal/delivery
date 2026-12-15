@@ -121,7 +121,7 @@ class VendorInfoCard extends StatelessWidget {
 }
 
 /// One stat on the info card (delivery fee, delivery time): bold value
-/// over a small caption on a soft crimson tile.
+/// over a small caption on a neutral tile.
 class _StatTile extends StatelessWidget {
   const _StatTile({required this.value, required this.caption});
 
@@ -137,7 +137,7 @@ class _StatTile extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
+        color: AppColors.neutralTint,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(

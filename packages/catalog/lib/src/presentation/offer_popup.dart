@@ -48,7 +48,7 @@ class OfferPopup extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: AppColors.neutralTint,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Padding(

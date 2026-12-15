@@ -2,8 +2,9 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Small vendor pill (home vendor cards, vendor info card): filled
-/// crimson with an icon for promos, soft crimson tint for meta labels
-/// like the delivery fee and who delivers (Ali 52402895/52413705).
+/// crimson with an icon for promos, a neutral chip for meta labels like
+/// the delivery fee and who delivers (Ali 52402895/52413705). The meta
+/// chip carried the brand tint until the neutral-surface pass.
 class VendorPill extends StatelessWidget {
   const VendorPill({
     required this.label,
@@ -18,14 +19,14 @@ class VendorPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = filled ? AppColors.onPrimary : AppColors.onPrimarySoft;
+    final foreground = filled ? AppColors.onPrimary : AppColors.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: filled ? AppColors.primary : AppColors.primarySoft,
+        color: filled ? AppColors.primary : AppColors.neutralTint,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
