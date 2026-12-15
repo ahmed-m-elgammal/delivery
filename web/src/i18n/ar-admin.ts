@@ -77,6 +77,7 @@ export const arAdmin: Record<string, string> = {
   'admin.vendors.emptyHint': 'المحلات هتظهر هنا أول ما تتضاف.',
   'admin.vendors.noMatch': 'مفيش محل مطابق',
   'admin.vendors.noMatchHint': 'جرّب اسم تاني أو اختار الكل.',
+  'admin.vendors.noMatchClear': 'امسح البحث',
   'admin.vendors.error': 'مقدرناش نحمّل المحلات',
   'admin.vendors.errorHint': 'اتأكد من الاتصال وجرّب تاني.',
   'admin.vendors.add': 'إضافة تاجر',

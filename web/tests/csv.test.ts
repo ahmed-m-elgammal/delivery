@@ -28,7 +28,18 @@ test('rows are CRLF separated with a header', () => {
 });
 
 test('the overview CSV lists every recent day with amounts in EGP', () => {
-  const day = { day: '2026-12-04', placed: 3, open: 1, delivered: 2, lost: 0, salesPiasters: 12550, feesPiasters: 3750, incomePiasters: 750 };
+  const day = {
+    day: '2026-12-04',
+    placed: 3,
+    open: 1,
+    delivered: 2,
+    lost: 0,
+    salesPiasters: 12550,
+    feesPiasters: 3750,
+    incomePiasters: 750,
+    vendorDiscountPiasters: 0,
+    promoCostPiasters: 0,
+  };
   const csv = overviewCsv({ today: day, recentDays: [day], commissionPct: 20 }, ['day', 'placed']);
   assert.equal(csv, 'day,placed\r\n2026-12-04,3,1,2,0,125.50,37.50,7.50\r\n');
 });

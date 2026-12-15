@@ -33,10 +33,26 @@ export function createSupabaseCustomersRepository(client: SupabaseClient): Custo
   };
 }
 
-/** Demo build, no backend: nobody to list. */
+/** Demo build, no backend: a fixed page of customers, narrowed the same way the
+ *  server narrows it, so the search box and the flagged chip do something. */
 export const emptyCustomersRepository: CustomersRepository = {
   async list(query) {
-    return { flagAt: 2, windowDays: 90, total: DEMO_TOTAL, limit: query.limit, offset: 0, rows: demoRows() };
+    const search = query.search.trim().toLowerCase();
+    const matched = demoRows().filter((row) => {
+      if (query.flaggedOnly && !row.flagged) return false;
+      if (search === '') return true;
+      return [row.name, row.email, row.phone].some((field) => field.toLowerCase().includes(search));
+    });
+    const filtering = search !== '' || query.flaggedOnly;
+    const rows = matched.slice(query.offset, query.offset + query.limit);
+    return {
+      flagAt: 2,
+      windowDays: 90,
+      total: filtering ? matched.length : DEMO_TOTAL,
+      limit: query.limit,
+      offset: query.offset,
+      rows: filtering ? rows : demoRows(),
+    };
   },
 };
 

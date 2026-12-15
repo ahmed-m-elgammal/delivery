@@ -708,3 +708,31 @@
   font-size: var(--text-caption);
   color: var(--color-chrome-text-muted);
 }
+
+/* On a phone a wide table is a sideways scroll, and a scroll with nothing to
+   show for it reads as a cut-off table. The console keeps the scrollbar
+   visible under the table and fades the right edge, so the rest of the
+   columns announce themselves. */
+@media (max-width: 719px) {
+  :global([data-surface='admin']) .tableWrap {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-chrome-text-muted) transparent;
+  }
+
+  /* Table.tsx sets data-scroll="more" only while columns sit out of sight to
+     the right, so a table that fits is never dimmed. A mask follows the box
+     rather than the scrolled content, which keeps the fade at the edge as the
+     table moves under it. */
+  :global([data-surface='admin']) .tableWrap[data-scroll='more'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--space-2xl)), transparent 100%);
+  }
+
+  :global([data-surface='admin']) .tableWrap::-webkit-scrollbar {
+    height: var(--space-xs);
+  }
+
+  :global([data-surface='admin']) .tableWrap::-webkit-scrollbar-thumb {
+    background: var(--color-chrome-text-muted);
+    border-radius: var(--radius-pill);
+  }
+}

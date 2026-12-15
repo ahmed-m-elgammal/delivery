@@ -102,3 +102,11 @@
     display: none;
   }
 }
+
+/* The search and the button that sends it sit on one line: a field that only
+   answers the Enter key reads as a field that does nothing. */
+.searchForm {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+}

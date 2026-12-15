@@ -170,7 +170,22 @@ export function RidersView({ state }: { state: AdminRidersState }) {
             }
           />
         ) : state.visible.length === 0 ? (
-          <EmptyState title={t('admin.riders.noMatch')} hint={t('admin.riders.noMatchHint')} />
+          <EmptyState
+            icon={<IconTruck size="md" />}
+            title={t('admin.riders.noMatch')}
+            hint={t('admin.riders.noMatchHint')}
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  state.setQuery('');
+                  state.setFilter('all');
+                }}
+              >
+                {t('admin.riders.noMatchClear')}
+              </Button>
+            }
+          />
         ) : (
           <Table plain label={t('admin.riders.title')}>
             <TableHead>

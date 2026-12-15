@@ -106,7 +106,7 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
       <section className={styles.listSection}>
         <div className={layout.toolbar}>
           <form
-            className={layout.toolbarSearch}
+            className={`${layout.toolbarSearch} ${styles.searchForm}`}
             onSubmit={(event) => {
               event.preventDefault();
               state.submitSearch();
@@ -119,6 +119,9 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
               value={state.draft}
               onChange={(event) => state.setDraft(event.target.value)}
             />
+            <Button type="submit" variant="secondary">
+              {t('admin.customers.searchSubmit')}
+            </Button>
           </form>
           <div className={layout.toolbarFilters}>
             <Button
@@ -142,7 +145,16 @@ export function CustomersView({ state }: { state: AdminCustomersState }) {
 
         {rows.length === 0 ? (
           filtered ? (
-            <EmptyState title={t('admin.customers.noMatch')} hint={t('admin.customers.noMatchHint')} />
+            <EmptyState
+              icon={<IconUser size="md" />}
+              title={t('admin.customers.noMatch')}
+              hint={t('admin.customers.noMatchHint')}
+              action={
+                <Button variant="secondary" onClick={state.clearSearch}>
+                  {t('admin.customers.noMatchClear')}
+                </Button>
+              }
+            />
           ) : (
             <EmptyState
               icon={<IconUser size="md" />}

@@ -120,6 +120,7 @@ export function OverviewInsight({ overview }: { overview: AdminOverview }) {
             secondaryName={t('admin.money.chart.delivered')}
             formatValue={count}
             size="main"
+            readout="none"
           />
         </InsightCard>
 

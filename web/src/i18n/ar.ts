@@ -26,7 +26,7 @@ export const ar: Record<string, string> = {
   'common.connectionLive': 'متصل',
   'common.switchLanguage': 'English',
   'common.switchLanguageLabel': 'تغيير اللغة إلى الإنجليزية',
-  'common.signOut': 'اخرج من الحساب',
+  'common.signOut': 'تسجيل الخروج',
   'common.close': 'إغلاق',
   'common.moreActions': 'إجراءات تانية',
 

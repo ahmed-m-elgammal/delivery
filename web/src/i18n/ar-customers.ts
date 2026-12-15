@@ -34,6 +34,7 @@ export const arCustomers: Record<string, string> = {
   'admin.customers.emptyAction': 'افتح الطلبات',
   'admin.customers.noMatch': 'لا يوجد عميل مطابق',
   'admin.customers.noMatchHint': 'جرّب اسمًا آخر، أو أوقف خيار المعلَّمون فقط.',
+  'admin.customers.noMatchClear': 'امسح البحث',
   'admin.customers.error': 'تعذّر تحميل العملاء',
   'admin.customers.errorHint': 'تحقق من الاتصال وحاول مرة أخرى.',
 };

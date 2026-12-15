@@ -43,14 +43,14 @@ const OFFERS: Offer[] = [
 const promo = (id: string, uses: number, discountGiven: number): Promo => ({
   id,
   code: id.toUpperCase(),
-  appliesTo: 'order',
+  appliesTo: 'products',
   discountType: 'percent',
   value: 10,
   maxDiscount: 5000,
   totalLimit: null,
   startsAt: new Date(NOW - day).toISOString(),
   expiresAt: new Date(NOW + day).toISOString(),
-  reuseMode: 'once',
+  reuseMode: 'single_use',
   state: 'live',
   uses,
   discountGiven,
@@ -60,7 +60,7 @@ const vendorPromo = (id: string, status: VendorPromo['status']): VendorPromo => 
   id,
   code: id.toUpperCase(),
   vendorName: { ar: 'محل', en: 'Shop' },
-  appliesTo: 'order',
+  appliesTo: 'products',
   discountType: 'percent',
   value: 10,
   maxDiscount: null,
@@ -92,7 +92,14 @@ const edit = (id: string, over: Partial<PendingEdit> = {}): PendingEdit => ({
   ...over,
 });
 
-const priceChange = { groupName: null, optionName: null, newPricePiasters: 4500, available: null } as const;
+const priceChange = {
+  label: null,
+  oldPricePiasters: null,
+  groupName: null,
+  optionName: null,
+  newPricePiasters: 4500,
+  available: null,
+} as const;
 
 const EDITS: PendingEdit[] = [
   edit('new-item', { kind: 'new' }),

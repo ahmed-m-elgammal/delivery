@@ -37,6 +37,7 @@ export const enMoney: Record<string, string> = {
   'admin.riders.emptyAction': 'Add the first rider',
   'admin.riders.noMatch': 'No rider matches',
   'admin.riders.noMatchHint': 'Try another name or pick All.',
+  'admin.riders.noMatchClear': 'Clear the search',
   'admin.riders.error': 'Could not load the riders',
   'admin.riders.errorHint': 'Check the connection and try again.',
   'admin.settlements.title': 'Cash settlement',

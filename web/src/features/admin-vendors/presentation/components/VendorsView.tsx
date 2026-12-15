@@ -179,7 +179,22 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
         </div>
 
         {state.visible.length === 0 ? (
-          <EmptyState title={t('admin.vendors.noMatch')} hint={t('admin.vendors.noMatchHint')} />
+          <EmptyState
+            icon={<IconStore size="md" />}
+            title={t('admin.vendors.noMatch')}
+            hint={t('admin.vendors.noMatchHint')}
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  state.setQuery('');
+                  state.setStatusFilter('all');
+                }}
+              >
+                {t('admin.vendors.noMatchClear')}
+              </Button>
+            }
+          />
         ) : (
           <Table plain label={t('admin.vendors.title')}>
             <TableHead>
