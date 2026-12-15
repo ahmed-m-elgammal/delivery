@@ -43,6 +43,36 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.2
+      - name: cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            !~/.gradle/caches/modules-2/modules-2.lock
+            ~/.gradle/wrapper/dists
+          key: ${{ runner.os }}-${{ runner.arch }}-android-gradle-${{ hashFiles('app/android/**/*.gradle.kts', 'app/android/**/gradle.properties', 'app/android/**/gradle-wrapper.properties', 'app/pubspec.lock', '.github/workflows/android-apk.yml') }}
+      - name: prefer the Maven Central mirror for Flutter's included Gradle build
+        # The included build has its own settings and plugin repositories. A
+        # 429 from Central can disable a repository, so putting the mirror
+        # after the portal (which redirects to Central) is too late.
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/flutter-maven-mirror.gradle" <<'GRADLE'
+          beforeSettings { settings ->
+              if (!settings.settingsDir.toPath().endsWith('packages/flutter_tools/gradle')) {
+                  return
+              }
+              def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+              settings.pluginManagement.repositories {
+                  maven { url = centralMirror }
+                  google()
+                  gradlePluginPortal()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = centralMirror }
+              }
+          }
+          GRADLE
       - name: sign with the persistent upload keystore (PR checks may use a throwaway one)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
