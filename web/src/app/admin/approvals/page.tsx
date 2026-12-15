@@ -4,6 +4,7 @@
 // live menu; reject closes it. Both run as the signed-in admin, so the server
 // refuses anyone who is not one.
 import { AdminShell } from '@/components/ui/AdminShell';
+import { Button } from '@/components/ui/Button';
 import { AdminTopBar } from '@/features/admin-shell/presentation/components/AdminTopBar';
 import { useAdminSession } from '@/features/admin-shell/presentation/useAdminSession';
 import { ApprovalsView } from '@/features/menu-approvals/presentation/components/ApprovalsView';
@@ -17,7 +18,16 @@ export default function MenuApprovalsPage() {
 
   return (
     <AdminShell activeKey="approvals" onSignOut={session.signOut}>
-      <AdminTopBar title={t('approvals.title')} session={session} />
+      <AdminTopBar
+        title={t('approvals.title')}
+        subtitle={t('approvals.subtitle')}
+        session={session}
+        actions={
+          <Button variant="secondary" onClick={() => void approvals.reload()}>
+            {t('common.refresh')}
+          </Button>
+        }
+      />
       <ApprovalsView state={approvals} />
     </AdminShell>
   );

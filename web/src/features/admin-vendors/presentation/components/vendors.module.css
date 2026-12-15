@@ -63,3 +63,59 @@
     padding: var(--space-sm);
   }
 }
+
+/* ---- the manage sheet ---- */
+
+.manage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.manageRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.manageLabel {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.manageValue {
+  color: var(--color-text-primary);
+}
+
+.manageOwner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
+}
+
+.manageActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* The layer's page entrance animates transform with a filled animation, which
+   makes the wrapper a containing block: the fixed side sheet inside it sizes to
+   the page instead of the window, and its foot cuts through the last rows. An
+   opacity-only entrance keeps the fade and leaves the sheet on the viewport. */
+.host.host {
+  animation: host-in var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes host-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

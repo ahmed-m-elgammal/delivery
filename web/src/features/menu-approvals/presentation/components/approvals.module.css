@@ -1,80 +1,125 @@
-/* Admin approval queue. Sizes, colors and radii come from tokens only. */
+/* Admin approvals. Sizes, colors and radii come from tokens only. */
 
-.page {
+.identity {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
+  gap: var(--space-2xs);
+  min-width: 0;
 }
 
-.hint {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
+.name {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
 }
 
-.errorText {
+.meta {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+/* what the proposal touches, as quiet words rather than a coloured badge */
+.what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  color: var(--color-chrome-text-secondary);
+}
+
+.what > span + span::before {
+  content: '·';
+  margin-inline-end: var(--space-xs);
+  color: var(--color-chrome-text-muted);
+}
+
+/* the one kind that cannot be approved says so in the row, not only in the sheet */
+.whatBroken {
   color: var(--color-error);
-  font-size: var(--text-body);
 }
 
-.list {
+.filterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.filterCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-chrome-text-muted);
+}
+
+.sheetActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* ---- the proposal itself, in the sheet ---- */
+
+.detail {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
 }
 
-.card {
+.detailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.detailLabel {
+  font-size: var(--text-caption);
+  color: var(--color-chrome-text-muted);
+}
+
+.detailValue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  font-size: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+.detailBlock {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  border: var(--hairline) solid var(--color-chrome-line);
-  background: var(--color-surface);
-}
-
-.name {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-bold);
-}
-
-.meta {
-  color: var(--color-text-secondary);
-  font-size: var(--text-body);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--hairline) solid var(--color-chrome-line);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
+  /* a chip never squeezes: the price and its state word keep their own space
+     instead of riding over each other on a narrow row */
+  flex: 0 0 auto;
   padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-sm);
   background: var(--color-chrome-fill-soft);
   border: var(--hairline) solid var(--color-chrome-line);
-  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
 }
 
-.actions {
-  display: flex;
-  gap: var(--space-md);
-  flex-wrap: wrap;
+.oldPrice {
+  color: var(--color-chrome-text-muted);
+  text-decoration: line-through;
 }
 
 .options {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-sm);
-  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
   border: var(--hairline) solid var(--color-chrome-line);
   background: var(--color-chrome-fill-soft);
 }
@@ -89,11 +134,37 @@
   max-width: 100%;
   max-height: var(--photo-preview-max-height);
   object-fit: contain;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   border: var(--hairline) solid var(--color-chrome-line);
 }
 
-.oldPrice {
-  color: var(--color-text-secondary);
-  text-decoration: line-through;
+.errorText {
+  color: var(--color-error);
+  font-size: var(--text-body);
+}
+
+/* mirrors --phone-breakpoint */
+@media (max-width: 719px) {
+  .detailRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+}
+
+/* The layer's page entrance animates transform with a filled animation, which
+   makes the wrapper a containing block: the fixed side sheet inside it sizes to
+   the page instead of the window, and its foot cuts through the last rows. An
+   opacity-only entrance keeps the fade and leaves the sheet on the viewport. */
+.host.host {
+  animation: host-in var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes host-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

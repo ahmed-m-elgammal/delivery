@@ -1,93 +1,77 @@
 /* Admin promos screen. Sizes, colors and radii come from tokens only. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-  max-width: var(--content-max-width);
-  width: 100%;
-  margin-inline: auto;
-}
-
 .note {
-  color: var(--color-text-secondary);
+  color: var(--color-chrome-text-secondary);
   font-size: var(--text-body);
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-/* the filters sit after the new-code action, quieter, and never wrap apart from
-   it on a phone */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-chrome-line);
-  border-radius: var(--radius-md);
-}
-
-.identity {
-  display: flex;
-  flex: 1 1 var(--form-max-width);
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.name {
-  font-size: var(--text-body-lg);
+/* a code is Latin text read character by character, isolated inside Arabic */
+.code {
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-none);
+  color: var(--color-text-primary);
+  unicode-bidi: isolate;
 }
 
-.meta {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
+/* the state is a word with a dot, not a filled pill on every row */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-chrome-text-secondary);
+  white-space: nowrap;
+}
+
+.state::before {
+  content: '';
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-chrome-line-strong);
+}
+
+.state[data-state='live'],
+.state[data-state='active'] {
+  color: var(--color-success);
+}
+
+.state[data-state='live']::before,
+.state[data-state='active']::before {
+  background: var(--color-success);
+}
+
+.state[data-state='off'],
+.state[data-state='rejected'] {
+  color: var(--color-error);
+}
+
+.state[data-state='off']::before,
+.state[data-state='rejected']::before {
+  background: var(--color-error);
+}
+
+.state[data-state='pending'] {
+  color: var(--color-warning);
+}
+
+.state[data-state='pending']::before {
+  background: var(--color-warning);
 }
 
 .rowActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
+  justify-content: flex-end;
+  gap: var(--space-xs);
 }
 
-.form {
+/* ---- the form, inside the sheet ---- */
+
+.formStack {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  /* a readable column: the only element on the page this wide */
-  max-width: var(--form-panel-max-width);
-  padding: var(--space-lg);
-  background: var(--color-surface);
-  border: var(--hairline) solid var(--color-chrome-line);
-  border-radius: var(--radius-md);
-}
-
-.formTitle {
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
 }
 
 .pair {
@@ -108,17 +92,18 @@
 }
 
 .select {
-  min-height: var(--tap-target);
-  padding: var(--space-sm) var(--space-md);
+  min-height: var(--control-height);
+  padding: var(--space-xs) var(--space-md);
   font: inherit;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  border: var(--hairline) solid var(--color-chrome-line);
-  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--color-field-border);
+  border-radius: var(--control-radius);
 }
 
 .hint {
-  color: var(--color-text-secondary);
+  margin-block-start: var(--space-xs);
+  color: var(--color-chrome-text-muted);
   font-size: var(--text-caption);
 }
 
@@ -127,21 +112,26 @@
   font-size: var(--text-body);
 }
 
-.actions {
+.sheetActions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
   justify-content: flex-end;
-}
-
-.queue {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-sm);
-  margin-block-start: var(--space-xl);
 }
 
-.queueTitle {
-  font-size: var(--text-body-lg);
-  font-weight: var(--weight-bold);
+/* The layer's page entrance animates transform with a filled animation, which
+   makes the wrapper a containing block: the fixed side sheet inside it sizes to
+   the page instead of the window, and its foot cuts through the last rows. An
+   opacity-only entrance keeps the fade and leaves the sheet on the viewport. */
+.host.host {
+  animation: host-in var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes host-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

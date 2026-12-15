@@ -1,7 +1,9 @@
 'use client';
 
+// The fields of one promo code, inside the side sheet. Cash only, so there is no
+// payment field, and the sheet's own footer saves.
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Callout } from '@/components/ui/Callout';
 import { DateField } from '@/components/ui/DateField';
 import { TextField } from '@/components/ui/TextField';
 import { useI18n } from '@/i18n';
@@ -33,7 +35,6 @@ function Pick({ id, label, children }: { id: string; label: string; children: Re
   );
 }
 
-/** Create or edit one platform promo. Cash only, so there is no payment field. */
 export function PromoForm({ state }: { state: AdminPromosState }) {
   const { t } = useI18n();
   const draft = state.draft;
@@ -46,20 +47,19 @@ export function PromoForm({ state }: { state: AdminPromosState }) {
   const free = draft.discountType === 'free_delivery';
 
   return (
-    <section className={styles.form} aria-labelledby="promo-form-title">
-      <h2 className={styles.formTitle} id="promo-form-title">
-        {draft.id ? t('adminPromos.form.editTitle') : t('adminPromos.form.newTitle')}
-      </h2>
-      <TextField
-        label={t('adminPromos.form.code')}
-        value={draft.code}
-        maxLength={32}
-        dir="ltr"
-        error={fieldError('code')}
-        onChange={(event) => state.change({ code: event.target.value })}
-      />
-      {/* the field's own error already states the rule, so the hint steps aside */}
-      {fieldError('code') ? null : <p className={styles.hint}>{t('adminPromos.form.codeHint')}</p>}
+    <div className={styles.formStack}>
+      <div>
+        <TextField
+          label={t('adminPromos.form.code')}
+          value={draft.code}
+          maxLength={32}
+          dir="ltr"
+          error={fieldError('code')}
+          onChange={(event) => state.change({ code: event.target.value })}
+        />
+        {/* the field's own error already states the rule, so the hint steps aside */}
+        {fieldError('code') ? null : <p className={styles.hint}>{t('adminPromos.form.codeHint')}</p>}
+      </div>
       <div className={styles.pair}>
         <Pick id="promo-type" label={t('adminPromos.form.type')}>
           <select
@@ -166,19 +166,7 @@ export function PromoForm({ state }: { state: AdminPromosState }) {
         </span>
       ) : null}
       <p className={styles.hint}>{t('adminPromos.form.offHint')}</p>
-      {failure && !shown ? (
-        <span className={styles.error} role="alert">
-          {message}
-        </span>
-      ) : null}
-      <div className={styles.actions}>
-        <Button variant="secondary" onClick={state.cancel} disabled={state.busy}>
-          {t('adminPromos.form.cancel')}
-        </Button>
-        <Button onClick={() => void state.save()} disabled={state.busy}>
-          {state.busy ? t('adminPromos.form.saving') : t('adminPromos.form.save')}
-        </Button>
-      </div>
-    </section>
+      {failure && !shown ? <Callout tone="danger">{message}</Callout> : null}
+    </div>
   );
 }

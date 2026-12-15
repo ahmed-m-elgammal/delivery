@@ -28,7 +28,7 @@ import { createPanelStartsOpen } from '../create-panel';
 import { busiestVendors, vendorStatusHint } from '../plain-vendors';
 import type { AdminVendorsState } from '../useAdminVendors';
 import { VendorCreateForm } from './VendorCreateForm';
-import { VendorRowActions } from './VendorRowActions';
+import { VendorManage } from './VendorManage';
 import formStyles from './vendor-form.module.css';
 import styles from './vendors.module.css';
 
@@ -47,6 +47,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
     if (state.status === 'ready' && createPanelStartsOpen(state.counts.all)) setCreating(true);
   }, [state.status, state.counts.all]);
   const addButton = useRef<HTMLButtonElement>(null);
+  // which store is open in the manage sheet, by id: the row object is replaced
+  // on every reload, and the sheet must follow the fresh one
+  const [manageId, setManageId] = useState<string | null>(null);
+  const managing = manageId === null ? null : (state.vendors.find((row) => row.id === manageId) ?? null);
 
   /** Closing the sheet puts the cursor back on the button that opened it. */
   const closePanel = () => {
@@ -56,7 +60,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={layout.page}>
+      <div className={`${layout.page} ${styles.host}`}>
         <Skeleton lines={2} />
         <Skeleton lines={5} title={false} />
       </div>
@@ -64,7 +68,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   }
   if (state.status === 'error') {
     return (
-      <div className={layout.page}>
+      <div className={`${layout.page} ${styles.host}`}>
         <EmptyState
           title={t('admin.vendors.error')}
           hint={t('admin.vendors.errorHint')}
@@ -79,7 +83,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   }
   if (state.counts.all === 0) {
     return (
-      <div className={layout.page}>
+      <div className={`${layout.page} ${styles.host}`}>
         <EmptyState
           icon={<IconStore size="md" />}
           title={t('admin.vendors.empty')}
@@ -105,7 +109,7 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
   const busy = busiestVendors(state.vendors, nameOf);
 
   return (
-    <div className={layout.page}>
+    <div className={`${layout.page} ${styles.host}`}>
       {state.stale ? <AppStaleBanner /> : null}
 
       <StatRow columns={3}>
@@ -220,7 +224,9 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
                   </TableCell>
                   <TableCell>
                     <div className={styles.actions}>
-                      <VendorRowActions vendor={vendor} state={state} />
+                      <Button variant="ghost" onClick={() => setManageId(vendor.id)}>
+                        {t('admin.vendors.manage')}
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -234,6 +240,10 @@ export function VendorsView({ state }: { state: AdminVendorsState }) {
         <Sheet title={t('admin.vendors.add')} onClose={closePanel}>
           <VendorCreateForm state={state} onClose={closePanel} focusFirst />
         </Sheet>
+      ) : null}
+
+      {managing ? (
+        <VendorManage vendor={managing} state={state} onClose={() => setManageId(null)} />
       ) : null}
     </div>
   );
