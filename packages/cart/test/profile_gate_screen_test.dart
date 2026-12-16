@@ -43,6 +43,9 @@ class _NoFixPlacement implements OrderPlacement {
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 /// A typed address with no point is the exception that still saves (0175). The

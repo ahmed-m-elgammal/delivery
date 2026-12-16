@@ -230,6 +230,9 @@ class CartLocalizationsAr extends CartLocalizations {
   String get pinMapEmptyTitle => 'الخريطة مش متاحة.';
 
   @override
+  String get pinMapNoPointTitle => 'لسه مفيش نقطة نفتح عليها الخريطة.';
+
+  @override
   String get pinTypeAddress => 'اكتب العنوان بدل كده';
 
   @override

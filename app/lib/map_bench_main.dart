@@ -248,6 +248,12 @@ class _ReadoutState extends State<_Readout> {
   }
 }
 
+/// The point the picker opens on in this build, as "lat,lon" from the run
+/// (--dart-define=MAP_BENCH_CENTRE=...). The build names no place itself: a
+/// frame table measured at a point written into the code would describe a
+/// place the run never asked for.
+const _centreText = String.fromEnvironment('MAP_BENCH_CENTRE');
+
 /// The check build has no device permission flow; the map and its numbers are
 /// what it is here for.
 class _NoFix implements LocationService {
@@ -255,6 +261,12 @@ class _NoFix implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  /// The position a phone would already know, which here is the run's own
+  /// point: the picker asks for it on open, exactly as it does on a phone.
+  @override
+  Future<LocationFix?> lastKnownFix() async =>
+      LocationFix.tryParse(_centreText);
 }
 
 /// Points every dart:io HTTP client in the check build at the rate relay.

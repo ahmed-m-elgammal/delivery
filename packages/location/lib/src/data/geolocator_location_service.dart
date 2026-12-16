@@ -40,4 +40,26 @@ class GeolocatorLocationService implements LocationService {
       return null;
     }
   }
+
+  @override
+  Future<LocationFix?> lastKnownFix() async {
+    try {
+      // checked, never asked for: a screen that opened on the map would be
+      // raising a permission dialog the customer did not call for
+      final permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return null;
+      }
+      final position = await Geolocator.getLastKnownPosition();
+      if (position == null) return null;
+      return LocationFix(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+    } on Exception {
+      // no last known position is a "no point" answer, not a crash
+      return null;
+    }
+  }
 }

@@ -12,6 +12,9 @@ import 'package:test_harness/test_harness.dart';
 class _NoFix implements LocationService {
   @override
   Future<LocationFix?> currentFix() async => null;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 class _Placement implements OrderPlacement {
@@ -143,4 +146,7 @@ class _Fixes implements LocationService {
   @override
   Future<LocationFix?> currentFix() async =>
       const LocationFix(latitude: 31.04, longitude: 31.23);
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }

@@ -16,7 +16,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutAddressLine => 'El Salam St, building 12, floor 3';
 
   @override
-  String get checkoutEtaLine => 'Arish';
+  String serviceAreaLine(String city, String governorate) {
+    return '$city, $governorate';
+  }
 
   @override
   String get checkoutNoAddress => 'No delivery address yet';

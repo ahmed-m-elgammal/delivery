@@ -7,7 +7,6 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../data/map_tile_feed.dart';
 import '../data/map_tile_log.dart';
-import '../domain/launch_city.dart';
 import '../domain/location_fix.dart';
 import 'map_credit.dart';
 import 'map_first_tile_watch.dart';
@@ -40,6 +39,7 @@ class PinMapCanvas extends StatefulWidget {
     required this.source,
     required this.feed,
     required this.pin,
+    required this.centre,
     required this.creditText,
     required this.onMapReady,
     required this.onTap,
@@ -53,6 +53,11 @@ class PinMapCanvas extends StatefulWidget {
   final VectorTileProvider source;
   final MapTileFeed feed;
   final LocationFix? pin;
+
+  /// Where the map opens when there is no pin: the address's own point, or the
+  /// position the phone already knows. A caller with neither does not build
+  /// this widget, so the map is never opened on a place nobody chose.
+  final LocationFix centre;
   final String creditText;
   final VoidCallback onMapReady;
   final void Function(TapPosition tap, LatLng point) onTap;
@@ -97,7 +102,7 @@ class _PinMapCanvasState extends State<PinMapCanvas> {
 
   Widget _canvas() {
     final pin = widget.pin;
-    final start = (pin != null && pin.isUsable) ? pin : launchCity;
+    final start = (pin != null && pin.isUsable) ? pin : widget.centre;
     return FlutterMap(
       mapController: widget.controller,
       options: MapOptions(

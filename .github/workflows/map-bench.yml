@@ -104,6 +104,7 @@ jobs:
             flutter build apk --profile --target-platform android-x64 \
               -t lib/map_bench_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+              --dart-define=MAP_BENCH_CENTRE=31.1316,33.7984 \
               --dart-define=MAP_BENCH_LOCALE=ar \
               --dart-define=MAP_BENCH_MODE="$mode" \
               --dart-define=MAP_BENCH_PROBE="$PROBE"

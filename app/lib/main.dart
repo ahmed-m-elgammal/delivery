@@ -153,8 +153,8 @@ void main() async {
       _cartRepository = cart;
       // a promo code is priced by the backend, never on the device
       _promoRepository = SupabasePromoRepository.initialized();
-      // the city the app serves is a setting (0054), not app copy
-      _serviceAreaCity = await readServiceAreaCity(ordersGateway);
+      // the area the app serves is a setting (0054), not app copy
+      _serviceArea = await readServiceArea(ordersGateway);
       // the number behind the order screens' Call and WhatsApp controls
       _supportContacts = await readSupportContacts(ordersGateway);
       // how many vendors Order again may put back in the cart
@@ -185,10 +185,10 @@ void main() async {
   runApp(const MarketakApp());
 }
 
-/// The city the app serves, as the backend names it in each language (0054).
-/// Null on a build with no backend, or when the setting is missing: checkout
-/// then falls back to its own localized line.
-Map<String, String>? _serviceAreaCity;
+/// The area the app serves, as the backend names it in each language (0054).
+/// Null on a build with no backend, or when the backend names neither place:
+/// checkout then draws no area line rather than one the app made up.
+ServiceArea? _serviceArea;
 
 /// How many vendors Order again may restore (setting
 /// multi_vendor_cart_enabled and max_vendors_per_cart, read at start). One
@@ -246,7 +246,7 @@ Widget _home(BuildContext homeContext, {required bool isGuest}) => customerHome(
     push: _push,
     offerPopup: _offerPopup,
     orderPlacement: _orderPlacement,
-    serviceAreaCity: _serviceAreaCity,
+    serviceArea: _serviceArea,
     support: _supportContacts,
     // the app's one external-link launcher; null on a build with no dialler
     onOpenLink: riderOpenLink,

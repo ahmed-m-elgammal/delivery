@@ -5,9 +5,17 @@
     "description": "App display name (Arabic script)"
   },
   "checkoutAddressLine": "شارع السلام، عمارة 12، الدور 3",
-  "checkoutEtaLine": "العريش",
-  "@checkoutEtaLine": {
-    "description": "The city the app serves, shown on checkout when the backend has no setting yet"
+  "serviceAreaLine": "{city}، {governorate}",
+  "@serviceAreaLine": {
+    "description": "The service area under a delivery address: the city and the governorate the dashboard names, joined the way Arabic joins them.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "governorate": {
+        "type": "String"
+      }
+    }
   },
   "checkoutNoAddress": "لا يوجد عنوان توصيل بعد",
   "@checkoutNoAddress": {

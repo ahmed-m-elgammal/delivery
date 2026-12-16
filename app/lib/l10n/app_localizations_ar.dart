@@ -16,7 +16,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutAddressLine => 'شارع السلام، عمارة 12، الدور 3';
 
   @override
-  String get checkoutEtaLine => 'العريش';
+  String serviceAreaLine(String city, String governorate) {
+    return '$city، $governorate';
+  }
 
   @override
   String get checkoutNoAddress => 'لا يوجد عنوان توصيل بعد';

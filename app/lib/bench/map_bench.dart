@@ -5,6 +5,7 @@ import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:location/location.dart';
 
 import 'map_bench_frame_row.dart';
 import 'map_paint_probe.dart';
@@ -32,6 +33,15 @@ const benchTailMs = int.fromEnvironment(
 );
 
 const benchTilesUrl = String.fromEnvironment('MAP_TILES_URL');
+
+/// The point this run measures, as "lat,lon" from
+/// --dart-define=MAP_BENCH_CENTRE=... The tiles of a map are different at every
+/// point, so a bench that named one itself would report a place the run never
+/// asked for. Null when the run gave none, and the probes then say so instead
+/// of measuring somewhere else.
+final LocationFix? benchCentre = LocationFix.tryParse(
+  const String.fromEnvironment('MAP_BENCH_CENTRE'),
+);
 
 /// The earliest a paint probe runs, and the floor on the gap between them.
 const benchFirstProbeMs = 800;

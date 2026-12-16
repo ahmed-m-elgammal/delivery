@@ -4,10 +4,19 @@ import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:test_harness/test_harness.dart';
 
-/// A device that answers with a fix a street away from the launch city.
+/// The point an address already has, written here as a test's own fixture: the
+/// app no longer names one, so a test that needs a saved point says so itself.
+const _savedPoint = LocationFix(latitude: 31.1316, longitude: 33.7984);
+
+/// A device that answers with a fix a street away from that saved point.
 class _FixedLocation implements LocationService {
   @override
   Future<LocationFix?> currentFix() async =>
+      const LocationFix(latitude: 31.1400, longitude: 33.8100);
+
+  /// A phone that knows where it is opens the map there before anybody taps.
+  @override
+  Future<LocationFix?> lastKnownFix() async =>
       const LocationFix(latitude: 31.1400, longitude: 33.8100);
 }
 
@@ -54,21 +63,21 @@ void main() {
   ) async {
     final vm = PinPickerViewModel(
       locationService: _FixedLocation(),
-      initial: launchCity,
+      initial: _savedPoint,
     );
     addTearDown(vm.dispose);
     await open(tester, vm);
     expect(find.text('Choose your address'), findsOneWidget);
-    expect(vm.pin, launchCity);
+    expect(vm.pin, _savedPoint);
     await tester.tap(find.text('Use this point'));
     await tester.pumpAndSettle();
-    expect(popped, launchCity);
+    expect(popped, _savedPoint);
   });
 
   testWidgets('use my location moves the pin', (tester) async {
     final vm = PinPickerViewModel(
       locationService: _FixedLocation(),
-      initial: launchCity,
+      initial: _savedPoint,
     );
     addTearDown(vm.dispose);
     await open(tester, vm);
@@ -78,14 +87,15 @@ void main() {
     expect(vm.pin?.longitude, closeTo(33.81, 1e-6));
   });
 
-  testWidgets('with no point yet, confirm cannot save the launch city', (
+  testWidgets('with no point yet, confirm cannot save the map centre', (
     tester,
   ) async {
     final vm = PinPickerViewModel(locationService: _FixedLocation());
     addTearDown(vm.dispose);
     await open(tester, vm);
-    // the map opens on the launch city, but the customer has chosen nothing,
-    // so the pin does not exist and confirm must not hand a point back
+    // the map opens on the position the phone knows, but the customer has
+    // chosen nothing, so the pin does not exist and confirm must not hand a
+    // point back
     expect(vm.pin, isNull);
     await tester.tap(find.text('Use this point'));
     await tester.pumpAndSettle();

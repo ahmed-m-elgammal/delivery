@@ -29,7 +29,7 @@ reviewer arrives as a brand-new customer, which is the real first-run experience
 
 ## Notes for Review
 
-The field takes up to 4000 bytes. The text below is `3990` bytes as written,
+The field takes up to 4000 bytes. The text below is `3913` bytes as written,
 including the `<PLACEHOLDER>` lines, which must be replaced before submitting.
 
 ```
@@ -45,17 +45,16 @@ GETTING IN
 - There is no email and password sign-in. Sign in with Apple (or Google) is the
   only way in, and your own Apple ID is the right account: it creates an ordinary
   customer account with no history.
-- We cannot supply a demo account: there is no password to supply. Nothing on
-  the account is pre-filled.
+- We cannot supply a demo account: there is no password to supply.
 
 SERVICE AREA, ADDRESS, AND PLACING AN ORDER
-- The service area is the city of El Arish. The map opens centred on El Arish
-  wherever you are: move the map until the pin sits on a street in El Arish and
-  confirm. The address line needs at least one letter (a street or building
-  name), and the phone number can be any 7 to 15 digits, so any number you can
-  type is accepted.
+- The service area is the city of El Arish. The map opens where your phone is,
+  and says so when it has no point. Move the pin to a street in El Arish and
+  confirm. A sample address inside the area: 12 El Salam St, building 14, El
+  Arish, any 11-digit phone. The line needs one letter; the phone 7 to 15
+  digits.
 - Choose a shop shown as Open. Opening hours are El Arish time (EET, UTC+2). A
-  closed shop cannot be ordered from, and the app says so.
+  closed shop cannot be ordered from.
 - At checkout the app asks for your name and mobile number if missing; fill them
   in and the order goes through.
 - Payment is cash only: no card entry, no wallet, no in-app purchase anywhere.
@@ -130,7 +129,7 @@ No feature is added or changed this way.
 | Guest browsing | 5.1.1(v) usable without login | `Explore as guest` on the login screen; `home_wiring.dart:196` sends a guest to sign-in only from the basket |
 | Sign-in with Apple only | 4.8, and 2.3.1 | `packages/auth/lib/src/data/supabase_auth_gateway.dart` (`_oauth(SocialProvider.apple)`), `login_screen.dart` |
 | No demo account | App Review Information rules | no password sign-in exists to demo |
-| Map opens on El Arish, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/domain/launch_city.dart` (31.1316, 33.7984), `pin_map_canvas.dart:100`, `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
+| Map opens on the address's point or the phone's own position, address line and phone rules | 2.1(a) reviewable | `packages/location/lib/src/presentation/pin_picker_view_model.dart` (`centre`: the address's own point, else the position the phone already knows, else no map), `supabase/migrations/0156_address_details.sql` (line needs a letter, phone 7–15 digits) |
 | Shop must be Open | 2.1(a) | `place_order` raises `vendor_closed` (`supabase/migrations/0045_pickup.sql:123`), `vendor_is_open` (0034) |
 | Profile gate at checkout | 2.1(a) | `place_order` raises `profile_incomplete`; `cart_en.arb` "Complete your details" |
 | Real order, cancel until accepted or 5 minutes | 2.1(a), 2.3.1 | `cancel_window` setting (5 min); `freeCancelNote` describes the same rule in the app |
@@ -169,10 +168,13 @@ Checked in the code, not assumed:
 address inside El Arish and place an order end to end, because nothing in the
 flow is gated on where the phone is:
 
-- The pin picker opens on El Arish itself (`launchCity`, 31.1316 / 33.7984, used
-  as the map camera start at `pin_map_canvas.dart:100`). The pin is the centre of
-  the map, so the reviewer pans to a street and confirms. "Use my location" is
-  offered but never required.
+- The pin picker opens on the address's own point when the address has one, and
+  otherwise on the position the phone already knows (`PinPickerViewModel.centre`,
+  `pin_picker_view_model.dart`). With neither it draws an empty state instead of
+  a guessed place, and the two buttons under it take over. The app names no city
+  of its own, so a reviewer outside Egypt pans from where their phone is to a
+  street in the service area and confirms; "Use my location" is offered but
+  never required.
 - `add_address` (0156) accepts any line of 1–200 characters containing a letter,
   and any phone of 7–15 digits once spaces, dashes and a plus are removed. No
   Egyptian number and no Egyptian address format is required.

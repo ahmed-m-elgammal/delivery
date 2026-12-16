@@ -80,9 +80,13 @@ jobs:
           flutter pub get
           # one build per language, so each frame is a cold start in that
           # language, the way a customer first sees the app
+          # The point the smoke test opens the map on is this run's own input,
+          # so the build itself names no place: the picker asks for the position
+          # a phone would already know, and this check build answers with this.
           for lang in en ar; do
             flutter build apk --release -t lib/map_check_main.dart \
               --dart-define=MAP_TILES_URL="$MAP_TILES_URL" \
+              --dart-define=MAP_CHECK_CENTRE=31.1316,33.7984 \
               --dart-define=MAP_CHECK_LOCALE="$lang"
             cp build/app/outputs/flutter-apk/app-release.apk "../map-check-$lang.apk"
           done

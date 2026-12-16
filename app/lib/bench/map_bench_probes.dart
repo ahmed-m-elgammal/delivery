@@ -60,8 +60,10 @@ Future<void> probeOpenPhases() async {
     log('MAPBENCH_DONE');
     return;
   }
+  final centre = _centre();
+  if (centre == null) return;
   try {
-    await benchOpenPhases(tilesUrl: benchTilesUrl, log: log);
+    await benchOpenPhases(tilesUrl: benchTilesUrl, centre: centre, log: log);
   } on Object catch (error) {
     log('MAPBENCH_ERROR $error');
   }
@@ -80,12 +82,29 @@ Future<void> probeOpenThenPhases() async {
     log('MAPBENCH_DONE');
     return;
   }
+  final centre = _centre();
+  if (centre == null) return;
   try {
-    await benchPlainOpenThenPhases(tilesUrl: benchTilesUrl, log: log);
+    await benchPlainOpenThenPhases(
+      tilesUrl: benchTilesUrl,
+      centre: centre,
+      log: log,
+    );
   } on Object catch (error) {
     log('MAPBENCH_ERROR $error');
   }
   log('MAPBENCH_DONE');
+}
+
+/// The point this run measures, or null with the reason logged. A probe that
+/// ran without one would fetch the tiles of a place nobody chose.
+LocationFix? _centre() {
+  final centre = benchCentre;
+  if (centre == null) {
+    log('MAPBENCH_ERROR MAP_BENCH_CENTRE is empty or not "lat,lon"');
+    log('MAPBENCH_DONE');
+  }
+  return centre;
 }
 
 /// The tiles the first screen needs, in its own run (see [benchMode]).
@@ -95,8 +114,10 @@ Future<void> probeTiles() async {
     log('MAPBENCH_DONE');
     return;
   }
+  final centre = _centre();
+  if (centre == null) return;
   try {
-    final run = await benchTiles(tilesUrl: benchTilesUrl, centre: launchCity);
+    final run = await benchTiles(tilesUrl: benchTilesUrl, centre: centre);
     log('MAPBENCH_OPEN {"ms":${run.openMs}}');
     for (final sample in run.tiles) {
       log('MAPBENCH_TILE ${jsonEncode(sample.toJson())}');

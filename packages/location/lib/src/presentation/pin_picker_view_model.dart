@@ -16,12 +16,22 @@ class PinPickerViewModel extends ChangeNotifier {
 
   final LocationService _locationService;
   LocationFix? _pin;
+
+  /// The position the phone already knows, read once on open. It is not a pin:
+  /// it only says where the map can open before the customer has chosen
+  /// anything.
+  LocationFix? _known;
   bool _locating = false;
   PinPickerFailure? _failure;
   bool _located = false;
   bool _disposed = false;
 
   LocationFix? get pin => _pin;
+
+  /// Where the map opens when no point is chosen: the address's own point,
+  /// else the position the phone already knows. Null when it has neither, and
+  /// the picker then says so instead of opening the map on a guess.
+  LocationFix? get centre => _pin ?? _known;
   bool get locating => _locating;
   PinPickerFailure? get failure => _failure;
 
@@ -57,6 +67,23 @@ class PinPickerViewModel extends ChangeNotifier {
     _failure = null;
     _located = false;
     _pin = null;
+    _emit();
+  }
+
+  /// Asks for the position the phone already knows, once, on open: no dialog
+  /// and no wait for a fix, so nothing is asked of the customer. A phone that
+  /// will not say leaves [centre] as it was, and the picker draws its own
+  /// empty state.
+  Future<void> openOnKnownPosition() async {
+    if (_pin != null || _known != null) return;
+    LocationFix? known;
+    try {
+      known = await _locationService.lastKnownFix();
+    } on Object {
+      known = null;
+    }
+    if (known == null || !known.isUsable) return;
+    _known = known;
     _emit();
   }
 

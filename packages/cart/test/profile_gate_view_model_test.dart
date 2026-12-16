@@ -10,6 +10,9 @@ class _Location implements LocationService {
 
   @override
   Future<LocationFix?> currentFix() async => fix;
+
+  @override
+  Future<LocationFix?> lastKnownFix() async => null;
 }
 
 /// A placement that answers the profile the way the backend would, and records
