@@ -243,6 +243,19 @@ void main() {
       await t.tap(find.byType(AppButton).last);
       await t.pumpAndSettle();
     },
+    // The refusal control in the state it exists for: the rider has the food
+    // and is at the door, and nothing has gone wrong yet. The frame above shows
+    // the same control where it must not be drawn (a bag cancelled underneath
+    // him); this one shows where it belongs, in both languages and at both
+    // scales, because a control with a frame only in its broken state is a
+    // control nobody looked at.
+    'order_refuse_action': (t, l, s) async {
+      await frameOrder(t, l, s, card(status: 'picked_up'));
+      // To the end of the list, where the control sits under the items card:
+      // the drag clamps, so the frame does not depend on how far a finger moved.
+      await t.drag(find.byType(ListView), const Offset(0, -600));
+      await t.pumpAndSettle();
+    },
     // The same state one scroll down, where the fee lines live. At 1.3 the cash
     // card is taller than the viewport, so the unscrolled frame stops at the
     // big figure and the two lines that explain it are below the fold: a
@@ -309,7 +322,11 @@ void main() {
   // Cases that only make sense at one scale: order_cancelled_scrolled and
   // cash_note_scrolled show what is below the fold, and at 1.0 the content
   // already fits.
-  const thirteenOnly = {'order_cancelled_scrolled', 'cash_note_scrolled'};
+  const thirteenOnly = {
+    'order_cancelled_scrolled',
+    'cash_note_scrolled',
+    'order_refuse_action',
+  };
 
   // Cases that render exactly once: order_server_total is about which number
   // is printed, which direction and scale do not change, and the payload it

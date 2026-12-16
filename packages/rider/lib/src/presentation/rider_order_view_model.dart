@@ -51,8 +51,17 @@ class RiderOrderViewModel extends ChangeNotifier {
   /// Whether the customer can refuse this bag right now: the rider is at the
   /// door with the food (0214). Before pickup there is nothing to refuse, and
   /// after a refusal there is nothing left to record.
+  ///
+  /// A problem of any kind also closes it, and that is the point of the last
+  /// term: after a failed step the screen still holds the card it loaded, so a
+  /// bag cancelled underneath the rider would keep offering a refusal the
+  /// server can only reject. wrongStep means someone moved the bag, notYours
+  /// means it is not his to refuse, and failed means the state is unknown -
+  /// none of those is a state to offer a control in. Same rule as [canDrop]
+  /// twelve lines up: the client never draws an action that cannot succeed.
   bool get canRefuse =>
       !_busy && !_refused && !_dropped &&
+      _problem == RiderStepProblem.none &&
       refusalAllowedStatuses.contains(_order.status);
 
   /// Whether the way out of this order is still open (0155). The client uses
