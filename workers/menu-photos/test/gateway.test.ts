@@ -346,3 +346,20 @@ test('anyone can read a stored menu photo at /menu, and only a key the gateway w
   assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/not-a-key`), env())).status, 404);
   assert.equal((await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${'0'.repeat(36)}.jpg`), env())).status, 404);
 });
+
+test('a missing thumbnail serves the original, whatever type it was uploaded as', async () => {
+  // the original keeps the extension of the type it was uploaded as, and the
+  // thumbnail key does not carry it: asking only for .jpg left a png or webp
+  // photo as a broken tile, which is the one thing this fallback exists to avoid
+  const id = '44444444-4444-4444-8444-444444444444';
+  stored.set(`menus/${VENDOR}/${id}.png`, { bytes: new Uint8Array([137, 80, 78, 71]).buffer, type: 'image/png' });
+  const read = await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${id}.thumb.jpg`), env());
+  assert.equal(read.status, 200);
+  assert.equal(read.headers.get('content-type'), 'image/png');
+  assert.equal(read.headers.get('x-photo-thumb'), 'missing');
+  // and a thumbnail that is there is still the thumbnail, never the original
+  stored.set(`menus/${VENDOR}/${id}.thumb.jpg`, { bytes: new Uint8Array([1]).buffer, type: 'image/jpeg' });
+  const thumb = await worker.fetch(new Request(`https://w.test/menu/${VENDOR}/${id}.thumb.jpg`), env());
+  assert.equal(thumb.status, 200);
+  assert.equal(thumb.headers.get('x-photo-thumb'), null);
+});
