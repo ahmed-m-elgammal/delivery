@@ -68,17 +68,15 @@ for round in $(seq 1 "$ROUNDS"); do
   fi
 
   # Two real sessions, started together, each one statement: the code is the
-  # only thing they contend on. Each records when it started and finished, so
-  # the round can prove the two actually overlapped: a round that ran them one
-  # after the other would pass every other assertion without testing the lock.
+  # only thing they contend on. Which one wins is not asserted - the loop always
+  # launches A first, so A is usually the winner, and a red run is easier to
+  # read knowing that.
   for who in "$A" "$B"; do
     (
-      date +%s%N >"$W/$who.start"
       psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "
         select set_config('request.jwt.claims', '{\"sub\":\"$who\"}', false);
         select redeem_role_code('$code');" >"$W/$who.out" 2>&1
       echo "$?" >"$W/$who.status"
-      date +%s%N >"$W/$who.end"
     ) &
   done
   wait
@@ -102,23 +100,13 @@ for round in $(seq 1 "$ROUNDS"); do
     fi
   done
 
-  # did the two sessions overlap at all? Without this the round proves nothing
-  a_start=$(cat "$W/$A.start" 2>/dev/null || echo 0)
-  a_end=$(cat "$W/$A.end" 2>/dev/null || echo 0)
-  b_start=$(cat "$W/$B.start" 2>/dev/null || echo 0)
-  b_end=$(cat "$W/$B.end" 2>/dev/null || echo 0)
-  overlapped=no
-  if [ "$a_start" -lt "$b_end" ] && [ "$b_start" -lt "$a_end" ]; then
-    overlapped=yes
-  fi
-
   used=$(q "select used_count from role_codes where note = '$note'")
   rows=$(q "select count(*) from role_code_redemptions r
               join role_codes c on c.id = r.code_id where c.note = '$note'")
 
   # printed every round, so a green log shows the figures instead of implying them
   echo "ROUND $round: approved=$approved refused=$refused used_count=$used" \
-       "redemptions=$rows overlapped=$overlapped"
+       "redemptions=$rows"
 
   if [ "$approved" != "1" ]; then
     echo "ROUND $round: $approved of 2 sessions were approved, exactly one must be"
@@ -133,16 +121,84 @@ for round in $(seq 1 "$ROUNDS"); do
     echo "ROUND $round: used_count=$used redemptions=$rows, both must be 1"
     fail=1
   fi
-  if [ "$overlapped" != "yes" ]; then
-    echo "ROUND $round: the two sessions did not overlap, so this round tested" \
-         "nothing about the lock"
-    fail=1
-  fi
 done
+
+# The held-lock round ---------------------------------------------------------
+#
+# The concurrent round above proves exclusivity but not the wait: the winner's
+# statement is fast, so the loser would be refused with or without FOR UPDATE
+# (without the lock it would be approved, which that round does catch). What it
+# cannot show is that the loser was made to WAIT for the winner, and that is the
+# property the code depends on.
+#
+# So one session holds the row lock on purpose - the redeem inside an open
+# transaction, then a sleep before the commit - and the other calls the same
+# code 100ms in. If the lock is there the second call cannot return until the
+# first commits, so it answers role:code_unusable only after waiting. If the
+# lock is missing it answers in connection time. The elapsed time is the proof.
+LOCK_HOLD_MS=400
+LOCK_AFTER_MS=100
+LOCK_MIN_WAIT_MS=200
+now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
+
+must "delete from user_roles where user_id in ('$A','$B') and role = 'rider'"
+must "delete from riders where user_id in ('$A','$B')"
+lock_note="race-$BASE-lock"
+lock_code=$(psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "
+  select set_config('request.jwt.claims', '{\"sub\":\"$ADM\"}', false);
+  select admin_create_role_code(1, now() + interval '1 hour', '$lock_note');" | tail -1)
+if [ -z "$lock_code" ]; then
+  echo "FIXTURE ERROR: the held-lock round made no code"; exit 1
+fi
+
+(
+  psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "
+    begin;
+    select set_config('request.jwt.claims', '{\"sub\":\"$A\"}', false);
+    select redeem_role_code('$lock_code');
+    select pg_sleep($(python3 -c "print($LOCK_HOLD_MS / 1000)")); 
+    commit;" >"$W/lock_a.out" 2>&1
+  echo "$?" >"$W/lock_a.status"
+) &
+lock_a_pid=$!
+sleep "$(python3 -c "print($LOCK_AFTER_MS / 1000)")"
+b_started=$(now_ms)
+psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "
+  select set_config('request.jwt.claims', '{\"sub\":\"$B\"}', false);
+  select redeem_role_code('$lock_code');" >"$W/lock_b.out" 2>&1
+b_status=$?
+b_waited=$(( $(now_ms) - b_started ))
+wait "$lock_a_pid"
+a_status=$(cat "$W/lock_a.status" 2>/dev/null || echo 1)
+
+lock_ok=1
+if [ "$a_status" != "0" ]; then
+  echo "LOCK: the holding session failed (status=$a_status), so the round proves nothing"
+  printf '%s\n' "$(cat "$W/lock_a.out" 2>/dev/null)" | sed 's/^/    /'
+  lock_ok=0
+fi
+if [ "$b_status" = "0" ]; then
+  echo "LOCK: the second session was approved while the first held the row"
+  lock_ok=0
+elif ! grep -q 'role:code_unusable' "$W/lock_b.out"; then
+  echo "LOCK: the second session was refused with something other than role:code_unusable"
+  printf '%s\n' "$(cat "$W/lock_b.out" 2>/dev/null)" | sed 's/^/    /'
+  lock_ok=0
+fi
+if [ "$b_waited" -lt "$LOCK_MIN_WAIT_MS" ]; then
+  echo "LOCK: the second session answered in ${b_waited}ms while the first held the row" \
+       "for ${LOCK_HOLD_MS}ms, so it did not wait on the row lock"
+  lock_ok=0
+fi
+echo "LOCK: the first session held the row for ${LOCK_HOLD_MS}ms, the second answered" \
+     "role:code_unusable after ${b_waited}ms"
+if [ "$lock_ok" != "1" ]; then
+  fail=1
+fi
 
 if [ "$fail" != "0" ]; then
   echo "FAILED: a single-use code was not single under concurrency"
   exit 1
 fi
 echo "ok: $ROUNDS rounds, each with exactly one approval, one role:code_unusable" \
-     "refusal, used_count 1, one redemption row, and two overlapping sessions"
+     "refusal, used_count 1 and one redemption row, plus the held-lock round"
