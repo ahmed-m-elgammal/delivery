@@ -68,40 +68,74 @@ for round in $(seq 1 "$ROUNDS"); do
   fi
 
   # Two real sessions, started together, each one statement: the code is the
-  # only thing they contend on.
+  # only thing they contend on. Each records when it started and finished, so
+  # the round can prove the two actually overlapped: a round that ran them one
+  # after the other would pass every other assertion without testing the lock.
   for who in "$A" "$B"; do
     (
+      date +%s%N >"$W/$who.start"
       psql "$DB" -v ON_ERROR_STOP=1 -At -q -c "
         select set_config('request.jwt.claims', '{\"sub\":\"$who\"}', false);
         select redeem_role_code('$code');" >"$W/$who.out" 2>&1
       echo "$?" >"$W/$who.status"
+      date +%s%N >"$W/$who.end"
     ) &
   done
   wait
 
-  ok=0
+  approved=0
+  refused=0
   for who in "$A" "$B"; do
     status=$(cat "$W/$who.status" 2>/dev/null || echo 1)
-    out=$(tail -1 "$W/$who.out" 2>/dev/null || true)
-    if [ "$status" = "0" ] && [ "$out" = "approved" ]; then
-      ok=$((ok + 1))
+    # the whole answer, not its last line: psql prints the ERROR first and the
+    # CONTEXT after it, so the refusal code is never on the last line
+    out=$(cat "$W/$who.out" 2>/dev/null || true)
+    if [ "$status" = "0" ] && [ "$(printf '%s' "$out" | tail -1)" = "approved" ]; then
+      approved=$((approved + 1))
     elif [ "$status" != "0" ] && printf '%s' "$out" | grep -q 'role:code_unusable'; then
-      :
+      refused=$((refused + 1))
     else
-      echo "ROUND $round: $who answered status=$status out=$out"
+      echo "ROUND $round: $who answered status=$status, and it is neither an" \
+           "approval nor a role:code_unusable refusal"
+      printf '%s\n' "$out" | sed 's/^/    /'
       fail=1
     fi
   done
 
+  # did the two sessions overlap at all? Without this the round proves nothing
+  a_start=$(cat "$W/$A.start" 2>/dev/null || echo 0)
+  a_end=$(cat "$W/$A.end" 2>/dev/null || echo 0)
+  b_start=$(cat "$W/$B.start" 2>/dev/null || echo 0)
+  b_end=$(cat "$W/$B.end" 2>/dev/null || echo 0)
+  overlapped=no
+  if [ "$a_start" -lt "$b_end" ] && [ "$b_start" -lt "$a_end" ]; then
+    overlapped=yes
+  fi
+
   used=$(q "select used_count from role_codes where note = '$note'")
   rows=$(q "select count(*) from role_code_redemptions r
               join role_codes c on c.id = r.code_id where c.note = '$note'")
-  if [ "$ok" != "1" ]; then
-    echo "ROUND $round: $ok of 2 sessions were approved, exactly one must be"
+
+  # printed every round, so a green log shows the figures instead of implying them
+  echo "ROUND $round: approved=$approved refused=$refused used_count=$used" \
+       "redemptions=$rows overlapped=$overlapped"
+
+  if [ "$approved" != "1" ]; then
+    echo "ROUND $round: $approved of 2 sessions were approved, exactly one must be"
+    fail=1
+  fi
+  if [ "$refused" != "1" ]; then
+    echo "ROUND $round: $refused of 2 sessions were refused with role:code_unusable," \
+         "exactly one must be"
     fail=1
   fi
   if [ "$used" != "1" ] || [ "$rows" != "1" ]; then
     echo "ROUND $round: used_count=$used redemptions=$rows, both must be 1"
+    fail=1
+  fi
+  if [ "$overlapped" != "yes" ]; then
+    echo "ROUND $round: the two sessions did not overlap, so this round tested" \
+         "nothing about the lock"
     fail=1
   fi
 done
@@ -110,4 +144,5 @@ if [ "$fail" != "0" ]; then
   echo "FAILED: a single-use code was not single under concurrency"
   exit 1
 fi
-echo "ok: $ROUNDS rounds, exactly one redemption each"
+echo "ok: $ROUNDS rounds, each with exactly one approval, one role:code_unusable" \
+     "refusal, used_count 1, one redemption row, and two overlapping sessions"
