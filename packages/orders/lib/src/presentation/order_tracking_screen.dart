@@ -244,7 +244,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          if (!detail.allStopped && detail.eta(languageCode) != null) ...[
+          // the estimate is for an order still moving. The server answers null
+          // once every bag is finished, but the screen says so on its own side
+          // too: a line about a delivered order is a line nobody should draw.
+          if (!detail.isOver && detail.eta(languageCode) != null) ...[
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(

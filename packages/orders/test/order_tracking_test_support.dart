@@ -48,7 +48,7 @@ OrderTrackingDetail trackingDetail(List<OrderPartTracking> parts) =>
       vendorCount: parts.length,
       itemCount: parts.length,
       totalPiasters: 1000,
-      etaEn: 'about 25 min',
+      etaEn: 'About 25 min',
       etaAr: 'حوالي 25 دقيقة',
       parts: parts,
       cancelWindowMin: 5,
