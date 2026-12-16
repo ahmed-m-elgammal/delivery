@@ -35,12 +35,17 @@ class AppleSignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AuthLocalizations.of(context);
     if (loading) {
-      return AppButton(
-        label: l10n.continueWithApple,
-        kind: AppButtonKind.provider,
-        leading: const AppleLogo(),
-        loading: true,
-        onPressed: onPressed,
+      // full width, like the idle state and like the Google row: the parent
+      // column is centred, so an unwrapped pill would shrink to its content
+      return SizedBox(
+        width: double.infinity,
+        child: AppButton(
+          label: l10n.continueWithApple,
+          kind: AppButtonKind.provider,
+          leading: const AppleLogo(),
+          loading: true,
+          onPressed: onPressed,
+        ),
       );
     }
     return SizedBox(

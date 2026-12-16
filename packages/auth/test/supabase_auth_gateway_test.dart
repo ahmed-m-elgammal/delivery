@@ -188,6 +188,19 @@ void main() {
     await expectLater(g.continueAsGuest(), throwsA(isA<AuthFailed>()));
   });
 
+  test('a switched-off provider keeps its own exception through the gateway',
+      () async {
+    // the screen names a disabled provider, so the gateway must not flatten it
+    // into AuthFailed: that catch-all is what made the specific copy
+    // unreachable until this test existed
+    backend.launchError = const AuthProviderDisabled();
+    await expectLater(
+      gateway.signInWithApple(),
+      throwsA(isA<AuthProviderDisabled>()),
+    );
+    expect(backend.launched, SocialProvider.apple);
+  });
+
   test(
     'a stream error after a failed launch is not reported as unhandled',
     () async {
