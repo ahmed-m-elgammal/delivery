@@ -17,10 +17,11 @@ if [ "$status" -eq 0 ]; then
     status=1
   else
     # Distinct names: the runner emits buffered stdout more than once, so
-    # counting lines counted 148 frames for 74.
+    # counting lines counted 148 frames for 74. The count is 76 since 0217 added
+    # order_refuse_action (two frames, en and ar at the larger text).
     ran=$(grep -oE "^✅ rider wave 1 frames rider_[a-z0-9_]+$" "$output" | sort -u | wc -l)
     echo "frames that ran: $ran"
-    [ "$ran" -eq 74 ] || status=1
+    [ "$ran" -eq 76 ] || status=1
   fi
 fi
 exit "$status"
