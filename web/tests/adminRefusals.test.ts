@@ -69,7 +69,7 @@ test('an empty map is the spec, not a broken screen', () => {
   // the three lines the screen prints in place of the empty table
   assert.deepEqual(
     SPEC_DEFAULT.map((line) => `${line.costLine}/${line.itemClass}/${line.payer}`),
-    ['delivery_fee/any/customer', 'food/non_returnable/customer', 'food/returnable/platform'],
+    ['delivery_fee/any/customer', 'food/non_returnable/customer', 'food/returnable/none'],
   );
   assert.equal(parsePolicy(null).rules.length, 0);
 });

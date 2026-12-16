@@ -5,7 +5,7 @@
 // order's derived status appears only as a summary column for the operator -
 // never as the thing a decision or a correction is keyed to.
 
-export type Payer = 'customer' | 'platform' | 'vendor' | 'rider';
+export type Payer = 'customer' | 'platform' | 'vendor' | 'rider' | 'none';
 
 export interface RefusalRow {
   outcomeId: string;
@@ -161,7 +161,13 @@ export function parsePolicy(payload: unknown): RefusalPolicy {
 export const SPEC_DEFAULT: Array<{ costLine: string; itemClass: string; payer: Payer }> = [
   { costLine: 'delivery_fee', itemClass: 'any', payer: 'customer' },
   { costLine: 'food', itemClass: 'non_returnable', payer: 'customer' },
-  { costLine: 'food', itemClass: 'returnable', payer: 'platform' },
+  // 'none' because that is what the ledger does: 0213:223-226 posts nothing for
+  // food that can go back, "because the vendor keeps its food", and 0214:99
+  // leaves payer_returnable null where the fee and the non-returnable food
+  // default to 'customer'. The food returns to the vendor, so there is no loss
+  // to place on anyone; this line said the platform absorbed it, which was
+  // never true.
+  { costLine: 'food', itemClass: 'returnable', payer: 'none' },
 ];
 
 /** The three costs a decision carries, as the row shows them. */

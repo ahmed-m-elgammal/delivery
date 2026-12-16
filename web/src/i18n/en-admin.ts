@@ -227,7 +227,8 @@ export const enAdmin: Record<string, string> = {
   'admin.refusals.payerFood': 'Who bears the food',
   'admin.refusals.note': 'Note (admin only)',
   'admin.refusals.policy.title': 'Who pays',
-  'admin.refusals.policy.hint': 'Empty means the spec: the customer owes the fee, plus the food when it cannot go back, and the vendor is paid in full. A row here is an exception.',
+  'admin.refusals.policy.hint':
+    'Empty means the spec: the customer owes the fee and the food that cannot go back; food that can go back returns to the vendor, so nobody is charged for it. A row here is an exception.',
   'admin.refusals.policy.reason': 'Reason',
   'admin.refusals.policy.costLine': 'Cost line',
   'admin.refusals.policy.itemClass': 'Item kind',
@@ -242,6 +243,7 @@ export const enAdmin: Record<string, string> = {
   'admin.refusals.payer.platform': 'Marketak',
   'admin.refusals.payer.vendor': 'Vendor',
   'admin.refusals.payer.rider': 'Rider',
+  'admin.refusals.payer.none': 'Nobody',
   'admin.refusals.actor.rider': 'Rider',
   'admin.refusals.actor.admin': 'Admin',
   'admin.refusals.actor.vendor': 'Vendor',

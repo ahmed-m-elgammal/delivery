@@ -225,7 +225,8 @@ export const arAdmin: Record<string, string> = {
   'admin.refusals.payerFood': 'مين عليه الأكل',
   'admin.refusals.note': 'ملاحظة (للأدمن بس)',
   'admin.refusals.policy.title': 'مين بيدفع',
-  'admin.refusals.policy.hint': 'فاضي معناه الأصل: العميل عليه الرسوم، وكمان الأكل اللي مش هيرجع، والمحل بيتدفع له كامل. أي صف هنا استثناء.',
+  'admin.refusals.policy.hint':
+    'فاضي معناه الأصل: العميل عليه الرسوم والأكل اللي مش هيرجع، والأكل اللي ممكن يرجع بيرجع للمحل فمحدش بيدفع عنه. أي صف هنا استثناء.',
   'admin.refusals.policy.reason': 'السبب',
   'admin.refusals.policy.costLine': 'البند',
   'admin.refusals.policy.itemClass': 'نوع الصنف',
@@ -240,6 +241,7 @@ export const arAdmin: Record<string, string> = {
   'admin.refusals.payer.platform': 'ماركتك',
   'admin.refusals.payer.vendor': 'المحل',
   'admin.refusals.payer.rider': 'المندوب',
+  'admin.refusals.payer.none': 'محدش',
   'admin.refusals.actor.rider': 'المندوب',
   'admin.refusals.actor.admin': 'أدمن',
   'admin.refusals.actor.vendor': 'المحل',
