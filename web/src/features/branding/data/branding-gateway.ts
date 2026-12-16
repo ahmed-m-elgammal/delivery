@@ -48,18 +48,19 @@ export function createBrandingGateway(
   storeId: () => string | null = actingStoreId,
 ): BrandingGateway {
   const base = baseUrl.replace(/\/+$/, '');
+  /** The caller's own token plus the store the screens are showing, when it is known. */
+  const storeHeaders = (token: string): Record<string, string> => {
+    const store = storeId();
+    return { authorization: `Bearer ${token}`, ...(store ? { 'x-vendor-id': store } : {}) };
+  };
+
   return {
     async upload(kind, picture) {
       const token = await accessToken();
       if (!token) throw new BrandingGatewayError('noSession');
-      const store = storeId();
       const response = await send(`${base}/branding?kind=${kind}`, {
         method: 'POST',
-        headers: {
-          authorization: `Bearer ${token}`,
-          'content-type': picture.type,
-          ...(store ? { 'x-vendor-id': store } : {}),
-        },
+        headers: { ...storeHeaders(token), 'content-type': picture.type },
         body: picture,
       }).catch(() => null);
       if (!response) throw new BrandingGatewayError('failed');
@@ -71,11 +72,16 @@ export function createBrandingGateway(
       if (typeof body?.key !== 'string' || body.key === '') throw new BrandingGatewayError('failed');
       return body.key;
     },
+    // Both of these answer a store the same way the upload names one. A login
+    // that runs more than one store is asked which, and a read that says nothing
+    // is refused as vendor_required: the picture lands, the confirm then fails,
+    // and the vendor reads "the picture did not arrive" after a successful
+    // upload. Every store-scoped call carries the same store the screen shows.
     async confirm(key) {
       const token = await accessToken();
       if (!token) throw new BrandingGatewayError('noSession');
       const response = await send(`${base}/branding/${pathOf(key)}`, {
-        headers: { authorization: `Bearer ${token}` },
+        headers: storeHeaders(token),
       }).catch(() => null);
       return response?.ok === true;
     },
@@ -84,7 +90,7 @@ export function createBrandingGateway(
       if (!token || key === '') return;
       await send(`${base}/branding/${pathOf(key)}`, {
         method: 'DELETE',
-        headers: { authorization: `Bearer ${token}` },
+        headers: storeHeaders(token),
       }).catch(() => null);
     },
   };

@@ -177,17 +177,32 @@ test('a refused save keeps the server code so the screen can name it', async () 
 });
 
 test('a key is confirmed only when the worker still has the picture', async () => {
-  const calls: Array<{ url: string; method: string }> = [];
-  const answer = (status: number) =>
-    createBrandingGateway('https://photos.test', async () => 'token', (async (url, init) => {
-      calls.push({ url: String(url), method: (init?.method as string) ?? 'GET' });
-      return new Response(null, { status });
-    }) as typeof fetch);
+  const calls: Array<{ url: string; method: string; store: string | null }> = [];
+  const answer = (status: number, store: string | null = VENDOR) =>
+    createBrandingGateway(
+      'https://photos.test',
+      async () => 'token',
+      (async (url, init) => {
+        calls.push({
+          url: String(url),
+          method: (init?.method as string) ?? 'GET',
+          store: new Headers(init?.headers).get('x-vendor-id'),
+        });
+        return new Response(null, { status });
+      }) as typeof fetch,
+      () => store,
+    );
 
   assert.equal(await answer(200).confirm(KEY), true);
   assert.equal(calls[0].url, `https://photos.test/branding/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.jpg`);
+  // the store the screen shows goes with the read, or a login that runs more
+  // than one store is answered vendor_required and the picture looks lost
+  assert.equal(calls[0].store, VENDOR);
   assert.equal(await answer(404).confirm(KEY), false);
   assert.equal(await answer(500).confirm(KEY), false);
+  // a session with no store resolved yet sends no header at all, never an empty one
+  await answer(200, null).confirm(KEY);
+  assert.equal(calls.at(-1)?.store, null);
   await assert.rejects(
     () => createBrandingGateway('https://photos.test', async () => null).confirm(KEY),
     (error: unknown) => error instanceof BrandingGatewayError && error.code === 'noSession',
@@ -195,13 +210,23 @@ test('a key is confirmed only when the worker still has the picture', async () =
 });
 
 test('a replaced picture is dropped at the owner route, and a failure there is swallowed', async () => {
-  const calls: Array<{ url: string; method: string }> = [];
-  const gateway = createBrandingGateway('https://photos.test', async () => 'token', (async (url, init) => {
-    calls.push({ url: String(url), method: (init?.method as string) ?? 'GET' });
-    throw new Error('network down');
-  }) as typeof fetch);
+  const calls: Array<{ url: string; method: string; store: string | null }> = [];
+  const gateway = createBrandingGateway(
+    'https://photos.test',
+    async () => 'token',
+    (async (url, init) => {
+      calls.push({
+        url: String(url),
+        method: (init?.method as string) ?? 'GET',
+        store: new Headers(init?.headers).get('x-vendor-id'),
+      });
+      throw new Error('network down');
+    }) as typeof fetch,
+    () => VENDOR,
+  );
 
   await gateway.discard(KEY);
   assert.equal(calls[0].method, 'DELETE');
   assert.equal(calls[0].url, `https://photos.test/branding/${VENDOR}/6f1d6c2e-0000-4000-8000-000000000001.jpg`);
+  assert.equal(calls[0].store, VENDOR);
 });
