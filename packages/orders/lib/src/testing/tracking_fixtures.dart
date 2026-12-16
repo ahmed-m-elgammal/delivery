@@ -66,7 +66,7 @@ OrderTrackingDetail wireframeTracking() {
     vendorCount: 2,
     itemCount: 3,
     totalPiasters: 24125,
-    etaEn: 'about 25 min',
+    etaEn: 'About 25 min',
     etaAr: 'حوالي 25 دقيقة',
     cancelWindowMin: 5,
     parts: [
@@ -150,7 +150,7 @@ OrderTrackingDetail placedTracking(
   vendorCount: order.vendorCount,
   itemCount: order.itemCount,
   totalPiasters: order.totalPiasters,
-  etaEn: 'about 25 min',
+  etaEn: 'About 25 min',
   etaAr: 'حوالي 25 دقيقة',
   cancelWindowMin: 5,
   parts: [
