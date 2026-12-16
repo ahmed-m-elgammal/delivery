@@ -10,6 +10,7 @@ import 'support/fake_account.dart';
 import 'support/fake_shift.dart';
 import 'support/fake_orders.dart';
 import 'support/money_frames.dart';
+import 'support/refusal_frames.dart';
 import 'support/profile_frame.dart';
 
 /// The Wave 1 frames (spec section 9): English and Arabic at text scale 1.0
@@ -243,19 +244,9 @@ void main() {
       await t.tap(find.byType(AppButton).last);
       await t.pumpAndSettle();
     },
-    // The refusal control in the state it exists for: the rider has the food
-    // and is at the door, and nothing has gone wrong yet. The frame above shows
-    // the same control where it must not be drawn (a bag cancelled underneath
-    // him); this one shows where it belongs, in both languages and at both
-    // scales, because a control with a frame only in its broken state is a
-    // control nobody looked at.
-    'order_refuse_action': (t, l, s) async {
-      await frameOrder(t, l, s, card(status: 'picked_up'));
-      // To the end of the list, where the control sits under the items card:
-      // the drag clamps, so the frame does not depend on how far a finger moved.
-      await t.drag(find.byType(ListView), const Offset(0, -600));
-      await t.pumpAndSettle();
-    },
+    // The refusal control in the state it is for; where it must not be drawn is
+    // order_cancelled_underneath above. In support/ to stay under the cap.
+    ...refusalCases(frameOrder),
     // The same state one scroll down, where the fee lines live. At 1.3 the cash
     // card is taller than the viewport, so the unscrolled frame stops at the
     // big figure and the two lines that explain it are below the fold: a
