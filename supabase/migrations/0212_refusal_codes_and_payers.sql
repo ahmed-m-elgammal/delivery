@@ -144,21 +144,28 @@ create table part_outcomes (
   payer_fee text references refusal_payers (code),
   payer_food text references refusal_payers (code),
   payer_returnable text references refusal_payers (code),
-  -- the row that replaced this one, set only by admin_change_outcome (0214)
-  superseded_by uuid references part_outcomes (id),
   at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
 
--- Exactly one live outcome per part. This is the fire-once guarantee: a second
--- actor's insert fails here rather than adding a second set of ledger rows.
-create unique index part_outcomes_one_live
-  on part_outcomes (part_id) where superseded_by is null;
+-- Exactly one outcome per part, full stop. This is the fire-once guarantee: a
+-- second actor's insert fails here rather than adding a second set of ledger
+-- rows.
+--
+-- It is a plain unique index and not a partial one over a "live" flag, on
+-- purpose. A supersede shape - insert the replacement, then point the old row
+-- at it - cannot be written against a partial unique index: the replacement is
+-- live the moment it is inserted, so the index rejects it before the pointer
+-- can move, and pointing the old row first fails the foreign key on a row that
+-- does not exist yet. An admin's correction therefore updates this row in place
+-- (0216) and the audit row carries what it was and what it became, which is the
+-- record of the change rather than a second decision pretending to be history.
+create unique index part_outcomes_one_live on part_outcomes (part_id);
 create index part_outcomes_order_idx on part_outcomes (order_id, at desc);
 create index part_outcomes_reason_idx on part_outcomes (reason_code, at desc);
 
 comment on index part_outcomes_one_live is
-  'One live outcome per part. The only update ever allowed on a part_outcomes row is superseded_by, which an admin override sets before inserting its replacement (0214).';
+  'One outcome row per part. An admin correction updates it in place and writes an audit row (0216), so there is never a second decision for the same part.';
 
 -- The ledger knows which decision wrote a row, so a correction can find its
 -- own money and an override can reverse exactly that.
@@ -294,3 +301,40 @@ revoke insert, update, delete on table refusal_reasons from authenticated;
 revoke insert, update, delete on table refusal_payers from authenticated;
 grant select on table refusal_reasons to authenticated;
 grant select on table refusal_payers to authenticated;
+
+-- 7. The mark a server writer sets is not a permission the caller can borrow.
+--
+-- update_refusal_flag above uses the transaction mark 0039 introduced. The
+-- tester showed the mark can be SET from an authenticated customer session -
+-- set_config is open to anyone - so the write succeeded only because
+-- authenticated happens to hold no UPDATE grant on users. That is a rule that
+-- works by accident, and it stops working the day someone grants one.
+--
+-- The guard now also requires that the write is being executed by the owner of
+-- the users table, which under security definer is the function's owner and
+-- cannot be forged: a client cannot become another role. Every existing server
+-- writer already satisfies it, because every one of them is security definer
+-- (0039, 0075, 0091, 0097, 0173, 0174), and a client setting the mark now gets
+-- nowhere.
+create or replace function protect_user_account_fields() returns trigger
+language plpgsql as $$
+declare
+  v_owner text;
+begin
+  select pg_get_userbyid(c.relowner) into v_owner
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname = 'users';
+  if auth.uid() is not null and not is_admin()
+     and (coalesce(current_setting('marketak.profile_writer', true), '') <> 'on'
+          or current_user is distinct from v_owner) then
+    if new.is_flagged is distinct from old.is_flagged
+       or new.is_blocked is distinct from old.is_blocked
+       or new.refusal_count is distinct from old.refusal_count
+       or new.profile_complete is distinct from old.profile_complete
+       or new.auth_provider is distinct from old.auth_provider then
+      raise exception 'account-control fields are server-managed';
+    end if;
+  end if;
+  return new;
+end;
+$$;

@@ -126,14 +126,17 @@ begin
     raise exception 'record_refusal_ledger: part % is already delivered in the ledger',
       p_part_id;
   end if;
-  -- Idempotency. With an outcome row the marker is that outcome's own rows, so
-  -- an admin override (0215) can write the money for its replacement decision;
-  -- without one it is the part's rows, which is 0105's rule for a direct call.
+  -- Idempotency, net of reversals. An admin correction (0216) reverses this
+  -- decision's rows and rewrites them under the same outcome_id, so the marker
+  -- has to ask whether the money still stands rather than whether a row was
+  -- ever written - otherwise the correction would reverse the old set and then
+  -- decline to write the new one. Unreversed, this answers what 0105 answered.
   if exists (select 1 from ledger_entries
              where part_id = p_part_id
                and (p_outcome_id is null or outcome_id = p_outcome_id)
                and entry_type in ('refusal_food_due', 'rider_earning',
-                                  'platform_fee', 'refusal_fee')) then
+                                  'platform_fee', 'refusal_fee')
+             having coalesce(sum(amount), 0) <> 0) then
     return;
   end if;
 

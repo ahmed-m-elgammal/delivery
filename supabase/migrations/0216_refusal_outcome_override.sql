@@ -2,29 +2,28 @@
 --
 -- The decision a refusal records can be wrong: the reason was guessed at the
 -- door, or an admin later finds the rider took the food. The ledger is
--- append-only (AGENTS.md), so the correction is not an edit of the old rows:
--- the old decision's rows are reversed with reverses_entry_id pointing at each
--- one, the decision row is superseded, and the replacement writes its own set
--- with its own outcome_id. Net effect is the new decision, and both decisions
--- stay readable - which is what an audit trail is for.
+-- append-only (AGENTS.md), so the money is not edited: the decision's rows are
+-- reversed with reverses_entry_id pointing at each one, and the corrected
+-- decision writes its own set under the same outcome_id. 0213's marker asks
+-- whether the money still stands, so the rewrite is not mistaken for a retry.
 --
--- Order inside the function is the reverse of recording, and for the same
--- reason: reverse first, then supersede, then insert the replacement. The
--- reversal rows belong to the OLD decision (they undo its money), and they are
--- written before the new row exists because ledger_entries.outcome_id is a
--- foreign key. order_fee_ledgered and the rider-earning guard in 0213 read net
--- sums, so they see the reversal and let the replacement charge the fee again;
--- without that, an override would quietly drop the fee altogether.
+-- The decision row is updated in place rather than superseded by a second row.
+-- A supersede shape cannot be written against 0212's unique index: the
+-- replacement is live the moment it is inserted, so the index rejects it before
+-- the old row's pointer can move, and moving the pointer first fails the
+-- foreign key on a row that does not exist yet. One row per part, corrected,
+-- with the audit row carrying what it was and what it became, is both the
+-- smaller mechanism and the one that cannot be half-applied.
 --
--- Amounts are carried from the old decision, never recomputed: recording a
--- refusal stamps the part's lines cancelled, so the food can no longer be
--- counted from them. Only the reason and the three payers change, and a null
--- payer means "decide it again from the map" so a new reason re-decides the
--- money without the screen having to know the map.
+-- Amounts are carried from the decision, never recomputed: recording a refusal
+-- stamps the part's lines cancelled, so the food can no longer be counted from
+-- them. Only the reason and the three payers change, and a null payer means
+-- "decide it again from the map", so a new reason re-decides the money without
+-- the screen having to know the map.
 --
 -- Not allowed here: a theft outcome. Theft is money-only and has no status to
 -- go back to; an admin who thinks a delivered part was stolen records theft
--- through order_part_outcome instead.
+-- through order_part_outcome instead (0214).
 
 create or replace function admin_change_outcome(
   p_part_id uuid,
@@ -39,9 +38,8 @@ declare
   v_uid uuid := admin_orders_guard();
   v_old part_outcomes%rowtype;
   v_part order_parts%rowtype;
-  v_order_id uuid;
   v_reason refusal_reasons%rowtype;
-  v_new uuid := gen_random_uuid();
+  v_order_id uuid;
   v_fee_payer text;
   v_food_payer text;
   v_ret_payer text;
@@ -79,8 +77,7 @@ begin
   perform 1 from orders where id = v_order_id for update;
   select * into v_part from order_parts where id = p_part_id for update;
 
-  select * into v_old from part_outcomes
-   where part_id = p_part_id and superseded_by is null;
+  select * into v_old from part_outcomes where part_id = p_part_id;
   if not found then
     raise exception using errcode = 'P0001', message = 'outcome:not_recorded';
   end if;
@@ -96,7 +93,7 @@ begin
   v_ret_payer := coalesce(p_payer_returnable,
     refusal_payer_for(p_reason_code, 'food', 'returnable'));
 
-  -- 1. undo the old decision's money, one reversing row per row it wrote
+  -- 1. undo the decision's money, one reversing row per row it wrote
   insert into ledger_entries
     (account_type, account_id, order_id, part_id, entry_type, amount,
      reverses_entry_id, note, outcome_id, created_by)
@@ -107,30 +104,23 @@ begin
      and le.reverses_entry_id is null;
   get diagnostics v_reversed = row_count;
 
-  -- 2. the old decision stops being the live one; the only update a
-  -- part_outcomes row ever takes is this pointer
-  update part_outcomes set superseded_by = v_new where id = v_old.id;
+  -- 2. the decision, corrected in place. The corrected set is written by
+  -- refusal_write_money under the same outcome_id, which 0213's net marker
+  -- allows because the old set no longer stands.
+  update part_outcomes
+     set reason_code = p_reason_code, actor_id = v_uid, actor_role = 'admin',
+         payer_fee = v_fee_payer, payer_food = v_food_payer,
+         payer_returnable = v_ret_payer
+   where id = v_old.id;
+  perform refusal_write_money(v_old.id);
 
-  -- 3. the replacement, with the same amounts and the new reason and payers.
-  -- Its insert fires the money hook (0213).
-  insert into part_outcomes
-    (id, part_id, order_id, outcome, reason_code, actor_id, actor_role, from_status,
-     fee_piasters, food_piasters, returnable_piasters,
-     payer_fee, payer_food, payer_returnable)
-  values
-    (v_new, p_part_id, v_old.order_id, 'refused', p_reason_code, v_uid, 'admin',
-     v_old.from_status, v_old.fee_piasters, v_old.food_piasters,
-     v_old.returnable_piasters, v_fee_payer, v_food_payer, v_ret_payer);
-
-  -- 4. the refusal counter says the same thing as the decision it points at
-  update refusals
-     set reason_code = p_reason_code, outcome_id = v_new
-   where outcome_id = v_old.id;
+  -- 3. the refusal counter says the same thing as the decision it points at
+  update refusals set reason_code = p_reason_code where outcome_id = v_old.id;
 
   insert into audit_log (actor_id, action, table_name, row_id, diff)
-  values (v_uid, 'admin_change_outcome', 'part_outcomes', v_new::text,
+  values (v_uid, 'admin_change_outcome', 'part_outcomes', v_old.id::text,
           jsonb_build_object('part_id', p_part_id, 'order_id', v_old.order_id,
-                             'superseded', v_old.id, 'reversed_rows', v_reversed,
+                             'reversed_rows', v_reversed,
                              'old_reason', v_old.reason_code,
                              'new_reason', p_reason_code,
                              'old_payers', jsonb_build_array(v_old.payer_fee,
@@ -139,15 +129,15 @@ begin
                                v_food_payer, v_ret_payer),
                              'note', v_note));
 
-  return jsonb_build_object('outcome_id', v_new, 'superseded', v_old.id,
-                            'part_id', p_part_id, 'reason', p_reason_code,
+  return jsonb_build_object('outcome_id', v_old.id, 'part_id', p_part_id,
+                            'reason', p_reason_code,
                             'payer_fee', v_fee_payer, 'payer_food', v_food_payer,
                             'payer_returnable', v_ret_payer,
                             'reversed_rows', v_reversed);
 end $$;
 
 comment on function admin_change_outcome(uuid, text, text, text, text, text) is
-  'Change the reason and the payers on one part''s refusal: reverse the old decision''s ledger rows, supersede it, write the replacement. Amounts are carried, never recomputed. Theft is not changeable here (0214 records it).';
+  'Change the reason and the payers on one part''s refusal: reverse the decision''s ledger rows, correct the decision in place, write the corrected money under the same outcome_id. Amounts are carried, never recomputed. Theft is not changeable here (0214 records it).';
 
 revoke execute on function admin_change_outcome(uuid, text, text, text, text, text)
   from public, anon;

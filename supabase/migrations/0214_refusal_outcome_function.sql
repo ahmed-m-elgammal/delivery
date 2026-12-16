@@ -77,8 +77,7 @@ begin
     raise exception using errcode = 'P0001', message = 'outcome:reason_not_allowed';
   end if;
   -- a second actor is told, never allowed to overwrite the first decision
-  if exists (select 1 from part_outcomes where part_id = p_part_id
-              and superseded_by is null) then
+  if exists (select 1 from part_outcomes where part_id = p_part_id) then
     raise exception using errcode = 'P0001', message = 'outcome:already_recorded';
   end if;
 

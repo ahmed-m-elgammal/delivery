@@ -255,7 +255,6 @@ begin
            'outcome_id', o.id,
            'reason', o.reason_code,
            'at', o.at,
-           'replaced', o.superseded_by is not null,
            'food_piasters', o.food_piasters + o.returnable_piasters,
            'payer_food', o.payer_food,
            'vendor_paid', o.payer_food in ('customer', 'platform', 'rider'),
@@ -267,7 +266,7 @@ begin
     join order_parts p on p.id = o.part_id
     join orders ord on ord.id = o.order_id
     left join users u on u.id = ord.customer_id
-   where p.branch_id = p_branch_id and o.superseded_by is null
+   where p.branch_id = p_branch_id
      and o.at >= date_trunc('day', now() at time zone 'Africa/Cairo')
                   at time zone 'Africa/Cairo';
 

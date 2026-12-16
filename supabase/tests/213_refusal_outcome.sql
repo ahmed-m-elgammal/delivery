@@ -95,8 +95,12 @@ select t_assert((select status_code from order_parts
   where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused', 'the part ends as refused');
 select t_assert((select derived_status from orders
   where id = 'fa215000-0000-4000-8000-00000000000a') = 'cancelled', 'the order ends cancelled');
-select t_assert(not rider_has_active_part('fa210000-0000-4000-8000-000000000003'),
-  'the part is terminal, so the rider can end his shift');
+-- The part's own step is the claim; rider_has_active_part is about the rider,
+-- and this rider still holds four other bags, so it is true for a correct
+-- reason and says nothing about this one.
+select t_assert((select status_code from order_parts
+  where id = 'fa214000-0000-4000-8000-00000000000a') = 'refused',
+  'the refused part is terminal, which is what lets him stop working on it');
 select t_assert((select reason_code from refusals
   where part_id = 'fa214000-0000-4000-8000-00000000000a') = 'wrong_item',
   'the refusal row carries the reason code');
@@ -131,10 +135,14 @@ select t_assert((select amount from ledger_entries
 select t_assert(not exists (select 1 from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a' and entry_type = 'cash_collected'),
   'the rider is not charged cash for food nobody took');
-select t_assert((select count(*) from ledger_entries
+-- five rows, and named rather than only counted: the fee, its commission, the
+-- rider's earning, and the food both ways
+select t_assert((select array_agg(entry_type order by entry_type) from ledger_entries
   where outcome_id = (select id from part_outcomes
-                       where part_id = 'fa214000-0000-4000-8000-00000000000a')) = 4,
-  'every row the decision wrote names the decision');
+                       where part_id = 'fa214000-0000-4000-8000-00000000000a'))
+  = array['platform_fee', 'refusal_fee', 'refusal_food_due', 'refusal_food_due',
+          'rider_earning']::text[],
+  'the decision wrote the fee, the commission, the food both ways and the earning');
 
 -- 2. the state machine: the rider is at the door, not at the counter
 set role authenticated;
@@ -189,10 +197,12 @@ reset role;
 select t_assert((select reason_code from refusals
   where part_id = 'fa214000-0000-4000-8000-00000000000a') = 'cold_or_not_as_described',
   'the refusal row follows the new decision');
-select t_assert((select superseded_by is not null from part_outcomes
-  where reason_code = 'wrong_item'
-    and part_id = 'fa214000-0000-4000-8000-00000000000a'),
-  'the old decision is superseded, not edited');
+select t_assert((select count(*) from part_outcomes
+  where part_id = 'fa214000-0000-4000-8000-00000000000a') = 1,
+  'one decision row per part: the correction is in place, not a second row');
+select t_assert((select diff ->> 'old_reason' from audit_log
+  where action = 'admin_change_outcome') = 'wrong_item',
+  'the audit row is where the old decision is still readable');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where order_id = 'fa215000-0000-4000-8000-00000000000a'
     and account_type = 'customer' and entry_type = 'refusal_fee') = 0,

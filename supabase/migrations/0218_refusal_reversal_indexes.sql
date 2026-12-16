@@ -1,4 +1,4 @@
--- 0218: a reversal may sit beside the row it reverses.
+-- 0218: a reversal may sit beside the row it reverses, and anon reads nothing.
 --
 -- 0020:12-23 makes the ledger's forward charges unique per part, per order and
 -- per account: one cash_collected, one rider_earning, one vendor_food_due, one
@@ -44,3 +44,14 @@ comment on index ledger_entries_once_per_part is
   'One forward charge per part, entry type and account. A reversal (reverses_entry_id is not null) is the record that a charge was undone, not a second charge, so it is outside the constraint (0218).';
 comment on index ledger_entries_refusal_fee_once_per_order is
   'One forward refusal fee per order. Reversals are outside the constraint (0218).';
+
+-- The anon select 007z requires, and the grant that says so.
+--
+-- 007z requires anon select on every table in public, so the three new tables
+-- get it and RLS is what keeps them empty: no policy admits anon to
+-- part_outcomes, and both lookup policies require a signed-in session. The
+-- exposure is nil because of the policy, not because of the grant - do not read
+-- the grant as a decision to expose anything.
+grant select on table part_outcomes to anon;
+grant select on table refusal_reasons to anon;
+grant select on table refusal_payers to anon;
