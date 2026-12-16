@@ -6,12 +6,14 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { TableCell, TableRow } from '@/components/ui/Table';
 import { useI18n } from '@/i18n';
-import { formatClock, formatCount, formatDate, localDay } from '@/lib/format';
+import { formatClock, formatDate, localDay } from '@/lib/format';
 import {
   AUDIT_ACTIONS,
+  actorNameOr,
   describeDiff,
   humanizeAction,
   humanizeCode,
+  recordCell,
   type AuditEntry,
 } from '../../domain/audit';
 import styles from './audit.module.css';
@@ -24,7 +26,7 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
   const { t, locale } = useI18n();
   const pairs = describeDiff(entry.diff);
   const known = KNOWN_ACTIONS.includes(entry.action);
-  const actor = entry.actorName ?? t('admin.audit.actorUnknown');
+  const actor = actorNameOr(entry.actorName, entry.actorId, t('admin.audit.actorUnknown'));
 
   return (
     <TableRow>
@@ -61,7 +63,9 @@ export function AuditRow({ entry }: { entry: AuditEntry }) {
             )
           ) : null}
           {entry.rowId ? <bdi dir="ltr">{entry.rowId}</bdi> : null}
-          <span className={styles.record}>#{formatCount(Number(entry.id), locale)}</span>
+          <span className={styles.record}>
+            <bdi dir="ltr">{recordCell(entry.id)}</bdi>
+          </span>
         </span>
       </TableCell>
       <TableCell wrap>

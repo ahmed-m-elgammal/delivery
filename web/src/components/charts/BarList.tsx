@@ -3,6 +3,7 @@
 // Ranked horizontal bars: one row per item, the bar width against the largest
 // value, and the value itself at the end of the row. HTML, not SVG, so it
 // mirrors in RTL on its own and the numbers stay selectable text.
+import { BidiText } from '@/components/ui/BidiText';
 import { barPercent } from './chart-scale';
 import styles from './charts.module.css';
 
@@ -52,7 +53,7 @@ export function BarList({
             <span className={styles.barFill} style={{ width: `${barPercent(item.value, max)}%` }} />
           </span>
           <span className={styles.barValue}>{formatValue(item.value)}</span>
-          {item.note ? <span className={styles.barNote}>{item.note}</span> : null}
+          {item.note ? <BidiText className={styles.barNote}>{item.note}</BidiText> : null}
         </li>
       ))}
     </ul>

@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
 import { avatarSeed } from '@/components/ui/person-initials';
@@ -101,7 +102,9 @@ export function VendorTopBar({ title, session, onToggleSound }: VendorTopBarProp
           {/* the colour comes from the vendor's id, not from the localized
               name, so one vendor keeps one colour in both languages */}
           <Avatar initial={initial} label={vendorName} seed={avatarSeed(vendor?.id, vendorName)} />
-          <span className={topbar.vendorName}>{vendorName}</span>
+          <span className={topbar.vendorName}>
+            <BidiText>{vendorName}</BidiText>
+          </span>
           <span className={topbar.branchName}>{branchName}</span>
         </span>
       </div>

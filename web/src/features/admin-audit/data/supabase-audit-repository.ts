@@ -30,7 +30,13 @@ async function actorNames(client: SupabaseClient, rows: AuditEntry[]): Promise<R
   const ids = [...new Set(rows.map((row) => row.actorId).filter((id): id is string => Boolean(id)))];
   if (ids.length === 0) return {};
   const { data, error } = await client.from('users').select('id, display_name, phone, email').in('id', ids);
-  if (error) return {};
+  // A failed names read used to answer {} and leave the page showing every row
+  // as "Unknown admin" - a confident lie, and the same fault as a trail with a
+  // row missing, one layer up. The trail itself did load, so this is 'failed'
+  // (could not load) even when the database refuses the read: the admin is
+  // allowed to see the trail, and a permission code from the names read must
+  // not tell them otherwise.
+  if (error) throw new AuditError('failed');
   const names: Record<string, string> = {};
   for (const row of (data ?? []) as ActorRow[]) names[row.id] = actorLabel(row);
   return names;

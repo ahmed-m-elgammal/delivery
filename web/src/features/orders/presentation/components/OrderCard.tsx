@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -123,18 +124,22 @@ export function OrderCard({
 
       <div className={styles.cardLines}>
         {lines.map((line) => (
-          <span key={line.key}>{line.text}</span>
+          // the dish name is the vendor's own text: isolated, so a Latin name
+          // cannot reorder against the quantity beside it
+          <BidiText key={line.key}>{line.text}</BidiText>
         ))}
       </div>
 
       <span className={styles.cardMeta}>
         {isPickup ? t('order.pickupAtBranch') : t('order.cashOnDelivery')} ·{' '}
-        {locale === 'ar' ? order.areaAr : order.areaEn}
+        {/* the delivery address is free text and often Latin, so it is its own
+            run: without this the house number lands in the wrong segment */}
+        <BidiText>{locale === 'ar' ? order.areaAr : order.areaEn}</BidiText>
       </span>
 
       {order.customer && (order.customer.name || order.customer.phone) ? (
         <span className={styles.customerLine}>
-          {order.customer.name}
+          <BidiText>{order.customer.name}</BidiText>
           {order.customer.name && order.customer.phone ? ' · ' : ''}
           {order.customer.phone ? (
             <a

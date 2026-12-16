@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { useId } from 'react';
 import { Pill } from '@/components/ui/Pill';
 import { PriceLabel } from '@/components/ui/PriceLabel';
@@ -63,9 +64,7 @@ export function BoardCard({
         />
       )}
       <button type="button" className={styles.cardBody} onClick={() => onOpen(item)} aria-describedby={hintId}>
-        <span className={styles.cardName} dir="auto">
-          {name}
-        </span>
+        <BidiText className={styles.cardName}>{name}</BidiText>
         <span className={styles.cardMeta}>
           {hasSizes(item) ? <span className={styles.cardSizes}>{t('menu.from')} </span> : null}
           <PriceLabel piasters={lowestPrice(item)} />

@@ -202,11 +202,19 @@ select t_assert(admin_order_row('e6300000-0000-4000-8000-000000000002') ->> 'can
 select t_assert((select cancelled_at is not null from order_items where part_id = 'e6400000-0000-4000-8000-000000000002'), 'cancelled lines stop reading as active');
 select t_assert((select released_at is not null and release_reason = 'order_cancelled' from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000002'), 'an admin cancel releases the order''s promo use (0040 trigger)');
 select t_assert((select released_at is null from promo_uses where order_id = 'e6300000-0000-4000-8000-000000000003'), 'an order that is still open keeps its promo use');
+-- 0199: the cancel is the admin's decision, and the trail is the only place
+-- that records who made it. Before 0199 the page offered "Cancelled an order"
+-- in its filter and no code path ever wrote such a row.
+select t_assert((select count(*) from audit_log where action = 'admin_cancel_order' and row_id = 'e6300000-0000-4000-8000-000000000002' and actor_id = 'e6100000-0000-4000-8000-0000000000a1') = 1, 'an admin cancel writes an audit row naming the admin');
+select t_assert((select diff ->> 'reason' from audit_log where action = 'admin_cancel_order' and row_id = 'e6300000-0000-4000-8000-000000000002') = 'customer called', 'and the reason the admin gave');
+select t_assert((select (diff ->> 'parts')::int from audit_log where action = 'admin_cancel_order' and row_id = 'e6300000-0000-4000-8000-000000000002') = 1, 'and how many open parts it stopped');
 select t_assert(t_ao046($q$select admin_cancel_order('e6300000-0000-4000-8000-000000000002')$q$) = 'admin_orders:already_final', 'a closed order cannot be cancelled again');
+select t_assert((select count(*) from audit_log where action = 'admin_cancel_order' and row_id = 'e6300000-0000-4000-8000-000000000002') = 1, 'a refused second cancel writes no second row');
 select t_assert(t_ao046($q$select admin_assign_rider('e6300000-0000-4000-8000-000000000002', 'e6100000-0000-4000-8000-0000000000b1')$q$) = 'admin_orders:not_assignable', 'a cancelled order takes no rider');
 select t_assert((select count(*) from jsonb_array_elements(admin_open_orders(500)) r where r ->> 'id' = 'e6300000-0000-4000-8000-000000000002') = 0, 'a cancelled order leaves the board');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000005') ->> 'statusCode' = 'cancelled', 'a two-part order cancels both parts');
 select t_assert((select count(*) from order_events where order_id = 'e6300000-0000-4000-8000-000000000005' and status_code = 'cancelled') = 2, 'one cancelled event per open part');
+select t_assert((select (diff ->> 'parts')::int from audit_log where action = 'admin_cancel_order' and row_id = 'e6300000-0000-4000-8000-000000000005') = 2, 'a two-part cancel records both parts in the trail');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000004') ->> 'statusCode' = 'cancelled', 'a pickup order can be cancelled');
 select t_assert(admin_cancel_order('e6300000-0000-4000-8000-000000000003') ->> 'statusCode' = 'cancelled', 'an own-rider order can be cancelled');
 reset role;

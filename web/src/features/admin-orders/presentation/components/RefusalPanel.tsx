@@ -1,5 +1,6 @@
 'use client';
 
+import { BidiText } from '@/components/ui/BidiText';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n';
@@ -32,7 +33,7 @@ export function RefusalPanel({ card }: { card: OrderCardState }) {
           <select value={chosen ?? ''} onChange={(event) => setPartId(event.target.value)}>
             {parts.map((part) => (
               <option key={part.id} value={part.id}>
-                {locale === 'ar' ? part.vendorNameAr : part.vendorNameEn}
+                <BidiText>{locale === 'ar' ? part.vendorNameAr : part.vendorNameEn}</BidiText>
               </option>
             ))}
           </select>
