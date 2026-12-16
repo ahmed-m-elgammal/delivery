@@ -1,0 +1,85 @@
+name: DB ledger verify
+# Read-only. Proves that a Supabase project holds exactly the migrations this
+# checkout has: the count, the newest file, a two-way name diff, every hash, the
+# order they were applied in, and RLS on every public table. Nothing is written,
+# every statement runs in a READ ONLY transaction (tools/verify_migrations_ledger.sh).
+#
+# Two targets, one switch: `target` picks the project. The default is the test
+# project, which is what every other job reads. target=prod verifies production.
+# The guard job below is what makes that safe: it refuses a production run whose
+# project is not configured, and it refuses one whose production reference is the
+# test project's, because the deploy jobs pick their reference with an expression
+# whose fallback is the test project's.
+#
+# Secrets: SUPABASE_PROJECT_REF + SUPABASE_DB_PASSWORD, or the SUPABASE_PROD_
+# pair. Variable: SUPABASE_DB_HOST, or SUPABASE_PROD_DB_HOST, optional.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Supabase project to verify'
+        type: choice
+        options: [test, prod]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-ledger-verify
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: prove which project this run may read
+        env:
+          TARGET: ${{ inputs.target || 'test' }}
+          PROD_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          PROD_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+          TEST_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          if [ "$TARGET" = 'test' ]; then
+            echo "target: test -> $TEST_REF"
+            exit 0
+          fi
+          if [ "$TARGET" != 'prod' ]; then
+            echo "::error::target must be test or prod, not '$TARGET'"
+            exit 1
+          fi
+          missing=""
+          [ -n "$PROD_REF" ] || missing="$missing\n  secret SUPABASE_PROD_PROJECT_REF"
+          [ -n "$PROD_PASSWORD" ] || missing="$missing\n  secret SUPABASE_PROD_DB_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::target=prod but the production project is not configured. Nothing was read."
+            printf 'missing:%b\n' "$missing"
+            exit 1
+          fi
+          if [ "$PROD_REF" = "$TEST_REF" ]; then
+            echo "::error::nothing read: SUPABASE_PROD_PROJECT_REF holds the test project's reference."
+            exit 1
+          fi
+          echo "target: prod -> $PROD_REF"
+
+  verify:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # the guard above has already refused a production run whose pair is
+      # empty, so the fallback to the test pair cannot be reached here
+      SUPABASE_PROJECT_REF: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ (inputs.target || 'test') == 'prod' && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_HOST: ${{ (inputs.target || 'test') == 'prod' && vars.SUPABASE_PROD_DB_HOST || vars.SUPABASE_DB_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the hash check reads every migration file as it landed, so the job
+          # needs the history, not a depth-1 clone
+          fetch-depth: 0
+      - name: install psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: verify the ledger
+        run: tools/verify_migrations_ledger.sh
