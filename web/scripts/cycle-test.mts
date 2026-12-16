@@ -112,6 +112,26 @@ report(
 const before = await liveMenu(anon, vendorId);
 report('6 customer sees no items before approval', (before.items.data?.length ?? -1) === 0, `items ${before.items.data?.length}, error ${errText(before.items.error)}`);
 
+// 6b. the vendor that submitted the edit cannot approve its own edit. This is
+// the scenario the control exists for, and it is asked of the vendor's own
+// session holding vendor_staff for the very vendor whose edit is pending. The
+// guest in step 5 proves only that a stranger is refused: it would still pass
+// if the rule ever allowed vendor_staff to approve its own menu, because a
+// guest is neither. Kept after step 6 so that a fixture that wrongly succeeds
+// here cannot disturb the "before approval" read, and it fails loudly instead
+// of quietly approving a row, which is the whole point of the step.
+const selfApproval = await createSupabaseMenuApprovalsRepository(vendor)
+  .approve(pendingRow?.id ?? '')
+  .then(
+    () => 'approved (BAD)',
+    (e: { code?: string }) => e.code ?? 'error',
+  );
+report(
+  '6b the vendor cannot approve its own menu edit',
+  pendingRow !== null && selfApproval === 'notAllowed',
+  `refusal ${selfApproval}, pending row ${pendingRow ? 'present' : 'missing'}`,
+);
+
 // 7. admin approves everything in the queue
 const admin = await signIn(need('CYCLE_ADMIN_EMAIL'), need('CYCLE_ADMIN_PASSWORD'));
 const approvals = createSupabaseMenuApprovalsRepository(admin);

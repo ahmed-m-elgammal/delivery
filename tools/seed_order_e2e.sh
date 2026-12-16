@@ -150,6 +150,10 @@ insert into public.user_roles (user_id, role, status, decided_at)
 -- The row is removed here rather than worked around in the specs: a vendor login
 -- that is also an admin is a fixture that lies about what it is testing.
 delete from public.user_roles where user_id = :'vid' and role <> 'vendor_staff';
+-- the same rule for the two fixtures that are not the admin: the customer and
+-- the rider hold no admin row either. Both did on the test project (5 Dec), and
+-- a customer login that is an admin quietly widens every check asked of it.
+delete from public.user_roles where user_id in (:'cid', :'rid') and role = 'admin';
 -- a platform rider: no vendor, online, so admin_assign_rider takes him (0053)
 insert into public.riders (user_id, vendor_id, is_online)
   values (:'rid', null, true)
