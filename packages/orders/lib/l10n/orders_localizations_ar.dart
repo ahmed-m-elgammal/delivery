@@ -10,6 +10,11 @@ class OrdersLocalizationsAr extends OrdersLocalizations {
   OrdersLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String headlineBagNote(String vendor) {
+    return 'بخصوص شنطة $vendor';
+  }
+
+  @override
   String activeOrderTitle(String orderId, String status) {
     return 'طلب #$orderId · $status';
   }

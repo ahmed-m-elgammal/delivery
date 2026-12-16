@@ -10,6 +10,11 @@ class OrdersLocalizationsEn extends OrdersLocalizations {
   OrdersLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String headlineBagNote(String vendor) {
+    return 'About your $vendor bag';
+  }
+
+  @override
   String activeOrderTitle(String orderId, String status) {
     return 'Order #$orderId · $status';
   }

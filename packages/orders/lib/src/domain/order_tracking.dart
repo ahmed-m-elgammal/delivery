@@ -298,10 +298,28 @@ class OrderTrackingDetail {
     );
   }
 
-  /// The headline part: the least-advanced one that is still moving,
-  /// else the first part (an order is only as far along as its
-  /// slowest part).
+  /// The part the one headline line names.
+  ///
+  /// A refused part outranks a part that is still moving. This is a product
+  /// decision, picked here and written down rather than inherited, because the
+  /// old rule - the least-advanced part still moving - answered for the wrong
+  /// bag the moment a refusal existed: a refused part is stopped, so it dropped
+  /// out of the running and a bag still on its way spoke for the whole order
+  /// while the customer had been charged for the one nobody delivered. A refusal
+  /// is the only step on this screen that moved money, so it leads.
+  ///
+  /// When several bags were refused, the first in the order's own part list
+  /// speaks for them, so the answer does not depend on which read came back
+  /// first. With no refusal the rule is unchanged: the slowest part still
+  /// moving, else the first part.
+  ///
+  /// This picks which part's server-set step the headline names; it never
+  /// computes a status. The screen says whose bag the line is about whenever
+  /// the parts disagree (see [partsDisagree]).
   OrderPartTracking get headlinePart {
+    for (final part in parts) {
+      if (part.refusal != null) return part;
+    }
     final active = parts.where((p) => !p.isStopped).toList();
     if (active.isEmpty) return parts.first;
     var slowest = active.first;
@@ -309,6 +327,15 @@ class OrderTrackingDetail {
       if (part.currentPosition < slowest.currentPosition) slowest = part;
     }
     return slowest;
+  }
+
+  /// The parts are not all on the same step, so the headline above is naming one
+  /// bag rather than the order. The screen then says whose bag it is, which is
+  /// what keeps the headline rule visible instead of a silent choice.
+  bool get partsDisagree {
+    if (parts.length < 2) return false;
+    final code = parts.first.currentStep.code;
+    return parts.any((part) => part.currentStep.code != code);
   }
 
   /// Every part was cancelled or rejected: nothing is on its way, so

@@ -1,4 +1,13 @@
 {
+  "headlineBagNote": "بخصوص شنطة {vendor}",
+  "@headlineBagNote": {
+    "description": "Which bag the tracking headline names, when the order's parts are on different steps.",
+    "placeholders": {
+      "vendor": {
+        "type": "String"
+      }
+    }
+  },
   "activeOrderTitle": "طلب #{orderId} · {status}",
   "activeOrderMeta": "{vendors} · {items} · {payment}",
   "track": "تتبع",

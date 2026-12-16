@@ -95,6 +95,12 @@ abstract class OrdersLocalizations {
     Locale('en'),
   ];
 
+  /// Which bag the tracking headline names, when the order's parts are on different steps.
+  ///
+  /// In en, this message translates to:
+  /// **'About your {vendor} bag'**
+  String headlineBagNote(String vendor);
+
   /// Active order card title
   ///
   /// In en, this message translates to:

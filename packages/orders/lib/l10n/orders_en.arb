@@ -1,4 +1,13 @@
 {
+  "headlineBagNote": "About your {vendor} bag",
+  "@headlineBagNote": {
+    "description": "Which bag the tracking headline names, when the order's parts are on different steps.",
+    "placeholders": {
+      "vendor": {
+        "type": "String"
+      }
+    }
+  },
   "activeOrderTitle": "Order #{orderId} · {status}",
   "@activeOrderTitle": {
     "description": "Active order card title",
