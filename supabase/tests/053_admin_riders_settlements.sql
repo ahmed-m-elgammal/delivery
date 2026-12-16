@@ -64,7 +64,7 @@ select admin_link_rider('fe580000-0000-4000-8000-000000000002', null);
 select t_assert(t_ms($q$select admin_link_rider('fe580000-0000-4000-8000-000000000004', null)$q$) = 'admin_money:not_a_rider',
   'a non-rider cannot be linked');
 
--- 0209: every link, relink and unlink is on the trail, and a refused one is not
+-- 0210: every link, relink and unlink is on the trail, and a refused one is not
 select t_assert((select count(*) from audit_log
                   where action = 'admin_link_rider'
                     and row_id = 'fe580000-0000-4000-8000-000000000002'

@@ -1,4 +1,4 @@
--- 0209: the last two admin writes that left no audit row.
+-- 0210: the last two admin writes that left no audit row.
 --
 -- The sweep behind 0199 and 0208 found six admin functions that write and never
 -- insert into audit_log. 0208 took the four that carry the most weight; these are
@@ -6,10 +6,11 @@
 -- rider is offered) and clearing an account deletion request (which decides
 -- whether an account survives).
 --
--- NUMBER IS PROVISIONAL. Migration numbers are allocated centrally right now,
--- because several open branches each took the next free one and cannot see each
--- other. This file must be renumbered before it merges; the number in its name
--- means nothing until someone allocates it against every open branch.
+-- Numbered 0210 centrally: 0201-0203 are the held-order work, 0204-0206 the
+-- rider access codes, 0207 the vendor branding change, 0208 the released-hold
+-- constraint and 0209 the vendor audit rows. Several open branches each took the
+-- next free number and cannot see each other, so the allocation happens in one
+-- place now.
 --
 -- Both follow the shape 0208 set: the row names the admin, and carries only what
 -- changed. A call that changes nothing writes nothing - clearing a deletion
@@ -63,7 +64,7 @@ begin
 end $$;
 
 comment on function admin_link_rider(uuid, uuid) is
-  'Link a rider to a vendor, or unlink with a null vendor. Writes an audit_log row: the link decides whose orders the rider is offered (0209, provisional number).';
+  'Link a rider to a vendor, or unlink with a null vendor. Writes an audit_log row: the link decides whose orders the rider is offered (0210).';
 
 comment on function admin_clear_account_deletion(uuid) is
-  'Clear an account deletion request. Writes an audit_log row when there was one to clear, and nothing when there was not (0209, provisional number).';
+  'Clear an account deletion request. Writes an audit_log row when there was one to clear, and nothing when there was not (0210).';

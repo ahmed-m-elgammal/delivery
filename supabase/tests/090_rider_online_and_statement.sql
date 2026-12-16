@@ -165,7 +165,7 @@ select admin_clear_account_deletion('fb900000-0000-4000-8000-000000000002');
 select t_assert((select deletion_requested_at is null from users
                   where id = 'fb900000-0000-4000-8000-000000000002'), 'ops cleared the request');
 
--- 0209: the clear is on the trail with the request it removed, and a second clear
+-- 0210: the clear is on the trail with the request it removed, and a second clear
 -- that finds nothing writes nothing
 select t_assert((select count(*) from audit_log
                   where action = 'admin_clear_account_deletion'
