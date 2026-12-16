@@ -72,10 +72,11 @@ export async function upload(env: Env, request: Request): Promise<Response> {
  *
  * The edge holds a copy too, keyed on the object key rather than the request, so
  * a second customer of the same dish never wakes the R2 path at all. That copy
- * is kept for an hour, not the year the browser is given, because the edge cannot
- * be purged everywhere at once: a delete clears the colo that handled it, and
- * every other colo drops its copy within the hour. A replaced picture is a new
- * key, so the hour never applies to the picture a vendor is looking at.
+ * lives a minute (`s-maxage=60`), not the year the browser is given, because a
+ * delete can only purge the colo that handled it: measured on the live worker, a
+ * deleted photo kept being served from the colo that had cached it, with an `age`
+ * of 117 s. A minute bounds that. A replaced picture is a new key, so the minute
+ * never applies to the picture a vendor is looking at.
  *
  * The fallback below is never put in the edge cache: it exists to be replaced the
  * moment a thumbnail is written, and a year of a stale fallback is exactly the
@@ -135,10 +136,18 @@ export async function readPublic(env: Env, request: Request, key: string, ctx?: 
     headers: { ...headers, 'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream' },
   });
   if (cache) {
-    // the edge copy is the same bytes with a shorter life: an hour here, a year
-    // in the browser, and a delete clears it outright where the delete ran
+    // Two lifetimes in one header, because the browser and the edge read
+    // different directives: `max-age` is the browser's year, `s-maxage` is the
+    // shared cache's minute. A minute is the bound on staleness a delete cannot
+    // reach: it purges the colo that handled it, and every other colo drops its
+    // copy when that minute is up. Written this way the cached copy still tells
+    // the browser a year, which the previous split (an hour in the cached
+    // headers) did not.
     const forEdge = new Response(response.clone().body, {
-      headers: { ...Object.fromEntries(response.headers), 'cache-control': 'public, max-age=3600' },
+      headers: {
+        ...Object.fromEntries(response.headers),
+        'cache-control': 'public, max-age=31536000, immutable, s-maxage=60',
+      },
     });
     const put = cache.put(cacheKey, forEdge).catch(() => undefined);
     if (ctx) ctx.waitUntil(put);
