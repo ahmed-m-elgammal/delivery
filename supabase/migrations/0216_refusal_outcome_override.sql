@@ -101,8 +101,12 @@ begin
              setting_num('commission_pct')));
   v_earning := v_order.delivery_fee_total - v_commission;
 
-  -- what the corrected decision should have charged, per account and cost line
-  with target(account_type, account_id, entry_type, amount) as (
+  -- What the corrected decision should have charged, per account and cost line.
+  -- Aggregated before the join, on purpose: the food arrives as two rows per
+  -- account - the non-returnable amount and the returnable one - and joining
+  -- those two to the single charged row fans out, so every food delta came out
+  -- as target minus twice what was charged. One row per key, then the join.
+  with target_raw(account_type, account_id, entry_type, amount) as (
     select * from (values
       ('customer', v_order.customer_id, 'refusal_fee',
        case when v_fee_payer = 'customer' then v_old.fee_piasters else 0 end),
@@ -132,6 +136,11 @@ begin
     ) t(account_type, account_id, entry_type, amount)
     where account_id is not null
   ),
+  target as (
+    select account_type, account_id, entry_type, sum(amount) as amount
+      from target_raw
+     group by 1, 2, 3
+  ),
   now_charged as (
     select account_type, account_id, entry_type, coalesce(sum(amount), 0) as amount
       from ledger_entries
@@ -140,12 +149,11 @@ begin
   ),
   delta as (
     select t.account_type, t.account_id, t.entry_type,
-           sum(t.amount) - coalesce(sum(n.amount), 0) as amount
+           t.amount - coalesce(n.amount, 0) as amount
       from target t
       left join now_charged n
         on n.account_type = t.account_type and n.account_id = t.account_id
        and n.entry_type = t.entry_type
-     group by 1, 2, 3
   ),
   posted as (
     insert into ledger_entries

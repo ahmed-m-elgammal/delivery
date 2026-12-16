@@ -1,15 +1,11 @@
--- 0212-0217: one outcome function, and the money that follows it.
+-- 0212-0218: one outcome function, and the money that follows it.
 --
--- The case that started this: a customer refuses the food at the door. Before,
--- the rider's only move was to swipe delivered, which wrote cash_collected
--- against him for food nobody took, and the part never became terminal so he
--- could not end his shift (0188 active_part). Now he calls one function, the
--- part ends as refused, his ledger is charged nothing, and rider_has_active_part
--- answers false.
---
--- Also here: the legal states, the refused actor, a held part, the payer map as
--- an exception, the admin override (a delta, never a rewrite), the waiver,
--- theft, and the vendor's refused list. Rolls back. Ids use the fa21 prefix.
+-- The case that started this: a customer refuses at the door, the rider's only
+-- move was swipe delivered, which charged him cash for food nobody took, and the
+-- part never became terminal so he could not end his shift (0188). Here: the
+-- legal states, the refused actor, a held part, the map as an exception, the
+-- override as a delta, the waiver, theft and the vendor's list. Rolls back.
+-- Ids use the fa21 prefix.
 reset role;
 begin;
 
@@ -78,7 +74,7 @@ update order_parts set is_held = true where id = 'fa214000-0000-4000-8000-000000
 
 grant execute on function t_o21(text) to authenticated;
 
--- 1. the rider records the refusal, and the money follows the item rule
+-- 1. the rider records it, and the money follows the item rule
 select t_assert(rider_has_active_part('fa210000-0000-4000-8000-000000000003'),
   'the part is unfinished before the refusal');
 set role authenticated;
@@ -105,16 +101,12 @@ select t_assert((select count(*) from order_events
   where part_id = 'fa214000-0000-4000-8000-00000000000a' and status_code = 'refused'
     and actor_role = 'rider') = 1,
   'the rider writes the status event under his own role');
--- the food was counted before the lines were stamped: 8000 non-returnable,
--- 1000 that goes back to the vendor
 select t_assert((select food_piasters = 8000 and returnable_piasters = 1000
   from part_outcomes where part_id = 'fa214000-0000-4000-8000-00000000000a'),
   'the food is counted from the items standing, before they are stamped');
 select t_assert((select count(*) from order_items
   where part_id = 'fa214000-0000-4000-8000-00000000000a' and cancelled_at is not null) = 2,
   'the items are stamped cancelled afterwards');
--- spec default: the customer owes the fee and the food, the vendor is paid for
--- the food, the rider earns, and nothing charges him for cash he never held
 select t_assert((select amount from ledger_entries
   where order_id = 'fa215000-0000-4000-8000-00000000000a'
     and entry_type = 'refusal_fee') = 2500, 'the customer owes the fee');
@@ -150,8 +142,7 @@ select t_assert(t_o21($q$select order_part_outcome('fa214000-0000-4000-8000-0000
   = 'outcome:reason_not_allowed', 'theft is not a rider''s reason to give');
 reset role;
 
--- 3. who may act: a stranger has no part here, and the vendor's reason list is
--- its own
+-- 3. who may act
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000004"}', false);
 select t_assert(t_o21($q$select order_part_outcome('fa214000-0000-4000-8000-00000000000c', 'refused', 'damaged')$q$)
@@ -183,7 +174,8 @@ select t_assert((select amount from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000c'
     and entry_type = 'rider_earning') = -2000, 'the rider still earns');
 
--- 5. the admin changes the decision: the old money is reversed, never edited
+-- 5. the admin changes the decision: the money posted is the delta per cost
+-- line and account, so a line that does not move posts nothing (0216)
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
 select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000a', 'cold_or_not_as_described', 'platform', 'platform')$q$)
@@ -201,40 +193,51 @@ select t_assert((select diff ->> 'old_reason' from audit_log
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where order_id = 'fa215000-0000-4000-8000-00000000000a'
     and account_type = 'customer' and entry_type = 'refusal_fee') = 0,
-  'the fee the customer owed is reversed');
+  'the fee the customer owed is off');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
     and account_type = 'customer' and entry_type = 'refusal_food_due') = 0,
-  'and so is the food');
--- the money is posted as a delta per cost line and account (0216)
-select t_assert((select count(*) from ledger_entries
-  where part_id = 'fa214000-0000-4000-8000-00000000000a'
-    and reverses_entry_id is not null) = 3,
-  'three deltas: the fee, its commission and the food');
+  'and so is the food: -8000, not -16000');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
-    and entry_type = 'refusal_food_due' and account_type = 'vendor') = 8000,
-  'the vendor keeps its food: no delta on that line');
+    and account_type = 'vendor' and entry_type = 'refusal_food_due') = 8000,
+  'the vendor keeps its food: no delta on a line that did not move');
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000a'
     and entry_type = 'rider_earning') = -2000,
   'the earning did not change, so nothing was posted for it');
--- the audit row alone says what the correction cost us
+select t_assert((select count(*) from ledger_entries
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and reverses_entry_id is not null) = 3,
+  'three deltas: the fee, its commission and the food');
 select t_assert((select jsonb_array_length(diff -> 'money_moved') from audit_log
   where action = 'admin_change_outcome') = 3,
   'the audit row carries the money that moved');
 
+-- a correction that moves no money posts no row, and applying it again does not
+-- oscillate: the second call finds nothing to post either
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
-select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform', null)$q$)
-  = 'ok', 'the admin moves a refused part from the platform back to nobody');
-select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform', null)$q$)
-  = 'ok', 'the same correction again');
+select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform')$q$)
+  = 'ok', 'the same decision, restated');
+select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000c', 'damaged', 'platform', 'platform')$q$)
+  = 'ok', 'and again');
+-- a payer change posts the positive on the account that starts paying
+select t_assert(t_o21($q$select admin_change_outcome('fa214000-0000-4000-8000-00000000000a', 'cold_or_not_as_described', 'rider', 'rider')$q$)
+  = 'ok', 'the admin puts the cost on the rider');
 reset role;
 select t_assert((select count(*) from audit_log
   where action = 'admin_change_outcome'
-    and jsonb_array_length(diff -> 'money_moved') = 0) = 1,
-  'a correction that moves no money posts no row, and says so in the audit row');
+    and jsonb_array_length(diff -> 'money_moved') = 0) = 2,
+  'two corrections moved no money and posted no row, and say so');
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and account_type = 'rider' and entry_type in ('adjustment', 'rider_earning')) = 12500,
+  'the rider now bears the fee, the food and the earning: 2500 + 8000 + 2000');
+select t_assert((select coalesce(sum(amount), 0) from ledger_entries
+  where part_id = 'fa214000-0000-4000-8000-00000000000a'
+    and account_type = 'vendor') = 8000,
+  'and the vendor is still paid its food');
 
 -- 6. the waiver: a charged customer is not locked out of ordering for ever
 select t_assert((select coalesce(sum(amount), 0) from ledger_entries
@@ -260,8 +263,7 @@ select t_assert((select coalesce(sum(amount), 0) from ledger_entries
   where account_type = 'customer' and account_id = 'fa210000-0000-4000-8000-000000000002') = 0,
   'the customer can order again');
 
--- 7. theft: money only, on a part that already ended, and the cash the rider
--- never collected is reversed
+-- 7. theft: money only, on a part that already ended
 insert into ledger_entries (account_type, account_id, order_id, part_id, entry_type, amount)
 values ('rider', 'fa210000-0000-4000-8000-000000000003',
         'fa215000-0000-4000-8000-00000000000e', 'fa214000-0000-4000-8000-00000000000e',
@@ -284,7 +286,7 @@ select t_assert((select amount from ledger_entries
   where part_id = 'fa214000-0000-4000-8000-00000000000e'
     and entry_type = 'adjustment') = 9000, 'the rider pays for the food he took');
 
--- 8. the vendor sees the refusal on its board, with the code and the payout
+-- 8. the vendor sees it, with the code and the payout
 select set_config('request.jwt.claims', '{"sub":"fa210000-0000-4000-8000-000000000001"}', false);
 insert into user_roles (user_id, role, status) values
   ('fa210000-0000-4000-8000-000000000004', 'vendor_staff', 'approved');
