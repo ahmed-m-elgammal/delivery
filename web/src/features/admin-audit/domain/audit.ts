@@ -242,6 +242,12 @@ export const DIFF_KEY_LABELS: Record<string, string> = {
   request_generation: 'admin.audit.key.request_generation',
   decision_revision: 'admin.audit.key.decision_revision',
   overrode_decision: 'admin.audit.key.overrode_decision',
+  // 0204/0206: a role code redeemed or created, and the route a rider came in
+  // by. These were merged before this guard existed, so they read as raw codes
+  // in both languages until it looked.
+  code_id: 'admin.audit.key.code_id',
+  uses: 'admin.audit.key.uses',
+  via: 'admin.audit.key.via',
 };
 
 /**

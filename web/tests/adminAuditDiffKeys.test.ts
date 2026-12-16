@@ -81,6 +81,9 @@ const DECLARED_DIFFS: Record<string, string[]> = {
     'expires_at',
     'reuse_mode',
   ],
+  // 0204: revoking a code writes a null diff - there is nothing to compare, the
+  // row says who did it and which code. An empty key list is the declaration.
+  role_code_revoked: [],
 };
 
 interface AuditWrite {
