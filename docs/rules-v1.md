@@ -7,6 +7,9 @@ Tags:
 - SPEC PICK: Ali delegated the choice ("choose the best") and it is in spec v3.1 as MY PICK. Ali can still change it.
 - PROPOSED: told to Ali in chat, not confirmed by him. Shown only so the question is concrete. Not a rule until he says yes.
 - OPEN: needs Ali. Nothing is assumed and no default is applied.
+- NOT BUILT: agreed or picked, but the product does not do it yet. The section says what the product does instead.
+
+Where the built product does something this file does not describe, the section says so and names the difference instead of smoothing it over. The vendor side means the vendor dashboard in `web/` and the server functions it calls.
 
 Numbers in examples are illustrations. Every number in a rule is a setting (section 12), never hardcoded [AGREED]. Money is whole piasters (100 = 1 EGP) [stated in the schema plan]. Delivery fee rounding: down by default, up is a dashboard option [AGREED, 51919608]. Rounding of other money is nearest, half up [AGREED, 51938736], so examples avoid cases that need it, except the two the spec itself gives.
 
@@ -42,7 +45,7 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 - Q13. CLOSED [SPEC PICK, delegated by Ali 51984192]: when a platform promo covers the delivery fee, the commission is taken from the original (full) fee.
 
 **Dispatch (section 5)**
-- Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement.
+- Q14. Settled [AGREED, Ali 51950067 and 51953592]: for orders that need preparation, dispatch starts when the vendor accepts; for orders that need no preparation, the rider can be sent straight away, at order placement. BUILT DIFFERENTLY: a prepared part reaches riders at ready, not at accept. Section 5 item 7.
 - Q48. CLOSED: each product has a "needs preparation" switch that the vendor sets [AGREED, Ali chose option B, 51957401].
 - Q49. CLOSED [SPEC PICK, delegated by Ali 51996583]: in a multi-vendor order, a part that needs no preparation counts as accepted at placement, so the rider can be sent at once to that vendor first; the other part follows when its vendor accepts (Q19). A single part with both kinds of product starts at vendor acceptance (AGREED earlier).
 - Q15. MOOT: every online rider sees every order (Q51), so "free rider" no longer decides who gets an offer.
@@ -53,9 +56,9 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 
 **Cancel and unavailable items (section 6)**
 - Q20. CLOSED [SPEC PICK, delegated by Ali 51957401]: in a multi-vendor order the customer can cancel while at least one vendor has not accepted.
-- Q21. CLOSED: if a vendor rejects its part of a multi-vendor order, the customer chooses to continue with the others or cancel everything [AGREED, Ali 51950067].
+- Q21. CLOSED: if a vendor rejects its part of a multi-vendor order, the customer chooses to continue with the others or cancel everything [AGREED, Ali 51950067]. NOT BUILT: the choice does not exist, section 6 item 4.
 - Q47. SUPERSEDED [AGREED, Ali 51969145]: riders have no countdown and no offer timer. The `offer_seconds` setting is removed. The no-rider alert time is OPEN (Q50).
-- Q22. CLOSED [AGREED, Ali 51969145]: when a vendor marks an item unavailable, the customer is told and that item is cancelled after 3 minutes; the rest of the order continues, also in multi-vendor orders; the customer makes no decision. The 3 minutes is a dashboard setting `unavailable_item_cancel_min`.
+- Q22. CLOSED [AGREED, Ali 51969145]: when a vendor marks an item unavailable, the customer is told and that item is cancelled after 3 minutes; the rest of the order continues, also in multi-vendor orders; the customer makes no decision. The 3 minutes is a dashboard setting `unavailable_item_cancel_min`. NOT BUILT except the switch itself, section 6 item 3.
 - Q50. CLOSED [AGREED, Ali 51973730]: no alert to Ali when no rider takes an order; he watches the live board. Manual rider assignment from the admin dashboard stays available.
 - Q51. CLOSED [AGREED, Ali 51973730]: every online rider sees every order in the list, sorted nearest first. This replaces the nearest-rider chain and the 3 km radius.
 - Q52. CLOSED [SPEC PICK, delegated by Ali 51996583]: once a rider takes an order it leaves the list for the others; one rider per part. Admin can reassign from the live board.
@@ -114,9 +117,18 @@ Numbers in examples are illustrations. Every number in a rule is a setting (sect
 ## 2. Promos and order total
 
 1. Two sources: vendor promo and platform promo (Ali) [AGREED]. A vendor promo discounts only that vendor's own products and may also promote delivery [AGREED]. A platform promo applies to the delivery fee, or to products too [AGREED]. Ali approves both kinds of vendor promo before they go live [AGREED].
-2. Types: percent, fixed amount, free delivery [SPEC PICK, delegated by Ali 51992654]. The creator pays: vendor promo by the vendor, platform promo by Ali [SPEC PICK, delegated by Ali 51992654]. One code per order [AGREED, Ali 51989885, "as you said 3"]. A code can be single use per customer or reusable until the promo period ends, chosen per promo in the promo config [Ali 51989885]. Order: the vendor discount first, then the promo code on the new total [SPEC PICK, delegated by Ali 51992654]. Each promo has an optional maximum discount and an optional total use limit [SPEC PICK, delegated by Ali 51992654]. A discount never takes a total below zero [SPEC PICK, delegated by Ali 51992654].
+2. Types: percent, fixed amount, free delivery [SPEC PICK, delegated by Ali 51992654]. The creator pays: vendor promo by the vendor, platform promo by Ali [SPEC PICK, delegated by Ali 51992654]. One code per order [AGREED, Ali 51989885, "as you said 3"]. A platform code can be single use per customer or reusable until the promo period ends, chosen per promo in the promo config [Ali 51989885]; a vendor code cannot, see item 5. Order: the vendor discount first, then the promo code on the new total [SPEC PICK, delegated by Ali 51992654]. Each promo has an optional maximum discount and an optional total use limit [SPEC PICK, delegated by Ali 51992654]. A discount never takes a total below zero [SPEC PICK, delegated by Ali 51992654].
 3. Total payable = items total (final prices for weight items) - product discount + delivery fee - delivery discount. The discount calculation follows rule 2.
 4. The customer sees the delivery fee, including any higher out-of-range fee, before ordering [AGREED]. Payment is cash only [AGREED].
+
+5. What the vendor dashboard does with a code [built, and narrower than this section]:
+   - A vendor creates a code and it is saved as a draft. Switching it on submits it, and it waits as pending. Only an admin approves or rejects it, and the vendor's own call can never write it live. Switching a live code off puts it back to draft and clears the approval, so it cannot come back live without a second approval. A code whose last day has passed cannot be submitted.
+   - A vendor code is products only. A free-delivery code, and a code that also discounts delivery, are refused on the form with one message. So the "may also promote delivery" half of rule 2.1 is not available to a vendor today, and the refusal is deliberate: a vendor-funded delivery discount has no booking behind it yet.
+   - A vendor code is single use per customer. The reuse choice, the maximum discount and the total use limit are the admin's, and a vendor code carries none of the three.
+   - A vendor cannot change a code's terms after it is created. It can switch it off and create another.
+   - The vendor screen shows where each code stands and how many orders used it. The approver's name comes back from the server and is not drawn yet. A live code cannot be edited into a different offer behind the approval.
+
+6. A vendor promo is paid by the vendor, and the ledger already does it that way: the vendor is credited the food total minus the vendor-funded discount. A platform-funded promo never reduces what the vendor is owed.
 
 ## 3. Commission and rider earnings
 
@@ -142,7 +154,9 @@ Applies to platform-rider delivery parts. Pickup parts and own-rider vendor part
 4. No alert to Ali when no rider takes an order: he watches the live board [AGREED, Ali 51973730]. Manual rider assignment from the admin dashboard stays available [AGREED, spec].
 5. The old example (offer timers, nearest-rider chain, radius) was removed.
 6. Own-rider vendors: their orders skip the rider list, the vendor marks on the way and delivered, and their riders see only that vendor's orders [AGREED]. A vendor-linked rider is a normal rider linked to the vendor [AGREED]. Only linked riders see the order and the first to take it wins; the vendor can also assign one [SPEC PICK, delegated by Ali 51996583, Q18].
+   Half built. The vendor's own steps work from the dashboard: ready, then picked up, then on the way, then delivered, and the board keeps the card in an out column until it lands. The linked-rider half does not exist: a rider linked to a vendor is refused by the rider pool outright, sees none of that vendor's orders, and no screen offers to assign one. So an own-rider vendor delivers its own orders by pressing the steps itself, and its linked riders are rider accounts with nothing to do.
 7. Dispatch start [AGREED, Q14]: when the vendor accepts for orders that need preparation, at order placement for orders that need none; what needs preparation is set by the vendor per product [AGREED, Q48]; a vendor part with both kinds of product starts at vendor acceptance [AGREED, Q49]. Multi-vendor start: first vendor accepts [AGREED, Q19].
+   Built differently on the prepared path, and the customer feels the difference: a part that needs preparation reaches riders when the vendor marks it ready, not when the vendor accepts. A part with nothing to prepare is accepted by the system at placement and reaches riders then, which matches Q14 for those parts, and a part holding both kinds of product waits for ready. So on a prepared order the ready tap, not the accept tap, is what puts the bag in the rider list. That is a builder pick nobody has ruled on: Q14 above is still the agreed rule, and the question for Ali is whether riders are sent at acceptance or at ready.
 
 Rider accounts and the rider's own switches, because dispatch depends on who is on the list:
 
@@ -156,8 +170,11 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 
 1. Customer cancel: whole order only, no partial cancel [SPEC PICK, version one non-goal]. Allowed for 5 minutes (`cancel_window_min`) or until the vendor accepts, whichever comes first [AGREED, spec]. Markets and supermarkets use the same rule [AGREED].
 2. After that, the Help button opens Ali's WhatsApp with the order number filled in. Ali handles refunds. No money moves in the app [AGREED].
-3. Item runs out after the order: the vendor marks it unavailable (instant [AGREED]) and the customer is told. The item is cancelled after 3 minutes, the rest of the order continues, no customer decision [AGREED, Ali 51969145, Q22]. This replaces the earlier "customer confirms or cancels that part".
+3. Item runs out after the order [AGREED, Ali 51969145, Q22]: the vendor marks it unavailable (instant), the customer is told, and the item is cancelled after 3 minutes (`unavailable_item_cancel_min`), with the rest of the order continuing and no customer decision. This replaces the earlier "customer confirms or cancels that part".
+   NOT BUILT, all of it except the switch: marking an item unavailable only stops it being ordered again. No order line is marked unavailable, nothing is cancelled on a timer, and the customer is not told. The vendor's routes today are to reject the whole part while no rider is assigned, or to ask Ali to cancel the order.
 4. Vendor rejection in a multi-vendor order: the customer chooses to continue with the others or cancel all [AGREED, Q21]. Multi-vendor customer cancel: allowed while at least one vendor has not accepted [SPEC PICK, delegated by Ali, Q20].
+   NOT BUILT for the choice: a rejected part ends at rejected and the rest of the order stands. Nothing in the app asks the customer to continue or to cancel all, so a two-vendor order with one rejection carries on without a word.
+   The rejection itself is built and wider than "new orders only": a vendor may reject from placed, accepted, preparing or ready, while no part of that order carries a rider. Once a rider is on the order the vendor's window is closed and only an admin can cancel.
 5. Every status change is saved as an event and sends a push [AGREED].
 
 ## 7. Refusals, flags and the confirmation call
@@ -176,7 +193,15 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 
 6. A refused non-returnable part on an order with a platform promo: the promo follows the refused food, so the customer pays the price agreed at checkout, the vendor is still paid in full and the platform carries the promo share on the undelivered food (Q56, decided 9 Dec 2026, not built yet).
 
+7. What is built for refusals, and what a vendor gets:
+   - Only an admin can record a refusal. There is no vendor action and no rider action for it, so a vendor whose bag comes back has no way to record why.
+   - The vendor is paid in full for the non-returnable food of a refused part: the ledger credits the vendor the refused food as its own entry, beside the customer's debt of the same amount. The delivery fee, its commission and the rider's earning are charged once per order, by whichever path ledgers first.
+   - A returnable item is credited nothing extra. It goes back to the vendor, who keeps it, so the vendor loses nothing.
+   - The vendor dashboard has no refused list. A refused part reaches the vendor as a cancelled part with no items, counted in the day's lost total, while the payouts screen credits the refused food, so the two screens disagree about the same order and neither one says why.
+
 ## 8. Scheduled orders
+
+NOT BUILT, the whole section. The order table has a scheduled time column and the settings below exist, but nothing writes the column, checkout has no way to pick a time, and the vendor board has no bucket for one. Every rule here is the agreed design and none of it runs. `docs/design/vendor-weight-and-scheduled-note.md` holds the shape it would take.
 
 1. Scheduled orders are in version one and are important to Ali [AGREED].
 2. Same day only [AGREED]. The window is the whole day: the customer can pick any time later the same day [AGREED]. Same day means the date in Africa/Cairo.
@@ -192,6 +217,8 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 
 ## 10. Weight items
 
+NOT BUILT, the whole section. The item tables carry the weight columns and the weight options, and nothing writes a final weight. Worse than missing: a weight item is refused outright at checkout, and the customer app drops weight items from the catalog, so a market cannot sell rice by weight at all today. The one vendor action this needs does not exist, and neither does the pricing path behind it.
+
 1. The vendor sets the weight options a customer can buy, typically 125 g, 250 g, 500 g and 1 kg [AGREED].
 2. The shop confirms the final weight, the price updates before delivery, and the customer pays that final price in cash [AGREED]. The vendor's final weight and price stand, with no approval limit [AGREED]. The customer sees the final price before delivery [AGREED].
 3. Estimate = price per kg x grams / 1000. Example: rice at 4500 per kg [45.00], 3000 g: 13500 [135.00]. Final weight 3200 g: 4500 x 3.2 = 14400 [144.00], so 900 [9.00] more. With a 2500 fee the total goes from 16000 [160.00] to 16900 [169.00].
@@ -202,6 +229,7 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 
 1. A cash ledger is in version one [AGREED]. Each rider owes Ali the cash collected, minus their earnings [AGREED]. Each restaurant is owed its food total [AGREED].
 2. An admin screen settles both riders and vendors [AGREED]. Reports show orders per day, delivery fees, rider cash owed and vendor totals [AGREED].
+   What the vendor sees of its own money [built]: one read-only payouts screen, opening on one number, owed to the vendor now. It is the food of every counted order plus corrections, minus what was already paid out, and it also carries the refused food a refusal credited. There is no commission line on it, because the platform's income is a share of the delivery fee and not a cut of the food. There is no request-a-payout button: Marketak pays on its own schedule and the screen points at support instead. A second screen shows the day's trade for one branch: what sold, what is still open, what was lost to cancels and rejects, and how much cash the branch and its own riders took against what a platform rider carried. A third shows sales by hour, by weekday, the top items and the reject and cancel rates for today, 7 days or 30 days.
 3. Entries are never edited, only corrected by a new entry [stated in the schema plan, told to Ali].
 4. Own-rider vendor parts and pickup parts write no ledger entries [AGREED].
 5. Illustration with a 20% commission sample (25% is the default, 20% only keeps the numbers round): items 20000, fee 2500, no promo, total collected 22500. Commission 500, rider earns 2000. The rider owes Ali 22500 - 2000 = 20500. The vendor is owed 20000. Ali keeps 20500 - 20000 = 500, which is the commission.
@@ -210,6 +238,7 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 ## 12. Vendor alerts
 
 1. If an order is not accepted in 2 minutes (`vendor_alert_min`), Ali gets an alert to call the vendor [AGREED].
+   What is built: a server sweep runs every minute and writes an alert row for the waiting part, repeating every `vendor_alert_repeat_min` until the part is accepted or leaves the waiting state, and the admin's stuck-orders screen shows when that alert last fired. Nothing pushes to Ali's phone. The vendor side of the same clock is the dashboard's chime, which repeats every `vendor_alert_repeat_min` while an unaccepted order is on the board, and the accept deadline printed on the card.
 2. No-rider alert: removed, Ali watches the live board [AGREED, Q50].
 3. Timers run on the server, not in the phone [stated in the tech stack, AGREED].
 4. The alert repeats every 2 minutes (`vendor_alert_repeat_min`) until the order is accepted or Ali acts [SPEC PICK, delegated by Ali 51996583, Q42].
@@ -217,9 +246,12 @@ Rider accounts and the rider's own switches, because dispatch depends on who is 
 ## 13. Vendor edits and approvals
 
 1. Vendors can edit menu and prices, and changes go live only after admin approval [AGREED].
+   What that means in the dashboard [built]: a rename, a price, a size, the preparation switch, a move to another section, an archive and a set of choices all become one pending row for the admin, and the live item does not change until it is approved. One pending change per item at a time, so a second proposal waits for the first to be decided. A queued change leaves the item where customers still see it, with a waiting mark.
 2. Vendors set opening hours and preparation time [AGREED], and can pause new orders with busy mode [AGREED]. Branches have their own hours, phones, location and prep time [AGREED].
-3. Marking an item sold out or available again is instant [AGREED].
-4. Vendor promos need Ali's approval before they go live [AGREED].
+   What a vendor can actually write [built]: the week's hours and one-off closures for its branch, the branch's name and address in both languages, its phones and its preparation time, and its logo and cover picture. The branch's location and whether it is active stay with Marketak, and a vendor cannot add a second branch: both are admin work today.
+   The pause is one switch for the whole vendor, not per branch, and it carries an end time, either a number of minutes or open until the vendor resumes. It ends by itself, so a closed laptop cannot leave a vendor paused all day. A paused vendor still shows as open to customers, refuses new orders, and refuses pickup orders too.
+3. Marking an item sold out or available again is instant [AGREED]. An item's picture is live at once too, by Ali's decision. Those two are the only vendor changes that skip the approval queue, they are a decision rather than an oversight, and neither should be moved into it.
+4. Vendor promos need Ali's approval before they go live [AGREED]. See section 2 item 5 for what the vendor's half of that actually offers.
 
 ## 14. Settings each rule reads
 
