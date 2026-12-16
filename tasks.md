@@ -1,8 +1,8 @@
 # tasks.md (Marketak ماركتك)
 
-The build is not a plan any more. `app/` and `packages/` hold 761 Dart files,
-`supabase/migrations` holds 206 applied migrations, `supabase/tests` holds 152
-SQL tests and the Dart packages hold 277 test files. This file says, per task,
+The build is not a plan any more. `app/` and `packages/` hold 850 Dart files,
+`supabase/migrations` holds 229 migrations, `supabase/tests` holds 164
+SQL tests and the Dart packages hold 329 test files. This file says, per task,
 what the code does now and where it does it. Product behavior comes from
 `docs/spec-v3.1.md`, the rules from `docs/rules-v1.md`, and what is agreed but
 still missing is in `docs/open-items.md`.
