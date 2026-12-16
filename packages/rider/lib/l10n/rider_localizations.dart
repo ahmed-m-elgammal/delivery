@@ -101,11 +101,41 @@ abstract class RiderLocalizations {
   /// **'You can ask again a day after the team\'s answer'**
   String get riderRequestCooldown;
 
+  /// Label of the access code field on the become-a-rider screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get riderRequestCodeLabel;
+
+  /// Heading over the access code field: the team can give a single-use code.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a code?'**
+  String get riderRequestCodeSection;
+
+  /// Button that redeems the typed access code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get riderRequestCodeSubmit;
+
+  /// One line for a code that is wrong, expired, used up or revoked: the app must not say which.
+  ///
+  /// In en, this message translates to:
+  /// **'This code didn\'t work. Check it with the team.'**
+  String get riderRequestCodeUnusable;
+
   /// Said when driver mode was taken away and only the team puts it back.
   ///
   /// In en, this message translates to:
   /// **'Your rider access is off. Contact support to turn it back on'**
   String get riderRequestNotEligible;
+
+  /// Said when a turned-down applicant tries a code. The decision stands and no code changes it, so it points at the two things that do work: asking again (the button on the same screen) and the team.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.'**
+  String get riderRequestRejectedCode;
 
   /// Button on a waiting request that reads the row again, in case the team has just decided.
   ///
@@ -1061,31 +1091,6 @@ abstract class RiderLocalizations {
   /// **'Decided {date}'**
   String riderRequestDecidedOn(String date);
 
-  /// Label of the access code field on the become-a-rider screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Access code'**
-  String get riderRequestCodeLabel;
-
-  /// Heading over the access code field: the team can give a single-use code.
-  ///
-  /// In en, this message translates to:
-  /// **'Have a code?'**
-  String get riderRequestCodeSection;
-
-  /// Button that redeems the typed access code.
-  ///
-  /// In en, this message translates to:
-  /// **'Use code'**
-  String get riderRequestCodeSubmit;
-
-  /// One line for a code that is wrong, expired, used up or revoked: the app
-  /// must not say which.
-  ///
-  /// In en, this message translates to:
-  /// **'This code didn\'t work. Check it with the team.'**
-  String get riderRequestCodeUnusable;
-
   /// The read of the account own row failed.
   ///
   /// In en, this message translates to:
@@ -1103,14 +1108,6 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Not approved this time'**
   String get riderRequestNotApproved;
-
-  /// Said when a turned-down applicant tries a code. The decision stands and
-  /// no code changes it, so it points at the two things that do work: asking
-  /// again (the button on the same screen) and the team.
-  ///
-  /// In en, this message translates to:
-  /// **'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.'**
-  String get riderRequestRejectedCode;
 
   /// What happens to a request that is waiting.
   ///
@@ -1513,6 +1510,120 @@ abstract class RiderLocalizations {
   /// In en, this message translates to:
   /// **'Didn\'t change. Try again.'**
   String get riderWriteFailed;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer refused the order'**
+  String get riderRefuseAction;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did the customer refuse?'**
+  String get riderRefuseTitle;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends the order for this bag and records it against the customer. It is not charged to you.'**
+  String get riderRefuseBody;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Record that the customer refused?'**
+  String get riderRefuseConfirmTitle;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}. The order ends here, you can end your shift or take the next one. This cannot be undone.'**
+  String riderRefuseConfirmBody(String reason);
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get riderRefuseKeep;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, record it'**
+  String get riderRefuseConfirm;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'A refusal is already recorded on this order.'**
+  String get riderRefuseAlreadyRecorded;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'That reason cannot be recorded from here.'**
+  String get riderRefuseNotAllowed;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get riderStatusRefused;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get riderRefuseWrongItem;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'An item is missing'**
+  String get riderRefuseMissingItem;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'The food is damaged'**
+  String get riderRefuseDamaged;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold, or not as described'**
+  String get riderRefuseColdOrNotAsDescribed;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Late past the promised time'**
+  String get riderRefuseLatePastPromise;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer changed their mind'**
+  String get riderRefuseChangedMind;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer at the door'**
+  String get riderRefuseNoAnswer;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address'**
+  String get riderRefuseWrongAddress;
+
+  /// English: the rider is spoken to, plainly.
+  ///
+  /// In en, this message translates to:
+  /// **'I never arrived'**
+  String get riderRefuseRiderNeverArrived;
 }
 
 class _RiderLocalizationsDelegate

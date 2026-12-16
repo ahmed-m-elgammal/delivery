@@ -14,8 +14,25 @@ class RiderLocalizationsEn extends RiderLocalizations {
       'You can ask again a day after the team\'s answer';
 
   @override
+  String get riderRequestCodeLabel => 'Access code';
+
+  @override
+  String get riderRequestCodeSection => 'Have a code?';
+
+  @override
+  String get riderRequestCodeSubmit => 'Use code';
+
+  @override
+  String get riderRequestCodeUnusable =>
+      'This code didn\'t work. Check it with the team.';
+
+  @override
   String get riderRequestNotEligible =>
       'Your rider access is off. Contact support to turn it back on';
+
+  @override
+  String get riderRequestRejectedCode =>
+      'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.';
 
   @override
   String get riderRequestRefresh => 'Check again';
@@ -594,19 +611,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
   }
 
   @override
-  String get riderRequestCodeLabel => 'Access code';
-
-  @override
-  String get riderRequestCodeSection => 'Have a code?';
-
-  @override
-  String get riderRequestCodeSubmit => 'Use code';
-
-  @override
-  String get riderRequestCodeUnusable =>
-      'This code didn\'t work. Check it with the team.';
-
-  @override
   String get riderRequestLoadError => 'Couldn\'t load your request';
 
   @override
@@ -615,10 +619,6 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderRequestNotApproved => 'Not approved this time';
-
-  @override
-  String get riderRequestRejectedCode =>
-      'Your request was turned down, and a code can\'t change that. Ask again or talk to the team.';
 
   @override
   String get riderRequestPendingBody =>
@@ -843,4 +843,66 @@ class RiderLocalizationsEn extends RiderLocalizations {
 
   @override
   String get riderWriteFailed => 'Didn\'t change. Try again.';
+
+  @override
+  String get riderRefuseAction => 'Customer refused the order';
+
+  @override
+  String get riderRefuseTitle => 'Why did the customer refuse?';
+
+  @override
+  String get riderRefuseBody =>
+      'This ends the order for this bag and records it against the customer. It is not charged to you.';
+
+  @override
+  String get riderRefuseConfirmTitle => 'Record that the customer refused?';
+
+  @override
+  String riderRefuseConfirmBody(String reason) {
+    return 'Reason: $reason. The order ends here, you can end your shift or take the next one. This cannot be undone.';
+  }
+
+  @override
+  String get riderRefuseKeep => 'Not now';
+
+  @override
+  String get riderRefuseConfirm => 'Yes, record it';
+
+  @override
+  String get riderRefuseAlreadyRecorded =>
+      'A refusal is already recorded on this order.';
+
+  @override
+  String get riderRefuseNotAllowed =>
+      'That reason cannot be recorded from here.';
+
+  @override
+  String get riderStatusRefused => 'Refused';
+
+  @override
+  String get riderRefuseWrongItem => 'Wrong item';
+
+  @override
+  String get riderRefuseMissingItem => 'An item is missing';
+
+  @override
+  String get riderRefuseDamaged => 'The food is damaged';
+
+  @override
+  String get riderRefuseColdOrNotAsDescribed => 'Cold, or not as described';
+
+  @override
+  String get riderRefuseLatePastPromise => 'Late past the promised time';
+
+  @override
+  String get riderRefuseChangedMind => 'The customer changed their mind';
+
+  @override
+  String get riderRefuseNoAnswer => 'No answer at the door';
+
+  @override
+  String get riderRefuseWrongAddress => 'Wrong address';
+
+  @override
+  String get riderRefuseRiderNeverArrived => 'I never arrived';
 }
