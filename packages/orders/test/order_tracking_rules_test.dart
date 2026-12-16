@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orders/orders.dart';
 import 'package:orders/orders_testing.dart';
 
-OrderPartTracking _part(List<String> codes, {List<OrderStatusStep>? flow}) {
+OrderPartTracking _part(
+  List<String> codes, {
+  List<OrderStatusStep>? flow,
+  bool systemAccept = false,
+}) {
   final at = DateTime(2025, 12, 3, 20);
   return OrderPartTracking(
     vendorNameEn: 'V',
@@ -15,6 +19,10 @@ OrderPartTracking _part(List<String> codes, {List<OrderStatusStep>? flow}) {
         OrderStepEvent(
           code: codes[i],
           at: at.add(Duration(minutes: i)),
+          // the server accepted this part at placement (0119, 0166)
+          actorRole: systemAccept && codes[i] == 'accepted'
+              ? OrderActorRoles.system
+              : '',
         ),
     ],
   );
@@ -85,6 +93,41 @@ void main() {
       expect(
         detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
         isFalse,
+      );
+    });
+
+    test('a part the server accepted at placement keeps the window open', () {
+      // An order of items with nothing to prepare is accepted by place_order
+      // itself (0119, 0166), with role 'system'. cancel_order counts that as
+      // unaccepted on purpose (0120:63-69), so the app must not close the
+      // window on it either.
+      final detail = _detail([
+        _part(['placed', 'accepted'], systemAccept: true),
+      ]);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isTrue,
+      );
+    });
+
+    test('a server acceptance is not the vendor taking the order, but the '
+        'order still reads as accepted', () {
+      final part = _part(['placed', 'accepted'], systemAccept: true);
+      expect(part.hasAccepted, isFalse);
+      // the screen still shows where the order actually is
+      expect(part.currentStep.code, 'accepted');
+      expect(part.isStopped, isFalse);
+    });
+
+    test('multi-vendor: a system acceptance on one part does not close it '
+        'while the other is still waiting', () {
+      final detail = _detail([
+        _part(['placed', 'accepted'], systemAccept: true),
+        _part(['placed']),
+      ]);
+      expect(
+        detail.cancelAvailable(placedAt.add(const Duration(minutes: 2))),
+        isTrue,
       );
     });
   });
