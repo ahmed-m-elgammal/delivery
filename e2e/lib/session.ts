@@ -24,11 +24,12 @@ export async function signInThroughTheForm(page: Page, email: string, password: 
  * on the order of a list, and a store that is missing fails here by name instead
  * of turning into a wait for a card that was never going to appear.
  *
- * The wait is generous and polls, rather than waiting once on the question: the
- * session reads the memberships before the chooser can render, and on a cold
- * deployed build that read has taken longer than fifteen seconds. A single-store
- * login shows no chooser, and the loop leaves as soon as the store button it
- * wants is on screen.
+ * The wait polls rather than waiting once on the question, because the chooser
+ * renders only after the membership read comes back. That read is quick (three
+ * hops, about 0.7s cold: auth, then the staff rows, then the stores and their
+ * branches together), but it is asynchronous, so the question is never in the
+ * first paint. A single-store login shows no chooser, and the loop leaves as soon
+ * as the store button it wants is on screen.
  */
 export async function chooseStoreIfAsked(page: Page, storeName: string): Promise<void> {
   const store = page.getByRole('button', { name: storeName, exact: true });

@@ -46,7 +46,9 @@ test('the order travels from the customer to the vendor board, to the rider, to 
 
   await test.step('UI: the vendor signs in on the login screen', async () => {
     await signInThroughTheForm(vendorPage, api.need('E2E_VENDOR_EMAIL'), api.need('E2E_VENDOR_PASSWORD'));
-    await expect(vendorPage, 'a vendor lands on the live board').toHaveURL(/\/$/);
+    // the vendor home exactly, not "any address ending in a slash": /admin/ ends
+    // in one too, and a login that also holds an admin row lands there
+    await expect(vendorPage, 'a vendor lands on the live board').toHaveURL((url) => url.pathname === '/');
     // the login is staff at several kitchens, so the board asks which store it is
     // for: the one this order was placed with
     await chooseStoreIfAsked(vendorPage, vendor.nameEn);

@@ -142,6 +142,14 @@ insert into public.user_roles (user_id, role, status, decided_at)
   values (:'vid', 'vendor_staff', 'approved', now()), (:'aid', 'admin', 'approved', now()),
          (:'rid', 'rider', 'approved', now())
   on conflict (user_id, role) do update set status = 'approved';
+-- The vendor login is a vendor and nothing else. Something gave this account an
+-- approved admin row on the test project (the invite smoke and the manual grant
+-- both write role rows), and the dashboard sends a login that holds admin to
+-- /admin/ instead of the vendor board. The board specs then drove the wrong
+-- screen while their URL check still passed, because /admin/ ends in a slash too.
+-- The row is removed here rather than worked around in the specs: a vendor login
+-- that is also an admin is a fixture that lies about what it is testing.
+delete from public.user_roles where user_id = :'vid' and role <> 'vendor_staff';
 -- a platform rider: no vendor, online, so admin_assign_rider takes him (0053)
 insert into public.riders (user_id, vendor_id, is_online)
   values (:'rid', null, true)

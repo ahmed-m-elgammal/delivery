@@ -51,6 +51,9 @@ test('the vendor refuses the order on its board, and no money moves for it', asy
 
   await test.step('UI: the vendor refuses it on the board', async () => {
     await signInThroughTheForm(page, api.need('E2E_VENDOR_EMAIL'), api.need('E2E_VENDOR_PASSWORD'));
+    // the vendor home exactly: /admin/ ends in a slash as well, and a login that
+    // also holds an admin row is sent there instead of the board
+    await expect(page, 'a vendor lands on the live board').toHaveURL((url) => url.pathname === '/');
     // the login is staff at several kitchens: refuse on the one this order went to
     await chooseStoreIfAsked(page, kitchen.nameEn);
     await page.goto('/?lang=en');
